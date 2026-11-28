@@ -1,4 +1,7 @@
-import type { QueryParamsStatsRange } from '@podverse/helpers-requests';
+import type {
+  QueryParamsStatsRange,
+  QueryParamsSubscribedFullSort,
+} from '@podverse/helpers-requests';
 import { getValidQueryParam, QUERY_PARAMS_STATS_RANGE_VALUES } from '@podverse/helpers-requests';
 
 import type { MediaListScope } from './mediaListChips';
@@ -222,4 +225,17 @@ export function buildSubscribedListFilterParams<
     };
   }
   return { currentPage, currentRange, currentSort, currentType };
+}
+
+export function sortOptionsWithAzWhenSubscribed(
+  type: string,
+  tFilters: (key: string) => string
+): { label: string; value: QueryParamsSubscribedFullSort }[] {
+  const recentAndTop: { label: string; value: QueryParamsSubscribedFullSort }[] = [
+    { label: tFilters('sort.recent'), value: 'recent' },
+    { label: tFilters('sort.top'), value: 'top' },
+  ];
+  return type === 'subscribed'
+    ? [{ label: tFilters('sort.a_z'), value: 'a_z' }, ...recentAndTop]
+    : recentAndTop;
 }

@@ -1,7 +1,9 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 
+import { toNonEmptyTrimmedString } from '@podverse/helpers';
+
 import { catalogWaitHoursFromArgs } from '../v4Catalog/catalogWaitHours.js';
-import { hasOption, optionValue } from '../v4Library/copyAccountLibrary.js';
 import type { RehearsalPhase, RehearsalStage } from './rehearsalLog.js';
 import { REHEARSAL_PHASES, REHEARSAL_STAGES } from './rehearsalLog.js';
 
@@ -38,7 +40,7 @@ function assertKnownKeys(args: CommandLineArgs): void {
 }
 
 function requireStage(args: CommandLineArgs): RehearsalStage {
-  const value = optionValue(args, 'stage');
+  const value = toNonEmptyTrimmedString(args['stage']);
   if (value === null) {
     throw new Error('Missing --stage.');
   }
@@ -54,7 +56,7 @@ function phaseOrNull(args: CommandLineArgs): RehearsalPhase | null {
   if (!hasOption(args, 'phase')) {
     return null;
   }
-  const value = optionValue(args, 'phase');
+  const value = toNonEmptyTrimmedString(args['phase']);
   for (const phase of REHEARSAL_PHASES) {
     if (phase === value) {
       return phase;
@@ -64,7 +66,7 @@ function phaseOrNull(args: CommandLineArgs): RehearsalPhase | null {
 }
 
 function runIdOrNull(args: CommandLineArgs, resume: boolean): string | null {
-  const value = hasOption(args, 'run-id') ? optionValue(args, 'run-id') : null;
+  const value = hasOption(args, 'run-id') ? toNonEmptyTrimmedString(args['run-id']) : null;
   if (value !== null && !RUN_ID_PATTERN.test(value)) {
     throw new Error('invalid_run_id');
   }
@@ -78,7 +80,7 @@ function limitOrNull(args: CommandLineArgs): number | null {
   if (!hasOption(args, 'limit')) {
     return null;
   }
-  const value = optionValue(args, 'limit');
+  const value = toNonEmptyTrimmedString(args['limit']);
   if (value === null) {
     throw new Error('--limit must be a whole number.');
   }

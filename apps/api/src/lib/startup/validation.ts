@@ -10,7 +10,6 @@ import {
   DEFAULT_STATS_TRACK_EVENT_RETENTION_DAYS,
   isSecondFactorMode,
   isValidServerEnv,
-  isValidUUID,
   parseOptionalNonNegativeInt,
   PLAYLIST_TAG_MAX_PER_PLAYLIST,
   PLAYLIST_TAG_MAX_PER_PLAYLIST_ENV_CEILING,
@@ -20,6 +19,7 @@ import {
 } from '@podverse/helpers';
 import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
 import {
+  buildValidationSummary,
   displayValidationResultsSilent,
   isPodverseStartupValidationSilent,
   validateAppleProcessorEnv,
@@ -28,12 +28,15 @@ import {
   validateCatalogEnv,
   validateConditionalOptional,
   validateGooglePlayProcessorEnv,
+  validateJwtSecretValue,
   validateOptional,
   validateOptionalAbsoluteHttpUrlIfSet,
   validatePayPalProcessorEnv,
   validatePositiveNumber,
+  validatePrometheusOtelEnv,
   validateRequired,
   validateStrikeProcessorEnv,
+  validateUserAgentFormat,
 } from '@podverse/helpers-config';
 import { buildObservabilityValidationResults } from '@podverse/observability/config';
 
@@ -243,7 +246,9 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   const usesEmailFlows = signupMode === 'user_signup_email' || signupMode === 'admin_only_email';
 
   // Auth & Security
-  results.push(validateJwtSecret());
+  results.push(
+    validateJwtSecretValue(process.env.AUTH_JWT_SECRET, 'AUTH_JWT_SECRET', 'Auth & Security')
+  );
   results.push(
     validateOptional(
       'AUTH_SESSION_IDLE_EXPIRATION',
@@ -282,7 +287,7 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
     )
   );
   results.push(validateRequired('BRAND_NAME', 'Auth & Security'));
-  results.push(validateUserAgent());
+  results.push(validateUserAgentFormat(process.env.USER_AGENT, 'USER_AGENT', 'Auth & Security'));
 
   // Database (from podverse-orm, but validated here)
   results.push(validateRequired('DB_HOST', 'App database'));
@@ -666,65 +671,9 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   results.push(...buildObservabilityValidationResults(process.env));
 
   // Extensions (sidecar — separate container) — last in apps/api/.env.example; OpenTelemetry export, then Prometheus extension
-  const metricsExtensionEnabled = process.env.PROMETHEUS_ENABLED === 'true';
-  if (metricsExtensionEnabled) {
-    results.push(validateRequired('OTEL_EXPORTER_OTLP_ENDPOINT', 'Extensions / OpenTelemetry'));
-    results.push(validateRequired('OTEL_SERVICE_NAME', 'Extensions / OpenTelemetry'));
-    results.push(
-      validateOptional('OTEL_RESOURCE_ATTRIBUTES', 'Extensions / OpenTelemetry', 'Skipped')
-    );
-  } else {
-    results.push(
-      validateOptional(
-        'OTEL_EXPORTER_OTLP_ENDPOINT',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        'OTEL_SERVICE_NAME',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        'OTEL_RESOURCE_ATTRIBUTES',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-  }
-  results.push(
-    validateOptional(
-      'PROMETHEUS_ENABLED',
-      'Extensions / Prometheus',
-      'Blank/false: disabled; true: enable sidecar — set OTEL_* when true'
-    )
-  );
+  results.push(...validatePrometheusOtelEnv(process.env));
 
-  // Calculate summary
-  const total = results.length;
-  const passed = results.filter((r) => r.isValid && r.isSet).length;
-  const failed = results.filter((r) => !r.isValid).length;
-  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
-  // Count as skipped all optional variables that are not set (regardless of message)
-  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
-  // Count defaults used (passed validations with "Use Default" or "Blank" messages)
-  const defaultsUsed = results.filter(
-    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
-  ).length;
-
-  return {
-    total,
-    passed,
-    failed,
-    requiredMissing,
-    skipped,
-    defaultsUsed,
-    results,
-  };
+  return buildValidationSummary(results);
 };
 
 /**
@@ -771,93 +720,6 @@ const validateSecondFactorKey = (): ValidationResult => {
     isValid: true,
     isRequired: true,
     message: 'Valid',
-    category: 'Auth & Security',
-  };
-};
-
-const validateJwtSecret = (): ValidationResult => {
-  const jwtSecret = process.env.AUTH_JWT_SECRET || '';
-
-  if (!jwtSecret) {
-    return {
-      name: 'AUTH_JWT_SECRET',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing - must be a valid UUID',
-      category: 'Auth & Security',
-    };
-  }
-
-  if (!isValidUUID(jwtSecret)) {
-    return {
-      name: 'AUTH_JWT_SECRET',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid UUID format: "${jwtSecret}"`,
-      category: 'Auth & Security',
-    };
-  }
-
-  return {
-    name: 'AUTH_JWT_SECRET',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: 'Valid UUID',
-    category: 'Auth & Security',
-  };
-};
-
-const USER_AGENT_PATTERN = /^[^/]+\/[^/]+\/[^/]+$/;
-
-/**
- * Validates `USER_AGENT` (required, non-blank; no inference from `BRAND_NAME`).
- * Format: `BrandName Bot Environment/AppName/Version`, e.g. `Example Bot/API/5`
- */
-const validateUserAgent = (): ValidationResult => {
-  const raw = (process.env.USER_AGENT ?? '').trim();
-  if (raw === '') {
-    return {
-      name: 'USER_AGENT',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing (required)',
-      category: 'Auth & Security',
-    };
-  }
-
-  if (!USER_AGENT_PATTERN.test(raw)) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid format: "${raw}" - must follow format: BrandName Bot Environment/AppName/Version`,
-      category: 'Auth & Security',
-    };
-  }
-
-  const firstPart = raw.split('/')[0];
-  if (firstPart && !firstPart.toLowerCase().includes('bot')) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Missing "Bot" in first part: "${raw}"`,
-      category: 'Auth & Security',
-    };
-  }
-
-  return {
-    name: 'USER_AGENT',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: 'Valid format',
     category: 'Auth & Security',
   };
 };

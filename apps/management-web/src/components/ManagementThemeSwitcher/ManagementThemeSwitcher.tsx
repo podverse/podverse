@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 import { writeCookie } from '@podverse/helpers-browser';
-import { ALL_POSSIBLE_THEMES, FormDropdown } from '@podverse/ui';
+import { ALL_POSSIBLE_THEMES, configuredThemeOptionLabel, FormDropdown } from '@podverse/ui';
 
 import type { UITheme } from '../../utils/uiTheme';
 import {
@@ -46,19 +46,13 @@ export const ManagementThemeSwitcher = ({
         label:
           optionLabel !== undefined
             ? optionLabel(tr)
-            : (() => {
-                if (builtInThemes.has(tr)) {
-                  return t(`ui_theme.${tr}`);
-                }
-                const customTheme = getCustomThemeById(tr);
-                if (customTheme?.labels?.[locale]) {
-                  return customTheme.labels[locale];
-                }
-                if (customTheme?.labels?.['en-US']) {
-                  return customTheme.labels['en-US'];
-                }
-                return customTheme?.id ?? tr;
-              })(),
+            : configuredThemeOptionLabel(
+                tr,
+                locale,
+                builtInThemes,
+                getCustomThemeById(tr),
+                (themeId) => t(`ui_theme.${themeId}`)
+              ),
       })),
     [builtInThemes, locale, optionLabel, t]
   );

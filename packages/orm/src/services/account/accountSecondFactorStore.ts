@@ -1,16 +1,7 @@
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
+import { readTypeOrmQueryRows } from '@orm/lib/queryResultRows.js';
 
 import type { SecondFactorRecord, SecondFactorRepository } from '@podverse/helpers-backend';
-
-function returnedRows(result: unknown): unknown[] {
-  if (!Array.isArray(result)) {
-    return [];
-  }
-  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
-    return result[0];
-  }
-  return result;
-}
 
 function asRow(value: unknown): object | null {
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
@@ -75,7 +66,7 @@ export function createAccountSecondFactorRepository(): SecondFactorRepository {
           WHERE account_id = $1`,
         [ownerId]
       );
-      return readRecord(returnedRows(result)[0]);
+      return readRecord(readTypeOrmQueryRows(result)[0]);
     },
     async saveInitial(ownerId, ciphertext) {
       await query(
@@ -140,7 +131,7 @@ export function createAccountSecondFactorRepository(): SecondFactorRepository {
         [ownerId]
       );
       const hashes: Array<{ id: number; codeHash: string }> = [];
-      for (const value of returnedRows(result)) {
+      for (const value of readTypeOrmQueryRows(result)) {
         const row = asRow(value);
         if (row === null) {
           continue;
@@ -162,7 +153,7 @@ export function createAccountSecondFactorRepository(): SecondFactorRepository {
           RETURNING id`,
         [id, now]
       );
-      return returnedRows(result).length > 0;
+      return readTypeOrmQueryRows(result).length > 0;
     },
     async clear(ownerId) {
       await query(`DELETE FROM account_second_factor WHERE account_id = $1`, [ownerId]);

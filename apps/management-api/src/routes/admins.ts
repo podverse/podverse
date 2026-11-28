@@ -11,7 +11,7 @@ import { ensureAuthenticated } from '@management-api/lib/auth/index.js';
 import { clearOtherAdminSecondFactor } from '@management-api/lib/auth/secondFactorHttp.js';
 import { requireCrud } from '@management-api/lib/authz/requireCrud.js';
 import { requireSuperuser } from '@management-api/lib/authz/requireSuperuser.js';
-import { getParamRequired } from '@management-api/lib/params.js';
+import { getParamRequired, parseIdParam } from '@management-api/lib/params.js';
 import { AdminAccountRoleEnum } from '@management-api/orm/entities/adminAccountRole.js';
 import {
   ADMIN_ACCOUNT_DUPLICATE_CREDENTIALS_ERROR,
@@ -227,9 +227,9 @@ router.get('/:id', ensureAuthenticated, requireCrud('admins', 'read'), async (re
   try {
     const service = new AdminAccountService();
     const idParam = getParamRequired(req, 'id');
-    const id = parseInt(idParam, 10);
+    const id = parseIdParam(idParam);
 
-    if (Number.isNaN(id)) {
+    if (id === null) {
       res.status(400).json({ message: 'Invalid id' });
       return;
     }
@@ -364,8 +364,8 @@ router.patch(
       }
 
       const idParam = getParamRequired(req, 'id');
-      const targetId = parseInt(idParam, 10);
-      if (Number.isNaN(targetId)) {
+      const targetId = parseIdParam(idParam);
+      if (targetId === null) {
         res.status(400).json({ message: 'Invalid id' });
         return;
       }
@@ -548,8 +548,8 @@ router.delete(
     try {
       const actor = req.user;
       const idParam = getParamRequired(req, 'id');
-      const targetId = parseInt(idParam, 10);
-      if (Number.isNaN(targetId)) {
+      const targetId = parseIdParam(idParam);
+      if (targetId === null) {
         res.status(400).json({ message: 'Invalid id' });
         return;
       }

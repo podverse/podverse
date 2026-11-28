@@ -64,6 +64,7 @@ import {
   writePodcastDetailSort,
 } from '../../prefs/detailListPrefs';
 import { isOfflineModeEnabled, useOfflineMode } from '../../prefs/offlineMode';
+import { BROWSE_RANGE_MENU_LABEL_KEYS } from '../browse/browseTypes';
 import {
   channelHasBoosts,
   channelHasFunding,
@@ -99,13 +100,6 @@ const SORT_LABEL_KEYS: Record<PodcastDetailSort, string> = {
   oldest: 'filters.sort.oldest',
   recent: 'filters.sort.recent',
   top: 'filters.sort.top',
-};
-
-const RANGE_LABEL_KEYS: Record<PodcastDetailRange, string> = {
-  'all-time': 'filters.range.all_time',
-  day: 'filters.range.day',
-  month: 'filters.range.month',
-  week: 'filters.range.week',
 };
 
 /**
@@ -743,7 +737,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   const rangeOptions = useMemo<MenuSelectChipOption<PodcastDetailRange>[]>(
     () =>
       PODCAST_DETAIL_RANGE_OPTIONS.map((option) => ({
-        label: t(RANGE_LABEL_KEYS[option]),
+        label: t(BROWSE_RANGE_MENU_LABEL_KEYS[option]),
         value: option,
       })),
     [t]

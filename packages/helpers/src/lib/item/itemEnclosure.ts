@@ -2,6 +2,7 @@ import type { DTOItemEnclosureSource } from '../../dtos/index.js';
 import type { DTOItemEnclosure } from '../../dtos/item/itemEnclosure.js';
 import type { FormattedBitrate } from '../bitrate.js';
 import { formatBitrate } from '../bitrate.js';
+import { toNonEmptyTrimmedString } from '../guards.js';
 import {
   isHlsMimeType,
   isProgressiveDownloadUri,
@@ -275,11 +276,7 @@ export function buildLabeledItemEnclosures(enclosures: DTOItemEnclosure[]): Labe
 }
 
 function enclosureMime(type: string | null | undefined): string | null {
-  if (typeof type !== 'string') {
-    return null;
-  }
-  const trimmed = type.trim();
-  return trimmed === '' ? null : trimmed;
+  return toNonEmptyTrimmedString(type);
 }
 
 /**

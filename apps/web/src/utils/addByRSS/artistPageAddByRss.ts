@@ -1,7 +1,8 @@
+import { normalizeAddByRSSGuid } from '@podverse/helpers';
+
 import { addByRSSFeedListTitle } from '../subscribed/channelListItems';
 import { loadAddByRSSAlbumTrackIndexItems } from './albumTracks';
 import { onAddByRSSFeedChanged } from './feedChangedEvent';
-import { normalizeAddByRSSGuid } from './listedFeeds';
 import { addByRSSAlbumsNamingPublisher, mergeAddByRSSAlbumSources } from './publisherLinks';
 import { getAllAddByRSSFeeds, getAllListedAddByRSSFeeds } from './storage';
 import type { AddByRSSAlbumSource, AddByRSSItemIndexItem } from './types';

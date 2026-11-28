@@ -9,7 +9,8 @@ import { htmlToPlainTextPreview } from './html.js';
 
 const HTML_TAG_OTHER_THAN_UNDERLINE = /<(?!\/?u>)[A-Za-z/]/;
 
-const isAllowedLinkHref = (href: string): boolean => {
+/** http(s) and mailto links in stored descriptions, matched by prefix after trim. */
+export const isAllowedDescriptionLinkHref = (href: string): boolean => {
   const trimmed = href.trim();
   if (trimmed.length === 0) {
     return false;
@@ -180,7 +181,7 @@ const parseInlineRange = (source: string, start: number, end: number): InlinePar
         return null;
       }
       const href = unescapeLiteral(source.slice(labelEnd + 2, hrefEnd));
-      if (!isAllowedLinkHref(href)) {
+      if (!isAllowedDescriptionLinkHref(href)) {
         return null;
       }
       nodes.push({ kind: 'a', href, children: label.nodes });
@@ -446,7 +447,7 @@ const writeInline = (node: DescriptionNode, out: InlineOut): void => {
     if (inner.length === 0) {
       return;
     }
-    if (!isAllowedLinkHref(node.href)) {
+    if (!isAllowedDescriptionLinkHref(node.href)) {
       out.text += inner;
       out.lineStart = false;
       return;

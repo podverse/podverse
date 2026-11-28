@@ -1,3 +1,4 @@
+import { normalizeAddByRSSGuid } from '@podverse/helpers';
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 
 import { safeJsonParse } from '../../data/db/serialization';
@@ -18,14 +19,6 @@ export type AddByRssDirectoryPublisherMatch = {
   mediumId: number | null;
 };
 
-const normalizeGuid = (value: string | null | undefined): string | null => {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim().toLowerCase();
-  return trimmed.length > 0 ? trimmed : null;
-};
-
 const normalizeUrl = (value: string | null | undefined): string | null => {
   if (typeof value !== 'string') {
     return null;
@@ -41,13 +34,13 @@ const normalizeUrl = (value: string | null | undefined): string | null => {
 export const addByRssPublisherRefsFromMappedFeed = (
   mappedFeed: AddByRSSMappedFeed
 ): AddByRssPublisherRefs => {
-  const podcastGuid = normalizeGuid(mappedFeed.channel?.channel?.podcast_guid);
+  const podcastGuid = normalizeAddByRSSGuid(mappedFeed.channel?.channel?.podcast_guid);
   const remoteItems = mappedFeed.channel?.publisherRemoteItems;
   const publisherPointers: AddByRssPublisherPointer[] = [];
   const seen = new Set<string>();
   if (Array.isArray(remoteItems)) {
     for (const remoteItem of remoteItems) {
-      const feedGuid = normalizeGuid(remoteItem.feed_guid);
+      const feedGuid = normalizeAddByRSSGuid(remoteItem.feed_guid);
       if (feedGuid === null || seen.has(feedGuid)) {
         continue;
       }

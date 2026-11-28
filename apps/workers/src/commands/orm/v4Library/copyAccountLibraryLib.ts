@@ -11,6 +11,7 @@ import {
   QUEUE_RESOURCE_LIMIT_TIERS,
   queueResourceLimitFor,
   splitFeedUrlUserinfo,
+  toNonEmptyTrimmedString,
 } from '@podverse/helpers';
 import { canonicalAddByRSSFeedUrl } from '@podverse/helpers-validation';
 
@@ -202,19 +203,11 @@ function keptRowRecordsPending(kind: CountKind): boolean {
   return kind === 'unresolved' || kind === 'snapshot';
 }
 
-function blankToNull(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 /**
  * A Podcast Index id that fits the v5 integer column. Other text stays off that match.
  */
 export function parsePodcastIndexId(value: string | null): number | null {
-  const text = blankToNull(value);
+  const text = toNonEmptyTrimmedString(value);
   if (text === null || !/^(0|[1-9]\d*)$/.test(text)) {
     return null;
   }
@@ -227,7 +220,7 @@ export function parsePodcastIndexId(value: string | null): number | null {
 
 /** UTC second, used for the title and pub date item match. */
 export function pubDateSecond(value: string | null): string | null {
-  const text = blankToNull(value);
+  const text = toNonEmptyTrimmedString(value);
   if (text === null) {
     return null;
   }
@@ -258,14 +251,14 @@ export function podcastChannelIdText(podcast: V4PodcastKey, catalog: LocalCatalo
       return byPodcastIndex;
     }
   }
-  const authorityUrl = blankToNull(podcast.authorityUrl);
+  const authorityUrl = toNonEmptyTrimmedString(podcast.authorityUrl);
   if (authorityUrl !== null) {
     const byUrl = catalog.channelByFeedUrl.get(authorityUrl);
     if (byUrl !== undefined) {
       return byUrl;
     }
   }
-  const podcastGuid = blankToNull(podcast.podcastGuid);
+  const podcastGuid = toNonEmptyTrimmedString(podcast.podcastGuid);
   if (podcastGuid !== null) {
     const byGuid = catalog.channelByPodcastGuid.get(podcastGuid);
     if (byGuid !== undefined) {
@@ -283,7 +276,7 @@ export function isSeedablePodcast(podcast: V4PodcastKey): boolean {
   if (!podcast.isPublic) {
     return false;
   }
-  const flagStatus = blankToNull(podcast.flagStatus);
+  const flagStatus = toNonEmptyTrimmedString(podcast.flagStatus);
   if (flagStatus !== null && UNSEEDED_FLAG_STATUSES.has(flagStatus)) {
     return false;
   }
@@ -292,7 +285,7 @@ export function isSeedablePodcast(podcast: V4PodcastKey): boolean {
 
 /** True when the catalog seed creates and parses this show, which also needs an authority URL. */
 export function seedCreatesShow(podcast: V4PodcastKey): boolean {
-  return isSeedablePodcast(podcast) && blankToNull(podcast.authorityUrl) !== null;
+  return isSeedablePodcast(podcast) && toNonEmptyTrimmedString(podcast.authorityUrl) !== null;
 }
 
 /**
@@ -331,18 +324,18 @@ function hasLocalItem(
   if (channelIdText === null) {
     return false;
   }
-  const guid = blankToNull(episode.guid);
+  const guid = toNonEmptyTrimmedString(episode.guid);
   if (guid !== null && catalog.itemGuidsByChannel.get(channelIdText)?.has(guid) === true) {
     return true;
   }
-  const mediaUrl = blankToNull(episode.mediaUrl);
+  const mediaUrl = toNonEmptyTrimmedString(episode.mediaUrl);
   if (
     mediaUrl !== null &&
     catalog.itemEnclosuresByChannel.get(channelIdText)?.has(mediaUrl) === true
   ) {
     return true;
   }
-  const title = blankToNull(episode.title);
+  const title = toNonEmptyTrimmedString(episode.title);
   const pubSecond = pubDateSecond(episode.pubDate);
   return (
     title !== null &&
@@ -356,12 +349,12 @@ function episodeOutcome(
   context: ClassifyContext,
   readiness: ParseReadiness
 ): EpisodeOutcome {
-  const id = blankToNull(episodeId);
+  const id = toNonEmptyTrimmedString(episodeId);
   const episode = id === null ? undefined : context.episodes.get(id);
   if (episode === undefined) {
     return 'gone';
   }
-  const podcastId = blankToNull(episode.podcastId);
+  const podcastId = toNonEmptyTrimmedString(episode.podcastId);
   const channelIdText =
     podcastId === null ? null : (context.podcastChannels.get(podcastId) ?? null);
   if (hasLocalItem(episode, channelIdText, context.catalog)) {
@@ -386,7 +379,10 @@ function episodeOutcome(
       return 'waiting';
     }
   }
-  if (blankToNull(episode.guid) === null && blankToNull(episode.mediaUrl) === null) {
+  if (
+    toNonEmptyTrimmedString(episode.guid) === null &&
+    toNonEmptyTrimmedString(episode.mediaUrl) === null
+  ) {
     return 'gone';
   }
   return 'archive';
@@ -424,8 +420,8 @@ function playbackRowKind(outcome: EpisodeOutcome): CountKind {
 }
 
 function classifyPlayback(row: V4PlaybackKey, context: ClassifyContext): CountKind {
-  const episodeId = blankToNull(row.episodeId);
-  const mediaRefId = blankToNull(row.mediaRefId);
+  const episodeId = toNonEmptyTrimmedString(row.episodeId);
+  const mediaRefId = toNonEmptyTrimmedString(row.mediaRefId);
   if (mediaRefId !== null) {
     const mediaRef = context.mediaRefs.get(mediaRefId);
     if (mediaRef === undefined || mediaRef.official) {
@@ -443,7 +439,7 @@ function classifyPlayback(row: V4PlaybackKey, context: ClassifyContext): CountKi
 
 /** The v4 id a playback row is recorded under: its clip when it has one, else its episode. */
 export function playbackLegacyId(row: V4PlaybackKey): string | null {
-  return blankToNull(row.mediaRefId) ?? blankToNull(row.episodeId);
+  return toNonEmptyTrimmedString(row.mediaRefId) ?? toNonEmptyTrimmedString(row.episodeId);
 }
 
 /**
@@ -494,7 +490,7 @@ function playbackClipWritten(
 
 function tallyPlayback(count: LibraryCount, row: V4PlaybackKey, context: ClassifyContext): void {
   const kind = classifyPlayback(row, context);
-  const mediaRefId = blankToNull(row.mediaRefId);
+  const mediaRefId = toNonEmptyTrimmedString(row.mediaRefId);
   const mediaRef = mediaRefId === null ? undefined : context.mediaRefs.get(mediaRefId);
   const pointer = clipPointerOutcome(
     mediaRefId,
@@ -559,7 +555,7 @@ function classifyIdList(
   recordsPending: boolean
 ): void {
   for (const id of ids) {
-    const text = blankToNull(id);
+    const text = toNonEmptyTrimmedString(id);
     if (text === null) {
       tally(count, 'dropped');
       continue;
@@ -614,7 +610,7 @@ export function classifyLibraryCopy(
   };
 
   for (const podcastId of snapshot.podcastIds) {
-    const text = blankToNull(podcastId);
+    const text = toNonEmptyTrimmedString(podcastId);
     if (text === null) {
       tally(report.subscriptions, 'dropped');
       continue;
@@ -632,7 +628,7 @@ export function classifyLibraryCopy(
   }
 
   for (const url of snapshot.addByRssUrls) {
-    const text = blankToNull(url);
+    const text = toNonEmptyTrimmedString(url);
     if (text === null || addByRssFeedUrlForCopy(url) === null) {
       tally(report.addByRss, 'dropped');
       continue;
@@ -647,7 +643,7 @@ export function classifyLibraryCopy(
     tally(report.playlists, 'resolved');
     const memberIds = new Set<string>();
     for (const episodeId of playlist.episodeIds) {
-      const text = blankToNull(episodeId);
+      const text = toNonEmptyTrimmedString(episodeId);
       if (text === null) {
         tally(report.playlistMembers, 'dropped');
         continue;
@@ -657,7 +653,7 @@ export function classifyLibraryCopy(
       tally(report.playlistMembers, kind, keptRowRecordsPending(kind));
     }
     for (const mediaRefId of playlist.mediaRefIds) {
-      const text = blankToNull(mediaRefId);
+      const text = toNonEmptyTrimmedString(mediaRefId);
       if (text === null) {
         tally(report.playlistMembers, 'dropped');
         continue;
@@ -669,7 +665,7 @@ export function classifyLibraryCopy(
       tally(report.playlistMembers, kind, kind === 'unresolved');
     }
     for (const orderId of playlist.orderIds) {
-      const text = blankToNull(orderId);
+      const text = toNonEmptyTrimmedString(orderId);
       if (text === null || !memberIds.has(text)) {
         report.playlistOrderDropped += 1;
       }
@@ -990,7 +986,7 @@ export function mergedFollowKeys(input: {
     keys.push(`channel:${channelId}`);
   }
   for (const playlistId of input.playlistFollowIds) {
-    const id = blankToNull(playlistId);
+    const id = toNonEmptyTrimmedString(playlistId);
     if (id !== null) {
       keys.push(`playlist:${id}`);
     }
@@ -1136,7 +1132,7 @@ export function orderedMembers(
   const ordered: Array<{ kind: 'episode' | 'clip'; id: string }> = [];
   const seen = new Set<string>();
   const push = (kind: 'episode' | 'clip', id: string): void => {
-    if (blankToNull(id) === null || seen.has(id)) {
+    if (toNonEmptyTrimmedString(id) === null || seen.has(id)) {
       return;
     }
     seen.add(id);

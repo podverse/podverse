@@ -1,14 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-import type { MiscTranslations } from '@podverse/ui';
-import {
-  DEFAULT_GLOBAL_ERROR_FALLBACK_ERRORS,
-  DEFAULT_GLOBAL_ERROR_FALLBACK_MISC,
-  GlobalErrorBoundaryShell,
-  loadGlobalErrorTranslations,
-} from '@podverse/ui';
+import { GlobalErrorBoundaryShell, useGlobalErrorTranslations } from '@podverse/ui';
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
@@ -16,31 +8,10 @@ type GlobalErrorProps = {
 };
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
-  const [translations, setTranslations] = useState<{
-    errors: Record<string, string>;
-    misc: MiscTranslations;
-  }>({
-    errors: DEFAULT_GLOBAL_ERROR_FALLBACK_ERRORS,
-    misc: DEFAULT_GLOBAL_ERROR_FALLBACK_MISC,
-  });
-
-  useEffect(() => {
-    loadGlobalErrorTranslations({
-      loadMessages: (locale) => import(`../../i18n/compiled/${locale}.json`),
-      loadFallback: () => import('../../i18n/compiled/en-US.json'),
-      fallbackErrors: DEFAULT_GLOBAL_ERROR_FALLBACK_ERRORS,
-      fallbackMisc: DEFAULT_GLOBAL_ERROR_FALLBACK_MISC,
-    }).then(setTranslations);
-  }, []);
-
-  const tErrors = (key: string): string => {
-    return translations.errors[key] ?? key;
-  };
-
-  const tMisc = (key: string): string => {
-    const value = translations.misc[key];
-    return typeof value === 'string' ? value : key;
-  };
+  const { tErrors, tMisc } = useGlobalErrorTranslations(
+    (locale) => import(`../../i18n/compiled/${locale}.json`),
+    () => import('../../i18n/compiled/en-US.json')
+  );
 
   return (
     <GlobalErrorBoundaryShell

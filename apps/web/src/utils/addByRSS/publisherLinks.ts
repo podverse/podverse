@@ -1,8 +1,8 @@
 import type { AddByRSSPublisherListedFeed } from '@podverse/helpers';
-import { isAlbumMediumId, parseMediumId } from '@podverse/helpers';
+import { isAlbumMediumId, normalizeAddByRSSGuid, parseMediumId } from '@podverse/helpers';
 
 import type { ArtistLineLink } from '../../lib/artistPublishers';
-import { normalizeAddByRSSGuid, toAddByRSSComparableFeedUrl } from './listedFeeds';
+import { toAddByRSSComparableFeedUrl } from './listedFeeds';
 import type {
   AddByRSSAlbumSource,
   AddByRSSFeedRecord,

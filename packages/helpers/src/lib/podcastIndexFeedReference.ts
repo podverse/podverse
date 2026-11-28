@@ -4,6 +4,8 @@
  * podroll / tracks).
  */
 
+import { toNonEmptyTrimmedString } from './guards.js';
+
 export type PodcastIndexFeedImageFields = {
   artwork?: string | null;
   image?: string | null;
@@ -26,14 +28,6 @@ export type UnparsedPodcastIndexFeedTarget = {
   title: string;
 };
 
-function nonEmptyTrimmed(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
 /** First non-empty of `image`, then `artwork`, otherwise null. */
 export function podcastIndexFeedListImageUrl(
   feed: PodcastIndexFeedImageFields | null | undefined
@@ -41,7 +35,7 @@ export function podcastIndexFeedListImageUrl(
   if (feed === null || feed === undefined) {
     return null;
   }
-  return nonEmptyTrimmed(feed.image) ?? nonEmptyTrimmed(feed.artwork);
+  return toNonEmptyTrimmedString(feed.image) ?? toNonEmptyTrimmedString(feed.artwork);
 }
 
 /**
@@ -60,11 +54,11 @@ export function unparsedPodcastIndexFeedTarget(
   }
 
   return {
-    author: nonEmptyTrimmed(feed.author) ?? '',
-    description: nonEmptyTrimmed(feed.description) ?? '',
-    feedUrl: nonEmptyTrimmed(feed.url) ?? '',
+    author: toNonEmptyTrimmedString(feed.author) ?? '',
+    description: toNonEmptyTrimmedString(feed.description) ?? '',
+    feedUrl: toNonEmptyTrimmedString(feed.url) ?? '',
     imageUrl: podcastIndexFeedListImageUrl(feed),
     podcastIndexId: String(id),
-    title: nonEmptyTrimmed(feed.title) ?? '',
+    title: toNonEmptyTrimmedString(feed.title) ?? '',
   };
 }

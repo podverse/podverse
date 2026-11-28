@@ -11,7 +11,13 @@ import { existsSync } from 'fs';
 import { resolve } from 'path';
 
 import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
-import { validateOptional, validateRequired } from '@podverse/helpers-config';
+import {
+  buildValidationSummary,
+  validateOptional,
+  validateOptionalExactTrueFalse,
+  validatePrometheusOtelEnv,
+  validateRequired,
+} from '@podverse/helpers-config';
 import { buildObservabilityValidationResults } from '@podverse/observability/config';
 
 // Load .env file based on NODE_ENV
@@ -66,7 +72,7 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   results.push(validateRequired('RUNTIME_CONFIG_URL', 'Runtime Config Sidecar'));
 
   // Optional proxy override for local dev
-  results.push(validateOptionalBoolean('ALLOW_LOCALHOST_PROXY', 'Proxy Configuration'));
+  results.push(validateOptionalExactTrueFalse('ALLOW_LOCALHOST_PROXY', 'Proxy Configuration'));
 
   // Winston-style level (same as apps/api); when `debug`, /api/proxy may log failure diagnostics
   results.push(validateOptional('LOG_LEVEL', 'General', 'Blank'));
@@ -74,102 +80,9 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   results.push(...buildObservabilityValidationResults(process.env));
 
   // Extensions — from sidecar env catalog (synced to .env.local by local_env_setup)
-  const metricsExtensionEnabled = process.env.PROMETHEUS_ENABLED === 'true';
-  if (metricsExtensionEnabled) {
-    results.push(validateRequired('OTEL_EXPORTER_OTLP_ENDPOINT', 'Extensions / OpenTelemetry'));
-    results.push(validateRequired('OTEL_SERVICE_NAME', 'Extensions / OpenTelemetry'));
-    results.push(
-      validateOptional('OTEL_RESOURCE_ATTRIBUTES', 'Extensions / OpenTelemetry', 'Skipped')
-    );
-  } else {
-    results.push(
-      validateOptional(
-        'OTEL_EXPORTER_OTLP_ENDPOINT',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        'OTEL_SERVICE_NAME',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        'OTEL_RESOURCE_ATTRIBUTES',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-  }
-  results.push(
-    validateOptional(
-      'PROMETHEUS_ENABLED',
-      'Extensions / Prometheus',
-      'Blank/false: disabled; true: enable sidecar — set OTEL_* when true'
-    )
-  );
+  results.push(...validatePrometheusOtelEnv(process.env));
 
-  // Calculate summary
-  const total = results.length;
-  const passed = results.filter((r) => r.isValid && r.isSet).length;
-  const failed = results.filter((r) => !r.isValid).length;
-  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
-  // Count as skipped all optional variables that are not set (regardless of message)
-  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
-  // Count defaults used (passed validations with "Use Default" or "Blank" messages)
-  const defaultsUsed = results.filter(
-    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
-  ).length;
-
-  return {
-    total,
-    passed,
-    failed,
-    requiredMissing,
-    skipped,
-    defaultsUsed,
-    results,
-  };
-};
-
-/**
- * Validates an optional boolean env var (must be "true" or "false" if set).
- */
-const validateOptionalBoolean = (name: string, category: string): ValidationResult => {
-  const value = process.env[name] ?? '';
-  if (value === '') {
-    return {
-      name,
-      isSet: false,
-      isValid: true,
-      isRequired: false,
-      message: 'Blank',
-      category,
-    };
-  }
-
-  if (value !== 'true' && value !== 'false') {
-    return {
-      name,
-      isSet: true,
-      isValid: false,
-      isRequired: false,
-      message: `Invalid value: "${value}" - must be "true" or "false"`,
-      category,
-    };
-  }
-
-  return {
-    name,
-    isSet: true,
-    isValid: true,
-    isRequired: false,
-    message: 'Set',
-    category,
-  };
+  return buildValidationSummary(results);
 };
 
 /**

@@ -1,5 +1,5 @@
 import type { FeedParseFailureReason } from '@podverse/helpers';
-import { FEED_PARSE_FAILURE_REASONS } from '@podverse/helpers';
+import { FEED_PARSE_FAILURE_REASONS, toNonEmptyTrimmedString } from '@podverse/helpers';
 import { isValidNanoIdV2IdText } from '@podverse/orm';
 
 import type { LocalCatalog, V4PodcastKey } from '../v4Library/copyAccountLibraryLib.js';
@@ -62,14 +62,6 @@ export type StageSettledParseCounts = {
 
 type UnseededBucket = 'nonPublic' | 'spam' | 'takedown' | 'noPodcastIndexId';
 
-function blankToNull(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 function compareText(left: string, right: string): number {
   if (left < right) {
     return -1;
@@ -88,7 +80,7 @@ function unseededBucket(podcast: V4PodcastKey): UnseededBucket {
   if (!podcast.isPublic) {
     return 'nonPublic';
   }
-  const flagStatus = blankToNull(podcast.flagStatus);
+  const flagStatus = toNonEmptyTrimmedString(podcast.flagStatus);
   if (flagStatus === 'spam') {
     return 'spam';
   }
@@ -158,11 +150,11 @@ export function classifyStageCatalog(
         id: show.id,
         channelIdText,
         podcastIndexId,
-        authorityUrl: blankToNull(podcast.authorityUrl),
+        authorityUrl: toNonEmptyTrimmedString(podcast.authorityUrl),
       });
       continue;
     }
-    const authorityUrl = blankToNull(podcast.authorityUrl);
+    const authorityUrl = toNonEmptyTrimmedString(podcast.authorityUrl);
     if (authorityUrl === null) {
       result.skippedNoAuthorityUrl += 1;
       continue;

@@ -32,7 +32,7 @@ import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
 import { podcastIndexFeedId } from '@workers/lib/podcastIndex/podcastIndexFeedId.js';
 
-import { MediumEnum, SharableStatusEnum } from '@podverse/helpers';
+import { MediumEnum, SharableStatusEnum, toNonEmptyTrimmedString } from '@podverse/helpers';
 import type { Channel, ChannelImage, Item, ItemImage } from '@podverse/orm';
 import {
   AccountFollowingChannelService,
@@ -529,11 +529,7 @@ function readPodcastIndexTitle(response: unknown): string | null {
     return null;
   }
   const title: unknown = Reflect.get(feed, 'title');
-  if (typeof title !== 'string') {
-    return null;
-  }
-  const trimmed = title.trim();
-  return trimmed === '' ? null : trimmed;
+  return toNonEmptyTrimmedString(title);
 }
 
 async function differentEpisodeTarget(

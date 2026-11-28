@@ -2,12 +2,10 @@
  * Generic parsing and normalization primitives (isomorphic, no env coupling).
  */
 
+import { toNonEmptyTrimmedString } from './guards.js';
+
 export function parseNonEmptyString(value: unknown): string | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
+  return toNonEmptyTrimmedString(value);
 }
 
 export function parseFiniteNumber(value: unknown): number | null {

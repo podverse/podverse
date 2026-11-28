@@ -2,6 +2,7 @@ import { config } from '@management-api/config/index.js';
 import { ensureAuthenticated } from '@management-api/lib/auth/index.js';
 import { requireSuperuser } from '@management-api/lib/authz/requireSuperuser.js';
 import { endUserAccountSessions } from '@management-api/lib/endUserAccountSessions.js';
+import { parseIdParam } from '@management-api/lib/params.js';
 import { AppDbDataSourceRead, AppDbDataSourceReadWrite } from '@management-api/orm/db/appDb.js';
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
@@ -76,12 +77,6 @@ const billingMembershipExtensionService = new BillingMembershipExtensionService(
 
 const DEFAULT_PAGE_LIMIT = 25;
 const MAX_PAGE_LIMIT = 100;
-
-function parseIdParam(raw: string | string[] | undefined): number | null {
-  if (!raw || Array.isArray(raw)) return null;
-  const n = parseInt(raw, 10);
-  return isNaN(n) ? null : n;
-}
 
 function getSetPasswordTtlMs(): number {
   return config.setUserPasswordExpiration * 1000;

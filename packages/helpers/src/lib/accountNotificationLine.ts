@@ -1,19 +1,8 @@
 import type { NotificationLinkMessageType } from './appRoutes.js';
+import { NOTIFICATION_LINK_MESSAGE_TYPES } from './appRoutes.js';
+import { toNonEmptyTrimmedString } from './guards.js';
 import type { NotificationCategoryValues } from './notificationCategory.js';
 import { NotificationCategoryEnum } from './notificationCategory.js';
-
-const NOTIFICATION_LINK_MESSAGE_TYPES = [
-  'new',
-  'new-episode',
-  'new-podcast',
-  'new-video',
-  'new-video-channel',
-  'new-track',
-  'new-album',
-  'podcast-index-feed',
-  'livestream-started',
-  'livestream-scheduled',
-] as const satisfies readonly NotificationLinkMessageType[];
 
 const LEGACY_LIVESTREAM_TITLE_PREFIXES = ['Live Scheduled: ', 'Live: '] as const;
 
@@ -46,20 +35,7 @@ function readString(record: Record<string, unknown> | null, key: string): string
   if (record === null) {
     return null;
   }
-  const value = record[key];
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
-function nonEmpty(value: string | null): string | null {
-  if (value === null) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
+  return toNonEmptyTrimmedString(record[key]);
 }
 
 function readMessageType(
@@ -143,7 +119,7 @@ function withLabel(label: string, detail: string | null): string {
 
 function systemDetail(title: string, body: string | null): string | null {
   const titleText = title.trim();
-  const bodyText = nonEmpty(body) ?? '';
+  const bodyText = toNonEmptyTrimmedString(body) ?? '';
   if (titleText !== '' && bodyText !== '' && bodyText !== titleText) {
     return `${titleText}${NAME_SEPARATOR}${bodyText}`;
   }
@@ -168,13 +144,14 @@ export function formatAccountNotificationLine(
 ): string {
   const payload = notification.payload;
   const messageType = readMessageType(payload);
-  const channel = readString(payload, 'channelTitle') ?? nonEmpty(notification.body);
-  const storedItem = readString(payload, 'itemTitle') ?? nonEmpty(notification.title);
+  const channel = readString(payload, 'channelTitle') ?? toNonEmptyTrimmedString(notification.body);
+  const storedItem =
+    readString(payload, 'itemTitle') ?? toNonEmptyTrimmedString(notification.title);
   const item =
     storedItem === null
       ? null
       : isLivestreamLine(notification.category, messageType)
-        ? nonEmpty(stripLegacyLivestreamPrefix(storedItem))
+        ? toNonEmptyTrimmedString(stripLegacyLivestreamPrefix(storedItem))
         : storedItem;
 
   if (messageType !== null && isPublisherChannelNotice(messageType)) {

@@ -1,4 +1,5 @@
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
+import { readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 import type { EntityManager } from 'typeorm';
 
 import { STATS_POPULARITY_RANGE_LOOKBACK_DAYS } from '@podverse/helpers';
@@ -82,22 +83,6 @@ window_totals AS (
     FROM window_listeners
    GROUP BY entity_id
 )`;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
 }
 
 /** TypeORM answers INSERT with its row list only, so each upsert selects its own count. */
@@ -262,14 +247,18 @@ async function refreshEntityType(
     const rowsWritten = rowsWrittenFrom(
       await manager.query(fullUpsertSql(tables), [today, day, week, month])
     );
-    const rowsZeroed = statementRowCount(await manager.query(fullZeroSql(tables), [today, month]));
+    const rowsZeroed = readTypeOrmStatementRowCount(
+      await manager.query(fullZeroSql(tables), [today, month])
+    );
     return { entityType, rowsWritten, rowsZeroed };
   }
 
   const rowsWritten = rowsWrittenFrom(
     await manager.query(recentUpsertSql(tables), [today, day, week, month, ALL_TIME_RECHECK_DAYS])
   );
-  const rowsZeroed = statementRowCount(await manager.query(recentZeroSql(tables), [today, month]));
+  const rowsZeroed = readTypeOrmStatementRowCount(
+    await manager.query(recentZeroSql(tables), [today, month])
+  );
   return { entityType, rowsWritten, rowsZeroed };
 }
 

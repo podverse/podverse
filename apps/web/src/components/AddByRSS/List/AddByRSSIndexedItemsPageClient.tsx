@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AddByRSSParseStatus } from '@podverse/helpers';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { AddByRSSTrackNodes } from '../../../components/AddByRSS/Artist/Album/Track/AddByRSSTrackNodes';
 import { AddByRSSEpisodesListNodes } from '../../../components/AddByRSS/Podcast/Episode/AddByRSSEpisodesListNodes';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
@@ -14,6 +15,7 @@ import type { MediaListChipsConfig } from '../../../components/MediaListChips/Me
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { Pagination } from '../../../components/Pagination/Pagination';
 import { dismissToast, showToast, showToastLoading } from '../../../components/Toast/Toast';
+import type { ViewSelectedOption } from '../../../components/ViewSelector/ViewSelector';
 import { useAccount } from '../../../contexts/Account';
 import type { AddByRSSListSortOrder } from '../../../contexts/AddByRSSListContext';
 import { useLocalSettings } from '../../../contexts/LocalSettings';
@@ -36,18 +38,29 @@ import type {
   AddByRSSParsedFeed,
 } from '../../../utils/addByRSS/types';
 import { AddByRSSListHeader, AddByRSSListToolbar } from './AddByRSSListHeader';
+import { indexedItemsPageTotalPages } from './indexedItemsPage';
 
 import styles from '../../../styles/components/Common/List/Podcasts/Episodes/ListEpisodes.module.scss';
 
 const toSortOption = (value: string | null): AddByRSSListSortOrder =>
   value === 'oldest' ? 'oldest' : 'recent';
 
-type AddByRSSEpisodesPageClientProps = {
+type AddByRSSIndexedItemsPageClientProps = {
   chipsConfig: MediaListChipsConfig;
+  mediumFilter: 'podcast' | 'music';
+  emptyMessageKey: 'episodes' | 'tracks';
+  renderItems: (params: {
+    items: AddByRSSItemIndexItem[];
+    viewSelected: ViewSelectedOption;
+    sort: AddByRSSListSortOrder;
+  }) => React.ReactNode;
 };
 
-export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProps> = ({
+const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientProps> = ({
   chipsConfig,
+  mediumFilter,
+  emptyMessageKey,
+  renderItems,
 }) => {
   const tFeatures = useTranslations('features');
   const tMedia = useTranslations('media');
@@ -77,6 +90,11 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
   const [isLoading, setIsLoading] = useState(true);
   const [isIndexBuilding, setIsIndexBuilding] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  const emptyMessage =
+    emptyMessageKey === 'episodes'
+      ? tMedia('podcast.no_episodes_found')
+      : tMedia('music.no_tracks_found');
 
   const startDelayedLoadingToast = () => {
     let toastId: string | Promise<string> | null = null;
@@ -126,18 +144,18 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
         sort,
         page,
         pageSize: ADD_BY_RSS_ITEMS_PAGE_SIZE,
-        mediumFilter: 'podcast',
+        mediumFilter,
       });
 
       if (cancelled) {
         return;
       }
 
-      if (indexResult.totalCount > 0) {
-        const pageCount = Math.max(
-          1,
-          Math.ceil(indexResult.totalCount / ADD_BY_RSS_ITEMS_PAGE_SIZE)
-        );
+      const pageCount = indexedItemsPageTotalPages(
+        indexResult.totalCount,
+        ADD_BY_RSS_ITEMS_PAGE_SIZE
+      );
+      if (pageCount !== null) {
         setTotalPages(pageCount);
         setItems(indexResult.items);
         setIsLoading(false);
@@ -157,7 +175,7 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
           feeds,
           sort,
           pageSize: ADD_BY_RSS_ITEMS_PAGE_SIZE,
-          mediumFilter: 'podcast',
+          mediumFilter,
         });
         setItems(fastItems);
       } else {
@@ -176,16 +194,16 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
             sort,
             page,
             pageSize: ADD_BY_RSS_ITEMS_PAGE_SIZE,
-            mediumFilter: 'podcast',
+            mediumFilter,
           });
           if (cancelled) {
             return;
           }
-          if (updated.totalCount > 0) {
-            const pageCount = Math.max(
-              1,
-              Math.ceil(updated.totalCount / ADD_BY_RSS_ITEMS_PAGE_SIZE)
-            );
+          const pageCount = indexedItemsPageTotalPages(
+            updated.totalCount,
+            ADD_BY_RSS_ITEMS_PAGE_SIZE
+          );
+          if (pageCount !== null) {
             setTotalPages(pageCount);
             setItems(updated.items);
             if (page > pageCount) {
@@ -202,7 +220,7 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
     return () => {
       cancelled = true;
     };
-  }, [page, sort, isIndexBuilding, loggedInAccount]);
+  }, [page, sort, isIndexBuilding, loggedInAccount, mediumFilter]);
 
   const handleParseStatus = useCallback(
     async (
@@ -256,10 +274,10 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
         sort,
         page,
         pageSize: ADD_BY_RSS_ITEMS_PAGE_SIZE,
-        mediumFilter: 'podcast',
+        mediumFilter,
       });
-      if (updated.totalCount > 0) {
-        const pageCount = Math.max(1, Math.ceil(updated.totalCount / ADD_BY_RSS_ITEMS_PAGE_SIZE));
+      const pageCount = indexedItemsPageTotalPages(updated.totalCount, ADD_BY_RSS_ITEMS_PAGE_SIZE);
+      if (pageCount !== null) {
         setTotalPages(pageCount);
         setItems(updated.items);
       }
@@ -284,7 +302,16 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
       stopLoadingToast();
       setIsUpdating(false);
     }
-  }, [handleParseStatus, loggedInAccount, page, setModalAuthLogin, sort, tFeatures, tMisc]);
+  }, [
+    handleParseStatus,
+    loggedInAccount,
+    mediumFilter,
+    page,
+    setModalAuthLogin,
+    sort,
+    tFeatures,
+    tMisc,
+  ]);
 
   return (
     <>
@@ -308,22 +335,12 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
                 }}
                 paginationControlsClassName={styles.paginationControls}
               >
-                {items.length > 0 ? (
-                  <AddByRSSEpisodesListNodes
-                    items={items}
-                    viewSelected={viewSelected}
-                    sortOrder={sort}
-                  />
-                ) : null}
+                {items.length > 0 ? renderItems({ items, viewSelected, sort }) : null}
               </Pagination>
             ) : items.length > 0 ? (
-              <AddByRSSEpisodesListNodes
-                items={items}
-                viewSelected={viewSelected}
-                sortOrder={sort}
-              />
+              renderItems({ items, viewSelected, sort })
             ) : isLoading || !loggedInAccount ? null : (
-              <NoResults message={tMedia('podcast.no_episodes_found')} />
+              <NoResults message={emptyMessage} />
             )}
             <WebLoadingSpinnerOverlay isLoading={isLoading} />
           </MainColumnStack>
@@ -332,3 +349,29 @@ export const AddByRSSEpisodesPageClient: React.FC<AddByRSSEpisodesPageClientProp
     </>
   );
 };
+
+export const AddByRSSEpisodesPageClient: React.FC<{
+  chipsConfig: MediaListChipsConfig;
+}> = ({ chipsConfig }) => (
+  <AddByRSSIndexedItemsPageClient
+    chipsConfig={chipsConfig}
+    mediumFilter="podcast"
+    emptyMessageKey="episodes"
+    renderItems={({ items, viewSelected, sort }) => (
+      <AddByRSSEpisodesListNodes items={items} viewSelected={viewSelected} sortOrder={sort} />
+    )}
+  />
+);
+
+export const AddByRSSTracksPageClient: React.FC<{
+  chipsConfig: MediaListChipsConfig;
+}> = ({ chipsConfig }) => (
+  <AddByRSSIndexedItemsPageClient
+    chipsConfig={chipsConfig}
+    mediumFilter="music"
+    emptyMessageKey="tracks"
+    renderItems={({ items, viewSelected, sort }) => (
+      <AddByRSSTrackNodes items={items} viewSelected={viewSelected} sortOrder={sort} />
+    )}
+  />
+);

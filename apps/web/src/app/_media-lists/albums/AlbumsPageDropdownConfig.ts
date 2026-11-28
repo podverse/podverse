@@ -14,7 +14,10 @@ import {
 } from '@podverse/helpers-requests';
 
 import { configuredSort } from '../../../lib/listScreenDefaults';
-import { buildSubscribedListFilterParams } from '../../../utils/dropdownMenuItems';
+import {
+  buildSubscribedListFilterParams,
+  sortOptionsWithAzWhenSubscribed,
+} from '../../../utils/dropdownMenuItems';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 
 export function albumsListViewModeScope(scope: MediaListScope): SortPrefScope {
@@ -30,13 +33,7 @@ export function getAlbumsPageSortOptions({
   type: QueryParamsSubscribedMusicType;
   tFilters: (key: string) => string;
 }): { label: string; value: QueryParamsSubscribedFullSort }[] {
-  const recentAndTop: { label: string; value: QueryParamsSubscribedFullSort }[] = [
-    { label: tFilters('sort.recent'), value: 'recent' },
-    { label: tFilters('sort.top'), value: 'top' },
-  ];
-  return type === 'subscribed'
-    ? [{ label: tFilters('sort.a_z'), value: 'a_z' }, ...recentAndTop]
-    : recentAndTop;
+  return sortOptionsWithAzWhenSubscribed(type, tFilters);
 }
 
 type AlbumsPageDropdownConfigParams = {

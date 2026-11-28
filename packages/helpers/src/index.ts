@@ -57,6 +57,7 @@ export * from './lib/addByRSS/hostRequestSpacing.js';
 export * from './lib/addByRSS/ids.js';
 export * from './lib/addByRSS/parseFailure.js';
 export * from './lib/addByRSS/redirectCredentials.js';
+export * from './lib/addByRSS/guid.js';
 export * from './lib/addByRSS/types.js';
 export * from './lib/bitrate.js';
 export * from './lib/boostAction.js';

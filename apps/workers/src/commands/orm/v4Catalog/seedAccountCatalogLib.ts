@@ -1,3 +1,5 @@
+import { toNonEmptyTrimmedString } from '@podverse/helpers';
+
 import type { LocalCatalog, V4PodcastKey } from '../v4Library/copyAccountLibraryLib.js';
 import {
   isSeedablePodcast,
@@ -60,19 +62,11 @@ function emptyBucket(): CatalogSeedBucket {
   };
 }
 
-function blankToNull(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 function uniqueIds(ids: readonly string[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   for (const id of ids) {
-    const text = blankToNull(id);
+    const text = toNonEmptyTrimmedString(id);
     if (text === null || seen.has(text)) {
       continue;
     }
@@ -88,7 +82,7 @@ function skipReason(podcast: V4PodcastKey): ShowPlace {
   if (!podcast.isPublic) {
     return 'nonPublic';
   }
-  const flagStatus = blankToNull(podcast.flagStatus);
+  const flagStatus = toNonEmptyTrimmedString(podcast.flagStatus);
   if (flagStatus === 'spam') {
     return 'spam';
   }
@@ -145,7 +139,7 @@ export function classifyAccountCatalogSeed(
     ...sources.queue,
     ...sources.nowPlaying,
   ].filter((id) => {
-    const text = blankToNull(id);
+    const text = toNonEmptyTrimmedString(id);
     return text !== null && !subscriptionIds.has(text);
   });
 
@@ -200,7 +194,8 @@ export function selectCatalogSeedCreates(
     const podcast = podcastById.get(id);
     const podcastIndexId =
       podcast === undefined ? null : parsePodcastIndexId(podcast.podcastIndexId);
-    const authorityUrl = podcast === undefined ? null : blankToNull(podcast.authorityUrl);
+    const authorityUrl =
+      podcast === undefined ? null : toNonEmptyTrimmedString(podcast.authorityUrl);
     if (podcastIndexId === null || authorityUrl === null) {
       skippedNoAuthorityUrl += 1;
       continue;

@@ -1,6 +1,7 @@
+import { normalizeAddByRSSGuid } from '@podverse/helpers';
 import type { AddByRSSBundleRemoteRef } from '@podverse/parser-mapping';
 
-import { normalizeAddByRSSGuid, toAddByRSSComparableFeedUrl } from './listedFeeds';
+import { toAddByRSSComparableFeedUrl } from './listedFeeds';
 import { getAddByRSSFeedGuid } from './publisherLinks';
 import { buildAddByRSSRemoteFeedPath } from './remoteFeedPath';
 import type { AddByRSSFeedRecord } from './types';

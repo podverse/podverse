@@ -1,7 +1,8 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { requireUtcProcess } from '@workers/lib/v4/requireUtcProcess.js';
 
-import { assertLocalDatabase, hasOption } from '../v4Library/copyAccountLibrary.js';
+import { assertLocalDatabase } from '../v4Library/copyAccountLibrary.js';
 import { parseRehearsalArgs } from './runFullRehearsalLib.js';
 import { runParsedRehearsal } from './runFullRehearsalLoop.js';
 

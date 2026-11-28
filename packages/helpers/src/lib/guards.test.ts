@@ -7,6 +7,7 @@ import {
   isPlainObject,
   toNonEmptyTrimmedString,
 } from './guards.js';
+import { parseNonEmptyString } from './primitives.js';
 
 describe('guards', () => {
   it('distinguishes object-like and plain-object values', () => {
@@ -20,6 +21,12 @@ describe('guards', () => {
   it('normalizes non-empty strings and string properties', () => {
     expect(toNonEmptyTrimmedString(' value ')).toBe('value');
     expect(toNonEmptyTrimmedString('   ')).toBeNull();
+    expect(parseNonEmptyString(' value ')).toBe('value');
+    expect(parseNonEmptyString('   ')).toBeNull();
+    expect(parseNonEmptyString('')).toBeNull();
+    expect(parseNonEmptyString(null)).toBeNull();
+    expect(parseNonEmptyString(undefined)).toBeNull();
+    expect(parseNonEmptyString(1)).toBeNull();
     expect(getNonEmptyTrimmedStringProperty({ message: ' Problem ' }, 'message')).toBe('Problem');
     expect(getNonEmptyTrimmedStringProperty(null, 'message')).toBeNull();
   });

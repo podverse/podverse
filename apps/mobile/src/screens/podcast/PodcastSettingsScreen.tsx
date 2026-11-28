@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { DTOChannel } from '@podverse/helpers';
-import { buildFeedParseStatusLines, formatDateTimeAbbrev } from '@podverse/helpers';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
+import { useFeedParseStatusLines } from '../../components/channel';
 import { Button } from '../../components/primitives/Button';
 import { Card } from '../../components/primitives/Card';
 import { ListRow } from '../../components/primitives/ListRow';
@@ -14,7 +14,6 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
 import { syncAutoDownloadRegistrationNow } from '../../downloads/autoDownloadRegistrationSync';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
-import { resolveSupportedLocale } from '../../i18n/locale';
 import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationTypeRows';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
@@ -40,7 +39,7 @@ type PodcastSettingsScreenProps = {
  */
 export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
   const { podcastId } = route.params;
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { handleGateError, openGate } = useMembershipGate();
   const { evaluateFeature } = useAccessTier();
@@ -52,7 +51,6 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
   const [allowCellular, setAllowCellular] = useState(false);
   const [autoDownloadSaving, setAutoDownloadSaving] = useState(false);
 
-  const locale = resolveSupportedLocale(i18n.language);
   const isSignedIn = status === 'authenticated';
 
   const notifications = useChannelNotifications({
@@ -104,25 +102,15 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
   }, [podcastId]);
 
   const feed = channel?.feed ?? null;
-
-  const feedStatusLines = useMemo(() => {
-    const feedLog = feed?.feed_log;
-    if (feedLog === undefined) {
-      return [];
-    }
-    return buildFeedParseStatusLines(
-      {
-        lastFinishedParseTime: feedLog.last_finished_parse_time,
-        lastFailedParseTime: feedLog.last_failed_parse_time,
-      },
-      (iso) => formatDateTimeAbbrev(iso, locale),
-      {
-        lastFailedParse: (date) => t('settings.feed.last_failed_parse', { date }),
-        lastParsed: (date) => t('settings.feed.last_parsed', { date }),
-        neverFullyParsed: t('settings.feed.never_fully_parsed'),
-      }
-    ).lines;
-  }, [feed?.feed_log, locale, t]);
+  const feedLog = feed?.feed_log;
+  const feedStatusLines = useFeedParseStatusLines(
+    feedLog === undefined
+      ? null
+      : {
+          lastFailedParseTime: feedLog.last_failed_parse_time,
+          lastFinishedParseTime: feedLog.last_finished_parse_time,
+        }
+  );
 
   const handleCheckFeedForUpdates = useCallback(async () => {
     if (isCheckingFeed) {

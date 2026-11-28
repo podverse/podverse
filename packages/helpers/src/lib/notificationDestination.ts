@@ -16,8 +16,10 @@ import {
   buildTrackPath,
   buildVideoPath,
   MOBILE_HOME_TAB_PATH,
+  NOTIFICATION_LINK_MESSAGE_TYPES,
   podcastIndexIdFromFeedPath,
 } from './appRoutes.js';
+import { toNonEmptyTrimmedString } from './guards.js';
 import { MediumEnum } from './medium.js';
 
 export type NotificationDestinationKind =
@@ -39,19 +41,6 @@ export type NotificationDestination = {
   itemIdText: string | null;
 };
 
-const NOTIFICATION_LINK_MESSAGE_TYPES: readonly NotificationLinkMessageType[] = [
-  'new',
-  'new-episode',
-  'new-podcast',
-  'new-video',
-  'new-video-channel',
-  'new-track',
-  'new-album',
-  'podcast-index-feed',
-  'livestream-started',
-  'livestream-scheduled',
-];
-
 const RESOURCE_TYPE_DESTINATIONS = {
   album: { kind: 'album', mobileRoute: APP_ROUTES.ALBUM, webRoute: APP_ROUTES.ALBUM },
   artist: { kind: 'channel', mobileRoute: APP_ROUTES.ARTIST, webRoute: APP_ROUTES.ARTIST },
@@ -71,14 +60,6 @@ const isResourceTypeKey = (value: string): value is ResourceTypeKey => {
   return Object.prototype.hasOwnProperty.call(RESOURCE_TYPE_DESTINATIONS, value);
 };
 
-const asNonEmptyString = (value: unknown): string | null => {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-};
-
 const asMediumId = (value: unknown): number | null => {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;
@@ -95,7 +76,12 @@ const asMediumId = (value: unknown): number | null => {
 export const isNotificationLinkMessageType = (
   value: string
 ): value is NotificationLinkMessageType => {
-  return (NOTIFICATION_LINK_MESSAGE_TYPES as readonly string[]).includes(value);
+  for (const messageType of NOTIFICATION_LINK_MESSAGE_TYPES) {
+    if (value === messageType) {
+      return true;
+    }
+  }
+  return false;
 };
 
 const HOME_DESTINATION: NotificationDestination = {
@@ -132,11 +118,11 @@ export const resolveNotificationDestination = (params: {
   linkPath?: string | null;
   podcastIndexId?: string | null;
 }): NotificationDestination => {
-  const messageType = asNonEmptyString(params.messageType);
-  const itemIdText = asNonEmptyString(params.itemIdText);
-  const channelIdText = asNonEmptyString(params.channelIdText);
-  const linkPath = asNonEmptyString(params.linkPath);
-  const podcastIndexId = asNonEmptyString(params.podcastIndexId);
+  const messageType = toNonEmptyTrimmedString(params.messageType);
+  const itemIdText = toNonEmptyTrimmedString(params.itemIdText);
+  const channelIdText = toNonEmptyTrimmedString(params.channelIdText);
+  const linkPath = toNonEmptyTrimmedString(params.linkPath);
+  const podcastIndexId = toNonEmptyTrimmedString(params.podcastIndexId);
   const mediumId = params.mediumId ?? MediumEnum.Podcast;
 
   const podcastIndexFeedId =
@@ -313,19 +299,22 @@ export const resolveNotificationDestinationFromPayload = (
     return HOME_DESTINATION;
   }
 
-  const messageType = asNonEmptyString(data.type) ?? asNonEmptyString(data.messageType);
+  const messageType =
+    toNonEmptyTrimmedString(data.type) ?? toNonEmptyTrimmedString(data.messageType);
   const itemIdText =
-    asNonEmptyString(data.itemIdText) ??
-    asNonEmptyString(data.id_text) ??
-    asNonEmptyString(data.item_id_text);
+    toNonEmptyTrimmedString(data.itemIdText) ??
+    toNonEmptyTrimmedString(data.id_text) ??
+    toNonEmptyTrimmedString(data.item_id_text);
   const channelIdText =
-    asNonEmptyString(data.channelIdText) ??
-    asNonEmptyString(data.channel_id_text) ??
-    asNonEmptyString(data.podcastId);
+    toNonEmptyTrimmedString(data.channelIdText) ??
+    toNonEmptyTrimmedString(data.channel_id_text) ??
+    toNonEmptyTrimmedString(data.podcastId);
   const linkPath =
-    asNonEmptyString(data.link_path) ?? asNonEmptyString(data.link) ?? asNonEmptyString(data.url);
+    toNonEmptyTrimmedString(data.link_path) ??
+    toNonEmptyTrimmedString(data.link) ??
+    toNonEmptyTrimmedString(data.url);
   const podcastIndexId =
-    asNonEmptyString(data.podcastIndexId) ?? asNonEmptyString(data.podcast_index_id);
+    toNonEmptyTrimmedString(data.podcastIndexId) ?? toNonEmptyTrimmedString(data.podcast_index_id);
 
   return resolveNotificationDestination({
     channelIdText,

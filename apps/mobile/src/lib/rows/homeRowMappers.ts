@@ -13,7 +13,11 @@ import {
   primaryChannelListArtworkUrl,
   primaryListArtworkUrl,
 } from '@podverse/helpers';
-import { getNonEmptyTrimmedStringProperty, isObjectLike } from '@podverse/helpers/guards';
+import {
+  getNonEmptyTrimmedStringProperty,
+  isObjectLike,
+  toNonEmptyTrimmedString,
+} from '@podverse/helpers/guards';
 import { formatHHMMSS } from '@podverse/helpers/time';
 
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
@@ -148,11 +152,6 @@ export type ClipHomeRowSource = {
   title?: string | null;
 };
 
-const nonEmptyTitle = (value: string | null | undefined): string | null => {
-  const trimmed = value?.trim() ?? '';
-  return trimmed.length > 0 ? trimmed : null;
-};
-
 const clipContextSubtitle = (
   channelTitle: string | null,
   itemTitle: string | null,
@@ -198,8 +197,8 @@ export function clipListTimeRangeLabel(
 }
 
 const snapshotEpisodeAndShow = (source: DTORemovedSource | null | undefined): string | null => {
-  const episode = nonEmptyTitle(source?.item_title);
-  const show = nonEmptyTitle(source?.channel_title);
+  const episode = toNonEmptyTrimmedString(source?.item_title);
+  const show = toNonEmptyTrimmedString(source?.channel_title);
   if (episode !== null && show !== null) {
     return `${episode} • ${show}`;
   }
@@ -211,8 +210,8 @@ export function clipToHomeRow(
   options: ClipHomeRowOptions = {}
 ): HomeFeedRowData {
   const item = clip.item;
-  const channelTitle = nonEmptyTitle(item?.channel?.title);
-  const itemTitle = nonEmptyTitle(item?.title);
+  const channelTitle = toNonEmptyTrimmedString(item?.channel?.title);
+  const itemTitle = toNonEmptyTrimmedString(item?.title);
   const clipStartTime = clipTimeString(clip.start_time);
   const clipEndTime = clipTimeString(clip.end_time);
 
@@ -225,7 +224,7 @@ export function clipToHomeRow(
       playable: false,
       removed: true,
       subtitle: snapshotEpisodeAndShow(clip.removed_source),
-      title: nonEmptyTitle(clip.title) ?? clip.id_text,
+      title: toNonEmptyTrimmedString(clip.title) ?? clip.id_text,
       updatedAt: null,
     };
   }
@@ -241,7 +240,7 @@ export function clipToHomeRow(
       id: clip.id_text,
       imageUrl: null,
       subtitle: null,
-      title: nonEmptyTitle(clip.title) ?? clip.id_text,
+      title: toNonEmptyTrimmedString(clip.title) ?? clip.id_text,
       updatedAt: null,
     };
   }
@@ -256,7 +255,7 @@ export function clipToHomeRow(
     id: clip.id_text,
     imageUrl: getItemPrimaryImageUrl(item),
     subtitle: clipContextSubtitle(channelTitle, itemTitle, options),
-    title: nonEmptyTitle(clip.title) ?? itemTitle ?? clip.id_text,
+    title: toNonEmptyTrimmedString(clip.title) ?? itemTitle ?? clip.id_text,
     updatedAt: item.pub_date ?? null,
   };
 }
@@ -465,8 +464,8 @@ export function playlistResourceToHomeRow(
   if (isRemovedSource(resource)) {
     const snapshot = resource.removed_source;
     const title =
-      nonEmptyTitle(snapshot?.item_title) ??
-      nonEmptyTitle(snapshot?.soundbite_title) ??
+      toNonEmptyTrimmedString(snapshot?.item_title) ??
+      toNonEmptyTrimmedString(snapshot?.soundbite_title) ??
       options?.playlistEntryRemovedLabel ??
       String(resource.id);
     return {
@@ -477,7 +476,7 @@ export function playlistResourceToHomeRow(
       mediaType: 'episodes',
       playable: false,
       removed: true,
-      subtitle: nonEmptyTitle(snapshot?.channel_title),
+      subtitle: toNonEmptyTrimmedString(snapshot?.channel_title),
       title,
       updatedAt: snapshot?.pub_date ?? null,
     };
@@ -567,8 +566,7 @@ export function playlistResourceToHomeRow(
     mediaType,
     subtitle: getNonEmptyTrimmedStringProperty(resourceData, 'channel_title'),
     title,
-    updatedAt:
-      typeof pubDateRaw === 'string' && pubDateRaw.trim().length > 0 ? pubDateRaw.trim() : null,
+    updatedAt: toNonEmptyTrimmedString(pubDateRaw),
   };
 }
 
@@ -740,8 +738,7 @@ const addByRssToHomeRow = (
     queueResourceId: resource.id,
     subtitle: getNonEmptyTrimmedStringProperty(resourceData, 'channel_title'),
     title,
-    updatedAt:
-      typeof pubDateRaw === 'string' && pubDateRaw.trim().length > 0 ? pubDateRaw.trim() : null,
+    updatedAt: toNonEmptyTrimmedString(pubDateRaw),
   };
 };
 

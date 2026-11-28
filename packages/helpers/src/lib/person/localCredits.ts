@@ -1,3 +1,4 @@
+import { toNonEmptyTrimmedString } from '../guards.js';
 import { personNameKey } from './nameKey.js';
 
 /** A person credit from a feed stored on the device. */
@@ -53,14 +54,6 @@ type AppearanceGroup = {
   nameRecency: Recency;
 };
 
-const textOrNull = (value: string | null | undefined): string | null => {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-};
-
 const publishedAtMs = (value: Date | string | number | null | undefined): number | null => {
   if (value === null || value === undefined) {
     return null;
@@ -103,15 +96,15 @@ export const localChannelPeopleSections = (
   const cast: LocalPersonCredit[] = [];
   const castNames = new Map<string, string>();
   for (const credit of input.cast) {
-    const name = textOrNull(credit.name);
+    const name = toNonEmptyTrimmedString(credit.name);
     if (name === null) {
       continue;
     }
     cast.push({
-      href: textOrNull(credit.href),
-      img: textOrNull(credit.img),
+      href: toNonEmptyTrimmedString(credit.href),
+      img: toNonEmptyTrimmedString(credit.img),
       name,
-      role: textOrNull(credit.role),
+      role: toNonEmptyTrimmedString(credit.role),
     });
     const key = personNameKey(name);
     if (key !== null && !castNames.has(key)) {
@@ -124,7 +117,7 @@ export const localChannelPeopleSections = (
   for (const [itemIndex, item] of input.items.entries()) {
     const at = publishedAtMs(item.publishedAt);
     for (const credit of item.people) {
-      const name = textOrNull(credit.name);
+      const name = toNonEmptyTrimmedString(credit.name);
       if (name === null) {
         continue;
       }
@@ -134,7 +127,7 @@ export const localChannelPeopleSections = (
       }
       order += 1;
       const recency: Recency = { at, order };
-      const img = textOrNull(credit.img);
+      const img = toNonEmptyTrimmedString(credit.img);
       const existing = groups.get(key);
       if (existing === undefined) {
         groups.set(key, {

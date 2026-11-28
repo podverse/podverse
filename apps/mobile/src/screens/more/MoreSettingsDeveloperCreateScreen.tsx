@@ -47,11 +47,11 @@ import { settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
-import type { ApiKeyExpirationChoice } from './accountApiKeyRows';
 import {
   apiKeyCreateAccess,
   apiKeyPermissionCellKind,
   apiKeyPermissionChecked,
+  expirationChoiceLabel,
   toApiKeyCreateBody,
   toggleApiKeyPermission,
 } from './accountApiKeyRows';
@@ -185,22 +185,6 @@ function ApiKeyPermissionCell({
       );
   }
 }
-
-const expirationChoiceLabel = (
-  choice: ApiKeyExpirationChoice,
-  translate: (key: string) => string
-): string => {
-  switch (choice) {
-    case '30':
-      return translate('settings.developer.expiration_30');
-    case '90':
-      return translate('settings.developer.expiration_90');
-    case '365':
-      return translate('settings.developer.expiration_365');
-    case 'none':
-      return translate('settings.developer.no_expiration');
-  }
-};
 
 export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) {
   const { t } = useTranslation();

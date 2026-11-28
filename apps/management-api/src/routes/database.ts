@@ -17,7 +17,7 @@ import {
   type TablePolicyDefinition,
 } from '@management-api/lib/database/tablePolicy.js';
 import { getAuditRequestId } from '@management-api/lib/getAuditRequestId.js';
-import { getParamRequired } from '@management-api/lib/params.js';
+import { getParamRequired, parseIdParam } from '@management-api/lib/params.js';
 import express from 'express';
 import Joi from 'joi';
 
@@ -219,8 +219,8 @@ router.get('/:table/:id', ensureAuthenticated, async (req, res) => {
     }
 
     const idParam = getParamRequired(req, 'id');
-    const id = parseInt(idParam, 10);
-    if (isNaN(id)) {
+    const id = parseIdParam(idParam);
+    if (id === null) {
       res.status(400).json({ message: 'Invalid id' });
       return;
     }
@@ -307,8 +307,8 @@ router.patch('/:table/:id', ensureAuthenticated, async (req, res) => {
     }
 
     const idParam = getParamRequired(req, 'id');
-    const id = parseInt(idParam, 10);
-    if (isNaN(id)) {
+    const id = parseIdParam(idParam);
+    if (id === null) {
       res.status(400).json({ message: 'Invalid id' });
       return;
     }
@@ -374,8 +374,8 @@ router.delete('/:table/:id', ensureAuthenticated, async (req, res) => {
     }
 
     const idParam = getParamRequired(req, 'id');
-    const id = parseInt(idParam, 10);
-    if (isNaN(id)) {
+    const id = parseIdParam(idParam);
+    if (id === null) {
       res.status(400).json({ message: 'Invalid id' });
       return;
     }

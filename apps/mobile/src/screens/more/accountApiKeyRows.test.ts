@@ -19,6 +19,7 @@ import {
   apiKeyPermissionCellKind,
   apiKeyPermissionChecked,
   expirationChoiceFromDays,
+  expirationChoiceLabel,
   expirationDaysFromChoice,
   summarizeApiKeyPermissions,
   toApiKeyCreateBody,
@@ -162,6 +163,14 @@ describe('expiration choices', () => {
     for (const choice of API_KEY_EXPIRATION_CHOICES) {
       expect(expirationChoiceFromDays(expirationDaysFromChoice(choice))).toBe(choice);
     }
+  });
+
+  it('labels each choice with its catalog key', () => {
+    const translate = (key: string) => key;
+    expect(expirationChoiceLabel('30', translate)).toBe('settings.developer.expiration_30');
+    expect(expirationChoiceLabel('90', translate)).toBe('settings.developer.expiration_90');
+    expect(expirationChoiceLabel('365', translate)).toBe('settings.developer.expiration_365');
+    expect(expirationChoiceLabel('none', translate)).toBe('settings.developer.no_expiration');
   });
 });
 

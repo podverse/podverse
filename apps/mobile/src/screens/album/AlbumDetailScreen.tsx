@@ -79,6 +79,7 @@ import {
 } from '../../prefs/detailListPrefs';
 import { useOfflineMode } from '../../prefs/offlineMode';
 import { useTheme } from '../../theme/useTheme';
+import { BROWSE_RANGE_MENU_LABEL_KEYS } from '../browse/browseTypes';
 import type { HomeFeedRowData } from '../home/homeFeedData';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import type { QueueActionPosition } from '../home/useHomeRowPlayback';
@@ -169,13 +170,6 @@ const TRACK_SORT_LABEL_KEYS: Record<AlbumTrackSort, string> = {
   backward: 'filters.sort.backward',
   forward: 'filters.sort.forward',
   top: 'filters.sort.top',
-};
-
-const RANGE_LABEL_KEYS: Record<AlbumDetailRange, string> = {
-  'all-time': 'filters.range.all_time',
-  day: 'filters.range.day',
-  month: 'filters.range.month',
-  week: 'filters.range.week',
 };
 
 const removeDuplicateItems = (items: DTOItem[]): DTOItem[] => {
@@ -658,7 +652,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
   const rangeOptions = useMemo<MenuSelectChipOption<AlbumDetailRange>[]>(
     () =>
       ALBUM_DETAIL_RANGE_OPTIONS.map((option) => ({
-        label: t(RANGE_LABEL_KEYS[option]),
+        label: t(BROWSE_RANGE_MENU_LABEL_KEYS[option]),
         value: option,
       })),
     [t]

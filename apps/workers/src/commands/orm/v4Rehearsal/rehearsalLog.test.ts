@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { isPlainObject } from '@podverse/helpers';
+
 import type { RehearsalLog, RehearsalPhase, RehearsalStage } from './rehearsalLog.js';
 import {
   createRunId,
@@ -55,12 +57,8 @@ async function readJson(filePath: string): Promise<unknown> {
   return parsed;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function record(value: unknown): Record<string, unknown> {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     throw new Error('expected object');
   }
   return value;

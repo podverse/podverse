@@ -344,6 +344,11 @@ describe('clipToHomeRow', () => {
     expect(row.imageUrl).toBeNull();
   });
 
+  it('trims a padded clip title and uses the id when the title is blank', () => {
+    expect(clipToHomeRow({ id_text: 'clip-pad', title: '  Padded  ' }).title).toBe('Padded');
+    expect(clipToHomeRow({ id_text: 'clip-blank', title: '   ' }).title).toBe('clip-blank');
+  });
+
   it('shows snapshot titles for a removed clip and does not mark it playable', () => {
     const row = clipToHomeRow(
       {
@@ -473,6 +478,46 @@ describe('playlistResourceToHomeRow', () => {
     expect(row?.subtitle).toBe('RSS channel');
     expect(row?.duration).toBe('77');
     expect(row?.mediaType).toBe('tracks');
+  });
+
+  it('trims a padded add-by-RSS pub date and drops a blank one', () => {
+    const padded = playlistResourceToHomeRow(
+      buildPlaylistResource({
+        add_by_rss_hash_id: 'rss-1',
+        add_by_rss_resource_data: {
+          channel_title: 'RSS channel',
+          duration: 77,
+          item_images: [{ image_width_size: 300, is_resized: false, url: 'https://example.com/a' }],
+          medium_id: 4,
+          pub_date: '  2026-04-01T00:00:00.000Z  ',
+          title: 'RSS episode',
+        },
+        id: 4,
+        item: null,
+        item_id: null,
+      })
+    );
+    const blank = playlistResourceToHomeRow(
+      buildPlaylistResource({
+        add_by_rss_hash_id: 'rss-1',
+        add_by_rss_resource_data: {
+          channel_title: 'RSS channel',
+          duration: 77,
+          item_images: [{ image_width_size: 300, is_resized: false, url: 'https://example.com/a' }],
+          medium_id: 4,
+          pub_date: '   ',
+          title: 'RSS episode',
+        },
+        id: 4,
+        item: null,
+        item_id: null,
+      })
+    );
+
+    expect(padded?.updatedAt).toBe('2026-04-01T00:00:00.000Z');
+    expect(padded?.duration).toBe('77');
+    expect(blank?.updatedAt).toBeNull();
+    expect(blank?.duration).toBe('77');
   });
 
   it('maps redacted add-by-RSS resources with localized placeholder text', () => {

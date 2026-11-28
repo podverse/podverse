@@ -5,7 +5,7 @@
 import { config } from '@management-api/config/index.js';
 import { ensureAuthenticated } from '@management-api/lib/auth/index.js';
 import { requireCrud } from '@management-api/lib/authz/requireCrud.js';
-import { getParamRequired } from '@management-api/lib/params.js';
+import { getParamRequired, parseIdParam } from '@management-api/lib/params.js';
 import {
   buildDailyListenerSeries,
   readDailyListenerQueryRow,
@@ -284,8 +284,8 @@ router.get(
       }
 
       const idParam = getParamRequired(req, 'id');
-      const id = parseInt(idParam, 10);
-      if (Number.isNaN(id) || id <= 0) {
+      const id = parseIdParam(idParam);
+      if (id === null || id <= 0) {
         res.status(400).json({ message: 'Invalid id' });
         return;
       }

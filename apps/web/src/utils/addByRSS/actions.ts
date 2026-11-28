@@ -4,7 +4,12 @@ import type {
   DTOAccount,
   DTOChannelDirectoryMatch,
 } from '@podverse/helpers';
-import { createAddByRSSId, createAddByRSSIdText, sleep } from '@podverse/helpers';
+import {
+  createAddByRSSId,
+  createAddByRSSIdText,
+  normalizeAddByRSSGuid,
+  sleep,
+} from '@podverse/helpers';
 import type { AddByRSSBasicAuthCredentials } from '@podverse/helpers-validation/client';
 import {
   addByRSSFeedMayHaveLivestreams,
@@ -28,7 +33,6 @@ import { emitAddByRSSFeedChanged } from './feedChangedEvent';
 import {
   assignListedLiveItemIdTexts,
   assignListedTrackIdTexts,
-  normalizeAddByRSSGuid,
   pruneAddByRSSPublisherData,
   toAddByRSSComparableFeedUrl,
 } from './listedFeeds';

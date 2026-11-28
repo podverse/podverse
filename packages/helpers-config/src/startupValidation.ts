@@ -3,6 +3,7 @@ import type { ValidationResult, ValidationSummary } from '@podverse/helpers';
 import {
   isEnvVarPortName as isEnvVarPortNameValue,
   isValidServerEnv,
+  isValidUUID,
   SERVER_ENV_VALUES,
   SUPPORTED_LOCALES,
   validateAbsoluteHttpUrlValue,
@@ -381,6 +382,42 @@ export function validateBoolean(
   return validateBooleanValue(process.env[varName], varName, category, isRequired, defaultValue);
 }
 
+/** Optional env flag. Unset is valid. Only the exact strings true and false are valid. */
+export function validateOptionalExactTrueFalse(
+  varName: string,
+  category: string
+): ValidationResult {
+  const value = process.env[varName] ?? '';
+  if (value === '') {
+    return {
+      name: varName,
+      isSet: false,
+      isValid: true,
+      isRequired: false,
+      message: 'Blank',
+      category,
+    };
+  }
+  if (value !== 'true' && value !== 'false') {
+    return {
+      name: varName,
+      isSet: true,
+      isValid: false,
+      isRequired: false,
+      message: `Invalid value: "${value}" - must be "true" or "false"`,
+      category,
+    };
+  }
+  return {
+    name: varName,
+    isSet: true,
+    isValid: true,
+    isRequired: false,
+    message: 'Set',
+    category,
+  };
+}
+
 /**
  * Validates WEB_PROTOCOL - must be "http" or "https" if set
  * @param varName - The name of the environment variable to validate (defaults to 'WEB_PROTOCOL')
@@ -643,6 +680,96 @@ export function validateProxyUserAgent(varName: string, category: string): Valid
   };
 }
 
+/**
+ * Validates a user-agent value: `BrandName Bot Environment/AppName/Version`, with "Bot" in the
+ * first segment. Blank values are missing and required.
+ */
+export function validateUserAgentFormat(
+  value: string | undefined,
+  varName: string,
+  category: string
+): ValidationResult {
+  const raw = (value ?? '').trim();
+  if (raw === '') {
+    return {
+      name: varName,
+      isSet: false,
+      isValid: false,
+      isRequired: true,
+      message: 'Missing (required)',
+      category,
+    };
+  }
+  if (!USER_AGENT_PATTERN.test(raw)) {
+    return {
+      name: varName,
+      isSet: true,
+      isValid: false,
+      isRequired: true,
+      message: `Invalid format: "${raw}" - must follow format: BrandName Bot Environment/AppName/Version`,
+      category,
+    };
+  }
+  const firstPart = raw.split('/')[0];
+  if (firstPart && !firstPart.toLowerCase().includes('bot')) {
+    return {
+      name: varName,
+      isSet: true,
+      isValid: false,
+      isRequired: true,
+      message: `Missing "Bot" in first part: "${raw}"`,
+      category,
+    };
+  }
+  return {
+    name: varName,
+    isSet: true,
+    isValid: true,
+    isRequired: true,
+    message: 'Valid format',
+    category,
+  };
+}
+
+/**
+ * Required UUID for a JWT secret. Empty is missing. A whitespace-only string is set and invalid.
+ */
+export function validateJwtSecretValue(
+  value: string | undefined,
+  varName: string,
+  category: string
+): ValidationResult {
+  const jwtSecret = value || '';
+  if (!jwtSecret) {
+    return {
+      name: varName,
+      isSet: false,
+      isValid: false,
+      isRequired: true,
+      message: 'Missing - must be a valid UUID',
+      category,
+    };
+  }
+  if (!isValidUUID(jwtSecret)) {
+    return {
+      name: varName,
+      isSet: true,
+      isValid: false,
+      isRequired: true,
+      message: `Invalid UUID format: "${jwtSecret}"`,
+      category,
+    };
+  }
+  return {
+    name: varName,
+    isSet: true,
+    isValid: true,
+    isRequired: true,
+    message: 'Valid UUID',
+    category,
+  };
+}
+
 /** Supported UI themes (keep in sync with ENV.md / frontend). */
 export const SUPPORTED_THEMES = ['dark', 'light', 'dracula', 'violet', 'ember', 'dawn'] as const;
 
@@ -747,6 +874,235 @@ export function validateDefaultTheme(
     isRequired: true,
     message: `Set to "${trimmed}"`,
     category,
+  };
+}
+
+type StartupEnvValues = { [key: string]: string | undefined };
+
+/**
+ * A day is the smallest window worth expressing and ten years is past the point where a retention
+ * setting is doing anything, so a value outside that is a unit mistake — seconds or milliseconds
+ * pasted into a field counted in days — rather than a deliberate choice.
+ */
+const RETENTION_DAYS_MIN = 1;
+const RETENTION_DAYS_MAX = 3650;
+
+/**
+ * Every retention window is optional and falls back to a shared default, so the check is the same
+ * shape each time: blank reports which default will apply, and anything else must be a plausible
+ * number of days. The category is what differs, because an operator scanning startup output looks
+ * for the subsystem rather than the variable.
+ */
+export function validateRetentionDays(
+  env: StartupEnvValues,
+  key: string,
+  category: string,
+  fallback: number,
+  min = RETENTION_DAYS_MIN
+): ValidationResult {
+  const value = env[key] ?? '';
+  if (value.trim() === '') {
+    return {
+      name: key,
+      isSet: false,
+      isValid: true,
+      isRequired: false,
+      message: `Use Default (${fallback} days)`,
+      category,
+    };
+  }
+  return validatePositiveNumberValue(value, key, category, false, min, RETENTION_DAYS_MAX);
+}
+
+function validateBucketForcePathStyleValue(
+  value: string | undefined,
+  category: string
+): ValidationResult {
+  const raw = (value ?? '').trim();
+  if (raw === '') {
+    return {
+      name: 'BUCKET_FORCE_PATH_STYLE',
+      isSet: false,
+      isValid: true,
+      isRequired: false,
+      message: 'Use Default (provider-specific)',
+      category,
+    };
+  }
+  if (raw === 'true' || raw === 'false') {
+    return {
+      name: 'BUCKET_FORCE_PATH_STYLE',
+      isSet: true,
+      isValid: true,
+      isRequired: false,
+      message: `Set (${raw})`,
+      category,
+    };
+  }
+  return {
+    name: 'BUCKET_FORCE_PATH_STYLE',
+    isSet: true,
+    isValid: false,
+    isRequired: false,
+    message: `Invalid value: "${raw}" (expected true, false, or unset)`,
+    category,
+  };
+}
+
+const BUCKET_ENDPOINT_OPTIONAL_MESSAGE =
+  'Optional override for S3 API base URL (see docs/image-shrinking/BUCKET-PROVIDERS.md)';
+
+/** Bucket provider and credentials. A blank provider disables storage and skips the later keys. */
+export function validateBucketStorageEnv(
+  env: StartupEnvValues,
+  category: string,
+  isProvider: (value: string) => boolean,
+  supportedProviderList: string
+): ValidationResult[] {
+  const results: ValidationResult[] = [];
+  const bucketProvider = env.BUCKET_PROVIDER?.trim() ?? '';
+  if (bucketProvider === '') {
+    results.push(
+      validateOptionalValue(
+        env.BUCKET_PROVIDER,
+        'BUCKET_PROVIDER',
+        category,
+        'Disabled - BUCKET_PROVIDER not set'
+      )
+    );
+    return results;
+  }
+
+  const providerValid = isProvider(bucketProvider);
+  results.push({
+    name: 'BUCKET_PROVIDER',
+    isSet: true,
+    isValid: providerValid,
+    isRequired: true,
+    message: providerValid
+      ? 'Set'
+      : `Invalid value: "${bucketProvider}" (expected one of: ${supportedProviderList})`,
+    category,
+  });
+
+  results.push(validateRequiredValue(env.BUCKET_ACCESS_KEY, 'BUCKET_ACCESS_KEY', category));
+  results.push(validateRequiredValue(env.BUCKET_SECRET_KEY, 'BUCKET_SECRET_KEY', category));
+  results.push(validateRequiredValue(env.BUCKET_REGION, 'BUCKET_REGION', category));
+  results.push(validateRequiredValue(env.BUCKET_NAME, 'BUCKET_NAME', category));
+  results.push(validateRequiredValue(env.BUCKET_CDN_BASE_URL, 'BUCKET_CDN_BASE_URL', category));
+
+  if (providerValid) {
+    if (bucketProvider === 'garage' || bucketProvider === 's3-compatible') {
+      results.push(validateRequiredValue(env.BUCKET_ENDPOINT, 'BUCKET_ENDPOINT', category));
+    } else {
+      results.push(
+        validateOptionalValue(
+          env.BUCKET_ENDPOINT,
+          'BUCKET_ENDPOINT',
+          category,
+          BUCKET_ENDPOINT_OPTIONAL_MESSAGE
+        )
+      );
+    }
+    results.push(
+      validateAbsoluteHttpUrlValue(env.BUCKET_ENDPOINT, 'BUCKET_ENDPOINT', category, {
+        notSetMessage: 'Skipped',
+        required: false,
+      })
+    );
+  }
+
+  results.push(validateBucketForcePathStyleValue(env.BUCKET_FORCE_PATH_STYLE, category));
+  return results;
+}
+
+const PROMETHEUS_ENABLED_MESSAGE =
+  'Blank/false: disabled; true: enable sidecar — set OTEL_* when true';
+const OTEL_CATEGORY = 'Extensions / OpenTelemetry';
+const PROMETHEUS_CATEGORY = 'Extensions / Prometheus';
+
+/**
+ * `PROMETHEUS_ENABLED` turns on the sidecar only as the exact string `true`. That requires the
+ * OpenTelemetry exporter endpoint and service name. Any other value leaves those keys optional.
+ */
+export function validatePrometheusOtelEnv(env: StartupEnvValues): ValidationResult[] {
+  const results: ValidationResult[] = [];
+  if (env.PROMETHEUS_ENABLED === 'true') {
+    results.push(
+      validateRequiredValue(
+        env.OTEL_EXPORTER_OTLP_ENDPOINT,
+        'OTEL_EXPORTER_OTLP_ENDPOINT',
+        OTEL_CATEGORY
+      )
+    );
+    results.push(validateRequiredValue(env.OTEL_SERVICE_NAME, 'OTEL_SERVICE_NAME', OTEL_CATEGORY));
+    results.push(
+      validateOptionalValue(
+        env.OTEL_RESOURCE_ATTRIBUTES,
+        'OTEL_RESOURCE_ATTRIBUTES',
+        OTEL_CATEGORY,
+        'Skipped'
+      )
+    );
+  } else {
+    results.push(
+      validateOptionalValue(
+        env.OTEL_EXPORTER_OTLP_ENDPOINT,
+        'OTEL_EXPORTER_OTLP_ENDPOINT',
+        OTEL_CATEGORY,
+        'Skipped (extensions disabled)'
+      )
+    );
+    results.push(
+      validateOptionalValue(
+        env.OTEL_SERVICE_NAME,
+        'OTEL_SERVICE_NAME',
+        OTEL_CATEGORY,
+        'Skipped (extensions disabled)'
+      )
+    );
+    results.push(
+      validateOptionalValue(
+        env.OTEL_RESOURCE_ATTRIBUTES,
+        'OTEL_RESOURCE_ATTRIBUTES',
+        OTEL_CATEGORY,
+        'Skipped (extensions disabled)'
+      )
+    );
+  }
+  results.push(
+    validateOptionalValue(
+      env.PROMETHEUS_ENABLED,
+      'PROMETHEUS_ENABLED',
+      PROMETHEUS_CATEGORY,
+      PROMETHEUS_ENABLED_MESSAGE
+    )
+  );
+  return results;
+}
+
+/**
+ * Counts for startup validation. Passed means valid and set. Skipped means optional and unset.
+ * A default is valid, set, and either a message that contains "Use Default" or the exact
+ * message "Blank".
+ */
+export function buildValidationSummary(results: ValidationResult[]): ValidationSummary {
+  const total = results.length;
+  const passed = results.filter((r) => r.isValid && r.isSet).length;
+  const failed = results.filter((r) => !r.isValid).length;
+  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
+  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
+  const defaultsUsed = results.filter(
+    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
+  ).length;
+  return {
+    total,
+    passed,
+    failed,
+    requiredMissing,
+    skipped,
+    defaultsUsed,
+    results,
   };
 }
 

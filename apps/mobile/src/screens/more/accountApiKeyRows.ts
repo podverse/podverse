@@ -103,6 +103,22 @@ export const expirationDaysFromChoice = (choice: ApiKeyExpirationChoice): ApiKey
   }
 };
 
+export const expirationChoiceLabel = (
+  choice: ApiKeyExpirationChoice,
+  translate: (key: string) => string
+): string => {
+  switch (choice) {
+    case '30':
+      return translate('settings.developer.expiration_30');
+    case '90':
+      return translate('settings.developer.expiration_90');
+    case '365':
+      return translate('settings.developer.expiration_365');
+    case 'none':
+      return translate('settings.developer.no_expiration');
+  }
+};
+
 /** A new permissions object. Callers only pass a cell the resource supports. */
 export const toggleApiKeyPermission = (
   permissions: ApiKeyPermissions,

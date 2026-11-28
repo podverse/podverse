@@ -1,3 +1,5 @@
+import { isPlainObject } from '@podverse/helpers';
+
 import type { AccountPhaseStatusValue } from './accountPhaseStatus.js';
 import type { RehearsalPhase, RehearsalStage } from './rehearsalLog.js';
 
@@ -70,7 +72,7 @@ export function parseStoredRun(
   value: unknown,
   stage: RehearsalStage
 ): { startedAt: Date; snapshotAt: string | null } {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     throw new Error('invalid_run_file');
   }
   if (value.stage !== stage) {
@@ -87,13 +89,13 @@ export function parseStoredRun(
 }
 
 export function parseStoredPick(value: unknown): Array<{ v4Id: string; rule: string }> {
-  if (!isRecord(value) || !Array.isArray(value.accounts)) {
+  if (!isPlainObject(value) || !Array.isArray(value.accounts)) {
     throw new Error('invalid_run_file');
   }
   const accounts: Array<{ v4Id: string; rule: string }> = [];
   for (const element of value.accounts) {
     if (
-      !isRecord(element) ||
+      !isPlainObject(element) ||
       typeof element.v4Id !== 'string' ||
       typeof element.rule !== 'string'
     ) {
@@ -127,8 +129,4 @@ function snapshotOrNull(value: unknown): string | null {
     return null;
   }
   return value;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

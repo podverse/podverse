@@ -1,6 +1,7 @@
 import type { DTOAccountNotification } from '../dtos/account/accountNotification.js';
 import type { AuthSessionEndedNotice } from './authSessionNotice.js';
 import { isAuthSessionEndedNotice } from './authSessionNotice.js';
+import { isPlainObject } from './guards.js';
 
 /**
  * The account's one event stream, relative to the versioned API base
@@ -159,7 +160,7 @@ export function parseAccountSessionStreamEvent(
     return null;
   }
 
-  if (!isRecord(parsed) || !('notice' in parsed)) {
+  if (!isPlainObject(parsed) || !('notice' in parsed)) {
     return null;
   }
   const notice = parsed.notice;
@@ -174,7 +175,7 @@ export function parseAccountSessionStreamEvent(
 }
 
 function parseState(value: unknown): AccountNotificationStreamEvent | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
 
@@ -194,7 +195,7 @@ function parseState(value: unknown): AccountNotificationStreamEvent | null {
 }
 
 function parseCreated(value: unknown): AccountNotificationStreamEvent | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
 
@@ -214,7 +215,7 @@ function parseCreated(value: unknown): AccountNotificationStreamEvent | null {
 }
 
 function parseRead(value: unknown): AccountNotificationStreamEvent | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
 
@@ -259,7 +260,7 @@ function parseRead(value: unknown): AccountNotificationStreamEvent | null {
 }
 
 function parseResync(value: unknown): AccountNotificationStreamEvent | null {
-  if (!isRecord(value) || value.reason !== 'replay_limit') {
+  if (!isPlainObject(value) || value.reason !== 'replay_limit') {
     return null;
   }
 
@@ -269,10 +270,6 @@ function parseResync(value: unknown): AccountNotificationStreamEvent | null {
       reason: 'replay_limit',
     },
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isFiniteNonNegativeInteger(value: unknown): value is number {
@@ -293,7 +290,7 @@ function isIsoStringOrNull(value: unknown): value is string | null {
  * fields stay on the record.
  */
 function isAccountNotificationDto(value: unknown): value is DTOAccountNotification {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return false;
   }
 

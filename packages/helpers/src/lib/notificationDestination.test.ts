@@ -17,6 +17,7 @@ import {
 } from './appRoutes.js';
 import { MediumEnum } from './medium.js';
 import {
+  isNotificationLinkMessageType,
   resolveNotificationDestination,
   resolveNotificationDestinationFromPayload,
 } from './notificationDestination.js';
@@ -204,5 +205,29 @@ describe('resolveNotificationDestinationFromPayload', () => {
   it('returns home for empty payloads', () => {
     expect(resolveNotificationDestinationFromPayload(null).kind).toBe('home');
     expect(resolveNotificationDestinationFromPayload({}).kind).toBe('home');
+  });
+});
+
+describe('isNotificationLinkMessageType', () => {
+  it('accepts the notification link message types and rejects other strings', () => {
+    const linkMessageTypes = [
+      'new',
+      'new-episode',
+      'new-podcast',
+      'new-video',
+      'new-video-channel',
+      'new-track',
+      'new-album',
+      'podcast-index-feed',
+      'livestream-started',
+      'livestream-scheduled',
+    ];
+
+    for (const messageType of linkMessageTypes) {
+      expect(isNotificationLinkMessageType(messageType)).toBe(true);
+    }
+
+    expect(isNotificationLinkMessageType('new-item')).toBe(false);
+    expect(isNotificationLinkMessageType('nope')).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import type { AddByRSSResourceData } from '../dtos/addByRSSResourceData.js';
 import type { AccountSessionClientType } from './accountSession.js';
 import { isAccountSessionClientType } from './accountSession.js';
+import { isPlainObject } from './guards.js';
 import { isMediumEnumValue, MediumEnum } from './medium.js';
 
 export const ACCOUNT_PLAYBACK_STREAM_EVENT = {
@@ -199,7 +200,7 @@ export const PLAYBACK_ERROR_CODES = {
 export type PlaybackErrorCode = (typeof PLAYBACK_ERROR_CODES)[keyof typeof PLAYBACK_ERROR_CODES];
 
 export function isDTOPlaybackResourceRef(value: unknown): value is DTOPlaybackResourceRef {
-  if (!isRecord(value) || typeof value.kind !== 'string') {
+  if (!isPlainObject(value) || typeof value.kind !== 'string') {
     return false;
   }
 
@@ -218,7 +219,7 @@ export function isDTOPlaybackResourceRef(value: unknown): value is DTOPlaybackRe
 }
 
 export function isDTOPlaybackResourceSummary(value: unknown): value is DTOPlaybackResourceSummary {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return false;
   }
 
@@ -232,7 +233,7 @@ export function isDTOPlaybackResourceSummary(value: unknown): value is DTOPlayba
 }
 
 export function isDTOPlaybackCommand(value: unknown): value is DTOPlaybackCommand {
-  if (!isRecord(value) || typeof value.type !== 'string') {
+  if (!isPlainObject(value) || typeof value.type !== 'string') {
     return false;
   }
 
@@ -256,7 +257,7 @@ export function isDTOPlaybackCommand(value: unknown): value is DTOPlaybackComman
       }
 
       if (value.resource.kind === 'add_by_rss') {
-        return isRecord(value.add_by_rss_resource_data);
+        return isPlainObject(value.add_by_rss_resource_data);
       }
 
       return value.add_by_rss_resource_data === null;
@@ -267,7 +268,7 @@ export function isDTOPlaybackCommand(value: unknown): value is DTOPlaybackComman
 }
 
 export function isDTOPlaybackState(value: unknown): value is DTOPlaybackState {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return false;
   }
 
@@ -303,7 +304,7 @@ export function isDTOPlaybackState(value: unknown): value is DTOPlaybackState {
 }
 
 export function isDTOPlaybackDevice(value: unknown): value is DTOPlaybackDevice {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return false;
   }
 
@@ -317,7 +318,7 @@ export function isDTOPlaybackDevice(value: unknown): value is DTOPlaybackDevice 
 
 export function isDTOPlaybackDevices(value: unknown): value is DTOPlaybackDevices {
   if (
-    !isRecord(value) ||
+    !isPlainObject(value) ||
     !isNonNegativeSafeInteger(value.revision) ||
     !Array.isArray(value.devices)
   ) {
@@ -328,7 +329,7 @@ export function isDTOPlaybackDevices(value: unknown): value is DTOPlaybackDevice
 }
 
 export function isDTOPlaybackSnapshot(value: unknown): value is DTOPlaybackSnapshot {
-  if (!isRecord(value) || !isDTOPlaybackDevices(value.devices)) {
+  if (!isPlainObject(value) || !isDTOPlaybackDevices(value.devices)) {
     return false;
   }
 
@@ -336,7 +337,7 @@ export function isDTOPlaybackSnapshot(value: unknown): value is DTOPlaybackSnaps
 }
 
 export function isDTOPlaybackCommandEnvelope(value: unknown): value is DTOPlaybackCommandEnvelope {
-  if (!isRecord(value) || !isDTOPlaybackCommand(value.command)) {
+  if (!isPlainObject(value) || !isDTOPlaybackCommand(value.command)) {
     return false;
   }
 
@@ -359,7 +360,7 @@ export function isDTOPlaybackCommandEnvelope(value: unknown): value is DTOPlayba
 }
 
 export function isDTOPlaybackStartFailed(value: unknown): value is DTOPlaybackStartFailed {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return false;
   }
 
@@ -412,10 +413,6 @@ export function parseAccountPlaybackStreamEvent(
   }
 
   return toAccountPlaybackStreamEvent(eventName, parsed);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isNonNegativeSafeInteger(value: unknown): value is number {

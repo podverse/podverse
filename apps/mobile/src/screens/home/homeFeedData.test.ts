@@ -352,6 +352,56 @@ describe('withChannelTitleFallback', () => {
       ).subtitle
     ).toBe('Follow Show');
   });
+
+  it('keeps a padded subtitle and trims the follow title only when the subtitle is blank', () => {
+    expect(
+      withChannelTitleFallback(
+        {
+          id: 'ep-pad',
+          imageUrl: null,
+          subtitle: '  padded  ',
+          title: 'Episode',
+        },
+        'Follow Show'
+      ).subtitle
+    ).toBe('  padded  ');
+
+    expect(
+      withChannelTitleFallback(
+        {
+          id: 'ep-trim',
+          imageUrl: null,
+          subtitle: null,
+          title: 'Episode',
+        },
+        '  Follow Show  '
+      ).subtitle
+    ).toBe('Follow Show');
+
+    expect(
+      withChannelTitleFallback(
+        {
+          id: 'ep-blank-channel',
+          imageUrl: null,
+          subtitle: null,
+          title: 'Episode',
+        },
+        '   '
+      ).subtitle
+    ).toBeNull();
+
+    expect(
+      withChannelTitleFallback(
+        {
+          id: 'ep-empty',
+          imageUrl: null,
+          subtitle: '',
+          title: 'Episode',
+        },
+        'Follow Show'
+      ).subtitle
+    ).toBe('Follow Show');
+  });
 });
 
 describe('mapItemToHomeFeedRow', () => {
