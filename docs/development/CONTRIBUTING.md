@@ -36,21 +36,13 @@ This interactive script:
 - Creates a branch with proper naming convention (e.g., `feature/add-podcast-chapters`)
 - Links to GitHub issues (optional)
 
-To start a feature in a **new work tree** (so the main clone stays on `develop`), with env overrides
-symlinked and local env files generated so you can work immediately:
+To start a feature in a **new work tree** (so the main clone stays on `develop`):
 
 ```bash
 make start_feature_worktree
 ```
 
-This uses the same prompts as `npm run start-feature`, then creates the work tree and branch, runs
-`make local_env_link` and `make local_env_setup` in the new work tree, and runs `direnv allow` and
-`npm install` (via Nix when available) so the new window is ready to use. You can set
-`PODVERSE_NIX_DEV_SHELL=.#fish` (or another flake shell) so the
-Nix environment used for npm install matches your preferred shell. See [Local Env Overrides (home
-directory)](env/LOCAL-ENV-OVERRIDES.md). When doing local setup (prepare/link/setup), after
-`local_env_setup` you must start infra and create DB users: run `make local_infra_up` then
-`make local_db_init`, or run `make local_setup` to do env setup, infra up, and DB init in one go.
+Prompts, env, Nix, and install: [Local Env Overrides](env/LOCAL-ENV-OVERRIDES.md#start-a-feature-in-a-new-work-tree-one-command).
 
 ### During Development
 
@@ -134,31 +126,15 @@ Before submitting a PR:
 - [ ] Commit messages reference issues
 - [ ] PR description explains the change
 - [ ] Documentation updated if needed
-- [ ] For API route or contract changes, OpenAPI sync evidence is included (see `docs/development/OPENAPI-PR-CHECKLIST.md`)
+- [ ] For API route or contract changes, OpenAPI sync evidence is included (see `.github/PULL_REQUEST_TEMPLATE.md`)
 
 ## Release/Deployment Process
 
 Podverse ships **Docker images to GHCR** via GitHub Actions (not Jenkins for app releases).
 
-### Release train
-
-Run from repo root on **`develop`** (requires `gh auth login`):
-
-```bash
-./scripts/publish/bump-version.sh
-./scripts/publish/sync-develop-to-staging.sh
-./scripts/publish/preflight-rtm-promote.sh
-./scripts/publish/sync-staging-to-main.sh
-```
-
-The sync scripts push their branch and wait for the matching publish workflow before exiting. Do
-**not** fast-forward **`main` directly from `develop`**.
-
-### Documentation
-
 - [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) — tag patterns and workflows
 - [PRODUCTION-RELEASE.md](/docs/operations/deploy/PRODUCTION-RELEASE.md) — RTM operator runbook
-- [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — preprod and local alpha
+- [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — Docker Compose alpha host
 
 npm packages are embedded in Docker images; they are not published separately to npm for deploys.
 

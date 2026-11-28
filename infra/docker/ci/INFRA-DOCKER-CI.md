@@ -1,30 +1,10 @@
-# CI Docker Infrastructure
+# CI Docker host
 
-The CI/CD infrastructure (Jenkins setup with nginx proxy and Let's Encrypt) has **not** been migrated to this directory.
+`docker-compose.yml` in this directory is the Jenkins CI host: nginx-proxy, the Let's Encrypt
+companion, a Jenkins Docker-in-Docker service, and the Jenkins controller.
 
-## Reasoning
+It is not the application stack. No Make target in this repo starts it. The compose file binds
+paths on the machine that runs Jenkins.
 
-The CI docker-compose definition contains:
-
-- nginx reverse proxy (jwilder/nginx-proxy)
-- Let's Encrypt SSL companion
-- Jenkins Docker-in-Docker container
-- Jenkins admin container
-
-This is server infrastructure setup rather than application-level Docker configuration. It's more appropriate for:
-
-- **podverse-ansible** - Infrastructure provisioning and configuration management
-- Or a dedicated **infrastructure repository** if CI/CD needs are complex
-
-## Location
-
-This monorepo does not maintain the CI docker-compose source of truth.
-Keep that definition in infrastructure-owned tooling (for example `podverse-ansible`).
-
-## Migration Decision
-
-When ready to migrate CI infrastructure, consider:
-
-1. Moving to podverse-ansible with proper Ansible playbooks
-2. Using cloud-native CI/CD (GitHub Actions, GitLab CI, etc.)
-3. Keeping as a separate infrastructure concern outside the monorepo
+Alpha job definitions and the sync commands are
+[PIPELINES-JENKINS-ALPHA.md](/infra/pipelines/jenkins/alpha/PIPELINES-JENKINS-ALPHA.md).

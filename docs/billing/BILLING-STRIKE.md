@@ -73,16 +73,12 @@ Restart **Dev** after setup so those processes reload them.
 
 ## 5. Kubernetes
 
-Credential values stay out of ConfigMaps. From the monorepo root (GitOps checkouts use
-their copy of the same script):
+Run the Strike secret script from the monorepo root. The secret name, the keys it holds, and
+the pods that mount it are in [BILLING.md](BILLING.md#kubernetes).
 
 ```bash
 bash ./infra/k8s/scripts/secret-generators/create_billing_strike_secret.sh
 ```
-
-| Secret                           | Contents                                  | Mount                                                                                     |
-| -------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `podverse-billing-strike-opaque` | `STRIKE_API_KEY`, `STRIKE_WEBHOOK_SECRET` | optional `envFrom` on the API, the management API, and CronJob `worker-billing-reconcile` |
 
 The long-running parser workers do not mount this secret. Set `BILLING_STRIKE_ENABLED` to
 `true` on the API, workers, and management API together, and set `STRIKE_ENVIRONMENT` to
@@ -97,34 +93,11 @@ Strike delivers `receive-request.receive-completed` to:
 
 `<BILLING_WEBHOOK_PUBLIC_BASE_URL>/api/v2/billing/webhooks/strike`
 
-**Dev** must already be serving the API on `:3000`. Leave the named tunnel running in
-**Billing Tunnel** so Strike can reach that API. If `podverse-local` does not exist yet,
-create it once from **Root** after `cloudflared tunnel login` on the Cloudflare account
-that owns the DNS zone (`billing-local.example.com` stands in for a hostname you control):
+**Dev** must already be serving the API on `:3000`.
 
-```bash
-cloudflared tunnel create podverse-local
-cloudflared tunnel route dns podverse-local billing-local.example.com
-```
-
-`~/.cloudflared/config.yml` routes that hostname to the local API. Do not commit the
-credentials JSON.
-
-```yaml
-tunnel: podverse-local
-credentials-file: ~/.cloudflared/<tunnel-uuid>.json
-
-ingress:
-  - hostname: billing-local.example.com
-    service: http://localhost:3000
-  - service: http_status:404
-```
-
-The start command, in **Billing Tunnel**:
-
-```bash
-cloudflared tunnel run podverse-local
-```
+Use the named tunnel in [BILLING-PAYPAL-SANDBOX.md](BILLING-PAYPAL-SANDBOX.md)
+(`podverse-local`, **Billing Tunnel**). PayPal, Apple, and Google use that same hostname.
+Do not create a second tunnel.
 
 With `BILLING_STRIKE_ENABLED` true, build workers and register the subscription. From
 **Workers**:
@@ -190,10 +163,7 @@ When sandbox passes:
    `https://<that-origin>/api/v2/billing/webhooks/strike`.
 5. Enable channels in the order in section 7.
 
-Sandbox purchases in production grant membership when `BILLING_SANDBOX_GRANT_ALL` is `true`,
-or for accounts listed in `BILLING_SANDBOX_ALLOWED_ACCOUNT_IDS` (account id or `id_text`,
-comma-separated). Other
-accounts are logged after the signature check, and the webhook still returns 200.
+Sandbox purchases in production follow [Grant ledger](BILLING.md#grant-ledger).
 
 ## 9. Refunds
 

@@ -44,83 +44,35 @@ Before deploying the Application manifests (in `infra/k8s/alpha`), ensure the fo
 
 ## Directory Structure
 
-- `infra/k8s/`
-  - `system/`: Cluster-wide configs (Traefik defaults, etc.).
-  - `alpha/`: Manifests for the Alpha environment.
-    - `00-namespace.yaml`: Isolation boundary.
-    - `api/`, `web/`, `db/`, `mq/`, `workers/`: Component manifests.
-  - `scripts/`: Helper scripts; secret generators under `scripts/secret-generators/`.
+- `base/` — shared manifests (workloads, ops CronJobs, monitoring rules).
+- `alpha/` — reference overlays. `alpha/apps/` holds the Application definitions. The namespace
+  manifest is `alpha/common/namespace.yaml`.
+- `alpha-application.yaml` — in-repo root Application. Its source path is `infra/k8s/alpha/apps`.
+- `argocd/examples/` — templates to copy into a GitOps repo. See
+  [INFRA-K8S-ARGOCD-EXAMPLES.md](argocd/examples/INFRA-K8S-ARGOCD-EXAMPLES.md).
+- `scripts/` — helpers. Index: [INFRA-K8S-SCRIPTS.md](scripts/INFRA-K8S-SCRIPTS.md).
+  Secret generators:
+  [INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md](scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md).
+- `system/` — cluster-wide config, including `system/traefik-config.yaml`.
+- `alpha/examples/` — copy-and-adapt alerting, extension metrics, and the alert-triage read role.
+  Each folder's README is the procedure.
 
-## Getting Started (Alpha Environment)
+## Secrets
 
-### 1. Generate Secrets
+How to generate each secret, including `create_all_secrets_auto_gen.sh`, is
+[INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md](scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md).
+For a remote cluster, run the copies in the GitOps repo. The checklist is
+[REMOTE-K8S-GITOPS.md](/docs/development/k8s/REMOTE-K8S-GITOPS.md).
 
-We use SOPS to encrypt secrets. Run the helper scripts in `infra/k8s/scripts/secret-generators/` to generate the required encrypted files.
+## Remote deploy
 
-**Requirements Checklist:**
+A remote cluster uses a separate GitOps repository. Do not `kubectl apply` `infra/k8s/alpha/`
+or `infra/k8s/alpha-application.yaml` from this checkout for that deploy. Live environment
+Applications are the copies in the GitOps repo. Starter files are
+[INFRA-K8S-ARGOCD-EXAMPLES.md](argocd/examples/INFRA-K8S-ARGOCD-EXAMPLES.md). The in-repo
+Applications already set automated sync, prune, and self-heal.
 
-Before running the scripts, ensure you have the following ready:
-
-- **Database Credentials** (`create_db_secret.sh`):
-  - You will need to invent 4 passwords:
-    - `DB_APP_OWNER_PASSWORD` (app database owner role, for bootstrap)
-    - `DB_APP_MIGRATOR_PASSWORD` (app database migrator role, for linear migrations)
-    - `DB_APP_READ_WRITE_PASSWORD` (read/write app DB user)
-    - `DB_APP_READ_PASSWORD` (read-only app DB user)
-
-- **Management DB Credentials** (`create_management_db_secret.sh`):
-  - You will need to invent 4 passwords:
-    - `DB_MANAGEMENT_OWNER_PASSWORD` (management database owner role, for bootstrap)
-    - `DB_MANAGEMENT_MIGRATOR_PASSWORD` (management database migrator role, for linear migrations)
-    - `DB_MANAGEMENT_READ_WRITE_PASSWORD` (read/write management DB user)
-    - `DB_MANAGEMENT_READ_PASSWORD` (read-only management DB user)
-  - Note: this secret does **not** include management app superuser credentials.
-    Create/update the management app superuser separately via the on-demand ops jobs after migrations.
-
-- **Message Queue Credentials** (`create_mq_secret.sh`):
-  - An `MQ_PASSWORD` for the admin user.
-
-- **API JWT** (`create_api_secret.sh` → Secret `podverse-api-opaque`):
-  - `AUTH_JWT_SECRET`: A long random string for signing tokens.
-
-- **Mailer** (`create_mailer_secret.sh` → Secret `podverse-mailer-opaque`):
-  - `MAILER_USERNAME` and `MAILER_PASSWORD` (Optional): If using SMTP, set here—not in the ConfigMap.
-
-- **Metaboost App Assertion** (`create_metaboost_secret.sh` → Secret `podverse-metaboost-opaque`):
-  - `METABOOST_SIGNING_KEY_PEM` and `METABOOST_APP_ASSERTION_ISS` (Optional): For App Assertion minting (set both or neither).
-
-- **API / management API non-secret auth (ConfigMap env)**: `AUTH_SESSION_IDLE_EXPIRATION`, `AUTH_ACCESS_TOKEN_EXPIRATION`, and `AUTH_ALLOW_TOKEN_IN_RESPONSE_BODY` are set in `base/api/source/api.env` and `base/management-api/source/management-api.env` (session idle limit for every client, web and mobile alike; the silently refreshed access token lifetime for token clients such as mobile, which does not change sign-in length; and whether login may return a token in JSON when the client requests it).
-
-- **Worker (add-by-RSS) keys** (`create_workers_add_by_rss_secret.sh`):
-  - `PODCAST_INDEX_AUTH_KEY`: From your PodcastIndex account.
-  - `PODCAST_INDEX_SECRET_KEY`: From your PodcastIndex account.
-
-- **Workers storage bucket (S3-compatible)** (`create_workers_storage_bucket_secret.sh` → Secret
-  **`podverse-workers-storage-bucket-opaque`**):
-  - `BUCKET_ACCESS_KEY`, `BUCKET_SECRET_KEY` for your object-storage provider.
-  - Non-secret bucket settings (`BUCKET_PROVIDER`, `BUCKET_REGION`, `BUCKET_ENDPOINT`, …) live in the
-    workers ConfigMap source (`infra/k8s/base/workers/source/workers.env`). See
-    **`docs/image-shrinking/BUCKET-PROVIDERS.md`**.
-
-- **Firebase Config** (`create_firebase_secret.sh`):
-  - A valid `firebase-key.json` service account file on your local machine. You will be prompted for its path.
-
-**Execution:**
-
-```bash
-# Run each script and follow the prompts
-bash ./infra/k8s/scripts/secret-generators/create_db_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_management_db_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_mq_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_api_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_mailer_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_metaboost_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_workers_add_by_rss_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_workers_storage_bucket_secret.sh
-bash ./infra/k8s/scripts/secret-generators/create_firebase_secret.sh
-```
-
-Push to the Argo CD–tracked branch so the cluster can sync.
+## Ops jobs
 
 ### Ops: first deploy migrations (automatic)
 
@@ -201,35 +153,6 @@ kubectl create job --from=cronjob/mq-rss-add-all mq-rss-add-all-$(date +%s) -n <
 `-f` force-parses every feed. Add it on that one-off Job only, never in the manifest. The Job
 allows 2Gi of memory and 6 hours because it holds the full feed list.
 
-**Apply**
-
-```bash
-kubectl create namespace podverse-alpha
-kubectl apply -f infra/k8s/system/traefik-config.yaml
-
-
-for file in secrets/podverse-alpha-*-opaque.enc.yaml; do
-    sops -d "$file" | kubectl apply -f -
-done
-
-kubectl apply -f infra/k8s/alpha-application.yaml
-
-```
-
-```fish
-kubectl create namespace podverse-alpha
-kubectl apply -f infra/k8s/system/traefik-config.yaml
-
-
-for file in secrets/podverse-alpha-*-opaque.enc.yaml
-    sops -d $file | kubectl apply -f -
-end
-
-kubectl apply -f infra/k8s/alpha-application.yaml
-
-
-```
-
 ## Kustomize
 
 Use Kustomize to render overlays locally, matching what ArgoCD applies. Because bases live outside the overlay folders, include the relaxed load restrictor flag.
@@ -300,16 +223,13 @@ nix shell nixpkgs#prometheus.cli -c promtool check rules infra/k8s/base/monitori
 nix shell nixpkgs#prometheus.cli -c promtool test rules infra/k8s/base/monitoring/rules.test.yaml
 ```
 
-## ArgoCD bootstrap (App of Apps)
-
-- Update `repoURL` and `targetRevision` in [infra/k8s/alpha-application.yaml](alpha-application.yaml) if deploying from a fork or different branch.
-- Apply the root application once: `kubectl apply -f infra/k8s/alpha-application.yaml`. ArgoCD will create child apps for common, api, web, db, mq, workers, and cron.
-- Leave automated sync, prune, and self-heal enabled (already configured in manifests).
-
 ## Secrets and SOPS
 
 - Encrypted secrets live under [secrets/](secrets/) at the monorepo root. Decrypt with `sops -d` when applying manually.
-- Secret generators in [infra/k8s/scripts/secret-generators/](scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md) and other scripts in [infra/k8s/scripts/](scripts/README.md) assume SOPS keys are available and `nix develop` provides required binaries.
+- Secret generators in
+  [INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md](scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md)
+  and the other helpers in [INFRA-K8S-SCRIPTS.md](scripts/INFRA-K8S-SCRIPTS.md) assume SOPS keys
+  are available and `nix develop` provides required binaries.
 - Never commit decrypted secrets; ArgoCD consumes the encrypted files directly.
 - If an encrypted Secret lacks a key its generator emits, prefer re-running the matching **`create_*`** script (see [INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md](scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md)); merge with **`sops`** only when you must preserve unrelated material.
 
@@ -349,41 +269,3 @@ change k8s YAML (CI `validate` also enforces lint).
 - **Do not** add `infra/k8s/` to `.prettierignore`; K8s files are formatted with their own overrides
 - K8s files are intentionally included in normal Prettier runs with their own overrides
 - See `.cursor/skills/k8s/SKILL.md` and `.cursor/rules/infra-k8s.mdc` for full patterns
-
-# Podverse Alpha - K3s GitOps
-
-This directory contains the Kubernetes manifests for the Podverse Alpha environment, deployed on a 3-node K3s cluster running on Proxmox/NixOS.
-
-## Architecture: App of Apps Pattern
-
-We utilize the **App of Apps** pattern for ArgoCD.
-
-Instead of manually managing individual resources (Deployments, Services, etc.) or multiple ArgoCD applications, we have one **Root Application** (`alpha-application.yaml`). This root application points to the `apps/` directory, which contains definitions for all other child applications.
-
-**Flow:**
-
-1.  **Root App** (`alpha-application.yaml`) syncs the `apps/` folder.
-2.  **Child Apps** (e.g., `web.yaml`, `api.yaml`, `db.yaml`) appear in ArgoCD.
-3.  **Resources** (Deployments, Services) defined in the component folders (e.g., `web/`, `api/`) are deployed by their respective Child Apps.
-
-## Directory Structure
-
-```text
-infra/k8s/
-├── alpha-application.yaml      # ROOT APP: The entry point for ArgoCD
-├── alpha/                      # The actual infrastructure and application code
-│   ├── apps/                   # CHILD APPS: ArgoCD Application definitions
-│   │   ├── api.yaml            # -> points to alpha/api
-│   │   ├── common.yaml         # -> points to alpha/common
-│   │   ├── db.yaml             # -> points to alpha/db
-│   │   ├── web.yaml            # -> points to alpha/web
-│   │   └── ... (others)
-│   ├── api/                    # Manifests for API (Deployment, Service, ConfigMap)
-│   ├── common/                 # Shared resources (Namespace, Ingress, TLS)
-│   ├── db/                     # Database manifests
-│   ├── mq/                     # Message Queue manifests
-│   ├── web/                    # Frontend manifests
-│   └── ...
-└── system/
-    └── traefik-config.yaml     # System-level config (if separate)
-```

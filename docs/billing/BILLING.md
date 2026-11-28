@@ -229,10 +229,10 @@ its format. Review the pinned libraries when the vendor retires that API generat
 | ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------ |
 | PayPal Orders v2                | `@paypal/paypal-server-sdk` 2.x       | `paypal-webhook-v1`, `paypal-capture-v1`                                       |
 | Strike receive requests         | `api.strike.me` / `api.dev.strike.me` | `strike-webhook-v1`, `strike-receive-request-v1`                               |
-| App Store Server API and ASN V2 | `@apple/app-store-server-library` 1.x | `apple-asn-v2`, `apple-transaction-v1`                                         |
-| StoreKit on device              | `expo-iap` 2.6.3                      | —                                                                              |
-| Google Play Developer API       | `@googleapis/androidpublisher` 14.x   | `google-play-rtdn-v1`, `google-play-subscription-v2`, `google-play-product-v1` |
-| Play Billing on device          | `expo-iap` 2.6.3                      | —                                                                              |
+| App Store Server API and ASN V2 | `@apple/app-store-server-library` 3.x | `apple-asn-v2`, `apple-transaction-v1`                                         |
+| StoreKit on device              | `expo-iap` 5.x                        | —                                                                              |
+| Google Play Developer API       | `@googleapis/androidpublisher` 42.x   | `google-play-rtdn-v1`, `google-play-subscription-v2`, `google-play-product-v1` |
+| Play Billing on device          | `expo-iap` 5.x                        | —                                                                              |
 
 ## Membership email
 

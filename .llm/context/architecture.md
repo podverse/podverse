@@ -1,27 +1,34 @@
 # Podverse Architecture
 
-## Module Dependency Order
+## Module dependency order
 
-| Tier | Packages                                                                                                                                     | Depends On                                                                |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1    | helpers, helpers-v4v, playback-core                                                                                                          | playback-core → helpers; helpers-v4v → (none)                             |
-| 2    | external-services-alby, external-services-firebase, external-services-paypal, external-services-strike, external-services-podcast-index, orm | helpers, helpers-\*                                                       |
-| 3    | notifications, billing, parser                                                                                                               | helpers, external-services-firebase, external-services-podcast-index, orm |
-| 4    | mq                                                                                                                                           | helpers, external-services-podcast-index, orm, parser                     |
-| 5    | api, web, workers, management-\*                                                                                                             | various                                                                   |
-| 6    | qa                                                                                                                                           | helpers, external-services-\*, orm, parser                                |
+A package may import only from a lower tier. How to run a build is
+[Build Order Of Operations](/docs/development/tooling/DOCS-DEVELOPMENT-TOOLING-BUILD-ORDER.md).
+The ordered `build:packages` script in the root `package.json` is that sequence. This table is
+who may import whom.
 
-## Directory Structure
+| Tier | Packages                                                                                                                                                                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | design-tokens, external-services-object-storage, helpers, i18n-catalog, integrations-web, observability, v4v-helpers, worker-commands                                                                                                                 |
+| 2    | extension-metrics-sdk, external-services-apple-app-store, external-services-firebase, external-services-google-play, external-services-paypal, helpers-backend, helpers-browser, helpers-config, helpers-validation, http-request-core, playback-core |
+| 3    | external-services-strike, helpers-requests, management-api-requests, orm, ui, v4v-metaboost                                                                                                                                                           |
+| 4    | billing, external-services-podcast-index, notifications, parser-mapping, v4v-btc-ln                                                                                                                                                                   |
+| 5    | parser                                                                                                                                                                                                                                                |
+| 6    | mq                                                                                                                                                                                                                                                    |
 
-- `packages/` - Publishable npm packages
-- `apps/` - Deployable applications
-- `tools/` - Development tools
-- `infra/` - Docker, database, configs, K8s manifests
+## Directory structure
+
+- `apps/` — api, web, workers, management-api, management-web, and mobile. Mobile installs
+  outside the root npm workspaces.
+- `packages/` — `@podverse/*` libraries
+- `tools/` — development tools, including qa
+- `infra/` — local config under `infra/config/`, Docker, and Kubernetes. App database
+  migrations live in `infra/k8s/base/ops/source/database/linear-migrations/`.
 
 ## Technologies
 
 - Node.js 24, TypeScript (strict), npm workspaces
-- Next.js 15, Express 5, PostgreSQL, TypeORM
+- Next.js 16, Express 5, PostgreSQL, TypeORM
 
 ## App Descriptions
 
@@ -31,7 +38,7 @@ REST API server built with Express 5. Handles all client requests, authenticatio
 
 ### apps/web
 
-Next.js 15 web application. Server-side rendered with App Router. Internationalized via `next-intl`. Uses session storage for back-navigation state caching.
+Next.js 16 web application. App Router. Internationalized via `next-intl`.
 
 ### apps/workers
 
@@ -65,42 +72,24 @@ Use `@podverse/helpers` logger. Import and use: `logger.info('message', { contex
 
 ## Where to Find X
 
-| Looking for...        | Location                      |
-| --------------------- | ----------------------------- |
-| API routes            | `apps/api/src/routes/`        |
-| Database entities     | `packages/orm/src/entities/`  |
-| Database services     | `packages/orm/src/services/`  |
-| Shared types/DTOs     | `packages/helpers/src/dto/`   |
-| Feed parsing logic    | `packages/parser/src/`        |
-| Web pages             | `apps/web/src/app/`           |
-| Web components        | `apps/web/src/components/`    |
-| Environment templates | `infra/config/env-templates/` |
-| Docker configs        | `infra/docker/`               |
-| Database migrations   | `infra/database/migrations/`  |
-| K8s manifests         | `infra/k8s/`                  |
+| Looking for...        | Location                                                |
+| --------------------- | ------------------------------------------------------- |
+| API routes            | `apps/api/src/routes/`                                  |
+| Database entities     | `packages/orm/src/entities/`                            |
+| Database services     | `packages/orm/src/services/`                            |
+| Shared types/DTOs     | `packages/helpers/src/dto/`                             |
+| Feed parsing logic    | `packages/parser/src/`                                  |
+| Web pages             | `apps/web/src/app/`                                     |
+| Web components        | `apps/web/src/components/`                              |
+| Environment templates | `infra/config/env-templates/`                           |
+| Docker configs        | `infra/docker/`                                         |
+| Database migrations   | `infra/k8s/base/ops/source/database/linear-migrations/` |
+| K8s manifests         | `infra/k8s/`                                            |
 
-## Troubleshooting Tips
+## Troubleshooting
 
-### Build failures
-
-- Run `npm run build:packages` before building apps
-- Check dependency order (helpers first, then orm, etc.)
-
-### Database connection issues
-
-- Verify PostgreSQL is running
-- Check `db.env` configuration
-- Ensure database exists
-
-### Import errors
-
-- Packages must be built before importing
-- Use workspace imports: `@podverse/helpers`, `@podverse/orm`
-
-### Web app issues
-
-- Clear `.next` cache if seeing stale content
-- Rebuild packages if type errors persist
+Local setup failures: [QUICKSTART](/docs/QUICKSTART.md). Package build order: the table above and
+[Build Order Of Operations](/docs/development/tooling/DOCS-DEVELOPMENT-TOOLING-BUILD-ORDER.md).
 
 ## Deployment
 
@@ -112,4 +101,6 @@ Alpha environment runs on K3s with GitOps via ArgoCD:
 - **Kustomize:** Used for overlays; requires `--load-restrictor LoadRestrictionsNone`
 - **Secrets:** SOPS-encrypted in repo-root `secrets/`; generators in `infra/k8s/scripts/secret-generators/`
 
-See `infra/k8s/README.md` and `.cursor/skills/k8s/SKILL.md` for details.
+See [INFRA-K8S.md](/infra/k8s/INFRA-K8S.md),
+[REMOTE-K8S-GITOPS.md](/docs/development/k8s/REMOTE-K8S-GITOPS.md), and
+[k8s skill](/.cursor/skills/k8s/SKILL.md).

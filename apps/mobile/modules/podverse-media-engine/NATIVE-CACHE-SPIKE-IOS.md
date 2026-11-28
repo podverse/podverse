@@ -1,21 +1,20 @@
 # Native cache read spike — iOS (master step 12.5)
 
 **Detail:** [384-spike-cache-read-no-js-ios](/docs/proposals/mobile/_master-plan_/phase-1/details/384-spike-cache-read-no-js-ios.md)
-**Goal:** prove iOS native code can read the durable native cache (queue / downloads /
-library-browse) **with the JS runtime not started** — the "get in the car, browse and play, never
-open the phone app" contract from
+**Goal:** prove iOS native code can read the durable native cache **with the JS runtime not
+started** — the "get in the car, browse and play, never open the phone app" contract from
 [DOCS-MOBILE-CARPLAY-ANDROID-AUTO.md](/docs/proposals/mobile/initial-decisions/DOCS-MOBILE-CARPLAY-ANDROID-AUTO.md).
 
-This spike proves **cache readability only**. Polished CarPlay `CPListTemplate` browse + now-playing
-bind are steps **12.7–12.10** and are out of scope here.
+The entitlement and the CarPlay scene are in place. Ongoing browse-and-play proof is
+[`CARPLAY-SIMULATOR-CHECKLIST.md`](./CARPLAY-SIMULATOR-CHECKLIST.md). This page is how to read the
+JSON without that window.
 
 ## What landed for the spike
 
 - `ios/PodverseNativeCache.swift`
   - `read(_:)` — atomic-safe file read of each payload; returns `nil` (never throws) when absent.
-  - `debugDump()` — reads all three kinds and `NSLog`s a one-line summary
-    (`[native-cache] debugDump queue=present(bytes:…,schemaVersion:2) downloads=… libraryBrowse=…`).
-    Reusable by the future CarPlay scene (12.7) as the first read on cold connect.
+  - `debugDump()` — logs every `PodverseNativeCacheKind` (presence, byte size, parsed
+    `schemaVersion`). The CarPlay scene calls it on connect.
 - Writes come from JS (step 12.4) via `PodverseMediaEngineModule.write*` →
   `PodverseNativeCache.write`. See engine README § "Durable storage + read helpers".
 
@@ -30,6 +29,12 @@ container:
   queue-snapshot-music.json
   downloads-index.json
   library-index.json
+  advance-window.json
+  history-index.json
+  live-index.json
+  playback-journal.json
+  account-context.json
+  library-children/<sanitized channel id>.json
 ```
 
 When the group container is unavailable, the same files are under Application Support
@@ -41,32 +46,17 @@ When the group container is unavailable, the same files are under Application Su
   queue-snapshot-music.json
   downloads-index.json
   library-index.json
+  advance-window.json
+  history-index.json
+  live-index.json
+  playback-journal.json
+  account-context.json
+  library-children/<sanitized channel id>.json
 ```
 
 ## Proof procedure
 
-### Preferred — CarPlay Simulator (requires CarPlay entitlement)
-
-The CarPlay entitlement is **not yet provisioned** on this app (12.16), so this path is currently
-**blocked**. Operator steps: [`CARPLAY-ENTITLEMENT.md`](./CARPLAY-ENTITLEMENT.md). When the
-entitlement lands and a CarPlay scene exists (12.7), use the full browse+play gate
-[`CARPLAY-SIMULATOR-CHECKLIST.md`](./CARPLAY-SIMULATOR-CHECKLIST.md), or re-run the connect proof
-below:
-
-1. Build a dev client and run the phone app once so JS writes the cache (add items to the queue,
-   download an episode, sign in so the library-browse index is written).
-2. Force-quit the app (swipe up from the app switcher) so the RN/JS runtime is dead.
-3. From Xcode: **I/O ▸ External Displays ▸ CarPlay** on the booted simulator.
-4. On CarPlay connect the scene calls `PodverseNativeCache.debugDump()` before any JS; confirm the
-   `[native-cache] debugDump …` line in the device/simulator console with non-zero byte counts and
-   `schemaVersion:2`.
-
-Screenshot / console excerpt goes in the "Evidence" section below.
-
-### Alternate proof (no CarPlay entitlement) — container file read, JS not attached
-
-This is the proof used for the current GO decision. It confirms the files are on disk and readable
-by non-JS tooling with **Metro not attached**.
+This reads the JSON on disk with Metro not attached.
 
 1. Boot a simulator and install a dev-client build:
 
@@ -77,41 +67,38 @@ xcrun simctl list devices booted
 2. Launch the app **without Metro** (do not run `npm run mobile:dev`). Exercise the write path:
    add queue items, download an episode, and sign in (library-browse index). Then fully quit the
    app from the app switcher so JS is dead.
-3. Locate the app container and read the JSON directly (no JS runtime involved):
+3. Read the group container first. **Mobile CarPlay**:
 
 ```bash
-APP_CONTAINER=$(xcrun simctl get_app_container booted com.podverse.app.next data)
-ls -la "$APP_CONTAINER/Library/Application Support/native-cache"
-cat "$APP_CONTAINER/Library/Application Support/native-cache/queue-snapshot-av.json" | head -c 400; echo
-cat "$APP_CONTAINER/Library/Application Support/native-cache/downloads-index.json" | head -c 400; echo
-cat "$APP_CONTAINER/Library/Application Support/native-cache/library-index.json" | head -c 400; echo
+xcrun simctl get_app_container booted com.podverse.app.next group.com.podverse.app.next
+set group_container (xcrun simctl get_app_container booted com.podverse.app.next group.com.podverse.app.next)
+ls -la "$group_container/native-cache"
 ```
 
-4. Confirm each file exists, is non-empty, and its JSON starts with the versioned envelope
-   (`{"schemaVersion":2,"updatedAtMs":…,"payload":…}`, detail 380).
+The files are in that directory's `native-cache/`.
 
-## Evidence
+4. When the group container does not resolve, the code uses the data container, then
+   `Library/Application Support/native-cache`:
 
-Record the console line or `cat` output from your run here:
-
+```bash
+xcrun simctl get_app_container booted com.podverse.app.next data
+set data_container (xcrun simctl get_app_container booted com.podverse.app.next data)
+ls -la "$data_container/Library/Application Support/native-cache"
 ```
-# paste [native-cache] debugDump … or the cat output of the three JSON files
-```
+
+5. Confirm the JSON files exist and are non-empty. Each versioned payload starts with
+   `{"schemaVersion":2,"updatedAtMs":…,"payload":…}` (detail 380).
 
 ## GO / NO-GO
 
 **GO (file-level).** The durable files are written by JS and read by non-JS tooling with Metro not
-attached, and the Swift `read` / `debugDump` helpers are wired for the CarPlay scene. Native
-in-process read proof via `debugDump()` is **pending the CarPlay scene (12.7)** and the CarPlay
-entitlement (12.16).
+attached, and the Swift `read` / `debugDump` helpers are wired for the CarPlay scene. In-scene
+proof is [`CARPLAY-SIMULATOR-CHECKLIST.md`](./CARPLAY-SIMULATOR-CHECKLIST.md).
 
 ## Limitations / remaining work
 
-- CarPlay entitlement + App Group not provisioned → CarPlay Simulator in-scene proof deferred to
-  12.7 / 12.16. Current proof is container file read.
 - Stale cache after uninstall/reinstall: container is removed with the app; first launch rewrites.
-- Schema mismatch → readers return `nil` and the (future) tree renders empty, no crash (12.1 / 380).
-- Full CarPlay `CPListTemplate` browse + now-playing bind: **12.7–12.10**.
+- Schema mismatch → readers return `nil` and the tree renders empty, no crash (12.1 / 380).
 
 ## Cross-links
 

@@ -26,7 +26,7 @@ Ensure the database has some channel and/or item images (from normal RSS parsing
    - ORM: `DB_HOST`, `DB_PORT`, `DB_APP_*` (name and role credentials), `DB_SSL_CONNECTION`
    - MQ: `MESSAGE_QUEUE_PROTOCOL`, `MESSAGE_QUEUE_HOST`, `MESSAGE_QUEUE_USERNAME`, `MESSAGE_QUEUE_PASSWORD`, `MESSAGE_QUEUE_PORT`
 
-3. **Set Image Shrink variables** for the implementation you are using. For Digital Ocean Spaces, follow [Digital Ocean Spaces Setup](DIGITAL-OCEAN-SETUP.md) and set:
+3. **Set Image Shrink variables** for the implementation you are using. For Digital Ocean Spaces, follow [DigitalOcean Spaces](BUCKET-PROVIDERS.md#digitalocean-spaces) and set:
    - `BUCKET_PROVIDER` (`digitalocean`)
    - `BUCKET_ACCESS_KEY`, `BUCKET_SECRET_KEY`
    - `BUCKET_REGION`, `BUCKET_NAME`, `BUCKET_CDN_BASE_URL`
@@ -46,12 +46,6 @@ npm run build:packages
 npm run build -w apps/workers
 ```
 
-Or from `apps/workers`:
-
-```bash
-npm run build
-```
-
 Ensure the build completes without errors. Startup validation will run when you execute a command and will report any missing env vars for the command’s categories.
 
 ## 3. Run the backfill (enqueue hints)
@@ -62,12 +56,6 @@ From the monorepo root:
 
 ```bash
 npm run image_shrink_backfill -w apps/workers
-```
-
-Or from `apps/workers` with env loaded:
-
-```bash
-node ./dist/index.js imageShrinkBackfill
 ```
 
 - If image shrink is disabled (no image shrink env set), the command logs that it is disabled and exits.
@@ -82,12 +70,6 @@ From the monorepo root:
 
 ```bash
 npm run image_shrink_run_consumer -w apps/workers
-```
-
-Or from `apps/workers`:
-
-```bash
-node ./dist/index.js imageShrinkRunConsumer
 ```
 
 Leave it running. It will:
@@ -161,13 +143,13 @@ If you only run the backfill without the parser, the backfill will still enqueue
 
 ## 9. Troubleshooting
 
-| Symptom                                       | What to check                                                                                                                                                              |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Image shrink is disabled"                    | At least one image shrink env var must be set; if any is set, all required vars must be set. See `apps/workers/ENV.md`.                                                    |
-| "ImageStorageService not initialized"         | The consumer requires image shrink to be enabled and the storage implementation to be wired at startup (bucket credentials + required `BUCKET_*` / `IMAGE_SHRINK_*` vars). |
-| Backfill reports "no unresized images found"  | Database has no `channel_image` / `item_image` rows with `is_resized = false`, or they have no valid `url`. Ingest some feeds or add test data.                            |
-| Consumer fails on upload                      | Check access keys, bucket name, region, endpoint overrides, and CDN URL. Confirm objects are publicly readable if you want CDN URLs to work in a browser.                  |
-| Queue not receiving / consumer not processing | Confirm MQ host, port, credentials, and that the queue name matches what the app uses. Check broker logs and that the backfill actually sent messages.                     |
+| Symptom                                       | What to check                                                                                                                                                                                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Image shrink is disabled"                    | `BUCKET_PROVIDER` empty or unset turns image shrink off, and the backfill logs that it is disabled. When `BUCKET_PROVIDER` is set, the bucket variables plus `IMAGE_SHRINK_BATCH_SIZE`, `IMAGE_SHRINK_CONCURRENCY`, and `IMAGE_SHRINK_RPS` must be set. See `apps/workers/ENV.md`. |
+| "ImageStorageService not initialized"         | The consumer requires image shrink to be enabled and the storage implementation to be wired at startup (bucket credentials + required `BUCKET_*` / `IMAGE_SHRINK_*` vars).                                                                                                         |
+| Backfill reports "no unresized images found"  | Database has no `channel_image` / `item_image` rows with `is_resized = false`, or they have no valid `url`. Ingest some feeds or add test data.                                                                                                                                    |
+| Consumer fails on upload                      | Check access keys, bucket name, region, endpoint overrides, and CDN URL. Confirm objects are publicly readable if you want CDN URLs to work in a browser.                                                                                                                          |
+| Queue not receiving / consumer not processing | Confirm MQ host, port, credentials, and that the queue name matches what the app uses. Check broker logs and that the backfill actually sent messages.                                                                                                                             |
 
 ## References
 

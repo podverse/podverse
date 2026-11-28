@@ -12,8 +12,8 @@ These env files mirror the infra definitions. When infra env files change, updat
 the Lighthouse copies accordingly:
 
 - Database: `infra/config/env-templates/db.env.example`
-- Message queue: `infra/config/local/mq.env`
-- Key-value DB: `infra/config/local/keyvaldb.env`
+- Message queue: `infra/config/env-templates/mq.env.example`
+- Key-value DB: `infra/config/env-templates/keyvaldb.env.example`
 
 ## Notes
 

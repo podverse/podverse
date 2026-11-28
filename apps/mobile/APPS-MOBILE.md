@@ -155,8 +155,8 @@ shared native modules) lives in the same doc:
 ## Media engine (`podverse-media-engine`)
 
 First-party native media engine (PG-2b, Track 2) at `modules/podverse-media-engine/`. Single shared
-`AVPlayer` (iOS) / Media3 `ExoPlayer` (Android) for phone, lock screen, and future CarPlay / Android
-Auto now-playing. **Do not** use `react-native-track-player`.
+`AVPlayer` (iOS) / Media3 `ExoPlayer` (Android) for the phone, the lock screen, CarPlay, and Android
+Auto. **Do not** use `react-native-track-player`.
 
 - Bridge method/event contract and reserved native-cache write hooks:
   [modules/podverse-media-engine/README.md](modules/podverse-media-engine/README.md).
@@ -364,21 +364,9 @@ targets wrap [`scripts/mobile/eas-store.sh`](../../scripts/mobile/eas-store.sh) 
 [MOBILE-RELEASE-RUNBOOK.md](../../docs/operations/mobile/MOBILE-RELEASE-RUNBOOK.md).
 
 ```bash
-# Android (.aab → Play internal draft)
-make mobile_eas_android_build
+# Download a finished build. The release runbook does not list these.
 make mobile_eas_android_download  # BUILD_ID=<id> for one build
-make mobile_eas_android_submit    # ROLLOUT=1 publishes to the track
-make mobile_eas_android_list
-make mobile_eas_android_version
-
-# iOS (.ipa → TestFlight; type the build number)
-make mobile_eas_ios_build
-make mobile_eas_ios_submit
-make mobile_eas_ios_list
-make mobile_eas_ios_version
-
-# One EAS environment variable (beta profile → preview). Creates it, or updates it if the name exists.
-make mobile_eas_env_set NAME=EXPO_PUBLIC_MOBILE_WEB_BASE_URL VALUE=https://example.com
+make mobile_eas_ios_download
 ```
 
 `build` and `submit` show the EAS environment / `EXPO_PUBLIC_*` summary and ask first. Store
@@ -1001,76 +989,11 @@ Import style in app source is **Tier D** (extensionless relatives). See
 | Mobile app    | `apps/mobile`            | Vitest via `npm --prefix apps/mobile run test` (excluded from root `test:unit`) |
 | Mobile E2E    | `apps/mobile/e2e/`       | Maestro (`e2e/<area>.yaml`) — **not** `make e2e_*`                              |
 
-Track 5 locks mobile E2E on Maestro. Naming convention:
-
-- `apps/mobile/e2e/<area>.yaml` (`<area>` in kebab-case)
-- `SPEC=<area>` maps to the same basename without `.yaml` for mobile E2E targets
-
-Canonical mobile E2E report root: `.artifacts/mobile-e2e-reports/latest/` (separate from web
-`.artifacts/e2e-reports/`). Prefer `latest/failures.json` for triage; hub at `latest/index.html`;
-slot summaries at `latest/ios-phone/index.html` / `latest/android-phone/index.html` with per-flow
-pages under `…/flows/<slug>/` (tablet slots reserved).
-
-**Operator how-to:** [e2e/HOW-TO-RUN.md](./e2e/HOW-TO-RUN.md) (unit / API / web first,
-then native and stack prep, then Maestro). Full-repo ladder:
+Mobile E2E uses Maestro (`apps/mobile/e2e/<area>.yaml`). How to run it:
+[e2e/HOW-TO-RUN.md](./e2e/HOW-TO-RUN.md). Full-repo ladder:
 [FULL-REPO-VERIFICATION-COMMANDS.md](/docs/testing/FULL-REPO-VERIFICATION-COMMANDS.md).
-
-Operator commands from monorepo root — **separate terminals** for leave-running processes. Full
-matrix: [e2e/HOW-TO-RUN.md](./e2e/HOW-TO-RUN.md).
-
-UI-only (four terminals):
-
-```bash
-# T1 — Metro (leave running)
-npm run mobile:dev
-
-# T2 / T3 — install/launch on E2E slots (--no-bundler; exits when done)
-npm run mobile:e2e:ios
-npm run mobile:e2e:android
-
-# T4 — Maestro + HTML report (strict: requires Metro + installed app)
-npm run mobile:e2e:test
-npm run mobile:e2e:test -- hello-world
-npm run mobile:e2e:test -- hello-world,locale-switch-home-smoke
-open .artifacts/mobile-e2e-reports/latest/failures.json
-open .artifacts/mobile-e2e-reports/latest/index.html
-open .artifacts/mobile-e2e-reports/latest/ios-phone/index.html
-open .artifacts/mobile-e2e-reports/latest/android-phone/index.html
-
-# Thin Make aliases (same as mobile:e2e:test; do not auto-install or start Metro)
-make mobile_e2e_test
-make mobile_e2e_test_report_spec SPEC=hello-world
-```
-
-API-backed (five terminals; Track 5 harness; no auth login/logout yet):
-
-```bash
-# One-shot prep (any shell; exits)
-make mobile_e2e_deps
-make mobile_e2e_seed
-
-# T1 — Mobile E2E Metro, leave running: npm run mobile:dev:e2e
-# T2 / T3 — Mobile E2E iOS / Mobile E2E Android, exits: npm run mobile:e2e:ios / mobile:e2e:android
-# T4 — leave running: npm run mobile:e2e:api
-# T5 — exits:
-npm run mobile:e2e:test -- api-health
-open .artifacts/mobile-e2e-reports/latest/failures.json
-open .artifacts/mobile-e2e-reports/latest/ios-phone/index.html
-open .artifacts/mobile-e2e-reports/latest/android-phone/index.html
-```
-
-Do **not** paste `mobile:dev:e2e` or `mobile:e2e:api` into the same one-line shell sequence as
-Maestro — those block until stopped. Prefer `mobile:e2e:api:bg` + `mobile:e2e:api:health` only when
-you intentionally want a background API from the prep shell.
-
-Manual day-to-day (separate devices; not E2E slots): `npm run mobile:ios` /
-`npm run mobile:android`.
-
-Use optional SPEC args (or Make `SPEC=<area>`) mapping to `apps/mobile/e2e/<area>.yaml`. Mobile
-E2E is Maestro-only for this track: do not use Playwright and do not use web `make e2e_*` targets.
-
-For API base URL, seed expectations, and the API-backed smoke flow (`api-health`) see
-`apps/mobile/e2e/TEST-ENV.md`.
+API base URL and seed expectations:
+[e2e/TEST-ENV.md](./e2e/TEST-ENV.md).
 
 Root `npm run lint` / `npm run lint:fix` include `apps/mobile` via a dedicated ESLint step (mobile is
 outside npm workspaces). Use `npm run mobile:lint` / `mobile:lint:fix` to lint only mobile. Tier D /
@@ -1104,9 +1027,8 @@ Store-facing marketing version comes from `apps/mobile/package.json` `"version"`
 prebuild, `expo-constants`, and native `CFBundleShortVersionString` / `versionName` stay aligned without a
 second manual edit.
 
-Monotonic **build numbers** (`CFBundleVersion`, `versionCode`) are CI-only and planned for master plan step
-4.17 — not in app config yet. See
-[DOCS-MOBILE-VERSIONING-RELEASE.md](/docs/proposals/mobile/initial-decisions/DOCS-MOBILE-VERSIONING-RELEASE.md).
+Monotonic build numbers (`CFBundleVersion`, `versionCode`) come from `autoIncrement: true` on the
+`internal`, `beta`, and `production` profiles in [`apps/mobile/eas.json`](/apps/mobile/eas.json).
 
 After a version bump, re-run prebuild if native `ios/` / `android/` trees already exist so Info.plist /
 Gradle pick up the new marketing version.
@@ -1119,16 +1041,13 @@ Gradle pick up the new marketing version.
   devDependencies** (`expo`, `react`, `react-native`, Metro **0.81.5** toolchain set) exist so npm-hoisted
   Expo plugins and Metro config resolve at the repo root (see **mobile-expo-monorepo** skill).
 
-### PG-3 CI tooling and account costs
+### Release operations
 
-- CI tooling decision for Track 4 is **EAS Build + EAS Submit**. Fastlane is documented as a future
-  escape hatch, not a PG-3 implementation target.
-- Store account prerequisites for the `.next` app remain:
-  - Apple Developer Program: approximately **$99/year**
-  - Google Play Console registration: approximately **$25 one-time**
-- EAS pricing can change; do not hardcode plan prices in repo docs. Use
-  [Expo pricing](https://expo.dev/pricing) as the source of truth for current free/paid tier limits.
-- Free tier and local `expo run:*` workflows are still valid for early internal development.
+Account cost, signing, the EAS profile table, isolation from server publish, and the no-OTA rule
+are in
+[MOBILE-RELEASE-RUNBOOK.md](../../docs/operations/mobile/MOBILE-RELEASE-RUNBOOK.md).
+There is no `.github/workflows/mobile-*.yml`. Day-to-day simulator and emulator names are under
+[iOS simulator or device selection](#ios-simulator-or-device-selection-expo-sdk-58).
 
 ### Store identity isolation (`.next`) checklists
 
@@ -1152,64 +1071,8 @@ Google Play Console checklist (operator):
 - Do not upload `com.podverse.app.next` artifacts to production Podverse listing/tracks.
 - Keep signing and release credentials isolated from existing production app workflows.
 
-### Isolation from server publish
-
-Mobile store builds are **on-demand Make targets**, not GitHub push workflows. Server publish
-(`.github/workflows/publish-staging.yml`, `publish-main.yml`) must never call `eas build` /
-`eas submit` and must never gain a `needs:` edge on a mobile store job. See
-[mobile-store-builds-on-demand](/.cursor/rules/mobile-store-builds-on-demand.mdc).
-
-### Runner and signing guidance (PG-3)
-
-Runner choice by job type:
-
-- iOS simulator E2E and iOS-native mobile jobs use `runs-on: macos-latest` (Xcode/simulator required).
-- EAS cloud builds run on Expo's servers; local Make (or a future `workflow_dispatch` on
-  `ubuntu-latest`) only orchestrates the CLI.
-- Android emulator UI testing can run on macOS or Linux with Android SDK/AVD, but default test target
-  remains `Pixel_6_Pro_API_33` (no tablet AVD default).
-
-Signing and secrets checklist:
-
-- Prefer EAS-managed credentials for iOS certificates/profiles and Android keystores.
-- Keep `.next` app credentials isolated from current production app credentials until convergence
-  decision step 4.25.
-- Never commit signing artifacts, keystores, `.p12`, provisioning profiles, or API keys to git.
-
-### Profiles, environments, and versions (PG-3)
-
-| EAS profile  | EAS environment | Distribution target                         | Trigger                           |
-| ------------ | --------------- | ------------------------------------------- | --------------------------------- |
-| `internal`   | `development`   | Dev client / internal distribution          | Local Make when needed            |
-| `beta`       | `preview`       | TestFlight internal + Play internal (draft) | `make mobile_eas_{ios,android}_*` |
-| `production` | `production`    | App Store / Play production                 | Same, `PROFILE=production`        |
-
 Ship only QA-validated binaries. Rollouts should stay staged (App Store phased release / Play staged
 rollout), not instant 100% rollout.
-
-Versioning policy:
-
-- Marketing version (`X.Y.Z`) comes from `apps/mobile/package.json` and is synced by
-  [`scripts/publish/bump-version.sh`](/scripts/publish/bump-version.sh) (mobile included explicitly).
-- Build numbers must remain monotonic (`CFBundleVersion` / `versionCode`) for `.next` builds.
-- Preferred mechanism is EAS profile auto-increment once `apps/mobile/eas.json` profiles are fully
-  wired; do not reset build-number sequences between channels.
-
-### OTA policy and EAS profiles (PG-3)
-
-OTA policy boundary:
-
-- This app does not use over-the-air updates (EAS Update). JavaScript and native changes both
-  ship in the next store binary.
-- Turning OTA on is a major change and waits for an explicit operator request in that
-  conversation. See **mobile-store-builds-on-demand**.
-
-EAS profile source of truth:
-
-- `apps/mobile/eas.json` defines `internal`, `beta`, and `production` profiles.
-- Mobile workflows use those profiles directly for branch-channel mapping.
-- Build numbers use profile-level `autoIncrement` to keep `CFBundleVersion` / `versionCode`
-  monotonic for `.next`.
 
 Store metadata as code:
 

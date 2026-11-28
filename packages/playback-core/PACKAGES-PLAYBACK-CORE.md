@@ -116,4 +116,4 @@ npm run lint -w @podverse/playback-core
 
 - [DOCS-MOBILE-PROCESS-PLAYBACK-QUEUE-PARITY.md](/docs/proposals/mobile/app-development-process/DOCS-MOBILE-PROCESS-PLAYBACK-QUEUE-PARITY.md)
 - [media-player-architecture](/.cursor/skills/media-player-architecture/SKILL.md)
-- Web decision matrix: `apps/web/src/components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md`
+- Web decision matrix: [MEDIA-PLAYER-DECISION-MATRIX.md](/apps/web/src/components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md)

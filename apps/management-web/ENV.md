@@ -149,7 +149,7 @@ When adding a new environment variable to the application:
    - Update `src/config/runtime-config.ts` with the new key and required/optional classification
 
 2. **Update sidecar validation**:
-   - Add the key to `apps/management-web/sidecar/server.js`
+   - Add the key to `apps/management-web/sidecar/src/server.ts`
    - Add any format/type validation required for the new value
 
 3. **Update this file**:
@@ -157,4 +157,5 @@ When adding a new environment variable to the application:
    - Document any special requirements (format, type)
 
 4. **Update environment files**:
-   - Add the variable to all environment-specific files in `env/`
+   - Add the variable to `apps/management-web/sidecar/.env.example` and
+     `infra/k8s/base/management-web/source/management-web-sidecar.env`

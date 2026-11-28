@@ -15,8 +15,32 @@ separate test paths for LNAddress and Keysend), see [LOCAL-V4V-TESTNET-WALKTHROU
 
 ## Diagram
 
-See [V4V-METABOOST-FLOW.md](V4V-METABOOST-FLOW.md). For the full Bitcoin LN setup (Nix, Docker,
-test assets, parsing, web boost flow), see [V4V-BITCOIN-LN-SETUP-DIAGRAM.md](V4V-BITCOIN-LN-SETUP-DIAGRAM.md).
+This diagram shows how V4V and channel-level `<podcast:metaBoost standard="mbrss-v1">`
+data moves from RSS ingestion through Podverse parsing and storage, into API responses, and
+finally into the web boost flow with client-side calls to a MetaBoost server and Alby Sandbox.
+
+```mermaid
+flowchart TD
+  Feed[RSS feed with channel-level podcast:metaBoost + podcast:value]
+  Partytime[Partytime parser]
+  Mapping[Parser mapping compat]
+  Parser[Podverse parser ingest]
+  ORM[ORM services]
+  DB[(DB: channel_meta_boost)]
+  API[API responses with channel values + channel metaBoost]
+  Web[Web client boost flow]
+  MetaBoostServer[MetaBoost server /boost]
+  Alby[Alby Sandbox LNURL<br/>invoice endpoints]
+
+  Feed --> Partytime --> Mapping --> Parser --> ORM --> DB
+  DB --> API --> Web
+  Web -->|POST /boost after largest split recipient succeeds| MetaBoostServer
+  Web -->|LNURL invoice request| Alby
+  Alby -->|invoice response| Web
+```
+
+For the full Bitcoin LN setup (Nix, Docker, test assets, parsing, web boost flow), see
+[V4V-BITCOIN-LN-SETUP-DIAGRAM.md](V4V-BITCOIN-LN-SETUP-DIAGRAM.md).
 
 ## Reference docs
 
@@ -42,24 +66,12 @@ Notes:
 
 ## Local Lightning Network Setup
 
-For local V4V testing with real Lightning payments on regtest, use the automated
-Nigiri-based setup. See [LOCAL-LIGHTNING.md](LOCAL-LIGHTNING.md)
-for full instructions.
+Local regtest payments use the Nigiri stack. Setup, ports, and troubleshooting are in
+[LOCAL-LIGHTNING.md](LOCAL-LIGHTNING.md). The ordered path from a clean tree to a sent boost is
+[LOCAL-V4V-TESTNET-WALKTHROUGH.md](LOCAL-V4V-TESTNET-WALKTHROUGH.md).
 
-Quick start:
-
-```bash
-# Start Lightning Network (Bitcoin Core + LND + CLN + LNURL server)
-make local_ln_up
-
-# This automatically:
-# 1. Starts Nigiri with Lightning nodes
-# 2. Discovers node pubkeys
-# 3. Writes tools/test-assets/config/ln-recipients.local.json
-```
-
-The generated config file contains actual LND/CLN pubkeys and local LNURL addresses,
-which are used when generating test assets with `--add-fake-value-tags`.
+`make local_ln_up` writes `tools/test-assets/config/ln-recipients.local.json`. The test-asset
+generator reads that file for `type="node"` and `type="lnaddress"` recipients.
 
 ## Manual Wallet Setup (Browser Testing)
 
@@ -123,12 +135,9 @@ The test assets generator emits a channel-level `podcast:metaBoost standard="mbr
 - Each value set includes three recipients with splits `60`, `40`, and `1` (fee).
 - Placeholder addresses are used for both recipient types.
 
-Commands:
-
-```bash
-npm run dev:test-assets
-npm run generate -w tools/test-assets -- --add-fake-value-tags
-```
+Run the generator from
+[LOCAL-V4V-TESTNET-WALKTHROUGH.md](LOCAL-V4V-TESTNET-WALKTHROUGH.md),
+in the step that generates feeds and the step that populates the database.
 
 ## Parse and store metaBoost
 
@@ -178,8 +187,3 @@ invoice carries no bLIP record, with or without MetaBoost.
 - LNAddress without metaBoost: notice shown; payments sent without message metadata and with no
   bLIP record.
 - `/v4v/metaboost` page loads and explains requirements.
-
-## Future production hardening (not implemented)
-
-- Replace hardcoded Alby Sandbox constants with production config.
-- Add production-grade error handling and retries.

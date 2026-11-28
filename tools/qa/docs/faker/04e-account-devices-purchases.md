@@ -235,7 +235,7 @@ export class AccountPurchasesGenerator {
     account: GeneratedAccount,
     membershipStatus: { account_membership_id: number; membership_expires_at: Date | null }
   ): GeneratedAccountAppStorePurchase | null {
-    // Only for basic members, 30% chance
+    // Only for premium members, 30% chance
     if (membershipStatus.account_membership_id !== AccountMembershipEnum.Premium) return null;
     if (!faker.datatype.boolean({ probability: 0.3 })) return null;
 
@@ -256,7 +256,7 @@ export class AccountPurchasesGenerator {
     account: GeneratedAccount,
     membershipStatus: { account_membership_id: number; membership_expires_at: Date | null }
   ): GeneratedAccountGooglePlayPurchase | null {
-    // Only for basic members, 30% chance
+    // Only for premium members, 30% chance
     if (membershipStatus.account_membership_id !== AccountMembershipEnum.Premium) return null;
     if (!faker.datatype.boolean({ probability: 0.3 })) return null;
 
@@ -275,7 +275,7 @@ export class AccountPurchasesGenerator {
     account: GeneratedAccount,
     membershipStatus: { account_membership_id: number }
   ): GeneratedAccountPayPalOrder | null {
-    // Only for basic members, 30% chance
+    // Only for premium members, 30% chance
     if (membershipStatus.account_membership_id !== AccountMembershipEnum.Premium) return null;
     if (!faker.datatype.boolean({ probability: 0.3 })) return null;
 
@@ -305,6 +305,6 @@ export class AccountPurchasesGenerator {
 | AccountWebPushDevice           | ~47 (30% have 1-2)             |
 | AccountNotificationChannel     | ~62 (30% of followed channels) |
 | AccountNotificationChannelType | ~93 (1-3 per notification)     |
-| AccountAppStorePurchase        | ~9 (30% of basic members)      |
-| AccountGooglePlayPurchase      | ~9 (30% of basic members)      |
-| AccountPayPalOrder             | ~9 (30% of basic members)      |
+| AccountAppStorePurchase        | ~9 (30% of premium members)    |
+| AccountGooglePlayPurchase      | ~9 (30% of premium members)    |
+| AccountPayPalOrder             | ~9 (30% of premium members)    |

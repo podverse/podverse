@@ -83,9 +83,10 @@ Secret generator scripts and a **full ordered runbook** (below) are maintained i
 
 **Script upstream vs GitOps copy:** the reference implementations of workload and GHCR pull-secret helpers live in **this (Podverse) repository** under [`infra/k8s/scripts/secret-generators/`](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md) (for example `create_all_secrets_auto_gen.sh`, `create_github_registry_secret.sh`, and the `create_*_secret.sh` files the runner calls). **Your GitOps repository** should contain **copies** of those files under **`./scripts/secret-generators/`**, with default output paths pointing at the GitOps **`secrets/`** tree. Copy or sync from `podverse/infra/k8s/scripts/secret-generators/` when you need to update generators, then use **only** the GitOps checkout to run them (next to **`.sops.yaml`**). Upstream defaults and GitOps checkouts both use repo-root **`./secrets/…`** (same path layout; no per-repo `sed` rewrites for output paths).
 
-Image build/tag and publish workflows are **not** part of this checklist; see
-[ALPHA-DEPLOYMENT](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) and [PUBLISH](/docs/operations/deploy/PUBLISH.md)
-(Podverse source checkout where those docs say so; not from `<gitops-repo>`).
+Image build, tags, and publish workflows are **not** part of this checklist. See
+[PUBLISH](/docs/operations/deploy/PUBLISH.md). The Docker Compose alpha host is
+[ALPHA-DEPLOYMENT](/docs/operations/deploy/ALPHA-DEPLOYMENT.md). Those pages run
+from a Podverse source checkout, not from `<gitops-repo>`.
 
 ## End-to-end command checklist
 
@@ -212,11 +213,11 @@ Use **`./scripts/secret-generators/`** there (kept in sync with [Podverse `infra
    **deployments** live in **your GitOps repository**. The monorepo ships rules and copy-and-adapt
    examples. Committed `infra/k8s/alpha/` overlays keep extensions **disabled by default** — enable
    in GitOps when you are ready.
-   1. **GitOps — common:** merge `extensions.env` with `PROMETHEUS_ENABLED=true` and `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`. Include sidecar env files (`extension-prometheus.env`, `extension-sidecar-otel.env`) from [`infra/k8s/base/extensions/source/`](/infra/k8s/base/extensions/source/) in `podverse-extensions-config` (see alpha [`extension-prometheus.env.example`](/infra/k8s/alpha/common/source/extension-prometheus.env.example) stubs).
-   2. **GitOps — workloads:** on api, web, management-api, management-web, and workers: add the `prometheus-sidecar` Kustomize component and `extension-prometheus` image pin (see commented blocks in [`infra/k8s/alpha/*/kustomization.yaml`](/infra/k8s/alpha)).
-   3. **GitOps — Prometheus:** deploy Prometheus; scrape port **9464**, path `/extensions/prometheus/metrics`, relabel pod label `app` → `podverse_app` (see [PROMETHEUS-METRICS-ENDPOINTS.md](/docs/operations/extensions/PROMETHEUS-METRICS-ENDPOINTS.md)).
-   4. **GitOps — Grafana (optional):** point a datasource at in-cluster Prometheus; provision dashboards charting `podverse_extension_prometheus_*` (overview, HTTP, workers) plus optional **node-exporter** host metrics. Dashboard JSON belongs in GitOps, not the Podverse monorepo.
-   5. **Reference layout:** mirror paths such as `apps/<namespace>/common/`, `apps/prometheus/manifests/`, `apps/grafana/manifests/`, and a runbook like `docs/k8s/podverse/PODVERSE-ALPHA.md` in your GitOps repo. See also [`infra/k8s/alpha/examples/optional-extension-metrics/README.md`](/infra/k8s/alpha/examples/optional-extension-metrics/README.md).
+
+   The enablement steps are
+   [optional-extension-metrics/README.md](/infra/k8s/alpha/examples/optional-extension-metrics/README.md).
+   Scrape path and port are in
+   [PROMETHEUS-METRICS-ENDPOINTS.md](/docs/operations/extensions/PROMETHEUS-METRICS-ENDPOINTS.md).
 
    #### Optional alerting (ntfy)
 
@@ -228,11 +229,9 @@ Use **`./scripts/secret-generators/`** there (kept in sync with [Podverse `infra
    (that README is the canonical procedure for any GitOps deploy). Prometheus and Alertmanager
    deployments stay in GitOps.
 
-   Follow that README: one random ntfy topic per environment (Podverse alpha, Metaboost alpha),
-   stored only in SOPS; kube-state-metrics; the rules ConfigMap and Prometheus snippet;
-   Alertmanager; Argo CD notifications; then the external Watchdog check. Topic URLs come from
-   `create_ntfy_alerts_secret.sh` and `create_argocd_notifications_secret.sh` (both optional, and
-   neither is in `create_all_secrets_auto_gen.sh`). Pin the monitoring base `?ref=` with the other
+   Topic URLs come from `create_ntfy_alerts_secret.sh` and
+   `create_argocd_notifications_secret.sh` (both optional, and neither is in
+   `create_all_secrets_auto_gen.sh`). Pin the monitoring base `?ref=` with the other
    remote bases.
 
 ### 4. Validate secrets, then apply (cluster)
@@ -241,7 +240,7 @@ Use **`./scripts/secret-generators/`** there (kept in sync with [Podverse `infra
 
 The GHCR pull secret (from the registry sub-step under **Generate encrypted secrets**) defaults to **`secrets/github-registry-secret.enc.yaml`** at repo root, same layout as the opaque `podverse-$ENV-*.enc.yaml` files. If that file is absent, the `github-registry` branch below is skipped.
 
-The Cloudflare DNS01 secret from **§3 step 4** defaults to **`secrets/cloudflare-api-token-secret.enc.yaml`** at repo root. The decrypted manifest sets **`metadata.namespace: cert-manager`** (do not pass `-n $NAMESPACE`). If that file is absent, the Cloudflare branches below are skipped. **`cert-manager`** must exist before server dry-run / apply (normally created when cert-manager is installed).
+The Cloudflare DNS01 secret from **§3 step 5** defaults to **`secrets/cloudflare-api-token-secret.enc.yaml`** at repo root. The decrypted manifest sets **`metadata.namespace: cert-manager`** (do not pass `-n $NAMESPACE`). If that file is absent, the Cloudflare branches below are skipped. **`cert-manager`** must exist before server dry-run / apply (normally created when cert-manager is installed).
 
 **Server dry-run (no mutation):**
 
@@ -289,10 +288,10 @@ In the Podverse monorepo, [`infra/k8s/alpha/`](/infra/k8s/alpha) per-component `
 3. **Ingress and workload hostnames:** use the same hostnames in ingress TLS `host` rules and in workload env (cookie domain, link generation, server-side fetch URLs) for that environment.
 4. **Cluster issuer (cert-manager):** the monorepo’s [`infra/k8s/alpha/common/ingress-hosts-patch.yaml`](/infra/k8s/alpha/common/ingress-hosts-patch.yaml) defaults to `letsencrypt-staging`. In the **GitOps** repository, set `cert-manager.io/cluster-issuer` to `letsencrypt-prod` on the alpha ingress when you want production ACME certificates and the cluster has a `ClusterIssuer` with that name.
 5. **Cloudflare DNS01 token secret (when using Cloudflare-managed zones):** run the generator and apply
-   the Secret per **§3 step 4** (upstream reference:
+   the Secret per **§3 step 5** (upstream reference:
    [`infra/k8s/scripts/secret-generators/create_cloudflare_api_token_secret.sh`](/infra/k8s/scripts/secret-generators/create_cloudflare_api_token_secret.sh)).
 
-**References:** [`infra/k8s/INFRA-K8S.md`](/infra/k8s/INFRA-K8S.md), [`infra/k8s/K8S.md`](/infra/k8s/K8S.md), [`INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md`](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md). If you use **Boilerplate** to render into a GitOps checkout (`configMapGenerator`, `make alpha_env_render`, etc.), follow [K8S-ENV-RENDER.md](https://github.com/podverse/boilerplate/blob/develop/docs/development/K8S-ENV-RENDER.md).
+**References:** [`infra/k8s/INFRA-K8S.md`](/infra/k8s/INFRA-K8S.md), [`INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md`](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md). If you use **Boilerplate** to render into a GitOps checkout (`configMapGenerator`, `make alpha_env_render`, etc.), follow [K8S-ENV-RENDER.md](https://github.com/podverse/boilerplate/blob/develop/docs/development/K8S-ENV-RENDER.md).
 
 ### 6. Local kustomize compile (GitOps overlays)
 
@@ -410,30 +409,10 @@ Do not confuse:
 
 **Database `Application` (PostgreSQL StatefulSet):** The API server may add `apiVersion` and `kind` on each entry under `spec.volumeClaimTemplates` on the live `StatefulSet` while manifests in Git omit those fields. Argo CD then reports **OutOfSync** even after a successful sync. Fix by adding `spec.ignoreDifferences` on the DB child `Application` for `group: apps`, `kind: StatefulSet`, and `jqPathExpressions` such as `.spec.volumeClaimTemplates[0].apiVersion` and `.spec.volumeClaimTemplates[0].kind` (adjust the index if you use more than one claim template). See `infra/k8s/alpha/apps/db.yaml` in the Podverse monorepo for a concrete example.
 
-## Verification checklist
-
-- Pods are ready:
-
-```fish
-kubectl -n $NAMESPACE get pods
-```
-
-- Services and ingress exist:
-
-```fish
-kubectl -n $NAMESPACE get svc,ingress
-```
-
-- Public endpoints respond (replace `api.example.com`; path follows API env, default below):
-
-```fish
-curl -sI https://api.example.com/api/v2/
-```
-
 ## Related docs
 
 - [PUBLISH](/docs/operations/deploy/PUBLISH.md)
-- [ALPHA-DEPLOYMENT](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) (CI, tags, local/server alpha; pairs with this guide for remote GitOps)
+- [ALPHA-DEPLOYMENT](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) (Docker Compose alpha host)
 - [infra/k8s/README](/infra/k8s/INFRA-K8S.md)
 
 ## Documentation guardrails (must pass)

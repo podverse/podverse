@@ -78,4 +78,4 @@ kustomize build --load-restrictor LoadRestrictionsNone infra/k8s/alpha/api/
 
 ## Full Documentation
 
-See `.cursor/skills/k8s/SKILL.md` and `infra/k8s/README.md` for complete patterns and workflows.
+See `.cursor/skills/k8s/SKILL.md` and `infra/k8s/INFRA-K8S.md` for complete patterns and workflows.

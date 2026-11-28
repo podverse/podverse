@@ -1,164 +1,51 @@
-# Bundle Analyzer QA System
+# Bundle analyzer
 
-A bundle size analysis tool for podverse-web that generates visual reports of your Next.js application's bundle composition.
-
-## Overview
-
-This system uses `@next/bundle-analyzer` to analyze the production build of podverse web applications, generating interactive HTML reports that show the size and composition of server and client bundles. Reports are saved to `tools/web-perf/bundle-analyzer/reports/{app}/` where `{app}` is the application being tested (web or management-web).
-
-## Features
-
-- **Automated Bundle Analysis**: Builds the app in production mode and generates bundle reports
-- **Visual Reports**: Creates interactive HTML visualizations of bundle composition
-- **Report Management**: Stores reports with timestamps and custom names
-- **Separate Server/Client Analysis**: Generates separate reports for server and client bundles
-- **On-Demand Generation**: Run analysis when needed, reports saved to files
+Builds `apps/web` in production with `@next/bundle-analyzer` and saves the HTML treemaps.
+`apps/web/next.config.mjs` turns the analyzer on when `ANALYZE` is `true`. The tool sets that
+variable. It copies the HTML from `apps/web/.next/analyze/` to
+`tools/web-perf/bundle-analyzer/reports/web/`.
 
 ## Prerequisites
 
-- **Node.js 24** (see root `.nvmrc`)
-  - If using nvm: `nvm use` in the monorepo root to switch to the correct version
-  - Or ensure your Node.js version matches `.nvmrc`
-- podverse monorepo (this tool runs from within `tools/web-perf/bundle-analyzer/`)
-- Next.js configured to work with `@next/bundle-analyzer`
+- Node.js 24 (repo `.nvmrc`; the Nix flake provides it)
+- From the repo root: `npm install` and `npm run build:packages`
+- `@next/bundle-analyzer` is already a dependency of `apps/web`. Do not add a second Next config
+  for it.
 
-## Installation
+The tool injects the web env in `tools/web-perf/bundle-analyzer/src/env-config.ts`. It does not
+read `apps/web/env/local.env`.
 
-```bash
-cd tools/web-perf/bundle-analyzer
-npm install
-```
+## Run
 
-## Setup
-
-1. **Configure Next.js for Bundle Analyzer**: The `next.config.ts` in `apps/web` needs to be configured to support bundle analyzer. The analyzer will automatically enable when `ANALYZE=true` environment variable is set.
-
-2. **Environment Variables** (optional): Create a `.env` file in `tools/web-perf/bundle-analyzer/` if you need custom environment variables. The tool will also load variables from `apps/web/env/local.env`.
-
-## Usage
-
-Run the bundle analyzer:
+From the repo root:
 
 ```bash
-npm run analyze
+npm run analyze:web -w podverse-bundle-analyzer
 ```
 
-The CLI will prompt you to:
+The CLI asks which earlier report to compare (or skip), then a description of at most 50
+characters. The saved name is `{number}-{description}` (`001`, `002`, …).
 
-1. Enter a name for the bundle analysis report (e.g., "v1.0", "before-optimization", "after-lazy-loading", etc.)
+A production build can take several minutes. The tool does not start the web server.
 
-### Report Generation
+## Reports
 
-The system will:
+Under `tools/web-perf/bundle-analyzer/reports/web/`:
 
-1. Build the Next.js app in production mode with bundle analyzer enabled
-2. Generate HTML reports for server and client bundles
-3. Generate stats JSON files for server and client bundles
-4. Save reports to `tools/web-perf/bundle-analyzer/reports/{app}/` with the following naming:
-   - `bundle-report-{name}-{timestamp}-server.html` - Server bundle visualization
-   - `bundle-report-{name}-{timestamp}-client.html` - Client bundle visualization
-   - `bundle-report-{name}-{timestamp}-server-stats.json` - Server stats export
-   - `bundle-report-{name}-{timestamp}-client-stats.json` - Client stats export
-   - `bundle-report-{name}-{timestamp}.json` - Metadata about the report
+- `bundle-report-{name}-{timestamp}.html` (one file for the server treemap and one for the client
+  treemap)
+- `bundle-report-{name}-{timestamp}-server-stats.json`
+- `bundle-report-{name}-{timestamp}-client-stats.json`
+- `bundle-report-{name}-{timestamp}.json` (sizes and chunk summary)
 
-### Viewing Reports
-
-Open the generated HTML files in your browser to view interactive bundle visualizations:
-
-- **Treemap view**: Shows the relative size of each module
-- **Zoom and filter**: Explore specific packages and modules
-- **Size information**: See both parsed and gzipped sizes
-
-## Report Structure
-
-Reports are stored in `tools/web-perf/bundle-analyzer/reports/{app}/` with the following structure:
-
-**HTML Reports:**
-
-- `bundle-report-{name}-{timestamp}-server.html` - Interactive server bundle visualization
-- `bundle-report-{name}-{timestamp}-client.html` - Interactive client bundle visualization
-
-**JSON Metadata:**
-
-- `bundle-report-{name}-{timestamp}.json` - Contains:
-  ```json
-  {
-    "timestamp": "2024-01-15T10:30:00Z",
-    "reportName": "v1.0",
-    "serverBundlePath": "path/to/server.html",
-    "clientBundlePath": "path/to/client.html",
-    "serverBundleSize": 1234567,
-    "clientBundleSize": 2345678,
-    "serverStatsPath": "path/to/server-stats.json",
-    "clientStatsPath": "path/to/client-stats.json",
-    "serverChunkSummary": {
-      "totalChunks": 42,
-      "totalAssets": 120,
-      "totalAssetSize": 3456789,
-      "topChunks": [{ "name": "main", "size": 123456, "files": ["static/chunks/main.js"] }]
-    },
-    "clientChunkSummary": {
-      "totalChunks": 50,
-      "totalAssets": 140,
-      "totalAssetSize": 4567890,
-      "topChunks": [{ "name": "app", "size": 234567, "files": ["static/chunks/app.js"] }]
-    }
-  }
-  ```
-
-## Integration with Next.js
-
-The bundle analyzer works by:
-
-1. Setting `ANALYZE=true` environment variable
-2. Running `npm run build` in the `apps/web` directory
-3. `@next/bundle-analyzer` generates HTML reports in `apps/web/.next/analyze/`
-4. The tool copies these reports to `tools/web-perf/bundle-analyzer/reports/{app}/` with proper naming
-
-**Note**: You may need to update `next.config.ts` in `apps/web` to include bundle analyzer configuration. The analyzer will work automatically if `@next/bundle-analyzer` is properly configured.
-
-## Comparison Between Builds
-
-To compare bundle sizes between different builds:
-
-1. Run the analyzer with different report names (e.g., "before" and "after")
-2. Open the HTML reports side-by-side in your browser
-3. Compare the visualizations to see what changed
-4. Check the JSON metadata files for size differences
+Open the HTML files in a browser. To compare two builds, run the tool again and select the earlier
+report.
 
 ## Troubleshooting
 
-**Build fails:**
+**Build fails:** `npm install` at the repo root, then `npm run build:packages`. Confirm
+`@next/bundle-analyzer` is installed in `apps/web`.
 
-- Ensure all dependencies are installed in the monorepo root: `npm install`
-- Ensure packages are built: `npm run build:packages`
-- Check that `@next/bundle-analyzer` is installed in `apps/web`
-- Verify `apps/web/next.config.ts` is properly configured
+**No HTML:** The build has to finish. Look in `apps/web/.next/analyze/`.
 
-**No reports generated:**
-
-- Check that `ANALYZE=true` is being set (the tool sets this automatically)
-- Verify the build completed successfully
-- Check `apps/web/.next/analyze/` directory for generated files
-
-**Reports directory not found:**
-
-- The tool automatically creates `tools/web-perf/bundle-analyzer/reports/{app}/` if it doesn't exist
-- Ensure you have write permissions in the tools directory
-
-## Development
-
-The system consists of:
-
-- `build-manager.ts`: Handles building the Next.js app with analyzer enabled
-- `bundle-analyzer.ts`: Core analyzer logic and report generation
-- `report-manager.ts`: Report storage, retrieval, and file management
-- `comparison.ts`: Report comparison engine
-- `index.ts`: Main CLI interface
-
-## Notes
-
-- The analyzer builds the app in production mode, which may take several minutes
-- Reports are saved with timestamps to allow multiple reports with the same name
-- HTML reports are self-contained and can be shared or archived
-- The tool does not require a running web server - it only needs to build the app
+The tool creates `tools/web-perf/bundle-analyzer/reports/web/` when it is missing.

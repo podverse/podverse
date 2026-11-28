@@ -77,51 +77,26 @@ Upload `com.podverse.app.next` to an internal (or other) testing track at least
 once. License testers must opt into that track. If Play answers "item not
 available", check package name, signing certificate, and `versionCode` against
 the uploaded build. Play rejects bundles built with Billing Library 7 or older;
-builds on Expo SDK 57 with `expo-iap` 5.x meet the requirement. See
-[APPS-MOBILE.md](../../apps/mobile/APPS-MOBILE.md#membership-billing).
+the current app's `expo-iap` 5.x meets the requirement. See
+[APPS-MOBILE.md](/apps/mobile/APPS-MOBILE.md#membership-billing).
 
-EAS builds the `.aab` in the cloud with the upload key it already stores. Run
-from the **Mobile** tab:
+Build and submit the internal-track binary from the **Mobile** tab. The command
+list is
+[Release commands](/docs/operations/mobile/MOBILE-RELEASE-RUNBOOK.md#release-commands-mobile-tab).
 
-```bash
-make mobile_eas_android_list
-make mobile_eas_android_download
-make mobile_eas_android_build
-```
-
-- `list` shows recent builds with versionCode and SDK version. Builds can share
-  a commit hash, because EAS uploads uncommitted changes but records HEAD.
-- `download` saves the newest finished `beta` build to
-  `.artifacts/mobile-builds/`. Pass `BUILD_ID=<id>` for a specific build.
-- `build` starts a new `beta` build, waits for it, then downloads it. The remote
-  versionCode increments on each build. Reuse the existing keystore if asked; a
-  new one would not match the upload key Play has.
-
-Upload the file in **Test and release** → **Testing** → **Internal testing** →
-**Create new release** → **App bundles**, then **Next** → **Save and publish**.
-
-Or send the build from the command line instead of uploading it:
-
-```bash
-make mobile_eas_android_submit
-make mobile_eas_android_submit ROLLOUT=1
-```
-
-- Submit sends the newest finished `beta` build (`BUILD_ID=<id>` for another)
-  to the internal track. It prints the build, track, and release status, then
-  asks before uploading. It needs an interactive terminal.
-- By default the upload is a **draft**: testers get nothing until someone
-  rolls it out in Play Console (**Internal testing** → **Edit release** →
-  **Next** → **Save and publish**).
-- `ROLLOUT=1` publishes to the track and asks you to type the versionCode. Play
-  rejects it with "Only releases with status draft may be created on draft
-  app" until the app has had one release rolled out.
-- The track and release status live in the `beta` and `beta-rollout` submit
-  profiles in `apps/mobile/eas.json`. The script refuses a profile that does
-  not set both, because the eas-cli default is a completed rollout.
-- Use a dedicated publisher service account, not the billing one the API uses.
-  In Play Console → **Users and permissions**, give it only **Release apps to
-  testing tracks** for this app.
+- Upload path: **Test and release** → **Testing** → **Internal testing** →
+  **Create new release** → **App bundles**, then **Next** → **Save and publish**.
+- `make mobile_eas_android_submit` sends the newest finished `beta` build to
+  that track and asks before uploading. `BUILD_ID=<id>` selects another build.
+- By default the upload is a draft. Testers get nothing until someone rolls it
+  out in Play Console (**Internal testing** → **Edit release** → **Next** →
+  **Save and publish**).
+- `ROLLOUT=1` publishes to the track and asks for the versionCode. Play rejects
+  it with "Only releases with status draft may be created on draft app" until
+  the app has had one release rolled out.
+- Use a dedicated publisher service account, not the billing service account
+  the API uses. In Play Console → **Users and permissions**, give it only
+  **Release apps to testing tracks** for this app.
 - On the first submit, eas-cli asks for that account's JSON key path and
   offers to store the key on EAS. Later submits reuse it.
 
@@ -183,14 +158,9 @@ those rows exist. On a cluster, pass the same flags to `npm run billing:setup:k8
 
 ## Voided purchases
 
-A refund or chargeback shows up two ways:
-
-- Play sends a voided-purchase real-time developer notification to the Google
-  webhook. The adapter revokes the grants for that purchase.
-- `billingReconcileSubscriptions` reads Google's voided-purchase list for the
-  last 48 hours and revokes the same grants. A void for a purchase this server
-  never recorded is skipped. Seeing the same void on a later run is recorded
-  once.
+A refund or chargeback is applied by the Google webhook and by
+`billingReconcile`, which reads Google's voided-purchase list. The steps are
+[Reconcile](BILLING-OPERATIONS.md#reconcile).
 
 In Play Console, **Order management** is where a tester refund is issued.
 

@@ -1,10 +1,10 @@
 # podverse-media-engine
 
 First-party Podverse native media engine (PG-2b, Track 2). One process-wide player owns phone, lock
-screen, and future CarPlay / Android Auto now-playing. **Do not** use `react-native-track-player`.
+screen, and CarPlay / Android Auto now-playing. **Do not** use `react-native-track-player`.
 
 - iOS: single shared `AVPlayer` + single shared `MPRemoteCommandCenter` (steps 2.4–2.6).
-- Android: single Media3 `ExoPlayer` + `MediaLibraryService` (stub browse OK) + shared `MediaSession`
+- Android: single Media3 `ExoPlayer` + `MediaLibraryService` + shared `MediaSession`
   (steps 2.7–2.9).
 - Policy stays in `@podverse/playback-core`; this module is **transport only**.
 
@@ -13,12 +13,10 @@ Car foundation constraints are retained in
 archive was removed after its decisions were captured in this module and the Phase 1 master plan.
 
 **Spike gate (PG-2b step 2.34):** [`GO-NO-GO.md`](./GO-NO-GO.md) — **GO.** Tracks 10/11/12 may proceed
-on this engine (seamless car QA remains Track 12).
-
-> **Not seamless yet.** These stubs reserve the surface only. Seamless CarPlay / Android Auto
-> acceptance (native reads with JS not started / app force-stopped) is proven in **Track 12** —
-> steps **12.5–12.6** and **12.17–12.18**. Durable cache storage is **12.2–12.3**; JS write call
-> sites are **10.22 / 12.4**.
+on this engine (seamless car QA remains Track 12). Car browse and play are implemented in this
+module, and the operator pages are
+[`CARPLAY-SIMULATOR-CHECKLIST.md`](./CARPLAY-SIMULATOR-CHECKLIST.md) and
+[`ANDROID-AUTO-DHU-CHECKLIST.md`](./ANDROID-AUTO-DHU-CHECKLIST.md).
 
 ## Status (PG-2b)
 
@@ -57,16 +55,15 @@ filters) that wraps **that same player** in the one `MediaLibrarySession`.
   `res/xml/automotive_app_desc.xml` (`<automotiveApp><uses name="media"/></automotiveApp>`). The
   module manifest + resources merge into the app manifest at prebuild, so the app is recognized as a
   media app without hand-editing the generated app manifest. The Play Console "Android Auto"
-  declaration is a separate **operator** step (12.16).
+  declaration is a separate **operator** step (12.16):
+  [`ANDROID-AUTO-DECLARATION.md`](./ANDROID-AUTO-DECLARATION.md).
 - **Browse tree from cache (12.12 / 12.14):** `onGetChildren` projects the durable native cache into
   the tree via `PodverseNativeCacheModel` (`org.json`, tolerant — unknown keys ignored, schema
-  mismatch / corrupt payload → empty list, never throws). Root → **Library** (from
-  `library-index.json`) + **Downloads** (playable offline items from `downloads-index.json`);
-  a node is omitted when its payload is empty. mediaIds are stable + decodable for play:
-  `library/<kind>/<idText>` (browsable) and `download/<idText>` (playable). Paging honors Media3
-  `page`/`pageSize`. JS never owns the tree; SQLite is never read here (JS-dead contract). Play
-  wiring (mediaId → file/remote URL) is **12.15**. Deeper hydration (a podcast's episodes) is a
-  12.12 follow-up.
+  mismatch / corrupt payload → empty list, never throws). Root children are `podcasts` (Podcasts),
+  `music` (Music), `queue` (Queue), and `downloads` (Downloads). A `channel/<id>` parent lists
+  items from `readLibraryChildren` (`library-children`). Podcasts also lists live entries from
+  `live-index.json`. Queue also lists history. Paging honors Media3 `page`/`pageSize`. JS never
+  owns the tree; SQLite is never read here (JS-dead contract).
 - **Car play + URL resolution (12.15):** `onAddMediaItems` resolves a selected browse item's mediaId
   against the cache and rebuilds it with a playable URI + now-playing metadata — **prefer the offline
   `file://` path, else the remote enclosure `mediaUrl`** (same preference as the phone engine).
@@ -74,7 +71,8 @@ filters) that wraps **that same player** in the one `MediaLibrarySession`.
   "resume" works app-closed (fails gracefully when nothing is resumable). Playback runs on the single
   shared `PodverseAudioEngine`; queue/auto-queue policy stays in `@podverse/playback-core` (JS).
 - **Foreground/notification:** `play()` starts the service; Media3 promotes it to foreground and posts
-  the media notification once playing. App-force-stopped read/browse is proven later (12.6 / 12.17).
+  the media notification once playing. App-force-stopped read/browse:
+  [`ANDROID-AUTO-DHU-CHECKLIST.md`](./ANDROID-AUTO-DHU-CHECKLIST.md).
 - **Interruptions:** Media3 owns audio focus (`handleAudioFocus = true`). A call or alarm pauses and
   resumes; another media app taking focus pauses for good. `setHandleAudioBecomingNoisy(true)` pauses
   when headphones are unplugged or Bluetooth disconnects. `WAKE_MODE_NETWORK` (needs `WAKE_LOCK`)
@@ -132,10 +130,10 @@ the Expo config plugin `apps/mobile/plugins/withPodverseCarPlay.js`
 `UIApplicationSceneManifest` in Info.plist (that suppresses the phone `UIWindowScene` and blacks out
 the phone UI on this Expo/RN stack).
 
-- **Browse (12.8):** builds a `CPListTemplate` root of **Library** + **Downloads** from
-  `PodverseNativeCache` (shared App Group `group.com.podverse.app.next`) via
-  `PodverseCarPlayCacheModel` — the Swift mirror of Android's `PodverseNativeCacheModel`. No SQLite,
-  no network, JS may be dead.
+- **Browse (12.8):** `PodverseCarPlaySceneDelegate` builds tabs **Podcasts**, **Music**, **Queue**
+  (title **Recent** when signed out), and **Downloads** from `PodverseNativeCache` (shared App
+  Group `group.com.podverse.app.next`) via `PodverseCarPlayCacheModel`. A channel's items come from
+  `library-children`. No SQLite, no network, JS may be dead.
 - **Play (12.9 / 12.15):** selecting a download resolves its URL with the same preference as Android
   (`file://` local first, else remote `mediaUrl`), calls `PodverseAudioEngine.shared.loadAndStart` +
   `setNowPlayingMetadata(title:)`, and presents `CPNowPlayingTemplate.shared`.
@@ -196,8 +194,8 @@ Documented honestly — **kill-survival is not required for GO** as long as back
   continuity after kill is not claimed for GO.
 
 **Important distinction:** "audio continuity after kill" is separate from **seamless CarPlay / Android
-Auto browse when JS is dead / the app is force-stopped**. The latter is proven in **Track 12**
-(12.5–12.6, 12.17–12.18) and relies on the **native cache** (`writeQueueSnapshotAv` /
+Auto browse when JS is dead / the app is force-stopped**. The latter relies on the **native cache**
+(`writeQueueSnapshotAv` /
 `writeQueueSnapshotMusic` / `writeDownloadsIndex` /
 `writeLibraryBrowseIndex`, durable storage 12.2–12.3) — **not** on keeping the
 JS runtime or the Activity alive.
@@ -305,9 +303,7 @@ module, and `useNativePlaybackBridge(handlers?)` returns the bridge and subscrib
 cleanup (normalizing `error` to a stable kind and `progress` to the public live shape). This is the
 ONLY place RN drives the engine (parallels web's `useMediaElementBridge` boundary). The primary
 autoplay path (`useMediaPlayerResourceUpdate`) uses `loadAndStart`; session restore stays
-`load`-only (paused). A temporary spike debug panel (`src/debug/PlaybackEngineDebugPanel.tsx`)
-exercises the bridge from the Hello World screen and may be removed once player UI (Tracks 10–11)
-lands.
+`load`-only (paused). `PlaybackEngineDebugPanel` on the Hello World screen exercises the bridge.
 
 ## Live streams
 
@@ -392,26 +388,32 @@ DASH is not supported. iOS `AVPlayer` cannot play it, the Android module ships n
 and nothing in `@podverse/helpers` classifies `.mpd` links. Mobile rewind is HLS only. Progressive
 streams have no app-side buffer.
 
-## Reserved native-cache write methods (step 2.35 / detail 114)
+## Native-cache methods
 
-JS mirrors state into native storage so Track 12 car surfaces read queue / downloads / library
-**without JS running**. Signatures are reserved now; native persist is a **no-op stub** until
-durable storage lands (12.2–12.3) and the JS write path is wired (12.4).
+Both platforms persist each payload through `PodverseNativeCache`, best-effort. The JSON shapes
+live in `apps/mobile/src/data/nativeCache/projection.ts`.
 
 **Authoritative schema:** master step **12.1** —
 [380-native-cache-schema](/docs/proposals/mobile/_master-plan_/phase-1/details/380-native-cache-schema.md).
 TypeScript source of truth: `apps/mobile/src/data/nativeCache/projection.ts` (envelope +
 `NATIVE_CACHE_SCHEMA_VERSION`, currently `2`). Do not invent a competing schema here.
 
-| Method (JS → native)      | Payload (schema owned by 12.1 / detail 380)                                                                                    | Reader                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| `writeQueueSnapshotAv`    | podcast and video now-playing + upcoming item ids / titles / urls                                                              | car skip/advance, now-playing |
-| `writeQueueSnapshotMusic` | music now-playing + upcoming                                                                                                   | same reader                   |
-| `writeAdvanceWindow`      | play order after the playing item: manual upcoming, then resolved automatic rows (kind, clip range); anchor kind + id + medium | app-closed advance            |
-| `writeDownloadsIndex`     | local `file://` paths + metadata                                                                                               | offline car browse            |
-| `writeLibraryBrowseIndex` | podcast / playlist list for templates                                                                                          | car browse roots              |
+| Method (JS → native)                               | Payload (schema owned by 12.1 / detail 380)                                                                                    | Reader                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `writeQueueSnapshotAv`                             | podcast and video now-playing + upcoming item ids / titles / urls                                                              | car skip/advance, now-playing |
+| `writeQueueSnapshotMusic`                          | music now-playing + upcoming                                                                                                   | same reader                   |
+| `writeAdvanceWindow`                               | play order after the playing item: manual upcoming, then resolved automatic rows (kind, clip range); anchor kind + id + medium | app-closed advance            |
+| `writeDownloadsIndex`                              | local `file://` paths + metadata                                                                                               | offline car browse            |
+| `writeLibraryBrowseIndex`                          | podcast / playlist list for templates                                                                                          | car browse roots              |
+| `writeLibraryChildren(channelIdText, payloadJson)` | `library-children/<sanitized id>.json`                                                                                         | channel item lists            |
+| `writeHistoryIndex(payloadJson)`                   | `history-index.json`                                                                                                           | queue history                 |
+| `writeLiveIndex(payloadJson)`                      | `live-index.json`                                                                                                              | podcasts live entries         |
+| `writeAccountContext(payloadJson)`                 | `account-context.json`; a false `signedIn` clears account-scoped files first on both platforms                                 | signed-in state               |
+| `writePlaybackJournal(payloadJson)`                | `playback-journal.json`                                                                                                        | resume position               |
+| `readPlaybackJournal()`                            | returns the journal string, or null when absent                                                                                | journal string or null        |
 
-Each takes a single JSON-string payload and returns `Promise<void>`. Every payload carries a
+Write methods return `Promise<void>`. `writeLibraryChildren` also takes `channelIdText`.
+`readPlaybackJournal()` returns the journal string, or null when absent. Every payload carries a
 `schemaVersion` + `updatedAtMs` envelope (see `build*Payload` in `projection.ts`). Native stores an
 opaque snapshot, ignores unknown keys, and does not re-decide queue rules (policy stays in
 `@podverse/playback-core`). The advance window is a list to step through, not a rule set.
@@ -423,10 +425,10 @@ car surfaces (CarPlay scene 12.7+, Android Auto `MediaLibraryService` 12.11+) an
 (12.5–12.6) load these files **with the JS runtime not running**. Writes are atomic (temp + rename)
 and best-effort — a failed write never rolls back the phone-side mutation.
 
-| Platform | Module (read/write API)                                               | Location                                                                                                                         | Filenames                                                                                                                  |
-| -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| iOS      | `PodverseNativeCache.write(_:json:)` / `read(_:)`                     | App Group container for `group.com.podverse.app.next` when that container resolves, otherwise Application Support `native-cache` | `queue-snapshot-av.json`, `queue-snapshot-music.json`, `downloads-index.json`, `library-index.json`, `advance-window.json` |
-| Android  | `PodverseNativeCache.write(context,kind,json)` / `read(context,kind)` | `context.filesDir/native-cache/`                                                                                                 | same filenames                                                                                                             |
+| Platform | Module (read/write API)                                               | Location                                                                                                                         | Filenames                                                                                                                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS      | `PodverseNativeCache.write(_:json:)` / `read(_:)`                     | App Group container for `group.com.podverse.app.next` when that container resolves, otherwise Application Support `native-cache` | `queue-snapshot-av.json`, `queue-snapshot-music.json`, `downloads-index.json`, `library-index.json`, `advance-window.json`, `history-index.json`, `live-index.json`, `playback-journal.json`, `account-context.json`, `library-children/<sanitized channel id>.json` |
+| Android  | `PodverseNativeCache.write(context,kind,json)` / `read(context,kind)` | `context.filesDir/native-cache/`                                                                                                 | same filenames                                                                                                                                                                                                                                                       |
 
 - `PodverseNativeCache.appGroupIdentifier` is `group.com.podverse.app.next`, and `baseDirectory()`
   prefers that container, falling back to Application Support `native-cache` when the group
@@ -434,17 +436,18 @@ and best-effort — a failed write never rolls back the phone-side mutation.
 - Android uses app-private `filesDir`, readable by the media-library service process (same app UID);
   no Google Play Services dependency.
 - Missing / corrupt payloads read back as `nil`/`null`; callers render an empty tree, never crash.
-- Kinds: `PodverseNativeCacheKind` (`queue` / `downloads` / `libraryBrowse`). Payload shapes are
-  owned by [380-native-cache-schema](/docs/proposals/mobile/_master-plan_/phase-1/details/380-native-cache-schema.md).
+- Kinds: every case of `PodverseNativeCacheKind` in `ios/PodverseNativeCache.swift` and
+  `android/src/main/java/expo/modules/podversemediaengine/PodverseNativeCache.kt`.
+  Payload shapes are owned by
+  [380-native-cache-schema](/docs/proposals/mobile/_master-plan_/phase-1/details/380-native-cache-schema.md).
 
 #### Read-with-JS-dead spikes (steps 12.5–12.6)
 
-Both cache modules expose a `debugDump()` that reads all three payloads and logs a one-line summary
-(presence, byte size, parsed `schemaVersion`). On Android, `PodverseMediaLibraryService.onCreate`
-calls it so Android Auto / DHU — which starts the **service, not the Activity** — proves a native
-read with the app force-stopped. On iOS the same helper is reserved for the CarPlay scene (12.7);
-the current proof is a container file read with Metro not attached (CarPlay entitlement lands 12.16).
-Operator procedures + GO/NO-GO: [`NATIVE-CACHE-SPIKE-IOS.md`](./NATIVE-CACHE-SPIKE-IOS.md),
+Both cache modules expose a `debugDump()` that logs every `PodverseNativeCacheKind` (presence, byte
+size, parsed `schemaVersion`). On Android, `PodverseMediaLibraryService.onCreate` calls it so
+Android Auto / DHU — which starts the **service, not the Activity** — proves a native read with the
+app force-stopped. On iOS the CarPlay scene calls `debugDump` on connect. Operator procedures +
+GO/NO-GO: [`NATIVE-CACHE-SPIKE-IOS.md`](./NATIVE-CACHE-SPIKE-IOS.md),
 [`NATIVE-CACHE-SPIKE-ANDROID.md`](./NATIVE-CACHE-SPIKE-ANDROID.md).
 
 ## Player UI single-surface ownership (Track 11.18 — anti-pattern)
@@ -455,7 +458,7 @@ shared `PlaybackProvider` (`usePlayback()`, app root) and drive the single proce
 call `bridge.load` / `bridge.destroy`, so audio position and play/pause stay continuous (Track 11.4).
 
 **Anti-pattern: never mount a second `Video` component or a second engine on full-screen open.**
-When video lands (Track 11.3 / 11.6–11.8):
+The one surface is `VideoSurfaceHost`. Opening the full player re-parents it:
 
 - There is exactly **one** native video surface (`VideoSurfaceHost`). Opening the full player
   **re-parents / attaches** that same surface from the `mini` target to the `full` target

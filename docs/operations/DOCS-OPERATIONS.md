@@ -4,13 +4,12 @@ Operator and platform runbooks for Podverse deployments, data stores, and platfo
 
 ## Database
 
-| Doc                                                                                       | Purpose                                            |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [DB-MIGRATIONS.md](database/DB-MIGRATIONS.md)                                             | Forward-only SQL migrations and ops jobs           |
-| [LINEAR-MIGRATIONS.md](database/LINEAR-MIGRATIONS.md)                                     | Linear migration contract, `0004`/`0005` baselines |
-| [DB-USERS.md](database/DB-USERS.md)                                                       | Postgres roles and bootstrap grants                |
-| [MANAGEMENT-DATABASE-CONSOLE.md](database/MANAGEMENT-DATABASE-CONSOLE.md)                 | Management-web database console                    |
-| [MANAGEMENT-DATABASE-CONSOLE-ROLLOUT.md](database/MANAGEMENT-DATABASE-CONSOLE-ROLLOUT.md) | Console rollout checklist                          |
+| Doc                                                                       | Purpose                                            |
+| ------------------------------------------------------------------------- | -------------------------------------------------- |
+| [DB-MIGRATIONS.md](database/DB-MIGRATIONS.md)                             | Forward-only SQL migrations and ops jobs           |
+| [LINEAR-MIGRATIONS.md](database/LINEAR-MIGRATIONS.md)                     | Linear migration contract, `0004`/`0005` baselines |
+| [DB-USERS.md](database/DB-USERS.md)                                       | Postgres roles and bootstrap grants                |
+| [MANAGEMENT-DATABASE-CONSOLE.md](database/MANAGEMENT-DATABASE-CONSOLE.md) | Management-web database console                    |
 
 ## Platform capabilities
 
@@ -40,11 +39,12 @@ Operator and platform runbooks for Podverse deployments, data stores, and platfo
 
 ## Deploy and release
 
-| Doc                                               | Purpose                                    |
-| ------------------------------------------------- | ------------------------------------------ |
-| [ALPHA-DEPLOYMENT.md](deploy/ALPHA-DEPLOYMENT.md) | Alpha/preprod Docker, CI, and local deploy |
-| [PUBLISH.md](deploy/PUBLISH.md)                   | Staging builds, main promotion, GHCR tags  |
-| [SECRETS.md](deploy/SECRETS.md)                   | Repository and deployment secrets          |
+| Doc                                                   | Purpose                                   |
+| ----------------------------------------------------- | ----------------------------------------- |
+| [ALPHA-DEPLOYMENT.md](deploy/ALPHA-DEPLOYMENT.md)     | Docker Compose alpha host                 |
+| [PUBLISH.md](deploy/PUBLISH.md)                       | Staging builds, main promotion, GHCR tags |
+| [PRODUCTION-RELEASE.md](deploy/PRODUCTION-RELEASE.md) | RTM operator runbook                      |
+| [SECRETS.md](deploy/SECRETS.md)                       | Repository and deployment secrets         |
 
 ## Branding
 

@@ -40,7 +40,7 @@ export class AccountMembershipStatusGenerator {
 
     if (account.isSpecial && account.specialConfig) {
       membershipId =
-        account.specialConfig.membershipType === 'basic'
+        account.specialConfig.membershipType === 'premium'
           ? AccountMembershipEnum.Premium
           : AccountMembershipEnum.Trial;
 

@@ -221,27 +221,38 @@ Every phone `<area>` you can pass. Each line is one top-level file under
 **iOS**
 
 ```bash
+npm run mobile:e2e:test -- --platform ios about
 npm run mobile:e2e:test -- --platform ios add-by-rss
-npm run mobile:e2e:test -- --platform ios add-by-rss-credentials
 npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous
+npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-artist
+npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-podroll
+npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-sections
+npm run mobile:e2e:test -- --platform ios add-by-rss-artist
+npm run mobile:e2e:test -- --platform ios add-by-rss-credentials
+npm run mobile:e2e:test -- --platform ios add-by-rss-device-credentials
 npm run mobile:e2e:test -- --platform ios add-by-rss-directory-match-anonymous
 npm run mobile:e2e:test -- --platform ios add-by-rss-directory-match-signed-in
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-artist
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-sections
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-podroll
+npm run mobile:e2e:test -- --platform ios add-by-rss-episode-sections
+npm run mobile:e2e:test -- --platform ios add-by-rss-livestream
+npm run mobile:e2e:test -- --platform ios add-by-rss-remote-items
 npm run mobile:e2e:test -- --platform ios add-by-rss-sign-in
-npm run mobile:e2e:test -- --platform ios add-by-rss-device-credentials
-npm run mobile:e2e:test -- --platform ios about
+npm run mobile:e2e:test -- --platform ios add-by-rss-track
 npm run mobile:e2e:test -- --platform ios album
 npm run mobile:e2e:test -- --platform ios alternate-enclosure
 npm run mobile:e2e:test -- --platform ios api-health
 npm run mobile:e2e:test -- --platform ios archived-clip
 npm run mobile:e2e:test -- --platform ios artist
+npm run mobile:e2e:test -- --platform ios artist-unsubscribe
 npm run mobile:e2e:test -- --platform ios auth-change-password
 npm run mobile:e2e:test -- --platform ios auth-login
 npm run mobile:e2e:test -- --platform ios auth-logout
+npm run mobile:e2e:test -- --platform ios auth-sessions
+npm run mobile:e2e:test -- --platform ios authenticator-settings
 npm run mobile:e2e:test -- --platform ios auto-queue-advance
 npm run mobile:e2e:test -- --platform ios banner-notification
+npm run mobile:e2e:test -- --platform ios boost-entry
+npm run mobile:e2e:test -- --platform ios boost-messages
+npm run mobile:e2e:test -- --platform ios boost-send
 npm run mobile:e2e:test -- --platform ios browse
 npm run mobile:e2e:test -- --platform ios custom-api
 npm run mobile:e2e:test -- --platform ios deep-link
@@ -263,6 +274,8 @@ npm run mobile:e2e:test -- --platform ios membership-gate
 npm run mobile:e2e:test -- --platform ios notifications-inbox
 npm run mobile:e2e:test -- --platform ios offline-mode
 npm run mobile:e2e:test -- --platform ios opml
+npm run mobile:e2e:test -- --platform ios opml-signed-out
+npm run mobile:e2e:test -- --platform ios perf-browse-chip-switch
 npm run mobile:e2e:test -- --platform ios perf-chip-switch
 npm run mobile:e2e:test -- --platform ios perf-scroll
 npm run mobile:e2e:test -- --platform ios play-mini-player
@@ -277,12 +290,17 @@ npm run mobile:e2e:test -- --platform ios podcast-episode
 npm run mobile:e2e:test -- --platform ios push
 npm run mobile:e2e:test -- --platform ios queue-add
 npm run mobile:e2e:test -- --platform ios queue-screen
+npm run mobile:e2e:test -- --platform ios recommendations
+npm run mobile:e2e:test -- --platform ios remote-item-stubs
 npm run mobile:e2e:test -- --platform ios removed-content
+npm run mobile:e2e:test -- --platform ios removed-content-log
 npm run mobile:e2e:test -- --platform ios search
 npm run mobile:e2e:test -- --platform ios search-unparsed
 npm run mobile:e2e:test -- --platform ios settings-developer
 npm run mobile:e2e:test -- --platform ios settings-downloads
 npm run mobile:e2e:test -- --platform ios settings-select
+npm run mobile:e2e:test -- --platform ios show-notes
+npm run mobile:e2e:test -- --platform ios signup-add-by-rss-limit
 npm run mobile:e2e:test -- --platform ios subscriptions-anonymous
 npm run mobile:e2e:test -- --platform ios tab-root-header
 npm run mobile:e2e:test -- --platform ios tab-switch-playback
@@ -294,33 +312,45 @@ npm run mobile:e2e:test -- --platform ios track
 npm run mobile:e2e:test -- --platform ios v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform ios v4-download-carryover
 npm run mobile:e2e:test -- --platform ios v4v
+npm run mobile:e2e:test -- --platform ios v4v-providers
 npm run mobile:e2e:test -- --platform ios video-transition
 ```
 
 **Android**
 
 ```bash
+npm run mobile:e2e:test -- --platform android about
 npm run mobile:e2e:test -- --platform android add-by-rss
-npm run mobile:e2e:test -- --platform android add-by-rss-credentials
 npm run mobile:e2e:test -- --platform android add-by-rss-anonymous
+npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-artist
+npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-podroll
+npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-sections
+npm run mobile:e2e:test -- --platform android add-by-rss-artist
+npm run mobile:e2e:test -- --platform android add-by-rss-credentials
+npm run mobile:e2e:test -- --platform android add-by-rss-device-credentials
 npm run mobile:e2e:test -- --platform android add-by-rss-directory-match-anonymous
 npm run mobile:e2e:test -- --platform android add-by-rss-directory-match-signed-in
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-artist
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-sections
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-podroll
+npm run mobile:e2e:test -- --platform android add-by-rss-episode-sections
+npm run mobile:e2e:test -- --platform android add-by-rss-livestream
+npm run mobile:e2e:test -- --platform android add-by-rss-remote-items
 npm run mobile:e2e:test -- --platform android add-by-rss-sign-in
-npm run mobile:e2e:test -- --platform android add-by-rss-device-credentials
-npm run mobile:e2e:test -- --platform android about
+npm run mobile:e2e:test -- --platform android add-by-rss-track
 npm run mobile:e2e:test -- --platform android album
 npm run mobile:e2e:test -- --platform android alternate-enclosure
 npm run mobile:e2e:test -- --platform android api-health
 npm run mobile:e2e:test -- --platform android archived-clip
 npm run mobile:e2e:test -- --platform android artist
+npm run mobile:e2e:test -- --platform android artist-unsubscribe
 npm run mobile:e2e:test -- --platform android auth-change-password
 npm run mobile:e2e:test -- --platform android auth-login
 npm run mobile:e2e:test -- --platform android auth-logout
+npm run mobile:e2e:test -- --platform android auth-sessions
+npm run mobile:e2e:test -- --platform android authenticator-settings
 npm run mobile:e2e:test -- --platform android auto-queue-advance
 npm run mobile:e2e:test -- --platform android banner-notification
+npm run mobile:e2e:test -- --platform android boost-entry
+npm run mobile:e2e:test -- --platform android boost-messages
+npm run mobile:e2e:test -- --platform android boost-send
 npm run mobile:e2e:test -- --platform android browse
 npm run mobile:e2e:test -- --platform android custom-api
 npm run mobile:e2e:test -- --platform android deep-link
@@ -342,6 +372,8 @@ npm run mobile:e2e:test -- --platform android membership-gate
 npm run mobile:e2e:test -- --platform android notifications-inbox
 npm run mobile:e2e:test -- --platform android offline-mode
 npm run mobile:e2e:test -- --platform android opml
+npm run mobile:e2e:test -- --platform android opml-signed-out
+npm run mobile:e2e:test -- --platform android perf-browse-chip-switch
 npm run mobile:e2e:test -- --platform android perf-chip-switch
 npm run mobile:e2e:test -- --platform android perf-scroll
 npm run mobile:e2e:test -- --platform android play-mini-player
@@ -356,12 +388,17 @@ npm run mobile:e2e:test -- --platform android podcast-episode
 npm run mobile:e2e:test -- --platform android push
 npm run mobile:e2e:test -- --platform android queue-add
 npm run mobile:e2e:test -- --platform android queue-screen
+npm run mobile:e2e:test -- --platform android recommendations
+npm run mobile:e2e:test -- --platform android remote-item-stubs
 npm run mobile:e2e:test -- --platform android removed-content
+npm run mobile:e2e:test -- --platform android removed-content-log
 npm run mobile:e2e:test -- --platform android search
 npm run mobile:e2e:test -- --platform android search-unparsed
 npm run mobile:e2e:test -- --platform android settings-developer
 npm run mobile:e2e:test -- --platform android settings-downloads
 npm run mobile:e2e:test -- --platform android settings-select
+npm run mobile:e2e:test -- --platform android show-notes
+npm run mobile:e2e:test -- --platform android signup-add-by-rss-limit
 npm run mobile:e2e:test -- --platform android subscriptions-anonymous
 npm run mobile:e2e:test -- --platform android tab-root-header
 npm run mobile:e2e:test -- --platform android tab-switch-playback
@@ -373,6 +410,7 @@ npm run mobile:e2e:test -- --platform android track
 npm run mobile:e2e:test -- --platform android v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform android v4-download-carryover
 npm run mobile:e2e:test -- --platform android v4v
+npm run mobile:e2e:test -- --platform android v4v-providers
 npm run mobile:e2e:test -- --platform android video-transition
 ```
 
@@ -441,12 +479,17 @@ a new flow needs the E2E API when run alone, add its basename to `flow_needs_e2e
 areas. API and test-assets are optional. Still install from **Mobile E2E iOS** /
 **Mobile E2E Android**. API-backed areas need **Mobile E2E Metro** instead.
 
-```bash
-npm run mobile:e2e:test -- hello-world
-npm run mobile:e2e:test -- locale-switch-home-smoke
-npm run mobile:e2e:test -- tab-root-header
-npm run mobile:e2e:test -- settings-select
-npm run mobile:e2e:test -- error-log
+`v4v-providers` stays signed out. It needs **Mobile E2E Metro**, because that process
+sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED` and the placeholder Alby client id. Do not tap
+Connect.
+
+```text
+error-log
+hello-world
+locale-switch-home-smoke
+settings-select
+tab-root-header
+v4v-providers
 ```
 
 ### API-backed areas
@@ -465,51 +508,61 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 `membership-checkout` signs in and buys through the fake billing client (`__DEV__` and
 `EXPO_PUBLIC_MOBILE_E2E=1`); a release build does not select that client.
 
-```bash
-npm run mobile:e2e:test -- about
-npm run mobile:e2e:test -- album
-npm run mobile:e2e:test -- api-health
-npm run mobile:e2e:test -- archived-clip
-npm run mobile:e2e:test -- artist
-npm run mobile:e2e:test -- auth-change-password
-npm run mobile:e2e:test -- auth-login
-npm run mobile:e2e:test -- auth-logout
-npm run mobile:e2e:test -- banner-notification
-npm run mobile:e2e:test -- browse
-npm run mobile:e2e:test -- custom-api
-npm run mobile:e2e:test -- deep-link
-npm run mobile:e2e:test -- detail-sort-prefs
-npm run mobile:e2e:test -- home
-npm run mobile:e2e:test -- identity-remap
-npm run mobile:e2e:test -- history-screen
-npm run mobile:e2e:test -- library-playlists
-npm run mobile:e2e:test -- playlist-detail-tags
-npm run mobile:e2e:test -- membership-checkout
-npm run mobile:e2e:test -- notifications-inbox
-npm run mobile:e2e:test -- offline-mode
-npm run mobile:e2e:test -- opml
-npm run mobile:e2e:test -- perf-chip-switch
-npm run mobile:e2e:test -- perf-scroll
-npm run mobile:e2e:test -- playback-ended-livestream-restore
-npm run mobile:e2e:test -- playback-multi-device-handoff
-npm run mobile:e2e:test -- player-screen
-npm run mobile:e2e:test -- podcast-episode
-npm run mobile:e2e:test -- push
-npm run mobile:e2e:test -- queue-add
-npm run mobile:e2e:test -- queue-screen
-npm run mobile:e2e:test -- removed-content
-npm run mobile:e2e:test -- search
-npm run mobile:e2e:test -- search-unparsed
-npm run mobile:e2e:test -- settings-developer
-npm run mobile:e2e:test -- settings-downloads
-npm run mobile:e2e:test -- subscriptions-anonymous
-npm run mobile:e2e:test -- v4-carryover-anonymous
-npm run mobile:e2e:test -- v4-download-carryover
-npm run mobile:e2e:test -- taste-profile
-npm run mobile:e2e:test -- taste-profile-consent
-npm run mobile:e2e:test -- terms-account-access
-npm run mobile:e2e:test -- terms-taste-profile-consent
-npm run mobile:e2e:test -- track
+```text
+about
+add-by-rss-remote-items
+album
+alternate-enclosure
+api-health
+archived-clip
+artist
+artist-unsubscribe
+auth-change-password
+auth-login
+auth-logout
+auth-sessions
+authenticator-settings
+boost-entry
+boost-messages
+boost-send
+browse
+custom-api
+deep-link
+detail-sort-prefs
+history-screen
+home
+identity-remap
+library-playlists
+membership-checkout
+notifications-inbox
+offline-mode
+opml
+opml-signed-out
+perf-browse-chip-switch
+perf-chip-switch
+perf-scroll
+playback-ended-livestream-restore
+playback-multi-device-handoff
+playlist-detail-tags
+podcast-episode
+push
+queue-add
+queue-screen
+recommendations
+remote-item-stubs
+removed-content
+removed-content-log
+search
+search-unparsed
+settings-developer
+settings-downloads
+subscriptions-anonymous
+taste-profile
+taste-profile-consent
+terms-account-access
+terms-taste-profile-consent
+track
+v4-carryover-anonymous
 ```
 
 `perf-chip-switch` and `perf-scroll` sign in as `e2e-perf@example.com` and turn on
@@ -519,6 +572,9 @@ artwork instead, export `PODVERSE_E2E_PERF_REMOTE_IMAGES=1` for that run only. T
 `tools/web/perf-remote-image-urls.json`. Unset the flag before any regression flow; the runner
 refuses it outside a perf flow. The report script clears app data when the flag is set so a prior
 localhost image is not still on disk.
+`perf-browse-chip-switch` signs in as that same perf account. `flow_is_perf` names only
+`perf-chip-switch` and `perf-scroll`, so a focused `perf-browse-chip-switch` run does not
+set `PODVERSE_E2E_PERF_VOLUME` by itself.
 
 ### API + test-assets areas
 
@@ -561,34 +617,40 @@ files are missing, regenerate E2E media (same command as the video fixture) and 
 `playback-cross-device` uses a host script as a second device on the seeded account and needs
 the default sequential slots.
 
-```bash
-npm run mobile:e2e:test -- add-by-rss
-npm run mobile:e2e:test -- add-by-rss-credentials
-npm run mobile:e2e:test -- add-by-rss-anonymous
-npm run mobile:e2e:test -- add-by-rss-directory-match-anonymous
-npm run mobile:e2e:test -- add-by-rss-directory-match-signed-in
-npm run mobile:e2e:test -- add-by-rss-anonymous-artist
-npm run mobile:e2e:test -- add-by-rss-anonymous-sections
-npm run mobile:e2e:test -- add-by-rss-anonymous-podroll
-npm run mobile:e2e:test -- add-by-rss-sign-in
-npm run mobile:e2e:test -- add-by-rss-device-credentials
-npm run mobile:e2e:test -- alternate-enclosure
-npm run mobile:e2e:test -- auto-queue-advance
-npm run mobile:e2e:test -- engine-audio-spike
-npm run mobile:e2e:test -- hls-playback
-npm run mobile:e2e:test -- library-downloads
-npm run mobile:e2e:test -- livestream-player-controls
-npm run mobile:e2e:test -- make-clip
-npm run mobile:e2e:test -- membership-gate
-npm run mobile:e2e:test -- play-mini-player
-npm run mobile:e2e:test -- playback-cross-device
-npm run mobile:e2e:test -- playback-offline-reconciliation
-npm run mobile:e2e:test -- playback-resume-on-relaunch
-npm run mobile:e2e:test -- player-screen
-npm run mobile:e2e:test -- tab-switch-playback
-npm run mobile:e2e:test -- v4v
-npm run mobile:e2e:test -- boost-messages
-npm run mobile:e2e:test -- video-transition
+```text
+add-by-rss
+add-by-rss-anonymous
+add-by-rss-anonymous-artist
+add-by-rss-anonymous-podroll
+add-by-rss-anonymous-sections
+add-by-rss-artist
+add-by-rss-credentials
+add-by-rss-device-credentials
+add-by-rss-directory-match-anonymous
+add-by-rss-directory-match-signed-in
+add-by-rss-episode-sections
+add-by-rss-livestream
+add-by-rss-sign-in
+add-by-rss-track
+auto-queue-advance
+banner-notification
+engine-audio-spike
+hls-playback
+library-downloads
+livestream-player-controls
+make-clip
+membership-gate
+play-mini-player
+playback-cross-device
+playback-offline-reconciliation
+playback-resume-on-relaunch
+player-screen
+show-notes
+signup-add-by-rss-limit
+tab-switch-playback
+v4-download-carryover
+v4v
+video-transition
 ```
 
 ### Clean local state between flows
@@ -770,23 +832,3 @@ Read the **failed slot** HTML (error banner + ❌ screenshot) before changing ap
 
 More context (device names, flow naming): [README.md](./README.md). Environment and seed
 contract: [TEST-ENV.md](./TEST-ENV.md).
-
----
-
-### Sample test prompt
-
-run the following and if you encounter errors, try to fix them. if you are unsure what an appropriate fix is then write the questions in a document to defer the fixes to later when you can ask the operator for help. you may need to run
-
-npm run mobile:dev:e2e
-npm run mobile:e2e:api:bg
-npm run mobile:e2e:api:bg:stop
-npm run mobile:e2e:test-assets
-
-although at the time i am writing this i have already run:
-npm run mobile:dev:e2e
-npm run mobile:e2e:api:bg
-npm run mobile:e2e:test-assets
-
-This is the test command i want you to run and fix any errors in until it passes, else explain questions you have and defer the work to later.
-
-npm run mobile:e2e:test -- --platform ios (test name)

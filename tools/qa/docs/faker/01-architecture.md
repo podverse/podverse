@@ -432,10 +432,10 @@ try {
 
 See the following documentation files for detailed implementation:
 
-- [02-media-server.md](./02-media-server.md) - Media server implementation
+- [02a-media-server-core.md](./02a-media-server-core.md) through [02e-media-rss-chapters-transcripts.md](./02e-media-rss-chapters-transcripts.md) - Media server implementation
 - [03-lookup-tables.md](./03-lookup-tables.md) - Lookup table reference
-- [04-account-generators.md](./04-account-generators.md) - Account generation
-- [05-feed-channel-generators.md](./05-feed-channel-generators.md) - Feed/Channel generation
-- [06-item-generators.md](./06-item-generators.md) - Item generation
+- [04a-account-core.md](./04a-account-core.md) through [04e-account-devices-purchases.md](./04e-account-devices-purchases.md) - Account generation
+- [05a-feed-core.md](./05a-feed-core.md) through [05e-channel-value-podroll.md](./05e-channel-value-podroll.md) - Feed and channel generation
+- [06a-item-core.md](./06a-item-core.md) through [06g-live-item.md](./06g-live-item.md) - Item generation
 - [07a-clips.md](./07a-clips.md) through [07f-misc.md](./07f-misc.md) - User content generation
 - [08-llm-skills.md](./08-llm-skills.md) - LLM integration skills

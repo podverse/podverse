@@ -33,46 +33,23 @@ is via the Git ref API, not from GHCR alone.
 8. Click **New repository secret**
 9. Name: `GHCR_REGISTRY_TOKEN`, Value: (paste token)
 
-## Workflow Reference
+## Which workflows use them
 
-### ci.yml
+Tag and promote behavior is [PUBLISH](PUBLISH.md). This list is only which secret each workflow
+reads.
 
-No secrets required. Runs on `/test` comment to validate:
-
-- Database migrations synced
-- Linting
-- Type checking
-- Package builds
-- App builds
-
-### publish-staging.yml
-
-**Secrets used**: `GHCR_REGISTRY_TOKEN`, `GITHUB_TOKEN` (automatic)
-
-Triggers on push to the `staging` branch or manual `workflow_dispatch`:
-
-1. Validates build (lint, type-check, security audit)
-2. Reserves the next immutable tag (e.g. `5.2.0-staging.3`) via the GitHub Git Refs API; may list GHCR for smart-start hints
-   - First-run `404` (package not created yet) is normal; bootstrap is handled by the workflow
-   - `401/403` on listing indicates auth/permission issues and can fail the job
-3. Builds Docker images from source (packages included in build context)
-4. Pushes Docker images to GHCR with the version tag and floating **`staging`**
-5. Creates a prerelease GitHub Release when applicable
-
-**Note**: npm packages are NOT published to npm registry. Docker images contain packages built from source.
-
-### publish-main.yml
-
-**Secrets used**: `GHCR_REGISTRY_TOKEN` (to list staging tags; optional but recommended), `GITHUB_TOKEN` (crane copy, tag, release)
-
-Triggers on push to `main` (or `workflow_dispatch`): promotes existing `X.Y.Z-staging.N` images to `X.Y.Z` and `:latest`, then creates the `X.Y.Z` Git tag and a non-prerelease release. Does not build app images in this workflow.
-
-### i18n.yml
-
-**Secrets used**: none (`GITHUB_TOKEN` for checkout only)
-
-Triggers on pull requests that touch `packages/i18n-catalog`. Runs `npm run i18n:validate`.
-Does not generate translations or push commits.
+- [`.github/workflows/ci.yml`](/.github/workflows/ci.yml) — no repository secrets. It runs on a
+  `/test` comment.
+- [`.github/workflows/publish-staging.yml`](/.github/workflows/publish-staging.yml) —
+  `GHCR_REGISTRY_TOKEN` for GHCR tag listing, and automatic `GITHUB_TOKEN` for push and checkout.
+  Listing falls back to `GITHUB_TOKEN`. A `401` or `403` from listing is an auth failure. A `404`
+  on the first publish, before the package exists, is the bootstrap case.
+- [`.github/workflows/publish-main.yml`](/.github/workflows/publish-main.yml) —
+  `GHCR_REGISTRY_TOKEN` to list staging tags (recommended), and automatic `GITHUB_TOKEN` for the
+  crane copy, the Git tag, and the release.
+- [`.github/workflows/i18n.yml`](/.github/workflows/i18n.yml) — no repository secrets.
+  `GITHUB_TOKEN` is used for checkout. The workflow runs `npm run i18n:validate` on pull requests
+  that touch `packages/i18n-catalog`. It does not generate translations or push commits.
 
 ## Security Notes
 

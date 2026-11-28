@@ -5,10 +5,13 @@ implementation.
 
 ## Payment types
 
-- **Bitcoin / Lightning (LND):** [bitcoin/lnd/](bitcoin/lnd/) — local Nigiri setup, LNAddress,
-  keysend, metaBoost flow, and full setup diagram.
+- **Bitcoin / Lightning (LND):**
+  - Send a boost on local regtest: [LOCAL-V4V-TESTNET-WALKTHROUGH.md](bitcoin/lnd/LOCAL-V4V-TESTNET-WALKTHROUGH.md)
+  - Run and troubleshoot the Nigiri stack: [LOCAL-LIGHTNING.md](bitcoin/lnd/LOCAL-LIGHTNING.md)
+  - MetaBoost, LNURL, and keysend behavior: [V4V-METABOOST-LNURL.md](bitcoin/lnd/V4V-METABOOST-LNURL.md)
+  - Pipeline diagrams: [V4V-BITCOIN-LN-SETUP-DIAGRAM.md](bitcoin/lnd/V4V-BITCOIN-LN-SETUP-DIAGRAM.md)
 - **Donate (`/donate`) vs channel/item MetaBoost:** The **Donate** app flow uses MetaBoost **mb-v1** only, not
-  mbrss-v1; mbrss-v1 applies to channel/item boosts. See `apps/web/ENV.md` for `NEXT_PUBLIC_APP_VALUE_METABOOST_*` on `/donate`.
+  mbrss-v1; mbrss-v1 applies to channel/item boosts. See [apps/web/ENV.md](/apps/web/ENV.md) for `NEXT_PUBLIC_APP_VALUE_METABOOST_*` on `/donate`.
 - **mbrss-v1 boost messages:** After split payments, Podverse posts one mbrss-v1 boost to the channel’s
   `metaBoost` URL once the largest split recipient’s payment succeeds.
 

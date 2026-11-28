@@ -53,7 +53,9 @@ each set carries its own `00-SUMMARY.md` / `COPY-PASTA.md`. Do not keep a folder
 set-vs-set run-order file — those go stale when plan sets are deleted. Durable status belongs in
 phase master plans and detail docs.
 
-Completed plan files are removed after the operator confirms the work is no longer needed. See
-`.cursor/skills/plan-completion/SKILL.md` and repo rules for the 300-line plan limit.
+Finished plans move from `.llm/plans/active/` to `.llm/plans/completed/`. See
+`.cursor/skills/plan-completion/SKILL.md`. One change per plan. Past about 500 lines, check
+whether it is really two changes; that is a check, not a stop. `00-*` index files have no length
+limit.
 
 **Import specifiers (Tier A vs Next `src`):** see [docs/development/tooling/DOCS-DEVELOPMENT-TOOLING-IMPORT-SPECIFIERS.md](/docs/development/tooling/DOCS-DEVELOPMENT-TOOLING-IMPORT-SPECIFIERS.md).

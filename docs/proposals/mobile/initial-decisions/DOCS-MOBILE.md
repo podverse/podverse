@@ -79,5 +79,5 @@ effective as the codebase grows.
 - [Architecture](/docs/architecture/ARCHITECTURE.md) — already shows a "Web/Mobile" client.
 - [Media player architecture](/.cursor/skills/media-player-architecture/SKILL.md) — the web
   playback policy that the mobile player should mirror in spirit.
-- [Staging/main promotion](/docs/development/release/STAGING-MAIN-PROMOTION.md) — the server
+- [Staging/main promotion](/docs/operations/deploy/PUBLISH.md) — the server
   release flow mobile must coexist with.

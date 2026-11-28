@@ -24,7 +24,7 @@
 
 ## Web parity references
 
-- [STAGING-MAIN-PROMOTION.md](/docs/development/release/STAGING-MAIN-PROMOTION.md) (contrast)
+- [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) (contrast)
 - [DOCS-MOBILE-VERSIONING-RELEASE.md](/docs/proposals/mobile/initial-decisions/DOCS-MOBILE-VERSIONING-RELEASE.md)
 
 ## Verification

@@ -287,17 +287,11 @@ How a purchase is recorded: [BILLING.md](/docs/billing/BILLING.md).
 
 ### Tunnel (once per machine)
 
-**Root.** After `cloudflared tunnel login` on the Cloudflare account that owns the
-DNS zone:
-
-```bash
-cloudflared tunnel create podverse-local
-cloudflared tunnel route dns podverse-local billing-local.example.com
-```
-
-The ingress file that forwards `https://billing-local.example.com` to the API on
-`:3000` is in the PayPal guide. Apple and Google use that same hostname. Skip
-these two commands when that tunnel already exists.
+The one-time `cloudflared` commands, the ingress file, and
+`cloudflared tunnel run podverse-local` are
+[Named tunnel](/docs/billing/BILLING-PAYPAL-SANDBOX.md#named-tunnel). Apple and
+Google use that same hostname. Skip those commands when that tunnel already
+exists.
 
 ### Apply overrides and map products
 
@@ -327,11 +321,9 @@ unchanged. See
 
 ### While a checkout test is running
 
-**Billing Tunnel** (leave running). **Dev** must already be serving `:3000`:
-
-```bash
-cloudflared tunnel run podverse-local
-```
+**Billing Tunnel** (leave running):
+[Named tunnel](/docs/billing/BILLING-PAYPAL-SANDBOX.md#named-tunnel). **Dev** must
+already be serving `:3000`.
 
 The StoreKit file `apps/mobile/storekit/PodverseMembership.storekit` sells the
 local non-renewing month and year. Open
@@ -824,16 +816,6 @@ This will:
 - Display image sizes
 - Verify that source files are excluded and only `dist/` files are present
 
-### Docker Image Optimization
-
-The Dockerfiles use multi-stage builds to minimize final image size:
-
-- **Builder stage**: Installs dependencies and compiles TypeScript
-- **Runner stage**: Only includes compiled `dist/` files and production
-  dependencies
-
-Final images are ~300-500MB (vs 800MB+ with single-stage builds).
-
 ## Environment Configuration
 
 ### Pre-configured Files
@@ -866,43 +848,8 @@ Docker services use configs in `infra/config/local/`:
 
 ### Customizing Configuration
 
-See the ENV.md files in each app directory for detailed variable documentation:
-
-- [apps/api/ENV.md](/apps/api/ENV.md)
-- [apps/web/ENV.md](/apps/web/ENV.md)
-- [apps/workers/ENV.md](/apps/workers/ENV.md)
-
-## Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                     Applications                         │
-├─────────────┬─────────────┬─────────────┬───────────────┤
-│   Web App   │     API     │   Workers   │  Management   │
-│  (Next.js)  │  (Express)  │  (Node.js)  │   Apps        │
-│  :3002      │  :3000      │             │  :3100/:3102  │
-└──────┬──────┴──────┬──────┴──────┬──────┴───────────────┘
-       │             │             │
-       └─────────────┼─────────────┘
-                     │
-┌────────────────────┼────────────────────────────────────┐
-│                    │        Shared Packages             │
-│  ┌─────────┐ ┌─────┴─────┐ ┌─────────┐ ┌─────────────┐  │
-│  │ helpers │ │    orm    │ │ parser  │ │ notifications│  │
-│  └─────────┘ └───────────┘ └─────────┘ └─────────────┘  │
-│  ┌───────────────────┐     ┌─────────┐                  │
-│  │ external-services │     │   mq    │                  │
-│  └───────────────────┘     └─────────┘                  │
-└─────────────────────────────────────────────────────────┘
-                     │
-┌────────────────────┼────────────────────────────────────┐
-│                    │        Infrastructure              │
-│  ┌─────────────┐ ┌─┴───────────┐ ┌─────────────────┐   │
-│  │  PostgreSQL │ │   Artemis   │ │     Valkey      │   │
-│  │    :5432    │ │    :5684    │ │     :6379       │   │
-│  └─────────────┘ └─────────────┘ └─────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
+Home overrides, and links to each app's variable list:
+[LOCAL-ENV-OVERRIDES.md](development/env/LOCAL-ENV-OVERRIDES.md).
 
 ## Next Steps
 
@@ -911,3 +858,4 @@ See the ENV.md files in each app directory for detailed variable documentation:
 - [API Documentation](/apps/api/APPS-API.md) - API endpoints and usage
 - [APPS-MOBILE.md](/apps/mobile/APPS-MOBILE.md) - Expo / devices / troubleshooting
 - [IDE-SETUP.md](development/IDE-SETUP.md) - VS Code terminals and debugging
+- [EMBED-PLAYER.md](features/EMBED-PLAYER.md) — embed routes and seeding `/embed`
