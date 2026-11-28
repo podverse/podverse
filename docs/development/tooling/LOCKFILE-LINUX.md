@@ -58,4 +58,4 @@ LOCKFILE_DOCKER_PLATFORM=linux/arm64 ./scripts/development/update-lockfile-linux
 ## See also
 
 - [AGENTS.md](/AGENTS.md) – Lock file and workspace dependencies (includes this rule)
-- [Contributing](CONTRIBUTING.md) – General workflow and PR guidelines
+- [Contributing](../CONTRIBUTING.md) – General workflow and PR guidelines

@@ -1,10 +1,9 @@
 # Media player decision matrix
 
-Authoritative behavior baseline for the Podverse web media player. Locked in
-during **Phase 1** of the
-[this decision matrix](/apps/web/src/components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md)
-plan-set and used as the regression oracle for every subsequent phase. Each
-later phase that touches the controller tree must keep this matrix passing.
+Behavior baseline for the Podverse web media player. It states what
+`currentTime`, `mpIsPlaying`, and side effects should be after each
+playback decision (source kind × trigger). Later playback changes keep
+this matrix true.
 
 ## Scope
 
@@ -42,25 +41,25 @@ not a single enum. The matrix uses these labels:
 | **add-by-RSS**   | `mpAddByRSS !== null`                                                   |
 | **livestream**   | `mpItem.live_item` truthy (drives a separate live-stream controller)    |
 
-Decision precedence inside the `loadedmetadata` handler (in
+Decision precedence in `onLoadedMetadata` in
 [`NonLiveMediaOrchestrator.tsx`](./Controller/NonLiveMediaOrchestrator.tsx)
-lines 390–422): clip > soundbite > chapter > item, then within item,
-podcast/video read the abridged-index `p`; music uses intent-specific
-policy (`session_restore` resumes snapshot; `explicit_play` /
-`fresh_transition` force `0`).
+when no staged `pendingPlaybackDecision` is waiting: clip > soundbite >
+chapter > item, then within item, podcast/video read the abridged-index
+`p`; music uses intent-specific policy (`session_restore` resumes
+snapshot; `explicit_play` / `fresh_transition` force `0`).
 
 ## Triggers
 
-| Trigger                  | Code path                                                                                                                                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Initial load**         | User clicks play in a list/detail UI → `useMediaPlayerResourceUpdate` → context setters → `<audio>`/`<video>` `src` re-render → media element fires `loadedmetadata`                                  |
-| **Anonymous restore**    | `AnonymousPlaybackRestoreController` runs once when logged out + `loggedInAccount === null`                                                                                                           |
-| **Queue load**           | `activeQueueUpcomingResources[0]` changes → `handleLoadQueueItem` / `handleLoadQueueClip` / `handleLoadQueueItemSoundbite` / `handleLoadQueueItemAddByRSS` in `MediaPlayerController.tsx`             |
-| **AutoQueue transition** | `autoQueueActiveRow` changes → `handleLoadAutoQueueItem`                                                                                                                                              |
-| **Skip-next button**     | `TrackNextButton*` → move-to-history + `useQueueResourcesLoadActive()` → queue load                                                                                                                   |
-| **Track-ended**          | Media element `ended` event in `NonLiveMediaOrchestrator` `handleEnded`                                                                                                                               |
-| **Explicit play**        | List/detail "play" buttons → `useMediaPlayerResourceUpdate` (same as initial load, just from a different surface)                                                                                     |
-| **Alternate enclosure**  | User picks a different format/source in `SourceSelectors` / `EmbedAlternateEnclosureModal` → staged `pendingPlaybackDecision` with reason `enclosure-switch-resume` → reload at prior `mpCurrentTime` |
+| Trigger                  | Code path                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Initial load**         | User clicks play in a list/detail UI → `useMediaPlayerResourceUpdate` → context setters → `<audio>`/`<video>` `src` re-render → media element fires `loadedmetadata`                                                                                                                                         |
+| **Anonymous restore**    | `AnonymousPlaybackRestoreController` runs once when logged out + `loggedInAccount === null`                                                                                                                                                                                                                  |
+| **Queue load**           | `activeQueueUpcomingResources[0]` changes → `handleLoadQueueItem` / `handleLoadQueueClip` / `handleLoadQueueItemSoundbite` / `handleLoadQueueItemAddByRSS` in `apps/web/src/hooks/useMediaPlayerControllerQueueHeadLoading.ts`. `MediaPlayerController.tsx` calls `useMediaPlayerControllerQueueHeadLoading` |
+| **AutoQueue transition** | `autoQueueActiveRow` changes → `handleLoadAutoQueueItem`                                                                                                                                                                                                                                                     |
+| **Skip-next button**     | `TrackNextButton*` → move-to-history + `useQueueResourcesLoadActive()` → queue load                                                                                                                                                                                                                          |
+| **Track-ended**          | Media element `ended` event in `NonLiveMediaOrchestrator` `onEnded`                                                                                                                                                                                                                                          |
+| **Explicit play**        | List/detail "play" buttons → `useMediaPlayerResourceUpdate` (same as initial load, just from a different surface)                                                                                                                                                                                            |
+| **Alternate enclosure**  | User picks a different format/source in `SourceSelectors` / `EmbedAlternateEnclosureModal` → staged `pendingPlaybackDecision` with reason `enclosure-switch-resume` → reload at prior `mpCurrentTime`                                                                                                        |
 
 ## Matrix — Sections 1 through 5 (non-livestream)
 
@@ -91,14 +90,14 @@ When the user selects a different labeled enclosure for the current item, the UI
 Runs **once** per browser session, gated by `anonymousPlaybackRestoreStarted`
 in [`AnonymousPlaybackRestoreController.tsx`](/apps/web/src/components/Queue/AnonymousPlaybackRestoreController.tsx).
 
-| Snapshot `kind`        | `currentTime` after `loadedmetadata`                                                                                                                        | `mpIsPlaying` after load                                                | Side effects                                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clip`                 | `Number(mpClip.start_time)` — the **clip start**, _not_ the snapshot position (because clip precedence overrides item-level data in `handleLoadedMetadata`) | `false` (snapshot restore never auto-plays; `shouldPlay` is not passed) | `mediaPlayerResourceUpdate({ ..., mpCurrentTime: snapshot.playback_position_seconds, mpDuration: snapshot.media_file_duration_seconds })`; `autoQueueShouldClear: true`                                                |
-| `item_soundbite`       | `Number(mpItemSoundbite.start_time)` — same precedence as above                                                                                             | `false`                                                                 | Soundbite end-time + 1 still pauses if snapshot position is past it                                                                                                                                                    |
-| `item` (podcast/video) | `snapshot.playback_position_seconds` once `loadedmetadata` fires (via abridged `p`)                                                                         | `false`                                                                 | Snapshot drives both `mpCurrentTime` and `mpDuration` so the UI shows the saved position immediately, before media metadata loads                                                                                      |
-| `item` (music)         | `snapshot.playback_position_seconds` (near-end clamp via `mediaFileDurationHintSeconds` / abridged `d`; explicit `0` does not fall back to `p`)             | `false`                                                                 | `item-music` + `session_restore`; same resume model as podcast snapshot                                                                                                                                                |
-| `item` (livestream)    | None; the live element starts at the live point when played                                                                                                 | `false`                                                                 | The item is read fresh by id (`fetchFreshRestoredItem`). Ended or not found: the snapshot is cleared and the player stays empty. Live or scheduled: loads as a `livestream` target with no saved position or duration. |
-| **logged in**          | Restore is **skipped** entirely; snapshot is cleared by the login effect                                                                                    | n/a                                                                     | `clearAnonymousPlaybackSnapshot()` is called                                                                                                                                                                           |
+| Snapshot `kind`        | `currentTime` after `loadedmetadata`                                                                                                                    | `mpIsPlaying` after load                                                | Side effects                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clip`                 | `Number(mpClip.start_time)` — the **clip start**, _not_ the snapshot position (because clip precedence overrides item-level data in `onLoadedMetadata`) | `false` (snapshot restore never auto-plays; `shouldPlay` is not passed) | `mediaPlayerResourceUpdate({ ..., mpCurrentTime: snapshot.playback_position_seconds, mpDuration: snapshot.media_file_duration_seconds })`; `autoQueueShouldClear: true`                                                |
+| `item_soundbite`       | `Number(mpItemSoundbite.start_time)` — same precedence as above                                                                                         | `false`                                                                 | Soundbite end-time + 1 still pauses if snapshot position is past it                                                                                                                                                    |
+| `item` (podcast/video) | `snapshot.playback_position_seconds` once `loadedmetadata` fires (via abridged `p`)                                                                     | `false`                                                                 | Snapshot drives both `mpCurrentTime` and `mpDuration` so the UI shows the saved position immediately, before media metadata loads                                                                                      |
+| `item` (music)         | `snapshot.playback_position_seconds` (near-end clamp via `mediaFileDurationHintSeconds` / abridged `d`; explicit `0` does not fall back to `p`)         | `false`                                                                 | `item-music` + `session_restore`; same resume model as podcast snapshot                                                                                                                                                |
+| `item` (livestream)    | None; the live element starts at the live point when played                                                                                             | `false`                                                                 | The item is read fresh by id (`fetchFreshRestoredItem`). Ended or not found: the snapshot is cleared and the player stays empty. Live or scheduled: loads as a `livestream` target with no saved position or duration. |
+| **logged in**          | Restore is **skipped** entirely; snapshot is cleared by the login effect                                                                                | n/a                                                                     | `clearAnonymousPlaybackSnapshot()` is called                                                                                                                                                                           |
 
 > **Clip / soundbite anonymous restore (by design):** when the snapshot is a
 > `clip` or `item_soundbite`, the controller seeks to **segment start** on
@@ -114,8 +113,10 @@ copy loads nothing and is kept.
 ### 3. Queue load (manual queue)
 
 `activeQueueUpcomingResources[0]` change drives the load through
-`MediaPlayerController` (`handleLoadQueueItem` / Clip / Soundbite /
-AddByRSS). **`autoQueueShouldClear: true`** in every path.
+`useMediaPlayerControllerQueueHeadLoading` (`handleLoadQueueItem` / Clip /
+Soundbite / AddByRSS). `MediaPlayerController.tsx` calls
+`useMediaPlayerControllerQueueHeadLoading`. **`autoQueueShouldClear: true`**
+in every path.
 
 When the player has no loaded target, that load is paused and does not post
 `play`. If the head is upcoming (`list_position` > 0), web first calls
@@ -181,7 +182,7 @@ highest key or the buffer is empty.
 4. Otherwise: queue-load path runs; new resource loads via § 3 / § 4
 
 **Track-ended** (media element `ended` event,
-`NonLiveMediaOrchestrator.handleEnded`):
+`NonLiveMediaOrchestrator.onEnded`):
 
 | Context                      | Outcome                                                                                                                                                                                                             |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -195,7 +196,7 @@ that id and play it.
 
 ### 6. Time-update side effects
 
-`handleTimeUpdate` (lines 502–588 of `NonLiveMediaOrchestrator.tsx`) does:
+`onTimeUpdate` in `NonLiveMediaOrchestrator.tsx` does:
 
 1. `setMPCurrentTime` (skipped when add-by-RSS is paused, to keep the
    slider stuck at the saved position).
@@ -243,10 +244,9 @@ the play head has already crossed `end_time` is misaligned with this
 contract — it must use a sample point strictly **inside** the clip range
 (e.g. `9.5`).
 
-## Near-end clamp (the "5-second rule")
+## Near-end clamp (the 5-second rule)
 
-Implemented **only** in `useMediaPlayerResourceUpdate.getAbridgedAndSet`
-(lines 144–162):
+When a stored position is within 5 seconds of the duration, the load seeks to 0:
 
 ```
 if (duration > 0 && currentTime >= duration - 5) {
@@ -254,29 +254,19 @@ if (duration > 0 && currentTime >= duration - 5) {
 }
 ```
 
-Applies before metadata loads, on the **stored abridged `p`/`d`** for the
-resource. It is **not** re-applied inside the `handleLoadedMetadata` seek
-calculation, which uses raw `Number(queueResourceAbridged?.p) > 0`. Track
-this in Phase 2 — the matrix cells above assume the
-`useMediaPlayerResourceUpdate` clamp is the canonical authority.
+The rule is `clampNearEndSeconds` in
+`packages/playback-core/src/clampNearEndSeconds.ts`. Resume loads apply it
+through `resumeSeekFromAbridged` in
+`packages/playback-core/src/resumeSeekFromAbridged.ts`.
+`parsePlaybackSeconds` in
+`packages/playback-core/src/parsePlaybackSeconds.ts` returns `undefined`
+for negative, non-finite, and non-numeric input. Callers that need a
+number use `parsePlaybackSeconds(value) ?? 0`.
 
-### Sign and validity rules (Phase 2 tightening)
+## Music playback intents
 
-Today's inline `Number(p) || 0` accepts and passes through any finite number
-including **negative** values (because `-5 || 0 === -5`). Phase 2 introduces
-`parsePlaybackSeconds(unknown): number | undefined` which **tightens** the
-contract: negative, non-finite (`NaN`, `Infinity`, `-Infinity`), and
-non-numeric inputs all become `undefined`. Phase 3 consumers compose
-`parsePlaybackSeconds(value) ?? 0` so callers continue to see `0` for
-invalid input — but a stored negative `p` no longer leaks into the player
-state. This is a one-way change; no existing user-facing behavior depends
-on negatives flowing through.
-
-## Music playback intents (Phase 2 type naming)
-
-Phase 2's `MusicItemPlaybackIntent` discriminator names the three music
-playback contexts that already exist in this matrix as prose. The literal
-values map 1:1 to the trigger sections above:
+`MusicItemPlaybackIntent` in `packages/playback-core/src/playbackTarget.ts`
+is `session_restore`, `explicit_play`, or `fresh_transition`.
 
 | Intent literal     | Matrix section(s)                                                                                       | Expected `currentTime`                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -354,7 +344,7 @@ Added under [`apps/web/e2e/`](/apps/web/e2e):
   in place / go to live, and no rewind controls on a short window.
 
 These specs are the regression checks for livestream start, HLS playback, and
-live/non-live transitions. They must run unchanged across every phase.
+live/non-live transitions.
 
 ### 6c. Test feed selection
 
@@ -525,73 +515,20 @@ commands. `seek` and `set_rate` are not sent for a live item.
 | Effect                                                                       | When it fires                                                                                                                                                                                                                                                                           | Where                                                                    |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `setMPCurrentTime(p_or_0)`                                                   | On resource load, before metadata                                                                                                                                                                                                                                                       | `useMediaPlayerResourceUpdate`                                           |
-| `mediaRef.currentTime = newCurrentTime`                                      | On `loadedmetadata` after seek policy decides                                                                                                                                                                                                                                           | `NonLiveMediaOrchestrator.handleLoadedMetadata`                          |
-| `setMPClip(null)`                                                            | On clip end-time + 1 reached                                                                                                                                                                                                                                                            | `handleTimeUpdate`                                                       |
-| `setMPItemSoundbite(null)`                                                   | On soundbite end-time + 1 reached                                                                                                                                                                                                                                                       | `handleTimeUpdate`                                                       |
-| `setMPItemChapter(...)`                                                      | On `timeupdate` when chapters list exists, no clip/soundbite                                                                                                                                                                                                                            | `handleTimeUpdate`                                                       |
+| `mediaRef.currentTime = newCurrentTime`                                      | On `loadedmetadata` after seek policy decides                                                                                                                                                                                                                                           | `NonLiveMediaOrchestrator.onLoadedMetadata`                              |
+| `setMPClip(null)`                                                            | On clip end-time + 1 reached                                                                                                                                                                                                                                                            | `onTimeUpdate`                                                           |
+| `setMPItemSoundbite(null)`                                                   | On soundbite end-time + 1 reached                                                                                                                                                                                                                                                       | `onTimeUpdate`                                                           |
+| `setMPItemChapter(...)`                                                      | On `timeupdate` when chapters list exists, no clip/soundbite                                                                                                                                                                                                                            | `onTimeUpdate`                                                           |
 | `setAutoQueueResources({}), setAutoQueueActiveRow(0)`                        | On any `mediaPlayerResourceUpdate` call with `autoQueueShouldClear: true`                                                                                                                                                                                                               | `useMediaPlayerResourceUpdate`                                           |
-| `moveNowPlayingToHistory({ completed: true })`                               | On track-ended (non add-by-RSS)                                                                                                                                                                                                                                                         | `handleEnded`                                                            |
+| `moveNowPlayingToHistory({ completed: true })`                               | On track-ended (non add-by-RSS)                                                                                                                                                                                                                                                         | `onEnded`                                                                |
 | `moveNowPlayingToHistory({ completed: false })`                              | On skip-next button click                                                                                                                                                                                                                                                               | `TrackNextButton*`                                                       |
 | `reqQueueResourceItemAddHistory` (`completed: true`) for an ended livestream | A signed-in queue-head load on a tab that is not `remote`, after the first check-in, finds the head's item is a livestream that has ended                                                                                                                                               | `retireEndedQueueHeadItem` in `useMediaPlayerControllerQueueHeadLoading` |
-| `onAddByRSSPositionSave(t)`                                                  | On play, pause, and every ≥ 15 s of playback                                                                                                                                                                                                                                            | `handlePlay`, `handlePause`, `handleTimeUpdate`                          |
-| `webListenSession`                                                           | `load` runs on `loadedmetadata` with the decision's `listenSession` (`'none'` for add-by-RSS). `timeupdate`, `seeked`, `pause`, and `ended` feed it. Reports go to `POST /stats/listen` once the counted-listen rule is met, and only for a signed-in account that has Taste Profile on | `handleLoadedMetadata` and the media event handlers                      |
+| `onAddByRSSPositionSave(t)`                                                  | On play, pause, and every ≥ 15 s of playback                                                                                                                                                                                                                                            | `onPlay`, `onPause`, `onTimeUpdate`                                      |
+| `webListenSession`                                                           | `load` runs on `loadedmetadata` with the decision's `listenSession` (`'none'` for add-by-RSS). `timeupdate`, `seeked`, `pause`, and `ended` feed it. Reports go to `POST /stats/listen` once the counted-listen rule is met, and only for a signed-in account that has Taste Profile on | `onLoadedMetadata` and the media event handlers                          |
 | `writeAnonymousPlaybackSnapshotFromPlayerState`                              | On every `updateNowPlaying` while logged out; an `item` snapshot also keeps the item and channel the player held                                                                                                                                                                        | `useQueueResourceUpdateNowPlaying`                                       |
 | `clearAnonymousPlaybackSnapshot()`                                           | On login, and on restore when the snapshot's item is an ended livestream or no longer exists                                                                                                                                                                                            | `AnonymousPlaybackRestoreController`                                     |
 | `globalPauseAtTime` set                                                      | On clip / soundbite load (in `playWhenReady` effect)                                                                                                                                                                                                                                    | `NonLiveMediaOrchestrator`                                               |
 | `globalPauseAtTime` cleared                                                  | On `timeupdate` when reached, or on chapter end with `end_time`                                                                                                                                                                                                                         | `NonLiveMediaOrchestrator`                                               |
-
-## Phase 1 deliverable-5 substitution
-
-Phase 1's
-[this decision matrix](/apps/web/src/components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md)
-deliverable 5 named two pure-helper test files to confirm and extend:
-
-- `apps/web/src/lib/playbackResumeNearEnd.test.ts`
-- `apps/web/src/lib/musicSessionRestoreCurrentTime.test.ts`
-
-Neither of those production helpers exists yet — they are scheduled to
-ship in **Phase 2** along with the centralized `clampNearEndSeconds`
-extraction. The Phase 1 "zero production code changes" rule forbids
-creating them now.
-
-### What Phase 1 covers instead
-
-The same behavioral surface is pinned by tests on the helpers and hooks
-that exist today:
-
-- 5-second near-end clamp (the rule `playbackResumeNearEnd` will
-  encapsulate):
-  [`useMediaPlayerResourceUpdate.nearEndClamp.test.tsx`](/apps/web/src/hooks/__tests__/useMediaPlayerResourceUpdate.nearEndClamp.test.tsx)
-  pins the clamp inside `useMediaPlayerResourceUpdate` (clip, soundbite,
-  podcast, video, music, zero-duration, missing-row, boundary cases).
-- Anonymous restore (the rule `musicSessionRestoreCurrentTime` will
-  cover for music): boundary cases added to
-  [`anonymousPlaybackStorage.test.ts`](/apps/web/src/utils/anonymousPlaybackStorage.test.ts)
-  for NaN, Infinity, large positions, negative positions, and
-  zero-duration acceptance.
-- Chapter selection (the rule a future helper will cover for chapter
-  resume): boundary cases added to
-  [`selectItemChapterForTime.test.ts`](/apps/web/src/utils/mediaPlayer/selectItemChapterForTime.test.ts)
-  for empty lists, inclusive start, exclusive end, negative input, large
-  input, and non-numeric end times.
-
-### What Phase 2 must add
-
-When Phase 2 extracts the helpers, it must:
-
-1. Create `clampNearEndSeconds.ts` and rewrite
-   `useMediaPlayerResourceUpdate.nearEndClamp.test.tsx` to call the new
-   helper directly, **proving the extraction is behavior-preserving**.
-2. Create `playbackResumeNearEnd.ts` /
-   `musicSessionRestoreCurrentTime.ts` per the original plan and add
-   `*.test.ts` files for each, lifting the boundary cases currently
-   embedded in `anonymousPlaybackStorage.test.ts` /
-   `selectItemChapterForTime.test.ts` into the new test files.
-3. Update this matrix to point at the new helpers and remove this
-   substitution subsection once the migration completes.
-
-This subsection is the audit trail that lets Phase 2 close the loop
-without losing coverage.
 
 ## Coverage
 
@@ -600,11 +537,12 @@ without losing coverage.
   The fake `HTMLMediaElement` harness they exercise lives at
   [`apps/web/src/test/mediaElementFake.ts`](/apps/web/src/test/mediaElementFake.ts).
 - **Pure helpers** that the new policy will reuse — coverage extensions in
-  [`selectItemChapterForTime.test.ts`](/apps/web/src/utils/mediaPlayer/selectItemChapterForTime.test.ts)
+  [`selectItemChapterForTime.test.ts`](packages/playback-core/src/selectItemChapterForTime.test.ts)
   and [`anonymousPlaybackStorage.test.ts`](/apps/web/src/utils/anonymousPlaybackStorage.test.ts).
-- **Near-end clamp pinning** until Phase 2 centralizes the rule:
-  [`useMediaPlayerResourceUpdate.nearEndClamp.test.tsx`](/apps/web/src/hooks/__tests__/useMediaPlayerResourceUpdate.nearEndClamp.test.tsx)
-  (see the "Phase 1 deliverable-5 substitution" subsection above).
+- **Near-end clamp pinning**:
+  [`clampNearEndSeconds.test.ts`](packages/playback-core/src/__tests__/clampNearEndSeconds.test.ts)
+  and
+  [`useMediaPlayerResourceUpdate.nearEndClamp.test.tsx`](/apps/web/src/hooks/__tests__/useMediaPlayerResourceUpdate.nearEndClamp.test.tsx).
 - **E2E specs** that drive the matrix end-to-end live under
   [`apps/web/e2e/`](/apps/web/e2e) prefixed with `media-player-` — including
   the livestream specs from § 6b.
@@ -612,11 +550,3 @@ without losing coverage.
   [`media-player-cross-device-remote.spec.ts`](/apps/web/e2e/media-player-cross-device-remote.spec.ts),
   and the unit tests in
   [`apps/web/src/lib/crossDevicePlayback/`](/apps/web/src/lib/crossDevicePlayback/).
-
-> Open **Phase 2** items (capture before extracting helpers):
->
-> - Resolve the snapshot-clip seek inconsistency above.
-> - Extract `playbackResumeNearEnd` and `musicSessionRestoreCurrentTime`
->   pure helpers per Phase 2 plan; consolidate the 5-second clamp in one
->   place; re-apply it inside `handleLoadedMetadata` if/when policy
->   converges.

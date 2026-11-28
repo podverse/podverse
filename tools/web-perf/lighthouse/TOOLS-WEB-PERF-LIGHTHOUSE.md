@@ -1,348 +1,147 @@
-# Lighthouse QA System
+# Lighthouse
 
-A programmatic Lighthouse performance testing system for the Podverse web app that automates testing, tracks performance metrics, and compares results between iterations.
-
-## Overview
-
-This system uses Playwright for browser automation and Lighthouse for performance testing. It runs tests for both logged-out and logged-in user scenarios, generates structured JSON reports, and provides comparison capabilities between test iterations.
-
-## Features
-
-- **Automated Testing**: Uses Playwright to navigate and interact with the web app
-- **Performance Analysis**: Runs Lighthouse tests on key pages and user interactions
-- **Report Management**: Stores and manages reports as A, B, or C
-- **Comparison Engine**: Compares reports and identifies performance changes
-- **Multiple Scenarios**: Tests both logged-out and logged-in states
+Playwright and Lighthouse audit the logged-out homepage and the podcast channel page of
+`apps/web`. The runner writes a JSON report under `tools/web-perf/lighthouse/reports/web/` and
+compares it with an earlier report when one exists.
 
 ## Prerequisites
 
-- **Node.js** as specified in root `.nvmrc` (currently Node 24)
-  - If using nvm: `nvm use` in the monorepo root to switch to the correct version
-  - Or ensure your Node.js version matches `.nvmrc`
-- **Playwright browsers**: Run `npx playwright install` from the monorepo root (or from `tools/web-perf/lighthouse`) before your first Lighthouse run. Playwright uses its own browser binaries; without this step, the tool will fail with an "Executable doesn't exist" error.
-- The web app will be started automatically on `http://localhost:3111` during tests
-- Database populated with channel/items from the generated feed (see Database Setup)
-
-## Installation
-
-From the monorepo root (recommended):
-
-```bash
-npm install
-npm run build -w podverse-test-assets
-npx playwright install
-```
-
-Or from the tool directories:
-
-```bash
-cd tools/web-perf/lighthouse
-npm install
-npx playwright install
-
-cd ../../test-assets
-npm install
-npm run build
-```
-
-Run `npx playwright install` before your first Lighthouse run; it is required for browser automation.
+- Node.js 24 (repo `.nvmrc`; the Nix flake provides it)
+- Playwright browsers, once, from the repo root: `npx playwright install`
+- Docker, for the test database, message queue, and key-value store
+- The test-assets server (below)
 
 ## Setup
 
-1.  **Configure environment variables**:
+1. From `tools/web-perf/lighthouse`, copy the examples and edit them:
 
-    ```bash
-    cp .env.api.example .env.api
-    cp .env.web.example .env.web
-    cp .env.lighthouse.example .env.lighthouse
-    ```
+   ```bash
+   cp .env.api.example .env.api
+   cp .env.web.example .env.web
+   cp .env.lighthouse.example .env.lighthouse
+   ```
 
-    Then edit `.env.api`, `.env.web`, and `.env.lighthouse` with your test settings.
-    **Important**: The test database runs on port **5111** (separate from the
-    development database on port 5432). The example files are pre-configured for
-    the test database.
+   The test database is port **5111**, separate from the dev database on 5432. The examples are
+   set up for that database.
 
-    Lighthouse does **not** provide its own env validation. It relies on the app
-    startup validation in:
-    - `apps/api/src/lib/startup/validation.ts`
-    - `apps/web/scripts/validate-env.ts`
+   Lighthouse does not validate env itself. It uses:
 
-    Keep `.env.api` and `.env.web` aligned with those validators. For the API, use
-    the same **section order and variable grouping** as
-    [`apps/api/.env.example`](/apps/api/.env.example) (e.g. **Web Configuration**
-    for `BRAND_*` and web origin, **Mailer**, **Legal entity** for `LEGAL_NAME` /
-    `LEGAL_ADDRESS` — not a combined “email template” block).
+   - `apps/api/src/lib/startup/validation.ts`
+   - `apps/web/scripts/validate-env.ts`
 
-    The web app reads `NEXT_PUBLIC_*` values from the runtime-config sidecar.
-    Make sure `.env.web` includes `RUNTIME_CONFIG_URL` and `RUNTIME_CONFIG_PORT`
-    so Lighthouse can start the sidecar alongside the web app.
+   Keep `.env.api` and `.env.web` aligned with those validators. For the API, use the same section
+   order and variable grouping as [`apps/api/.env.example`](/apps/api/.env.example).
 
-    When Lighthouse starts the API, it skips loading `apps/api/.env` so the
-    Lighthouse `.env.api` values are always used.
+   The web app reads `NEXT_PUBLIC_*` from the runtime-config sidecar. `.env.web` needs
+   `RUNTIME_CONFIG_URL` and `RUNTIME_CONFIG_PORT`.
 
-2.  **Lighthouse Docker Services**: The test suite manages its own Docker services
-    (database, message queue, key-value DB) with Lighthouse-specific container names
-    and ports to avoid collisions with local dev services:
-    - Database container: `podverse_lighthouse_test_db` (port 5111)
-    - Message queue: `podverse_lighthouse_mq` (AMQP on port 5673)
-    - Key-value DB: `podverse_lighthouse_keyvaldb` (Valkey on port 6381)
-    - Before each test run, Lighthouse tears down any existing Lighthouse services,
-      then starts fresh containers, resets the database schema, and populates it via the
-      parser (test-assets mode) using the generated feed URL.
-    - You can manually manage the services using the Lighthouse compose file:
+   When the runner starts the API, it does not load `apps/api/.env`. The Lighthouse `.env.api` is
+   the API env for the run.
 
-      ```bash
-      docker compose -f tools/web-perf/lighthouse/docker/docker-compose.yml up -d
-      DB_HOST=127.0.0.1 DB_PORT=5111 DB_APP_OWNER_USER=podverse_app_owner DB_APP_OWNER_PASSWORD=mysecretpw DB_APP_NAME=podverse_app \
-        bash scripts/database/run-linear-migrations.sh --database app
-      # Then load .env.api and run: npm run generate_and_parse -w podverse-test-assets
-      # (or let Lighthouse do the reset + populate when you run npm run lighthouse)
-      ```
+   Set `WEB_PORT` in `.env.lighthouse` to `3111`. `.env.web.example` sets `NEXT_PUBLIC_WEB_DOMAIN`
+   to `localhost:3111`, and `tools/web-perf/lighthouse/src/index.ts` frees port 3111 before start.
+   The lighthouse example file sets `WEB_PORT` to `3002`; change it to `3111` after copying.
 
-    - The test suite will automatically ensure the Lighthouse services are up and reset
-      before running tests
-    - Environment variable details for these services are documented in
-      `tools/web-perf/lighthouse/docker/env/ENV.md`
+2. Docker. The suite uses its own containers and ports:
 
-3.  **Test Assets**: Assets are served by the **test-assets** HTTP server at
-    `http://localhost:2111/` (e.g. `/feeds/feed-podcast-1.rss`, `/images/image-001-300.jpg`).
-    You must **start the assets server** before running Lighthouse.
-    From the repo root, in a separate terminal: `npm run start -w podverse-test-assets`.
-    Or from the tool dir: `cd tools/test-assets && npm run start`. When you run Lighthouse
-    the tool first runs the test-assets **generate** step to create one podcast feed and
-    media under `tools/test-assets/assets/`; it then checks that the assets server is
-    reachable. If the server is not running, Lighthouse exits with instructions to start
-    it. See `tools/test-assets/TOOLS-TEST-ASSETS.md`.
+   - Database: `podverse_lighthouse_test_db` (port 5111)
+   - Message queue: `podverse_lighthouse_mq` (AMQP on port 5673)
+   - Key-value DB: `podverse_lighthouse_keyvaldb` (Valkey on port 6381)
 
-4.  **Podcast Index API Override**: The `@podverse/external-services` package needs to be updated to include the Podcast Index API override logic. This ensures that test `podcast_index_id` values and feed URLs return mock data instead of querying the real API. This override is only active in non-production environments (`NODE_ENV !== 'production'`).
+   Before each run it tears those services down, starts them, resets the schema, and fills the
+   database from the generated feed. Variable notes for the compose env files are in
+   `tools/web-perf/lighthouse/docker/env/ENV.md`. If a run cannot reset the database, use the
+   commands under Troubleshooting.
 
-**Note**: The system automatically creates a temporary test user for each test run and deletes it afterward. This ensures consistent, clean user state for each test iteration. The test user is created with a unique email address each time.
+3. Test assets. Start the assets server before Lighthouse, in another terminal, from the repo
+   root:
 
-## Usage
+   ```bash
+   npm run start -w podverse-test-assets
+   ```
 
-**From the monorepo root** (recommended):
+   The runner generates one podcast feed and its media under `tools/test-assets/assets/`, then
+   checks that `http://localhost:2111/` answers. The feed URL is
+   `http://localhost:2111/feeds/feed-podcast-1.rss`. The parser runs in test-assets mode and does
+   not call Podcast Index. See `tools/test-assets/TOOLS-TEST-ASSETS.md`.
+
+## Run
+
+From the repo root, with the assets server already running:
 
 ```bash
-# One-time: build test-assets so Lighthouse can use feed-1 constants
 npm run build -w podverse-test-assets
-
-# In a separate terminal: start the assets server (Lighthouse will prompt if it's not running)
-npm run start -w podverse-test-assets
-
-# Run Lighthouse (generate, DB reset+populate, API, web, then audits)
 npm run lighthouse -w podverse-lighthouse
 ```
 
-**From the tool directory:**
+Build test-assets once so the feed constants are compiled.
 
-```bash
-cd tools/web-perf/lighthouse
-npm run lighthouse
-```
+If reports already exist, the CLI requires a comparison base. There is no skip. It then asks for a
+description of at most 50 characters. The saved name is `{number}-{description}` (`001`, `002`,
+…). If that name already exists, it asks before overwriting.
 
-The CLI will prompt you to:
+The suite loads the logged-out homepage and the podcast channel page for the generated feed. It
+does not sign in.
 
-1. Optionally compare against an existing report (if any exist)
-2. Select a base report from existing reports (if comparison desired)
-3. Enter a name for the new test report (any identifier, e.g., "v1.0", "before-optimization", etc.)
-4. Confirm if overwriting an existing report with the same name
+## Reports
 
-### Test Flow
+Files: `tools/web-perf/lighthouse/reports/web/report-{identifier}.json`. The identifier keeps
+letters, numbers, hyphens, and underscores.
 
-The system tests the default (podcast) feed type and user states:
+`screenshotsEnabled` records whether screenshots were taken before each audit.
 
-**Logged-Out Tests:**
+Scenarios are `loggedOut.homepage` and `loggedOut.podcastChannelPage`.
 
-1. Homepage load
-2. Podcast channel page load (`/podcast/{feed-1 channel id}` — feed-1-based assets)
+## Comparison
 
-**Logged-In Tests:**
-
-- Same comprehensive flow as logged-out, but after logging in with a freshly created test user
-- A new test user is created before each test run and deleted afterward to ensure clean, consistent state
-
-**Timing:**
-
-- At least 1 second delay between all actions to ensure e2e processes complete
-- Focuses on page rendering performance, not media file loading latency (which is variable)
-
-**Report Generation:**
-
-- Generates and saves reports to `reports/report-{identifier}.json`
-- Compares with base report (if provided) and displays analysis
-
-## Report Structure
-
-Reports are stored in `tools/web-perf/lighthouse/reports/{app}/report-{identifier}.json` where `{app}` is the application being tested (currently only 'web' is supported) and `{identifier}` is the name you provide. The identifier is sanitized to be filesystem-safe (only alphanumeric characters, hyphens, and underscores allowed). For example:
-
-- `report-v1.0.json`
-- `report-before-optimization.json`
-- `report-after-changes.json`
-
-Each report has the following structure. `screenshotsEnabled` records whether page screenshots were taken before each audit (they can slightly affect timings, so this helps when comparing reports):
-
-```json
-{
-  "timestamp": "2024-01-15T10:30:00Z",
-  "baseReport": "v1.0",
-  "newReport": "v1.1",
-  "testChannelIds": ["1"],
-  "testItemIds": ["1"],
-  "screenshotsEnabled": false,
-  "scenarios": {
-    "loggedOut": {
-      "homepage": {
-        /* lighthouse results */
-      },
-      "podcastChannelPage": {
-        /* lighthouse results */
-      }
-    }
-  }
-}
-```
-
-<!--
-Potential scenarios to restore later: podcast episode, play, reload; logged-in flows.
--->
-
-## Comparison Analysis
-
-The comparison engine analyzes:
-
-- Performance scores
-- Core Web Vitals (LCP, FID, CLS)
-- Page load times
-- Resource counts
-
-It identifies:
-
-- ✅ Improvements (significant positive changes)
-- ⚠️ Regressions (significant negative changes)
-- ➡️ Neutral (changes within threshold)
-
-Threshold: 5% change is considered significant.
+The comparison reads performance score, LCP, FID, CLS, and page load time. A change of more than
+5% counts. Lower is better for LCP, FID, and load time. Higher is better for the performance
+score. Lower is better for CLS.
 
 ## Configuration
 
-### Base URL
+- `LIGHTHOUSE_MEDIAN_RUNS` (default `5`): runs per scenario; the median is kept.
+- `LIGHTHOUSE_CONTEXT_MODE` (default `fresh`): `fresh` opens a new browser context per run.
+  `single` reuses one context per scenario and clears the cache between runs.
+- `LIGHTHOUSE_SAVE_SCREENSHOTS="true"` in `.env.lighthouse` writes `{report-id}-homepage.png` and
+  `{report-id}-podcast-channel.png` next to the report. Any other value leaves screenshots off.
 
-The test suite starts the web app automatically on `http://localhost:3111` (test port). The system reads configuration from `apps/web/env/local.env` when available.
+## Database
 
-### Consistency Controls
+The test database on port 5111 is separate from the dev database on 5432. The suite drops and
+creates schema `public`, runs linear migrations for `--database app`, bootstraps user roles, and
+then parses the generated feed. There is no SQL seed file.
 
-You can tune run determinism with these environment variables:
+## Docker sync
 
-- `LIGHTHOUSE_MEDIAN_RUNS` (default: `5`): number of runs per scenario; median is used.
-- `LIGHTHOUSE_CONTEXT_MODE` (default: `fresh`):
-  - `fresh`: new browser context per run (most isolated).
-  - `single`: reuse a single context per scenario and clear cache between runs.
-
-### Screenshots
-
-Set `LIGHTHOUSE_SAVE_SCREENSHOTS="true"` in `.env.lighthouse` to save PNG screenshots of each tested page alongside the report in `reports/web/`. This helps confirm that pages loaded correctly with the expected data. When enabled, the runner writes:
-
-- `{report-id}-homepage.png` — homepage after load
-- `{report-id}-podcast-channel.png` — podcast channel page after load
-
-Leave unset or set to any value other than `"true"` to disable.
-
-### Database
-
-The test suite uses a **separate test database** (port 5111) that is isolated from the development database (port 5432). This ensures:
-
-- Clean, consistent test conditions
-- No interference with development data
-- Automatic reset before each test run
-
-The test database is managed via Docker compose in
-`tools/web-perf/lighthouse/docker`. The test suite automatically handles database
-setup, but you can also manage it manually if needed.
-
-## Test Fixtures
-
-The system expects one podcast channel and episodes to be present. These are created
-automatically: after the database schema is reset, Lighthouse calls the test-assets
-parser (in test-assets mode) to parse the generated feed
-`http://localhost:2111/feed-podcast-1.rss` and populate the database.
-No manual seed script is used.
-
-## Database Setup
-
-The test database is reset (DROP/CREATE schema, then linear migrations for `--database app`,
-bootstrap user-role script), then populated by the **parser** in test-assets mode using the
-generated feed URL. The parser creates the feed, channel, and items from the RSS feed;
-no SQL seed file is used. This happens automatically when you run `npm run lighthouse`.
-
-## Docker Sync Note
-
-If you update infra Docker images, commands, or env files for DB/MQ/KeyvalDB, make
-sure to update the Lighthouse Docker files under `tools/web-perf/lighthouse/docker`
-to keep the tool aligned with infra changes.
+When infra Docker images, commands, or env files for the database, message queue, or key-value
+store change, update `tools/web-perf/lighthouse/docker` to match.
 
 ## Troubleshooting
 
-**Tests fail with "Page not found":**
+**Page not found:** The database fill step did not run, or the web app is not on `WEB_PORT`.
 
-- Ensure the database was populated (Lighthouse runs the parser after schema reset)
-- Verify the web app is running on the expected URL
-
-**Lighthouse fails:**
-
-- Ensure Chrome/Chromium is installed
-- Check that the web app is accessible from the test environment
-
-**Login fails:**
-
-- Verify database connection is configured correctly in `.env`
-- Check that the test database is running: `docker ps | grep podverse_lighthouse_test_db`
-- Ensure the test database is on port 5111 (not 5432)
-- Check that the database user has permissions to create and delete accounts
-- Ensure podverse-orm can connect to the database
+**Lighthouse cannot find a browser:** Run `npx playwright install` from the repo root.
 
 **Database connection fails:**
 
-- Verify the test database container is running:
-  `docker ps | grep podverse_lighthouse_test_db`
-- Check that `.env` has the correct port (5111) and credentials
-- The reset step runs `/docker-entrypoint-initdb.d/0001_create_app_db_users.sh` to ensure
-  app roles from `tools/web-perf/lighthouse/docker/env/db.env` exist (`POSTGRES_READ_USER` /
-  `POSTGRES_READ_WRITE_USER`, e.g. `podverse_app_read` and `podverse_app_read_write`) with
-  the Lighthouse DB passwords.
-- Check Postgres readiness and logs:
-  `docker logs podverse_lighthouse_test_db`
-- If schema creation fails, Lighthouse verifies `category` exists after reset.
-  A failure usually means linear migrations did not apply.
-- If automatic setup fails, manually run the migration step, then ensure `.env.api` has
-  DB\_\* set and run `npm run generate_and_parse -w podverse-test-assets` from the repo
-  root to populate the database from the generated feed:
+- `docker ps` should show `podverse_lighthouse_test_db`
+- `.env.api` uses port 5111
+- Reset runs `/docker-entrypoint-initdb.d/0001_create_app_db_users.sh` so the roles in
+  `tools/web-perf/lighthouse/docker/env/db.env` exist
+- `docker logs podverse_lighthouse_test_db`
+- If `category` is missing after reset, linear migrations did not apply
 
-  ```bash
-  docker compose -f tools/web-perf/lighthouse/docker/docker-compose.yml up -d
-  DB_HOST=127.0.0.1 DB_PORT=5111 DB_APP_OWNER_USER=podverse_app_owner DB_APP_OWNER_PASSWORD=mysecretpw DB_APP_NAME=podverse_app \
-    bash scripts/database/run-linear-migrations.sh --database app
-  # Load .env.api, then: npm run generate_and_parse -w podverse-test-assets
-  ```
+Manual reset from the repo root. This is the command
+`tools/web-perf/lighthouse/src/index.ts` prints:
 
-## Consistency Tips
+```bash
+docker compose -f tools/web-perf/lighthouse/docker/docker-compose.yml up -d
+DB_HOST=127.0.0.1 DB_PORT=5111 DB_APP_OWNER_USER=podverse_app_owner DB_APP_OWNER_PASSWORD=mysecretpw DB_APP_NAME=podverse_app bash scripts/database/run-linear-migrations.sh --database app
+```
 
-- Run on a quiet machine (close browsers, heavy IDE tasks, video calls).
-- Prefer running on AC power with power-saving modes disabled.
-- For repeatability, use a consistent CPU load. On macOS, consider running fewer background apps or using `taskpolicy` to reduce interference.
+Then load `.env.api` and run `npm run generate_and_parse -w podverse-test-assets`.
 
-## Development
+## Repeatability
 
-The system consists of:
-
-- `browser-automation.ts`: Playwright automation logic
-- `lighthouse-runner.ts`: Lighthouse test execution
-- `report-manager.ts`: Report storage and retrieval
-- `comparison.ts`: Report comparison and analysis
-- `user-manager.ts`: Test user creation and deletion using @podverse/orm
-- `database-setup.ts`: Test database lifecycle management (start, reset, initialize)
-- `web-app-manager.ts`: Web app lifecycle (start, stop)
-- `api-manager.ts`: API server lifecycle (start, stop)
-- `tools/test-assets`: Generates feed and media (`generate` script / `generateFeedAndAssets`), checks assets server
-  reachability, and populates the DB from the feed (`populateDatabaseFromFeed`). Also provides
-  the HTTP server for test assets (run with `npm run start`; see Test Assets above).
-- `index.ts`: Main CLI interface
+Run on a quiet machine. On macOS, fewer background apps makes the median steadier.

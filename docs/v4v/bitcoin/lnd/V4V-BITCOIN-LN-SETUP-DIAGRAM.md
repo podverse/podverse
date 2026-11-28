@@ -174,7 +174,7 @@ flowchart LR
   Feed --> Partytime --> Mapping --> Parser --> ORM --> DB
 ```
 
-See [V4V-METABOOST-FLOW.md](V4V-METABOOST-FLOW.md) for the metaBoost-focused diagram.
+See [V4V-METABOOST-LNURL.md](V4V-METABOOST-LNURL.md#diagram) for the metaBoost-focused diagram.
 
 ---
 
@@ -234,5 +234,4 @@ flowchart TD
 - [LOCAL-LIGHTNING.md](LOCAL-LIGHTNING.md) — Nigiri, ports, troubleshooting
 - [LOCAL-V4V-TESTNET-WALKTHROUGH.md](LOCAL-V4V-TESTNET-WALKTHROUGH.md) — Step-by-step Nix to boost
 - [V4V-METABOOST-LNURL.md](V4V-METABOOST-LNURL.md) — MetaBoost, LNURL, keysend/LNAddress behavior
-- [V4V-METABOOST-FLOW.md](V4V-METABOOST-FLOW.md) — Data flow diagram
 - [TOOLS-TEST-ASSETS.md](/tools/test-assets/TOOLS-TEST-ASSETS.md) — Test asset tool

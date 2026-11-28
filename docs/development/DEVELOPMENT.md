@@ -18,7 +18,7 @@ Use this page as a quick map for development documentation.
 - [k8s](./k8s/)
 - [env](./env/)
 - [mobile](./mobile/) — includes [chip-tap narrative](./mobile/MOBILE-CHIP-TAP.md), [iOS chip-switch and cover thumbnails](./mobile/MOBILE-IOS-CHIP-SWITCH.md), and [perf baselines](./mobile/MOBILE-PERF-BASELINES.md) (measured chip-switch and scroll numbers; read before running a capture)
-- [release](./release/)
+- [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) — staging builds, main promotion, GHCR tags
 - [security](./security/)
 - [tooling](./tooling/) — includes [Next build FD warnings](./tooling/DOCS-DEVELOPMENT-TOOLING-NEXT-BUILD-WARNINGS.md) (Node 24 + Turbopack)
 - [llm](./llm/)

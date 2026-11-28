@@ -22,7 +22,7 @@ commands**; the operator runs these locally.
 
 - [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) — tag patterns and workflow overview
 - [PRODUCTION-RELEASE.md](/docs/operations/deploy/PRODUCTION-RELEASE.md) — RTM operator runbook
-- [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — preprod and local alpha
+- [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — Docker Compose alpha host
 
 ## Release notes
 

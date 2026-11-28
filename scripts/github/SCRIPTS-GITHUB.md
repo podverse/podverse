@@ -1,146 +1,32 @@
-# GitHub Scripts
+# GitHub scripts
 
-Helper scripts for GitHub repository setup and maintenance.
+`setup-all-labels.sh` creates and updates the repository labels.
 
-## Scripts
-
-### `setup-all-labels.sh` ⭐ Primary Script
-
-**Creates the complete 23-label system** for the Podverse repository.
-
-**When to run:**
-
-- **Initial setup**: When setting up a new repository or fork
-- **After accidental deletion**: To restore the label system
-- **Label updates**: When colors or descriptions need updating
-- **Migration**: After removing old labels
-
-**Usage:**
+Run it for a new repository or fork, after labels were removed, or after a color or
+description change in the script.
 
 ```bash
-# Authenticate with GitHub CLI (one-time)
 gh auth login
-
-# Run the comprehensive setup script
 ./scripts/github/setup-all-labels.sh
 ```
 
-**What it creates (23 labels):**
+The script creates a missing label and updates a label whose color or description changed. When the
+repo has labels the script does not define, it lists them. In a terminal it can delete those
+extras. Deleting a label does not remove it from issues or pull requests that already have it.
 
-| Category            | Count | Labels                                                          |
-| ------------------- | ----- | --------------------------------------------------------------- |
-| **GitHub Defaults** | 6     | bug, duplicate, enhancement, invalid, question, wontfix         |
-| **Custom Type**     | 1     | technical-improvement                                           |
-| **Code Areas**      | 8     | apps, packages, docs, infra, ci, scripts, tools, i18n           |
-| **Workflow**        | 1     | blocked                                                         |
-| **Security**        | 1     | security                                                        |
-| **Dependencies**    | 2     | dependencies, docker                                            |
-| **Priority**        | 4     | priority:critical, priority:high, priority:medium, priority:low |
-
-The script is **idempotent** and **comprehensive**:
-
-- ✅ Creates missing labels
-- 🔄 Updates labels if colors/descriptions changed
-- ⏭️ Skips labels that are already correct
-- ❌ Reports any errors
-
-**Output example:**
-
-```
-🏷️  GitHub Labels - Complete Setup
-====================================
-
-Repository: podverse/podverse
-
-Creating labels (21 total)...
-
-  ✓ bug (already correct)
-  ✅ dependencies (created)
-  🔄 priority:high (updated color/description)
-  ...
-
-====================================
-Summary:
-  Already correct: 16
-  Created: 3
-  Updated: 2
-
-✅ Setup complete!
-```
-
-After create/update, if the repo has labels not defined in the script, the script lists them and optionally prompts to delete them (interactive TTY only). Deleting does not remove labels from existing issues/PRs; it only retires them for new use.
-
-## Complete Label System
-
-The repository uses **23 carefully selected labels**:
-
-### Design Principles
-
-1. **Minimal but complete** - Only labels that serve a clear purpose
-2. **Automation-friendly** - Used by pr-labeler and vulnerability-scanner workflows
-3. **Distinct colors** - No visual ambiguity, all 21 colors are unique
-4. **Best practices** - Follows open source conventions while meeting project needs
-
-### Color Palette
-
-- **Red family**: Critical issues (bug, security, priority:critical)
-- **Orange**: High priority, infrastructure
-- **Yellow**: CI, documentation
-- **Green**: Enhancements, apps
-- **Blue**: Dependencies, packages, i18n
-- **Purple**: Questions, medium priority, blocked, scripts
-- **Teal**: Low priority
-- **Gray**: Status labels (duplicate, invalid, wontfix)
-
-See [docs/repo-management/GITHUB-LABELS.md](/docs/repo-management/GITHUB-LABELS.md) for complete color specifications.
+Names, colors, descriptions, and which workflow applies which label:
+[GITHUB-LABELS.md](/docs/repo-management/GITHUB-LABELS.md).
 
 ## Requirements
 
-- **GitHub CLI** (`gh`): [Installation instructions](https://github.com/cli/cli#installation)
-- **Authentication**: Run `gh auth login` once to authenticate
+- GitHub CLI (`gh`): [installation](https://github.com/cli/cli#installation)
+- `gh auth login` once
 
-## Workflows Using Labels
+## Adding a label
 
-### `pr-labeler.yml`
-
-Automatically labels PRs based on changed files using existing labels:
-
-- Changes to `apps/` → `apps` label
-- Changes to `packages/` → `packages` label
-- Changes to `.github/` → `ci` label
-- etc.
-
-### `vulnerability-scanner.yml`
-
-Labels security issues by severity:
-
-- All issues: `security`, `dependencies`
-- By severity: `priority:critical`, `priority:high`, `priority:medium`, `priority:low`
-
-## Adding New Labels
-
-1. Add the label definition to `setup-all-labels.sh`:
-
-   ```bash
-   LABELS=(
-     ...
-     "new-label|hexcolor|Description"
-   )
-   ```
-
-2. Ensure the color is unique:
-
-   ```bash
-   gh label list --json name,color
-   ```
-
-3. Run the script to create it:
-
-   ```bash
-   ./scripts/github/setup-all-labels.sh
-   ```
-
-4. Update `docs/repo-management/GITHUB-LABELS.md` with the new label
+Add a `name|color|description` entry to `LABELS` in `setup-all-labels.sh`, run the script, and add
+the row on [GITHUB-LABELS.md](/docs/repo-management/GITHUB-LABELS.md). Do not record the label on
+this page.
 
 ## Troubleshooting
 
@@ -150,11 +36,11 @@ Install GitHub CLI: https://github.com/cli/cli#installation
 
 ### "Not authenticated with GitHub"
 
-Run `gh auth login` and follow the prompts
+Run `gh auth login` and follow the prompts.
 
 ### "Failed to create label"
 
-Usually means the label already exists. Check:
+Check the current set:
 
 ```bash
 gh label list
@@ -162,8 +48,5 @@ gh label list
 
 ### Want to recreate labels with new colors?
 
-Edit the label in `setup-all-labels.sh`, then run the script again. To remove labels not in the script, run interactively and answer yes when prompted to delete extra labels.
-
-## See Also
-
-- [docs/repo-management/GITHUB-LABELS.md](/docs/repo-management/GITHUB-LABELS.md) - Complete label reference
+Edit the label in `setup-all-labels.sh`, then run the script again. To remove labels not in the
+script, run it in a terminal and answer yes when it prompts to delete extra labels.

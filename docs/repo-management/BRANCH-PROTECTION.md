@@ -34,46 +34,41 @@ as the single source of truth to avoid conflicting enforcement behavior.
 
 Bypass: configured teams/integrations in the ruleset (e.g. for automation that must push to these branches with `--no-verify` only where policy allows).
 
-## Local Enforcement
+## Local enforcement
 
-In addition to GitHub branch protection, local git hooks enforce:
+`scripts/git-hooks/pre-push` blocks a direct push to `main`, `staging`, or `develop`.
 
-- **pre-push**: Blocks direct pushes to protected branches (main, staging, develop)
-- **pre-push**: Validates branch naming conventions (feature/_, fix/_, chore/_, docs/_, hotfix/_, release/_, llm/\_)
+The same hook accepts a branch whose name starts with `feature/`, `fix/`, `chore/`, `docs/`,
+`hotfix/`, `release/`, or `llm/`. Any other name stops the push. In a terminal the hook offers
+an override. A non-interactive push has no override and stops.
 
-Commit message template (`.gitmessage`) suggests optional GitHub issue references (#123). See `scripts/git-hooks/` for implementation details.
+The commit message template (`.gitmessage`) suggests optional GitHub issue references (`#123`).
+The hook implementations live in `scripts/git-hooks/`.
 
-## Required Status Checks
+## Required status check
 
-The `validate` job is defined in `.github/workflows/ci.yml` and runs:
+The required check is the job `validate` in `.github/workflows/ci.yml`. Opening a pull request
+does not start that job. It runs when a comment on the pull request contains `/test` and the
+commenter's association is `OWNER`, `MEMBER`, or `COLLABORATOR`. The workflow adds a rocket
+reaction to that comment.
 
-1. Lint (`npm run lint`)
-2. Type check (`npm run type-check`)
-3. Build packages (`npm run build:packages`)
-4. Build apps (`npm run build:apps`)
+The comment the job posts on the pull request names each check:
 
-All checks must pass before a PR can be merged.
+- Linear migration files valid
+- Linear baselines 0004/0005 (vs generator)
+- Bootstrap init contract (0001–0005)
+- Runtime CREATE EXTENSION guard
+- CronJob contract
+- Dependencies installed
+- Build packages
+- Mobile dependencies installed
+- Mobile unit tests
+- Lint (type-check, ESLint, Prettier; includes apps/mobile ESLint)
+- OpenAPI check
+- Build apps
 
-## Comment-Triggered CI
-
-To prevent abuse of GitHub Actions by spam PRs, CI does not run automatically on PRs from external contributors.
-
-**Workflow:**
-
-1. External contributor opens PR
-2. Maintainer reviews code for obvious issues or malicious content
-3. Maintainer comments `/test` on the PR to trigger CI
-4. CI runs and posts results as a comment
-5. If CI passes, maintainer can approve the PR
-
-**Who can trigger CI:**
-
-- Repository owners
-- Organization members
-- Collaborators with write access
-
-The workflow adds a 🚀 reaction to the `/test` comment to confirm CI has started.
-CI covers lint/type-check/builds (including mobile ESLint); unit/E2E tests stay local.
+The job's Test step does not run root unit tests, API integration, Playwright, or Maestro. That
+comment names the local commands. Mobile unit tests run inside `validate`.
 
 ## Vendor-Specific Note
 

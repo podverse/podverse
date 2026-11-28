@@ -5,9 +5,8 @@ Workers parse feeds for every signed-in user. Feeds the directory has not parsed
 device's add-by-RSS library, and the account's follow list syncs which feeds a user follows
 across devices. A feed the directory has parsed leaves Add by RSS; see
 [Directory match](#directory-match). A signed-out user on mobile parses the feed on the phone
-into the same library, with no feed limit.
-The website always uses the workers, because a browser cannot fetch the feed. That difference is
-intentional. On mobile, that library is My Library → Add by RSS (chips for podcasts, episodes,
+into the same library, with no feed limit. On mobile, that library is My Library → Add by RSS
+(chips for podcasts, episodes,
 artists, albums, and tracks; plus to add). Mobile Home lists those feeds beside directory
 follows. Home shows no Needs username and password section; feeds still waiting on a username and
 password stay in the Add by RSS library. Web Subscribed (`/`) does the same with this browser's
@@ -122,18 +121,8 @@ in between.
 
 ### Credentials while signed out
 
-While signed out, mobile stores the username and password under the owner `signed-out-device`,
-still keyed by the canonical feed URL. At sign-up, the credentials of feeds saved to the account
-move to the account, and the credentials of removed feeds are deleted. At sign-in to an existing
-account, nothing moves except one copy. For a feed both the signed-out user and the account follow,
-the signed-out username and password are copied to the account's entry on this phone unless the
-account already has a pair there. The store method is `copySignedOutCredentialsAtSignIn`; the pure
-rule is `copySignedOutAddByRssCredentialsToAccount`. The signed-out copy stays and is used again
-after sign-out. The copy is SecureStore to SecureStore on this phone. Nothing is sent to Podverse.
-A feed that stays the signed-out user's gets no credential change. Sign-out clears only the
-account's credentials and keeps the signed-out owner's. On the device parse, the phone sends the
-username and password only to the feed host, re-checked on every redirect hop, and does not send
-them to the Podverse API. The transit envelope is the server parse.
+Signed-out credential storage, the sign-up and sign-in copies, and what sign-out and account
+deletion clear are in [Where credentials live](#where-credentials-live).
 
 ### Signed-out Export OPML
 

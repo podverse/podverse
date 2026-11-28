@@ -7,7 +7,7 @@ gate every release behind review.
 
 ## How the server pipeline works today (for contrast)
 
-From [STAGING-MAIN-PROMOTION.md](/docs/development/release/STAGING-MAIN-PROMOTION.md):
+From [PUBLISH.md](/docs/operations/deploy/PUBLISH.md):
 
 - `develop → staging → main` are fast-forward branch mirrors.
 - Staging builds images tagged `X.Y.Z-staging.N`.

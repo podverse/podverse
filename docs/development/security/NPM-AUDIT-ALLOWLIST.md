@@ -5,24 +5,24 @@
 Release and promote scripts call [scripts/lib/check-audit-gate.sh](/scripts/lib/check-audit-gate.sh),
 which fails on **moderate and higher** npm audit findings unless an advisory ID allowlist is passed.
 
-**Current state:** Allowlist is **empty** (strict). Root `package.json` uses dependency + `$`-reference
-overrides so nested installs (including `next` optional/`postcss`) resolve to patched versions:
+**Current state:** The allowlist is **empty** (strict). Root `package.json` holds the patched
+pins: direct `dependencies` plus `overrides` that `$`-reference them, so nested installs
+(including `next` optional dependencies) resolve to those releases. Read the versions in
+`package.json`. This page records why the pins exist.
 
-| Override (via root dep + `$`) | Pinned version | Clears                                       |
-| ----------------------------- | -------------- | -------------------------------------------- |
-| `postcss` / `next.postcss`    | `8.5.23`       | PostCSS XSS / sourceMappingURL HIGH+moderate |
-| `sharp` / `next.sharp`        | `0.35.3`       | libvips HIGH via nested Next sharp           |
-| `uuid` (direct app use)       | `14.0.3`       | Direct UUID use; Firebase chain listed below |
-| `fast-xml-parser`             | `5.12.1`       | DOCTYPE entity-expansion HIGH                |
-| `brace-expansion`             | `5.0.12`       | unbounded expansion DoS HIGH                 |
-| `follow-redirects`            | `1.16.3`       | cross-realm `sensitiveHeaders` HIGH          |
-| `glob` / `rimraf.glob`        | `14.0.6`       | AbortSignal walk continues after cancel      |
-| `minimatch`                   | `11.0.8`       | glob-parts amplification moderate            |
-| `joi` (direct app deps)       | `^18.3.2`      | `email({ multiple: true })` split HIGH       |
+- `postcss`, including the nested `next` copy: PostCSS XSS / `sourceMappingURL`
+- `sharp`, including the nested `next` copy: libvips via nested Next `sharp`
+- `uuid`: direct UUID use. The Firebase / Google Cloud chain is under Previously Allowlisted.
+- `fast-xml-parser`: DOCTYPE entity expansion
+- `brace-expansion`: unbounded expansion
+- `follow-redirects`: cross-realm `sensitiveHeaders`
+- `glob`, including the nested `rimraf` copy: AbortSignal walk continues after cancel
+- `minimatch`: glob-parts amplification
+- `joi` on `apps/api`, `apps/management-api`, and `packages/helpers-validation`:
+  `email({ multiple: true })` split. Those are direct dependencies, not root `overrides`.
 
-After changing overrides, regenerate the lockfile cleanly (`rm package-lock.json` then `npm install`,
-or `./scripts/development/update-lockfile-linux.sh`) so nested `next/node_modules/*` entries are not
-left stale. Incremental `npm install` alone often fails to replace those nested paths.
+After an override change, refresh `package-lock.json` as
+[LOCKFILE-LINUX.md](/docs/development/tooling/LOCKFILE-LINUX.md) describes.
 
 ### Mobile isolation
 
@@ -40,12 +40,11 @@ listing.
 
 Mobile's remaining audit findings are in Expo CLI, Metro, prebuild, and development-client tooling;
 they are not included in the shipped application bundle. The Expo SDK dependency set requires
-coordinated SDK upgrades to replace those packages. The React Navigation `nanoid` resolution is
-patched independently at `3.3.18`.
+coordinated SDK upgrades to replace those packages.
 
 The root **`ip-address`** override is kept because **express-rate-limit** declares a dependency on
-`^10.2.0`; the scoped override pins the hoisted package to **10.7.4**, which includes the current
-SSRF classification fixes, the cross-family subnet check, and the bounded address-parse diagnostic.
+`^10.2.0`. The override pins the hoisted package to a release that includes the SSRF classification
+fixes, the cross-family subnet check, and the bounded address-parse diagnostic.
 
 ### Remaining root audit finding
 

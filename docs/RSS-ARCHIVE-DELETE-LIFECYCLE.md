@@ -5,18 +5,25 @@ This document explains how Podverse handles archiving and deletion of RSS-derive
 
 ## Quick Summary
 
-- RSS ingestion updates feeds/channels/items through parser workers, not API controllers.
+- RSS ingestion updates feeds, channels, and items through parser workers, not API controllers.
 - Removed RSS items are first marked `PendingArchive`, not immediately deleted.
-- `archiveAll` is a phased cleanup job that can either archive an item or hard-delete it.
-- Items with `Clip` or `PlaylistResource` links are retained as `Archived`.
-- Each `archiveAll` also drops `Archived` items that **no longer** have any `Clip` or `playlist_resource` rows (second-pass cleanup after users remove clips/playlists).
-- User queues: only `item` rows in `item_flag_status` `Active` (or add-by-RSS-only rows) are listed. `QueueResourceService` list/history/now playing endpoints filter to that; `archiveAll` ends with a bulk `DELETE` on `queue_resource` for item-backed rows whose resolved `item` is not `Active` (so retained `Archived` items are removed from queues even though the `item` row may still exist for `Clip`/`PlaylistResource` reasons).
-- SpamPermitted allows higher parse-time item/live-item thresholds before auto-spam flagging.
-- Takedown handling uses the bulk-delete path. **Spam** feeds keep `feed_flag_status` `Spam`; `archiveAll` runs `processSpamFeeds()` so their `Active` / `PendingArchive` items get the same clip/playlist retention as other archive passes (feed is not moved to `Archived`).
+- `archiveAll` archives or deletes items, slims archived rows, converts follows, removes takedown
+  items, deletes empty removed shows, and prunes queues. The numbered list below is the order.
+- `itemRetainedByReferenceSql` keeps an item that has a `clip`, a `playlist_resource` on the item
+  or on one of its soundbites, or an `item_merge_map` row. A queue row is not a keep reason.
+- `deleteArchivedItemsWithoutClipOrPlaylist` hard-deletes `Archived` items that fail that check.
+- User queues list only `item` rows in `item_flag_status` `Active`, or add-by-RSS rows.
+  `QueueResourceService` list, history, and now-playing reads filter to that.
+  `pruneNonActiveItemBackedQueueResourceRows` deletes item-backed `queue_resource` rows whose
+  resolved `item` is not `Active`, including retained `Archived` items.
+- Spam is the condition `spam_detected`, not a lifecycle state. `processSpamFeeds` keeps the feed
+  `active` and uses the same item retention as other archive passes.
+- Takedown snapshots clip and playlist rows, then deletes the items. The feed row and the channel
+  row remain.
 
 ## Scope And Terms
 
-- `Feed` is where feed-level lifecycle status exists (`feed_flag_status`).
+- Feed lifecycle is `FeedLifecycleStateKeyEnum` on `feed_lifecycle_state`.
 - `Channel` is 1:1 with `Feed` and does not have its own archive status table.
 - `Item` has its own status (`item_flag_status`) and can be archived or deleted.
 - Add-by-RSS feeds without `podcast_index_id` are not persisted like indexed feeds.
@@ -24,28 +31,32 @@ This document explains how Podverse handles archiving and deletion of RSS-derive
 Source files:
 
 - `packages/orm/src/entities/feed/feed.ts`
+- `packages/orm/src/entities/feed/feedLifecycleStateType.ts`
+- `packages/orm/src/entities/feed/feedConditionType.ts`
 - `packages/orm/src/entities/channel/channel.ts`
 - `packages/orm/src/entities/item/item.ts`
 - `packages/parser/src/lib/rss/parser.ts`
 
 ## Status Models
 
-### Feed statuses
+### Feed lifecycle
 
-Defined in `FeedFlagStatusStatusEnum`:
+Keys are `FeedLifecycleStateKeyEnum` in `packages/orm/src/entities/feed/feedLifecycleStateType.ts`:
 
-- `Active = 1`
-- `AlwaysParse = 2`
-- `Spam = 3`
-- `PendingArchive = 4`
-- `Archived = 5`
-- `Takedown = 6`
-- `SpamPermitted = 7`
+- `active`
+- `pending_archive`
+- `archived`
+- `merged`
+- `takedown`
 
-Sources:
+There is no `AlwaysParse` lifecycle value and no lifecycle value named Spam.
 
-- `packages/orm/src/entities/feed/feedFlagStatus.ts`
-- `infra/k8s/base/ops/source/database/linear-migrations/app` (linear migration chain)
+Source: `packages/orm/src/entities/feed/feedLifecycleStateType.ts`.
+
+### Spam conditions
+
+Spam is a feed condition, `FeedConditionTypeKeyEnum` in
+`packages/orm/src/entities/feed/feedConditionType.ts`: `spam_detected` and `spam_permitted`.
 
 ### Item statuses
 
@@ -59,40 +70,44 @@ Defined in `ItemFlagStatusStatusEnum`:
 Sources:
 
 - `packages/orm/src/entities/item/itemFlagStatus.ts`
-- `infra/k8s/base/ops/source/database/linear-migrations/app` (linear migration chain)
+- `packages/helpers/src/dtos/item/itemFlagStatus.ts`
 
 ## Who Changes Statuses
 
-| Status Change                          | Writer                                                        | Trigger                                                                                                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Feed -> `Spam`                         | `packages/parser/src/lib/rss/parser.ts`                       | Parsed feed crosses status-based spam limits (`PARSER_SPAM_FEED_ITEM_THRESHOLD_DEFAULT` / `PARSER_SPAM_FEED_ITEM_THRESHOLD_SPAM_PERMITTED`; defaults 10,000 / 100,000). |
-| Feed -> `PendingArchive`               | Management API feed operations                                | An admin sets lifecycle `pending_archive`. A Podcast Index duplicate is not sent here.                                                                                  |
-| Feed -> `Archived`                     | `packages/orm/src/services/archiver.ts`                       | `processPendingArchiveFeeds()` finishes item handling for that feed.                                                                                                    |
-| Feed stays `Spam` (item cleanup only)  | `packages/orm/src/services/archiver.ts`                       | `processSpamFeeds()` during `archiveAll` applies `processItems` to `Active` / `PendingArchive` items; feed status is not changed.                                       |
-| Feed lifecycle / policy (manual admin) | Management API / management-web feed operations               | Admin workflows set lifecycle state and conditions via management tools.                                                                                                |
-| Item -> `Active`                       | `packages/parser/src/lib/rss/item/item.ts`                    | `handleParsedItem()` upserts current parsed items.                                                                                                                      |
-| Item -> `PendingArchive`               | `packages/parser/src/lib/rss/item/item.ts`                    | Previously existing item is absent from latest parse batch.                                                                                                             |
-| Live Item -> `PendingArchive`          | `packages/parser/src/lib/rss/liveItem/liveItem.ts`            | Existing live item disappears from latest parsed live set.                                                                                                              |
-| Item -> `Archived`                     | `packages/orm/src/services/archiver.ts`                       | Archiver sees clip or playlist dependency and retains row.                                                                                                              |
-| Item -> hard delete                    | `packages/orm/src/services/archiver.ts`                       | Archiver finds no clip and no playlist dependency.                                                                                                                      |
-| Takedown items -> hard delete          | `packages/orm/src/services/archiver.ts` (`removeAllItems...`) | Feed status is `Takedown`.                                                                                                                                              |
-| Optional channel rows -> hard delete   | `packages/orm/src/services/archiver.ts` (`removeAllItems...`) | For takedown feeds, optional `channel_*` rows are deleted; feed + channel identity/title remain.                                                                        |
+| Status change                        | Writer                                                                                             | Trigger                                                                                                                                                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feed -> `pending_archive`            | `apps/management-api/src/routes/feeds.ts`                                                          | An admin sets lifecycle through the management API, including `pending_archive`.                                                                                 |
+| Feed -> `pending_archive`            | `retireDeadFeeds` in `apps/workers/src/commands/podcastIndex/deadFeeds/flagAndMerge.ts`            | Retire mode `apply` calls `setFeedLifecycleState` with `PendingArchive`, reason key `podcast_index_dead`, and source `System`. `dry_run` retires nothing.        |
+| Feed -> `merged`                     | `packages/orm/src/services/channel/applyChannelMerge.ts`                                           | Duplicate merge apply sets `merged`, not `pending_archive`.                                                                                                      |
+| Feed -> `archived`                   | `processPendingArchiveFeeds` in `packages/orm/src/services/archiver.ts`                            | Sets the feed to `archived` and clears `last_parsed_file_hash`.                                                                                                  |
+| Feed stays `active`                  | `processSpamFeeds` in `packages/orm/src/services/archiver.ts`                                      | Lifecycle `active`, `spam_detected` active, `spam_permitted` inactive, and at least one `Active` or `PendingArchive` item. Same item retention. Lifecycle stays. |
+| Condition `spam_detected`            | `parseRSSFeedAndSaveToDatabase` in `packages/parser/src/lib/rss/parser.ts`                         | Over the limit, sets `spam_detected` and aborts that parse. Under the limit, clears `spam_detected`. Does not set a lifecycle state.                             |
+| `parse_allowed`                      | `computeEffectivePolicyFromConditionKeys` in `packages/orm/src/lib/feedEffectivePolicyComputed.ts` | `spam_detected` without `spam_permitted` sets `parse_allowed` false. Both together leave parse allowed.                                                          |
+| Item -> `Active`                     | `packages/parser/src/lib/rss/item/item.ts`                                                         | `handleParsedItem()` upserts current parsed items.                                                                                                               |
+| Item -> `PendingArchive`             | `packages/parser/src/lib/rss/item/item.ts`                                                         | Previously existing item is absent from the latest parse batch.                                                                                                  |
+| Live item -> `PendingArchive`        | `packages/parser/src/lib/rss/liveItem/liveItem.ts`                                                 | Existing live item disappears from the latest parsed live set.                                                                                                   |
+| Item -> `Archived`                   | `packages/orm/src/services/archiver.ts`                                                            | `itemRetainedByReferenceSql` or `processItems` finds a clip, playlist (including soundbite), or merge-map reference.                                             |
+| Item -> hard delete                  | `packages/orm/src/services/archiver.ts`                                                            | No clip, playlist (including soundbite), or merge-map reference.                                                                                                 |
+| Takedown items -> hard delete        | `removeAllItemsForTakedownFeeds` in `packages/orm/src/services/archiver.ts`                        | Feed lifecycle is `takedown`. Clip and playlist rows are snapshotted and kept. `item_merge_map` rows are deleted, then the items.                                |
+| Takedown channel rows -> hard delete | `removeAllItemsForTakedownFeeds` in `packages/orm/src/services/archiver.ts`                        | `CHANNEL_DETAIL_DELETE_QUERIES` then `CHANNEL_IDENTITY_DELETE_QUERIES`. The feed row and the channel row remain.                                                 |
 
-## Parse Gate And Lifecycle Entry
+`checkIfSpamFeed` in `packages/orm/src/lib/feedSpamThresholds.ts` compares item, live-item, and
+remote-item counts with the default limit 10,000 or the spam-permitted limit 100,000.
+`feed.spam_item_limit_override` replaces both limits when it is set
+(`resolveSpamFeedItemThresholds`).
 
-Parser only proceeds when feed status is `Active`, `AlwaysParse`, or `SpamPermitted`.
+`processSpamFeeds` selects feeds whose lifecycle is `active`, with `spam_detected` active,
+`spam_permitted` inactive, and at least one `Active` or `PendingArchive` item. It runs the same item
+retention as other archive passes and does not change the feed lifecycle.
 
-- Gate: `checkIfFeedFlagStatusShouldParse(...)`
-- Spam handling:
-  - `Active` / `AlwaysParse` use a 10,000 item/live-item threshold.
-  - `SpamPermitted` uses a higher item/live-item threshold (default 100,000; override with worker env `PARSER_SPAM_FEED_ITEM_THRESHOLD_SPAM_PERMITTED`).
-  - Other parse-eligible statuses use the default threshold (10,000; override with `PARSER_SPAM_FEED_ITEM_THRESHOLD_DEFAULT`).
-  - threshold breach sets feed status to `Spam` and aborts the run.
+## Parse Gate
 
-Sources:
+The gate is `shouldAttemptFeedParseFromLifecycleAndPolicy` in
+`packages/orm/src/lib/feedLifecycleState.ts`. The parser calls it through
+`assertLifecycleAndPolicyAllowParse` in `packages/parser/src/lib/rss/parser.ts`.
 
-- `packages/orm/src/services/feed/feedFlagStatus.ts`
-- `packages/parser/src/lib/rss/parser.ts`
+`pending_archive`, `archived`, `merged`, and `takedown` are not parsed. Any other lifecycle state is
+parsed only when `feed_policy.parse_allowed` is true (a missing policy counts as allowed).
 
 ## End-To-End Lifecycle
 
@@ -100,10 +115,10 @@ Sources:
 
 `mqRSSRunParser` consumers call `parseRSSFeedAndSaveToDatabase(...)`, which:
 
-- loads/upserts feed and channel data,
+- loads and upserts feed and channel data,
 - upserts current items as `Active`,
-- marks no-longer-present items as `PendingArchive`,
-- does similar pending-archive marking for removed live items.
+- marks items no longer present as `PendingArchive`,
+- marks removed live items `PendingArchive`.
 
 Sources:
 
@@ -114,49 +129,103 @@ Sources:
 
 ### 2) Archive cleanup phase (`archiveAll`)
 
-`archiveAll` runs in strict internal order:
+`itemRetainedByReferenceSql` in `packages/orm/src/services/archiver.ts` keeps an item when any of
+these exist:
 
-1. `processPendingArchiveFeeds()`
-2. `processSpamFeeds()` — spam feeds only when they still have `Active` or `PendingArchive` items; same `processItems` rules as pending-archive feeds; **does not** change feed status (remains `Spam`)
-3. `processPendingArchiveItems()`
-4. `deleteArchivedItemsWithoutClipOrPlaylist()` (batched hard-delete of `Archived` items with no `Clip` or `playlist_resource` rows)
-5. `removeAllItemsForTakedownFeeds()` for feed status `Takedown`
-6. `pruneNonActiveItemBackedQueueResourceRows()` (delete `queue_resource` for non-`Active` items: direct `item_id`, and via `clip` / `item_soundbite` to a non-`Active` item; add-by-RSS rows are not deleted in this pass)
+- a `clip` row
+- a `playlist_resource` row on the item
+- a `playlist_resource` row on a soundbite of the item
+- an `item_merge_map` row whose `from_item_id` or `to_item_id` is the item
 
-List reads in `QueueResourceService` (now playing, upcoming, history, abridged sync) apply the same `Active` / add-by-RSS resolution so the UI and exports stay consistent before the next scheduled `archiveAll` (for example, between parser marking an item `PendingArchive` and the next job run).
+A queue row is not a keep reason. `processItems` uses the same three checks (clip, playlist
+including soundbite, and merge map).
 
-For regular archive processing (`processItems`):
+`archiveAll` runs in this order:
 
-- if item has `PlaylistResource` or `Clip`: set item status `Archived`,
-- otherwise: delete item row.
+1. `processPendingArchiveFeeds` — at most `PENDING_ARCHIVE_MAX_FEEDS_PER_RUN` (1000) feeds in
+   `pending_archive` that have a channel. Items with a retention reference become `Archived`.
+   Other `Active` or `PendingArchive` items are deleted. The feed then becomes `archived` and
+   `last_parsed_file_hash` is cleared. A feed with no items still becomes `archived`.
+2. `processSpamFeeds` — as in Who Changes Statuses. Lifecycle stays `active`.
+3. `processPendingArchiveItems` — `PendingArchive` items, and items on a feed still in
+   `pending_archive`. Same retention, via `processItems`.
+4. `deleteArchivedItemsWithoutClipOrPlaylist` — hard-deletes `Archived` items that fail
+   `itemRetainedByReferenceSql`, in batches.
+5. `slimArchivedItems` then `slimArchivedChannels` in
+   `packages/orm/src/services/archivedSlimming.ts`.
+   Archived items lose the detail tables in `ARCHIVED_ITEM_DETAIL_DELETE_TABLES`, unreferenced
+   soundbites, and long descriptions (replaced with a preview). Archived channels lose
+   `CHANNEL_DETAIL_DELETE_QUERIES` and get the same description preview. Caps:
+   `ARCHIVED_SLIM_MAX_ITEMS_PER_RUN` 20,000 and `ARCHIVED_SLIM_MAX_CHANNELS_PER_RUN` 200. Identity
+   rows (`channel_about`, `channel_description`, `channel_image`) stay on an archived channel.
+6. `convertArchivedShowFollows` in `packages/orm/src/services/archivedFollowConversion.ts`. For an
+   archived channel whose `follow_conversion_status` is null, a reachable feed URL moves eligible
+   followers to Add by RSS. Caps and retry: `FOLLOW_CONVERSION_MAX_CHANNELS_PER_RUN` 100,
+   `FOLLOW_CONVERSION_MAX_ATTEMPTS` 3, `FOLLOW_CONVERSION_RETRY_HOURS` 24.
+7. `endSettledDirectoryFollows` in the same file. After conversion has settled (`converted`,
+   `unreachable`, or `no_followers`), remaining `account_following_channel` rows are deleted and
+   each ended follow gets a `left_directory` content log.
+8. `removeAllItemsForTakedownFeeds` — feeds in `takedown`. Per feed, one transaction:
+   `captureRemovedReferences` writes a snapshot onto clip and playlist rows and leaves those rows,
+   `recordTakenDownContentLog` writes the taken-down content log, `item_merge_map` rows for those
+   items are deleted, items are deleted, then `CHANNEL_DETAIL_DELETE_QUERIES` and
+   `CHANNEL_IDENTITY_DELETE_QUERIES` run. The feed row and the channel row remain. About,
+   description, and image rows do not. The tables are listed under Takedown rows removed.
+9. `deleteEmptyRemovedShows` in `packages/orm/src/services/archivedChannelCleanup.ts`. Deletes up to
+   `EMPTY_SHOW_DELETE_MAX_PER_RUN` (200) channels whose feed is `takedown`, or `archived` after
+   follow conversion has a status, and that have no items and no `channel_merge` row. The feed row
+   stays.
+10. `pruneNonActiveItemBackedQueueResourceRows` in
+    `packages/orm/src/services/queue/queueResourceActiveItemFilter.ts`.
 
-`deleteArchivedItemsWithoutClipOrPlaylist()` repeats the same dependency rule for items **already** `Archived`: if both clip and playlist_resource counts are zero, hard-delete the item (batched SQL `SELECT … LIMIT` then TypeORM `delete`).
-
-After **`processPendingArchiveFeeds()`** completes for a feed, that feed is set `Archived` and `last_parsed_file_hash` is cleared. Spam feeds processed by `processSpamFeeds()` do **not** get that feed-level update.
+User queues: only `item` rows in `item_flag_status` `Active` (or add-by-RSS-only rows) are listed.
+`QueueResourceService` list, history, and now-playing reads filter to that. The prune above deletes
+item-backed `queue_resource` rows whose resolved `item` is not `Active`. A queue row is not a keep
+reason.
 
 Sources:
 
 - `packages/orm/src/services/archiver.ts`
+- `packages/orm/src/services/archivedSlimming.ts`
+- `packages/orm/src/services/archivedFollowConversion.ts`
+- `packages/orm/src/services/archivedChannelCleanup.ts`
 - `packages/orm/src/services/queue/queueResourceActiveItemFilter.ts`
 - `packages/orm/src/services/queue/queueResource.ts`
 
-### 3) Takedown cleanup phase
+### Takedown rows removed
 
-Feeds with `Takedown` status have channel item ids collected and deleted in bulk.
-In the same step, optional channel-related rows are hard-deleted (`channel_about`, `channel_chat`,
-`channel_description`, `channel_category`, `channel_funding`, `channel_image`,
-`channel_internal_settings`, `channel_license`, `channel_location`, `channel_meta_boost`,
-`channel_person`, `channel_podroll` (+ nested remote items), `channel_publisher` (+ nested remote
-item), `channel_remote_item`, `channel_season`, `channel_social_interact`, `channel_trailer`,
-`channel_txt`, `channel_value` (+ recipients)).
+`CHANNEL_DETAIL_DELETE_QUERIES` deletes these tables, in this order:
 
-Retained minimum reference: feed row + feed status/reason fields and channel identity/title fields.
+- `channel_value_recipient`
+- `channel_podroll_remote_item`
+- `channel_publisher_remote_item`
+- `channel_verified_publisher`
+- `channel_trailer`
+- `channel_season`
+- `channel_category`
+- `channel_chat`
+- `channel_funding`
+- `channel_internal_settings`
+- `channel_license`
+- `channel_location`
+- `channel_meta_boost`
+- `channel_person`
+- `channel_podroll`
+- `channel_publisher`
+- `channel_remote_item`
+- `channel_social_interact`
+- `channel_txt`
+- `channel_value`
 
-Feeds with `Spam` status are not in this hard-delete path and follow normal archive retention behavior.
+`CHANNEL_IDENTITY_DELETE_QUERIES` then deletes:
 
-Source:
+- `channel_about`
+- `channel_description`
+- `channel_image`
 
-- `packages/orm/src/services/archiver.ts`
+The feed row and the channel row remain. About, description, and image rows do not.
+
+Source: `packages/orm/src/services/archiver.ts`.
 
 ## Cron Jobs And Worker Phases
 
@@ -189,7 +258,9 @@ Source:
   continues an unfinished sweep, and a different value starts over from the first feed. A sweep
   stopped by the cap is continued by the poller's next run. A failed send exits non-zero.
 - `worker-archive-all` at `0 6,18 * * *` runs `archiveAll`.
-- `worker-dead-feeds-merge` runs hourly at minute 15. With `PODCAST_INDEX_DUPLICATE_MERGE_MODE=off` it exits before downloading the CSV.
+- `worker-dead-feeds-merge` runs hourly at minute 15. The command returns before the CSV download
+  only when `PODCAST_INDEX_DUPLICATE_MERGE_MODE` and `PODCAST_INDEX_DEAD_FEED_RETIRE_MODE` are both
+  `off`. Merge mode `off` alone still downloads when retire mode is not `off`.
 
 Sources:
 
@@ -219,21 +290,30 @@ Sources:
 
 ## Retention Decision Matrix
 
-| Item Dependency At Archive Time         | Archiver Behavior                                                                                 | Item Row Outcome                                                                                                |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Has `Clip`                              | Keep item                                                                                         | `Archived`                                                                                                      |
-| Has `PlaylistResource`                  | Keep item                                                                                         | `Archived`                                                                                                      |
-| Has both                                | Keep item                                                                                         | `Archived`                                                                                                      |
-| Has neither                             | Delete item                                                                                       | Hard delete                                                                                                     |
-| `Archived`, later loses clip + playlist | N/A (post-archive)                                                                                | Hard delete on next `archiveAll` step 3 (`deleteArchivedItemsWithoutClipOrPlaylist`)                            |
-| Only in queue                           | `queue_resource` is not a retention reason in `processItems`; pruned in step 5 / filtered on read | Hard delete path applies if no clip/playlist; any remaining non-`Active` `queue_resource` is removed in step 5. |
+`itemRetainedByReferenceSql` and `processItems` share these checks. `processPendingArchiveFeeds`
+uses `itemRetainedByReferenceSql`. `processSpamFeeds` and `processPendingArchiveItems` call
+`processItems`.
+
+| Dependency at archive time                        | Function                                                                                                                 | Item row outcome                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `clip` row                                        | `itemRetainedByReferenceSql`, `processItems`                                                                             | `Archived`                                                  |
+| `playlist_resource` on the item                   | `itemRetainedByReferenceSql`, `processItems`                                                                             | `Archived`                                                  |
+| `playlist_resource` on a soundbite of the item    | `itemRetainedByReferenceSql`, `processItems`                                                                             | `Archived`                                                  |
+| `item_merge_map` (`from_item_id` or `to_item_id`) | `itemRetainedByReferenceSql`, `processItems`                                                                             | `Archived`                                                  |
+| None of those                                     | `processItems`, `processPendingArchiveFeeds`                                                                             | Hard delete                                                 |
+| `Archived`, and later none of those               | `deleteArchivedItemsWithoutClipOrPlaylist`                                                                               | Hard delete                                                 |
+| Only a `queue_resource` row                       | Not a keep. Item: `processItems` or `processPendingArchiveFeeds`. Queue row: `pruneNonActiveItemBackedQueueResourceRows` | Hard delete of the item when no retention reference remains |
+
+A queue row is not a keep reason. List reads use `applyResolvesToActiveItemOrAddByRss`.
 
 Dependency references:
 
 - `packages/orm/src/services/archiver.ts`
 - `packages/orm/src/entities/clip.ts`
 - `packages/orm/src/entities/playlist/playlistResource.ts`
+- `packages/orm/src/entities/channel/itemMergeMap.ts`
 - `packages/orm/src/entities/queue/queueResource.ts`
+- `packages/orm/src/services/queue/queueResourceActiveItemFilter.ts`
 
 ## Dedup Merge Behavior
 
@@ -243,7 +323,9 @@ we already store. Chains are followed to the feed that is not itself on the dead
 a target that is dead with no further duplicate, and a row with an empty duplicate column are
 skipped.
 
-`PODCAST_INDEX_DUPLICATE_MERGE_MODE=off` exits before the download. It does not assess or apply.
+The command returns before the CSV download only when `PODCAST_INDEX_DUPLICATE_MERGE_MODE` and
+`PODCAST_INDEX_DEAD_FEED_RETIRE_MODE` are both `off`. Merge mode `off` alone still downloads when
+retire mode is not `off`. Merge mode `off` does not assess or apply.
 `dry_run` records `detected` rows, then writes `verified` or `needs_review` and one
 `item_merge_map` row per stored episode. It does not move follows, queue rows, or clips, and it
 does not change lifecycle. `apply` does that assessment, then applies each `verified` row in its
@@ -265,6 +347,11 @@ episode GUIDs. It does not remove episodes a later parse added.
 
 Pairs below the episode-match line stay `needs_review` and are not applied.
 
+When `PODCAST_INDEX_DEAD_FEED_RETIRE_MODE` is `apply`, `retireDeadFeeds` calls
+`setFeedLifecycleState` with `FeedLifecycleStateKeyEnum.PendingArchive`, reason key
+`podcast_index_dead`, and source `System`. `dry_run` retires nothing. Duplicate merge apply sets
+`merged`, not `pending_archive`.
+
 Source files:
 
 - `apps/workers/src/commands/podcastIndex/deadFeeds/flagAndMerge.ts`
@@ -274,74 +361,14 @@ Source files:
 
 ## Known Special Cases
 
-- `ItemFlagStatusStatusEnum.PendingDelete` exists but no active lifecycle writer was found in app code.
-- Archiver includes a TODO marker for post-archive dependency rechecks.
-- Parser can enqueue remote-item work to `rss-slow`; this document only describes visible base manifests
-  and core archive/delete behavior.
+- `ItemFlagStatusStatusEnum.PendingDelete` exists, and the DTO in
+  `packages/helpers/src/dtos/item/itemFlagStatus.ts` still names it. No app writer sets it.
+- `mqRSSRunParser` in `packages/mq/src/functions/mq/rss/runParser.ts` enqueues `remoteItemsToParse`
+  to `rss-slow`. This document only describes visible base manifests and core archive/delete
+  behavior.
 
 Sources:
 
 - `packages/orm/src/entities/item/itemFlagStatus.ts`
-- `packages/orm/src/services/archiver.ts`
+- `packages/helpers/src/dtos/item/itemFlagStatus.ts`
 - `packages/mq/src/functions/mq/rss/runParser.ts`
-
-## Diagram: Feed/Item State Transitions
-
-```mermaid
-flowchart TD
-  parseStart["Parser run starts"] --> feedGate{"Feed status parse-eligible?"}
-  feedGate -->|"Active or AlwaysParse"| parseFeed["Parse feed and upsert data"]
-  feedGate -->|"Other status"| parseStop["Skip parse for this feed"]
-  parseFeed --> spamCheck{"Spam threshold met?"}
-  spamCheck -->|"Yes"| feedSpam["Feed -> Spam"]
-  spamCheck -->|"No"| itemDelta["Missing items -> Item PendingArchive"]
-  itemDelta --> archiveCron["archiveAll cron runs"]
-  archiveCron --> archiveDecision{"Clip or PlaylistResource exists?"}
-  archiveDecision -->|"Yes"| itemArchived["Item -> Archived"]
-  archiveDecision -->|"No"| itemDeleted["Item hard delete"]
-  archiveCron --> takedownCheck{"Feed status Takedown?"}
-  takedownCheck -->|"Yes"| takedownDelete["Bulk delete channel items"]
-```
-
-## Diagram: Sequence From Parse To Archive
-
-```mermaid
-sequenceDiagram
-  participant recentFeedsCron as workerRecentFeedsCron
-  participant mqQueue as mqRSSNormalQueue
-  participant parserWorker as workerParserNormal
-  participant parser as parseRSSFeedAndSaveToDatabase
-  participant db as PodverseDB
-  participant archiveCron as workerArchiveAllCron
-  participant archiver as ArchiverService
-
-  recentFeedsCron->>mqQueue: enqueue feed parse messages
-  parserWorker->>mqQueue: consume message
-  parserWorker->>parser: parse(url, podcast_index_id)
-  parser->>db: upsert feed/channel/items
-  parser->>db: mark missing items PendingArchive
-  archiveCron->>archiver: archiveAll()
-  archiver->>db: processPendingArchiveFeeds()
-  archiver->>db: processPendingArchiveItems()
-  archiver->>db: removeAllItemsForTakedownFeeds()
-  archiver->>db: archive kept items or delete others
-```
-
-## Diagram: Dependency-Based Item Outcome
-
-```mermaid
-flowchart TD
-  pendingArchiveItem["Item enters PendingArchive"] --> hasPlaylist{"Has PlaylistResource?"}
-  hasPlaylist -->|"Yes"| keepArchived["Keep item and set Archived"]
-  hasPlaylist -->|"No"| hasClip{"Has Clip?"}
-  hasClip -->|"Yes"| keepArchived
-  hasClip -->|"No"| queueOnly{"Only QueueResource?"}
-  queueOnly -->|"Yes"| deletePath["No explicit keep guard in archiver"]
-  queueOnly -->|"No"| deletePath
-  deletePath --> hardDelete["Hard delete item row"]
-```
-
-## Related Follow-Up
-
-Potential flaws and recommended changes are documented in
-`docs/RSS-ARCHIVE-DELETE-FLAWS-AND-RECOMMENDATIONS.md`.

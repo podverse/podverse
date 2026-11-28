@@ -3,10 +3,8 @@
 **Run the tests:** [HOW-TO-RUN.md](./HOW-TO-RUN.md) (start there). That runbook
 begins with unit, API, and web tests. Do not jump to `mobile:e2e:test:all`.
 
-Track 5 locks mobile E2E on **Maestro**.
-
-- Chosen framework: Maestro
-- Rejected for v1: Detox (higher native wiring overhead for this Expo-first phase)
+Mobile E2E uses **Maestro**. Detox was rejected for this Expo app because of the
+native wiring.
 
 ## Device matrix
 
@@ -50,7 +48,7 @@ Keep all mobile E2E specs under `apps/mobile/e2e/` (not repo-root Playwright pat
 Use one flow file per area:
 
 - `apps/mobile/e2e/<area>.yaml`
-- `<area>` is kebab-case (for example: `hello-world`, `auth-login`, `home-feed`)
+- `<area>` is kebab-case (for example: `hello-world`, `auth-login`, `home`)
 - Do not use Detox-style `.e2e.ts` naming in this repo's mobile track
 - Include `takeScreenshot` steps so the HTML report has images to show
 - After every `launchApp` (especially with `clearState: true`), `runFlow: shared/connect-dev-client.yaml`
@@ -58,6 +56,18 @@ Use one flow file per area:
 
 `SPEC` naming follows the same basename without `.yaml` (for example `hello-world` maps to
 `apps/mobile/e2e/hello-world.yaml`).
+
+A flow selector is the basename of `apps/mobile/e2e/<area>.yaml`. The phone list is
+[HOW-TO-RUN.md § Complete area list](./HOW-TO-RUN.md#complete-area-list). Do not copy the names
+onto this page.
+
+The runner includes a new top-level YAML file in `mobile:e2e:test:all` on its own, and
+[HOW-TO-RUN.md](./HOW-TO-RUN.md) and
+[FULL-REPO-VERIFICATION-COMMANDS.md](/docs/testing/FULL-REPO-VERIFICATION-COMMANDS.md)
+still get the new command when a flow is added.
+
+Thin Make aliases: `make mobile_e2e_test` / `make mobile_e2e_test_report_spec SPEC=…` call the same
+npm test script (`SPEC=all` for the full suite).
 
 ## Dev client launcher (and the release-build alternative)
 
@@ -73,31 +83,6 @@ preview/release binary (no launcher, no developer menu, no Metro). Today
 [`eas.json`](../eas.json) has `internal` (`developmentClient: true`), `beta`, and `production` —
 there is no dedicated simulator/preview E2E profile. Prefer that path for CI later; keep the dismiss
 flow for day-to-day Metro E2E.
-
-## Current flows
-
-Top-level `apps/mobile/e2e/<area>.yaml` files (examples): `hello-world`, `locale-switch-home-smoke`,
-`api-health`, `auth-login`, `auth-logout`, `deep-link`, `push`, `tab-switch-playback`,
-`home`, `search`, `search-unparsed`, `podcast-episode`, `add-by-rss`, `add-by-rss-credentials`,
-`add-by-rss-episode-sections`, `add-by-rss-track`, `add-by-rss-artist`,
-`artist-unsubscribe`, `add-by-rss-livestream`, `queue-add`,
-`queue-screen`. New top-level YAML is auto-included in the full suite.
-
-**How to run:** [HOW-TO-RUN.md](./HOW-TO-RUN.md) — numbered sections 1–5 (unit / API /
-web, native, databases, leave-running services, health + installs) before section 6
-(`npm run mobile:e2e:test:all`).
-
-```bash
-# After HOW-TO-RUN sections 1–5
-npm run mobile:e2e:test:all -- --platform ios
-npm run mobile:e2e:test:all -- --platform android
-
-# Focused (same stack already up)
-npm run mobile:e2e:test -- hello-world
-```
-
-Thin Make aliases: `make mobile_e2e_test` / `make mobile_e2e_test_report_spec SPEC=…` call the same
-npm test script (`SPEC=all` for the full suite).
 
 ## Parallel worktree guidance
 

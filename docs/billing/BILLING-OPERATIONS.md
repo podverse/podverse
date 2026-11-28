@@ -93,9 +93,7 @@ PayPal, Strike, Apple In-App Purchase, and Google Play each stay off until that 
 | `BILLING_APPLE_IAP_ENABLED`   | Apple In-App Purchase |
 | `BILLING_GOOGLE_PLAY_ENABLED` | Google Play           |
 
-Empty or unset means off. `true` and `false` are case-insensitive. Any other value fails startup
-validation. With the flag on, every credential key that processor needs is required. With the
-flag off, credentials may be set and startup still passes; the processor is not registered.
+The flag rules and the required keys are in [Configuration](BILLING.md#configuration).
 
 The API, workers, and management API read the same flags. They must match, the same way
 their credentials already match. `make local_env_setup` copies each flag from its home override
@@ -104,12 +102,9 @@ all three. It copies
 `PAYPAL_CLIENT_ID` to the web sidecar as `NEXT_PUBLIC_PAYPAL_CLIENT_ID` only while
 `BILLING_PAYPAL_ENABLED` is `true`. Otherwise that sidecar key is cleared.
 
-Checkout channels are the sales kill switch. A flag is the deployment capability: credentials,
-webhooks, and reconcile. An enabled channel offers nothing while its processor's flag is off.
-
 Leave a processor's flag on while recorded purchases still need refund webhooks. Turning the
 flag off makes those webhooks answer 404. To stop new sales, disable its checkout channels
-instead.
+([Kill switch](#kill-switch)).
 
 ## Mapping products without management
 

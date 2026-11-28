@@ -506,12 +506,6 @@ checkmarks, summary, and a FATAL message with the list of missing required vars 
 
 ## Important Notes
 
-- **Module dependencies**: This application depends on multiple module repos. See their respective `FACTORY.md` files for detailed parameter requirements:
-  - `podverse-orm/FACTORY.md`
-  - `podverse-parser/FACTORY.md`
-  - `podverse-external-services/FACTORY.md`
-  - `podverse-notifications/FACTORY.md`
-
 - **Configuration building**: Environment variables are used to build configuration objects in `src/index.ts` that are passed to module factories.
 
 - **Default values**: Some variables have default values in `src/config/index.ts`, but it's recommended to set all required variables explicitly in your `.env` file.

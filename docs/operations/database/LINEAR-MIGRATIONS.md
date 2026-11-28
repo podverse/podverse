@@ -94,6 +94,6 @@ Author each `NNNN_*.sql` as an **ordered forward chain**: assume every earlier f
 
 ## Operating model
 
-- First deploy on a brand-new DB runs init scripts in order (`0001` → `0002` → `0003_apply` + archives), then (if needed) migration jobs for app and management; with baselines in place, migration jobs should find all files already applied and **skip** them.
-- Subsequent deploys rerun the same jobs; already-applied migrations are skipped via checksum-tracked history.
-- There is no existing-database baseline onboarding flow in this model.
+First deploy, the PostSync bootstrap job, and the manual migrate CronJobs are in
+[DB-MIGRATIONS.md](DB-MIGRATIONS.md). A later deploy runs those migrate jobs again. A file whose
+checksum is already in `linear_migration_history` is skipped.

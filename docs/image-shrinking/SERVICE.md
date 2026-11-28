@@ -31,9 +31,7 @@ For detailed testing steps (prerequisites, backfill, consumer, verification), se
 
 Further reading:
 
-- [01 Flow](ARCHITECTURE/01-FLOW.md)
-- [02 Cache and Recheck](ARCHITECTURE/02-CACHE-RECHECK.md)
-- [03 Deletion and Orphans](ARCHITECTURE/03-DELETION-ORPHANS.md)
+- [Cache and recheck](CACHE-RECHECK.md)
 
 ## End-to-End Flow
 
@@ -43,6 +41,13 @@ Further reading:
 4. Periodic backfill enqueues any remaining unresized images.
 5. Worker downloads, resizes to the configured width (`IMAGE_SHRINK_WIDTH_PX`, default **400**), encodes in `IMAGE_SHRINK_FORMAT` (default **jpeg**, at `IMAGE_SHRINK_JPEG_QUALITY` **82**; `webp` uses `IMAGE_SHRINK_WEBP_QUALITY` **92**), and uploads to image CDN.
 6. Worker writes `is_resized = true` rows pointing at CDN URLs.
+
+Code:
+
+- RSS parse publishes hints: `apps/workers/src/commands/parser/rss/parseFeed.ts`
+- Backfill: `apps/workers/src/commands/imageShrink/backfill.ts`
+- Consumer: `apps/workers/src/commands/imageShrink/runConsumer.ts`
+- Download, resize, upload, and row update: `apps/workers/src/commands/imageShrink/batch.ts`
 
 ## Origin size, decode errors, and logs
 
@@ -103,7 +108,7 @@ Run the backfill (cron-style, enqueues up to `IMAGE_SHRINK_BATCH_SIZE` hints per
 npm run image_shrink_backfill -w apps/workers
 ```
 
-Run the orphan cleanup (cron-style, deletes unreferenced WebP objects):
+Run the orphan cleanup (cron-style, deletes unreferenced `.jpg` and `.webp` objects):
 
 ```
 npm run image_shrink_cleanup_orphans -w apps/workers
@@ -129,6 +134,14 @@ npm run image_shrink_reset_shrunken -w apps/workers
 ```
 
 ## Cleanup Behavior Details
+
+### Channel or item delete
+
+Deleting a channel or item deletes its `channel_image` or `item_image` rows
+(`onDelete: 'CASCADE'` in `packages/orm/src/entities/channel/channelImage.ts` and
+`packages/orm/src/entities/item/itemImage.ts`). That delete does not remove the bucket
+object. `imageShrinkCleanupOrphans` deletes it later, once the CDN URL is unreferenced
+and the object is old enough. See Orphan Cleanup Criteria below.
 
 ### Full Reset (Shrunken Images)
 
@@ -203,6 +216,8 @@ The consumer tracks origin metadata per URL in `image_shrink_source` (keyed by U
   skipping work.
 - A per-URL re-check TTL (`IMAGE_SHRINK_RECHECK_EXPIRATION`) limits non-hint polling; MQ hints
   bypass that TTL.
+
+Shallow versus deep steps are in [Cache and recheck](CACHE-RECHECK.md).
 
 ## Required Environment Variables
 

@@ -110,24 +110,19 @@ Use normal store billing (`EXPO_PUBLIC_MOBILE_BILLING="store"`, **Mobile Metro**
 restarted). The store sheet is available. Enable Strike `ios` with allowlist `US` only.
 Leave `android` off. The Play link is not part of this test.
 
+Why the allowlist is US only, and why `android` stays off, is in
+[Checkout channels](BILLING-STRIKE.md#7-checkout-channels).
+
 `web` must already be on. The button opens the website, and the invoice is created there.
 
 On `"iPhone 17 Pro"`, open Membership and tap **Pay with Bitcoin on the Web**. The app
 opens web checkout. The invoice is the website's. The app does not show the invoice
 panel.
 
-Checked 2026-10-11: a plain link on the United States App Store is still allowed without
-an entitlement
-([App Review Guidelines 3.1.1](https://developer.apple.com/app-store/review/guidelines/)).
-Do not add another storefront country. EU links need entitlements and disclosure APIs
-this app does not call
-([payment options in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu)).
-
 ## What the sandbox does not prove
 
-A sandbox payment does not prove App Review will accept the US link, an EU external-purchase
-entitlement, Play billing choice, or a production settlement. Leave `android` off until
-Play billing choice is integrated
-([billing choice](https://developer.android.com/google/play/billing/billingchoice)).
+A sandbox payment does not prove App Review will accept the US link, an EU
+external-purchase entitlement, Play billing choice, or a production settlement. The
+storefront limits are in [Checkout channels](BILLING-STRIKE.md#7-checkout-channels).
 Production uses a production key, `STRIKE_ENVIRONMENT=production`, and a new webhook
-subscription, as in [BILLING-STRIKE.md](BILLING-STRIKE.md#8-production).
+subscription, as in [Production](BILLING-STRIKE.md#8-production).

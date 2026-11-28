@@ -45,18 +45,15 @@ run pending).
 
 ## Deferred — seamless car (NOT this gate)
 
-These remain Track 12 operator acceptance; do **not** mark car "done" at 2.34:
-
-- **12.7–12.15** — full CarPlay / Android Auto browse trees, now-playing bind, offline items in tree
-  (Android Auto **and** CarPlay Library+Downloads scaffolds landed; CarPlay app-closed cold-launch
-  smoke-tested 2026-07-28, Android Auto pending operator DHU proof). Full browse-tree / tabbed UX
-  parity with podverse-rn (Podcasts | Music | Queue | History) deferred to
-  [car-ux-parity](/docs/proposals/mobile/car-ux-parity/000-OVERVIEW.md).
-- **12.16** — CarPlay entitlement + App Group provisioning (done for `com.podverse.app.next`) —
-  operator: [CARPLAY-ENTITLEMENT.md](./CARPLAY-ENTITLEMENT.md)
-- **12.17 / 12.18** — Android Auto DHU + CarPlay simulator manual checklists —
-  [ANDROID-AUTO-DHU-CHECKLIST.md](./ANDROID-AUTO-DHU-CHECKLIST.md),
-  [CARPLAY-SIMULATOR-CHECKLIST.md](./CARPLAY-SIMULATOR-CHECKLIST.md)
+- Browse and play are implemented in this module. The manual runs that are still the operator's
+  are [`ANDROID-AUTO-DHU-CHECKLIST.md`](./ANDROID-AUTO-DHU-CHECKLIST.md) and
+  [`CARPLAY-SIMULATOR-CHECKLIST.md`](./CARPLAY-SIMULATOR-CHECKLIST.md).
+- The 2026-07-13 GO does not record that those checklists have been run.
+- Entitlement and App Group for `com.podverse.app.next` are provisioned
+  ([`CARPLAY-ENTITLEMENT.md`](./CARPLAY-ENTITLEMENT.md)). The Play Console declaration is
+  [`ANDROID-AUTO-DECLARATION.md`](./ANDROID-AUTO-DECLARATION.md).
+- Tab parity beyond the implemented tree stays in
+  [car-ux-parity](/docs/proposals/mobile/car-ux-parity/).
 
 Seamless car browse when JS is dead depends on the **native cache** (12.1–12.4 storage), not on keeping
 the JS runtime or Activity alive.
@@ -72,11 +69,10 @@ after force-stop is **not** required — background audio + honest after-kill do
 
 ## No-go remediation
 
-If background audio regresses on a platform, or a car foundation constraint cannot hold, **stop before
-Tracks 10/11/12** and revise Track 2 with the operator:
+If background audio regresses, or a second player, session, or command center appears, stop car UI
+work and fix the engine first:
 
 - Background audio fails (iOS): re-check `AVAudioSession` category/activation and `UIBackgroundModes`.
 - Background audio fails (Android): re-check foreground-service start timing and notification.
 - If a second player/session/command-center owner is required for car: revisit 083/085/086/088 before
   building UI — do not work around it in Track 10/11.
-- File each failure as a follow-up referenced from this gate before re-running.

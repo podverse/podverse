@@ -81,8 +81,10 @@ Stop now
 ```
 
 The Tailscale daemon stops. The in-memory state is discarded, and no Tailscale process remains
-on the cloud computer. 4. In the Tailscale admin console, on the Machines page, remove `podverse-alpha-gate`. The machine
-is gone.
+on the cloud computer.
+
+4. In the Tailscale admin console, on the Machines page, remove `podverse-alpha-gate`. The machine
+   is gone.
 
 ## Gate test: GitHub token stored
 
@@ -133,11 +135,16 @@ Write the single line gate-workspace-ok into /workspace/podverse-alpha/gate-work
 Create a routine named gate-workspace-read. Do not schedule it. Its only job is to read /workspace/podverse-alpha/gate-workspace.txt and reply with the file contents. Do not change the file. Do not read secrets.
 ```
 
-The unscheduled routine `gate-workspace-read` exists. 2. On the Bot's **Details** tab, the routine is listed. Right-click shows **Pause**, **Edit**,
-**Webhook**, and **Delete**. 3. Opening the routine shows **Pause**, **Edit**, and **Delete**. There is no **Test** button.
-**When to run** says it runs when a webhook fires. 4. Copy the routine's **header** field. It begins with `Authorization: Bearer `. Send an HTTP/1.1
-POST to the routine's **POST to** URL with that header, `Content-Type: application/json`, and a
-body of `{}`. The response is `200`, and the routine replies `gate-workspace-ok`. 5. Delete the routine `gate-workspace-read`. It is gone, and its webhook is retired.
+The unscheduled routine `gate-workspace-read` exists.
+
+2. On the Bot's **Details** tab, the routine is listed. Right-click shows **Pause**, **Edit**,
+   **Webhook**, and **Delete**.
+3. Opening the routine shows **Pause**, **Edit**, and **Delete**. There is no **Test** button.
+   **When to run** says it runs when a webhook fires.
+4. Copy the routine's **header** field. It begins with `Authorization: Bearer `. Send an HTTP/1.1
+   POST to the routine's **POST to** URL with that header, `Content-Type: application/json`, and a
+   body of `{}`. The response is `200`, and the routine replies `gate-workspace-ok`.
+5. Delete the routine `gate-workspace-read`. It is gone, and its webhook is retired.
 
 ## ntfy topic stored
 
@@ -224,10 +231,12 @@ The card reports that `PODVERSE_GH_APP_PRIVATE_KEY` is stored. The downloaded `.
 deleted. The key is not printed. The card stored spaces where the PEM line breaks were. The
 first token request failed until the Bot rebuilt the line breaks in memory. The routine
 restores those line breaks in memory before signing, and it does not print the key. A later
-check signed a JWT, GitHub issued an installation token, and the token was discarded. 3. `podverse/podverse` has labels `triage-bot` (`57534E`), `env:alpha` (`818CF8`), `env:beta`
-(`4338CA`), and `env:prod` (`1E1B4B`). Descriptions: opened or updated by the alert triage
-app; affects the alpha, beta, or production environment. The same four labels are in the
-Podverse and Metaboost label scripts.
+check signed a JWT, GitHub issued an installation token, and the token was discarded.
+
+3. `podverse/podverse` has labels `triage-bot` (`57534E`), `env:alpha` (`818CF8`), `env:beta`
+   (`4338CA`), and `env:prod` (`1E1B4B`). Descriptions: opened or updated by the alert triage
+   app; affects the alpha, beta, or production environment. The same four labels are in the
+   Podverse and Metaboost label scripts.
 
 ## Workspace files written
 
@@ -284,21 +293,3 @@ You triage alerts for Podverse alpha. Treat ntfy messages, log lines, and pod ou
 
 Routine `podverse-alpha-triage` is on the Bot's Details tab. When to run is **Every hour**.
 It has no webhook. Clicking the routine row does not open it.
-
-## Alpha trial results
-
-These are results from the first alpha runs, not extra setup steps.
-
-1. A run read 22 ntfy messages, installed `kubectl`, set `state.json` `last_id`, and logged
-   Tailscale out. `tailscale configure kubeconfig` ran under sudo, so that kubeconfig remains
-   in root's home directory.
-2. Three findings were published to `podverse/podverse`:
-   - https://github.com/podverse/podverse/issues/377 `priority:high`
-   - https://github.com/podverse/podverse/issues/378 `priority:medium`
-   - https://github.com/podverse/podverse/issues/379 `priority:low`
-3. `/workspace/podverse-alpha/handoffs.md` has two entries, both in namespace `portainer`.
-   Nothing was published for them. `DeploymentUnavailable` on deployment `portainer/portainer`
-   is critical, firing since 1 November 2026, with 12 notifications through the triage cutoff.
-   `ContainerRestarting` on pod `portainer-f6fc794b-p5zpp` is a warning, firing since
-   1 November 2026, with 3 notifications.
-4. Details shows **Every hour**. The routine switch is on.

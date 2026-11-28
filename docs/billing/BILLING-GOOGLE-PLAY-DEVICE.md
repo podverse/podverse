@@ -12,8 +12,9 @@ does not store the Google password.
 
 ## Before the phone
 
-Finish the sandbox guide through **Seed processor products**, then leave these
-running:
+Finish the sandbox guide through
+[Map processor products](BILLING-GOOGLE-PLAY-SANDBOX.md#map-processor-products), then
+leave these running:
 
 | Tab        | Command                                  |
 | ---------- | ---------------------------------------- |

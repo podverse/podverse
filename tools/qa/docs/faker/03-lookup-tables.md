@@ -53,10 +53,10 @@ const getRandomSharableStatus = (): number => {
 **Table:** `account_membership`
 **Location:** `podverse-orm/src/entities/account/accountMembership.ts`
 
-| ID  | Tier  |
-| --- | ----- |
-| 1   | trial |
-| 2   | basic |
+| ID  | Tier    |
+| --- | ------- |
+| 1   | trial   |
+| 2   | premium |
 
 **Used by:**
 
@@ -638,7 +638,7 @@ INSERT INTO sharable_status (id, status) VALUES
 -- AccountMembership
 INSERT INTO account_membership (id, tier) VALUES
   (1, 'trial'),
-  (2, 'basic');
+  (2, 'premium');
 
 -- FeedFlagStatus
 INSERT INTO feed_flag_status (id, status) VALUES

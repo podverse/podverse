@@ -69,7 +69,7 @@ When modifying an entity, ensure:
 - [ ] Enum values use correct lookup table references
 - [ ] URL fields point to `http://localhost:2111` media server
 - [ ] String fields respect `DATABASE_CONSTANTS` length limits
-- [ ] Documentation in `podverse-qa/docs/faker/` is updated
+- [ ] Documentation in `tools/qa/docs/faker/` is updated
 
 ## Example: Adding a New Entity
 
@@ -78,7 +78,7 @@ When adding `podverse-orm/src/entities/channel/channelNewFeature.ts`:
 1. Create generator: `podverse-qa/src/faker/generators/channel/channelNewFeature.ts`
 2. Export from: `podverse-qa/src/faker/generators/channel/index.ts`
 3. Add to orchestrator: `podverse-qa/src/faker/generators/channel/index.ts`
-4. Update docs: `podverse-qa/docs/faker/05-feed-channel-generators.md`
+4. Update docs: `tools/qa/docs/faker/05b-channel-core.md` through `tools/qa/docs/faker/05e-channel-value-podroll.md`
 
 ## Example: Adding a New Column
 

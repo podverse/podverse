@@ -58,9 +58,9 @@ A store `build` also refuses while `release-notes/scratchpad.md` has entries. As
 agent to run abcreleasenotes, which moves those entries into the notes and empties
 the scratchpad, then commit that change before building.
 
-Before the first iOS submit, replace `REPLACE_WITH_ASC_APP_ID` and `REPLACE_WITH_APPLE_TEAM_ID` in
-[`apps/mobile/eas.json`](/apps/mobile/eas.json) `submit.beta.ios` (and `submit.production.ios`).
-Store the App Store Connect API key and Play service account on EAS (`eas credentials`).
+[`apps/mobile/eas.json`](/apps/mobile/eas.json) `submit.beta.ios` and `submit.production.ios`
+already set `ascAppId` and `appleTeamId`. Store the App Store Connect API key and the Play
+service account on EAS (`eas credentials`), not in the repo.
 
 Alpha / internal-tester pointing: the `beta` profile reads the EAS **`preview`** environment.
 Set one variable from the repo root (`PROFILE=production` selects that profile's environment):

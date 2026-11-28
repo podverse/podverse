@@ -7,8 +7,7 @@ This does **not** deploy to a cluster; GitOps pin updates are a separate step (s
 **Mechanism:** [Publish (main)](/.github/workflows/publish-main.yml) uses **crane copy** — same image
 digest, additional tag names. No app rebuild on `main`.
 
-For staging builds and tag naming, see [PUBLISH](PUBLISH.md) and
-[STAGING-MAIN-PROMOTION](/docs/development/release/STAGING-MAIN-PROMOTION.md).
+For staging builds and tag naming, see [PUBLISH](PUBLISH.md).
 
 ## Tag semantics
 

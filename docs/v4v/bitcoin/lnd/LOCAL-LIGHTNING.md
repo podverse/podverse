@@ -218,22 +218,6 @@ configured for regtest. This is a manual step. For a full step-by-step from Nix
 to boost and verification (including wallet setup and LNAddress/Keysend test
 paths), see [LOCAL-V4V-TESTNET-WALKTHROUGH.md](LOCAL-V4V-TESTNET-WALKTHROUGH.md).
 
-### Alby
-
-[Alby](https://getalby.com/) supports regtest via its built-in LND direct connector. Use the **LND HTTP
-proxy** (started automatically by `make local_ln_up` at `http://localhost:8181`) to avoid TLS certificate
-issues entirely — no keychain setup or macaroon conversion needed.
-
-In the Alby setup flow, choose **Connect** → **LND**, then enter:
-
-- **URL**: `http://localhost:8181`
-- **Macaroon**: any non-empty hex string (the proxy injects the real macaroon automatically)
-
-Alby validates by calling `/v1/getinfo` through the proxy. On success the extension is on regtest.
-
-For the full end-to-end walkthrough (Nix activation → boost → verification), see
-[LOCAL-V4V-TESTNET-WALKTHROUGH.md](LOCAL-V4V-TESTNET-WALKTHROUGH.md).
-
 ### Alternative: Direct LND Testing
 
 For testing without a browser wallet, use the LND CLI directly:

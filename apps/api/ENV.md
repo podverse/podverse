@@ -437,7 +437,7 @@ Required Missing: 2
 
 ## Important Notes
 
-- **No default values**: The application must 100% depend on values from the `.env` file. All defaults have been removed from `config/index.ts`.
+- **Required variables have no fallback**: A required variable must be set in the environment. Do not add a fallback for one in `src/config/index.ts`. Where an optional variable has a code default, that default is stated on the variable above.
 - **Conditional requirements**: Always check `ACCOUNT_SIGNUP_MODE` when determining if mailer, email config, social media, token expiration, and page path variables are required.
 - **Startup abort**: If any required variable is missing or invalid, the application will abort startup with a clear error message.
 - **Validation file**: See `src/lib/startup/validation.ts` for the complete validation implementation.

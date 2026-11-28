@@ -1,29 +1,23 @@
 # Management Database Console
 
-Operational documentation for the Podverse management database console.
-
-## Overview
-
-The management database console provides a policy-driven, metadata-driven interface for admins to browse and manage data in the Podverse app database through the management-web UI.
-
-**Currently allowlisted tables:**
-
-| Table                     | Permission Resource        | Read-Only     | Writable Fields                                                                                         |
-| ------------------------- | -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `feed`                    | `feeds`                    | Yes (default) | `feed_flag_status_id`, `feed_flag_status_reason_id`, `feed_flag_status_reason_note`, `parsing_priority` |
-| `feed_flag_status`        | `feed_flag_statuses`       | No            | None (all fields non-updatable)                                                                         |
-| `feed_flag_status_reason` | `feed_flag_status_reasons` | No            | `reason`                                                                                                |
+The management database console lets an admin browse and change rows in the app database
+(`podverse_app`) from management-web. The allowlist is `TABLE_POLICIES` in
+`apps/management-api/src/lib/database/tablePolicy.ts`.
 
 ## Architecture
 
-- **Backend**: `apps/management-api` exposes generic REST endpoints under `/api/v2/database/` that read/write the app database (`podverse_app`)
-- **Frontend**: `apps/management-web` renders dynamic table browsers and forms based on metadata from the API
-- **Policy**: `apps/management-api/src/lib/database/tablePolicy.ts` defines the allowlist, field rules, and query bounds
-- **Audit**: All write operations emit records to the `database_audit_log` table in the management database
+- **Backend**: `apps/management-api` exposes REST endpoints under `/api/v2/database/` that read
+  and write the app database.
+- **Frontend**: `apps/management-web` renders table browsers and forms from the metadata those
+  endpoints return.
+- **Policy**: `TABLE_POLICIES` in
+  [`tablePolicy.ts`](/apps/management-api/src/lib/database/tablePolicy.ts).
+- **Audit**: Each write inserts a row in `database_audit_log` in the management database.
 
 ## Permissions
 
-Access is controlled by CRUD bitmask permissions per resource:
+Access uses the CRUD bitmask on the table's `permissionResource`. A superuser skips the check
+(`requireCrud` in `apps/management-api/src/lib/authz/requireCrud.ts`).
 
 | Bit | Operation |
 | --- | --------- |
@@ -32,11 +26,12 @@ Access is controlled by CRUD bitmask permissions per resource:
 | 4   | Update    |
 | 8   | Delete    |
 
-Example: `feeds_crud = 6` grants read + update but not create or delete.
+Example: `feeds_crud = 6` is read and update.
 
-Superusers bypass all permission checks.
+## Query bounds
 
-## Query Bounds
+Caps enforced by `querySchema`, `filterSchema`, and `mutationSchema` in
+[`database.ts`](/apps/management-api/src/routes/database.ts):
 
 | Parameter                | Limit          |
 | ------------------------ | -------------- |
@@ -47,38 +42,54 @@ Superusers bypass all permission checks.
 | Max LIKE value length    | 100 characters |
 | Max mutation fields      | 20             |
 
-## Feature Flags
+## Writes
 
-High-risk table writes are disabled by default and controlled via environment variables:
+`MGMT_DB_ALLOWED_WRITE_TABLES` is a comma-separated list of table names. `tablePolicy.ts` reads
+it into `ALLOWED_WRITE_TABLES`.
 
-| Variable                       | Purpose                                                               |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `MGMT_DB_ALLOWED_WRITE_TABLES` | Comma-separated list of table names allowed for writes (e.g., `feed`) |
+`TABLE_POLICIES` uses three write rules:
 
-The `feed` table is read-only unless `feed` appears in this list.
+- `readOnly: true` stays read-only. The env var does not open it. `person` and the
+  `stats_popularity_*` tables use this.
+- `readOnly: false` is writable without the env var. `feed_takedown_reason` uses this.
+- `readOnly: !ALLOWED_WRITE_TABLES.includes('<table>')` stays read-only until that table name is
+  in the env var. `feed`, `billing_product`, and `billing_price` use this, and so does every
+  other entry written the same way.
 
-## API Endpoints
+To open writes on a gated table, set the variable on the management-api deployment to the table
+names that should accept writes, then redeploy. Example: `MGMT_DB_ALLOWED_WRITE_TABLES=feed`.
 
-| Method | Path                     | Description                                |
-| ------ | ------------------------ | ------------------------------------------ |
-| GET    | `/database/tables`       | List all allowlisted tables with metadata  |
-| GET    | `/database/:table/meta`  | Get field metadata for a specific table    |
-| POST   | `/database/:table/query` | Query rows with filters, sorts, pagination |
-| GET    | `/database/:table/:id`   | Get a single row by primary key            |
-| POST   | `/database/:table`       | Create a new row                           |
-| PATCH  | `/database/:table/:id`   | Update an existing row                     |
-| DELETE | `/database/:table/:id`   | Delete a row                               |
+To close writes on a gated table, remove its name from the variable, or unset the variable, and
+redeploy.
 
-## Adding a New Table
+To close the console for one admin, clear that admin's read bit on the table's permission
+resource. To close writes on every table, including entries with `readOnly: false`, set
+`readOnly: true` on those entries in `tablePolicy.ts` and redeploy.
 
-See the management-web database console allowlist configuration in management-api for the step-by-step checklist.
+## API endpoints
 
-## Audit Trail and Rollback
+Handlers are in [`database.ts`](/apps/management-api/src/routes/database.ts). The router is
+mounted at `/api/v2/database` (`API_PREFIX` + `API_VERSION` on management-api).
 
-See `database_audit_log` queries and management-api ops runbooks for incident response procedures.
+| Method | Path                            | Description                                |
+| ------ | ------------------------------- | ------------------------------------------ |
+| GET    | `/api/v2/database/tables`       | List allowlisted tables and their metadata |
+| GET    | `/api/v2/database/:table/meta`  | Field metadata for one table               |
+| POST   | `/api/v2/database/:table/query` | Query rows with filters, sorts, pagination |
+| GET    | `/api/v2/database/:table/:id`   | One row by primary key                     |
+| POST   | `/api/v2/database/:table`       | Create a row                               |
+| PATCH  | `/api/v2/database/:table/:id`   | Update a row                               |
+| DELETE | `/api/v2/database/:table/:id`   | Delete a row                               |
 
-## Database Migrations
+## Adding a table
 
-| File                                                                                         | Description                                                                                    |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `infra/k8s/base/ops/source/database/linear-migrations/management/0001_management_schema.sql` | `admin_account_permissions` (admin CRUD permissions) and `database_audit_log` (console writes) |
+Add an entry to `TABLE_POLICIES` in
+[`tablePolicy.ts`](/apps/management-api/src/lib/database/tablePolicy.ts).
+
+## Audit
+
+Console writes insert into `database_audit_log` in the management database. The columns that
+identify a change are `operation`, `table_name`, `row_id`, `before_snapshot`, `after_snapshot`,
+`admin_account_id`, `request_id`, and `created_at`
+([`databaseAuditLog.ts`](/apps/management-api/src/orm/entities/databaseAuditLog.ts)). Restore a
+row from `before_snapshot`.

@@ -6,6 +6,7 @@
 flowchart TD
     subgraph apps [Applications]
         WEB[Web App]
+        MOBILE[Mobile App]
         API[API Server]
         WORKERS[Workers]
         MGMT_API[Management API]
@@ -26,6 +27,7 @@ flowchart TD
     end
 
     WEB --> API
+    MOBILE --> API
     MGMT_WEB --> MGMT_API
     API --> DB
     API --> REDIS
@@ -51,7 +53,7 @@ sequenceDiagram
 
     PI->>W: New/updated feeds
     W->>W: Parse feed (parser)
-    W->>DB: Store podcast/episodes
+    W->>DB: Store the feed, channel, and items
     W->>MQ: Queue notifications
     APP->>API: Request podcasts
     API->>DB: Query data
@@ -64,74 +66,19 @@ sequenceDiagram
 - JWT tokens for API authentication
 - Session management via Valkey/Redis
 
-## Module Dependency Order
+## Build order
 
-| Tier | Packages                                                                                                                                                 | Depends On                                                                            |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1    | helpers, v4v-metaboost, v4v-helpers                                                                                                                      | (none)                                                                                |
-| 2    | helpers-validation, helpers-requests, helpers-backend, helpers-browser, helpers-config                                                                   | helpers                                                                               |
-| 3    | external-services-alby, external-services-firebase, external-services-paypal, external-services-strike, external-services-podcast-index, orm, v4v-btc-ln | helpers, helpers-\*                                                                   |
-| 4    | notifications, billing, parser                                                                                                                           | helpers, helpers-\*, external-services-firebase, external-services-podcast-index, orm |
-| 5    | mq                                                                                                                                                       | helpers, helpers-\*, external-services-podcast-index, orm, parser                     |
-| 6    | api, web, workers, management-\*                                                                                                                         | various                                                                               |
-| 7    | qa                                                                                                                                                       | helpers, helpers-\*, external-services-\*, orm, parser                                |
+Package build order is the root `package.json` script `build:packages`. How to run a clean build:
+[Build Order Of Operations](/docs/development/tooling/DOCS-DEVELOPMENT-TOOLING-BUILD-ORDER.md).
 
-## Build Order
+## Directory structure
 
-```
-1. helpers, v4v-metaboost, v4v-helpers (parallel)
-2. helpers-validation, helpers-requests, helpers-backend, helpers-browser, helpers-config (parallel)
-3. external-services-alby, external-services-firebase, external-services-paypal, external-services-strike, external-services-podcast-index (parallel)
-4. orm, parser-mapping (parallel)
-5. notifications, billing
-6. parser
-7. mq
-8. apps (parallel)
-9. qa
-```
-
-**Note:** The 5 specialized helper packages can build in parallel with each other because they only depend on core `helpers`, not on each other.
-
-## Directory Structure
-
-```
-packages/                 # Publishable npm packages (@podverse/*)
-  helpers/                # Core utilities, types, DTOs, mediums
-  v4v-metaboost/          # V4V MetaBoost feed type and mbrss-v1 helper utilities
-  v4v-helpers/            # V4V payment-agnostic: recipient split and amount calculation
-  helpers-validation/     # Validation utilities (email, password, URL, etc.)
-  v4v-btc-ln/             # Bitcoin Lightning: lnaddress, keysend/blip10, web payments
-  helpers-requests/       # API request types, query params, ApiRequestService
-  helpers-backend/        # Backend-specific utilities (logger, timers, OS)
-  helpers-browser/        # Browser-specific utilities (clipboard)
-  helpers-config/         # Configuration validation utilities
-  external-services-alby/       # Alby Sandbox + LNURL (V4V)
-  external-services-firebase/   # Firebase (Google) integration
-  external-services-paypal/     # PayPal integration
-  external-services-strike/     # Strike integration
-  external-services-podcast-index/  # Podcast Index API integration
-  orm/                    # Database entities, services, migrations
-  parser-mapping/         # Partytime-to-Podverse mapping (compat)
-  notifications/          # Push notification services (Firebase)
-  billing/                # Payment processor registry and billing event processing
-  parser/                 # RSS/Podcast feed parsing
-  mq/                     # Message queue operations
-
-apps/               # Deployable applications
-  api/              # REST API (Express)
-  web/              # Web app (Next.js)
-  workers/          # Background job processors
-  management-api/   # Admin API
-  management-web/   # Admin dashboard
-
-tools/              # Development tools
-  qa/               # Test data generation
-
-infra/              # Infrastructure
-  config/           # Environment templates
-  database/         # Migrations and seeds
-  docker/           # Docker compose files
-```
+- `apps/` — api, web, workers, management-api, management-web, and mobile. Mobile installs
+  outside the root npm workspaces.
+- `packages/` — `@podverse/*` libraries
+- `tools/` — development tools, including qa
+- `infra/` — local config under `infra/config/`, Docker, and Kubernetes. App database
+  migrations live in `infra/k8s/base/ops/source/database/linear-migrations/`.
 
 ## Database
 
@@ -143,12 +90,12 @@ infra/              # Infrastructure
 
 ### Key Entities
 
-- **Podcast** - Podcast feed metadata
-- **Episode** - Individual episodes
-- **User** - User accounts
-- **MediaRef** - User-created clips/soundbites
-- **Playlist** - User playlists
-- **Subscription** - Podcast subscriptions
+- **Feed** — RSS feed row and its lifecycle state
+- **Channel** — the show, one to one with Feed
+- **Item** — an episode or track
+- **Clip** — a user clip
+- **Playlist**
+- **Account** — the listener account. Directory follows are `AccountFollowingChannel`
 
 ### Caching
 

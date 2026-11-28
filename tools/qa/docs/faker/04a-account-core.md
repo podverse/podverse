@@ -23,10 +23,10 @@ export const FAKER = {
 
 | Email                     | Membership | Status                | Description               |
 | ------------------------- | ---------- | --------------------- | ------------------------- |
-| basic-valid@example.com   | Basic      | Valid (future expiry) | Active premium user       |
+| basic-valid@example.com   | Premium    | Valid (future expiry) | Active premium user       |
 | trial-valid@example.com   | Trial      | Valid (future expiry) | Active trial user         |
 | trial-expired@example.com | Trial      | Expired               | User with expired trial   |
-| basic-expired@example.com | Basic      | Expired               | User with expired premium |
+| basic-expired@example.com | Premium    | Expired               | User with expired premium |
 
 ## Entity Relationships
 
@@ -56,7 +56,7 @@ export interface GeneratedAccount {
   specialConfig?: {
     email: string;
     password: string;
-    membershipType: 'trial' | 'basic';
+    membershipType: 'trial' | 'premium';
     isExpired: boolean;
   };
 }
@@ -66,7 +66,7 @@ export class AccountGenerator {
 
   generateSpecialAccounts(): GeneratedAccount[] {
     return FAKER.ACCOUNTS.map((specialAccount, index) => {
-      const membershipType = specialAccount.email.includes('basic') ? 'basic' : 'trial';
+      const membershipType = specialAccount.email.includes('basic') ? 'premium' : 'trial';
       const isExpired = specialAccount.email.includes('expired');
 
       return {

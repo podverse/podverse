@@ -215,26 +215,22 @@ debugging session rather than a single green run — is where the time actually 
 
 ## Recommended plan
 
-Five changes are small, and two of the small ones carry the most value. Do them in this order and
-measure after each: the gains overlap, so the later items are worth less once the earlier ones land.
+Items 1–5 have landed. The medians in this page are from Maestro 2.5.1 (report
+`20260830-135844`) and were not taken again after the upgrade to 2.12.1.
 
-| Order | Change                                          | Expected gain           | Status                          |
-| ----- | ----------------------------------------------- | ----------------------- | ------------------------------- |
-| 1     | Upgrade Maestro 2.5.1 → 2.9.0                   | Unknown, possibly large | Not started (nix flake pin)     |
-| 2     | Run the iOS and Android slots concurrently      | 55 min → ~36 min wall   | Landed, opt-in `--parallel`     |
-| 3     | `adb reverse tcp:8081 tcp:8081` on Android boot | ~5 min/suite            | Landed in `ensure-devices.sh`   |
-| 4     | Emit per-command timing medians in the report   | Makes 1–3 verifiable    | Landed in `e2e-html-report.mjs` |
-| 5     | Republish local Artemis off the 5555–5683 range | Removes a total blocker | Landed on host `:5684`          |
+| Order | Change                                          | Expected gain           | Status                                                                  |
+| ----- | ----------------------------------------------- | ----------------------- | ----------------------------------------------------------------------- |
+| 1     | Upgrade Maestro 2.5.1 → 2.9.0                   | Unknown, possibly large | Landed. Flake maestro is 2.12.1. Medians above are still the 2.5.1 run. |
+| 2     | Run the iOS and Android slots concurrently      | 55 min → ~36 min wall   | Landed, opt-in `--parallel`                                             |
+| 3     | `adb reverse tcp:8081 tcp:8081` on Android boot | ~5 min/suite            | Landed in `ensure-devices.sh`                                           |
+| 4     | Emit per-command timing medians in the report   | Makes 1–3 verifiable    | Landed in `e2e-html-report.mjs`                                         |
+| 5     | Republish local Artemis off the 5555–5683 range | Removes a total blocker | Landed on host `:5684`                                                  |
 
 ### 1. Upgrade Maestro
 
-We are five releases behind (2.9.0 shipped 2026-08-26) and the Android input path is exactly what
-upstream keeps working on. Cost is a flake pin change plus an A/B: run one flow on each version and
-compare the `tapOnElement` median in `commands-*.json`. If that median drops from 2.582 s, most of
-the 17 minutes comes back for free.
-
-The risk is that selector or hierarchy behavior shifts and breaks flows, so do it on a branch and
-run the full suite once before keeping it.
+The flake now provides Maestro 2.12.1. This page does not record a new `tapOnElement` median. A
+re-measure uses the existing "How to re-measure" section. A Maestro bump can change selectors, so
+the check is a suite run rather than the pin alone.
 
 ### 2. Run the two slots concurrently
 
@@ -282,7 +278,9 @@ That turns every change above into a before/after comparison: watch `tapOnElemen
 `inputTextCommand` medians on `android-phone`, and watch the `inputTextCommand` **count** drop as
 the `adb reverse` bridge removes the manual URL entry.
 
-### Hold off until 1–4 land
+### Still open
+
+These three are not done.
 
 | Change                                                         | Expected gain             | Why wait                                                |
 | -------------------------------------------------------------- | ------------------------- | ------------------------------------------------------- |
@@ -300,7 +298,8 @@ not bulk-apply it.
 **A bundled-JS E2E build** deletes the launcher, the dev menu, the onboarding card, the manual URL
 entry, and per-flow Metro bundle transfer over the emulator's NAT gateway in one move, and makes
 Android's launch path resemble iOS's. It is the highest-leverage structural fix, at the cost of a
-build step and losing fast refresh on the E2E build. Worth it only if 1–4 leave the gap painful.
+build step and losing fast refresh on the E2E build. Worth it only if a re-measure on the current
+Maestro still leaves the gap painful.
 
 ### Not worth doing
 

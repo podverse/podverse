@@ -86,12 +86,9 @@ On a cluster, the same flags go to `npm run billing:setup:k8s`. See
 
 ## Production sandbox allowlist behavior
 
-When a sandbox Apple transaction reaches a production Podverse deployment,
-membership access is granted when `BILLING_SANDBOX_GRANT_ALL` is `true`, or for
-accounts listed in `BILLING_SANDBOX_ALLOWED_ACCOUNT_IDS`. Other accounts are logged and ignored
-after signature verification, and the webhook still returns HTTP 200. The
-allowlist is not used for local development: outside production every sandbox
-purchase counts. Leave `BILLING_SANDBOX_ALLOWED_ACCOUNT_IDS` empty locally.
+Sandbox grants follow [Grant ledger](BILLING.md#grant-ledger). Leave
+`BILLING_SANDBOX_ALLOWED_ACCOUNT_IDS` empty locally. Outside production every sandbox
+purchase counts.
 
 ## Sandbox testers
 
@@ -150,7 +147,7 @@ Limits of this mode:
   cancellations made in Xcode's **Transaction Manager** do not reach the API
   that way. The app posts a renewed transaction StoreKit hands it, and restores
   current purchases each time the membership checkout opens.
-- `billingReconcileSubscriptions` finds no record for these purchases and leaves
+- `billingReconcile` finds no record for these purchases and leaves
   them as they are.
 
 ## App Store sandbox (physical iPhone)
