@@ -13,6 +13,7 @@ import {
 } from '@management-api/lib/feed/feedMergeReviewAppDb.js';
 import { MergeStatusConflictError } from '@management-api/lib/feed/feedMergeReviewErrors.js';
 import { getAuditRequestId } from '@management-api/lib/getAuditRequestId.js';
+import { parseIdParam } from '@management-api/lib/params.js';
 import type { FeedMergeListStatus } from '@management-api/schemas/feedMergeReview.js';
 import type { FeedMergeNoteBodyValidated } from '@management-api/schemas/feedMergeReview.js';
 import {
@@ -24,14 +25,6 @@ import {
 import type { Request, Response, Router } from 'express';
 
 const auditLog = new AuditLogService();
-
-function parseIdParam(raw: string | string[] | undefined): number | null {
-  if (!raw || Array.isArray(raw)) {
-    return null;
-  }
-  const n = parseInt(raw, 10);
-  return Number.isNaN(n) ? null : n;
-}
 
 function snapshotRecord(snapshot: FeedMergeAuditSnapshot): Record<string, unknown> {
   return {

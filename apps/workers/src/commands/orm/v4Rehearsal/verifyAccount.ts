@@ -4,9 +4,11 @@ import {
   AccountMembershipEnum,
   ADD_BY_RSS_FEED_TIERS,
   DEFAULT_MAX_ADD_BY_RSS_FEEDS,
+  isPlainObject,
   isUnlimitedAddByRssFeedLimit,
   isUnlimitedFollowLimit,
   queueResourceMigrationTier,
+  toNonEmptyTrimmedString,
 } from '@podverse/helpers';
 import { fetchWithTimeout } from '@podverse/helpers-backend';
 import { getDataSourceReadWrite, isValidNanoIdV2IdText } from '@podverse/orm';
@@ -490,19 +492,11 @@ function resultRank(verifyClass: VerifyAccountClass): number {
   return rank === -1 ? RESULT_ORDER.length : rank;
 }
 
-function trimmed(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const text = value.trim();
-  return text === '' ? null : text;
-}
-
 function distinctText(values: readonly string[]): string[] {
   const ids: string[] = [];
   const seen = new Set<string>();
   for (const value of values) {
-    const id = trimmed(value);
+    const id = toNonEmptyTrimmedString(value);
     if (id === null || seen.has(id)) {
       continue;
     }
@@ -517,22 +511,14 @@ function textSet(values: readonly string[]): Set<string> {
 }
 
 function hasText(values: readonly string[]): boolean {
-  return values.some((value) => trimmed(value) !== null);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return values.some((value) => toNonEmptyTrimmedString(value) !== null);
 }
 
 function rowsOf(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  return value.filter(isRecord);
-}
-
-function textOrNull(value: unknown): string | null {
-  return typeof value === 'string' ? trimmed(value) : null;
+  return value.filter(isPlainObject);
 }
 
 function textList(value: unknown): string[] {
@@ -602,7 +588,7 @@ function addUtcYears(date: Date, years: number): Date {
 function mediaRefMap(mediaRefs: readonly VerifyMediaRef[]): Map<string, VerifyMediaRef> {
   const map = new Map<string, VerifyMediaRef>();
   for (const mediaRef of mediaRefs) {
-    const id = trimmed(mediaRef.id);
+    const id = toNonEmptyTrimmedString(mediaRef.id);
     if (id === null || map.has(id)) {
       continue;
     }
@@ -618,7 +604,7 @@ function playlistMemberIds(
   const ids: string[] = [];
   const seen = new Set<string>();
   const add = (value: string) => {
-    const id = trimmed(value);
+    const id = toNonEmptyTrimmedString(value);
     if (id === null || seen.has(id)) {
       return;
     }
@@ -629,7 +615,7 @@ function playlistMemberIds(
     add(episodeId);
   }
   for (const mediaRefId of playlist.mediaRefIds) {
-    const id = trimmed(mediaRefId);
+    const id = toNonEmptyTrimmedString(mediaRefId);
     if (id === null) {
       continue;
     }
@@ -646,7 +632,7 @@ function userClipIds(mediaRefs: readonly VerifyMediaRef[]): string[] {
   const ids: string[] = [];
   const seen = new Set<string>();
   for (const mediaRef of mediaRefs) {
-    const id = trimmed(mediaRef.id);
+    const id = toNonEmptyTrimmedString(mediaRef.id);
     if (id === null || !mediaRef.owned || mediaRef.official || seen.has(id)) {
       continue;
     }
@@ -753,13 +739,13 @@ function buildPlaylistStates(input: JudgeAccountCompatibilityInput): PlaylistSta
   const playlistRows = textSet(input.playlistIdTexts);
   const resources = new Set(
     input.playlistResources
-      .map((resource) => trimmed(resource.playlistIdText))
+      .map((resource) => toNonEmptyTrimmedString(resource.playlistIdText))
       .filter((id): id is string => id !== null)
   );
   const states: PlaylistState[] = [];
   const seen = new Set<string>();
   for (const playlist of input.playlists) {
-    const id = trimmed(playlist.id);
+    const id = toNonEmptyTrimmedString(playlist.id);
     if (id === null || seen.has(id)) {
       continue;
     }
@@ -816,7 +802,7 @@ function addByRssUncovered(facts: AddByRssFacts): boolean {
 function clipDropped(input: JudgeAccountCompatibilityInput): VerifyAccountResult | null {
   const clips = new Set(userClipIds(input.mediaRefs));
   for (const row of input.pendingRows) {
-    const legacyId = trimmed(row.legacyId);
+    const legacyId = toNonEmptyTrimmedString(row.legacyId);
     if (
       row.rowKind === 'snapshot_clip' &&
       row.status === 'dropped' &&
@@ -949,7 +935,7 @@ function mappedV5(
 ): string | null {
   for (const row of rows) {
     if (row.legacyKind === legacyKind && row.legacyId === legacyId) {
-      return trimmed(row.v5IdText);
+      return toNonEmptyTrimmedString(row.v5IdText);
     }
   }
   return null;
@@ -972,13 +958,13 @@ function pendingCovers(
 function resourceIdsByPlaylist(input: JudgeAccountCompatibilityInput): Map<string, Set<string>> {
   const map = new Map<string, Set<string>>();
   for (const resource of input.playlistResources) {
-    const playlistId = trimmed(resource.playlistIdText);
+    const playlistId = toNonEmptyTrimmedString(resource.playlistIdText);
     if (playlistId === null) {
       continue;
     }
     const ids = map.get(playlistId) ?? new Set<string>();
     for (const memberId of resource.memberIdTexts) {
-      const id = trimmed(memberId);
+      const id = toNonEmptyTrimmedString(memberId);
       if (id !== null) {
         ids.add(id);
       }
@@ -992,8 +978,8 @@ function distinctPlayback(rows: readonly VerifyPlaybackRow[]): PlaybackId[] {
   const order: string[] = [];
   const kinds = new Map<string, 'mediaRef' | 'episode'>();
   for (const row of rows) {
-    const mediaRefId = trimmed(row.mediaRefId);
-    const episodeId = trimmed(row.episodeId);
+    const mediaRefId = toNonEmptyTrimmedString(row.mediaRefId);
+    const episodeId = toNonEmptyTrimmedString(row.episodeId);
     const id = mediaRefId ?? episodeId;
     if (id === null) {
       continue;
@@ -1477,7 +1463,7 @@ export function selectSharedSamplePaths(input: JudgeAccountCompatibilityInput): 
   const clipIds = distinctText(
     input.mediaRefs
       .filter((mediaRef) => {
-        const id = trimmed(mediaRef.id);
+        const id = toNonEmptyTrimmedString(mediaRef.id);
         return id !== null && mediaRef.owned && !mediaRef.official && clips.has(id);
       })
       .map((mediaRef) => mediaRef.id)
@@ -1559,10 +1545,10 @@ function idsForPlaylist(
 ): string[] {
   const ids: string[] = [];
   for (const row of rows) {
-    if (textOrNull(row.playlist_id) !== playlistId) {
+    if (toNonEmptyTrimmedString(row.playlist_id) !== playlistId) {
       continue;
     }
-    const id = textOrNull(row[column]);
+    const id = toNonEmptyTrimmedString(row[column]);
     if (id !== null) {
       ids.push(id);
     }
@@ -1572,8 +1558,8 @@ function idsForPlaylist(
 
 function playbackFrom(rows: Record<string, unknown>[]): VerifyPlaybackRow[] {
   return rows.map((row) => ({
-    episodeId: textOrNull(row.episode_id),
-    mediaRefId: textOrNull(row.media_ref_id),
+    episodeId: toNonEmptyTrimmedString(row.episode_id),
+    mediaRefId: toNonEmptyTrimmedString(row.media_ref_id),
   }));
 }
 
@@ -1588,7 +1574,7 @@ async function readV4(connectionString: string, v4Id: string): Promise<V4VerifyS
     }
     const playlistRows = await queryV4(client, V4_PLAYLIST_SQL, [v4Id]);
     const playlistIds = playlistRows
-      .map((row) => textOrNull(row.id))
+      .map((row) => toNonEmptyTrimmedString(row.id))
       .filter((id): id is string => id !== null);
     const episodeRows =
       playlistIds.length === 0 ? [] : await queryV4(client, V4_PLAYLIST_EPISODE_SQL, [playlistIds]);
@@ -1596,7 +1582,9 @@ async function readV4(connectionString: string, v4Id: string): Promise<V4VerifyS
       playlistIds.length === 0
         ? []
         : await queryV4(client, V4_PLAYLIST_MEDIA_REF_SQL, [playlistIds]);
-    const joinIds = distinctText(mediaRefJoinRows.map((row) => textOrNull(row.media_ref_id) ?? ''));
+    const joinIds = distinctText(
+      mediaRefJoinRows.map((row) => toNonEmptyTrimmedString(row.media_ref_id) ?? '')
+    );
     const mediaRefRows = await queryV4(client, V4_MEDIA_REF_SQL, [v4Id, joinIds]);
     const queueRows = await queryV4(client, V4_QUEUE_SQL, [v4Id]);
     const historyRows = await queryV4(client, V4_HISTORY_SQL, [v4Id]);
@@ -1604,7 +1592,7 @@ async function readV4(connectionString: string, v4Id: string): Promise<V4VerifyS
     const appStoreRows = await queryV4(client, V4_APP_STORE_SQL, [v4Id]);
     const playlists: VerifyPlaylist[] = [];
     for (const row of playlistRows) {
-      const id = textOrNull(row.id);
+      const id = toNonEmptyTrimmedString(row.id);
       if (id === null) {
         continue;
       }
@@ -1617,7 +1605,7 @@ async function readV4(connectionString: string, v4Id: string): Promise<V4VerifyS
     }
     const mediaRefs: VerifyMediaRef[] = [];
     for (const row of mediaRefRows) {
-      const id = textOrNull(row.id);
+      const id = toNonEmptyTrimmedString(row.id);
       if (id === null) {
         continue;
       }
@@ -1657,7 +1645,7 @@ function followedChannels(rows: Record<string, unknown>[]): { idTexts: string[];
   const idTexts: string[] = [];
   const ids: number[] = [];
   for (const row of rows) {
-    const idText = textOrNull(row.id_text);
+    const idText = toNonEmptyTrimmedString(row.id_text);
     const id = integerOrNull(row.id);
     if (idText !== null) {
       idTexts.push(idText);
@@ -1672,7 +1660,7 @@ function followedChannels(rows: Record<string, unknown>[]): { idTexts: string[];
 function idTexts(rows: Record<string, unknown>[], column = 'id_text'): string[] {
   const ids: string[] = [];
   for (const row of rows) {
-    const id = textOrNull(row[column]);
+    const id = toNonEmptyTrimmedString(row[column]);
     if (id !== null) {
       ids.push(id);
     }
@@ -1684,7 +1672,7 @@ function playlistResourcesFrom(rows: Record<string, unknown>[]): VerifyPlaylistR
   const order: string[] = [];
   const members = new Map<string, string[]>();
   for (const row of rows) {
-    const playlistId = textOrNull(row.playlist_id_text);
+    const playlistId = toNonEmptyTrimmedString(row.playlist_id_text);
     if (playlistId === null) {
       continue;
     }
@@ -1694,8 +1682,8 @@ function playlistResourcesFrom(rows: Record<string, unknown>[]): VerifyPlaylistR
       members.set(playlistId, list);
       order.push(playlistId);
     }
-    const itemId = textOrNull(row.item_id_text);
-    const clipId = textOrNull(row.clip_id_text);
+    const itemId = toNonEmptyTrimmedString(row.item_id_text);
+    const clipId = toNonEmptyTrimmedString(row.clip_id_text);
     if (itemId !== null) {
       list.push(itemId);
     }
@@ -1712,8 +1700,8 @@ function playlistResourcesFrom(rows: Record<string, unknown>[]): VerifyPlaylistR
 function queueResourceIds(rows: Record<string, unknown>[]): string[] {
   const ids: string[] = [];
   for (const row of rows) {
-    const itemId = textOrNull(row.item_id_text);
-    const clipId = textOrNull(row.clip_id_text);
+    const itemId = toNonEmptyTrimmedString(row.item_id_text);
+    const clipId = toNonEmptyTrimmedString(row.clip_id_text);
     if (itemId !== null) {
       ids.push(itemId);
     }
@@ -1727,9 +1715,9 @@ function queueResourceIds(rows: Record<string, unknown>[]): string[] {
 function pendingFrom(rows: Record<string, unknown>[]): VerifyPendingRow[] {
   const pending: VerifyPendingRow[] = [];
   for (const row of rows) {
-    const rowKind = textOrNull(row.row_kind);
-    const legacyId = textOrNull(row.legacy_id);
-    const status = textOrNull(row.status);
+    const rowKind = toNonEmptyTrimmedString(row.row_kind);
+    const legacyId = toNonEmptyTrimmedString(row.legacy_id);
+    const status = toNonEmptyTrimmedString(row.status);
     if (rowKind === null || legacyId === null || status === null) {
       continue;
     }
@@ -1741,10 +1729,10 @@ function pendingFrom(rows: Record<string, unknown>[]): VerifyPendingRow[] {
 function legacyMapFrom(rows: Record<string, unknown>[]): VerifyLegacyMapRow[] {
   const mapped: VerifyLegacyMapRow[] = [];
   for (const row of rows) {
-    const legacyKind = textOrNull(row.legacy_kind);
-    const legacyId = textOrNull(row.legacy_id);
-    const v5Kind = textOrNull(row.v5_kind);
-    const status = textOrNull(row.status);
+    const legacyKind = toNonEmptyTrimmedString(row.legacy_kind);
+    const legacyId = toNonEmptyTrimmedString(row.legacy_id);
+    const v5Kind = toNonEmptyTrimmedString(row.v5_kind);
+    const status = toNonEmptyTrimmedString(row.status);
     if (legacyKind === null || legacyId === null || v5Kind === null || status === null) {
       continue;
     }
@@ -1752,7 +1740,7 @@ function legacyMapFrom(rows: Record<string, unknown>[]): VerifyLegacyMapRow[] {
       legacyKind,
       legacyId,
       v5Kind,
-      v5IdText: textOrNull(row.v5_id_text),
+      v5IdText: toNonEmptyTrimmedString(row.v5_id_text),
       status,
     });
   }
@@ -1762,7 +1750,7 @@ function legacyMapFrom(rows: Record<string, unknown>[]): VerifyLegacyMapRow[] {
 function grantsFrom(rows: Record<string, unknown>[]): VerifyGrant[] {
   const grants: VerifyGrant[] = [];
   for (const row of rows) {
-    const source = textOrNull(row.source);
+    const source = toNonEmptyTrimmedString(row.source);
     const startsAt = dateOrNull(row.starts_at);
     const endsAt = dateOrNull(row.ends_at);
     if (source === null || startsAt === null || endsAt === null) {
@@ -1783,7 +1771,7 @@ function legacyMapKeys(v4Id: string, source: V4VerifySource): { kinds: string[];
   const kinds: string[] = [];
   const ids: string[] = [];
   const add = (kind: string, id: string) => {
-    const trimmedId = trimmed(id);
+    const trimmedId = toNonEmptyTrimmedString(id);
     if (trimmedId === null) {
       return;
     }
@@ -1850,7 +1838,7 @@ async function readV5AccountRow(
     return null;
   }
   const id = integerOrNull(row.id);
-  const idText = textOrNull(row.id_text);
+  const idText = toNonEmptyTrimmedString(row.id_text);
   if (id === null || idText === null) {
     throw new Error('Could not read the v5 account.');
   }

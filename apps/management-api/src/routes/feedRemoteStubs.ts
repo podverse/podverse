@@ -4,6 +4,7 @@ import { AuditLogService } from '@management-api/lib/database/auditLog.js';
 import type { RemoteStubDetail } from '@management-api/lib/feed/feedRemoteStubsAppDb.js';
 import { getRemoteStub, listRemoteStubs } from '@management-api/lib/feed/feedRemoteStubsAppDb.js';
 import { getAuditRequestId } from '@management-api/lib/getAuditRequestId.js';
+import { parseIdParam } from '@management-api/lib/params.js';
 import type { RemoteStubListQueryValidated } from '@management-api/schemas/feedRemoteStubs.js';
 import type { RemoteStubRepointBodyValidated } from '@management-api/schemas/feedRemoteStubs.js';
 import {
@@ -25,14 +26,6 @@ import {
 
 const auditLog = new AuditLogService();
 const NOT_FOUND = 'Remote stub not found';
-
-function parseIdParam(raw: string | string[] | undefined): number | null {
-  if (!raw || Array.isArray(raw)) {
-    return null;
-  }
-  const n = parseInt(raw, 10);
-  return Number.isNaN(n) ? null : n;
-}
 
 function readAdminId(req: Request, res: Response): number | null {
   const adminId = req.user?.id;

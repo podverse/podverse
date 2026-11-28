@@ -1,5 +1,6 @@
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
 import type { FollowConversionStatus } from '@orm/entities/channel/channel.js';
+import { readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 
 import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
 import { resolveAddByRSSFeedUrlCredentials } from '@podverse/helpers-validation';
@@ -361,7 +362,7 @@ export async function endSettledDirectoryFollows(): Promise<{ ended: number }> {
         })),
         manager
       );
-      return statementRowCount(deleted);
+      return readTypeOrmStatementRowCount(deleted);
     });
     ended += removed;
   }
@@ -400,20 +401,4 @@ async function loadFollowerAccountIds(channelId: number): Promise<number[]> {
     }
   }
   return accountIds;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
 }

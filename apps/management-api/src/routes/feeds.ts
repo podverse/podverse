@@ -20,6 +20,7 @@ import {
   toLifecycleStateEnum,
 } from '@management-api/lib/feed/feedOperationsEnums.js';
 import { getAuditRequestId } from '@management-api/lib/getAuditRequestId.js';
+import { parseIdParam } from '@management-api/lib/params.js';
 import {
   feedOperationsListQuerySchema,
   type FeedOperationsListQueryValidated,
@@ -35,12 +36,6 @@ import { registerFeedRemoteStubRoutes } from './feedRemoteStubs.js';
 
 const router = express.Router();
 const auditLog = new AuditLogService();
-
-function parseIdParam(raw: string | string[] | undefined): number | null {
-  if (!raw || Array.isArray(raw)) return null;
-  const n = parseInt(raw, 10);
-  return isNaN(n) ? null : n;
-}
 
 router.get('/options', ensureAuthenticated, requireCrud('feeds', 'read'), async (_req, res) => {
   try {

@@ -1,4 +1,4 @@
-import { parseDescriptionMarkdown } from './descriptionMarkdown.js';
+import { isAllowedDescriptionLinkHref, parseDescriptionMarkdown } from './descriptionMarkdown.js';
 import { decodeHtmlEntities, htmlToPlainText } from './html.js';
 
 /**
@@ -97,15 +97,6 @@ class DescriptionParseError extends Error {
     this.name = 'DescriptionParseError';
   }
 }
-
-const isAllowedLinkHref = (href: string): boolean => {
-  const trimmed = href.trim();
-  if (trimmed.length === 0) {
-    return false;
-  }
-  const lower = trimmed.toLowerCase();
-  return lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('mailto:');
-};
 
 const parseAttributes = (raw: string): Record<string, string> => {
   const attrs: Record<string, string> = {};
@@ -222,7 +213,7 @@ const pushText = (children: DescriptionNode[], text: string): void => {
 const finishFrame = (frame: Frame): DescriptionNode | DescriptionNode[] | null => {
   if (frame.kind === 'a') {
     const href = frame.href ?? '';
-    if (!isAllowedLinkHref(href)) {
+    if (!isAllowedDescriptionLinkHref(href)) {
       return frame.children;
     }
     return { kind: 'a', href, children: frame.children };

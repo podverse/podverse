@@ -31,3 +31,11 @@ export const getParam = (req: Request, key: string): string | undefined => {
  */
 export const getParamRequired = (req: Request, key: string): string =>
   getParamRequiredFromBag(req.params as Record<string, unknown>, key);
+
+export const parseIdParam = (raw: string | string[] | undefined): number | null => {
+  if (!raw || Array.isArray(raw)) {
+    return null;
+  }
+  const parsed = parseInt(raw, 10);
+  return Number.isNaN(parsed) ? null : parsed;
+};

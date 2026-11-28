@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
 import { generateRandomIdText } from '@orm/lib/nanoid.js';
+import { readTypeOrmQueryRows, readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 
 import type { AccountSessionClientType, AccountSessionRevokeReason } from '@podverse/helpers';
 import {
@@ -90,7 +91,7 @@ export async function createAccountSession(input: {
       refreshTokenId === null ? null : sha256Hex(refreshTokenId),
     ]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     throw new Error('Account session insert returned no row');
   }
@@ -112,7 +113,7 @@ export async function getAccountSessionStatus(input: {
       WHERE id_text = $1`,
     [input.sessionIdText]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     return { status: 'missing' };
   }
@@ -148,7 +149,7 @@ export async function touchAccountSession(input: {
         AND idle_expires_at > $2`,
     [input.sessionId, input.lastSeenAt, input.idleExpiresAt]
   );
-  return statementRowCount(result) > 0;
+  return readTypeOrmStatementRowCount(result) > 0;
 }
 
 /**
@@ -199,7 +200,7 @@ async function rotateWithinTransaction(
       FOR UPDATE`,
     [input.sessionIdText]
   );
-  const row = returnedRows(locked)[0];
+  const row = readTypeOrmQueryRows(locked)[0];
   if (row === undefined) {
     return { outcome: 'missing' };
   }
@@ -251,7 +252,7 @@ async function rotateWithinTransaction(
       input.idleExpiresAt,
     ]
   );
-  const updatedRow = returnedRows(updated)[0];
+  const updatedRow = readTypeOrmQueryRows(updated)[0];
   if (updatedRow === undefined) {
     throw new Error('Account session rotation updated no row');
   }
@@ -279,7 +280,7 @@ export async function revokeAccountSession(input: {
         AND idle_expires_at > $4`,
     [input.sessionIdText, input.accountId, input.reason, input.now]
   );
-  const revoked = statementRowCount(result) > 0;
+  const revoked = readTypeOrmStatementRowCount(result) > 0;
   if (revoked) {
     await publishAccountSessionsEnded({
       account_id: input.accountId,
@@ -320,7 +321,7 @@ export async function revokeAccountSessions(input: {
           `${baseSql}\n        AND id_text <> $4${returning}`,
           [input.accountId, input.reason, input.now, input.exceptSessionIdText]
         );
-  const sessionIdTexts = returnedRows(result).map(readSessionIdText);
+  const sessionIdTexts = readTypeOrmQueryRows(result).map(readSessionIdText);
   if (sessionIdTexts.length > 0) {
     await publishAccountSessionsEnded({
       account_id: input.accountId,
@@ -345,7 +346,7 @@ export async function listActiveAccountSessions(input: {
       ORDER BY last_seen_at DESC, id DESC`,
     [input.accountId, input.now]
   );
-  return returnedRows(result).map(readSessionRow);
+  return readTypeOrmQueryRows(result).map(readSessionRow);
 }
 
 /** Deletes every row, revoked or not, whose idle expiry is before `cutoff`. */
@@ -354,7 +355,7 @@ export async function deleteAccountSessionsIdleExpiredBefore(cutoff: Date): Prom
     `DELETE FROM account_session WHERE idle_expires_at < $1`,
     [cutoff]
   );
-  return statementRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }
 
 function mintRefreshTokenId(): string {
@@ -374,33 +375,6 @@ function normalizeDeviceLabel(value: string | null): string | null {
   }
   const trimmed = value.trim().slice(0, DATABASE_CONSTANTS.varchar_normal).trim();
   return trimmed === '' ? null : trimmed;
-}
-
-/** SELECT and INSERT return the rows; UPDATE and DELETE return `[rows, rowCount]`. */
-function returnedRows(result: unknown): unknown[] {
-  if (!Array.isArray(result)) {
-    return [];
-  }
-  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
-    return result[0];
-  }
-  return result;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
 }
 
 function readSessionState(value: unknown): {

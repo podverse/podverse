@@ -1,7 +1,9 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
 
+import { toNonEmptyTrimmedString } from '@podverse/helpers';
 import { Account, getDataSourceReadWrite, isValidNanoIdV2IdText } from '@podverse/orm';
 
 import type { LocalCatalog, V4PodcastKey } from '../v4Library/copyAccountLibraryLib.js';
@@ -22,7 +24,6 @@ import {
   readLocalChannels,
   refusalForExisting,
   scheduleRetries,
-  textOrNull,
   uniqueTexts,
 } from './seedCatalogApply.js';
 
@@ -136,19 +137,6 @@ WHERE p.id = ANY($1::varchar[])
 ORDER BY p.id, f.url
 `;
 
-function hasOption(args: CommandLineArgs, name: string): boolean {
-  return Object.prototype.hasOwnProperty.call(args, name);
-}
-
-function optionValue(args: CommandLineArgs, name: string): string | null {
-  const value = args[name];
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 function textList(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
@@ -162,13 +150,13 @@ type PlaybackRow = {
 };
 
 function columnTexts(rows: readonly Record<string, unknown>[], column: string): string[] {
-  return uniqueTexts(rows.map((row) => textOrNull(row[column])));
+  return uniqueTexts(rows.map((row) => toNonEmptyTrimmedString(row[column])));
 }
 
 function playbackRows(rows: readonly Record<string, unknown>[]): PlaybackRow[] {
   return rows.map((row) => ({
-    episodeId: textOrNull(row.episode_id),
-    mediaRefId: textOrNull(row.media_ref_id),
+    episodeId: toNonEmptyTrimmedString(row.episode_id),
+    mediaRefId: toNonEmptyTrimmedString(row.media_ref_id),
   }));
 }
 
@@ -244,8 +232,8 @@ async function readV4Sources(
     if (mediaRefIds.length > 0) {
       const mediaRefs = await queryV4(client, MEDIA_REF_EPISODE_SQL, [mediaRefIds]);
       for (const row of mediaRefs) {
-        const id = textOrNull(row.id);
-        const episodeId = textOrNull(row.episode_id);
+        const id = toNonEmptyTrimmedString(row.id);
+        const episodeId = toNonEmptyTrimmedString(row.episode_id);
         if (id !== null && episodeId !== null) {
           episodeIdByMediaRef.set(id, episodeId);
         }
@@ -264,8 +252,8 @@ async function readV4Sources(
     if (episodeIds.length > 0) {
       const episodes = await queryV4(client, EPISODE_SQL, [episodeIds]);
       for (const row of episodes) {
-        const id = textOrNull(row.id);
-        const podcastId = textOrNull(row.podcast_id);
+        const id = toNonEmptyTrimmedString(row.id);
+        const podcastId = toNonEmptyTrimmedString(row.podcast_id);
         if (id !== null && podcastId !== null) {
           podcastIdByEpisode.set(id, podcastId);
         }
@@ -304,17 +292,17 @@ async function readV4Sources(
     if (podcastIds.length > 0) {
       const rows = await queryV4(client, PODCAST_SQL, [podcastIds]);
       for (const row of rows) {
-        const id = textOrNull(row.id);
+        const id = toNonEmptyTrimmedString(row.id);
         if (id === null) {
           continue;
         }
         podcasts.push({
           id,
-          podcastIndexId: textOrNull(row.podcast_index_id),
-          podcastGuid: textOrNull(row.podcast_guid),
-          authorityUrl: textOrNull(row.authority_url),
+          podcastIndexId: toNonEmptyTrimmedString(row.podcast_index_id),
+          podcastGuid: toNonEmptyTrimmedString(row.podcast_guid),
+          authorityUrl: toNonEmptyTrimmedString(row.authority_url),
           isPublic: flag(row.is_public),
-          flagStatus: textOrNull(row.flag_status),
+          flagStatus: toNonEmptyTrimmedString(row.flag_status),
         });
       }
     }
@@ -356,7 +344,7 @@ export const v4SeedAccountCatalog = async (args: CommandLineArgs) => {
 
   catalogWaitHoursFromArgs(args);
 
-  const v4Id = optionValue(args, 'v4-id');
+  const v4Id = toNonEmptyTrimmedString(args['v4-id']);
   if (v4Id === null) {
     throw new Error('Missing --v4-id. Run with --help for the flags.');
   }

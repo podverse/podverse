@@ -5,7 +5,7 @@ import path from 'node:path';
 import bcrypt from 'bcrypt';
 import { Client } from 'pg';
 
-import { ONE_HOUR_MS } from '@podverse/helpers';
+import { isPlainObject, ONE_HOUR_MS } from '@podverse/helpers';
 import { ACCOUNT_PHASE_STATUS_CHUNK, getDataSourceReadWrite } from '@podverse/orm';
 
 import { billingImportLegacyMembershipExpiry } from '../../billing/importLegacyMembershipExpiry.js';
@@ -289,7 +289,7 @@ function pickedV4Ids(context: RehearsalRunContext): string[] {
 }
 
 function snapshotValue(row: unknown): string | null | undefined {
-  if (!isRecord(row) || !Object.prototype.hasOwnProperty.call(row, 'snapshot_at')) {
+  if (!isPlainObject(row) || !Object.prototype.hasOwnProperty.call(row, 'snapshot_at')) {
     return undefined;
   }
   const value = row.snapshot_at;
@@ -387,7 +387,7 @@ async function readAccountIds(v4Ids: readonly string[]): Promise<Map<string, num
 }
 
 function readAccountId(row: unknown): { idText: string; id: number } | null {
-  if (!isRecord(row)) {
+  if (!isPlainObject(row)) {
     return null;
   }
   const idText = row.id_text;
@@ -484,7 +484,7 @@ async function readReplayEligibleCount(): Promise<number> {
 }
 
 function replayCount(row: unknown): number | null {
-  if (!isRecord(row)) {
+  if (!isPlainObject(row)) {
     return null;
   }
   const count = row.n;
@@ -727,10 +727,6 @@ function chunkValues<T>(values: readonly T[], size: number): T[][] {
 
 function isUnknownArray(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isRehearsalStopped(error: unknown): error is Error {

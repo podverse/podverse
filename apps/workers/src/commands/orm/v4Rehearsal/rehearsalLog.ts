@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 import type { FeedParseFailureReason } from '@podverse/helpers';
-import { FEED_PARSE_FAILURE_REASONS } from '@podverse/helpers';
+import { FEED_PARSE_FAILURE_REASONS, isPlainObject } from '@podverse/helpers';
 import { redactForLog } from '@podverse/helpers-backend';
 
 export const REHEARSAL_PHASES = [
@@ -304,10 +304,6 @@ function assertCounts(done: number, failed: number, skipped: number, total: numb
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function readString(record: Record<string, unknown>, key: string): string | undefined {
   const value = record[key];
   if (typeof value === 'string') {
@@ -459,7 +455,7 @@ async function loadSummaryFile(filePath: string, runId: string): Promise<LoadedS
 }
 
 function parseSummary(value: unknown, runId: string): LoadedSummary | null {
-  if (!isRecord(value) || value.runId !== runId) {
+  if (!isPlainObject(value) || value.runId !== runId) {
     return null;
   }
   return {
@@ -472,12 +468,12 @@ function parseSummary(value: unknown, runId: string): LoadedSummary | null {
 
 function parsePhases(value: unknown): Map<RehearsalPhase, PhaseTotals> {
   const phases = new Map<RehearsalPhase, PhaseTotals>();
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return phases;
   }
   for (const phase of REHEARSAL_PHASES) {
     const raw = value[phase];
-    if (!isRecord(raw)) {
+    if (!isPlainObject(raw)) {
       continue;
     }
     const totals = parsePhaseTotals(raw);
@@ -513,7 +509,7 @@ function parsePhaseTotals(raw: Record<string, unknown>): PhaseTotals | null {
 
 function parseClasses(value: unknown): Map<string, ClassTotals> {
   const classes = new Map<string, ClassTotals>();
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return classes;
   }
   for (const name of Object.keys(value)) {
@@ -521,7 +517,7 @@ function parseClasses(value: unknown): Map<string, ClassTotals> {
       continue;
     }
     const raw = value[name];
-    if (!isRecord(raw) || !isNonNegativeInteger(raw.count)) {
+    if (!isPlainObject(raw) || !isNonNegativeInteger(raw.count)) {
       continue;
     }
     classes.set(name, { count: raw.count, exampleV4Ids: parseExampleIds(raw.exampleV4Ids) });
@@ -575,7 +571,7 @@ function catalogParseSummary(input: RehearsalCatalogParseSummary): RehearsalCata
 }
 
 function parseCatalog(value: unknown): RehearsalCatalogParseSummary | null {
-  if (!isRecord(value) || !isNonNegativeInteger(value.waitingAtDeadline)) {
+  if (!isPlainObject(value) || !isNonNegativeInteger(value.waitingAtDeadline)) {
     return null;
   }
   const failedByReason = parseFailedByReason(value.failedByReason);
@@ -609,7 +605,7 @@ function nonNegativeCountOrZero(value: unknown): number | null {
 function parseFailedByReason(
   value: unknown
 ): Partial<Record<FeedParseFailureReason, number>> | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
   const counts: Partial<Record<FeedParseFailureReason, number>> = {};
@@ -629,7 +625,7 @@ function parseFailedByReason(
 }
 
 function parseStop(value: unknown): StopRecord | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
   const phase = readString(value, 'phase');
@@ -653,7 +649,7 @@ function parseErrorLine(line: string): RehearsalErrorLine | null {
   } catch {
     return null;
   }
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
   const v4Id = readString(value, 'v4Id');
@@ -986,7 +982,7 @@ class RehearsalLogWriter implements RehearsalLog {
     }
     try {
       const parsed = parseJson(text);
-      if (isRecord(parsed)) {
+      if (isPlainObject(parsed)) {
         const startedAt = readString(parsed, 'startedAt');
         if (startedAt !== undefined && !Number.isNaN(Date.parse(startedAt))) {
           return startedAt;
@@ -1189,7 +1185,7 @@ class RehearsalLogWriter implements RehearsalLog {
     }
     try {
       const parsed = parseJson(text);
-      if (!isRecord(parsed) || !Array.isArray(parsed.dumps)) {
+      if (!isPlainObject(parsed) || !Array.isArray(parsed.dumps)) {
         return [];
       }
       const dumps: DumpEntry[] = [];
@@ -1207,7 +1203,7 @@ class RehearsalLogWriter implements RehearsalLog {
 }
 
 function parseDumpEntry(value: unknown): DumpEntry | null {
-  if (!isRecord(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
   const phase = readString(value, 'phase');

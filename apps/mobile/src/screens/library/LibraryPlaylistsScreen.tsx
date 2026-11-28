@@ -43,6 +43,7 @@ import {
 } from '../../prefs/playlistListPrefs';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
+import { BROWSE_RANGE_MENU_LABEL_KEYS } from '../browse/browseTypes';
 
 type LibraryPlaylistsScreenProps = NativeStackScreenProps<
   LibraryStackParamList,
@@ -56,13 +57,6 @@ const SORT_LABEL_KEYS: Record<QueryParamsSubscribedFullSort, string> = {
   oldest: 'filters.sort.oldest',
   recent: 'filters.sort.recent',
   top: 'filters.sort.top',
-};
-
-const RANGE_LABEL_KEYS: Record<QueryParamsStatsRange, string> = {
-  'all-time': 'filters.range.all_time',
-  day: 'filters.range.day',
-  month: 'filters.range.month',
-  week: 'filters.range.week',
 };
 
 const FIRST_PAGE = 1;
@@ -189,7 +183,7 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
   const rangeOptions = useMemo<readonly MenuSelectChipOption<QueryParamsStatsRange>[]>(
     () =>
       PLAYLIST_LIST_RANGE_OPTIONS.map((range) => ({
-        label: t(RANGE_LABEL_KEYS[range]),
+        label: t(BROWSE_RANGE_MENU_LABEL_KEYS[range]),
         testID: `library-playlists-range-${range}`,
         value: range,
       })),

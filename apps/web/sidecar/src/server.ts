@@ -1,6 +1,4 @@
-/* eslint-disable no-console */
 import http from 'node:http';
-import { URL } from 'node:url';
 
 import {
   BROWSE_LIST_SCREEN_CHIPS,
@@ -8,20 +6,16 @@ import {
   HOME_LIST_SCREEN_CHIPS,
   LIST_SCREEN_SORTS,
   LIST_SCREEN_VIEWS,
+  parseListScreenDefaults,
+  parsePlaylistsPageDefaults,
   PLAYLIST_TAG_NAME_MAX_LENGTH,
   PLAYLISTS_PAGE_PUBLIC_SORTS,
   PLAYLISTS_PAGE_RANGES,
   PLAYLISTS_PAGE_TYPES,
   QUERY_PARAMS_QUEUE_MEDIUMS,
-  parseListScreenDefaults,
-  parsePlaylistsPageDefaults,
 } from '@podverse/helpers';
-import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
+import type { ValidationResult } from '@podverse/helpers-config';
 import {
-  displayValidationResults,
-  displayValidationResultsSilent,
-  isAllowedCustomThemesUrl,
-  isPodverseStartupValidationSilent,
   validateCatalogDisabledFlag,
   validateCatalogPodcastIndexIdAllowlist,
   validateDefaultTheme,
@@ -36,10 +30,16 @@ import {
   validateSupportedThemesList,
   validateWebProtocol,
 } from '@podverse/helpers-config';
+import type { SidecarRuntimeConfig } from '@podverse/runtime-config-sidecar';
 import {
-  buildIntegrationsWebConfigFromEnv,
-  validateIntegrationsWebConfigFromEnv,
-} from '@podverse/integrations-web/config';
+  buildSidecarRuntimeConfig,
+  handleSidecarRequest,
+  listenSidecar,
+  runSidecarStartupValidation,
+  validateCloudflareWebAnalyticsRow,
+  validateOptionalCustomThemesUrl,
+  validateSidecarListenPort,
+} from '@podverse/runtime-config-sidecar';
 
 /** Keep in sync with `DEFAULT_PROXY_RESPONSE_CACHE_MAX_AGE_SECONDS` in apps/web/src/config/runtime-config-store.ts */
 const DEFAULT_PROXY_RESPONSE_CACHE_MAX_AGE_SECONDS = 86400;
@@ -128,40 +128,7 @@ const optionalKeys = [
 
 const allKeys = [...requiredKeys, ...optionalKeys];
 
-function validatePort(): ValidationResult {
-  const value = process.env.PORT;
-  const isSet =
-    value !== undefined && value !== null && typeof value === 'string' && value.trim() !== '';
-  if (!isSet) {
-    return {
-      name: 'PORT',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing',
-      category: 'Server',
-    };
-  }
-  const port = Number.parseInt(value, 10);
-  if (!Number.isFinite(port) || port <= 0) {
-    return {
-      name: 'PORT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid value: "${value}" - must be a positive integer`,
-      category: 'Server',
-    };
-  }
-  return {
-    name: 'PORT',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: `Set to ${value}`,
-    category: 'Server',
-  };
-}
+const HEALTH_MESSAGE = 'Web runtime-config sidecar is online';
 
 const LIST_SCREEN_ENV_FIELDS = {
   NEXT_PUBLIC_BROWSE_DEFAULT_CHIP: 'browseChip',
@@ -378,35 +345,7 @@ function validateOne(key: string, isRequired: boolean): ValidationResult {
     return validateSupportedThemesList(key, category);
   }
   if (key === 'NEXT_PUBLIC_CUSTOM_THEMES_URL') {
-    const value = process.env[key] ?? '';
-    if (value.trim() === '') {
-      return {
-        name: key,
-        isSet: false,
-        isValid: true,
-        isRequired: false,
-        message: 'Blank',
-        category,
-      };
-    }
-    if (!isAllowedCustomThemesUrl(value)) {
-      return {
-        name: key,
-        isSet: true,
-        isValid: false,
-        isRequired: false,
-        message: `Invalid value: "${value}" - must be https:// or local http://localhost/... URL`,
-        category,
-      };
-    }
-    return {
-      name: key,
-      isSet: true,
-      isValid: true,
-      isRequired: false,
-      message: `Set to ${value}`,
-      category,
-    };
+    return validateOptionalCustomThemesUrl(key, category);
   }
   if (key === 'NEXT_PUBLIC_DEFAULT_THEME') {
     return validateDefaultTheme(key, category);
@@ -564,54 +503,10 @@ function getCategory(key: string): string {
   return map[key] ?? 'Config';
 }
 
-function validateIntegrationsWebAnalytics(): ValidationResult {
-  const enabled = process.env.CLOUDFLARE_WEB_ANALYTICS_ENABLED === 'true';
-  const tokenRaw = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN;
-  const tokenSet =
-    tokenRaw !== undefined &&
-    tokenRaw !== null &&
-    typeof tokenRaw === 'string' &&
-    tokenRaw.trim() !== '';
-
-  try {
-    validateIntegrationsWebConfigFromEnv(process.env);
-    if (!enabled) {
-      return {
-        name: 'CLOUDFLARE_WEB_ANALYTICS_ENABLED',
-        isSet: false,
-        isValid: true,
-        isRequired: false,
-        message: 'Disabled (default)',
-        category: 'Integrations / Cloudflare Web Analytics',
-      };
-    }
-    return {
-      name: 'CLOUDFLARE_WEB_ANALYTICS_TOKEN',
-      isSet: tokenSet,
-      isValid: true,
-      isRequired: false,
-      message: 'Set',
-      category: 'Integrations / Cloudflare Web Analytics',
-    };
-  } catch (error) {
-    return {
-      name: 'CLOUDFLARE_WEB_ANALYTICS_TOKEN',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'CLOUDFLARE_WEB_ANALYTICS_TOKEN is required when CLOUDFLARE_WEB_ANALYTICS_ENABLED=true',
-      category: 'Integrations / Cloudflare Web Analytics',
-    };
-  }
-}
-
 function buildValidationResults(): ValidationResult[] {
   const results: ValidationResult[] = [];
-  results.push(validatePort());
-  results.push(validateIntegrationsWebAnalytics());
+  results.push(validateSidecarListenPort());
+  results.push(validateCloudflareWebAnalyticsRow());
   for (const key of requiredKeys) {
     results.push(validateOne(key, true));
   }
@@ -656,46 +551,10 @@ function buildValidationResults(): ValidationResult[] {
   return results;
 }
 
-function buildSummary(results: ValidationResult[]): ValidationSummary {
-  const total = results.length;
-  const passed = results.filter((r) => r.isValid && r.isSet).length;
-  const failed = results.filter((r) => !r.isValid).length;
-  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
-  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
-  const defaultsUsed = results.filter(
-    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
-  ).length;
-  return {
-    total,
-    passed,
-    failed,
-    requiredMissing,
-    skipped,
-    defaultsUsed,
-    results,
-  };
-}
-
 const normalizeEnvValue = (value: string | undefined): string | undefined =>
   value === '' ? undefined : value;
 
-function buildRuntimeConfig(): {
-  env: Record<string, string | undefined>;
-  integrations: ReturnType<typeof buildIntegrationsWebConfigFromEnv>;
-} {
-  const env: Record<string, string | undefined> = {};
-  for (const key of allKeys) {
-    env[key] = normalizeEnvValue(process.env[key]);
-  }
-  return {
-    env,
-    integrations: buildIntegrationsWebConfigFromEnv(process.env),
-  };
-}
-
-function findMissingRequiredKeys(runtimeConfig: {
-  env: Record<string, string | undefined>;
-}): string[] {
+function findMissingRequiredKeys(runtimeConfig: SidecarRuntimeConfig): string[] {
   const missing: string[] = requiredKeys.filter((key) => runtimeConfig.env[key] === undefined);
   const imageProxyEnabled = runtimeConfig.env.NEXT_PUBLIC_IMAGE_PROXY_ENABLED === 'true';
   const ua = runtimeConfig.env.NEXT_PUBLIC_PROXY_USER_AGENT;
@@ -705,80 +564,14 @@ function findMissingRequiredKeys(runtimeConfig: {
   return missing;
 }
 
-function getPort(): number {
-  const portValue = process.env.PORT;
-  if (!portValue) {
-    throw new Error('Missing PORT for runtime config sidecar.');
-  }
-  const port = Number.parseInt(portValue, 10);
-  if (!Number.isFinite(port) || port <= 0) {
-    throw new Error('Invalid PORT for runtime config sidecar.');
-  }
-  return port;
-}
+runSidecarStartupValidation(buildValidationResults());
 
-function sendJson(res: http.ServerResponse, status: number, payload: unknown): void {
-  res.writeHead(status, {
-    'Content-Type': 'application/json',
-    'Cache-Control': 'no-store',
+const server = http.createServer((req, res) => {
+  handleSidecarRequest(req, res, {
+    healthMessage: HEALTH_MESSAGE,
+    loadConfig: () => buildSidecarRuntimeConfig(allKeys),
+    missingRequiredKeys: findMissingRequiredKeys,
   });
-  res.end(JSON.stringify(payload));
-}
-
-const startupValidationSilent = isPodverseStartupValidationSilent();
-if (!startupValidationSilent) {
-  console.log('Running startup validation...');
-}
-const results = buildValidationResults();
-const summary = buildSummary(results);
-if (startupValidationSilent) {
-  displayValidationResultsSilent(summary);
-} else {
-  displayValidationResults(summary);
-}
-if (summary.requiredMissing > 0) {
-  console.error(
-    `FATAL: ${summary.requiredMissing} required environment variable(s) are missing or invalid. Please check the validation output above for details.`
-  );
-  process.exit(1);
-}
-if (!startupValidationSilent) {
-  console.log('Startup validation completed successfully');
-}
-
-const server = http.createServer((req: http.IncomingMessage, res: http.ServerResponse) => {
-  const requestUrl = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
-  if (req.method !== 'GET') {
-    res.writeHead(405, { 'Cache-Control': 'no-store' });
-    res.end('Method Not Allowed');
-    return;
-  }
-
-  if (requestUrl.pathname === '/' || requestUrl.pathname === '') {
-    sendJson(res, 200, { status: 'ok', message: 'Web runtime-config sidecar is online' });
-    return;
-  }
-
-  if (requestUrl.pathname !== '/runtime-config') {
-    res.writeHead(404, { 'Cache-Control': 'no-store' });
-    res.end('Not Found');
-    return;
-  }
-
-  const runtimeConfig = buildRuntimeConfig();
-  const missingKeys = findMissingRequiredKeys(runtimeConfig);
-  if (missingKeys.length > 0) {
-    sendJson(res, 500, {
-      error: 'Missing required runtime config values.',
-      missingKeys,
-    });
-    return;
-  }
-
-  sendJson(res, 200, runtimeConfig);
 });
 
-const port = getPort();
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Runtime config sidecar listening on ${port}.`);
-});
+listenSidecar(server);

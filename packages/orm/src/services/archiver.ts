@@ -9,6 +9,7 @@ import type { ItemFlagStatus } from '@orm/entities/item/itemFlagStatus.js';
 import { ItemFlagStatusStatusEnum } from '@orm/entities/item/itemFlagStatus.js';
 import { PlaylistResource } from '@orm/entities/playlist/playlistResource.js';
 import { loggerService } from '@orm/factories/loggerService.js';
+import { readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 import type { FindOptionsRelations } from 'typeorm';
 
 import { recordTakenDownContentLog } from './accountContentLog.js';
@@ -376,7 +377,7 @@ export class ArchiverService {
         [ItemFlagStatusStatusEnum.Active, ItemFlagStatusStatusEnum.PendingArchive],
       ]
     );
-    return statementRowCount(result);
+    return readTypeOrmStatementRowCount(result);
   }
 
   private async deleteActiveOrPendingItemsWithoutClipOrPlaylist(
@@ -592,26 +593,6 @@ function integerColumn(result: unknown, key: string): number[] {
   }
 
   return values;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-
-  return 0;
 }
 
 function finiteInteger(value: unknown): number | null {

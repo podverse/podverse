@@ -3,6 +3,7 @@ import type {
   DTOIndexProviderFeedTarget,
   DTORemoteItemStub,
 } from '@podverse/helpers/dto';
+import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
 import type { AddByRSSBundleRemoteRef, AddByRSSRemoteItemList } from '@podverse/parser-mapping';
 import { getAddByRSSRemoteItemRefs } from '@podverse/parser-mapping';
 
@@ -25,19 +26,11 @@ export type AddByRssRemoteEntry =
   | (AddByRssRemoteEntryBase & { kind: 'item_stub'; stub: DTORemoteItemStub })
   | (AddByRssRemoteEntryBase & { kind: 'reference'; ref: AddByRSSBundleRemoteRef });
 
-const trimmedOrNull = (value: string | null | undefined): string | null => {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-};
-
 const withFallback = (preferred: string | null, fallback: string | null): string | null =>
-  trimmedOrNull(preferred) ?? trimmedOrNull(fallback);
+  toNonEmptyTrimmedString(preferred) ?? toNonEmptyTrimmedString(fallback);
 
 const itemSubtitle = (subtitle: string | null, title: string | null): string | null => {
-  const trimmed = trimmedOrNull(subtitle);
+  const trimmed = toNonEmptyTrimmedString(subtitle);
   if (trimmed === null || trimmed === title) {
     return null;
   }
@@ -59,7 +52,7 @@ const rowBase = (
   subtitleSource: string | null,
   imageUrl: string | null
 ): AddByRssRemoteEntryBase => ({
-  imageUrl: trimmedOrNull(imageUrl),
+  imageUrl: toNonEmptyTrimmedString(imageUrl),
   key: remoteRefKey(ref),
   subtitle: ref.itemGuid === null ? null : itemSubtitle(subtitleSource, title),
   title,
@@ -69,8 +62,8 @@ const deviceEntry = (
   ref: AddByRSSBundleRemoteRef,
   record: MobileAddByRSSFeedRecord
 ): AddByRssRemoteEntry => {
-  const refTitle = trimmedOrNull(ref.title);
-  const recordTitle = trimmedOrNull(record.title);
+  const refTitle = toNonEmptyTrimmedString(ref.title);
+  const recordTitle = toNonEmptyTrimmedString(record.title);
   const title =
     ref.itemGuid === null
       ? withFallback(recordTitle, refTitle)
@@ -84,7 +77,7 @@ const deviceEntry = (
 };
 
 const referenceEntry = (ref: AddByRSSBundleRemoteRef): AddByRssRemoteEntry => ({
-  ...rowBase(ref, trimmedOrNull(ref.title), null, null),
+  ...rowBase(ref, toNonEmptyTrimmedString(ref.title), null, null),
   kind: 'reference',
   ref,
 });
@@ -93,10 +86,10 @@ const entryFromLookup = (
   ref: AddByRSSBundleRemoteRef,
   result: Exclude<DTOAddByRSSRemoteItemLookupResult, { kind: 'none' }>
 ): AddByRssRemoteEntry => {
-  const refTitle = trimmedOrNull(ref.title);
+  const refTitle = toNonEmptyTrimmedString(ref.title);
   switch (result.kind) {
     case 'channel': {
-      const channelTitle = trimmedOrNull(result.channel.title);
+      const channelTitle = toNonEmptyTrimmedString(result.channel.title);
       const title =
         ref.itemGuid === null
           ? withFallback(channelTitle, refTitle)
@@ -109,11 +102,11 @@ const entryFromLookup = (
       };
     }
     case 'item': {
-      const channelTitle = trimmedOrNull(result.item.channel.title);
+      const channelTitle = toNonEmptyTrimmedString(result.item.channel.title);
       return {
         ...rowBase(
           ref,
-          withFallback(trimmedOrNull(result.item.title), refTitle),
+          withFallback(toNonEmptyTrimmedString(result.item.title), refTitle),
           channelTitle,
           null
         ),
@@ -123,7 +116,7 @@ const entryFromLookup = (
       };
     }
     case 'provider_feed': {
-      const targetTitle = trimmedOrNull(result.provider_feed.title);
+      const targetTitle = toNonEmptyTrimmedString(result.provider_feed.title);
       const title =
         ref.itemGuid === null
           ? withFallback(targetTitle, refTitle)
@@ -135,14 +128,14 @@ const entryFromLookup = (
       };
     }
     case 'item_stub': {
-      const channelTitle = trimmedOrNull(result.item_stub.channel_stub.title);
+      const channelTitle = toNonEmptyTrimmedString(result.item_stub.channel_stub.title);
       const imageUrl =
-        trimmedOrNull(result.item_stub.image_url) ??
-        trimmedOrNull(result.item_stub.channel_stub.image_url);
+        toNonEmptyTrimmedString(result.item_stub.image_url) ??
+        toNonEmptyTrimmedString(result.item_stub.channel_stub.image_url);
       return {
         ...rowBase(
           ref,
-          withFallback(trimmedOrNull(result.item_stub.title), refTitle),
+          withFallback(toNonEmptyTrimmedString(result.item_stub.title), refTitle),
           channelTitle,
           imageUrl
         ),
@@ -228,14 +221,14 @@ export const artworkAddByRssFeedUrlForEntry = (entry: AddByRssRemoteEntry): stri
 export const remoteFeedDetailParamsForRef = (
   ref: AddByRSSBundleRemoteRef
 ): { feedUrl: string; title?: string } | null => {
-  const feedUrl = trimmedOrNull(ref.feedUrl);
+  const feedUrl = toNonEmptyTrimmedString(ref.feedUrl);
   if (feedUrl === null) {
     return null;
   }
   if (ref.itemGuid !== null) {
     return { feedUrl };
   }
-  const title = trimmedOrNull(ref.title);
+  const title = toNonEmptyTrimmedString(ref.title);
   if (title === null) {
     return { feedUrl };
   }
@@ -248,7 +241,7 @@ export const remoteEntryDisplayTitle = (entry: AddByRssRemoteEntry, untitled: st
     return entry.title;
   }
   if (entry.kind === 'reference') {
-    const feedUrl = trimmedOrNull(entry.ref.feedUrl);
+    const feedUrl = toNonEmptyTrimmedString(entry.ref.feedUrl);
     if (feedUrl !== null) {
       return feedUrl;
     }

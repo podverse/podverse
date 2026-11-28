@@ -216,6 +216,7 @@ export * from './lib/feedSpamThresholds.js';
 export * from './lib/duplicateFeedMatch.js';
 export * from './lib/postgresUniqueViolation.js';
 export { hashPassword } from './lib/password.js';
+export { readTypeOrmQueryRows, readTypeOrmStatementRowCount } from './lib/queryResultRows.js';
 
 export * from './services/category.js';
 export * from './services/billingCheckoutChannel.js';

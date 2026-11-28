@@ -1,5 +1,6 @@
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
 import { loggerService } from '@orm/factories/loggerService.js';
+import { readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 
 import type {
   AccountContentLogFollowOutcome,
@@ -174,7 +175,7 @@ async function trimAccountContentLogs(
        )`,
     [accountIds, ACCOUNT_CONTENT_LOG_MAX_ROWS]
   );
-  return statementRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }
 
 const LIST_SQL = `SELECT id,
@@ -213,7 +214,7 @@ export async function deleteAccountContentLogsUpdatedBefore(cutoff: Date): Promi
     `DELETE FROM account_content_log WHERE updated_at < $1`,
     [cutoff]
   );
-  return statementRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }
 
 /**
@@ -346,22 +347,6 @@ async function accountIds(
     }
   }
   return ids;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
 }
 
 function finiteInteger(value: unknown): number | null {

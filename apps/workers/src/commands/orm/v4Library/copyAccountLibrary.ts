@@ -1,7 +1,9 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
 
+import { isPlainObject, toNonEmptyTrimmedString } from '@podverse/helpers';
 import {
   Account,
   getDataSourceReadWrite,
@@ -230,40 +232,15 @@ ORDER BY p.id, f.url
 
 const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function hasOption(args: CommandLineArgs, name: string): boolean {
-  return Object.prototype.hasOwnProperty.call(args, name);
-}
-
-export function optionValue(args: CommandLineArgs, name: string): string | null {
-  const value = args[name];
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function rowsOf(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  return value.filter(isRecord);
-}
-
-function textOrNull(value: unknown): string | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
+  return value.filter(isPlainObject);
 }
 
 function clipText(value: unknown, max: number): string | null {
-  const text = textOrNull(value);
+  const text = toNonEmptyTrimmedString(value);
   if (text === null) {
     return null;
   }
@@ -340,7 +317,7 @@ function keysOf<T>(
 ): T[] {
   const keys: T[] = [];
   for (const row of rows) {
-    const id = textOrNull(row.id);
+    const id = toNonEmptyTrimmedString(row.id);
     if (id !== null) {
       keys.push(toKey(row, id));
     }
@@ -351,7 +328,7 @@ function keysOf<T>(
 function mediaRefKey(row: Record<string, unknown>, id: string): V4MediaRefKey {
   return {
     id,
-    episodeId: textOrNull(row.episode_id),
+    episodeId: toNonEmptyTrimmedString(row.episode_id),
     official: flag(row.official),
     owned: flag(row.owned),
     title: clipText(row.title, 255),
@@ -364,10 +341,10 @@ function mediaRefKey(row: Record<string, unknown>, id: string): V4MediaRefKey {
 function episodeKey(row: Record<string, unknown>, id: string): V4EpisodeKey {
   return {
     id,
-    podcastId: textOrNull(row.podcast_id),
-    guid: textOrNull(row.guid),
-    mediaUrl: textOrNull(row.media_url),
-    title: textOrNull(row.title),
+    podcastId: toNonEmptyTrimmedString(row.podcast_id),
+    guid: toNonEmptyTrimmedString(row.guid),
+    mediaUrl: toNonEmptyTrimmedString(row.media_url),
+    title: toNonEmptyTrimmedString(row.title),
     pubDate: pubDateIso(row.pub_date),
     isPublic: flag(row.is_public),
   };
@@ -376,11 +353,11 @@ function episodeKey(row: Record<string, unknown>, id: string): V4EpisodeKey {
 function podcastKey(row: Record<string, unknown>, id: string): V4PodcastKey {
   return {
     id,
-    podcastIndexId: textOrNull(row.podcast_index_id),
-    podcastGuid: textOrNull(row.podcast_guid),
-    authorityUrl: textOrNull(row.authority_url),
+    podcastIndexId: toNonEmptyTrimmedString(row.podcast_index_id),
+    podcastGuid: toNonEmptyTrimmedString(row.podcast_guid),
+    authorityUrl: toNonEmptyTrimmedString(row.authority_url),
     isPublic: flag(row.is_public),
-    flagStatus: textOrNull(row.flag_status),
+    flagStatus: toNonEmptyTrimmedString(row.flag_status),
     title: clipText(row.title, 255),
   };
 }
@@ -405,11 +382,13 @@ export async function readV4References(
         : await queryV4(client, MEDIA_REF_BY_ID_SQL, [[...ownerIds], mediaRefIds]);
     const episodeIds = uniqueTexts([
       ...ids.episodeIds,
-      ...mediaRefRows.map((row) => textOrNull(row.episode_id)),
+      ...mediaRefRows.map((row) => toNonEmptyTrimmedString(row.episode_id)),
     ]);
     const episodeRows =
       episodeIds.length === 0 ? [] : await queryV4(client, EPISODE_SQL, [episodeIds]);
-    const podcastIds = uniqueTexts(episodeRows.map((row) => textOrNull(row.podcast_id)));
+    const podcastIds = uniqueTexts(
+      episodeRows.map((row) => toNonEmptyTrimmedString(row.podcast_id))
+    );
     const podcastRows =
       podcastIds.length === 0 ? [] : await queryV4(client, PODCAST_SQL, [podcastIds]);
     const mediaRefs = keysOf(mediaRefRows, mediaRefKey);
@@ -437,7 +416,7 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
     }
     const playlists = await queryV4(client, PLAYLIST_SQL, [v4Id]);
     const playlistIds = playlists
-      .map((row) => textOrNull(row.id))
+      .map((row) => toNonEmptyTrimmedString(row.id))
       .filter((id): id is string => id !== null);
     const playlistEpisodes =
       playlistIds.length === 0 ? [] : await queryV4(client, PLAYLIST_EPISODE_SQL, [playlistIds]);
@@ -448,20 +427,20 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
     const nowPlaying = await queryV4(client, NOW_PLAYING_SQL, [v4Id]);
     const playback = [...queue, ...history, ...nowPlaying];
     const referencedMediaRefIds = [
-      ...playlistMediaRefs.map((row) => textOrNull(row.media_ref_id)),
-      ...playback.map((row) => textOrNull(row.media_ref_id)),
+      ...playlistMediaRefs.map((row) => toNonEmptyTrimmedString(row.media_ref_id)),
+      ...playback.map((row) => toNonEmptyTrimmedString(row.media_ref_id)),
     ].filter((id): id is string => id !== null);
     const mediaRefRows = await queryV4(client, MEDIA_REF_SQL, [v4Id, referencedMediaRefIds]);
     const episodeIds = [
-      ...playlistEpisodes.map((row) => textOrNull(row.episode_id)),
-      ...playback.map((row) => textOrNull(row.episode_id)),
-      ...mediaRefRows.map((row) => textOrNull(row.episode_id)),
+      ...playlistEpisodes.map((row) => toNonEmptyTrimmedString(row.episode_id)),
+      ...playback.map((row) => toNonEmptyTrimmedString(row.episode_id)),
+      ...mediaRefRows.map((row) => toNonEmptyTrimmedString(row.episode_id)),
     ].filter((id): id is string => id !== null);
     const episodeRows =
       episodeIds.length === 0 ? [] : await queryV4(client, EPISODE_SQL, [episodeIds]);
     const podcastIds = [
       ...textList(user.podcast_ids),
-      ...episodeRows.map((row) => textOrNull(row.podcast_id)),
+      ...episodeRows.map((row) => toNonEmptyTrimmedString(row.podcast_id)),
     ].filter((id): id is string => id !== null && id.trim() !== '');
     const podcastRows =
       podcastIds.length === 0 ? [] : await queryV4(client, PODCAST_SQL, [podcastIds]);
@@ -469,8 +448,8 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
     const episodesByPlaylist = new Map<string, string[]>();
     const mediaRefsByPlaylist = new Map<string, string[]>();
     for (const row of playlistEpisodes) {
-      const playlistId = textOrNull(row.playlist_id);
-      const episodeId = textOrNull(row.episode_id);
+      const playlistId = toNonEmptyTrimmedString(row.playlist_id);
+      const episodeId = toNonEmptyTrimmedString(row.episode_id);
       if (playlistId === null || episodeId === null) {
         continue;
       }
@@ -479,8 +458,8 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
       episodesByPlaylist.set(playlistId, list);
     }
     for (const row of playlistMediaRefs) {
-      const playlistId = textOrNull(row.playlist_id);
-      const mediaRefId = textOrNull(row.media_ref_id);
+      const playlistId = toNonEmptyTrimmedString(row.playlist_id);
+      const mediaRefId = toNonEmptyTrimmedString(row.media_ref_id);
       if (playlistId === null || mediaRefId === null) {
         continue;
       }
@@ -491,7 +470,7 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
 
     const playlistKeys: V4PlaylistKey[] = [];
     for (const row of playlists) {
-      const id = textOrNull(row.id);
+      const id = toNonEmptyTrimmedString(row.id);
       if (id === null) {
         continue;
       }
@@ -504,7 +483,7 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
         description: clipText(row.description, 2500),
         isPublic: flag(row.is_public),
         isDefault: flag(row.is_default),
-        medium: textOrNull(row.medium),
+        medium: toNonEmptyTrimmedString(row.medium),
       });
     }
 
@@ -514,8 +493,8 @@ async function readV4Snapshot(connectionString: string, v4Id: string): Promise<V
     const podcasts = keysOf(podcastRows, podcastKey);
 
     const playbackKey = (row: Record<string, unknown>): V4PlaybackKey => ({
-      episodeId: textOrNull(row.episode_id),
-      mediaRefId: textOrNull(row.media_ref_id),
+      episodeId: toNonEmptyTrimmedString(row.episode_id),
+      mediaRefId: toNonEmptyTrimmedString(row.media_ref_id),
       playbackPosition: integerOrNull(row.playback_position),
       mediaFileDuration: integerOrNull(row.media_file_duration),
       completed: flag(row.completed),
@@ -568,7 +547,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
   const podcastIds = uniqueTexts(snapshot.podcasts.map((podcast) => podcast.id));
   const feedUrls = uniqueTexts([
     ...snapshot.podcasts.map((podcast) => podcast.authorityUrl),
-    ...snapshot.addByRssUrls.map((url) => textOrNull(url)),
+    ...snapshot.addByRssUrls.map((url) => toNonEmptyTrimmedString(url)),
   ]);
   const podcastGuids = uniqueTexts(
     snapshot.podcasts
@@ -588,7 +567,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       podcastIds,
     ]);
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (idText !== null) {
         channelIdTexts.add(idText);
       }
@@ -604,7 +583,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
     );
     for (const row of rows) {
       const podcastIndexId = integerOrNull(row.podcast_index_id);
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (podcastIndexId !== null && idText !== null) {
         channelByPodcastIndexId.set(podcastIndexId, idText);
       }
@@ -621,7 +600,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
     );
     for (const row of merges) {
       const podcastIndexId = integerOrNull(row.from_podcast_index_id);
-      const idText = textOrNull(row.to_id_text);
+      const idText = toNonEmptyTrimmedString(row.to_id_text);
       if (podcastIndexId !== null && idText !== null) {
         absorbSurvivorByPodcastIndexId.set(podcastIndexId, idText);
       }
@@ -636,8 +615,8 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       [feedUrls]
     );
     for (const row of rows) {
-      const url = textOrNull(row.url);
-      const idText = textOrNull(row.id_text);
+      const url = toNonEmptyTrimmedString(row.url);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (url !== null) {
         feedUrlSet.add(url);
         if (idText !== null) {
@@ -654,8 +633,8 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       [podcastGuids]
     );
     for (const row of rows) {
-      const podcastGuid = textOrNull(row.podcast_guid);
-      const idText = textOrNull(row.id_text);
+      const podcastGuid = toNonEmptyTrimmedString(row.podcast_guid);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (podcastGuid !== null && idText !== null) {
         channelByPodcastGuid.set(podcastGuid, idText);
       }
@@ -716,17 +695,21 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       [episodeIds, channelIds, guids, mediaUrls, titles]
     );
     for (const row of rows) {
-      const channelIdText = textOrNull(row.channel_id_text);
-      const itemIdText = textOrNull(row.item_id_text);
+      const channelIdText = toNonEmptyTrimmedString(row.channel_id_text);
+      const itemIdText = toNonEmptyTrimmedString(row.item_id_text);
       if (itemIdText !== null) {
         itemIdTexts.add(itemIdText);
       }
       if (channelIdText === null) {
         continue;
       }
-      addToChannelSet(itemGuidsByChannel, channelIdText, textOrNull(row.guid));
-      addToChannelSet(itemEnclosuresByChannel, channelIdText, textOrNull(row.guid_enclosure_url));
-      const title = textOrNull(row.title);
+      addToChannelSet(itemGuidsByChannel, channelIdText, toNonEmptyTrimmedString(row.guid));
+      addToChannelSet(
+        itemEnclosuresByChannel,
+        channelIdText,
+        toNonEmptyTrimmedString(row.guid_enclosure_url)
+      );
+      const title = toNonEmptyTrimmedString(row.title);
       const pubDate = pubDateIso(row.pub_date);
       if (title !== null && pubDate !== null) {
         const pubSecond = String(Math.floor(Date.parse(pubDate) / 1000));
@@ -745,7 +728,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       clipIds,
     ]);
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (idText !== null) {
         clipIdTexts.add(idText);
       }
@@ -753,20 +736,24 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
   }
 
   const playlistIdTexts = new Set<string>();
-  const followPlaylistIds = uniqueTexts(snapshot.playlistFollowIds.map((id) => textOrNull(id)));
+  const followPlaylistIds = uniqueTexts(
+    snapshot.playlistFollowIds.map((id) => toNonEmptyTrimmedString(id))
+  );
   if (followPlaylistIds.length > 0) {
     const rows = await queryV5('SELECT id_text FROM playlist WHERE id_text = ANY($1::varchar[])', [
       followPlaylistIds,
     ]);
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (idText !== null) {
         playlistIdTexts.add(idText);
       }
     }
   }
 
-  const followUserIds = uniqueTexts(snapshot.userFollowIds.map((id) => textOrNull(id)));
+  const followUserIds = uniqueTexts(
+    snapshot.userFollowIds.map((id) => toNonEmptyTrimmedString(id))
+  );
   const accountIdTexts = new Set(
     (
       await loadAccountsForLegacyUsers(
@@ -793,7 +780,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
       [channelIds]
     );
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (idText !== null) {
         attemptedChannelIdTexts.add(idText);
       }
@@ -805,7 +792,7 @@ export async function readLocalCatalog(snapshot: V4LibrarySnapshot): Promise<Loc
     );
     const channelByFeedId = new Map<number, string>();
     for (const row of feedRows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       const feedId = integerOrNull(row.feed_id);
       if (idText !== null && feedId !== null) {
         channelByFeedId.set(feedId, idText);
@@ -915,7 +902,7 @@ export const v4CopyAccountLibrary = async (
     return { action: 'help' };
   }
 
-  const v4Id = optionValue(args, 'v4-id');
+  const v4Id = toNonEmptyTrimmedString(args['v4-id']);
   if (v4Id === null) {
     throw new Error('Missing --v4-id. Run with --help for the flags.');
   }

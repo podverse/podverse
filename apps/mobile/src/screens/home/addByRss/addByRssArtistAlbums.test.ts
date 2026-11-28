@@ -146,6 +146,36 @@ describe('buildAddByRssArtistAlbums', () => {
     expect(describeAlbums(result.albums)).toEqual(['rss:https://cdn.example.com/moved.xml']);
   });
 
+  it('finds a stored album when its guid differs only by case and surrounding spaces', () => {
+    const album = storedFeed({
+      feedUrl: 'https://cdn.example.com/moved.xml',
+      podcastGuid: '  AbC-Def  ',
+      title: 'Moved',
+    });
+    const result = buildAddByRssArtistAlbums({
+      artist,
+      feeds: [artist, album],
+      listings: [listing({ feedGuid: 'abc-def', feedUrl: 'https://example.com/old.xml' })],
+    });
+
+    expect(describeAlbums(result.albums)).toEqual(['rss:https://cdn.example.com/moved.xml']);
+  });
+
+  it('misses a stored album when the listing guid keeps surrounding spaces', () => {
+    const album = storedFeed({
+      feedUrl: 'https://cdn.example.com/moved.xml',
+      podcastGuid: '  AbC-Def  ',
+      title: 'Moved',
+    });
+    const result = buildAddByRssArtistAlbums({
+      artist,
+      feeds: [artist, album],
+      listings: [listing({ feedGuid: ' abc-def ', feedUrl: 'https://example.com/old.xml' })],
+    });
+
+    expect(describeAlbums(result.albums)).toEqual([]);
+  });
+
   it('appends stored albums that name the artist but are not listed, by title, never the artist', () => {
     const listed = storedFeed({ feedUrl: 'https://example.com/listed.xml', title: 'Listed' });
     const zebra = storedFeed({

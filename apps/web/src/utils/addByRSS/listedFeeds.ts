@@ -22,12 +22,6 @@ import type {
 /** How long an artist's stored list is used before its artist is parsed again to refresh it. */
 export const ADD_BY_RSS_PUBLISHER_LINKS_REFRESH_MS = 24 * 60 * 60 * 1000;
 
-/** Trimmed, lowercased guid; null when empty. Feed guids compare case-insensitively. */
-export const normalizeAddByRSSGuid = (value: string | null | undefined): string | null => {
-  const normalized = value?.trim().toLowerCase() ?? '';
-  return normalized === '' ? null : normalized;
-};
-
 /** Canonical form for comparing feed URLs across stores and server rows. */
 export const toAddByRSSComparableFeedUrl = (feedUrl: string): string =>
   canonicalAddByRSSFeedUrl(feedUrl) ?? feedUrl.trim();

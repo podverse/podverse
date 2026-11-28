@@ -1,7 +1,9 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
 
+import { toNonEmptyTrimmedString } from '@podverse/helpers';
 import type { ApplyFeedModerationChangesParams, Feed } from '@podverse/orm';
 import {
   FeedConditionSourceEnum,
@@ -20,7 +22,7 @@ import type {
   V4FlaggedFeedFlag,
 } from './importFlaggedFeedsLib.js';
 import { canonicalFlaggedFeedUrl, decideFlaggedFeedImport } from './importFlaggedFeedsLib.js';
-import { queryV4, textOrNull } from './seedCatalogApply.js';
+import { queryV4 } from './seedCatalogApply.js';
 
 export const V4_IMPORT_FLAGGED_FEEDS_HELP = `v4ImportFlaggedFeeds
 
@@ -58,10 +60,6 @@ LIMIT $2
 
 type FlaggedFeedImportCounts = Record<FlaggedFeedDecision, number>;
 
-function hasOption(args: CommandLineArgs, name: string): boolean {
-  return Object.prototype.hasOwnProperty.call(args, name);
-}
-
 function emptyCounts(): FlaggedFeedImportCounts {
   return {
     apply_spam: 0,
@@ -74,7 +72,7 @@ function emptyCounts(): FlaggedFeedImportCounts {
 }
 
 function flagOf(value: unknown): V4FlaggedFeedFlag {
-  const flag = textOrNull(value);
+  const flag = toNonEmptyTrimmedString(value);
   if (flag === 'spam' || flag === 'takedown') {
     return flag;
   }
@@ -182,9 +180,9 @@ async function importRow(
   counts: FlaggedFeedImportCounts
 ): Promise<void> {
   const flag = flagOf(row.flag_status);
-  const podcastIndexRaw = textOrNull(row.podcast_index_id);
+  const podcastIndexRaw = toNonEmptyTrimmedString(row.podcast_index_id);
   const parsedId = parsePodcastIndexId(podcastIndexRaw);
-  const authorityUrl = canonicalFlaggedFeedUrl(textOrNull(row.authority_url));
+  const authorityUrl = canonicalFlaggedFeedUrl(toNonEmptyTrimmedString(row.authority_url));
   const byId = parsedId === null ? null : await feedService.getByPodcastIndexId(parsedId);
   const byUrl = authorityUrl === null ? null : await feedService.getByUrl({ url: authorityUrl });
   const decision = decideFlaggedFeedImport({
@@ -222,7 +220,7 @@ async function importPages(client: Client, dryRun: boolean): Promise<FlaggedFeed
     if (rows.length < PAGE_SIZE) {
       break;
     }
-    const lastId = textOrNull(rows[rows.length - 1]?.id);
+    const lastId = toNonEmptyTrimmedString(rows[rows.length - 1]?.id);
     if (lastId === null || lastId === afterId) {
       throw new Error('Could not read the v4 catalog.');
     }

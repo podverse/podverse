@@ -1,3 +1,5 @@
+import { toNonEmptyTrimmedString } from '../guards.js';
+
 type ChapterImageSource = {
   id_text?: string;
   img?: string | null;
@@ -6,11 +8,7 @@ type ChapterImageSource = {
 export type ChapterRowArtwork = { show: false } | { show: true; uri: string | null };
 
 export const resolveChapterImageUrl = (img: string | null | undefined): string | null => {
-  if (typeof img !== 'string') {
-    return null;
-  }
-  const trimmed = img.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  return toNonEmptyTrimmedString(img);
 };
 
 export const chapterSectionHasImages = (chapters: readonly ChapterImageSource[]): boolean =>

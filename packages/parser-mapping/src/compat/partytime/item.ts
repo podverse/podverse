@@ -8,11 +8,14 @@ import {
 } from '@podverse/helpers';
 import { isValidHttpUrl } from '@podverse/helpers-validation';
 
-import type {
-  Episode as PartytimeEpisode,
-  Phase4PodcastImage,
-  Phase4PodcastLiveItem,
-} from '../../types/partytime.js';
+import type { Episode as PartytimeEpisode, Phase4PodcastLiveItem } from '../../types/partytime.js';
+import {
+  compatLicenseDto,
+  compatLocationDto,
+  compatPersonDtos,
+  compatPodcastImageWidthDtos,
+  compatTxtDtos,
+} from './sharedTagMappers.js';
 import { compatItemValue, expandPhase4Values, sortValueBlocksByMethod } from './value.js';
 
 type CompatItemDtoOptions = {
@@ -169,20 +172,7 @@ export const compatItemImageDtos = (parsedItem: Episode) => {
     });
   }
 
-  function hasWidth(image: Phase4PodcastImage['parsed']): image is { url: string; width: number } {
-    return (image as { width: number }).width !== undefined;
-  }
-
-  if (Array.isArray(parsedItem.podcastImages)) {
-    for (const image of parsedItem.podcastImages) {
-      if (image.parsed.url && hasWidth(image.parsed)) {
-        dtos.push({
-          url: image.parsed.url.slice(0, DATABASE_CONSTANTS.varchar_url),
-          image_width_size: image.parsed.width,
-        });
-      }
-    }
-  }
+  dtos.push(...compatPodcastImageWidthDtos(parsedItem.podcastImages));
 
   return dtos;
 };
@@ -199,52 +189,13 @@ export function itemImagesNotOnChannel<T extends { url: string }>(
   return itemImages.filter((image) => !channelUrls.has(image.url.trim()));
 }
 
-export const compatItemLicenseDto = (parsedItem: Episode) => {
-  if (!parsedItem?.license?.identifier) {
-    return null;
-  }
-  return {
-    identifier: parsedItem.license.identifier.slice(0, DATABASE_CONSTANTS.varchar_normal),
-    url:
-      (isValidHttpUrl(parsedItem.license.url) &&
-        parsedItem.license.url?.slice(0, DATABASE_CONSTANTS.varchar_url)) ||
-      null,
-  };
-};
+export const compatItemLicenseDto = (parsedItem: Episode) => compatLicenseDto(parsedItem?.license);
 
-export const compatItemLocationDto = (parsedItem: Episode) => {
-  if (!parsedItem?.podcastLocation?.geo && !parsedItem?.podcastLocation?.osm) {
-    return null;
-  }
+export const compatItemLocationDto = (parsedItem: Episode) =>
+  compatLocationDto(parsedItem?.podcastLocation);
 
-  return {
-    geo: parsedItem.podcastLocation.geo?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
-    osm: parsedItem.podcastLocation.osm?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
-    name: parsedItem.podcastLocation.name?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
-  };
-};
-
-export const compatItemPersonDtos = (parsedItem: { podcastPeople?: Episode['podcastPeople'] }) => {
-  const dtos = [];
-
-  if (Array.isArray(parsedItem.podcastPeople)) {
-    for (const p of parsedItem.podcastPeople) {
-      if (p.name) {
-        dtos.push({
-          name: p.name.slice(0, DATABASE_CONSTANTS.varchar_normal),
-          role: p.role?.toLowerCase()?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
-          person_group:
-            p.group?.toLowerCase()?.slice(0, DATABASE_CONSTANTS.varchar_normal) || 'cast',
-          img: (isValidHttpUrl(p.img) && p.img?.slice(0, DATABASE_CONSTANTS.varchar_url)) || null,
-          href:
-            (isValidHttpUrl(p.href) && p.href?.slice(0, DATABASE_CONSTANTS.varchar_url)) || null,
-        });
-      }
-    }
-  }
-
-  return dtos;
-};
+export const compatItemPersonDtos = (parsedItem: { podcastPeople?: Episode['podcastPeople'] }) =>
+  compatPersonDtos(parsedItem.podcastPeople);
 
 export const compatItemSeasonDto = (parsedItem: Episode) => {
   if (!parsedItem.podcastSeason?.number && !parsedItem.itunesSeason) {
@@ -331,20 +282,7 @@ export const compatItemTranscriptDtos = (parsedItem: Episode) => {
   return dtos;
 };
 
-export const compatItemTxtDtos = (parsedItem: Episode) => {
-  const dtos = [];
-
-  if (parsedItem?.podcastTxt?.length) {
-    for (const txt of parsedItem.podcastTxt) {
-      dtos.push({
-        purpose: txt.purpose?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
-        value: txt.value.slice(0, DATABASE_CONSTANTS.varchar_long),
-      });
-    }
-  }
-
-  return dtos;
-};
+export const compatItemTxtDtos = (parsedItem: Episode) => compatTxtDtos(parsedItem?.podcastTxt);
 
 export const compatItemContentLinkDtos = (
   parsedItem: Episode

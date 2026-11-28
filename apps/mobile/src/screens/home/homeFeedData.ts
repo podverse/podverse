@@ -1,6 +1,10 @@
 import { getDescriptionPreviewText, primaryListArtworkUrl } from '@podverse/helpers';
 import type { DTOItem, LiveItemStatusEnum } from '@podverse/helpers/dto';
-import { getNonEmptyTrimmedStringProperty, isObjectLike } from '@podverse/helpers/guards';
+import {
+  getNonEmptyTrimmedStringProperty,
+  isObjectLike,
+  toNonEmptyTrimmedString,
+} from '@podverse/helpers/guards';
 
 import type { QueueCompletionKey } from '../../data/queueCompletionStore';
 import type {
@@ -485,8 +489,8 @@ export const withChannelTitleFallback = (
   if (row.subtitle !== null && row.subtitle.trim().length > 0) {
     return row;
   }
-  const trimmed = channelTitle?.trim() ?? '';
-  if (trimmed.length === 0) {
+  const trimmed = toNonEmptyTrimmedString(channelTitle);
+  if (trimmed === null) {
     return row;
   }
   return { ...row, subtitle: trimmed };

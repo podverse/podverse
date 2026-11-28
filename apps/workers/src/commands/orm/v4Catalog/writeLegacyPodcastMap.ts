@@ -1,3 +1,4 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
@@ -62,10 +63,6 @@ type PlannedPage = {
   planned: LegacyPodcastMapRow[];
   counts: PageCounts;
 };
-
-function hasOption(args: CommandLineArgs, name: string): boolean {
-  return Object.prototype.hasOwnProperty.call(args, name);
-}
 
 function isDryRun(args: CommandLineArgs): boolean {
   return hasOption(args, 'dryRun') || hasOption(args, 'dry-run') || hasOption(args, 'dry_run');

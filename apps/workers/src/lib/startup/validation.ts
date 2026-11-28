@@ -52,18 +52,21 @@ import {
   validateAbsoluteHttpUrlValue,
   validateBooleanValue,
   validateOptionalValue,
-  validatePositiveNumberValue,
   validateRequiredValue,
 } from '@podverse/helpers';
-import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
+import type { ValidationResult } from '@podverse/helpers-config';
 import {
+  buildValidationSummary,
   displayValidationResults,
   validateAppleProcessorEnv,
   validateBillingSandboxAllowlistEnv,
+  validateBucketStorageEnv,
   validateCatalogEnv,
   validateGooglePlayProcessorEnv,
   validatePayPalProcessorEnv,
+  validateRetentionDays,
   validateStrikeProcessorEnv,
+  validateUserAgentFormat,
 } from '@podverse/helpers-config';
 import { buildObservabilityValidationResults } from '@podverse/observability/config';
 
@@ -114,93 +117,13 @@ function validateOptionalAbsoluteHttpUrlIfSet(
   });
 }
 
-const USER_AGENT_PATTERN = /^[^/]+\/[^/]+\/[^/]+$/;
-
-function validateUserAgentEffective(env: StartupEnv): ValidationResult {
-  const raw = (env.USER_AGENT ?? '').trim();
-  if (raw === '') {
-    return {
-      name: 'USER_AGENT',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing (required)',
-      category: 'Config',
-    };
-  }
-  if (!USER_AGENT_PATTERN.test(raw)) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid format: "${raw}" - must follow format: BrandName Bot Environment/AppName/Version`,
-      category: 'Config',
-    };
-  }
-  const firstPart = raw.split('/')[0];
-  if (firstPart && !firstPart.toLowerCase().includes('bot')) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Missing "Bot" in first part: "${raw}"`,
-      category: 'Config',
-    };
-  }
-  return {
-    name: 'USER_AGENT',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: 'Valid format',
-    category: 'Config',
-  };
-}
-
-/**
- * A day is the smallest window worth expressing and ten years is past the point where a retention
- * setting is doing anything, so a value outside that is a unit mistake — seconds or milliseconds
- * pasted into a field counted in days — rather than a deliberate choice.
- */
-const RETENTION_DAYS_MIN = 1;
-const RETENTION_DAYS_MAX = 3650;
-
-/**
- * Every retention window is optional and falls back to a shared default, so the check is the same
- * shape each time: blank reports which default will apply, and anything else must be a plausible
- * number of days. The category is what differs, because an operator scanning startup output looks
- * for the subsystem rather than the variable.
- */
-function validateRetentionDays(
-  env: StartupEnv,
-  key: string,
-  category: string,
-  fallback: number,
-  min = RETENTION_DAYS_MIN
-): ValidationResult {
-  const value = env[key] ?? '';
-  if (value.trim() === '') {
-    return {
-      name: key,
-      isSet: false,
-      isValid: true,
-      isRequired: false,
-      message: `Use Default (${fallback} days)`,
-      category,
-    };
-  }
-  return validatePositiveNumberValue(value, key, category, false, min, RETENTION_DAYS_MAX);
-}
-
 /** Popularity month counts read events, so retention must keep every day of the month window. */
 const STATS_TRACK_EVENT_RETENTION_DAYS_MIN = STATS_POPULARITY_RANGE_LOOKBACK_DAYS.month + 1;
 
 /** Category: Config/Base — every command needs at least these */
 function validateBase(env: StartupEnv): ValidationResult[] {
   const results: ValidationResult[] = [];
-  results.push(validateUserAgentEffective(env));
+  results.push(validateUserAgentFormat(env.USER_AGENT, 'USER_AGENT', 'Config'));
   results.push(validateRequired(env, 'LOG_LEVEL', 'Config'));
   results.push(
     validateOptional(
@@ -338,87 +261,19 @@ function validateKeyvaldb(env: StartupEnv): ValidationResult[] {
   return results;
 }
 
-function validateBucketForcePathStyle(env: StartupEnv): ValidationResult {
-  const raw = (env.BUCKET_FORCE_PATH_STYLE ?? '').trim();
-  if (raw === '') {
-    return {
-      name: 'BUCKET_FORCE_PATH_STYLE',
-      isSet: false,
-      isValid: true,
-      isRequired: false,
-      message: 'Use Default (provider-specific)',
-      category: 'Image Shrink',
-    };
-  }
-  if (raw === 'true' || raw === 'false') {
-    return {
-      name: 'BUCKET_FORCE_PATH_STYLE',
-      isSet: true,
-      isValid: true,
-      isRequired: false,
-      message: `Set (${raw})`,
-      category: 'Image Shrink',
-    };
-  }
-  return {
-    name: 'BUCKET_FORCE_PATH_STYLE',
-    isSet: true,
-    isValid: false,
-    isRequired: false,
-    message: `Invalid value: "${raw}" (expected true, false, or unset)`,
-    category: 'Image Shrink',
-  };
-}
-
 /** Category: Image Shrink. A blank `BUCKET_PROVIDER` turns image shrinking off. */
 function validateImageShrink(env: StartupEnv): ValidationResult[] {
-  const results: ValidationResult[] = [];
-  const bucketProvider = env.BUCKET_PROVIDER?.trim() ?? '';
-  if (bucketProvider === '') {
-    results.push(
-      validateOptional(env, 'BUCKET_PROVIDER', 'Image Shrink', 'Disabled - BUCKET_PROVIDER not set')
-    );
+  const results: ValidationResult[] = [
+    ...validateBucketStorageEnv(
+      env,
+      'Image Shrink',
+      isBucketProvider,
+      SUPPORTED_BUCKET_PROVIDERS.join(', ')
+    ),
+  ];
+  if ((env.BUCKET_PROVIDER?.trim() ?? '') === '') {
     return results;
   }
-
-  const isBucketProviderValid = isBucketProvider(bucketProvider);
-  const providerList = SUPPORTED_BUCKET_PROVIDERS.join(', ');
-  results.push({
-    name: 'BUCKET_PROVIDER',
-    isSet: true,
-    isValid: isBucketProviderValid,
-    isRequired: true,
-    message: isBucketProviderValid
-      ? 'Set'
-      : `Invalid value: "${bucketProvider}" (expected one of: ${providerList})`,
-    category: 'Image Shrink',
-  });
-
-  results.push(validateRequired(env, 'BUCKET_ACCESS_KEY', 'Image Shrink'));
-  results.push(validateRequired(env, 'BUCKET_SECRET_KEY', 'Image Shrink'));
-  results.push(validateRequired(env, 'BUCKET_REGION', 'Image Shrink'));
-  results.push(validateRequired(env, 'BUCKET_NAME', 'Image Shrink'));
-  results.push(validateRequired(env, 'BUCKET_CDN_BASE_URL', 'Image Shrink'));
-
-  if (isBucketProviderValid) {
-    if (bucketProvider === 'garage' || bucketProvider === 's3-compatible') {
-      results.push(validateRequired(env, 'BUCKET_ENDPOINT', 'Image Shrink'));
-    } else {
-      results.push(
-        validateOptional(
-          env,
-          'BUCKET_ENDPOINT',
-          'Image Shrink',
-          'Optional override for S3 API base URL (see docs/image-shrinking/BUCKET-PROVIDERS.md)'
-        )
-      );
-    }
-    results.push(
-      validateOptionalAbsoluteHttpUrlIfSet(env, 'BUCKET_ENDPOINT', 'Image Shrink', 'Skipped')
-    );
-  }
-
-  results.push(validateBucketForcePathStyle(env));
 
   {
     const varName = 'IMAGE_SHRINK_WIDTH_PX';
@@ -801,27 +656,6 @@ function validateExtensions(env: StartupEnv, commandName: string): ValidationRes
   );
 
   return results;
-}
-
-/** Build ValidationSummary from results */
-function buildValidationSummary(results: ValidationResult[]): ValidationSummary {
-  const total = results.length;
-  const passed = results.filter((r) => r.isValid && r.isSet).length;
-  const failed = results.filter((r) => !r.isValid).length;
-  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
-  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
-  const defaultsUsed = results.filter(
-    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
-  ).length;
-  return {
-    total,
-    passed,
-    failed,
-    requiredMissing,
-    skipped,
-    defaultsUsed,
-    results,
-  };
 }
 
 function getValidationResultsForCommand(

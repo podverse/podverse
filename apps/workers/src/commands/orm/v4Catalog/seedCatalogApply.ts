@@ -1,7 +1,7 @@
 import { getActiveMQArtemisService } from '@workers/factories/activeMQArtemisService.js';
 import type { Client } from 'pg';
 
-import { MediumEnum, MQ_QUEUES } from '@podverse/helpers';
+import { isPlainObject, MediumEnum, MQ_QUEUES, toNonEmptyTrimmedString } from '@podverse/helpers';
 import { mqRSSAdd } from '@podverse/mq';
 import type { V4MigrationFeedRetrySchedule } from '@podverse/orm';
 import {
@@ -18,23 +18,11 @@ import type { CatalogSeedCreate } from './seedAccountCatalogLib.js';
 
 const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function rowsOf(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  return value.filter(isRecord);
-}
-
-export function textOrNull(value: unknown): string | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
+  return value.filter(isPlainObject);
 }
 
 export function flag(value: unknown): boolean {
@@ -126,7 +114,7 @@ export async function readLocalChannels(podcasts: readonly V4PodcastKey[]): Prom
       podcastIds,
     ]);
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (idText !== null) {
         catalog.channelIdTexts.add(idText);
       }
@@ -142,7 +130,7 @@ export async function readLocalChannels(podcasts: readonly V4PodcastKey[]): Prom
     );
     for (const row of rows) {
       const podcastIndexId = integerOrNull(row.podcast_index_id);
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (podcastIndexId !== null && idText !== null) {
         catalog.channelByPodcastIndexId.set(podcastIndexId, idText);
       }
@@ -159,7 +147,7 @@ export async function readLocalChannels(podcasts: readonly V4PodcastKey[]): Prom
     );
     for (const row of merges) {
       const podcastIndexId = integerOrNull(row.from_podcast_index_id);
-      const idText = textOrNull(row.to_id_text);
+      const idText = toNonEmptyTrimmedString(row.to_id_text);
       if (podcastIndexId !== null && idText !== null) {
         catalog.absorbSurvivorByPodcastIndexId.set(podcastIndexId, idText);
       }
@@ -174,8 +162,8 @@ export async function readLocalChannels(podcasts: readonly V4PodcastKey[]): Prom
       [feedUrls]
     );
     for (const row of rows) {
-      const url = textOrNull(row.url);
-      const idText = textOrNull(row.id_text);
+      const url = toNonEmptyTrimmedString(row.url);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (url !== null && idText !== null) {
         catalog.channelByFeedUrl.set(url, idText);
       }
@@ -189,8 +177,8 @@ export async function readLocalChannels(podcasts: readonly V4PodcastKey[]): Prom
       [podcastGuids]
     );
     for (const row of rows) {
-      const podcastGuid = textOrNull(row.podcast_guid);
-      const idText = textOrNull(row.id_text);
+      const podcastGuid = toNonEmptyTrimmedString(row.podcast_guid);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       if (podcastGuid !== null && idText !== null) {
         catalog.channelByPodcastGuid.set(podcastGuid, idText);
       }
@@ -230,8 +218,8 @@ export async function readExistingShows(
   );
   return rows.map((row) => ({
     podcastIndexId: integerOrNull(row.podcast_index_id),
-    url: textOrNull(row.url),
-    channelIdText: textOrNull(row.channel_id_text),
+    url: toNonEmptyTrimmedString(row.url),
+    channelIdText: toNonEmptyTrimmedString(row.channel_id_text),
   }));
 }
 
@@ -281,7 +269,7 @@ export async function ensureChannel(show: CatalogSeedCreate): Promise<EnsureChan
     podcast_index_id: show.podcastIndexId,
   });
   const rows = await queryV5('SELECT id_text FROM channel WHERE feed_id = $1', [feed.id]);
-  const channelIdText = textOrNull(rows[0]?.id_text);
+  const channelIdText = toNonEmptyTrimmedString(rows[0]?.id_text);
   if (channelIdText !== null && channelIdText !== show.id) {
     throw new Error(
       `Refusing to seed ${podcastPageUrl(show.id)} because that show is already ` +

@@ -42,7 +42,6 @@ import {
   isListedFeedRecord,
   listedAddByRSSLivestreamIndexItems,
   listedAddByRSSTrackIndexItems,
-  normalizeAddByRSSGuid,
   pruneAddByRSSPublisherData,
 } from './listedFeeds';
 import type {
@@ -145,16 +144,6 @@ const link = (
   publisherGuid: null,
   listedFeeds,
   updatedAt,
-});
-
-describe('normalizeAddByRSSGuid', () => {
-  it('trims and lowercases a guid, and gives null for an empty one', () => {
-    expect(normalizeAddByRSSGuid('  ABC-Def-123 ')).toBe('abc-def-123');
-    expect(normalizeAddByRSSGuid('')).toBeNull();
-    expect(normalizeAddByRSSGuid('   ')).toBeNull();
-    expect(normalizeAddByRSSGuid(null)).toBeNull();
-    expect(normalizeAddByRSSGuid(undefined)).toBeNull();
-  });
 });
 
 describe('assignListedTrackIdTexts', () => {

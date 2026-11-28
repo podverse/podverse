@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
 import { generateRandomIdText } from '@orm/lib/nanoid.js';
+import { readTypeOrmQueryRows, readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 
 import type { ApiKeyPermissions } from '@podverse/helpers';
 import {
@@ -69,7 +70,7 @@ export async function createAccountApiKey(input: {
       input.expiresAt,
     ]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     throw new Error('Account API key insert returned no row');
   }
@@ -90,7 +91,7 @@ export async function getAccountApiKeyStatus(input: {
       WHERE token_hash = $1`,
     [sha256Hex(input.token)]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     return { status: 'missing' };
   }
@@ -116,7 +117,7 @@ export async function touchAccountApiKeyLastUsed(input: {
         AND (last_used_at IS NULL OR last_used_at < $2)`,
     [input.apiKeyId, input.lastUsedAt]
   );
-  return statementRowCount(result) > 0;
+  return readTypeOrmStatementRowCount(result) > 0;
 }
 
 /** Every key of the account, expired ones included, newest first. */
@@ -130,7 +131,7 @@ export async function listAccountApiKeys(input: {
       ORDER BY created_at DESC, id DESC`,
     [input.accountId]
   );
-  return returnedRows(result).map(readApiKeyRow);
+  return readTypeOrmQueryRows(result).map(readApiKeyRow);
 }
 
 /** How many keys the account holds, expired ones included. */
@@ -155,42 +156,15 @@ export async function deleteAccountApiKey(input: {
         AND id_text = $2`,
     [input.accountId, input.apiKeyIdText]
   );
-  return statementRowCount(result) > 0;
+  return readTypeOrmStatementRowCount(result) > 0;
 }
 
 function mintApiKeyToken(): string {
   return `${API_KEY_TOKEN_PREFIX}${randomBytes(API_KEY_SECRET_BYTES).toString('base64url')}`;
 }
 
-/** SELECT and INSERT return the rows; UPDATE and DELETE return `[rows, rowCount]`. */
-function returnedRows(result: unknown): unknown[] {
-  if (!Array.isArray(result)) {
-    return [];
-  }
-  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
-    return result[0];
-  }
-  return result;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
-}
-
 function readCount(result: unknown): number {
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (typeof row !== 'object' || row === null) {
     throw new Error('Account API key count is missing');
   }

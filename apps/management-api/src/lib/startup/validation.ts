@@ -14,23 +14,27 @@ import {
 } from '@podverse/external-services-object-storage';
 import {
   isSecondFactorMode,
-  isValidUUID,
-  validateAbsoluteHttpUrlValue,
   validateBooleanValue,
   validateOptionalValue,
-  validatePositiveNumberValue,
   validateRequiredValue,
 } from '@podverse/helpers';
 import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
 import {
+  buildValidationSummary,
+  displayValidationResults,
   displayValidationResultsSilent,
   isPodverseStartupValidationSilent,
   validateAppleProcessorEnv,
   validateBillingSandboxAllowlistEnv,
+  validateBucketStorageEnv,
   validateCatalogEnv,
   validateGooglePlayProcessorEnv,
+  validateJwtSecretValue,
   validatePayPalProcessorEnv,
+  validatePrometheusOtelEnv,
+  validateRetentionDays,
   validateStrikeProcessorEnv,
+  validateUserAgentFormat,
 } from '@podverse/helpers-config';
 import { buildObservabilityValidationResults } from '@podverse/observability/config';
 
@@ -57,18 +61,6 @@ function validateOptional(
 
 function validateBoolean(env: StartupEnv, name: string, category: string): ValidationResult {
   return validateBooleanValue(env[name], name, category);
-}
-
-function validateOptionalAbsoluteHttpUrlIfSet(
-  env: StartupEnv,
-  name: string,
-  category: string,
-  notSetMessage = 'Skipped'
-): ValidationResult {
-  return validateAbsoluteHttpUrlValue(env[name], name, category, {
-    notSetMessage,
-    required: false,
-  });
 }
 
 /**
@@ -123,7 +115,7 @@ const validateAllEnvironmentVariables = (env: StartupEnv, command?: string): Val
   const results: ValidationResult[] = [];
 
   // Auth & Security
-  results.push(validateJwtSecret(env));
+  results.push(validateJwtSecretValue(env.AUTH_JWT_SECRET, 'AUTH_JWT_SECRET', 'Auth & Security'));
   results.push(
     validateOptional(
       env,
@@ -190,8 +182,8 @@ const validateAllEnvironmentVariables = (env: StartupEnv, command?: string): Val
     validateOptional(env, 'MAILER_FROM', 'Mailer', 'Blank: email codes are unavailable')
   );
   results.push(validateRequired(env, 'BRAND_NAME', 'Auth & Security'));
-  results.push(validateUserAgent(env));
-  results.push(validateAdminSessionRetentionDays(env));
+  results.push(validateUserAgentFormat(env.USER_AGENT, 'USER_AGENT', 'Auth & Security'));
+  results.push(validateRetentionDays(env, 'ADMIN_SESSION_RETENTION_DAYS', 'Auth & Security', 30));
 
   // One Postgres instance: shared host/port; DB_APP_* and DB_MANAGEMENT_* name each database and its roles.
   results.push(validateRequired(env, 'DB_HOST', 'Postgres'));
@@ -321,71 +313,9 @@ const validateAllEnvironmentVariables = (env: StartupEnv, command?: string): Val
   results.push(...buildObservabilityValidationResults(env));
 
   // Extensions (sidecar — separate container) — last in apps/management-api/.env.example; OpenTelemetry export, then Prometheus extension
-  const metricsExtensionEnabled = env.PROMETHEUS_ENABLED === 'true';
-  if (metricsExtensionEnabled) {
-    results.push(
-      validateRequired(env, 'OTEL_EXPORTER_OTLP_ENDPOINT', 'Extensions / OpenTelemetry')
-    );
-    results.push(validateRequired(env, 'OTEL_SERVICE_NAME', 'Extensions / OpenTelemetry'));
-    results.push(
-      validateOptional(env, 'OTEL_RESOURCE_ATTRIBUTES', 'Extensions / OpenTelemetry', 'Skipped')
-    );
-  } else {
-    results.push(
-      validateOptional(
-        env,
-        'OTEL_EXPORTER_OTLP_ENDPOINT',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        env,
-        'OTEL_SERVICE_NAME',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-    results.push(
-      validateOptional(
-        env,
-        'OTEL_RESOURCE_ATTRIBUTES',
-        'Extensions / OpenTelemetry',
-        'Skipped (extensions disabled)'
-      )
-    );
-  }
-  results.push(
-    validateOptional(
-      env,
-      'PROMETHEUS_ENABLED',
-      'Extensions / Prometheus',
-      'Blank/false: disabled; true: enable sidecar — set OTEL_* when true'
-    )
-  );
+  results.push(...validatePrometheusOtelEnv(env));
 
-  // Calculate summary
-  const total = results.length;
-  const passed = results.filter((r) => r.isValid && r.isSet).length;
-  const failed = results.filter((r) => !r.isValid).length;
-  const requiredMissing = results.filter((r) => r.isRequired && !r.isValid).length;
-  // Count as skipped all optional variables that are not set (regardless of message)
-  const skipped = results.filter((r) => !r.isRequired && !r.isSet).length;
-  // Count defaults used (passed validations with "Use Default" or "Blank" messages)
-  const defaultsUsed = results.filter(
-    (r) => r.isValid && r.isSet && (r.message.includes('Use Default') || r.message === 'Blank')
-  ).length;
-
-  return {
-    total,
-    passed,
-    failed,
-    requiredMissing,
-    skipped,
-    defaultsUsed,
-    results,
-  };
+  return buildValidationSummary(results);
 };
 
 /**
@@ -462,281 +392,17 @@ const validateManagementSecondFactorKey = (
   };
 };
 
-const validateJwtSecret = (env: StartupEnv): ValidationResult => {
-  const jwtSecret = env.AUTH_JWT_SECRET || '';
-
-  if (!jwtSecret) {
-    return {
-      name: 'AUTH_JWT_SECRET',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing - must be a valid UUID',
-      category: 'Auth & Security',
-    };
-  }
-
-  if (!isValidUUID(jwtSecret)) {
-    return {
-      name: 'AUTH_JWT_SECRET',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid UUID format: "${jwtSecret}"`,
-      category: 'Auth & Security',
-    };
-  }
-
-  return {
-    name: 'AUTH_JWT_SECRET',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: 'Valid UUID',
-    category: 'Auth & Security',
-  };
-};
-
-/**
- * Blank keeps the default window. Anything else must be a number of days, so a unit mistake
- * (seconds pasted into a field counted in days) fails at startup.
- */
-const validateAdminSessionRetentionDays = (env: StartupEnv): ValidationResult => {
-  const value = env.ADMIN_SESSION_RETENTION_DAYS ?? '';
-  if (value.trim() === '') {
-    return {
-      name: 'ADMIN_SESSION_RETENTION_DAYS',
-      isSet: false,
-      isValid: true,
-      isRequired: false,
-      message: 'Use Default (30 days)',
-      category: 'Auth & Security',
-    };
-  }
-  return validatePositiveNumberValue(
-    value,
-    'ADMIN_SESSION_RETENTION_DAYS',
-    'Auth & Security',
-    false,
-    1,
-    3650
-  );
-};
-
-const USER_AGENT_PATTERN = /^[^/]+\/[^/]+\/[^/]+$/;
-
-/**
- * Validates `USER_AGENT` (required, non-blank; no inference from `BRAND_NAME`).
- * Format: `BrandName Bot Environment/AppName/Version`, e.g. `Example Bot/Management-API/5`
- */
-const validateUserAgent = (env: StartupEnv): ValidationResult => {
-  const raw = (env.USER_AGENT ?? '').trim();
-  if (raw === '') {
-    return {
-      name: 'USER_AGENT',
-      isSet: false,
-      isValid: false,
-      isRequired: true,
-      message: 'Missing (required)',
-      category: 'Auth & Security',
-    };
-  }
-
-  if (!USER_AGENT_PATTERN.test(raw)) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Invalid format: "${raw}" - must follow format: BrandName Bot Environment/AppName/Version`,
-      category: 'Auth & Security',
-    };
-  }
-
-  const firstPart = raw.split('/')[0];
-  if (firstPart && !firstPart.toLowerCase().includes('bot')) {
-    return {
-      name: 'USER_AGENT',
-      isSet: true,
-      isValid: false,
-      isRequired: true,
-      message: `Missing "Bot" in first part: "${raw}"`,
-      category: 'Auth & Security',
-    };
-  }
-
-  return {
-    name: 'USER_AGENT',
-    isSet: true,
-    isValid: true,
-    isRequired: true,
-    message: 'Valid format',
-    category: 'Auth & Security',
-  };
-};
-
 const OBJECT_STORAGE_CATEGORY = 'Object Storage';
-
-function validateManagementBucketForcePathStyle(env: StartupEnv): ValidationResult {
-  const raw = (env.BUCKET_FORCE_PATH_STYLE ?? '').trim();
-  if (raw === '') {
-    return {
-      name: 'BUCKET_FORCE_PATH_STYLE',
-      isSet: false,
-      isValid: true,
-      isRequired: false,
-      message: 'Use Default (provider-specific)',
-      category: OBJECT_STORAGE_CATEGORY,
-    };
-  }
-  if (raw === 'true' || raw === 'false') {
-    return {
-      name: 'BUCKET_FORCE_PATH_STYLE',
-      isSet: true,
-      isValid: true,
-      isRequired: false,
-      message: `Set (${raw})`,
-      category: OBJECT_STORAGE_CATEGORY,
-    };
-  }
-  return {
-    name: 'BUCKET_FORCE_PATH_STYLE',
-    isSet: true,
-    isValid: false,
-    isRequired: false,
-    message: `Invalid value: "${raw}" (expected true, false, or unset)`,
-    category: OBJECT_STORAGE_CATEGORY,
-  };
-}
 
 /**
  * When `BUCKET_PROVIDER` is unset, object storage management routes stay disabled.
  * When set, validate the same bucket env contract as workers (including `BUCKET_CDN_BASE_URL`).
  */
 function validateObjectStorageBucket(env: StartupEnv): ValidationResult[] {
-  const results: ValidationResult[] = [];
-  const bucketProvider = env.BUCKET_PROVIDER?.trim() ?? '';
-  if (bucketProvider === '') {
-    results.push(
-      validateOptional(
-        env,
-        'BUCKET_PROVIDER',
-        OBJECT_STORAGE_CATEGORY,
-        'Disabled - BUCKET_PROVIDER not set'
-      )
-    );
-    return results;
-  }
-
-  const isBucketProviderValid = isBucketProvider(bucketProvider);
-  const providerList = SUPPORTED_BUCKET_PROVIDERS.join(', ');
-  results.push({
-    name: 'BUCKET_PROVIDER',
-    isSet: true,
-    isValid: isBucketProviderValid,
-    isRequired: true,
-    message: isBucketProviderValid
-      ? 'Set'
-      : `Invalid value: "${bucketProvider}" (expected one of: ${providerList})`,
-    category: OBJECT_STORAGE_CATEGORY,
-  });
-
-  results.push(validateRequired(env, 'BUCKET_ACCESS_KEY', OBJECT_STORAGE_CATEGORY));
-  results.push(validateRequired(env, 'BUCKET_SECRET_KEY', OBJECT_STORAGE_CATEGORY));
-  results.push(validateRequired(env, 'BUCKET_REGION', OBJECT_STORAGE_CATEGORY));
-  results.push(validateRequired(env, 'BUCKET_NAME', OBJECT_STORAGE_CATEGORY));
-  results.push(validateRequired(env, 'BUCKET_CDN_BASE_URL', OBJECT_STORAGE_CATEGORY));
-
-  if (isBucketProviderValid) {
-    if (bucketProvider === 'garage' || bucketProvider === 's3-compatible') {
-      results.push(validateRequired(env, 'BUCKET_ENDPOINT', OBJECT_STORAGE_CATEGORY));
-    } else {
-      results.push(
-        validateOptional(
-          env,
-          'BUCKET_ENDPOINT',
-          OBJECT_STORAGE_CATEGORY,
-          'Optional override for S3 API base URL (see docs/image-shrinking/BUCKET-PROVIDERS.md)'
-        )
-      );
-    }
-    results.push(
-      validateOptionalAbsoluteHttpUrlIfSet(
-        env,
-        'BUCKET_ENDPOINT',
-        OBJECT_STORAGE_CATEGORY,
-        'Skipped'
-      )
-    );
-  }
-
-  results.push(validateManagementBucketForcePathStyle(env));
-  return results;
+  return validateBucketStorageEnv(
+    env,
+    OBJECT_STORAGE_CATEGORY,
+    isBucketProvider,
+    SUPPORTED_BUCKET_PROVIDERS.join(', ')
+  );
 }
-
-/**
- * Displays validation results in a formatted table
- */
-const displayValidationResults = (summary: ValidationSummary): void => {
-  console.log('=== Environment Variable Validation ===');
-
-  // Group results by category
-  const byCategory: Record<string, ValidationResult[]> = {};
-  for (const result of summary.results) {
-    const category = result.category;
-    const categoryList = byCategory[category] ?? (byCategory[category] = []);
-    categoryList.push(result);
-  }
-
-  // Display by category
-  const categories = Object.keys(byCategory).sort();
-  for (const category of categories) {
-    console.log(`[${category}]`);
-    const categoryResults = byCategory[category];
-    if (!categoryResults) {
-      continue;
-    }
-    for (const result of categoryResults) {
-      const status = result.isValid ? '✓' : '✗';
-      const requiredText = result.isRequired ? '' : ' (optional)';
-      const logMessage = `  ${status} ${result.name}${requiredText} - ${result.message}`;
-      // Log failures as errors, skipped optional vars as warn, passes as info
-      if (!result.isValid) {
-        console.error(logMessage);
-      } else if (!result.isSet && !result.isRequired) {
-        console.warn(logMessage);
-      } else {
-        console.log(logMessage);
-      }
-    }
-  }
-
-  // Display summary
-  console.log('=== Validation Summary ===');
-  console.log(`Total: ${summary.total}`);
-  const passedText =
-    summary.defaultsUsed > 0
-      ? `Passed: ${summary.passed} (${summary.defaultsUsed} using defaults)`
-      : `Passed: ${summary.passed}`;
-  console.log(passedText);
-  console.log(`Skipped: ${summary.skipped}`);
-  console.log(`Failed: ${summary.failed}`);
-  console.log(`Required Missing: ${summary.requiredMissing}`);
-
-  if (summary.failed > 0) {
-    console.error('The following environment variables failed validation:');
-    summary.results
-      .filter((r) => !r.isValid)
-      .forEach((r) => {
-        const requiredText = r.isRequired ? ' (required)' : ' (optional)';
-        console.error(`  - ${r.name}${requiredText}: ${r.message}`);
-      });
-  }
-
-  if (summary.skipped > 0) {
-    console.log('Skipped optional variables (not set):');
-    summary.results
-      .filter((r) => !r.isRequired && !r.isSet)
-      .forEach((r) => console.log(`  - ${r.name}`));
-  }
-};

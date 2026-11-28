@@ -8,6 +8,8 @@ import {
   SharableStatusEnum,
 } from '@podverse/helpers';
 
+import { playlistRawIntegerId } from './playlistListQueryHelpers.js';
+
 export type PlaylistTagReplaceLimits = {
   maxCount: number;
   maxLength: number;
@@ -38,7 +40,7 @@ export class PlaylistTagService {
         const rows = rowsOf(
           await manager.query(`SELECT id FROM playlist_tag WHERE name = $1`, [name])
         );
-        const id = readId(rows[0]?.id);
+        const id = playlistRawIntegerId(rows[0]?.id);
         if (id === null) {
           throw new Error(`Playlist tag has no catalog row: ${name}`);
         }
@@ -146,16 +148,6 @@ function rowsOf(result: unknown): Record<string, unknown>[] {
     return [];
   }
   return result.filter(isRecord);
-}
-
-function readId(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isInteger(value)) {
-    return value;
-  }
-  if (typeof value === 'string' && /^[0-9]+$/.test(value)) {
-    return Number(value);
-  }
-  return null;
 }
 
 function readString(value: unknown): string | null {

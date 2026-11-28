@@ -6,25 +6,9 @@ import { OptionListScreen } from '../../components/form';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import type { ApiKeyExpirationChoice } from './accountApiKeyRows';
-import { API_KEY_EXPIRATION_CHOICES } from './accountApiKeyRows';
+import { API_KEY_EXPIRATION_CHOICES, expirationChoiceLabel } from './accountApiKeyRows';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'MoreSettingsDeveloperExpiration'>;
-
-const expirationChoiceLabel = (
-  choice: ApiKeyExpirationChoice,
-  translate: (key: string) => string
-): string => {
-  switch (choice) {
-    case '30':
-      return translate('settings.developer.expiration_30');
-    case '90':
-      return translate('settings.developer.expiration_90');
-    case '365':
-      return translate('settings.developer.expiration_365');
-    case 'none':
-      return translate('settings.developer.no_expiration');
-  }
-};
 
 export function MoreSettingsDeveloperExpirationScreen({ navigation, route }: Props) {
   const { t } = useTranslation();

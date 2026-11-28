@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import React from 'react';
 
-import { ALL_POSSIBLE_THEMES, FormDropdown } from '@podverse/ui';
+import { ALL_POSSIBLE_THEMES, configuredThemeOptionLabel, FormDropdown } from '@podverse/ui';
 
 import { useLocalSettings } from '../../../../contexts/LocalSettings';
 import { getCustomThemeById, getValidThemes } from '../../../../utils/localSettings/uiTheme';
@@ -16,19 +16,13 @@ export const SettingsThemeSelector: React.FC = () => {
   const builtInThemes = new Set<string>(ALL_POSSIBLE_THEMES);
 
   const options = validThemes.map((theme) => ({
-    label: (() => {
-      if (builtInThemes.has(theme)) {
-        return tSettings(`ui_theme.${theme}`);
-      }
-      const customTheme = getCustomThemeById(theme);
-      if (customTheme?.labels?.[locale]) {
-        return customTheme.labels[locale];
-      }
-      if (customTheme?.labels?.['en-US']) {
-        return customTheme.labels['en-US'];
-      }
-      return customTheme?.id ?? theme;
-    })(),
+    label: configuredThemeOptionLabel(
+      theme,
+      locale,
+      builtInThemes,
+      getCustomThemeById(theme),
+      (themeId) => tSettings(`ui_theme.${themeId}`)
+    ),
     value: theme,
   }));
 

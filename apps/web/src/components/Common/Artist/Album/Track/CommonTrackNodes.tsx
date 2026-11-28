@@ -3,10 +3,9 @@
 import React from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
-import { ListLiveItemRow } from '../../../../List/LiveItem/ListLiveItemRow';
 import type { ViewSelectedOption } from '../../../../ViewSelector/ViewSelector';
+import { CommonItemListItemRow, CommonItemListNodes } from '../../../Item/CommonItemListNodes';
 import { CommonTrackListGridNode } from './CommonTrackGridNode';
 import { CommonTrackListRow } from './CommonTrackListRow';
 
@@ -23,24 +22,12 @@ export const CommonTrackListItemRow: React.FC<CommonTrackListItemRowProps> = ({
   item,
   showChannelInfo,
 }) => {
-  if (item.live_item) {
-    return (
-      <ListLiveItemRow
-        channel={channel}
-        item={item}
-        live_item={item.live_item}
-        showChannelInfo={showChannelInfo}
-        showLiveItemStatus
-      />
-    );
-  }
-
   return (
-    <CommonTrackListRow
+    <CommonItemListItemRow
       channel={channel}
       item={item}
       showChannelInfo={showChannelInfo}
-      playlist_id_text={null}
+      RegularRow={CommonTrackListRow}
     />
   );
 };
@@ -58,47 +45,15 @@ export const CommonTrackListNodes: React.FC<CommonTrackListNodesProps> = ({
   viewSelected,
   showChannelInfo,
 }) => {
-  const filteredItems = items.filter((item): item is DTOItem & { channel: DTOChannel } =>
-    channel ? true : !!item.channel
+  return (
+    <CommonItemListNodes
+      channel={channel}
+      items={items}
+      viewSelected={viewSelected}
+      showChannelInfo={showChannelInfo}
+      listClassName={styles.listTracks}
+      RegularRow={CommonTrackListRow}
+      GridNode={CommonTrackListGridNode}
+    />
   );
-
-  if (viewSelected === 'rows') {
-    return (
-      <div key="list" className={styles.listTracks}>
-        {filteredItems.map((item, idx) => {
-          const rowChannel = channel || item.channel;
-          return (
-            <React.Fragment key={item.id}>
-              <CommonTrackListItemRow
-                channel={rowChannel}
-                item={item}
-                showChannelInfo={showChannelInfo}
-              />
-              {idx < items.length - 1 && <Divider />}
-            </React.Fragment>
-          );
-        })}
-      </div>
-    );
-  }
-
-  if (viewSelected === 'grid') {
-    return (
-      <div key="grid" className={styles.grid}>
-        {filteredItems.map((item) => {
-          const rowChannel = channel || item.channel;
-          return (
-            <CommonTrackListGridNode
-              key={item.id}
-              channel={rowChannel}
-              item={item}
-              showChannelInfo={showChannelInfo}
-            />
-          );
-        })}
-      </div>
-    );
-  }
-
-  return null;
 };

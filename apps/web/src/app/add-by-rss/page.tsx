@@ -1,8 +1,10 @@
 import { AddByRSSArtistsPageClient } from '../../components/AddByRSS/List/AddByRSSArtistsPageClient';
-import { AddByRSSEpisodesPageClient } from '../../components/AddByRSS/List/AddByRSSEpisodesPageClient';
+import {
+  AddByRSSEpisodesPageClient,
+  AddByRSSTracksPageClient,
+} from '../../components/AddByRSS/List/AddByRSSIndexedItemsPageClient';
 import { AddByRSSListClient } from '../../components/AddByRSS/List/AddByRSSListClient';
 import { AddByRSSLivestreamsPageClient } from '../../components/AddByRSS/List/AddByRSSLivestreamsPageClient';
-import { AddByRSSTracksPageClient } from '../../components/AddByRSS/List/AddByRSSTracksPageClient';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { getCatalogConfig } from '../../lib/catalog/catalogPolicy';
 import {

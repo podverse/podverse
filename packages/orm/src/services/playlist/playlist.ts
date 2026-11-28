@@ -12,10 +12,14 @@ import type { MediumEnum, QueryParamsQueueMedium } from '@podverse/helpers';
 import {
   getQueueMediumIdFromType,
   MediumEnum as MediumId,
-  normalizePlaylistTagName,
   SharableStatusEnum,
 } from '@podverse/helpers';
 
+import {
+  foldedPlaylistTagName,
+  playlistRawIntegerId,
+  playlistSortDirection,
+} from './playlistListQueryHelpers.js';
 import { PlaylistResourceService } from './playlistResource.js';
 import {
   omitUnlistedPlaylistListFields,
@@ -54,36 +58,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function foldedPlaylistTagName(tagName: string | null): string | null {
-  if (tagName === null) {
-    return null;
-  }
-  const normalized = normalizePlaylistTagName(tagName);
-  if (!normalized.ok) {
-    return null;
-  }
-  return normalized.name;
-}
-
-function sortDirection(value: unknown): 'ASC' | 'DESC' {
-  if (value === 'ASC' || value === 'asc' || value === 1) {
-    return 'ASC';
-  }
-  if (value === 'DESC' || value === 'desc' || value === -1) {
-    return 'DESC';
-  }
-  if (isRecord(value)) {
-    const direction = value.direction;
-    if (direction === 'ASC' || direction === 'asc' || direction === 1) {
-      return 'ASC';
-    }
-    if (direction === 'DESC' || direction === 'desc' || direction === -1) {
-      return 'DESC';
-    }
-  }
-  throw new Error('Playlist list order is not supported');
-}
-
 function playlistPageOrderColumn(column: string): string {
   switch (column) {
     case 'id':
@@ -103,18 +77,11 @@ function applyPlaylistPageOrder(
     return;
   }
   for (const [column, direction] of Object.entries(order)) {
-    qb.addOrderBy(playlistPageOrderColumn(column), sortDirection(direction));
+    qb.addOrderBy(
+      playlistPageOrderColumn(column),
+      playlistSortDirection(direction, 'Playlist list order is not supported')
+    );
   }
-}
-
-function integerId(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isInteger(value)) {
-    return value;
-  }
-  if (typeof value === 'string' && /^[0-9]+$/.test(value)) {
-    return Number(value);
-  }
-  return null;
 }
 
 function playlistIdsFromRaw(value: unknown): number[] {
@@ -126,7 +93,7 @@ function playlistIdsFromRaw(value: unknown): number[] {
     if (!isRecord(row)) {
       throw new Error('Playlist tag page is missing a playlist id');
     }
-    const id = integerId(row.id);
+    const id = playlistRawIntegerId(row.id);
     if (id === null) {
       throw new Error('Playlist tag page is missing a playlist id');
     }

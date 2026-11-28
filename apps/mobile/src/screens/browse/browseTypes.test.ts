@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { flattenBrowseCategories, visibleBrowseCategories } from './browseCategories';
 import {
   BROWSE_MEDIA_TYPE_ORDER,
+  BROWSE_RANGE_MENU_LABEL_KEYS,
   BROWSE_SORT_OPTIONS,
   browseSortToApiRange,
   DEFAULT_BROWSE_RANGE,
@@ -75,6 +76,15 @@ describe('browseTypes', () => {
     expect(isPlayableDirectoryMediaType('podcasts')).toBe(false);
     expect(isPlayableDirectoryMediaType('playlists')).toBe(false);
     expect(isPlayableDirectoryMediaType('users')).toBe(false);
+  });
+
+  it('maps each stats range to its menu catalog key', () => {
+    expect(BROWSE_RANGE_MENU_LABEL_KEYS).toEqual({
+      'all-time': 'filters.range.all_time',
+      day: 'filters.range.day',
+      month: 'filters.range.month',
+      week: 'filters.range.week',
+    });
   });
 });
 

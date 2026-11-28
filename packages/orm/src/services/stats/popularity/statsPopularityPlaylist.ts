@@ -2,6 +2,11 @@ import { AppDataSourceRead } from '@orm/db/index.js';
 import { PlaylistTag, PlaylistTagAssignment } from '@orm/entities/playlist/playlistTag.js';
 import { StatsPopularityPlaylist } from '@orm/entities/stats/statsPopularityPlaylist.js';
 import {
+  foldedPlaylistTagName,
+  playlistRawIntegerId,
+  playlistSortDirection,
+} from '@orm/services/playlist/playlistListQueryHelpers.js';
+import {
   omitUnlistedPlaylistListFields,
   PUBLIC_PLAYLIST_LIST_RELATIONS,
   PUBLIC_PLAYLIST_LIST_SELECT,
@@ -10,11 +15,7 @@ import type { FindManyOptions, SelectQueryBuilder } from 'typeorm';
 import { Equal, In, MoreThan } from 'typeorm';
 
 import type { QueryParamsQueueMedium, StatsPopularityCountField } from '@podverse/helpers';
-import {
-  getQueueMediumIdFromType,
-  normalizePlaylistTagName,
-  SharableStatusEnum,
-} from '@podverse/helpers';
+import { getQueueMediumIdFromType, SharableStatusEnum } from '@podverse/helpers';
 
 const STATS_POPULARITY_SELECT_ALL = {
   playlist_id: true,
@@ -26,36 +27,6 @@ const STATS_POPULARITY_SELECT_ALL = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function foldedPlaylistTagName(tagName: string | null): string | null {
-  if (tagName === null) {
-    return null;
-  }
-  const normalized = normalizePlaylistTagName(tagName);
-  if (!normalized.ok) {
-    return null;
-  }
-  return normalized.name;
-}
-
-function sortDirection(value: unknown): 'ASC' | 'DESC' {
-  if (value === 'ASC' || value === 'asc' || value === 1) {
-    return 'ASC';
-  }
-  if (value === 'DESC' || value === 'desc' || value === -1) {
-    return 'DESC';
-  }
-  if (isRecord(value)) {
-    const direction = value.direction;
-    if (direction === 'ASC' || direction === 'asc' || direction === 1) {
-      return 'ASC';
-    }
-    if (direction === 'DESC' || direction === 'desc' || direction === -1) {
-      return 'DESC';
-    }
-  }
-  throw new Error('Playlist top order is not supported');
 }
 
 function statsPageOrderColumn(column: string): string {
@@ -89,18 +60,11 @@ function applyStatsPageOrder(
     return;
   }
   for (const [column, direction] of Object.entries(order)) {
-    qb.addOrderBy(statsPageOrderColumn(column), sortDirection(direction));
+    qb.addOrderBy(
+      statsPageOrderColumn(column),
+      playlistSortDirection(direction, 'Playlist top order is not supported')
+    );
   }
-}
-
-function integerId(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isInteger(value)) {
-    return value;
-  }
-  if (typeof value === 'string' && /^[0-9]+$/.test(value)) {
-    return Number(value);
-  }
-  return null;
 }
 
 function statsPlaylistIdsFromRaw(value: unknown): number[] {
@@ -112,7 +76,7 @@ function statsPlaylistIdsFromRaw(value: unknown): number[] {
     if (!isRecord(row)) {
       throw new Error('Playlist tag page is missing a playlist id');
     }
-    const id = integerId(row.playlist_id);
+    const id = playlistRawIntegerId(row.playlist_id);
     if (id === null) {
       throw new Error('Playlist tag page is missing a playlist id');
     }

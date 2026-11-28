@@ -191,17 +191,20 @@ export const buildMobileHomeAlbumTrackPath = (albumId: string, trackId: string):
 };
 
 /** Message types that map to in-app / push deep-link paths. */
-export type NotificationLinkMessageType =
-  | 'new'
-  | 'new-episode'
-  | 'new-podcast'
-  | 'new-video'
-  | 'new-video-channel'
-  | 'new-track'
-  | 'new-album'
-  | 'podcast-index-feed'
-  | 'livestream-started'
-  | 'livestream-scheduled';
+export const NOTIFICATION_LINK_MESSAGE_TYPES = [
+  'new',
+  'new-episode',
+  'new-podcast',
+  'new-video',
+  'new-video-channel',
+  'new-track',
+  'new-album',
+  'podcast-index-feed',
+  'livestream-started',
+  'livestream-scheduled',
+] as const;
+
+export type NotificationLinkMessageType = (typeof NOTIFICATION_LINK_MESSAGE_TYPES)[number];
 
 export const getNotificationLinkPathPrefix = (
   messageType: NotificationLinkMessageType,

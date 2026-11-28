@@ -1,3 +1,4 @@
+import { normalizeAddByRSSGuid } from '@podverse/helpers';
 import { isAlbumMediumId } from '@podverse/helpers/medium';
 import { canonicalAddByRSSFeedUrl } from '@podverse/helpers-validation/client';
 
@@ -20,11 +21,6 @@ export type AddByRssArtistTrackSource = {
 const comparableFeedUrl = (feedUrl: string): string =>
   canonicalAddByRSSFeedUrl(feedUrl) ?? feedUrl.trim();
 
-const normalizeGuid = (guid: string | null): string | null => {
-  const trimmed = guid?.trim().toLowerCase() ?? '';
-  return trimmed.length > 0 ? trimmed : null;
-};
-
 type StoredFeedLookup = (listing: AddByRssListedFeedRecord) => MobileAddByRSSFeedRecord | null;
 
 /**
@@ -46,7 +42,7 @@ const createStoredFeedLookup = (
     if (!byUrl.has(url)) {
       byUrl.set(url, entry.feed);
     }
-    const guid = normalizeGuid(entry.podcastGuid);
+    const guid = normalizeAddByRSSGuid(entry.podcastGuid);
     if (guid !== null && !byGuid.has(guid)) {
       byGuid.set(guid, entry.feed);
     }
@@ -129,7 +125,7 @@ export const buildAddByRssArtistAlbums = ({
     albums.push({ kind: 'add-by-rss', feed });
   }
 
-  const artistGuid = normalizeGuid(artist.podcastGuid);
+  const artistGuid = normalizeAddByRSSGuid(artist.podcastGuid);
   if (artistGuid !== null) {
     const artistUrl = comparableFeedUrl(artist.feed.feedUrl);
     const named = feeds

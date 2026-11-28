@@ -207,6 +207,13 @@ export type { PaginationStripProps } from './components/navigation/PaginationStr
 export type { UITheme } from './lib/uiTheme/uiTheme';
 export { ALL_POSSIBLE_THEMES } from './lib/uiTheme/uiTheme';
 export {
+  configuredThemeOptionLabel,
+  resolveConfiguredDefaultThemeId,
+  resolveConfiguredThemeId,
+  resolveConfiguredThemeIds,
+} from './lib/uiTheme/configuredTheme';
+export type { ConfiguredThemeSelection } from './lib/uiTheme/configuredTheme';
+export {
   buildCustomThemesCssText,
   isAllowedCustomThemesUrl,
   parseRemoteThemePack,
@@ -254,6 +261,7 @@ export type {
   UseCursorPaginationReturn,
 } from './hooks/useCursorPagination';
 export { useAsyncPageLoading } from './hooks/useAsyncPageLoading';
+export { useGlobalErrorTranslations } from './hooks/useGlobalErrorTranslations';
 export type { UseAsyncPageLoadingReturn } from './hooks/useAsyncPageLoading';
 export { useRouteNavigationLoading } from './hooks/useRouteNavigationLoading';
 export { useCookieModeListRefresh } from './hooks/useCookieModeListRefresh';

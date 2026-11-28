@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
@@ -10,6 +11,7 @@ import {
   AccountNotificationTypeEnum,
   DEFAULT_LOCALE,
   DEFAULT_MEDIA_TYPE_PREFERENCE,
+  toNonEmptyTrimmedString,
 } from '@podverse/helpers';
 import {
   Account,
@@ -121,22 +123,6 @@ SELECT id AS id_text,
 FROM users
 WHERE id = $1
 `;
-
-function hasOption(args: CommandLineArgs, name: string): boolean {
-  return Object.prototype.hasOwnProperty.call(args, name);
-}
-
-function optionValue(args: CommandLineArgs, name: string): string | null {
-  const value = args[name];
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (trimmed === '') {
-    return null;
-  }
-  return trimmed;
-}
 
 type SourceQueryRow = {
   id_text: string;
@@ -568,7 +554,7 @@ export const v4SeedAccountIdentity = async (
     return { action: 'help' };
   }
 
-  const v4Id = optionValue(args, 'v4-id');
+  const v4Id = toNonEmptyTrimmedString(args['v4-id']);
   if (v4Id === null) {
     throw new Error('Missing --v4-id. Run with --help for the flags.');
   }

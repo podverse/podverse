@@ -5,7 +5,9 @@ import {
   DEFAULT_MAX_ADD_BY_RSS_FEEDS,
   formatGuidEnclosureUrl,
   getMediumEnumValue,
+  isPlainObject,
   queueResourceMigrationTier,
+  toNonEmptyTrimmedString,
 } from '@podverse/helpers';
 import {
   ChannelAddByRSSDirectoryMatchService,
@@ -204,15 +206,11 @@ function limit(value: string | null | undefined, max: number): string | null {
   return trimmed.length <= max ? trimmed : trimmed.slice(0, max);
 }
 
-function isRow(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function rowsOf(result: unknown): Record<string, unknown>[] {
   if (!Array.isArray(result)) {
     return [];
   }
-  return result.filter(isRow);
+  return result.filter(isPlainObject);
 }
 
 /**
@@ -226,7 +224,7 @@ function updateReturningRows(result: unknown): Record<string, unknown>[] {
     Array.isArray(result[0]) &&
     typeof result[1] === 'number'
   ) {
-    return result[0].filter(isRow);
+    return result[0].filter(isPlainObject);
   }
   return rowsOf(result);
 }
@@ -1933,14 +1931,6 @@ export function playbackContext(row: V4PlaybackKey): PendingRowContext {
   };
 }
 
-function trimmedId(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 function allPlaybackRows(snapshot: V4LibrarySnapshot): V4PlaybackKey[] {
   return [...snapshot.queue, ...snapshot.history, ...snapshot.nowPlaying];
 }
@@ -1949,10 +1939,10 @@ function allPlaybackRows(snapshot: V4LibrarySnapshot): V4PlaybackKey[] {
 function episodeIdsWithoutMediaRef(snapshot: V4LibrarySnapshot): Set<string> {
   const ids = new Set<string>();
   for (const row of allPlaybackRows(snapshot)) {
-    if (trimmedId(row.mediaRefId) !== null) {
+    if (toNonEmptyTrimmedString(row.mediaRefId) !== null) {
       continue;
     }
-    const episodeId = trimmedId(row.episodeId);
+    const episodeId = toNonEmptyTrimmedString(row.episodeId);
     if (episodeId !== null) {
       ids.add(episodeId);
     }
@@ -2136,7 +2126,7 @@ async function writePlayback(
   const mediaRefIds: string[] = [];
   const seenMediaRefIds = new Set<string>();
   for (const row of allPlaybackRows(snapshot)) {
-    const mediaRefId = trimmedId(row.mediaRefId);
+    const mediaRefId = toNonEmptyTrimmedString(row.mediaRefId);
     if (mediaRefId === null || clipIds.has(mediaRefId) || seenMediaRefIds.has(mediaRefId)) {
       continue;
     }
@@ -2179,12 +2169,13 @@ async function writePlayback(
       return;
     }
     const { target } = outcome;
-    const mediaRefId = trimmedId(row.mediaRefId);
+    const mediaRefId = toNonEmptyTrimmedString(row.mediaRefId);
     if (target.clipId === null && mediaRefId !== null) {
       const mediaRef = mediaRefs.get(mediaRefId);
       const pointer = clipPointerOutcome(mediaRefId, mediaRef, false);
       if (pointer.kind === 'stand_in') {
-        const episodeId = trimmedId(row.episodeId) ?? trimmedId(mediaRef?.episodeId);
+        const episodeId =
+          toNonEmptyTrimmedString(row.episodeId) ?? toNonEmptyTrimmedString(mediaRef?.episodeId);
         pending.add({
           kind: PENDING_KIND_BY_ZONE[zone],
           legacyId: mediaRefId,

@@ -1,3 +1,5 @@
+import { getNonEmptyTrimmedStringProperty } from '@podverse/helpers';
+
 import type { EpisodeDecision, PendingRowKind, PendingRowStatus } from './copyAccountLibraryLib.js';
 
 /** Subscriptions stay as the copy recorded them; the replay reads every other kind. */
@@ -35,12 +37,7 @@ export type ReplayDecision = { action: ReplayAction; reason: string };
 export type ReplayResult = { status: PendingRowStatus; reason: string | null; outcome: string };
 
 export function contextText(context: Record<string, unknown>, key: string): string | null {
-  const value = context[key];
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
+  return getNonEmptyTrimmedStringProperty(context, key);
 }
 
 export function contextNumber(context: Record<string, unknown>, key: string): number | null {

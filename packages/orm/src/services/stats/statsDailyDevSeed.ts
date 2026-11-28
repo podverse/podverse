@@ -1,4 +1,5 @@
 import { AppDataSourceReadWrite } from '@orm/db/index.js';
+import { readTypeOrmStatementRowCount } from '@orm/lib/queryResultRows.js';
 
 import { STATS_POPULARITY_RANGE_LOOKBACK_DAYS } from '@podverse/helpers';
 
@@ -101,22 +102,6 @@ export async function devUpsertStatsDailyRows(
   return pending.length;
 }
 
-function updatedRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
-}
-
 /**
  * Dev seeding only. Sets the day, week, and month counts of existing range rows to sums of the
  * seeded daily rows, since dev seeding writes no events. A later refresh replaces them with event
@@ -145,5 +130,5 @@ export async function devWriteStatsPopularityWindowsFromDailyRows(
       WHERE p.${key} = w.entity_id`,
     [today, day, week, month]
   );
-  return updatedRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }

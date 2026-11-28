@@ -298,5 +298,16 @@ describe('add-by-RSS remote item rows', () => {
     });
     expect(remoteFeedDetailParamsForRef(channelRef({ feedUrl: null }))).toBeNull();
     expect(remoteFeedDetailParamsForRef(itemRef({ feedUrl: '  ' }))).toBeNull();
+    expect(
+      remoteFeedDetailParamsForRef(
+        channelRef({ title: '  Remote Show  ', feedUrl: '  https://remote.example/feed.xml  ' })
+      )
+    ).toEqual({
+      feedUrl: 'https://remote.example/feed.xml',
+      title: 'Remote Show',
+    });
+    expect(remoteFeedDetailParamsForRef(channelRef({ title: '   ' }))).toEqual({
+      feedUrl: 'https://remote.example/feed.xml',
+    });
   });
 });

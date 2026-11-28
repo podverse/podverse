@@ -5,7 +5,10 @@ import {
   QUERY_PARAMS_SUBSCRIBED_FULL_SORT,
 } from '@podverse/helpers-requests';
 
-import { buildSubscribedListFilterParams } from './dropdownMenuItems.js';
+import {
+  buildSubscribedListFilterParams,
+  sortOptionsWithAzWhenSubscribed,
+} from './dropdownMenuItems.js';
 
 describe('buildSubscribedListFilterParams', () => {
   const base = {
@@ -209,5 +212,31 @@ describe('scope', () => {
     expect(out.currentType).toBe('subscribed');
     expect(out.currentSort).toBe('top');
     expect(out.currentRange).toBe(null);
+  });
+});
+
+describe('sortOptionsWithAzWhenSubscribed', () => {
+  const tFilters = (key: string) => key;
+
+  it('is A–Z, then Recent, then Top when the list type is subscribed', () => {
+    expect(sortOptionsWithAzWhenSubscribed('subscribed', tFilters)).toEqual([
+      { label: 'sort.a_z', value: 'a_z' },
+      { label: 'sort.recent', value: 'recent' },
+      { label: 'sort.top', value: 'top' },
+    ]);
+  });
+
+  it('is Recent, then Top, with no A–Z, when the list type is global', () => {
+    expect(sortOptionsWithAzWhenSubscribed('global', tFilters)).toEqual([
+      { label: 'sort.recent', value: 'recent' },
+      { label: 'sort.top', value: 'top' },
+    ]);
+  });
+
+  it('is Recent, then Top, with no A–Z, when the list type is category', () => {
+    expect(sortOptionsWithAzWhenSubscribed('category', tFilters)).toEqual([
+      { label: 'sort.recent', value: 'recent' },
+      { label: 'sort.top', value: 'top' },
+    ]);
   });
 });

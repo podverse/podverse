@@ -1,15 +1,11 @@
+import { hasOption } from '@workers/commands/commandLineOption.js';
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLogger } from '@workers/factories/logger.js';
 
+import { isPlainObject, toNonEmptyTrimmedString } from '@podverse/helpers';
 import { getDataSourceReadWrite, isValidNanoIdV2IdText } from '@podverse/orm';
 
-import {
-  assertLocalDatabase,
-  hasOption,
-  optionValue,
-  readLocalCatalog,
-  readV4References,
-} from './copyAccountLibrary.js';
+import { assertLocalDatabase, readLocalCatalog, readV4References } from './copyAccountLibrary.js';
 import type { LegacyMapping, Queryable } from './copyAccountLibraryApply.js';
 import {
   activeTarget,
@@ -152,12 +148,8 @@ class DryRunRollback extends Error {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function parseLimit(args: CommandLineArgs): number {
-  const raw = optionValue(args, 'limit');
+  const raw = toNonEmptyTrimmedString(args['limit']);
   if (raw === null) {
     return DEFAULT_LIMIT;
   }
@@ -190,7 +182,7 @@ function pendingRecord(row: Record<string, unknown>): PendingRecord | null {
     legacyId: row.legacy_id,
     status,
     reason: typeof row.reason === 'string' ? row.reason : '',
-    context: isRecord(row.context) ? row.context : {},
+    context: isPlainObject(row.context) ? row.context : {},
   };
 }
 
@@ -454,12 +446,12 @@ function statementRows(result: unknown): Record<string, unknown>[] {
     Array.isArray(result[0]) &&
     typeof result[1] === 'number'
   ) {
-    return result[0].filter(isRecord);
+    return result[0].filter(isPlainObject);
   }
   if (!Array.isArray(result)) {
     return [];
   }
-  return result.filter(isRecord);
+  return result.filter(isPlainObject);
 }
 
 function timeParameter(value: unknown): number | string {
@@ -845,7 +837,7 @@ export const v4ReplayLegacyRows = async (args: CommandLineArgs) => {
   assertLocalDatabase();
   const dryRun = hasOption(args, 'dry-run');
   const limit = parseLimit(args);
-  const v4Id = optionValue(args, 'v4-id');
+  const v4Id = toNonEmptyTrimmedString(args['v4-id']);
   if (v4Id !== null && !isValidNanoIdV2IdText(v4Id)) {
     throw new Error('v4 id must be 7–15 characters.');
   }

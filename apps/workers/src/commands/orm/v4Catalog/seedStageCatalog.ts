@@ -2,6 +2,7 @@ import { getLogger } from '@workers/factories/logger.js';
 import { Client } from 'pg';
 
 import type { FeedParseFailureReason } from '@podverse/helpers';
+import { toNonEmptyTrimmedString } from '@podverse/helpers';
 import type { V4MigrationFeedRetrySchedule } from '@podverse/orm';
 import {
   buildV4MigrationFeedRetryDedupeKey,
@@ -26,7 +27,6 @@ import {
   readLocalChannels,
   refusalForExisting,
   scheduleRetries,
-  textOrNull,
   uniqueTexts,
 } from './seedCatalogApply.js';
 import type {
@@ -425,21 +425,21 @@ async function readStageChannels(podcasts: readonly V4PodcastKey[]): Promise<Loc
 
 async function readIds(client: Client, sql: string, values: readonly unknown[]): Promise<string[]> {
   const rows = await queryV4(client, sql, values);
-  return uniqueTexts(rows.map((row) => textOrNull(row.id)));
+  return uniqueTexts(rows.map((row) => toNonEmptyTrimmedString(row.id)));
 }
 
 function podcastKeyFromRow(row: Record<string, unknown>): V4PodcastKey | null {
-  const id = textOrNull(row.id);
+  const id = toNonEmptyTrimmedString(row.id);
   if (id === null) {
     return null;
   }
   return {
     id,
-    podcastIndexId: textOrNull(row.podcast_index_id),
-    podcastGuid: textOrNull(row.podcast_guid),
-    authorityUrl: textOrNull(row.authority_url),
+    podcastIndexId: toNonEmptyTrimmedString(row.podcast_index_id),
+    podcastGuid: toNonEmptyTrimmedString(row.podcast_guid),
+    authorityUrl: toNonEmptyTrimmedString(row.authority_url),
     isPublic: flag(row.is_public),
-    flagStatus: textOrNull(row.flag_status),
+    flagStatus: toNonEmptyTrimmedString(row.flag_status),
   };
 }
 
@@ -544,7 +544,7 @@ async function readFeedIdsByChannelId(channelIds: readonly string[]): Promise<Ma
   for (const slice of chunkValues(channelIds, STAGE_CATALOG_QUERY_CHUNK)) {
     const rows = await queryV5(CHANNEL_FEED_SQL, [slice]);
     for (const row of rows) {
-      const idText = textOrNull(row.id_text);
+      const idText = toNonEmptyTrimmedString(row.id_text);
       const feedId = integerOrNull(row.feed_id);
       if (idText !== null && feedId !== null && !feedIdByChannelId.has(idText)) {
         feedIdByChannelId.set(idText, feedId);
@@ -582,7 +582,7 @@ async function readExistingDedupeKeys(keys: readonly string[]): Promise<Set<stri
   for (const slice of chunkValues(keys, STAGE_CATALOG_QUERY_CHUNK)) {
     const rows = await queryV5(DEDUPE_KEY_SQL, [slice]);
     for (const row of rows) {
-      const key = textOrNull(row.dedupe_key);
+      const key = toNonEmptyTrimmedString(row.dedupe_key);
       if (key !== null) {
         found.add(key);
       }

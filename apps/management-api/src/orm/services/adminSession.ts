@@ -9,7 +9,11 @@ import {
   isAccountSessionRevokeReason,
   sha256Hex,
 } from '@podverse/helpers';
-import { generateRandomIdText } from '@podverse/orm';
+import {
+  generateRandomIdText,
+  readTypeOrmQueryRows,
+  readTypeOrmStatementRowCount,
+} from '@podverse/orm';
 
 /** Raw SQL. Call sites narrow the rows; the signature does not invent a row type. */
 type SessionQuery = {
@@ -88,7 +92,7 @@ export async function createAdminSession(input: {
       refreshTokenId === null ? null : sha256Hex(refreshTokenId),
     ]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     throw new Error('Admin session insert returned no row');
   }
@@ -110,7 +114,7 @@ export async function getAdminSessionStatus(input: {
       WHERE id_text = $1`,
     [input.sessionIdText]
   );
-  const row = returnedRows(result)[0];
+  const row = readTypeOrmQueryRows(result)[0];
   if (row === undefined) {
     return { status: 'missing' };
   }
@@ -146,7 +150,7 @@ export async function touchAdminSession(input: {
         AND idle_expires_at > $2`,
     [input.sessionId, input.lastSeenAt, input.idleExpiresAt]
   );
-  return statementRowCount(result) > 0;
+  return readTypeOrmStatementRowCount(result) > 0;
 }
 
 /**
@@ -186,7 +190,7 @@ async function rotateWithinTransaction(
       FOR UPDATE`,
     [input.sessionIdText]
   );
-  const row = returnedRows(locked)[0];
+  const row = readTypeOrmQueryRows(locked)[0];
   if (row === undefined) {
     return { outcome: 'missing' };
   }
@@ -238,7 +242,7 @@ async function rotateWithinTransaction(
       input.idleExpiresAt,
     ]
   );
-  const updatedRow = returnedRows(updated)[0];
+  const updatedRow = readTypeOrmQueryRows(updated)[0];
   if (updatedRow === undefined) {
     throw new Error('Admin session rotation updated no row');
   }
@@ -266,7 +270,7 @@ export async function revokeAdminSession(input: {
         AND idle_expires_at > $4`,
     [input.sessionIdText, input.adminAccountId, input.reason, input.now]
   );
-  return statementRowCount(result) > 0;
+  return readTypeOrmStatementRowCount(result) > 0;
 }
 
 /**
@@ -299,7 +303,7 @@ export async function revokeAdminSessions(input: {
           input.now,
           input.exceptSessionIdText,
         ]);
-  return statementRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }
 
 /** Sessions that are neither revoked nor idle-expired, most recently used first. */
@@ -316,7 +320,7 @@ export async function listActiveAdminSessions(input: {
       ORDER BY last_seen_at DESC, id DESC`,
     [input.adminAccountId, input.now]
   );
-  return returnedRows(result).map(readSessionRow);
+  return readTypeOrmQueryRows(result).map(readSessionRow);
 }
 
 /** Deletes every row, revoked or not, whose idle expiry is before `cutoff`. */
@@ -325,7 +329,7 @@ export async function deleteAdminSessionsIdleExpiredBefore(cutoff: Date): Promis
     `DELETE FROM admin_session WHERE idle_expires_at < $1`,
     [cutoff]
   );
-  return statementRowCount(result);
+  return readTypeOrmStatementRowCount(result);
 }
 
 function mintRefreshTokenId(): string {
@@ -345,33 +349,6 @@ function normalizeDeviceLabel(value: string | null): string | null {
   }
   const trimmed = value.trim().slice(0, DATABASE_CONSTANTS.varchar_normal).trim();
   return trimmed === '' ? null : trimmed;
-}
-
-/** SELECT and INSERT return the rows; UPDATE and DELETE return `[rows, rowCount]`. */
-function returnedRows(result: unknown): unknown[] {
-  if (!Array.isArray(result)) {
-    return [];
-  }
-  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
-    return result[0];
-  }
-  return result;
-}
-
-function statementRowCount(result: unknown): number {
-  if (Array.isArray(result)) {
-    const count = result[1];
-    if (typeof count === 'number' && Number.isFinite(count)) {
-      return count;
-    }
-  }
-  if (typeof result === 'object' && result !== null) {
-    const rowCount = Reflect.get(result, 'rowCount');
-    if (typeof rowCount === 'number' && Number.isFinite(rowCount)) {
-      return rowCount;
-    }
-  }
-  return 0;
 }
 
 function readSessionState(value: unknown): {
