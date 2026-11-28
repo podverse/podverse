@@ -14,7 +14,7 @@ contract so Track 20 flavor wiring reuses it rather than reintroducing Firebase.
 
 - Push transport is abstracted; the **playstore** flavor uses FCM (`/account/fcm-device/*`) and the
   **FOSS** flavor uses **UnifiedPush** (`/account/up-device/*`). Notification tap routing flows
-  through the Track 15 deep-link path map. See `.llm/plans/completed/phase-1/mobile-track14-push/`.
+  through the Track 15 deep-link path map.
 - Typed API wrappers live in `packages/helpers-requests/src/api/account/`.
 
 ## Architecture notes

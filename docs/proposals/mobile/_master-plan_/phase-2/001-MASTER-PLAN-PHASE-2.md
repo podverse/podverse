@@ -117,14 +117,11 @@ that web also reads and writes.
 | P2.1.3 | [706-home-filter-sort-screen](/docs/proposals/mobile/_master-plan_/phase-2/details/706-home-filter-sort-screen.md)                                       | Codex 5.3 | done   |
 | P2.1.3 | [709-search-tab-web-alignment](/docs/proposals/mobile/_master-plan_/phase-2/details/709-search-tab-web-alignment.md)                                     | Codex 5.3 | done   |
 
-The original steps above are implemented and their plans are archived. The focused P2.1.1 follow-ups
-in details 721, 738, 739–741, and 780–783 are implemented and complete (COPY-PASTA archive:
-`.llm/plans/completed/12-mobile-p2-artist-rows-and-view-prefs/`).
+The original steps above are implemented. The focused P2.1.1 follow-ups
+in details 721, 738, 739–741, and 780–783 are implemented and complete.
 Focused device review remains recommended follow-up verification, not a prerequisite for completion.
 
-Locked decisions for this area live in `.llm/plans/completed/mobile-p2-home-podcasts/00-SUMMARY.md`,
-`.llm/plans/completed/mobile-p2-browse-podcast-host-names/00-SUMMARY.md`,
-`.llm/plans/completed/mobile-p2-home-subscribed-chips/00-SUMMARY.md`, and details
+Locked decisions for this area are in details
 [739](/docs/proposals/mobile/_master-plan_/phase-2/details/739-home-subscribed-channel-kind-and-loaders.md)–[741](/docs/proposals/mobile/_master-plan_/phase-2/details/741-home-filter-channel-lists-only.md).
 
 **Navigation note.** The nextgen bottom tab layout intentionally differs from the previous
@@ -162,8 +159,8 @@ Detail IDs start at **723** because `722` is already
 ### Implemented steps — P2.1.2 Music detail (album / artist / track)
 
 Web-parity music surfaces are implemented from `apps/web` album / artist / track pages (not legacy
-screenshots). Medium foundations (P2.4.13) remain the prerequisite. Completed plan set:
-`.llm/plans/completed/04-mobile-p2-music-detail/`. This un-defers and lands the **music half** of 729.
+screenshots). Medium foundations (P2.4.13) remain the prerequisite. This un-defers and lands the
+**music half** of 729.
 
 | Step   | Detail                                                                                                                             | Model     | Status |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
@@ -171,13 +168,12 @@ screenshots). Medium foundations (P2.4.13) remain the prerequisite. Completed pl
 | P2.1.2 | [763-artist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/763-artist-detail-parity.md)                       | Codex 5.3 | done   |
 | P2.1.2 | [764-track-detail-and-library-routes](/docs/proposals/mobile/_master-plan_/phase-2/details/764-track-detail-and-library-routes.md) | Codex 5.3 | done   |
 
-Locked decisions: `.llm/plans/completed/04-mobile-p2-music-detail/00-SUMMARY.md`. Boosts stay Phase 3;
+Locked decisions: Boosts stay Phase 3;
 video stays on podcast/episode routes; no Home or Browse `videos` chip.
 
 ### Planned steps — P2.1.5 Library (Downloads) + Settings storage
 
-Nextgen product feedback on the Downloads screen (not a legacy port). Plan set:
-`.llm/plans/completed/mobile-p2-library-downloads/`.
+Nextgen product feedback on the Downloads screen (not a legacy port).
 
 | Step    | Detail                                                                                                                                     | Model     | Status   |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- | -------- |
@@ -190,8 +186,6 @@ Nextgen product feedback on the Downloads screen (not a legacy port). Plan set:
 | P2.1.5  | [735-swipe-action-row](/docs/proposals/mobile/_master-plan_/phase-2/details/735-swipe-action-row.md)                                       | Codex 5.3 | done     |
 | P2.1.5  | [736-home-unsubscribed-downloads-section](/docs/proposals/mobile/_master-plan_/phase-2/details/736-home-unsubscribed-downloads-section.md) | Codex 5.3 | done     |
 | P2.3.16 | [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md)             | Auto      | deferred |
-
-Locked decisions: `.llm/plans/completed/mobile-p2-library-downloads/00-SUMMARY.md`.
 
 ### Implemented steps — P2.1.5 Library (Queue)
 
@@ -216,10 +210,7 @@ remain deferred under 599.
 
 ### Implemented steps — P2.1.4 Player & now playing
 
-Operator-dictated area. Inventory and locked decisions live in
-`.llm/plans/completed/mobile-p2-player/`
-([FEATURE-INVENTORY.md](/.llm/plans/completed/mobile-p2-player/FEATURE-INVENTORY.md),
-[00-SUMMARY.md](/.llm/plans/completed/mobile-p2-player/00-SUMMARY.md)).
+Operator-dictated area. The steps are in the table below.
 
 | Step    | Detail                                                                                                                                 | Model     | Status   |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- |
@@ -290,8 +281,7 @@ video detail screens — Video medium stays on podcast/episode UX.
 ### Implemented steps — P2.1.6 Playlists
 
 Web (`apps/web/src/app/playlists/`, `apps/web/src/app/playlist/`) is the behavior authority; no
-legacy screenshots were provided for this area. Plan set:
-`.llm/plans/completed/06-mobile-p2-playlists/`. Executed after queue work (757–759): playlist
+legacy screenshots were provided for this area. Executed after queue work (757–759): playlist
 reorder reuses long-press drag on `ReorderableSections` and the drop → first / last / between
 resolver.
 
@@ -305,7 +295,7 @@ resolver.
 | P2.1.6 | [776-add-to-playlist-sheet-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/776-add-to-playlist-sheet-parity.md)                     | Codex 5.3 | done   |
 | P2.1.6 | [783-playlist-and-user-directory-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/783-playlist-and-user-directory-rows.md)             | Codex 5.3 | done   |
 
-Locked decisions: `.llm/plans/completed/06-mobile-p2-playlists/00-SUMMARY.md`. Library = My / Followed
+Locked decisions: Library = My / Followed
 chips (existing endpoints); Browse keeps public discovery; membership for mutations; offline-first
 `playlistRepository`; owner edit-items mode with long-press drag + swipe remove; row tap plays.
 
@@ -431,13 +421,11 @@ rule over items rather than three rules over zones. And listen stats are already
 listeners in a rolling window, not play counts, so buffered stats replay safely with no dedupe
 work at all.
 
-Completed plan set: `.llm/plans/completed/mobile-p2-playback-reconciliation/`, which builds **both**
-steps — P2.4.11 in prompts 01–07 and P2.4.12 in prompt 08. The handoff model is recorded in detail
+P2.4.11 is prompts 01–07 and P2.4.12 is prompt 08. The handoff model is recorded in detail
 744: a resume prompt for a **different** item, where the declined one moves to history, while the
 same item at a different position simply adopts the newer position with no prompt.
 
-**Step numbers are identifiers, not the run order.** Within P2.4 the run order is the plan set's —
-see [00-EXECUTION-ORDER.md](/.llm/plans/completed/mobile-p2-home-podcasts/00-EXECUTION-ORDER.md).
+**Step numbers are identifiers, not the run order.**
 **P2.4.8–P2.4.10 run before P2.4.3**: offline content sync is the largest producer of sync work, so
 the queue and its indicator must exist before it is built, or it ships with no orchestration and is
 reworked immediately after.

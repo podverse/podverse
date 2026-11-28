@@ -14,8 +14,7 @@ mobile had **no** dedicated video or music channel screens. Phase 2 podcast work
 ### Music half — superseded
 
 Album / artist / track detail parity is implemented under
-[762](762-album-detail-parity.md)–[764](764-track-detail-and-library-routes.md) and
-`.llm/plans/completed/04-mobile-p2-music-detail/`, after medium foundations
+[762](762-album-detail-parity.md)–[764](764-track-detail-and-library-routes.md), after medium foundations
 ([760](760-shared-medium-route-kind.md), [761](761-channel-detail-shell-and-prefs.md)).
 
 ### Video half — still deferred

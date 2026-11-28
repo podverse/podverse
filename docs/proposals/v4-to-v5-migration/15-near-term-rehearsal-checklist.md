@@ -66,9 +66,8 @@ Ran read-only on the 2026-10-30 snapshot. One account. v4 id `eFv5NFx`
 
 ## 3. Schema groundwork
 
-Nothing can write a migrated row until these exist. One plan set, then linear
-migrations and a regenerated baseline. The plan is
-[01-schema-groundwork.md](/.llm/plans/completed/v4-rehearsal-schema/01-schema-groundwork.md).
+Nothing can write a migrated row until these exist. Linear
+migrations and a regenerated baseline follow.
 
 - [x] Loosen `nano_id_v2` from 9 characters to 7–15. New ids stay 10. On this
       snapshot, 410 users and 21,099 episodes are shorter than 9
@@ -252,9 +251,8 @@ refresh for those stages, or another pilot.
 - [x] Replay for the pilot. The loop stayed up and `v4_replay_legacy_rows`
       ran for the pilot accounts. The second pilot's replay phase is 100 done.
 - [x] Pilot stage, about 100 accounts picked by rule. First run
-      `20261114T034901Z` found the classes fixed in
-      `.llm/plans/completed/v4-pilot-findings/`. Second run
-      `20261115T001006Z`: verify 100 done, 0 failed. Catalog feeds settled
+      `20261114T034901Z` found classes that were fixed before the second
+      run `20261115T001006Z`: verify 100 done, 0 failed. Catalog feeds settled
       7,977, waiting 0, `parse_failed` 222. Counts are in
       [16](16-full-local-migration-rehearsal.md). This is the last
       account-copy test before beta.

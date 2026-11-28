@@ -9,10 +9,6 @@
 - Server `GET /account/opml/export` builds OPML from directory follows + add-by-RSS follows
   (`generateOpml` + `reqAccountOpmlExport`).
 
-## Plan archive
-
-`.llm/plans/completed/opml-import-export/` (01–03).
-
 ## Verification
 
 ```bash

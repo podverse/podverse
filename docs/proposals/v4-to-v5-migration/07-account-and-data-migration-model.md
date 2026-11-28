@@ -251,11 +251,7 @@ inserts skip the per-row count. A stored number that already covers the
 count is left unchanged. Past 100,000 the copy writes no tier, keeps 100,000
 rows, and records `needs_operator`.
 
-The tier lists come from the drafts in
-[account-add-by-rss-cap-100](/.llm/plans/completed/account-add-by-rss-cap-100/01-enforce-add-by-rss-tier.md)
-and
-[account-follow-cap-500](/.llm/plans/completed/account-follow-cap-500/01-enforce-follow-tier.md).
-Those drafts cut a library past 10,000 down to 10,000. Rule 3 replaces that.
+Earlier drafts cut a library past 10,000 down to 10,000. Rule 3 replaces that.
 The counts in those drafts come from the old snapshot. They are examples, not
 inputs. `v4CopyAccountLibrary` writes `max_follows` before the follow rows.
 Past 10,000 it still inserts every directory follow, writes no tier, and

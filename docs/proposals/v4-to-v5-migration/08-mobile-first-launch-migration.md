@@ -331,8 +331,7 @@ phone copy stays the automatic pass above.
   in SQLite `RKStorage` (`catalystLocalStorage`). The private build must use
   the same debug key as the installed v4 app (`~/.android/debug.keystore`);
   Expo's generated `debug.keystore` is a different key and Android rejects the
-  update with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Working notes:
-  [`.llm/plans/completed/android-v4-storage-spike/FINDINGS.md`](/.llm/plans/completed/android-v4-storage-spike/FINDINGS.md).
+  update with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 - Feed-list field spike, per platform: did the outline counts match, how
   many outlines were produced, and how many objects were skipped? iOS 18.2
   simulator, signed out, pass. The private build from the storage spike was
@@ -350,11 +349,10 @@ phone copy stays the automatic pass above.
 
 ## Plan sets
 
-- [`add-by-rss-directory-match`](/.llm/plans/completed/add-by-rss-directory-match/00-SUMMARY.md):
-  the [Add by RSS directory match](#add-by-rss-directory-match) on mobile, web,
+- Add by RSS directory match: the
+  [Add by RSS directory match](#add-by-rss-directory-match) on mobile, web,
   and the API. Ships on its own, before the migration.
-- [`v4-signed-out-carryover`](/.llm/plans/completed/v4-signed-out-carryover/00-SUMMARY.md):
-  landed. `v4WriteLegacyPodcastMap` writes the podcast legacy map, including
+- Signed-out carryover landed. `v4WriteLegacyPodcastMap` writes the podcast legacy map, including
   the v4 feed URL. `POST /legacy/podcast/lookup` answers signed-out phones.
   The library copy turns an Add by RSS URL that matches a directory channel
   into a subscription. On first launch, a signed-out phone reads the v4

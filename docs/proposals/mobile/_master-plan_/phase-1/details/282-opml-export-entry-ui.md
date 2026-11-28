@@ -8,7 +8,7 @@
 
 - OPML export entry-point button in More/Library (UI + navigation only).
 - Actual OPML generation + share delivered in Track 16.6–16.7; see
-  `.llm/plans/completed/opml-import-export/` and [OPML](/docs/features/OPML.md).
+  [OPML](/docs/features/OPML.md).
 
 ## Acceptance criteria
 

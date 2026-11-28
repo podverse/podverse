@@ -26,7 +26,6 @@
 - **i18n-user-facing-strings** rule (all app surfaces)
 - **shared-ui-i18n** / **i18n-catalog-layers** / **i18n-management**
 - Consumer `authentication.*` keys used by web auth UI
-- Runnable plan set: `.llm/plans/completed/phase-1/mobile-i18n-screen-localization/`
 
 ## Verification
 

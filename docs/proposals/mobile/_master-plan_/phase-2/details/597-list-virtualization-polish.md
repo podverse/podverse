@@ -16,8 +16,7 @@ must be virtualized, **not** rendered with `ScrollView` + `.map()`. Several scre
 this was enforced and need remediation. This part is a correctness/perf baseline and can run
 **independently of** the operator visual-polish pass (23.1/23.2).
 
-Concrete near-term remediation is tracked as a completed plan set:
-`.llm/plans/completed/phase-1/mobile-list-virtualization/`.
+Concrete near-term remediation has shipped.
 
 ### (b) FlashList adoption / windowing tuning — **optional, jank-gated**
 

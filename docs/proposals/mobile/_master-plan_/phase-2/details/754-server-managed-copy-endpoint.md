@@ -22,8 +22,7 @@ through two app stores; a policy correction cannot wait for that.
 So the test is: **would this text need to change when the server changes, without an app release?**
 If yes, it is served. If no, it is a catalog key. The Taste Profile agreement already works
 this way; this generalizes the mechanism instead of building a second one. That explanation informs
-the listener. It is not the legal notice. The notice is the terms of service. See
-[popularity-tracking-how-it-works](/.llm/plans/completed/popularity-tracking-how-it-works/00-SUMMARY.md).
+the listener. It is not the legal notice. The notice is the terms of service.
 The policy becomes abcmemory in [755](755-mobile-faq-and-clip-how-to.md) so the next author does
 not have to rediscover it.
 

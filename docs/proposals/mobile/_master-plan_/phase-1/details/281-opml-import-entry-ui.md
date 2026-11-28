@@ -8,7 +8,7 @@
 
 - OPML import entry-point button in More/Library (UI + navigation only).
 - Actual OPML parse + subscribe delivered in Track 16.4–16.5 (server async job); see
-  `.llm/plans/completed/opml-import-export/` and [OPML](/docs/features/OPML.md).
+  [OPML](/docs/features/OPML.md).
 
 ## Acceptance criteria
 

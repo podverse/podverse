@@ -60,4 +60,4 @@ tree (including the modal's own window), z-order and coordinate space are correc
 full. `animateVideoSurface('mini' | 'full')` now flips the active reparent target; the rect-based
 `attachVideoSurface` is retained only for the JS bridge/serialization contract + unit tests (native
 no-op). Status stays `done`; **on-device** verification is required (Maestro cannot observe
-occlusion — see `.llm/plans/completed/phase-1/mobile-pg5-video-gaps/01-video-surface-reparent.md`).
+occlusion).

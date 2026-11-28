@@ -10,10 +10,6 @@
 - **Mobile:** write OPML to cache via `expo-file-system`, then `Share.share` (skipped when
   `EXPO_PUBLIC_MOBILE_E2E=1`).
 
-## Plan archive
-
-`.llm/plans/completed/opml-import-export/` (02–03).
-
 ## Verification
 
 ```bash

@@ -26,9 +26,6 @@ framing is wrong for this feature. The served text explains how Taste Profile wo
 legal notice belongs in the terms of service. The opt-in, the sticky decline, and the version
 check above stay.
 
-The work is
-[`.llm/plans/completed/popularity-tracking-how-it-works/`](/.llm/plans/completed/popularity-tracking-how-it-works/00-SUMMARY.md).
-
 ## Out of scope
 
 - Management CMS for the explanation

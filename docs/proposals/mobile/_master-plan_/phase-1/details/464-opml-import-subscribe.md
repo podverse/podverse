@@ -12,8 +12,7 @@
 
 ## Architecture note
 
-Not a client-side batch of API mutations. See `.llm/plans/completed/opml-import-export/` (05–06)
-and [OPML](/docs/features/OPML.md).
+Not a client-side batch of API mutations. See [OPML](/docs/features/OPML.md).
 
 ## Verification
 

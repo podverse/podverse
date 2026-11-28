@@ -11,8 +11,8 @@
 
 ## Architecture note
 
-Original master-plan framing was client-side XML parse. Delivery uses the async server job in
-`.llm/plans/completed/opml-import-export/` (plans 06–08). See [OPML](/docs/features/OPML.md).
+Original master-plan framing was client-side XML parse. Delivery uses the async server job.
+See [OPML](/docs/features/OPML.md).
 
 ## Verification
 

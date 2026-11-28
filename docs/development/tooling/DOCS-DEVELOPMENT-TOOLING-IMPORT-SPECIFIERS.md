@@ -46,9 +46,9 @@ Root ESLint also defines React Native globals (e.g. `__DEV__`) for `apps/mobile/
 
 ## Convergence checklist
 
-When upstream fixes land and you adopt a compatible Next release, follow:
-
-`.llm/plans/completed/tiered-import-specifiers-node-vs-next/06-future-convergence-todo.md`
+When upstream fixes land and you adopt a compatible Next release, revisit the
+Tier B rule above. Do not bulk-codemod Tier B to `.js` specifiers until
+`next build` with Turbopack is verified for that release.
 
 ## Related
 

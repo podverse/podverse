@@ -13,7 +13,7 @@
 
 ## Plan archive
 
-`.llm/plans/completed/opml-import-export/` (06–08). See [OPML](/docs/features/OPML.md).
+See [OPML](/docs/features/OPML.md).
 
 ## Verification
 
