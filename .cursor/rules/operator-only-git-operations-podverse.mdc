@@ -14,7 +14,7 @@ the issue exists. It does not authorize `gh issue comment`, `gh issue close`,
 `gh issue edit`, or any other `gh` write. See
 [.cursor/rules/plan-github-issue.mdc](/.cursor/rules/plan-github-issue.mdc).
 
-**abcbranchesmerge** is the explicit request to merge the named branches into a new
+**abcbranchesmerge podverse** is the explicit request to merge the named branches into a new
 `feature/merge-YYYY-MM-DD` branch, commit on that branch, and push that branch with no force.
 It does not authorize a push to any other branch, or deleting branches or worktrees. See
 [.cursor/skills/abcbranchesmerge/SKILL.md](/.cursor/skills/abcbranchesmerge/SKILL.md).
