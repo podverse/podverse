@@ -56,6 +56,13 @@ git checkout develop
 git worktree add ../podverse_feature_tracking_consent feature/tracking-consent
 ```
 
+A new worktree does not populate the llm-guidance submodule. From the new worktree root, before
+agent work in that window:
+
+```bash
+git submodule update --init --recursive
+```
+
 Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
 
 ```bash
@@ -105,6 +112,13 @@ mkdir -p ../podverse_feature_<slug_underscored>/.llm/plans/active
 mv .llm/plans/active/<slug> ../podverse_feature_<slug_underscored>/.llm/plans/active/
 direnv allow ../podverse_feature_<slug_underscored>
 cursor --new-window ../podverse_feature_<slug_underscored>
+```
+
+A new worktree does not populate the llm-guidance submodule. From the new worktree root, before
+agent work in that window:
+
+```bash
+git submodule update --init --recursive
 ```
 
 Leave out the `mkdir` and `mv` lines when the set is already committed on the base.

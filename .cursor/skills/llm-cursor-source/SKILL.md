@@ -7,7 +7,7 @@ description: Repository source of truth for AI editor guidance is under .cursor,
 
 ## What to commit
 
-Only these paths define shared guidance for this repo:
+Only these paths define repo-only guidance for this repo:
 
 - `.cursor/skills/**`
 - `.cursor/rules/**`
@@ -19,6 +19,23 @@ Only these paths define shared guidance for this repo:
 Do not commit ad-hoc skill or rule trees under `.github/` or other paths outside `.cursor/`.
 
 Operator directory docs (`CURSOR-*.md`, `LLM-*.md`) describe folders for humans; they are not a second source of agent rules.
+
+## Shared LLM guidance
+
+Shared LLM guidance is the `llm-guidance` submodule. Author those rules, skills, and prompts in
+that repo.
+
+This checkout loads them through symlinks in `.cursor/rules`, `.cursor/skills`, and
+`.cursor/prompts` that `llm-guidance/link-into-consumer.sh` creates.
+
+A clone or worktree needs `git submodule update --init --recursive` before
+`llm-guidance/MARKER` is present. There is no generated copy of the shared files.
+
+A body edit is a commit in llm-guidance and a submodule pointer update here. A new or removed
+shared file also needs `./llm-guidance/link-into-consumer.sh` from this repo root, and the
+symlink change committed here.
+
+`.cursor/rules/llm-guidance-load.mdc` stays a normal file in this repo.
 
 ## When `.cursor` changes
 
