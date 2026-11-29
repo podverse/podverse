@@ -26,14 +26,21 @@ Shared LLM guidance is the `llm-guidance` submodule. Author those rules, skills,
 that repo.
 
 This checkout loads them through symlinks in `.cursor/rules`, `.cursor/skills`, and
-`.cursor/prompts`. Those symlinks are already committed. After a clone, and in each new
-worktree, run this from the repo root:
+`.cursor/prompts`. Those symlinks are already committed. After a clone, in each new worktree,
+and after a `git pull` or branch checkout that changes the recorded `llm-guidance` commit,
+run this from the repo root:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-`llm-guidance/MARKER` should then be readable. There is no generated copy of the shared files.
+A pull updates the recorded commit and leaves the `llm-guidance/` folder on the previous
+commit. `git pull --recurse-submodules` updates the record and the folder together. The
+command checks out the commit this repo records. Leave `--remote` off. `--remote` checks out
+the tip of `develop`.
+
+`llm-guidance/MARKER` should then be readable. `git submodule status` prints a leading space
+when the folder matches the record. There is no generated copy of the shared files.
 
 `./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed. Run it
 from this repo root after the marker is readable, and commit the symlink changes here with the

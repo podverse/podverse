@@ -63,8 +63,9 @@ already committed. From the new worktree root, before agent work in that window:
 git submodule update --init --recursive
 ```
 
-`llm-guidance/MARKER` should be readable after that. `./llm-guidance/link-into-consumer.sh` is
-for a shared file that was added or removed.
+`llm-guidance/MARKER` should be readable after that. Run the same command again after a later
+pull in that worktree changes the recorded commit.
+`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed.
 
 Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
 
@@ -124,8 +125,9 @@ already committed. From the new worktree root, before agent work in that window:
 git submodule update --init --recursive
 ```
 
-`llm-guidance/MARKER` should be readable after that. `./llm-guidance/link-into-consumer.sh` is
-for a shared file that was added or removed.
+`llm-guidance/MARKER` should be readable after that. Run the same command again after a later
+pull in that worktree changes the recorded commit.
+`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed.
 
 Leave out the `mkdir` and `mv` lines when the set is already committed on the base.
 
