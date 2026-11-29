@@ -1,0 +1,45 @@
+---
+description: Podverse abc command catalog, legacy app, and livestreams
+alwaysApply: true
+---
+
+# Podverse abc vocabulary
+
+Also follow **abcmemory-vocabulary**. These hold even before the skill is read.
+
+- **abcplan** — never implement in that chat. Each set runs in a fresh worktree opened in its own
+  Cursor window: lead with **Fresh worktree required**, then the create block, then the run block
+  for the worktree's window (**git-worktree-sibling** § Plan sets in a worktree).
+- **abcissue** — a pasted issue URL or path, or the word abcissue. Read the skill before
+  planning. Do not implement in that chat, and do not post the tracker comment. Stay on the
+  current branch. A worktree only when the operator asks for one in that message. A small set
+  is a chat on this branch. A large set is **abcplan** in this checkout.
+- **abcdeployrun** `<repo> <env>` — never guess either word. It runs the unattended alpha server
+  deploy. Read the skill before acting. Stop before any destructive action the operator did not
+  ask for.
+- **abcresume** — never run the resume commands; the operator picks one.
+- **abccommitmsg** — draft a message for staged files, or for unstaged changes when nothing is
+  staged. Do not commit.
+- **abcbranchesmerge** `<branch>…` — read the skill before acting. The agent names
+  `feature/merge-YYYY-MM-DD` from `develop`. It authorizes merge commits and a non-force push
+  of that branch only, and forbids deleting branches or worktrees.
+- **abctriagereply** — read the skill before acting. The operator pasted a triage-bot handoff,
+  or just finished checking one. Reply with the text they paste back into the triage bot.
+  Do not change the cluster unless that same message asked for a change.
+
+## legacy app
+
+**v4 / OGen / Legacy** is current production: `podverse-api`, `podverse-rn`, and the other v4
+checkouts in [01](/docs/proposals/v4-to-v5-migration/01-legacy-repos-and-reference-setup.md).
+**legacy app** (also **podverse-rn**, **v4 mobile**) is the sibling checkout `../podverse-rn`.
+**v5 / NextGen** (also written Nextgen) is this monorepo, including `apps/mobile`. See
+**legacy-app-reference** and **v4-backend-reference**.
+
+## livestreams
+
+- A feed's medium (podcast, music, video, and so on) comes from the feed. Livestreams are a flag
+  on top of that medium. A feed with live items is not always, or only, a livestream feed.
+- Live items are item-level (`live_item`). Livestream links choose `/podcast/livestream/` or
+  `/music/livestream/` by medium.
+- Never model livestreams as a medium, a feed type, or an `AddByRSSResourceType` value. Regular
+  and Add by RSS content follow the same rule.

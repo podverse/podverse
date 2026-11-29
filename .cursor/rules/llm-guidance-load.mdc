@@ -1,0 +1,26 @@
+---
+description: Shared LLM guidance must be present before any work in this checkout
+alwaysApply: true
+---
+
+# LLM guidance load
+
+Shared LLM guidance is the git submodule at `llm-guidance/` in this repo. Cursor loads those rules, skills, and prompts through symlinks in `.cursor/rules`, `.cursor/skills`, and `.cursor/prompts`. This file stays a normal file in this repo so it still loads when the submodule is absent.
+
+Before other work, read `llm-guidance/MARKER`.
+
+When that file is missing, stop. Tell the operator to run this from the repo root:
+
+```bash
+git submodule update --init --recursive
+```
+
+Do not plan, edit, or answer the task until `llm-guidance/MARKER` is readable.
+
+When a symlink under `.cursor/rules`, `.cursor/skills`, or `.cursor/prompts` points at `llm-guidance/` and the target is missing, stop. Tell the operator to run this from the repo root:
+
+```bash
+./llm-guidance/link-into-consumer.sh
+```
+
+Repo-only guidance stays as normal files in this repo. Edit a shared file in the llm-guidance repo, then move this repo's submodule pointer to that commit. Opening this repo is what loads the guidance.

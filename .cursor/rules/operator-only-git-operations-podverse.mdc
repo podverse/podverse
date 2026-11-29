@@ -1,0 +1,35 @@
+---
+description: Podverse exceptions to operator-only git
+alwaysApply: true
+---
+
+These exceptions apply in this repo on top of **operator-only-git-operations**.
+
+## Exception
+
+**plan-github-issue** is the standing request to run `gh issue create` on `podverse/podverse`
+when a feature or functionality plan has no open issue. File it in the turn that writes the
+plan, or as the first implementation step when the plan has none. Plan approval comes after
+the issue exists. It does not authorize `gh issue comment`, `gh issue close`,
+`gh issue edit`, or any other `gh` write. See
+[.cursor/rules/plan-github-issue.mdc](/.cursor/rules/plan-github-issue.mdc).
+
+**abcbranchesmerge** is the explicit request to merge the named branches into a new
+`feature/merge-YYYY-MM-DD` branch, commit on that branch, and push that branch with no force.
+It does not authorize a push to any other branch, or deleting branches or worktrees. See
+[.cursor/skills/abcbranchesmerge/SKILL.md](/.cursor/skills/abcbranchesmerge/SKILL.md).
+
+**abcdeployrun podverse alpha** is the explicit request to push `develop` when that push is a
+fast-forward, run `./scripts/publish/sync-develop-to-staging.sh` (that script pushes `staging`
+and waits for Publish (staging)), and in `k.podcastdj.com` commit and push `main` with the alpha
+pin only. It does not authorize a force push, `sync-staging-to-main.sh`, a version bump, mobile
+store commands, or any other branch. See
+[.cursor/skills/abcdeployrun/SKILL.md](/.cursor/skills/abcdeployrun/SKILL.md).
+
+**v4-to-v5 migration inventory overnight** is finished. That pass no longer authorizes
+`git commit` or `git push`. Later work follows
+[.cursor/prompts/v4-to-v5-migration-guided.md](/.cursor/prompts/v4-to-v5-migration-guided.md):
+one chunk, then stop and ask. It stays in the working tree, including a repeat of
+[.cursor/prompts/v4-to-v5-migration-inventory-overnight.md](/.cursor/prompts/v4-to-v5-migration-inventory-overnight.md).
+Commit or push only when the operator's current message explicitly asks for that
+command. No pull requests.

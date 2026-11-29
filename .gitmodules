@@ -1,0 +1,4 @@
+[submodule "llm-guidance"]
+	path = llm-guidance
+	url = ../llm-guidance.git
+	branch = develop
