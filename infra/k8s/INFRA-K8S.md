@@ -194,8 +194,13 @@ do not set that policy.
 `bash infra/k8s/scripts/check_cronjob_contract.sh` fails when a CronJob is missing the label, the
 deadline, or `spec.concurrencyPolicy`, or when the label does not match `spec.suspend`. It also
 fails when a `ghcr.io/podverse/podverse/` image under `infra/k8s/base/cron/` is missing from
-`images:` in the alpha cron overlay, so every Podverse image that base uses is pinned there. CI
-runs that script before Node setup.
+`images:` in the alpha cron overlay, so every Podverse image that base uses is pinned there. A
+CronJob in that directory whose first container image is `ghcr.io/podverse/podverse/workers` must
+include init containers `wait-postgres` and `wait-app-migrations`. One whose first container image
+is `ghcr.io/podverse/podverse/management-api` must include `wait-postgres` and
+`wait-management-migrations`. Names that match the cron base patches (`worker-*` and
+`management-api-admin-session-purge`) are checked from those patches. Ops CronJobs are not part of
+this init check. CI runs that script before Node setup.
 
 ## Prometheus rules (`base/monitoring`)
 

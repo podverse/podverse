@@ -266,6 +266,15 @@ resource tree and `kubectl get jobs` without hiding recent failures. API default
 
 When adding a new CronJob, include both fields immediately after `concurrencyPolicy`.
 
+### Schema wait
+
+Workers-image CronJobs named `worker-*` get `wait-postgres` and `wait-app-migrations` from
+`wait-app-migrations.patch.yaml`. `management-api-admin-session-purge` gets `wait-postgres` and
+`wait-management-migrations` from `wait-management-migrations.patch.yaml`. `activeDeadlineSeconds`
+and `concurrencyPolicy: Forbid` bound the wait. Do not add these waits to ops migrate CronJobs.
+A new workers CronJob in `base/cron/` must be named `worker-*` or `check_cronjob_contract.sh`
+fails.
+
 ## Secrets and SOPS
 
 ### Creating Secrets

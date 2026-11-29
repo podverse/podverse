@@ -24,3 +24,17 @@ resources:
   - worker-image-shrink-reset-shrunken-dry-run.cronjob.yaml
   - worker-image-shrink-reset-shrunken.cronjob.yaml
   - worker-image-shrink-source-prune.cronjob.yaml
+
+patches:
+  - path: wait-app-migrations.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^worker-"
+  - path: wait-management-migrations.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^management-api-admin-session-purge$"

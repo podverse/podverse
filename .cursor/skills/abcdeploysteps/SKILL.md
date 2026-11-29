@@ -523,9 +523,10 @@ kubectl get pod -n podverse-alpha <new-pod> -o jsonpath='{range .status.initCont
 kubectl logs -n podverse-alpha <new-pod> -c <waiting-init-container> --tail=15
 ```
 
-A new pod parked in `Init:` for more than a few minutes is a blocker, not slowness.
-`wait-app-migrations` means the migration step above was skipped. Errors from cron Job pods
-that started before the pin are older problems. Report them separately.
+A cron pod in `wait-app-migrations` or `wait-management-migrations` is the same wait as the
+API: it holds until the matching migrate Job finishes, or until its deadline fails the Job.
+An API or web pod parked in `Init:` for more than a few minutes is still a blocker. A cron
+Job that has already failed is a separate report.
 
 One web or management-web restart is expected right now. The `web` container can start before
 its `runtime-config` sidecar listens on 3001. The log then shows `An error occurred while loading
