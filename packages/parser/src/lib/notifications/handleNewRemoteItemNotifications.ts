@@ -7,6 +7,7 @@ import { AccountNotificationTypeEnum, NotificationCategoryEnum } from '@podverse
 import type { Channel, ChannelImage } from '@podverse/orm';
 import { ChannelService, ChannelVerifiedPublisherService, FeedService } from '@podverse/orm';
 
+import { selectPushNotificationImageUrl } from './pushNotificationImage.js';
 import type { RemoteAlbumGroup } from './remoteAlbumNotification.js';
 import {
   groupNewRemoteItemsByFeed,
@@ -23,7 +24,6 @@ import {
   getInAppNotificationTitle,
   groupDevicesByLocaleAndPlatform,
   loadChannelImages,
-  selectBestImage,
   sendItemNotifications,
 } from './sharedNotificationHelpers.js';
 
@@ -51,10 +51,7 @@ const isParsedReadyAlbum = (channel: Channel | null): channel is Channel & { id_
 };
 
 const albumImageUrl = (images: ChannelImage[] | null | undefined): string | null => {
-  if (images === null || images === undefined || images.length === 0) {
-    return null;
-  }
-  return selectBestImage(images);
+  return selectPushNotificationImageUrl(null, images);
 };
 
 const localAlbum = (channel: Channel, group: RemoteAlbumGroup): ResolvedRemoteAlbum => {

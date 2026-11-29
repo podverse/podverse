@@ -18,3 +18,19 @@
   before the migrate Job no longer fails on a missing column.
 - Operator steps: none beyond the existing manual ops-db-migrate-app and ops-db-migrate-management
   Jobs
+
+## Push notifications use a shrunk JPEG
+
+- Surfaces: workers, parser, notifications, web
+- Change: New-episode pushes attach a shrunk JPEG, PNG, or GIF, preferring the episode image and
+  then the show image. An origin image URL is no longer sent. Web and UnifiedPush use that same
+  image as the notification icon, and the app icon when no shrunk image exists. Image shrink no
+  longer fails when the origin answers 304, and a missing shrunk row is downloaded again instead of
+  being treated as unchanged.
+- Who notices: people who get episode notifications on the website and on Android once the workers
+  image is deployed, and on iOS after a new app build is installed. The iOS build includes a
+  notification extension that downloads the image URL.
+- Operator steps: deploy the workers image. The next image-shrink hint or backfill run creates the
+  missing shrunk rows. Install a new iOS build so the notification extension is on the device.
+  Automatic signing registers `com.podverse.app.next.ImageNotification`. A notification that already
+  went out does not update.

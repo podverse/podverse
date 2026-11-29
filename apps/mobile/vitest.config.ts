@@ -180,6 +180,7 @@ export default defineConfig({
     environment: 'node',
     include: [
       'modules/podverse-media-engine/src/**/*.test.ts',
+      'plugins/notificationServiceExtension.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
       'src/auth/e2eSessionReset.test.ts',
       'src/auth/forcedLogoutNotice.test.ts',

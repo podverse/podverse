@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildShrinkImageKey,
   bytesMatchStoredChecksum,
+  imageShrinkMustDownloadOrigin,
   isResizedUrlInOtherFormat,
   trustHeadUnchanged,
 } from './changeDetection.js';
@@ -77,6 +78,57 @@ describe('buildShrinkImageKey', () => {
     expect(buildShrinkImageKey({ ...base, format: 'webp' })).toBe(
       'images/item/42/urlhash-w400-cabcdef0123456789.webp'
     );
+  });
+});
+
+describe('imageShrinkMustDownloadOrigin', () => {
+  const jpgUrl = 'https://cdn.example.com/images/item/42/h-w400-cabc.jpg';
+
+  it('downloads when no resized row exists, even when a deep recheck is not due', () => {
+    expect(
+      imageShrinkMustDownloadOrigin({
+        deepRecheckDue: false,
+        format: 'jpeg',
+        resizedUrl: null,
+      })
+    ).toBe(true);
+    expect(
+      imageShrinkMustDownloadOrigin({
+        deepRecheckDue: false,
+        format: 'jpeg',
+        resizedUrl: '   ',
+      })
+    ).toBe(true);
+  });
+
+  it('downloads when the resized row is a different format', () => {
+    expect(
+      imageShrinkMustDownloadOrigin({
+        deepRecheckDue: false,
+        format: 'jpeg',
+        resizedUrl: 'https://cdn.example.com/images/item/42/h-w400-cabc.webp',
+      })
+    ).toBe(true);
+  });
+
+  it('skips the download when a matching resized row exists and a deep recheck is not due', () => {
+    expect(
+      imageShrinkMustDownloadOrigin({
+        deepRecheckDue: false,
+        format: 'jpeg',
+        resizedUrl: jpgUrl,
+      })
+    ).toBe(false);
+  });
+
+  it('downloads on a deep recheck even when the resized row matches', () => {
+    expect(
+      imageShrinkMustDownloadOrigin({
+        deepRecheckDue: true,
+        format: 'jpeg',
+        resizedUrl: jpgUrl,
+      })
+    ).toBe(true);
   });
 });
 

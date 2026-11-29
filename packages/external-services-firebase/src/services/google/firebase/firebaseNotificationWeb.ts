@@ -1,4 +1,4 @@
-import { chunkArray } from '@podverse/helpers';
+import { chunkArray, notificationIconUrl } from '@podverse/helpers';
 
 import type { FirebaseContext } from '../../../factory.js';
 
@@ -27,7 +27,7 @@ export async function sendFirebaseNotificationBatchWeb(
     const data: Record<string, string> = {
       title: payload.title,
       body: payload.body || '',
-      icon: ctx.getWebIconImageUrl(), // Always use app icon for branding
+      icon: notificationIconUrl(payload.image, ctx.getWebIconImageUrl()),
       link: payload.link ? ctx.getWebBaseUrlWithPath(payload.link) : ctx.getWebBaseUrl(),
     };
 

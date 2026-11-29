@@ -1,4 +1,4 @@
-import { chunkArray, ONE_DAY_SECONDS } from '@podverse/helpers';
+import { chunkArray, notificationIconUrl, ONE_DAY_SECONDS } from '@podverse/helpers';
 
 import type { NotificationsContext } from '../../factory.js';
 import type { ProviderSendRow } from '../notifications/pushOutcome.js';
@@ -47,8 +47,8 @@ export async function sendWebPushNotificationBatch(
     const notificationPayload = JSON.stringify({
       title: payload.title,
       body: payload.body || '',
-      icon: ctx.getWebIconImageUrl(), // Always use app icon for branding
-      image: payload.image, // Item/channel artwork
+      icon: notificationIconUrl(payload.image, ctx.getWebIconImageUrl()),
+      image: payload.image,
       link: payload.link ? ctx.getWebBaseUrlWithPath(payload.link) : ctx.getWebBaseUrl(),
       data: payload.data,
     });

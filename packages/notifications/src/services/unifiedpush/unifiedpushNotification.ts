@@ -1,4 +1,4 @@
-import { chunkArray } from '@podverse/helpers';
+import { chunkArray, notificationIconUrl } from '@podverse/helpers';
 import { fetchForOutbound } from '@podverse/helpers-requests/outbound-requests';
 
 import type { NotificationsContext } from '../../factory.js';
@@ -44,7 +44,7 @@ export async function sendUPNotificationBatch(
             'X-Title': payload.title,
             'X-Tags': ctx.config.brandName,
             'X-Click': payload.link ? ctx.getWebBaseUrlWithPath(payload.link) : ctx.getWebBaseUrl(),
-            'X-Icon': ctx.getWebIconImageUrl(), // Always use app icon for branding
+            'X-Icon': notificationIconUrl(payload.image, ctx.getWebIconImageUrl()),
           };
 
           // Add item/channel artwork as image attachment for preview

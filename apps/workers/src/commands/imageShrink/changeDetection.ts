@@ -58,6 +58,24 @@ export const shrinkContentType = (format: ImageShrinkFormat): 'image/jpeg' | 'im
   return format === 'jpeg' ? 'image/jpeg' : 'image/webp';
 };
 
+/**
+ * A cache hit is safe only when a resized row already exists in the target format.
+ * An unchanged origin with no resized row still has to be downloaded and encoded.
+ */
+export const imageShrinkMustDownloadOrigin = (params: {
+  resizedUrl: string | null;
+  format: ImageShrinkFormat;
+  deepRecheckDue: boolean;
+}): boolean => {
+  if (params.resizedUrl === null || params.resizedUrl.trim() === '') {
+    return true;
+  }
+  if (isResizedUrlInOtherFormat(params.resizedUrl, params.format)) {
+    return true;
+  }
+  return params.deepRecheckDue;
+};
+
 /** True when a resized row's URL was encoded in a format other than `format`. */
 export const isResizedUrlInOtherFormat = (url: string, format: ImageShrinkFormat): boolean => {
   const path = url.split(/[?#]/)[0] ?? url;

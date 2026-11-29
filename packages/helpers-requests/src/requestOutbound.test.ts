@@ -201,6 +201,21 @@ describe('fetchForOutbound', () => {
     });
   });
 
+  it('returns a 304 without a body', async () => {
+    vi.mocked(axios.request).mockResolvedValue({
+      status: 304,
+      data: Readable.from([]),
+      headers: { etag: '"abc"' },
+      statusText: 'Not Modified',
+      config: axiosConfig,
+    });
+
+    const response = await fetchForOutbound('https://cdn.example/image.jpg');
+
+    expect(response.status).toBe(304);
+    await expect(response.arrayBuffer()).resolves.toHaveLength(0);
+  });
+
   it('refuses a redirect to a private address', async () => {
     vi.mocked(axios.request).mockResolvedValue({
       status: 302,

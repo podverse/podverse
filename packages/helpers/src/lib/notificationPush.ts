@@ -86,3 +86,17 @@ export const shouldAutoPromptPushFromChannelBell = (params: {
 }): boolean => {
   return params.devicePushState === 'can_request' && !params.signInPushPromptShown;
 };
+
+/**
+ * The image a notification surface shows. Artwork wins. The app icon is used when artwork
+ * was not selected.
+ */
+export const notificationIconUrl = (
+  artworkUrl: string | null | undefined,
+  fallbackUrl: string
+): string => {
+  if (artworkUrl !== null && artworkUrl !== undefined && artworkUrl.trim() !== '') {
+    return artworkUrl;
+  }
+  return fallbackUrl;
+};

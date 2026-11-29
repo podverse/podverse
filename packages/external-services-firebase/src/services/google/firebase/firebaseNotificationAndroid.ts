@@ -1,4 +1,4 @@
-import { chunkArray, stringifyData } from '@podverse/helpers';
+import { chunkArray, notificationIconUrl, stringifyData } from '@podverse/helpers';
 
 import type { FirebaseContext } from '../../../factory.js';
 
@@ -32,7 +32,7 @@ export async function sendFirebaseNotificationBatchAndroid(
           title: payload.title,
           body: payload.body ?? '',
           channelId: payload.channelId ?? 'default',
-          image: payload.image ?? ctx.getWebIconImageUrl(),
+          image: notificationIconUrl(payload.image, ctx.getWebIconImageUrl()),
         },
       },
       data: stringifyData(payload.data),

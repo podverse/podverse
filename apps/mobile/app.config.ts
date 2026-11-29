@@ -195,6 +195,8 @@ const config: ExpoConfig = {
     ],
     './plugins/withPodverseIosPodBuildSettings',
     './plugins/withPodverseCarPlay',
+    // Notification service extension. It attaches the push image before iOS presents the banner.
+    './plugins/withPodverseNotificationService',
     ...associatedDomainsPlugins,
     // Adds the Play Billing permission and billing-ktx. Omitted when this build's billing mode is
     // unavailable. `react-native.config.js` also drops `expo-iap` and React Native Firebase from

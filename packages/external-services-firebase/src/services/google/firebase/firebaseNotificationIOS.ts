@@ -1,6 +1,6 @@
 import type { MulticastMessage } from 'firebase-admin/messaging';
 
-import { chunkArray, stringifyData } from '@podverse/helpers';
+import { chunkArray, notificationIconUrl, stringifyData } from '@podverse/helpers';
 
 import type { FirebaseContext } from '../../../factory.js';
 
@@ -25,12 +25,14 @@ export async function sendFirebaseNotificationBatchIOS(
 
   const chunks = chunkArray(tokens, 500);
   const results: unknown[] = [];
+  const imageUrl = notificationIconUrl(payload.image, ctx.getWebIconImageUrl());
 
   for (const chunk of chunks) {
     const multicastMessage: MulticastMessage = {
       tokens: chunk,
       apns: {
         headers: { 'apns-priority': '10' },
+        ...(imageUrl !== '' ? { fcmOptions: { imageUrl } } : {}),
         payload: {
           aps: {
             alert: { title: payload.title, body: payload.body },
@@ -39,7 +41,7 @@ export async function sendFirebaseNotificationBatchIOS(
             'mutable-content': 1,
           },
           ...(payload.data || {}),
-          image: payload.image || ctx.getWebIconImageUrl(),
+          image: imageUrl,
         },
       },
       data: stringifyData(payload.data),

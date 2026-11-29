@@ -1,6 +1,7 @@
 import { config as projectConfig } from '@parser/config/index.js';
 import { getFirebaseContext, getNotificationsContext } from '@parser/context.js';
 import { loggerService } from '@parser/factories/loggerService.js';
+import { selectPushNotificationImageUrl } from '@parser/lib/notifications/pushNotificationImage.js';
 import { reportPushOutcome } from '@parser/lib/notifications/reportPushOutcome.js';
 
 import type { AccountNotificationTypeEnum, NotificationCategoryValues } from '@podverse/helpers';
@@ -28,6 +29,8 @@ import {
   AccountWebPushDeviceService,
   ChannelService,
 } from '@podverse/orm';
+
+export { selectBestImage, selectPushNotificationImageUrl } from './pushNotificationImage.js';
 
 /**
  * Gets the default locale from config, throwing if not configured.
@@ -58,70 +61,11 @@ export type ItemNotificationData = {
   mediumId: number; // For constructing medium-specific links (e.g., /podcast/livestream vs /music/livestream)
 };
 
-// Minimum acceptable image size for notifications (in pixels)
-const NOTIFICATION_IMAGE_MIN_SIZE = 200;
-// Ideal image size for notifications - not too large to waste bandwidth
-const NOTIFICATION_IMAGE_IDEAL_SIZE = 512;
-
 /**
- * Selects the best image from a list based on notification requirements.
- * Prefers images above minimum size, closest to ideal size.
- * Falls back to largest available if none meet minimum.
- */
-export function selectBestImage<T extends { url: string; image_width_size?: number | null }>(
-  images: T[]
-): string | null {
-  if (!images || images.length === 0) {
-    return null;
-  }
-
-  // Filter images that meet the minimum size requirement
-  const adequateImages = images.filter(
-    (img) => (img.image_width_size || 0) >= NOTIFICATION_IMAGE_MIN_SIZE
-  );
-
-  if (adequateImages.length > 0) {
-    // From adequate images, find the one closest to ideal size
-    // Prefer slightly larger over slightly smaller
-    const sortedByIdeal = [...adequateImages].sort((a, b) => {
-      const diffA = Math.abs((a.image_width_size || 0) - NOTIFICATION_IMAGE_IDEAL_SIZE);
-      const diffB = Math.abs((b.image_width_size || 0) - NOTIFICATION_IMAGE_IDEAL_SIZE);
-      if (diffA === diffB) {
-        // If equal distance from ideal, prefer the larger one
-        return (b.image_width_size || 0) - (a.image_width_size || 0);
-      }
-      return diffA - diffB;
-    });
-    const bestIdeal = sortedByIdeal[0];
-    return bestIdeal?.url ?? null;
-  }
-
-  // No images meet minimum size - fall back to largest available
-  const sortedBySize = [...images].sort(
-    (a, b) => (b.image_width_size || 0) - (a.image_width_size || 0)
-  );
-  const largest = sortedBySize[0];
-  return largest?.url ?? null;
-}
-
-/**
- * Gets the best available image URL from item images or channel images
+ * Shrunk item artwork, then shrunk channel artwork, in a format a notification can attach.
  */
 export function getBestImageUrl(item: Item, channelImages: ChannelImage[]): string | null {
-  // Try item images first
-  if (item.item_images && item.item_images.length > 0) {
-    const itemImageUrl = selectBestImage(item.item_images);
-    if (itemImageUrl) {
-      return itemImageUrl;
-    }
-  }
-
-  // Fall back to channel images
-  if (channelImages && channelImages.length > 0) {
-    return selectBestImage(channelImages);
-  }
-
-  return null;
+  return selectPushNotificationImageUrl(item.item_images, channelImages);
 }
 
 /**

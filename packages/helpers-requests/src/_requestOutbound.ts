@@ -192,6 +192,12 @@ function deleteHeaders(headers: Record<string, string>, pattern: RegExp): Record
   return next;
 }
 
+const NULL_BODY_STATUSES = new Set([101, 103, 204, 205, 304]);
+
+function isNullBodyStatus(status: number): boolean {
+  return NULL_BODY_STATUSES.has(status);
+}
+
 function isRedirectStatus(status: number): boolean {
   return status === 301 || status === 302 || status === 303 || status === 307 || status === 308;
 }
@@ -462,7 +468,9 @@ export async function fetchForOutbound(
             throw new OutboundUrlBlockedError('Too many outbound redirects');
           }
           const bytes = await readBody(response.data, options?.maxBodyBytes);
-          return new Response(bytes, {
+          // 101, 103, 204, 205, and 304 reject any body, including an empty buffer.
+          const body = isNullBodyStatus(status) ? null : bytes;
+          return new Response(body, {
             headers: headersToWeb(response.headers),
             status,
             statusText: response.statusText,

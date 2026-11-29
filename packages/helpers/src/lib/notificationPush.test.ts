@@ -4,6 +4,7 @@ import type { DevicePushState } from './notificationPush.js';
 import {
   getSignInPushPromptShownStorageKey,
   hasAnyCategoryPushEnabled,
+  notificationIconUrl,
   shouldAutoPromptPushFromChannelBell,
   shouldOfferSignInPushPrompt,
   shouldShowDevicePushBanner,
@@ -146,5 +147,21 @@ describe('shouldAutoPromptPushFromChannelBell', () => {
     expect(shouldAutoPromptPushFromChannelBell({ devicePushState, signInPushPromptShown })).toBe(
       false
     );
+  });
+});
+
+describe('notificationIconUrl', () => {
+  const fallback = 'https://cdn.example/icon.png';
+
+  it('uses artwork when it is present', () => {
+    expect(notificationIconUrl('https://cdn.example/art.jpg', fallback)).toBe(
+      'https://cdn.example/art.jpg'
+    );
+  });
+
+  it('uses the app icon when artwork is missing', () => {
+    expect(notificationIconUrl(null, fallback)).toBe(fallback);
+    expect(notificationIconUrl(undefined, fallback)).toBe(fallback);
+    expect(notificationIconUrl('   ', fallback)).toBe(fallback);
   });
 });

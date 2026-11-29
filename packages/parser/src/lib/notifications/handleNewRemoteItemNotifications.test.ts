@@ -64,7 +64,6 @@ vi.mock('./sharedNotificationHelpers.js', async (importOriginal) => {
     getInAppNotificationTitle: vi.fn((_messageType: string, title: string) => title),
     groupDevicesByLocaleAndPlatform: vi.fn(() => new Map()),
     loadChannelImages: vi.fn(async () => []),
-    selectBestImage: vi.fn(() => null),
     sendItemNotifications: sendItemNotificationsMock,
   };
 });

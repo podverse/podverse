@@ -1,6 +1,7 @@
 import {
   buildShrinkImageKey,
   bytesMatchStoredChecksum,
+  imageShrinkMustDownloadOrigin,
   isResizedUrlInOtherFormat,
   shrinkContentType,
   trustHeadUnchanged,
@@ -362,12 +363,18 @@ export const createImageShrinkProcessor = (): ImageShrinkProcessor => {
         return;
       }
 
+      const resizedUrl = persisted.resized?.url ?? null;
       const resizedInOtherFormat =
-        persisted.resized !== null &&
-        isResizedUrlInOtherFormat(persisted.resized.url, shrinkFormat);
-      const deepDue =
-        resizedInOtherFormat ||
-        (await imageShrinkSourceService.shouldDeepRecheck(target.url, deepRecheckIntervalSec));
+        resizedUrl !== null && isResizedUrlInOtherFormat(resizedUrl, shrinkFormat);
+      const deepRecheckDue = await imageShrinkSourceService.shouldDeepRecheck(
+        target.url,
+        deepRecheckIntervalSec
+      );
+      const deepDue = imageShrinkMustDownloadOrigin({
+        deepRecheckDue,
+        format: shrinkFormat,
+        resizedUrl,
+      });
 
       const finishAfterBytes = async (params: {
         originalBuffer: Uint8Array;
