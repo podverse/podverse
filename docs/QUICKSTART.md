@@ -66,7 +66,12 @@ Native toolchain detail: [APPS-MOBILE.md](/apps/mobile/APPS-MOBILE.md).
 ```bash
 git clone https://github.com/podverse/podverse.git
 cd podverse
+git submodule update --init --recursive
 ```
+
+That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
+already in the clone. `llm-guidance/MARKER` should be readable. Details:
+[DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
 `nvm use` is optional if direnv already loads the flake.

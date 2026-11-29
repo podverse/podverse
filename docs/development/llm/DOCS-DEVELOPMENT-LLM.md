@@ -21,14 +21,21 @@ Shared LLM guidance is the `llm-guidance` submodule. Author those rules, skills,
 that repo.
 
 This checkout loads them through symlinks in `.cursor/rules`, `.cursor/skills`, and
-`.cursor/prompts` that `llm-guidance/link-into-consumer.sh` creates.
+`.cursor/prompts`. Those symlinks are already committed. After a clone, and in each new
+worktree, run this from the repo root:
 
-A clone or worktree needs `git submodule update --init --recursive` before
-`llm-guidance/MARKER` is present. There is no generated copy of the shared files.
+```bash
+git submodule update --init --recursive
+```
 
-A body edit is a commit in llm-guidance and a submodule pointer update here. A new or removed
-shared file also needs `./llm-guidance/link-into-consumer.sh` from this repo root, and the
-symlink change committed here.
+`llm-guidance/MARKER` should then be readable. There is no generated copy of the shared files.
+
+`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed. Run it
+from this repo root after the marker is readable, and commit the symlink changes here with the
+submodule pointer. A body edit is a commit in llm-guidance and a submodule pointer update here.
+
+`llm-guidance/test/link-into-consumer.sh` checks the linker in a temporary directory. It leaves
+this checkout unchanged.
 
 `.cursor/rules/llm-guidance-load.mdc` stays a normal file in this repo.
 

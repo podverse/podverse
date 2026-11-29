@@ -56,12 +56,15 @@ git checkout develop
 git worktree add ../podverse_feature_tracking_consent feature/tracking-consent
 ```
 
-A new worktree does not populate the llm-guidance submodule. From the new worktree root, before
-agent work in that window:
+A new worktree does not populate the llm-guidance submodule. The symlinks under `.cursor/` are
+already committed. From the new worktree root, before agent work in that window:
 
 ```bash
 git submodule update --init --recursive
 ```
+
+`llm-guidance/MARKER` should be readable after that. `./llm-guidance/link-into-consumer.sh` is
+for a shared file that was added or removed.
 
 Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
 
@@ -114,12 +117,15 @@ direnv allow ../podverse_feature_<slug_underscored>
 cursor --new-window ../podverse_feature_<slug_underscored>
 ```
 
-A new worktree does not populate the llm-guidance submodule. From the new worktree root, before
-agent work in that window:
+A new worktree does not populate the llm-guidance submodule. The symlinks under `.cursor/` are
+already committed. From the new worktree root, before agent work in that window:
 
 ```bash
 git submodule update --init --recursive
 ```
+
+`llm-guidance/MARKER` should be readable after that. `./llm-guidance/link-into-consumer.sh` is
+for a shared file that was added or removed.
 
 Leave out the `mkdir` and `mv` lines when the set is already committed on the base.
 
