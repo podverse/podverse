@@ -24,18 +24,18 @@ if ! printf '%s' "$slug" | grep -E -q '^[a-z0-9][a-z0-9-]*$'; then
 fi
 shift
 
-RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/plan-runner"
+RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/agent-tools/plan-runner"
 RUNNER="$RUNNER_DIR/run-plan-set.mjs"
 ACTIVE_DIR=".llm/plans/active"
 SET="branches-merge-$slug"
 SET_DIR="$ACTIVE_DIR/$SET"
 
 if [ ! -f "$RUNNER" ]; then
-  echo "plan-runner not found at $RUNNER. Clone it next to this repo." >&2
+  echo "plan-runner not found at $RUNNER. Clone agent-tools next to this repo." >&2
   exit 1
 fi
 if [ ! -d "$RUNNER_DIR/node_modules" ]; then
-  echo "Install plan-runner first: npm --prefix ../plan-runner install" >&2
+  echo "Install plan-runner first: npm --prefix ../agent-tools/plan-runner install" >&2
   exit 1
 fi
 if ! command -v node >/dev/null 2>&1; then

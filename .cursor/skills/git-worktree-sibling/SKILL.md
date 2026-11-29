@@ -140,7 +140,7 @@ npm run deps:init
 ```
 
 Use `run <slug>` instead of `plan <slug>` when the set is already planned. A plain plan set uses
-`node ../plan-runner/run-plan-set.mjs <slug>`.
+`node ../agent-tools/plan-runner/run-plan-set.mjs <slug>`.
 
 ### Base and scope
 
