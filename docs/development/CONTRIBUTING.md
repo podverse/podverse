@@ -33,7 +33,8 @@ npm run start-feature
 This interactive script:
 
 - Prompts for feature type (feature, fix, chore, docs, hotfix, release, llm)
-- Creates a branch with proper naming convention (e.g., `feature/add-podcast-chapters`)
+- Creates a branch named `<type>/<slug>` (for example `feature/add-podcast-chapters`). See
+  [Branch naming](llm/DOCS-DEVELOPMENT-LLM.md#branch-naming).
 - Links to GitHub issues (optional)
 
 To start a feature in a **new work tree** (so the main clone stays on `develop`):

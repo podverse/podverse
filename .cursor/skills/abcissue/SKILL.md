@@ -53,9 +53,8 @@ not open a worktree per slug unless the operator asked for worktrees.
 
 Plan folder: `.llm/plans/active/<number>-<short-slug>/`.
 
-A branch, only when the operator asked for a worktree, uses a prefix the pre-push hook allows:
-`feature/` for new behavior, `fix/` for a defect, `chore/` for internal work. The issue number
-is the first segment after that prefix.
+A branch, only when the operator asked for a worktree, follows **branch-naming**. The issue
+number stays in the plan folder. The branch slug leaves it out.
 
 ## Small set
 
@@ -115,15 +114,15 @@ Stay on the current branch. Do not create a worktree, and do not give the worktr
 blocks, unless the operator asks for a worktree in that message.
 
 When they do, read **git-worktree-sibling** § Plan sets in a worktree and give those two blocks.
-Lead with **Fresh worktree required**. If a worktree or branch for that issue number already
-exists (`git worktree list`), say so and do not open a second one.
+Lead with **Fresh worktree required**. If a worktree or branch for this issue already exists
+(`git worktree list` and `git branch -a`), say so and do not open a second one.
 
 ```bash
-git worktree add -b feature/<number>-<slug> ../podverse_feature_<number>_<slug_underscored> develop
+git worktree add -b feature/<slug> ../podverse_feature_<slug_underscored> develop
 ```
 
-Use `fix` or `chore` in both the branch and the directory when that is the prefix. Move only
-this set's folder.
+Use the same type in the branch and the directory (`fix/<slug>` becomes
+`podverse_fix_<slug_underscored>`). Move only this set's folder.
 
 Block 2 of a **small** set stops after `make local_env_worktree_setup` and `npm run deps:init`.
 Tell the operator to open a chat in that window and paste the first `COPY-PASTA.md` prompt. One

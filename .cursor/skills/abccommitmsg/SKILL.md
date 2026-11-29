@@ -37,8 +37,8 @@ Match this repo's history: a sentence-case imperative subject, with no `feat:` /
 ## GitHub issue reference
 
 When a known GitHub issue corresponds to the pending work (from the conversation, a plan
-summary, a branch name like `fix/379-…`, or an issue URL), put `#<number>` in the commit
-message so GitHub links the commit to that issue. Prefer the end of the subject
+summary, or an issue URL), put `#<number>` in the commit message so GitHub links the commit
+to that issue. Prefer the end of the subject
 (`… (#379).`) when it still reads cleanly; otherwise put `#379` on its own line at the end of
 the body. Do not invent an issue number. Leave `#N` out when no issue is known.
 

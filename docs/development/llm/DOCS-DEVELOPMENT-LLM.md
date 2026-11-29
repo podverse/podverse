@@ -65,21 +65,41 @@ Do not duplicate guidance under `.github/` or other ad-hoc trees. See the **llm-
 
 ## Branch naming
 
-Use an **`llm/<kebab-name>`** branch when the PR changes **only** LLM-related paths:
+A branch name is `<type>/<slug>`. The slug is kebab-case and starts with a lowercase letter, then
+lowercase letters, digits, and hyphens. One segment follows the slash. Example:
+`feature/add-podcast-chapters`.
 
-- **abcmemory:** `.cursor/**`, `.cursorrules`, `.cursorignore`
-- **Contributor LLM docs:** `docs/development/llm/**`, relevant LLM sections of `AGENTS.md`
-- **Planning workspace:** `.llm/**` (plans, templates, context)
+The GitHub issue number goes in the commit message (`#379`). The slug leaves it out.
 
-Product or app changes belong on `feature/`, `fix/`, `chore/`, or other standard prefixes — not `llm/`.
+| Type       | Use                                          |
+| ---------- | -------------------------------------------- |
+| `feature/` | New behavior                                 |
+| `fix/`     | A defect                                     |
+| `chore/`   | Internal work that is not a feature or a fix |
+| `docs/`    | Documentation outside the LLM paths below    |
+| `hotfix/`  | An urgent production fix                     |
+| `release/` | A release branch                             |
+| `llm/`     | LLM guidance only                            |
 
-Create a branch with `npm run start-feature` (choose **llm** in the type menu) or manually:
+`llm/<slug>` is for a change that stays inside these paths:
+
+- `.cursor/**`, `.cursorrules`, `.cursorignore`
+- `docs/development/llm/**`, and the LLM sections of `AGENTS.md`
+- `.llm/**` (plans, templates, context)
+
+When a path outside that list changes, use `feature/`, `fix/`, `chore/`, `docs/`, `hotfix/`, or
+`release/`.
+
+The branch starts at `develop`. The pull request merges into `develop`. `npm run start-feature`
+asks for the type and the slug. Or:
 
 ```bash
-git checkout -b llm/your-description develop
+git checkout -b feature/your-description develop
 ```
 
-Local pre-push hooks enforce allowed prefixes; see [BRANCH-PROTECTION.md](/docs/repo-management/BRANCH-PROTECTION.md).
+The local pre-push hook accepts these types. See
+[BRANCH-PROTECTION.md](/docs/repo-management/BRANCH-PROTECTION.md). Agents follow the shared
+**branch-naming** rule.
 
 ## Plans
 
