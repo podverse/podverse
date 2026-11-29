@@ -72,13 +72,15 @@ uses its own prompt's reasoning.
 ## Plan runner
 
 The operator can run a whole set unattended with **plan-runner**, a Cursor SDK script in the
-sibling `plan-runner` repo. It starts one agent per prompt on the prompt's own model and
-reasoning, stops at the first blocker, and starts nothing else until that blocker is resumed.
+sibling `agent-tools` repo at `plan-runner/`. It starts one agent per prompt on the prompt's
+own model and reasoning, stops at the first blocker, and starts nothing else until that blocker
+is resumed. `--worktrees` runs one heading across branches instead, and a blocked lane does not
+cancel the others.
 Put one line under "How to use" in every COPY-PASTA:
 
 ```markdown
 **Optional — run the set unattended (Root tab):**
-`node ../plan-runner/run-plan-set.mjs <set>`. It stops at the first blocker; see the
+`node ../agent-tools/plan-runner/run-plan-set.mjs <set>`. It stops at the first blocker; see the
 plan-runner README to resume.
 ```
 
@@ -92,6 +94,9 @@ line includes `--parallel`, which runs every pending prompt under the first pend
 once. This applies to every set, not only abcplan.
 - `- [ ] **NN — Title**`, then `**Cursor model:** <model> · **Reasoning:** <level>`, then the
   fence.
+- `**Worktree:** <branch>` on a prompt, `**Setup:** <command>` when that worktree must install
+  before the agent, and `**Runner:** pause` under a heading that must not start. `--worktrees`
+  reads those lines.
 - The fence starts with `Read and execute .llm/plans/active/<set>/<NN-plan>.md`.
 - A wait for a person is a stop-this-turn instruction (above). Under the runner, the agent reports
   that stop as blocked, and the operator resumes the same agent after doing the step.
@@ -163,7 +168,7 @@ plan-runner's `models.json` pins one entry per level, each with Fast off. Fast o
 assumed: a model's default variant can have Fast on (Codex 5.3's does), so the runner sends
 `fast=false` for every model that offers it, and any pin with `params` lists `fast=false` itself.
 Before handing over a run command for a set that uses a model not yet seen in a run, confirm with
-`node ../plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads `fast=false`.
+`node ../agent-tools/plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads `fast=false`.
 Codex 5.3 → **high**.
 Opus 5.5 → **high**, **extra high** only for billing, concurrency, or safety-critical design.
 
