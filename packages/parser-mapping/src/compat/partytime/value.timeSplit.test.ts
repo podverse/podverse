@@ -51,4 +51,44 @@ describe('compatItemValue time splits', () => {
       },
     ]);
   });
+
+  it('keeps a remote-item guid up to varchar_uri', () => {
+    const feedGuid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    const dto = compatItemValue(
+      value([
+        {
+          type: 'remoteItem',
+          startTime: 60,
+          duration: 237,
+          remoteStartTime: 0,
+          remotePercentage: 95,
+          remoteItem: {
+            feedGuid,
+            feedUrl: 'https://example.com/feed.xml',
+            itemGuid: 'b'.repeat(2084),
+            title: 'Track',
+          },
+        },
+      ])
+    );
+
+    expect(dto.item_value_time_splits).toEqual([
+      {
+        meta: {
+          start_time: '60.00',
+          duration: '237.00',
+          remote_start_time: '0.00',
+          remote_percentage: '95.00',
+        },
+        item_value_time_splits_recipients: [],
+        item_value_time_splits_remote_item: {
+          feed_guid: feedGuid,
+          feed_url: 'https://example.com/feed.xml',
+          item_guid: 'b'.repeat(2083),
+          title: 'Track',
+          medium_id: null,
+        },
+      },
+    ]);
+  });
 });

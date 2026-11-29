@@ -17,6 +17,11 @@ export class ItemValueTimeSplitRemoteItemService extends BaseRemoteItemsService<
     item_value_time_split: ItemValueTimeSplit,
     dto: RemoteItemDto
   ): Promise<ItemValueTimeSplitRemoteItem> {
+    // This split has one remote item. That row is the remote item, and item_guid is a field on it.
+    const [existing] = await this._getAll(item_value_time_split);
+    if (existing) {
+      return super._update(item_value_time_split, [], dto, undefined, existing);
+    }
     return super.update(item_value_time_split, dto);
   }
 

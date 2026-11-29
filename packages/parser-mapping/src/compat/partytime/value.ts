@@ -55,7 +55,7 @@ const buildItemValueTimeSplits = (value: Phase4Value) =>
                     valueTimeSplit.remoteItem.feedUrl?.slice(0, DATABASE_CONSTANTS.varchar_uri)) ||
                   null,
                 item_guid:
-                  valueTimeSplit.remoteItem.itemGuid?.slice(0, DATABASE_CONSTANTS.varchar_normal) ??
+                  valueTimeSplit.remoteItem.itemGuid?.slice(0, DATABASE_CONSTANTS.varchar_uri) ??
                   null,
                 title:
                   valueTimeSplit.remoteItem.title?.slice(0, DATABASE_CONSTANTS.varchar_normal) ??
