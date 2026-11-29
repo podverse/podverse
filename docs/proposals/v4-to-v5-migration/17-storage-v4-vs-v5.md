@@ -44,6 +44,11 @@ These rows from the paper list are not being done:
 - Leaving `preview` empty, show footers, slimming old episodes, and folding
   side tables onto `item`.
 
+A shorter stored cap, with the overflow fetched on demand, is not being done.
+On this database the current 10,000-character cap already leaves 0.14% of
+episode descriptions over the limit and saves nothing. A 500-character cap
+would cut 63% of episodes and save under 9 GB of the full catalog.
+
 `0016_drop_duplicate_indexes.sql` drops indexes that repeat a unique
 constraint. A parse skips an episode image whose URL is the show image.
 
