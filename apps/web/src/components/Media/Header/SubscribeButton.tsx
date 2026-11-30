@@ -3,19 +3,25 @@
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 
+import { shouldOfferFirstSubscribePushPrompt } from '@podverse/helpers';
 import type { DTOAccount, DTOChannel, DTOPlaylist } from '@podverse/helpers';
 import { Button, Modal } from '@podverse/ui';
 
 import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
+import { useNotifications } from '../../../contexts/Notifications';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useMembershipGate } from '../../../hooks/useMembershipGate';
+import { useWebDevicePushState } from '../../../hooks/useWebDevicePushState';
 import { followedDirectoryArtistAlbumIdTexts } from '../../../lib/artistUnsubscribe';
 import type { FirstSubscribePushChoice } from '../../../lib/notifications/firstSubscribePushPrompt';
 import {
   applyFirstSubscribePushChoice,
   hasAnsweredFirstSubscribePushPrompt,
+  markFirstSubscribePushPromptAnswered,
 } from '../../../lib/notifications/firstSubscribePushPrompt';
+import { webNotificationsAllowedOnThisDevice } from '../../../lib/notifications/webDevicePushState';
+import { requestNotificationPermission } from '../../../lib/notifications/webpush/requestNotificationPermission';
 import { UnsubscribeArtistModal } from './UnsubscribeArtistModal';
 
 import styles from '../../../styles/components/Common/Media/Header/SubscribeButton.module.scss';
@@ -40,6 +46,8 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   const tSettings = useTranslations('settings');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
+  const { refreshWebPushRegistration, registered } = useNotifications();
+  const { devicePushState } = useWebDevicePushState();
   const { tryHandleMembershipGateError } = useMembershipGate();
   const [artistPromptAlbumIdTexts, setArtistPromptAlbumIdTexts] = useState<string[] | null>(null);
   const [artistPromptBusy, setArtistPromptBusy] = useState<
@@ -114,13 +122,49 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
             channel_id_text: channel.id_text,
           });
           await setLoggedInAccount(updatedAccount);
-        } else if (!hasAnsweredFirstSubscribePushPrompt(loggedInAccount.id_text)) {
+        } else if (
+          shouldOfferFirstSubscribePushPrompt({
+            hasAnswered: hasAnsweredFirstSubscribePushPrompt(loggedInAccount.id_text),
+            notificationsAllowedOnThisDevice: webNotificationsAllowedOnThisDevice({
+              devicePushState,
+              permission:
+                typeof window !== 'undefined' && 'Notification' in window
+                  ? Notification.permission
+                  : 'default',
+            }),
+          })
+        ) {
           setPushPromptChannelIdText(channel.id_text);
         } else {
+          const hasAnswered = hasAnsweredFirstSubscribePushPrompt(loggedInAccount.id_text);
+          const permission =
+            typeof window !== 'undefined' && 'Notification' in window
+              ? Notification.permission
+              : 'default';
+          const notificationsAllowed = webNotificationsAllowedOnThisDevice({
+            devicePushState,
+            permission,
+          });
           const updatedAccount = await apiRequestService.reqAccountFollowChannel({
             channel_id_text: channel.id_text,
           });
           await setLoggedInAccount(updatedAccount);
+          if (!hasAnswered && notificationsAllowed) {
+            markFirstSubscribePushPromptAnswered(loggedInAccount.id_text);
+            if (permission === 'granted' && !registered && devicePushState !== 'enabled') {
+              try {
+                await requestNotificationPermission({ quiet: true });
+                await refreshWebPushRegistration();
+              } catch (registerError) {
+                if (!tryHandleMembershipGateError(registerError)) {
+                  console.warn(
+                    'Could not register this browser for push after subscribe',
+                    registerError
+                  );
+                }
+              }
+            }
+          }
         }
       } catch (error) {
         if (!tryHandleMembershipGateError(error)) {

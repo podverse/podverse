@@ -26,6 +26,17 @@ export const getWebDevicePushState = (params: {
   return 'can_request';
 };
 
+/**
+ * True when this browser already allows notifications, or this account's push on this browser
+ * is already enabled (including Unified Push, which does not require the browser permission).
+ */
+export const webNotificationsAllowedOnThisDevice = (params: {
+  devicePushState: DevicePushState;
+  permission: NotificationPermission;
+}): boolean => {
+  return params.permission === 'granted' || params.devicePushState === 'enabled';
+};
+
 /** True when this browser exposes the Notification, service worker, and Push APIs. */
 export const isWebPushApiAvailable = (): boolean => {
   return (

@@ -104,4 +104,13 @@ describe('requestNotificationPermission — membership gating on device register
     await expect(requestNotificationPermission()).resolves.toBe(false);
     expect(alertMock).toHaveBeenCalledTimes(1);
   });
+
+  it('skips the alert when the caller is registering without a prompt', async () => {
+    const genericError = { response: { status: 500, data: {} } };
+    create.mockRejectedValue(genericError);
+    update.mockRejectedValue(genericError);
+
+    await expect(requestNotificationPermission({ quiet: true })).resolves.toBe(false);
+    expect(alertMock).not.toHaveBeenCalled();
+  });
 });

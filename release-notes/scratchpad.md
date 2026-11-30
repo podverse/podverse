@@ -34,3 +34,17 @@
   missing shrunk rows. Install a new iOS build so the notification extension is on the device.
   Automatic signing registers `com.podverse.app.next.ImageNotification`. A notification that already
   went out does not update.
+
+## First Subscribe skips the push dialog when this device already allows notifications
+
+- Surfaces: web, mobile
+- Change: The first Subscribe on a podcast, artist, or album no longer asks "Enable Push
+  Notifications?" when this device already allows notifications. Web treats a granted browser
+  permission, or push already enabled on this browser including Unified Push, as allowed. Mobile
+  treats granted system permission, or Unified Push registered on the phone, as allowed. The
+  subscribe continues, and that answer is remembered on the device. Category push toggles and the
+  per-show inbox switch are left as they are. When the browser has already allowed notifications
+  but has no push subscription, the website registers that subscription without another browser
+  prompt, and does not do that when the account uses Unified Push.
+- Who notices: someone who already allowed notifications and then subscribes to a show
+- Operator steps: none

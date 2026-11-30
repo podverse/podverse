@@ -39,6 +39,17 @@ export const hasAnyCategoryPushEnabled = (
 };
 
 /**
+ * The one-time dialog on the first Subscribe on this device. Skip it when this account already
+ * answered here, or when this device already allows notifications.
+ */
+export const shouldOfferFirstSubscribePushPrompt = (params: {
+  hasAnswered: boolean;
+  notificationsAllowedOnThisDevice: boolean;
+}): boolean => {
+  return !params.hasAnswered && !params.notificationsAllowedOnThisDevice;
+};
+
+/**
  * The one-time dialog right after signing in on this device. A registered push device on the
  * account separates push the person turned on from the defaults every account is seeded with.
  */

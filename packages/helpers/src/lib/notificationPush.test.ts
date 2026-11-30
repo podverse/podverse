@@ -6,6 +6,7 @@ import {
   hasAnyCategoryPushEnabled,
   notificationIconUrl,
   shouldAutoPromptPushFromChannelBell,
+  shouldOfferFirstSubscribePushPrompt,
   shouldOfferSignInPushPrompt,
   shouldShowDevicePushBanner,
 } from './notificationPush.js';
@@ -28,6 +29,27 @@ describe('hasAnyCategoryPushEnabled', () => {
     ['one row on', [pushOff, pushOn], true],
   ])('%s', (_label, preferences, expected) => {
     expect(hasAnyCategoryPushEnabled(preferences)).toBe(expected);
+  });
+});
+
+describe('shouldOfferFirstSubscribePushPrompt', () => {
+  it('offers when this account has not answered and this device has not allowed notifications', () => {
+    expect(
+      shouldOfferFirstSubscribePushPrompt({
+        hasAnswered: false,
+        notificationsAllowedOnThisDevice: false,
+      })
+    ).toBe(true);
+  });
+
+  it.each([
+    ['this account already answered', { hasAnswered: true, notificationsAllowedOnThisDevice: false }],
+    [
+      'this device already allows notifications',
+      { hasAnswered: false, notificationsAllowedOnThisDevice: true },
+    ],
+  ])('stays closed when %s', (_label, params) => {
+    expect(shouldOfferFirstSubscribePushPrompt(params)).toBe(false);
   });
 });
 

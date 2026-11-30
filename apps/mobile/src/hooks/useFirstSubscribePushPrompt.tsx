@@ -1,11 +1,17 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { shouldOfferFirstSubscribePushPrompt } from '@podverse/helpers/notificationPush';
+
 import type { AuthRequestDeps } from '../auth/authRequestWithRefresh';
 import { ConfirmDialog } from '../components/feedback/ConfirmDialog';
 import type { FirstSubscribePushChoice } from '../lib/notifications/applyFirstSubscribePushChoice';
 import { applyFirstSubscribePushChoice } from '../lib/notifications/applyFirstSubscribePushChoice';
-import { hasAnsweredFirstSubscribePushPrompt } from '../prefs/subscribePushPromptPrefs';
+import {
+  hasAnsweredFirstSubscribePushPrompt,
+  markFirstSubscribePushPromptAnswered,
+} from '../prefs/subscribePushPromptPrefs';
+import { readDevicePushState } from '../push/devicePushState.read';
 
 type PendingPrompt = {
   promise: Promise<FirstSubscribePushChoice>;
@@ -15,6 +21,7 @@ type PendingPrompt = {
 /**
  * Asks once per account on this device whether Subscribe should enable system push.
  * Both answers continue the subscribe; Enable Push / In-App Only are the two actions.
+ * A device that already allows notifications is not asked.
  */
 export function useFirstSubscribePushPrompt() {
   const { t } = useTranslation();
@@ -24,6 +31,24 @@ export function useFirstSubscribePushPrompt() {
   const askIfNeeded = useCallback(
     async (accountIdText: string): Promise<FirstSubscribePushChoice | null> => {
       if (await hasAnsweredFirstSubscribePushPrompt(accountIdText)) {
+        return null;
+      }
+
+      let notificationsAllowedOnThisDevice = false;
+      try {
+        notificationsAllowedOnThisDevice = (await readDevicePushState()) === 'enabled';
+      } catch (error) {
+        console.warn('Could not read device push state before the first subscribe prompt', error);
+      }
+      if (
+        !shouldOfferFirstSubscribePushPrompt({
+          hasAnswered: false,
+          notificationsAllowedOnThisDevice,
+        })
+      ) {
+        if (notificationsAllowedOnThisDevice) {
+          await markFirstSubscribePushPromptAnswered(accountIdText);
+        }
         return null;
       }
 
