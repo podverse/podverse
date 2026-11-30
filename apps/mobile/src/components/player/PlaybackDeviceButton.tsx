@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
 import type { JSX } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,10 +70,11 @@ export function PlaybackDeviceButton({ testID }: PlaybackDeviceButtonProps): JSX
       <Button
         accessibilityLabel={label}
         icon={
-          <Ionicons
+          <FontAwesome6
             color={tokens.button.secondaryColor}
-            name="swap-horizontal-outline"
+            name="computer"
             size={iconSize}
+            solid
           />
         }
         iconOnly

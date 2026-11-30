@@ -48,3 +48,13 @@
   prompt, and does not do that when the account uses Unified Push.
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
+
+## Full player switch-device button uses the website computer icon
+
+- Surfaces: mobile
+- Change: The full-player button that opens the device sheet uses the Font Awesome computer glyph
+  (a desktop monitor beside a phone), the same icon as the website switch-device button. Size,
+  color, label, and the pending spinner stay as they are. The remote status line next to "Playing
+  on {device}" still uses the swap-arrows mark.
+- Who notices: someone who has two devices connected and opens the full player
+- Operator steps: none
