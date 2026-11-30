@@ -1430,6 +1430,8 @@
       "category_general": "General",
       "category_general_description": "Important account-level notifications.",
       "allow": "Allow Notifications",
+      "their_shows": "Their Shows",
+      "their_shows_help": "Notify when a show lists them as a regular, unless you already get that show's notifications.",
       "new_item": "New Item",
       "livestream_scheduled": "Livestream Scheduled",
       "livestream_started": "Livestream Started",

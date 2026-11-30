@@ -31,6 +31,7 @@ import { parseFeed } from 'podverse-partytime/core';
 
 import type { FeedParseFailureReason, ImageShrinkHint } from '@podverse/helpers';
 import {
+  AccountNotificationTypeEnum,
   automaticParseBypassesTruncationWait,
   DEFAULT_HTTP_TIMEOUT_MS,
   getOnDemandParserEventDateRange,
@@ -72,9 +73,13 @@ import {
 // import { NotificationsServiceFactory } from '@parser/factories/notificationsService.js';
 import { _request } from '../_request.js';
 import { handleNewItemAutoDownloadPushes } from '../notifications/handleNewItemAutoDownloadPushes.js';
-import { handleNewItemNotifications } from '../notifications/handleNewItemNotifications.js';
+import {
+  getMessageTypeFromMedium,
+  handleNewItemNotifications,
+} from '../notifications/handleNewItemNotifications.js';
 import { handleNewLiveItemNotifications } from '../notifications/handleNewLiveItemNotifications.js';
 import { handleNewRemoteItemNotifications } from '../notifications/handleNewRemoteItemNotifications.js';
+import { handlePersonAppearanceNotifications } from '../notifications/handlePersonAppearanceNotifications.js';
 import { newRemoteItemsFromParsedChannel } from '../notifications/remoteAlbumNotification.js';
 import {
   FeedIsParsingError,
@@ -542,6 +547,24 @@ export const parseRSSFeedAndSaveToDatabase = async (
       newLiveItemIdentifiers.liveItemGuids.length > 0
     ) {
       await handleNewLiveItemNotifications(channel, newLiveItemIdentifiers);
+      if (newLiveItemIdentifiers.pendingItemGuids.length > 0) {
+        await handlePersonAppearanceNotifications({
+          channel,
+          coveringType: AccountNotificationTypeEnum.LivestreamScheduled,
+          itemGuidEnclosureUrls: [],
+          itemGuids: newLiveItemIdentifiers.pendingItemGuids,
+          linkMessageType: 'livestream-scheduled',
+        });
+      }
+      if (newLiveItemIdentifiers.liveItemGuids.length > 0) {
+        await handlePersonAppearanceNotifications({
+          channel,
+          coveringType: AccountNotificationTypeEnum.LivestreamStarting,
+          itemGuidEnclosureUrls: [],
+          itemGuids: newLiveItemIdentifiers.liveItemGuids,
+          linkMessageType: 'livestream-started',
+        });
+      }
     }
 
     // A channel with no stored episodes treats every item as new. New-episode
@@ -557,6 +580,13 @@ export const parseRSSFeedAndSaveToDatabase = async (
         sideEffectIdentifiers.newItemGuidEnclosureUrls.length > 0
       ) {
         await handleNewItemNotifications(channel, sideEffectIdentifiers);
+        await handlePersonAppearanceNotifications({
+          channel,
+          coveringType: AccountNotificationTypeEnum.NewItem,
+          itemGuidEnclosureUrls: sideEffectIdentifiers.newItemGuidEnclosureUrls,
+          itemGuids: sideEffectIdentifiers.newItemGuids,
+          linkMessageType: getMessageTypeFromMedium(channel.medium_id),
+        });
         await handleNewItemAutoDownloadPushes(channel, sideEffectIdentifiers);
       }
     }

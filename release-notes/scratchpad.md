@@ -125,3 +125,19 @@
 - Who notices: people using subscribed, browse, and other web lists of podcasts, episodes, albums,
   artists, tracks, livestreams, playlist items, profiles, and Add by RSS rows
 - Operator steps: none
+
+## Person appearance notifications
+
+- Surfaces: api, workers, parser, web, mobile
+- Change: An account can allow notifications for a person they follow. A new episode, track, video,
+  album item, or livestream sends one alert when that person is a guest, or a regular on the show
+  when Their Shows is on. Their Shows defaults on. The alert is skipped when that account already
+  has the matching show notification type turned on. Several people on one item share one alert.
+  One alert per account per parse. The sentence names the people and the item, and opens the item.
+  Turning notifications on follows the person if needed. Turning them off keeps the follow.
+  Unfollowing removes the notification row. Enable Notifications When I Subscribe creates the row
+  with Their Shows on. Signed-in web person pages have a Settings chip. The mobile person screen
+  has the same Allow and Their Shows switches.
+- Who notices: members who follow people and turn on notifications for them
+- Operator steps: apply the app database migration before the parser that sends these alerts is
+  deployed

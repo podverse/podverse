@@ -23,6 +23,7 @@ import type { AccountMembershipStatus } from './accountMembershipStatus.js';
 import type { AccountMetaboost } from './accountMetaboost.js';
 import type { AccountNotification } from './accountNotification.js';
 import type { AccountNotificationChannel } from './accountNotificationChannel.js';
+import type { AccountNotificationPerson } from './accountNotificationPerson.js';
 import type { AccountNotificationPreference } from './accountNotificationPreference.js';
 import type { AccountPendingFollowingChannel } from './accountPendingFollowingChannel.js';
 import type { AccountProfile } from './accountProfile.js';
@@ -132,6 +133,12 @@ export class Account {
     (accountNotificationChannel: AccountNotificationChannel) => accountNotificationChannel.account
   )
   account_notification_channels!: AccountNotificationChannel[];
+
+  @OneToMany(
+    'AccountNotificationPerson',
+    (accountNotificationPerson: AccountNotificationPerson) => accountNotificationPerson.account
+  )
+  account_notification_persons!: AccountNotificationPerson[];
 
   @OneToMany(
     'AccountNotificationPreference',

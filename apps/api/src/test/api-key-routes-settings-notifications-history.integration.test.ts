@@ -32,6 +32,7 @@ vi.mock('@podverse/orm', async (importOriginal) => {
 /** Differs from the `en-US` locale stored when the test account is created. */
 const UPDATED_LOCALE = 'es';
 const CHANNEL_ID = 'pvtestid01';
+const PERSON_ID = 'pvperson01';
 const NOTIFICATION_TYPE = 'new-item';
 const PREFERENCE_CATEGORY = 'product-update';
 
@@ -195,6 +196,23 @@ const notificationRoutes: RouteCase[] = [
   },
   { method: 'get', path: '/account/notification/channels', requirement: notificationsRead },
   { method: 'post', path: '/account/notification/channel', requirement: notificationsCreate },
+  {
+    method: 'post',
+    path: '/account/notification/person',
+    requirement: notificationsCreate,
+    body: { person_id_text: PERSON_ID },
+  },
+  {
+    method: 'post',
+    path: '/account/notification/person/hosted-shows',
+    requirement: notificationsUpdate,
+    body: { notify_for_hosted_shows: true, person_id_text: PERSON_ID },
+  },
+  {
+    method: 'delete',
+    path: `/account/notification/person/${PERSON_ID}`,
+    requirement: notificationsDelete,
+  },
   {
     method: 'delete',
     path: `/account/notification/channel/${CHANNEL_ID}`,

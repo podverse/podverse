@@ -1418,6 +1418,8 @@
       "category_general": "Général",
       "category_general_description": "Notifications importantes relatives à votre compte.",
       "allow": "Autoriser les notifications",
+      "their_shows": "Leurs émissions",
+      "their_shows_help": "Prévenez quand une émission les indique comme habituels, sauf si vous recevez déjà les notifications de cette émission.",
       "new_item": "Nouvel élément",
       "livestream_scheduled": "Diffusion en direct programmée",
       "livestream_started": "Diffusion en direct démarrée",

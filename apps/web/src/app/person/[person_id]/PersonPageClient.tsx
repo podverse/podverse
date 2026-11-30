@@ -26,6 +26,7 @@ import { Button, MainColumnStack, MainHeader, MainSidebarLayout } from '@podvers
 import { Link } from '../../../components/Link/Link';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { PersonNotificationSettings } from '../../../components/Person/PersonNotificationSettings';
 import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
 import { getApiRequestService } from '../../../factories/apiRequestService';
@@ -73,7 +74,8 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
   const tInfo = useTranslations('info');
   const tFilters = useTranslations('filters');
   const tMedia = useTranslations('media');
-  const { loggedInAccount } = useAccount();
+  const tSettings = useTranslations('settings');
+  const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
   const { tryHandleMembershipGateError } = useMembershipGate();
   const counts = person.counts;
@@ -88,7 +90,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
     ] as const
   ).filter((chip) => chip[1] > 0);
   const firstChip = chips[0]?.[0] ?? null;
-  const [selected, setSelected] = useState<PersonContentChip | null>(firstChip);
+  const [selected, setSelected] = useState<PersonContentChip | 'settings' | null>(firstChip);
   const stored = getStoredSortPref(getParsedLocalSettings(), personScope(person.id_text));
   const [sort, setSort] = useState<'recent' | 'top'>(stored?.sort === 'top' ? 'top' : 'recent');
   const [range, setRange] = useState<StatsPopularityRange>(
@@ -101,7 +103,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
   const [items, setItems] = useState<DTOPersonItem[]>([]);
 
   useEffect(() => {
-    if (selected === null || !isPersonContentChip(selected)) {
+    if (selected === null || selected === 'settings' || !isPersonContentChip(selected)) {
       return;
     }
     let cancelled = false;
@@ -142,10 +144,12 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
     const api = getApiRequestService();
     try {
       if (followed) {
-        await api.reqAccountUnfollowPerson({ person_id_text: person.id_text });
+        const updated = await api.reqAccountUnfollowPerson({ person_id_text: person.id_text });
+        setLoggedInAccount(updated);
         setFollowed(false);
       } else {
-        await api.reqAccountFollowPerson({ person_id_text: person.id_text });
+        const updated = await api.reqAccountFollowPerson({ person_id_text: person.id_text });
+        setLoggedInAccount(updated);
         setFollowed(true);
       }
     } catch (error) {
@@ -182,8 +186,22 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
                   {label}
                 </Button>
               ))}
+              {loggedInAccount !== null && loggedInAccount !== undefined ? (
+                <Button
+                  onClick={() => {
+                    setSelected('settings');
+                  }}
+                  type="button"
+                  variant={selected === 'settings' ? 'primary' : 'mini'}
+                >
+                  {tSettings('settings')}
+                </Button>
+              ) : null}
             </div>
-            {selected !== null ? (
+            {selected === 'settings' ? (
+              <PersonNotificationSettings personIdText={person.id_text} />
+            ) : null}
+            {selected !== null && selected !== 'settings' ? (
               <ListSortChip
                 onChange={(nextSort, nextRange) => {
                   setSort(nextSort);
@@ -203,14 +221,14 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
                 value={sort}
               />
             ) : null}
-            {selected !== null && isChannelChip(selected)
+            {selected !== null && selected !== 'settings' && isChannelChip(selected)
               ? channels.map((channel) => (
                   <Link href={channelPath(selected, channel)} key={channel.id_text}>
                     {channel.title ?? channel.id_text}
                   </Link>
                 ))
               : null}
-            {selected !== null && !isChannelChip(selected)
+            {selected !== null && selected !== 'settings' && !isChannelChip(selected)
               ? items.map((item) => (
                   <Link href={itemPath(selected, item)} key={item.id_text}>
                     {item.title ?? item.id_text}

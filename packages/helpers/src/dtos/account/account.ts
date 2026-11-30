@@ -7,6 +7,7 @@ import type { DTOAccountFollowingChannel } from './accountFollowingChannel.js';
 import type { DTOAccountFollowingPlaylist } from './accountFollowingPlaylist.js';
 import type { DTOAccountMembershipStatus } from './accountMembershipStatus.js';
 import type { DTOAccountNotificationChannel } from './accountNotificationChannel.js';
+import type { DTOAccountNotificationPerson } from './accountNotificationPerson.js';
 import type { DTOAccountProfile } from './accountProfile.js';
 import type { DTOAccountResetPassword } from './accountResetPassword.js';
 import type { DTOAccountSettings } from './accountSettings/accountSettings.js';
@@ -31,6 +32,7 @@ export interface DTOAccount {
   account_following_playlists?: DTOAccountFollowingPlaylist[];
   account_membership_status?: DTOAccountMembershipStatus;
   account_notification_channels?: DTOAccountNotificationChannel[];
+  account_notification_persons?: DTOAccountNotificationPerson[];
   account_profile?: DTOAccountProfile;
   account_reset_password?: DTOAccountResetPassword;
   account_settings?: DTOAccountSettings;

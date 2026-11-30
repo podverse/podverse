@@ -143,6 +143,12 @@ export function formatAccountNotificationLine(
   labels: AccountNotificationLineLabels
 ): string {
   const payload = notification.payload;
+  if (readString(payload, 'type') === 'person-appearance') {
+    const sentence = toNonEmptyTrimmedString(notification.title);
+    if (sentence !== null) {
+      return sentence;
+    }
+  }
   const messageType = readMessageType(payload);
   const channel = readString(payload, 'channelTitle') ?? toNonEmptyTrimmedString(notification.body);
   const storedItem =

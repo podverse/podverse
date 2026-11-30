@@ -34,7 +34,7 @@ const sectionCounts: Record<ApiKeyResource, number> = {
   queue: 32,
   history: 10,
   clips: 5,
-  notifications: 33,
+  notifications: 36,
 };
 
 const unsupportedCells: ReadonlyArray<readonly [ApiKeyResource, CrudAction]> = [
@@ -226,6 +226,9 @@ const operationTemplates: Record<
     ['get', '/account/events', 'read'],
     ['get', '/account/notification/channel/{channel_id_text}', 'read'],
     ['get', '/account/notification/channels', 'read'],
+    ['post', '/account/notification/person', 'create'],
+    ['post', '/account/notification/person/hosted-shows', 'update'],
+    ['delete', '/account/notification/person/{person_id_text}', 'delete'],
     ['post', '/account/notification/channel', 'create'],
     ['delete', '/account/notification/channel/{channel_id_text}', 'delete'],
     ['post', '/account/notification/channels/bulk-enable', 'update'],
