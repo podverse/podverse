@@ -421,11 +421,31 @@ export interface ApiRequestParams {
   jwt?: string;
 }
 
+export type ApiRequestSettledEvent = {
+  durationMs: number;
+  method: string;
+  path: string;
+  status: number | null;
+};
+
+const httpStatusFromUnknown = (error: unknown): number | null => {
+  if (typeof error !== 'object' || error === null || !('response' in error)) {
+    return null;
+  }
+  const response = error.response;
+  if (typeof response !== 'object' || response === null || !('status' in response)) {
+    return null;
+  }
+  const status = response.status;
+  return typeof status === 'number' ? status : null;
+};
+
 export class ApiRequestService {
   private apiBase: string;
   private authContext?: AuthContext;
   private defaultHeaders?: Record<string, string>;
   private onRequestError?: (error: unknown) => void;
+  private onRequestSettled?: (event: ApiRequestSettledEvent) => void;
 
   constructor(params: {
     protocol: string;
@@ -445,6 +465,11 @@ export class ApiRequestService {
      * The caller still receives the original error; a listener that throws is ignored.
      */
     onRequestError?: (error: unknown) => void;
+    /**
+     * Called after every request settles, with the method, path, status, and duration.
+     * No headers, tokens, or body. A listener that throws is ignored.
+     */
+    onRequestSettled?: (event: ApiRequestSettledEvent) => void;
   }) {
     const {
       protocol,
@@ -456,6 +481,7 @@ export class ApiRequestService {
       authContext,
       defaultHeaders,
       onRequestError,
+      onRequestSettled,
     } = params;
     const portPart = port ? `:${port}` : '';
     this.apiBase = `${protocol}://${host}${portPart}${prefix.replace(/\/$/, '')}${version}`;
@@ -463,6 +489,7 @@ export class ApiRequestService {
       authContext ?? (jwt ? { mode: 'cookie', cookieName: 'jwt', token: jwt } : undefined);
     this.defaultHeaders = defaultHeaders;
     this.onRequestError = onRequestError;
+    this.onRequestSettled = onRequestSettled;
   }
 
   private reportRequestError(error: unknown): void {
@@ -470,6 +497,14 @@ export class ApiRequestService {
       this.onRequestError?.(error);
     } catch {
       // The caller still receives the original request error.
+    }
+  }
+
+  private reportSettled(event: ApiRequestSettledEvent): void {
+    try {
+      this.onRequestSettled?.(event);
+    } catch {
+      // A trace listener cannot change the request result.
     }
   }
 
@@ -481,6 +516,8 @@ export class ApiRequestService {
     abort,
     userAgent,
   }: ApiRequestParams): Promise<T> {
+    const startedAt = Date.now();
+    let settledStatus: number | null = null;
     // Store responseType for error handling
     const responseType = (config as { responseType?: string })?.responseType;
 
@@ -499,8 +536,10 @@ export class ApiRequestService {
         method === 'GET' ? { method, ...mergedConfig } : { method, data, ...mergedConfig };
 
       const response = await request<T>(`${this.apiBase}${path}`, options, abort);
+      settledStatus = response.status;
       return response.data;
     } catch (error: unknown) {
+      settledStatus = httpStatusFromUnknown(error);
       // Extract useful debugging information from the error
       const errorInfo: {
         message?: string;
@@ -575,6 +614,13 @@ export class ApiRequestService {
 
       this.reportRequestError(error);
       throw error;
+    } finally {
+      this.reportSettled({
+        durationMs: Date.now() - startedAt,
+        method,
+        path,
+        status: settledStatus,
+      });
     }
   }
 
@@ -586,6 +632,15 @@ export class ApiRequestService {
     abort,
     userAgent,
   }: ApiRequestParams): Promise<{ status: number; data: T; headers: AxiosResponse<T>['headers'] }> {
+    const startedAt = Date.now();
+    const report = (status: number | null): void => {
+      this.reportSettled({
+        durationMs: Date.now() - startedAt,
+        method,
+        path,
+        status,
+      });
+    };
     // Store responseType for error handling
     const responseType = (config as { responseType?: string })?.responseType;
 
@@ -603,13 +658,19 @@ export class ApiRequestService {
       const options =
         method === 'GET' ? { method, ...mergedConfig } : { method, data, ...mergedConfig };
 
-      return requestWithHeaders<T>(`${this.apiBase}${path}`, options, abort).catch(
+      return requestWithHeaders<T>(`${this.apiBase}${path}`, options, abort).then(
+        (response) => {
+          report(response.status);
+          return response;
+        },
         (error: unknown) => {
           this.reportRequestError(error);
+          report(httpStatusFromUnknown(error));
           throw error;
         }
       );
     } catch (error: unknown) {
+      report(httpStatusFromUnknown(error));
       // Extract useful debugging information from the error
       const errorInfo: {
         message?: string;

@@ -16,6 +16,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { useQueues } from '../contexts/QueuesProvider';
 import { resetQueueCompletionStore } from '../data/queueCompletionStore';
 import { accountRepository } from '../data/repositories/accountRepository';
+import { noteDebugTraceSync } from '../debug/debugTraceNotes';
+import { debugTrace } from '../debug/debugTraceRuntime';
 import {
   isAutoDownloadCatchUpReady,
   markAutoDownloadCatchUpReady,
@@ -181,6 +183,13 @@ export function SyncProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     return attachSyncEventLogSink();
+  }, []);
+
+  useEffect(() => {
+    void debugTrace.hydrate();
+    return syncQueue.subscribeToJobBounds((event) => {
+      noteDebugTraceSync(event);
+    });
   }, []);
 
   useEffect(() => {
@@ -402,7 +411,11 @@ export function SyncProvider({ children }: PropsWithChildren) {
     const subscription = AppState.addEventListener('change', (nextState) => {
       const previous = appStateRef.current;
       appStateRef.current = nextState;
+      if (nextState === 'background') {
+        debugTrace.onBackground();
+      }
       if (shouldRequestForegroundSync(previous, nextState)) {
+        debugTrace.onForeground();
         requestSync('app-foreground');
       }
     });

@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { ApiRequestService } from '@podverse/helpers-requests';
 
 import { getMobileConfig } from '../config';
+import { notifyDebugTraceApi } from '../debug/debugTraceApiHook';
 import { buildMobileClientHeaders } from './mobileClientHeaders';
 
 /**
@@ -26,6 +27,7 @@ export const createMobileApiRequestService = (
     protocol: api.protocol,
     version: api.version,
     defaultHeaders: buildMobileClientHeaders(Constants.expoConfig?.version, Platform.OS),
+    onRequestSettled: notifyDebugTraceApi,
     ...(accessToken
       ? {
           authContext: {

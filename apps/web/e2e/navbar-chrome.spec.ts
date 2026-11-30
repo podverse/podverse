@@ -305,4 +305,65 @@ test.describe('Main layout navbar chrome', () => {
       });
     }
   });
+
+  test('a wide viewport hides and shows the sidebar and keeps a hidden sidebar after reload', async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const chrome = page.locator('[data-appearance="web"]');
+    const browse = page.locator('#sidebar').getByRole('link', { name: 'Browse', exact: true });
+    const brand = chrome.getByRole('link', { name: 'PodverseE2E' });
+
+    await test.step('Hide Sidebar removes the side nav and shows the wordmark in the top bar.', async () => {
+      await page.goto('/');
+      await expect(browse).toBeVisible();
+      await expect(brand).toBeHidden();
+      await actionAndCapture(
+        page,
+        testInfo,
+        'Hide Sidebar removes the side nav and shows the wordmark in the top bar.',
+        async () => {
+          await page.getByRole('button', { name: 'Hide Sidebar' }).click();
+          await expect(browse).toBeHidden();
+          await expect(brand).toBeVisible();
+          await expect(page.getByRole('button', { name: 'Show Sidebar' })).toHaveAttribute(
+            'aria-expanded',
+            'false'
+          );
+        },
+        page.getByRole('button', { name: 'Show Sidebar' })
+      );
+    });
+
+    await test.step('Show Sidebar brings the side nav back and hides the top bar wordmark.', async () => {
+      await actionAndCapture(
+        page,
+        testInfo,
+        'Show Sidebar brings the side nav back.',
+        async () => {
+          await page.getByRole('button', { name: 'Show Sidebar' }).click();
+          await expect(browse).toBeVisible();
+          await expect(brand).toBeHidden();
+        },
+        browse
+      );
+    });
+
+    await test.step('A reload keeps the side nav hidden.', async () => {
+      await page.getByRole('button', { name: 'Hide Sidebar' }).click();
+      await expect(browse).toBeHidden();
+      await actionAndCapture(
+        page,
+        testInfo,
+        'After reload the side nav stays hidden and the top bar still shows the wordmark.',
+        async () => {
+          await page.reload();
+          await expect(browse).toBeHidden();
+          await expect(brand).toBeVisible();
+          await expect(page.getByRole('button', { name: 'Show Sidebar' })).toBeVisible();
+        },
+        brand
+      );
+    });
+  });
 });

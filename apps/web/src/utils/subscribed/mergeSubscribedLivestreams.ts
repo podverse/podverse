@@ -1,6 +1,7 @@
 import type { DTOItem, UpcomingLiveItemSortKey } from '@podverse/helpers';
 import {
   compareUpcomingLiveItems,
+  isLiveItemPastEndAndStale,
   isPendingLiveItemStale,
   isUpcomingLiveItemStatus,
 } from '@podverse/helpers';
@@ -24,8 +25,9 @@ const serverUpcomingSortKey = (item: DTOItem): UpcomingLiveItemSortKey => ({
 
 /**
  * Upcoming live items of the flagged feeds, live by latest start, then scheduled by soonest
- * start. An item from an unflagged feed, an ended item, and a scheduled item whose start is
- * more than a day past are left out.
+ * start. An item from an unflagged feed, an ended item, a scheduled item whose start is more
+ * than a day past, and a live item whose end is more than a day past are left out. A live
+ * item with no end stays.
  */
 export const selectUpcomingAddByRSSLivestreams = (
   items: readonly AddByRSSLivestreamIndexItem[],
@@ -36,7 +38,15 @@ export const selectUpcomingAddByRSSLivestreams = (
     (item) =>
       flaggedFeedIdTexts.has(item.channelIdText) &&
       isUpcomingLiveItemStatus(item.liveItem.live_item_status) &&
-      !isPendingLiveItemStale(addByRSSUpcomingSortKey(item), now)
+      !isPendingLiveItemStale(addByRSSUpcomingSortKey(item), now) &&
+      !isLiveItemPastEndAndStale(
+        {
+          end_time: item.liveItem.end_time,
+          live_item_status_id: item.liveItem.live_item_status,
+          start_time: item.liveItem.start_time,
+        },
+        now
+      )
   );
   upcoming.sort((a, b) =>
     compareUpcomingLiveItems(addByRSSUpcomingSortKey(a), addByRSSUpcomingSortKey(b))

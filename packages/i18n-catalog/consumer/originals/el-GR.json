@@ -885,6 +885,8 @@
     "open_source": "Ανοικτός κώδικας",
     "navbar_menu_open": "Άνοιγμα μενού",
     "navbar_menu_close": "Κλείσιμο μενού",
+    "sidebar_hide": "Απόκρυψη πλαϊνής στήλης",
+    "sidebar_show": "Εμφάνιση πλαϊνής στήλης",
     "close_modal": "Κλείσιμο παραθύρου διαλόγου",
     "image_preview_dialog": "Προεπισκόπηση εικόνας",
     "sharable_status": {

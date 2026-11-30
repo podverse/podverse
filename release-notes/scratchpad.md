@@ -49,6 +49,18 @@
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
 
+## Temporary debug trace on the error log
+
+- Surfaces: mobile
+- Change: More › Advanced › Error Log has a Debug Trace switch. Turning it on records sync
+  job boundaries, settled API calls (method, path, status, duration), and playback transport
+  changes for 5 minutes, then stops. Lines stay until clear, a new recording, sign-out, or a
+  custom API address change. The trace is capped at 1000 lines and 512 KB. Query strings and
+  URL userinfo are removed before anything is stored. Sharing the trace asks first and says it
+  can include feed and media addresses from this phone.
+- Who notices: someone who turns the trace on from the error log
+- Operator steps: none
+
 ## A shared page link appears once
 
 - Surfaces: mobile
@@ -81,6 +93,26 @@
 - Who notices: anyone who shares, copies, or emails an error report
 - Operator steps: none
 
+## Wide screens can hide the side nav
+
+- Surfaces: web
+- Change: At 768px and wider, a button centered on the seam between the side nav and the page
+  hides that column and shows it again. While hidden, the page uses the full width and the
+  wordmark stays in the top bar. The choice is saved in the local-settings cookie and stays
+  after reload. Narrow screens keep the existing menu button.
+- Who notices: someone using the website on a tablet or desktop who wants more room for the page
+- Operator steps: none
+
+## Subscribed lists drop the previous show image
+
+- Surfaces: api, web, mobile, workers
+- Change: Replacing a channel or episode image drops resized thumbs of the previous URL, so
+  subscribed lists stop showing the prior picture after the feed image URL changes. A workers
+  command deletes leftover resized rows already stored and does not delete CDN objects.
+- Who notices: listeners of shows that swap channel art every episode
+- Operator steps: after the workers image is on alpha, run imageShrinkPruneStaleResized once
+  (suspended CronJob worker-image-shrink-prune-stale-resized)
+
 ## Player artwork falls back to the show image
 
 - Surfaces: mobile
@@ -112,4 +144,26 @@
   Recommendations, and My Library stay in the sidebar after sign-in. Those pages remain
   reachable by URL and keep their signed-out login or empty messages.
 - Who notices: someone browsing the website before they log in
+- Operator steps: none
+
+## Live items past their end stay off lists
+
+- Surfaces: api, web, mobile
+- Change: A livestream whose status is still live, and whose end is more than a day ago, is left
+  out of channel lists, recent and top live lists, upcoming lists, and live badges on web and
+  mobile, including Add by RSS. A livestream with no end stays listed. The stored status stays
+  what the feed says. Opening the livestream by its direct link still works.
+- Who notices: someone looking at a show whose feed left a finished stream marked live
+- Operator steps: none
+
+## Content lists show a hairline above the first row
+
+- Surfaces: web
+- Change: Row lists that already separate rows with the shared divider also draw that line above
+  the first row, under the filter or the chips. The last row still has no line under it. Grid view
+  and an empty list stay without a line. A list that skips a row with no channel no longer leaves
+  a line under the last visible row. Remote-item lists that show two groups draw one line between
+  the groups.
+- Who notices: people using subscribed, browse, and other web lists of podcasts, episodes, albums,
+  artists, tracks, livestreams, playlist items, profiles, and Add by RSS rows
 - Operator steps: none

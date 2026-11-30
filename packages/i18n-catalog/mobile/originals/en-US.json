@@ -308,6 +308,10 @@
           "title": "Error Log",
           "body": "The on-device error log, which names the previous server's ids."
         },
+        "debug_trace": {
+          "title": "Debug Trace",
+          "body": "The temporary debug trace recorded on this phone."
+        },
         "notification_prompts": {
           "title": "Notification Prompts",
           "body": "Notification prompts already answered for the previous account."
@@ -463,6 +467,30 @@
         "undeletable_files": "Files Not Deleted",
         "waiting_files": "Files Waiting"
       }
+    }
+  },
+  "debug_trace": {
+    "title": "Debug Trace",
+    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
+    "recording": "Recording for {time}",
+    "recording_started": "Debug trace recording started.",
+    "recording_stopped": "Debug trace recording stopped.",
+    "open": "View Debug Trace",
+    "open_subtitle": "Extra detail from the latest recording.",
+    "empty": "No Debug Trace Recorded",
+    "share": "Share Trace",
+    "clear": "Clear Trace",
+    "cancel": "Cancel",
+    "clear_confirm_title": "Clear Debug Trace?",
+    "clear_confirm_body": "This removes the trace recorded on this phone.",
+    "share_warning_title": "Share Debug Trace?",
+    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
+    "share_confirm": "Share",
+    "category": {
+      "session": "Session",
+      "sync": "Sync",
+      "api": "API",
+      "playback": "Playback"
     }
   },
   "media_player": {

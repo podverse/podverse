@@ -1,4 +1,4 @@
-import { ONE_HOUR_MS } from '@podverse/helpers';
+import { isLiveItemPastEndAndStale, ONE_HOUR_MS } from '@podverse/helpers';
 import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 
 import type { SubscriptionKind } from './types';
@@ -110,23 +110,46 @@ export const toChannelLiveStatuses = (
  * through `JSON.stringify` into SQLite. The status is the only field a badge needs.
  */
 export type StoredAddByRssLiveBundle = {
-  liveItems?: ({ liveItem?: { live_item_status?: number | null } | null } | null)[] | null;
+  liveItems?:
+    | ({
+        liveItem?: {
+          end_time?: string | Date | null;
+          live_item_status?: number | null;
+        } | null;
+      } | null)[]
+    | null;
 };
 
 /**
  * The strongest live status a stored add-by-RSS feed declares, or `null` when it declares none.
+ * A live entry whose end is more than a day past is ignored. A live entry with no end still
+ * counts.
  *
  * These feeds are stored whole, so this needs no network — but it is only as current as the last
  * parse, which is what the trust window on the stored row accounts for.
  */
 export const readAddByRssLiveStatus = (
-  bundle: StoredAddByRssLiveBundle | null
+  bundle: StoredAddByRssLiveBundle | null,
+  now: Date = new Date()
 ): LiveItemStatusEnum | null => {
   let strongest: LiveItemStatusEnum | null = null;
 
   for (const entry of bundle?.liveItems ?? []) {
     const statusId = entry?.liveItem?.live_item_status;
+    const endTime = entry?.liveItem?.end_time;
     if (statusId === null || statusId === undefined || !isLiveItemStatus(statusId)) {
+      continue;
+    }
+    if (
+      isLiveItemPastEndAndStale(
+        {
+          end_time: endTime ?? null,
+          live_item_status_id: statusId,
+          start_time: endTime ?? new Date(0),
+        },
+        now
+      )
+    ) {
       continue;
     }
     if (strongest === null || isStrongerLiveStatus(statusId, strongest)) {

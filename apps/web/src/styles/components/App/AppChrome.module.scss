@@ -1,0 +1,53 @@
+@use '../../mixins/focus' as focus;
+@use '../../mixins/media-queries' as *;
+
+.shell {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-color-opaque);
+  border-radius: var(--border-radius-round);
+  background: var(--background-color-secondary);
+  color: var(--text-color-primary);
+  cursor: pointer;
+  transform: translateY(-50%);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus.focus-ring;
+  }
+}
+
+@include desktop(md-min) {
+  .toggle {
+    display: flex;
+    left: calc(var(--sidebar-desktop-width) - 0.875rem);
+  }
+
+  .collapsed {
+    --sidebar-desktop-width: 0px;
+  }
+
+  .collapsed .toggle {
+    left: var(--spacing-sm);
+  }
+}

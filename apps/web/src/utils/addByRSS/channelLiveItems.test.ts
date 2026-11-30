@@ -71,7 +71,7 @@ describe('selectChannelOrderedLiveItems', () => {
     ]);
   });
 
-  it('drops an ended item one millisecond before the cutoff and keeps the cutoff and an old live item, and drops a scheduled item that started ten days ago', () => {
+  it('drops an ended item one millisecond before the cutoff, drops a live item whose end is that old, keeps a live item with no end, and drops a scheduled item that started ten days ago', () => {
     const cutoffMs = NOW.getTime() - LIVE_ITEM_ENDED_VISIBILITY_MAX_AGE_MS;
     const beforeCutoff = row('before-cutoff', {
       live_item_status: LiveItemStatusEnum.Ended,
@@ -83,10 +83,14 @@ describe('selectChannelOrderedLiveItems', () => {
       start_time: new Date(cutoffMs - MINUTE_MS).toISOString(),
       end_time: new Date(cutoffMs).toISOString(),
     });
-    const oldLive = row('old-live', {
+    const oldLiveWithEnd = row('old-live-with-end', {
       live_item_status: LiveItemStatusEnum.Live,
       start_time: iso(-10 * DAY_MS),
       end_time: iso(-10 * DAY_MS),
+    });
+    const oldLive = row('old-live', {
+      live_item_status: LiveItemStatusEnum.Live,
+      start_time: iso(-10 * DAY_MS),
     });
     const oldPending = row('old-pending', {
       live_item_status: LiveItemStatusEnum.Pending,
@@ -95,7 +99,12 @@ describe('selectChannelOrderedLiveItems', () => {
     });
 
     expect(
-      ids(selectChannelOrderedLiveItems([beforeCutoff, atCutoff, oldLive, oldPending], NOW))
+      ids(
+        selectChannelOrderedLiveItems(
+          [beforeCutoff, atCutoff, oldLiveWithEnd, oldLive, oldPending],
+          NOW
+        )
+      )
     ).toEqual(['old-live', 'at-cutoff']);
   });
 
