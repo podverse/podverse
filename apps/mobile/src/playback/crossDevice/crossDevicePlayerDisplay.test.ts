@@ -14,6 +14,8 @@ import {
   LOCAL_PLAYER_DISPLAY,
   playbackResourceRefRowMediaId,
   playerStatusLineKey,
+  REMOTE_LOADING_STALL_MS,
+  remoteLoadingStallShowsPlay,
   resolveCrossDevicePlayerDisplay,
   resolvePlayerStatusLine,
   selectCanTransferPlayback,
@@ -411,5 +413,52 @@ describe('crossDevicePlayerDisplay', () => {
       'media_player.devices.transfer_failed_send_failed',
     ]);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('remote loading stall', () => {
+  const startedAtMs = 1_000;
+
+  it('keeps the spinner until the same item has been loading for 15 seconds', () => {
+    const loading = {
+      nowMs: startedAtMs + REMOTE_LOADING_STALL_MS - 1,
+      resourceKey: 'item:item-1',
+      startedAtMs,
+      status: 'loading' as const,
+    };
+    expect(remoteLoadingStallShowsPlay(loading)).toBe(false);
+    expect(
+      remoteLoadingStallShowsPlay({
+        ...loading,
+        nowMs: startedAtMs + REMOTE_LOADING_STALL_MS,
+      })
+    ).toBe(true);
+  });
+
+  it('resets when the status or the item changes', () => {
+    expect(
+      remoteLoadingStallShowsPlay({
+        nowMs: startedAtMs + REMOTE_LOADING_STALL_MS,
+        resourceKey: 'item:item-1',
+        startedAtMs,
+        status: 'playing',
+      })
+    ).toBe(false);
+    expect(
+      remoteLoadingStallShowsPlay({
+        nowMs: startedAtMs + REMOTE_LOADING_STALL_MS,
+        resourceKey: null,
+        startedAtMs,
+        status: 'loading',
+      })
+    ).toBe(false);
+    expect(
+      remoteLoadingStallShowsPlay({
+        nowMs: startedAtMs + REMOTE_LOADING_STALL_MS,
+        resourceKey: 'item:item-1',
+        startedAtMs: null,
+        status: 'loading',
+      })
+    ).toBe(false);
   });
 });

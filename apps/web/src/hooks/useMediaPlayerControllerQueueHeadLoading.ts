@@ -29,6 +29,12 @@ import {
 import { fetchFreshRestoredItem } from '../lib/playback/fetchFreshRestoredItem';
 import { isOptimisticQueueHeadPending } from '../lib/queue/optimisticQueueLeave';
 import {
+  isQueueReadFresh,
+  QUEUE_HEAD_ADOPT_FRESH_MS,
+  queueHeadAfterRefresh,
+  readQueueResourcesLoadedAtMs,
+} from '../lib/queue/queueHeadAdoptFreshness';
+import {
   getAddByRSSResourceDataFeedUrl,
   resolveAddByRSSIndexItemFromResourceData,
 } from '../utils/addByRSS/playFromQueueResource';
@@ -916,6 +922,7 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
       mpItem === null && mpAddByRSS === null && mpClip === null && mpItemSoundbite === null;
     const adoptedWithoutListen = queueHeadAdoptedWithoutListenRef.current === nextResource.id;
     const effectLoadGeneration = playbackLoadGenerationRef.current;
+    let headToLoad = nextResource;
 
     const dispatchLoad = (options?: QueueResourceLoadOptions) => {
       if (isRemotePlaybackRole()) {
@@ -927,10 +934,10 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
         loadGeneration: effectLoadGeneration,
       };
       const loadOptions: QueueResourceLoadOptions = { ...options, automaticLoad };
-      const nextAddByRSSIdentity = nextResource.add_by_rss_resource_data
+      const nextAddByRSSIdentity = headToLoad.add_by_rss_resource_data
         ? addByRSSPlaybackIdentity(
-            nextResource.add_by_rss_resource_data,
-            nextResource.add_by_rss_hash_id
+            headToLoad.add_by_rss_resource_data,
+            headToLoad.add_by_rss_hash_id
           )
         : null;
       const isAlreadyPlayingThisAddByRSS =
@@ -941,25 +948,25 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
       // the item already in the player writes it back to now-playing, which can land after `ended`
       // moved it to history and keep the queue from advancing.
       const isAlreadyLoadedThisItem =
-        !nextResource.clip &&
-        !nextResource.item_soundbite &&
+        !headToLoad.clip &&
+        !headToLoad.item_soundbite &&
         mpClip === null &&
         mpItemSoundbite === null &&
         mpAddByRSS === null &&
-        nextResource.item?.id_text !== undefined &&
-        nextResource.item.id_text === mpItem?.id_text;
+        headToLoad.item?.id_text !== undefined &&
+        headToLoad.item.id_text === mpItem?.id_text;
       if (
-        nextResource.add_by_rss_resource_data &&
-        !nextResource.is_add_by_rss_redacted &&
+        headToLoad.add_by_rss_resource_data &&
+        !headToLoad.is_add_by_rss_redacted &&
         !isAlreadyPlayingThisAddByRSS
       ) {
-        void handleLoadQueueItemAddByRSS(nextResource, loadOptions);
-      } else if (nextResource.item && !isAlreadyPlayingThisAddByRSS && !isAlreadyLoadedThisItem) {
-        void handleLoadQueueItem(nextResource, loadOptions);
-      } else if (nextResource.clip) {
-        void handleLoadQueueClip(nextResource, loadOptions);
-      } else if (nextResource.item_soundbite) {
-        void handleLoadQueueItemSoundbite(nextResource, loadOptions);
+        void handleLoadQueueItemAddByRSS(headToLoad, loadOptions);
+      } else if (headToLoad.item && !isAlreadyPlayingThisAddByRSS && !isAlreadyLoadedThisItem) {
+        void handleLoadQueueItem(headToLoad, loadOptions);
+      } else if (headToLoad.clip) {
+        void handleLoadQueueClip(headToLoad, loadOptions);
+      } else if (headToLoad.item_soundbite) {
+        void handleLoadQueueItemSoundbite(headToLoad, loadOptions);
       }
     };
 
@@ -980,9 +987,41 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
 
     queueHeadAdoptInFlightRef.current = true;
     void (async () => {
+      let resource = nextResource;
       try {
+        if (
+          !isQueueReadFresh(readQueueResourcesLoadedAtMs(), Date.now(), QUEUE_HEAD_ADOPT_FRESH_MS)
+        ) {
+          const queueIdText = activeQueueRef.current?.id_text;
+          const loaded = await queueResourcesLoadActiveRef.current(
+            undefined,
+            queueIdText !== undefined ? { queueIdText } : undefined,
+            { advanceAutoQueue: false }
+          );
+          if (
+            effectLoadGeneration !== playbackLoadGenerationRef.current ||
+            isRemotePlaybackRole()
+          ) {
+            queueHeadAdoptInFlightRef.current = false;
+            return;
+          }
+          const freshHead = loaded.activeResource;
+          if (
+            queueHeadAfterRefresh({
+              freshHeadId: freshHead?.id ?? null,
+              loadedHeadId: nextResource.id,
+            }) === 'rerun'
+          ) {
+            queueHeadAdoptInFlightRef.current = false;
+            return;
+          }
+          if (freshHead !== null) {
+            resource = freshHead;
+          }
+        }
+
         const queueIdText = activeQueueRef.current?.id_text;
-        if (isUpcomingQueueListPosition(nextResource.list_position) && queueIdText) {
+        if (isUpcomingQueueListPosition(resource.list_position) && queueIdText) {
           await apiRequestService.reqQueueResourcesPromoteUpcomingToNowPlaying(queueIdText);
           await queueResourcesLoadActiveRef.current(undefined, { queueIdText });
         }
@@ -993,7 +1032,8 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
         queueHeadAdoptInFlightRef.current = false;
         return;
       }
-      queueHeadAdoptedWithoutListenRef.current = nextResource.id;
+      headToLoad = resource;
+      queueHeadAdoptedWithoutListenRef.current = resource.id;
       queueHeadAdoptInFlightRef.current = false;
       dispatchLoad({ skipNowPlayingWrite: true, pauseOnLoad: true });
     })();

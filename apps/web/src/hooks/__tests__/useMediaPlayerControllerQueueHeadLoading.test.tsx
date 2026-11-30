@@ -21,6 +21,7 @@ import { buildMinimalAddByRSSItemFromResourceData } from '@podverse/parser-mappi
 
 import type { MediaPlayerAddByRSSState } from '../../contexts/MediaPlayer';
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
+import { noteQueueResourcesLoadedAt } from '../../lib/queue/queueHeadAdoptFreshness';
 import {
   buildPlaybackHandoffDismissedStateKey,
   readPlaybackHandoffDismissedStateKey,
@@ -345,6 +346,7 @@ async function flushQueueHeadEffect() {
 
 describe('useMediaPlayerControllerQueueHeadLoading', () => {
   beforeEach(() => {
+    noteQueueResourcesLoadedAt(Date.now());
     crossDevicePlaybackStore.reset({ accountId: null, enabled: false });
     clearPlaybackHandoffLocalState();
     hoisted.latestState.current = null;
@@ -425,6 +427,64 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
     });
     expect(hoisted.mediaPlayerResourceUpdate).not.toHaveBeenCalled();
     expect(readPlaybackHandoffLocalState()?.itemIdText).toBe('local-before');
+  });
+
+  it('does not adopt a stale empty-player head when a fresh read has a different head', async () => {
+    noteQueueResourcesLoadedAt(Date.now() - 10_000);
+    hoisted.queueResourcesLoadActive.mockResolvedValue({
+      activeQueue,
+      activeResource: { ...queueHead, id: 99 },
+      historyMoved: 0,
+      queues: [],
+      upcomingResources: [],
+      upcomingManualCount: 0,
+    });
+
+    render(<Harness />);
+
+    await waitFor(() => {
+      expect(hoisted.queueResourcesLoadActive).toHaveBeenCalledWith(
+        undefined,
+        {
+          queueIdText: 'queue-1',
+        },
+        { advanceAutoQueue: false }
+      );
+    });
+    await flushQueueHeadEffect();
+    expect(hoisted.mediaPlayerResourceUpdate).not.toHaveBeenCalled();
+  });
+
+  it('adopts a stale empty-player head when a fresh read still has that row', async () => {
+    noteQueueResourcesLoadedAt(Date.now() - 10_000);
+    const freshHead = { ...queueHead, playback_position: '30' };
+    hoisted.queueResourcesLoadActive.mockResolvedValue({
+      activeQueue,
+      activeResource: freshHead,
+      historyMoved: 0,
+      queues: [],
+      upcomingResources: [freshHead],
+      upcomingManualCount: 1,
+    });
+
+    render(<Harness />);
+
+    await waitFor(() => {
+      expect(hoisted.mediaPlayerResourceUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          skipNowPlayingWrite: true,
+          isPlaying: false,
+          shouldPlay: false,
+        })
+      );
+    });
+    expect(hoisted.queueResourcesLoadActive).toHaveBeenCalledWith(
+      undefined,
+      {
+        queueIdText: 'queue-1',
+      },
+      { advanceAutoQueue: false }
+    );
   });
 
   it('loads a now-playing head paused with skipNowPlayingWrite when the player stays empty', async () => {
