@@ -54,6 +54,18 @@ export function reqPersonList(
   });
 }
 
+/** People the signed-in account follows. Same query as the public directory list. */
+export function reqPersonListSubscribed(
+  api: ApiRequestService,
+  params: PersonListParams
+): Promise<PageResult<DTOPerson>> {
+  return api.apiRequest<PageResult<DTOPerson>>({
+    path: `/person/subscribed${pageQuery(params)}`,
+    method: 'GET',
+    config: { withCredentials: true },
+  });
+}
+
 export function reqPersonByIdText(api: ApiRequestService, idText: string): Promise<DTOPerson> {
   return api.apiRequest<DTOPerson>({
     path: `/person/${encodeURIComponent(idText)}`,

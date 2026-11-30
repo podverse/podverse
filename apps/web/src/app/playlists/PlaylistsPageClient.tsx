@@ -15,7 +15,7 @@ import { PlaylistsPageList } from './PlaylistsPageList';
 interface PlaylistsPageClientProps {
   chipsConfig?: MediaListChipsConfig;
   initialQueryParams: QueryParamsPlaylists;
-  listScope?: 'page' | 'browse';
+  listScope?: 'page' | 'browse' | 'subscribed';
   musicFilterVisible: boolean;
   rememberedMedium?: QueryParamsQueueMedium;
   ssrPlaylists: DTOPlaylist[];

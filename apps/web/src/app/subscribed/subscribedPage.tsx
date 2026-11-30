@@ -25,6 +25,11 @@ import { loadPodcastsListProps } from '../_media-lists/podcasts/podcastsListSsr'
 import { PodcastsPageClient } from '../_media-lists/podcasts/PodcastsPageClient';
 import { loadTracksListProps } from '../_media-lists/tracks/tracksListSsr';
 import { TracksPageClient } from '../_media-lists/tracks/TracksPageClient';
+import { PeopleBrowseClient } from '../browse/PeopleBrowseClient';
+import { loadPlaylistsSubscribedProps } from '../playlists/playlistsListSsr';
+import { PlaylistsPageClient } from '../playlists/PlaylistsPageClient';
+import { loadProfilesSubscribedProps } from '../profiles/profilesListSsr';
+import { ProfilesPageClient } from '../profiles/ProfilesPageClient';
 
 type SubscribedPageProps = { searchParams: Promise<MediaListSearchParams> };
 
@@ -106,6 +111,24 @@ export default async function SubscribedPage({ searchParams }: SubscribedPagePro
           {...await loadLivestreamsListProps('subscribed', params, ssr)}
         />
       );
+    case 'playlists':
+      return (
+        <PlaylistsPageClient
+          key={chip}
+          chipsConfig={chipsConfig}
+          {...await loadPlaylistsSubscribedProps(params, ssr)}
+        />
+      );
+    case 'users':
+      return (
+        <ProfilesPageClient
+          key={chip}
+          chipsConfig={chipsConfig}
+          {...await loadProfilesSubscribedProps(params, ssr)}
+        />
+      );
+    case 'people':
+      return <PeopleBrowseClient key={chip} chipsConfig={chipsConfig} variant="subscribed" />;
     default: {
       const _exhaustive: never = chip;
       return _exhaustive;

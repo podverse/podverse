@@ -46,6 +46,7 @@ describe('homeListPrefs', () => {
 
   it('opens with the documented defaults when nothing has been chosen', async () => {
     await expect(readHomeListPrefs('podcasts')).resolves.toEqual({
+      medium: 'all',
       range: DEFAULT_HOME_RANGE,
       sort: DEFAULT_HOME_SORT,
       viewMode: DEFAULT_HOME_VIEW_MODE,
@@ -54,6 +55,7 @@ describe('homeListPrefs', () => {
 
   it('opens Clips on Recent when nothing is stored', async () => {
     await expect(readHomeListPrefs('clips')).resolves.toEqual({
+      medium: 'all',
       range: DEFAULT_HOME_RANGE,
       sort: 'recent',
       viewMode: DEFAULT_HOME_VIEW_MODE,
@@ -192,6 +194,14 @@ describe('homeListPrefs', () => {
     expect(homeSortOptionsFor('artists')).toEqual(['alphabetical', 'recent', 'popularity']);
     expect(homeSortOptionsFor('albums')).toEqual(['alphabetical', 'recent', 'popularity']);
     expect(homeSortOptionsFor('tracks')).toEqual(['alphabetical', 'recent', 'popularity']);
+    expect(homeSortOptionsFor('playlists')).toEqual([
+      'popularity',
+      'alphabetical',
+      'recent',
+      'oldest',
+    ]);
+    expect(homeSortOptionsFor('users')).toEqual(['alphabetical', 'recent', 'popularity']);
+    expect(homeSortOptionsFor('people')).toEqual(['recent', 'popularity']);
   });
 
   it('reads a Clips A-Z token as Recent and keeps A-Z on the other lists', () => {

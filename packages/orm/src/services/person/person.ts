@@ -171,6 +171,86 @@ export class PersonService {
     };
   }
 
+  /**
+   * People this account follows. A follow with no public credits stays in the list.
+   * `is_followed` is true on every row.
+   */
+  async listFollowed(args: {
+    accountId: number;
+    limit: number;
+    page: number;
+    query: string;
+    range: StatsPopularityRange;
+    sort: 'recent' | 'top';
+  }): Promise<{ people: DTOPerson[]; count: number }> {
+    const nameKey = args.query.trim() === '' ? null : personNameKey(args.query);
+    if (args.query.trim() !== '' && nameKey === null) {
+      return { people: [], count: 0 };
+    }
+    const params: unknown[] = [args.accountId];
+    const filters = [
+      `EXISTS (
+        SELECT 1 FROM account_following_person follow
+        WHERE follow.person_id = person.id AND follow.account_id = $1
+      )`,
+    ];
+    if (nameKey !== null) {
+      params.push(`%${escapeLike(nameKey)}%`);
+      filters.push(`person.name_key LIKE $${params.length} ESCAPE '\\'`);
+    }
+    const where = filters.join(' AND ');
+    const countRows: unknown = await this.manager().query(
+      `SELECT count(*)::int AS total FROM person WHERE ${where}`,
+      params
+    );
+    const countRow = Array.isArray(countRows) ? rowObject(countRows[0]) : null;
+    const count = asNumber(countRow?.total);
+    const offset = (args.page - 1) * args.limit;
+    if (count === 0 || offset >= count) {
+      return { people: [], count };
+    }
+    const listParams = [...params];
+    const order =
+      args.sort === 'top'
+        ? `COALESCE(popularity.${popularityColumn(args.range)}, 0) DESC, person.latest_appearance_at DESC NULLS LAST, person.id DESC`
+        : `person.latest_appearance_at DESC NULLS LAST, person.id DESC`;
+    const prefixRank =
+      nameKey === null
+        ? ''
+        : `CASE WHEN person.name_key LIKE $${listParams.length + 1} ESCAPE '\\' THEN 0 ELSE 1 END, `;
+    if (nameKey !== null) {
+      listParams.push(`${escapeLike(nameKey)}%`);
+    }
+    listParams.push(args.limit, offset);
+    const limitParam = listParams.length - 1;
+    const offsetParam = listParams.length;
+    const rows: unknown = await this.manager().query(
+      `SELECT person.id_text,
+              person.display_name,
+              person.summary,
+              person.list_image_url,
+              person.item_appearance_count,
+              person.channel_cast_count,
+              person.latest_appearance_at,
+              true AS is_followed
+       FROM person
+       LEFT JOIN stats_popularity_person popularity ON popularity.person_id = person.id
+       WHERE ${where}
+       ORDER BY ${prefixRank}${order}
+       LIMIT $${limitParam} OFFSET $${offsetParam}`,
+      listParams
+    );
+    return {
+      count,
+      people: Array.isArray(rows)
+        ? rows.flatMap((row) => {
+            const record = rowObject(row);
+            return record === null ? [] : [personFromRow(record, null)];
+          })
+        : [],
+    };
+  }
+
   async getByIdText(idText: string, accountId: number | null): Promise<DTOPerson> {
     const params: unknown[] = [idText];
     const followedSql =

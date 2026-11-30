@@ -14,7 +14,10 @@ import { ROUTES } from '../constants/routes';
 import type { FilterDefaultsPage, LocalSettingsState } from './localSettings/localSettings';
 import { getStoredSortPref, updateStoredSortPref } from './localSettings/localSettings';
 
-/** Subscribed chips, in mobile Home order. The first chip is the page default. */
+/**
+ * Subscribed and Browse chips, in the same order. The first chip is the page default.
+ * Category stays Browse-only; it is trailing chrome, not a chip.
+ */
 export const SUBSCRIBED_CHIPS = [
   'podcasts',
   'episodes',
@@ -23,10 +26,13 @@ export const SUBSCRIBED_CHIPS = [
   'albums',
   'tracks',
   'livestreams',
+  'playlists',
+  'users',
+  'people',
 ] as const;
 
-/** Browse chips, in mobile Browse order. */
-export const BROWSE_CHIPS = [...SUBSCRIBED_CHIPS, 'playlists', 'users', 'people'] as const;
+/** Browse shows the same chips as Subscribed. */
+export const BROWSE_CHIPS = SUBSCRIBED_CHIPS;
 
 /** Add by RSS library chips, in mobile library order. */
 export const ADD_BY_RSS_CHIPS = [
@@ -265,12 +271,33 @@ export function mediaListChipChrome(
     };
   }
 
+  if (page === 'subscribed' && chip === 'playlists') {
+    return {
+      ...emptyChrome(),
+      showSort: true,
+      showPlaylistsMedium: true,
+      filterDefaultsPage: 'subscribed-playlists',
+    };
+  }
+
   if (page === 'browse' && chip === 'users') {
     return {
       ...emptyChrome(),
       showSort: true,
       filterDefaultsPage: 'browse-users',
     };
+  }
+
+  if (page === 'subscribed' && chip === 'users') {
+    return {
+      ...emptyChrome(),
+      showSort: true,
+      filterDefaultsPage: 'subscribed-users',
+    };
+  }
+
+  if ((page === 'browse' || page === 'subscribed') && chip === 'people') {
+    return emptyChrome();
   }
 
   const isBrowse = page === 'browse';

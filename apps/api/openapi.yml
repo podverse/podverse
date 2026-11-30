@@ -24830,6 +24830,87 @@ paths:
               schema:
                 $ref: "#/components/schemas/InternalServerErrorResponse"
 
+  /person/subscribed:
+    get:
+      operationId: apiGetPersonSubscribed
+      tags:
+        - person
+      summary: GET /person/subscribed
+      description: People the signed-in account follows. Recent orders by latest appearance. Top orders by distinct listeners in the requested range. A follow with no public credits is included. A name query is matched on the indexed name key. An API key needs subscriptions read.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: subscriptions
+        action: read
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - recent
+              - top
+            default: recent
+        - name: range
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+              - all-time
+            default: week
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiGetPersonListResponse200"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
   /person:
     get:
       operationId: apiGetPerson

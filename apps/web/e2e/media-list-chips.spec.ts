@@ -53,6 +53,7 @@ const BROWSE_CHIP_LABELS = [
   'Livestreams',
   'Playlists',
   'Users',
+  'People',
 ] as const;
 
 const SUBSCRIBED_CHIP_LABELS = [
@@ -63,6 +64,9 @@ const SUBSCRIBED_CHIP_LABELS = [
   'Albums',
   'Tracks',
   'Livestreams',
+  'Playlists',
+  'Users',
+  'People',
 ] as const;
 
 const ADD_BY_RSS_CHIP_LABELS = [
@@ -1026,6 +1030,55 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
     });
   });
 
+  test('Subscribed Playlists, Users, and People list follows without Browse-only controls', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await loginSeedUser(page);
+
+    await test.step('Playlists is a followed list with sort and medium, and no type tabs', async () => {
+      await page.goto('/subscribed?tab=playlists');
+      await expectAppPath(page, '/subscribed?tab=playlists');
+      await expectPressedChip(page, 'Playlists');
+      await expect(page.getByRole('heading', { name: 'Subscribed', exact: true })).toBeVisible();
+      await expect(categoryChip(page)).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Create Playlist' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'My Playlists', exact: true })).toHaveCount(0);
+      await expect(chipRow(page).getByRole('button', { name: 'Global', exact: true })).toHaveCount(
+        0
+      );
+      await expect(page.getByTestId('signed-out-home-empty')).toHaveCount(0);
+      await expect(sortChip(page)).toBeVisible();
+      await expect(
+        chipTrailing(page).getByRole('button', { name: 'Filter: All', exact: true })
+      ).toBeVisible();
+    });
+
+    await test.step('Users is a followed list with sort and no Global tab', async () => {
+      await page.goto('/subscribed?tab=users');
+      await expectAppPath(page, '/subscribed?tab=users');
+      await expectPressedChip(page, 'Users');
+      await expect(page.getByRole('heading', { name: 'Subscribed', exact: true })).toBeVisible();
+      await expect(categoryChip(page)).toHaveCount(0);
+      await expect(chipRow(page).getByRole('button', { name: 'Global', exact: true })).toHaveCount(
+        0
+      );
+      await expect(page.getByTestId('signed-out-home-empty')).toHaveCount(0);
+      await expect(sortChip(page)).toBeVisible();
+    });
+
+    await test.step('People is a followed list with a name field and no category chip', async () => {
+      await page.goto('/subscribed?tab=people');
+      await expectAppPath(page, '/subscribed?tab=people');
+      await expectPressedChip(page, 'People');
+      await expect(page.getByRole('heading', { name: 'Subscribed', exact: true })).toBeVisible();
+      await expect(categoryChip(page)).toHaveCount(0);
+      await expect(page.getByTestId('signed-out-home-empty')).toHaveCount(0);
+      await expect(page.getByTestId('people-search')).toBeVisible();
+      await expect(sortChip(page)).toBeVisible();
+    });
+  });
+
   test('When Subscribed Livestreams is opened signed in, only a followed channel is listed', async ({
     page,
   }, testInfo) => {
@@ -1065,7 +1118,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
     });
 
     test('Subscribed lists server and Add by RSS follows together', async ({ page }, testInfo) => {
-      await test.step('Subscribed opens on Podcasts with seven chips, the seeded show, and the followed feed', async () => {
+      await test.step('Subscribed opens on Podcasts with the subscribed chips, the seeded show, and the followed feed', async () => {
         await page.goto('/');
         await expectAppPath(page, '/');
         await expect(page.getByRole('heading', { name: 'Subscribed', exact: true })).toBeVisible();

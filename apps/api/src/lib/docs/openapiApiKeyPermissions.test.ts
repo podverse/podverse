@@ -113,6 +113,7 @@ const operationTemplates: Record<
     ['post', '/account/unfollow/playlist', 'delete'],
     ['post', '/account/follow/person', 'create'],
     ['post', '/account/unfollow/person', 'delete'],
+    ['get', '/person/subscribed', 'read'],
     ['get', '/account/channel-seen', 'read'],
     ['get', '/account/channel-seen/add-by-rss', 'read'],
     ['post', '/account/channel-seen/mark', 'update'],

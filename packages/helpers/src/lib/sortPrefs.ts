@@ -34,6 +34,7 @@ export type SortPrefValue = {
   category?: string;
   filter?: string;
   mediaType?: string;
+  medium?: string;
   range?: string;
   sort?: string;
   tab?: string;
@@ -46,6 +47,7 @@ const SORT_PREF_FIELDS = [
   'category',
   'filter',
   'mediaType',
+  'medium',
   'range',
   'sort',
   'tab',

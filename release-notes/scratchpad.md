@@ -258,3 +258,19 @@
   the top bar when that panel is hidden. Narrow screens still show the wordmark in the top bar.
 - Who notices: anyone using the website on a wide window
 - Operator steps: none
+
+## Subscribed and Home list followed playlists, users, and people
+
+- Surfaces: web, mobile, api
+- Change: Subscribed on the website and Home on the phone offer the same media chips as Browse,
+  except the category control, which stays on Browse. Playlists lists followed playlists (Top,
+  A-Z, Recent, Oldest, and All / Podcasts / Music). Users lists followed accounts (A-Z, Recent,
+  Top). People lists followed people through a new authenticated `GET /person/subscribed`,
+  including a person who has no public credits yet. Sort and medium are remembered per list,
+  separate from Browse. On the phone those three lists are read from local cache before the
+  network, and the users and people caches are cleared when the session ends. Signed out, the
+  website shows the same sign-in message as the other Subscribed lists, and the phone shows the
+  login sentence on these three chips.
+- Who notices: someone who follows a playlist, user, or person can open that list from Subscribed
+  and from Home
+- Operator steps: none

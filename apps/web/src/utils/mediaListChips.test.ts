@@ -42,7 +42,7 @@ describe('resolveMediaListChip', () => {
       resolveMediaListChip({
         chips: SUBSCRIBED_CHIPS,
         defaultChip: 'podcasts',
-        storedValue: 'playlists',
+        storedValue: 'queue',
         urlValue: undefined,
       })
     ).toEqual({ chip: 'podcasts', urlChip: null });
@@ -93,19 +93,11 @@ describe('chip lists', () => {
       'albums',
       'tracks',
       'livestreams',
-    ]);
-    expect(BROWSE_CHIPS).toEqual([
-      'podcasts',
-      'episodes',
-      'clips',
-      'artists',
-      'albums',
-      'tracks',
-      'livestreams',
       'playlists',
       'users',
       'people',
     ]);
+    expect(BROWSE_CHIPS).toEqual(SUBSCRIBED_CHIPS);
     expect(ADD_BY_RSS_CHIPS).toEqual([
       'podcasts',
       'episodes',
@@ -135,6 +127,9 @@ describe('mediaListChipsForCatalog', () => {
       'episodes',
       'clips',
       'livestreams',
+      'playlists',
+      'users',
+      'people',
     ]);
     expect(mediaListChipsForCatalog(BROWSE_CHIPS, false)).toEqual([
       'podcasts',
@@ -268,6 +263,20 @@ describe('mediaListChipChrome', () => {
       showViewSelector: false,
       filterDefaultsPage: 'browse-users',
     });
+    expect(mediaListChipChrome('subscribed', 'playlists')).toMatchObject({
+      showCategory: false,
+      showPlaylistsMedium: true,
+      showSort: true,
+      filterDefaultsPage: 'subscribed-playlists',
+    });
+    expect(mediaListChipChrome('subscribed', 'users')).toMatchObject({
+      showCategory: false,
+      showPlaylistsMedium: false,
+      showSort: true,
+      filterDefaultsPage: 'subscribed-users',
+    });
+    expect(mediaListChipChrome('subscribed', 'people').showCategory).toBe(false);
+    expect(mediaListChipChrome('subscribed', 'people').showSort).toBe(false);
   });
 
   it('gives Add by RSS Sort and the gear on every chip but Livestreams', () => {
