@@ -7,6 +7,7 @@ import { clearAllSecureTokens } from '../auth/secureTokenStorage';
 import { nativePlaybackBridge } from '../bridge/nativePlaybackBridge';
 import { writeCustomApiBaseUrl } from '../config/customApiEndpoint';
 import { clearPublicClientConfig } from '../config/publicClientConfig';
+import { debugTrace } from '../debug/debugTraceRuntime';
 import { downloadManager } from '../downloads/downloadManager';
 import { DOWNLOADS_SUBDIRECTORY } from '../downloads/downloadStorage';
 import { downloadStore } from '../downloads/downloadStore';
@@ -47,6 +48,7 @@ export const clearLocalLibraryForApiSwitch = async (
   clearPublicClientConfig();
   syncQueue.reset();
   advanceAuthSessionGeneration();
+  await debugTrace.abandon();
   await clearAllSecureTokens();
 
   await downloadManager.removeAll();

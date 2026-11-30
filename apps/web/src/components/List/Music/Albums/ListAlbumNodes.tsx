@@ -3,9 +3,9 @@
 import React from 'react';
 
 import type { DTOChannel } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import type { ViewSelectedOption } from '../../../ViewSelector/ViewSelector';
+import { renderDividedRows } from '../../renderDividedRows';
 import { ListAlbumGridNode } from './ListAlbumGridNode';
 import { ListAlbumRow } from './ListAlbumRow';
 
@@ -20,12 +20,13 @@ export function ListAlbumNodes({ channels, viewSelected }: Params): React.ReactN
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.listTight}>
-        {channels.map((channel, idx) => (
-          <React.Fragment key={channel.id}>
+        {renderDividedRows(
+          channels,
+          (channel) => String(channel.id),
+          (channel) => (
             <ListAlbumRow channel={channel} />
-            {idx < channels.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+          )
+        )}
       </div>
     );
   }

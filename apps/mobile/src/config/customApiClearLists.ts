@@ -25,6 +25,7 @@ export const CUSTOM_API_CLEAR_REMOVED_ROWS: readonly CustomApiClearCopyRow[] = [
   row('removed', 'saved_login'),
   row('removed', 'push_registration'),
   row('removed', 'error_log'),
+  row('removed', 'debug_trace'),
   row('removed', 'notification_prompts'),
   row('removed', 'membership_reminder'),
 ];

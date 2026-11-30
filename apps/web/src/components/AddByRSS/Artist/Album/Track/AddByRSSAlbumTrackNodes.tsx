@@ -3,12 +3,12 @@
 import React from 'react';
 
 import { MediumEnum } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import type {
   AddByRSSItemIndexItem,
   AddByRSSMappedFeed,
 } from '../../../../../utils/addByRSS/types';
+import { renderDividedRows } from '../../../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../../../ViewSelector/ViewSelector';
 import { AddByRSSTrackGridCard } from './AddByRSSTrackGridCard';
 import { AddByRSSTrackRow } from './AddByRSSTrackRow';
@@ -46,23 +46,25 @@ export const AddByRSSAlbumTrackNodes: React.FC<AddByRSSAlbumTrackNodesProps> = (
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.list}>
-        {items.map((bundle, idx) => {
-          const itemGuid = bundle.item?.guid ?? `${channelIdText}-${idx}`;
-          const itemIdText = getItemIdText(itemIdTextMap, channelIdText, itemGuid);
-          const pubDateMs = bundle.item?.pub_date ? new Date(bundle.item.pub_date).getTime() : 0;
-          const indexItem: AddByRSSItemIndexItem = {
-            id: `${channelIdText}-${itemGuid}`,
-            idText: itemIdText,
-            itemGuid,
-            channelIdText,
-            channelTitle,
-            channelImageUrl,
-            mediumId: mediumId ?? MediumEnum.Music,
-            bundle,
-            pubDateMs,
-          };
-          return (
-            <React.Fragment key={bundle.item?.guid ?? idx}>
+        {renderDividedRows(
+          items,
+          (bundle, idx) => bundle.item?.guid ?? `${channelIdText}-${idx}`,
+          (bundle, idx) => {
+            const itemGuid = bundle.item?.guid ?? `${channelIdText}-${idx}`;
+            const itemIdText = getItemIdText(itemIdTextMap, channelIdText, itemGuid);
+            const pubDateMs = bundle.item?.pub_date ? new Date(bundle.item.pub_date).getTime() : 0;
+            const indexItem: AddByRSSItemIndexItem = {
+              id: `${channelIdText}-${itemGuid}`,
+              idText: itemIdText,
+              itemGuid,
+              channelIdText,
+              channelTitle,
+              channelImageUrl,
+              mediumId: mediumId ?? MediumEnum.Music,
+              bundle,
+              pubDateMs,
+            };
+            return (
               <AddByRSSTrackRow
                 itemIdText={itemIdText}
                 channelTitle={channelTitle}
@@ -71,10 +73,9 @@ export const AddByRSSAlbumTrackNodes: React.FC<AddByRSSAlbumTrackNodesProps> = (
                 indexItem={indexItem}
                 showChannelInfo={false}
               />
-              {idx < items.length - 1 && <Divider />}
-            </React.Fragment>
-          );
-        })}
+            );
+          }
+        )}
       </div>
     );
   }

@@ -335,6 +335,30 @@
       "add_failed": "Le flux n'a pas pu être ajouté. Les détails sont dans Plus › Avancé › Journal d'erreurs."
     }
   },
+  "debug_trace": {
+    "title": "Trace de débogage",
+    "description": "Enregistre des détails supplémentaires pendant 5 minutes, puis s'arrête. Elle peut inclure des adresses de flux et de médias de ce téléphone, sans mots de passe ni jetons de requête. La déconnexion l'efface.",
+    "recording": "Enregistrement pendant {time}",
+    "recording_started": "L'enregistrement de la trace de débogage a commencé.",
+    "recording_stopped": "L'enregistrement de la trace de débogage s'est arrêté.",
+    "open": "Voir la trace de débogage",
+    "open_subtitle": "Le détail supplémentaire du dernier enregistrement.",
+    "empty": "Aucune trace de débogage",
+    "share": "Partager la trace",
+    "clear": "Effacer la trace",
+    "cancel": "Annuler",
+    "clear_confirm_title": "Effacer la trace de débogage ?",
+    "clear_confirm_body": "Ceci retire la trace enregistrée de ce téléphone.",
+    "share_warning_title": "Partager la trace de débogage ?",
+    "share_warning_body": "Ce rapport peut inclure des adresses de flux et de médias de ce téléphone. Les mots de passe et les jetons de requête sont retirés. Ne le partagez qu'avec une personne de confiance.",
+    "share_confirm": "Partager",
+    "category": {
+      "session": "Session",
+      "sync": "Synchronisation",
+      "api": "API",
+      "playback": "Lecture"
+    }
+  },
   "media_player": {
     "chapter_tooltip": "Chapitre : {title}",
     "enter_video_full_screen": "Plein écran",
@@ -472,6 +496,10 @@
         "error_log": {
           "title": "Journal d'erreurs",
           "body": "Le journal d'erreurs de l'appareil, qui nomme les ID du serveur précédent."
+        },
+        "debug_trace": {
+          "title": "Trace de débogage",
+          "body": "La trace de débogage temporaire enregistrée sur ce téléphone."
         },
         "notification_prompts": {
           "title": "Invitations de notification",

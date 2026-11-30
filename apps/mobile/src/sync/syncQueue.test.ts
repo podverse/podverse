@@ -383,4 +383,49 @@ describe('planSyncRun', () => {
     expect(kinds).not.toContain('add-by-rss-listed-resolve');
     expect(signedOutKinds).not.toContain('add-by-rss-listed-resolve');
   });
+
+  it('reports when a job starts, finishes, and fails', async () => {
+    const queue = createSyncQueue();
+    const events: Array<{ errorCode?: string; kind: string; phase: string }> = [];
+    queue.subscribeToJobBounds((event) => {
+      events.push(
+        event.errorCode === undefined
+          ? { kind: event.kind, phase: event.phase }
+          : { errorCode: event.errorCode, kind: event.kind, phase: event.phase }
+      );
+    });
+
+    queue.enqueue(
+      job({
+        dedupeKey: 'ok',
+        run: async () => undefined,
+      })
+    );
+    queue.enqueue(
+      job({
+        dedupeKey: 'bad',
+        kind: 'queue-hydrate',
+        run: async () => {
+          throw new Error('nope');
+        },
+      })
+    );
+
+    await vi.waitFor(() => {
+      expect(queue.getState().status).toBe('idle');
+    });
+
+    expect(events.map((event) => event.phase)).toEqual([
+      'started',
+      'finished',
+      'started',
+      'failed',
+    ]);
+    expect(events[0]).toEqual({ kind: 'account-refresh', phase: 'started' });
+    expect(events[1]).toEqual({ kind: 'account-refresh', phase: 'finished' });
+    expect(events[2]).toEqual({ kind: 'queue-hydrate', phase: 'started' });
+    expect(events[3]?.phase).toBe('failed');
+    expect(events[3]?.kind).toBe('queue-hydrate');
+    expect(events[3]?.errorCode?.length).toBeGreaterThan(0);
+  });
 });

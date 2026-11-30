@@ -24,6 +24,7 @@ resources:
   - worker-image-shrink-reset-shrunken-dry-run.cronjob.yaml
   - worker-image-shrink-reset-shrunken.cronjob.yaml
   - worker-image-shrink-source-prune.cronjob.yaml
+  - worker-image-shrink-prune-stale-resized.cronjob.yaml
 
 patches:
   - path: wait-app-migrations.patch.yaml

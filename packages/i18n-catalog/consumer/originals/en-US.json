@@ -888,6 +888,8 @@
     "open_source": "Open Source",
     "navbar_menu_open": "Open Menu",
     "navbar_menu_close": "Close Menu",
+    "sidebar_hide": "Hide Sidebar",
+    "sidebar_show": "Show Sidebar",
     "close_modal": "Close Modal",
     "image_preview_dialog": "Image Preview",
     "sharable_status": {

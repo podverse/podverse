@@ -1,6 +1,9 @@
 'use client';
 
+import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 
 import { AppBarTitleProvider, AppWrapper, PageWrapper, PageWrapperMain } from '@podverse/ui';
 
@@ -30,12 +33,16 @@ import { QueueResourcesAbridgedController } from '../Queue/QueueResourcesAbridge
 import { SideBar } from '../SideBar/SideBar';
 import { WindowWrapper } from '../Window/WindowWrapper';
 
+import styles from '../../styles/components/App/AppChrome.module.scss';
+
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isEmbed = isEmbedPathname(pathname);
   const config = useConfig();
   const { loggedInAccount } = useAccount();
-  const { serverEnvironmentDisclaimerAccepted } = useLocalSettings();
+  const { serverEnvironmentDisclaimerAccepted, sidebarCollapsed, setSidebarCollapsed } =
+    useLocalSettings();
+  const tMisc = useTranslations('misc');
   const showDisclaimer =
     shouldShowServerEnvironmentDisclaimer(config.public.server_env) &&
     !serverEnvironmentDisclaimerAccepted;
@@ -72,13 +79,27 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       <WindowWrapper>
         <AppBarTitleProvider>
           <AppWrapper>
-            <SideBar />
-            <PageWrapper>
-              <NavBar />
-              <MembershipExpiredBanner />
-              <CookieConsentBanner />
-              <PageWrapperMain>{children}</PageWrapperMain>
-            </PageWrapper>
+            <div className={classNames(styles.shell, sidebarCollapsed && styles.collapsed)}>
+              <SideBar />
+              <button
+                aria-controls="sidebar"
+                aria-expanded={!sidebarCollapsed}
+                aria-label={sidebarCollapsed ? tMisc('sidebar_show') : tMisc('sidebar_hide')}
+                className={styles.toggle}
+                type="button"
+                onClick={() => {
+                  setSidebarCollapsed((collapsed) => !collapsed);
+                }}
+              >
+                {sidebarCollapsed ? <FaChevronRight aria-hidden /> : <FaChevronLeft aria-hidden />}
+              </button>
+              <PageWrapper>
+                <NavBar />
+                <MembershipExpiredBanner />
+                <CookieConsentBanner />
+                <PageWrapperMain>{children}</PageWrapperMain>
+              </PageWrapper>
+            </div>
           </AppWrapper>
         </AppBarTitleProvider>
         <LazyLoadedComponents />

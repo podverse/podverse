@@ -484,6 +484,7 @@ sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED` and the placeholder Alby client id. Do not
 Connect.
 
 ```text
+debug-trace
 error-log
 hello-world
 locale-switch-home-smoke

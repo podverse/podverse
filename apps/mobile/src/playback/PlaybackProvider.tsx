@@ -102,6 +102,7 @@ import type {
   PlaybackReconcileDifferentNowPlayingConflict,
   PlaybackReconcileResourceState,
 } from '../data/repositories/playbackReconcile';
+import { noteDebugTracePlayback } from '../debug/debugTraceNotes';
 import { downloadManager } from '../downloads/downloadManager';
 import { isLocalDownloadUrl } from '../downloads/downloadStorage';
 import { downloadStore } from '../downloads/downloadStore';
@@ -707,6 +708,11 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   >([]);
 
   const activeTargetRef = useRef<PlaybackTarget | null>(null);
+
+  useEffect(() => {
+    noteDebugTracePlayback(transportState, itemIdFromTarget(activeTargetRef.current));
+  }, [transportState]);
+
   const nowPlayingRef = useRef<PlaybackNowPlaying | null>(null);
   const positionRef = useRef<number>(0);
   const durationRef = useRef<number>(0);

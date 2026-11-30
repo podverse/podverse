@@ -3,12 +3,12 @@
 import React, { useMemo } from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import { useLikesItemBatch } from '../../../../../hooks/useLikesItemBatch';
 import { buildListLikeRow } from '../../../../../utils/likes/buildListLikeRow';
 import type { ViewSelectedOption } from '../../../../ViewSelector/ViewSelector';
 import { ListLiveItemRow } from '../../../LiveItem/ListLiveItemRow';
+import { renderDividedRows } from '../../../renderDividedRows';
 import { ListTrackGridNode } from './ListTrackGridNode';
 import { ListTrackRow } from './ListTrackRow';
 
@@ -40,31 +40,30 @@ export function ListTrackNodes({
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.listTracks}>
-        {filteredItems.map((item, idx) => {
-          const rowChannel = channel || item.channel;
-          return (
-            <React.Fragment key={item.id}>
-              {item.live_item ? (
-                <ListLiveItemRow
-                  channel={rowChannel}
-                  item={item}
-                  live_item={item.live_item}
-                  showChannelInfo={showChannelInfo}
-                  showLiveItemStatus
-                />
-              ) : (
-                <ListTrackRow
-                  channel={rowChannel}
-                  item={item}
-                  showChannelInfo={showChannelInfo}
-                  playlist_id_text={null}
-                  likeRow={buildListLikeRow(item.id_text, { isLiked, toggle })}
-                />
-              )}
-              {idx < items.length - 1 && <Divider />}
-            </React.Fragment>
-          );
-        })}
+        {renderDividedRows(
+          filteredItems,
+          (item) => String(item.id),
+          (item) => {
+            const rowChannel = channel || item.channel;
+            return item.live_item ? (
+              <ListLiveItemRow
+                channel={rowChannel}
+                item={item}
+                live_item={item.live_item}
+                showChannelInfo={showChannelInfo}
+                showLiveItemStatus
+              />
+            ) : (
+              <ListTrackRow
+                channel={rowChannel}
+                item={item}
+                showChannelInfo={showChannelInfo}
+                playlist_id_text={null}
+                likeRow={buildListLikeRow(item.id_text, { isLiked, toggle })}
+              />
+            );
+          }
+        )}
       </div>
     );
   }

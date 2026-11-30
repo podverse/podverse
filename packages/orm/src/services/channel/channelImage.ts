@@ -1,11 +1,13 @@
 import type { Channel } from '@orm/entities/channel/channel.js';
 import { ChannelImage } from '@orm/entities/channel/channelImage.js';
+import { deleteResizedRowsWithoutCurrentSource as deletePagedResizedRowsWithoutCurrentSource } from '@orm/lib/deleteResizedRowsWithoutCurrentSource.js';
 import { filterDtosByHighestWidth } from '@orm/lib/filterImageDtosByHighestWidth.js';
 import { BaseManyService } from '@orm/services/base/baseManyService.js';
 import type { EntityManager } from 'typeorm';
 import { In, Like, MoreThan } from 'typeorm';
 
-import { sha256Hex } from '@podverse/helpers';
+import type { ResizedRowRef } from '@podverse/helpers';
+import { keepResizedUrlForSources, sha256Hex } from '@podverse/helpers';
 
 type ChannelImageDto = {
   url: string;
@@ -63,6 +65,20 @@ export class ChannelImageService extends BaseManyService<ChannelImage, 'channel'
     const entitiesToDelete = existingNonResized.filter((entity) => !urlsToKeep.has(entity.url));
     if (entitiesToDelete.length > 0) {
       await this.repositoryReadWrite.remove(entitiesToDelete);
+    }
+
+    const sourceUrls = uniqueDtos.map((dto) => dto.url);
+    const staleResizedIds: number[] = [];
+    for (const entity of existingEntities) {
+      if (entity.is_resized !== true) {
+        continue;
+      }
+      if (!keepResizedUrlForSources(entity.url, sourceUrls)) {
+        staleResizedIds.push(entity.id);
+      }
+    }
+    if (staleResizedIds.length > 0) {
+      await this.deleteByIds(staleResizedIds);
     }
 
     return updatedEntities;
@@ -168,7 +184,59 @@ export class ChannelImageService extends BaseManyService<ChannelImage, 'channel'
     await this.repositoryReadWrite.delete(ids);
   }
 
+  async deleteResizedRowsWithoutCurrentSource(): Promise<number> {
+    return deletePagedResizedRowsWithoutCurrentSource({
+      loadPage: async (lastId, limit) => {
+        const page = await this.repositoryRead.find({
+          where: {
+            is_resized: true,
+            id: MoreThan(lastId),
+          },
+          order: { id: 'ASC' },
+          take: limit,
+          relations: { channel: true },
+        });
+        return page.map((row): ResizedRowRef => {
+          const parentId = row.channel?.id;
+          return {
+            id: row.id,
+            url: row.url,
+            parentId: typeof parentId === 'number' ? parentId : null,
+          };
+        });
+      },
+      loadSourceUrls: (parentIds) => this.sourceUrlsByChannelId(parentIds),
+      deleteByIds: (ids) => this.deleteByIds([...ids]),
+    });
+  }
+
   async deleteAll(channel: Channel): Promise<void> {
     return super._deleteAll(channel);
+  }
+
+  private async sourceUrlsByChannelId(
+    parentIds: readonly number[]
+  ): Promise<Map<number, string[]>> {
+    const sourceUrlsByParent = new Map<number, string[]>();
+    if (parentIds.length === 0) {
+      return sourceUrlsByParent;
+    }
+    const rows = await this.repositoryRead.find({
+      where: {
+        is_resized: false,
+        channel: { id: In([...parentIds]) },
+      },
+      relations: { channel: true },
+    });
+    for (const row of rows) {
+      const parentId = row.channel?.id;
+      if (typeof parentId !== 'number') {
+        continue;
+      }
+      const urls = sourceUrlsByParent.get(parentId) ?? [];
+      urls.push(row.url);
+      sourceUrlsByParent.set(parentId, urls);
+    }
+    return sourceUrlsByParent;
   }
 }

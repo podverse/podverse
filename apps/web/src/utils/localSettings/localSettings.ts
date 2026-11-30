@@ -42,6 +42,7 @@ LocalSettingsState Legend:
     - rp = repeat
     - rd = random
   - sba = sidebarAccordion (Library accordion open or closed; cookie-backed for SSR on first paint)
+  - sbc = sidebarCollapsed (wide layout side nav hidden; cookie-backed for SSR on first paint)
   - fd = filterDefaults (per-page filter preferences)
   - metd = dismissal key of the last dismissed expiring-soon notice
   - bfd = boostFormDefaults (per value type: send to creator, send to app, your name)
@@ -176,6 +177,8 @@ export interface LocalSettingsState {
     rd: boolean;
   };
   sba: SidebarAccordionState;
+  /** Wide layout side nav hidden. Missing or non-boolean stays shown. */
+  sbc?: boolean;
   fd?: Partial<FilterDefaults>;
   metd?: string; // dismissal key of the last dismissed expiring-soon notice
   bfd?: BoostFormDefaultsByValueKey;
@@ -229,6 +232,7 @@ function getDefaultLocalSettings(): LocalSettingsState {
       rd: false,
     },
     sba: { ...DEFAULT_SIDEBAR_ACCORDION_STATE },
+    sbc: false,
     fd: {},
     bfd: {},
     pmt: DEFAULT_MEDIA_TYPE_PREFERENCE,
@@ -319,6 +323,8 @@ export function getParsedLocalSettings(cookieStore?: CookieStore): LocalSettings
       ...defaults,
       ...parsed,
       sba: resolveSidebarAccordion(parsed.sba),
+      // A non-boolean value is ignored so it does not reset the rest of the cookie.
+      sbc: parsed.sbc === true,
       bfd: parsed.bfd !== undefined ? (parsed.bfd as BoostFormDefaultsByValueKey) : defaults.bfd,
       cc,
       // Sanitized rather than validated: a hand-edited or outdated entry should cost that one

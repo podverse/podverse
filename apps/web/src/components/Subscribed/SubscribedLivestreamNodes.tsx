@@ -3,12 +3,12 @@
 import React from 'react';
 
 import type { DTOChannel, DTOItem, DTOLiveItem } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import type { AddByRSSLivestreamIndexItem } from '../../utils/addByRSS/types';
 import type { SubscribedLivestreamEntry } from '../../utils/subscribed/mergeSubscribedLivestreams';
 import { AddByRSSLivestreamRow } from '../AddByRSS/Livestream/AddByRSSLivestreamRow';
 import { ListLiveItemRow } from '../List/LiveItem/ListLiveItemRow';
+import { renderDividedRows } from '../List/renderDividedRows';
 
 import styles from '../../styles/components/Common/List/ListNodes.module.scss';
 
@@ -49,9 +49,11 @@ export const SubscribedLivestreamNodes: React.FC<SubscribedLivestreamNodesProps>
 
   return (
     <div key="list" className={styles.list}>
-      {visibleEntries.map((entry, idx) => (
-        <React.Fragment key={entry.item.id}>
-          {entry.source === 'server' ? (
+      {renderDividedRows(
+        visibleEntries,
+        (entry) => String(entry.item.id),
+        (entry) =>
+          entry.source === 'server' ? (
             <ListLiveItemRow
               channel={entry.item.channel}
               item={entry.item}
@@ -70,10 +72,8 @@ export const SubscribedLivestreamNodes: React.FC<SubscribedLivestreamNodesProps>
                 sortOrder: 'recent',
               }}
             />
-          )}
-          {idx < visibleEntries.length - 1 && <Divider />}
-        </React.Fragment>
-      ))}
+          )
+      )}
     </div>
   );
 };

@@ -3,9 +3,9 @@
 import React from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import { ListLiveItemRow } from '../../List/LiveItem/ListLiveItemRow';
+import { renderDividedRows } from '../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../ViewSelector/ViewSelector';
 
 import styles from '../../../styles/components/Common/List/ListNodes.module.scss';
@@ -84,20 +84,18 @@ export const CommonItemListNodes: React.FC<CommonItemListNodesProps> = ({
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={listClassName}>
-        {filteredItems.map((item, idx) => {
-          const rowChannel = channel || item.channel;
-          return (
-            <React.Fragment key={item.id}>
-              <CommonItemListItemRow
-                channel={rowChannel}
-                item={item}
-                showChannelInfo={showChannelInfo}
-                RegularRow={RegularRow}
-              />
-              {idx < items.length - 1 && <Divider />}
-            </React.Fragment>
-          );
-        })}
+        {renderDividedRows(
+          filteredItems,
+          (item) => String(item.id),
+          (item) => (
+            <CommonItemListItemRow
+              channel={channel || item.channel}
+              item={item}
+              showChannelInfo={showChannelInfo}
+              RegularRow={RegularRow}
+            />
+          )
+        )}
       </div>
     );
   }

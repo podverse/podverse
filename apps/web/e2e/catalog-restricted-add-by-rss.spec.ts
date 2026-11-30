@@ -83,8 +83,9 @@ const PODCAST_QUEUE_URL = `${E2E_API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT
 test.describe('Add by RSS off', () => {
   test('When Add by RSS is off, the sidebar does not offer it.', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
+    await loginSeedUser(page);
     await page.goto('/');
-    await expect(page).toHaveURL('/browse');
+    await expect(page).toHaveURL(/\/$/);
 
     const sidebar = page.locator('#sidebar');
     await expect(sidebar.locator('a[href="/add-by-rss"]')).toHaveCount(0);
