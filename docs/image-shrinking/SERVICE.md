@@ -191,6 +191,16 @@ The source prune job (`imageShrinkSourcePrune`) deletes **metadata rows** from
 
 Source pruning does **not** delete CDN objects; it only trims metadata rows.
 
+### Stale resized rows
+
+`imageShrinkPruneStaleResized` deletes `channel_image` and `item_image` rows with `is_resized = true`
+whose shrink key hash is not the SHA-256 of a URL still stored on that same channel or item. A
+resized URL that is not a shrink key stays. The command deletes database rows only. CDN objects
+that nothing references are removed later by orphan cleanup.
+
+The CronJob `worker-image-shrink-prune-stale-resized` is suspended. Trigger a one-off Job when
+leftover thumbs from a previous image URL should be removed after deploy.
+
 ## MQ Hints
 
 Hints are published to the `image-shrinking-hints` queue with the following fields:
@@ -287,6 +297,10 @@ Add the secret to the `envFrom` list so the workers pod can access the bucket cr
 `infra/k8s/base/cron/worker-image-shrink-orphan-cleanup.cronjob.yaml` runs the orphan cleanup on a weekly schedule. It uses the same env/secret wiring as the backfill job.
 
 `infra/k8s/base/cron/worker-image-shrink-source-prune.cronjob.yaml` runs the source prune on a weekly schedule. It uses the same env/secret wiring as the backfill job.
+
+`infra/k8s/base/cron/worker-image-shrink-prune-stale-resized.cronjob.yaml` defines
+`imageShrinkPruneStaleResized` for manual ops. It is suspended and uses the same env/secret wiring
+as the source prune job.
 
 `infra/k8s/base/cron/worker-image-shrink-reset-shrunken-dry-run.cronjob.yaml` and
 `infra/k8s/base/cron/worker-image-shrink-reset-shrunken.cronjob.yaml` define the full reset

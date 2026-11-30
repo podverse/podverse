@@ -12,6 +12,7 @@ import type { ChannelLiveItemSortKey, QueryParamsMedium } from '@podverse/helper
 import {
   compareChannelLiveItems,
   isLiveItemEndedAndStale,
+  isLiveItemPastEndAndStale,
   isPendingLiveItemStale,
   LIVE_ITEM_STATUSES,
   pageLookaheadTake,
@@ -216,12 +217,14 @@ export class LiveItemController {
       relations: itemGetManyRelations,
     });
 
-    // Hide livestreams that ended more than a day ago, and scheduled ones whose start is more
-    // than a day past. Live items stay listed at any age.
+    // Hide livestreams that ended more than a day ago, scheduled ones whose start is more
+    // than a day past, and live ones whose end is more than a day past. A live item with no
+    // end stays listed.
     const items = allItems.filter(
       (item) =>
         !item.live_item ||
         (!isLiveItemEndedAndStale(item.live_item) &&
+          !isLiveItemPastEndAndStale(item.live_item) &&
           !isPendingLiveItemStale(toChannelLiveItemSortKey(item)))
     );
 

@@ -7,7 +7,6 @@ import React from 'react';
 import type { DTOPlaylist, DTOPlaylistResource } from '@podverse/helpers';
 import { MediumEnum } from '@podverse/helpers';
 import { getShuffleHash } from '@podverse/helpers-requests';
-import { Divider } from '@podverse/ui';
 
 import { useAutoQueue } from '../../../contexts/AutoQueue';
 import { getApiRequestService } from '../../../factories/apiRequestService';
@@ -18,6 +17,7 @@ import { playbackTargetFromStandardLoad } from '../../../lib/playback';
 import { loadAddByRSSIndexItemFromResourceData } from '../../../utils/addByRSS/playFromQueueResource';
 import { scrollMainToTop } from '../../../utils/scroll';
 import { Pagination } from '../../Pagination/Pagination';
+import { renderDividedRows } from '../renderDividedRows';
 import { ListPlaylistResourceRow } from './ListPlaylistResourceRow';
 
 import styles from '../../../styles/components/List/Playlists/ListPlaylistResources.module.scss';
@@ -418,8 +418,10 @@ export const ListPlaylistResources: React.FC<Props> = ({
       <div className={styles.listWrapper}>
         <Pagination currentPage={page ?? 1} totalPages={totalPages ?? 1} setPage={setPage}>
           <div className={styles.list}>
-            {resources.map((playlistResource, idx) => (
-              <React.Fragment key={playlistResource.id}>
+            {renderDividedRows(
+              resources,
+              (playlistResource) => String(playlistResource.id),
+              (playlistResource) => (
                 <ListPlaylistResourceRow
                   playlistResource={playlistResource}
                   removeFromPlaylist={() => {}}
@@ -427,9 +429,8 @@ export const ListPlaylistResources: React.FC<Props> = ({
                   playlist={playlist}
                   onPlay={createPlayHandler(playlistResource)}
                 />
-                {idx < resources.length - 1 && <Divider />}
-              </React.Fragment>
-            ))}
+              )
+            )}
           </div>
         </Pagination>
       </div>

@@ -14,9 +14,11 @@ alwaysApply: false
 ## Player image
 
 When the active chapter has an `img` and the target is not a clip or official clip, that URL
-replaces the item/channel image on the full player and the mini player. Resolve through
-`resolvePlayerChapterArtworkUri` so a chapter snapshot missing `img` can still pick it up from the
-loaded chapter list. Do not keep showing episode art while a chapter image is available.
+is the first image the mini player and the full player try. If it fails to load, they try the
+episode image, then the show image, then the placeholder. `PlayerArtwork` resolves the chapter
+URL with `resolveActiveChapterImageUrl` so a chapter snapshot missing `img` can still pick it
+up from the loaded chapter list. Do not keep showing episode art while a chapter image is
+available and still loading.
 
 ## Chapter list
 

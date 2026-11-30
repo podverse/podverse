@@ -18,6 +18,7 @@ import {
 } from '@orm/lib/findOptionsRelationsFromPaths.js';
 import { resolveIdListFilter } from '@orm/lib/listIdFilter.js';
 import {
+  buildCurrentLiveItemTimeVariants,
   buildEndedLiveItemTimeVariants,
   buildPendingLiveItemTimeWhere,
 } from '@orm/lib/liveItemWhere.js';
@@ -375,7 +376,11 @@ export class ItemService {
           )
         : liveItemType === 'pending'
           ? buildWhere({ ...liveItemWhere, ...buildPendingLiveItemTimeWhere() })
-          : buildWhere(liveItemWhere);
+          : liveItemType === 'live'
+            ? buildCurrentLiveItemTimeVariants().map((variant) =>
+                buildWhere({ ...liveItemWhere, ...variant })
+              )
+            : buildWhere(liveItemWhere);
 
     if (idFilter.id !== undefined) {
       const id = idFilter.id;
@@ -948,7 +953,11 @@ export class ItemService {
           )
         : liveItemType === 'pending'
           ? buildWhere({ ...liveItemWhere, ...buildPendingLiveItemTimeWhere() })
-          : buildWhere(liveItemWhere);
+          : liveItemType === 'live'
+            ? buildCurrentLiveItemTimeVariants().map((variant) =>
+                buildWhere({ ...liveItemWhere, ...variant })
+              )
+            : buildWhere(liveItemWhere);
 
     if (idFilter.id !== undefined) {
       const id = idFilter.id;
@@ -969,7 +978,8 @@ export class ItemService {
 
   /**
    * Live items, latest start first, then scheduled items, soonest start first. Scheduled items
-   * whose start is more than a day past are left out. `channelIds` null lists public channels;
+   * whose start is more than a day past are left out. A live item whose end is more than a day
+   * past is left out; a live item with no end stays. `channelIds` null lists public channels;
    * an empty array lists nothing.
    */
   async getManyUpcomingLiveItems(
@@ -995,11 +1005,16 @@ export class ItemService {
             id: In(channelIds),
           };
 
-    const liveWhere: FindOptionsWhere<Item> = {
-      channel: channelWhere,
-      live_item: { live_item_status_id: Equal(LiveItemStatusEnum.Live) },
-      item_flag_status: { id: ItemFlagStatusStatusEnum.Active },
-    };
+    const liveWhere: FindOptionsWhere<Item>[] = buildCurrentLiveItemTimeVariants().map(
+      (variant) => ({
+        channel: channelWhere,
+        live_item: {
+          live_item_status_id: Equal(LiveItemStatusEnum.Live),
+          ...variant,
+        },
+        item_flag_status: { id: ItemFlagStatusStatusEnum.Active },
+      })
+    );
     const pendingWhere: FindOptionsWhere<Item> = {
       channel: channelWhere,
       live_item: {

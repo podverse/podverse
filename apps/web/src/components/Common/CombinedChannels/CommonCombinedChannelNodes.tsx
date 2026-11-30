@@ -2,8 +2,7 @@
 
 import React from 'react';
 
-import { Divider } from '@podverse/ui';
-
+import { renderDividedRows } from '../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../ViewSelector/ViewSelector';
 import type { CombinedChannelListItem } from './types';
 
@@ -21,12 +20,11 @@ export const CommonCombinedChannelNodes: React.FC<CommonCombinedChannelNodesProp
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.listTight}>
-        {items.map((item, idx) => (
-          <React.Fragment key={item.id}>
-            {item.rowNode}
-            {idx < items.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+        {renderDividedRows(
+          items,
+          (item) => item.id,
+          (item) => item.rowNode
+        )}
       </div>
     );
   }

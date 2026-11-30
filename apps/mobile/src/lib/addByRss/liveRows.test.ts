@@ -111,6 +111,13 @@ describe('toAddByRssFeedLiveRows', () => {
         ),
         liveItem('on-air', 'On Air', Phase4LiveStatus.Live, iso(-hourMs)),
         liveItem('mystery', 'Mystery', Phase4LiveStatus.Live, iso(-2 * hourMs)),
+        liveItem(
+          'forgotten',
+          'Forgotten',
+          Phase4LiveStatus.Live,
+          iso(-10 * dayMs),
+          iso(-9 * dayMs)
+        ),
       ],
       title: 'Show Name',
     });

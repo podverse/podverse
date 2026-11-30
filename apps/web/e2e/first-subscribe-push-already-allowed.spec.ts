@@ -3,10 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { loginSeedUser } from './helpers/addByRSSCredentials';
 import { unfollowChannelOnServer } from './helpers/channelFollows';
-import {
-  E2E_PODCAST_CHANNEL_ID_TEXT,
-  E2E_PODCAST_CHANNEL_TITLE,
-} from './helpers/seedConstants';
+import { E2E_PODCAST_CHANNEL_ID_TEXT, E2E_PODCAST_CHANNEL_TITLE } from './helpers/seedConstants';
 import { captureVerifiedElement } from './helpers/stepScreenshots';
 
 /** The header renders a desktop view and a tablet view. The visible control is first. */

@@ -254,6 +254,50 @@ describe('QueueResourceService playback policy', () => {
     ]);
   });
 
+  it('skips a missing linked resource and applies the rest of the replay batch', async () => {
+    const service = new QueueResourceService();
+    managerFindOneMock.mockResolvedValue({ id: 44 });
+    managerQueryMock.mockResolvedValue(undefined);
+
+    Reflect.set(service, 'getReplayResourceEvent', getReplayResourceEventMock);
+    Reflect.set(
+      service,
+      'applyLinkedPlaybackWriteTransactional',
+      applyLinkedPlaybackWriteTransactionalMock
+    );
+
+    getReplayResourceEventMock.mockImplementation((event) => ({
+      event,
+      idText: event.item_id_text,
+      resourceKey: 'item',
+      resourceService: {
+        getByIdText: vi.fn().mockResolvedValue(event.item_id_text === 'missing' ? null : { id: 7 }),
+      },
+    }));
+
+    applyLinkedPlaybackWriteTransactionalMock.mockImplementation(
+      async (_manager, _queueIdText, _queue, _resourceKey, resourceId) => ({
+        id: Number(resourceId),
+      })
+    );
+
+    const applied = await service.replayPlaybackEvents('queue-44', [
+      {
+        item_id_text: 'missing',
+        last_played_at: '2026-09-13T10:01:00.000Z',
+        playback_event_kind: 'play',
+      },
+      {
+        item_id_text: 'kept',
+        last_played_at: '2026-09-13T10:02:00.000Z',
+        playback_event_kind: 'pause',
+      },
+    ]);
+
+    expect(applyLinkedPlaybackWriteTransactionalMock).toHaveBeenCalledTimes(1);
+    expect(applied).toEqual([{ id: 7 }]);
+  });
+
   it('replayed batch matches one-at-a-time chronological writes', async () => {
     const service = new QueueResourceService();
     const buildPlaybackWriteParams = Reflect.get(service, 'buildPlaybackWriteParams');

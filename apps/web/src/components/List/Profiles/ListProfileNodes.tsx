@@ -3,8 +3,8 @@
 import React from 'react';
 
 import type { DTOAccount } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
+import { renderDividedRows } from '../renderDividedRows';
 import { ListProfileRow } from './ListProfileRow';
 
 import styles from '../../../styles/components/Common/List/ListNodes.module.scss';
@@ -16,12 +16,13 @@ interface Params {
 export function ListProfileNodes({ accounts }: Params): React.ReactNode {
   return (
     <div key="list" className={styles.listTight}>
-      {accounts.map((account, idx) => (
-        <React.Fragment key={account.id}>
+      {renderDividedRows(
+        accounts,
+        (account) => String(account.id),
+        (account) => (
           <ListProfileRow account={account} />
-          {idx < accounts.length - 1 && <Divider />}
-        </React.Fragment>
-      ))}
+        )
+      )}
     </div>
   );
 }

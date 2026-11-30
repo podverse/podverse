@@ -90,3 +90,58 @@
   after reload. Narrow screens keep the existing menu button.
 - Who notices: someone using the website on a tablet or desktop who wants more room for the page
 - Operator steps: none
+
+## Subscribed lists drop the previous show image
+
+- Surfaces: api, web, mobile, workers
+- Change: Replacing a channel or episode image drops resized thumbs of the previous URL, so
+  subscribed lists stop showing the prior picture after the feed image URL changes. A workers
+  command deletes leftover resized rows already stored and does not delete CDN objects.
+- Who notices: listeners of shows that swap channel art every episode
+- Operator steps: after the workers image is on alpha, run imageShrinkPruneStaleResized once
+  (suspended CronJob worker-image-shrink-prune-stale-resized)
+
+## Player artwork falls back to the show image
+
+- Surfaces: mobile
+- Change: The mini player and the full player try the episode image, then the show image, then
+  the placeholder. A failed load tries the next image. Changing the playing episode starts over,
+  including when two episodes share one show image. A chapter image still leads when the chapter
+  has one and the target is not a clip or official clip. The lock screen and the in-app summary
+  start from that same first episode-or-show image. Protected Add by RSS artwork on the player
+  sends the same request headers the episode list already sends.
+- Who notices: someone playing an episode whose own image is missing or fails to load, when the
+  show image is available
+- Operator steps: none
+
+## Playback replay skips a missing episode
+
+- Surfaces: api, orm
+- Change: Replaying a batch of listening history skips an episode, clip, or soundbite that is
+  not in this server's database and saves the rest of the batch. The request succeeds, so the
+  phone drops the batch instead of retrying it. Add by RSS events in the same batch still apply.
+- Who notices: a phone whose listening history names an episode this server does not have. That
+  history stops failing and the other plays in the batch land.
+- Operator steps: none
+
+## Live items past their end stay off lists
+
+- Surfaces: api, web, mobile
+- Change: A livestream whose status is still live, and whose end is more than a day ago, is left
+  out of channel lists, recent and top live lists, upcoming lists, and live badges on web and
+  mobile, including Add by RSS. A livestream with no end stays listed. The stored status stays
+  what the feed says. Opening the livestream by its direct link still works.
+- Who notices: someone looking at a show whose feed left a finished stream marked live
+- Operator steps: none
+
+## Content lists show a hairline above the first row
+
+- Surfaces: web
+- Change: Row lists that already separate rows with the shared divider also draw that line above
+  the first row, under the filter or the chips. The last row still has no line under it. Grid view
+  and an empty list stay without a line. A list that skips a row with no channel no longer leaves
+  a line under the last visible row. Remote-item lists that show two groups draw one line between
+  the groups.
+- Who notices: people using subscribed, browse, and other web lists of podcasts, episodes, albums,
+  artists, tracks, livestreams, playlist items, profiles, and Add by RSS rows
+- Operator steps: none
