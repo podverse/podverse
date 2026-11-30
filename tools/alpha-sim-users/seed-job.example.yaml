@@ -1,0 +1,56 @@
+# Apply by hand after the Alpha workers image includes alphaSimUsersSeed.
+# Do not add this file to the Alpha kustomization. Applying it starts the seed once.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: alpha-sim-users-seed
+  namespace: podverse-alpha
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: REPLACE_WITH_WORKERS_IMAGE
+          command:
+            - node
+            - apps/workers/dist/index.js
+            - alphaSimUsersSeed
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          env:
+            - name: ALPHA_SIM_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-sim-users
+                  key: ALPHA_SIM_PASSWORD
+            - name: TERMS_OF_SERVICE_VERSION
+              value: REPLACE_WITH_TERMS_OF_SERVICE_VERSION
+            - name: TASTE_PROFILE_AGREEMENT_VERSION
+              value: REPLACE_WITH_TASTE_PROFILE_AGREEMENT_VERSION
+          envFrom:
+            - configMapRef:
+                name: podverse-workers-config
+            - secretRef:
+                name: podverse-db-opaque
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /logs
+            - name: logs-volume
+              mountPath: /opt/logs
+      volumes:
+        - name: logs-volume
+          emptyDir: {}

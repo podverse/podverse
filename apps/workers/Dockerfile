@@ -78,6 +78,7 @@ COPY --from=builder /opt/packages/worker-commands/package.json ./packages/worker
 COPY --from=builder /opt/packages/worker-commands/dist/ ./packages/worker-commands/dist/
 COPY --from=builder /opt/apps/workers/package.json ./apps/workers/
 COPY --from=builder /opt/apps/workers/dist/ ./apps/workers/dist/
+COPY tools/alpha-sim-users/profiles.json ./apps/workers/alpha-sim-profiles.json
 
 # Install production dependencies only; then run sharp's install so its script
 # fetches the correct native binary for this platform (e.g. linux-arm64).
