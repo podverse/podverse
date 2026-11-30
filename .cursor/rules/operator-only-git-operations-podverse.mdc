@@ -8,10 +8,10 @@ These exceptions apply in this repo on top of **operator-only-git-operations**.
 ## Exception
 
 **plan-github-issue** is the standing request to run `gh issue create` on `podverse/podverse`
-when a feature or functionality plan has no open issue. File it in the turn that writes the
-plan, or as the first implementation step when the plan has none. Plan approval comes after
-the issue exists. It does not authorize `gh issue comment`, `gh issue close`,
-`gh issue edit`, or any other `gh` write. See
+when a bug fix, feature, or other behavior change has no open issue. File it before the first
+product edit. Plan approval is not a gate. It does not authorize `gh issue comment`,
+`gh issue close`, `gh issue edit`, or any other `gh` write. The commit message includes the
+issue number. Comment and close stay with the operator, after the change is on `develop`. See
 [.cursor/rules/plan-github-issue.mdc](/.cursor/rules/plan-github-issue.mdc).
 
 **abcbranchesmerge podverse** is the explicit request to merge the named branches into a new

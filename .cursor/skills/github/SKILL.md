@@ -1,6 +1,6 @@
 ---
 name: podverse-github-workflows
-description: GitHub workflows for podverse/podverse — gh policy, issue and PR lookup, and Dependabot updates. Use when asked to create or update a GitHub issue, when a feature plan needs an issue, or when working with gh, issues, or pull requests.
+description: GitHub workflows for podverse/podverse — gh policy, issue and PR lookup, and Dependabot updates. Use when asked to create or update a GitHub issue, when a bug fix or feature needs an issue, or when working with gh, issues, or pull requests.
 version: 1.0.0
 ---
 
@@ -14,9 +14,10 @@ fine (`gh pr view`, `gh issue list`, `gh run list`). Do **not** run write `gh` c
 mutating `gh api`, and the rest) unless the user explicitly requests that exact command in
 that message.
 
-**Exception:** `gh issue create` when **plan-github-issue** says a feature or functionality
-plan has no open issue. File it in that turn. Plan approval comes after the issue exists.
-Commenting and closing stay operator-only.
+**Exception:** `gh issue create` when **plan-github-issue** says a bug fix, feature, or other
+behavior change has no open issue. File it before the first product edit. Commenting and
+closing stay operator-only, and only after the change is on `develop`. Commit messages for
+that work include the issue number.
 
 After implementation, give the operator fenced `bash` commands (`git` and `gh`) for commit, push, PR, and merge. See **operator-only-git-operations** rule.
 
@@ -185,9 +186,10 @@ Skip restating an inventory the product already shows, except to say that invent
 A pasted issue that should be planned follows **abcissue**. This skill does not plan or implement
 it, and it does not post the reply.
 
-A feature plan that did not start from an issue follows **plan-github-issue**: search first,
-create when no open issue covers the work, and recommend a comment and a close only after the
-change is merged into `develop`. The operator posts that comment and closes the issue.
+A bug fix, feature, or other behavior change that did not start from an issue follows
+**plan-github-issue**: search first, create when no open issue covers the work, and put that
+issue number in the commit message. Recommend a comment and a close only after the change is
+merged into `develop`. The operator posts that comment and closes the issue.
 
 ## Related Documentation
 
