@@ -307,6 +307,14 @@
     "clear": "Borrar",
     "clear_confirm_title": "¿Borrar el registro de errores?",
     "clear_confirm_body": "Esto elimina todas las entradas registradas en este dispositivo.",
+    "share_warning": {
+      "title": "Datos privados",
+      "body": "Este informe puede incluir URL privadas de feeds, incluida una dirección con un token de acceso, y otros datos de este dispositivo. Compártelo solo con alguien de tu confianza.",
+      "do_not_show_again": "No volver a mostrar esta advertencia.",
+      "confirm_share": "OK, compartir",
+      "confirm_copy": "OK, copiar",
+      "confirm_email": "OK, enviar por correo"
+    },
     "outcome_failure": "Error",
     "outcome_reconciled": "Eliminado",
     "outcome_skipped": "Omitido — sin conexión",

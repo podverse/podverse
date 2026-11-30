@@ -307,6 +307,14 @@
     "clear": "Effacer",
     "clear_confirm_title": "Effacer le journal d'erreurs ?",
     "clear_confirm_body": "Cela supprime toutes les entrées enregistrées sur cet appareil.",
+    "share_warning": {
+      "title": "Détails privés",
+      "body": "Ce rapport peut inclure des URL de flux privées, y compris une adresse avec un jeton d'accès, et d'autres détails de cet appareil. Ne le partagez qu'avec une personne de confiance.",
+      "do_not_show_again": "Ne plus afficher cet avertissement.",
+      "confirm_share": "OK, partager",
+      "confirm_copy": "OK, copier",
+      "confirm_email": "OK, envoyer par e-mail"
+    },
     "outcome_failure": "Échec",
     "outcome_reconciled": "Supprimé",
     "outcome_skipped": "Ignoré — hors ligne",

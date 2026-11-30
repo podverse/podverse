@@ -48,3 +48,14 @@
   prompt, and does not do that when the account uses Unified Push.
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
+
+## Error log share warning
+
+- Surfaces: mobile
+- Change: Share All, Copy Details, and Email Details on the error log ask for confirmation first.
+  The warning says the report can include private feed URLs, including an address with an access
+  token, and other details from the device. Confirm is OK, Share, OK, Copy, or OK, Email. Cancel
+  does not send the report. Do not show this warning again is saved on the device only when they
+  confirm with it checked, and then all three actions skip the warning. Sign-out does not clear it.
+- Who notices: anyone who shares, copies, or emails an error report
+- Operator steps: none

@@ -21,6 +21,7 @@ export {
   writeSeenMakeClipHowToPref,
 } from './clipPrefs';
 export type { ClipVisibility } from './clipPrefs';
+export { hideErrorLogShareWarning, isErrorLogShareWarningHidden } from './errorLogShareWarning';
 export {
   hydrateOfflineMode,
   isOfflineModeEnabled,
