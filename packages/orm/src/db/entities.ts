@@ -16,6 +16,7 @@ import { AccountMetaboost } from '@orm/entities/account/accountMetaboost.js';
 import { AccountNotification } from '@orm/entities/account/accountNotification.js';
 import { AccountNotificationChannel } from '@orm/entities/account/accountNotificationChannel.js';
 import { AccountNotificationChannelType } from '@orm/entities/account/accountNotificationChannelType.js';
+import { AccountNotificationPerson } from '@orm/entities/account/accountNotificationPerson.js';
 import { AccountNotificationPreference } from '@orm/entities/account/accountNotificationPreference.js';
 import { AccountPendingFollowingChannel } from '@orm/entities/account/accountPendingFollowingChannel.js';
 import { AccountPhaseStatus } from '@orm/entities/account/accountPhaseStatus.js';
@@ -182,6 +183,7 @@ export const entities = [
   AccountTermsAcceptance,
   AccountNotificationChannel,
   AccountNotificationChannelType,
+  AccountNotificationPerson,
   AccountNotificationPreference,
   AccountPhaseStatus,
   AccountProfile,

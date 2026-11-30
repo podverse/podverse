@@ -27,7 +27,7 @@ import {
 /**
  * Determines the NotificationMessageType based on the channel's medium_id
  */
-function getMessageTypeFromMedium(medium_id: number): NotificationMessageType {
+export function getMessageTypeFromMedium(medium_id: number): NotificationMessageType {
   switch (medium_id) {
     case MediumEnum.Podcast:
       return 'new-episode';

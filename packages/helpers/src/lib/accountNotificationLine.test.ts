@@ -143,6 +143,24 @@ describe('formatAccountNotificationLine', () => {
     ).toBe('Livestream: No Agenda Show – Friday show');
   });
 
+  it('shows the person appearance sentence as the line', () => {
+    expect(
+      formatAccountNotificationLine(
+        {
+          body: 'No Agenda',
+          category: NotificationCategoryEnum.NewContent,
+          payload: {
+            channelTitle: 'No Agenda',
+            itemTitle: 'Show Notes',
+            type: 'person-appearance',
+          },
+          title: 'Adam Curry appeared on Show Notes.',
+        },
+        labels
+      )
+    ).toBe('Adam Curry appeared on Show Notes.');
+  });
+
   it('puts a product message on one system-update line', () => {
     expect(
       formatAccountNotificationLine(

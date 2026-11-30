@@ -1423,6 +1423,8 @@
       "category_general": "General",
       "category_general_description": "Notificaciones importantes relacionadas con tu cuenta.",
       "allow": "Permitir notificaciones",
+      "their_shows": "Sus programas",
+      "their_shows_help": "Avisa cuando un programa los incluye como habituales, salvo que ya recibas las notificaciones de ese programa.",
       "new_item": "Nuevo elemento",
       "livestream_scheduled": "Transmisión en vivo programada",
       "livestream_started": "Transmisión en vivo iniciada",

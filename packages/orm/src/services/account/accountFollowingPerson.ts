@@ -1,5 +1,6 @@
 import { getDataSourceReadWrite } from '@orm/context.js';
 import { AccountFollowingPerson } from '@orm/entities/account/accountFollowingPerson.js';
+import { AccountNotificationPerson } from '@orm/entities/account/accountNotificationPerson.js';
 import { Person } from '@orm/entities/person/person.js';
 import { Equal } from 'typeorm';
 
@@ -47,9 +48,15 @@ export class AccountFollowingPersonService {
     if (person === null) {
       return;
     }
-    await manager.getRepository(AccountFollowingPerson).delete({
-      account_id: accountId,
-      person_id: person.id,
+    await manager.transaction(async (transaction) => {
+      await transaction.getRepository(AccountFollowingPerson).delete({
+        account_id: accountId,
+        person_id: person.id,
+      });
+      await transaction.getRepository(AccountNotificationPerson).delete({
+        account_id: accountId,
+        person_id: person.id,
+      });
     });
   }
 }

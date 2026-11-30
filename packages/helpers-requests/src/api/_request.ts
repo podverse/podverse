@@ -119,6 +119,11 @@ import {
   reqNotificationsUnreadCount,
 } from './account/notification/notifications.js';
 import {
+  reqAccountNotificationPersonDisable,
+  reqAccountNotificationPersonEnable,
+  reqAccountNotificationPersonHostedShows,
+} from './account/notification/person.js';
+import {
   reqAccountPlaybackCheckIn,
   reqAccountPlaybackPublishState,
   reqAccountPlaybackReportStartFailed,
@@ -1133,6 +1138,21 @@ export class ApiRequestService {
 
   reqAccountNotificationChannelCreate(params: { channel_id_text: string }) {
     return reqAccountNotificationChannelCreate(this, params);
+  }
+
+  reqAccountNotificationPersonEnable(params: { person_id_text: string }) {
+    return reqAccountNotificationPersonEnable(this, params);
+  }
+
+  reqAccountNotificationPersonDisable(params: { person_id_text: string }) {
+    return reqAccountNotificationPersonDisable(this, params);
+  }
+
+  reqAccountNotificationPersonHostedShows(params: {
+    person_id_text: string;
+    notify_for_hosted_shows: boolean;
+  }) {
+    return reqAccountNotificationPersonHostedShows(this, params);
   }
 
   reqAccountNotificationChannelDelete(params: { channel_id_text: string }) {

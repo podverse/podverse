@@ -717,6 +717,11 @@ components:
           items:
             $ref: "#/components/schemas/AccountNotificationChannel"
           description: Notification channels configured for this account
+        account_notification_persons:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountNotificationPerson"
+          description: People this account allows appearance notifications for
         sender_guid:
           type: string
           format: uuid
@@ -2569,6 +2574,45 @@ components:
               type: integer
             limit:
               type: integer
+    AccountNotificationPerson:
+      type: object
+      properties:
+        account_id:
+          type: integer
+          format: int64
+        person_id:
+          type: integer
+          format: int64
+        person_id_text:
+          type: string
+          description: Public person id
+          example: personabc123
+        notify_for_hosted_shows:
+          type: boolean
+          description: When true, episodes of a show that lists this person as a regular can notify
+        created_at:
+          type: string
+          format: date-time
+    ApiPostAccountNotificationPersonRequest:
+      type: object
+      required:
+        - person_id_text
+      properties:
+        person_id_text:
+          type: string
+          description: Person id_text to allow appearance notifications for
+          example: personabc123
+    ApiPostAccountNotificationPersonHostedShowsRequest:
+      type: object
+      required:
+        - person_id_text
+        - notify_for_hosted_shows
+      properties:
+        person_id_text:
+          type: string
+          example: personabc123
+        notify_for_hosted_shows:
+          type: boolean
     ApiPostAccountNotificationChannelRequest:
       type: object
       required:
@@ -9579,6 +9623,173 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /account/notification/person:
+    post:
+      operationId: apiPostAccountNotificationPerson
+      tags:
+        - account
+      summary: POST /account/notification/person
+      description: Allow appearance notifications for a person. Follows the person when needed. An API key needs notifications create.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: notifications
+        action: create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiPostAccountNotificationPersonRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountNotificationPerson"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /account/notification/person/hosted-shows:
+    post:
+      operationId: apiPostAccountNotificationPersonHostedShows
+      tags:
+        - account
+      summary: POST /account/notification/person/hosted-shows
+      description: Turn Their Shows on or off for a person whose appearance notifications are already allowed. An API key needs notifications update.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: notifications
+        action: update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiPostAccountNotificationPersonHostedShowsRequest"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountNotificationPerson"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /account/notification/person/{person_id_text}:
+    delete:
+      operationId: apiDeleteAccountNotificationPersonPersonIdText
+      tags:
+        - account
+      summary: DELETE /account/notification/person/{person_id_text}
+      description: Turn appearance notifications off for a person. The follow stays. An API key needs notifications delete.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: notifications
+        action: delete
+      parameters:
+        - in: path
+          name: person_id_text
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No content
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
         "500":
           description: Internal server error
           content:

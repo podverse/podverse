@@ -13,6 +13,12 @@ import { isPersonContentChip } from '@podverse/helpers';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
+import {
+  SettingsDependentGroup,
+  SettingsRowDescription,
+  SettingsSwitchRow,
+} from '../../components/form';
+import { usePersonNotifications } from '../../hooks/usePersonNotifications';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 
@@ -27,7 +33,8 @@ function isChannelChip(chip: PersonContentChip): chip is ChannelChip {
 export function PersonDetailScreen({ route }: PersonDetailScreenProps) {
   const { t } = useTranslation();
   const { personId } = route.params;
-  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { accessToken, clearSession, refreshToken, setAccount, setTokens, status } = useAuth();
+  const notifications = usePersonNotifications(personId);
   const { openGate } = useMembershipGate();
   const authContext = useMemo(
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
@@ -109,15 +116,17 @@ export function PersonDetailScreen({ route }: PersonDetailScreenProps) {
       return;
     }
     if (person.is_followed === true) {
-      await requestWithMobileAuthRefresh(authContext, async (api) =>
+      const updated = await requestWithMobileAuthRefresh(authContext, async (api) =>
         api.reqAccountUnfollowPerson({ person_id_text: person.id_text })
       );
+      setAccount(updated);
       setPerson({ ...person, is_followed: false });
       return;
     }
-    await requestWithMobileAuthRefresh(authContext, async (api) =>
+    const updated = await requestWithMobileAuthRefresh(authContext, async (api) =>
       api.reqAccountFollowPerson({ person_id_text: person.id_text })
     );
+    setAccount(updated);
     setPerson({ ...person, is_followed: true });
   };
 
@@ -137,6 +146,37 @@ export function PersonDetailScreen({ route }: PersonDetailScreenProps) {
           {person.is_followed === true ? t('info.people.subscribed') : t('info.people.subscribe')}
         </Text>
       </Pressable>
+      <SettingsDependentGroup
+        parent={
+          <SettingsSwitchRow
+            disabled={notifications.isSaving}
+            onValueChange={(next) => {
+              void notifications.setAllow(next);
+            }}
+            testID="person-notification-allow"
+            title={t('settings.notifications.allow')}
+            value={notifications.allow}
+          />
+        }
+        parentLabel={t('settings.notifications.allow')}
+        testID="person-notification-settings"
+      >
+        {notifications.allow ? (
+          <SettingsSwitchRow
+            disabled={notifications.isSaving}
+            onValueChange={(next) => {
+              void notifications.setTheirShows(next);
+            }}
+            testID="person-notification-hosted"
+            title={t('settings.notifications.their_shows')}
+            value={notifications.theirShows}
+          >
+            <SettingsRowDescription>
+              {t('settings.notifications.their_shows_help')}
+            </SettingsRowDescription>
+          </SettingsSwitchRow>
+        ) : null}
+      </SettingsDependentGroup>
       {chip !== null && isChannelChip(chip)
         ? channels.map((channel) => <Text key={channel.id_text}>{channel.title}</Text>)
         : items.map((item) => <Text key={item.id_text}>{item.title}</Text>)}

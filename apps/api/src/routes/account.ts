@@ -23,6 +23,7 @@ import { AccountFollowingPlaylistController } from '@api/controllers/account/acc
 import { AccountNotificationController } from '@api/controllers/account/accountNotification.js';
 import { AccountNotificationChannelController } from '@api/controllers/account/accountNotificationChannel.js';
 import { AccountNotificationChannelTypeController } from '@api/controllers/account/accountNotificationChannelType.js';
+import { AccountNotificationPersonController } from '@api/controllers/account/accountNotificationPerson.js';
 import { AccountOpmlExportController } from '@api/controllers/account/accountOpmlExport.js';
 import { AccountOpmlImportController } from '@api/controllers/account/accountOpmlImport.js';
 import { AccountQueueHistoryLimitNoticeController } from '@api/controllers/account/accountQueueHistoryLimitNotice.js';
@@ -327,6 +328,15 @@ router.get('/notification-preferences', asyncHandler(AccountNotificationControll
 router.put(
   '/notification-preferences',
   asyncHandler(AccountNotificationController.updatePreferences)
+);
+router.post(
+  '/notification/person/hosted-shows',
+  asyncHandler(AccountNotificationPersonController.setHostedShows)
+);
+router.post('/notification/person', asyncHandler(AccountNotificationPersonController.enable));
+router.delete(
+  '/notification/person/:person_id_text',
+  asyncHandler(AccountNotificationPersonController.disable)
 );
 router.post('/notification/channel', asyncHandler(AccountNotificationChannelController.create));
 router.delete(

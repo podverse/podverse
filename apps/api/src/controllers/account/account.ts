@@ -93,6 +93,7 @@ const privateRelations: FindOptionsRelations<Account> = findOptionsRelationsFrom
   'account_membership_status.account_membership',
   'account_notification_channels',
   'account_notification_channels.account_notification_channel_types',
+  'account_notification_persons',
   'account_settings',
   'account_terms_acceptance',
   'account_settings.account_settings_notification',

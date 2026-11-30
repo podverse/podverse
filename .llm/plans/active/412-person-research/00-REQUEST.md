@@ -50,7 +50,7 @@ These are already the schema and product rules. A later plan keeps them.
   used on the people list and the person page.
 - Channel People lists Cast (`channel_person`) and Appearances (distinct item credits on that
   channel, including people who are also in Cast). Item pages list item credits only.
-- Following a person does not send a notification.
+- Following a person sends an item notification when that account turns notifications on for the person. A show notification of the same type takes precedence. Their Shows, on by default, includes episodes of a show that lists the person as a regular.
 - People recommendations are derived from show recommendations and credits. They are not this
   research job.
 - Add by RSS stays on the device and is not part of the directory.
