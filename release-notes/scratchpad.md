@@ -274,3 +274,21 @@
 - Who notices: someone who follows a playlist, user, or person can open that list from Subscribed
   and from Home
 - Operator steps: none
+
+## Home and Browse lists keep the saved list or grid on first paint
+
+- Surfaces: web
+- Change: A saved grid or rows view for a Home or Browse channel list is what the server HTML
+  and the first client render both show. Home with nothing saved still opens on rows, and Browse
+  with nothing saved still opens on grid.
+- Who notices: anyone who set list or grid on those channel lists
+- Operator steps: none
+
+## Queue history limit notice sends the session cookie
+
+- Surfaces: web
+- Change: The website's read and acknowledgement of the queue history limit notice include the
+  session cookie. A signed-in listener near the history limit can see the notice. The phone
+  already sends its bearer token on the same helper.
+- Who notices: a signed-in website user whose history is near the limit
+- Operator steps: none

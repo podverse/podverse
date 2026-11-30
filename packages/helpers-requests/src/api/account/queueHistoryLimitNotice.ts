@@ -8,6 +8,7 @@ export function reqAccountQueueHistoryLimitNoticeGet(
   return service.apiRequest<QueueHistoryLimitNotice>({
     path: '/account/queue-history-limit-notice',
     method: 'GET',
+    config: { withCredentials: true },
   });
 }
 
@@ -19,5 +20,6 @@ export function reqAccountQueueHistoryLimitNoticeAcknowledge(
     path: '/account/queue-history-limit-notice',
     method: 'POST',
     data: params,
+    config: { withCredentials: true },
   });
 }

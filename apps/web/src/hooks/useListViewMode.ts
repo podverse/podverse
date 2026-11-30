@@ -11,6 +11,7 @@ import {
   getStoredSortPref,
   updateStoredSortPref,
 } from '../utils/localSettings/localSettings';
+import { readSortPrefFromStore } from '../utils/localSettings/sortPrefs';
 import { isListViewMode, resolveListViewMode } from './listViewMode';
 
 type ListViewModeListener = () => void;
@@ -57,12 +58,20 @@ export function useListViewMode(scope: SortPrefScope | null): {
   setViewSelected: (view: ViewSelectedOption) => void;
   viewSelected: ViewSelectedOption;
 } {
-  const { setViewSelected: setGlobalViewSelected, viewSelected: globalViewSelected } =
-    useLocalSettings();
+  const {
+    setViewSelected: setGlobalViewSelected,
+    sortPrefStore,
+    viewSelected: globalViewSelected,
+  } = useLocalSettings();
   const scopeKey = scope === null ? null : buildSortPrefScopeKey(scope);
 
   const [scopedView, setScopedView] = useState<ViewSelectedOption | null>(() => {
-    return scope === null ? null : readScopedViewMode(scope);
+    if (scope === null) {
+      return null;
+    }
+    // The request store is the source for this first value, so server HTML and the client agree.
+    const stored = readSortPrefFromStore(sortPrefStore, scope);
+    return isListViewMode(stored?.viewMode) ? stored.viewMode : null;
   });
 
   useEffect(() => {
