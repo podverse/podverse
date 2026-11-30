@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 test.describe('Search page', () => {
-  test('When a visitor opens Search, they see All and Music chips under the field and can search the Podcast Index.', async ({
+  test('When a visitor opens Search, they see All and Music chips above the field and can search the Podcast Index.', async ({
     page,
   }, testInfo) => {
     await page.goto('/search');
@@ -21,10 +21,16 @@ test.describe('Search page', () => {
     await expect(musicChip).toBeVisible();
     await expect(allChip).toHaveAttribute('aria-pressed', 'true');
     await expect(musicChip).toHaveAttribute('aria-pressed', 'false');
+    const fieldBox = await searchField.boundingBox();
+    const chipBox = await allChip.boundingBox();
+    if (fieldBox === null || chipBox === null) {
+      throw new Error('Search field or All chip has no box');
+    }
+    expect(chipBox.y + chipBox.height).toBeLessThanOrEqual(fieldBox.y);
     await capturePageLoad(
       page,
       testInfo,
-      'The Search page shows the field and All and Music chips.',
+      'The Search page shows All and Music chips above the field.',
       searchField
     );
 

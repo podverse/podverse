@@ -4,6 +4,7 @@ import type { DTOItem } from '@podverse/helpers';
 import type { QueryParamsGetManyPartial } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
@@ -37,7 +38,9 @@ export function EpisodesPageClient(props: EpisodesPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <EpisodesPageChipRow chipsConfig={chipsConfig} />
-            <EpisodesPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="episodes">
+              <EpisodesPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

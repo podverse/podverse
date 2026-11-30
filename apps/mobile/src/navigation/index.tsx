@@ -587,10 +587,11 @@ export type SearchStackParamList = ChannelBrowseStackParamList &
      * `autoFocus` focuses the field after the slide-up finishes, including when a saved query
      * is restored. The search helper, and a link that opens Search itself, send it. The param
      * is consumed when that focus is scheduled, so a later return to this screen does not focus.
-     * `medium` optionally selects the All / Music chip and persists it. A saved query and its
-     * rows stay on screen.
+     * `medium` optionally selects the All / Music chip and persists it.
+     * `query`, when present (including an empty string), replaces any saved query and its rows.
+     * Omitting `query` leaves a saved query and its rows on screen.
      */
-    SearchRoot: { autoFocus?: boolean; medium?: 'all' | 'music' } | undefined;
+    SearchRoot: { autoFocus?: boolean; medium?: 'all' | 'music'; query?: string } | undefined;
   };
 
 export type LibraryStackParamList = AddByRssDetailStackParamList & {

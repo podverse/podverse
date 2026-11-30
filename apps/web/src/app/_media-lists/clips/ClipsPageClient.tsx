@@ -4,6 +4,7 @@ import type { DTOClip } from '@podverse/helpers';
 import type { QueryParamsGetManyPartial } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
@@ -37,7 +38,9 @@ export function ClipsPageClient(props: ClipsPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <ClipsPageChipRow chipsConfig={chipsConfig} />
-            <ClipsPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="clips">
+              <ClipsPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import type {
   DTOChannel,
@@ -12,7 +12,6 @@ import { getTotalPages, SEARCH_LIST_SORT_PREF_SCOPE } from '@podverse/helpers';
 
 import { useConfig } from '../../contexts/Config';
 import { getApiRequestService } from '../../factories/apiRequestService';
-import { useSkipInitialEffect } from '../../hooks/useSkipInitialEffect';
 import { useSortPref } from '../../hooks/useSortPref';
 
 type SearchPageParams = {
@@ -38,19 +37,37 @@ const SearchPageContext = createContext<SearchPageContextType | undefined>(undef
 
 interface SearchPageContextProviderProps {
   children: ReactNode;
+  hasExplicitMedium: boolean;
   initialMedium: QueryParamsPodcastIndexSearchMedium;
+  initialQuery: string;
+}
+
+function writeSearchQueryToUrl(q: string): void {
+  const url = new URL(window.location.href);
+  const trimmed = q.trim();
+  if (trimmed.length > 0) {
+    url.searchParams.set('q', trimmed);
+  } else {
+    url.searchParams.delete('q');
+  }
+  url.searchParams.delete('medium');
+  const next = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(null, '', next);
 }
 
 export const SearchPageContextProvider = ({
   children,
+  hasExplicitMedium,
   initialMedium,
+  initialQuery,
 }: SearchPageContextProviderProps) => {
+  const trimmedInitialQuery = initialQuery.trim();
   const [searchParams, setSearchParamsState] = useState<SearchPageParams>({
     medium: initialMedium,
-    q: '',
+    q: trimmedInitialQuery,
   });
   const [searchResultFeeds, setSearchResultFeeds] = useState<SearchPodcastsFeed[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(trimmedInitialQuery.length > 0);
   const isCatalogSearch = useConfig().public.catalog.podcastIndexIdAllowlist !== null;
   const [catalogChannels, setCatalogChannels] = useState<DTOChannel[]>([]);
   const [catalogPage, setCatalogPage] = useState<number>(1);
@@ -61,15 +78,24 @@ export const SearchPageContextProvider = ({
   const setSearchParams = useCallback((params: SearchPageParams) => {
     setSearchParamsState(params);
     setCatalogPage(1);
+    writeSearchQueryToUrl(params.q);
   }, []);
 
   useSortPref({
-    hasExplicitUrlParams: false,
+    hasExplicitUrlParams: hasExplicitMedium,
     scope: SEARCH_LIST_SORT_PREF_SCOPE,
     values: { type: searchParams.medium },
   });
 
-  useSkipInitialEffect(() => {
+  const skipEmptyMountRef = useRef(true);
+  useEffect(() => {
+    if (skipEmptyMountRef.current) {
+      skipEmptyMountRef.current = false;
+      if (searchParams.q.trim() === '') {
+        return;
+      }
+    }
+
     async function fetchSearchResults() {
       catalogRequestIdRef.current += 1;
       const requestId = catalogRequestIdRef.current;

@@ -41,6 +41,13 @@ Reach for what exists rather than adding a notification system for a message nob
 - **mobile** — a single-acknowledge dialog. If `ConfirmDialog` cannot yet express one action, extend
   it; do not introduce a second modal component or a toast framework for this.
 
+## Browse directory search
+
+Typing in the Browse directory search field has no list query yet. A non-empty term replaces that
+list with the Coming Soon empty state. Clearing the term shows the directory list again. The
+message is the answer to the typed term. It is not a caption beside the field, and it is not a
+dialog. No request is sent.
+
 ## Don't
 
 - Don't ship a **disabled** control with a caption explaining the absence. That was the earlier

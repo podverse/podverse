@@ -111,7 +111,7 @@ Screen lists (Home, Search, Library, …) are unboxed: no perimeter `Card` aroun
 is a surface for grouped settings or section chrome, not for a scrolling result list.
 
 Internal gaps stay on the screen. Prefer one column **`gap`** for a stack of related controls so
-spaces stay equal by construction (Search: field → chips → list rule all share `spacing.base`).
+spaces stay equal by construction (Search: chips → field → list rule all share `spacing.base`).
 Gaps that belong together follow **even-content-spacing**. Loading
 (`VerticalCenter`, `LoadingSection`) fills leftover height and stays centered. Empty and error
 copy (`CallToActionSection`, `ListEmpty`, `ListError`) sits at the start of the content column,
@@ -123,7 +123,10 @@ under the chips, using the page gutter. It does not replace that gutter.
 border that becomes `tokens.border.primary` on focus. Form fields pass **`eyebrow` + a
 distinct `placeholder`** (web inset caption; taller pill) —
 **form-eyebrow-placeholder**. **`SearchField`** and **`ListFilterField`** omit `eyebrow` and
-stay compact. Search adds the leading magnifying glass and a search return key. Both paint an X
+stay compact. Search adds the leading magnifying glass and a search return key. **`ListFilterField`**
+adds a leading funnel, the same size and color as that glass. Search puts the All / Music chips
+above the field. Browse may put a directory search field under its media-type chips, with a globe
+at the far right of the pill when that directory can search the selected chip. Both fields paint an X
 at the right edge of the pill while the value is non-empty. The X is icon-only. **`SearchField`**
 names it with the shared Clear Search string. **`ListFilterField`** names it with the shared Clear
 Filter string. Neither field takes a label prop for the X. Pressing it sets the value to an empty
@@ -527,8 +530,10 @@ the same reason. Do not rely on the root provider alone for full-screen Modals.
   `LIST_ROW_SHOW_VERTICAL_INSET`, not `spacing.lg` or `spacing.md`.
 - Do not add a Notifications tab, a More row that opens the inbox, or an inbox bell on a
   non-Home tab root, a pushed screen, or a tab opened from More.
-- Do not add a Search tab, a More row that opens Search, or a search control on a non-Home tab
-  root, a pushed screen, or a tab opened from More.
+- Do not add a Search tab, or a More row that opens Search. Home's title-bar search
+  (`home-search`) stays on Home. Browse may put a search field in the body, under the chips,
+  with a globe that opens Search when the directory can search that chip. Do not add a search
+  control on any other tab root, a pushed screen, or a tab opened from More.
 - Do not put the channel on/off bell in a stack title bar, on an item screen, or inside
   `ChannelHeader` `actions`.
 

@@ -79,7 +79,7 @@ function SearchResultRow({ feed, onPress, testID }: SearchResultRowProps) {
 }
 
 /**
- * Discovery, matching web `/search`: a filled field, All / Music chips, then an unboxed list of
+ * Discovery, matching web `/search`: All / Music chips, a filled field, then an unboxed list of
  * Podcast Index feeds in the order that API returns them.
  */
 export function SearchScreen({ navigation, route }: SearchScreenProps) {
@@ -88,22 +88,56 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
   const { visibleTabIds } = useTabLayout();
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { styles: themeStyles, tokens } = useTheme();
-  const restoredSessionRef = useRef(readSearchSession());
+  const handedQueryParam = route.params?.query;
+  const hasInitialHandoff = typeof handedQueryParam === 'string';
+  const handedMediumParam = route.params?.medium;
+  const handedMedium =
+    handedMediumParam === 'all' || handedMediumParam === 'music' ? handedMediumParam : null;
+  const restoredSessionRef = useRef(hasInitialHandoff ? null : readSearchSession());
   const restoredSession = restoredSessionRef.current;
+  const initialQuery = hasInitialHandoff ? handedQueryParam.trim() : (restoredSession?.query ?? '');
   const skipFetchKeyRef = useRef<string | null>(
     restoredSession !== null && restoredSession.query.length > 0
       ? searchFetchKey(restoredSession.medium, restoredSession.query)
       : null
   );
-  const [query, setQuery] = useState<string>(restoredSession?.query ?? '');
-  const [debouncedQuery, setDebouncedQuery] = useState<string>(restoredSession?.query ?? '');
+  const appliedHandoffMediumRef = useRef(hasInitialHandoff && handedMedium !== null);
+  const handoffHeldRef = useRef(hasInitialHandoff);
+  const [query, setQuery] = useState<string>(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState<string>(initialQuery);
   const [medium, setMedium] = useState<QueryParamsPodcastIndexSearchMedium>(
-    restoredSession?.medium ?? 'all'
+    hasInitialHandoff ? (handedMedium ?? 'all') : (restoredSession?.medium ?? 'all')
   );
-  const [isMediumReady, setIsMediumReady] = useState<boolean>(restoredSession !== null);
-  const [feeds, setFeeds] = useState<SearchPodcastsFeed[]>(restoredSession?.feeds ?? []);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isMediumReady, setIsMediumReady] = useState<boolean>(
+    restoredSession !== null || appliedHandoffMediumRef.current
+  );
+  const [feeds, setFeeds] = useState<SearchPodcastsFeed[]>(
+    hasInitialHandoff ? [] : (restoredSession?.feeds ?? [])
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(hasInitialHandoff && initialQuery.length > 0);
+  const [seenHandoffQuery, setSeenHandoffQuery] = useState<string | undefined>(
+    hasInitialHandoff ? handedQueryParam : undefined
+  );
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const visibleHandoffQuery = typeof handedQueryParam === 'string' ? handedQueryParam : undefined;
+  if (visibleHandoffQuery !== seenHandoffQuery) {
+    setSeenHandoffQuery(visibleHandoffQuery);
+    if (typeof handedQueryParam === 'string') {
+      const trimmed = handedQueryParam.trim();
+      setQuery(trimmed);
+      setDebouncedQuery(trimmed);
+      setFeeds([]);
+      setErrorKey(null);
+      setIsLoading(trimmed.length > 0);
+      skipFetchKeyRef.current = null;
+      handoffHeldRef.current = true;
+      if (handedMedium !== null) {
+        setMedium(handedMedium);
+        setIsMediumReady(true);
+        appliedHandoffMediumRef.current = true;
+      }
+    }
+  }
   const [resolvingFeedId, setResolvingFeedId] = useState<string | null>(null);
   const inputRef = useRef<TextInputInstance | null>(null);
   const pendingAutoFocusRef = useRef(false);
@@ -113,7 +147,7 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
   const requestedMedium = route.params?.medium;
 
   useEffect(() => {
-    if (restoredSessionRef.current !== null) {
+    if (restoredSessionRef.current !== null || appliedHandoffMediumRef.current) {
       return;
     }
 
@@ -136,9 +170,16 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
   // An intentional open sets autoFocus. The field focuses after the slide-up finishes, including
   // when a saved query is on screen. The param is consumed when that focus is scheduled, so a
   // return to this screen does not focus. Nothing saved means the field is cleared before focus.
+  // A `query` param, including an empty string, replaces that saved query and is not cleared here.
   useFocusEffect(
     useCallback(() => {
       const clearMedium = requestedMedium === 'all' || requestedMedium === 'music';
+      const handedQuery = route.params?.query;
+      const hasHandoffParam = typeof handedQuery === 'string';
+      if (hasHandoffParam) {
+        handoffHeldRef.current = true;
+        clearSearchSession();
+      }
       if (clearMedium) {
         setMedium(requestedMedium);
         void writeSearchListMedium(requestedMedium);
@@ -146,10 +187,11 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
       if (wantsAutoFocus) {
         pendingAutoFocusRef.current = true;
       }
-      if (clearMedium || wantsAutoFocus) {
+      if (clearMedium || wantsAutoFocus || hasHandoffParam) {
         navigation.setParams({
           ...(clearMedium ? { medium: undefined } : {}),
           ...(wantsAutoFocus ? { autoFocus: undefined } : {}),
+          ...(hasHandoffParam ? { query: undefined } : {}),
         });
       }
 
@@ -165,7 +207,7 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
         }
         settled = true;
         pendingAutoFocusRef.current = false;
-        if (readSearchSession() === null) {
+        if (!handoffHeldRef.current && readSearchSession() === null) {
           setQuery('');
           setDebouncedQuery('');
         }
@@ -191,9 +233,10 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
         if (!navigation.isFocused()) {
           cancelled = true;
           pendingAutoFocusRef.current = false;
+          handoffHeldRef.current = false;
         }
       };
-    }, [navigation, requestedMedium, wantsAutoFocus])
+    }, [navigation, requestedMedium, route.params?.query, wantsAutoFocus])
   );
 
   const debouncedQueryRef = useRef(debouncedQuery);
@@ -491,6 +534,12 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
   return (
     <View style={styles.container} testID="search-screen">
       <View style={styles.headerSection}>
+        <OptionChipGroup
+          onChange={handleMediumChange}
+          options={mediumOptions}
+          testID="search-medium-chips"
+          value={medium}
+        />
         <SearchField
           accessibilityLabel={t('features.search.search_by_title')}
           inputRef={inputRef}
@@ -499,12 +548,6 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
           placeholder={t('features.search.search_by_title')}
           testID="search-input"
           value={query}
-        />
-        <OptionChipGroup
-          onChange={handleMediumChange}
-          options={mediumOptions}
-          testID="search-medium-chips"
-          value={medium}
         />
       </View>
       <FillList
