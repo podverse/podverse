@@ -34,6 +34,10 @@ scripts/publish/
 
 tools/
 !tools/test-assets/
+# The workers image copies this profiles file. Other files in that directory stay out.
+!tools/alpha-sim-users/
+tools/alpha-sim-users/*
+!tools/alpha-sim-users/profiles.json
 
 # IDE and CI
 .cursor/
