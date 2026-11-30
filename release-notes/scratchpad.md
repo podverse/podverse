@@ -81,6 +81,16 @@
 - Who notices: anyone who shares, copies, or emails an error report
 - Operator steps: none
 
+## Wide screens can hide the side nav
+
+- Surfaces: web
+- Change: At 768px and wider, a button centered on the seam between the side nav and the page
+  hides that column and shows it again. While hidden, the page uses the full width and the
+  wordmark stays in the top bar. The choice is saved in the local-settings cookie and stays
+  after reload. Narrow screens keep the existing menu button.
+- Who notices: someone using the website on a tablet or desktop who wants more room for the page
+- Operator steps: none
+
 ## Subscribed lists drop the previous show image
 
 - Surfaces: api, web, mobile, workers
