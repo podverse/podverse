@@ -43,7 +43,10 @@ describe('shouldOfferFirstSubscribePushPrompt', () => {
   });
 
   it.each([
-    ['this account already answered', { hasAnswered: true, notificationsAllowedOnThisDevice: false }],
+    [
+      'this account already answered',
+      { hasAnswered: true, notificationsAllowedOnThisDevice: false },
+    ],
     [
       'this device already allows notifications',
       { hasAnswered: false, notificationsAllowedOnThisDevice: true },

@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { stopPropagation } from '../../lib/gesture/stopPropagation';
 import { formActionsTopGap } from '../../theme/screenLayout';
@@ -15,7 +16,9 @@ import type { ButtonVariant } from '../primitives/Button';
  * and an optional second confirm. The second confirm is shown only with a first confirm. Top to
  * bottom: confirm, second confirm, dismiss. `confirmOnly` keeps a single confirm and ignores the
  * scrim and the hardware back button.
- * All copy arrives already localized so each host owns wording and test IDs.
+ * An optional accessory sits between the body and the buttons, with the same seam above it as
+ * the buttons have above them. All copy arrives already localized so each host owns wording
+ * and test IDs.
  */
 export type ConfirmDialogProps = {
   visible: boolean;
@@ -37,6 +40,8 @@ export type ConfirmDialogProps = {
   testID: string;
   cancelTestID: string;
   confirmTestID?: string;
+  /** Rendered between the body and the buttons. */
+  accessory?: ReactNode;
   /** A second confirm between the first and cancel. Shown only with all three set and a first confirm. */
   secondaryConfirmLabel?: string;
   onSecondaryConfirm?: () => void;
@@ -59,6 +64,7 @@ export function ConfirmDialog({
   testID,
   cancelTestID,
   confirmTestID,
+  accessory,
   secondaryConfirmLabel,
   onSecondaryConfirm,
   secondaryConfirmTestID,
@@ -68,6 +74,9 @@ export function ConfirmDialog({
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        accessory: {
+          marginTop: formActionsTopGap(tokens.spacing),
+        },
         actions: {
           marginTop: formActionsTopGap(tokens.spacing),
         },
@@ -173,6 +182,9 @@ export function ConfirmDialog({
               <Text accessibilityLiveRegion="polite" style={styles.error}>
                 {error}
               </Text>
+            ) : null}
+            {accessory !== undefined && accessory !== null ? (
+              <View style={styles.accessory}>{accessory}</View>
             ) : null}
             <FormActions actions={actions} style={styles.actions} />
           </Pressable>

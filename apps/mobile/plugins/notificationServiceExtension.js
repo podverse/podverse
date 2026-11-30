@@ -76,9 +76,7 @@ const ensureTargetAttributes = (project, appUuid, extensionUuid) => {
   projectObject.attributes.TargetAttributes[extensionUuid] = {
     ...extensionAttributes,
     ProvisioningStyle: 'Automatic',
-    ...(appAttributes.DevelopmentTeam
-      ? { DevelopmentTeam: appAttributes.DevelopmentTeam }
-      : {}),
+    ...(appAttributes.DevelopmentTeam ? { DevelopmentTeam: appAttributes.DevelopmentTeam } : {}),
   };
 };
 

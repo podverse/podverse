@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 
-import { shouldOfferFirstSubscribePushPrompt } from '@podverse/helpers';
 import type { DTOAccount, DTOChannel, DTOPlaylist } from '@podverse/helpers';
+import { shouldOfferFirstSubscribePushPrompt } from '@podverse/helpers';
 import { Button, Modal } from '@podverse/ui';
 
 import { useAccount } from '../../../contexts/Account';

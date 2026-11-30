@@ -35,6 +35,7 @@ import {
   isCreatorHostedEntry,
   useErrorLogTimestampFormatter,
 } from './errorLogPresentation';
+import { ErrorLogShareWarningDialog, useErrorLogShareWarning } from './ErrorLogShareWarning';
 
 const ACTION_STATUS_RESET_MS = 2500;
 
@@ -62,7 +63,8 @@ type LoadState =
 
 /**
  * One error log entry in full: every recorded identifier, address, and status, each selectable,
- * plus copy and email actions. Email opens the default mail client with the report filled in;
+ * plus copy and email actions. Each one asks for confirmation before the report leaves the
+ * device. Email opens the default mail client with the report filled in;
  * the message is not sent until the person sends it. Device facts follow a divider and are part
  * of that same report.
  */
@@ -77,6 +79,7 @@ export function MoreErrorLogDetailScreen() {
   const deviceFields = readErrorLogDeviceContext(i18n.language);
   const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
   const [actionStatus, setActionStatus] = useState<DetailActionStatus>('idle');
+  const shareWarning = useErrorLogShareWarning();
 
   useEffect(() => {
     let isActive = true;
@@ -344,12 +347,16 @@ export function MoreErrorLogDetailScreen() {
         actions={[
           {
             label: t('error_log.detail.copy'),
-            onPress: handleCopy,
+            onPress: () => {
+              shareWarning.request('copy', handleCopy);
+            },
             testID: 'error-log-detail-copy',
           },
           {
             label: t('error_log.detail.email'),
-            onPress: handleEmail,
+            onPress: () => {
+              shareWarning.request('email', handleEmail);
+            },
             testID: 'error-log-detail-email',
             variant: 'secondary',
           },
@@ -425,6 +432,14 @@ export function MoreErrorLogDetailScreen() {
             </Text>
           </View>
         )}
+      />
+      <ErrorLogShareWarningDialog
+        action={shareWarning.action}
+        hideChecked={shareWarning.hideChecked}
+        onCancel={shareWarning.onCancel}
+        onConfirm={shareWarning.onConfirm}
+        onHideCheckedChange={shareWarning.onHideCheckedChange}
+        visible={shareWarning.visible}
       />
     </View>
   );

@@ -7,8 +7,7 @@ import {
   useNowPlayingChapters,
 } from '../../playback/useNowPlayingChapters';
 import { MINI_PLAYER_ARTWORK_SIZE } from '../../theme/screenLayout';
-import { CoverImage } from '../primitives/CoverImage';
-import { resolvePlayerChapterArtworkUri } from './playerChapterArtwork';
+import { PlayerArtwork } from './PlayerArtwork';
 
 type MiniPlayerArtworkProps = {
   accessibilityLabel: string;
@@ -24,21 +23,17 @@ export function MiniPlayerArtwork({ accessibilityLabel }: MiniPlayerArtworkProps
     return null;
   }
 
-  const imageUri = resolvePlayerChapterArtworkUri({
-    activeChapter,
-    chapters,
-    fallbackUri: nowPlaying.imageUrl,
-    mpClip: activeTarget.kind === 'clip' ? activeTarget.clip : null,
-    mpItemSoundbite: activeTarget.kind === 'soundbite' ? activeTarget.soundbite : null,
-  });
-
   return (
     <View style={styles.videoSurface} testID="mini-player-video-surface">
-      <CoverImage
+      <PlayerArtwork
         accessibilityLabel={accessibilityLabel}
+        activeChapter={activeChapter}
+        chapters={chapters}
+        nowPlaying={nowPlaying}
         opensViewer={false}
+        role="list"
         style={styles.artwork}
-        uri={imageUri}
+        target={activeTarget}
       />
       <PodverseVideoSurfaceView style={StyleSheet.absoluteFill} targetId="mini" />
     </View>

@@ -49,6 +49,61 @@
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
 
+## A shared page link appears once
+
+- Surfaces: mobile
+- Change: Sharing a public page sends that page's URL once. That covers podcast, episode, album,
+  artist, track, playlist, profile, clip, Home, Browse, and the full player. On iOS the share sheet
+  gets the URL alone, so Messages no longer shows the same link twice. On Android the URL stays in
+  the message text, which is the only field Android sends. Web's copy dialog and file shares are
+  unchanged.
+- Who notices: someone who shares a page from the app into Messages or another app
+- Operator steps: none
+
+## Full player switch-device button uses the website computer icon
+
+- Surfaces: mobile
+- Change: The full-player button that opens the device sheet uses the Font Awesome computer glyph
+  (a desktop monitor beside a phone), the same icon as the website switch-device button. Size,
+  color, label, and the pending spinner stay as they are. The remote status line next to "Playing
+  on {device}" still uses the swap-arrows mark.
+- Who notices: someone who has two devices connected and opens the full player
+- Operator steps: none
+
+## Error log share warning
+
+- Surfaces: mobile
+- Change: Share All, Copy Details, and Email Details on the error log ask for confirmation first.
+  The warning says the report can include private feed URLs, including an address with an access
+  token, and other details from the device. Confirm is OK, Share, OK, Copy, or OK, Email. Cancel
+  does not send the report. Do not show this warning again is saved on the device only when they
+  confirm with it checked, and then all three actions skip the warning. Sign-out does not clear it.
+- Who notices: anyone who shares, copies, or emails an error report
+- Operator steps: none
+
+## Player artwork falls back to the show image
+
+- Surfaces: mobile
+- Change: The mini player and the full player try the episode image, then the show image, then
+  the placeholder. A failed load tries the next image. Changing the playing episode starts over,
+  including when two episodes share one show image. A chapter image still leads when the chapter
+  has one and the target is not a clip or official clip. The lock screen and the in-app summary
+  start from that same first episode-or-show image. Protected Add by RSS artwork on the player
+  sends the same request headers the episode list already sends.
+- Who notices: someone playing an episode whose own image is missing or fails to load, when the
+  show image is available
+- Operator steps: none
+
+## Playback replay skips a missing episode
+
+- Surfaces: api, orm
+- Change: Replaying a batch of listening history skips an episode, clip, or soundbite that is
+  not in this server's database and saves the rest of the batch. The request succeeds, so the
+  phone drops the batch instead of retrying it. Add by RSS events in the same batch still apply.
+- Who notices: a phone whose listening history names an episode this server does not have. That
+  history stops failing and the other plays in the batch land.
+- Operator steps: none
+
 ## Live items past their end stay off lists
 
 - Surfaces: api, web, mobile

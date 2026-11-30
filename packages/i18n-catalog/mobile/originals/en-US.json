@@ -374,6 +374,14 @@
     "clear": "Clear",
     "clear_confirm_title": "Clear Error Log?",
     "clear_confirm_body": "This removes every recorded entry from this device.",
+    "share_warning": {
+      "title": "Private Details",
+      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
+      "do_not_show_again": "Do not show this warning again.",
+      "confirm_share": "OK, Share",
+      "confirm_copy": "OK, Copy",
+      "confirm_email": "OK, Email"
+    },
     "outcome_failure": "Failed",
     "outcome_reconciled": "Removed",
     "outcome_skipped": "Skipped — Offline",

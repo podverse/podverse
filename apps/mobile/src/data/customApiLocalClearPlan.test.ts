@@ -80,6 +80,7 @@ describe('selectAsyncStorageKeysForApiSwitch', () => {
       'pmt',
       'clip.visibility',
       'clip.has_seen_make_clip_how_to',
+      'error_log.share_warning_hidden',
       'api.custom_base_url',
       'api.custom_web_origin',
     ];
