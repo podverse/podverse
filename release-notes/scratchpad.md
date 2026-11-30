@@ -93,3 +93,13 @@
 - Who notices: someone playing an episode whose own image is missing or fails to load, when the
   show image is available
 - Operator steps: none
+
+## Playback replay skips a missing episode
+
+- Surfaces: api, orm
+- Change: Replaying a batch of listening history skips an episode, clip, or soundbite that is
+  not in this server's database and saves the rest of the batch. The request succeeds, so the
+  phone drops the batch instead of retrying it. Add by RSS events in the same batch still apply.
+- Who notices: a phone whose listening history names an episode this server does not have. That
+  history stops failing and the other plays in the batch land.
+- Operator steps: none
