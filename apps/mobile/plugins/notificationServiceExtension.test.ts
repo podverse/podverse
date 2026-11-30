@@ -45,7 +45,8 @@ describe('addNotificationServiceExtension', () => {
     const first = addNotificationServiceExtension(project);
     const second = addNotificationServiceExtension(project);
     const extensionTargets = Object.entries(project.pbxNativeTargetSection()).filter(
-      ([key, target]) => !key.endsWith('_comment') && (target.name ?? '').includes('ImageNotification')
+      ([key, target]) =>
+        !key.endsWith('_comment') && (target.name ?? '').includes('ImageNotification')
     );
 
     expect(first).toEqual({

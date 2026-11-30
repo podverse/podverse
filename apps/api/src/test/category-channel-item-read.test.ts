@@ -1069,7 +1069,8 @@ describe('category, channel, item, chapters, soundbites, transcripts, live, podr
       expect(ids).not.toContain(201);
     });
 
-    it('GET /live-item/channel/:id keeps an old live item and drops a long-past scheduled item', async () => {
+    it('GET /live-item/channel/:id drops a live item past its end and keeps a live item with no end', async () => {
+      const hourMs = 60 * 60 * 1000;
       itemGetManyByChannelWithLiveItemMock.mockResolvedValueOnce([
         buildLiveItemMock(301, LiveItemStatusEnum.Live, {
           startAgoMs: 10 * ONE_DAY_MS,
@@ -1083,12 +1084,21 @@ describe('category, channel, item, chapters, soundbites, transcripts, live, podr
           startAgoMs: 10 * ONE_DAY_MS,
           endAgoMs: 9 * ONE_DAY_MS,
         }),
+        buildLiveItemMock(304, LiveItemStatusEnum.Live, {
+          startAgoMs: 10 * ONE_DAY_MS,
+          endAgoMs: null,
+        }),
+        buildLiveItemMock(305, LiveItemStatusEnum.Live, {
+          startAgoMs: 2 * hourMs,
+          endAgoMs: hourMs,
+        }),
       ]);
 
       const res = await request(app).get(`${liveItemBase}/channel/ch-1`);
       expect(res.status).toBe(200);
       const ids: number[] = res.body.map((entry: { id: number }) => entry.id);
-      expect(ids).toContain(301);
+      expect(ids).toEqual([305, 304]);
+      expect(ids).not.toContain(301);
       expect(ids).not.toContain(302);
       expect(ids).not.toContain(303);
     });

@@ -1,7 +1,11 @@
 import { FindOperator } from 'typeorm';
 import { describe, expect, it } from 'vitest';
 
-import { buildEndedLiveItemTimeVariants, buildPendingLiveItemTimeWhere } from './liveItemWhere.js';
+import {
+  buildCurrentLiveItemTimeVariants,
+  buildEndedLiveItemTimeVariants,
+  buildPendingLiveItemTimeWhere,
+} from './liveItemWhere.js';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const CUTOFF = new Date('2026-06-12T12:00:00.000Z');
@@ -71,6 +75,34 @@ describe('buildEndedLiveItemTimeVariants', () => {
         expect(value.getTime()).toBeGreaterThanOrEqual(before);
         expect(value.getTime()).toBeLessThanOrEqual(after);
       }
+    }
+  });
+});
+
+describe('buildCurrentLiveItemTimeVariants', () => {
+  it('keeps a live item with no end, and one whose end is at or after the cutoff', () => {
+    const variants = buildCurrentLiveItemTimeVariants(CUTOFF);
+    expect(variants).toHaveLength(2);
+
+    const noEnd = variants[0];
+    const withEnd = variants[1];
+    expect(noEnd).toBeDefined();
+    expect(withEnd).toBeDefined();
+    if (noEnd === undefined || withEnd === undefined) {
+      return;
+    }
+
+    const nullEnd = noEnd.end_time;
+    expect(nullEnd).toBeInstanceOf(FindOperator);
+    if (nullEnd instanceof FindOperator) {
+      expect(nullEnd.type).toBe('isNull');
+    }
+
+    const endTime = withEnd.end_time;
+    expect(endTime).toBeInstanceOf(FindOperator);
+    if (endTime instanceof FindOperator) {
+      expect(endTime.type).toBe('moreThanOrEqual');
+      expect(endTime.value).toBe(CUTOFF);
     }
   });
 });

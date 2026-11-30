@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { selectPushNotificationImageUrl } from './pushNotificationImage.js';
 
-const origin =
-  'https://images.example/episode.jpg?auto=format,compress';
+const origin = 'https://images.example/episode.jpg?auto=format,compress';
 const itemShrunk = 'https://cdn.example/images/item/1/hash-w400-cabc.jpg';
 const channelShrunk = 'https://cdn.example/images/channel/6/hash-w400-cdef.jpg';
 const itemWebp = 'https://cdn.example/images/item/1/hash-w400-cabc.webp';

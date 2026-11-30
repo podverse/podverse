@@ -120,6 +120,33 @@ describe('readAddByRssLiveStatus', () => {
     ).toBe(LiveItemStatusEnum.Live);
   });
 
+  it('ignores a live entry whose end is more than a day past', () => {
+    const now = new Date('2026-06-13T12:00:00.000Z');
+    const oldEnd = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+
+    expect(
+      readAddByRssLiveStatus(
+        {
+          liveItems: [
+            { liveItem: { end_time: oldEnd, live_item_status: LiveItemStatusEnum.Live } },
+          ],
+        },
+        now
+      )
+    ).toBeNull();
+    expect(
+      readAddByRssLiveStatus(
+        {
+          liveItems: [
+            { liveItem: { end_time: oldEnd, live_item_status: LiveItemStatusEnum.Live } },
+            { liveItem: { live_item_status: LiveItemStatusEnum.Pending } },
+          ],
+        },
+        now
+      )
+    ).toBe(LiveItemStatusEnum.Pending);
+  });
+
   it('returns null for a bundle with no live items, so the row is cleared', () => {
     expect(readAddByRssLiveStatus({ liveItems: [] })).toBeNull();
     expect(readAddByRssLiveStatus({})).toBeNull();
