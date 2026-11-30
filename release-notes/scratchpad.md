@@ -103,3 +103,13 @@
 - Who notices: a phone whose listening history names an episode this server does not have. That
   history stops failing and the other plays in the batch land.
 - Operator steps: none
+
+## Live items past their end stay off lists
+
+- Surfaces: api, web, mobile
+- Change: A livestream whose status is still live, and whose end is more than a day ago, is left
+  out of channel lists, recent and top live lists, upcoming lists, and live badges on web and
+  mobile, including Add by RSS. A livestream with no end stays listed. The stored status stays
+  what the feed says. Opening the livestream by its direct link still works.
+- Who notices: someone looking at a show whose feed left a finished stream marked live
+- Operator steps: none
