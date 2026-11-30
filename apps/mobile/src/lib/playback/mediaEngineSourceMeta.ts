@@ -1,10 +1,10 @@
-import { primaryListArtworkUrl } from '@podverse/helpers';
 import type { DTOClip, DTOItemSoundbite } from '@podverse/helpers/dto';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
 import type { MediaEngineSourceMeta } from '../../../modules/podverse-media-engine';
 import { addByRssPlaybackMediaId } from '../addByRss/resourceData';
 import { resolveEngineAudioProfile } from './engineAudioProfile';
+import { firstPlayerArtworkUrl } from './playerArtworkUrls';
 import { nowPlayingArtistFields, playbackTargetArtists } from './verifiedArtists';
 
 export const queueMediumFromTarget = (target: PlaybackTarget): 'av' | 'music' => {
@@ -91,21 +91,20 @@ const subtitleFromTarget = (target: PlaybackTarget): string | null => {
 const artworkFromTarget = (target: PlaybackTarget): string | null => {
   switch (target.kind) {
     case 'add-by-rss':
-      return (
-        primaryListArtworkUrl(
-          target.resourceData.item_images ?? [],
-          target.resourceData.channel_images ?? []
-        ) ?? null
+      return firstPlayerArtworkUrl(
+        target.resourceData.item_images,
+        target.resourceData.channel_images,
+        'list'
       );
     case 'livestream':
-      return primaryListArtworkUrl(target.item?.item_images, target.channel.channel_images) ?? null;
+      return firstPlayerArtworkUrl(target.item?.item_images, target.channel.channel_images, 'list');
     case 'clip':
     case 'soundbite':
     case 'chapter':
     case 'item-podcast':
     case 'item-video':
     case 'item-music':
-      return primaryListArtworkUrl(target.item.item_images, target.channel.channel_images) ?? null;
+      return firstPlayerArtworkUrl(target.item.item_images, target.channel.channel_images, 'list');
     default:
       return null;
   }

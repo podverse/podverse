@@ -885,6 +885,8 @@
     "open_source": "Código abierto",
     "navbar_menu_open": "Abrir menú",
     "navbar_menu_close": "Cerrar menú",
+    "sidebar_hide": "Ocultar la barra lateral",
+    "sidebar_show": "Mostrar la barra lateral",
     "close_modal": "Cerrar modal",
     "image_preview_dialog": "Vista previa de imagen",
     "sharable_status": {

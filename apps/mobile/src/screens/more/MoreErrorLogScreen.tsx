@@ -32,10 +32,12 @@ import {
   errorLogSubject,
   useErrorLogTimestampFormatter,
 } from './errorLogPresentation';
+import { ErrorLogShareWarningDialog, useErrorLogShareWarning } from './ErrorLogShareWarning';
 
 /**
  * Abridged error log: one tappable row per entry (outcome, category, time, code, and what it was
- * about). The detail screen holds everything else, plus copy and email.
+ * about). The detail screen holds everything else, plus copy and email. Sharing the log asks
+ * for confirmation before the report leaves the device.
  */
 export function MoreErrorLogScreen() {
   const { i18n, t } = useTranslation();
@@ -49,6 +51,7 @@ export function MoreErrorLogScreen() {
   const [isClearConfirmVisible, setIsClearConfirmVisible] = useState<boolean>(false);
   const [traceAnnouncement, setTraceAnnouncement] = useState('');
   const trace = useDebugTraceRecording();
+  const shareWarning = useErrorLogShareWarning();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -65,7 +68,7 @@ export function MoreErrorLogScreen() {
     }, [load])
   );
 
-  const handleExport = useCallback(() => {
+  const performExport = useCallback(() => {
     // The native share sheet is modal and stops Maestro dead, so E2E exercises the button without it.
     if (isMobileE2eFromEnv()) {
       return;
@@ -218,7 +221,9 @@ export function MoreErrorLogScreen() {
           {
             disabled: entries.length === 0,
             label: t('error_log.export'),
-            onPress: handleExport,
+            onPress: () => {
+              shareWarning.request('share', performExport);
+            },
             testID: 'error-log-export',
           },
           {
@@ -268,6 +273,14 @@ export function MoreErrorLogScreen() {
         testID="error-log-clear-confirm-dialog"
         title={t('error_log.clear_confirm_title')}
         visible={isClearConfirmVisible}
+      />
+      <ErrorLogShareWarningDialog
+        action={shareWarning.action}
+        hideChecked={shareWarning.hideChecked}
+        onCancel={shareWarning.onCancel}
+        onConfirm={shareWarning.onConfirm}
+        onHideCheckedChange={shareWarning.onHideCheckedChange}
+        visible={shareWarning.visible}
       />
     </View>
   );

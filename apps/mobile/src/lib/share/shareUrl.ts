@@ -34,6 +34,22 @@ const trimTrailingSlashes = (value: string): string => {
   return value.replace(/\/+$/, '');
 };
 
+/**
+ * Payload for one public page link. iOS puts `message` and `url` in the share sheet as two
+ * items, so the link is `url` alone there. Android sends only `message`.
+ */
+export type PublicPageShareContent = { url: string } | { message: string };
+
+export const buildPublicPageShareContent = (
+  url: string,
+  platform: string
+): PublicPageShareContent => {
+  if (platform === 'android') {
+    return { message: url };
+  }
+  return { url };
+};
+
 export const buildPublicShareUrl = (
   webBaseUrl: string | null,
   resource: ShareResource,

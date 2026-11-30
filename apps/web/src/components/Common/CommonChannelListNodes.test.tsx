@@ -48,25 +48,26 @@ function describeChannelList<T extends { id: string }>(
   items: T[]
 ): void {
   describe(name, () => {
-    it('shows both ids and one separator when rows has two items', () => {
+    it('shows both ids, a separator above the first row, and one between the rows', () => {
       const { container } = renderNodes(items.slice(0, 2), 'rows');
 
       expect(screen.getByText('1')).toBeTruthy();
       expect(screen.getByText('2')).toBeTruthy();
-      expect(container.querySelectorAll('hr')).toHaveLength(1);
+      expect(container.querySelectorAll('hr')).toHaveLength(2);
     });
 
-    it('uses two separators and does not follow the last item when rows has three items', () => {
+    it('draws a leading separator and separators between rows, and does not follow the last item', () => {
       const { container } = renderNodes(items, 'rows');
       const list = container.firstElementChild;
 
       expect(screen.getByText('1')).toBeTruthy();
       expect(screen.getByText('2')).toBeTruthy();
       expect(screen.getByText('3')).toBeTruthy();
-      expect(container.querySelectorAll('hr')).toHaveLength(2);
+      expect(container.querySelectorAll('hr')).toHaveLength(3);
       if (!(list instanceof HTMLElement)) {
         throw new Error('Expected a list element');
       }
+      expect(list.firstElementChild?.tagName).toBe('HR');
       expect(list.lastElementChild?.textContent).toBe('3');
     });
 

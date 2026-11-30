@@ -165,6 +165,7 @@ import {
   planDownloadCompletePlaybackHandoff,
   resolveDownloadHandoffRecord,
 } from '../lib/playback/planDownloadCompletePlaybackHandoff';
+import { firstPlayerArtworkUrl } from '../lib/playback/playerArtworkUrls';
 import {
   buildItemLabeledEnclosures,
   DEFAULT_ENCLOSURE_SELECTED_PARAMS,
@@ -352,26 +353,6 @@ const isLoadedReconcileResource = (
   );
 };
 
-const extractAddByRssArtworkUrl = (images: unknown): string | null => {
-  if (!Array.isArray(images)) {
-    return null;
-  }
-
-  for (const entry of images) {
-    if (
-      typeof entry === 'object' &&
-      entry !== null &&
-      'url' in entry &&
-      typeof entry['url'] === 'string' &&
-      entry['url'].trim().length > 0
-    ) {
-      return entry['url'].trim();
-    }
-  }
-
-  return null;
-};
-
 const summaryFromAddByRssResourceData = (
   resourceData: AddByRSSResourceData
 ): PlaybackNowPlaying => {
@@ -383,15 +364,16 @@ const summaryFromAddByRssResourceData = (
     typeof resourceData.channel_title === 'string' && resourceData.channel_title.length > 0
       ? resourceData.channel_title
       : null;
-  const imageUrl =
-    extractAddByRssArtworkUrl(resourceData.item_images) ??
-    extractAddByRssArtworkUrl(resourceData.channel_images);
 
   return {
     channelTitle,
-    imageUrl,
+    imageUrl: firstPlayerArtworkUrl(resourceData.item_images, resourceData.channel_images, 'list'),
     title,
-    viewerImageUrl: imageUrl,
+    viewerImageUrl: firstPlayerArtworkUrl(
+      resourceData.item_images,
+      resourceData.channel_images,
+      'hero'
+    ),
   };
 };
 

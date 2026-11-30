@@ -1217,7 +1217,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
                     replayEvent.idText
                   );
                   if (!resource) {
-                    throw new Error(`${replayEvent.resourceKey} not found.`);
+                    return null;
                   }
                   return this.applyLinkedPlaybackWriteTransactional(
                     manager,

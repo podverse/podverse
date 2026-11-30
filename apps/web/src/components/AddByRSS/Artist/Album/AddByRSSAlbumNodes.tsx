@@ -2,9 +2,8 @@
 
 import React from 'react';
 
-import { Divider } from '@podverse/ui';
-
 import type { AddByRSSFeedRecord } from '../../../../utils/addByRSS/types';
+import { renderDividedRows } from '../../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../../ViewSelector/ViewSelector';
 import { AddByRSSAlbumGridNode } from './AddByRSSAlbumGridNode';
 import { AddByRSSAlbumRow } from './AddByRSSAlbumRow';
@@ -20,12 +19,13 @@ export const AddByRSSAlbumNodes: React.FC<AddByRSSAlbumNodesProps> = ({ feeds, v
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.listTight}>
-        {feeds.map((feed, idx) => (
-          <React.Fragment key={feed.idText}>
+        {renderDividedRows(
+          feeds,
+          (feed) => feed.idText,
+          (feed) => (
             <AddByRSSAlbumRow feed={feed} />
-            {idx < feeds.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+          )
+        )}
       </div>
     );
   }

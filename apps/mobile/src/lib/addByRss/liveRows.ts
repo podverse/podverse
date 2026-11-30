@@ -2,6 +2,7 @@ import type { ChannelLiveItemSortKey } from '@podverse/helpers';
 import {
   compareChannelLiveItems,
   isLiveItemEndedAndStale,
+  isLiveItemPastEndAndStale,
   LiveItemStatusEnum,
 } from '@podverse/helpers';
 import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
@@ -89,7 +90,8 @@ const toAddByRssLiveBaseRow = (
 
 /**
  * Upcoming live rows of one stored feed, unsorted; ended items, scheduled items more than a day
- * past, and unreadable items are skipped.
+ * past, live items whose end is more than a day past, and unreadable items are skipped. A live
+ * item with no end stays.
  */
 export const toAddByRssLiveRows = (
   feed: MobileAddByRSSFeedRecord,
@@ -100,6 +102,19 @@ export const toAddByRssLiveRows = (
   for (let liveIndex = 0; liveIndex < mappedFeed.liveItems.length; liveIndex += 1) {
     const liveBundle = mappedFeed.liveItems[liveIndex];
     if (liveBundle === undefined) {
+      continue;
+    }
+
+    if (
+      isLiveItemPastEndAndStale(
+        {
+          end_time: liveBundle.liveItem.end_time,
+          live_item_status_id: liveBundle.liveItem.live_item_status,
+          start_time: liveBundle.liveItem.start_time,
+        },
+        now
+      )
+    ) {
       continue;
     }
 
@@ -138,7 +153,8 @@ const toChannelSortKey = (
 
 /**
  * The feed page's live rows, in the channel order: live, scheduled, then ended within a day.
- * Older ended items, scheduled items more than a day past, and unknown statuses are skipped.
+ * Older ended items, scheduled items more than a day past, live items whose end is more than a
+ * day past, and unknown statuses are skipped. A live item with no end stays.
  */
 export const toAddByRssFeedLiveRows = (
   feed: MobileAddByRSSFeedRecord,
@@ -161,6 +177,14 @@ export const toAddByRssFeedLiveRows = (
 
     if (
       isLiveItemEndedAndStale(
+        {
+          end_time: liveItem.end_time,
+          live_item_status_id: statusId,
+          start_time: liveItem.start_time,
+        },
+        now
+      ) ||
+      isLiveItemPastEndAndStale(
         {
           end_time: liveItem.end_time,
           live_item_status_id: statusId,

@@ -14,6 +14,7 @@ import type { PlaybackTarget } from '@podverse/playback-core';
 
 import {
   buildNowPlayingShareUrl,
+  buildPublicPageShareContent,
   buildPublicShareUrl,
   buildRemotePlaybackShareUrl,
 } from './shareUrl';
@@ -117,6 +118,18 @@ const makeChapter = (): DTOItemChapter => {
     table_of_contents: false,
   };
 };
+
+describe('buildPublicPageShareContent', () => {
+  const url = 'https://example.com/episode/ep123';
+
+  it('sends the url alone on iOS', () => {
+    expect(buildPublicPageShareContent(url, 'ios')).toEqual({ url });
+  });
+
+  it('sends the url as the message on Android', () => {
+    expect(buildPublicPageShareContent(url, 'android')).toEqual({ message: url });
+  });
+});
 
 describe('buildPublicShareUrl', () => {
   it('joins base/resource/id_text', () => {

@@ -6,10 +6,11 @@ import React, { useMemo } from 'react';
 
 import { formatDateAbbrev } from '@podverse/helpers';
 import type { MoreButtonMenuItem } from '@podverse/ui';
-import { Divider, MoreButton, SkeletonFlashImage } from '@podverse/ui';
+import { MoreButton, SkeletonFlashImage } from '@podverse/ui';
 
 import { IMAGES } from '../../constants/images';
 import { listItemImageCandidates } from '../../utils/image/listItemImageCandidates';
+import { renderDividedRows } from '../List/renderDividedRows';
 import type { ViewSelectedOption } from '../ViewSelector/ViewSelector';
 
 import gridStyles from '../../styles/components/Common/List/ListGridNode.module.scss';
@@ -40,12 +41,13 @@ export const RecommendationChannelNodes: React.FC<RecommendationChannelNodesProp
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={listStyles.listTight}>
-        {items.map((item, idx) => (
-          <React.Fragment key={item.id}>
+        {renderDividedRows(
+          items,
+          (item) => item.id,
+          (item) => (
             <RecommendationChannelRow item={item} onHide={onHide} />
-            {idx < items.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+          )
+        )}
       </div>
     );
   }

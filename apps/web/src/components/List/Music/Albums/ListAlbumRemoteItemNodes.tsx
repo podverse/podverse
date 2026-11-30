@@ -3,10 +3,10 @@
 import React from 'react';
 
 import type { DTOChannel, DTORemoteChannelStub } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import { remoteChannelStubRowKey } from '../../../Content/remoteItemStubRow';
 import type { ViewSelectedOption } from '../../../ViewSelector/ViewSelector';
+import { renderDividedRows } from '../../renderDividedRows';
 import { ListAlbumGridNode } from './ListAlbumGridNode';
 import { ListAlbumGridNodeUnadded } from './ListAlbumGridNodeUnadded';
 import { ListAlbumRow } from './ListAlbumRow';
@@ -28,18 +28,20 @@ export function ListAlbumRemoteItemNodes({
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={styles.listTight}>
-        {channelsAdded.map((channelAdded, idx) => (
-          <React.Fragment key={channelAdded.id}>
-            <ListAlbumRow channel={channelAdded} />
-            {idx < channelsAdded.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
-        {channelsUnadded.map((channelUnadded, idx) => (
-          <React.Fragment key={remoteChannelStubRowKey(channelUnadded)}>
-            <ListAlbumRowRemoteItemUnadded channelUnadded={channelUnadded} />
-            {idx < channelsUnadded.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+        {renderDividedRows(
+          channelsAdded,
+          (channel) => String(channel.id),
+          (channel) => (
+            <ListAlbumRow channel={channel} />
+          )
+        )}
+        {renderDividedRows(
+          channelsUnadded,
+          (channel) => remoteChannelStubRowKey(channel),
+          (channel) => (
+            <ListAlbumRowRemoteItemUnadded channelUnadded={channel} />
+          )
+        )}
       </div>
     );
   }
