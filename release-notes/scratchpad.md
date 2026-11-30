@@ -48,3 +48,15 @@
   prompt, and does not do that when the account uses Unified Push.
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
+
+## Temporary debug trace on the error log
+
+- Surfaces: mobile
+- Change: More › Advanced › Error Log has a Debug Trace switch. Turning it on records sync
+  job boundaries, settled API calls (method, path, status, duration), and playback transport
+  changes for 5 minutes, then stops. Lines stay until clear, a new recording, sign-out, or a
+  custom API address change. The trace is capped at 1000 lines and 512 KB. Query strings and
+  URL userinfo are removed before anything is stored. Sharing the trace asks first and says it
+  can include feed and media addresses from this phone.
+- Who notices: someone who turns the trace on from the error log
+- Operator steps: none

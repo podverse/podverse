@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Share, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
-import { FormActions } from '../../components/form';
+import { FormActions, SettingsRowDescription, SettingsSwitchRow } from '../../components/form';
 import { Badge, LIST_REMOVE_CLIPPED_SUBVIEWS, ListRow } from '../../components/primitives';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -13,6 +13,8 @@ import { getMobileConfig } from '../../config';
 import { isMobileE2eFromEnv } from '../../config/env';
 import type { SyncEventLogEntry } from '../../data/repositories';
 import { formatSyncEventLogExport, syncEventLogRepository } from '../../data/repositories';
+import { formatDebugTraceRemaining } from '../../debug/debugTrace';
+import { useDebugTraceRecording } from '../../debug/useDebugTraceRecording';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import {
@@ -45,6 +47,8 @@ export function MoreErrorLogScreen() {
   const [entries, setEntries] = useState<SyncEventLogEntry[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isClearConfirmVisible, setIsClearConfirmVisible] = useState<boolean>(false);
+  const [traceAnnouncement, setTraceAnnouncement] = useState('');
+  const trace = useDebugTraceRecording();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -107,6 +111,19 @@ export function MoreErrorLogScreen() {
           backgroundColor: themeStyles.screen.backgroundColor,
           flex: 1,
         },
+        traceBlock: {
+          marginBottom: tokens.spacing.lg,
+        },
+        traceLive: {
+          height: 1,
+          opacity: 0,
+          width: 1,
+        },
+        traceRemaining: {
+          ...typography.body,
+          color: themeStyles.textSecondary.color,
+          marginTop: tokens.spacing.sm,
+        },
       }),
     [themeStyles, tokens]
   );
@@ -152,6 +169,49 @@ export function MoreErrorLogScreen() {
 
   const renderHeader = () => (
     <View>
+      <View style={styles.traceBlock}>
+        <SettingsSwitchRow
+          accessibilityHint={t('debug_trace.description')}
+          accessibilityLabel={t('debug_trace.title')}
+          inset={false}
+          onValueChange={(next) => {
+            setTraceAnnouncement(
+              next ? t('debug_trace.recording_started') : t('debug_trace.recording_stopped')
+            );
+            if (next) {
+              void trace.start();
+            } else {
+              void trace.stop();
+            }
+          }}
+          switchTestID="debug-trace-toggle"
+          testID="debug-trace-switch"
+          title={t('debug_trace.title')}
+          value={trace.recording}
+        >
+          <SettingsRowDescription testID="debug-trace-description">
+            {t('debug_trace.description')}
+          </SettingsRowDescription>
+          {trace.recording && trace.expiresAt !== null ? (
+            <Text style={styles.traceRemaining} testID="debug-trace-remaining">
+              {t('debug_trace.recording', {
+                time: formatDebugTraceRemaining(trace.expiresAt, trace.now),
+              })}
+            </Text>
+          ) : null}
+        </SettingsSwitchRow>
+        <Text accessibilityLiveRegion="polite" style={styles.traceLive}>
+          {traceAnnouncement}
+        </Text>
+        <ListRow
+          onPress={() => {
+            navigation.navigate(MORE_STACK_ROUTES.MoreDebugTrace);
+          }}
+          subtitle={t('debug_trace.open_subtitle')}
+          testID="debug-trace-open"
+          title={t('debug_trace.open')}
+        />
+      </View>
       <Text style={styles.intro}>{t('error_log.intro', { email: supportEmail })}</Text>
       <FormActions
         actions={[

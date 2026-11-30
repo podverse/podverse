@@ -73,6 +73,15 @@ export type SyncJobFailure = {
   occurredAtMs: number;
 };
 
+export type SyncJobBoundPhase = 'failed' | 'finished' | 'started';
+
+/** A job changed phase. Failed events include the same stable code the error log stores. */
+export type SyncJobBoundEvent = {
+  errorCode?: string;
+  kind: SyncJobKind;
+  phase: SyncJobBoundPhase;
+};
+
 export type SyncQueue = {
   enqueue: (job: SyncJob | SyncJob[]) => void;
   getState: () => SyncQueueState;
@@ -84,6 +93,8 @@ export type SyncQueue = {
   subscribe: (listener: (state: SyncQueueState) => void) => () => void;
   /** Seam for a durable failure sink, so the log can attach without the queue knowing about it. */
   subscribeToFailures: (listener: (failure: SyncJobFailure) => void) => () => void;
+  /** Seam for start, finish, and failure, so a debug trace can attach without importing the queue. */
+  subscribeToJobBounds: (listener: (event: SyncJobBoundEvent) => void) => () => void;
   /** Drop pending work and return to idle. For sign-out and for test isolation. */
   reset: () => void;
 };
@@ -113,6 +124,7 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
   const pending: SyncJob[] = [];
   const stateListeners = new Set<(state: SyncQueueState) => void>();
   const failureListeners = new Set<(failure: SyncJobFailure) => void>();
+  const jobBoundListeners = new Set<(event: SyncJobBoundEvent) => void>();
 
   let activeJob: SyncJob | null = null;
   let completedCount = 0;
@@ -144,6 +156,16 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
     }
   };
 
+  const notifyJobBound = (event: SyncJobBoundEvent): void => {
+    for (const listener of jobBoundListeners) {
+      try {
+        listener(event);
+      } catch {
+        // A debug listener cannot stop the queue.
+      }
+    }
+  };
+
   const reportFailure = (job: SyncJob, error: unknown): void => {
     const { code, isOffline, isServerUnreachable } = classifySyncError(error);
 
@@ -167,6 +189,12 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
     for (const listener of failureListeners) {
       listener(failure);
     }
+
+    notifyJobBound({
+      errorCode: code,
+      kind: job.kind,
+      phase: 'failed',
+    });
   };
 
   const runJob = async (job: SyncJob): Promise<void> => {
@@ -207,9 +235,11 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
 
         activeJob = job;
         notify();
+        notifyJobBound({ kind: job.kind, phase: 'started' });
 
         try {
           await runJob(job);
+          notifyJobBound({ kind: job.kind, phase: 'finished' });
         } catch (error) {
           // One bad channel must not abort a library sync: record it and take the next job.
           reportFailure(job, error);
@@ -310,6 +340,13 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
       failureListeners.add(listener);
       return () => {
         failureListeners.delete(listener);
+      };
+    },
+
+    subscribeToJobBounds: (listener) => {
+      jobBoundListeners.add(listener);
+      return () => {
+        jobBoundListeners.delete(listener);
       };
     },
 

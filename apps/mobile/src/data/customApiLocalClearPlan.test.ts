@@ -25,6 +25,7 @@ const SCHEMA_TABLE_NAMES = [
   'channel_item',
   'channel_item_window',
   'sync_event_log',
+  'debug_trace_log',
   'channel_seen',
   'channel_live_status',
   'section_chrome_flags',
@@ -68,6 +69,7 @@ describe('selectAsyncStorageKeysForApiSwitch', () => {
       'autoDownload.registrationHash',
       'pv_mobile_last_playback',
       'pv_mobile_playback_journal_cursor',
+      'debug.trace.expiresAt',
       'uit',
       'locale',
       'tabs.visible',
@@ -97,6 +99,7 @@ describe('selectAsyncStorageKeysForApiSwitch', () => {
       'autoDownload.registrationHash',
       'pv_mobile_last_playback',
       'pv_mobile_playback_journal_cursor',
+      'debug.trace.expiresAt',
     ]);
   });
 });

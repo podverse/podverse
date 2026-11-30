@@ -327,6 +327,30 @@
       "add_failed": ""
     }
   },
+  "debug_trace": {
+    "title": "",
+    "description": "",
+    "recording": "",
+    "recording_started": "",
+    "recording_stopped": "",
+    "open": "",
+    "open_subtitle": "",
+    "empty": "",
+    "share": "",
+    "clear": "",
+    "cancel": "",
+    "clear_confirm_title": "",
+    "clear_confirm_body": "",
+    "share_warning_title": "",
+    "share_warning_body": "",
+    "share_confirm": "",
+    "category": {
+      "session": "",
+      "sync": "",
+      "api": "",
+      "playback": ""
+    }
+  },
   "media_player": {
     "chapter_tooltip": "",
     "enter_video_full_screen": "",
@@ -462,6 +486,10 @@
           "body": ""
         },
         "error_log": {
+          "title": "",
+          "body": ""
+        },
+        "debug_trace": {
           "title": "",
           "body": ""
         },

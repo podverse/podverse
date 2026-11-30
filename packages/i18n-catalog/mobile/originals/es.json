@@ -327,6 +327,30 @@
       "add_failed": "No se pudo añadir el feed. Los detalles están en Más › Avanzado › Registro de errores."
     }
   },
+  "debug_trace": {
+    "title": "Traza de depuración",
+    "description": "Registra detalle adicional durante 5 minutos y luego se detiene. Puede incluir direcciones de feeds y de archivos de este teléfono, sin contraseñas ni tokens de consulta. Cerrar sesión la borra.",
+    "recording": "Grabando durante {time}",
+    "recording_started": "La grabación de la traza de depuración empezó.",
+    "recording_stopped": "La grabación de la traza de depuración se detuvo.",
+    "open": "Ver traza de depuración",
+    "open_subtitle": "El detalle adicional de la última grabación.",
+    "empty": "No hay traza de depuración",
+    "share": "Compartir traza",
+    "clear": "Borrar traza",
+    "cancel": "Cancelar",
+    "clear_confirm_title": "¿Borrar la traza de depuración?",
+    "clear_confirm_body": "Esto quita la traza grabada de este teléfono.",
+    "share_warning_title": "¿Compartir la traza de depuración?",
+    "share_warning_body": "Este informe puede incluir direcciones de feeds y de archivos de este teléfono. Las contraseñas y los tokens de consulta se quitan. Compártelo solo con alguien de confianza.",
+    "share_confirm": "Compartir",
+    "category": {
+      "session": "Sesión",
+      "sync": "Sincronización",
+      "api": "API",
+      "playback": "Reproducción"
+    }
+  },
   "media_player": {
     "chapter_tooltip": "Capítulo: {title}",
     "enter_video_full_screen": "Pantalla completa",
@@ -464,6 +488,10 @@
         "error_log": {
           "title": "Registro de errores",
           "body": "El registro de errores del dispositivo, que nombra los ID del servidor anterior."
+        },
+        "debug_trace": {
+          "title": "Traza de depuración",
+          "body": "La traza de depuración temporal grabada en este teléfono."
         },
         "notification_prompts": {
           "title": "Avisos de notificación",
