@@ -33,6 +33,15 @@ if [[ "$BRANCH" =~ $VALID_PATTERN ]]; then
   exit 0
 fi
 
+rename_hint() {
+  if [[ "$BRANCH" == bug/* ]]; then
+    echo "A defect uses fix/. Rename with: git branch -m fix/${BRANCH#bug/}" >&2
+    return
+  fi
+  echo "Rename with: git branch -m <type>/<slug>" >&2
+  echo "Types: feature, fix, chore, docs, hotfix, release, llm. A defect uses fix/." >&2
+}
+
 # Invalid branch name
 echo "" >&2
 echo -e "${YELLOW}╔════════════════════════════════════════════════════════════╗${NC}" >&2
@@ -58,13 +67,13 @@ if [ -t 0 ]; then
       exit 0
       ;;
     *)
-      echo "Push aborted. Rename branch with: git branch -m $BRANCH feature/your-description" >&2
+      echo "Push aborted." >&2
+      rename_hint
       exit 1
       ;;
   esac
 else
-  # Non-interactive (GUI) - block by default
-  echo "❌ Push blocked: Branch name doesn't match conventions." >&2
-  echo "   Use terminal to push with override option." >&2
+  echo "Push blocked: branch name does not match the convention." >&2
+  rename_hint
   exit 1
 fi
