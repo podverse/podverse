@@ -10,9 +10,8 @@ import {
   getVideoPresentedSnapshot,
   subscribeVideoPresented,
 } from '../../playback/videoFullscreenStore';
-import { CoverImage } from '../primitives/CoverImage';
 import { FullPlayerVideoChrome } from './FullPlayerVideoChrome';
-import { resolvePlayerChapterArtworkUri } from './playerChapterArtwork';
+import { PlayerArtwork } from './PlayerArtwork';
 
 type FullPlayerArtworkProps = {
   accessibilityLabel: string;
@@ -36,14 +35,6 @@ export function FullPlayerArtwork({
   const { activeTarget, nowPlaying } = usePlaybackSession();
   const videoPresented = useSyncExternalStore(subscribeVideoPresented, getVideoPresentedSnapshot);
   const activeChapter = useActiveNowPlayingChapter(chapters);
-
-  const imageUri = resolvePlayerChapterArtworkUri({
-    activeChapter,
-    chapters,
-    fallbackUri: nowPlaying?.viewerImageUrl ?? nowPlaying?.imageUrl ?? null,
-    mpClip: activeTarget?.kind === 'clip' ? activeTarget.clip : null,
-    mpItemSoundbite: activeTarget?.kind === 'soundbite' ? activeTarget.soundbite : null,
-  });
 
   const styles = useMemo(
     () =>
@@ -77,13 +68,16 @@ export function FullPlayerArtwork({
   return (
     <View style={styles.viewerBand}>
       <View pointerEvents="box-none" style={styles.viewerSquare} testID="full-player-video-surface">
-        <CoverImage
+        <PlayerArtwork
           accessibilityLabel={accessibilityLabel}
+          activeChapter={activeChapter}
+          chapters={chapters}
+          nowPlaying={nowPlaying}
           opensViewer={!videoPresented}
+          role="hero"
           style={styles.artwork}
+          target={activeTarget}
           testID="full-player-artwork"
-          uri={imageUri}
-          viewerUri={imageUri}
         />
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <PodverseVideoSurfaceView style={StyleSheet.absoluteFill} targetId="full" />

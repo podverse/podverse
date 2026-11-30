@@ -7,6 +7,7 @@ import {
   getEndedLiveItemVisibilityCutoff,
   getPendingLiveItemVisibilityCutoff,
   isLiveItemEndedAndStale,
+  isLiveItemPastEndAndStale,
   isPendingLiveItemStale,
   isUpcomingLiveItemStatus,
   LIVE_ITEM_ENDED_VISIBILITY_MAX_AGE_MS,
@@ -104,6 +105,77 @@ describe('isLiveItemEndedAndStale', () => {
         NOW
       )
     ).toBe(true);
+  });
+});
+
+describe('isLiveItemPastEndAndStale', () => {
+  it('is true when a live item ended more than a day ago', () => {
+    const endTime = new Date(NOW.getTime() - ONE_DAY_MS - 1).toISOString();
+    expect(
+      isLiveItemPastEndAndStale(
+        { live_item_status_id: LiveItemStatusEnum.Live, start_time: endTime, end_time: endTime },
+        NOW
+      )
+    ).toBe(true);
+  });
+
+  it('is false at exactly the one-day boundary', () => {
+    const endTime = new Date(NOW.getTime() - ONE_DAY_MS).toISOString();
+    expect(
+      isLiveItemPastEndAndStale(
+        { live_item_status_id: LiveItemStatusEnum.Live, start_time: endTime, end_time: endTime },
+        NOW
+      )
+    ).toBe(false);
+  });
+
+  it('is false when a live item has no end', () => {
+    const startTime = new Date(NOW.getTime() - 10 * ONE_DAY_MS).toISOString();
+    expect(
+      isLiveItemPastEndAndStale(
+        { live_item_status_id: LiveItemStatusEnum.Live, start_time: startTime, end_time: null },
+        NOW
+      )
+    ).toBe(false);
+    expect(
+      isLiveItemPastEndAndStale(
+        { live_item_status_id: LiveItemStatusEnum.Live, start_time: startTime },
+        NOW
+      )
+    ).toBe(false);
+  });
+
+  it('is false for pending and ended items', () => {
+    const endTime = new Date(NOW.getTime() - 10 * ONE_DAY_MS).toISOString();
+    expect(
+      isLiveItemPastEndAndStale(
+        {
+          live_item_status_id: LiveItemStatusEnum.Pending,
+          start_time: endTime,
+          end_time: endTime,
+        },
+        NOW
+      )
+    ).toBe(false);
+    expect(
+      isLiveItemPastEndAndStale(
+        { live_item_status_id: LiveItemStatusEnum.Ended, start_time: endTime, end_time: endTime },
+        NOW
+      )
+    ).toBe(false);
+  });
+
+  it('is false when the end does not parse', () => {
+    expect(
+      isLiveItemPastEndAndStale(
+        {
+          live_item_status_id: LiveItemStatusEnum.Live,
+          start_time: NOW.toISOString(),
+          end_time: 'not-a-date',
+        },
+        NOW
+      )
+    ).toBe(false);
   });
 });
 

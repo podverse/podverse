@@ -45,13 +45,17 @@ const rssItem = (
   id: string,
   channelIdText: string,
   statusId: LiveItemStatusEnum,
-  startTimeMs: number
+  startTimeMs: number,
+  endTimeMs?: number
 ): AddByRSSLivestreamIndexItem =>
   ({
     id,
     channelIdText,
     startTimeMs,
-    liveItem: { live_item_status: statusId },
+    liveItem: {
+      live_item_status: statusId,
+      ...(endTimeMs !== undefined ? { end_time: new Date(endTimeMs) } : {}),
+    },
   }) as AddByRSSLivestreamIndexItem;
 
 const labels = (entries: SubscribedLivestreamEntry[]): string[] =>
@@ -90,6 +94,13 @@ describe('selectUpcomingAddByRSSLivestreams', () => {
         rssItem('stale', 'flagged', LiveItemStatusEnum.Pending, cutoffMs - 1),
         rssItem('at-cutoff', 'flagged', LiveItemStatusEnum.Pending, cutoffMs),
         rssItem('old-live', 'flagged', LiveItemStatusEnum.Live, now.getTime() - tenDaysMs),
+        rssItem(
+          'old-live-with-end',
+          'flagged',
+          LiveItemStatusEnum.Live,
+          now.getTime() - tenDaysMs,
+          now.getTime() - tenDaysMs
+        ),
       ],
       new Set(['flagged']),
       now

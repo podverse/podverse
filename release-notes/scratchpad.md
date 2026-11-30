@@ -81,6 +81,39 @@
 - Who notices: anyone who shares, copies, or emails an error report
 - Operator steps: none
 
+## Player artwork falls back to the show image
+
+- Surfaces: mobile
+- Change: The mini player and the full player try the episode image, then the show image, then
+  the placeholder. A failed load tries the next image. Changing the playing episode starts over,
+  including when two episodes share one show image. A chapter image still leads when the chapter
+  has one and the target is not a clip or official clip. The lock screen and the in-app summary
+  start from that same first episode-or-show image. Protected Add by RSS artwork on the player
+  sends the same request headers the episode list already sends.
+- Who notices: someone playing an episode whose own image is missing or fails to load, when the
+  show image is available
+- Operator steps: none
+
+## Playback replay skips a missing episode
+
+- Surfaces: api, orm
+- Change: Replaying a batch of listening history skips an episode, clip, or soundbite that is
+  not in this server's database and saves the rest of the batch. The request succeeds, so the
+  phone drops the batch instead of retrying it. Add by RSS events in the same batch still apply.
+- Who notices: a phone whose listening history names an episode this server does not have. That
+  history stops failing and the other plays in the batch land.
+- Operator steps: none
+
+## Live items past their end stay off lists
+
+- Surfaces: api, web, mobile
+- Change: A livestream whose status is still live, and whose end is more than a day ago, is left
+  out of channel lists, recent and top live lists, upcoming lists, and live badges on web and
+  mobile, including Add by RSS. A livestream with no end stays listed. The stored status stays
+  what the feed says. Opening the livestream by its direct link still works.
+- Who notices: someone looking at a show whose feed left a finished stream marked live
+- Operator steps: none
+
 ## Content lists show a hairline above the first row
 
 - Surfaces: web
