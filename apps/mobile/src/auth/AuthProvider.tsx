@@ -20,6 +20,7 @@ import { homeClipsCacheRepository } from '../data/repositories/homeClipsCacheRep
 import { homeLivestreamsCacheRepository } from '../data/repositories/homeLivestreamsCacheRepository';
 import { playlistRepository } from '../data/repositories/playlistRepository';
 import { queueRepository } from '../data/repositories/queueRepository';
+import { debugTrace } from '../debug/debugTraceRuntime';
 import { resolveSupportedLocale } from '../i18n/locale';
 import { startFcmTokenRefreshSync, stopFcmTokenRefreshSync } from '../push/fcmDeviceSync';
 import {
@@ -119,6 +120,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const clearPromise = (async () => {
       // Bump before any await so an in-flight refresh cannot write tokens after this clear starts.
       advanceAuthSessionGeneration();
+      const traceAbandoned = debugTrace.abandon();
 
       await clearAllSecureTokens();
 
@@ -155,6 +157,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
         await homeClipsCacheRepository.clear();
       } catch (snapshotError) {
         console.warn('Failed to clear cached account data during session reset', snapshotError);
+      }
+
+      try {
+        await traceAbandoned;
+      } catch (traceError) {
+        console.warn('Failed to clear the debug trace during session reset', traceError);
       }
 
       setAccessToken(null);

@@ -18,6 +18,7 @@ describe('custom API clear screen rows', () => {
       'saved_login',
       'push_registration',
       'error_log',
+      'debug_trace',
       'notification_prompts',
       'membership_reminder',
     ]);
@@ -35,6 +36,7 @@ describe('custom API clear screen rows', () => {
       'custom_api.clear.removed.saved_login.title',
       'custom_api.clear.removed.push_registration.title',
       'custom_api.clear.removed.error_log.title',
+      'custom_api.clear.removed.debug_trace.title',
       'custom_api.clear.removed.notification_prompts.title',
       'custom_api.clear.removed.membership_reminder.title',
     ]);
@@ -52,6 +54,7 @@ describe('custom API clear screen rows', () => {
       'custom_api.clear.removed.saved_login.body',
       'custom_api.clear.removed.push_registration.body',
       'custom_api.clear.removed.error_log.body',
+      'custom_api.clear.removed.debug_trace.body',
       'custom_api.clear.removed.notification_prompts.body',
       'custom_api.clear.removed.membership_reminder.body',
     ]);

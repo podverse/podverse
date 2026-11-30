@@ -416,6 +416,17 @@ export const MIGRATIONS: Migration[] = [
       `ALTER TABLE channel_item ADD COLUMN kept_for_download INTEGER NOT NULL DEFAULT 0;`,
     ],
   },
+  {
+    version: 8,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS debug_trace_log (
+        id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        occurred_at text NOT NULL,
+        category text NOT NULL,
+        message text NOT NULL
+      );`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

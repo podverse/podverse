@@ -365,6 +365,20 @@ export type SyncEventLogRow = typeof syncEventLog.$inferSelect;
 export type SyncEventLogInsert = typeof syncEventLog.$inferInsert;
 
 /**
+ * Temporary debug trace. A recording writes short lines here and the session drops them
+ * on sign-out and when the API address changes.
+ */
+export const debugTraceLog = sqliteTable('debug_trace_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  occurredAt: text('occurred_at').notNull(),
+  category: text('category').notNull(),
+  message: text('message').notNull(),
+});
+
+export type DebugTraceLogRow = typeof debugTraceLog.$inferSelect;
+export type DebugTraceLogInsert = typeof debugTraceLog.$inferInsert;
+
+/**
  * When each subscription was last opened, which is what makes an unseen count derivable without
  * storing a flag per episode.
  *
