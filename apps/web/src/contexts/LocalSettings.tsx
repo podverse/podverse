@@ -34,6 +34,9 @@ type LocalSettingsContextType = {
   setMobileSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   sidebarAccordion: LocalSettingsState['sba'];
   setSidebarAccordion: React.Dispatch<React.SetStateAction<LocalSettingsState['sba']>>;
+  /** Wide layout side nav hidden (`sbc` in the cookie). Shown when unset. */
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   boostFormDefaults: BoostFormDefaultsByValueKey;
   setBoostFormDefaults: React.Dispatch<React.SetStateAction<BoostFormDefaultsByValueKey>>;
   cookieConsent: CookieConsentState | undefined;
@@ -66,6 +69,7 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
   const [sidebarAccordion, setSidebarAccordion] = useState(
     ssrLocalSettings.sba ?? DEFAULT_SIDEBAR_ACCORDION_STATE
   );
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(ssrLocalSettings.sbc === true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [boostFormDefaults, setBoostFormDefaults] = useState<BoostFormDefaultsByValueKey>(
     ssrLocalSettings.bfd ?? {}
@@ -101,6 +105,7 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
       seda: serverEnvironmentDisclaimerAccepted,
       aqc: lsAutoQueueConfig,
       sba: sidebarAccordion,
+      sbc: sidebarCollapsed,
       fd: existingSettings.fd,
       // Dismissal key of the last dismissed expiring-soon notice.
       metd: existingSettings.metd,
@@ -116,6 +121,7 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
     serverEnvironmentDisclaimerAccepted,
     lsAutoQueueConfig,
     sidebarAccordion,
+    sidebarCollapsed,
     boostFormDefaults,
     cookieConsent,
     preferredMediaType,
@@ -137,6 +143,8 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
         setMobileSidebarOpen,
         sidebarAccordion,
         setSidebarAccordion,
+        sidebarCollapsed,
+        setSidebarCollapsed,
         boostFormDefaults,
         setBoostFormDefaults,
         cookieConsent,

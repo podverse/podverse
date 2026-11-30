@@ -22,7 +22,8 @@ export const SideBar: React.FC = () => {
   const tSubscriptions = useTranslations('subscriptions');
   const tFeatures = useTranslations('features');
   const addByRSSEnabled = useConfig().public.catalog.addByRSSEnabled;
-  const { mobileSidebarOpen, sidebarAccordion, setSidebarAccordion } = useLocalSettings();
+  const { mobileSidebarOpen, sidebarAccordion, setSidebarAccordion, sidebarCollapsed } =
+    useLocalSettings();
   const accordionState: SidebarAccordionState = sidebarAccordion;
 
   const handleAccordionToggle = (key: keyof SidebarAccordionState) => (open: boolean) => {
@@ -32,7 +33,11 @@ export const SideBar: React.FC = () => {
   return (
     <nav
       id="sidebar"
-      className={classNames(styles.sidebar, mobileSidebarOpen && 'open')}
+      className={classNames(
+        styles.sidebar,
+        mobileSidebarOpen && 'open',
+        sidebarCollapsed && styles.collapsed
+      )}
       data-mobile-nav="menu"
     >
       <div className={styles.stickyTop} data-mobile-nav="branding">
