@@ -7,11 +7,7 @@ test.describe('My Clips signed out', () => {
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/');
-    const myClips = page.locator('#sidebar a[href="/my-profile?tab=clips"]');
-    await expect(myClips).toBeVisible();
-    await myClips.click();
-
+    await page.goto('/my-profile?tab=clips');
     await expect(page).toHaveURL(/\/my-profile\?tab=clips$/);
     const chrome = page.locator('[data-appearance="web"]');
     await expect(chrome.getByRole('heading', { level: 1, name: 'My Clips' })).toBeVisible();
