@@ -140,8 +140,14 @@ function itemsMissingMiddleChannel(): {
 function expectSeparatorPattern(testId: string, hasSeparatorAfter: boolean[]): void {
   const rowNodes = screen.getAllByTestId(testId);
   expect(rowNodes).toHaveLength(hasSeparatorAfter.length);
-  const separatorCount = hasSeparatorAfter.filter((hasSeparator) => hasSeparator).length;
-  expect(rowNodes[0]?.parentElement?.querySelectorAll('hr')).toHaveLength(separatorCount);
+  const trailingCount = hasSeparatorAfter.filter((hasSeparator) => hasSeparator).length;
+  const leadingCount = rowNodes.length > 0 ? 1 : 0;
+  expect(rowNodes[0]?.parentElement?.querySelectorAll('hr')).toHaveLength(
+    trailingCount + leadingCount
+  );
+  if (rowNodes.length > 0) {
+    expect(rowNodes[0]?.previousElementSibling?.tagName).toBe('HR');
+  }
   hasSeparatorAfter.forEach((hasSeparator, index) => {
     const next = rowNodes[index]?.nextElementSibling;
     if (hasSeparator) {
@@ -201,7 +207,7 @@ function describeCommonItemList(options: {
       expect(rows).toEqual([]);
     });
 
-    it('renders three rows under the rows class, with a separator after every row except the last, using the parent channel', () => {
+    it('renders three rows under the rows class, with a separator above the first row and after every row except the last, using the parent channel', () => {
       const channel = createChannel('parent');
       const items = itemsWithOwnChannels();
       const { container } = render(
@@ -221,11 +227,11 @@ function describeCommonItemList(options: {
       );
     });
 
-    it('skips an item with no channel and still places a separator after the last rendered row', () => {
+    it('skips an item with no channel and does not place a separator after the last rendered row', () => {
       const { c1, c3, first, third, items } = itemsMissingMiddleChannel();
       render(<Nodes channel={null} items={items} showChannelInfo viewSelected="rows" />);
 
-      expectSeparatorPattern(rowTestId, [true, true]);
+      expectSeparatorPattern(rowTestId, [true, false]);
       expect(rows).toEqual([
         {
           channel: c1,

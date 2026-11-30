@@ -113,3 +113,15 @@
   what the feed says. Opening the livestream by its direct link still works.
 - Who notices: someone looking at a show whose feed left a finished stream marked live
 - Operator steps: none
+
+## Content lists show a hairline above the first row
+
+- Surfaces: web
+- Change: Row lists that already separate rows with the shared divider also draw that line above
+  the first row, under the filter or the chips. The last row still has no line under it. Grid view
+  and an empty list stay without a line. A list that skips a row with no channel no longer leaves
+  a line under the last visible row. Remote-item lists that show two groups draw one line between
+  the groups.
+- Who notices: people using subscribed, browse, and other web lists of podcasts, episodes, albums,
+  artists, tracks, livestreams, playlist items, profiles, and Add by RSS rows
+- Operator steps: none
