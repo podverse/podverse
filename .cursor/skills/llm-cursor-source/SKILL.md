@@ -37,7 +37,7 @@ git submodule update --init --recursive
 A pull updates the recorded commit and leaves the `llm-guidance/` folder on the previous
 commit. `git pull --recurse-submodules` updates the record and the folder together. The
 command checks out the commit this repo records. Leave `--remote` off. `--remote` checks out
-the tip of `develop`.
+the tip of `main`.
 
 `llm-guidance/MARKER` should then be readable. `git submodule status` prints a leading space
 when the folder matches the record. There is no generated copy of the shared files.

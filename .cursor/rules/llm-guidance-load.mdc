@@ -30,7 +30,7 @@ Tell the operator to run this from the repo root when the folder is missing or b
 git submodule update --init --recursive
 ```
 
-That checks out the commit this repo records. Leave `--remote` off that command. `--remote` checks out the tip of `develop` instead of the recorded commit. A new worktree needs the same command. When the folder has local changes, the command stops. Leave those changes in place.
+That checks out the commit this repo records. Leave `--remote` off that command. `--remote` checks out the tip of `main` instead of the recorded commit. A new worktree needs the same command. When the folder has local changes, the command stops. Leave those changes in place.
 
 Do not plan, edit, or answer the task until `llm-guidance/MARKER` is readable and `git submodule status` prints the `llm-guidance` line with a leading space, or the operator has confirmed the folder is intentionally ahead of the record.
 

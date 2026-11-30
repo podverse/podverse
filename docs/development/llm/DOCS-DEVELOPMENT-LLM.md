@@ -35,7 +35,7 @@ git submodule update --init --recursive
 A pull updates the recorded commit and leaves the `llm-guidance/` folder on the previous
 commit. `git pull --recurse-submodules` updates the record and the folder together. The
 command checks out the commit this repo records. Leave `--remote` off. `--remote` checks out
-the tip of `develop`.
+the tip of `main`.
 
 `llm-guidance/MARKER` should then be readable. `git submodule status` prints a leading space
 when the folder matches the record. There is no generated copy of the shared files.
@@ -92,9 +92,9 @@ A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` 
 When a path outside that list changes, use `feature/`, `fix/`, `chore/`, `docs/`, `hotfix/`, or
 `release/`.
 
-This section is for this product repo. The llm-guidance repo commits on `develop` and pushes
-`git push origin develop`. The agent-tools repo commits on `main` and pushes
-`git push origin main`. Those two repos do not use a `<type>/<slug>` branch or a pull request.
+This section is for this product repo. The llm-guidance repo and the agent-tools repo commit on
+`main` and the push is `git push origin main`. Neither repo has a `develop` branch. Those two
+repos do not use a `<type>/<slug>` branch or a pull request.
 
 The branch starts at `develop`. The pull request merges into `develop`. `npm run start-feature`
 asks for the type and the slug. Or:
