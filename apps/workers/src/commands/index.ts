@@ -32,6 +32,7 @@ import { billingReconcile } from './billing/reconcile.js';
 import { imageShrinkBackfill } from './imageShrink/backfill.js';
 import { imageShrinkCleanupOrphans } from './imageShrink/cleanupOrphans.js';
 import { imageShrinkSourcePrune } from './imageShrink/pruneSources.js';
+import { imageShrinkPruneStaleResized } from './imageShrink/pruneStaleResized.js';
 import {
   imageShrinkResetShrunken,
   imageShrinkResetShrunkenDryRun,
@@ -112,5 +113,6 @@ export default {
   imageShrinkResetShrunken,
   imageShrinkResetShrunkenDryRun,
   imageShrinkRunConsumer,
+  imageShrinkPruneStaleResized,
   imageShrinkSourcePrune,
 } as { [key: string]: (args: CommandLineArgs) => void };

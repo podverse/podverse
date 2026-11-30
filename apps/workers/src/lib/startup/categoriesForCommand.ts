@@ -91,6 +91,7 @@ const BASE_ORM_IMAGE_SHRINK_COMMANDS = [
   'imageShrinkResetShrunken',
   'imageShrinkResetShrunkenDryRun',
   'imageShrinkSourcePrune',
+  'imageShrinkPruneStaleResized',
 ] as const;
 
 /** `scheduledJobsRunDue` is here because the feed-force-reparse job parses a feed. */

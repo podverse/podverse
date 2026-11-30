@@ -51,6 +51,7 @@
     "image_shrink_reset_shrunken_dry_run": "node ./dist/index.js imageShrinkResetShrunkenDryRun",
     "image_shrink_run_consumer": "node ./dist/index.js imageShrinkRunConsumer",
     "image_shrink_source_prune": "node ./dist/index.js imageShrinkSourcePrune",
+    "image_shrink_prune_stale_resized": "node ./dist/index.js imageShrinkPruneStaleResized",
     "mq_rss_add": "node ./dist/index.js mqRSSAdd",
     "mq_rss_add_all": "node ./dist/index.js mqRSSAddAll",
     "mq_rss_add_recently_updated_feeds_from_podcast_index": "node ./dist/index.js mqRSSAddRecentlyUpdatedFeedsFromPodcastIndex",

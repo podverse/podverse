@@ -81,6 +81,16 @@
 - Who notices: anyone who shares, copies, or emails an error report
 - Operator steps: none
 
+## Subscribed lists drop the previous show image
+
+- Surfaces: api, web, mobile, workers
+- Change: Replacing a channel or episode image drops resized thumbs of the previous URL, so
+  subscribed lists stop showing the prior picture after the feed image URL changes. A workers
+  command deletes leftover resized rows already stored and does not delete CDN objects.
+- Who notices: listeners of shows that swap channel art every episode
+- Operator steps: after the workers image is on alpha, run imageShrinkPruneStaleResized once
+  (suspended CronJob worker-image-shrink-prune-stale-resized)
+
 ## Player artwork falls back to the show image
 
 - Surfaces: mobile
