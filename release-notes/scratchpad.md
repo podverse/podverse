@@ -48,3 +48,13 @@
   prompt, and does not do that when the account uses Unified Push.
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
+
+## Live items past their end stay off lists
+
+- Surfaces: api, web, mobile
+- Change: A livestream whose status is still live, and whose end is more than a day ago, is left
+  out of channel lists, recent and top live lists, upcoming lists, and live badges on web and
+  mobile, including Add by RSS. A livestream with no end stays listed. The stored status stays
+  what the feed says. Opening the livestream by its direct link still works.
+- Who notices: someone looking at a show whose feed left a finished stream marked live
+- Operator steps: none

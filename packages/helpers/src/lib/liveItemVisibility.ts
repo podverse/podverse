@@ -36,6 +36,30 @@ export function isLiveItemEndedAndStale(
   return toTime(reference) < cutoff;
 }
 
+/**
+ * True for a live item whose end is before the one-day visibility cutoff. A live item with no
+ * end stays listed. The cutoff instant itself is kept. List endpoints use this; detail
+ * endpoints stay unfiltered.
+ */
+export function isLiveItemPastEndAndStale(
+  liveItem: LiveItemEndedStaleInput,
+  now: Date = new Date()
+): boolean {
+  if (liveItem.live_item_status_id !== LiveItemStatusEnum.Live) {
+    return false;
+  }
+  if (liveItem.end_time === null || liveItem.end_time === undefined) {
+    return false;
+  }
+
+  const endMs = toTime(liveItem.end_time);
+  if (!Number.isFinite(endMs)) {
+    return false;
+  }
+
+  return endMs < getEndedLiveItemVisibilityCutoff(now).getTime();
+}
+
 // Scheduled livestreams (pending live items) whose start is further in the past than this are
 // hidden from list endpoints. Hardcoded by product decision (no env); detail endpoints stay
 // unfiltered.

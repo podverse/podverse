@@ -4,6 +4,7 @@ import { StatsPopularityItem } from '@orm/entities/stats/statsPopularityItem.js'
 import { getLiveItemStatusEnumValue } from '@orm/index.js';
 import { getActiveFeedWhere } from '@orm/lib/feedFlagHelpers.js';
 import {
+  buildCurrentLiveItemTimeVariants,
   buildEndedLiveItemTimeVariants,
   buildPendingLiveItemTimeWhere,
 } from '@orm/lib/liveItemWhere.js';
@@ -64,7 +65,11 @@ export class StatsPopularityItemService {
         )
       : liveItemType === 'pending'
         ? buildWhere({ ...liveItemWhere, ...buildPendingLiveItemTimeWhere() })
-        : buildWhere(liveItemWhere);
+        : liveItemType === 'live'
+          ? buildCurrentLiveItemTimeVariants().map((variant) =>
+              buildWhere({ ...liveItemWhere, ...variant })
+            )
+          : buildWhere(liveItemWhere);
   }
 
   async getMany(
