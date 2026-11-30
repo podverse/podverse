@@ -16,7 +16,7 @@
     "@podverse/helpers-config": "*",
     "@podverse/integrations-web": "*",
     "@podverse/runtime-config-sidecar": "*",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "axios": "^1.19.0",
     "dotenv": "^18.0.10",
     "hls.js": "^1.7.3",
