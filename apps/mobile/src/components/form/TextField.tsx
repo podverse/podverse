@@ -21,6 +21,9 @@ const MULTILINE_INPUT_MIN_HEIGHT = 80;
 /** Extends the compact glyph box out to the 44pt row-action target. The pill stays compact. */
 const CLEAR_CONTROL_HIT_SLOP = Math.max(0, (LIST_ROW_ACTION_SIZE - COMPACT_INPUT_MIN_HEIGHT) / 2);
 
+/** Extends a 28pt trailing control to the row action size. */
+export const TEXT_FIELD_EDGE_HIT_SLOP = CLEAR_CONTROL_HIT_SLOP;
+
 export type TextFieldProps = {
   accessibilityLabel: string;
   autoCapitalize?: TextInputProps['autoCapitalize'];
@@ -67,6 +70,11 @@ export type TextFieldProps = {
   secureTextEntry?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /**
+   * Extra control at the right edge, after the clear X. The caller supplies the pressable.
+   * It sits above the pill's focus target.
+   */
+  trailing?: ReactNode;
   /** iOS autofill name. Omitted fields stay `none`. Pass this together with `autoComplete`. */
   textContentType?: TextInputProps['textContentType'];
   value: string;
@@ -90,7 +98,8 @@ function bindInputRef(ref: TextFieldRef | undefined, node: TextInputInstance | n
  * 2px inset focus ring. Optional `eyebrow` is the web-style inset caption (forms). Search and list
  * filters omit it and stay compact. A leading icon is decoration; a tap on it focuses the field.
  * When the clear label is set and the value is non-empty, an X at the right edge clears the value
- * and leaves the field focused. Do not add padding on the `TextInput` — keep inset on this chrome.
+ * and leaves the field focused. `trailing` renders after that X. Do not add padding on the
+ * `TextInput` — keep inset on this chrome.
  * Leaving a navigator screen blurs the field so a tab switch does not keep a caret or focus ring.
  * Hosts outside a navigator (the login overlay) skip that listener; unmount still drops focus.
  * Autofill stays off unless the caller names the field.
@@ -122,6 +131,7 @@ export function TextField({
   submitBehavior,
   testID,
   textContentType,
+  trailing,
   value,
 }: TextFieldProps) {
   const { styles: themeStyles, tokens } = useTheme();
@@ -291,6 +301,11 @@ export function TextField({
             <Ionicons color={themeStyles.textSecondary.color} name="close" size={18} />
           </View>
         </Pressable>
+      ) : null}
+      {trailing !== undefined ? (
+        <View pointerEvents="box-none" style={styles.trailing}>
+          {trailing}
+        </View>
       ) : null}
     </View>
   );

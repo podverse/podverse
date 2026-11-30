@@ -139,7 +139,10 @@
       "category_all": "",
       "users": "",
       "no_users_found": "",
-      "browse_by_most_recent": ""
+      "browse_by_most_recent": "",
+      "search_coming_soon": "",
+      "search_global": "",
+      "search_placeholder": ""
     },
     "recommendations": {
       "title": "",
@@ -885,6 +888,8 @@
     "open_source": "",
     "navbar_menu_open": "",
     "navbar_menu_close": "",
+    "sidebar_hide": "",
+    "sidebar_show": "",
     "close_modal": "",
     "image_preview_dialog": "",
     "sharable_status": {

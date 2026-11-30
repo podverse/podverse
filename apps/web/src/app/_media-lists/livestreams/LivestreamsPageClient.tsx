@@ -3,6 +3,7 @@
 import type { DTOItem } from '@podverse/helpers';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import { MediaListChips } from '../../../components/MediaListChips/MediaListChips';
@@ -36,7 +37,9 @@ export function LivestreamsPageClient(props: LivestreamsPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <MediaListChips {...chipsConfig} />
-            <LivestreamsPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="livestreams">
+              <LivestreamsPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

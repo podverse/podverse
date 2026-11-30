@@ -7,11 +7,15 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist } from '@podverse/helpers';
-import { categoryChipPressAction } from '@podverse/helpers';
+import {
+  ACTIVE_FEED_DIRECTORY_ID,
+  categoryChipPressAction,
+  feedDirectoryGlobalSearchMedium,
+} from '@podverse/helpers';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
-import { SectionChip } from '../../components/form';
+import { ListFilterHeader, SectionChip } from '../../components/form';
 import { FillList } from '../../components/primitives';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -30,10 +34,11 @@ import {
   buildArtistDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
+  navigateToSearchScreen,
 } from '../../navigation';
 import type { HomeViewMode } from '../../prefs/homeListPrefs';
 import { useOfflineMode } from '../../prefs/offlineMode';
-import { screenBodyInsets } from '../../theme/screenLayout';
+import { listFilterFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -50,6 +55,7 @@ import {
   visibleBrowseCategories,
 } from './browseCategories';
 import { BrowseCategoryRow } from './BrowseCategoryRow';
+import { BrowseDirectorySearchField } from './BrowseDirectorySearchField';
 import type { BrowseFeedResult } from './browseFeedData';
 import { emptyBrowseFeed, fetchBrowseFeedRows, searchBrowsePlaylistTags } from './browseFeedData';
 import { appendBrowseFeedPage } from './browseFeedPages';
@@ -271,6 +277,9 @@ export function BrowseScreen() {
   // The chip the user just tapped, before the list switches. Drives the active chip and a spinner
   // over the still-mounted old list for one small commit; the switch itself runs a frame later.
   const [pendingMediaType, setPendingMediaType] = useState<BrowseMediaType | null>(null);
+  const [directorySearchTerm, setDirectorySearchTerm] = useState('');
+  const [directorySearchMediaType, setDirectorySearchMediaType] =
+    useState<BrowseMediaType>(defaultBrowseMediaType());
   const pendingSwitchFrameRef = useRef<number | null>(null);
   const [listPrefs, setListPrefs] = useState<BrowseListPrefs | null>(null);
   const [isCategoryView, setIsCategoryView] = useState<boolean>(false);
@@ -1025,11 +1034,20 @@ export function BrowseScreen() {
         ...StyleSheet.absoluteFill,
         backgroundColor: themeStyles.screen.backgroundColor,
       },
+      searchPending: {
+        paddingHorizontal: bodyInsets.paddingHorizontal,
+      },
+      searchRow: {
+        marginBottom: listFilterFieldBottomMargin(
+          tokens.spacing,
+          isGridView ? 0 : tokens.spacing.base
+        ),
+      },
       selectorSection: {
         ...bodyInsets,
       },
     });
-  }, [cellWidth, themeStyles, tokens]);
+  }, [cellWidth, isGridView, themeStyles, tokens]);
 
   const showFeedRows = !isCategoryView && !isFeedLoading && feedErrorKey === null;
   const isFeedBusy = isFeedLoading;
@@ -1359,6 +1377,16 @@ export function BrowseScreen() {
   );
 
   const displayedMediaType = pendingMediaType ?? selectedMediaType;
+  if (directorySearchMediaType !== displayedMediaType) {
+    setDirectorySearchMediaType(displayedMediaType);
+    setDirectorySearchTerm('');
+  }
+  const globalSearchMedium = feedDirectoryGlobalSearchMedium(
+    ACTIVE_FEED_DIRECTORY_ID,
+    displayedMediaType
+  );
+  const directorySearchPending =
+    displayedMediaType !== 'people' && directorySearchTerm.trim().length > 0;
   const sortChipPrefs =
     listPrefs !== null && listPrefs.mediaType === displayedMediaType ? listPrefs : null;
   const isSwitchPending = pendingMediaType !== null;
@@ -1380,6 +1408,13 @@ export function BrowseScreen() {
       stampPerfFrame('list.visible');
     }
   }, [directoryFeed, isCategoryView, isFeedLoading, isSwitchPending]);
+
+  const openDirectoryGlobalSearch = useCallback(() => {
+    if (globalSearchMedium === null) {
+      return;
+    }
+    navigateToSearchScreen({ medium: globalSearchMedium, query: directorySearchTerm.trim() });
+  }, [directorySearchTerm, globalSearchMedium]);
 
   if (offlineModeEnabled) {
     return (
@@ -1432,20 +1467,40 @@ export function BrowseScreen() {
             types={BROWSE_MEDIA_TYPE_ORDER}
           />
         ) : null}
+        {isHydrated && displayedMediaType !== 'people' ? (
+          <ListFilterHeader hasItemsBelow={!isGridView} style={styles.searchRow}>
+            <BrowseDirectorySearchField
+              onChangeText={setDirectorySearchTerm}
+              onSearchGlobal={globalSearchMedium === null ? undefined : openDirectoryGlobalSearch}
+              value={directorySearchTerm}
+            />
+          </ListFilterHeader>
+        ) : null}
       </View>
       <View style={styles.listArea}>
-        <View
-          importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
-          pointerEvents={showsLoading ? 'none' : 'auto'}
-          style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
-        >
-          {feedList}
-        </View>
-        {showsLoading ? (
-          <View style={styles.pendingOverlay}>
-            <LoadingSection testID="browse-list-loading" />
+        {directorySearchPending ? (
+          <View accessibilityLiveRegion="polite" style={styles.searchPending}>
+            <ListEmpty
+              messageKey="features.browse.search_coming_soon"
+              testID="browse-search-pending"
+            />
           </View>
-        ) : null}
+        ) : (
+          <>
+            <View
+              importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
+              pointerEvents={showsLoading ? 'none' : 'auto'}
+              style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
+            >
+              {feedList}
+            </View>
+            {showsLoading ? (
+              <View style={styles.pendingOverlay}>
+                <LoadingSection testID="browse-list-loading" />
+              </View>
+            ) : null}
+          </>
+        )}
       </View>
       {addToPlaylistSheet}
     </View>

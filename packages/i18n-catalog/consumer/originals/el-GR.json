@@ -139,7 +139,10 @@
       "category_all": "Όλες οι κατηγορίες",
       "users": "Χρήστες",
       "no_users_found": "Δεν βρέθηκαν χρήστες",
-      "browse_by_most_recent": "Περιήγηση κατά πιο πρόσφατα"
+      "browse_by_most_recent": "Περιήγηση κατά πιο πρόσφατα",
+      "search_coming_soon": "Σύντομα",
+      "search_global": "Καθολική αναζήτηση",
+      "search_placeholder": "Αναζήτηση"
     },
     "recommendations": {
       "title": "Προτάσεις",
@@ -885,6 +888,8 @@
     "open_source": "Ανοικτός κώδικας",
     "navbar_menu_open": "Άνοιγμα μενού",
     "navbar_menu_close": "Κλείσιμο μενού",
+    "sidebar_hide": "Απόκρυψη πλαϊνής στήλης",
+    "sidebar_show": "Εμφάνιση πλαϊνής στήλης",
     "close_modal": "Κλείσιμο παραθύρου διαλόγου",
     "image_preview_dialog": "Προεπισκόπηση εικόνας",
     "sharable_status": {

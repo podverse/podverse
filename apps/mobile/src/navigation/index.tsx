@@ -83,6 +83,7 @@ import { MoreAboutScreen } from '../screens/more/MoreAboutScreen';
 import { MoreAdvancedScreen } from '../screens/more/MoreAdvancedScreen';
 import { MoreCustomApiClearScreen } from '../screens/more/MoreCustomApiClearScreen';
 import { MoreCustomApiScreen } from '../screens/more/MoreCustomApiScreen';
+import { MoreDebugTraceScreen } from '../screens/more/MoreDebugTraceScreen';
 import { MoreE2ePlaybackScreen } from '../screens/more/MoreE2ePlaybackScreen';
 import { MoreErrorLogDetailScreen } from '../screens/more/MoreErrorLogDetailScreen';
 import { MoreErrorLogScreen } from '../screens/more/MoreErrorLogScreen';
@@ -311,6 +312,7 @@ export const MORE_STACK_ROUTES = {
   MoreAdvanced: 'MoreAdvanced',
   MoreCustomApi: 'MoreCustomApi',
   MoreCustomApiClear: 'MoreCustomApiClear',
+  MoreDebugTrace: 'MoreDebugTrace',
   MoreErrorLog: 'MoreErrorLog',
   MoreErrorLogDetail: 'MoreErrorLogDetail',
   MoreRemovedContent: 'MoreRemovedContent',
@@ -367,6 +369,7 @@ const moreTabLinkScreens = {
   MoreCustomApi: 'more/advanced/custom-api',
   MoreE2ePlayback: 'more/e2e/playback',
   MoreIdentityRemap: 'more/e2e/identity-remap',
+  MoreDebugTrace: 'more/advanced/debug-trace',
   MoreErrorLog: 'more/advanced/error-log',
   MoreRemovedContent: 'more/advanced/removed-content',
   MoreFaq: 'more/faq',
@@ -584,10 +587,11 @@ export type SearchStackParamList = ChannelBrowseStackParamList &
      * `autoFocus` focuses the field after the slide-up finishes, including when a saved query
      * is restored. The search helper, and a link that opens Search itself, send it. The param
      * is consumed when that focus is scheduled, so a later return to this screen does not focus.
-     * `medium` optionally selects the All / Music chip and persists it. A saved query and its
-     * rows stay on screen.
+     * `medium` optionally selects the All / Music chip and persists it.
+     * `query`, when present (including an empty string), replaces any saved query and its rows.
+     * Omitting `query` leaves a saved query and its rows on screen.
      */
-    SearchRoot: { autoFocus?: boolean; medium?: 'all' | 'music' } | undefined;
+    SearchRoot: { autoFocus?: boolean; medium?: 'all' | 'music'; query?: string } | undefined;
   };
 
 export type LibraryStackParamList = AddByRssDetailStackParamList & {
@@ -669,6 +673,7 @@ export type MoreStackParamList = {
   MoreAdvanced: undefined;
   MoreCustomApi: undefined;
   MoreCustomApiClear: { baseUrl: string | null; webOrigin: string | null };
+  MoreDebugTrace: undefined;
   MoreErrorLog: undefined;
   MoreErrorLogDetail: { entryId: number };
   MoreRemovedContent: undefined;
@@ -1941,6 +1946,11 @@ function MoreStackNavigator({
         component={MoreErrorLogScreen}
         name={MORE_STACK_ROUTES.MoreErrorLog}
         options={{ title: t('error_log.title') }}
+      />
+      <MoreStack.Screen
+        component={MoreDebugTraceScreen}
+        name={MORE_STACK_ROUTES.MoreDebugTrace}
+        options={{ title: t('debug_trace.title') }}
       />
       <MoreStack.Screen
         component={MoreRemovedContentScreen}

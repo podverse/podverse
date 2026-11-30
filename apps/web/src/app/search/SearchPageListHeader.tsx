@@ -85,13 +85,6 @@ export function SearchPageListHeader() {
 
   return (
     <div className={styles.searchHeader}>
-      <SearchInput
-        aria-label={tFeatures('search.search_by_title')}
-        clearButtonAriaLabel={tMisc('clear_search')}
-        id="search-input"
-        onSearch={handleSearch}
-        placeholder={tFeatures('search.search_by_title')}
-      />
       {musicEnabled ? (
         <ButtonTabs
           buttonTabs={mediumTabs}
@@ -99,6 +92,14 @@ export function SearchPageListHeader() {
           selectedKey={searchParams.medium}
         />
       ) : null}
+      <SearchInput
+        aria-label={tFeatures('search.search_by_title')}
+        clearButtonAriaLabel={tMisc('clear_search')}
+        id="search-input"
+        initialValue={searchParams.q}
+        onSearch={handleSearch}
+        placeholder={tFeatures('search.search_by_title')}
+      />
     </div>
   );
 }

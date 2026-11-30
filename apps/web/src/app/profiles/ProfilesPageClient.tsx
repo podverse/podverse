@@ -3,6 +3,7 @@
 import type { DTOAccount } from '@podverse/helpers';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { ProfilesPageChipRow } from './ProfilesPageChipRow';
@@ -36,7 +37,9 @@ export function ProfilesPageClient(props: ProfilesPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <ProfilesPageChipRow chipsConfig={chipsConfig} />
-            <ProfilesPageList />
+            <BrowseDirectorySearch active={listScope === 'browse'} chip="users">
+              <ProfilesPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

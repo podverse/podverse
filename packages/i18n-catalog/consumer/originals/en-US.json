@@ -139,7 +139,10 @@
       "browse_by_most_recent": "Browse by Most Recent",
       "category_all": "All Categories",
       "users": "Users",
-      "no_users_found": "No Users Found"
+      "no_users_found": "No Users Found",
+      "search_coming_soon": "Coming Soon",
+      "search_global": "Search Global",
+      "search_placeholder": "Search"
     },
     "recommendations": {
       "title": "Recommendations",
@@ -885,6 +888,8 @@
     "open_source": "Open Source",
     "navbar_menu_open": "Open Menu",
     "navbar_menu_close": "Close Menu",
+    "sidebar_hide": "Hide Sidebar",
+    "sidebar_show": "Show Sidebar",
     "close_modal": "Close Modal",
     "image_preview_dialog": "Image Preview",
     "sharable_status": {

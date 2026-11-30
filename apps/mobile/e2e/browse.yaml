@@ -220,8 +220,10 @@ name: Browse Tab And Tab Bar Pref
     direction: RIGHT
 - tapOn:
     id: browse-media-type-podcasts
-- assertNotVisible:
-    id: browse-filter-input
+- assertVisible:
+    id: browse-search-input
+- assertVisible:
+    id: browse-search-global
 - assertNotVisible:
     id: browse-feed-summary
 # Wait for the directory list so the Podcasts screenshot includes host → title → date rows.
@@ -237,13 +239,25 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     text: "E2E HLS VOD Channel"
 - takeScreenshot: browse-screen-podcasts
-
+- tapOn:
+    id: browse-search-input
+- inputText: "soon"
+- extendedWaitUntil:
+    visible:
+      id: browse-search-pending
+    timeout: ${TIMEOUT_SLOW}
 - tapOn:
     id: browse-media-type-episodes
 - extendedWaitUntil:
     visible:
       id: browse-feed-list
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: browse-search-input
+- assertNotVisible:
+    id: browse-search-global
+- assertNotVisible:
+    id: browse-search-pending
 - assertVisible:
     id: "home-feed-row-subtitle-.*"
 - assertVisible:

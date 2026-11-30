@@ -4,6 +4,7 @@ import type { DTOChannel } from '@podverse/helpers';
 import type { QueryParamsGetMany } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
@@ -40,7 +41,9 @@ export function PodcastsPageClient(props: PodcastsPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <PodcastsPageChipRow chipsConfig={chipsConfig} />
-            <PodcastsPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="podcasts">
+              <PodcastsPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

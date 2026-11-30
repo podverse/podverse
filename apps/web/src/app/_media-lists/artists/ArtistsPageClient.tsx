@@ -4,6 +4,7 @@ import type { DTOChannel } from '@podverse/helpers';
 import type { QueryParamsGetManyMusic } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
@@ -37,7 +38,9 @@ export function ArtistsPageClient(props: ArtistsPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <ArtistsPageChipRow chipsConfig={chipsConfig} />
-            <ArtistsPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="artists">
+              <ArtistsPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

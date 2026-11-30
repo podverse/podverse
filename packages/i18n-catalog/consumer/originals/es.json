@@ -139,7 +139,10 @@
       "category_all": "Todas las categorías",
       "users": "Usuarios",
       "no_users_found": "No se encontraron usuarios",
-      "browse_by_most_recent": "Explorar por más recientes"
+      "browse_by_most_recent": "Explorar por más recientes",
+      "search_coming_soon": "Próximamente",
+      "search_global": "Búsqueda global",
+      "search_placeholder": "Buscar"
     },
     "recommendations": {
       "title": "Recomendaciones",
@@ -885,6 +888,8 @@
     "open_source": "Código abierto",
     "navbar_menu_open": "Abrir menú",
     "navbar_menu_close": "Cerrar menú",
+    "sidebar_hide": "Ocultar la barra lateral",
+    "sidebar_show": "Mostrar la barra lateral",
     "close_modal": "Cerrar modal",
     "image_preview_dialog": "Vista previa de imagen",
     "sharable_status": {

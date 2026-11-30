@@ -254,6 +254,15 @@ const WORKER_COMMAND_DEFS: readonly WorkerCommandDef[] = [
     example_cli: 'npm run image_shrink_source_prune -w apps/workers',
   },
   {
+    name: 'imageShrinkPruneStaleResized',
+    label: 'Image shrink prune stale resized rows',
+    description:
+      'Delete resized channel and item image rows whose shrink key does not match a source URL still stored on that channel or item. Does not delete CDN objects.',
+    category: 'image',
+    risk: 'normal',
+    example_cli: 'npm run image_shrink_prune_stale_resized -w apps/workers',
+  },
+  {
     name: 'mqRSSAdd',
     label: 'MQ: add single feed (RSS add)',
     description: 'Queue one feed for parsing via ActiveMQ; requires queue and Podcast Index id.',

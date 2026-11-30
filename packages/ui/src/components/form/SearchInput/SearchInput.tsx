@@ -16,6 +16,8 @@ export type SearchInputProps = {
   className?: string;
   style?: CSSProperties;
   id?: string;
+  /** Shown on mount. A seeded value does not call `onSearch` until the field changes. */
+  initialValue?: string;
   name?: string;
   autoFocus?: boolean;
   tabIndex?: number;
@@ -33,15 +35,16 @@ export function SearchInput({
   className,
   style,
   id,
+  initialValue,
   name,
   autoFocus,
   tabIndex,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
 }: SearchInputProps) {
-  const [inputValue, setInputValue] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState<string | null>(initialValue ?? null);
   const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSearchedRef = useRef<string | null>(null);
+  const lastSearchedRef = useRef<string | null>(initialValue ?? null);
   const onSearchRef = useRef(onSearch);
   onSearchRef.current = onSearch;
 

@@ -1,6 +1,7 @@
 import { getTableName, is } from 'drizzle-orm';
 import { SQLiteTable } from 'drizzle-orm/sqlite-core';
 
+import { DEBUG_TRACE_EXPIRES_AT_KEY } from '../debug/debugTrace';
 import { SIGNED_OUT_CREDENTIAL_OWNER } from '../lib/addByRss/credentials';
 import * as schema from './db/schema';
 
@@ -12,6 +13,7 @@ const ASYNC_STORAGE_EXACT_KEYS = [
   'autoDownload.registrationHash',
   'pv_mobile_last_playback',
   'pv_mobile_playback_journal_cursor',
+  DEBUG_TRACE_EXPIRES_AT_KEY,
 ] as const;
 
 const ASYNC_STORAGE_KEY_PREFIXES = [
