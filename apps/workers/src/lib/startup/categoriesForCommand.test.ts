@@ -158,6 +158,12 @@ describe('getCategoriesForCommand', () => {
     );
   });
 
+  it('maps alphaSimUsersSeed to Base and ORM', () => {
+    expect(sortCategories(getCategoriesForCommand('alphaSimUsersSeed'))).toEqual(
+      sortCategories(new Set([CATEGORY_BASE, CATEGORY_ORM]))
+    );
+  });
+
   it('maps statsRecommendationsRefresh to Base and ORM', () => {
     expect(sortCategories(getCategoriesForCommand('statsRecommendationsRefresh'))).toEqual(
       sortCategories(new Set([CATEGORY_BASE, CATEGORY_ORM]))

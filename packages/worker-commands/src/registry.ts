@@ -486,6 +486,15 @@ const WORKER_COMMAND_DEFS: readonly WorkerCommandDef[] = [
     risk: 'normal',
     example_cli: 'npm run stats_event_partitions_maintain -w apps/workers',
   },
+  {
+    name: 'alphaSimUsersSeed',
+    label: 'Alpha: seed simulated listeners',
+    description:
+      'Create or refresh the Alpha simulated listener accounts from tools/alpha-sim-users/profiles.json. Verified example.com addresses, Taste Profile Yes, notifications off, and Premium for 365 days from the run. Requires ALPHA_SIM_PASSWORD plus the API terms and taste agreement versions. --dry-run writes nothing.',
+    category: 'orm',
+    risk: 'normal',
+    example_cli: 'npm run alpha_sim_users_seed -w apps/workers -- --dry-run',
+  },
 ] as const satisfies Readonly<readonly WorkerCommandDef[]>;
 
 const names = WORKER_COMMAND_DEFS.map((c) => c.name);

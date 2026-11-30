@@ -39,6 +39,7 @@ const BASE_ORM_COMMANDS = [
   'v4WriteLegacyPodcastMap',
   'v4ReplayLegacyRows',
   'v4SeedAccountIdentity',
+  'alphaSimUsersSeed',
   'billingProcessorProductAdd',
   'notificationsPlatformPurge',
   'accountContentLogPurge',

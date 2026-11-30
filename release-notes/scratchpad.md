@@ -195,6 +195,28 @@
 - Operator steps: apply the app database migration before the parser that sends these alerts is
   deployed
 
+## Alpha simulated listeners
+
+- Surfaces: workers, ops
+- Change: `alphaSimUsersSeed` creates or refreshes twenty verified `example.com` accounts
+  from `tools/alpha-sim-users/profiles.json`. Each one gets Taste Profile Yes, notifications
+  off, and Premium through 365 days from the run. A later run refreshes the shared password
+  and writes a new Premium end only when the current end is inside 60 days. It does not
+  remove follows or taste. `tools/alpha-sim-users/run-day.mjs` is the daily runner a Grok
+  bot executes. It signs in with a mobile token, follows the profile's shows, keeps one
+  private playlist, queues the listened items, and posts a short counted listen with
+  `User-Agent: PodverseAlphaSim/1.0 (bot)`. It does not download episode files, buy
+  anything, or send value. At most one directory add per ISO week, and only when a profile
+  names a feed. The workers image copies the profiles file so the seed job can read it.
+- Who notices: Alpha operators, and Alpha popularity charts, which count these Premium
+  listens. No listener-facing product change. Recommendations for the shared shows can
+  appear after the 02:15 UTC recommendations job, once three of these accounts have the
+  same show in Taste Profile.
+- Operator steps: after the Alpha workers image includes this command, create the password
+  secret, set the API terms and taste agreement versions on a one-off Job, and run
+  `alphaSimUsersSeed`. Then put the runner on the Grok bot with the same password. Steps
+  are in `docs/operations/alpha-sim-users.md`.
+
 ## Open website tab follows the episode another device left
 
 - Surfaces: web, mobile
