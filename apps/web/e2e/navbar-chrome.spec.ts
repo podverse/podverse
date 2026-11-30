@@ -314,28 +314,36 @@ test.describe('Main layout navbar chrome', () => {
     const browse = page.locator('#sidebar').getByRole('link', { name: 'Browse', exact: true });
     const brand = chrome.getByRole('link', { name: 'PodverseE2E' });
 
-    await test.step('Hide Sidebar removes the side nav and shows the wordmark in the top bar.', async () => {
+    const sidebarBrand = page.locator('#sidebar').getByRole('link', { name: 'PodverseE2E' });
+
+    await test.step('Hide Sidebar removes the side nav, including its wordmark, and leaves the top bar without one.', async () => {
       await page.goto('/');
       await expect(browse).toBeVisible();
+      await expect(sidebarBrand).toBeVisible();
       await expect(brand).toBeHidden();
       await actionAndCapture(
         page,
         testInfo,
-        'Hide Sidebar removes the side nav and shows the wordmark in the top bar.',
+        'Hide Sidebar removes the side nav and leaves the top bar without the wordmark.',
         async () => {
           await page.getByRole('button', { name: 'Hide Sidebar' }).click();
           await expect(browse).toBeHidden();
-          await expect(brand).toBeVisible();
-          await expect(page.getByRole('button', { name: 'Show Sidebar' })).toHaveAttribute(
-            'aria-expanded',
-            'false'
-          );
+          await expect(sidebarBrand).toBeHidden();
+          await expect(brand).toBeHidden();
+          const showSidebar = page.getByRole('button', { name: 'Show Sidebar' });
+          await expect(showSidebar).toHaveAttribute('aria-expanded', 'false');
+          const box = await showSidebar.boundingBox();
+          if (box === null) {
+            throw new Error('Show Sidebar has no box');
+          }
+          expect(box.x).toBeLessThan(1);
+          expect(box.height).toBeGreaterThan(box.width);
         },
         page.getByRole('button', { name: 'Show Sidebar' })
       );
     });
 
-    await test.step('Show Sidebar brings the side nav back and hides the top bar wordmark.', async () => {
+    await test.step('Show Sidebar brings the side nav and its wordmark back.', async () => {
       await actionAndCapture(
         page,
         testInfo,
@@ -343,6 +351,7 @@ test.describe('Main layout navbar chrome', () => {
         async () => {
           await page.getByRole('button', { name: 'Show Sidebar' }).click();
           await expect(browse).toBeVisible();
+          await expect(sidebarBrand).toBeVisible();
           await expect(brand).toBeHidden();
         },
         browse
@@ -352,17 +361,25 @@ test.describe('Main layout navbar chrome', () => {
     await test.step('A reload keeps the side nav hidden.', async () => {
       await page.getByRole('button', { name: 'Hide Sidebar' }).click();
       await expect(browse).toBeHidden();
+      const showSidebar = page.getByRole('button', { name: 'Show Sidebar' });
       await actionAndCapture(
         page,
         testInfo,
-        'After reload the side nav stays hidden and the top bar still shows the wordmark.',
+        'After reload the side nav stays hidden and the top bar stays without the wordmark.',
         async () => {
           await page.reload();
           await expect(browse).toBeHidden();
-          await expect(brand).toBeVisible();
-          await expect(page.getByRole('button', { name: 'Show Sidebar' })).toBeVisible();
+          await expect(sidebarBrand).toBeHidden();
+          await expect(brand).toBeHidden();
+          await expect(showSidebar).toBeVisible();
+          const box = await showSidebar.boundingBox();
+          if (box === null) {
+            throw new Error('Show Sidebar has no box');
+          }
+          expect(box.x).toBeLessThan(1);
+          expect(box.height).toBeGreaterThan(box.width);
         },
-        brand
+        showSidebar
       );
     });
   });

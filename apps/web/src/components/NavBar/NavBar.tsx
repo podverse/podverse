@@ -20,7 +20,7 @@ export const NavBar = () => {
   const pathname = usePathname();
   const appBarTitle = useAppBarTitle();
   const { loggedInAccount } = useAccount();
-  const { mobileSidebarOpen, setMobileSidebarOpen, sidebarCollapsed } = useLocalSettings();
+  const { mobileSidebarOpen, setMobileSidebarOpen } = useLocalSettings();
   const { setModalAuthLogin } = useModals();
   const tMisc = useTranslations('misc');
   const tFeatures = useTranslations('features');
@@ -92,7 +92,7 @@ export const NavBar = () => {
         children: <NavBarBrand />,
         href: loggedInAccount ? ROUTES.HOME : ROUTES.BROWSE,
         LinkComponent: NextLink,
-        visibility: sidebarCollapsed ? 'always' : 'mobileOnly',
+        visibility: 'mobileOnly',
       }}
       mobileToggle={{
         closeLabel: tMisc('navbar_menu_close'),

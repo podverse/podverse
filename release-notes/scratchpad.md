@@ -248,4 +248,13 @@
   Row lists, and reading or form pages, stay at the 64rem content column. In row mode the search
   field above the rows stays in that column. In grid mode that field widens with the grid.
 - Who notices: anyone on a wide window, especially Browse, Subscribed, and channel or item pages
+
+## Sidebar toggle is a left-edge tab
+
+- Surfaces: web
+- Change: On a wide screen the show/hide side nav control is a tall tab with horizontal lines,
+  in the side nav's surface color. Open, it sits on the panel's right edge. Hidden, it sits flush
+  with the left edge of the screen. The wordmark stays in the side nav and no longer appears in
+  the top bar when that panel is hidden. Narrow screens still show the wordmark in the top bar.
+- Who notices: anyone using the website on a wide window
 - Operator steps: none
