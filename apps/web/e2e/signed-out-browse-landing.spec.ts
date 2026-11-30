@@ -10,7 +10,7 @@ const chipButton = (page: Page, name: string) =>
   chipRow(page).getByRole('button', { name, exact: true });
 
 test.describe('Signed-out landing', () => {
-  test('A signed-out visit opens Browse on Podcasts, Recent, and grid, and Subscribed stays available', async ({
+  test('A signed-out visit opens Browse on Podcasts, Recent, and grid, and Premium opens Membership', async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -36,20 +36,21 @@ test.describe('Signed-out landing', () => {
       );
     });
 
-    await test.step('Subscribed stays in the sidebar and opens the Subscribed page', async () => {
-      const subscribed = page
-        .locator('#sidebar a[href="/subscribed"]')
-        .filter({ hasText: 'Subscribed' });
-      await expect(subscribed).toBeVisible();
-      await subscribed.click();
-      await expect(page).toHaveURL(/\/subscribed$/);
-      await expect(page.getByRole('heading', { name: 'Subscribed', exact: true })).toBeVisible();
+    await test.step('Premium in the sidebar opens Membership and the feature comparison', async () => {
+      const premium = page.locator('#sidebar').getByRole('link', { name: 'Premium', exact: true });
+      await expect(premium).toBeVisible();
+      await premium.click();
+      await expect(page).toHaveURL(/\/membership$/);
+      await expect(page.getByRole('heading', { name: 'Membership', exact: true })).toBeVisible();
+      const freeColumn = page.getByRole('columnheader', { name: 'Free' });
+      await expect(freeColumn).toBeVisible();
+      await expect(page.getByRole('columnheader', { name: 'Premium' })).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'Subscribed in the sidebar opens the Subscribed page while signed out.',
-        page.getByRole('heading', { name: 'Subscribed', exact: true })
+        'Premium in the sidebar opens Membership and the Free versus Premium comparison.',
+        freeColumn
       );
     });
   });

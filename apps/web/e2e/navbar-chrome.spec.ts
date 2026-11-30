@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { loginSeedUser } from './helpers/addByRSSCredentials';
 import { E2E_PODCAST_CHANNEL_ID_TEXT, E2E_PODCAST_CHANNEL_TITLE } from './helpers/seedConstants';
 import { actionAndCapture } from './helpers/stepScreenshots';
 
@@ -24,28 +25,68 @@ test.describe('Main layout navbar chrome', () => {
     );
   });
 
-  test('the sidebar shows Subscribed, Browse, and an expanded Library', async ({
+  test('a signed-out sidebar shows the brand, Search, Browse, and Premium', async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await actionAndCapture(
       page,
       testInfo,
-      'The wide home page shows Subscribed, Browse, and an expanded Library.',
+      'A signed-out visit shows the brand, Search, Browse, and Premium, and no library.',
       async () => {
         await page.goto('/');
         await expect(page).toHaveURL(/\/browse$/);
-        const sections = page.locator('#sidebar details');
+        const sidebar = page.locator('#sidebar');
+        await expect(sidebar.getByRole('link', { name: 'PodverseE2E' })).toHaveAttribute(
+          'href',
+          '/browse'
+        );
+        await expect(sidebar.getByRole('link', { name: 'Search' })).toBeVisible();
+        await expect(sidebar.getByRole('link', { name: 'Browse', exact: true })).toBeVisible();
+        await expect(sidebar.getByRole('link', { name: 'Premium', exact: true })).toHaveAttribute(
+          'href',
+          '/membership'
+        );
+        await expect(sidebar.locator('details')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/subscribed"]')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/recommendations"]')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/queues"]')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/playlists"]')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/add-by-rss"]')).toHaveCount(0);
+      },
+      page.locator('#sidebar')
+    );
+  });
+
+  test('a signed-in sidebar shows Subscribed, Browse, and an expanded Library', async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await loginSeedUser(page);
+    await actionAndCapture(
+      page,
+      testInfo,
+      'A signed-in visit shows Subscribed, Browse, and an expanded Library.',
+      async () => {
+        await page.goto('/');
+        await expect(page).toHaveURL(/\/$/);
+        const sidebar = page.locator('#sidebar');
+        const sections = sidebar.locator('details');
         await expect(sections).toHaveCount(1);
         await expect(sections).toHaveJSProperty('open', true);
         await expect(
-          page.locator('#sidebar a[href="/subscribed"]').filter({ hasText: 'Subscribed' })
+          sidebar.locator('a[href="/subscribed"]').filter({ hasText: 'Subscribed' })
         ).toBeVisible();
-        await expect(page.locator('#sidebar a[href="/browse"]')).toBeVisible();
-        await expect(page.locator('#sidebar a[href="/add-by-rss"]')).toBeVisible();
-        await expect(page.locator('#sidebar a[href="/playlists"]')).toBeVisible();
-        await expect(page.locator('#sidebar a[href="/podcasts"]')).toHaveCount(0);
-        await expect(page.locator('#sidebar a[href="/profiles"]')).toHaveCount(0);
+        await expect(sidebar.getByRole('link', { name: 'Browse', exact: true })).toBeVisible();
+        await expect(sidebar.locator('a[href="/recommendations"]')).toBeVisible();
+        await expect(sidebar.locator('a[href="/queues"]')).toBeVisible();
+        await expect(sidebar.locator('a[href="/history"]')).toBeVisible();
+        await expect(sidebar.locator('a[href="/playlists"]')).toBeVisible();
+        await expect(sidebar.locator('a[href="/my-profile?tab=clips"]')).toBeVisible();
+        await expect(sidebar.locator('a[href="/add-by-rss"]')).toBeVisible();
+        await expect(sidebar.getByRole('link', { name: 'Premium', exact: true })).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/podcasts"]')).toHaveCount(0);
+        await expect(sidebar.locator('a[href="/profiles"]')).toHaveCount(0);
       },
       page.locator('#sidebar')
     );
@@ -55,10 +96,9 @@ test.describe('Main layout navbar chrome', () => {
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    const subscribed = page
-      .locator('#sidebar a[href="/subscribed"]')
-      .filter({ hasText: 'Subscribed' });
-    const browse = page.locator('#sidebar a[href="/browse"]');
+    const sidebar = page.locator('#sidebar');
+    const browse = sidebar.getByRole('link', { name: 'Browse', exact: true });
+    const premium = sidebar.getByRole('link', { name: 'Premium', exact: true });
 
     await test.step('A signed-out visit to the site lands on Browse and marks Browse as the current page.', async () => {
       await actionAndCapture(
@@ -69,24 +109,24 @@ test.describe('Main layout navbar chrome', () => {
           await page.goto('/');
           await expect(page).toHaveURL(/\/browse$/);
           await expect(browse).toHaveAttribute('aria-current', 'page');
-          await expect(subscribed).not.toHaveAttribute('aria-current', 'page');
+          await expect(premium).not.toHaveAttribute('aria-current', 'page');
         },
         browse
       );
     });
 
-    await test.step('Subscribed marks Subscribed as the current page.', async () => {
+    await test.step('Membership marks Premium as the current page.', async () => {
       await actionAndCapture(
         page,
         testInfo,
-        'Subscribed marks Subscribed in the sidebar as the current page.',
+        'Membership marks Premium in the sidebar as the current page.',
         async () => {
-          await page.goto('/subscribed');
-          await expect(page).toHaveURL(/\/subscribed$/);
-          await expect(subscribed).toHaveAttribute('aria-current', 'page');
+          await page.goto('/membership');
+          await expect(page).toHaveURL(/\/membership$/);
+          await expect(premium).toHaveAttribute('aria-current', 'page');
           await expect(browse).not.toHaveAttribute('aria-current', 'page');
         },
-        subscribed
+        premium
       );
     });
 
@@ -99,7 +139,7 @@ test.describe('Main layout navbar chrome', () => {
           await page.goto('/browse');
           await expect(page).toHaveURL(/\/browse$/);
           await expect(browse).toHaveAttribute('aria-current', 'page');
-          await expect(subscribed).not.toHaveAttribute('aria-current', 'page');
+          await expect(premium).not.toHaveAttribute('aria-current', 'page');
         },
         browse
       );
@@ -209,7 +249,7 @@ test.describe('Main layout navbar chrome', () => {
         testInfo,
         'After clicking Browse in the sidebar, the top bar title reads Browse.',
         async () => {
-          await page.locator('#sidebar a[href="/browse"]').click();
+          await page.locator('#sidebar').getByRole('link', { name: 'Browse', exact: true }).click();
           await expect(page).toHaveURL(/\/browse$/);
           await expect(browseTitle).toBeVisible();
         },
@@ -271,14 +311,12 @@ test.describe('Main layout navbar chrome', () => {
   }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     const chrome = page.locator('[data-appearance="web"]');
-    const subscribed = page
-      .locator('#sidebar a[href="/subscribed"]')
-      .filter({ hasText: 'Subscribed' });
+    const browse = page.locator('#sidebar').getByRole('link', { name: 'Browse', exact: true });
     const brand = chrome.getByRole('link', { name: 'PodverseE2E' });
 
     await test.step('Hide Sidebar removes the side nav and shows the wordmark in the top bar.', async () => {
       await page.goto('/');
-      await expect(subscribed).toBeVisible();
+      await expect(browse).toBeVisible();
       await expect(brand).toBeHidden();
       await actionAndCapture(
         page,
@@ -286,7 +324,7 @@ test.describe('Main layout navbar chrome', () => {
         'Hide Sidebar removes the side nav and shows the wordmark in the top bar.',
         async () => {
           await page.getByRole('button', { name: 'Hide Sidebar' }).click();
-          await expect(subscribed).toBeHidden();
+          await expect(browse).toBeHidden();
           await expect(brand).toBeVisible();
           await expect(page.getByRole('button', { name: 'Show Sidebar' })).toHaveAttribute(
             'aria-expanded',
@@ -304,23 +342,23 @@ test.describe('Main layout navbar chrome', () => {
         'Show Sidebar brings the side nav back.',
         async () => {
           await page.getByRole('button', { name: 'Show Sidebar' }).click();
-          await expect(subscribed).toBeVisible();
+          await expect(browse).toBeVisible();
           await expect(brand).toBeHidden();
         },
-        subscribed
+        browse
       );
     });
 
     await test.step('A reload keeps the side nav hidden.', async () => {
       await page.getByRole('button', { name: 'Hide Sidebar' }).click();
-      await expect(subscribed).toBeHidden();
+      await expect(browse).toBeHidden();
       await actionAndCapture(
         page,
         testInfo,
         'After reload the side nav stays hidden and the top bar still shows the wordmark.',
         async () => {
           await page.reload();
-          await expect(subscribed).toBeHidden();
+          await expect(browse).toBeHidden();
           await expect(brand).toBeVisible();
           await expect(page.getByRole('button', { name: 'Show Sidebar' })).toBeVisible();
         },

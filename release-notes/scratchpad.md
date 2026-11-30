@@ -136,6 +136,16 @@
   history stops failing and the other plays in the batch land.
 - Operator steps: none
 
+## Signed-out website sidebar shows Browse and Premium
+
+- Surfaces: web
+- Change: A signed-out visitor's sidebar is the brand, Search, Browse, and Premium. Premium
+  opens Membership, which already shows the Free versus Premium comparison. Subscribed,
+  Recommendations, and My Library stay in the sidebar after sign-in. Those pages remain
+  reachable by URL and keep their signed-out login or empty messages.
+- Who notices: someone browsing the website before they log in
+- Operator steps: none
+
 ## Live items past their end stay off lists
 
 - Surfaces: api, web, mobile
