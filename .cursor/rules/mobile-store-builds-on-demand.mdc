@@ -30,8 +30,15 @@ build or store submit for `apps/mobile`.
   command, answer the prompt on screen and do not give that command again. If that queued
   command is a submit for a platform whose build failed, tell them to press Ctrl+C. Submit
   takes the newest finished build for that platform, which may be an older binary.
-- A store `build` refuses any uncommitted path. Commit or stash first, including edits to this
-  rule made while a build was running. `submit` does not check the working tree.
+- A store `build` refuses any uncommitted path. Commit or stash product files, including edits
+  to this rule made while a build was running. `submit` does not check the working tree.
+  A dirty `llm-guidance` line is not cleared by a root stash, `git restore llm-guidance`, or
+  `git submodule update` when that commit already matches the gitlink. Compare
+  `git rev-parse HEAD:llm-guidance` with `git -C llm-guidance rev-parse HEAD`. When they
+  match, `git -C llm-guidance stash push -u -m 'llm-guidance before deploy'` keeps the edits
+  and clears the parent. `git -C llm-guidance restore .` discards tracked edits inside the
+  submodule. Other cases are **Dirty llm-guidance** in the `abcdeploysteps` skill. Give the
+  command in its own step, finished before the build command.
 - If a GitHub Actions path is added later, use **`workflow_dispatch` only**, behind an approval
   Environment that holds `EXPO_TOKEN`. No `push:` / `pull_request:` triggers for `eas build` or
   `eas submit`.
