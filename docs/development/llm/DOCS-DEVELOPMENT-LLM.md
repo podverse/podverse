@@ -81,6 +81,8 @@ The GitHub issue number goes in the commit message (`#379`). The slug leaves it 
 | `release/` | A release branch                             |
 | `llm/`     | LLM guidance only                            |
 
+A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` before the push.
+
 `llm/<slug>` is for a change that stays inside these paths:
 
 - `.cursor/**`, `.cursorrules`, `.cursorignore`
