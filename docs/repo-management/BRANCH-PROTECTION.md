@@ -39,8 +39,9 @@ Bypass: configured teams/integrations in the ruleset (e.g. for automation that m
 `scripts/git-hooks/pre-push` blocks a direct push to `main`, `staging`, or `develop`.
 
 The same hook accepts a branch whose name starts with `feature/`, `fix/`, `chore/`, `docs/`,
-`hotfix/`, `release/`, or `llm/`. Any other name stops the push. In a terminal the hook offers
-an override. A non-interactive push has no override and stops.
+`hotfix/`, `release/`, or `llm/`. A defect uses `fix/`. `bug/` is not a type. Rename
+`bug/<slug>` to `fix/<slug>` before the push. Any other name stops the push. In a terminal the
+hook offers an override. A non-interactive push has no override and stops.
 
 The commit message template (`.gitmessage`) suggests optional GitHub issue references (`#123`).
 The hook implementations live in `scripts/git-hooks/`.
