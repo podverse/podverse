@@ -46,8 +46,10 @@ fi
 
 if [ -f "$API_APP_ENV" ]; then
 	persist_if_home_empty "AUTH_JWT_SECRET_API" "$(local_secrets_get_var "$API_APP_ENV" "AUTH_JWT_SECRET")"
+	persist_if_home_empty "AUTH_SECOND_FACTOR_KEY" "$(local_secrets_get_var "$API_APP_ENV" "AUTH_SECOND_FACTOR_KEY")"
 fi
 
 if [ -f "$MANAGEMENT_API_APP_ENV" ]; then
 	persist_if_home_empty "AUTH_JWT_SECRET_MANAGEMENT" "$(local_secrets_get_var "$MANAGEMENT_API_APP_ENV" "AUTH_JWT_SECRET")"
+	persist_if_home_empty "MANAGEMENT_AUTH_SECOND_FACTOR_KEY" "$(local_secrets_get_var "$MANAGEMENT_API_APP_ENV" "MANAGEMENT_AUTH_SECOND_FACTOR_KEY")"
 fi
