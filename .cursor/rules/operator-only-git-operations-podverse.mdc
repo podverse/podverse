@@ -19,6 +19,11 @@ issue number. Comment and close stay with the operator, after the change is on `
 It does not authorize a push to any other branch, or deleting branches or worktrees. See
 [.cursor/skills/abcbranchesmerge/SKILL.md](/.cursor/skills/abcbranchesmerge/SKILL.md).
 
+**abcwtpr podverse** is the explicit request to implement the plan this chat just wrote in a new
+sibling worktree, commit on that branch, push that branch with no force, and open a pull request
+into `develop`. It does not authorize a merge, or a push to any other branch. See
+[.cursor/skills/abcwtpr/SKILL.md](/.cursor/skills/abcwtpr/SKILL.md).
+
 **abcdeployrun podverse alpha** is the explicit request to push `develop` when that push is a
 fast-forward, run `./scripts/publish/sync-develop-to-staging.sh` (that script pushes `staging`
 and waits for Publish (staging)), and in `k.podcastdj.com` commit and push `main` with the alpha
