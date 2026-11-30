@@ -17,7 +17,7 @@ import { getPlaylistsPageFilterParams } from './PlaylistsPageDropdownConfig';
 import { playlistQueryTag } from './resolvePlaylistsPageFilters';
 
 interface PlaylistsPageContextType {
-  listScope: 'page' | 'browse';
+  listScope: 'page' | 'browse' | 'subscribed';
   filterParams: QueryParamsPlaylists;
   setFilterParams: (params: QueryParamsPlaylists) => void;
   musicFilterVisible: boolean;
@@ -36,7 +36,7 @@ const PlaylistsPageContext = createContext<PlaylistsPageContextType | undefined>
 interface PlaylistsPageContextProviderProps {
   children: ReactNode;
   initialQueryParams: QueryParamsPlaylists;
-  listScope: 'page' | 'browse';
+  listScope: 'page' | 'browse' | 'subscribed';
   musicFilterVisible: boolean;
   rememberedMedium?: QueryParamsQueueMedium;
   ssrPlaylists: DTOPlaylist[];
@@ -63,14 +63,22 @@ export const PlaylistsPageContextProvider = ({
     setTotalPages,
     shouldSkipFetch,
   } = useListPageCache<QueryParamsPlaylists, DTOPlaylist[]>({
-    routeKey: listScope === 'browse' ? 'browse-playlists' : 'playlists',
+    routeKey:
+      listScope === 'browse'
+        ? 'browse-playlists'
+        : listScope === 'subscribed'
+          ? 'subscribed-playlists'
+          : 'playlists',
     initialParams: initialQueryParams,
     ssrData: ssrPlaylists ?? [],
     ssrTotalPages,
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [showLoginMessage, setShowLoginMessage] = useState<boolean>(false);
+  const { loggedInAccount } = useAccount();
+  const [showLoginMessage, setShowLoginMessage] = useState<boolean>(
+    () => listScope === 'subscribed' && (loggedInAccount === null || loggedInAccount === undefined)
+  );
   const [musicFilterVisible, setMusicFilterVisible] = useState(
     () => musicEnabled || initialMusicFilterVisible
   );
@@ -78,7 +86,6 @@ export const PlaylistsPageContextProvider = ({
     () => rememberedMedium !== undefined
   );
   const playlistRequestIdRef = useRef(0);
-  const { loggedInAccount } = useAccount();
 
   const setFilterParams = useCallback(
     (params: QueryParamsPlaylists) => {
@@ -98,7 +105,14 @@ export const PlaylistsPageContextProvider = ({
     return { ...filterParams, medium: rememberedMedium };
   }, [filterParams, keepRememberedMedium, rememberedMedium]);
 
-  useFilterDefaults(listScope === 'browse' ? 'browse-playlists' : 'playlists', cookieFilterParams);
+  useFilterDefaults(
+    listScope === 'browse'
+      ? 'browse-playlists'
+      : listScope === 'subscribed'
+        ? 'subscribed-playlists'
+        : 'playlists',
+    cookieFilterParams
+  );
 
   useSkipInitialEffect(() => {
     // Skip fetch if we just restored from cache - data is already correct

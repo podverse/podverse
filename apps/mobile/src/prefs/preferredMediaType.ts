@@ -20,6 +20,9 @@ const HOME_MEDIA_TYPES = [
   'albums',
   'tracks',
   'livestreams',
+  'playlists',
+  'users',
+  'people',
 ] as const satisfies readonly HomeMediaType[];
 
 /** Chip Home opens on when nothing is stored. */

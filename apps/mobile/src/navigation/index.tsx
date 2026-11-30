@@ -196,8 +196,10 @@ export const HOME_STACK_ROUTES = {
   EpisodeDetail: 'EpisodeDetail',
   HomeRoot: 'HomeRoot',
   PlaylistCreate: 'PlaylistCreate',
+  PlaylistDetail: 'PlaylistDetail',
   PodcastDetail: 'PodcastDetail',
   PersonDetail: 'PersonDetail',
+  Profile: 'Profile',
   TrackDetail: 'TrackDetail',
 } as const;
 
@@ -358,8 +360,10 @@ const homeTabLinkScreens = {
   ClipDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.CLIP}/:clipId`,
   EpisodeDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.EPISODE}/:episodeId`,
   HomeRoot: MOBILE_HOME_TAB_SEGMENT,
+  PlaylistDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.PLAYLIST}/:playlistId`,
   PodcastDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.PODCAST}/:podcastId`,
   PersonDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.PERSON}/:personId`,
+  Profile: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.PROFILE}/:accountIdText`,
   TrackDetail: `${MOBILE_HOME_TAB_SEGMENT}${APP_ROUTES.TRACK}/:trackId`,
 } as const;
 
@@ -579,6 +583,8 @@ export type ChannelBrowseStackParamList = {
 export type HomeStackParamList = ChannelBrowseStackParamList &
   AddByRssDetailStackParamList & {
     HomeRoot: undefined;
+    PlaylistDetail: { playlistId: string };
+    Profile: { accountIdText: string };
   };
 
 export type SearchStackParamList = ChannelBrowseStackParamList &
@@ -1287,6 +1293,16 @@ function HomeStackNavigator() {
         component={PersonDetailScreen}
         name={HOME_STACK_ROUTES.PersonDetail}
         options={{ title: t('info.people.people') }}
+      />
+      <HomeStack.Screen
+        component={PlaylistDetailScreen}
+        name={HOME_STACK_ROUTES.PlaylistDetail}
+        options={{ title: t('features.playlist.playlist') }}
+      />
+      <HomeStack.Screen
+        component={ProfileScreen}
+        name={HOME_STACK_ROUTES.Profile}
+        options={{ title: t('features.profile') }}
       />
       <HomeStack.Screen
         component={EpisodeDetailScreen}

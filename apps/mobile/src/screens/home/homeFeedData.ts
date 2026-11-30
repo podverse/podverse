@@ -10,6 +10,7 @@ import type { QueueCompletionKey } from '../../data/queueCompletionStore';
 import type {
   MobileAuthRequestContext,
   SubscribedChannel,
+  SubscriptionSort,
   SubscriptionSource,
 } from '../../data/repositories';
 import {
@@ -567,6 +568,14 @@ const attachSubscriptionMetadata = async (
   );
 };
 
+/** Channel lists have no Oldest order. A playlist Oldest token reads as A-Z here. */
+const channelListSort = (sort: HomeSortOption): SubscriptionSort => {
+  if (sort === 'oldest') {
+    return 'alphabetical';
+  }
+  return sort;
+};
+
 const mapSubscribedChannelsBare = (subscribed: readonly SubscribedChannel[]): HomeFeedRowData[] => {
   return subscribed.map((channel) => mapSubscribedChannelToRow(channel, undefined));
 };
@@ -601,7 +610,9 @@ export const attachSubscriptionMetadataOrBare = async (
  * Home Podcasts shows these in a footer section so offline-only shows stay reachable.
  */
 export const fetchUnsubscribedDownloadHomeRows = async (): Promise<HomeFeedRowData[]> => {
-  const subscribed = await subscriptionsRepository.list({ sort: DEFAULT_HOME_SORT });
+  const subscribed = await subscriptionsRepository.list({
+    sort: channelListSort(DEFAULT_HOME_SORT),
+  });
   const subscribedIds = new Set(subscribed.map((channel) => channel.idText));
   const channels = await downloadsRepository.listUnsubscribedDownloadChannels(subscribedIds);
 
@@ -701,7 +712,7 @@ export const fetchHomeFeed = async (
   mediaType: HomeMediaType,
   options: HomeFeedOptions = {}
 ): Promise<HomeFeedRead> => {
-  const sort = options.sort ?? DEFAULT_HOME_SORT;
+  const sort = channelListSort(options.sort ?? DEFAULT_HOME_SORT);
   const ensureCurrent = (): void => {
     if (options.isCurrent !== undefined && !options.isCurrent()) {
       throw new HomeFeedStaleReadError();

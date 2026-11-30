@@ -90,11 +90,11 @@ export function PlaylistsPageChipRow({ chipsConfig }: { chipsConfig?: MediaListC
   );
 
   const createPlaylist =
-    listScope === 'browse' ? undefined : (
+    listScope === 'page' ? (
       <Button variant="mini" onClick={() => router.push('/playlist/create')}>
         {tFeatures('playlist.create_playlist')}
       </Button>
-    );
+    ) : undefined;
 
   if (chipsConfig !== undefined) {
     return <MediaListChips {...chipsConfig} actions={createPlaylist} trailing={trailing} />;

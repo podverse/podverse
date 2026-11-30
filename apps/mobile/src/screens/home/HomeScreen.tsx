@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { AccessibilityInfo, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import type { QueryParamsQueueMedium } from '@podverse/helpers';
 import { matchesTitleFilter } from '@podverse/helpers';
 import type { DTOItem } from '@podverse/helpers/dto';
 
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
-import { ListFilterField, ListFilterHeader } from '../../components/form';
+import { ListFilterField, ListFilterHeader, MenuSelectChip } from '../../components/form';
 import { FillList, SwipeActionRow } from '../../components/primitives';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
@@ -66,11 +67,13 @@ import {
   homeClipsQueryFromPrefs,
   homeSortOptionsFor,
   isHomeFilterMediaType,
+  isHomeFollowListMediaType,
   isHomeSortableMediaType,
   isHomeViewModeMediaType,
   readHomeListPrefs,
   resolveHomeSort,
   subscribeHomeListPrefs,
+  writeHomeMedium,
   writeHomeRange,
   writeHomeSort,
   writeHomeViewMode,
@@ -83,7 +86,11 @@ import {
   writePreferredMediaType,
 } from '../../prefs/preferredMediaType';
 import { useSync } from '../../sync';
-import { listFilterFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
+import {
+  chipRowGap,
+  listFilterFieldBottomMargin,
+  screenBodyInsets,
+} from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
@@ -116,6 +123,7 @@ import {
 } from './homeFeedReadLog';
 import { HomeFeedRow } from './HomeFeedRow';
 import { readHomeFilterTerm, writeHomeFilterTerm } from './homeFilterSession';
+import { HomeFollowList } from './HomeFollowList';
 import { homeItemDownloadItem, homeItemShareResource } from './homeItemRowActions';
 import { HomeOverflowMenu } from './HomeOverflowMenu';
 import { mergeDownloadedCountsIntoHomeRows } from './homeRowMetadata';
@@ -133,6 +141,7 @@ import { useHomeRowPlayback } from './useHomeRowPlayback';
  */
 type HomeListPrefsState = {
   mediaType: HomeMediaType;
+  medium: QueryParamsQueueMedium;
   range: HomeRangeOption;
   sort: HomeSortOption;
   viewMode: HomeViewMode;
@@ -360,6 +369,7 @@ export function HomeScreen() {
       ? listPrefs
       : {
           mediaType: selectedMediaType,
+          medium: 'all',
           range: DEFAULT_HOME_RANGE,
           sort: defaultHomeSortFor(selectedMediaType),
           viewMode: listPrefs?.viewMode ?? defaultHomeViewMode(),
@@ -484,6 +494,7 @@ export function HomeScreen() {
           perfMark('home.prefs.end', 'fallback');
           setListPrefs({
             mediaType: selectedMediaType,
+            medium: 'all',
             range: DEFAULT_HOME_RANGE,
             sort: defaultHomeSortFor(selectedMediaType),
             viewMode: defaultHomeViewMode(),
@@ -525,7 +536,7 @@ export function HomeScreen() {
     setAddByRssPlaybackNoticeKey(null);
     setUnsubscribedDownloadRows([]);
     setFeedErrorKey(null);
-    setHasCompletedFeedRead(false);
+    setHasCompletedFeedRead(isHomeFollowListMediaType(mediaType));
     void writePreferredMediaType(mediaType);
   }, []);
 
@@ -583,6 +594,14 @@ export function HomeScreen() {
       setFeedExtendErrorKey(null);
     },
     [offlineModeEnabled, resolvedPrefs.range, resolvedPrefs.sort, selectedMediaType, status]
+  );
+
+  const handleMediumChange = useCallback(
+    (medium: QueryParamsQueueMedium) => {
+      setListPrefs((current) => (current === null ? current : { ...current, medium }));
+      void writeHomeMedium(selectedMediaType, medium);
+    },
+    [selectedMediaType]
   );
 
   const handleSortChange = useCallback(
@@ -643,6 +662,15 @@ export function HomeScreen() {
       perfMark('home.load.start', source);
       const requestId = feedRequestIdRef.current + 1;
       feedRequestIdRef.current = requestId;
+
+      if (isHomeFollowListMediaType(selectedMediaType)) {
+        if (isFeedRefreshingRef.current) {
+          isFeedRefreshingRef.current = false;
+          setIsFeedRefreshing(false);
+        }
+        setHasCompletedFeedRead(true);
+        return;
+      }
 
       if (homeFeedShowsRefreshControl(source)) {
         if (isFeedRefreshingRef.current) {
@@ -1468,6 +1496,11 @@ export function HomeScreen() {
       selectorSection: {
         ...insets,
       },
+      chipTrailing: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: chipRowGap(),
+      },
       listArea: {
         flex: 1,
       },
@@ -1895,8 +1928,19 @@ export function HomeScreen() {
 
   const displayedMediaType = pendingMediaType ?? selectedMediaType;
   const isSwitchPending = pendingMediaType !== null;
+  const followMediaType = isHomeFollowListMediaType(displayedMediaType) ? displayedMediaType : null;
 
-  const showsLoading = isSwitchPending || (isFeedBusy && feedRows.length === 0);
+  const mediumOptions = useMemo(
+    () => [
+      { label: t('filters.type.all'), value: 'all' as const },
+      { label: t('media.podcast.podcasts'), value: 'av' as const },
+      { label: t('media.music.music'), value: 'music' as const },
+    ],
+    [t]
+  );
+
+  const showsLoading =
+    followMediaType === null && (isSwitchPending || (isFeedBusy && feedRows.length === 0));
 
   useLayoutEffect(() => {
     if (showsLoading) {
@@ -1917,15 +1961,26 @@ export function HomeScreen() {
           <MediaTypeSelector
             labelKeys={MEDIA_TYPE_LABEL_KEYS}
             trailing={
-              isHomeSortableMediaType(displayedMediaType) ? (
-                <HomeSortChip
-                  onRangeChange={handleRangeChange}
-                  onSortChange={handleSortChange}
-                  options={homeSortOptionsFor(displayedMediaType)}
-                  range={resolvedPrefs.range}
-                  sort={resolveHomeSort(displayedMediaType, resolvedPrefs.sort)}
-                />
-              ) : undefined
+              <View style={styles.chipTrailing}>
+                {displayedMediaType === 'playlists' ? (
+                  <MenuSelectChip
+                    heading={t('filters.screen.filter_heading')}
+                    onSelect={handleMediumChange}
+                    options={mediumOptions}
+                    testID="home-playlists-medium"
+                    value={resolvedPrefs.medium}
+                  />
+                ) : null}
+                {isHomeSortableMediaType(displayedMediaType) ? (
+                  <HomeSortChip
+                    onRangeChange={handleRangeChange}
+                    onSortChange={handleSortChange}
+                    options={homeSortOptionsFor(displayedMediaType)}
+                    range={resolvedPrefs.range}
+                    sort={resolveHomeSort(displayedMediaType, resolvedPrefs.sort)}
+                  />
+                ) : null}
+              </View>
             }
             onChange={handleMediaTypeChange}
             selectedMediaType={displayedMediaType}
@@ -1935,13 +1990,22 @@ export function HomeScreen() {
         ) : null}
       </View>
       <View style={styles.listArea}>
-        <View
-          importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
-          pointerEvents={showsLoading ? 'none' : 'auto'}
-          style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
-        >
-          {feedList}
-        </View>
+        {followMediaType !== null ? (
+          <HomeFollowList
+            mediaType={followMediaType}
+            medium={resolvedPrefs.medium}
+            range={resolvedPrefs.range}
+            sort={resolveHomeSort(followMediaType, resolvedPrefs.sort)}
+          />
+        ) : (
+          <View
+            importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
+            pointerEvents={showsLoading ? 'none' : 'auto'}
+            style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
+          >
+            {feedList}
+          </View>
+        )}
         {showsLoading ? (
           <View style={styles.pendingOverlay}>
             <LoadingSection testID="home-feed-loading" />

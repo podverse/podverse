@@ -8,6 +8,7 @@ import { BROWSE_RANGE_LABEL_KEYS, BROWSE_RANGE_MENU_LABEL_KEYS } from '../browse
 
 const SORT_LABEL_KEYS: Record<HomeSortOption, string> = {
   alphabetical: 'filters.sort.a_z',
+  oldest: 'filters.sort.oldest',
   popularity: 'features.browse.sort_popularity',
   recent: 'filters.sort.recent',
 };

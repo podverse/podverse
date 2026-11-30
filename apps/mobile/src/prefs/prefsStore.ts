@@ -15,6 +15,9 @@ const HOME_MEDIA_TYPES = [
   'albums',
   'tracks',
   'livestreams',
+  'playlists',
+  'users',
+  'people',
 ] as const;
 
 export type HomeMediaType = (typeof HOME_MEDIA_TYPES)[number];

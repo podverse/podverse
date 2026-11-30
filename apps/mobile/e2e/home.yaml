@@ -457,3 +457,46 @@ name: Home Media Types
 - assertNotVisible:
     text: "E2E Scheduled Livestream"
 - takeScreenshot: home-media-type-livestreams
+
+# Playlists, Users, and People follow Livestreams. Each lists what this account follows.
+# The signed-in flow has no login fill. Categories stay on Browse.
+- runFlow:
+    file: shared/reveal-chip-row-trailing.yaml
+    env:
+      CHIP_ROW_ID: home-media-type-selector
+      TRAILING_ID: home-media-type-playlists
+- tapOn:
+    id: home-media-type-playlists
+- assertVisible:
+    id: home-follow-list
+- assertNotVisible:
+    id: home-category-chip
+- takeScreenshot: home-media-type-playlists
+
+- runFlow:
+    file: shared/reveal-chip-row-trailing.yaml
+    env:
+      CHIP_ROW_ID: home-media-type-selector
+      TRAILING_ID: home-media-type-users
+- tapOn:
+    id: home-media-type-users
+- assertVisible:
+    id: home-follow-list
+- assertNotVisible:
+    id: home-category-chip
+- takeScreenshot: home-media-type-users
+
+- runFlow:
+    file: shared/reveal-chip-row-trailing.yaml
+    env:
+      CHIP_ROW_ID: home-media-type-selector
+      TRAILING_ID: home-media-type-people
+- tapOn:
+    id: home-media-type-people
+- assertVisible:
+    id: home-follow-list
+- assertVisible:
+    id: home-people-search
+- assertNotVisible:
+    id: home-category-chip
+- takeScreenshot: home-media-type-people

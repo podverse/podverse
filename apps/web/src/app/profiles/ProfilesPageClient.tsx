@@ -15,7 +15,7 @@ import { ProfilesPageList } from './ProfilesPageList';
 interface ProfilesPageClientProps {
   chipsConfig?: MediaListChipsConfig;
   initialQueryParams: ProfilesPageQueryParams;
-  listScope?: 'page' | 'browse';
+  listScope?: 'page' | 'browse' | 'subscribed';
   ssrAccounts: DTOAccount[];
   ssrTotalPages: number;
 }

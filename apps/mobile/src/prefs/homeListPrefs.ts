@@ -1,11 +1,15 @@
-import type { SortPrefScope } from '@podverse/helpers';
+import type { QueryParamsQueueMedium, SortPrefScope } from '@podverse/helpers';
 import {
   directoryListViewModeScope,
   isChannelListViewModeType,
   pickSortPrefToken,
+  QUERY_PARAMS_QUEUE_MEDIUMS,
 } from '@podverse/helpers';
 import { listScreenSortToMobileHomeSort } from '@podverse/helpers/listScreenDefaults';
-import type { QueryParamsStatsRange } from '@podverse/helpers-requests';
+import type {
+  QueryParamsStatsRange,
+  QueryParamsSubscribedFullSort,
+} from '@podverse/helpers-requests';
 import { QUERY_PARAMS_STATS_RANGE_VALUES } from '@podverse/helpers-requests';
 
 import { getMobileConfig } from '../config';
@@ -24,7 +28,7 @@ import { readSortPref, subscribeSortPref, writeSortPref } from './sortPrefs';
  * How a Home list is ordered. The tokens are the same ones `subscriptionsRepository` takes, so a
  * stored preference reaches the query without a translation table in between.
  */
-export const HOME_SORT_OPTIONS = ['alphabetical', 'recent', 'popularity'] as const;
+export const HOME_SORT_OPTIONS = ['alphabetical', 'recent', 'oldest', 'popularity'] as const;
 
 export type HomeSortOption = (typeof HOME_SORT_OPTIONS)[number];
 
@@ -41,14 +45,65 @@ export const HOME_CLIP_SORT_OPTIONS = [
 
 export const DEFAULT_HOME_CLIP_SORT: HomeSortOption = 'recent';
 
+/** Followed playlists: Top, A-Z, Recent, Oldest. */
+export const HOME_PLAYLIST_SORT_OPTIONS = [
+  'popularity',
+  'alphabetical',
+  'recent',
+  'oldest',
+] as const satisfies readonly HomeSortOption[];
+
+/** Followed accounts: A-Z, Recent, Top. */
+export const HOME_USER_SORT_OPTIONS = [
+  'alphabetical',
+  'recent',
+  'popularity',
+] as const satisfies readonly HomeSortOption[];
+
 /** The orders the sort chip offers for this media type. */
 export const homeSortOptionsFor = (mediaType: HomeMediaType): readonly HomeSortOption[] => {
-  return mediaType === 'clips' ? HOME_CLIP_SORT_OPTIONS : HOME_SORT_OPTIONS;
+  if (mediaType === 'clips' || mediaType === 'people') {
+    return HOME_CLIP_SORT_OPTIONS;
+  }
+  if (mediaType === 'playlists') {
+    return HOME_PLAYLIST_SORT_OPTIONS;
+  }
+  if (mediaType === 'users') {
+    return HOME_USER_SORT_OPTIONS;
+  }
+  return ['alphabetical', 'recent', 'popularity'];
+};
+
+/** Followed playlists, accounts, and people. Home reads these from local cache. */
+export const isHomeFollowListMediaType = (
+  mediaType: HomeMediaType
+): mediaType is 'people' | 'playlists' | 'users' => {
+  return mediaType === 'playlists' || mediaType === 'users' || mediaType === 'people';
+};
+
+/** Playlist and account list endpoints use these tokens. Oldest is playlists only. */
+export const homeFollowSortToApiSort = (sort: HomeSortOption): QueryParamsSubscribedFullSort => {
+  if (sort === 'alphabetical') {
+    return 'a_z';
+  }
+  if (sort === 'oldest') {
+    return 'oldest';
+  }
+  if (sort === 'popularity') {
+    return 'top';
+  }
+  return 'recent';
+};
+
+/** People list endpoints use Recent or Top. */
+export const homePeopleSortToApiSort = (sort: HomeSortOption): 'recent' | 'top' => {
+  return sort === 'popularity' ? 'top' : 'recent';
 };
 
 /** The order this media type opens on when nothing usable is stored. */
 export const defaultHomeSortFor = (mediaType: HomeMediaType): HomeSortOption => {
-  const chipDefault = mediaType === 'clips' ? DEFAULT_HOME_CLIP_SORT : DEFAULT_HOME_SORT;
+  const chipDefault =
+    mediaType === 'clips' || mediaType === 'people' ? DEFAULT_HOME_CLIP_SORT : DEFAULT_HOME_SORT;
   const configured = getMobileConfig().listScreens.home.sort;
   if (configured === null) {
     return chipDefault;
@@ -146,6 +201,8 @@ const isHomeViewMode = (value: string): value is HomeViewMode => {
 };
 
 export type HomeListPrefs = {
+  /** Followed playlists. Other Home lists keep All. */
+  medium: QueryParamsQueueMedium;
   range: HomeRangeOption;
   sort: HomeSortOption;
   viewMode: HomeViewMode;
@@ -219,8 +276,9 @@ export const readHomeListPrefs = async (mediaType: HomeMediaType): Promise<HomeL
 
   const sort = resolveHomeSort(mediaType, stored?.sort);
   const range = pickSortPrefToken(stored?.range, HOME_RANGE_OPTIONS, DEFAULT_HOME_RANGE);
+  const medium = pickSortPrefToken(stored?.medium, QUERY_PARAMS_QUEUE_MEDIUMS, 'all');
 
-  return { range, sort, viewMode };
+  return { medium, range, sort, viewMode };
 };
 
 export const writeHomeSort = async (
@@ -232,6 +290,16 @@ export const writeHomeSort = async (
   }
 
   await writeSortPref(buildScope(mediaType), { sort });
+};
+
+export const writeHomeMedium = async (
+  mediaType: HomeMediaType,
+  medium: QueryParamsQueueMedium
+): Promise<void> => {
+  if (mediaType !== 'playlists') {
+    return;
+  }
+  await writeSortPref(buildScope(mediaType), { medium });
 };
 
 export const writeHomeRange = async (

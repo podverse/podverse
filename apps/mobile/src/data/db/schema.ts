@@ -660,3 +660,29 @@ export const addByRssLocalEpisode = sqliteTable(
 
 export type AddByRssLocalEpisodeRow = typeof addByRssLocalEpisode.$inferSelect;
 export type AddByRssLocalEpisodeInsert = typeof addByRssLocalEpisode.$inferInsert;
+
+/**
+ * Followed accounts for Home. Account data: dropped when the session ends.
+ * `list_index` is the order of the last successful refresh.
+ */
+export const followedAccount = sqliteTable('followed_account', {
+  idText: text('id_text').primaryKey(),
+  listIndex: integer('list_index').notNull(),
+  payloadJson: text('payload_json').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export type FollowedAccountRow = typeof followedAccount.$inferSelect;
+
+/**
+ * Followed people for Home. Account data: dropped when the session ends.
+ * `list_index` is the order of the last successful refresh.
+ */
+export const followedPerson = sqliteTable('followed_person', {
+  idText: text('id_text').primaryKey(),
+  listIndex: integer('list_index').notNull(),
+  payloadJson: text('payload_json').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export type FollowedPersonRow = typeof followedPerson.$inferSelect;

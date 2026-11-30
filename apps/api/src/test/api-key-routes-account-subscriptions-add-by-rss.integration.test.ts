@@ -159,6 +159,7 @@ const ROUTE_CASES: RouteCase[] = [
   route('post', '/account/unfollow/playlist', 'subscriptions', 'delete', { body: PLAYLIST_BODY }),
   route('post', '/account/follow/person', 'subscriptions', 'create', { body: PERSON_BODY }),
   route('post', '/account/unfollow/person', 'subscriptions', 'delete', { body: PERSON_BODY }),
+  route('get', '/person/subscribed', 'subscriptions', 'read', { query: PAGE }),
   route('get', '/account/channel-seen', 'subscriptions', 'read', { query: PAGE }),
   route('get', '/account/channel-seen/add-by-rss', 'subscriptions', 'read', { query: PAGE }),
   route('post', '/account/channel-seen/mark', 'subscriptions', 'update', { body: MARK_SEEN_BODY }),
