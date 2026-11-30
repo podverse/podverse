@@ -139,7 +139,10 @@
       "category_all": "Toutes les catégories",
       "users": "Utilisateurs",
       "no_users_found": "Aucun utilisateur trouvé",
-      "browse_by_most_recent": "Parcourir par plus récents"
+      "browse_by_most_recent": "Parcourir par plus récents",
+      "search_coming_soon": "Bientôt disponible",
+      "search_global": "Recherche globale",
+      "search_placeholder": "Rechercher"
     },
     "recommendations": {
       "title": "Recommandations",

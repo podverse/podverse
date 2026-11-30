@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,8 +66,9 @@ export type ListFilterFieldProps = {
 };
 
 /**
- * Free-text filter over a list already on screen. Compact pill matching `SearchField`, with no
- * debounce, so it stays responsive above the list it narrows. The X is inside the pill and mounted
+ * Free-text filter over a list already on screen. Compact pill matching `SearchField`, with a
+ * leading funnel and no debounce, so it stays responsive above the list it narrows. The X is
+ * inside the pill and mounted
  * only while `term.length > 0`. Its accessible name is the shared Clear Filter string. Pressing it
  * clears the term and leaves the field focused. There is no visible word.
  */
@@ -79,6 +81,7 @@ export function ListFilterField({
   testID,
 }: ListFilterFieldProps) {
   const { t } = useTranslation();
+  const { styles: themeStyles } = useTheme();
 
   return (
     <TextField
@@ -87,6 +90,7 @@ export function ListFilterField({
       autoCorrect={false}
       clearAccessibilityLabel={t('misc.clear_filter')}
       clearTestID={`${testID}-clear`}
+      leading={<Ionicons color={themeStyles.textSecondary.color} name="funnel-outline" size={18} />}
       onChangeText={onChangeTerm}
       placeholder={placeholder ?? label}
       style={style}

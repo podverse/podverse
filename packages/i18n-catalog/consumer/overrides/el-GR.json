@@ -139,7 +139,10 @@
       "category_all": "",
       "users": "",
       "no_users_found": "",
-      "browse_by_most_recent": ""
+      "browse_by_most_recent": "",
+      "search_coming_soon": "",
+      "search_global": "",
+      "search_placeholder": ""
     },
     "recommendations": {
       "title": "",

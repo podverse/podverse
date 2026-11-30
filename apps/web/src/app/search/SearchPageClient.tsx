@@ -10,12 +10,22 @@ import { SearchPageList } from './SearchPageList';
 import { SearchPageListHeader } from './SearchPageListHeader';
 
 type SearchPageClientProps = {
+  hasExplicitMedium: boolean;
   initialMedium: QueryParamsPodcastIndexSearchMedium;
+  initialQuery: string;
 };
 
-export function SearchPageClient({ initialMedium }: SearchPageClientProps) {
+export function SearchPageClient({
+  hasExplicitMedium,
+  initialMedium,
+  initialQuery,
+}: SearchPageClientProps) {
   return (
-    <SearchPageContextProvider initialMedium={initialMedium}>
+    <SearchPageContextProvider
+      hasExplicitMedium={hasExplicitMedium}
+      initialMedium={initialMedium}
+      initialQuery={initialQuery}
+    >
       <MainWrapper>
         <SearchPageHeader />
         <MainSidebarLayout>

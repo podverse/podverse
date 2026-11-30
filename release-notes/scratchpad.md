@@ -113,3 +113,14 @@
   what the feed says. Opening the livestream by its direct link still works.
 - Who notices: someone looking at a show whose feed left a finished stream marked live
 - Operator steps: none
+
+## Browse can hand a term to directory search
+
+- Surfaces: web, mobile
+- Change: Browse has a Search field on every chip except People. A typed term replaces the list
+  with Coming Soon and sends no search request. Search Global (a button on web, a globe inside the
+  field on mobile) shows for podcasts, artists, and albums, and opens Search with the term and the
+  All or Music chip filled in. Search puts its chips above the field. Mobile list filters show a
+  leading funnel icon.
+- Who notices: people using Browse and Search on the website and in the app
+- Operator steps: none

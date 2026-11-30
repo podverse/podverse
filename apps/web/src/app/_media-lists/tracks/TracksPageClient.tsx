@@ -4,6 +4,7 @@ import type { DTOItem } from '@podverse/helpers';
 import type { QueryParamsGetManyPartialMusic } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
@@ -37,7 +38,9 @@ export function TracksPageClient(props: TracksPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <TracksPageChipRow chipsConfig={chipsConfig} />
-            <TracksPageList />
+            <BrowseDirectorySearch active={scope === 'browse'} chip="tracks">
+              <TracksPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

@@ -4,6 +4,7 @@ import type { DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
 import type { QueryParamsPlaylists } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { PlaylistsPageChipRow } from './PlaylistsPageChipRow';
@@ -48,7 +49,9 @@ export function PlaylistsPageClient(props: PlaylistsPageClientProps) {
         <MainSidebarLayout>
           <MainColumnStack>
             <PlaylistsPageChipRow chipsConfig={chipsConfig} />
-            <PlaylistsPageList />
+            <BrowseDirectorySearch active={listScope === 'browse'} chip="playlists">
+              <PlaylistsPageList />
+            </BrowseDirectorySearch>
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

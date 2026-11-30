@@ -1,0 +1,12 @@
+.row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-base);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.field {
+  flex: 1 1 16rem;
+  min-width: 0;
+}

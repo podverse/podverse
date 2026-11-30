@@ -9,6 +9,31 @@ afterEach(() => {
 });
 
 describe('SearchInput', () => {
+  it('shows a seeded value without searching until the field changes', async () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    render(
+      <SearchInput clearButtonAriaLabel="Clear Search" initialValue="seeded" onSearch={onSearch} />
+    );
+
+    const input = screen.getByRole('textbox');
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('Search field is not an input');
+    }
+    expect(input.value).toBe('seeded');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: 'seeded more' } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(onSearch.mock.calls).toEqual([['seeded more']]);
+  });
+
   it('shows the clear button after the field has text', () => {
     render(<SearchInput clearButtonAriaLabel="Clear Search" onSearch={vi.fn()} />);
 
