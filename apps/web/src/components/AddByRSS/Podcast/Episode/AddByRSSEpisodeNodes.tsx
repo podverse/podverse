@@ -4,7 +4,6 @@ import React, { useMemo } from 'react';
 
 import { MediumEnum } from '@podverse/helpers';
 import { getAddByRSSHashId, getItemMediumIdFromBundle } from '@podverse/parser-mapping';
-import { Divider } from '@podverse/ui';
 
 import type { AddByRSSListSortOrder } from '../../../../contexts/AddByRSSListContext';
 import { useLikesAddByRssBatch } from '../../../../hooks/useLikesAddByRssBatch';
@@ -14,6 +13,7 @@ import type {
   AddByRSSMappedFeed,
 } from '../../../../utils/addByRSS/types';
 import { buildListLikeRow } from '../../../../utils/likes/buildListLikeRow';
+import { renderDividedRows } from '../../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../../ViewSelector/ViewSelector';
 import { AddByRSSEpisodeGridNode } from './AddByRSSEpisodeGridNode';
 import { AddByRSSEpisodeRow } from './AddByRSSEpisodeRow';
@@ -94,25 +94,27 @@ const AddByRSSEpisodeItemsListView: React.FC<AddByRSSEpisodeItemsRowsProps> = ({
 
   return (
     <div key="list" className={styles.list}>
-      {items.map((bundle, idx) => {
-        const itemGuid = bundle.item?.guid ?? `${channelIdText}-${idx}`;
-        const itemIdText = getItemIdText(itemIdTextMap, channelIdText, itemGuid);
-        const pubDateMs = bundle.item?.pub_date ? new Date(bundle.item.pub_date).getTime() : 0;
-        const indexItem: AddByRSSItemIndexItem = {
-          id: `${channelIdText}-${itemGuid}`,
-          idText: itemIdText,
-          itemGuid,
-          channelIdText,
-          ...(feedUrl !== undefined && feedUrl !== '' ? { feedUrl } : {}),
-          channelTitle,
-          channelImageUrl,
-          mediumId: getItemMediumIdFromBundle(bundle, mediumId),
-          bundle,
-          pubDateMs,
-        };
-        const hashId = getAddByRSSHashId(indexItem);
-        return (
-          <React.Fragment key={bundle.item?.guid ?? idx}>
+      {renderDividedRows(
+        items,
+        (bundle, idx) => bundle.item?.guid ?? `${channelIdText}-${idx}`,
+        (bundle, idx) => {
+          const itemGuid = bundle.item?.guid ?? `${channelIdText}-${idx}`;
+          const itemIdText = getItemIdText(itemIdTextMap, channelIdText, itemGuid);
+          const pubDateMs = bundle.item?.pub_date ? new Date(bundle.item.pub_date).getTime() : 0;
+          const indexItem: AddByRSSItemIndexItem = {
+            id: `${channelIdText}-${itemGuid}`,
+            idText: itemIdText,
+            itemGuid,
+            channelIdText,
+            ...(feedUrl !== undefined && feedUrl !== '' ? { feedUrl } : {}),
+            channelTitle,
+            channelImageUrl,
+            mediumId: getItemMediumIdFromBundle(bundle, mediumId),
+            bundle,
+            pubDateMs,
+          };
+          const hashId = getAddByRSSHashId(indexItem);
+          return (
             <AddByRSSEpisodeRow
               itemIdText={itemIdText}
               channelTitle={channelTitle}
@@ -129,10 +131,9 @@ const AddByRSSEpisodeItemsListView: React.FC<AddByRSSEpisodeItemsRowsProps> = ({
               likeRow={buildListLikeRow(hashId, { isLiked, toggle })}
               showChannelInfo={false}
             />
-            {idx < items.length - 1 && <Divider />}
-          </React.Fragment>
-        );
-      })}
+          );
+        }
+      )}
     </div>
   );
 };
@@ -152,11 +153,13 @@ export const AddByRSSEpisodeNodes: React.FC<AddByRSSEpisodeNodesProps> = (props)
     if (viewSelected === 'rows') {
       return (
         <div key="list" className={styles.list}>
-          {feeds.map((feed, idx) => {
-            const itemGuid = feed.mappedFeed?.items?.[0]?.item?.guid ?? feed.idText;
-            const itemIdText = getItemIdText(itemIdTextMap, feed.idText, itemGuid);
-            return (
-              <React.Fragment key={feed.idText}>
+          {renderDividedRows(
+            feeds,
+            (feed) => feed.idText,
+            (feed) => {
+              const itemGuid = feed.mappedFeed?.items?.[0]?.item?.guid ?? feed.idText;
+              const itemIdText = getItemIdText(itemIdTextMap, feed.idText, itemGuid);
+              return (
                 <AddByRSSEpisodeRow
                   itemIdText={itemIdText}
                   channelTitle={
@@ -167,10 +170,9 @@ export const AddByRSSEpisodeNodes: React.FC<AddByRSSEpisodeNodesProps> = (props)
                     feed.mappedFeed?.items?.[0] ?? ({} as AddByRSSMappedFeed['items'][number])
                   }
                 />
-                {idx < feeds.length - 1 && <Divider />}
-              </React.Fragment>
-            );
-          })}
+              );
+            }
+          )}
         </div>
       );
     }

@@ -3,11 +3,11 @@
 import React from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
-import { Divider } from '@podverse/ui';
 
 import type { AddByRSSListContextState } from '../../contexts/AddByRSSListContext';
 import type { AddByRSSItemIndexItem } from '../../utils/addByRSS/types';
 import type { SubscribedItemEntry } from '../../utils/subscribed/mergeSubscribedItems';
+import { renderDividedRows } from '../List/renderDividedRows';
 import type { ViewSelectedOption } from '../ViewSelector/ViewSelector';
 
 import styles from '../../styles/components/Common/List/ListNodes.module.scss';
@@ -74,9 +74,11 @@ export function SubscribedItemNodes({
   if (viewSelected === 'rows') {
     return (
       <div key="list" className={listClassName}>
-        {visibleEntries.map((entry, idx) => (
-          <React.Fragment key={entry.item.id}>
-            {entry.source === 'server' ? (
+        {renderDividedRows(
+          visibleEntries,
+          (entry) => String(entry.item.id),
+          (entry) =>
+            entry.source === 'server' ? (
               <ServerRow
                 channel={entry.item.channel}
                 item={entry.item}
@@ -97,10 +99,8 @@ export function SubscribedItemNodes({
                 }}
                 showChannelInfo={showChannelInfo}
               />
-            )}
-            {idx < visibleEntries.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+            )
+        )}
       </div>
     );
   }

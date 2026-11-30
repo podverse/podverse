@@ -2,10 +2,9 @@
 
 import React from 'react';
 
-import { Divider } from '@podverse/ui';
-
 import type { AddByRSSListSortOrder } from '../../../../../contexts/AddByRSSListContext';
 import type { AddByRSSItemIndexItem } from '../../../../../utils/addByRSS/types';
+import { renderDividedRows } from '../../../../List/renderDividedRows';
 import type { ViewSelectedOption } from '../../../../ViewSelector/ViewSelector';
 import { AddByRSSTrackGridCard } from './AddByRSSTrackGridCard';
 import { AddByRSSTrackRow } from './AddByRSSTrackRow';
@@ -31,8 +30,10 @@ export const AddByRSSTrackNodes: React.FC<AddByRSSTrackNodesProps> = ({
     const itemIdTexts = items.map((i) => i.idText);
     return (
       <div key="list" className={styles.list}>
-        {items.map((item, idx) => (
-          <React.Fragment key={item.id}>
+        {renderDividedRows(
+          items,
+          (item) => item.id,
+          (item, idx) => (
             <AddByRSSTrackRow
               itemIdText={item.idText}
               channelTitle={item.channelTitle}
@@ -47,9 +48,8 @@ export const AddByRSSTrackNodes: React.FC<AddByRSSTrackNodesProps> = ({
               }}
               showAddByRssMarker={showAddByRssMarker}
             />
-            {idx < items.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+          )
+        )}
       </div>
     );
   }

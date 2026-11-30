@@ -45,6 +45,7 @@ export const AddByRSSNeedsCredentialsSection: React.FC<AddByRSSNeedsCredentialsS
           const isRejected = need === 'rejected';
           return (
             <li key={feed.idText}>
+              {idx === 0 ? <Divider /> : null}
               <Link
                 href={`${ROUTES.ADD_BY_RSS_CREDENTIALS}/${feed.idText}`}
                 className={styles.link}
