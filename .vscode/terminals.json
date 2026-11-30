@@ -150,6 +150,20 @@
       "cwd": "../metaboost-registry",
       "open": true,
       "command": "clear"
+    },
+    {
+      "name": "LLM Guidance",
+      "description": "LLM guidance development",
+      "cwd": "../llm-guidance",
+      "open": true,
+      "command": "clear"
+    },
+    {
+      "name": "Agent Tools",
+      "description": "Agent tools development",
+      "cwd": "../agent-tools",
+      "open": true,
+      "command": "clear"
     }
   ]
 }
