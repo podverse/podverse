@@ -101,6 +101,9 @@ temp/
 # Mobile E2E screenshot/report output
 .artifacts/mobile-e2e-reports/
 
+# Alpha sim runner session file (refresh tokens). Profiles stay in git.
+tools/alpha-sim-users/state.json
+
 # Mobile signing artifacts (never commit)
 *.keystore
 *.jks

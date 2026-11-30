@@ -42,6 +42,7 @@ import { mqRSSRunDlqConsumer } from './mq/rss/dlqHandling.js';
 import { mqRSSRunLiveItemListener } from './mq/rss/runLiveItemListener.js';
 import { accountContentLogPurge } from './orm/accountContentLog/purge.js';
 import { accountSessionPurge } from './orm/accountSession/purge.js';
+import { alphaSimUsersSeed } from './orm/alphaSim/seedAlphaSimUsers.js';
 import { ormArchivedSlimReport } from './orm/archivedSlimming/report.js';
 import { notificationsTestPush } from './orm/notifications/notificationsTestPush.js';
 import { notificationsPlatformPurge } from './orm/notifications/platformPurge.js';
@@ -104,6 +105,7 @@ export default {
   ormVerifiedPublisherLinksBackfill,
   notificationsPlatformPurge,
   notificationsTestPush,
+  alphaSimUsersSeed,
   accountContentLogPurge,
   accountSessionPurge,
   generateOnDemandParserEventReports,
