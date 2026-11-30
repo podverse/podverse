@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useState } from 'react';
 
 import type { AddByRSSParseStatus } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { AddByRSSLivestreamNodes } from '../../../components/AddByRSS/Livestream/AddByRSSLivestreamNodes';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import { NoResults } from '../../../components/NoResults/NoResults';
@@ -112,21 +112,22 @@ export const AddByRSSLivestreamsPageClient: React.FC<AddByRSSLivestreamsPageClie
     <>
       <AddByRSSListHeader title={tFeatures('add_by_rss.label')} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
+        <MainChipColumn
+          chips={
             <AddByRSSListToolbar
               chipsConfig={chipsConfig}
               isUpdating={isUpdating}
               onCheckUpdates={handleCheckForUpdates}
             />
-            {isReady && items.length > 0 ? (
-              <AddByRSSLivestreamNodes items={items} viewSelected="rows" showChannelInfo />
-            ) : isReady ? (
-              <NoResults message={tMedia('livestream.no_livestreams_found')} />
-            ) : null}
-            <WebLoadingSpinnerOverlay isLoading={Boolean(loggedInAccount) && !isReady} />
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+        >
+          {isReady && items.length > 0 ? (
+            <AddByRSSLivestreamNodes items={items} viewSelected="rows" showChannelInfo />
+          ) : isReady ? (
+            <NoResults message={tMedia('livestream.no_livestreams_found')} />
+          ) : null}
+          <WebLoadingSpinnerOverlay isLoading={Boolean(loggedInAccount) && !isReady} />
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

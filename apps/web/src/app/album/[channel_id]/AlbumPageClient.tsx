@@ -7,6 +7,7 @@ import { ChannelSeenPageView } from '../../../components/ChannelSeen/ChannelSeen
 import { DirectoryRemovedNotice } from '../../../components/Content/DirectoryRemovedNotice';
 import { remoteItemsResponseHasRows } from '../../../components/Content/remoteItemStubRow';
 import { CoreAlbumHeader } from '../../../components/Core/Artist/Album/CoreAlbumHeader';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { AlbumPageContextProvider } from './AlbumPageContext';
@@ -56,31 +57,34 @@ export function AlbumPageClient(props: AlbumPageClientProps) {
         <MainWrapper>
           <ChannelSeenPageView channelIdText={ssrChannel.id_text} />
           <CoreAlbumHeader channel={ssrChannel} />
-          <MainSidebarLayout>
-            <MainColumnStack>
-              {directoryRemoved ? (
+          {directoryRemoved ? (
+            <MainSidebarLayout>
+              <MainColumnStack>
                 <DirectoryRemovedNotice />
-              ) : (
-                <>
-                  <AlbumPageListHeader
-                    ssrHasPeople={
-                      (ssrChannel.channel_persons?.length ?? 0) > 0 ||
-                      (ssrChannel.person_appearance_count ?? 0) > 0
-                    }
-                    ssrHasPodroll={remoteItemsResponseHasRows(ssrPodroll)}
-                    ssrHasRemoteItems={remoteItemsResponseHasRows(ssrRemoteItems)}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                  <AlbumPageList
-                    ssrChannel={ssrChannel}
-                    podroll={ssrPodroll}
-                    remoteItems={ssrRemoteItems}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                </>
-              )}
-            </MainColumnStack>
-          </MainSidebarLayout>
+              </MainColumnStack>
+            </MainSidebarLayout>
+          ) : (
+            <MainChipColumn
+              chips={
+                <AlbumPageListHeader
+                  ssrHasPeople={
+                    (ssrChannel.channel_persons?.length ?? 0) > 0 ||
+                    (ssrChannel.person_appearance_count ?? 0) > 0
+                  }
+                  ssrHasPodroll={remoteItemsResponseHasRows(ssrPodroll)}
+                  ssrHasRemoteItems={remoteItemsResponseHasRows(ssrRemoteItems)}
+                  ssrCanShowBoosts={ssrCanShowBoosts}
+                />
+              }
+            >
+              <AlbumPageList
+                ssrChannel={ssrChannel}
+                podroll={ssrPodroll}
+                remoteItems={ssrRemoteItems}
+                ssrCanShowBoosts={ssrCanShowBoosts}
+              />
+            </MainChipColumn>
+          )}
         </MainWrapper>
       </AlbumPageContextProvider>
     </DirectoryRemovedProvider>

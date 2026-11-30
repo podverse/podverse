@@ -18,15 +18,10 @@ import {
   isTasteProfileTrackingAllowed,
   recommendationsListViewModeScope,
 } from '@podverse/helpers';
-import {
-  Button,
-  CallToActionMessage,
-  MainColumnStack,
-  MainHeader,
-  MainSidebarLayout,
-} from '@podverse/ui';
+import { Button, CallToActionMessage, MainHeader } from '@podverse/ui';
 
 import { WebLoadingSpinnerOverlay } from '../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { MediaListChips } from '../../components/MediaListChips/MediaListChips';
 import { NoResults } from '../../components/NoResults/NoResults';
@@ -206,8 +201,8 @@ export function RecommendationsPageClient({
     <>
       <MainHeader title={t('title')} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
+        <MainChipColumn
+          chips={
             <MediaListChips
               actions={
                 signedIn ? (
@@ -225,64 +220,66 @@ export function RecommendationsPageClient({
               }
               urlChip={urlChip}
             />
-            {!signedIn ? (
-              <CallToActionMessage
-                buttonLabel={tAuth('login')}
-                message={tAuth('login_required')}
-                onButtonClick={() => {
-                  setModalAuthLogin({ isOpen: true });
-                }}
-              />
-            ) : null}
-            {signedIn && !trackingAllowed && shown.status === 'ready' && visibleCount === 0 ? (
-              <CallToActionMessage
-                buttonLabel={t('enable')}
-                message={t('need_taste_profile')}
-                onButtonClick={openSettings}
-              />
-            ) : null}
-            {signedIn && !trackingAllowed && visibleCount > 0 ? (
-              <div className={styles.note}>
-                <p>{t('paused')}</p>
-                <Button type="button" variant="secondary" onClick={openSettings}>
-                  {t('enable')}
-                </Button>
-              </div>
-            ) : null}
-            {signedIn && trackingAllowed && shown.status === 'ready' && visibleCount === 0 ? (
-              <NoResults message={t('check_back')} role="status" />
-            ) : null}
-            {signedIn && shown.status === 'error' ? (
-              <p className={styles.status} role="alert">
-                {t('load_error')}
-              </p>
-            ) : null}
-            <WebLoadingSpinnerOverlay isLoading={signedIn && shown.status === 'loading'} />
-            {chip !== 'people' && items.length > 0 ? (
-              <RecommendationNodes
-                chip={chip}
-                items={items}
-                onHide={hideChannelFromLists}
-                untitled={tMisc('untitled')}
-                viewSelected={viewSelected}
-              />
-            ) : null}
-            {chip === 'people' && people.length > 0 ? (
-              <RecommendationChannelNodes
-                items={people.map((item) => ({
-                  href: buildPersonPath(item.person.id_text),
-                  id: item.person.id_text,
-                  imageCandidates:
-                    item.person.list_image_url !== null && item.person.list_image_url !== ''
-                      ? [item.person.list_image_url]
-                      : [],
-                  title: item.person.display_name,
-                }))}
-                viewSelected={viewSelected}
-              />
-            ) : null}
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+          constrain={viewSelected !== 'grid'}
+        >
+          {!signedIn ? (
+            <CallToActionMessage
+              buttonLabel={tAuth('login')}
+              message={tAuth('login_required')}
+              onButtonClick={() => {
+                setModalAuthLogin({ isOpen: true });
+              }}
+            />
+          ) : null}
+          {signedIn && !trackingAllowed && shown.status === 'ready' && visibleCount === 0 ? (
+            <CallToActionMessage
+              buttonLabel={t('enable')}
+              message={t('need_taste_profile')}
+              onButtonClick={openSettings}
+            />
+          ) : null}
+          {signedIn && !trackingAllowed && visibleCount > 0 ? (
+            <div className={styles.note}>
+              <p>{t('paused')}</p>
+              <Button type="button" variant="secondary" onClick={openSettings}>
+                {t('enable')}
+              </Button>
+            </div>
+          ) : null}
+          {signedIn && trackingAllowed && shown.status === 'ready' && visibleCount === 0 ? (
+            <NoResults message={t('check_back')} role="status" />
+          ) : null}
+          {signedIn && shown.status === 'error' ? (
+            <p className={styles.status} role="alert">
+              {t('load_error')}
+            </p>
+          ) : null}
+          <WebLoadingSpinnerOverlay isLoading={signedIn && shown.status === 'loading'} />
+          {chip !== 'people' && items.length > 0 ? (
+            <RecommendationNodes
+              chip={chip}
+              items={items}
+              onHide={hideChannelFromLists}
+              untitled={tMisc('untitled')}
+              viewSelected={viewSelected}
+            />
+          ) : null}
+          {chip === 'people' && people.length > 0 ? (
+            <RecommendationChannelNodes
+              items={people.map((item) => ({
+                href: buildPersonPath(item.person.id_text),
+                id: item.person.id_text,
+                imageCandidates:
+                  item.person.list_image_url !== null && item.person.list_image_url !== ''
+                    ? [item.person.list_image_url]
+                    : [],
+                title: item.person.display_name,
+              }))}
+              viewSelected={viewSelected}
+            />
+          ) : null}
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

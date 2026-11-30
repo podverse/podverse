@@ -34,7 +34,7 @@ export function CommonChannelListNodes<T extends { id: string }>({
 
   if (viewSelected === 'grid') {
     return (
-      <div key="grid" className={styles.grid}>
+      <div key="grid" className={styles.grid} data-testid="result-grid">
         {items.map((item) => (
           <GridNode key={item.id} item={item} />
         ))}

@@ -25,12 +25,42 @@ const searchInputElement = (): HTMLInputElement | null => {
   return input instanceof HTMLInputElement ? input : null;
 };
 
-export function SearchPageListHeader() {
+export function SearchMediumChipRow() {
   const { searchParams, setSearchParams } = useSearchPageContext();
   const musicEnabled = useConfig().public.catalog.musicEnabled;
-  const tFeatures = useTranslations('features');
   const tFilters = useTranslations('filters');
   const tMedia = useTranslations('media');
+
+  if (!musicEnabled) {
+    return null;
+  }
+
+  const mediumItems: ChipRowItem<QueryParamsPodcastIndexSearchMedium>[] = [
+    { key: 'all', label: tFilters('type.all') },
+    { key: 'music', label: tMedia('music.music') },
+  ];
+
+  const onSelectMedium = (medium: QueryParamsPodcastIndexSearchMedium) => {
+    if (medium === searchParams.medium) {
+      return;
+    }
+    setSearchParams({ medium, q: searchParams.q });
+  };
+
+  return (
+    <ChipRow
+      className={chipRowStyles.chipRow}
+      items={mediumItems}
+      onSelect={onSelectMedium}
+      selectedKey={searchParams.medium}
+      testId="search-medium-chips"
+    />
+  );
+}
+
+export function SearchPageListHeader() {
+  const { searchParams, setSearchParams } = useSearchPageContext();
+  const tFeatures = useTranslations('features');
   const tMisc = useTranslations('misc');
   const arrivalRef = useRef<SearchInputArrival | null>(null);
   if (arrivalRef.current === null && typeof window !== 'undefined') {
@@ -73,29 +103,8 @@ export function SearchPageListHeader() {
     [searchParams.medium, setSearchParams]
   );
 
-  const mediumItems: ChipRowItem<QueryParamsPodcastIndexSearchMedium>[] = [
-    { key: 'all', label: tFilters('type.all') },
-    { key: 'music', label: tMedia('music.music') },
-  ];
-
-  const onSelectMedium = (medium: QueryParamsPodcastIndexSearchMedium) => {
-    if (medium === searchParams.medium) {
-      return;
-    }
-    setSearchParams({ medium, q: searchParams.q });
-  };
-
   return (
     <div className={styles.searchHeader}>
-      {musicEnabled ? (
-        <ChipRow
-          className={chipRowStyles.chipRow}
-          items={mediumItems}
-          onSelect={onSelectMedium}
-          selectedKey={searchParams.medium}
-          testId="search-medium-chips"
-        />
-      ) : null}
       <SearchInput
         aria-label={tFeatures('search.search_by_title')}
         clearButtonAriaLabel={tMisc('clear_search')}

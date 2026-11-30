@@ -1,9 +1,9 @@
 'use client';
 
 import type { DTOItem } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import { MediaListChips } from '../../../components/MediaListChips/MediaListChips';
@@ -34,14 +34,11 @@ export function LivestreamsPageClient(props: LivestreamsPageClientProps) {
     >
       <MediaListPageHeader scope={scope} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <MediaListChips {...chipsConfig} />
-            <BrowseDirectorySearch active={scope === 'browse'} chip="livestreams">
-              <LivestreamsPageList />
-            </BrowseDirectorySearch>
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn chips={<MediaListChips {...chipsConfig} />}>
+          <BrowseDirectorySearch active={scope === 'browse'} chip="livestreams">
+            <LivestreamsPageList />
+          </BrowseDirectorySearch>
+        </MainChipColumn>
       </MainWrapper>
     </LivestreamsPageContextProvider>
   );

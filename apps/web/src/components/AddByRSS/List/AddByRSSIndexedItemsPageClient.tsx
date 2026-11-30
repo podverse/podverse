@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { AddByRSSParseStatus } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { AddByRSSTrackNodes } from '../../../components/AddByRSS/Artist/Album/Track/AddByRSSTrackNodes';
 import { AddByRSSEpisodesListNodes } from '../../../components/AddByRSS/Podcast/Episode/AddByRSSEpisodesListNodes';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import { NoResults } from '../../../components/NoResults/NoResults';
@@ -317,8 +317,8 @@ const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientPro
     <>
       <AddByRSSListHeader title={tFeatures('add_by_rss.label')} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
+        <MainChipColumn
+          chips={
             <AddByRSSListToolbar
               chipsConfig={chipsConfig}
               isUpdating={isUpdating}
@@ -326,25 +326,27 @@ const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientPro
               sort={{ onChange: handleSortChange, value: sort }}
               view={{ setViewSelected, viewSelected }}
             />
-            {totalPages > 1 ? (
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                setPage={(nextPage) => {
-                  setPage(nextPage);
-                }}
-                paginationControlsClassName={styles.paginationControls}
-              >
-                {items.length > 0 ? renderItems({ items, viewSelected, sort }) : null}
-              </Pagination>
-            ) : items.length > 0 ? (
-              renderItems({ items, viewSelected, sort })
-            ) : isLoading || !loggedInAccount ? null : (
-              <NoResults message={emptyMessage} />
-            )}
-            <WebLoadingSpinnerOverlay isLoading={isLoading} />
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+          constrain={viewSelected !== 'grid'}
+        >
+          {totalPages > 1 ? (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              setPage={(nextPage) => {
+                setPage(nextPage);
+              }}
+              paginationControlsClassName={styles.paginationControls}
+            >
+              {items.length > 0 ? renderItems({ items, viewSelected, sort }) : null}
+            </Pagination>
+          ) : items.length > 0 ? (
+            renderItems({ items, viewSelected, sort })
+          ) : isLoading || !loggedInAccount ? null : (
+            <NoResults message={emptyMessage} />
+          )}
+          <WebLoadingSpinnerOverlay isLoading={isLoading} />
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

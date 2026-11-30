@@ -7,10 +7,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AddByRSSParseStatus } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
 import { isMusicMediumId, parseMediumId } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { AddByRSSArtistNodes } from '../../../components/AddByRSS/Artist/AddByRSSArtistNodes';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
 import { NoResults } from '../../../components/NoResults/NoResults';
@@ -233,8 +233,8 @@ export const AddByRSSArtistsPageClient: React.FC<AddByRSSArtistsPageClientProps>
     <>
       <AddByRSSListHeader title={tFeatures('add_by_rss.label')} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
+        <MainChipColumn
+          chips={
             <AddByRSSListToolbar
               chipsConfig={chipsConfig}
               isUpdating={isUpdating}
@@ -242,25 +242,27 @@ export const AddByRSSArtistsPageClient: React.FC<AddByRSSArtistsPageClientProps>
               sort={{ onChange: handleSortChange, value: sort }}
               view={{ setViewSelected, viewSelected }}
             />
-            {totalPages > 1 ? (
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                setPage={setPage}
-                paginationControlsClassName={styles.paginationControls}
-              >
-                {pagedFeeds.length > 0 ? (
-                  <AddByRSSArtistNodes feeds={pagedFeeds} viewSelected={viewSelected} />
-                ) : null}
-              </Pagination>
-            ) : pagedFeeds.length > 0 ? (
-              <AddByRSSArtistNodes feeds={pagedFeeds} viewSelected={viewSelected} />
-            ) : isLoading || !loggedInAccount ? null : (
-              <NoResults message={tMedia('music.no_artists_found')} />
-            )}
-            <WebLoadingSpinnerOverlay isLoading={isLoading} />
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+          constrain={viewSelected !== 'grid'}
+        >
+          {totalPages > 1 ? (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              setPage={setPage}
+              paginationControlsClassName={styles.paginationControls}
+            >
+              {pagedFeeds.length > 0 ? (
+                <AddByRSSArtistNodes feeds={pagedFeeds} viewSelected={viewSelected} />
+              ) : null}
+            </Pagination>
+          ) : pagedFeeds.length > 0 ? (
+            <AddByRSSArtistNodes feeds={pagedFeeds} viewSelected={viewSelected} />
+          ) : isLoading || !loggedInAccount ? null : (
+            <NoResults message={tMedia('music.no_artists_found')} />
+          )}
+          <WebLoadingSpinnerOverlay isLoading={isLoading} />
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

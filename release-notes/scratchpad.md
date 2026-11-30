@@ -239,3 +239,13 @@
   search as it is.
 - Who notices: anyone using Search while Music is on
 - Operator steps: none
+
+## Chip rows and grids use the full main width
+
+- Surfaces: web
+- Change: Chip rows sit outside the content column on Browse, Subscribed, Search, Recommendations,
+  People, detail pages, profiles, and Add by RSS. A grid uses the full width of the main area.
+  Row lists, and reading or form pages, stay at the 64rem content column. In row mode the search
+  field above the rows stays in that column. In grid mode that field widens with the grid.
+- Who notices: anyone on a wide window, especially Browse, Subscribed, and channel or item pages
+- Operator steps: none

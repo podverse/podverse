@@ -1,10 +1,19 @@
-.mainColumnStack {
+.mainColumnStack,
+.mainColumnStackFull {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  align-self: flex-start;
   min-height: 100%;
   min-width: 0;
   width: 100%;
+}
+
+.mainColumnStack {
+  align-self: flex-start;
   max-width: var(--content-max-width);
+}
+
+.mainColumnStackHug {
+  flex: 0 0 auto;
+  min-height: 0;
 }

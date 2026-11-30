@@ -1,8 +1,8 @@
 'use client';
 
 import type { DTOAccount } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { ProfileHeader } from '../../components/Media/Profile/ProfileHeader';
 import { MyProfilePageContentContextProvider } from './MyProfilePageContentContext';
@@ -20,12 +20,9 @@ export function MyProfilePageClient(props: MyProfilePageClientProps) {
     <MyProfilePageContentContextProvider account={ssrAccount}>
       <MainWrapper>
         <ProfileHeader account={ssrAccount} isOwnProfile={true} />
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <MyProfilePageContentListHeader />
-            <MyProfilePageContentList />
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn chips={<MyProfilePageContentListHeader />}>
+          <MyProfilePageContentList />
+        </MainChipColumn>
       </MainWrapper>
     </MyProfilePageContentContextProvider>
   );

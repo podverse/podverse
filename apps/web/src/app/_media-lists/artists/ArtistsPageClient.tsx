@@ -2,15 +2,17 @@
 
 import type { DTOChannel } from '@podverse/helpers';
 import type { QueryParamsGetManyMusic } from '@podverse/helpers-requests';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../../components/MediaListChips/MediaListChips';
+import { useListViewMode } from '../../../hooks/useListViewMode';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
 import { ArtistsPageChipRow } from './ArtistsPageChipRow';
 import { ArtistsPageContextProvider } from './ArtistsPageContext';
+import { artistsListViewModeScope } from './ArtistsPageDropdownConfig';
 import { ArtistsPageList } from './ArtistsPageList';
 
 type ArtistsPageClientProps = {
@@ -25,6 +27,7 @@ export type ArtistsListProps = Omit<ArtistsPageClientProps, 'chipsConfig'>;
 
 export function ArtistsPageClient(props: ArtistsPageClientProps) {
   const { chipsConfig, initialQueryParams, scope, ssrChannels, ssrTotalPages } = props;
+  const { viewSelected } = useListViewMode(artistsListViewModeScope(scope));
 
   return (
     <ArtistsPageContextProvider
@@ -35,14 +38,14 @@ export function ArtistsPageClient(props: ArtistsPageClientProps) {
     >
       <MediaListPageHeader scope={scope} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <ArtistsPageChipRow chipsConfig={chipsConfig} />
-            <BrowseDirectorySearch active={scope === 'browse'} chip="artists">
-              <ArtistsPageList />
-            </BrowseDirectorySearch>
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn
+          chips={<ArtistsPageChipRow chipsConfig={chipsConfig} />}
+          constrain={viewSelected !== 'grid'}
+        >
+          <BrowseDirectorySearch active={scope === 'browse'} chip="artists">
+            <ArtistsPageList />
+          </BrowseDirectorySearch>
+        </MainChipColumn>
       </MainWrapper>
     </ArtistsPageContextProvider>
   );
