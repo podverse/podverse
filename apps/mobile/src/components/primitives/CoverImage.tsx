@@ -75,6 +75,8 @@ export type CoverImageProps = {
   addByRssFeedUrl?: string | null;
   style?: StyleProp<CoverImageStyle>;
   testID?: string;
+  /** Called when this URI fails to load. The placeholder still shows until `uri` changes. */
+  onLoadError?: () => void;
 };
 
 /**
@@ -116,6 +118,7 @@ export const CoverImage = memo(function CoverImage({
   decodeEdge,
   headers,
   opensViewer = true,
+  onLoadError,
   style,
   testID,
   uri,
@@ -203,6 +206,7 @@ export const CoverImage = memo(function CoverImage({
       contentFit="cover"
       importantForAccessibility="no"
       onError={() => {
+        onLoadError?.();
         setFailedUri(failureKey);
       }}
       onLoad={(event) => {
