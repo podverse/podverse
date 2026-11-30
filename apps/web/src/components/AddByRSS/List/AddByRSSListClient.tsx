@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { AddByRSSParseStatus } from '@podverse/helpers';
-import { CallToActionMessage, MainColumnStack, MainSidebarLayout } from '@podverse/ui';
+import { CallToActionMessage } from '@podverse/ui';
 
 import { useAccount } from '../../../contexts/Account';
 import type { AddByRSSListSortOrder } from '../../../contexts/AddByRSSListContext';
@@ -36,6 +36,7 @@ import type {
   AddByRSSResourceType,
 } from '../../../utils/addByRSS/types';
 import { WebLoadingSpinnerOverlay } from '../../LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../Main/MainChipColumn';
 import { MainWrapper } from '../../Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../MediaListChips/MediaListChips';
 import { NoResults } from '../../NoResults/NoResults';
@@ -366,8 +367,8 @@ export const AddByRSSListClient: React.FC<AddByRSSListClientProps> = ({
     <>
       <AddByRSSListHeader title={tFeatures('add_by_rss.label')} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
+        <MainChipColumn
+          chips={
             <AddByRSSListToolbar
               chipsConfig={chipsConfig}
               isUpdating={isUpdating}
@@ -375,42 +376,44 @@ export const AddByRSSListClient: React.FC<AddByRSSListClientProps> = ({
               sort={showsListSort ? { value: listSort, onChange: handleListSortChange } : undefined}
               view={{ viewSelected, setViewSelected }}
             />
-            {!loggedInAccount && (
-              <CallToActionMessage
-                message={tInstructions('login_for_subscriptions')}
-                buttonLabel={tAuthentication('login')}
-                onButtonClick={() => setModalAuthLogin({ isOpen: true })}
-              />
-            )}
+          }
+          constrain={viewSelected !== 'grid'}
+        >
+          {!loggedInAccount && (
+            <CallToActionMessage
+              message={tInstructions('login_for_subscriptions')}
+              buttonLabel={tAuthentication('login')}
+              onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+            />
+          )}
 
-            {!(isLoading && !isUpdating) &&
-            loggedInAccount &&
-            readyFeeds.length === 0 &&
-            (!showsNeedsCredentialsSection || needsCredentials.length === 0) ? (
-              <NoResults
-                message={tMedia(
-                  resourceType === 'artists'
-                    ? 'music.no_artists_found'
-                    : resourceType === 'albums'
-                      ? 'music.no_albums_found'
-                      : resourceType === 'tracks'
-                        ? 'music.no_tracks_found'
-                        : resourceType === 'episodes'
-                          ? 'podcast.no_episodes_found'
-                          : 'podcast.no_podcasts_found'
-                )}
-              />
-            ) : !(isLoading && !isUpdating) ? (
-              <>
-                {readyFeeds.length > 0 && renderFeeds()}
-                {showsNeedsCredentialsSection && (
-                  <AddByRSSNeedsCredentialsSection feeds={needsCredentials} />
-                )}
-              </>
-            ) : null}
-            <WebLoadingSpinnerOverlay isLoading={isLoading && !isUpdating} />
-          </MainColumnStack>
-        </MainSidebarLayout>
+          {!(isLoading && !isUpdating) &&
+          loggedInAccount &&
+          readyFeeds.length === 0 &&
+          (!showsNeedsCredentialsSection || needsCredentials.length === 0) ? (
+            <NoResults
+              message={tMedia(
+                resourceType === 'artists'
+                  ? 'music.no_artists_found'
+                  : resourceType === 'albums'
+                    ? 'music.no_albums_found'
+                    : resourceType === 'tracks'
+                      ? 'music.no_tracks_found'
+                      : resourceType === 'episodes'
+                        ? 'podcast.no_episodes_found'
+                        : 'podcast.no_podcasts_found'
+              )}
+            />
+          ) : !(isLoading && !isUpdating) ? (
+            <>
+              {readyFeeds.length > 0 && renderFeeds()}
+              {showsNeedsCredentialsSection && (
+                <AddByRSSNeedsCredentialsSection feeds={needsCredentials} />
+              )}
+            </>
+          ) : null}
+          <WebLoadingSpinnerOverlay isLoading={isLoading && !isUpdating} />
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

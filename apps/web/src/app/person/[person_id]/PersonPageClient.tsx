@@ -21,10 +21,11 @@ import {
   isPersonContentChip,
   MediumEnum,
 } from '@podverse/helpers';
-import { Button, MainColumnStack, MainHeader, MainSidebarLayout } from '@podverse/ui';
+import { Button, MainHeader } from '@podverse/ui';
 
 import { Link } from '../../../components/Link/Link';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { PersonNotificationSettings } from '../../../components/Person/PersonNotificationSettings';
 import { useAccount } from '../../../contexts/Account';
@@ -161,18 +162,22 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
     <>
       <MainHeader title={person.display_name} />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
-            {person.summary !== null && person.summary !== '' ? <p>{person.summary}</p> : null}
-            <Button
-              onClick={() => {
-                void follow();
-              }}
-              type="button"
-              variant="secondary"
-            >
-              {followed ? tInfo('people.subscribed') : tInfo('people.subscribe')}
-            </Button>
+        <MainChipColumn
+          above={
+            <>
+              {person.summary !== null && person.summary !== '' ? <p>{person.summary}</p> : null}
+              <Button
+                onClick={() => {
+                  void follow();
+                }}
+                type="button"
+                variant="secondary"
+              >
+                {followed ? tInfo('people.subscribed') : tInfo('people.subscribe')}
+              </Button>
+            </>
+          }
+          chips={
             <div>
               {chips.map(([chip, , label]) => (
                 <Button
@@ -198,45 +203,46 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
                 </Button>
               ) : null}
             </div>
-            {selected === 'settings' ? (
-              <PersonNotificationSettings personIdText={person.id_text} />
-            ) : null}
-            {selected !== null && selected !== 'settings' ? (
-              <ListSortChip
-                onChange={(nextSort, nextRange) => {
-                  setSort(nextSort);
-                  setRange(nextRange ?? 'week');
-                  updateStoredSortPref(personScope(person.id_text), {
-                    range: nextRange ?? 'week',
-                    sort: nextSort,
-                  });
-                }}
-                options={[
-                  { label: tFilters('sort.recent'), value: 'recent' },
-                  { label: tFilters('sort.top'), value: 'top' },
-                ]}
-                range={sort === 'top' ? range : null}
-                rangeSort="top"
-                testId="person-sort"
-                value={sort}
-              />
-            ) : null}
-            {selected !== null && selected !== 'settings' && isChannelChip(selected)
-              ? channels.map((channel) => (
-                  <Link href={channelPath(selected, channel)} key={channel.id_text}>
-                    {channel.title ?? channel.id_text}
-                  </Link>
-                ))
-              : null}
-            {selected !== null && selected !== 'settings' && !isChannelChip(selected)
-              ? items.map((item) => (
-                  <Link href={itemPath(selected, item)} key={item.id_text}>
-                    {item.title ?? item.id_text}
-                  </Link>
-                ))
-              : null}
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+        >
+          {selected === 'settings' ? (
+            <PersonNotificationSettings personIdText={person.id_text} />
+          ) : null}
+          {selected !== null && selected !== 'settings' ? (
+            <ListSortChip
+              onChange={(nextSort, nextRange) => {
+                setSort(nextSort);
+                setRange(nextRange ?? 'week');
+                updateStoredSortPref(personScope(person.id_text), {
+                  range: nextRange ?? 'week',
+                  sort: nextSort,
+                });
+              }}
+              options={[
+                { label: tFilters('sort.recent'), value: 'recent' },
+                { label: tFilters('sort.top'), value: 'top' },
+              ]}
+              range={sort === 'top' ? range : null}
+              rangeSort="top"
+              testId="person-sort"
+              value={sort}
+            />
+          ) : null}
+          {selected !== null && selected !== 'settings' && isChannelChip(selected)
+            ? channels.map((channel) => (
+                <Link href={channelPath(selected, channel)} key={channel.id_text}>
+                  {channel.title ?? channel.id_text}
+                </Link>
+              ))
+            : null}
+          {selected !== null && selected !== 'settings' && !isChannelChip(selected)
+            ? items.map((item) => (
+                <Link href={itemPath(selected, item)} key={item.id_text}>
+                  {item.title ?? item.id_text}
+                </Link>
+              ))
+            : null}
+        </MainChipColumn>
       </MainWrapper>
     </>
   );

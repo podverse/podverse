@@ -13,6 +13,7 @@ import { ChannelSeenPageView } from '../../../components/ChannelSeen/ChannelSeen
 import { DirectoryRemovedNotice } from '../../../components/Content/DirectoryRemovedNotice';
 import { remoteItemsResponseHasRows } from '../../../components/Content/remoteItemStubRow';
 import { CorePodcastHeader } from '../../../components/Core/Podcast/CorePodcastHeader';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { PodcastPageContextProvider } from './PodcastPageContext';
@@ -70,32 +71,35 @@ export function PodcastPageClient(props: PodcastPageClientProps) {
         <MainWrapper>
           <ChannelSeenPageView channelIdText={ssrChannel.id_text} />
           <CorePodcastHeader channel={ssrChannel} />
-          <MainSidebarLayout>
-            <MainColumnStack>
-              {directoryRemoved ? (
+          {directoryRemoved ? (
+            <MainSidebarLayout>
+              <MainColumnStack>
                 <DirectoryRemovedNotice />
-              ) : (
-                <>
-                  <PodcastPageListHeader
-                    ssrHasPeople={
-                      (ssrChannel.channel_persons?.length ?? 0) > 0 ||
-                      (ssrChannel.person_appearance_count ?? 0) > 0
-                    }
-                    ssrHasPodroll={remoteItemsResponseHasRows(ssrPodroll)}
-                    ssrHasRemoteItems={remoteItemsResponseHasRows(ssrRemoteItems)}
-                    ssrHasItemSoundbites={ssrHasItemSoundbites}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                  <PodcastPageList
-                    ssrChannel={ssrChannel}
-                    podroll={ssrPodroll}
-                    remoteItems={ssrRemoteItems}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                </>
-              )}
-            </MainColumnStack>
-          </MainSidebarLayout>
+              </MainColumnStack>
+            </MainSidebarLayout>
+          ) : (
+            <MainChipColumn
+              chips={
+                <PodcastPageListHeader
+                  ssrHasPeople={
+                    (ssrChannel.channel_persons?.length ?? 0) > 0 ||
+                    (ssrChannel.person_appearance_count ?? 0) > 0
+                  }
+                  ssrHasPodroll={remoteItemsResponseHasRows(ssrPodroll)}
+                  ssrHasRemoteItems={remoteItemsResponseHasRows(ssrRemoteItems)}
+                  ssrHasItemSoundbites={ssrHasItemSoundbites}
+                  ssrCanShowBoosts={ssrCanShowBoosts}
+                />
+              }
+            >
+              <PodcastPageList
+                ssrChannel={ssrChannel}
+                podroll={ssrPodroll}
+                remoteItems={ssrRemoteItems}
+                ssrCanShowBoosts={ssrCanShowBoosts}
+              />
+            </MainChipColumn>
+          )}
         </MainWrapper>
       </PodcastPageContextProvider>
     </DirectoryRemovedProvider>

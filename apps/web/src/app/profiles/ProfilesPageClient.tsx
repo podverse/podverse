@@ -1,9 +1,9 @@
 'use client';
 
 import type { DTOAccount } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
 import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
+import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { ProfilesPageChipRow } from './ProfilesPageChipRow';
@@ -34,14 +34,11 @@ export function ProfilesPageClient(props: ProfilesPageClientProps) {
     >
       <ProfilesPageHeader />
       <MainWrapper>
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <ProfilesPageChipRow chipsConfig={chipsConfig} />
-            <BrowseDirectorySearch active={listScope === 'browse'} chip="users">
-              <ProfilesPageList />
-            </BrowseDirectorySearch>
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn chips={<ProfilesPageChipRow chipsConfig={chipsConfig} />}>
+          <BrowseDirectorySearch active={listScope === 'browse'} chip="users">
+            <ProfilesPageList />
+          </BrowseDirectorySearch>
+        </MainChipColumn>
       </MainWrapper>
     </ProfilesPageContextProvider>
   );

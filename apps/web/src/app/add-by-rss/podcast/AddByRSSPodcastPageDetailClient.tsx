@@ -16,13 +16,7 @@ import {
   buildAddByRssBoostChannel,
   localPeopleSectionsFromMappedFeed,
 } from '@podverse/parser-mapping';
-import {
-  CallToActionMessage,
-  DescriptionRenderer,
-  Divider,
-  MainColumnStack,
-  MainSidebarLayout,
-} from '@podverse/ui';
+import { CallToActionMessage, DescriptionRenderer, Divider } from '@podverse/ui';
 
 import { AddByRSSLivestreamNodes } from '../../../components/AddByRSS/Livestream/AddByRSSLivestreamNodes';
 import { AddByRSSChannelPeople } from '../../../components/AddByRSS/People/AddByRSSPeopleSections';
@@ -35,6 +29,7 @@ import { AddByRssSeenPageView } from '../../../components/ChannelSeen/AddByRssSe
 import { DescriptionTruncationNotice } from '../../../components/Content/Description/DescriptionTruncationNotice';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { Pagination } from '../../../components/Pagination/Pagination';
@@ -370,8 +365,8 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
     <MainWrapper>
       <AddByRssSeenPageView feedUrl={localFeed.feedUrl} />
       <AddByRSSPodcastHeader feed={localFeed} />
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        chips={
           <AddByRSSPodcastPageListHeader
             selectedKey={activeTab}
             onSelect={handleTabSelect}
@@ -394,116 +389,117 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
               ) : null
             }
           />
-          <DetailListWrapper>
-            {activeTab === 'episodes' && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                setPage={handlePageChange}
-              >
-                <div className={listNodesStyles.list}>
-                  {showLiveItems && (
-                    <AddByRSSLivestreamNodes
-                      items={sortedLiveItems}
-                      viewSelected="rows"
-                      showChannelInfo={false}
-                      sortOrder={sort}
-                    />
-                  )}
-                  {showLiveItems && sortedLiveItems.length > 0 && <Divider />}
-                  {isAwaitingFirstEpisodes &&
-                    statusLines.map((line) => (
-                      <p key={line} data-testid="add-by-rss-episodes-processing" role="status">
-                        {line}
-                      </p>
-                    ))}
-                  {mappedFeed !== undefined &&
-                  pagedItems.length === 0 &&
-                  !showLiveItems &&
-                  !isAwaitingFirstEpisodes ? (
-                    <NoResults message={tMedia('podcast.no_episodes_found')} />
-                  ) : (
-                    <AddByRSSEpisodeNodes
-                      channelIdText={localFeed.idText}
-                      channelTitle={channelTitle}
-                      channelImageUrl={channelImageUrl}
-                      feedUrl={localFeed.feedUrl}
-                      items={pagedItems}
-                      itemIdTextMap={itemIdTextMap}
-                      sortOrder={sort}
-                    />
-                  )}
-                </div>
-              </Pagination>
-            )}
-            {activeTab === 'about' && channelDescription ? (
-              <>
-                <DescriptionRenderer description={channelDescription} />
-                {isDescriptionTruncated(mappedChannel?.description) ? (
-                  <DescriptionTruncationNotice
-                    kind="channel"
-                    linkUrl={mappedChannel?.about?.website_link_url}
-                  />
-                ) : null}
-              </>
-            ) : activeTab === 'about' ? (
-              <NoResults message={tInfo('summary.no_summary')} />
-            ) : null}
-            {activeTab === 'podroll' && (
-              <AddByRSSRemoteItemList
-                rows={podroll.rows}
-                openReference={podroll.openReference}
-                openingKey={podroll.openingKey}
-                errorMessage={podroll.errorMessage}
-              />
-            )}
-            {activeTab === 'remote_items' && (
-              <AddByRSSRemoteItemList
-                rows={remoteItems.rows}
-                openReference={remoteItems.openReference}
-                openingKey={remoteItems.openingKey}
-                errorMessage={remoteItems.errorMessage}
-              />
-            )}
-            {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
-            {activeTab === 'boosts' && boostsPageFetcher !== null && (
-              <BoostMessagesSection
-                heading={tV4VBoostMessages('title')}
-                pageFetcher={boostsPageFetcher}
-                breadcrumbLinkResolver={breadcrumbLinkResolver}
-                refreshTrigger={refreshTrigger}
-              />
-            )}
-            {activeTab === 'settings' && (
-              <SettingsWrapper removeWrapperMargin>
-                {!loggedInAccount && (
-                  <CallToActionMessage
-                    message={tInstructions('login_for_subscriptions')}
-                    buttonLabel={tAuthentication('login')}
-                    onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+        }
+      >
+        <DetailListWrapper>
+          {activeTab === 'episodes' && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              setPage={handlePageChange}
+            >
+              <div className={listNodesStyles.list}>
+                {showLiveItems && (
+                  <AddByRSSLivestreamNodes
+                    items={sortedLiveItems}
+                    viewSelected="rows"
+                    showChannelInfo={false}
+                    sortOrder={sort}
                   />
                 )}
-                <RSSFeedSettingsSection
-                  title={tInfo('rss_feed')}
-                  buttonLabel={tSettings('feed.check_feed_for_updates')}
-                  onCheckUpdates={handleRefreshFeed}
-                  isLoading={isUpdating}
-                  disabled={localFeed.status === 'processing'}
-                  statusLines={statusLines}
-                  errorMessage={errorMessage}
-                />
-                {loggedInAccount ? (
-                  <AddByRSSCredentialsSettingsSection
-                    accountIdText={loggedInAccount.id_text}
-                    feed={localFeed}
-                    onFeedUpdated={setLocalFeed}
+                {showLiveItems && sortedLiveItems.length > 0 && <Divider />}
+                {isAwaitingFirstEpisodes &&
+                  statusLines.map((line) => (
+                    <p key={line} data-testid="add-by-rss-episodes-processing" role="status">
+                      {line}
+                    </p>
+                  ))}
+                {mappedFeed !== undefined &&
+                pagedItems.length === 0 &&
+                !showLiveItems &&
+                !isAwaitingFirstEpisodes ? (
+                  <NoResults message={tMedia('podcast.no_episodes_found')} />
+                ) : (
+                  <AddByRSSEpisodeNodes
+                    channelIdText={localFeed.idText}
+                    channelTitle={channelTitle}
+                    channelImageUrl={channelImageUrl}
+                    feedUrl={localFeed.feedUrl}
+                    items={pagedItems}
+                    itemIdTextMap={itemIdTextMap}
+                    sortOrder={sort}
                   />
-                ) : null}
-              </SettingsWrapper>
-            )}
-          </DetailListWrapper>
-        </MainColumnStack>
-      </MainSidebarLayout>
+                )}
+              </div>
+            </Pagination>
+          )}
+          {activeTab === 'about' && channelDescription ? (
+            <>
+              <DescriptionRenderer description={channelDescription} />
+              {isDescriptionTruncated(mappedChannel?.description) ? (
+                <DescriptionTruncationNotice
+                  kind="channel"
+                  linkUrl={mappedChannel?.about?.website_link_url}
+                />
+              ) : null}
+            </>
+          ) : activeTab === 'about' ? (
+            <NoResults message={tInfo('summary.no_summary')} />
+          ) : null}
+          {activeTab === 'podroll' && (
+            <AddByRSSRemoteItemList
+              rows={podroll.rows}
+              openReference={podroll.openReference}
+              openingKey={podroll.openingKey}
+              errorMessage={podroll.errorMessage}
+            />
+          )}
+          {activeTab === 'remote_items' && (
+            <AddByRSSRemoteItemList
+              rows={remoteItems.rows}
+              openReference={remoteItems.openReference}
+              openingKey={remoteItems.openingKey}
+              errorMessage={remoteItems.errorMessage}
+            />
+          )}
+          {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
+          {activeTab === 'boosts' && boostsPageFetcher !== null && (
+            <BoostMessagesSection
+              heading={tV4VBoostMessages('title')}
+              pageFetcher={boostsPageFetcher}
+              breadcrumbLinkResolver={breadcrumbLinkResolver}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+          {activeTab === 'settings' && (
+            <SettingsWrapper removeWrapperMargin>
+              {!loggedInAccount && (
+                <CallToActionMessage
+                  message={tInstructions('login_for_subscriptions')}
+                  buttonLabel={tAuthentication('login')}
+                  onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+                />
+              )}
+              <RSSFeedSettingsSection
+                title={tInfo('rss_feed')}
+                buttonLabel={tSettings('feed.check_feed_for_updates')}
+                onCheckUpdates={handleRefreshFeed}
+                isLoading={isUpdating}
+                disabled={localFeed.status === 'processing'}
+                statusLines={statusLines}
+                errorMessage={errorMessage}
+              />
+              {loggedInAccount ? (
+                <AddByRSSCredentialsSettingsSection
+                  accountIdText={loggedInAccount.id_text}
+                  feed={localFeed}
+                  onFeedUpdated={setLocalFeed}
+                />
+              ) : null}
+            </SettingsWrapper>
+          )}
+        </DetailListWrapper>
+      </MainChipColumn>
     </MainWrapper>
   );
 };

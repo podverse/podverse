@@ -1,13 +1,13 @@
 'use client';
 
 import type { QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { SearchPageContextProvider } from './SearchPageContext';
 import { SearchPageHeader } from './SearchPageHeader';
 import { SearchPageList } from './SearchPageList';
-import { SearchPageListHeader } from './SearchPageListHeader';
+import { SearchMediumChipRow, SearchPageListHeader } from './SearchPageListHeader';
 
 type SearchPageClientProps = {
   hasExplicitMedium: boolean;
@@ -28,12 +28,10 @@ export function SearchPageClient({
     >
       <MainWrapper>
         <SearchPageHeader />
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <SearchPageListHeader />
-            <SearchPageList />
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn chips={<SearchMediumChipRow />}>
+          <SearchPageListHeader />
+          <SearchPageList />
+        </MainChipColumn>
       </MainWrapper>
     </SearchPageContextProvider>
   );

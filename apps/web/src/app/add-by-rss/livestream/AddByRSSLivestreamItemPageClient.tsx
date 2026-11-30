@@ -23,6 +23,7 @@ import { CommonDetailListHeader } from '../../../components/Common/List/CommonDe
 import { CoreEpisodeSummary } from '../../../components/Core/Podcast/Episodes/CoreEpisodeSummary';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { WebLoadingYourContentSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { useAccount } from '../../../contexts/Account';
@@ -250,41 +251,44 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
   return (
     <MainWrapper>
       {headerNode}
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        above={
           <AddByRSSLivestreamDetailHeader
             itemIdText={livestream.idText}
             title={title}
             mediumSlug={mediumSlug}
             indexItem={livestream}
           />
+        }
+        chips={
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
             selectedKey={selectedTab}
             testId="add-by-rss-livestream-detail-chips"
           />
-          <DetailListWrapper>
-            {selectedTab === 'summary' &&
-              (description ? (
-                <CoreEpisodeSummary
-                  description={description}
-                  descriptionClockLabel={clock.descriptionClockLabel}
-                  onDescriptionClock={clock.onDescriptionClock}
-                />
-              ) : null)}
-            {selectedTab === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
-            {selectedTab === 'boosts' && boostsPageFetcher !== null && (
-              <BoostMessagesSection
-                heading={tV4VBoostMessages('title')}
-                pageFetcher={boostsPageFetcher}
-                breadcrumbLinkResolver={breadcrumbLinkResolver}
-                refreshTrigger={refreshTrigger}
+        }
+      >
+        <DetailListWrapper>
+          {selectedTab === 'summary' &&
+            (description ? (
+              <CoreEpisodeSummary
+                description={description}
+                descriptionClockLabel={clock.descriptionClockLabel}
+                onDescriptionClock={clock.onDescriptionClock}
               />
-            )}
-          </DetailListWrapper>
-        </MainColumnStack>
-      </MainSidebarLayout>
+            ) : null)}
+          {selectedTab === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
+          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+            <BoostMessagesSection
+              heading={tV4VBoostMessages('title')}
+              pageFetcher={boostsPageFetcher}
+              breadcrumbLinkResolver={breadcrumbLinkResolver}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+        </DetailListWrapper>
+      </MainChipColumn>
     </MainWrapper>
   );
 };

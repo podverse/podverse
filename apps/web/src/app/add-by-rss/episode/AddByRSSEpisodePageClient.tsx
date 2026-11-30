@@ -29,6 +29,7 @@ import {
   WebLoadingSpinnerOverlay,
   WebLoadingYourContentSpinnerOverlay,
 } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { useAccount } from '../../../contexts/Account';
@@ -413,71 +414,74 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
     <MainWrapper>
       <ChannelVisitEngageItemOnMount itemIdText={episode.idText} />
       <AddByRSSPodcastHeader boostItem={boostItem} feed={feed} />
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        above={
           <AddByRSSEpisodeDetailHeader
             itemIdText={episode.idText}
             title={title}
             indexItem={episode}
           />
+        }
+        chips={
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
             selectedKey={selectedTab}
             testId="add-by-rss-episode-detail-chips"
           />
-          <DetailListWrapper fill={selectedTab === 'transcript'}>
-            {selectedTab === 'summary' &&
-              (description ? (
-                <CoreEpisodeSummary
-                  description={description}
-                  descriptionClockLabel={clock.descriptionClockLabel}
-                  onDescriptionClock={clock.onDescriptionClock}
-                  isTruncated={isDescriptionTruncated(episode.bundle.description)}
-                  fullNotesUrl={episode.bundle.about.website_link_url}
-                />
-              ) : null)}
-            {selectedTab === 'boosts' && boostsPageFetcher !== null && (
-              <BoostMessagesSection
-                heading={tV4VBoostMessages('title')}
-                pageFetcher={boostsPageFetcher}
-                breadcrumbLinkResolver={breadcrumbLinkResolver}
-                refreshTrigger={refreshTrigger}
+        }
+      >
+        <DetailListWrapper fill={selectedTab === 'transcript'}>
+          {selectedTab === 'summary' &&
+            (description ? (
+              <CoreEpisodeSummary
+                description={description}
+                descriptionClockLabel={clock.descriptionClockLabel}
+                onDescriptionClock={clock.onDescriptionClock}
+                isTruncated={isDescriptionTruncated(episode.bundle.description)}
+                fullNotesUrl={episode.bundle.about.website_link_url}
               />
-            )}
-            {selectedTab === 'chapters' && (
-              <>
-                {chaptersTranscriptError ? (
-                  <NoResults message={chaptersTranscriptError} />
-                ) : (
-                  <ListItemChapters
-                    page={chaptersPage}
-                    setPage={setChaptersPage}
-                    channel={null}
-                    item={null}
-                    item_chapters={itemChapters}
-                    totalPages={chaptersTotalPages}
-                    onPlayChapter={handlePlayChapter}
-                    getChapterHref={() => '#'}
-                  />
-                )}
-                <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
-              </>
-            )}
-            {selectedTab === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
-            {selectedTab === 'transcript' && (
-              <>
-                {chaptersTranscriptError ? (
-                  <NoResults message={chaptersTranscriptError} />
-                ) : (
-                  <ItemTranscript rows={transcriptRows} />
-                )}
-                <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
-              </>
-            )}
-          </DetailListWrapper>
-        </MainColumnStack>
-      </MainSidebarLayout>
+            ) : null)}
+          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+            <BoostMessagesSection
+              heading={tV4VBoostMessages('title')}
+              pageFetcher={boostsPageFetcher}
+              breadcrumbLinkResolver={breadcrumbLinkResolver}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+          {selectedTab === 'chapters' && (
+            <>
+              {chaptersTranscriptError ? (
+                <NoResults message={chaptersTranscriptError} />
+              ) : (
+                <ListItemChapters
+                  page={chaptersPage}
+                  setPage={setChaptersPage}
+                  channel={null}
+                  item={null}
+                  item_chapters={itemChapters}
+                  totalPages={chaptersTotalPages}
+                  onPlayChapter={handlePlayChapter}
+                  getChapterHref={() => '#'}
+                />
+              )}
+              <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
+            </>
+          )}
+          {selectedTab === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
+          {selectedTab === 'transcript' && (
+            <>
+              {chaptersTranscriptError ? (
+                <NoResults message={chaptersTranscriptError} />
+              ) : (
+                <ItemTranscript rows={transcriptRows} />
+              )}
+              <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
+            </>
+          )}
+        </DetailListWrapper>
+      </MainChipColumn>
     </MainWrapper>
   );
 };

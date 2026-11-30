@@ -1,11 +1,11 @@
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import type { QueryParamsItem } from '@podverse/helpers-requests';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { ChannelVisitEngageItemOnMount } from '../../../components/ChannelSeen/ChannelVisitEngageItemOnMount';
 import { CorePodcastHeader } from '../../../components/Core/Podcast/CorePodcastHeader';
 import { CoreEpisodeHeader } from '../../../components/Core/Podcast/Episodes/CoreEpisodeHeader';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { EpisodePageContextProvider } from './EpisodePageContext';
 import { EpisodePageList } from './EpisodePageList';
@@ -45,9 +45,9 @@ export function EpisodePageClient(props: EpisodePageClientProps) {
       <MainWrapper>
         <ChannelVisitEngageItemOnMount itemIdText={ssrItem.id_text} />
         <CorePodcastHeader channel={ssrChannel} item={ssrItem} />
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <CoreEpisodeHeader channel={ssrChannel} item={ssrItem} />
+        <MainChipColumn
+          above={<CoreEpisodeHeader channel={ssrChannel} item={ssrItem} />}
+          chips={
             <EpisodePageListHeader
               ssrHasChapters={ssrHasChapters}
               ssrHasPeople={(ssrItem.item_persons?.length ?? 0) > 0}
@@ -55,13 +55,14 @@ export function EpisodePageClient(props: EpisodePageClientProps) {
               ssrHasSoundbites={ssrHasSoundbites}
               ssrCanShowBoosts={ssrCanShowBoosts}
             />
-            <EpisodePageList
-              ssrChannel={ssrChannel}
-              ssrItem={ssrItem}
-              ssrCanShowBoosts={ssrCanShowBoosts}
-            />
-          </MainColumnStack>
-        </MainSidebarLayout>
+          }
+        >
+          <EpisodePageList
+            ssrChannel={ssrChannel}
+            ssrItem={ssrItem}
+            ssrCanShowBoosts={ssrCanShowBoosts}
+          />
+        </MainChipColumn>
       </MainWrapper>
     </EpisodePageContextProvider>
   );

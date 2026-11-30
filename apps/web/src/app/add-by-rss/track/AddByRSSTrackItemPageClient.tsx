@@ -26,6 +26,7 @@ import {
   WebLoadingSpinnerOverlay,
   WebLoadingYourContentSpinnerOverlay,
 } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { useAccount } from '../../../contexts/Account';
@@ -380,53 +381,56 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
   return (
     <MainWrapper>
       <AddByRSSAlbumHeader boostItem={boostItem} feed={feed} />
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        above={
           <AddByRSSTrackDetailHeader
             itemIdText={track.idText}
             title={title}
             indexItem={track}
             artistLinks={artistLinks}
           />
+        }
+        chips={
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
             selectedKey={selectedTab}
             testId="add-by-rss-track-detail-chips"
           />
-          <DetailListWrapper fill={selectedTab === 'transcript'}>
-            {selectedTab === 'summary' &&
-              (description ? (
-                <CoreEpisodeSummary
-                  description={description}
-                  descriptionClockLabel={clock.descriptionClockLabel}
-                  onDescriptionClock={clock.onDescriptionClock}
-                  isTruncated={isDescriptionTruncated(track.bundle.description)}
-                  fullNotesUrl={track.bundle.about.website_link_url}
-                />
-              ) : null)}
-            {selectedTab === 'boosts' && boostsPageFetcher !== null && (
-              <BoostMessagesSection
-                heading={tV4VBoostMessages('title')}
-                pageFetcher={boostsPageFetcher}
-                breadcrumbLinkResolver={breadcrumbLinkResolver}
-                refreshTrigger={refreshTrigger}
+        }
+      >
+        <DetailListWrapper fill={selectedTab === 'transcript'}>
+          {selectedTab === 'summary' &&
+            (description ? (
+              <CoreEpisodeSummary
+                description={description}
+                descriptionClockLabel={clock.descriptionClockLabel}
+                onDescriptionClock={clock.onDescriptionClock}
+                isTruncated={isDescriptionTruncated(track.bundle.description)}
+                fullNotesUrl={track.bundle.about.website_link_url}
               />
-            )}
-            {selectedTab === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
-            {selectedTab === 'transcript' && (
-              <>
-                {transcriptError ? (
-                  <NoResults message={transcriptError} />
-                ) : (
-                  <ItemTranscript rows={transcriptRows} />
-                )}
-                <WebLoadingSpinnerOverlay isLoading={transcriptLoading} />
-              </>
-            )}
-          </DetailListWrapper>
-        </MainColumnStack>
-      </MainSidebarLayout>
+            ) : null)}
+          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+            <BoostMessagesSection
+              heading={tV4VBoostMessages('title')}
+              pageFetcher={boostsPageFetcher}
+              breadcrumbLinkResolver={breadcrumbLinkResolver}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+          {selectedTab === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
+          {selectedTab === 'transcript' && (
+            <>
+              {transcriptError ? (
+                <NoResults message={transcriptError} />
+              ) : (
+                <ItemTranscript rows={transcriptRows} />
+              )}
+              <WebLoadingSpinnerOverlay isLoading={transcriptLoading} />
+            </>
+          )}
+        </DetailListWrapper>
+      </MainChipColumn>
     </MainWrapper>
   );
 };

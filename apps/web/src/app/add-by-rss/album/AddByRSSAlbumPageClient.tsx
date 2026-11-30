@@ -16,13 +16,7 @@ import {
   buildAddByRssBoostChannel,
   localPeopleSectionsFromMappedFeed,
 } from '@podverse/parser-mapping';
-import {
-  CallToActionMessage,
-  DescriptionRenderer,
-  Divider,
-  MainColumnStack,
-  MainSidebarLayout,
-} from '@podverse/ui';
+import { CallToActionMessage, DescriptionRenderer, Divider } from '@podverse/ui';
 
 import { AddByRSSAlbumHeader } from '../../../components/AddByRSS/Artist/Album/AddByRSSAlbumHeader';
 import { AddByRSSAlbumTrackNodes } from '../../../components/AddByRSS/Artist/Album/Track/AddByRSSAlbumTrackNodes';
@@ -34,6 +28,7 @@ import { useBoostMessagesView } from '../../../components/Boost/messages/useBoos
 import { DescriptionTruncationNotice } from '../../../components/Content/Description/DescriptionTruncationNotice';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { Pagination } from '../../../components/Pagination/Pagination';
@@ -466,8 +461,8 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
   return (
     <MainWrapper>
       <AddByRSSAlbumHeader feed={localFeed} />
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        chips={
           <AddByRSSAlbumPageListHeader
             selectedKey={activeTab}
             onSelect={handleTabSelect}
@@ -490,105 +485,106 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
               ) : null
             }
           />
-          <DetailListWrapper>
-            {activeTab === 'tracks' && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                setPage={handlePageChange}
-              >
-                <div className={listNodesStyles.list}>
-                  {showLiveItems && (
-                    <AddByRSSLivestreamNodes
-                      items={sortedLiveItems}
-                      viewSelected="rows"
-                      showChannelInfo={false}
-                    />
-                  )}
-                  {showLiveItems && sortedLiveItems.length > 0 && <Divider />}
-                  {mappedFeed !== undefined && pagedItems.length === 0 && !showLiveItems ? (
-                    <NoResults message={tMedia('music.no_tracks_found')} />
-                  ) : (
-                    <AddByRSSAlbumTrackNodes
-                      channelIdText={localFeed.idText}
-                      channelTitle={channelTitle}
-                      channelImageUrl={channelImageUrl}
-                      items={pagedItems}
-                      itemIdTextMap={itemIdTextMap}
-                    />
-                  )}
-                </div>
-              </Pagination>
-            )}
-            {activeTab === 'about' && channelDescription ? (
-              <>
-                <DescriptionRenderer description={channelDescription} />
-                {isDescriptionTruncated(mappedChannel?.description) ? (
-                  <DescriptionTruncationNotice
-                    kind="channel"
-                    linkUrl={mappedChannel?.about?.website_link_url}
-                  />
-                ) : null}
-              </>
-            ) : activeTab === 'about' ? (
-              <NoResults message={tInfo('summary.no_summary')} />
-            ) : null}
-            {activeTab === 'podroll' && (
-              <AddByRSSRemoteItemList
-                rows={podroll.rows}
-                openReference={podroll.openReference}
-                openingKey={podroll.openingKey}
-                errorMessage={podroll.errorMessage}
-              />
-            )}
-            {activeTab === 'remote_items' && (
-              <AddByRSSRemoteItemList
-                rows={remoteItems.rows}
-                openReference={remoteItems.openReference}
-                openingKey={remoteItems.openingKey}
-                errorMessage={remoteItems.errorMessage}
-              />
-            )}
-            {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
-            {activeTab === 'boosts' && boostsPageFetcher !== null && (
-              <BoostMessagesSection
-                heading={tV4VBoostMessages('title')}
-                pageFetcher={boostsPageFetcher}
-                breadcrumbLinkResolver={breadcrumbLinkResolver}
-                refreshTrigger={refreshTrigger}
-              />
-            )}
-            {activeTab === 'settings' && (
-              <SettingsWrapper removeWrapperMargin>
-                {!loggedInAccount && (
-                  <CallToActionMessage
-                    message={tInstructions('login_for_subscriptions')}
-                    buttonLabel={tAuthentication('login')}
-                    onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+        }
+      >
+        <DetailListWrapper>
+          {activeTab === 'tracks' && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              setPage={handlePageChange}
+            >
+              <div className={listNodesStyles.list}>
+                {showLiveItems && (
+                  <AddByRSSLivestreamNodes
+                    items={sortedLiveItems}
+                    viewSelected="rows"
+                    showChannelInfo={false}
                   />
                 )}
-                <RSSFeedSettingsSection
-                  title={tInfo('rss_feed')}
-                  buttonLabel={tSettings('feed.check_feed_for_updates')}
-                  onCheckUpdates={handleRefreshFeed}
-                  isLoading={isUpdating}
-                  disabled={localFeed.status === 'processing'}
-                  statusLines={statusLines}
-                  errorMessage={errorMessage}
-                />
-                {loggedInAccount ? (
-                  <AddByRSSCredentialsSettingsSection
-                    accountIdText={loggedInAccount.id_text}
-                    feed={localFeed}
-                    onFeedUpdated={followed ? setLocalFeed : handleListedCredentialsFeedUpdated}
-                    applyStatus={followed ? undefined : applyListedCredentialsStatus}
+                {showLiveItems && sortedLiveItems.length > 0 && <Divider />}
+                {mappedFeed !== undefined && pagedItems.length === 0 && !showLiveItems ? (
+                  <NoResults message={tMedia('music.no_tracks_found')} />
+                ) : (
+                  <AddByRSSAlbumTrackNodes
+                    channelIdText={localFeed.idText}
+                    channelTitle={channelTitle}
+                    channelImageUrl={channelImageUrl}
+                    items={pagedItems}
+                    itemIdTextMap={itemIdTextMap}
                   />
-                ) : null}
-              </SettingsWrapper>
-            )}
-          </DetailListWrapper>
-        </MainColumnStack>
-      </MainSidebarLayout>
+                )}
+              </div>
+            </Pagination>
+          )}
+          {activeTab === 'about' && channelDescription ? (
+            <>
+              <DescriptionRenderer description={channelDescription} />
+              {isDescriptionTruncated(mappedChannel?.description) ? (
+                <DescriptionTruncationNotice
+                  kind="channel"
+                  linkUrl={mappedChannel?.about?.website_link_url}
+                />
+              ) : null}
+            </>
+          ) : activeTab === 'about' ? (
+            <NoResults message={tInfo('summary.no_summary')} />
+          ) : null}
+          {activeTab === 'podroll' && (
+            <AddByRSSRemoteItemList
+              rows={podroll.rows}
+              openReference={podroll.openReference}
+              openingKey={podroll.openingKey}
+              errorMessage={podroll.errorMessage}
+            />
+          )}
+          {activeTab === 'remote_items' && (
+            <AddByRSSRemoteItemList
+              rows={remoteItems.rows}
+              openReference={remoteItems.openReference}
+              openingKey={remoteItems.openingKey}
+              errorMessage={remoteItems.errorMessage}
+            />
+          )}
+          {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
+          {activeTab === 'boosts' && boostsPageFetcher !== null && (
+            <BoostMessagesSection
+              heading={tV4VBoostMessages('title')}
+              pageFetcher={boostsPageFetcher}
+              breadcrumbLinkResolver={breadcrumbLinkResolver}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+          {activeTab === 'settings' && (
+            <SettingsWrapper removeWrapperMargin>
+              {!loggedInAccount && (
+                <CallToActionMessage
+                  message={tInstructions('login_for_subscriptions')}
+                  buttonLabel={tAuthentication('login')}
+                  onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+                />
+              )}
+              <RSSFeedSettingsSection
+                title={tInfo('rss_feed')}
+                buttonLabel={tSettings('feed.check_feed_for_updates')}
+                onCheckUpdates={handleRefreshFeed}
+                isLoading={isUpdating}
+                disabled={localFeed.status === 'processing'}
+                statusLines={statusLines}
+                errorMessage={errorMessage}
+              />
+              {loggedInAccount ? (
+                <AddByRSSCredentialsSettingsSection
+                  accountIdText={loggedInAccount.id_text}
+                  feed={localFeed}
+                  onFeedUpdated={followed ? setLocalFeed : handleListedCredentialsFeedUpdated}
+                  applyStatus={followed ? undefined : applyListedCredentialsStatus}
+                />
+              ) : null}
+            </SettingsWrapper>
+          )}
+        </DetailListWrapper>
+      </MainChipColumn>
     </MainWrapper>
   );
 };

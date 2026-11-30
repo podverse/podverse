@@ -12,6 +12,7 @@ import { ChannelSeenPageView } from '../../../components/ChannelSeen/ChannelSeen
 import { DirectoryRemovedNotice } from '../../../components/Content/DirectoryRemovedNotice';
 import { remoteItemsResponseHasRows } from '../../../components/Content/remoteItemStubRow';
 import { CoreArtistHeader } from '../../../components/Core/Artist/CoreArtistHeader';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { ArtistPageContextProvider } from './ArtistPageContext';
@@ -53,36 +54,39 @@ export function ArtistPageClient(props: ArtistPageClientProps) {
         <MainWrapper>
           <ChannelSeenPageView channelIdText={ssrChannel.id_text} />
           <CoreArtistHeader channel={ssrChannel} artistAlbums={ssrChannelsAdded} />
-          <MainSidebarLayout>
-            <MainColumnStack>
-              {directoryRemoved ? (
+          {directoryRemoved ? (
+            <MainSidebarLayout>
+              <MainColumnStack>
                 <DirectoryRemovedNotice />
-              ) : (
-                <>
-                  <ArtistPageListHeader
-                    channel={ssrChannel}
-                    ssrHasAlbums={ssrHasAlbums}
-                    ssrHasTracks={ssrHasTracks}
-                    ssrHasDescription={ssrHasDescription}
-                    ssrHasPeople={
-                      (ssrChannel.channel_persons?.length ?? 0) > 0 ||
-                      (ssrChannel.person_appearance_count ?? 0) > 0
-                    }
-                    ssrHasPodroll={ssrHasPodroll}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                  <ArtistPageList
-                    ssrChannel={ssrChannel}
-                    ssrChannelsAdded={ssrChannelsAdded}
-                    ssrChannelsUnadded={ssrChannelsUnadded}
-                    ssrItemsAdded={ssrItemsAdded}
-                    podroll={ssrPodroll}
-                    ssrCanShowBoosts={ssrCanShowBoosts}
-                  />
-                </>
-              )}
-            </MainColumnStack>
-          </MainSidebarLayout>
+              </MainColumnStack>
+            </MainSidebarLayout>
+          ) : (
+            <MainChipColumn
+              chips={
+                <ArtistPageListHeader
+                  channel={ssrChannel}
+                  ssrHasAlbums={ssrHasAlbums}
+                  ssrHasTracks={ssrHasTracks}
+                  ssrHasDescription={ssrHasDescription}
+                  ssrHasPeople={
+                    (ssrChannel.channel_persons?.length ?? 0) > 0 ||
+                    (ssrChannel.person_appearance_count ?? 0) > 0
+                  }
+                  ssrHasPodroll={ssrHasPodroll}
+                  ssrCanShowBoosts={ssrCanShowBoosts}
+                />
+              }
+            >
+              <ArtistPageList
+                ssrChannel={ssrChannel}
+                ssrChannelsAdded={ssrChannelsAdded}
+                ssrChannelsUnadded={ssrChannelsUnadded}
+                ssrItemsAdded={ssrItemsAdded}
+                podroll={ssrPodroll}
+                ssrCanShowBoosts={ssrCanShowBoosts}
+              />
+            </MainChipColumn>
+          )}
         </MainWrapper>
       </ArtistPageContextProvider>
     </DirectoryRemovedProvider>

@@ -19,6 +19,7 @@ import { useBoostMessagesView } from '../../../components/Boost/messages/useBoos
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
 import { WebLoadingYourContentSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { IMAGES } from '../../../constants/images';
@@ -598,8 +599,8 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
   return (
     <MainWrapper>
       <AddByRSSArtistHeader feed={feed} />
-      <MainSidebarLayout>
-        <MainColumnStack>
+      <MainChipColumn
+        chips={
           <AddByRSSArtistPageListHeader
             selectedKey={activeTab}
             onSelect={handleUserTabSelect}
@@ -624,54 +625,54 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
               ) : null
             }
           />
-          {activeTab === 'people' ? (
-            <DetailListWrapper>
-              <AddByRSSChannelPeople mappedFeed={feed.mappedFeed} />
-            </DetailListWrapper>
-          ) : activeTab === 'podroll' ? (
-            <DetailListWrapper>
-              <AddByRSSRemoteItemList
-                rows={podroll.rows}
-                openReference={podroll.openReference}
-                openingKey={podroll.openingKey}
-                errorMessage={podroll.errorMessage}
-              />
-            </DetailListWrapper>
-          ) : emptyActiveTabMessage !== null ? (
-            <NoResults message={emptyActiveTabMessage} />
-          ) : (
-            <AddByRSSArtistPageList
-              activeTab={activeTab}
-              albumItems={sortedAlbumItems}
-              needsCredentials={needsCredentials}
-              trackItems={sortedTrackItems}
-              liveItems={sortedLiveItems}
-              description={description}
-              descriptionIsTruncated={isDescriptionTruncated(
-                feed?.mappedFeed?.channel?.description
-              )}
-              fullDescriptionUrl={feed?.mappedFeed?.channel?.about?.website_link_url ?? null}
-              viewSelected={viewSelected}
-              boostsPageFetcher={boostsPageFetcher}
-              breadcrumbLinkResolver={breadcrumbLinkResolver}
-              refreshTrigger={refreshTrigger}
-              boostsHeading={tV4VBoostMessages('title')}
-              accountIdText={loggedInAccount?.id_text ?? null}
-              settingsFeed={feed}
-              onSettingsFeedUpdated={setFeed}
-              loginPrompt={
-                !loggedInAccount ? (
-                  <CallToActionMessage
-                    message={tInstructions('login_for_subscriptions')}
-                    buttonLabel={tAuthentication('login')}
-                    onButtonClick={() => setModalAuthLogin({ isOpen: true })}
-                  />
-                ) : null
-              }
+        }
+        constrain={!((activeTab === 'albums' || activeTab === 'tracks') && viewSelected === 'grid')}
+      >
+        {activeTab === 'people' ? (
+          <DetailListWrapper>
+            <AddByRSSChannelPeople mappedFeed={feed.mappedFeed} />
+          </DetailListWrapper>
+        ) : activeTab === 'podroll' ? (
+          <DetailListWrapper>
+            <AddByRSSRemoteItemList
+              rows={podroll.rows}
+              openReference={podroll.openReference}
+              openingKey={podroll.openingKey}
+              errorMessage={podroll.errorMessage}
             />
-          )}
-        </MainColumnStack>
-      </MainSidebarLayout>
+          </DetailListWrapper>
+        ) : emptyActiveTabMessage !== null ? (
+          <NoResults message={emptyActiveTabMessage} />
+        ) : (
+          <AddByRSSArtistPageList
+            activeTab={activeTab}
+            albumItems={sortedAlbumItems}
+            needsCredentials={needsCredentials}
+            trackItems={sortedTrackItems}
+            liveItems={sortedLiveItems}
+            description={description}
+            descriptionIsTruncated={isDescriptionTruncated(feed?.mappedFeed?.channel?.description)}
+            fullDescriptionUrl={feed?.mappedFeed?.channel?.about?.website_link_url ?? null}
+            viewSelected={viewSelected}
+            boostsPageFetcher={boostsPageFetcher}
+            breadcrumbLinkResolver={breadcrumbLinkResolver}
+            refreshTrigger={refreshTrigger}
+            boostsHeading={tV4VBoostMessages('title')}
+            accountIdText={loggedInAccount?.id_text ?? null}
+            settingsFeed={feed}
+            onSettingsFeedUpdated={setFeed}
+            loginPrompt={
+              !loggedInAccount ? (
+                <CallToActionMessage
+                  message={tInstructions('login_for_subscriptions')}
+                  buttonLabel={tAuthentication('login')}
+                  onButtonClick={() => setModalAuthLogin({ isOpen: true })}
+                />
+              ) : null
+            }
+          />
+        )}
+      </MainChipColumn>
     </MainWrapper>
   );
 };

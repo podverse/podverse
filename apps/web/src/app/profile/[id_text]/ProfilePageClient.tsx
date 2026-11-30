@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import type { DTOAccount } from '@podverse/helpers';
-import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 
+import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { ProfileHeader } from '../../../components/Media/Profile/ProfileHeader';
 import { useAccount } from '../../../contexts/Account';
@@ -45,12 +45,9 @@ export function ProfilePageClient(props: ProfilePageClientProps) {
     <ProfilePageContentContextProvider account={ssrAccount}>
       <MainWrapper>
         <ProfileHeader account={ssrAccount} isOwnProfile={isOwnProfile} />
-        <MainSidebarLayout>
-          <MainColumnStack>
-            <ProfilePageContentListHeader />
-            <ProfilePageContentList />
-          </MainColumnStack>
-        </MainSidebarLayout>
+        <MainChipColumn chips={<ProfilePageContentListHeader />}>
+          <ProfilePageContentList />
+        </MainChipColumn>
       </MainWrapper>
     </ProfilePageContentContextProvider>
   );
