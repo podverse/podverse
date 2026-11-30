@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { DevicePushState } from '@podverse/helpers';
 
-import { getWebDevicePushState } from './webDevicePushState';
+import { getWebDevicePushState, webNotificationsAllowedOnThisDevice } from './webDevicePushState';
 
 type WebDevicePushStateParams = Parameters<typeof getWebDevicePushState>[0];
 
@@ -57,5 +57,17 @@ describe('getWebDevicePushState', () => {
     },
   ])('$label', ({ expected, overrides }) => {
     expect(getWebDevicePushState({ ...availableBrowser, ...overrides })).toBe(expected);
+  });
+});
+
+describe('webNotificationsAllowedOnThisDevice', () => {
+  it.each<[string, NotificationPermission, DevicePushState, boolean]>([
+    ['granted and still registering', 'granted', 'can_request', true],
+    ['granted and registered', 'granted', 'enabled', true],
+    ['Unified Push with the browser permission still default', 'default', 'enabled', true],
+    ['permission not yet chosen', 'default', 'can_request', false],
+    ['permission denied', 'denied', 'blocked', false],
+  ])('%s', (_label, permission, devicePushState, expected) => {
+    expect(webNotificationsAllowedOnThisDevice({ devicePushState, permission })).toBe(expected);
   });
 });

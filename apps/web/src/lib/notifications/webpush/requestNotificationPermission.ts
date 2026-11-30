@@ -5,7 +5,9 @@ import { getConfig } from '../../../config';
 import { getApiRequestService, getClientApiBaseUrl } from '../../../factories/apiRequestService';
 import { buildWebPushServiceWorkerUrl } from './webPushServiceWorkerUrl';
 
-export const requestNotificationPermission = async (): Promise<boolean> => {
+export const requestNotificationPermission = async (options?: {
+  quiet?: boolean;
+}): Promise<boolean> => {
   try {
     const config = getConfig();
     const apiRequestService = getApiRequestService();
@@ -82,7 +84,9 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
     if (parseMembershipGateError(error) !== null) {
       throw error;
     }
-    alert('Error requesting notification permission. See console for details.');
+    if (options?.quiet !== true) {
+      alert('Error requesting notification permission. See console for details.');
+    }
     console.error('Error Requesting Notification Permission:', error);
     return false;
   }
