@@ -1,4 +1,4 @@
-import { Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 
 import type { DTOPlaybackResourceSummary } from '@podverse/helpers/accountPlaybackStream';
 import type { PlaybackTarget } from '@podverse/playback-core';
@@ -9,6 +9,7 @@ import { presentShareSheet } from './shareSheetPassthrough';
 import type { ShareResource } from './shareUrl';
 import {
   buildNowPlayingShareUrl as buildNowPlayingShareUrlFromWebBaseUrl,
+  buildPublicPageShareContent,
   buildPublicShareUrl as buildPublicShareUrlFromWebBaseUrl,
   buildRemotePlaybackShareUrl as buildRemotePlaybackShareUrlFromWebBaseUrl,
 } from './shareUrl';
@@ -35,7 +36,7 @@ export const shareResolvedUrl = (url: string | null): void => {
   if (url === null) {
     return;
   }
-  void presentShareSheet(() => Share.share({ message: url, url }));
+  void presentShareSheet(() => Share.share(buildPublicPageShareContent(url, Platform.OS)));
 };
 
 /**

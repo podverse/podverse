@@ -48,3 +48,14 @@
   prompt, and does not do that when the account uses Unified Push.
 - Who notices: someone who already allowed notifications and then subscribes to a show
 - Operator steps: none
+
+## A shared page link appears once
+
+- Surfaces: mobile
+- Change: Sharing a public page sends that page's URL once. That covers podcast, episode, album,
+  artist, track, playlist, profile, clip, Home, Browse, and the full player. On iOS the share sheet
+  gets the URL alone, so Messages no longer shows the same link twice. On Android the URL stays in
+  the message text, which is the only field Android sends. Web's copy dialog and file shares are
+  unchanged.
+- Who notices: someone who shares a page from the app into Messages or another app
+- Operator steps: none
