@@ -1,10 +1,5 @@
 .searchHeader {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-base);
   margin-bottom: var(--spacing-2xl);
-}
-
-.mediumChips {
-  justify-content: flex-start;
 }

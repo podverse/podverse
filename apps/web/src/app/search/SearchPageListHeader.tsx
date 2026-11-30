@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
-import { ButtonTabs, SearchInput } from '@podverse/ui';
+import type { QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
+import type { ChipRowItem } from '@podverse/ui';
+import { ChipRow, SearchInput } from '@podverse/ui';
 
 import { useConfig } from '../../contexts/Config';
 import {
@@ -15,6 +17,7 @@ import type { SearchInputArrival } from './searchInputFocus';
 import { readSearchInputArrival, shouldFocusSearchInput } from './searchInputFocus';
 import { useSearchPageContext } from './SearchPageContext';
 
+import chipRowStyles from '../../styles/components/MediaListChips/MediaListChips.module.scss';
 import styles from './SearchPageListHeader.module.scss';
 
 const searchInputElement = (): HTMLInputElement | null => {
@@ -70,26 +73,27 @@ export function SearchPageListHeader() {
     [searchParams.medium, setSearchParams]
   );
 
-  const mediumTabs = [
-    {
-      key: 'all',
-      label: tFilters('type.all'),
-      onClick: () => setSearchParams({ medium: 'all', q: searchParams.q }),
-    },
-    {
-      key: 'music',
-      label: tMedia('music.music'),
-      onClick: () => setSearchParams({ medium: 'music', q: searchParams.q }),
-    },
+  const mediumItems: ChipRowItem<QueryParamsPodcastIndexSearchMedium>[] = [
+    { key: 'all', label: tFilters('type.all') },
+    { key: 'music', label: tMedia('music.music') },
   ];
+
+  const onSelectMedium = (medium: QueryParamsPodcastIndexSearchMedium) => {
+    if (medium === searchParams.medium) {
+      return;
+    }
+    setSearchParams({ medium, q: searchParams.q });
+  };
 
   return (
     <div className={styles.searchHeader}>
       {musicEnabled ? (
-        <ButtonTabs
-          buttonTabs={mediumTabs}
-          className={styles.mediumChips}
+        <ChipRow
+          className={chipRowStyles.chipRow}
+          items={mediumItems}
+          onSelect={onSelectMedium}
           selectedKey={searchParams.medium}
+          testId="search-medium-chips"
         />
       ) : null}
       <SearchInput

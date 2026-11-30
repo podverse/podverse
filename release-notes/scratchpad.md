@@ -229,4 +229,13 @@
 - Who notices: someone who leaves a website tab open, listens on the phone, and comes back to the
   website after the phone has stopped. The website resumes the episode the phone left, at that
   position. On the phone, a start that never finishes no longer leaves the play control spinning.
+
+## Search medium chips match Browse and Subscribed
+
+- Surfaces: web
+- Change: The All and Music chips on Search use the same chip row as Browse and Subscribed.
+  Height, weight, padding, border, selected fill, the gap between chips, and the space above
+  the search field match those pages. Choosing the chip that is already selected leaves the
+  search as it is.
+- Who notices: anyone using Search while Music is on
 - Operator steps: none
