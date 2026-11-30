@@ -146,6 +146,27 @@ export function remotePlaybackTransportState(status: PlaybackStatus): PlaybackTr
   }
 }
 
+/** How long a remote "starting" status stays a spinner before the play control returns. */
+export const REMOTE_LOADING_STALL_MS = 15_000;
+
+/**
+ * A remote loading status that has not changed for this resource shows the play control.
+ * The status itself stays loading, so the caption keeps saying the other device is starting.
+ */
+export function remoteLoadingStallShowsPlay(params: {
+  status: PlaybackStatus;
+  resourceKey: string | null;
+  startedAtMs: number | null;
+  nowMs: number;
+  stallMs?: number;
+}): boolean {
+  if (params.status !== 'loading' || params.resourceKey === null || params.startedAtMs === null) {
+    return false;
+  }
+  const stallMs = params.stallMs ?? REMOTE_LOADING_STALL_MS;
+  return params.nowMs - params.startedAtMs >= stallMs;
+}
+
 export type PlayerStatusLine =
   | { kind: 'sending'; device: PlaybackDeviceListEntry | null }
   | { kind: 'remote'; status: PlaybackStatus; device: PlaybackDeviceListEntry | null };

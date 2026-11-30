@@ -8,6 +8,7 @@ import { autoQueueIncrementActiveRow, useAutoQueue } from '../contexts/AutoQueue
 import { useQueues } from '../contexts/Queue';
 import { getApiRequestService } from '../factories/apiRequestService';
 import { combineQueueNowPlayingAndUpcoming } from '../lib/queue/combineQueueNowPlayingAndUpcoming';
+import { noteQueueResourcesLoadedAt } from '../lib/queue/queueHeadAdoptFreshness';
 
 export type QueueResourcesLoadActiveResult = {
   activeQueue: DTOQueue | null;
@@ -156,6 +157,7 @@ export function useQueueResourcesLoadActive() {
         );
 
         setActiveQueueUpcomingResources(combinedQueueResources);
+        noteQueueResourcesLoadedAt(Date.now());
 
         let hasAutoQueueNext = false;
         if (combinedQueueResources.length === 0 && selection === undefined && advanceAutoQueue) {
@@ -179,6 +181,7 @@ export function useQueueResourcesLoadActive() {
         };
       }
 
+      noteQueueResourcesLoadedAt(Date.now());
       return {
         ...emptyLoadActiveResult,
         queues: queueData,

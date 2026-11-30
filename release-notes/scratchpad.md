@@ -216,3 +216,17 @@
   secret, set the API terms and taste agreement versions on a one-off Job, and run
   `alphaSimUsersSeed`. Then put the runner on the Grok bot with the same password. Steps
   are in `docs/operations/alpha-sim-users.md`.
+
+## Open website tab follows the episode another device left
+
+- Surfaces: web, mobile
+- Change: An open website tab reads the account queue again before it loads an episode into an
+  empty player, when its last read is more than a few seconds old. It also reloads the queue and
+  saved positions when the tab becomes visible or focused, at most once a minute, and never while
+  that tab is playing. Saved positions reload when another device stops being the one playing.
+  On the phone, a remote "Starting on" state that stays on the same item for 15 seconds shows the
+  play button again. The caption stays. A tap sends play to that device.
+- Who notices: someone who leaves a website tab open, listens on the phone, and comes back to the
+  website after the phone has stopped. The website resumes the episode the phone left, at that
+  position. On the phone, a start that never finishes no longer leaves the play control spinning.
+- Operator steps: none

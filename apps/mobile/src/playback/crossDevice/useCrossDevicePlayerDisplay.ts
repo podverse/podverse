@@ -2,7 +2,7 @@
  * Reads the cross-device store for the mini player, the full player, the device menu, and list
  * rows. Row answers are primitives, so a row re-renders only when its own answer changes.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PlaybackDeviceListEntry } from '@podverse/helpers/crossDevicePlayback';
@@ -19,13 +19,55 @@ import {
 import type { CrossDevicePlayerDisplay } from './crossDevicePlayerDisplay';
 import {
   formatPlaybackDeviceLabel,
+  playbackResourceRefRowMediaId,
   playerStatusLineKey,
+  REMOTE_LOADING_STALL_MS,
+  remoteLoadingStallShowsPlay,
   resolveCrossDevicePlayerDisplay,
   resolvePlayerStatusLine,
   selectPlaybackDeviceSwitchVisible,
   selectRemoteRowIsPlaying,
   selectRemoteRowMediaId,
 } from './crossDevicePlayerDisplay';
+
+const remoteLoadingResourceKey = (display: CrossDevicePlayerDisplay): string | null => {
+  if (display.kind !== 'remote') {
+    return null;
+  }
+  return `${display.resource.ref.kind}:${playbackResourceRefRowMediaId(display.resource.ref)}`;
+};
+
+/** Play returns after a remote start stays on loading for the same item. */
+function useRemoteLoadingStallShowsPlay(display: CrossDevicePlayerDisplay): boolean {
+  const status = display.kind === 'remote' ? display.status : null;
+  const resourceKey = remoteLoadingResourceKey(display);
+  const isLoading = status === 'loading' && resourceKey !== null;
+  const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isLoading) {
+      setStartedAtMs(null);
+      return;
+    }
+    const startedAt = Date.now();
+    setStartedAtMs(startedAt);
+    setNowMs(startedAt);
+    const timer = setTimeout(() => {
+      setNowMs(Date.now());
+    }, REMOTE_LOADING_STALL_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isLoading, resourceKey]);
+
+  return remoteLoadingStallShowsPlay({
+    nowMs,
+    resourceKey,
+    startedAtMs,
+    status: status ?? 'paused',
+  });
+}
 
 const wholeSeconds = (positionSeconds: number | null): number | null => {
   if (positionSeconds === null) {
@@ -62,10 +104,17 @@ export function useCrossDevicePlaybackView(): CrossDevicePlaybackView {
 export function useCrossDevicePlayerDisplay(): CrossDevicePlayerDisplay {
   const view = useCrossDevicePlaybackView();
   const { isAuthoringHold } = usePlaybackSession();
-  return useMemo(
+  const display = useMemo(
     () => resolveCrossDevicePlayerDisplay({ view, isAuthoringHold }),
     [view, isAuthoringHold]
   );
+  const stallShowsPlay = useRemoteLoadingStallShowsPlay(display);
+  return useMemo(() => {
+    if (!stallShowsPlay || display.kind !== 'remote') {
+      return display;
+    }
+    return { ...display, transportState: 'paused' };
+  }, [display, stallShowsPlay]);
 }
 
 /** Whole-second estimate of the remote position; null when live or unknown. */

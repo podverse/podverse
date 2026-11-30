@@ -613,6 +613,81 @@ test.describe('Media player across two signed-in browsers', () => {
     }
   });
 
+  test('When one browser loaded its queue first, it adopts the episode the other browser left, near that position.', async ({
+    browser,
+  }, testInfo) => {
+    // Two signed-in contexts, plus cross-device presence leave wait, can exceed the default test budget.
+    test.setTimeout(120_000);
+    const devicesToClose: Array<Awaited<ReturnType<typeof openSignedInDevice>>> = [];
+    const leftAtSeconds = 30;
+
+    try {
+      const deviceB = await openSignedInDevice(browser);
+      devicesToClose.push(deviceB);
+      await clearSeededPodcastQueueResources(deviceB.page);
+      await openEpisodeAndPlay(deviceB.page, E2E_PODCAST_ITEM_RESUME_NONE_ID_TEXT, EPISODE_TITLE);
+      await expectPersistentPlayerPlaying(deviceB.page, true);
+      await playerButton(deviceB.page, 'Pause').click();
+      await expectPersistentPlayerPlaying(deviceB.page, false);
+
+      const deviceA = await openSignedInDevice(browser);
+      devicesToClose.push(deviceA);
+      await openEpisodeAndPlay(
+        deviceA.page,
+        E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT,
+        CHAPTERED_EPISODE_TITLE
+      );
+      await expectPersistentPlayerPlaying(deviceA.page, true);
+      await expect(playerDeviceCaption(deviceB.page)).toContainText('Playing on');
+      await deviceA.page
+        .locator('audio')
+        .first()
+        .evaluate((element, seconds: number) => {
+          if (element instanceof HTMLMediaElement) {
+            element.currentTime = seconds;
+          }
+        }, leftAtSeconds);
+      await expect
+        .poll(async () => (await audioState(deviceA.page))?.currentTime ?? 0)
+        .toBeGreaterThan(leftAtSeconds - 5);
+      const pauseSaved = deviceA.page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' &&
+          response.ok() &&
+          response.url().includes(`/item/${E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT}/now-playing`)
+      );
+      await playerButton(deviceA.page, 'Pause').click();
+      await pauseSaved;
+      await expectAudioPaused(deviceA.page);
+
+      await deviceA.context.close();
+      const deviceAIndex = devicesToClose.findIndex((device) => device === deviceA);
+      if (deviceAIndex >= 0) {
+        devicesToClose.splice(deviceAIndex, 1);
+      }
+
+      await expect(playerDeviceCaption(deviceB.page)).toHaveCount(0, { timeout: 45_000 });
+      await expectMediaPlayerTitleVisible(deviceB.page, CHAPTERED_EPISODE_TITLE, {
+        timeout: 45_000,
+      });
+      await expect(
+        deviceB.page.locator('aside#media-player').getByText(EPISODE_TITLE, { exact: true })
+      ).toHaveCount(0);
+      await expectPersistentPlayerPlaying(deviceB.page, false);
+      await expect
+        .poll(async () => (await audioState(deviceB.page))?.currentTime ?? 0)
+        .toBeGreaterThan(leftAtSeconds - 5);
+      await capturePageLoad(
+        deviceB.page,
+        testInfo,
+        'After the other browser closes, this browser shows that episode paused near where it stopped.',
+        deviceB.page.locator('aside#media-player')
+      );
+    } finally {
+      await closeSignedInDevices(devicesToClose);
+    }
+  });
+
   test('When the active browser advances chapters, the remote browser updates the segment strip and chapter-row playback state.', async ({
     browser,
   }, testInfo) => {

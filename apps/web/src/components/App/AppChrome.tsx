@@ -30,6 +30,7 @@ import { NavBar } from '../NavBar/NavBar';
 import { AnonymousPlaybackRestoreController } from '../Queue/AnonymousPlaybackRestoreController';
 import { QueueController } from '../Queue/QueueController';
 import { QueueResourcesAbridgedController } from '../Queue/QueueResourcesAbridgedController';
+import { QueueResourcesVisibleRefresh } from '../Queue/QueueResourcesVisibleRefresh';
 import { SideBar } from '../SideBar/SideBar';
 import { WindowWrapper } from '../Window/WindowWrapper';
 
@@ -111,6 +112,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       <QueueController />
       <AnonymousPlaybackRestoreController />
       <QueueResourcesAbridgedController />
+      <QueueResourcesVisibleRefresh />
       <ChannelVisitRouteSync />
       <ChannelVisitEngagePlayback />
     </>
