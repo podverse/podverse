@@ -52,7 +52,7 @@
     "classnames": "^2.5.1",
     "hls.js": "^1.7.3",
     "next": "^16.4.5",
-    "next-intl": "^4.15.3",
+    "next-intl": "^4.16.2",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -80,7 +80,7 @@
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "webpack": "^5.105.4"
   }
 }
