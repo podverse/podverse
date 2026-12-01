@@ -283,6 +283,7 @@ import {
   reqPersonChannels,
   reqPersonItems,
   reqPersonList,
+  reqPersonListSubscribed,
 } from './person.js';
 import type {
   ReqPlaylistCreateParams,
@@ -1079,6 +1080,16 @@ export class ApiRequestService {
     range?: 'day' | 'week' | 'month' | 'all-time';
   }) {
     return reqPersonList(this, params);
+  }
+
+  reqPersonListSubscribed(params: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    sort?: 'recent' | 'top';
+    range?: 'day' | 'week' | 'month' | 'all-time';
+  }) {
+    return reqPersonListSubscribed(this, params);
   }
 
   reqPersonByIdText(idText: string) {

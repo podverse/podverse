@@ -140,6 +140,8 @@ export interface FilterDefaults {
   'subscribed-tracks'?: TracksFilterDefaults;
   'browse-playlists'?: PlaylistsFilterDefaults;
   'browse-users'?: ProfilesFilterDefaults;
+  'subscribed-playlists'?: PlaylistsFilterDefaults;
+  'subscribed-users'?: ProfilesFilterDefaults;
 }
 
 export type FilterDefaultsPage = keyof FilterDefaults;

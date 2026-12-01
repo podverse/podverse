@@ -17,6 +17,7 @@ import {
   getParsedLocalSettings,
   handleLocalSettingsUpdate,
 } from '../utils/localSettings/localSettings';
+import type { SortPrefStore } from '../utils/localSettings/sortPrefs';
 import type { UITheme } from '../utils/localSettings/uiTheme';
 import { toUITheme } from '../utils/localSettings/uiTheme';
 
@@ -46,6 +47,8 @@ type LocalSettingsContextType = {
   /** Background activity overlay open; collapsed by default (`bae` in the cookie). */
   backgroundActivityExpanded: boolean;
   setBackgroundActivityExpanded: React.Dispatch<React.SetStateAction<boolean>>;
+  /** Per-list preferences from the request cookie, shared by the server and the first client render. */
+  sortPrefStore: SortPrefStore;
 };
 
 type LocalSettingsProps = {
@@ -153,6 +156,7 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
         setPreferredMediaType,
         backgroundActivityExpanded,
         setBackgroundActivityExpanded,
+        sortPrefStore: ssrLocalSettings.sp ?? [],
       }}
     >
       {children}

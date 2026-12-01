@@ -32,6 +32,7 @@ import {
   isQueueResourcePlayed,
   markPlayedAfterWrite,
 } from '../../../../lib/queue/queueResourcePlayed';
+import { savedItemProgressRatio } from '../../../../lib/queue/savedQueueProgress';
 import { downloadEpisodeWithModal } from '../../../../utils/downloadModal/downloadEpisodeWithModal';
 import { downloadAndSaveFile } from '../../../../utils/fileDownloader';
 import { checkIsLiveItem } from '../../../../utils/mediaPlayer/mediaPlayerItemEnclosureType';
@@ -331,6 +332,11 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
               }
               item={item}
               onClick={playButtonOnClick}
+              savedProgressRatio={
+                checkIsLiveItem(item)
+                  ? null
+                  : savedItemProgressRatio(queueResourcesAbridgedIndex, item.id)
+              }
               afterPlay={
                 <ItemRowMoreActions
                   enclosures={item.item_enclosures}

@@ -10,6 +10,7 @@ import { useAutoQueue } from '../contexts/AutoQueue';
 import { useMediaPlayer } from '../contexts/MediaPlayer';
 import { useMediaPlayerControls } from '../contexts/MediaPlayerControls';
 import { useMediaPlayerCurrentTime } from '../contexts/MediaPlayerCurrentTime';
+import { commandLoadPlaybackFlags } from '../lib/crossDevicePlayback/commandLoadPlayback';
 import {
   applyCommandSeekToLoadedFile,
   clearCommandStartSeek,
@@ -39,6 +40,11 @@ export type LoadPlaybackResourceParams = {
    * resource is resolved. A skipped load does not stage a seek.
    */
   receivedAtMs?: number;
+  /**
+   * Omitted or true starts playback. False loads at `startSeconds` and stays paused. A Switch
+   * Device transfer sets this from the sender's status. Play Item leaves it omitted.
+   */
+  shouldPlay?: boolean;
 };
 
 type PlaybackResourceLoadRuntime = {
@@ -108,6 +114,7 @@ function commitStandardLoad(
       nowMs: Date.now(),
     });
   }
+  const playback = commandLoadPlaybackFlags(params.shouldPlay);
   runtime.mediaPlayerResourceUpdate()({
     target,
     explicitPlaybackSeconds: params.startSeconds ?? undefined,
@@ -116,8 +123,8 @@ function commitStandardLoad(
     skipMoveNowPlayingToHistory: false,
     newAutoQueueConfig: autoQueueConfigForCommandLoad(runtime.autoQueueConfig()),
     autoQueueShouldClear: true,
-    isPlaying: true,
-    shouldPlay: true,
+    isPlaying: playback.isPlaying,
+    shouldPlay: playback.shouldPlay,
   });
   return true;
 }
@@ -219,7 +226,7 @@ async function loadAddByRSS(
     });
   }
   await runtime.playAddByRSS()(resolved.indexItem, params.startSeconds ?? undefined, undefined, {
-    shouldPlay: true,
+    shouldPlay: commandLoadPlaybackFlags(params.shouldPlay).shouldPlay,
   });
   return true;
 }
@@ -243,7 +250,7 @@ async function runPlaybackResourceLoad(
         nowMs: Date.now(),
       });
     }
-    runtime.setMPIsPlaying(true);
+    runtime.setMPIsPlaying(commandLoadPlaybackFlags(params.shouldPlay).isPlaying);
     return true;
   }
 
@@ -264,7 +271,10 @@ async function runPlaybackResourceLoad(
   }
 }
 
-/** Loads and starts `resource` in this tab's player. Resolves false when it could not be resolved. */
+/**
+ * Loads `resource` in this tab's player. Plays unless `shouldPlay` is false. Resolves false when
+ * it could not be resolved.
+ */
 export function usePlaybackResourceLoader(): (
   params: LoadPlaybackResourceParams
 ) => Promise<boolean> {

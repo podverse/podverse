@@ -40,7 +40,27 @@ describe('resolveTakeOverStart', () => {
         receivedAtMs: TEN_SECONDS_AGO_MS,
         nowMs: NOW_MS,
       })
-    ).toEqual({ resource: RESOURCE.ref, startSeconds: 115, rate: 1.5 });
+    ).toEqual({ resource: RESOURCE.ref, startSeconds: 115, rate: 1.5, shouldPlay: true });
+  });
+
+  it('keeps a paused item at its saved position and does not play', () => {
+    expect(
+      resolveTakeOverStart({
+        state: state({ status: 'paused' }),
+        receivedAtMs: TEN_SECONDS_AGO_MS,
+        nowMs: NOW_MS,
+      })
+    ).toEqual({ resource: RESOURCE.ref, startSeconds: 100, rate: 1, shouldPlay: false });
+  });
+
+  it('does not play while the sender is still loading', () => {
+    expect(
+      resolveTakeOverStart({
+        state: state({ status: 'loading', position_seconds: 40, updated_at_ms: NOW_MS }),
+        receivedAtMs: NOW_MS,
+        nowMs: NOW_MS + 10_000,
+      })
+    ).toEqual({ resource: RESOURCE.ref, startSeconds: 40, rate: 1, shouldPlay: false });
   });
 
   it('starts a livestream at its live point with no speed', () => {
@@ -50,7 +70,22 @@ describe('resolveTakeOverStart', () => {
         receivedAtMs: TEN_SECONDS_AGO_MS,
         nowMs: NOW_MS,
       })
-    ).toEqual({ resource: RESOURCE.ref, startSeconds: null, rate: null });
+    ).toEqual({ resource: RESOURCE.ref, startSeconds: null, rate: null, shouldPlay: true });
+  });
+
+  it('loads a paused livestream at the live point and does not play', () => {
+    expect(
+      resolveTakeOverStart({
+        state: state({
+          status: 'paused',
+          is_live: true,
+          position_seconds: null,
+          duration_seconds: null,
+        }),
+        receivedAtMs: NOW_MS,
+        nowMs: NOW_MS,
+      })
+    ).toEqual({ resource: RESOURCE.ref, startSeconds: null, rate: null, shouldPlay: false });
   });
 
   it('carries the speed over as the nearest web speed', () => {

@@ -159,11 +159,11 @@ export function resolvePendingMediaListChrome({
 
   const scope = page === 'browse' ? 'browse' : 'subscribed';
 
-  if (filterPage === 'browse-playlists') {
+  if (filterPage === 'browse-playlists' || filterPage === 'subscribed-playlists') {
     const stored = readDefaults(filterPage);
     const resolved = getPlaylistsPageFilterParams(
       {
-        type: stored?.type ?? null,
+        type: filterPage === 'subscribed-playlists' ? 'private_followed' : (stored?.type ?? null),
         sort: stored?.sort ?? null,
         range: stored?.range ?? null,
         medium: stored?.medium ?? DEFAULT_PLAYLISTS_PAGE_MEDIUM,
@@ -211,17 +211,17 @@ export function resolvePendingMediaListChrome({
     };
   }
 
-  if (filterPage === 'browse-users') {
+  if (filterPage === 'browse-users' || filterPage === 'subscribed-users') {
     const stored = readDefaults(filterPage);
     const resolved = getProfilesPageFilterParams(
       {
-        type: stored?.type ?? null,
+        type: filterPage === 'subscribed-users' ? 'subscribed' : (stored?.type ?? null),
         sort: stored?.sort ?? null,
         range: stored?.range ?? null,
         page: 1,
       },
       isValidAuthSession,
-      'browse'
+      filterPage === 'browse-users' ? 'browse' : 'subscribed'
     );
     const options = getProfilesPageSortOptions({ type: resolved.currentType, tFilters });
     return {

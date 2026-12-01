@@ -427,6 +427,23 @@ export const MIGRATIONS: Migration[] = [
       );`,
     ],
   },
+  {
+    version: 9,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS followed_account (
+        id_text TEXT PRIMARY KEY NOT NULL,
+        list_index INTEGER NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );`,
+      `CREATE TABLE IF NOT EXISTS followed_person (
+        id_text TEXT PRIMARY KEY NOT NULL,
+        list_index INTEGER NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

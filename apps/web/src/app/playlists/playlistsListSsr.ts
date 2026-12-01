@@ -156,6 +156,80 @@ export async function loadPlaylistsBrowseProps(
   };
 }
 
+/** Followed playlists for the Subscribed chip. Type stays private_followed. */
+export async function loadPlaylistsSubscribedProps(
+  searchParams: MediaListSearchParams,
+  ssr: MediaListSsr
+): Promise<PlaylistsListProps> {
+  const cookieDefaults = getFilterDefaultsForPage(ssr.localSettings, 'subscribed-playlists');
+  const parsed = searchParamsSchema.safeParse({
+    page: firstMediaListSearchParam(searchParams, 'page'),
+    sort: firstMediaListSearchParam(searchParams, 'sort'),
+    range: firstMediaListSearchParam(searchParams, 'range'),
+    medium: firstMediaListSearchParam(searchParams, 'medium'),
+  });
+  const sort = (parsed.success ? parsed.data.sort : null) ?? cookieDefaults?.sort ?? 'a_z';
+  const range =
+    (parsed.success ? parsed.data.range : null) ??
+    cookieDefaults?.range ??
+    (sort === 'top' ? 'week' : null);
+  const medium =
+    (parsed.success ? parsed.data.medium : null) ??
+    cookieDefaults?.medium ??
+    DEFAULT_PLAYLISTS_PAGE_MEDIUM;
+  const page = parsed.success ? parsed.data.page : 1;
+  const { currentPage, currentSort, currentRange, currentMedium } = getPlaylistsPageFilterParams(
+    {
+      page,
+      type: 'private_followed',
+      sort,
+      range,
+      medium,
+    },
+    ssr.canLoadPrivateSsrData
+  );
+  const initialQueryParams = {
+    page: currentPage,
+    type: 'private_followed' as const,
+    sort: currentSort,
+    range: currentRange,
+    medium: currentMedium,
+    tag: null,
+  };
+  if (!ssr.canLoadPrivateSsrData) {
+    return {
+      listScope: 'subscribed',
+      initialQueryParams,
+      musicFilterVisible: false,
+      ssrPlaylists: [],
+      ssrTotalPages: 0,
+    };
+  }
+  const loaded = await loadPlaylistsList(
+    (request) => ssr.ssrApiRequestService.reqPlaylistGetMany(request),
+    {
+      page: currentPage,
+      type: 'private_followed',
+      sort: currentSort,
+      range: currentRange,
+      medium: currentMedium,
+      tag: null,
+    }
+  );
+  return {
+    listScope: 'subscribed',
+    initialQueryParams: {
+      ...initialQueryParams,
+      page: loaded.page,
+      medium: loaded.medium,
+    },
+    musicFilterVisible: loaded.musicFilterVisible,
+    rememberedMedium: loaded.rememberedMedium,
+    ssrPlaylists: loaded.playlists,
+    ssrTotalPages: loaded.totalPages,
+  };
+}
+
 function toLoadedPlaylistList(
   response: ApiListResponse<DTOPlaylist>,
   page: number,

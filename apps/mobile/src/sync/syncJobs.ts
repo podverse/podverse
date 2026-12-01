@@ -23,6 +23,7 @@ import { CHANNEL_ITEM_WINDOW_DEFAULT_DEPTH } from '../data/repositories/channelI
 import { channelLiveStatusRepository } from '../data/repositories/channelLiveStatusRepository';
 import { channelSeenRepository } from '../data/repositories/channelSeenRepository';
 import { syncDirectoryChannelOrDropGone } from '../data/repositories/directoryChannelGone';
+import { followedDirectoryRepository } from '../data/repositories/followedDirectoryRepository';
 import { homeClipsCacheRepository } from '../data/repositories/homeClipsCacheRepository';
 import { homeLivestreamsCacheRepository } from '../data/repositories/homeLivestreamsCacheRepository';
 import { identityRemapRepository } from '../data/repositories/identityRemapRepository';
@@ -678,10 +679,14 @@ const createAccountRefreshJob = (deps: SyncJobDeps, priority: SyncJobPriority): 
 
     context.enqueue(
       buildJob('followed-playlists', priority, 'followed-playlists', async () => {
-        scratch.playlistNodes = await accountRepository.fetchFollowedPlaylistNodes(
-          account,
-          deps.getAuthContext()
-        );
+        const auth = deps.getAuthContext();
+        scratch.playlistNodes = await accountRepository.fetchFollowedPlaylistNodes(account, auth);
+        await followedDirectoryRepository.refreshAccounts(auth, { range: 'week', sort: 'a_z' });
+        await followedDirectoryRepository.refreshPeople(auth, {
+          query: '',
+          range: 'week',
+          sort: 'recent',
+        });
       })
     );
 

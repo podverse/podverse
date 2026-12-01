@@ -33,6 +33,7 @@ import {
   isQueueResourcePlayed,
   markPlayedAfterWrite,
 } from '../../../../lib/queue/queueResourcePlayed';
+import { savedItemProgressRatio } from '../../../../lib/queue/savedQueueProgress';
 import { buildPlaylistItemShareModalState } from '../../../../lib/share/openPlaylistItemShareModal';
 import { downloadEpisodeWithModal } from '../../../../utils/downloadModal/downloadEpisodeWithModal';
 import { downloadAndSaveFile } from '../../../../utils/fileDownloader';
@@ -446,6 +447,11 @@ export const ListEpisodeRow: React.FC<Props> = ({
               }
               item={item}
               onClick={onPlayAndRemove ?? playButtonOnClick}
+              savedProgressRatio={
+                checkIsLiveItem(item)
+                  ? null
+                  : savedItemProgressRatio(queueResourcesAbridgedIndex, item.id)
+              }
               afterPlay={
                 <ItemRowMoreActions
                   enclosures={item.item_enclosures}

@@ -17,12 +17,17 @@ import { useAccount } from '../../../../contexts/Account';
 import { useMediaPlayer } from '../../../../contexts/MediaPlayer';
 import { useModals } from '../../../../contexts/Modals';
 import { useQueues } from '../../../../contexts/Queue';
+import { useQueueResourcesAbridgedIndex } from '../../../../contexts/QueueResourcesAbridgedIndex';
 import { getApiRequestService } from '../../../../factories/apiRequestService';
 import { useLikesAddByRssBatch } from '../../../../hooks/useLikesAddByRssBatch';
 import { useMarkQueueResourcePlayed } from '../../../../hooks/useMarkQueueResourcePlayed';
 import { usePlayAddByRSS } from '../../../../hooks/usePlayAddByRSS';
 import { useQueueAddWithGate } from '../../../../hooks/useQueueAddWithGate';
-import { markPlayedAfterWrite } from '../../../../lib/queue/queueResourcePlayed';
+import {
+  isAnyAddByRssHashPlayed,
+  markPlayedAfterWrite,
+} from '../../../../lib/queue/queueResourcePlayed';
+import { savedAddByRssProgressRatio } from '../../../../lib/queue/savedQueueProgress';
 import { getAddByRSSItemPath } from '../../../../utils/addByRSS/itemPath';
 import type { AddByRSSItemIndexItem } from '../../../../utils/addByRSS/types';
 import { downloadAddByRSSMediaWithModal } from '../../../../utils/downloadModal/downloadAddByRSSMediaWithModal';
@@ -55,6 +60,7 @@ export const AddByRSSEpisodeDetailHeader: React.FC<AddByRSSEpisodeDetailHeaderPr
   const { loggedInAccount } = useAccount();
   const { setModalPlaylistAddTo, setModalLoginRequired, setModalSourceSelector } = useModals();
   const { queues } = useQueues();
+  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
   const markQueueResourcePlayed = useMarkQueueResourcePlayed();
   const { mpAddByRSS, mpIsPlaying, setMPIsPlaying } = useMediaPlayer();
   const playAddByRSS = usePlayAddByRSS();
@@ -275,6 +281,12 @@ export const AddByRSSEpisodeDetailHeader: React.FC<AddByRSSEpisodeDetailHeaderPr
           }
           itemTitle={title}
           onLoadInPlayerWithSource={isActiveItem ? undefined : (params) => loadItem(params)}
+          showEpisodeProgress
+          completed={isAnyAddByRssHashPlayed(queueResourcesAbridgedIndex, addByRSSHashIds)}
+          savedProgressRatio={savedAddByRssProgressRatio(
+            queueResourcesAbridgedIndex,
+            addByRSSHashIds
+          )}
         />
       }
       imageCandidates={imageCandidates}

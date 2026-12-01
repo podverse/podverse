@@ -76,6 +76,60 @@ export async function loadProfilesBrowseProps(
   };
 }
 
+/** Followed accounts for the Subscribed chip. Type stays subscribed. */
+export async function loadProfilesSubscribedProps(
+  searchParams: MediaListSearchParams,
+  ssr: MediaListSsr
+): Promise<ProfilesListProps> {
+  const cookieDefaults = getFilterDefaultsForPage(ssr.localSettings, 'subscribed-users');
+  const { page, sort, range } = resolveBrowseParams(searchParams, cookieDefaults);
+  const { currentPage, currentSort, currentRange, currentType } = getProfilesPageFilterParams(
+    {
+      type: 'subscribed',
+      sort: sort ?? 'a_z',
+      range,
+      page,
+    },
+    ssr.canLoadPrivateSsrData,
+    'subscribed'
+  );
+  const initialQueryParams = {
+    page: currentPage,
+    type: currentType,
+    sort: currentSort,
+    range: currentRange,
+  };
+  if (!ssr.canLoadPrivateSsrData) {
+    return {
+      listScope: 'subscribed',
+      initialQueryParams,
+      ssrAccounts: [],
+      ssrTotalPages: 0,
+    };
+  }
+  const response = await safeSsrListRequest<DTOAccount>(
+    () =>
+      ssr.ssrApiRequestService.reqAccountGetMany({
+        type: 'subscribed',
+        sort: currentSort,
+        range: currentRange,
+        page: currentPage,
+      }),
+    currentPage
+  );
+  return {
+    listScope: 'subscribed',
+    initialQueryParams,
+    ssrAccounts: response.data,
+    ssrTotalPages: getTotalPages(
+      response.meta.count || response.data.length,
+      response.meta.limit || 50,
+      response.data.length,
+      currentPage
+    ),
+  };
+}
+
 function resolveBrowseParams(
   searchParams: MediaListSearchParams,
   cookieDefaults: ProfilesFilterDefaults | undefined

@@ -99,6 +99,7 @@ const createHarness = (portOverrides: Partial<CrossDevicePlaybackLocalPort> = {}
         _params: Parameters<CrossDevicePlaybackLocalPort['playResource']>[0]
       ): Promise<LocalPlaybackStartResult> => 'started'
     ),
+    loadResourcePaused: vi.fn(async (): Promise<void> => {}),
     hasLoadedTarget: vi.fn((): boolean => loadedTarget),
     isLoadedTargetLive: vi.fn((): boolean => loadedTargetLive),
     ...portOverrides,
@@ -312,6 +313,84 @@ describe('createCrossDevicePlaybackCommandRunner — take over', () => {
       addByRssResourceData: null,
       startSeconds: null,
     });
+  });
+
+  it('loads a paused item at its saved position and does not play', async () => {
+    const harness = createHarness();
+
+    harness.runner.receive(
+      envelope(
+        { type: 'take_over' },
+        { state: sharedState({ status: 'paused', position_seconds: 100 }) }
+      )
+    );
+    harness.advanceMs(3_000);
+    await flush();
+
+    expect(harness.port.playResource).not.toHaveBeenCalled();
+    expect(harness.port.loadResourcePaused).toHaveBeenCalledWith({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: 100,
+    });
+  });
+
+  it('loads a still-loading item paused', async () => {
+    const harness = createHarness();
+
+    harness.runner.receive(
+      envelope(
+        { type: 'take_over' },
+        { state: sharedState({ status: 'loading', position_seconds: 40 }) }
+      )
+    );
+    await flush();
+
+    expect(harness.port.playResource).not.toHaveBeenCalled();
+    expect(harness.port.loadResourcePaused).toHaveBeenCalledWith({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: 40,
+    });
+  });
+
+  it('loads a paused livestream at the live point and does not play', async () => {
+    const harness = createHarness();
+
+    harness.runner.receive(
+      envelope(
+        { type: 'take_over' },
+        {
+          state: sharedState({
+            status: 'paused',
+            is_live: true,
+            position_seconds: null,
+            duration_seconds: null,
+          }),
+        }
+      )
+    );
+    await flush();
+
+    expect(harness.port.playResource).not.toHaveBeenCalled();
+    expect(harness.port.loadResourcePaused).toHaveBeenCalledWith({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: null,
+    });
+  });
+
+  it('reports load_failed once when a paused take-over cannot load', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const harness = createHarness({
+      loadResourcePaused: vi.fn(async (): Promise<void> => {
+        throw new Error('paused load failed');
+      }),
+    });
+    const paused = envelope({ type: 'take_over' }, { state: sharedState({ status: 'paused' }) });
+
+    harness.runner.receive(paused);
+    await flush();
+
+    expect(harness.port.playResource).not.toHaveBeenCalled();
+    expect(harness.reports).toEqual([{ commandIdText: paused.command_id, reason: 'load_failed' }]);
   });
 
   it('reports load_failed when the take-over carries no state', async () => {

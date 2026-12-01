@@ -1,4 +1,8 @@
-import { getActiveSessionAccountId } from '@api/lib/auth/index.js';
+import {
+  ensureAuthenticated,
+  getActiveSessionAccountId,
+  getAuthenticatedUser,
+} from '@api/lib/auth/index.js';
 import {
   DIRECTORY_FILTER_INDEX,
   readDirectoryFilterTerm,
@@ -146,6 +150,39 @@ class PersonController {
       } catch (err) {
         handleGenericErrorResponse(res, err);
       }
+    });
+  }
+
+  static async listSubscribed(req: Request, res: Response): Promise<void> {
+    validateQueryObject(listQuerySchema, req, res, async () => {
+      ensureAuthenticated(
+        req,
+        res,
+        async () => {
+          const query = readList(req.query);
+          if (query === null) {
+            res.status(400).json({ message: 'Validation error' });
+            return;
+          }
+          try {
+            const { people, count } = await PersonController.people.listFollowed({
+              accountId: getAuthenticatedUser(req).id,
+              limit: query.limit,
+              page: query.page,
+              query: query.q,
+              range: query.range,
+              sort: query.sort,
+            });
+            res.json({ data: people, meta: { count, limit: query.limit, page: query.page } });
+          } catch (err) {
+            handleGenericErrorResponse(res, err);
+          }
+        },
+        {
+          skipMembershipStatus: true,
+          apiKeyAccess: { resource: 'subscriptions', action: 'read' },
+        }
+      );
     });
   }
 

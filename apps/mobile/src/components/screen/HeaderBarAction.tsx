@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
@@ -13,6 +13,11 @@ export type HeaderBarActionProps = {
   accessibilityLabel: string;
   disabled?: boolean;
   icon?: ComponentProps<typeof Ionicons>['name'];
+  /**
+   * Glyph that is not an Ionicons name. It sets its own size and color, and it is drawn
+   * instead of `icon`.
+   */
+  iconElement?: ReactNode;
   iconColor?: string;
   iconSize?: number;
   label?: string;
@@ -30,13 +35,15 @@ export type HeaderBarActionProps = {
 /**
  * Title-bar control for the trailing (or leading) header slot. Pass an icon, a localized label,
  * or both. Screens and the image viewer share this so top-right actions stay one control.
- * Glyph and label use `tokens.text.primary` (same as the title), never accent/link blue.
+ * An Ionicons glyph and a label use `tokens.text.primary` (same as the title), never accent/link
+ * blue. `iconElement` sets its own color.
  * A press dims to the same 0.7 opacity `Button` uses so the tap is visible.
  */
 export function HeaderBarAction({
   accessibilityLabel,
   disabled = false,
   icon,
+  iconElement,
   iconColor,
   iconSize = 26,
   label,
@@ -86,6 +93,20 @@ export function HeaderBarAction({
 
   const inlineHitSlop = Math.max(0, (LIST_ROW_ACTION_SIZE - iconSize) / 2);
 
+  let glyph: ReactNode = null;
+  if (iconElement !== undefined) {
+    glyph = iconElement;
+  } else if (icon !== undefined) {
+    glyph = (
+      <Ionicons
+        color={iconColor ?? tokens.text.primary}
+        name={icon}
+        size={iconSize}
+        style={inline ? styles.inlineIcon : undefined}
+      />
+    );
+  }
+
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
@@ -104,14 +125,7 @@ export function HeaderBarAction({
       ]}
       testID={testID}
     >
-      {icon !== undefined ? (
-        <Ionicons
-          color={iconColor ?? tokens.text.primary}
-          name={icon}
-          size={iconSize}
-          style={inline ? styles.inlineIcon : undefined}
-        />
-      ) : null}
+      {glyph}
       {label !== undefined ? <Text style={styles.label}>{label}</Text> : null}
     </Pressable>
   );

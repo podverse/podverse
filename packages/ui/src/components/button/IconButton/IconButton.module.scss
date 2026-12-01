@@ -66,13 +66,15 @@
   background-color: transparent;
 }
 
-.accentGold {
+.base.accentGold {
   color: var(--button-highlight-bg);
+  text-decoration: none;
 }
 
-.accentGold:hover:not(:disabled),
-.accentGold:focus-visible:not(:disabled) {
+.base.accentGold:hover:not(:disabled),
+.base.accentGold:focus-visible:not(:disabled) {
   color: var(--button-highlight-bg);
+  text-decoration: none;
 }
 
 button.base:disabled {

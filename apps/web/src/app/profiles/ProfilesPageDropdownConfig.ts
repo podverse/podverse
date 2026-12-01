@@ -41,7 +41,7 @@ export type ProfilesPageDropdownConfigCurrentParams = {
 export function getProfilesPageFilterParams(
   params: ProfilesPageDropdownConfigParams,
   isValidAuthSession: boolean,
-  listScope: 'page' | 'browse'
+  listScope: 'page' | 'browse' | 'subscribed'
 ): ProfilesPageDropdownConfigCurrentParams {
   return buildSubscribedListFilterParams({
     ...params,

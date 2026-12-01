@@ -16,6 +16,7 @@ import { getMobileConfig } from '../config';
 // the auth barrel.
 import { accountRepository } from '../data/repositories/accountRepository';
 import { addByRssCredentialStore } from '../data/repositories/addByRssCredentialStore';
+import { followedDirectoryRepository } from '../data/repositories/followedDirectoryRepository';
 import { homeClipsCacheRepository } from '../data/repositories/homeClipsCacheRepository';
 import { homeLivestreamsCacheRepository } from '../data/repositories/homeLivestreamsCacheRepository';
 import { playlistRepository } from '../data/repositories/playlistRepository';
@@ -145,14 +146,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
       }
 
       try {
-        // Account data goes with the session: the account snapshot, queue data, playlists, the
-        // subscribed livestreams page Home paints from, and the subscribed clips snapshot.
+        // Account data goes with the session: the account snapshot, queue data, playlists, followed
+        // accounts and people, the subscribed livestreams page Home paints from, and the subscribed
+        // clips snapshot.
         // Subscriptions and add-by-RSS feeds are the device's data; a signed-out user keeps
         // browsing and playing them. Staged rows from the previous app's signed-out
         // subscriptions are device data too, and a session end leaves them in place.
         await accountRepository.clearSnapshot();
         await queueRepository.clearAll();
         await playlistRepository.clearAll();
+        await followedDirectoryRepository.clear();
         await homeLivestreamsCacheRepository.clear();
         await homeClipsCacheRepository.clear();
       } catch (snapshotError) {

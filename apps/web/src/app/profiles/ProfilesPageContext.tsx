@@ -29,7 +29,7 @@ export type ProfilesPageQueryParams = {
 };
 
 interface ProfilesPageContextType {
-  listScope: 'page' | 'browse';
+  listScope: 'page' | 'browse' | 'subscribed';
   filterParams: ProfilesPageQueryParams;
   setFilterParams: (params: ProfilesPageQueryParams) => void;
   accounts: DTOAccount[];
@@ -48,7 +48,7 @@ const ProfilesPageContext = createContext<ProfilesPageContextType | undefined>(u
 interface ProfilesPageContextProviderProps {
   children: ReactNode;
   initialQueryParams: ProfilesPageQueryParams;
-  listScope: 'page' | 'browse';
+  listScope: 'page' | 'browse' | 'subscribed';
   ssrAccounts: DTOAccount[];
   ssrTotalPages: number;
 }
@@ -71,7 +71,12 @@ export const ProfilesPageContextProvider = ({
     setTotalPages,
     shouldSkipFetch,
   } = useListPageCache<ProfilesPageQueryParams, DTOAccount[]>({
-    routeKey: listScope === 'browse' ? 'browse-users' : 'profiles',
+    routeKey:
+      listScope === 'browse'
+        ? 'browse-users'
+        : listScope === 'subscribed'
+          ? 'subscribed-users'
+          : 'profiles',
     initialParams: initialQueryParams,
     ssrData: ssrAccounts ?? [],
     ssrTotalPages,
@@ -79,8 +84,10 @@ export const ProfilesPageContextProvider = ({
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [showSubscribeMessage, setShowSubscribeMessage] = useState<boolean>(false);
   const { loggedInAccount } = useAccount();
+  const [showSubscribeMessage, setShowSubscribeMessage] = useState<boolean>(
+    () => listScope === 'subscribed' && (loggedInAccount === null || loggedInAccount === undefined)
+  );
   const apiRequestService = getApiRequestService();
 
   const filterParamsRef = useRef(filterParams);
@@ -98,7 +105,14 @@ export const ProfilesPageContextProvider = ({
     [setFilterParams]
   );
 
-  useFilterDefaults(listScope === 'browse' ? 'browse-users' : 'profiles', filterParams);
+  useFilterDefaults(
+    listScope === 'browse'
+      ? 'browse-users'
+      : listScope === 'subscribed'
+        ? 'subscribed-users'
+        : 'profiles',
+    filterParams
+  );
 
   useSkipInitialEffect(() => {
     if (shouldSkipFetch.current && directoryTerm === null) {

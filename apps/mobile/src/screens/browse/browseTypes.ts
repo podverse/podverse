@@ -14,6 +14,9 @@ export const HOME_MEDIA_TYPE_ORDER: HomeMediaType[] = [
   'albums',
   'tracks',
   'livestreams',
+  'playlists',
+  'users',
+  'people',
 ];
 
 export const BROWSE_MEDIA_TYPE_ORDER = [
