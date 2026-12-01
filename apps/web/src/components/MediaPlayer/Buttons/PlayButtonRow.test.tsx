@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOItem } from '@podverse/helpers';
+import type { DTOClip, DTOItem } from '@podverse/helpers';
 
 import { PlayButtonRow } from './PlayButtonRow';
 
@@ -77,6 +77,59 @@ describe('PlayButtonRow completed', () => {
     render(<PlayButtonRow completed={false} item={item} onClick={() => undefined} />);
 
     expect(screen.queryByTestId('play-button-row-completed')).toBeNull();
+    expect(screen.queryByTestId('play-button-row-progress')).toBeNull();
+  });
+
+  it('renders the saved bar when the episode is idle and has a listen position', () => {
+    render(
+      <PlayButtonRow
+        completed={false}
+        item={item}
+        onClick={() => undefined}
+        savedProgressRatio={0.4}
+      />
+    );
+
+    expect(screen.queryByTestId('play-button-row-completed')).toBeNull();
+    const progress = screen.getByTestId('play-button-row-progress');
+    const fill = progress.firstElementChild;
+    expect(fill).toBeInstanceOf(HTMLElement);
+    if (fill instanceof HTMLElement) {
+      expect(fill.style.width).toBe('40%');
+    }
+  });
+
+  it('renders only the played check when a finished episode has no position', () => {
+    render(
+      <PlayButtonRow completed item={item} onClick={() => undefined} savedProgressRatio={null} />
+    );
+
+    expect(screen.getByTestId('play-button-row-completed')).toBeTruthy();
+    expect(screen.queryByTestId('play-button-row-progress')).toBeNull();
+  });
+
+  it('keeps the played check beside a new bar after a finished episode is played again', () => {
+    render(
+      <PlayButtonRow completed item={item} onClick={() => undefined} savedProgressRatio={0.25} />
+    );
+
+    const check = screen.getByTestId('play-button-row-completed');
+    const progress = screen.getByTestId('play-button-row-progress');
+    expect(check.compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  it('ignores a saved ratio on a clip row', () => {
+    render(
+      <PlayButtonRow
+        clip={{ id_text: 'clip-1' } as DTOClip}
+        item={item}
+        onClick={() => undefined}
+        savedProgressRatio={0.4}
+      />
+    );
+
     expect(screen.queryByTestId('play-button-row-progress')).toBeNull();
   });
 });

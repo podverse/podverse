@@ -101,6 +101,11 @@ export type MediaRowActionsProps = {
   showPlayButton?: boolean;
   /** Queue completed flag. Draws the Played check left of the in-row progress track. */
   completed?: boolean;
+  /**
+   * Saved listen fraction for an episode that is not the local now-playing row. The active local
+   * row keeps the live track. A row playing on another device does not also draw this.
+   */
+  savedProgressRatio?: number | null;
 };
 
 /** Minimal translate signature so the pure builder is unit-testable without i18next. */
@@ -297,7 +302,8 @@ const createIconMoreOnlyStyles = (theme: ThemedStylesTheme): MediaRowActionStyle
  * row navigation.
  *
  * When `playbackMediaId` is set, session match drives pause chrome and mounts an isolated progress
- * track for the active row only (ticks do not re-render sibling rows).
+ * track for the active local row only (ticks do not re-render sibling rows). A saved episode
+ * ratio draws that same track without following the playhead.
  */
 export const MediaRowActions = memo(function MediaRowActions({
   playLabel,
@@ -320,6 +326,7 @@ export const MediaRowActions = memo(function MediaRowActions({
   showActiveProgress = true,
   showPlayButton = true,
   completed = false,
+  savedProgressRatio = null,
 }: MediaRowActionsProps) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
@@ -428,6 +435,7 @@ export const MediaRowActions = memo(function MediaRowActions({
           <MediaRowIconsLeading
             completed={completed}
             completedColor={tokens.text.link}
+            savedProgressRatio={savedProgressRatio}
             durationLabel={durationLabel}
             durationStyle={styles.duration}
             durationTestID={durationTestID}
@@ -607,6 +615,7 @@ type MediaRowIconsLeadingProps = {
   statusBadge: ReactNode;
   completed: boolean;
   completedColor: string;
+  savedProgressRatio: number | null;
 };
 
 /**
@@ -630,11 +639,19 @@ function MediaRowIconsLeading({
   statusBadge,
   completed,
   completedColor,
+  savedProgressRatio,
 }: MediaRowIconsLeadingProps) {
   const { activeMediaId, isPlaying, isRemote } = usePlaybackRowDisplay();
   const resolvedPlaybackMediaId = normalizeHomeFeedPlaybackMediaId(playbackMediaId);
   const isActiveRow = activeMediaId !== null && activeMediaId === resolvedPlaybackMediaId;
   const showPauseIcon = isActiveRow && isPlaying;
+  const showLiveProgress = isActiveRow && !isRemote && showActiveProgress && hasDuration;
+  const showSavedProgress =
+    !showLiveProgress &&
+    !(isActiveRow && isRemote) &&
+    statusBadge === null &&
+    savedProgressRatio !== null &&
+    savedProgressRatio > 0;
 
   return (
     <View style={leadingStyle}>
@@ -663,9 +680,16 @@ function MediaRowIconsLeading({
           <Ionicons color={completedColor} name="checkmark" size={LIST_ROW_PLAY_ICON_SIZE} />
         </View>
       ) : null}
-      {isActiveRow && !isRemote && showActiveProgress && hasDuration ? (
+      {showLiveProgress ? (
         <MediaRowActiveProgress
           testID={durationTestID !== undefined ? `${durationTestID}-progress` : undefined}
+        />
+      ) : showSavedProgress && savedProgressRatio !== null ? (
+        <ProgressTrack
+          height={3}
+          ratio={savedProgressRatio}
+          style={mediaRowProgressTrackStyle}
+          testID={`media-row-progress${idSuffix}`}
         />
       ) : null}
     </View>

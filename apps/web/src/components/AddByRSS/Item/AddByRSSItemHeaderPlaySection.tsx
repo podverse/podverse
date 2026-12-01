@@ -8,6 +8,7 @@ import type { MoreButtonMenuItem } from '@podverse/ui';
 
 import { ItemRowMoreActions } from '../../Media/ItemRowMoreActions';
 import { PlayButtonLarge } from '../../MediaPlayer/Buttons/PlayButtonLarge';
+import { EpisodeHeaderPlayProgress } from '../../MediaPlayer/Buttons/PlayButtonRow';
 
 import styles from '../../../styles/components/Common/Media/Podcast/Episode/EpisodeHeaderPlaySection.module.scss';
 
@@ -24,6 +25,12 @@ type AddByRSSItemHeaderPlaySectionProps = {
   itemTitle?: string | null;
   /** Provide when this item is NOT the now-playing item: selecting a source loads it (play). */
   onLoadInPlayerWithSource?: (params: EnclosureSelectedParams) => void;
+  /**
+   * Episode pages show the played check and any saved listen bar. Track pages leave this off.
+   */
+  showEpisodeProgress?: boolean;
+  completed?: boolean;
+  savedProgressRatio?: number | null;
 };
 
 export const AddByRSSItemHeaderPlaySection: React.FC<AddByRSSItemHeaderPlaySectionProps> = ({
@@ -34,6 +41,9 @@ export const AddByRSSItemHeaderPlaySection: React.FC<AddByRSSItemHeaderPlaySecti
   enclosures = [],
   itemTitle,
   onLoadInPlayerWithSource,
+  showEpisodeProgress = false,
+  completed = false,
+  savedProgressRatio = null,
 }) => {
   const tMedia = useTranslations('media');
 
@@ -46,6 +56,14 @@ export const AddByRSSItemHeaderPlaySection: React.FC<AddByRSSItemHeaderPlaySecti
           onClick={onPlay}
         />
         <div className={styles.timeSection} />
+        {showEpisodeProgress ? (
+          <EpisodeHeaderPlayProgress
+            addByRSSHashIds={addByRSSHashIds}
+            addByRSSIdText={addByRSSIdText}
+            completed={completed}
+            savedProgressRatio={savedProgressRatio}
+          />
+        ) : null}
       </div>
       {moreButtonMenuItems.length > 0 && (
         <div className={styles.sectionEnd}>

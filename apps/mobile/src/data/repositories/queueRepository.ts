@@ -24,6 +24,11 @@ import {
   resetQueueCompletionStore,
   setQueueCompletionOverride,
 } from '../queueCompletionStore';
+import {
+  publishQueueProgressFromAbridged,
+  resetQueueProgressStore,
+  setQueueProgressOverride,
+} from '../queueProgressStore';
 import { readThroughOrFetch, shouldSkipOpportunisticRemoteFetch } from '../sync';
 import { nativeAdvanceSourceRepository } from './nativeAdvanceSourceRepository';
 import type { MobileAuthRequestContext } from './types';
@@ -330,6 +335,16 @@ const addResourceToHistory = async (
         ? getAddByRSSHashId(withCanonicalAddByRssFeedUrl(target.resourceData))
         : target.idText;
     setQueueCompletionOverride(target.kind, idText, target.completed);
+    if (target.kind === 'item' || target.kind === 'add_by_rss') {
+      const position =
+        target.playbackPosition === undefined ? null : Number(target.playbackPosition);
+      const clearsProgress =
+        target.completed === true ||
+        (position !== null && (!Number.isFinite(position) || position <= 0));
+      if (clearsProgress) {
+        setQueueProgressOverride(target.kind, idText, null);
+      }
+    }
   }
 
   return refreshQueueViewsAfterMutation(context, queueIdText, generation);
@@ -471,6 +486,7 @@ export const queueRepository = {
 
     const rows = abridged ?? [];
     publishQueueCompletionFromAbridged(rows);
+    publishQueueProgressFromAbridged(rows);
     return rows;
   },
 
@@ -896,6 +912,7 @@ export const queueRepository = {
     );
     await writeQueueCache(CACHE_KEY_ABRIDGED_INDEX, abridged, generation);
     publishQueueCompletionFromAbridged(abridged);
+    publishQueueProgressFromAbridged(abridged);
 
     for (const queueIdText of uniqueQueueIdTexts) {
       await deleteQueueCacheByPrefix(`history:${queueIdText}:`);
@@ -970,6 +987,7 @@ export const queueRepository = {
    */
   clearAll: async (): Promise<void> => {
     resetQueueCompletionStore();
+    resetQueueProgressStore();
     queueCacheGeneration += 1;
     await initializeDatabase();
     await getDb().delete(schema.queueCache);

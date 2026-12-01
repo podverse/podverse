@@ -36,6 +36,7 @@ import {
   isAnyAddByRssHashPlayed,
   markPlayedAfterWrite,
 } from '../../../../lib/queue/queueResourcePlayed';
+import { savedAddByRssProgressRatio } from '../../../../lib/queue/savedQueueProgress';
 import { getAddByRSSItemPath } from '../../../../utils/addByRSS/itemPath';
 import type { AddByRSSItemIndexItem, AddByRSSMappedFeed } from '../../../../utils/addByRSS/types';
 import { downloadAddByRSSMediaWithModal } from '../../../../utils/downloadModal/downloadAddByRSSMediaWithModal';
@@ -336,6 +337,10 @@ export const AddByRSSEpisodeRow: React.FC<AddByRSSEpisodeRowProps> = ({
               completed={isAnyAddByRssHashPlayed(queueResourcesAbridgedIndex, addByRSSHashIds)}
               item={null}
               onClick={playButtonOnClick}
+              savedProgressRatio={savedAddByRssProgressRatio(
+                queueResourcesAbridgedIndex,
+                addByRSSHashIds
+              )}
               afterPlay={
                 <ItemRowMoreActions
                   enclosures={

@@ -20,6 +20,7 @@ import {
   UnseenIndicator,
 } from '../../components/primitives';
 import { useQueueResourceCompleted } from '../../data/useQueueResourceCompleted';
+import { useQueueResourceProgress } from '../../data/useQueueResourceProgress';
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
@@ -566,6 +567,9 @@ export const HomeFeedRow = memo(function HomeFeedRow({
   const played = useQueueResourceCompleted(
     showPlayBand && !showLiveStatusBand ? (row.completion ?? null) : null
   );
+  const savedProgressRatio = useQueueResourceProgress(
+    mediaType === 'episodes' && !showLiveStatusBand ? (row.completion ?? null) : null
+  );
 
   const downloadControl =
     download !== undefined && mediaType !== 'livestreams' ? (
@@ -751,6 +755,7 @@ export const HomeFeedRow = memo(function HomeFeedRow({
               }}
               completed={played}
               playbackMediaId={row.playbackMediaId ?? row.id}
+              savedProgressRatio={savedProgressRatio}
               playLabel={t('media_player.play')}
               playTestID={playTestID ?? `home-row-play-${row.id}`}
               showPlayButton={showPlayBand}

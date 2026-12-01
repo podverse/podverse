@@ -27,6 +27,10 @@ export type ItemDetailHeaderProps = {
   mediaIdText: string;
   /** Playback match when it differs from `mediaIdText` (Add by RSS: the item hash). */
   playbackMediaId?: string;
+  /** Queue completed flag for this episode. Draws the Played check on the play bar. */
+  completed?: boolean;
+  /** Saved listen fraction when this episode is not the local now-playing row. */
+  savedProgressRatio?: number | null;
   moreActions: MediaRowMoreAction[];
   onChannelPress?: () => void;
   /** Omit when the item cannot play now, such as a scheduled livestream. */
@@ -56,6 +60,8 @@ export function ItemDetailHeader({
   durationLabel,
   mediaIdText,
   playbackMediaId,
+  completed = false,
+  savedProgressRatio = null,
   moreActions,
   onChannelPress,
   onPlayPress,
@@ -175,8 +181,10 @@ export function ItemDetailHeader({
             durationLabel={durationLabel}
             durationTestID={`home-feed-row-duration-${mediaIdText}`}
             idSuffix={`-${mediaIdText}`}
+            completed={completed}
             moreActions={moreActions}
             moreTestID={`home-row-more-${mediaIdText}`}
+            savedProgressRatio={savedProgressRatio}
             onPlayPress={onPlayPress}
             playbackMediaId={playbackMediaId ?? mediaIdText}
             playLabel={t('media_player.play')}
