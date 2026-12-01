@@ -37,7 +37,7 @@
     "@podverse/v4v-helpers": "*"
   },
   "devDependencies": {
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "type": "module",
   "sideEffects": false

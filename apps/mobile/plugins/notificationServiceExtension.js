@@ -223,6 +223,52 @@ const addNotificationServiceExtension = (project) => {
   return { bundleId: `${appBundleId}.${TARGET_NAME}`, created: true };
 };
 
+/**
+ * EAS reads this before prebuild and creates the extension provisioning profile.
+ * The extension has no entitlements.
+ */
+const notificationServiceExtensionConfig = (bundleIdentifier) => {
+  if (typeof bundleIdentifier !== 'string' || bundleIdentifier === '') {
+    throw new Error('withPodverseNotificationService: ios.bundleIdentifier is required');
+  }
+  return {
+    targetName: TARGET_NAME,
+    bundleIdentifier: `${bundleIdentifier}.${TARGET_NAME}`,
+  };
+};
+
+const declareNotificationServiceExtension = (config) => {
+  const extension = notificationServiceExtensionConfig(config.ios?.bundleIdentifier);
+  const extra = { ...(config.extra ?? {}) };
+  const eas = { ...(extra.eas ?? {}) };
+  const build = { ...(eas.build ?? {}) };
+  const experimental = { ...(build.experimental ?? {}) };
+  const ios = { ...(experimental.ios ?? {}) };
+  const existing = Array.isArray(ios.appExtensions) ? ios.appExtensions : [];
+  return {
+    ...config,
+    extra: {
+      ...extra,
+      eas: {
+        ...eas,
+        build: {
+          ...build,
+          experimental: {
+            ...experimental,
+            ios: {
+              ...ios,
+              appExtensions: [
+                ...existing.filter((entry) => entry?.targetName !== TARGET_NAME),
+                extension,
+              ],
+            },
+          },
+        },
+      },
+    },
+  };
+};
+
 const copyExtensionSources = (iosRoot) => {
   const destinationDir = path.join(iosRoot, 'PodverseNext', 'ImageNotification');
   fs.mkdirSync(destinationDir, { recursive: true });
@@ -243,4 +289,5 @@ module.exports = {
   TARGET_NAME,
   addNotificationServiceExtension,
   copyExtensionSources,
+  declareNotificationServiceExtension,
 };
