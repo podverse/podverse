@@ -3,6 +3,7 @@ import type { Item } from '@orm/entities/item/item.js';
 import { LiveItem } from '@orm/entities/liveItem/liveItem.js';
 import { LiveItemStatusEnum } from '@orm/entities/liveItem/liveItemStatus.js';
 import { BaseOneService } from '@orm/services/base/baseOneService.js';
+import { noteDirectoryFilterParentFeeds } from '@orm/services/item/item.js';
 import type { FindManyOptions } from 'typeorm';
 
 type LiveItemDto = {
@@ -25,7 +26,9 @@ export class LiveItemService extends BaseOneService<LiveItem, 'item'> {
       chat_web_url: dto.chat_web_url,
     };
 
-    return super._update(item, finalDto);
+    const saved = await super._update(item, finalDto);
+    await noteDirectoryFilterParentFeeds([item]);
+    return saved;
   }
 
   /**

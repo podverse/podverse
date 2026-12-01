@@ -1,12 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
 
 import type { DTOItem } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
 import type { QueryParamsGetManyPartialMusic } from '@podverse/helpers-requests';
 
+import { browseDirectoryListQuery } from '../../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../../contexts/Account';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useFilterDefaults } from '../../../hooks/useFilterDefaults';
@@ -27,6 +30,7 @@ interface TracksPageContextType {
   setIsLoading: (isLoading: boolean) => void;
   showSubscribeMessage: boolean;
   setShowSubscribeMessage: (show: boolean) => void;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const TracksPageContext = createContext<TracksPageContextType | undefined>(undefined);
@@ -46,6 +50,7 @@ export const TracksPageContextProvider = ({
   ssrItems,
   ssrTotalPages,
 }: TracksPageContextProviderProps) => {
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const {
     filterParams,
     setFilterParams,
@@ -59,6 +64,7 @@ export const TracksPageContextProvider = ({
     initialParams: initialQueryParams,
     ssrData: ssrItems ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const { loggedInAccount } = useAccount();
@@ -69,25 +75,45 @@ export const TracksPageContextProvider = ({
   const apiRequestService = getApiRequestService();
   const medium = 'music';
 
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const listRequestIdRef = useRef(0);
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
+
   useFilterDefaults(scope === 'subscribed' ? 'subscribed-tracks' : 'tracks', filterParams);
 
   useSkipInitialEffect(() => {
-    // Skip the fetch when the list was just restored from cache. That data is already current.
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
+
+    const requestId = listRequestIdRef.current + 1;
+    listRequestIdRef.current = requestId;
 
     async function fetchItems() {
       if (filterParams.type === 'subscribed') {
         if (!loggedInAccount) {
           setItems([]);
           setShowSubscribeMessage(true);
+          setIsLoading(false);
           return;
         }
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
 
       const { currentSort, currentRange, currentType } = getTracksPageFilterParams(
         {
@@ -100,28 +126,51 @@ export const TracksPageContextProvider = ({
         scope
       );
 
-      const response = await apiRequestService.reqItemGetMany({
-        page: filterParams.page,
-        medium,
-        type: currentType,
-        sort: currentSort,
-        range: currentRange,
-        category: null,
-      });
+      try {
+        const response = await apiRequestService.reqItemGetMany({
+          page: filterParams.page,
+          medium,
+          type: currentType,
+          sort: currentSort,
+          range: currentRange,
+          category: null,
+          ...browseDirectoryListQuery({
+            browse: scope === 'browse',
+            subscribed: currentType === 'subscribed',
+            term: directoryTerm,
+            categoryChosen: false,
+          }),
+        });
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
 
-      const totalPages = getTotalPages(
-        response.meta.count,
-        response.meta.limit,
-        response.data.length,
-        filterParams.page
-      );
-      setTotalPages(totalPages);
-      setItems(response.data);
-      setShowSubscribeMessage(false);
-      setIsLoading(false);
+        const totalPages = getTotalPages(
+          response.meta.count,
+          response.meta.limit,
+          response.data.length,
+          filterParams.page
+        );
+        setTotalPages(totalPages);
+        setItems(response.data);
+        setShowSubscribeMessage(false);
+      } catch (error) {
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setItems([]);
+          setTotalPages(1);
+        }
+      } finally {
+        if (listRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
+      }
     }
     fetchItems();
-  }, [filterParams, loggedInAccount, scope]);
+  }, [directoryTerm, filterParams, loggedInAccount, scope]);
 
   return (
     <TracksPageContext.Provider
@@ -137,6 +186,7 @@ export const TracksPageContextProvider = ({
         setIsLoading,
         showSubscribeMessage,
         setShowSubscribeMessage,
+        applyDirectoryTerm,
       }}
     >
       {children}

@@ -10,3 +10,8 @@
   flex: 1 1 16rem;
   min-width: 0;
 }
+
+.filterError {
+  color: var(--text-warning);
+  margin: 0 0 var(--spacing-2xl);
+}

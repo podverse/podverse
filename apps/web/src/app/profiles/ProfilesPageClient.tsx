@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOAccount } from '@podverse/helpers';
 
 import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
@@ -8,7 +10,7 @@ import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { ProfilesPageChipRow } from './ProfilesPageChipRow';
 import type { ProfilesPageQueryParams } from './ProfilesPageContext';
-import { ProfilesPageContextProvider } from './ProfilesPageContext';
+import { ProfilesPageContextProvider, useProfilesPageContext } from './ProfilesPageContext';
 import { ProfilesPageHeader } from './ProfilesPageHeader';
 import { ProfilesPageList } from './ProfilesPageList';
 
@@ -35,11 +37,27 @@ export function ProfilesPageClient(props: ProfilesPageClientProps) {
       <ProfilesPageHeader />
       <MainWrapper>
         <MainChipColumn chips={<ProfilesPageChipRow chipsConfig={chipsConfig} />}>
-          <BrowseDirectorySearch active={listScope === 'browse'} chip="users">
+          <ProfilesDirectorySearch>
             <ProfilesPageList />
-          </BrowseDirectorySearch>
+          </ProfilesDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </ProfilesPageContextProvider>
+  );
+}
+
+function ProfilesDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, listScope } = useProfilesPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={listScope === 'browse'}
+      categoryChosen={false}
+      categoryListOpen={false}
+      chip="users"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

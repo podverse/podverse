@@ -132,6 +132,7 @@ delete_argo_applications() {
     api
     ops
     mq
+    directory-filter
     keyvaldb
     db
     common

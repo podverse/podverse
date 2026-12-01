@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOItem } from '@podverse/helpers';
 
 import { BrowseDirectorySearch } from '../../../components/Browse/BrowseDirectorySearch';
@@ -9,7 +11,10 @@ import type { MediaListChipsConfig } from '../../../components/MediaListChips/Me
 import { MediaListChips } from '../../../components/MediaListChips/MediaListChips';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
-import { LivestreamsPageContextProvider } from './LivestreamsPageContext';
+import {
+  LivestreamsPageContextProvider,
+  useLivestreamsPageContext,
+} from './LivestreamsPageContext';
 import { LivestreamsPageList } from './LivestreamsPageList';
 
 type LivestreamsPageClientProps = {
@@ -35,11 +40,27 @@ export function LivestreamsPageClient(props: LivestreamsPageClientProps) {
       <MediaListPageHeader scope={scope} />
       <MainWrapper>
         <MainChipColumn chips={<MediaListChips {...chipsConfig} />}>
-          <BrowseDirectorySearch active={scope === 'browse'} chip="livestreams">
+          <LivestreamsDirectorySearch>
             <LivestreamsPageList />
-          </BrowseDirectorySearch>
+          </LivestreamsDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </LivestreamsPageContextProvider>
+  );
+}
+
+function LivestreamsDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, scope } = useLivestreamsPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={scope === 'browse'}
+      categoryChosen={false}
+      categoryListOpen={false}
+      chip="livestreams"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

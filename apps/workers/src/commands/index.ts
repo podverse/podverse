@@ -1,5 +1,6 @@
 import archiveAll from '@workers/commands/archiver/archiveAll.js';
 import { devSeedLocalUserContent } from '@workers/commands/dev/devSeedLocalUserContent.js';
+import { directoryFilterReconcile } from '@workers/commands/directoryFilter/reconcile.js';
 import { seedEmbedDemoShowcaseFeeds } from '@workers/commands/embedDemo/seedShowcaseFeeds.js';
 import { mqRSSAdd } from '@workers/commands/mq/rss/add.js';
 import { mqRSSAddAll } from '@workers/commands/mq/rss/addAll.js';
@@ -87,6 +88,7 @@ export default {
   devStatsSeedSimulatedPopularity,
   statsEventPartitionsMaintain,
   statsPopularityRefresh,
+  directoryFilterReconcile,
   statsRecommendationsRefresh,
   billingCheckoutChannelEnable,
   billingImportLegacyMembershipExpiry,

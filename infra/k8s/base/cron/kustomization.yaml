@@ -39,3 +39,9 @@ patches:
       version: v1
       kind: CronJob
       name: "^management-api-admin-session-purge$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^worker-"

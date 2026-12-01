@@ -91,6 +91,7 @@ describe('applyPublicClientConfig', () => {
       maxPerPlaylist: 5,
       nameMaxLength: 50,
     });
+    expect(resolved.public.directoryFilter).toBe('column');
   });
 
   it('replaces the instance fields and playlist limits from the payload', () => {
@@ -112,6 +113,25 @@ describe('applyPublicClientConfig', () => {
       maxPerPlaylist: 8,
       nameMaxLength: 40,
     });
+    expect(resolved.public.directoryFilter).toBe('column');
+  });
+
+  it('applies directoryFilter from the payload and defaults unknown values to column', () => {
+    const withEngine = applyPublicClientConfig(fixtureConfig(), {
+      ...remoteConfig(ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL),
+      directoryFilter: 'engine',
+    });
+    const withOff = applyPublicClientConfig(fixtureConfig(), {
+      ...remoteConfig(ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL),
+      directoryFilter: 'off',
+    });
+    const remote = remoteConfig(ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL);
+    Reflect.set(remote, 'directoryFilter', 'not-a-mode');
+    const unknown = applyPublicClientConfig(fixtureConfig(), remote);
+
+    expect(withEngine.public.directoryFilter).toBe('engine');
+    expect(withOff.public.directoryFilter).toBe('off');
+    expect(unknown.public.directoryFilter).toBe('column');
   });
 
   it('keeps the env signup mode when the payload mode is not one of the three modes', () => {

@@ -9,6 +9,7 @@ const {
   campaignMarkSentMock,
   claimDueBatchMock,
   dispatchAdminNotificationCampaignMock,
+  applyDirectoryFilterNotesMock,
   feedGetMock,
   feedGetByPodcastIndexIdMock,
   feedLogUpdateMock,
@@ -38,6 +39,7 @@ const {
   campaignMarkSentMock: vi.fn(),
   claimDueBatchMock: vi.fn(),
   dispatchAdminNotificationCampaignMock: vi.fn(),
+  applyDirectoryFilterNotesMock: vi.fn(),
   feedGetMock: vi.fn(),
   feedGetByPodcastIndexIdMock: vi.fn(),
   feedLogUpdateMock: vi.fn(),
@@ -90,6 +92,10 @@ vi.mock('@workers/factories/logger.js', () => ({
 vi.mock('@workers/lib/remoteStubs/remoteStubActions.js', () => ({
   recheckRemoteChannelStub: recheckRemoteChannelStubMock,
   repointRemoteChannelStub: repointRemoteChannelStubMock,
+}));
+
+vi.mock('@podverse/directory-filter-index', () => ({
+  applyDirectoryFilterNotes: applyDirectoryFilterNotesMock,
 }));
 
 vi.mock('@podverse/orm', async () => {
@@ -146,6 +152,7 @@ vi.mock('@podverse/orm', async () => {
 
   return {
     ADMIN_NOTIFICATION_SEND_JOB_TYPE: 'admin-notification-send',
+    DIRECTORY_FILTER_SYNC_JOB_TYPE: 'directory-filter-sync',
     AdminNotificationCampaignService: MockAdminNotificationCampaignService,
     FEED_FORCE_REPARSE_JOB_TYPE: 'feed-force-reparse',
     FeedConditionSourceEnum: { Auto: 'auto' },
@@ -288,6 +295,7 @@ describe('scheduledJobsRunDue', () => {
     campaignMarkSentMock.mockReset();
     claimDueBatchMock.mockReset();
     dispatchAdminNotificationCampaignMock.mockReset();
+    applyDirectoryFilterNotesMock.mockReset();
     feedGetByPodcastIndexIdMock.mockReset();
     getIndexProviderMock.mockReset();
     listDuePendingBatchMock.mockReset();
@@ -320,6 +328,7 @@ describe('scheduledJobsRunDue', () => {
     feedGetByPodcastIndexIdMock.mockResolvedValue(null);
     shouldAttemptFeedParseMock.mockReturnValue(true);
     parsePodcastIndexFeedDirectlyMock.mockResolvedValue(undefined);
+    applyDirectoryFilterNotesMock.mockResolvedValue('ok');
   });
 
   it('runs dry-run listing without claiming jobs', async () => {
@@ -803,5 +812,68 @@ describe('scheduledJobsRunDue', () => {
       expect(markCancelledMock).toHaveBeenCalledWith(43, 'Invalid Podcast Index feed id');
       expect(parsePodcastIndexFeedDirectlyMock).not.toHaveBeenCalled();
     });
+  });
+
+  it('completes a directory-filter-sync job when apply returns ok', async () => {
+    claimDueBatchMock.mockResolvedValue([
+      {
+        attempts: 1,
+        created_at: new Date('2026-10-01T12:00:00.000Z'),
+        dedupe_key: 'directory-filter:clip:abc',
+        id: 77,
+        job_type: 'directory-filter-sync',
+        max_attempts: 5,
+        payload: { kind: 'clip', id: 'abc', op: 'delete', wait: true },
+      },
+    ]);
+
+    await scheduledJobsRunDue({ _: [] });
+
+    expect(applyDirectoryFilterNotesMock).toHaveBeenCalledWith([
+      { kind: 'clip', id: 'abc', op: 'delete', wait: true },
+    ]);
+    expect(markCompletedMock).toHaveBeenCalledWith(77);
+    expect(requeueWithBackoffMock).not.toHaveBeenCalled();
+  });
+
+  it('requeues a directory-filter-sync job when apply is unavailable', async () => {
+    applyDirectoryFilterNotesMock.mockResolvedValue('retry');
+    claimDueBatchMock.mockResolvedValue([
+      {
+        attempts: 1,
+        created_at: new Date('2026-10-01T12:00:00.000Z'),
+        dedupe_key: 'directory-filter:clip:abc',
+        id: 77,
+        job_type: 'directory-filter-sync',
+        max_attempts: 5,
+        payload: { kind: 'clip', id: 'abc', op: 'sync', wait: false },
+      },
+    ]);
+
+    await scheduledJobsRunDue({ _: [] });
+
+    expect(requeueWithBackoffMock).toHaveBeenCalledWith(77, 'unavailable', expect.any(Number));
+    expect(markCompletedMock).not.toHaveBeenCalled();
+    expect(markFailedMock).not.toHaveBeenCalled();
+  });
+
+  it('fails a directory-filter-sync job with an unknown kind and does not requeue it', async () => {
+    claimDueBatchMock.mockResolvedValue([
+      {
+        attempts: 1,
+        created_at: new Date('2026-10-01T12:00:00.000Z'),
+        dedupe_key: 'directory-filter:nope:abc',
+        id: 78,
+        job_type: 'directory-filter-sync',
+        max_attempts: 5,
+        payload: { kind: 'nope', id: 'abc', op: 'sync', wait: false },
+      },
+    ]);
+
+    await scheduledJobsRunDue({ _: [] });
+
+    expect(applyDirectoryFilterNotesMock).not.toHaveBeenCalled();
+    expect(markFailedMock).toHaveBeenCalledWith(78, 'Invalid directory-filter-sync payload');
+    expect(requeueWithBackoffMock).not.toHaveBeenCalled();
   });
 });

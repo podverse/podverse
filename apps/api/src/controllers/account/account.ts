@@ -13,6 +13,12 @@ import {
 } from '@api/lib/auth//index.js';
 import { endAccountSessions } from '@api/lib/auth/accountSessionStore.js';
 import { verifyPassword } from '@api/lib/auth/password.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedAccountIds } from '@api/lib/followed.js';
 import {
   isConfiguredTermsVersion,
@@ -30,6 +36,7 @@ import { getParamRequired } from '@api/lib/params.js';
 import { resolveSharableStatusId } from '@api/lib/resolveSharableStatusId.js';
 import { getStatsOrder } from '@api/lib/stats.js';
 import {
+  directoryFilterTermSchema,
   emailBodySchema,
   pageQuerySchema,
   pageRangeQuerySchema,
@@ -43,6 +50,7 @@ import type { Request, Response } from 'express';
 import Joi from 'joi';
 import { v4 as uuidv4 } from 'uuid';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import {
   ACCOUNT_CHANGE_PASSWORD_ERROR_CODES,
   ACCOUNT_RESPONSE_CODES,
@@ -102,6 +110,11 @@ const privateRelations: FindOptionsRelations<Account> = findOptionsRelationsFrom
 ]);
 
 const accountPublicRelations = publicRelations;
+
+const accountTopListRelations: FindOptionsRelations<Account> = {
+  account_profile: true,
+  sharable_status: true,
+};
 
 const accountFullRelations = mergeFindOptionsRelations<Account>(publicRelations, privateRelations);
 
@@ -257,33 +270,69 @@ export class AccountController {
   }
 
   static async getManyPublicRecent(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(pageQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-
-        // Fetch accounts with public sharable status, sorted by newest first
-        const accounts = await AccountController.accountService.getManyPublic({
-          order: { id: 'DESC' },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: accountPublicRelations,
-        });
-        const lookahead = resolvePageLookahead(accounts, limit, offset);
-
-        res.json({
-          data: lookahead.rows.map((account) =>
-            AccountController.removePrivateInformation(account)
-          ),
-          meta: {
-            page,
-            count: lookahead.count,
+    validateQueryObject(
+      Joi.object({ ...pageQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+            term,
+            indexUid: DIRECTORY_FILTER_INDEX.accounts,
+            filter: [],
             limit,
-          },
-        });
-      } catch (error) {
-        handleGenericErrorResponse(res, error);
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
+
+          if (resolution.mode === 'hits') {
+            const accounts = await AccountController.accountService.getManyPublic(
+              { relations: accountPublicRelations },
+              { idTexts: resolution.ids }
+            );
+            res.json({
+              data: accounts.map((account) => AccountController.removePrivateInformation(account)),
+              meta: {
+                page,
+                count: resolution.estimatedTotal,
+                limit,
+              },
+            });
+            return;
+          }
+
+          // Fetch accounts with public sharable status, sorted by newest first
+          const accounts = await AccountController.accountService.getManyPublic(
+            {
+              order: { id: 'DESC' },
+              skip: offset,
+              take: pageLookaheadTake(limit),
+              relations: accountPublicRelations,
+            },
+            resolution.mode === 'column' ? { titleTerm: resolution.term } : undefined
+          );
+          const lookahead = resolvePageLookahead(accounts, limit, offset);
+
+          res.json({
+            data: lookahead.rows.map((account) =>
+              AccountController.removePrivateInformation(account)
+            ),
+            meta: {
+              page,
+              count: lookahead.count,
+              limit,
+            },
+          });
+        } catch (error) {
+          handleGenericErrorResponse(res, error);
+        }
       }
-    });
+    );
   }
 
   static async getManySubscribedAZ(req: Request, res: Response): Promise<void> {
@@ -457,42 +506,76 @@ export class AccountController {
   }
 
   static async getManyPublicTop(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(pageRangeQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { range } = req.query as {
-          range: QueryParamsStatsRange;
-        };
-
-        const orderField = getStatsOrder(range);
-        const topConfig: FindManyOptions<StatsPopularityAccount> = {
-          order: { [orderField]: 'DESC', account_id: 'ASC' },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: statsPopularityAccountRelations,
-        };
-        const statsResults = await AccountController.statsPopularityAccountService.getMany(
-          topConfig,
-          'global',
-          orderField
-        );
-        const accounts = statsResults.map((s: { account: Account }) => s.account).filter(Boolean);
-        const lookahead = resolvePageLookahead(accounts, limit, offset);
-
-        res.json({
-          data: lookahead.rows.map((account) =>
-            AccountController.removePrivateInformation(account)
-          ),
-          meta: {
-            page,
-            count: lookahead.count,
+    validateQueryObject(
+      Joi.object({ ...pageRangeQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { range } = req.query as {
+            range: QueryParamsStatsRange;
+          };
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+            term,
+            indexUid: DIRECTORY_FILTER_INDEX.accounts,
+            filter: [],
             limit,
-          },
-        });
-      } catch (error) {
-        handleGenericErrorResponse(res, error);
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
+
+          if (resolution.mode === 'hits') {
+            const accounts = await AccountController.accountService.getManyPublic(
+              { relations: accountTopListRelations },
+              { idTexts: resolution.ids }
+            );
+            res.json({
+              data: accounts.map((account) => AccountController.removePrivateInformation(account)),
+              meta: {
+                page,
+                count: resolution.estimatedTotal,
+                limit,
+              },
+            });
+            return;
+          }
+
+          const orderField = getStatsOrder(range);
+          const topConfig: FindManyOptions<StatsPopularityAccount> = {
+            order: { [orderField]: 'DESC', account_id: 'ASC' },
+            skip: offset,
+            take: pageLookaheadTake(limit),
+            relations: statsPopularityAccountRelations,
+          };
+          const statsResults = await AccountController.statsPopularityAccountService.getMany(
+            topConfig,
+            'global',
+            orderField,
+            resolution.mode === 'column' ? resolution.term : undefined
+          );
+          const accounts = statsResults.map((s: { account: Account }) => s.account).filter(Boolean);
+          const lookahead = resolvePageLookahead(accounts, limit, offset);
+
+          res.json({
+            data: lookahead.rows.map((account) =>
+              AccountController.removePrivateInformation(account)
+            ),
+            meta: {
+              page,
+              count: lookahead.count,
+              limit,
+            },
+          });
+        } catch (error) {
+          handleGenericErrorResponse(res, error);
+        }
       }
-    });
+    );
   }
 
   static async getManySubscribedTop(req: Request, res: Response): Promise<void> {

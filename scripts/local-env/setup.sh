@@ -14,6 +14,7 @@ OVERRIDES_DIR="dev/env-overrides/local"
 DB_ENV="infra/config/local/db.env"
 MQ_ENV="infra/config/local/mq.env"
 KEYVALDB_ENV="infra/config/local/keyvaldb.env"
+DIRECTORY_FILTER_ENV="infra/config/local/directory-filter.env"
 API_INFRA_ENV="infra/config/local/api.env"
 WORKERS_INFRA_ENV="infra/config/local/workers.env"
 MANAGEMENT_API_INFRA_ENV="infra/config/local/management-api.env"
@@ -393,6 +394,7 @@ resolve_secret_hex_or_read_placeholder DB_MANAGEMENT_READ_PASSWORD "$DB_ENV:DB_M
 resolve_secret_hex_or_read_placeholder DB_MANAGEMENT_READ_WRITE_PASSWORD "$DB_ENV:DB_MANAGEMENT_READ_WRITE_PASSWORD"
 resolve_secret_mq ARTEMIS_PASSWORD "$MQ_ENV:ARTEMIS_PASSWORD" "$API_APP_ENV:MESSAGE_QUEUE_PASSWORD" "$WORKERS_APP_ENV:MESSAGE_QUEUE_PASSWORD" "$API_INFRA_ENV:MESSAGE_QUEUE_PASSWORD" "$WORKERS_INFRA_ENV:MESSAGE_QUEUE_PASSWORD"
 resolve_secret_keyval KEYVALDB_PASSWORD "$KEYVALDB_ENV:KEYVALDB_PASSWORD" "$API_APP_ENV:KEYVALDB_PASSWORD" "$WORKERS_APP_ENV:KEYVALDB_PASSWORD" "$API_INFRA_ENV:KEYVALDB_PASSWORD" "$WORKERS_INFRA_ENV:KEYVALDB_PASSWORD"
+resolve_secret_keyval MEILI_MASTER_KEY "$DIRECTORY_FILTER_ENV:MEILI_MASTER_KEY"
 # Podcast Index keys are never auto-generated; only populated from override (e.g. podcast-index.env in ~/.config).
 # API and management-api use different JWT secrets (so Podverse and Boilerplate each have distinct API vs management JWTs).
 resolve_secret_uuid AUTH_JWT_SECRET_API "$API_APP_ENV:AUTH_JWT_SECRET" "$API_INFRA_ENV:AUTH_JWT_SECRET"
@@ -422,6 +424,9 @@ set_if_empty "$MQ_ENV" "ARTEMIS_USER" "user"
 upsert_var "$MQ_ENV" "ARTEMIS_PASSWORD" "$ARTEMIS_PASSWORD"
 
 upsert_var "$KEYVALDB_ENV" "KEYVALDB_PASSWORD" "$KEYVALDB_PASSWORD"
+
+# Master key for the optional directory filter engine container.
+upsert_var "$DIRECTORY_FILTER_ENV" "MEILI_MASTER_KEY" "$MEILI_MASTER_KEY"
 
 # Shared app-level sync (App DB: names + passwords so app matches init script)
 for file in "$API_APP_ENV" "$WORKERS_APP_ENV" "$API_INFRA_ENV" "$WORKERS_INFRA_ENV"; do

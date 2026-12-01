@@ -45,6 +45,7 @@ export type QueryParamsAccountSubscribed = {
 export type QueryParamsAccountGlobalTop = {
   page: number;
   range: QueryParamsStatsRange;
+  q?: string;
 };
 
 export type QueryParamsAccountSubscribedTop = {
@@ -83,6 +84,7 @@ export interface QueryParamsGetMany {
   sort: QueryParamsSubscribedFullSort;
   range: QueryParamsStatsRange | null;
   category: string | null;
+  q?: string;
 }
 
 export interface QueryParamsGetManyPartial {
@@ -92,6 +94,7 @@ export interface QueryParamsGetManyPartial {
   sort: QueryParamsSubscribedPartialSort;
   range: QueryParamsStatsRange | null;
   category: string | null;
+  q?: string;
 }
 
 export interface QueryParamsGetManyPartialMusic {
@@ -117,12 +120,14 @@ export type QueryParamsGetManyMusic = {
 export type QueryParamsGlobalRecent = {
   page: number;
   medium: QueryParamsMedium;
+  q?: string;
 };
 
 export type QueryParamsGlobalTop = {
   page: number;
   medium: QueryParamsMedium;
   range: QueryParamsStatsRange;
+  q?: string;
 };
 
 export type QueryParamsCategoryRecent = {
@@ -376,6 +381,7 @@ export interface QueryParamsPlaylists {
   sort: QueryParamsSubscribedFullSort;
   range: QueryParamsStatsRange | null;
   tag?: string | null;
+  q?: string;
 }
 
 export type QueryParamsPlaylistsPublicTop = {

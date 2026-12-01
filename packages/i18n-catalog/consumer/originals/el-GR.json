@@ -142,7 +142,11 @@
       "browse_by_most_recent": "Περιήγηση κατά πιο πρόσφατα",
       "search_coming_soon": "Σύντομα",
       "search_global": "Καθολική αναζήτηση",
-      "search_placeholder": "Αναζήτηση"
+      "search_placeholder": "Αναζήτηση",
+      "filter_label": "Φίλτρο",
+      "filter_by_title": "Φίλτρο κατά τίτλο",
+      "filter_by_name": "Φίλτρο κατά όνομα",
+      "filter_unavailable": "Το φίλτρο δεν είναι διαθέσιμο. Δοκιμάστε ξανά."
     },
     "recommendations": {
       "title": "Προτάσεις",

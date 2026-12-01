@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOItem } from '@podverse/helpers';
 import type { QueryParamsGetManyPartial } from '@podverse/helpers-requests';
 
@@ -11,7 +13,7 @@ import { useLocalSettings } from '../../../contexts/LocalSettings';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
 import { EpisodesPageChipRow } from './EpisodesPageChipRow';
-import { EpisodesPageContextProvider } from './EpisodesPageContext';
+import { EpisodesPageContextProvider, useEpisodesPageContext } from './EpisodesPageContext';
 import { EpisodesPageList } from './EpisodesPageList';
 
 type EpisodesPageClientProps = {
@@ -41,11 +43,27 @@ export function EpisodesPageClient(props: EpisodesPageClientProps) {
           chips={<EpisodesPageChipRow chipsConfig={chipsConfig} />}
           constrain={viewSelected !== 'grid'}
         >
-          <BrowseDirectorySearch active={scope === 'browse'} chip="episodes">
+          <EpisodesDirectorySearch>
             <EpisodesPageList />
-          </BrowseDirectorySearch>
+          </EpisodesDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </EpisodesPageContextProvider>
+  );
+}
+
+function EpisodesDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, filterParams, isCategoryListOpen, scope } = useEpisodesPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={scope === 'browse'}
+      categoryChosen={filterParams.category !== null && filterParams.category !== ''}
+      categoryListOpen={isCategoryListOpen}
+      chip="episodes"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

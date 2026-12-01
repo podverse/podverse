@@ -15,6 +15,7 @@ const remote = (
   overrides: {
     brandName?: string;
     contactEmail?: string;
+    directoryFilter?: 'column' | 'off' | 'engine';
     maxPerPlaylist?: number;
     nameMaxLength?: number;
     signupMode?: string;
@@ -29,12 +30,16 @@ const remote = (
     maxPerPlaylist: overrides.maxPerPlaylist ?? 5,
     nameMaxLength: overrides.nameMaxLength ?? 50,
   },
+  ...(overrides.directoryFilter === undefined
+    ? {}
+    : { directoryFilter: overrides.directoryFilter }),
 });
 
 describe('applyMobilePublicClientConfig', () => {
   it('keeps env signup mode, contact email, and limits 5 and 50 when remote is null', () => {
     expect(applyMobilePublicClientConfig(null, env)).toMatchObject({
       contactEmail: 'fixture@example.com',
+      directoryFilter: 'column',
       playlistLimits: { maxPerPlaylist: 5, nameMaxLength: 50 },
       signupMode: 'user_signup_email',
     });
@@ -44,6 +49,7 @@ describe('applyMobilePublicClientConfig', () => {
     const applied = applyMobilePublicClientConfig(
       remote({
         contactEmail: 'contact@example.com',
+        directoryFilter: 'engine',
         maxPerPlaylist: 8,
         nameMaxLength: 40,
         signupMode: 'admin_only_username',
@@ -53,7 +59,15 @@ describe('applyMobilePublicClientConfig', () => {
 
     expect(applied.signupMode).toBe('admin_only_username');
     expect(applied.contactEmail).toBe('contact@example.com');
+    expect(applied.directoryFilter).toBe('engine');
     expect(applied.playlistLimits).toEqual({ maxPerPlaylist: 8, nameMaxLength: 40 });
+  });
+
+  it('defaults an unknown directoryFilter to column', () => {
+    const payload = remote();
+    Reflect.set(payload, 'directoryFilter', 'not-a-mode');
+
+    expect(applyMobilePublicClientConfig(payload, env).directoryFilter).toBe('column');
   });
 
   it('keeps the env signup mode when the payload mode is unknown', () => {

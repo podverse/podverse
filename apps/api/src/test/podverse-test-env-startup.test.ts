@@ -158,6 +158,68 @@ describe('podverse test env startup validation', () => {
     expectStartupToRejectPlaylistTagEnv('PLAYLIST_TAG_MAX_PER_PLAYLIST');
   });
 
+  it('passes startup when the directory filter engine trio is absent', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    delete process.env.DIRECTORY_FILTER_ENGINE;
+    delete process.env.DIRECTORY_FILTER_URL;
+    delete process.env.DIRECTORY_FILTER_API_KEY;
+    expect(() => validateStartupRequirements()).not.toThrow();
+  });
+
+  it('passes startup when only the directory filter API key is set', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    delete process.env.DIRECTORY_FILTER_ENGINE;
+    delete process.env.DIRECTORY_FILTER_URL;
+    process.env.DIRECTORY_FILTER_API_KEY = '0123456789abcdef';
+    expect(() => validateStartupRequirements()).not.toThrow();
+  });
+
+  it('passes startup when the directory filter engine is off and the URL is empty', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    process.env.DIRECTORY_FILTER_ENGINE = 'off';
+    delete process.env.DIRECTORY_FILTER_URL;
+    process.env.DIRECTORY_FILTER_API_KEY = '0123456789abcdef';
+    expect(() => validateStartupRequirements()).not.toThrow();
+  });
+
+  it('fails startup when the directory filter engine is off and a URL is set', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    process.env.DIRECTORY_FILTER_ENGINE = 'off';
+    process.env.DIRECTORY_FILTER_URL = 'http://directory-filter.example:7700';
+    delete process.env.DIRECTORY_FILTER_API_KEY;
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const loggerError = vi.spyOn(loggerService, 'error').mockImplementation(() => undefined);
+    try {
+      expect(() => validateStartupRequirements()).toThrow(/required environment variable/);
+    } finally {
+      consoleError.mockRestore();
+      loggerError.mockRestore();
+    }
+  });
+
+  it('fails startup when the directory filter engine is only partly set', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    process.env.DIRECTORY_FILTER_ENGINE = 'meilisearch';
+    delete process.env.DIRECTORY_FILTER_URL;
+    delete process.env.DIRECTORY_FILTER_API_KEY;
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const loggerError = vi.spyOn(loggerService, 'error').mockImplementation(() => undefined);
+    try {
+      expect(() => validateStartupRequirements()).toThrow(/required environment variable/);
+    } finally {
+      consoleError.mockRestore();
+      loggerError.mockRestore();
+    }
+  });
+
+  it('passes startup when the directory filter engine is meilisearch with a URL and key', () => {
+    applyPodverseTestEnv(buildPodverseApiTestEnv({ profile: 'apiVitest' }));
+    process.env.DIRECTORY_FILTER_ENGINE = 'meilisearch';
+    process.env.DIRECTORY_FILTER_URL = 'http://directory-filter.example:7700';
+    process.env.DIRECTORY_FILTER_API_KEY = '0123456789abcdef';
+    expect(() => validateStartupRequirements()).not.toThrow();
+  });
+
   it('turns off both botted-listener signals in the web and mobile E2E API profiles', () => {
     for (const profile of ['apiWebE2e', 'apiMobileE2e'] as const) {
       const env = buildPodverseApiTestEnv({ profile });

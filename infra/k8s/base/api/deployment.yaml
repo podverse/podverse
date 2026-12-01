@@ -91,6 +91,9 @@ spec:
             - secretRef:
                 name: podverse-keyvaldb-opaque
             - secretRef:
+                name: podverse-directory-filter-opaque
+                optional: true
+            - secretRef:
                 name: podverse-mq-opaque
             - secretRef:
                 name: podverse-api.podcastindex.org-opaque

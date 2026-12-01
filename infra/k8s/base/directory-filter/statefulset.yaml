@@ -1,0 +1,80 @@
+# Directory filter engine. One replica. Data is a persistent claim mounted at /meili_data.
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: podverse-directory-filter
+  labels:
+    app: directory-filter
+spec:
+  serviceName: "podverse-directory-filter"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: directory-filter
+  template:
+    metadata:
+      labels:
+        app: directory-filter
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: directory-filter
+          image: getmeili/meilisearch
+          ports:
+            - name: http
+              containerPort: 7700
+          env:
+            - name: MEILI_ENV
+              value: "production"
+            - name: MEILI_NO_ANALYTICS
+              value: "true"
+            - name: MEILI_HTTP_ADDR
+              value: "0.0.0.0:7700"
+            - name: MEILI_DB_PATH
+              value: "/meili_data"
+            - name: MEILI_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: podverse-directory-filter-opaque
+                  key: MEILI_MASTER_KEY
+          volumeMounts:
+            - name: data
+              mountPath: /meili_data
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 7700
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 7700
+            initialDelaySeconds: 10
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 10Gi

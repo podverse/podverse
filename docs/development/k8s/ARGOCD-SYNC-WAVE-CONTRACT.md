@@ -12,6 +12,7 @@ This contract standardizes **Application** sync ordering in GitOps repositories.
 - `common`: `-3`
 - `db`: `-2`
 - `keyvaldb`: `-2`
+- `directory-filter`: `-2`
 - `mq`: `-2`
 - `ops`: `-1`
 - `api`: `0`

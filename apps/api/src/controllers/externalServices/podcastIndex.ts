@@ -11,6 +11,7 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type { QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
 
 export class PodcastIndexController {
@@ -46,6 +47,10 @@ export class PodcastIndexController {
         q: string;
         medium: QueryParamsPodcastIndexSearchMedium;
       };
+      if (config.e2e.fixturesEnabled && getDirectoryFilterEngine().mode === 'engine') {
+        res.status(503).json({ message: 'Directory filter is unavailable' });
+        return;
+      }
       const results = await searchFeedDirectory('podcast-index', { q, medium });
 
       if (!results) {

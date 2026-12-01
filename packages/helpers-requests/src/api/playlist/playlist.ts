@@ -190,6 +190,7 @@ export async function reqPlaylistGetMany(api: ApiRequestService, params: QueryPa
         page: params.page,
         medium: params.medium,
         ...publicPlaylistTagQuery(params.tag),
+        ...(typeof params.q === 'string' ? { q: params.q } : {}),
       });
     }
     return reqPlaylistGetManyPublicTop(api, {
@@ -197,6 +198,7 @@ export async function reqPlaylistGetMany(api: ApiRequestService, params: QueryPa
       medium: params.medium,
       range: params.range ?? 'week',
       ...publicPlaylistTagQuery(params.tag),
+      ...(typeof params.q === 'string' ? { q: params.q } : {}),
     });
   } else if (params.type === 'private') {
     if (params.sort === 'recent') {

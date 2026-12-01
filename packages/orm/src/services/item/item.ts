@@ -11,6 +11,11 @@ import {
 import type { StatsPopularityItem } from '@orm/entities/stats/statsPopularityItem.js';
 import { applyProperties } from '@orm/lib/applyProperties.js';
 import { getChannelCategoryWhere } from '@orm/lib/categoryFilterWhere.js';
+import {
+  acceptedDirectoryFilterIds,
+  orderByIdTexts,
+  titleContains,
+} from '@orm/lib/directoryFilterTerm.js';
 import { enclosureUrlDigest } from '@orm/lib/enclosureUrlDigest.js';
 import {
   findOptionsRelationsFromPaths,
@@ -22,8 +27,19 @@ import {
   buildEndedLiveItemTimeVariants,
   buildPendingLiveItemTimeWhere,
 } from '@orm/lib/liveItemWhere.js';
+import { readTypeOrmQueryRows } from '@orm/lib/queryResultRows.js';
 import { splitUpcomingLiveItemsPage } from '@orm/lib/upcomingLiveItemsPage.js';
-import type { FindManyOptions, FindOptionsRelations, FindOptionsWhere, Repository } from 'typeorm';
+import {
+  flushDirectoryFilterPending,
+  noteDirectoryFilter,
+} from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
+import type {
+  EntityManager,
+  FindManyOptions,
+  FindOptionsRelations,
+  FindOptionsWhere,
+  Repository,
+} from 'typeorm';
 import { Brackets, Equal, In, IsNull, LessThan, MoreThan, Not } from 'typeorm';
 
 import type { QueryParamsMedium } from '@podverse/helpers';
@@ -67,6 +83,145 @@ function findWhereChannelId(channel: Channel): FindOptionsWhere<Channel> {
 
 function findWhereChannelIds(channels: Channel[]): FindOptionsWhere<Channel> {
   return { id: In(channels.map((entry) => entry.id)) };
+}
+
+function noteFeedSync(feedId: number): void {
+  if (!Number.isInteger(feedId)) {
+    return;
+  }
+  noteDirectoryFilter({
+    kind: 'feed',
+    id: String(feedId),
+    op: 'sync',
+    wait: false,
+  });
+}
+
+function rowRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return null;
+  }
+  return Object.fromEntries(Object.entries(value));
+}
+
+function integerFromUnknown(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isInteger(value) && Number.isSafeInteger(value)) {
+    return value;
+  }
+  if (typeof value === 'string' && /^-?\d+$/.test(value)) {
+    const parsed = Number(value);
+    if (Number.isSafeInteger(parsed)) {
+      return parsed;
+    }
+  }
+  return null;
+}
+
+function textFromUnknown(value: unknown): string | null {
+  if (typeof value !== 'string' || value === '') {
+    return null;
+  }
+  return value;
+}
+
+function feedIdFromLoadedChannel(item: Item): number | null {
+  const channel: unknown = item.channel;
+  if (typeof channel !== 'object' || channel === null) {
+    return null;
+  }
+  return integerFromUnknown(Reflect.get(channel, 'feed_id'));
+}
+
+/** Records a feed sync for each parent feed. Callers flush after their own unit of work commits. */
+export async function noteDirectoryFilterParentFeeds(items: readonly Item[]): Promise<void> {
+  const feedIds = new Set<number>();
+  const unresolvedIds: number[] = [];
+  for (const item of items) {
+    const feedId = feedIdFromLoadedChannel(item);
+    if (feedId !== null) {
+      feedIds.add(feedId);
+      continue;
+    }
+    if (typeof item.id === 'number') {
+      unresolvedIds.push(item.id);
+    }
+  }
+  if (unresolvedIds.length > 0) {
+    const result: unknown = await AppDataSourceReadWrite.manager.query(
+      `SELECT DISTINCT channel.feed_id AS feed_id
+       FROM item
+       INNER JOIN channel ON channel.id = item.channel_id
+       WHERE item.id = ANY($1::int[])`,
+      [unresolvedIds]
+    );
+    for (const row of readTypeOrmQueryRows(result)) {
+      const record = rowRecord(row);
+      if (record === null) {
+        continue;
+      }
+      const feedId = integerFromUnknown(record.feed_id);
+      if (feedId !== null) {
+        feedIds.add(feedId);
+      }
+    }
+  }
+  for (const feedId of feedIds) {
+    noteFeedSync(feedId);
+  }
+}
+
+type RemovedDirectoryTargets = {
+  feedIds: number[];
+  itemIdTexts: string[];
+  clipIdTexts: string[];
+};
+
+async function readRemovedDirectoryTargets(
+  manager: EntityManager,
+  ids: number[]
+): Promise<RemovedDirectoryTargets> {
+  const itemResult: unknown = await manager.query(
+    `SELECT item.id_text AS item_id_text, channel.feed_id AS feed_id
+     FROM item
+     INNER JOIN channel ON channel.id = item.channel_id
+     WHERE item.id = ANY($1::int[])`,
+    [ids]
+  );
+  // Clips keep their id_text and lose item_id, so a feed sync cannot see them.
+  const clipResult: unknown = await manager.query(
+    `SELECT clip.id_text AS clip_id_text
+     FROM clip
+     WHERE clip.item_id = ANY($1::int[])`,
+    [ids]
+  );
+  const feedIds = new Set<number>();
+  const itemIdTexts: string[] = [];
+  for (const row of readTypeOrmQueryRows(itemResult)) {
+    const record = rowRecord(row);
+    if (record === null) {
+      continue;
+    }
+    const itemIdText = textFromUnknown(record.item_id_text);
+    const feedId = integerFromUnknown(record.feed_id);
+    if (itemIdText !== null) {
+      itemIdTexts.push(itemIdText);
+    }
+    if (feedId !== null) {
+      feedIds.add(feedId);
+    }
+  }
+  const clipIdTexts: string[] = [];
+  for (const row of readTypeOrmQueryRows(clipResult)) {
+    const record = rowRecord(row);
+    if (record === null) {
+      continue;
+    }
+    const clipIdText = textFromUnknown(record.clip_id_text);
+    if (clipIdText !== null) {
+      clipIdTexts.push(clipIdText);
+    }
+  }
+  return { feedIds: [...feedIds], itemIdTexts, clipIdTexts };
 }
 
 const itemQueueListRelations = findOptionsRelationsFromPaths<Item>([
@@ -327,10 +482,24 @@ export class ItemService {
     category_id: number | null,
     itemType: 'normal' | 'live-item',
     liveItemType: 'pending' | 'live' | 'ended' | null,
-    listOptions?: { excludeChannelIds?: number[]; excludeIds?: number[] }
+    listOptions?: {
+      excludeChannelIds?: number[];
+      excludeIds?: number[];
+      titleTerm?: string;
+      idTexts?: string[];
+    }
   ): Promise<Item[]> {
     const idFilter = resolveIdListFilter(undefined, listOptions?.excludeIds);
     if (idFilter.empty) {
+      return [];
+    }
+
+    const titleTerm = listOptions?.titleTerm;
+    const acceptedIds =
+      listOptions?.idTexts === undefined
+        ? undefined
+        : acceptedDirectoryFilterIds(listOptions.idTexts);
+    if (acceptedIds !== undefined && acceptedIds.length === 0) {
       return [];
     }
 
@@ -362,6 +531,10 @@ export class ItemService {
     };
 
     const buildWhere = (live_item: FindOptionsWhere<LiveItem>): FindOptionsWhere<Item> => ({
+      ...(acceptedIds !== undefined ? { id_text: In(acceptedIds) } : {}),
+      ...(acceptedIds === undefined && titleTerm !== undefined && titleTerm !== ''
+        ? { title: titleContains(titleTerm) }
+        : {}),
       channel: channelWhere,
       item_flag_status: {
         id: ItemFlagStatusStatusEnum.Active,
@@ -382,21 +555,35 @@ export class ItemService {
               )
             : buildWhere(liveItemWhere);
 
+    const loadPage = async (
+      pageWhere: FindOptionsWhere<Item> | FindOptionsWhere<Item>[]
+    ): Promise<Item[]> => {
+      if (acceptedIds === undefined) {
+        return this.repositoryRead.find({
+          ...config,
+          where: pageWhere,
+        });
+      }
+      // These ids are already one page. Skip and take stay off so visibility cannot drop a hit
+      // before that id order is applied.
+      const orderedIds = acceptedIds;
+      const { skip: _skip, take: _take, ...idTextConfig } = config;
+      const rows = await this.repositoryRead.find({
+        ...idTextConfig,
+        where: pageWhere,
+      });
+      return orderByIdTexts(rows, orderedIds, (item) => item.id_text);
+    };
+
     if (idFilter.id !== undefined) {
       const id = idFilter.id;
       const whereWithIds = Array.isArray(where)
         ? where.map((entry) => ({ ...entry, id }))
         : { ...where, id };
-      return this.repositoryRead.find({
-        ...config,
-        where: whereWithIds,
-      });
+      return loadPage(whereWithIds);
     }
 
-    return this.repositoryRead.find({
-      ...config,
-      where,
-    });
+    return loadPage(where);
   }
 
   async getManyByPodcastGuidAndItemGuid(
@@ -984,10 +1171,20 @@ export class ItemService {
    */
   async getManyUpcomingLiveItems(
     config: FindManyOptions<Item>,
-    params: { channelIds: number[] | null; mediumType: QueryParamsMedium | null }
+    params: {
+      channelIds: number[] | null;
+      mediumType: QueryParamsMedium | null;
+      titleTerm?: string;
+      idTexts?: string[];
+    }
   ): Promise<Item[]> {
-    const { channelIds, mediumType } = params;
+    const { channelIds, mediumType, titleTerm, idTexts } = params;
     if (channelIds !== null && channelIds.length === 0) {
+      return [];
+    }
+
+    const acceptedIds = idTexts === undefined ? undefined : acceptedDirectoryFilterIds(idTexts);
+    if (acceptedIds !== undefined && acceptedIds.length === 0) {
       return [];
     }
 
@@ -1005,8 +1202,16 @@ export class ItemService {
             id: In(channelIds),
           };
 
+    const directoryWhere: FindOptionsWhere<Item> = {
+      ...(acceptedIds !== undefined ? { id_text: In(acceptedIds) } : {}),
+      ...(acceptedIds === undefined && titleTerm !== undefined && titleTerm !== ''
+        ? { title: titleContains(titleTerm) }
+        : {}),
+    };
+
     const liveWhere: FindOptionsWhere<Item>[] = buildCurrentLiveItemTimeVariants().map(
       (variant) => ({
+        ...directoryWhere,
         channel: channelWhere,
         live_item: {
           live_item_status_id: Equal(LiveItemStatusEnum.Live),
@@ -1016,6 +1221,7 @@ export class ItemService {
       })
     );
     const pendingWhere: FindOptionsWhere<Item> = {
+      ...directoryWhere,
       channel: channelWhere,
       live_item: {
         live_item_status_id: Equal(LiveItemStatusEnum.Pending),
@@ -1023,6 +1229,21 @@ export class ItemService {
       },
       item_flag_status: { id: ItemFlagStatusStatusEnum.Active },
     };
+
+    if (acceptedIds !== undefined) {
+      // These ids are already one page. The upcoming window still drops an id outside it, and
+      // the rows come back in the given id order.
+      const { skip: _skip, take: _take, ...idTextConfig } = config;
+      const liveItems = await this.repositoryRead.find({
+        ...idTextConfig,
+        where: liveWhere,
+      });
+      const pendingItems = await this.repositoryRead.find({
+        ...idTextConfig,
+        where: pendingWhere,
+      });
+      return orderByIdTexts([...liveItems, ...pendingItems], acceptedIds, (item) => item.id_text);
+    }
 
     const liveCount = await this.repositoryRead.count({ where: liveWhere });
     const segments = splitUpcomingLiveItemsPage({
@@ -1107,7 +1328,9 @@ export class ItemService {
 
     item = applyProperties(item, dto);
 
-    return this.repositoryReadWrite.save(item);
+    const saved = await this.repositoryReadWrite.save(item);
+    noteFeedSync(channel.feed_id);
+    return saved;
   }
 
   async updateFlagStatus(item: Item, item_flag_status_id: ItemFlagStatusStatusEnum): Promise<Item> {
@@ -1120,7 +1343,9 @@ export class ItemService {
 
     item.item_flag_status = item_flag_status;
 
-    return this.repositoryReadWrite.save(item);
+    const saved = await this.repositoryReadWrite.save(item);
+    await noteDirectoryFilterParentFeeds([saved]);
+    return saved;
   }
 
   async updateManyFlagStatus(
@@ -1140,7 +1365,9 @@ export class ItemService {
       item.item_flag_status = item_flag_status;
     }
 
-    return this.repositoryReadWrite.save(items);
+    const saved = await this.repositoryReadWrite.save(items);
+    await noteDirectoryFilterParentFeeds(saved);
+    return saved;
   }
 
   async delete(id: number): Promise<void> {
@@ -1153,10 +1380,23 @@ export class ItemService {
       return;
     }
 
-    await AppDataSourceReadWrite.transaction(async (manager) => {
+    const removed = await AppDataSourceReadWrite.transaction(async (manager) => {
+      const targets = await readRemovedDirectoryTargets(manager, ids);
       await captureRemovedReferences(ids, manager);
       await manager.delete(Item, ids);
+      return targets;
     });
+
+    for (const feedId of removed.feedIds) {
+      noteFeedSync(feedId);
+    }
+    for (const itemIdText of removed.itemIdTexts) {
+      noteDirectoryFilter({ kind: 'item', id: itemIdText, op: 'delete', wait: false });
+    }
+    for (const clipIdText of removed.clipIdTexts) {
+      noteDirectoryFilter({ kind: 'clip', id: clipIdText, op: 'delete', wait: false });
+    }
+    await flushDirectoryFilterPending();
   }
 }
 

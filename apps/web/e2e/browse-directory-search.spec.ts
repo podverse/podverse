@@ -3,62 +3,159 @@ import { expect, test } from '@playwright/test';
 
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const searchField = (page: Page) => page.getByLabel('Search', { exact: true });
+const PODCAST_TITLE = 'E2E Directory Match Podcast';
+const EPISODE_TITLE = 'E2E Directory Match Episode 1';
+const ARTIST_TITLE = 'E2E Directory Artist';
+const PERSON_NAME = 'E2E Channel Host';
+const PROFILE_NAME = 'E2E SEO Public Profile';
+
+const filterField = (page: Page) => page.getByLabel('Filter', { exact: true });
 
 const searchGlobal = (page: Page) => page.getByRole('link', { name: 'Search Global', exact: true });
 
-test.describe('Browse directory search', () => {
-  test('podcasts shows Search Global, and a typed term shows Coming Soon without a directory search request', async ({
+const isChannelDirectoryRequest = (url: string): boolean => {
+  const path = new URL(url).pathname;
+  const isDirectory = path.includes('/channel/global/') || path.includes('/channel/category/');
+  return isDirectory && !path.includes('/channel/search/title');
+};
+
+const isItemDirectoryRequest = (url: string): boolean => {
+  const path = new URL(url).pathname;
+  return path.includes('/item/global/') || path.includes('/item/category/');
+};
+
+const isPersonListRequest = (url: string): boolean => {
+  const path = new URL(url).pathname;
+  return path === '/person' || path.endsWith('/person');
+};
+
+const isAccountDirectoryRequest = (url: string): boolean => {
+  const path = new URL(url).pathname;
+  return path.includes('/account/recent') || path.includes('/account/top');
+};
+
+const directoryRequest = (page: Page, matches: (url: string) => boolean, term: string) =>
+  page.waitForRequest((request) => {
+    const url = request.url();
+    return matches(url) && new URL(url).searchParams.get('q') === term;
+  });
+
+const expectAddressOmitsTerm = (page: Page) => {
+  const url = new URL(page.url());
+  expect(url.searchParams.has('q')).toBe(false);
+  expect(url.searchParams.has('filter')).toBe(false);
+};
+
+test.describe('Browse directory filter', () => {
+  test('When someone filters podcasts by title, the matching podcast appears and Search Global opens Search with that title.', async ({
     page,
   }, testInfo) => {
-    const searchHits: string[] = [];
+    const podcastIndexHits: string[] = [];
     page.on('request', (request) => {
       if (request.url().includes('external-services/podcast-index/search')) {
-        searchHits.push(request.url());
+        podcastIndexHits.push(request.url());
       }
     });
 
     await page.goto('/browse');
-    await expect(searchField(page)).toBeVisible();
+    const field = filterField(page);
+    await expect(field).toBeVisible();
+    await expect(field).toHaveAttribute('placeholder', 'Filter by Title');
     await expect(searchGlobal(page)).toBeVisible();
     await capturePageLoad(
       page,
       testInfo,
-      'Browse podcasts shows Search and Search Global.',
-      searchField(page)
+      'Browse podcasts shows the Filter field and Search Global.',
+      field
     );
 
-    await searchField(page).fill('local-only');
-    await expect(page.getByTestId('browse-directory-search-pending')).toBeVisible();
-    await expect(page.getByText('Coming Soon', { exact: true })).toBeVisible();
-    await page.waitForTimeout(1200);
-    expect(searchHits).toEqual([]);
+    const matched = directoryRequest(page, isChannelDirectoryRequest, PODCAST_TITLE);
+    await field.fill(PODCAST_TITLE);
+    await matched;
+    await expect(page.getByRole('link', { name: PODCAST_TITLE })).toBeVisible();
+    expect(podcastIndexHits).toEqual([]);
+    expectAddressOmitsTerm(page);
+    await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(0);
 
     await searchGlobal(page).click();
     await expect(page).toHaveURL(/\/search\?/);
     const url = new URL(page.url());
-    expect(url.searchParams.get('q')).toBe('local-only');
+    expect(url.searchParams.get('q')).toBe(PODCAST_TITLE);
     expect(url.searchParams.get('medium')).toBe('all');
-    await expect(page.getByLabel('Search by Title...')).toHaveValue('local-only');
-    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    await expect(page.getByLabel('Search by Title...')).toBeVisible();
+    await expect(page.getByLabel('Search by Title...')).toHaveValue(PODCAST_TITLE);
   });
 
-  test('episodes keeps the field and hides Search Global', async ({ page }) => {
+  test('When the podcast filter matches nothing, No Podcasts Found is shown until Clear Filter empties the field.', async ({
+    page,
+  }) => {
+    await page.goto('/browse');
+    const field = filterField(page);
+    await field.fill('zzzz-no-such-directory-title');
+    await expect(page.getByText('No Podcasts Found', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Clear Filter', exact: true }).click();
+    await expect(field).toHaveValue('');
+    await expect(page.getByText('No Podcasts Found', { exact: true })).toHaveCount(0);
+  });
+
+  test('When the podcasts page is reloaded, the filter field is empty and the address has no directory term.', async ({
+    page,
+  }) => {
+    await page.goto('/browse');
+    const field = filterField(page);
+    await field.fill(PODCAST_TITLE);
+    await expect(page.getByRole('link', { name: PODCAST_TITLE })).toBeVisible();
+    await page.reload();
+    await expect(filterField(page)).toHaveValue('');
+    const url = new URL(page.url());
+    expect(url.searchParams.has('q')).toBe(false);
+  });
+
+  test('When someone filters episodes by title, Search Global is absent and the matching episode appears.', async ({
+    page,
+  }) => {
     await page.goto('/browse?tab=episodes');
-    await expect(searchField(page)).toBeVisible();
+    const field = filterField(page);
     await expect(searchGlobal(page)).toHaveCount(0);
-
-    await searchField(page).fill('local-only');
-    await expect(page.getByText('Coming Soon', { exact: true })).toBeVisible();
+    await expect(field).toHaveAttribute('placeholder', 'Filter by Title');
+    const matched = directoryRequest(page, isItemDirectoryRequest, EPISODE_TITLE);
+    await field.fill(EPISODE_TITLE);
+    await matched;
+    await expect(page.getByText(EPISODE_TITLE, { exact: true })).toBeVisible();
   });
 
-  test('albums hands Search Global off to the Music chip', async ({ page }) => {
-    await page.goto('/browse?tab=albums');
+  test('When someone filters artists by name, the matching artist appears and Search Global stays visible.', async ({
+    page,
+  }) => {
+    await page.goto('/browse?tab=artists');
+    const field = filterField(page);
+    await expect(field).toHaveAttribute('placeholder', 'Filter by Name');
     await expect(searchGlobal(page)).toBeVisible();
-    await searchField(page).fill('local-only');
+    const matched = directoryRequest(page, isChannelDirectoryRequest, ARTIST_TITLE);
+    await field.fill(ARTIST_TITLE);
+    await matched;
+    await expect(page.getByText(ARTIST_TITLE, { exact: true })).toBeVisible();
+    await expect(searchGlobal(page)).toBeVisible();
+  });
+
+  test('When someone filters users by name, Search Global is absent and the matching profile appears.', async ({
+    page,
+  }) => {
+    await page.goto('/browse?tab=users');
+    const field = filterField(page);
+    await expect(field).toHaveAttribute('placeholder', 'Filter by Name');
+    await expect(searchGlobal(page)).toHaveCount(0);
+    const matched = directoryRequest(page, isAccountDirectoryRequest, PROFILE_NAME);
+    await field.fill(PROFILE_NAME);
+    await matched;
+    await expect(page.getByText(PROFILE_NAME, { exact: true })).toBeVisible();
+  });
+
+  test('When someone uses Search Global on albums, Search opens on the Music chip with that term.', async ({
+    page,
+  }) => {
+    await page.goto('/browse?tab=albums');
+    await filterField(page).fill('local-only');
     await searchGlobal(page).click();
     await expect(page).toHaveURL(/\/search\?/);
     const url = new URL(page.url());
@@ -70,9 +167,57 @@ test.describe('Browse directory search', () => {
     );
   });
 
-  test('people keeps its own search and does not show this field', async ({ page }) => {
+  test('When the category list opens and closes without a choice, the podcast filter keeps its text.', async ({
+    page,
+  }) => {
+    await page.goto('/browse');
+    const field = filterField(page);
+    await field.fill(PODCAST_TITLE);
+    const categoryChip = page.getByTestId('media-list-category-chip');
+    await categoryChip.click();
+    await expect(field).toBeHidden();
+    await expect(searchGlobal(page)).toBeHidden();
+    await expect(categoryChip).toHaveAttribute('aria-expanded', 'true');
+    await categoryChip.click();
+    await expect(field).toBeVisible();
+    await expect(field).toHaveValue(PODCAST_TITLE);
+  });
+
+  test('When a category is chosen, the podcast filter hides and the category request omits the term, and clearing the category shows an empty field.', async ({
+    page,
+  }) => {
+    await page.goto('/browse');
+    const field = filterField(page);
+    await field.fill(PODCAST_TITLE);
+    const categoryChip = page.getByTestId('media-list-category-chip');
+    await categoryChip.click();
+    const categoryRequest = page.waitForRequest((request) => {
+      const url = request.url();
+      return new URL(url).pathname.includes('/channel/category/') && !url.includes('q');
+    });
+    await page
+      .getByTestId('media-list-categories')
+      .getByRole('button', { name: 'Arts', exact: true })
+      .click();
+    await categoryRequest;
+    await expect(field).toBeHidden();
+    await expect(searchGlobal(page)).toBeHidden();
+    await expect(categoryChip).toHaveAccessibleName('Categories: Arts');
+    await categoryChip.click();
+    await expect(field).toBeVisible();
+    await expect(field).toHaveValue('');
+  });
+
+  test('When someone filters people by name, Search Global is absent and the matching person appears.', async ({
+    page,
+  }) => {
     await page.goto('/browse?tab=people');
-    await expect(page.locator('#browse-directory-search')).toHaveCount(0);
+    const field = filterField(page);
+    await expect(field).toHaveAttribute('placeholder', 'Filter by Name');
     await expect(searchGlobal(page)).toHaveCount(0);
+    const matched = directoryRequest(page, isPersonListRequest, PERSON_NAME);
+    await field.fill(PERSON_NAME);
+    await matched;
+    await expect(page.getByText(PERSON_NAME, { exact: true })).toBeVisible();
   });
 });

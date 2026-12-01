@@ -7,6 +7,8 @@ import type { DTOPerson, StatsPopularityRange } from '@podverse/helpers';
 import { browseListScope, buildPersonPath } from '@podverse/helpers';
 import { Button } from '@podverse/ui';
 
+import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
+import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { Link } from '../../components/Link/Link';
 import { ListSortChip } from '../../components/ListSortChip/ListSortChip';
 import { MainChipColumn } from '../../components/Main/MainChipColumn';
@@ -54,7 +56,7 @@ export function PeopleBrowseClient({ chipsConfig }: { chipsConfig: MediaListChip
   const opening = readOpening(config.public.listScreens.browse.sort);
   const [sort, setSort] = useState<PeopleSort>(opening.sort);
   const [range, setRange] = useState<StatsPopularityRange>(opening.range);
-  const [query, setQuery] = useState('');
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const [people, setPeople] = useState<DTOPerson[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -62,7 +64,18 @@ export function PeopleBrowseClient({ chipsConfig }: { chipsConfig: MediaListChip
     let cancelled = false;
     setLoading(true);
     getApiRequestService()
-      .reqPersonList({ limit: 50, page: 1, q: query, range, sort })
+      .reqPersonList({
+        limit: 50,
+        page: 1,
+        range,
+        sort,
+        ...browseDirectoryListQuery({
+          browse: true,
+          categoryChosen: false,
+          subscribed: false,
+          term: directoryTerm,
+        }),
+      })
       .then((response) => {
         if (!cancelled) {
           setPeople(response.data);
@@ -81,7 +94,7 @@ export function PeopleBrowseClient({ chipsConfig }: { chipsConfig: MediaListChip
     return () => {
       cancelled = true;
     };
-  }, [query, range, sort]);
+  }, [directoryTerm, range, sort]);
 
   const follow = async (person: DTOPerson) => {
     if (loggedInAccount === null || loggedInAccount === undefined) {
@@ -120,17 +133,13 @@ export function PeopleBrowseClient({ chipsConfig }: { chipsConfig: MediaListChip
             />
           }
         >
-          <div>
-            <label>
-              {tInfo('people.search_placeholder')}
-              <input
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                }}
-                type="search"
-                value={query}
-              />
-            </label>
+          <BrowseDirectorySearch
+            active
+            categoryChosen={false}
+            categoryListOpen={false}
+            chip="people"
+            onDirectoryTerm={setDirectoryTerm}
+          >
             <ListSortChip
               onChange={(nextSort, nextRange) => {
                 setSort(nextSort);
@@ -149,26 +158,26 @@ export function PeopleBrowseClient({ chipsConfig }: { chipsConfig: MediaListChip
               testId="people-sort"
               value={sort}
             />
-          </div>
-          {!loading && people.length === 0 ? (
-            <NoResults message={tInfo('people.no_people_found')} />
-          ) : null}
-          {people.map((person) => (
-            <div key={person.id_text}>
-              <Link href={buildPersonPath(person.id_text)}>{person.display_name}</Link>
-              <Button
-                onClick={() => {
-                  void follow(person);
-                }}
-                type="button"
-                variant="secondary"
-              >
-                {person.is_followed === true
-                  ? tInfo('people.subscribed')
-                  : tInfo('people.subscribe')}
-              </Button>
-            </div>
-          ))}
+            {!loading && people.length === 0 ? (
+              <NoResults message={tInfo('people.no_people_found')} />
+            ) : null}
+            {people.map((person) => (
+              <div key={person.id_text}>
+                <Link href={buildPersonPath(person.id_text)}>{person.display_name}</Link>
+                <Button
+                  onClick={() => {
+                    void follow(person);
+                  }}
+                  type="button"
+                  variant="secondary"
+                >
+                  {person.is_followed === true
+                    ? tInfo('people.subscribed')
+                    : tInfo('people.subscribe')}
+                </Button>
+              </div>
+            ))}
+          </BrowseDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </>

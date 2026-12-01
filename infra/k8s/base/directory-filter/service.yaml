@@ -1,0 +1,16 @@
+# Directory filter engine. ClusterIP only.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: podverse-directory-filter
+  labels:
+    app: directory-filter
+spec:
+  type: ClusterIP
+  selector:
+    app: directory-filter
+  ports:
+    - protocol: TCP
+      port: 7700
+      targetPort: 7700

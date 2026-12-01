@@ -4,8 +4,14 @@ import {
   PLAYLIST_TAG_MAX_PER_PLAYLIST,
   PLAYLIST_TAG_NAME_MAX_LENGTH,
 } from '@podverse/helpers/playlistTag';
-import type { PublicClientConfig } from '@podverse/helpers/publicClientConfig';
-import { PUBLIC_CLIENT_CONFIG_TIMEOUT_MS } from '@podverse/helpers/publicClientConfig';
+import type {
+  PublicClientConfig,
+  PublicClientConfigDirectoryFilter,
+} from '@podverse/helpers/publicClientConfig';
+import {
+  PUBLIC_CLIENT_CONFIG_TIMEOUT_MS,
+  readPublicClientDirectoryFilter,
+} from '@podverse/helpers/publicClientConfig';
 
 import type { AccountSignupMode } from './accountSignupModeEnv';
 import { getMobileAccountSignupModeFromEnv, isAccountSignupMode } from './accountSignupModeEnv';
@@ -36,12 +42,14 @@ export type MobilePublicClientConfigRemote = {
     maxPerPlaylist: number;
     nameMaxLength: number;
   };
+  directoryFilter?: PublicClientConfigDirectoryFilter;
 };
 
 export type AppliedMobilePublicClientConfig = {
   /** Trimmed brand, or `null` when the payload has none. */
   brandName: string | null;
   contactEmail: string;
+  directoryFilter: PublicClientConfigDirectoryFilter;
   playlistLimits: {
     maxPerPlaylist: number;
     nameMaxLength: number;
@@ -62,6 +70,7 @@ export const applyMobilePublicClientConfig = (
     return {
       brandName: null,
       contactEmail: env.contactEmail,
+      directoryFilter: 'column',
       playlistLimits: fallbackPlaylistLimits,
       signupMode: env.signupMode,
     };
@@ -73,6 +82,7 @@ export const applyMobilePublicClientConfig = (
     contactEmail: isMobileContactMailbox(remote.instance.contactEmail)
       ? remote.instance.contactEmail.trim()
       : env.contactEmail,
+    directoryFilter: readPublicClientDirectoryFilter(remote.directoryFilter),
     playlistLimits: {
       maxPerPlaylist: remote.playlistLimits.maxPerPlaylist,
       nameMaxLength: remote.playlistLimits.nameMaxLength,

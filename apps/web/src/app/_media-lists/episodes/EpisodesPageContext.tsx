@@ -2,12 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import type { DTOItem } from '@podverse/helpers';
 import { getTotalPages, removeQueryParamByPattern } from '@podverse/helpers';
 import type { QueryParamsGetManyPartial } from '@podverse/helpers-requests';
 
+import { browseDirectoryListQuery } from '../../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../../contexts/Account';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useFilterDefaults } from '../../../hooks/useFilterDefaults';
@@ -30,6 +33,7 @@ interface EpisodesPageContextType {
   setShowSubscribeMessage: (show: boolean) => void;
   isCategoryListOpen: boolean;
   setIsCategoryListOpen: (open: boolean) => void;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const EpisodesPageContext = createContext<EpisodesPageContextType | undefined>(undefined);
@@ -50,6 +54,7 @@ export const EpisodesPageContextProvider = ({
   ssrTotalPages,
 }: EpisodesPageContextProviderProps) => {
   const router = useRouter();
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
 
   const {
     filterParams,
@@ -64,6 +69,7 @@ export const EpisodesPageContextProvider = ({
     initialParams: initialQueryParams,
     ssrData: ssrItems ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const { loggedInAccount } = useAccount();
@@ -73,26 +79,54 @@ export const EpisodesPageContextProvider = ({
   );
   const [isCategoryListOpen, setIsCategoryListOpen] = useState<boolean>(false);
   const medium = 'av';
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const listRequestIdRef = useRef(0);
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
+  const categoryChosen = filterParams.category !== null && filterParams.category !== '';
+
+  // Choosing a category drops the directory term. The category write already sets the page, so
+  // this effect leaves filter params alone.
+  useEffect(() => {
+    if (categoryChosen) {
+      setDirectoryTerm(null);
+    }
+  }, [categoryChosen]);
 
   useFilterDefaults(scope === 'subscribed' ? 'subscribed-episodes' : 'episodes', filterParams);
 
   useSkipInitialEffect(() => {
-    // Skip the fetch when the list was just restored from cache. That data is already current.
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
+
+    const requestId = listRequestIdRef.current + 1;
+    listRequestIdRef.current = requestId;
 
     async function fetchItems() {
       if (filterParams.type === 'subscribed') {
         if (!loggedInAccount) {
           setItems([]);
           setShowSubscribeMessage(true);
+          setIsLoading(false);
           return;
         }
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
 
       const { currentSort, currentRange, currentType } = getEpisodesPageFilterParams(
         {
@@ -106,37 +140,60 @@ export const EpisodesPageContextProvider = ({
         scope
       );
 
-      const response = await getApiRequestService().reqItemGetMany({
-        page: filterParams.page,
-        medium,
-        type: currentType,
-        sort: currentSort,
-        range: currentRange,
-        category: filterParams.category,
-      });
+      try {
+        const response = await getApiRequestService().reqItemGetMany({
+          page: filterParams.page,
+          medium,
+          type: currentType,
+          sort: currentSort,
+          range: currentRange,
+          category: filterParams.category,
+          ...browseDirectoryListQuery({
+            browse: scope === 'browse',
+            subscribed: currentType === 'subscribed',
+            term: directoryTerm,
+            categoryChosen: filterParams.category !== null && filterParams.category !== '',
+          }),
+        });
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
 
-      if (!filterParams.category && new URLSearchParams(window.location.search).has('category')) {
-        router.replace(
-          removeQueryParamByPattern(
-            `${window.location.pathname}${window.location.search}`,
-            'category'
-          )
+        if (!filterParams.category && new URLSearchParams(window.location.search).has('category')) {
+          router.replace(
+            removeQueryParamByPattern(
+              `${window.location.pathname}${window.location.search}`,
+              'category'
+            )
+          );
+        }
+
+        const totalPages = getTotalPages(
+          response.meta.count,
+          response.meta.limit,
+          response.data.length,
+          filterParams.page
         );
+        setTotalPages(totalPages);
+        setItems(response.data);
+        setShowSubscribeMessage(false);
+      } catch (error) {
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setItems([]);
+          setTotalPages(1);
+        }
+      } finally {
+        if (listRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
       }
-
-      const totalPages = getTotalPages(
-        response.meta.count,
-        response.meta.limit,
-        response.data.length,
-        filterParams.page
-      );
-      setTotalPages(totalPages);
-      setItems(response.data);
-      setShowSubscribeMessage(false);
-      setIsLoading(false);
     }
     fetchItems();
-  }, [filterParams, loggedInAccount, scope]);
+  }, [directoryTerm, filterParams, loggedInAccount, scope]);
 
   return (
     <EpisodesPageContext.Provider
@@ -154,6 +211,7 @@ export const EpisodesPageContextProvider = ({
         setShowSubscribeMessage,
         isCategoryListOpen,
         setIsCategoryListOpen,
+        applyDirectoryTerm,
       }}
     >
       {children}

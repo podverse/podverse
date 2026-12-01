@@ -142,7 +142,11 @@
       "browse_by_most_recent": "Explorar por más recientes",
       "search_coming_soon": "Próximamente",
       "search_global": "Búsqueda global",
-      "search_placeholder": "Buscar"
+      "search_placeholder": "Buscar",
+      "filter_label": "Filtrar",
+      "filter_by_title": "Filtrar por título",
+      "filter_by_name": "Filtrar por nombre",
+      "filter_unavailable": "El filtro no está disponible. Inténtalo de nuevo."
     },
     "recommendations": {
       "title": "Recomendaciones",

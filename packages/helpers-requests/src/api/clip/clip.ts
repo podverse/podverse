@@ -82,6 +82,7 @@ export async function reqClipGetManyPublicRecent(
       params: {
         page: params.page,
         medium: params.medium,
+        ...(typeof params.q === 'string' ? { q: params.q } : {}),
       },
     },
   });
@@ -98,6 +99,7 @@ export async function reqClipGetManyPublicOldest(
       params: {
         page: params.page,
         medium: params.medium,
+        ...(typeof params.q === 'string' ? { q: params.q } : {}),
       },
     },
   });
@@ -115,6 +117,7 @@ export async function reqClipGetManyPublicTop(
         page: params.page,
         medium: params.medium,
         range: params.range,
+        ...(typeof params.q === 'string' ? { q: params.q } : {}),
       },
     },
   });
@@ -204,7 +207,8 @@ export async function reqClipGetManyPublic(
   api: ApiRequestService,
   params: QueryParamsGetManyPartial
 ) {
-  const { type, sort, range, category, page, medium } = params;
+  const { type, sort, range, category, page, medium, q } = params;
+  const directoryTerm = typeof q === 'string' ? { q } : {};
 
   if (type === 'category' && category) {
     if (sort === 'recent') {
@@ -232,17 +236,20 @@ export async function reqClipGetManyPublic(
       return reqClipGetManyPublicRecent(api, {
         page,
         medium,
+        ...directoryTerm,
       });
     } else if (sort === 'oldest') {
       return reqClipGetManyPublicOldest(api, {
         page,
         medium,
+        ...directoryTerm,
       });
     } else if (sort === 'top' && range) {
       return reqClipGetManyPublicTop(api, {
         page,
         medium,
         range,
+        ...directoryTerm,
       });
     }
   } else if (type === 'subscribed') {

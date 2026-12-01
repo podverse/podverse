@@ -25,6 +25,7 @@ check_wave() {
 check_wave common -3
 check_wave db -2
 check_wave keyvaldb -2
+check_wave directory-filter -2
 check_wave mq -2
 check_wave ops -1
 check_wave api 0

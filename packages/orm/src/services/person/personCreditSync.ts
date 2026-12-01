@@ -1,4 +1,5 @@
 import { generateRandomIdText } from '@orm/lib/nanoid.js';
+import { noteDirectoryFilter } from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { EntityManager } from 'typeorm';
 
 import { personNameKey } from '@podverse/helpers';
@@ -187,7 +188,8 @@ async function recomputeChannelAppearanceCounts(
 
 async function recomputePersons(
   manager: EntityManager,
-  personIds: readonly number[]
+  personIds: readonly number[],
+  fromPolicy: boolean
 ): Promise<void> {
   if (personIds.length === 0) {
     return;
@@ -250,6 +252,14 @@ async function recomputePersons(
       WHERE person.id = ANY($1::int[])`,
     [personIds]
   );
+  for (const personId of personIds) {
+    noteDirectoryFilter({
+      kind: 'person',
+      id: String(personId),
+      op: 'sync',
+      wait: fromPolicy,
+    });
+  }
 }
 
 function uniqueIds(left: readonly number[], right: readonly number[]): number[] {
@@ -287,7 +297,7 @@ export async function syncItemPeople(
   if (Number.isInteger(channelId)) {
     await recomputeChannelAppearanceCounts(manager, channelId, touched);
   }
-  await recomputePersons(manager, touched);
+  await recomputePersons(manager, touched, false);
 }
 
 /** Links the channel's cast to people and refreshes those people's directory counts. */
@@ -297,7 +307,7 @@ export async function syncChannelPeople(
   previousPersonIds: readonly number[]
 ): Promise<void> {
   const current = await linkNamedCredits(manager, 'channel_person', 'channel_id', channelId);
-  await recomputePersons(manager, uniqueIds(previousPersonIds, current));
+  await recomputePersons(manager, uniqueIds(previousPersonIds, current), false);
 }
 
 /** Rebuilds directory counts after a feed's public visibility changes. */
@@ -337,7 +347,7 @@ export async function recomputePersonsForFeed(
       WHERE item.channel_id = ANY($1::int[]) AND credit.person_id IS NOT NULL`,
     [channelIds]
   );
-  await recomputePersons(manager, integerIds(personRows));
+  await recomputePersons(manager, integerIds(personRows), true);
   for (const channelId of channelIds) {
     await recomputeChannelAppearanceCounts(manager, channelId, []);
   }

@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOItem } from '@podverse/helpers';
 import type { QueryParamsGetManyPartialMusic } from '@podverse/helpers-requests';
 
@@ -11,7 +13,7 @@ import { useLocalSettings } from '../../../contexts/LocalSettings';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
 import { TracksPageChipRow } from './TracksPageChipRow';
-import { TracksPageContextProvider } from './TracksPageContext';
+import { TracksPageContextProvider, useTracksPageContext } from './TracksPageContext';
 import { TracksPageList } from './TracksPageList';
 
 type TracksPageClientProps = {
@@ -41,11 +43,27 @@ export function TracksPageClient(props: TracksPageClientProps) {
           chips={<TracksPageChipRow chipsConfig={chipsConfig} />}
           constrain={viewSelected !== 'grid'}
         >
-          <BrowseDirectorySearch active={scope === 'browse'} chip="tracks">
+          <TracksDirectorySearch>
             <TracksPageList />
-          </BrowseDirectorySearch>
+          </TracksDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </TracksPageContextProvider>
+  );
+}
+
+function TracksDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, scope } = useTracksPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={scope === 'browse'}
+      categoryChosen={false}
+      categoryListOpen={false}
+      chip="tracks"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

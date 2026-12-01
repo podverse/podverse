@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- env vars validated at startup in lib/startup/validation.ts */
 
+import type { DirectoryFilterEngineConfig } from '@podverse/directory-filter-engine';
+import { readDirectoryFilterEngineConfig } from '@podverse/directory-filter-engine';
 import type { AccountSignupMode, SecondFactorMode } from '@podverse/helpers';
 import {
   DEFAULT_AUTH_ACCESS_TOKEN_EXPIRATION,
@@ -190,6 +192,7 @@ type Config = {
   };
   /** Instance catalog settings. Blank keys keep today's behavior. */
   catalog: CatalogConfig;
+  directoryFilter: DirectoryFilterEngineConfig;
   activeMQArtemis: {
     protocol: string;
     host: string;
@@ -590,6 +593,7 @@ export const config: Config = {
     secretKey: process.env.PODCAST_INDEX_SECRET_KEY!,
   },
   catalog: buildCatalogConfigFromEnv(process.env, ''),
+  directoryFilter: readDirectoryFilterEngineConfig(process.env),
   activeMQArtemis: {
     protocol: process.env.MESSAGE_QUEUE_PROTOCOL!,
     host: process.env.MESSAGE_QUEUE_HOST!,

@@ -89,6 +89,11 @@ name: Browse Tab And Tab Bar Pref
     visible:
       id: "browse-playlist-row-.*"
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: browse-search-input
+- assertNotVisible:
+    id: browse-search-global
+- assertVisible: "Filter by Title"
 - runFlow:
     file: shared/reveal-chip-row-trailing.yaml
     env:
@@ -119,6 +124,11 @@ name: Browse Tab And Tab Bar Pref
     visible:
       id: browse-feed-list
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: browse-search-input
+- assertVisible: "Filter by Name"
+- assertNotVisible:
+    id: browse-search-global
 - assertVisible: "Sort: Recent"
 - assertNotVisible:
     id: browse-playlist-tag-button
@@ -239,13 +249,21 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     text: "E2E HLS VOD Channel"
 - takeScreenshot: browse-screen-podcasts
+- assertVisible: "Filter by Title"
 - tapOn:
     id: browse-search-input
-- inputText: "soon"
+- inputText: "Seed"
+# Seed stays in the podcast list. The HLS channel title does not.
+- extendedWaitUntil:
+    notVisible:
+      text: "E2E HLS VOD Channel"
+    timeout: ${TIMEOUT_SLOWER}
 - extendedWaitUntil:
     visible:
-      id: browse-search-pending
-    timeout: ${TIMEOUT_SLOW}
+      text: "E2E Podcast Seed Channel"
+    timeout: ${TIMEOUT_SLOWER}
+- assertNotVisible:
+    id: browse-search-pending
 - tapOn:
     id: browse-media-type-episodes
 - extendedWaitUntil:
@@ -360,6 +378,8 @@ name: Browse Tab And Tab Bar Pref
       id: browse-category-all
     timeout: ${TIMEOUT_SLOWER}
 - assertNotVisible:
+    id: browse-search-input
+- assertNotVisible:
     id: browse-sort-button
 - assertVisible:
     id: browse-category-arts
@@ -384,6 +404,8 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     id: browse-category-button
     text: Arts
+- assertNotVisible:
+    id: browse-search-input
 - tapOn:
     id: browse-category-button
 - assertVisible:
@@ -391,12 +413,16 @@ name: Browse Tab And Tab Bar Pref
     text: Categories
 - assertNotVisible:
     id: browse-category-all
+- assertVisible:
+    id: browse-search-input
 - tapOn:
     id: browse-category-button
 - extendedWaitUntil:
     visible:
       id: browse-category-all
     timeout: ${TIMEOUT_SLOWER}
+- assertNotVisible:
+    id: browse-search-input
 
 - tapOn:
     id: browse-category-all
@@ -404,6 +430,8 @@ name: Browse Tab And Tab Bar Pref
     notVisible:
       id: browse-category-all
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: browse-search-input
 - assertVisible:
     id: browse-sort-button
 
@@ -415,6 +443,7 @@ name: Browse Tab And Tab Bar Pref
       LEADING_ID: browse-media-type-artists
 - tapOn:
     id: browse-media-type-artists
+- assertVisible: "Filter by Name"
 - runFlow:
     file: shared/reveal-chip-row-trailing.yaml
     env:
@@ -533,6 +562,18 @@ name: Browse Tab And Tab Bar Pref
     id: mini-player-title
 - takeScreenshot: browse-tracks-play
 
+- runFlow:
+    file: shared/reveal-chip-row-trailing.yaml
+    env:
+      CHIP_ROW_ID: browse-media-type-selector
+      TRAILING_ID: browse-media-type-people
+- tapOn:
+    id: browse-media-type-people
+- assertVisible:
+    id: browse-search-input
+- assertVisible: "Filter by Name"
+- assertNotVisible:
+    id: browse-search-global
 - tapOn:
     id: tab-more
 # A tab on the bar is not a More row. Notifications is not a tab.

@@ -58,6 +58,7 @@ import {
   FeedLogService,
   FeedPolicyService,
   FeedService,
+  flushDirectoryFilterPending,
   ItemService,
   OnDemandParserEventService,
   resolveSpamFeedItemThresholds,
@@ -683,6 +684,11 @@ export const parseRSSFeedAndSaveToDatabase = async (
           });
         }
       }
+    }
+
+    // Publishes notes recorded for this feed, including when the parse stops early.
+    if (typeof feed?.id === 'number') {
+      await flushDirectoryFilterPending();
     }
   }
 

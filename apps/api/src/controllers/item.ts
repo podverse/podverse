@@ -7,10 +7,19 @@ import {
   getActiveSessionAccountId,
   getAuthenticatedUser,
 } from '@api/lib/auth/index.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  liveClause,
+  mediumIdClauses,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedChannelIds } from '@api/lib/followed.js';
 import { getParamRequired } from '@api/lib/params.js';
 import { getStatsOrder } from '@api/lib/stats.js';
 import {
+  directoryFilterTermSchema,
   idOrIdTextParamSchema,
   itemIdTextParamSchema,
   mediumCategoryPageQuerySchema,
@@ -29,6 +38,7 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type {
   CategoryMappingKeys,
   DTOChannelGone,
@@ -40,6 +50,7 @@ import {
   CHANNEL_GONE_ARCHIVED_MESSAGE,
   fillTopPage,
   getCategoryEnumValue,
+  getMediumIdArrayFromType,
   LIVE_ITEM_STATUSES,
   pageLookaheadTake,
   resolvePageLookahead,
@@ -77,6 +88,25 @@ import {
 } from '@podverse/orm';
 import { parseChapters } from '@podverse/parser';
 import { assignChapterEndTimes } from '@podverse/parser-mapping';
+
+function resolveItemDirectoryFilter(args: {
+  term: string | null;
+  medium: QueryParamsMedium;
+  live: boolean;
+  limit: number;
+  offset: number;
+}) {
+  const mediumClauses = mediumIdClauses(getMediumIdArrayFromType(args.medium));
+  return resolveDirectoryFilter(getDirectoryFilterEngine(), {
+    term: args.term,
+    indexUid: DIRECTORY_FILTER_INDEX.items,
+    filter: args.live
+      ? [liveClause(true), ...mediumClauses]
+      : [...mediumClauses, liveClause(false)],
+    limit: args.limit,
+    offset: args.offset,
+  });
+}
 
 const getRecentOrder = (itemType: 'normal' | 'live-item'): FindOptionsOrder<Item> => {
   if (itemType === 'live-item') {
@@ -187,6 +217,7 @@ export class ItemController {
     medium: QueryParamsMedium | null;
     offset: number;
     orderField: StatsPopularityCountField;
+    titleTerm?: string;
   }): Promise<Item[]> {
     const {
       category_id,
@@ -199,6 +230,7 @@ export class ItemController {
       medium,
       offset,
       orderField,
+      titleTerm,
     } = args;
     const config: FindManyOptions<StatsPopularityItem> = {
       order: { [orderField]: 'DESC', item_id: 'ASC' },
@@ -212,7 +244,12 @@ export class ItemController {
       category_id,
       itemType,
       liveItemType,
-      { channelIds, excludeChannelIds, minCountField: orderField }
+      {
+        channelIds,
+        excludeChannelIds,
+        minCountField: orderField,
+        ...(titleTerm !== undefined ? { titleTerm } : {}),
+      }
     );
     return statsResults.map((stat: { item: Item }) => stat.item).filter(Boolean);
   }
@@ -233,6 +270,7 @@ export class ItemController {
     offset: number;
     orderField: StatsPopularityCountField;
     recentByChannel?: Channel;
+    titleTerm?: string;
   }): Promise<Item[]> {
     const {
       category_id,
@@ -245,31 +283,55 @@ export class ItemController {
       offset,
       orderField,
       recentByChannel,
+      titleTerm,
     } = args;
 
     return fillTopPage({
       countRanked: () =>
-        ItemController.statsPopularityItemService.countRanked(
-          medium,
-          category_id,
-          itemType,
-          liveItemType,
-          orderField,
-          channelIds,
-          excludeChannelIds
-        ),
+        titleTerm === undefined
+          ? ItemController.statsPopularityItemService.countRanked(
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              orderField,
+              channelIds,
+              excludeChannelIds
+            )
+          : ItemController.statsPopularityItemService.countRanked(
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              orderField,
+              channelIds,
+              excludeChannelIds,
+              titleTerm
+            ),
       limit,
       loadRankedIds: () =>
-        ItemController.statsPopularityItemService.getRankedItemIds(
-          medium,
-          category_id,
-          itemType,
-          liveItemType,
-          orderField,
-          TOP_STATS_PAD_MAX_RANKED,
-          channelIds,
-          excludeChannelIds
-        ),
+        titleTerm === undefined
+          ? ItemController.statsPopularityItemService.getRankedItemIds(
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              orderField,
+              TOP_STATS_PAD_MAX_RANKED,
+              channelIds,
+              excludeChannelIds
+            )
+          : ItemController.statsPopularityItemService.getRankedItemIds(
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              orderField,
+              TOP_STATS_PAD_MAX_RANKED,
+              channelIds,
+              excludeChannelIds,
+              titleTerm
+            ),
       loadRecent: (skip, take, excludeIds) => {
         const recentConfig: FindManyOptions<Item> = {
           order: recentByChannel ? { pub_date: 'DESC' } : getRecentOrder(itemType),
@@ -297,7 +359,11 @@ export class ItemController {
           category_id,
           itemType,
           liveItemType,
-          { excludeChannelIds, excludeIds }
+          {
+            excludeChannelIds,
+            excludeIds,
+            ...(titleTerm !== undefined ? { titleTerm } : {}),
+          }
         );
       },
       loadStatsPage: () =>
@@ -312,6 +378,7 @@ export class ItemController {
           medium,
           offset,
           orderField,
+          ...(titleTerm !== undefined ? { titleTerm } : {}),
         }),
       offset,
     });
@@ -401,6 +468,7 @@ export class ItemController {
   static async getManyGlobalRecent(req: Request, res: Response): Promise<void> {
     const schema = Joi.object({
       ...mediumPageQuerySchema,
+      ...directoryFilterTermSchema,
       liveItemType: Joi.string()
         .valid(...LIVE_ITEM_STATUSES)
         .optional(),
@@ -418,6 +486,41 @@ export class ItemController {
         const liveItemType = liveItemTypeParam || null;
         const order = getRecentOrder(itemType);
         const excludeChannelIds = await ItemController.browseExcludeChannelIds(req);
+        const term = readDirectoryFilterTerm(req.query.q);
+        const resolution = await resolveItemDirectoryFilter({
+          term,
+          medium,
+          live: liveItemType !== null,
+          limit,
+          offset,
+        });
+        if (resolution.mode === 'error') {
+          sendDirectoryFilterError(res, resolution);
+          return;
+        }
+
+        if (resolution.mode === 'hits') {
+          const items = (
+            await ItemController.itemService.getMany(
+              { relations: itemGetManyRelationsWithChannel },
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              {
+                ...(excludeChannelIds ? { excludeChannelIds } : {}),
+                idTexts: resolution.ids,
+              }
+            )
+          ).filter(Boolean);
+          await attachVerifiedPublishers({ items });
+          const response: ApiListResponse<Item> = {
+            data: items,
+            meta: { page, count: resolution.estimatedTotal, limit },
+          };
+          res.json(response);
+          return;
+        }
 
         const recentConfig: FindManyOptions<Item> = {
           order,
@@ -432,7 +535,11 @@ export class ItemController {
           category_id,
           itemType,
           liveItemType,
-          excludeChannelIds ? { excludeChannelIds } : undefined
+          resolution.mode === 'column'
+            ? { ...(excludeChannelIds ? { excludeChannelIds } : {}), titleTerm: resolution.term }
+            : excludeChannelIds
+              ? { excludeChannelIds }
+              : undefined
         );
         const lookahead = resolvePageLookahead(items.filter(Boolean), limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });
@@ -451,6 +558,7 @@ export class ItemController {
   static async getManyGlobalTop(req: Request, res: Response): Promise<void> {
     const schema = Joi.object({
       ...mediumPageRangeQuerySchema,
+      ...directoryFilterTermSchema,
       liveItemType: Joi.string()
         .valid(...LIVE_ITEM_STATUSES)
         .optional(),
@@ -472,8 +580,44 @@ export class ItemController {
         const itemType = liveItemTypeParam ? 'live-item' : 'normal';
         const liveItemType = liveItemTypeParam || null;
         const excludeChannelIds = await ItemController.browseExcludeChannelIds(req);
+        const term = readDirectoryFilterTerm(req.query.q);
+        const resolution = await resolveItemDirectoryFilter({
+          term,
+          medium,
+          live: liveItemType !== null,
+          limit,
+          offset,
+        });
+        if (resolution.mode === 'error') {
+          sendDirectoryFilterError(res, resolution);
+          return;
+        }
+
+        if (resolution.mode === 'hits') {
+          const items = (
+            await ItemController.itemService.getMany(
+              { relations: itemGetManyRelationsWithChannel },
+              medium,
+              category_id,
+              itemType,
+              liveItemType,
+              {
+                ...(excludeChannelIds ? { excludeChannelIds } : {}),
+                idTexts: resolution.ids,
+              }
+            )
+          ).filter(Boolean);
+          await attachVerifiedPublishers({ items });
+          const response: ApiListResponse<Item> = {
+            data: items,
+            meta: { page, count: resolution.estimatedTotal, limit },
+          };
+          res.json(response);
+          return;
+        }
 
         const orderField = getStatsOrder(range);
+        const titleTerm = resolution.mode === 'column' ? resolution.term : undefined;
         const loaded =
           itemType === 'live-item'
             ? await ItemController.loadFilledTopItems({
@@ -485,6 +629,7 @@ export class ItemController {
                 medium,
                 offset,
                 orderField,
+                ...(titleTerm !== undefined ? { titleTerm } : {}),
               })
             : await ItemController.loadRankedTopItems({
                 category_id,
@@ -496,6 +641,7 @@ export class ItemController {
                 medium,
                 offset,
                 orderField,
+                ...(titleTerm !== undefined ? { titleTerm } : {}),
               });
         const lookahead = resolvePageLookahead(loaded, limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });

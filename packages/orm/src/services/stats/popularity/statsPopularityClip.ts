@@ -1,5 +1,6 @@
 import { AppDataSourceRead } from '@orm/db/index.js';
 import { StatsPopularityClip } from '@orm/entities/stats/statsPopularityClip.js';
+import { titleContains } from '@orm/lib/directoryFilterTerm.js';
 import { getActiveFeedWhere } from '@orm/lib/feedFlagHelpers.js';
 import type { FindManyOptions } from 'typeorm';
 import { MoreThan } from 'typeorm';
@@ -21,12 +22,14 @@ export class StatsPopularityClipService {
   private buildPublicWhere(
     mediumType: QueryParamsMedium | null,
     category_id: number | null,
-    minCountField: StatsPopularityCountField
+    minCountField: StatsPopularityCountField,
+    titleTerm?: string
   ) {
     return {
       [minCountField]: MoreThan(0),
       clip: {
         sharable_status_id: SharableStatusEnum.Public,
+        ...(titleTerm !== undefined && titleTerm !== '' ? { title: titleContains(titleTerm) } : {}),
         item: {
           ...getActiveFeedWhere({
             channel_ids: null,
@@ -42,12 +45,13 @@ export class StatsPopularityClipService {
     config: FindManyOptions<StatsPopularityClip>,
     mediumType: QueryParamsMedium | null,
     category_id: number | null,
-    minCountField: StatsPopularityCountField
+    minCountField: StatsPopularityCountField,
+    titleTerm?: string
   ): Promise<StatsPopularityClip[]> {
     return this.repositoryRead.find({
       ...config,
       where: this.mergeWhere(
-        this.buildPublicWhere(mediumType, category_id, minCountField),
+        this.buildPublicWhere(mediumType, category_id, minCountField, titleTerm),
         config.where
       ),
     });

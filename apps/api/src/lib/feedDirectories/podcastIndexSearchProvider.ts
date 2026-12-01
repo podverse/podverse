@@ -1,6 +1,7 @@
 import { config } from '@api/config/index.js';
 import { podcastIndexService } from '@api/factories/podcastIndexService.js';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type { PodcastIndexSearchPodcastsResponse, SearchPodcastsFeed } from '@podverse/helpers';
 import { getMediumIdArrayFromType, MediumEnum } from '@podverse/helpers';
 import { AppDataSourceRead, Channel } from '@podverse/orm';
@@ -74,6 +75,9 @@ const toSearchFeed = (channel: Channel): SearchPodcastsFeed | null => {
 const searchLocalChannels = async (
   params: FeedDirectorySearchParams
 ): Promise<PodcastIndexSearchPodcastsResponse> => {
+  if (getDirectoryFilterEngine().mode === 'engine') {
+    throw new Error('Directory filter local title search is unavailable while the engine is on');
+  }
   const mediumParam = params.medium === 'music' ? 'music' : 'podcasts';
   const mediumIds = getMediumIdArrayFromType(mediumParam);
   const trimmedQuery = params.q.trim();

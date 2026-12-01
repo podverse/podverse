@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOChannel } from '@podverse/helpers';
 import type { QueryParamsGetManyMusic } from '@podverse/helpers-requests';
 
@@ -11,7 +13,7 @@ import { useListViewMode } from '../../../hooks/useListViewMode';
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
 import { ArtistsPageChipRow } from './ArtistsPageChipRow';
-import { ArtistsPageContextProvider } from './ArtistsPageContext';
+import { ArtistsPageContextProvider, useArtistsPageContext } from './ArtistsPageContext';
 import { artistsListViewModeScope } from './ArtistsPageDropdownConfig';
 import { ArtistsPageList } from './ArtistsPageList';
 
@@ -42,11 +44,27 @@ export function ArtistsPageClient(props: ArtistsPageClientProps) {
           chips={<ArtistsPageChipRow chipsConfig={chipsConfig} />}
           constrain={viewSelected !== 'grid'}
         >
-          <BrowseDirectorySearch active={scope === 'browse'} chip="artists">
+          <ArtistsDirectorySearch>
             <ArtistsPageList />
-          </BrowseDirectorySearch>
+          </ArtistsDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </ArtistsPageContextProvider>
+  );
+}
+
+function ArtistsDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, scope } = useArtistsPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={scope === 'browse'}
+      categoryChosen={false}
+      categoryListOpen={false}
+      chip="artists"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

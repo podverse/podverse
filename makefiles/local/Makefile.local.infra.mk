@@ -1,4 +1,4 @@
-# --- Local Docker: network, db (main + management), mq, keyvaldb, infra up/down, clean. ---
+# --- Local Docker: network, db (main + management), mq, keyvaldb, directory-filter, infra up/down, clean. ---
 
 # Compose interpolation: postgres.environment and healthcheck use ${DB_APP_*};
 # the service env_file does not supply the compose parser — pass the same file here (see Metaboost COMPOSE_LOCAL_ENV).
@@ -6,7 +6,7 @@ COMPOSE_LOCAL_DB_ENV ?= --env-file infra/config/local/db.env
 
 .PHONY: local_network_create local_network_remove local_db_up local_pgadmin_up local_pgadmin_down
 .PHONY: local_db_down local_db_reset local_db_init local_mq_up local_mq_down
-.PHONY: local_keyvaldb_up local_keyvaldb_down local_management_db_up local_management_db_down
+.PHONY: local_keyvaldb_up local_keyvaldb_down local_directory_filter_up local_directory_filter_down local_management_db_up local_management_db_down
 .PHONY: local_workers_down local_management_db_reset local_management_db_init
 .PHONY: local_management_superuser_create local_management_superuser_update
 .PHONY: local_management_superuser_create_k8s local_management_superuser_update_k8s
@@ -79,6 +79,12 @@ local_keyvaldb_up: local_network_create infra/config/local/keyvaldb.env
 
 local_keyvaldb_down:
 	docker compose -f infra/docker/local/keyvaldb/docker-compose.yml down --remove-orphans
+
+local_directory_filter_up: local_network_create infra/config/local/directory-filter.env
+	docker compose -f infra/docker/local/directory-filter/docker-compose.yml up -d
+
+local_directory_filter_down:
+	docker compose -f infra/docker/local/directory-filter/docker-compose.yml down --remove-orphans
 
 local_management_db_up: local_db_up
 	@echo "Management DB is hosted in podverse_local_db (single-container mode)."
@@ -178,6 +184,7 @@ local_all_down:
 	-$(MAKE) local_workers_down
 	-$(MAKE) local_pgadmin_down
 	-$(MAKE) local_keyvaldb_down
+	-$(MAKE) local_directory_filter_down
 	-$(MAKE) local_mq_down
 	-$(MAKE) local_db_down
 	-$(MAKE) local_management_db_down
@@ -189,6 +196,7 @@ local_clean:
 	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml down -v 2>/dev/null || true
 	docker compose -f infra/docker/local/mq/docker-compose.yml down -v 2>/dev/null || true
 	docker compose -f infra/docker/local/keyvaldb/docker-compose.yml down -v 2>/dev/null || true
+	docker compose -f infra/docker/local/directory-filter/docker-compose.yml down -v 2>/dev/null || true
 	-$(MAKE) local_workers_down
 	-$(MAKE) local_network_remove
 	@echo "Local environment cleaned. Images preserved for faster restart."

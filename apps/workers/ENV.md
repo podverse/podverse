@@ -433,6 +433,21 @@ it is unreachable.
 - **`KEYVALDB_PASSWORD`** (Required) - Redis password
 - **`KEYVALDB_CACHE_EXPIRATION`** (Required) - Default cache entry lifetime in seconds (integer > 0)
 
+## Directory filter (every command)
+
+Workers check `DIRECTORY_FILTER_ENGINE`, `DIRECTORY_FILTER_URL`, and `DIRECTORY_FILTER_API_KEY`
+for every command. An empty engine and an empty URL keep browse directory filter on one database
+column. `off` with an empty URL turns browse text search off and skips index writes (a key may
+still be set). A set `DIRECTORY_FILTER_API_KEY` alone does not turn the engine on. Set
+`meilisearch` only together with the URL and the key. `off` with a URL, or a partial engine or URL,
+refuses startup. A configured engine that is down does not stop the process.
+
+- **`DIRECTORY_FILTER_ENGINE`** (Optional) - empty (column match), `off`, or `meilisearch`
+- **`DIRECTORY_FILTER_URL`** (Optional) - empty for column or off; with `meilisearch`, an http or
+  https URL with a host, and no user, path, query, or hash
+- **`DIRECTORY_FILTER_API_KEY`** (Optional) - bearer key, at least 16 characters, no whitespace. In
+  Kubernetes this comes from Secret `podverse-directory-filter-opaque`, not from the ConfigMap.
+
 ## Database (for ORM Module)
 
 These variables are used to build the ORM configuration:

@@ -36,6 +36,7 @@ import {
 import { SUPPORTED_BUCKET_PROVIDERS } from '@workers/config/index.js';
 import { validateSpamFeedItemThresholdEnvVar } from '@workers/lib/parser/spamThresholdEnv.js';
 
+import { directoryFilterEngineEnvFailures } from '@podverse/directory-filter-engine';
 import { isBucketProvider } from '@podverse/external-services-object-storage';
 import {
   PODCAST_INDEX_DEFAULT_MAX_RETRIES,
@@ -187,6 +188,13 @@ function validateBase(env: StartupEnv): ValidationResult[] {
   results.push(validateOptional(env, 'BILLING_WEBHOOK_PUBLIC_BASE_URL', 'Billing', 'Skipped'));
   results.push(validateBillingSandboxAllowlistEnv(env));
   results.push(validateBoolean(env, 'BILLING_SANDBOX_GRANT_ALL', 'Billing'));
+  // Every command includes Base, so a partial directory filter engine refuses every command.
+  results.push(
+    ...directoryFilterEngineEnvFailures(env).map((result) => ({
+      ...result,
+      category: 'Directory filter',
+    }))
+  );
   return results;
 }
 
@@ -658,7 +666,7 @@ function validateExtensions(env: StartupEnv, commandName: string): ValidationRes
   return results;
 }
 
-function getValidationResultsForCommand(
+export function getValidationResultsForCommand(
   commandName: string,
   env: StartupEnv,
   argv: readonly string[]

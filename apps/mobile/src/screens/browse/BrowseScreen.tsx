@@ -4,7 +4,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist } from '@podverse/helpers';
 import {
@@ -12,6 +12,12 @@ import {
   categoryChipPressAction,
   feedDirectoryGlobalSearchMedium,
 } from '@podverse/helpers';
+import {
+  BROWSE_DIRECTORY_FILTER_LABEL_KEY,
+  browseDirectoryFilterForChip,
+  browseDirectoryFilterTerm,
+  isBrowseDirectoryFilterVisible,
+} from '@podverse/helpers/browseDirectoryFilter';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
@@ -21,7 +27,9 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { usePublicClientConfig } from '../../config/publicClientConfig';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
+import { getApiErrorStatus } from '../../lib/apiErrorStatus';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { canLoadNextPage, LIST_END_REACHED_THRESHOLD } from '../../lib/pagination/pagedList';
 import { stampPerfFrame } from '../../lib/perf/perfFrames';
@@ -108,6 +116,7 @@ type BrowsePlayMediaType = 'clips' | 'episodes' | 'tracks';
 
 const browseListRowKeyExtractor = (item: BrowseListRow): string => `${item.kind}:${item.id}`;
 const EMPTY_BROWSE_LIST_ROWS: readonly BrowseListRow[] = [];
+const BROWSE_DIRECTORY_FILTER_DEBOUNCE_MS = 450;
 
 const shareLivestreamRow = (row: HomeFeedRowData): void => {
   shareResolvedUrl(buildPublicShareUrl('episode', row.id));
@@ -269,6 +278,8 @@ export function BrowseScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<BrowseStackParamList>>();
   const route = useRoute<RouteProp<BrowseStackParamList, typeof BROWSE_STACK_ROUTES.BrowseRoot>>();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const publicClientConfig = usePublicClientConfig();
+  const directoryFilterMode = publicClientConfig?.directoryFilter ?? 'column';
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { styles: themeStyles, tokens } = useTheme();
   const [selectedMediaType, setSelectedMediaType] =
@@ -278,6 +289,7 @@ export function BrowseScreen() {
   // over the still-mounted old list for one small commit; the switch itself runs a frame later.
   const [pendingMediaType, setPendingMediaType] = useState<BrowseMediaType | null>(null);
   const [directorySearchTerm, setDirectorySearchTerm] = useState('');
+  const [appliedDirectoryTerm, setAppliedDirectoryTerm] = useState<string | null>(null);
   const [directorySearchMediaType, setDirectorySearchMediaType] =
     useState<BrowseMediaType>(defaultBrowseMediaType());
   const pendingSwitchFrameRef = useRef<number | null>(null);
@@ -300,7 +312,6 @@ export function BrowseScreen() {
   const [feedHasMore, setFeedHasMore] = useState<boolean>(false);
   const [isFeedLoadingMore, setIsFeedLoadingMore] = useState<boolean>(false);
   const [feedLoadMoreErrorKey, setFeedLoadMoreErrorKey] = useState<string | null>(null);
-  const [peopleQuery, setPeopleQuery] = useState('');
   // The last page merged into `directoryFeed`.
   const feedPageRef = useRef<number>(1);
   const feedRequestIdRef = useRef<number>(0);
@@ -372,6 +383,8 @@ export function BrowseScreen() {
   // Home's empty Browse button can ask for a specific chip. Apply once, persist, then clear the
   // param so returning to Browse later keeps whatever the user last chose here.
   const requestedMediaType = route.params?.mediaType;
+  const selectedMediaTypeRef = useRef(selectedMediaType);
+  selectedMediaTypeRef.current = selectedMediaType;
   useFocusEffect(
     useCallback(() => {
       if (requestedMediaType === undefined || !isBrowseMediaType(requestedMediaType)) {
@@ -379,6 +392,10 @@ export function BrowseScreen() {
       }
 
       navigation.setParams({ mediaType: undefined });
+      if (requestedMediaType !== selectedMediaTypeRef.current) {
+        setDirectorySearchTerm('');
+        setAppliedDirectoryTerm(null);
+      }
       setIsCategoryView(false);
       setDirectoryFeed(emptyBrowseFeed(requestedMediaType));
       setFeedErrorKey(null);
@@ -393,30 +410,37 @@ export function BrowseScreen() {
     }, [navigation, requestedMediaType])
   );
 
-  const commitMediaTypeChange = useCallback((mediaType: BrowseMediaType) => {
-    pendingSwitchFrameRef.current = null;
+  const commitMediaTypeChange = useCallback(
+    (mediaType: BrowseMediaType) => {
+      pendingSwitchFrameRef.current = null;
 
-    // Advancing here invalidates the in-flight read for the chip the user just left, rather than
-    // waiting for the next loadFeed to do it.
-    feedRequestIdRef.current += 1;
+      // Advancing here invalidates the in-flight read for the chip the user just left, rather than
+      // waiting for the next loadFeed to do it.
+      feedRequestIdRef.current += 1;
 
-    // Tearing down the old rows is the expensive part of a switch; it runs under the pending
-    // spinner, and the pending state hands off to the loading state in this same commit.
-    setPendingMediaType(null);
-    setSelectedMediaType(mediaType);
-    setIsCategoryView(false);
-    setDirectoryFeed(emptyBrowseFeed(mediaType));
-    setFeedHasMore(false);
-    setIsFeedLoadingMore(false);
-    setFeedLoadMoreErrorKey(null);
-    feedPageRef.current = 1;
-    setFeedErrorKey(null);
-    setIsFeedLoading(true);
-    void (async () => {
-      await writeBrowseMediaType(mediaType);
-      perfMark('browse.prefs.end', mediaType);
-    })();
-  }, []);
+      // Tearing down the old rows is the expensive part of a switch; it runs under the pending
+      // spinner, and the pending state hands off to the loading state in this same commit.
+      setPendingMediaType(null);
+      setSelectedMediaType(mediaType);
+      if (mediaType !== selectedMediaType) {
+        setDirectorySearchTerm('');
+        setAppliedDirectoryTerm(null);
+      }
+      setIsCategoryView(false);
+      setDirectoryFeed(emptyBrowseFeed(mediaType));
+      setFeedHasMore(false);
+      setIsFeedLoadingMore(false);
+      setFeedLoadMoreErrorKey(null);
+      feedPageRef.current = 1;
+      setFeedErrorKey(null);
+      setIsFeedLoading(true);
+      void (async () => {
+        await writeBrowseMediaType(mediaType);
+        perfMark('browse.prefs.end', mediaType);
+      })();
+    },
+    [selectedMediaType]
+  );
 
   const handleMediaTypeChange = useCallback(
     (mediaType: BrowseMediaType) => {
@@ -447,16 +471,34 @@ export function BrowseScreen() {
     });
     if (action === 'clear') {
       setListPrefs((current) => (current === null ? current : { ...current, category: null }));
+      setDirectorySearchTerm('');
+      setAppliedDirectoryTerm(null);
       void writeBrowseCategory(null);
       return;
     }
     setIsCategoryView(action === 'open');
   }, [isCategoryView, selectedCategory]);
 
-  const handleCategorySelect = useCallback((mappingKey: string | null) => {
-    setIsCategoryView(false);
-    void writeBrowseCategory(mappingKey);
-  }, []);
+  const handleCategorySelect = useCallback(
+    (mappingKey: string | null) => {
+      const choosingCategory = mappingKey !== null && mappingKey !== '';
+      const clearingCategory =
+        mappingKey === null && selectedCategory !== null && selectedCategory !== '';
+      if (choosingCategory || clearingCategory) {
+        setDirectorySearchTerm('');
+        setAppliedDirectoryTerm(null);
+        setListPrefs((current) => {
+          if (current === null) {
+            return current;
+          }
+          return { ...current, category: choosingCategory ? mappingKey : null };
+        });
+      }
+      setIsCategoryView(false);
+      void writeBrowseCategory(mappingKey);
+    },
+    [selectedCategory]
+  );
 
   const handleCategoryExpandToggle = useCallback((rootMappingKey: string) => {
     setExpandedCategoryRoots((current) => {
@@ -616,7 +658,7 @@ export function BrowseScreen() {
           {
             category: activePrefs.category,
             page: 1,
-            q: peopleQuery,
+            q: appliedDirectoryTerm ?? undefined,
             range: activePrefs.range,
             sort: activePrefs.sort,
             tag: activePrefs.mediaType === 'playlists' ? activePrefs.tag : null,
@@ -630,7 +672,7 @@ export function BrowseScreen() {
         setDirectoryFeed(result.feed);
         setFeedHasMore(result.hasMore);
         feedPageRef.current = 1;
-      } catch {
+      } catch (error) {
         if (requestId !== feedRequestIdRef.current) {
           return;
         }
@@ -638,7 +680,12 @@ export function BrowseScreen() {
           setDirectoryFeed(emptyBrowseFeed(selectedMediaType));
           setFeedHasMore(false);
         }
-        setFeedErrorKey('errors.generic');
+        const statusCode = getApiErrorStatus(error);
+        if (appliedDirectoryTerm !== null && (statusCode === 400 || statusCode === 503)) {
+          setFeedErrorKey('features.browse.filter_unavailable');
+        } else {
+          setFeedErrorKey('errors.generic');
+        }
       } finally {
         if (source === 'refresh') {
           isFeedRefreshingRef.current = false;
@@ -653,9 +700,9 @@ export function BrowseScreen() {
     [
       accessToken,
       activePrefs,
+      appliedDirectoryTerm,
       clearSession,
       offlineModeEnabled,
-      peopleQuery,
       refreshToken,
       selectedMediaType,
       setTokens,
@@ -684,7 +731,7 @@ export function BrowseScreen() {
         {
           category: activePrefs.category,
           page: nextPage,
-          q: peopleQuery,
+          q: appliedDirectoryTerm ?? undefined,
           range: activePrefs.range,
           sort: activePrefs.sort,
           tag: activePrefs.mediaType === 'playlists' ? activePrefs.tag : null,
@@ -709,10 +756,10 @@ export function BrowseScreen() {
   }, [
     accessToken,
     activePrefs,
+    appliedDirectoryTerm,
     clearSession,
     isCategoryView,
     offlineModeEnabled,
-    peopleQuery,
     refreshToken,
     selectedMediaType,
     setTokens,
@@ -793,6 +840,33 @@ export function BrowseScreen() {
   }, [categoryOptions, isCategoryView, selectedCategory]);
 
   useEffect(() => {
+    if (directoryFilterMode === 'off') {
+      setDirectorySearchTerm('');
+      setAppliedDirectoryTerm(null);
+      return;
+    }
+    if (directorySearchMediaType !== selectedMediaType) {
+      return;
+    }
+    const term = browseDirectoryFilterTerm(directorySearchTerm);
+    if (term === null) {
+      setAppliedDirectoryTerm((current) => {
+        if (current === null) {
+          return current;
+        }
+        return null;
+      });
+      return;
+    }
+    const timer = setTimeout(() => {
+      setAppliedDirectoryTerm(term);
+    }, BROWSE_DIRECTORY_FILTER_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [directoryFilterMode, directorySearchMediaType, directorySearchTerm, selectedMediaType]);
+
+  useEffect(() => {
     if (isCategoryView) {
       return;
     }
@@ -803,6 +877,7 @@ export function BrowseScreen() {
     activePrefs?.range,
     activePrefs?.sort,
     activePrefs?.tag,
+    appliedDirectoryTerm,
     isCategoryView,
     offlineModeEnabled,
     selectedMediaType,
@@ -1034,9 +1109,6 @@ export function BrowseScreen() {
         ...StyleSheet.absoluteFill,
         backgroundColor: themeStyles.screen.backgroundColor,
       },
-      searchPending: {
-        paddingHorizontal: bodyInsets.paddingHorizontal,
-      },
       searchRow: {
         marginBottom: listFilterFieldBottomMargin(
           tokens.spacing,
@@ -1123,13 +1195,6 @@ export function BrowseScreen() {
             testID="browse-category-error"
           />
         ) : null}
-        {selectedMediaType === 'people' ? (
-          <TextInput
-            onChangeText={setPeopleQuery}
-            placeholder={t('info.people.search_placeholder')}
-            value={peopleQuery}
-          />
-        ) : null}
       </>
     ),
     [
@@ -1139,9 +1204,6 @@ export function BrowseScreen() {
       handleRetryFeed,
       isCategoryView,
       isFeedBusy,
-      peopleQuery,
-      selectedMediaType,
-      t,
     ]
   );
 
@@ -1385,8 +1447,6 @@ export function BrowseScreen() {
     ACTIVE_FEED_DIRECTORY_ID,
     displayedMediaType
   );
-  const directorySearchPending =
-    displayedMediaType !== 'people' && directorySearchTerm.trim().length > 0;
   const sortChipPrefs =
     listPrefs !== null && listPrefs.mediaType === displayedMediaType ? listPrefs : null;
   const isSwitchPending = pendingMediaType !== null;
@@ -1427,6 +1487,18 @@ export function BrowseScreen() {
     );
   }
 
+  const browseCategoryChip = shouldShowBrowseCategoryChip(displayedMediaType);
+  const directoryFilter = browseDirectoryFilterForChip(displayedMediaType);
+  const directoryFilterLabel = t(BROWSE_DIRECTORY_FILTER_LABEL_KEY);
+  const directoryFilterPlaceholder = t(directoryFilter.placeholderKey);
+  const showDirectoryFilter =
+    directoryFilterMode !== 'off' &&
+    isHydrated &&
+    isBrowseDirectoryFilterVisible({
+      categoryListOpen: browseCategoryChip && isCategoryView,
+      categoryChosen: browseCategoryChip && selectedCategory !== null && selectedCategory !== '',
+    });
+
   return (
     <View style={styles.container} testID="browse-screen">
       <View style={styles.selectorSection}>
@@ -1435,7 +1507,7 @@ export function BrowseScreen() {
             labelKeys={MEDIA_TYPE_LABEL_KEYS}
             trailing={
               <>
-                {shouldShowBrowseCategoryChip(displayedMediaType) ? (
+                {browseCategoryChip ? (
                   <SectionChip
                     label={categoriesChipLabel}
                     onPress={handleCategoriesPress}
@@ -1467,40 +1539,31 @@ export function BrowseScreen() {
             types={BROWSE_MEDIA_TYPE_ORDER}
           />
         ) : null}
-        {isHydrated && displayedMediaType !== 'people' ? (
+        {showDirectoryFilter ? (
           <ListFilterHeader hasItemsBelow={!isGridView} style={styles.searchRow}>
             <BrowseDirectorySearchField
+              label={directoryFilterLabel}
               onChangeText={setDirectorySearchTerm}
               onSearchGlobal={globalSearchMedium === null ? undefined : openDirectoryGlobalSearch}
+              placeholder={directoryFilterPlaceholder}
               value={directorySearchTerm}
             />
           </ListFilterHeader>
         ) : null}
       </View>
       <View style={styles.listArea}>
-        {directorySearchPending ? (
-          <View accessibilityLiveRegion="polite" style={styles.searchPending}>
-            <ListEmpty
-              messageKey="features.browse.search_coming_soon"
-              testID="browse-search-pending"
-            />
+        <View
+          importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={showsLoading ? 'none' : 'auto'}
+          style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
+        >
+          {feedList}
+        </View>
+        {showsLoading ? (
+          <View style={styles.pendingOverlay}>
+            <LoadingSection testID="browse-list-loading" />
           </View>
-        ) : (
-          <>
-            <View
-              importantForAccessibility={showsLoading ? 'no-hide-descendants' : 'auto'}
-              pointerEvents={showsLoading ? 'none' : 'auto'}
-              style={[styles.listArea, showsLoading ? styles.listAreaHidden : null]}
-            >
-              {feedList}
-            </View>
-            {showsLoading ? (
-              <View style={styles.pendingOverlay}>
-                <LoadingSection testID="browse-list-loading" />
-              </View>
-            ) : null}
-          </>
-        )}
+        ) : null}
       </View>
       {addToPlaylistSheet}
     </View>

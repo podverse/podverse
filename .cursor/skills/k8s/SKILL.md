@@ -38,6 +38,7 @@ infra/k8s/
 │   ├── db/
 │   ├── mq/
 │   ├── keyvaldb/
+│   ├── directory-filter/
 │   ├── cron/
 │   ├── ops/
 │   └── common/               # Shared resources (Ingress, TLS)
@@ -419,14 +420,15 @@ ArgoCD will detect the change and sync automatically.
 
 **Secret generators** live in `infra/k8s/scripts/secret-generators/` (see [INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md)):
 
-| Script                             | Purpose                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_db_secret.sh`              | Generate encrypted DB credentials                                                                                                     |
-| `create_api_secret.sh`             | Generate encrypted API secrets (JWT, mailer)                                                                                          |
-| `create_mq_secret.sh`              | Generate encrypted message queue credentials                                                                                          |
-| `create_keyvaldb_secret.sh`        | Generate encrypted Valkey/Redis password                                                                                              |
-| `create_firebase_secret.sh`        | `podverse-workers-firebase-opaque`; base mounts it at `/var/secrets/firebase` (optional volume) for API + workers + cron              |
-| `create_workers_webpush_secret.sh` | VAPID private key in `podverse-workers-webpush-opaque`; `--auto-gen` also sets public keys in workers/web source env when paths exist |
+| Script                              | Purpose                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_db_secret.sh`               | Generate encrypted DB credentials                                                                                                     |
+| `create_api_secret.sh`              | Generate encrypted API secrets (JWT, mailer)                                                                                          |
+| `create_mq_secret.sh`               | Generate encrypted message queue credentials                                                                                          |
+| `create_keyvaldb_secret.sh`         | Generate encrypted Valkey/Redis password                                                                                              |
+| `create_directory_filter_secret.sh` | Generate encrypted directory filter engine master key                                                                                 |
+| `create_firebase_secret.sh`         | `podverse-workers-firebase-opaque`; base mounts it at `/var/secrets/firebase` (optional volume) for API + workers + cron              |
+| `create_workers_webpush_secret.sh`  | VAPID private key in `podverse-workers-webpush-opaque`; `--auto-gen` also sets public keys in workers/web source env when paths exist |
 
 **Other** scripts (DB/MQ/Valkey connect, image listing) under `infra/k8s/scripts/<topic>/` and `list_images.sh` at `scripts/`:
 

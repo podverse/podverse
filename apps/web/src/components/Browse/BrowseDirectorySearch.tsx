@@ -1,21 +1,34 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
-import { useState } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
-import { ACTIVE_FEED_DIRECTORY_ID, feedDirectoryGlobalSearchMedium } from '@podverse/helpers';
+import type { BrowseListScreenChip, QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
+import {
+  ACTIVE_FEED_DIRECTORY_ID,
+  BROWSE_DIRECTORY_FILTER_MAX_LENGTH,
+  browseDirectoryFilterForChip,
+  browseDirectoryFilterTerm,
+  feedDirectoryGlobalSearchMedium,
+  isBrowseDirectoryFilterVisible,
+} from '@podverse/helpers';
 import { Button, TextInput } from '@podverse/ui';
 
 import { ROUTES } from '../../constants/routes';
-import { NoResults } from '../NoResults/NoResults';
+import { useConfig } from '../../contexts/Config';
+import { useDirectoryFilterError } from './directoryFilterErrorStore';
 
 import styles from './BrowseDirectorySearch.module.scss';
 
+const BROWSE_DIRECTORY_FILTER_DEBOUNCE_MS = 450;
+
 type BrowseDirectorySearchProps = {
   active: boolean;
-  chip: string;
+  chip: BrowseListScreenChip;
+  categoryListOpen: boolean;
+  categoryChosen: boolean;
+  onDirectoryTerm: (term: string | null) => void;
   children: ReactNode;
 };
 
@@ -33,52 +46,135 @@ function browseGlobalSearchPath(
 }
 
 /**
- * Local Browse field. A typed term stands in for a directory query that does not exist yet.
- * Search Global opens Search when this directory can query the selected chip.
+ * The field filters this chip's directory list. Search Global opens Search for the chips that
+ * already have it.
  */
-export function BrowseDirectorySearch({ active, chip, children }: BrowseDirectorySearchProps) {
+export function BrowseDirectorySearch({
+  active,
+  chip,
+  categoryListOpen,
+  categoryChosen,
+  onDirectoryTerm,
+  children,
+}: BrowseDirectorySearchProps) {
   const t = useTranslations('features.browse');
   const tMisc = useTranslations('misc');
-  const [term, setTerm] = useState('');
+  const directoryFilter = useConfig().public.directoryFilter;
+  const filterActive = active && directoryFilter !== 'off';
+  const filterFailed = useDirectoryFilterError();
+  const filterError = filterFailed ? t('filter_unavailable') : null;
+  const [value, setValue] = useState('');
+  const waitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onDirectoryTermRef = useRef(onDirectoryTerm);
+  onDirectoryTermRef.current = onDirectoryTerm;
+  const categoryChosenRef = useRef(categoryChosen);
+  categoryChosenRef.current = categoryChosen;
 
-  if (!active) {
+  useEffect(() => {
+    if (!filterActive) {
+      return;
+    }
+    return () => {
+      if (waitRef.current !== null) {
+        clearTimeout(waitRef.current);
+        waitRef.current = null;
+      }
+      setValue('');
+      onDirectoryTermRef.current(null);
+    };
+  }, [filterActive]);
+
+  useEffect(() => {
+    if (!categoryChosen) {
+      return;
+    }
+    if (waitRef.current !== null) {
+      clearTimeout(waitRef.current);
+      waitRef.current = null;
+    }
+    setValue('');
+  }, [categoryChosen]);
+
+  if (!filterActive) {
     return children;
   }
 
+  const contract = browseDirectoryFilterForChip(chip);
+  const placeholder = (() => {
+    switch (contract.field) {
+      case 'title':
+        return t('filter_by_title');
+      case 'name':
+        return t('filter_by_name');
+    }
+  })();
   const medium = feedDirectoryGlobalSearchMedium(ACTIVE_FEED_DIRECTORY_ID, chip);
-  const pending = term.trim().length > 0;
+  const showField = isBrowseDirectoryFilterVisible({ categoryListOpen, categoryChosen });
+
+  const cancelWait = () => {
+    if (waitRef.current !== null) {
+      clearTimeout(waitRef.current);
+      waitRef.current = null;
+    }
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const next = event.target.value;
+    setValue(next);
+    cancelWait();
+    const term = browseDirectoryFilterTerm(next);
+    if (term === null) {
+      onDirectoryTermRef.current(null);
+      return;
+    }
+    waitRef.current = setTimeout(() => {
+      waitRef.current = null;
+      if (categoryChosenRef.current) {
+        return;
+      }
+      onDirectoryTermRef.current(term);
+    }, BROWSE_DIRECTORY_FILTER_DEBOUNCE_MS);
+  };
+
+  const handleClear = () => {
+    setValue('');
+    cancelWait();
+    onDirectoryTermRef.current(null);
+  };
 
   return (
     <>
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <TextInput
-            aria-label={t('search_placeholder')}
-            clearButton={{
-              ariaLabel: tMisc('clear_search'),
-              onClear: () => setTerm(''),
-            }}
-            id="browse-directory-search"
-            name="browse-directory-search"
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder={t('search_placeholder')}
-            type="text"
-            value={term}
-          />
+      {showField ? (
+        <div className={styles.row}>
+          <div className={styles.field}>
+            <TextInput
+              aria-label={t('filter_label')}
+              clearButton={{
+                ariaLabel: tMisc('clear_filter'),
+                onClear: handleClear,
+              }}
+              id="browse-directory-search"
+              maxLength={BROWSE_DIRECTORY_FILTER_MAX_LENGTH}
+              name="browse-directory-search"
+              onChange={handleChange}
+              placeholder={placeholder}
+              type="text"
+              value={value}
+            />
+          </div>
+          {medium !== null ? (
+            <Button href={browseGlobalSearchPath(value, medium)} variant="secondary">
+              {t('search_global')}
+            </Button>
+          ) : null}
         </div>
-        {medium !== null ? (
-          <Button href={browseGlobalSearchPath(term, medium)} variant="secondary">
-            {t('search_global')}
-          </Button>
-        ) : null}
-      </div>
-      {pending ? (
-        <div data-testid="browse-directory-search-pending">
-          <NoResults message={t('search_coming_soon')} role="status" />
-        </div>
-      ) : (
-        children
-      )}
+      ) : null}
+      {filterError !== null && filterError !== '' ? (
+        <p className={styles.filterError} role="alert">
+          {filterError}
+        </p>
+      ) : null}
+      {children}
     </>
   );
 }

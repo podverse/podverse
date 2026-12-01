@@ -24,10 +24,21 @@ export type PublicClientConfigInstance = {
   statsRetentionDays: number;
 };
 
+export type PublicClientConfigDirectoryFilter = 'column' | 'off' | 'engine';
+
 export type PublicClientConfig = {
   membership: PublicClientConfigMembership;
   playlistLimits: PublicClientConfigPlaylistLimits;
   instance: PublicClientConfigInstance;
+  /** Absent on older servers means the column match. */
+  directoryFilter?: PublicClientConfigDirectoryFilter;
 };
+
+export function readPublicClientDirectoryFilter(value: unknown): PublicClientConfigDirectoryFilter {
+  if (value === 'off' || value === 'engine' || value === 'column') {
+    return value;
+  }
+  return 'column';
+}
 
 export const PUBLIC_CLIENT_CONFIG_TIMEOUT_MS = 2000;

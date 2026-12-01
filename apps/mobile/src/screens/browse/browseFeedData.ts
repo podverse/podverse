@@ -51,6 +51,13 @@ const listType = (category: string | null): 'global' | 'category' => {
   return category !== null ? 'category' : 'global';
 };
 
+const directoryTermParam = (q: string | undefined): { q?: string } => {
+  if (q === undefined || q.length === 0) {
+    return {};
+  }
+  return { q };
+};
+
 /** Match web Podcasts / Episodes / Clips: `av` folds podcast- and video-medium channels together. */
 const channelMedium = (mediaType: BrowseMediaType): QueryParamsMedium => {
   if (mediaType === 'artists') {
@@ -86,6 +93,8 @@ const itemMedium = (mediaType: BrowseMediaType): QueryParamsMedium => {
  *
  * Playlists and users stay as their DTOs so the catalog rows can show item count, description,
  * creator, and bio. Those types have no artwork. Playlists include the applied tag when one is set.
+ * A non-empty directory term is `q`. Podcasts, episodes, and clips leave it off when a category
+ * is set.
  */
 export const fetchBrowseFeedRows = async (
   mediaType: BrowseMediaType,
@@ -102,12 +111,15 @@ export const fetchBrowseFeedRows = async (
   const type = listType(category);
   const sort = options.sort;
   const range = browseSortToApiRange(sort, options.range);
+  const categoryAwareTerm =
+    category !== null && category.length > 0 ? {} : directoryTermParam(options.q);
 
   if (mediaType === 'playlists') {
     const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
       api.reqPlaylistGetMany(
         browsePlaylistListParams({
           page: options.page,
+          q: options.q ?? null,
           range: options.range,
           sort,
           tag: options.tag,
@@ -124,6 +136,7 @@ export const fetchBrowseFeedRows = async (
         range,
         sort,
         type: 'global',
+        ...directoryTermParam(options.q),
       })
     );
     return browseFeedPage({ kind: 'users', accounts: response.data }, response);
@@ -134,9 +147,9 @@ export const fetchBrowseFeedRows = async (
       api.reqPersonList({
         limit: 20,
         page: options.page,
-        q: options.q,
         range: range ?? undefined,
         sort: sort === 'top' ? 'top' : 'recent',
+        ...directoryTermParam(options.q),
       })
     );
     return browseFeedPage({ kind: 'people', people: response.data }, response);
@@ -151,6 +164,7 @@ export const fetchBrowseFeedRows = async (
         range,
         sort,
         type,
+        ...categoryAwareTerm,
       })
     );
     return browseFeedPage({ kind: 'media', rows: normalizeClipRows(response.data) }, response);
@@ -162,6 +176,7 @@ export const fetchBrowseFeedRows = async (
         medium: 'all',
         page: options.page,
         type: 'global',
+        ...directoryTermParam(options.q),
       })
     );
     return browseFeedPage(
@@ -179,6 +194,7 @@ export const fetchBrowseFeedRows = async (
         range,
         sort,
         type,
+        ...categoryAwareTerm,
       })
     );
     if (mediaType === 'episodes') {
@@ -201,6 +217,7 @@ export const fetchBrowseFeedRows = async (
       range,
       sort,
       type,
+      ...categoryAwareTerm,
     })
   );
   return browseFeedPage(

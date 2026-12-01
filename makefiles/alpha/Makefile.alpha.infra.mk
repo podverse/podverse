@@ -1,10 +1,10 @@
-# --- Alpha Docker: network, db, mq, keyvaldb, workers, api, web, management-*, infra up/down. ---
+# --- Alpha Docker: network, db, mq, keyvaldb, directory-filter, workers, api, web, management-*, infra up/down. ---
 
 # Same as local: compose ${DB_APP_*} comes from this file for interpolation, not from service env_file only.
 COMPOSE_ALPHA_DB_ENV ?= --env-file infra/config/alpha/db.env
 
 .PHONY: alpha_network_create alpha_network_remove alpha_db_up alpha_db_down alpha_db_reset alpha_db_init
-.PHONY: alpha_mq_up alpha_mq_down alpha_keyvaldb_up alpha_keyvaldb_down alpha_workers_pull alpha_workers_down
+.PHONY: alpha_mq_up alpha_mq_down alpha_keyvaldb_up alpha_keyvaldb_down alpha_directory_filter_up alpha_directory_filter_down alpha_workers_pull alpha_workers_down
 .PHONY: alpha_api_up alpha_api_down alpha_web_up alpha_web_down alpha_all_down alpha_clean
 .PHONY: alpha_infra_up alpha_setup
 .PHONY: alpha_management_db_up alpha_management_db_down alpha_management_db_reset alpha_management_db_init
@@ -57,6 +57,12 @@ alpha_keyvaldb_up: infra/config/alpha/keyvaldb.env
 alpha_keyvaldb_down:
 	docker compose -f infra/docker/alpha/keyvaldb/docker-compose.yml down --remove-orphans --rmi all
 
+alpha_directory_filter_up: infra/config/alpha/directory-filter.env
+	docker compose -f infra/docker/alpha/directory-filter/docker-compose.yml up podverse_alpha_directory_filter -d
+
+alpha_directory_filter_down:
+	docker compose -f infra/docker/alpha/directory-filter/docker-compose.yml down --remove-orphans --rmi all
+
 alpha_workers_pull: infra/config/alpha/workers.env
 	docker compose -f infra/docker/alpha/workers/docker-compose.yml pull podverse_alpha_workers
 
@@ -101,6 +107,7 @@ alpha_web_down:
 
 alpha_all_down:
 	-$(MAKE) alpha_keyvaldb_down
+	-$(MAKE) alpha_directory_filter_down
 	-$(MAKE) alpha_web_down
 	-$(MAKE) alpha_api_down
 	-$(MAKE) alpha_workers_down
@@ -114,6 +121,7 @@ alpha_clean:
 	docker compose $(COMPOSE_ALPHA_DB_ENV) -f infra/docker/alpha/db/docker-compose.yml down -v --rmi all 2>/dev/null || true
 	docker compose -f infra/docker/alpha/mq/docker-compose.yml down -v --rmi all 2>/dev/null || true
 	docker compose -f infra/docker/alpha/keyvaldb/docker-compose.yml down -v --rmi all 2>/dev/null || true
+	docker compose -f infra/docker/alpha/directory-filter/docker-compose.yml down -v --rmi all 2>/dev/null || true
 	-$(MAKE) alpha_web_down
 	-$(MAKE) alpha_api_down
 	-$(MAKE) alpha_workers_down
