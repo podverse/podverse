@@ -440,7 +440,9 @@ for every command. An empty engine and an empty URL keep browse directory filter
 column. `off` with an empty URL turns browse text search off and skips index writes (a key may
 still be set). A set `DIRECTORY_FILTER_API_KEY` alone does not turn the engine on. Set
 `meilisearch` only together with the URL and the key. `off` with a URL, or a partial engine or URL,
-refuses startup. A configured engine that is down does not stop the process.
+refuses startup. A configured engine that is down does not stop the process. Local
+`make local_env_setup` writes `meilisearch`, the local URL, and the generated master key unless
+the home `directory-filter.env` override sets the engine empty or to `off`.
 
 - **`DIRECTORY_FILTER_ENGINE`** (Optional) - empty (column match), `off`, or `meilisearch`
 - **`DIRECTORY_FILTER_URL`** (Optional) - empty for column or off; with `meilisearch`, an http or

@@ -137,8 +137,8 @@ both with `/api/v2`).
 ## 3. Recreate infra and seed the database
 
 **Docker.** `local_setup` runs env setup again (safe if you already did step 2),
-starts Postgres / Artemis / Valkey / pgAdmin, applies linear migrations, and
-seeds local app login accounts.
+starts Postgres / Artemis / Valkey / pgAdmin / the directory-filter container,
+applies linear migrations, and seeds local app login accounts.
 
 ```bash
 make local_setup
@@ -221,8 +221,10 @@ make local_infra_up
 npm run check:dev-deps
 ```
 
-`dev:all:watch` starts Node apps only. It does not start Postgres, Artemis, or
-Valkey.
+`dev:all:watch` starts Node apps only. It does not start Postgres, Artemis,
+Valkey, or the directory-filter container. After the workers build, run
+`npm run directory_filter_reconcile -w apps/workers` once. Indexes start empty,
+so a browse term matches nothing until that reconcile.
 
 **Dev** (leave running):
 
@@ -851,6 +853,7 @@ Docker services use configs in `infra/config/local/`:
 - `management-web-sidecar.env` - Management web runtime-config sidecar values
 - `mq.env` - ActiveMQ Artemis settings
 - `keyvaldb.env` - Valkey/Redis settings
+- `directory-filter.env` - Meilisearch settings for the local directory-filter container
 
 ### Customizing Configuration
 

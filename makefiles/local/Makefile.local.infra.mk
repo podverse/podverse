@@ -159,7 +159,7 @@ local_management_superuser_update_k8s:
 	@K8S_NAMESPACE="$${K8S_NAMESPACE:-podverse-local}" npm run management:superuser:update:k8s
 	@echo "Next step: watch job logs with kubectl -n $$K8S_NAMESPACE logs -f job/<name>"
 
-local_infra_up: local_db_up local_pgadmin_up local_mq_up local_keyvaldb_up
+local_infra_up: local_db_up local_pgadmin_up local_mq_up local_keyvaldb_up local_directory_filter_up
 	@echo "All local infrastructure services started"
 	@echo "To create read/read_write DB users (required before first use): make local_db_init"
 
@@ -174,7 +174,9 @@ local_setup: local_env_setup local_infra_up local_db_init
 	@echo ""
 	@echo "Next steps:"
 	@echo "  1. npm run build:packages"
-	@echo "  2. npm run dev:all:watch"
+	@echo "  2. npm run build -w apps/workers"
+	@echo "  3. npm run directory_filter_reconcile -w apps/workers"
+	@echo "  4. npm run dev:all:watch"
 	@echo ""
 	@echo "To restart services later: make local_infra_up"
 	@echo ""

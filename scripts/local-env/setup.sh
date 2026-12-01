@@ -312,6 +312,64 @@ apply_override() {
 	done
 }
 
+# Host app env keeps the published URL. API and workers containers share podverse_local_network,
+# so the local published address is rewritten to the directory-filter container DNS name.
+write_directory_filter_env_files() {
+	local engine="$1"
+	local host_url="$2"
+	local api_key="$3"
+	local infra_url="$host_url"
+	local file
+
+	if [ "$infra_url" = "http://127.0.0.1:7700" ] || [ "$infra_url" = "http://localhost:7700" ]; then
+		infra_url="http://podverse_local_directory_filter:7700"
+	fi
+
+	for file in "$API_APP_ENV" "$WORKERS_APP_ENV"; do
+		upsert_var "$file" "DIRECTORY_FILTER_ENGINE" "$engine"
+		upsert_var "$file" "DIRECTORY_FILTER_URL" "$host_url"
+		upsert_var "$file" "DIRECTORY_FILTER_API_KEY" "$api_key"
+	done
+	for file in "$API_INFRA_ENV" "$WORKERS_INFRA_ENV"; do
+		upsert_var "$file" "DIRECTORY_FILTER_ENGINE" "$engine"
+		upsert_var "$file" "DIRECTORY_FILTER_URL" "$infra_url"
+		upsert_var "$file" "DIRECTORY_FILTER_API_KEY" "$api_key"
+	done
+}
+
+# A missing DIRECTORY_FILTER_ENGINE assignment defaults to meilisearch. A present empty value is
+# the column match. off turns browse text search off. apply_override cannot clear a value, so
+# this writes the trio itself, including an empty URL and API key for column and off.
+apply_directory_filter_local_default() {
+	local assigned=0
+	local override_file engine url
+
+	if [ -d "$OVERRIDES_DIR" ]; then
+		for override_file in "$OVERRIDES_DIR"/*.env; do
+			[ -f "$override_file" ] || continue
+			if grep -q -E '^DIRECTORY_FILTER_ENGINE=' "$override_file"; then
+				assigned=1
+			fi
+		done
+	fi
+
+	if [ "$assigned" -eq 1 ]; then
+		engine="$(printf '%s' "${DIRECTORY_FILTER_ENGINE-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	else
+		engine="meilisearch"
+	fi
+
+	if [ "$engine" = "meilisearch" ]; then
+		url="$(printf '%s' "${DIRECTORY_FILTER_URL-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+		if [ -z "$url" ]; then
+			url="http://127.0.0.1:7700"
+		fi
+		write_directory_filter_env_files "$engine" "$url" "$MEILI_MASTER_KEY"
+	else
+		write_directory_filter_env_files "$engine" "" ""
+	fi
+}
+
 normalize_api_prefix() {
 	local value="${1:-/api}"
 	if [ -z "$value" ]; then
@@ -425,8 +483,9 @@ upsert_var "$MQ_ENV" "ARTEMIS_PASSWORD" "$ARTEMIS_PASSWORD"
 
 upsert_var "$KEYVALDB_ENV" "KEYVALDB_PASSWORD" "$KEYVALDB_PASSWORD"
 
-# Master key for the optional directory filter engine container.
+# Master key for the local directory filter container. The API switch is the override below.
 upsert_var "$DIRECTORY_FILTER_ENV" "MEILI_MASTER_KEY" "$MEILI_MASTER_KEY"
+apply_directory_filter_local_default
 
 # Shared app-level sync (App DB: names + passwords so app matches init script)
 for file in "$API_APP_ENV" "$WORKERS_APP_ENV" "$API_INFRA_ENV" "$WORKERS_INFRA_ENV"; do
