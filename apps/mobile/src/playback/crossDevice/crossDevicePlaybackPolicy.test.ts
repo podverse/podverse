@@ -471,6 +471,42 @@ describe('resolvePlaybackTakeOverStart', () => {
       ref: { kind: 'item', item_id_text: 'item-1' },
       startSeconds: 104,
       isLive: false,
+      shouldPlay: true,
+    });
+  });
+
+  it('keeps a paused item at its saved position and does not play', () => {
+    expect(
+      resolvePlaybackTakeOverStart({
+        state: playbackState({
+          status: 'paused',
+          position_seconds: 100,
+          updated_at_ms: 5_000,
+          sent_at_ms: 6_000,
+        }),
+        receivedAtMs: NOW_MS,
+        nowMs: NOW_MS + 3_000,
+      })
+    ).toEqual({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: 100,
+      isLive: false,
+      shouldPlay: false,
+    });
+  });
+
+  it('does not play while the sender is still loading', () => {
+    expect(
+      resolvePlaybackTakeOverStart({
+        state: playbackState({ status: 'loading', position_seconds: 40 }),
+        receivedAtMs: NOW_MS,
+        nowMs: NOW_MS + 10_000,
+      })
+    ).toEqual({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: 40,
+      isLive: false,
+      shouldPlay: false,
     });
   });
 
@@ -481,6 +517,27 @@ describe('resolvePlaybackTakeOverStart', () => {
       ref: { kind: 'item', item_id_text: 'item-1' },
       startSeconds: null,
       isLive: true,
+      shouldPlay: true,
+    });
+  });
+
+  it('loads a paused livestream at the live point and does not play', () => {
+    expect(
+      resolvePlaybackTakeOverStart({
+        state: playbackState({
+          status: 'paused',
+          is_live: true,
+          position_seconds: null,
+          duration_seconds: null,
+        }),
+        receivedAtMs: NOW_MS,
+        nowMs: NOW_MS,
+      })
+    ).toEqual({
+      ref: { kind: 'item', item_id_text: 'item-1' },
+      startSeconds: null,
+      isLive: true,
+      shouldPlay: false,
     });
   });
 

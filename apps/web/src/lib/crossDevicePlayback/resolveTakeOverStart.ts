@@ -13,12 +13,20 @@ export type TakeOverStart = {
   startSeconds: number | null;
   /** Null when live. */
   rate: PlaybackSpeedValue | null;
+  /** False when the sending device is paused or still loading. */
+  shouldPlay: boolean;
 };
 
+/** A take-over plays only when the sending device is already playing. */
+function takeOverShouldPlay(status: DTOPlaybackState['status']): boolean {
+  return status === 'playing';
+}
+
 /**
- * Where a take-over starts: the playing device's estimated position (clamped only to its own
- * `duration_seconds`), at its speed. The clamp to this tab's file end happens when the file
- * reports its duration, so no local duration is read here. A livestream starts at its live point.
+ * Where a take-over starts: the sending device's estimated position (clamped only to its own
+ * `duration_seconds`), at its speed, playing only when that device is playing. The clamp to this
+ * tab's file end happens when the file reports its duration, so no local duration is read here. A
+ * livestream starts at its live point.
  */
 export function resolveTakeOverStart(params: {
   state: DTOPlaybackState;
@@ -29,12 +37,14 @@ export function resolveTakeOverStart(params: {
   if (state.resource === null) {
     return null;
   }
+  const shouldPlay = takeOverShouldPlay(state.status);
   if (state.is_live) {
-    return { resource: state.resource.ref, startSeconds: null, rate: null };
+    return { resource: state.resource.ref, startSeconds: null, rate: null, shouldPlay };
   }
   return {
     resource: state.resource.ref,
     startSeconds: estimatePlaybackPositionSeconds({ state, receivedAtMs, nowMs }),
     rate: nearestPlaybackSpeedValue(state.rate),
+    shouldPlay,
   };
 }

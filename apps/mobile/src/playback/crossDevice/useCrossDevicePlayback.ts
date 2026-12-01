@@ -286,6 +286,7 @@ export function useCrossDevicePlayback(
         skipToNext: () => readPort().skipToNext(),
         skipToPrevious: () => readPort().skipToPrevious(),
         playResource: (resource) => readPort().playResource(resource),
+        loadResourcePaused: (params) => readPort().loadResourcePaused(params),
         hasLoadedTarget: () => readPort().hasLoadedTarget(),
         isLoadedTargetLive: () => readPort().isLoadedTargetLive(),
       },
@@ -362,9 +363,16 @@ export function useCrossDevicePlayback(
         if (start === null) {
           return;
         }
-        await paramsRef.current.localPort.playResource({
+        if (start.shouldPlay) {
+          await paramsRef.current.localPort.playResource({
+            ref: start.ref,
+            addByRssResourceData: null,
+            startSeconds: start.startSeconds,
+          });
+          return;
+        }
+        await paramsRef.current.localPort.loadResourcePaused({
           ref: start.ref,
-          addByRssResourceData: null,
           startSeconds: start.startSeconds,
         });
       },

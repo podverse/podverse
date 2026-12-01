@@ -114,7 +114,7 @@ export function useCrossDevicePlaybackTransfer(params: {
     crossDevicePlaybackStore.setPendingCommandStart(null);
   }, []);
 
-  /** Resolves Add by RSS data when needed, then loads and starts the item at the take-over start. */
+  /** Resolves Add by RSS data when needed, then loads the item at the take-over start. */
   const runTakeOverLoad = useCallback(
     async (input: {
       start: TakeOverStart;
@@ -139,6 +139,7 @@ export function useCrossDevicePlaybackTransfer(params: {
         resource: start.resource,
         addByRSSResourceData,
         startSeconds: start.startSeconds,
+        shouldPlay: start.shouldPlay,
         ...(receivedAtMs === undefined ? {} : { receivedAtMs }),
       });
       if (loaded && start.rate !== null) {

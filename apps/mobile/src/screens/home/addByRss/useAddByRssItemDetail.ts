@@ -55,20 +55,27 @@ function useAddByRssFeedSelection<T>(input: {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const selectedRef = useRef<T | null>(selected);
   const routeKey = `${feedIdText}\n${key}`;
   const [loadedKey, setLoadedKey] = useState(routeKey);
   if (loadedKey !== routeKey) {
+    selectedRef.current = null;
     setLoadedKey(routeKey);
     setFeed(null);
     setMappedFeed(null);
     setSelected(null);
     setIsLoading(true);
     setErrorKey(null);
+  } else {
+    selectedRef.current = selected;
   }
 
   const load = useCallback(async () => {
     const requestId = ++requestIdRef.current;
-    setIsLoading(true);
+    const keepVisible = selectedRef.current !== null;
+    if (!keepVisible) {
+      setIsLoading(true);
+    }
     setErrorKey(null);
     try {
       const nextFeed = await addByRssRepository.getFeedByIdText(feedIdText);
@@ -115,10 +122,12 @@ function useAddByRssFeedSelection<T>(input: {
       if (requestId !== requestIdRef.current) {
         return;
       }
-      setFeed(null);
-      setMappedFeed(null);
-      setSelected(null);
-      setErrorKey('errors.generic');
+      if (!keepVisible) {
+        setFeed(null);
+        setMappedFeed(null);
+        setSelected(null);
+        setErrorKey('errors.generic');
+      }
     } finally {
       if (requestId === requestIdRef.current) {
         setIsLoading(false);

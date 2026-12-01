@@ -141,8 +141,10 @@ While another device is active, live control replaces the prompt. See the next s
   `setInterval`; Android does not fire them there. Use progress samples or request settles.
 - **Next and previous** commands run on the playing phone as taps of its own Next and Previous
   buttons, on its own queue. A phone in the remote role sends them instead of moving locally.
-- **Commanded starts:** when `take_over`, `play_item`, or `seek` lands at or past the length of
-  the file this phone loaded, start 5 s before that length (`clampCommandStartToFileEnd`).
+- **Commanded starts:** `play_item` starts playback. `take_over` starts playback only when the
+  transferred status is `playing`; `paused` and `loading` load at the transferred position and
+  stay paused. When `take_over`, `play_item`, or `seek` lands at or past the length of the file
+  this phone loaded, start 5 s before that length (`clampCommandStartToFileEnd`).
 - **Late end on a remote phone:** a phone in the `remote` role does not auto-advance when its own
   file ends. Only the playing device fires end reached, auto-advance, history, journal, and
   position events.

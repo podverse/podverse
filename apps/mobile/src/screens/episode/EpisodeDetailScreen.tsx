@@ -212,6 +212,21 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const [channelTitle, setChannelTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
+  const episodeRef = useRef<DTOItem | null>(episode);
+  const [loadedEpisodeId, setLoadedEpisodeId] = useState(episodeId);
+  if (loadedEpisodeId !== episodeId) {
+    episodeRef.current = null;
+    setLoadedEpisodeId(episodeId);
+    setEpisode(null);
+    setChannel(null);
+    setChannelTitle(null);
+    setErrorKey(null);
+    setIsLoading(true);
+  } else {
+    episodeRef.current = episode;
+  }
   const { playbackNoticeKey, runMarkAsPlayedAction, runPlayAction, runQueueAction } =
     useHomeRowPlayback();
   const { playSoundbite } = usePlaybackSession();
@@ -294,8 +309,12 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
    * title).
    */
   const loadEpisode = useCallback(async () => {
-    setIsLoading(true);
+    const keepVisible = episodeRef.current !== null;
+    if (!keepVisible) {
+      setIsLoading(true);
+    }
     setErrorKey(null);
+    const auth = authRef.current;
     const stored = await channelItemsRepository.getByIdText(episodeId);
     let paintedFromPlayable = false;
 
@@ -331,14 +350,8 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     }
 
     try {
-      const fresh = await requestWithMobileAuthRefresh(
-        {
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        },
-        async (api) => api.reqItemGetByIdOrIdText(episodeId)
+      const fresh = await requestWithMobileAuthRefresh(auth, async (api) =>
+        api.reqItemGetByIdOrIdText(episodeId)
       );
       void channelItemsRepository.updateStoredItem(fresh);
       void cacheItemDescriptionFromDetail(fresh);
@@ -346,14 +359,8 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       let nextChannel = fresh.channel ?? null;
       if (nextChannel === null) {
         try {
-          nextChannel = await requestWithMobileAuthRefresh(
-            {
-              accessToken,
-              clearSession,
-              refreshToken,
-              setTokens,
-            },
-            async (api) => api.reqChannelGetByIdOrIdText(fresh.channel_id)
+          nextChannel = await requestWithMobileAuthRefresh(auth, async (api) =>
+            api.reqChannelGetByIdOrIdText(fresh.channel_id)
           );
         } catch {
           nextChannel = null;
@@ -366,31 +373,15 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         currentIdText: episodeId,
         error,
         loadChannel: (idText) =>
-          requestWithMobileAuthRefresh(
-            {
-              accessToken,
-              clearSession,
-              refreshToken,
-              setTokens,
-            },
-            async (api) => api.reqChannelGetByIdOrIdText(idText)
-          ),
+          requestWithMobileAuthRefresh(auth, async (api) => api.reqChannelGetByIdOrIdText(idText)),
         loadItem: (idText) =>
-          requestWithMobileAuthRefresh(
-            {
-              accessToken,
-              clearSession,
-              refreshToken,
-              setTokens,
-            },
-            async (api) => api.reqItemGetByIdOrIdText(idText)
-          ),
+          requestWithMobileAuthRefresh(auth, async (api) => api.reqItemGetByIdOrIdText(idText)),
         navigation,
       });
       if (replaced) {
         return;
       }
-      if (stored === null && !paintedFromPlayable) {
+      if (!keepVisible && stored === null && !paintedFromPlayable) {
         setErrorKey('errors.generic');
         setEpisode(null);
         setChannel(null);
@@ -399,16 +390,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     } finally {
       setIsLoading(false);
     }
-  }, [
-    accessToken,
-    applyEpisode,
-    clearSession,
-    episodeId,
-    navigation,
-    offlineModeEnabled,
-    refreshToken,
-    setTokens,
-  ]);
+  }, [applyEpisode, episodeId, navigation, offlineModeEnabled]);
 
   useEffect(() => {
     void loadEpisode();

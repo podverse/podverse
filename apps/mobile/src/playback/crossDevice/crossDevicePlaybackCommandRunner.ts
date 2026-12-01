@@ -47,6 +47,11 @@ export type CrossDevicePlaybackCommandPort = {
     /** Null plays from the saved position, or the live point. */
     startSeconds: number | null;
   }) => Promise<LocalPlaybackStartResult>;
+  /** Load without playing or writing playback events. Throws when the resource cannot load. */
+  loadResourcePaused: (params: {
+    ref: DTOPlaybackResourceRef;
+    startSeconds: number | null;
+  }) => Promise<void>;
   hasLoadedTarget: () => boolean;
   isLoadedTargetLive: () => boolean;
 };
@@ -56,11 +61,6 @@ export type CrossDevicePlaybackCommandPort = {
  * paths; the hook uses the rest to adopt the shared state when another device stops being active.
  */
 export type CrossDevicePlaybackLocalPort = CrossDevicePlaybackCommandPort & {
-  /** Load without playing or writing playback events. Rejects when the resource cannot load. */
-  loadResourcePaused: (params: {
-    ref: DTOPlaybackResourceRef;
-    startSeconds: number | null;
-  }) => Promise<void>;
   /** Move the loaded item's position without writing playback events. */
   adoptPosition: (seconds: number) => void;
   loadedRef: () => DTOPlaybackResourceRef | null;
@@ -186,6 +186,13 @@ export function createCrossDevicePlaybackCommandRunner(
               });
         if (start === null) {
           reportLoadFailed(envelope.command_id);
+          return;
+        }
+        if (!start.shouldPlay) {
+          await port.loadResourcePaused({
+            ref: start.ref,
+            startSeconds: start.startSeconds,
+          });
           return;
         }
         await startResource(envelope.command_id, {

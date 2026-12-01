@@ -1,6 +1,6 @@
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -81,15 +81,31 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const { runQueueAction } = useHomeRowPlayback();
   const { activeTarget, loadItemPausedAt } = usePlaybackSession();
   const { handleGateError } = useMembershipGate();
+  const { clipId } = route.params;
   const [clip, setClip] = useState<DTOClip | null>(null);
   const [item, setItem] = useState<DTOItem | null>(null);
   const [channel, setChannel] = useState<DTOChannel | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
   const [visitorRemoved, setVisitorRemoved] = useState<boolean>(false);
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
+  const clipRef = useRef<DTOClip | null>(clip);
+  const [loadedClipId, setLoadedClipId] = useState(clipId);
+  if (loadedClipId !== clipId) {
+    clipRef.current = null;
+    setLoadedClipId(clipId);
+    setClip(null);
+    setItem(null);
+    setChannel(null);
+    setErrorKey(null);
+    setVisitorRemoved(false);
+    setIsLoading(true);
+  } else {
+    clipRef.current = clip;
+  }
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
   const onItemDescriptionClock = useItemDescriptionClock(item, channel);
-  const { clipId } = route.params;
 
   const styles = useMemo(
     () =>
@@ -157,18 +173,16 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   );
 
   const loadClip = useCallback(async () => {
-    setIsLoading(true);
+    const keepVisible = clipRef.current !== null;
+    if (!keepVisible) {
+      setIsLoading(true);
+    }
     setErrorKey(null);
     setVisitorRemoved(false);
+    const auth = authRef.current;
     try {
-      const clipResponse = await requestWithMobileAuthRefresh(
-        {
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        },
-        async (api) => api.reqClipGet(clipId)
+      const clipResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
+        api.reqClipGet(clipId)
       );
       setClip(clipResponse);
 
@@ -179,14 +193,8 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
       }
 
       const itemId = clipResponse.item?.id_text ?? String(clipResponse.item_id);
-      const itemResponse = await requestWithMobileAuthRefresh(
-        {
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        },
-        async (api) => api.reqItemGetByIdOrIdText(itemId)
+      const itemResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
+        api.reqItemGetByIdOrIdText(itemId)
       );
       setItem(itemResponse);
       void cacheItemDescriptionFromDetail(itemResponse);
@@ -194,14 +202,8 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
       if (itemResponse.channel) {
         setChannel(itemResponse.channel);
       } else {
-        const channelResponse = await requestWithMobileAuthRefresh(
-          {
-            accessToken,
-            clearSession,
-            refreshToken,
-            setTokens,
-          },
-          async (api) => api.reqChannelGetByIdOrIdText(itemResponse.channel_id)
+        const channelResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
+          api.reqChannelGetByIdOrIdText(itemResponse.channel_id)
         );
         setChannel(channelResponse);
       }
@@ -214,15 +216,17 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
         setChannel(null);
         return;
       }
-      setVisitorRemoved(false);
-      setErrorKey('errors.generic');
-      setClip(null);
-      setItem(null);
-      setChannel(null);
+      if (!keepVisible) {
+        setVisitorRemoved(false);
+        setErrorKey('errors.generic');
+        setClip(null);
+        setItem(null);
+        setChannel(null);
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [accessToken, clearSession, clipId, refreshToken, setTokens]);
+  }, [clipId]);
 
   useFocusEffect(
     useCallback(() => {
