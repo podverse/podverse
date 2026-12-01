@@ -151,3 +151,10 @@
 - Change: Operators set `DIRECTORY_FILTER_ENGINE` to empty (one-column browse match), `off` (browse text search refused; field and Search Global hidden), or `meilisearch` (engine search with no title/name column fallback). `GET /config` returns `directoryFilter` as `column`, `off`, or `engine`. Engine failures answer 400 or 503. Catalog `/channel/search/title` uses the channel index when the engine is on. Clients show "The filter is unavailable. Try again." on those failures.
 - Who notices: operators choosing the mode; people on Browse and catalog Search when the engine is off or unavailable
 - Operator steps: leave the engine empty for the column path; set `off` to remove browse text search; set `meilisearch` with URL and key after reconcile. Alpha overlays stay empty until then.
+
+## Local directory filter uses Meilisearch
+
+- Surfaces: api, workers, ops (local docker and local env)
+- Change: `make local_infra_up` starts `podverse_local_directory_filter`. `make local_env_setup` writes `DIRECTORY_FILTER_ENGINE=meilisearch`, the local URL, and the generated master key into API and workers env unless the home directory-filter override sets the engine empty or `off`. Infra compose env uses `http://podverse_local_directory_filter:7700`. Host app env uses `http://127.0.0.1:7700`. Alpha and Kubernetes stay unwired. Indexes stay empty until `directoryFilterReconcile`.
+- Who notices: local developers on the next `local_env_setup` and `local_infra_up`
+- Operator steps: `make local_env_prepare`, `make local_env_link`, `make local_env_setup`, and `make local_infra_up`. After workers are built, `npm run directory_filter_reconcile -w apps/workers` once. To keep the column match, set `DIRECTORY_FILTER_ENGINE` empty in the home override and run `local_env_setup` again.

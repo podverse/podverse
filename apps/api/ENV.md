@@ -253,7 +253,9 @@ on one database column. `off` with an empty URL turns browse text search off (a 
 set). A set `DIRECTORY_FILTER_API_KEY` does not turn the engine on by itself. Set `meilisearch` only
 together with the URL and the key. `off` with a URL, or a partial engine or URL, refuses startup. A
 configured engine that is down does not stop the process. `GET /config` returns
-`directoryFilter` as `column`, `off`, or `engine`.
+`directoryFilter` as `column`, `off`, or `engine`. Local `make local_env_setup` writes
+`meilisearch`, the local URL, and the generated master key unless the home `directory-filter.env`
+override sets the engine empty or to `off`.
 
 - **`DIRECTORY_FILTER_ENGINE`** (Optional) - empty (column match), `off`, or `meilisearch`
 - **`DIRECTORY_FILTER_URL`** (Optional) - empty for column or off; with `meilisearch`, an http or
