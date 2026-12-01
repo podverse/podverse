@@ -305,11 +305,13 @@ export type PlaybackTakeOverStart = {
   /** Null for a live item: start at the live point. */
   startSeconds: number | null;
   isLive: boolean;
+  /** False when the sending device is paused or still loading. */
+  shouldPlay: boolean;
 };
 
 /**
- * Where a take-over resumes: where the active device is now, not where it last published, or the
- * live point. Null when nothing is shared.
+ * Where a take-over resumes: where the sending device is now, playing only when that device is
+ * playing, or the live point. Null when nothing is shared.
  */
 export function resolvePlaybackTakeOverStart(params: {
   state: DTOPlaybackState;
@@ -328,6 +330,7 @@ export function resolvePlaybackTakeOverStart(params: {
       nowMs: params.nowMs,
     }),
     isLive: state.is_live,
+    shouldPlay: state.status === 'playing',
   };
 }
 

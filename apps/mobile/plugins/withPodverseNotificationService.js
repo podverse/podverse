@@ -3,14 +3,16 @@ const { createRunOncePlugin, withXcodeProject } = require('expo/config-plugins')
 const {
   addNotificationServiceExtension,
   copyExtensionSources,
+  declareNotificationServiceExtension,
 } = require('./notificationServiceExtension');
 
 /**
  * Adds the notification service extension on prebuild.
  * The extension downloads the push image. iOS shows the app icon when it is absent.
+ * The EAS declaration is what gives that target a provisioning profile and development team.
  */
 const withPodverseNotificationService = (config) =>
-  withXcodeProject(config, (modConfig) => {
+  withXcodeProject(declareNotificationServiceExtension(config), (modConfig) => {
     copyExtensionSources(modConfig.modRequest.platformProjectRoot);
     addNotificationServiceExtension(modConfig.modResults);
     return modConfig;
