@@ -7,8 +7,8 @@ import type { DTOPerson, SortPrefScope, StatsPopularityRange } from '@podverse/h
 import { browseListScope, buildPersonPath } from '@podverse/helpers';
 import { Button, MainHeader } from '@podverse/ui';
 
-import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
+import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { SignedOutHomeEmpty } from '../../components/HowToStartInfo/SignedOutHomeEmpty';
 import { Link } from '../../components/Link/Link';
 import { ListSortChip } from '../../components/ListSortChip/ListSortChip';
