@@ -13,10 +13,9 @@
 
 - Surfaces: mobile
 - Change: EAS iOS builds declare the `ImageNotification` service extension
-  (`com.podverse.app.next.ImageNotification`) so the build creates a provisioning profile for it
-  and assigns Apple team `DF9KG8H54B`. The generated Xcode project sets that team on every iOS
-  target. Without this, Xcode stops with `Signing for "ImageNotification" requires a development
-  team` (eas-cli reports that as the resource-bundle signing error).
+  (`com.podverse.app.next.ImageNotification`) so the build creates a provisioning profile for
+  that target and assigns the Apple team from the account credentials. The extension has no
+  entitlements. It only downloads the push image.
 - Who notices: operators running an iOS EAS store build
 - Operator steps: On the next iOS EAS build, log in to Apple when asked so EAS can create the
   extension provisioning profile. Reuse the existing distribution certificate.

@@ -85,8 +85,6 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'com.podverse.app.next',
-    // Team for every iOS target, including the notification service extension.
-    appleTeamId: 'DF9KG8H54B',
     ...(googleServices.ios === null ? {} : { googleServicesFile: googleServices.ios }),
     // CarPlay audio entitlement + App Group (12.7 / 12.16). The App ID `com.podverse.app.next`
     // has both provisioned in the Apple portal; these keys make `expo prebuild` emit a matching
