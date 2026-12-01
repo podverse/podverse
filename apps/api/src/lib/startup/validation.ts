@@ -1,5 +1,6 @@
 import { loggerService } from '@api/factories/loggerService.js';
 
+import { directoryFilterEngineEnvFailures } from '@podverse/directory-filter-engine';
 import {
   PODCAST_INDEX_DEFAULT_MAX_RETRIES,
   PODCAST_INDEX_DEFAULT_RETRY_BASE_DELAY_MS,
@@ -324,6 +325,14 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   results.push(validateRequired('KEYVALDB_PORT', 'KeyValDB'));
   results.push(validateRequired('KEYVALDB_PASSWORD', 'KeyValDB'));
   results.push(validateRequired('KEYVALDB_CACHE_EXPIRATION', 'KeyValDB'));
+
+  // Directory filter (optional engine)
+  results.push(
+    ...directoryFilterEngineEnvFailures(process.env).map((result) => ({
+      ...result,
+      category: 'Directory filter',
+    }))
+  );
 
   // Cross-device playback
   results.push(validatePlaybackPresenceLeaveGraceMs());

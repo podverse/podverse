@@ -50,6 +50,13 @@ const run = async () => {
   const { initObservability, withWorkerSpan } = await import('@podverse/observability');
   initObservability(getObservabilityConfig());
 
+  const { getDirectoryFilterEngine, initDirectoryFilterEngine, readDirectoryFilterEngineConfig } =
+    await import('@podverse/directory-filter-engine');
+  initDirectoryFilterEngine(readDirectoryFilterEngineConfig(process.env));
+
+  const { registerDirectoryFilterIndexBridge } = await import('@podverse/directory-filter-index');
+  registerDirectoryFilterIndexBridge(getDirectoryFilterEngine());
+
   initWorkerExtensions(commandName);
   registerWorkerExtensionsShutdown(commandName);
 

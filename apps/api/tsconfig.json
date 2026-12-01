@@ -37,6 +37,8 @@
     { "path": "../../packages/external-services-apple-app-store" },
     { "path": "../../packages/external-services-google-play" },
     { "path": "../../packages/external-services-podcast-index" },
+    { "path": "../../packages/directory-filter-engine" },
+    { "path": "../../packages/directory-filter-index" },
     { "path": "../../packages/orm" },
     { "path": "../../packages/mq" },
     { "path": "../../packages/notifications" },

@@ -116,6 +116,10 @@ export const pageRangeQuerySchema = {
     .required(),
 };
 
+export const directoryFilterTermSchema = {
+  q: Joi.string().allow('').max(2000).optional(),
+};
+
 export const mediumPageQuerySchema = {
   medium: Joi.string()
     .valid(...QUERY_PARAMS_MEDIUMS)
@@ -177,11 +181,13 @@ export const playlistTagSearchQuerySchema = {
 
 export const playlistPublicRecentQuerySchema = {
   ...mediumPageQuerySchema,
+  ...directoryFilterTermSchema,
   tag: Joi.string().allow('').max(PLAYLIST_TAG_NAME_MAX_LENGTH).optional(),
 };
 
 export const playlistPublicTopQuerySchema = {
   ...mediumPageRangeQuerySchema,
+  ...directoryFilterTermSchema,
   tag: Joi.string().allow('').max(PLAYLIST_TAG_NAME_MAX_LENGTH).optional(),
 };
 

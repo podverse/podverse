@@ -2,12 +2,24 @@ import { handleGenericErrorResponse } from '@api/controllers/helpers/error.js';
 import { getPaginationParams } from '@api/controllers/helpers/pagination.js';
 import { ItemController } from '@api/controllers/item.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  liveClause,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedChannelIds } from '@api/lib/followed.js';
 import { getParamRequired } from '@api/lib/params.js';
-import { mediumPageQuerySchema, validateQueryObject } from '@api/lib/validation/index.js';
+import {
+  directoryFilterTermSchema,
+  mediumPageQuerySchema,
+  validateQueryObject,
+} from '@api/lib/validation/index.js';
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type { ChannelLiveItemSortKey, QueryParamsMedium } from '@podverse/helpers';
 import {
   compareChannelLiveItems,
@@ -134,28 +146,63 @@ export class LiveItemController {
   }
 
   static async getManyGlobalUpcoming(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageQuerySchema).unknown(true), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { medium } = req.query as { medium: QueryParamsMedium };
-        const loaded = await LiveItemController.itemService.getManyUpcomingLiveItems(
-          {
-            skip: offset,
-            take: pageLookaheadTake(limit),
-            relations: itemGetManyRelationsWithChannel,
-          },
-          { channelIds: null, mediumType: medium }
-        );
-        const lookahead = resolvePageLookahead(loaded, limit, offset);
-        const response: ApiListResponse<Item> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
-        res.json(response);
-      } catch (error) {
-        handleGenericErrorResponse(res, error);
+    validateQueryObject(
+      Joi.object({ ...mediumPageQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { medium } = req.query as { medium: QueryParamsMedium };
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+            term,
+            indexUid: DIRECTORY_FILTER_INDEX.items,
+            filter: [liveClause(true)],
+            limit,
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
+
+          if (resolution.mode === 'hits') {
+            const loaded = await LiveItemController.itemService.getManyUpcomingLiveItems(
+              { relations: itemGetManyRelationsWithChannel },
+              { channelIds: null, mediumType: medium, idTexts: resolution.ids }
+            );
+            const response: ApiListResponse<Item> = {
+              data: loaded,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.json(response);
+            return;
+          }
+
+          const loaded = await LiveItemController.itemService.getManyUpcomingLiveItems(
+            {
+              skip: offset,
+              take: pageLookaheadTake(limit),
+              relations: itemGetManyRelationsWithChannel,
+            },
+            {
+              channelIds: null,
+              mediumType: medium,
+              ...(resolution.mode === 'column' ? { titleTerm: resolution.term } : {}),
+            }
+          );
+          const lookahead = resolvePageLookahead(loaded, limit, offset);
+          const response: ApiListResponse<Item> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
+          res.json(response);
+        } catch (error) {
+          handleGenericErrorResponse(res, error);
+        }
       }
-    });
+    );
   }
 
   static async getManySubscribedUpcoming(req: Request, res: Response): Promise<void> {

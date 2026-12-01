@@ -1,11 +1,14 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
 
 import type { DTOItem } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
 
+import { browseDirectoryListQuery } from '../../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../../contexts/Account';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useListPageCache } from '../../../hooks/useListPageCache';
@@ -21,6 +24,7 @@ interface LivestreamsPageContextType {
   items: DTOItem[];
   totalPages: number;
   isLoading: boolean;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const LivestreamsPageContext = createContext<LivestreamsPageContextType | undefined>(undefined);
@@ -40,6 +44,7 @@ export const LivestreamsPageContextProvider = ({
   ssrItems,
   ssrTotalPages,
 }: LivestreamsPageContextProviderProps) => {
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const {
     filterParams,
     setFilterParams,
@@ -53,32 +58,61 @@ export const LivestreamsPageContextProvider = ({
     initialParams: { page: initialPage },
     ssrData: ssrItems ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const { loggedInAccount } = useAccount();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const listRequestIdRef = useRef(0);
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
 
   useSkipInitialEffect(() => {
-    // Skip the fetch when the list was just restored from cache. That data is already current.
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
+
+    const requestId = listRequestIdRef.current + 1;
+    listRequestIdRef.current = requestId;
 
     async function fetchItems() {
       if (scope === 'subscribed' && !loggedInAccount) {
         setItems([]);
         setTotalPages(1);
+        setIsLoading(false);
         return;
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
       try {
         const response = await getApiRequestService().reqLiveItemGetManyUpcoming({
           type: scope === 'browse' ? 'global' : 'subscribed',
           medium: 'all',
           page: filterParams.page,
+          ...browseDirectoryListQuery({
+            browse: scope === 'browse',
+            subscribed: scope !== 'browse',
+            term: directoryTerm,
+            categoryChosen: false,
+          }),
         });
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
         setTotalPages(
           getTotalPages(
             response.meta.count,
@@ -88,12 +122,23 @@ export const LivestreamsPageContextProvider = ({
           )
         );
         setItems(response.data);
+      } catch (error) {
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setItems([]);
+          setTotalPages(1);
+        }
       } finally {
-        setIsLoading(false);
+        if (listRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
       }
     }
     fetchItems();
-  }, [filterParams, loggedInAccount, scope]);
+  }, [directoryTerm, filterParams, loggedInAccount, scope]);
 
   return (
     <LivestreamsPageContext.Provider
@@ -104,6 +149,7 @@ export const LivestreamsPageContextProvider = ({
         items,
         totalPages,
         isLoading,
+        applyDirectoryTerm,
       }}
     >
       {children}

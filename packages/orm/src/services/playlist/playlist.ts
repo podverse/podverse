@@ -1,9 +1,19 @@
 import { Playlist } from '@orm/entities/playlist/playlist.js';
 import { PlaylistResource } from '@orm/entities/playlist/playlistResource.js';
 import { PlaylistTag, PlaylistTagAssignment } from '@orm/entities/playlist/playlistTag.js';
+import {
+  acceptedDirectoryFilterIds,
+  containsLikePattern,
+  orderByIdTexts,
+  titleContains,
+} from '@orm/lib/directoryFilterTerm.js';
 import { AccountService } from '@orm/services/account/account.js';
 import { BaseManyService } from '@orm/services/base/baseManyService.js';
 import { ClipService } from '@orm/services/clip.js';
+import {
+  flushDirectoryFilterPending,
+  noteDirectoryFilter,
+} from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import { ItemService } from '@orm/services/item/item.js';
 import type { EntityManager, FindManyOptions, FindOneOptions, SelectQueryBuilder } from 'typeorm';
 import { Equal, In, Not } from 'typeorm';
@@ -102,6 +112,36 @@ function playlistIdsFromRaw(value: unknown): number[] {
   return ids;
 }
 
+/** A public playlist with a non-blank title is a directory document. */
+function playlistIsDirectoryDocument(
+  playlist: Pick<Playlist, 'sharable_status_id' | 'title'>
+): boolean {
+  const title = typeof playlist.title === 'string' ? playlist.title.trim() : '';
+  return playlist.sharable_status_id === SharableStatusEnum.Public && title !== '';
+}
+
+async function notePlaylistDirectorySync(saved: Playlist, previousIndexed: boolean): Promise<void> {
+  const savedIndexed = playlistIsDirectoryDocument(saved);
+  if (savedIndexed) {
+    noteDirectoryFilter({
+      kind: 'playlist',
+      id: saved.id_text,
+      op: 'sync',
+      wait: false,
+    });
+  } else if (previousIndexed) {
+    noteDirectoryFilter({
+      kind: 'playlist',
+      id: saved.id_text,
+      op: 'sync',
+      wait: true,
+    });
+  } else {
+    return;
+  }
+  await flushDirectoryFilterPending();
+}
+
 export class PlaylistService extends BaseManyService<Playlist, 'account'> {
   private accountService: AccountService;
   private itemService: ItemService;
@@ -127,8 +167,9 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
     }
 
     const whereKeys = [] as (keyof Playlist)[];
-
-    return this._update(account, whereKeys, dto);
+    const saved = await this._update(account, whereKeys, dto);
+    await notePlaylistDirectorySync(saved, false);
+    return saved;
   }
 
   async update(
@@ -147,7 +188,10 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
     }
 
     const whereKeys = ['id'] as (keyof Playlist)[];
-    return this._update(account, whereKeys, dto, undefined, playlist);
+    const previousIndexed = playlistIsDirectoryDocument(playlist);
+    const saved = await this._update(account, whereKeys, dto, undefined, playlist);
+    await notePlaylistDirectorySync(saved, previousIndexed);
+    return saved;
   }
 
   async updateLastUpdatedAndItemCount(playlist_id_text: string): Promise<Playlist> {
@@ -169,7 +213,19 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
       throw new Error('Account not found.');
     }
 
-    return this._delete(account, { id_text: playlist_id_text });
+    const playlist = await this._get(account, { id_text: playlist_id_text });
+    const wasIndexed = playlist !== null && playlistIsDirectoryDocument(playlist);
+    await this._delete(account, { id_text: playlist_id_text });
+    if (!wasIndexed) {
+      return;
+    }
+    noteDirectoryFilter({
+      kind: 'playlist',
+      id: playlist_id_text,
+      op: 'delete',
+      wait: true,
+    });
+    await flushDirectoryFilterPending();
   }
 
   async getByIdText(
@@ -195,26 +251,56 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
   async getManyPublicForList(
     queueMediumType: QueryParamsQueueMedium | null,
     options: Pick<FindManyOptions<Playlist>, 'order' | 'skip' | 'take'>,
-    tagName: string | null = null
+    tagName: string | null = null,
+    listFilter?: {
+      titleTerm?: string;
+      idTexts?: string[];
+    }
   ): Promise<Playlist[]> {
+    const requestedIds = listFilter?.idTexts;
+    const acceptedIds =
+      requestedIds === undefined ? undefined : acceptedDirectoryFilterIds(requestedIds);
+    if (acceptedIds !== undefined && acceptedIds.length === 0) {
+      return [];
+    }
+
+    const rawTitleTerm = acceptedIds === undefined ? listFilter?.titleTerm : undefined;
+    const titleTerm = rawTitleTerm !== undefined && rawTitleTerm !== '' ? rawTitleTerm : undefined;
     const medium_id = getQueueMediumIdFromType(queueMediumType);
     const foldedTag = foldedPlaylistTagName(tagName);
+    let pageOptions: Pick<FindManyOptions<Playlist>, 'order' | 'skip' | 'take'> = options;
+    if (acceptedIds !== undefined) {
+      // Hit ids are already one page. Skip and take stay off so paging cannot drop a hit
+      // before that id order is applied.
+      pageOptions = options.order === undefined ? {} : { order: options.order };
+    }
+    const tagFilter =
+      acceptedIds !== undefined
+        ? { idTexts: acceptedIds }
+        : titleTerm !== undefined
+          ? { titleTerm }
+          : undefined;
     // A folded tag pages matching playlist ids, then loads those rows. Without a tag, the list
     // query does not join assignments, so skip and take count playlist rows.
     const playlists =
       foldedTag === null
         ? await this.repositoryRead.find({
-            ...options,
+            ...pageOptions,
             select: PUBLIC_PLAYLIST_LIST_SELECT,
             relations: PUBLIC_PLAYLIST_LIST_RELATIONS,
             where: {
               sharable_status_id: SharableStatusEnum.Public,
               ...(medium_id ? { medium_id: Equal(medium_id) } : {}),
+              ...(acceptedIds !== undefined ? { id_text: In(acceptedIds) } : {}),
+              ...(titleTerm !== undefined ? { title: titleContains(titleTerm) } : {}),
             },
           })
-        : await this.loadPublicListForTag(medium_id, options, foldedTag);
+        : await this.loadPublicListForTag(medium_id, pageOptions, foldedTag, tagFilter);
     for (const playlist of playlists) {
       omitUnlistedPlaylistListFields(playlist);
+    }
+    if (acceptedIds !== undefined) {
+      return orderByIdTexts(playlists, acceptedIds, (playlist) => playlist.id_text);
     }
     return playlists;
   }
@@ -222,7 +308,11 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
   private async loadPublicListForTag(
     mediumId: number | null,
     options: Pick<FindManyOptions<Playlist>, 'order' | 'skip' | 'take'>,
-    foldedTag: string
+    foldedTag: string,
+    filter?: {
+      titleTerm?: string;
+      idTexts?: readonly string[];
+    }
   ): Promise<Playlist[]> {
     const qb = this.repositoryRead
       .createQueryBuilder('playlist')
@@ -240,13 +330,25 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
     if (mediumId) {
       qb.andWhere('playlist.medium_id = :mediumId', { mediumId });
     }
+    const idTexts = filter?.idTexts;
+    if (idTexts !== undefined) {
+      qb.andWhere('playlist.id_text IN (:...directoryFilterIds)', {
+        directoryFilterIds: [...idTexts],
+      });
+    } else if (filter?.titleTerm !== undefined && filter.titleTerm !== '') {
+      qb.andWhere("playlist.title ILIKE :directoryFilterTerm ESCAPE '\\'", {
+        directoryFilterTerm: containsLikePattern(filter.titleTerm),
+      });
+    }
     // One tag name matches each playlist once, so limit and offset page playlists.
     applyPlaylistPageOrder(qb, options.order);
-    if (typeof options.skip === 'number') {
-      qb.offset(options.skip);
-    }
-    if (typeof options.take === 'number') {
-      qb.limit(options.take);
+    if (idTexts === undefined) {
+      if (typeof options.skip === 'number') {
+        qb.offset(options.skip);
+      }
+      if (typeof options.take === 'number') {
+        qb.limit(options.take);
+      }
     }
 
     const ids = playlistIdsFromRaw(await qb.getRawMany());

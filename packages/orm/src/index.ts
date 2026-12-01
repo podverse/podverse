@@ -336,6 +336,7 @@ export * from './services/feed/feedTakedownReason.js';
 export * from './services/feed/feedLifecycleState.js';
 export * from './services/feed/feedLog.js';
 export * from './services/feed/feedPolicy.js';
+export * from './services/directoryFilter/directoryFilterIndexNote.js';
 export * from './services/feed/podcastIndexStreamCursor.js';
 
 export * from './services/item/item.js';

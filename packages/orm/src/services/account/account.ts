@@ -11,10 +11,19 @@ import { AccountSettingsNotification } from '@orm/entities/account/accountSettin
 import { AccountSettingsNotificationType } from '@orm/entities/account/accountSettings/accountSettingsNotificationType.js';
 import { AccountSettingsPlayback } from '@orm/entities/account/accountSettings/accountSettingsPlayback.js';
 import {
+  acceptedDirectoryFilterIds,
+  orderByIdTexts,
+  titleContains,
+} from '@orm/lib/directoryFilterTerm.js';
+import {
   findOptionsRelationsFromPaths,
   mergeFindOptionsRelations,
 } from '@orm/lib/findOptionsRelationsFromPaths.js';
 import { hashPassword } from '@orm/lib/password.js';
+import {
+  flushDirectoryFilterPending,
+  noteDirectoryFilter,
+} from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { FindManyOptions, FindOneOptions, FindOptionsRelations, Repository } from 'typeorm';
 import { In, IsNull, Not } from 'typeorm';
 
@@ -39,7 +48,11 @@ import { AccountCredentialsService } from './accountCredentials.js';
 import { AccountMembershipStatusService } from './accountMembershipStatus.js';
 import { AccountNotificationPreferenceService } from './accountNotificationPreference.js';
 import { publishAccountNotificationReadAll } from './accountNotificationSignal.js';
-import { AccountProfileService } from './accountProfile.js';
+import {
+  accountIsDirectoryIndexed,
+  AccountProfileService,
+  directoryFilterAccountDisplayName,
+} from './accountProfile.js';
 import { AccountResetPasswordService } from './accountResetPassword.js';
 import { AccountTermsAcceptanceService } from './accountTermsAcceptance.js';
 import { AccountVerificationService } from './accountVerification.js';
@@ -167,15 +180,47 @@ export class AccountService {
     });
   }
 
-  async getManyPublic(config: FindManyOptions<Account>): Promise<Account[]> {
+  async getManyPublic(
+    config: FindManyOptions<Account>,
+    listFilter?: {
+      titleTerm?: string;
+      idTexts?: string[];
+    }
+  ): Promise<Account[]> {
     const sharableStatusIds = getSharableStatusIdsForProfileType('global');
+    const requestedIds = listFilter?.idTexts;
+    if (requestedIds !== undefined) {
+      const acceptedIds = acceptedDirectoryFilterIds(requestedIds);
+      if (acceptedIds.length === 0) {
+        return [];
+      }
+      // These ids are already one page. Skip and take stay off so visibility cannot drop a hit
+      // before that id order is applied.
+      const { skip: _skip, take: _take, ...idTextConfig } = config;
+      const rows = await this.repositoryRead.find({
+        ...idTextConfig,
+        where: {
+          ...config.where,
+          id_text: In(acceptedIds),
+          sharable_status_id: In(sharableStatusIds),
+          account_profile: {
+            display_name: Not(IsNull()),
+          },
+        },
+      });
+      return orderByIdTexts(rows, acceptedIds, (account) => account.id_text);
+    }
+
+    const titleTerm = listFilter?.titleTerm;
+    const displayName =
+      titleTerm !== undefined && titleTerm !== '' ? titleContains(titleTerm) : Not(IsNull());
     return this.repositoryRead.find({
       ...config,
       where: {
         ...config.where,
         sharable_status_id: In(sharableStatusIds),
         account_profile: {
-          display_name: Not(IsNull()),
+          display_name: displayName,
         },
       },
     });
@@ -306,16 +351,28 @@ export class AccountService {
       throw new Error('Account not found');
     }
 
+    const previousProfile = await AppDataSourceReadWrite.getRepository(AccountProfile).findOne({
+      where: { account: { id: account_id } },
+    });
+    const previousStatus = account.sharable_status_id;
+    const previousDisplayName = previousProfile?.display_name;
+
     // Always update account profile
     const accountProfileService = new AccountProfileService();
     const accountProfileDto = {
       display_name: dto.display_name,
       bio: dto.bio,
     };
-    await accountProfileService.update(account, accountProfileDto);
+    const savedProfile = await accountProfileService.update(account, accountProfileDto);
 
     account.sharable_status_id = dto.sharable_status;
     await this.repositoryReadWrite.save(account);
+    await noteAccountDirectoryFilter(account.id_text, {
+      previousStatus,
+      previousDisplayName,
+      savedStatus: dto.sharable_status,
+      savedDisplayName: savedProfile.display_name,
+    });
 
     // Always update locale
     const accountSettings = await AppDataSourceReadWrite.getRepository(AccountSettings).findOne({
@@ -567,5 +624,29 @@ export class AccountService {
     }
 
     await notificationPreferenceService.seedDefaultsForAccount(account.id);
+  }
+}
+
+async function noteAccountDirectoryFilter(
+  idText: string,
+  change: {
+    previousStatus: number | null | undefined;
+    previousDisplayName: string | null | undefined;
+    savedStatus: number | null | undefined;
+    savedDisplayName: string | null | undefined;
+  }
+): Promise<void> {
+  const previousName = directoryFilterAccountDisplayName(change.previousDisplayName);
+  const savedName = directoryFilterAccountDisplayName(change.savedDisplayName);
+  const previousIndexed = accountIsDirectoryIndexed(change.previousStatus, previousName);
+  const savedIndexed = accountIsDirectoryIndexed(change.savedStatus, savedName);
+  if (savedIndexed && (previousName !== savedName || !previousIndexed)) {
+    noteDirectoryFilter({ kind: 'account', id: idText, op: 'sync', wait: false });
+    await flushDirectoryFilterPending();
+    return;
+  }
+  if (previousIndexed && !savedIndexed) {
+    noteDirectoryFilter({ kind: 'account', id: idText, op: 'sync', wait: true });
+    await flushDirectoryFilterPending();
   }
 }

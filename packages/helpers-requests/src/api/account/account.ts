@@ -13,7 +13,7 @@ import type {
 
 export async function reqAccountGetManyPublicRecent(
   api: ApiRequestService,
-  params: QueryParamsPage
+  params: QueryParamsPage & { q?: string }
 ): Promise<ApiListResponse<DTOAccount>> {
   return api.apiRequest<ApiListResponse<DTOAccount>>({
     path: '/account/recent',
@@ -327,6 +327,7 @@ export type QueryParamsGetManyProfiles = {
   sort: QueryParamsSubscribedFullSort | null;
   range: QueryParamsStatsRange | null;
   page: number;
+  q?: string;
 };
 
 const emptyApiListResponse = {
@@ -343,17 +344,20 @@ export async function reqAccountGetMany(
   params: QueryParamsGetManyProfiles
 ): Promise<ApiListResponse<DTOAccount>> {
   const { type, sort, range, page } = params;
+  const globalTerm = typeof params.q === 'string' ? { q: params.q } : {};
 
   if (type === 'global') {
     if (sort === 'top' && range) {
       return reqAccountGetManyPublicTop(api, {
         page,
         range,
+        ...globalTerm,
       });
     } else {
       // Recent or default
       return reqAccountGetManyPublicRecent(api, {
         page,
+        ...globalTerm,
       });
     }
   } else if (type === 'subscribed') {

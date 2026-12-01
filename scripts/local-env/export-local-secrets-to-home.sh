@@ -15,6 +15,7 @@ HOME_SECRETS="$(local_secrets_home_file)"
 DB_ENV="infra/config/local/db.env"
 MQ_ENV="infra/config/local/mq.env"
 KEYVALDB_ENV="infra/config/local/keyvaldb.env"
+DIRECTORY_FILTER_ENV="infra/config/local/directory-filter.env"
 API_APP_ENV="apps/api/.env"
 MANAGEMENT_API_APP_ENV="apps/management-api/.env"
 
@@ -54,6 +55,10 @@ fi
 
 if [ -f "$KEYVALDB_ENV" ]; then
 	upsert_always "$HOME_SECRETS" "KEYVALDB_PASSWORD" "$(local_secrets_get_var "$KEYVALDB_ENV" "KEYVALDB_PASSWORD")"
+fi
+
+if [ -f "$DIRECTORY_FILTER_ENV" ]; then
+	upsert_always "$HOME_SECRETS" "MEILI_MASTER_KEY" "$(local_secrets_get_var "$DIRECTORY_FILTER_ENV" "MEILI_MASTER_KEY")"
 fi
 
 if [ -f "$API_APP_ENV" ]; then

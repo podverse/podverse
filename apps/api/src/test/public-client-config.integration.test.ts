@@ -46,6 +46,7 @@ describe('GET /config', () => {
 
   it('returns 200 with no cookie and no API key', async () => {
     const { config } = await import('@api/config/index.js');
+    const { directoryFilterPublicMode } = await import('@podverse/directory-filter-engine');
     const configRes = await request(app).get(configBase);
 
     expect(configRes.status).toBe(200);
@@ -53,6 +54,9 @@ describe('GET /config', () => {
       maxPerPlaylist: 5,
       nameMaxLength: 50,
     });
+    expect(configRes.body.data.directoryFilter).toBe(
+      directoryFilterPublicMode(config.directoryFilter)
+    );
 
     const instance = configRes.body.data.instance;
     expect(instance.brandName).toBe(config.brandName);

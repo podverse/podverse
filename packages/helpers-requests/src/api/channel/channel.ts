@@ -180,7 +180,8 @@ export async function reqChannelGetManySubscribedTop(
 }
 
 export async function reqChannelGetMany(api: ApiRequestService, params: QueryParamsGetMany) {
-  const { type, sort, range, category, page, medium } = params;
+  const { type, sort, range, category, page, medium, q } = params;
+  const directoryTerm = typeof q === 'string' ? { q } : {};
 
   if (type === 'category' && category) {
     if (sort === 'recent') {
@@ -202,12 +203,14 @@ export async function reqChannelGetMany(api: ApiRequestService, params: QueryPar
       return reqChannelGetManyGlobalRecent(api, {
         page,
         medium,
+        ...directoryTerm,
       });
     } else if (sort === 'top' && range) {
       return reqChannelGetManyGlobalTop(api, {
         page,
         medium,
         range,
+        ...directoryTerm,
       });
     }
   } else if (type === 'subscribed') {

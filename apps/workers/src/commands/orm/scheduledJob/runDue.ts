@@ -9,17 +9,19 @@ import {
   repointRemoteChannelStub,
 } from '@workers/lib/remoteStubs/remoteStubActions.js';
 
+import { applyDirectoryFilterNotes } from '@podverse/directory-filter-index';
 import {
   computeExponentialBackoffDelayMs,
   FIVE_MINUTES_MS,
   getErrorMessage,
   PARSER_MAX_FEED_BODY_BYTES_MAX,
 } from '@podverse/helpers';
-import type { Feed, ScheduledJob } from '@podverse/orm';
+import type { DirectoryFilterNote, Feed, ScheduledJob } from '@podverse/orm';
 import {
   ADMIN_NOTIFICATION_SEND_JOB_TYPE,
   AdminNotificationCampaignService,
   decideMigrationFeedRetry,
+  DIRECTORY_FILTER_SYNC_JOB_TYPE,
   dispatchAdminNotificationCampaign,
   FEED_FORCE_REPARSE_JOB_TYPE,
   FeedConditionSourceEnum,
@@ -349,8 +351,71 @@ const handleRemoteStubPromote: JobHandler = async (job) => {
   }
 };
 
+function isDirectoryFilterNoteKind(value: unknown): value is DirectoryFilterNote['kind'] {
+  return (
+    value === 'feed' ||
+    value === 'item' ||
+    value === 'clip' ||
+    value === 'playlist' ||
+    value === 'account' ||
+    value === 'person'
+  );
+}
+
+function objectField(value: object, key: string): unknown {
+  for (const [entryKey, entryValue] of Object.entries(value)) {
+    if (entryKey === key) {
+      return entryValue;
+    }
+  }
+  return undefined;
+}
+
+function isDirectoryFilterNoteOp(value: unknown): value is DirectoryFilterNote['op'] {
+  return value === 'sync' || value === 'delete';
+}
+
+function directoryFilterNoteFromPayload(payload: unknown): DirectoryFilterNote | null {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return null;
+  }
+  const kind = objectField(payload, 'kind');
+  const id = objectField(payload, 'id');
+  const op = objectField(payload, 'op');
+  const wait = objectField(payload, 'wait');
+  if (!isDirectoryFilterNoteKind(kind)) {
+    return null;
+  }
+  if (typeof id !== 'string' || id === '') {
+    return null;
+  }
+  if (!isDirectoryFilterNoteOp(op)) {
+    return null;
+  }
+  if (typeof wait !== 'boolean') {
+    return null;
+  }
+  return { kind, id, op, wait };
+}
+
+const handleDirectoryFilterSync: JobHandler = async (job) => {
+  const note = directoryFilterNoteFromPayload(job.payload);
+  if (note === null) {
+    return { outcome: 'failed', reason: 'Invalid directory-filter-sync payload' };
+  }
+  const status = await applyDirectoryFilterNotes([note]);
+  if (status === 'ok') {
+    return { outcome: 'completed' };
+  }
+  if (status === 'drop') {
+    return { outcome: 'failed', reason: 'directory filter index dropped the note' };
+  }
+  throw new Error('unavailable');
+};
+
 const jobHandlers: Record<string, JobHandler> = {
   [ADMIN_NOTIFICATION_SEND_JOB_TYPE]: handleAdminNotificationSend,
+  [DIRECTORY_FILTER_SYNC_JOB_TYPE]: handleDirectoryFilterSync,
   [FEED_FORCE_REPARSE_JOB_TYPE]: handleFeedForceReparse,
   [REMOTE_STUB_RECHECK_JOB_TYPE]: handleRemoteStubRecheck,
   [REMOTE_STUB_REPOINT_JOB_TYPE]: handleRemoteStubRepoint,

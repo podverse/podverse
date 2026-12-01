@@ -68,12 +68,15 @@
     "podcast_index_trending_podcasts_get": "node ./dist/index.js podcastIndexTrendingPodcastsGet",
     "stats_event_partitions_maintain": "node ./dist/index.js statsEventPartitionsMaintain",
     "stats_popularity_refresh": "node ./dist/index.js statsPopularityRefresh",
+    "directory_filter_reconcile": "node ./dist/index.js directoryFilterReconcile",
     "stats_recommendations_refresh": "node ./dist/index.js statsRecommendationsRefresh",
     "alpha_sim_users_seed": "node ./dist/index.js alphaSimUsersSeed"
   },
   "license": "AGPL-3.0",
   "dependencies": {
     "@podverse/billing": "*",
+    "@podverse/directory-filter-engine": "*",
+    "@podverse/directory-filter-index": "*",
     "@podverse/extension-metrics-sdk": "*",
     "@podverse/external-services-apple-app-store": "*",
     "@podverse/external-services-firebase": "*",

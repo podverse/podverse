@@ -1,0 +1,30 @@
+networks:
+  podverse_local_network:
+    external: true
+
+volumes:
+  podverse_local_directory_filter_data:
+
+services:
+  podverse_local_directory_filter:
+    image: getmeili/meilisearch:v1.58.0
+    container_name: podverse_local_directory_filter
+    env_file:
+      - ../../../config/local/directory-filter.env
+    networks:
+      - podverse_local_network
+    ports:
+      - 127.0.0.1:7700:7700
+    volumes:
+      - podverse_local_directory_filter_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "1"
+        max-size: "50m"

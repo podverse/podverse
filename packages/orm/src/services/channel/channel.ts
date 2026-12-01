@@ -4,8 +4,14 @@ import { Channel } from '@orm/entities/channel/channel.js';
 import { Feed } from '@orm/entities/feed/feed.js';
 import { applyProperties } from '@orm/lib/applyProperties.js';
 import { getChannelCategoryWhere } from '@orm/lib/categoryFilterWhere.js';
+import {
+  acceptedDirectoryFilterIds,
+  orderByIdTexts,
+  titleContains,
+} from '@orm/lib/directoryFilterTerm.js';
 import { findOptionsRelationsFromPaths } from '@orm/lib/findOptionsRelationsFromPaths.js';
 import { resolveIdListFilter } from '@orm/lib/listIdFilter.js';
+import { noteDirectoryFilter } from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { FindManyOptions, FindOptionsRelations, FindOptionsWhere, Repository } from 'typeorm';
 import { Equal, In, IsNull, Not } from 'typeorm';
 
@@ -367,29 +373,58 @@ export class ChannelService {
     config: FindManyOptions<Channel>,
     mediumType: QueryParamsMedium,
     category_id: number | null,
-    listOptions?: { channelIds?: number[]; excludeIds?: number[] }
+    listOptions?: {
+      channelIds?: number[];
+      excludeIds?: number[];
+      titleTerm?: string;
+      idTexts?: string[];
+    }
   ): Promise<Channel[]> {
+    const titleTerm = listOptions?.titleTerm;
+    const idTexts = listOptions?.idTexts;
+    const acceptedIds = idTexts === undefined ? undefined : acceptedDirectoryFilterIds(idTexts);
+    if (acceptedIds !== undefined && acceptedIds.length === 0) {
+      return [];
+    }
+
     const medium_ids = mediumType ? getMediumIdArrayFromType(mediumType) : null;
     const idFilter = resolveIdListFilter(listOptions?.channelIds, listOptions?.excludeIds);
     if (idFilter.empty) {
       return [];
     }
 
+    const where = {
+      ...(idFilter.id ? { id: idFilter.id } : {}),
+      ...(acceptedIds !== undefined ? { id_text: In(acceptedIds) } : {}),
+      channel_about: {
+        id: Not(IsNull()),
+      },
+      feed: {
+        feed_policy: {
+          public_visible: true,
+        },
+      },
+      ...(medium_ids ? { medium_id: In(medium_ids) } : {}),
+      ...getChannelCategoryWhere(category_id),
+      ...(acceptedIds === undefined && titleTerm !== undefined
+        ? { title: titleContains(titleTerm) }
+        : {}),
+    };
+
+    if (acceptedIds !== undefined) {
+      // These ids are already one page. Skip and take stay off so visibility cannot drop a hit
+      // before that id order is applied.
+      const { skip: _skip, take: _take, ...idTextConfig } = config;
+      const rows = await this.repositoryRead.find({
+        ...idTextConfig,
+        where,
+      });
+      return orderByIdTexts(rows, acceptedIds, (channel) => channel.id_text);
+    }
+
     return this.repositoryRead.find({
       ...config,
-      where: {
-        ...(idFilter.id ? { id: idFilter.id } : {}),
-        channel_about: {
-          id: Not(IsNull()),
-        },
-        feed: {
-          feed_policy: {
-            public_visible: true,
-          },
-        },
-        ...(medium_ids ? { medium_id: In(medium_ids) } : {}),
-        ...getChannelCategoryWhere(category_id),
-      },
+      where,
     });
   }
 
@@ -501,6 +536,12 @@ export class ChannelService {
       channel.medium_id = MediumEnum.Podcast; // default to podcast. This will be overridden after channel is parsed.
       channel.medium = MediumEnum.Podcast; // default to podcast. This will be overridden after channel is parsed.
       channel = await this.repositoryReadWrite.save(channel);
+      noteDirectoryFilter({
+        kind: 'feed',
+        id: String(feed.id),
+        op: 'sync',
+        wait: false,
+      });
     }
 
     return channel;
@@ -515,6 +556,16 @@ export class ChannelService {
 
     channel = applyProperties(channel, dto);
 
-    return this.repositoryReadWrite.save(channel);
+    const saved = await this.repositoryReadWrite.save(channel);
+    // A later flush publishes this with the item notes from the same parse.
+    if (typeof saved.feed_id === 'number') {
+      noteDirectoryFilter({
+        kind: 'feed',
+        id: String(saved.feed_id),
+        op: 'sync',
+        wait: false,
+      });
+    }
+    return saved;
   }
 }

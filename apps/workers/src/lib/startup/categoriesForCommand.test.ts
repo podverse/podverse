@@ -176,6 +176,12 @@ describe('getCategoriesForCommand', () => {
     );
   });
 
+  it('maps directoryFilterReconcile to Base and ORM', () => {
+    expect(sortCategories(getCategoriesForCommand('directoryFilterReconcile'))).toEqual(
+      sortCategories(new Set([CATEGORY_BASE, CATEGORY_ORM]))
+    );
+  });
+
   it('maps devStatsSeedSimulatedPopularity to Base and ORM', () => {
     expect(sortCategories(getCategoriesForCommand('devStatsSeedSimulatedPopularity'))).toEqual(
       sortCategories(new Set([CATEGORY_BASE, CATEGORY_ORM]))

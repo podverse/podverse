@@ -1,6 +1,7 @@
 import { AppDataSourceRead } from '@orm/db/index.js';
 import { PlaylistTag, PlaylistTagAssignment } from '@orm/entities/playlist/playlistTag.js';
 import { StatsPopularityPlaylist } from '@orm/entities/stats/statsPopularityPlaylist.js';
+import { containsLikePattern, titleContains } from '@orm/lib/directoryFilterTerm.js';
 import {
   foldedPlaylistTagName,
   playlistRawIntegerId,
@@ -96,10 +97,13 @@ export class StatsPopularityPlaylistService {
     config: FindManyOptions<StatsPopularityPlaylist>,
     queueMediumType: QueryParamsQueueMedium | null,
     minCountField: StatsPopularityCountField,
-    tagName: string | null = null
+    tagName: string | null = null,
+    titleTerm?: string
   ): Promise<StatsPopularityPlaylist[]> {
     const medium_id = getQueueMediumIdFromType(queueMediumType);
     const foldedTag = foldedPlaylistTagName(tagName);
+    const titleMatch =
+      titleTerm !== undefined && titleTerm !== '' ? titleContains(titleTerm) : undefined;
     // A folded tag pages matching stats rows. Without a tag, the list query does not join
     // assignments, so skip and take count stats rows.
     const rows =
@@ -116,13 +120,14 @@ export class StatsPopularityPlaylistService {
               playlist: {
                 sharable_status_id: SharableStatusEnum.Public,
                 ...(medium_id ? { medium_id: Equal(medium_id) } : {}),
+                ...(titleMatch !== undefined ? { title: titleMatch } : {}),
               },
             },
             relations: {
               playlist: PUBLIC_PLAYLIST_LIST_RELATIONS,
             },
           })
-        : await this.loadPublicByTag(config, medium_id, minCountField, foldedTag);
+        : await this.loadPublicByTag(config, medium_id, minCountField, foldedTag, titleTerm);
     for (const row of rows) {
       if (row.playlist) {
         omitUnlistedPlaylistListFields(row.playlist);
@@ -135,7 +140,8 @@ export class StatsPopularityPlaylistService {
     config: FindManyOptions<StatsPopularityPlaylist>,
     mediumId: number | null,
     minCountField: StatsPopularityCountField,
-    foldedTag: string
+    foldedTag: string,
+    titleTerm?: string
   ): Promise<StatsPopularityPlaylist[]> {
     const qb = this.repositoryRead
       .createQueryBuilder('stats')
@@ -154,6 +160,11 @@ export class StatsPopularityPlaylistService {
       .select('stats.playlist_id', 'playlist_id');
     if (mediumId) {
       qb.andWhere('playlist.medium_id = :mediumId', { mediumId });
+    }
+    if (titleTerm !== undefined && titleTerm !== '') {
+      qb.andWhere("playlist.title ILIKE :directoryFilterTerm ESCAPE '\\'", {
+        directoryFilterTerm: containsLikePattern(titleTerm),
+      });
     }
     // One tag name matches each playlist once, so limit and offset page stats rows.
     applyStatsPageOrder(qb, config.order);

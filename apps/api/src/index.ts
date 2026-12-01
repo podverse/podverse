@@ -28,6 +28,13 @@ const run = async () => {
   const { initObservability, shutdownObservability } = await import('@podverse/observability');
   initObservability(config.observability);
 
+  const { getDirectoryFilterEngine, initDirectoryFilterEngine } =
+    await import('@podverse/directory-filter-engine');
+  initDirectoryFilterEngine(config.directoryFilter);
+
+  const { registerDirectoryFilterIndexBridge } = await import('@podverse/directory-filter-index');
+  registerDirectoryFilterIndexBridge(getDirectoryFilterEngine());
+
   const {
     validateORMConfig,
     validateNotificationsConfig,

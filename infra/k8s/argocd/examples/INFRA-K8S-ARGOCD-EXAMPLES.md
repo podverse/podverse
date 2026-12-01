@@ -6,7 +6,7 @@ These files are **templates** for GitOps repositories.
 - Copy these files to `argocd/<env>/` in that repo and replace placeholders.
 - Expected sync waves:
   - common: `-3`
-  - db, keyvaldb, mq: `-2`
+  - db, keyvaldb, directory-filter, mq: `-2`
   - ops: `-1`
   - api, management-api: `0`
   - web, management-web: `1`

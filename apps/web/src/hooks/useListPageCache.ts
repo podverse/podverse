@@ -20,6 +20,8 @@ interface UseListPageCacheOptions<TParams, TData> {
   initialParams: TParams;
   ssrData: TData;
   ssrTotalPages: number;
+  /** When false, navigation drops the stored list instead of saving it. */
+  cacheWrites?: boolean;
 }
 
 interface UseListPageCacheResult<TParams, TData> {
@@ -71,6 +73,7 @@ export function useListPageCache<TParams extends object, TData>({
   initialParams,
   ssrData,
   ssrTotalPages,
+  cacheWrites = true,
 }: UseListPageCacheOptions<TParams, TData>): UseListPageCacheResult<TParams, TData> {
   // Use synchronous sessionStorage check instead of async React state
   // This ensures we detect back navigation on the first render
@@ -110,6 +113,7 @@ export function useListPageCache<TParams extends object, TData>({
       setData(cached.data);
       setTotalPages(cached.totalPages);
     },
+    cacheWrites,
     // Pass the cached scroll position for restoration
     ...definedProps({ cachedScrollPosition: cachedState?.scrollPosition }),
   });

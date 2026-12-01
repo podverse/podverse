@@ -133,6 +133,17 @@ const WORKER_COMMAND_DEFS: readonly WorkerCommandDef[] = [
     example_cli: 'npm run scheduled_jobs_run_due -w apps/workers -- -limit 100',
   },
   {
+    name: 'directoryFilterReconcile',
+    label: 'Directory filter: reconcile indexes',
+    description:
+      'Copy public directory rows into the directory filter indexes. Sends index settings, then ' +
+      'walks each table. -dry-run counts and does not call the engine. -limit N caps rows per ' +
+      'index. Exits 1 when a batch is not queued. Does nothing when the engine is off.',
+    category: 'orm',
+    risk: 'normal',
+    example_cli: 'npm run directory_filter_reconcile -w apps/workers',
+  },
+  {
     name: 'ormArchivedSlimReport',
     label: 'Archived content: slim report',
     description:

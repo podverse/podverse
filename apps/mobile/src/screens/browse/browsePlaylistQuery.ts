@@ -22,9 +22,11 @@ export const appliedBrowsePlaylistTag = (raw: string | null): string | null => {
 
 /**
  * Arguments for the public Browse playlists list. `tag` is omitted when no name applies.
+ * `q` is omitted when the directory term is empty.
  */
 export const browsePlaylistListParams = (input: {
   page: number;
+  q: string | null;
   range: BrowseRangeOption;
   sort: BrowseSortOption;
   tag: string | null;
@@ -39,6 +41,9 @@ export const browsePlaylistListParams = (input: {
   const tag = appliedBrowsePlaylistTag(input.tag);
   if (tag !== null) {
     params.tag = tag;
+  }
+  if (input.q !== null && input.q.length > 0) {
+    params.q = input.q;
   }
   return params;
 };

@@ -3,6 +3,12 @@ import {
   getActiveSessionAccountId,
   getAuthenticatedUser,
 } from '@api/lib/auth/index.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getParamRequired } from '@api/lib/params.js';
 import {
   idOrIdTextParamSchema,
@@ -12,7 +18,9 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import { isPersonContentChip, type StatsPopularityRange } from '@podverse/helpers';
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
+import type { StatsPopularityRange } from '@podverse/helpers';
+import { isPersonContentChip } from '@podverse/helpers';
 import { QUERY_PARAMS_STATS_RANGE_VALUES } from '@podverse/helpers-requests';
 import { ChannelService, PersonNotFoundError, PersonService } from '@podverse/orm';
 
@@ -24,7 +32,7 @@ const MAX_LIMIT = 50;
 const listQuerySchema = Joi.object({
   limit: Joi.number().integer().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
   page: Joi.number().integer().min(1).default(1),
-  q: Joi.string().allow('').default(''),
+  q: Joi.string().allow('').max(2000).default(''),
   range: Joi.string()
     .valid(...QUERY_PARAMS_STATS_RANGE_VALUES)
     .default('week'),
@@ -115,15 +123,30 @@ class PersonController {
         return;
       }
       try {
-        const { people, count } = await PersonController.people.list({
-          accountId: await getActiveSessionAccountId(req),
+        const term = readDirectoryFilterTerm(query.q);
+        const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+          filter: [],
+          indexUid: DIRECTORY_FILTER_INDEX.people,
+          limit: query.limit,
+          offset: (query.page - 1) * query.limit,
+          term,
+        });
+        if (resolution.mode === 'error') {
+          sendDirectoryFilterError(res, resolution);
+          return;
+        }
+        const accountId = await getActiveSessionAccountId(req);
+        const listed = await PersonController.people.list({
+          accountId,
+          idTexts: resolution.mode === 'hits' ? resolution.ids : undefined,
           limit: query.limit,
           page: query.page,
-          query: query.q,
+          query: resolution.mode === 'column' ? resolution.term : '',
           range: query.range,
           sort: query.sort,
         });
-        res.json({ data: people, meta: { count, limit: query.limit, page: query.page } });
+        const count = resolution.mode === 'hits' ? resolution.estimatedTotal : listed.count;
+        res.json({ data: listed.people, meta: { count, limit: query.limit, page: query.page } });
       } catch (err) {
         handleGenericErrorResponse(res, err);
       }

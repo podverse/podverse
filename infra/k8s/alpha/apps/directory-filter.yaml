@@ -1,0 +1,36 @@
+# Child Application: Directory filter engine
+# This application manages the directory filter engine.
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podverse-alpha-directory-filter
+  namespace: argocd
+spec:
+  project: podverse
+  # Live StatefulSets include apiVersion/kind on embedded PVC templates; Git often omits them.
+  # Without this, Argo CD stays OutOfSync after sync (API re-injects defaulted fields).
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      name: podverse-directory-filter
+      jqPathExpressions:
+        - .spec.volumeClaimTemplates[0].apiVersion
+        - .spec.volumeClaimTemplates[0].kind
+  source:
+    # Points to your git repository
+    repoURL: https://github.com/podverse/podverse.git
+    targetRevision: X.Y.Z-staging.N
+    # Path to the directory filter manifests (StatefulSet, Service)
+    path: infra/k8s/alpha/directory-filter
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: podverse-alpha
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

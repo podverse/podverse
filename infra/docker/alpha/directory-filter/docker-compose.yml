@@ -1,0 +1,29 @@
+networks:
+  podverse_alpha_network:
+    external: true
+
+volumes:
+  podverse_alpha_directory_filter_data:
+
+services:
+  podverse_alpha_directory_filter:
+    image: getmeili/meilisearch:v1.58.0
+    container_name: podverse_alpha_directory_filter
+    env_file:
+      - ../../../config/alpha/directory-filter.env
+    networks:
+      - podverse_alpha_network
+    ports:
+      - 127.0.0.1:7700:7700
+    volumes:
+      - podverse_alpha_directory_filter_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: "syslog"
+      options:
+        tag: "{{.ImageName}}/{{.Name}}/{{.ID}}"

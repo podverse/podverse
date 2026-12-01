@@ -122,7 +122,8 @@ export async function reqItemGetManySubscribedTop(
 }
 
 export async function reqItemGetMany(api: ApiRequestService, params: QueryParamsGetManyPartial) {
-  const { type, sort, range, category, page, medium } = params;
+  const { type, sort, range, category, page, medium, q } = params;
+  const globalTerm = q === undefined ? {} : { q };
 
   if (type === 'category' && category) {
     if (sort === 'recent') {
@@ -144,12 +145,14 @@ export async function reqItemGetMany(api: ApiRequestService, params: QueryParams
       return reqItemGetManyGlobalRecent(api, {
         page,
         medium,
+        ...globalTerm,
       });
     } else if (sort === 'top' && range) {
       return reqItemGetManyGlobalTop(api, {
         page,
         medium,
         range,
+        ...globalTerm,
       });
     }
   } else if (type === 'subscribed') {

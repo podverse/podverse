@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { ORMContext } from '@podverse/orm';
+import { PersonService } from '@podverse/orm';
 
 import { getBaseApiUrl, startTestApp, stopTestApp } from './helpers/index.js';
 
@@ -24,8 +25,12 @@ vi.mock('@podverse/orm', async (importOriginal) => {
 const token = `plist${randomUUID().replaceAll('-', '').slice(0, 8)}`;
 const listedIdText = `p${randomUUID().replaceAll('-', '').slice(0, 9)}`;
 const hiddenIdText = `h${randomUUID().replaceAll('-', '').slice(0, 9)}`;
+const literalIdText = `l${randomUUID().replaceAll('-', '').slice(0, 9)}`;
+const wildcardIdText = `w${randomUUID().replaceAll('-', '').slice(0, 9)}`;
 const listedName = `Person List ${token}`;
 const hiddenName = `Person Hidden ${token}`;
+const literalName = `Pct ${token} 100%_Ok`;
+const wildcardName = `Pct ${token} 100XOk`;
 
 function idTexts(body: unknown): string[] {
   if (typeof body !== 'object' || body === null || !('data' in body) || !Array.isArray(body.data)) {
@@ -58,8 +63,19 @@ describe('Person directory', () => {
     await db.query(
       `INSERT INTO person (id_text, name_key, display_name, item_appearance_count)
        VALUES ($1, public.person_name_key($2), $2, 1),
-              ($3, public.person_name_key($4), $4, 0)`,
-      [listedIdText, listedName, hiddenIdText, hiddenName]
+              ($3, public.person_name_key($4), $4, 0),
+              ($5, public.person_name_key($6), $6, 1),
+              ($7, public.person_name_key($8), $8, 1)`,
+      [
+        listedIdText,
+        listedName,
+        hiddenIdText,
+        hiddenName,
+        literalIdText,
+        literalName,
+        wildcardIdText,
+        wildcardName,
+      ]
     );
   }, 120000);
 
@@ -67,7 +83,7 @@ describe('Person directory', () => {
     if (ormContext) {
       await ormContext.dataSourceReadWrite.query(
         `DELETE FROM person WHERE id_text = ANY($1::text[])`,
-        [[listedIdText, hiddenIdText]]
+        [[listedIdText, hiddenIdText, literalIdText, wildcardIdText]]
       );
     }
     await stopTestApp(server, ormContext);
@@ -88,6 +104,36 @@ describe('Person directory', () => {
       .query({ q: hiddenName, sort: 'recent', page: 1 });
     expect(hidden.status).toBe(200);
     expect(idTexts(hidden.body)).not.toContain(hiddenIdText);
+  });
+
+  it('matches percent and underscore as literals and leaves out a wildcard name', async () => {
+    if (app === undefined) {
+      throw new Error('Person directory test app did not start');
+    }
+    const response = await request(app)
+      .get(listUrl)
+      .query({ q: literalName, sort: 'recent', page: 1 });
+    expect(response.status).toBe(200);
+    const ids = idTexts(response.body);
+    expect(ids).toContain(literalIdText);
+    expect(ids).not.toContain(wildcardIdText);
+  });
+
+  it('returns an id list in that order and leaves out a person with no credits', async () => {
+    const result = await new PersonService().list({
+      accountId: null,
+      idTexts: [literalIdText, listedIdText, wildcardIdText, hiddenIdText],
+      limit: 20,
+      page: 1,
+      query: '',
+      range: 'week',
+      sort: 'recent',
+    });
+    expect(result.people.map((person) => person.id_text)).toEqual([
+      literalIdText,
+      listedIdText,
+      wildcardIdText,
+    ]);
   });
 
   it('returns one person by public id', async () => {

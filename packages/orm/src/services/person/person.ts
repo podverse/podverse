@@ -1,4 +1,10 @@
 import { getDataSourceRead } from '@orm/context.js';
+import {
+  acceptedDirectoryFilterIds,
+  escapeLikePattern,
+  orderByIdTexts,
+  prefixLikePattern,
+} from '@orm/lib/directoryFilterTerm.js';
 import type { EntityManager } from 'typeorm';
 
 import type {
@@ -58,10 +64,6 @@ function rowObject(value: unknown): Record<string, unknown> | null {
   return Object.fromEntries(Object.entries(value));
 }
 
-function escapeLike(value: string): string {
-  return value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
-}
-
 function personFromRow(
   row: Record<string, unknown>,
   includeCounts: DTOPersonContentCounts | null
@@ -100,7 +102,11 @@ export class PersonService {
     query: string;
     range: StatsPopularityRange;
     sort: 'recent' | 'top';
+    idTexts?: string[];
   }): Promise<{ people: DTOPerson[]; count: number }> {
+    if (args.idTexts !== undefined) {
+      return this.listByIdTexts(args.accountId, args.idTexts);
+    }
     const nameKey = args.query.trim() === '' ? null : personNameKey(args.query);
     if (args.query.trim() !== '' && nameKey === null) {
       return { people: [], count: 0 };
@@ -108,7 +114,7 @@ export class PersonService {
     const params: unknown[] = [];
     const filters = [PUBLIC_PERSON];
     if (nameKey !== null) {
-      params.push(`%${escapeLike(nameKey)}%`);
+      params.push(`%${escapeLikePattern(nameKey)}%`);
       filters.push(`person.name_key LIKE $${params.length} ESCAPE '\\'`);
     }
     const where = filters.join(' AND ');
@@ -139,7 +145,7 @@ export class PersonService {
         ? ''
         : `CASE WHEN person.name_key LIKE $${params.length + (args.accountId === null ? 1 : 2)} ESCAPE '\\' THEN 0 ELSE 1 END, `;
     if (nameKey !== null) {
-      listParams.push(`${escapeLike(nameKey)}%`);
+      listParams.push(prefixLikePattern(nameKey));
     }
     listParams.push(args.limit, offset);
     const limitParam = listParams.length - 1;
@@ -195,7 +201,7 @@ export class PersonService {
       )`,
     ];
     if (nameKey !== null) {
-      params.push(`%${escapeLike(nameKey)}%`);
+      params.push(`%${escapeLikePattern(nameKey)}%`);
       filters.push(`person.name_key LIKE $${params.length} ESCAPE '\\'`);
     }
     const where = filters.join(' AND ');
@@ -219,7 +225,7 @@ export class PersonService {
         ? ''
         : `CASE WHEN person.name_key LIKE $${listParams.length + 1} ESCAPE '\\' THEN 0 ELSE 1 END, `;
     if (nameKey !== null) {
-      listParams.push(`${escapeLike(nameKey)}%`);
+      listParams.push(prefixLikePattern(nameKey));
     }
     listParams.push(args.limit, offset);
     const limitParam = listParams.length - 1;
@@ -249,6 +255,52 @@ export class PersonService {
           })
         : [],
     };
+  }
+
+  private async listByIdTexts(
+    accountId: number | null,
+    idTexts: readonly string[]
+  ): Promise<{ people: DTOPerson[]; count: number }> {
+    if (idTexts.length === 0) {
+      return { people: [], count: 0 };
+    }
+    const accepted = acceptedDirectoryFilterIds(idTexts);
+    if (accepted.length === 0) {
+      return { people: [], count: 0 };
+    }
+    const params: unknown[] = [accepted];
+    const followedSql =
+      accountId === null
+        ? 'false'
+        : `EXISTS (
+            SELECT 1 FROM account_following_person follow
+            WHERE follow.person_id = person.id AND follow.account_id = $2
+          )`;
+    if (accountId !== null) {
+      params.push(accountId);
+    }
+    const rows: unknown = await this.manager().query(
+      `SELECT person.id_text,
+              person.display_name,
+              person.summary,
+              person.list_image_url,
+              person.item_appearance_count,
+              person.channel_cast_count,
+              person.latest_appearance_at,
+              ${followedSql} AS is_followed
+       FROM person
+       WHERE ${PUBLIC_PERSON}
+         AND person.id_text = ANY($1::text[])`,
+      params
+    );
+    const people = Array.isArray(rows)
+      ? rows.flatMap((row) => {
+          const record = rowObject(row);
+          return record === null ? [] : [personFromRow(record, null)];
+        })
+      : [];
+    const ordered = orderByIdTexts(people, accepted, (person) => person.id_text);
+    return { count: ordered.length, people: ordered };
   }
 
   async getByIdText(idText: string, accountId: number | null): Promise<DTOPerson> {

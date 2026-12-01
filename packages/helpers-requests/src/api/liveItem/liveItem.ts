@@ -208,18 +208,20 @@ export type QueryParamsLiveItemUpcoming = {
   type: 'global' | 'subscribed';
   medium: QueryParamsMedium;
   page: number;
+  q?: string;
 };
 
 export async function reqLiveItemGetManyUpcoming(
   api: ApiRequestService,
   params: QueryParamsLiveItemUpcoming
 ) {
-  const { type, ...query } = params;
+  const { type, q, ...query } = params;
+  const globalTerm = type === 'global' && q !== undefined ? { q } : {};
   return api.apiRequest<ApiListResponse<DTOItem>>({
     path: `/live-item/${type}/upcoming`,
     method: 'GET',
     config: {
-      params: query,
+      params: { ...query, ...globalTerm },
       ...(type === 'subscribed' ? { withCredentials: true } : {}),
     },
   });

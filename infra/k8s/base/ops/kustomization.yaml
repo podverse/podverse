@@ -81,3 +81,47 @@ configMapGenerator:
       - source/database/management-superuser/package.json
       - source/database/management-superuser/create-superuser.mjs
       - source/database/management-superuser/update-superuser.mjs
+
+patches:
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^mq-rss-add-trending-podcast-index-50$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^mq-rss-add-trending-podcast-index-1000$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^mq-rss-add-catalog-allowlist$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^mq-rss-add-all$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^ops-billing-setup$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^ops-notifications-test-push$"
+  - path: directory-filter-secret.patch.yaml
+    target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: "^seed-embed-demo-showcase-feeds$"

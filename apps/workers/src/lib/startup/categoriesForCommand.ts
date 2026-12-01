@@ -45,6 +45,7 @@ const BASE_ORM_COMMANDS = [
   'accountContentLogPurge',
   'accountSessionPurge',
   'archiveAll',
+  'directoryFilterReconcile',
   'devStatsSeedSimulatedPopularity',
   'statsEventPartitionsMaintain',
   'statsPopularityRefresh',

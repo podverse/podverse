@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
 
 import type { DTOAccount } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
@@ -11,6 +11,9 @@ import type {
   QueryParamsSubscribedType,
 } from '@podverse/helpers-requests';
 
+import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../contexts/Account';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { useFilterDefaults } from '../../hooks/useFilterDefaults';
@@ -37,6 +40,7 @@ interface ProfilesPageContextType {
   setIsLoading: (isLoading: boolean) => void;
   showSubscribeMessage: boolean;
   setShowSubscribeMessage: (show: boolean) => void;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const ProfilesPageContext = createContext<ProfilesPageContextType | undefined>(undefined);
@@ -56,6 +60,7 @@ export const ProfilesPageContextProvider = ({
   ssrAccounts,
   ssrTotalPages,
 }: ProfilesPageContextProviderProps) => {
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   // Use the list page cache hook for back navigation caching
   const {
     filterParams,
@@ -75,6 +80,7 @@ export const ProfilesPageContextProvider = ({
     initialParams: initialQueryParams,
     ssrData: ssrAccounts ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -83,6 +89,21 @@ export const ProfilesPageContextProvider = ({
     () => listScope === 'subscribed' && (loggedInAccount === null || loggedInAccount === undefined)
   );
   const apiRequestService = getApiRequestService();
+
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const listRequestIdRef = useRef(0);
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
 
   useFilterDefaults(
     listScope === 'browse'
@@ -94,22 +115,27 @@ export const ProfilesPageContextProvider = ({
   );
 
   useSkipInitialEffect(() => {
-    // Skip fetch if we just restored from cache - data is already correct
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
+
+    const requestId = listRequestIdRef.current + 1;
+    listRequestIdRef.current = requestId;
 
     async function fetchAccounts() {
       if (filterParams.type === 'subscribed') {
         if (!loggedInAccount) {
           setAccounts([]);
           setShowSubscribeMessage(true);
+          setIsLoading(false);
           return;
         }
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
 
       const { currentSort, currentRange, currentType } = getProfilesPageFilterParams(
         {
@@ -122,26 +148,49 @@ export const ProfilesPageContextProvider = ({
         listScope
       );
 
-      const response = await apiRequestService.reqAccountGetMany({
-        type: currentType,
-        sort: currentSort,
-        range: currentRange,
-        page: filterParams.page,
-      });
+      try {
+        const response = await apiRequestService.reqAccountGetMany({
+          type: currentType,
+          sort: currentSort,
+          range: currentRange,
+          page: filterParams.page,
+          ...browseDirectoryListQuery({
+            browse: listScope === 'browse',
+            subscribed: currentType === 'subscribed',
+            term: directoryTerm,
+            categoryChosen: false,
+          }),
+        });
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
 
-      const totalPages = getTotalPages(
-        response.meta.count || response.data.length,
-        response.meta.limit || 50,
-        response.data.length,
-        filterParams.page
-      );
-      setTotalPages(totalPages);
-      setAccounts(response.data);
-      setShowSubscribeMessage(false);
-      setIsLoading(false);
+        const totalPages = getTotalPages(
+          response.meta.count || response.data.length,
+          response.meta.limit || 50,
+          response.data.length,
+          filterParams.page
+        );
+        setTotalPages(totalPages);
+        setAccounts(response.data);
+        setShowSubscribeMessage(false);
+      } catch (error) {
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setAccounts([]);
+          setTotalPages(1);
+        }
+      } finally {
+        if (listRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
+      }
     }
     fetchAccounts();
-  }, [filterParams, loggedInAccount]);
+  }, [directoryTerm, filterParams, listScope, loggedInAccount]);
 
   return (
     <ProfilesPageContext.Provider
@@ -157,6 +206,7 @@ export const ProfilesPageContextProvider = ({
         setIsLoading,
         showSubscribeMessage,
         setShowSubscribeMessage,
+        applyDirectoryTerm,
       }}
     >
       {children}

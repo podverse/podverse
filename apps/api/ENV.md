@@ -246,6 +246,21 @@ Rotating `AUTH_JWT_SECRET` ends every session at once. Ending one session or one
 
 These variables are optional but will still be validated if set:
 
+### Directory filter
+
+An empty `DIRECTORY_FILTER_ENGINE` and an empty `DIRECTORY_FILTER_URL` keep browse directory filter
+on one database column. `off` with an empty URL turns browse text search off (a key may still be
+set). A set `DIRECTORY_FILTER_API_KEY` does not turn the engine on by itself. Set `meilisearch` only
+together with the URL and the key. `off` with a URL, or a partial engine or URL, refuses startup. A
+configured engine that is down does not stop the process. `GET /config` returns
+`directoryFilter` as `column`, `off`, or `engine`.
+
+- **`DIRECTORY_FILTER_ENGINE`** (Optional) - empty (column match), `off`, or `meilisearch`
+- **`DIRECTORY_FILTER_URL`** (Optional) - empty for column or off; with `meilisearch`, an http or
+  https URL with a host, and no user, path, query, or hash
+- **`DIRECTORY_FILTER_API_KEY`** (Optional) - bearer key, at least 16 characters, no whitespace. In
+  Kubernetes this comes from Secret `podverse-directory-filter-opaque`, not from the ConfigMap.
+
 ### Playlist tags
 
 - **`PLAYLIST_TAG_MAX_PER_PLAYLIST`** (default `5`) — how many tags one playlist can have. Unset
@@ -258,8 +273,9 @@ These variables are optional but will still be validated if set:
 ### Public client config
 
 `GET /config` returns `playlistLimits` from `PLAYLIST_TAG_MAX_PER_PLAYLIST` and
-`PLAYLIST_TAG_NAME_MAX_LENGTH`, plus `membership` and `instance`. Startup checks for those keys
-are in `src/lib/startup/validation.ts` (see [Validation Output](#validation-output)).
+`PLAYLIST_TAG_NAME_MAX_LENGTH`, plus `membership`, `instance`, and `directoryFilter` (`column`,
+`off`, or `engine` from the directory filter env). Startup checks for those keys are in
+`src/lib/startup/validation.ts` (see [Validation Output](#validation-output)).
 
 ### Premium/Membership
 

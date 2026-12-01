@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { CommonPodcastListNodes } from '../../components/Common/Podcast/CommonPodcastNodes';
@@ -12,11 +13,14 @@ import { scrollMainToTop } from '../../utils/scroll';
 import { podcastListItemFromChannel } from '../../utils/subscribed/channelListItems';
 import { useSearchPageContext } from './SearchPageContext';
 
+import filterStyles from '../../components/Browse/BrowseDirectorySearch.module.scss';
 import styles from '../../styles/components/Common/List/Podcasts/ListPodcasts.module.scss';
 
 export const SearchPageList: React.FC = () => {
+  const tBrowse = useTranslations('features.browse');
   const {
     catalogChannels,
+    catalogFilterError,
     catalogPage,
     catalogTotalPages,
     isCatalogSearch,
@@ -26,7 +30,8 @@ export const SearchPageList: React.FC = () => {
     setCatalogPage,
   } = useSearchPageContext();
   const resultCount = isCatalogSearch ? catalogChannels.length : searchResultFeeds.length;
-  const showEmpty = !isLoading && searchParams.q.trim() !== '' && resultCount === 0;
+  const showEmpty =
+    !isLoading && !catalogFilterError && searchParams.q.trim() !== '' && resultCount === 0;
 
   const handleCatalogPage = (page: number) => {
     setCatalogPage(page);
@@ -34,7 +39,13 @@ export const SearchPageList: React.FC = () => {
   };
 
   let results: React.ReactNode = null;
-  if (showEmpty) {
+  if (catalogFilterError) {
+    results = (
+      <p className={filterStyles.filterError} role="alert">
+        {tBrowse('filter_unavailable')}
+      </p>
+    );
+  } else if (showEmpty) {
     results = <NoResults role="status" />;
   } else if (!isCatalogSearch) {
     results = (

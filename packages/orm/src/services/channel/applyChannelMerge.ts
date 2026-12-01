@@ -19,6 +19,7 @@ import type {
 import { assessDuplicatePair } from '@orm/lib/duplicateFeedMatch.js';
 import { isPodcastGuidUniqueViolation } from '@orm/lib/postgresUniqueViolation.js';
 import { ChannelVerifiedPublisherService } from '@orm/services/channel/channelVerifiedPublisher.js';
+import { flushDirectoryFilterPending } from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { EntityManager } from 'typeorm';
 
 import { POPULARITY_TASTE_HALF_LIFE_DAYS } from '@podverse/helpers';
@@ -1460,6 +1461,9 @@ export async function verifyAndApplyDuplicateMerges(
       const request = await AppDataSourceReadWrite.transaction((manager) =>
         applyMerge(manager, row.id, statsTrackEventRetentionDays)
       );
+      // Raw SQL in the merge does not go through ItemService. The feed note re-reads those rows
+      // after commit.
+      await flushDirectoryFilterPending();
       const applied = await repo.findOne({ where: { id: row.id } });
       if (
         applied !== null &&
@@ -1512,4 +1516,5 @@ export async function revertChannelMerge(channelMergeId: number): Promise<void> 
     merge.status = ChannelMergeStatus.Reverted;
     await manager.getRepository(ChannelMerge).save(merge);
   });
+  await flushDirectoryFilterPending();
 }

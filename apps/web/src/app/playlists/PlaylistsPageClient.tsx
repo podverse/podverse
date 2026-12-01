@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
 import type { QueryParamsPlaylists } from '@podverse/helpers-requests';
 
@@ -8,7 +10,7 @@ import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { PlaylistsPageChipRow } from './PlaylistsPageChipRow';
-import { PlaylistsPageContextProvider } from './PlaylistsPageContext';
+import { PlaylistsPageContextProvider, usePlaylistsPageContext } from './PlaylistsPageContext';
 import { PlaylistsPageHeader } from './PlaylistsPageHeader';
 import { PlaylistsPageList } from './PlaylistsPageList';
 
@@ -47,11 +49,27 @@ export function PlaylistsPageClient(props: PlaylistsPageClientProps) {
       <PlaylistsPageHeader />
       <MainWrapper>
         <MainChipColumn chips={<PlaylistsPageChipRow chipsConfig={chipsConfig} />}>
-          <BrowseDirectorySearch active={listScope === 'browse'} chip="playlists">
+          <PlaylistsDirectorySearch>
             <PlaylistsPageList />
-          </BrowseDirectorySearch>
+          </PlaylistsDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </PlaylistsPageContextProvider>
+  );
+}
+
+function PlaylistsDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, listScope } = usePlaylistsPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={listScope === 'browse'}
+      categoryChosen={false}
+      categoryListOpen={false}
+      chip="playlists"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

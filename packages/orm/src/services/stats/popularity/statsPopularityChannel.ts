@@ -1,5 +1,6 @@
 import { AppDataSourceRead } from '@orm/db/index.js';
 import { StatsPopularityChannel } from '@orm/entities/stats/statsPopularityChannel.js';
+import { titleContains } from '@orm/lib/directoryFilterTerm.js';
 import { getActiveFeedWhere } from '@orm/lib/feedFlagHelpers.js';
 import type { FindManyOptions } from 'typeorm';
 import { MoreThan } from 'typeorm';
@@ -10,6 +11,7 @@ export type StatsPopularityListOptions = {
   channelIds?: number[] | null;
   excludeIds?: number[] | null;
   minCountField?: StatsPopularityCountField;
+  titleTerm?: string;
 };
 
 /**
@@ -28,12 +30,22 @@ export class StatsPopularityChannelService {
     category_id: number | null,
     options?: StatsPopularityListOptions
   ) {
-    const feedWhere = getActiveFeedWhere({
+    const active = getActiveFeedWhere({
       channel_ids: options?.channelIds ?? null,
       exclude_channel_ids: options?.excludeIds ?? null,
       mediumType,
       category_id,
     });
+    const titleTerm = options?.titleTerm;
+    const feedWhere =
+      titleTerm === undefined || titleTerm === ''
+        ? active
+        : {
+            channel: {
+              ...active.channel,
+              title: titleContains(titleTerm),
+            },
+          };
     const countWhere = options?.minCountField ? { [options.minCountField]: MoreThan(0) } : {};
     return this.mergeWhere(feedWhere, countWhere);
   }

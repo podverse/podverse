@@ -1,5 +1,6 @@
 import { AppDataSourceRead } from '@orm/db/index.js';
 import { StatsPopularityAccount } from '@orm/entities/stats/statsPopularityAccount.js';
+import { titleContains } from '@orm/lib/directoryFilterTerm.js';
 import type { FindManyOptions } from 'typeorm';
 import { In, IsNull, MoreThan, Not } from 'typeorm';
 
@@ -20,15 +21,22 @@ export class StatsPopularityAccountService {
   async getMany(
     config: FindManyOptions<StatsPopularityAccount>,
     profileType: 'global' | 'subscribed',
-    minCountField: StatsPopularityCountField
+    minCountField: StatsPopularityCountField,
+    titleTerm?: string
   ): Promise<StatsPopularityAccount[]> {
     const sharableStatusIds = getSharableStatusIdsForProfileType(profileType);
+    // The term stays on this account object. mergeWhere replaces a whole account key from
+    // config.where, so the term is not passed there.
+    const displayName =
+      profileType === 'global' && titleTerm !== undefined && titleTerm !== ''
+        ? titleContains(titleTerm)
+        : Not(IsNull());
     const profileWhere = {
       [minCountField]: MoreThan(0),
       account: {
         sharable_status: { id: In(sharableStatusIds) },
         account_profile: {
-          display_name: Not(IsNull()),
+          display_name: displayName,
         },
       },
     };

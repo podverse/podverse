@@ -5,6 +5,13 @@ import {
   getAuthenticatedUser,
   optionalEnsureAuthenticated,
 } from '@api/lib/auth/index.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  mediumIdClauses,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedPlaylistIdsPrivate } from '@api/lib/followed.js';
 import { getParamRequired } from '@api/lib/params.js';
 import {
@@ -30,6 +37,7 @@ import {
 import type { NextFunction, Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type { QueryParamsQueueMedium } from '@podverse/helpers';
 import {
   getAddByRSSHashIdsForResourceData,
@@ -87,6 +95,68 @@ function publicListTagArgument(tag: unknown): string | null {
     return null;
   }
   return tag;
+}
+
+function resolvePlaylistDirectoryFilter(args: {
+  term: string | null;
+  medium: QueryParamsQueueMedium;
+  limit: number;
+  offset: number;
+}) {
+  const mediumId = getQueueMediumIdFromType(args.medium);
+  const mediumIds: number[] | null = mediumId === null ? null : [mediumId];
+  return resolveDirectoryFilter(getDirectoryFilterEngine(), {
+    term: args.term,
+    indexUid: DIRECTORY_FILTER_INDEX.playlists,
+    filter: mediumIdClauses(mediumIds),
+    limit: args.limit,
+    offset: args.offset,
+  });
+}
+
+async function respondWithPublicPlaylistHits(
+  res: Response,
+  args: {
+    medium: QueryParamsQueueMedium;
+    page: number;
+    limit: number;
+    ids: string[];
+    estimatedTotal: number;
+    tagName?: string | null;
+  }
+): Promise<void> {
+  const playlists = await playlistService.getManyPublicForList(
+    args.medium,
+    {},
+    args.tagName ?? null,
+    {
+      idTexts: args.ids,
+    }
+  );
+  await applyPlaylistTags(playlists, null);
+  const response: ApiListResponse<PlaylistApiJson> = {
+    data: preparePlaylistsForJson(playlists),
+    meta: { page: args.page, count: args.estimatedTotal, limit: args.limit },
+  };
+  res.status(200).json(response);
+}
+
+async function loadPublicRecentPlaylists(
+  medium: QueryParamsQueueMedium,
+  offset: number,
+  limit: number,
+  tagArgument: string | null,
+  titleTerm?: string
+): Promise<Playlist[]> {
+  const page: Pick<FindManyOptions<Playlist>, 'order' | 'skip' | 'take'> = {
+    order: { last_updated: 'DESC', id_text: 'ASC' },
+    skip: offset,
+    take: pageLookaheadTake(limit),
+  };
+  if (titleTerm === undefined) {
+    return playlistService.getManyPublicForList(medium, page, tagArgument);
+  }
+  return playlistService.getManyPublicForList(medium, page, tagArgument, { titleTerm });
 }
 
 function playlistTagsField() {
@@ -431,6 +501,30 @@ class PlaylistController {
           tag?: string;
         };
         const { page, limit, offset } = getPaginationParams(req);
+        const tagArgument = publicListTagArgument(tag);
+        const term = readDirectoryFilterTerm(req.query.q);
+        const resolution = await resolvePlaylistDirectoryFilter({
+          term,
+          medium,
+          limit,
+          offset,
+        });
+        if (resolution.mode === 'error') {
+          sendDirectoryFilterError(res, resolution);
+          return;
+        }
+
+        if (resolution.mode === 'hits') {
+          await respondWithPublicPlaylistHits(res, {
+            medium,
+            page,
+            limit,
+            ids: resolution.ids,
+            estimatedTotal: resolution.estimatedTotal,
+            tagName: tagArgument,
+          });
+          return;
+        }
 
         const order = getStatsOrder(range);
         const config: FindManyOptions<StatsPopularityPlaylist> = {
@@ -443,7 +537,8 @@ class PlaylistController {
           config,
           medium,
           order,
-          publicListTagArgument(tag)
+          tagArgument,
+          resolution.mode === 'column' ? resolution.term : undefined
         );
         const playlists = statsResults
           .map((stat: { playlist: Playlist }) => stat.playlist)
@@ -482,15 +577,37 @@ class PlaylistController {
           tag?: string;
         };
         const { page, limit, offset } = getPaginationParams(req);
-
-        const playlists = await playlistService.getManyPublicForList(
+        const tagArgument = publicListTagArgument(tag);
+        const term = readDirectoryFilterTerm(req.query.q);
+        const resolution = await resolvePlaylistDirectoryFilter({
+          term,
           medium,
-          {
-            order: { last_updated: 'DESC', id_text: 'ASC' },
-            skip: offset,
-            take: pageLookaheadTake(limit),
-          },
-          publicListTagArgument(tag)
+          limit,
+          offset,
+        });
+        if (resolution.mode === 'error') {
+          sendDirectoryFilterError(res, resolution);
+          return;
+        }
+
+        if (resolution.mode === 'hits') {
+          await respondWithPublicPlaylistHits(res, {
+            medium,
+            page,
+            limit,
+            ids: resolution.ids,
+            estimatedTotal: resolution.estimatedTotal,
+            tagName: tagArgument,
+          });
+          return;
+        }
+
+        const playlists = await loadPublicRecentPlaylists(
+          medium,
+          offset,
+          limit,
+          tagArgument,
+          resolution.mode === 'column' ? resolution.term : undefined
         );
         const lookahead = resolvePageLookahead(playlists, limit, offset);
         await applyPlaylistTags(lookahead.rows, null);

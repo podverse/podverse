@@ -23,6 +23,8 @@ This runs the following with `--auto-gen`:
 - `create_db_secret.sh`
 - `create_management_db_secret.sh`
 - `create_keyvaldb_secret.sh`
+- `create_directory_filter_secret.sh` → Secret **`podverse-directory-filter-opaque`**
+  (`MEILI_MASTER_KEY` and `DIRECTORY_FILTER_API_KEY`, the same generated value)
 - `create_mq_secret.sh`
 - `create_workers_add_by_rss_secret.sh`
 - `create_workers_webpush_secret.sh` (VAPID key pair via `npx` + `web-push`; see below)

@@ -9,12 +9,20 @@ import {
   getActiveSessionAccountId,
   getAuthenticatedUser,
 } from '@api/lib/auth/index.js';
+import {
+  DIRECTORY_FILTER_INDEX,
+  mediumIdClauses,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedChannelIds } from '@api/lib/followed.js';
 import { getParamRequired } from '@api/lib/params.js';
 import { rateLimitOptionalAuthEndpoint } from '@api/lib/rateLimiter.js';
 import { getStatsOrder } from '@api/lib/stats.js';
 import {
   channelTitleSearchQuerySchema,
+  directoryFilterTermSchema,
   idOrIdTextParamSchema,
   mediumCategoryPageQuerySchema,
   mediumCategoryPageRangeQuerySchema,
@@ -28,6 +36,7 @@ import { attachVerifiedPublishers } from '@api/lib/verifiedPublishers.js';
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type {
   CategoryMappingKeys,
   DTOAddByRSSMatchFeed,
@@ -44,6 +53,7 @@ import {
   ADD_BY_RSS_DIRECTORY_MATCH_MAX_ITEMS,
   fillTopPage,
   getCategoryEnumValue,
+  getMediumIdArrayFromType,
   pageLookaheadTake,
   resolvePageLookahead,
   TOP_STATS_PAD_MAX_RANKED,
@@ -194,8 +204,10 @@ export class ChannelController {
     medium: QueryParamsMedium;
     offset: number;
     orderField: StatsPopularityCountField;
+    titleTerm?: string;
   }): Promise<Channel[]> {
-    const { category_id, channelIds, excludeIds, limit, medium, offset, orderField } = args;
+    const { category_id, channelIds, excludeIds, limit, medium, offset, orderField, titleTerm } =
+      args;
     const topConfig: FindManyOptions<StatsPopularityChannel> = {
       order: { [orderField]: 'DESC', channel_id: 'ASC' },
       skip: offset,
@@ -206,7 +218,7 @@ export class ChannelController {
       topConfig,
       medium,
       category_id,
-      { channelIds, excludeIds, minCountField: orderField }
+      { channelIds, excludeIds, minCountField: orderField, titleTerm }
     );
     return statsResults.map((row: { channel: Channel }) => row.channel).filter(Boolean);
   }
@@ -418,78 +430,158 @@ export class ChannelController {
   }
 
   static async getManyGlobalRecent(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { medium } = req.query as {
-          medium: QueryParamsMedium;
-        };
-        const category_id = null;
-        const excludeIds = await ChannelController.browseExcludeIds(req);
+    validateQueryObject(
+      Joi.object({ ...mediumPageQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { medium } = req.query as {
+            medium: QueryParamsMedium;
+          };
+          const category_id = null;
+          const excludeIds = await ChannelController.browseExcludeIds(req);
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+            term,
+            indexUid: DIRECTORY_FILTER_INDEX.channels,
+            filter: mediumIdClauses(getMediumIdArrayFromType(medium)),
+            limit,
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
 
-        const recentConfig: FindManyOptions<Channel> = {
-          order: { channel_about: { last_pub_date: 'DESC' } },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: channelGetManyRelations,
-        };
-        const channels = (
-          await ChannelController.channelService.getMany(
-            recentConfig,
-            medium,
-            category_id,
-            excludeIds ? { excludeIds } : undefined
-          )
-        ).filter(Boolean);
-        const lookahead = resolvePageLookahead(channels, limit, offset);
+          if (resolution.mode === 'hits') {
+            const channels = (
+              await ChannelController.channelService.getMany(
+                { relations: channelGetManyRelations },
+                medium,
+                category_id,
+                {
+                  ...(excludeIds ? { excludeIds } : {}),
+                  idTexts: resolution.ids,
+                }
+              )
+            ).filter(Boolean);
+            const response: ApiListResponse<Channel> = {
+              data: channels,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.json(response);
+            return;
+          }
 
-        const response: ApiListResponse<Channel> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
-        res.json(response);
-      } catch (error) {
-        handleGenericErrorResponse(res, error);
+          const recentConfig: FindManyOptions<Channel> = {
+            order: { channel_about: { last_pub_date: 'DESC' } },
+            skip: offset,
+            take: pageLookaheadTake(limit),
+            relations: channelGetManyRelations,
+          };
+          const channels = (
+            await ChannelController.channelService.getMany(
+              recentConfig,
+              medium,
+              category_id,
+              resolution.mode === 'column'
+                ? { ...(excludeIds ? { excludeIds } : {}), titleTerm: resolution.term }
+                : excludeIds
+                  ? { excludeIds }
+                  : undefined
+            )
+          ).filter(Boolean);
+          const lookahead = resolvePageLookahead(channels, limit, offset);
+
+          const response: ApiListResponse<Channel> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
+          res.json(response);
+        } catch (error) {
+          handleGenericErrorResponse(res, error);
+        }
       }
-    });
+    );
   }
 
   static async getManyGlobalTop(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageRangeQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { range, medium } = req.query as {
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-        };
-        const category_id = null;
-        const excludeIds = await ChannelController.browseExcludeIds(req);
+    validateQueryObject(
+      Joi.object({ ...mediumPageRangeQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { range, medium } = req.query as {
+            range: QueryParamsStatsRange;
+            medium: QueryParamsMedium;
+          };
+          const category_id = null;
+          const excludeIds = await ChannelController.browseExcludeIds(req);
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
+            term,
+            indexUid: DIRECTORY_FILTER_INDEX.channels,
+            filter: mediumIdClauses(getMediumIdArrayFromType(medium)),
+            limit,
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
 
-        const orderField = getStatsOrder(range);
-        const channels = await ChannelController.loadRankedTopChannels({
-          category_id,
-          excludeIds,
-          limit: pageLookaheadTake(limit),
-          medium,
-          offset,
-          orderField,
-        });
-        const lookahead = resolvePageLookahead(channels, limit, offset);
+          if (resolution.mode === 'hits') {
+            const channels = (
+              await ChannelController.channelService.getMany(
+                { relations: channelGetManyRelations },
+                medium,
+                category_id,
+                {
+                  ...(excludeIds ? { excludeIds } : {}),
+                  idTexts: resolution.ids,
+                }
+              )
+            ).filter(Boolean);
+            const response: ApiListResponse<Channel> = {
+              data: channels,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.json(response);
+            return;
+          }
 
-        const response: ApiListResponse<Channel> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
-        res.json(response);
-      } catch (error) {
-        handleGenericErrorResponse(res, error);
+          const orderField = getStatsOrder(range);
+          const channels = await ChannelController.loadRankedTopChannels({
+            category_id,
+            excludeIds,
+            limit: pageLookaheadTake(limit),
+            medium,
+            offset,
+            orderField,
+            ...(resolution.mode === 'column' ? { titleTerm: resolution.term } : {}),
+          });
+          const lookahead = resolvePageLookahead(channels, limit, offset);
+
+          const response: ApiListResponse<Channel> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
+          res.json(response);
+        } catch (error) {
+          handleGenericErrorResponse(res, error);
+        }
       }
-    });
+    );
   }
 
   /**
    * Title search over stored directory channels. Answers only while the Podcast Index id
-   * allowlist is set; the title match is unindexed, so an open instance never runs it.
+   * allowlist is set. With the directory filter engine on, matches come from that index.
+   * Otherwise the match is a directory title scan.
    */
   static async searchByTitle(req: Request, res: Response): Promise<void> {
     if (config.catalog.podcastIndexIdAllowlist === null) {
@@ -503,9 +595,40 @@ export class ChannelController {
           q: string;
           medium: QueryParamsPodcastIndexSearchMedium;
         };
+        const mediumType = medium === 'music' ? 'music' : 'av';
+        const engine = getDirectoryFilterEngine();
+        if (engine.mode === 'engine') {
+          const resolution = await resolveDirectoryFilter(engine, {
+            term: readDirectoryFilterTerm(q),
+            indexUid: DIRECTORY_FILTER_INDEX.channels,
+            filter: mediumIdClauses(getMediumIdArrayFromType(mediumType)),
+            limit,
+            offset,
+          });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
+          if (resolution.mode === 'hits') {
+            const channels = (
+              await ChannelController.channelService.getMany(
+                { relations: channelGetManyRelations },
+                mediumType,
+                null,
+                { idTexts: resolution.ids }
+              )
+            ).filter(Boolean);
+            const response: ApiListResponse<Channel> = {
+              data: channels,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.json(response);
+            return;
+          }
+        }
         const { channels, count } = await ChannelController.channelService.searchByTitle({
           term: q,
-          mediumType: medium === 'music' ? 'music' : 'av',
+          mediumType,
           offset,
           limit,
         });

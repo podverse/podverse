@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { checkBackNavFlag, clearBackNavFlag } from '../contexts/Navigation';
 import {
+  clearPageState,
   getPageState,
   getScrollPosition,
   restoreScrollPosition,
@@ -20,6 +21,8 @@ interface UsePageStateCacheOptions<TParams, TData = unknown> {
   onRestoreComplete?: () => void;
   /** If provided, restore this scroll position (used by useListPageCache which already has the cached state) */
   cachedScrollPosition?: number;
+  /** When false, navigation drops the stored list instead of saving it. */
+  cacheWrites?: boolean;
 }
 
 export function usePageStateCache<TParams, TData = unknown>({
@@ -30,6 +33,7 @@ export function usePageStateCache<TParams, TData = unknown>({
   setData,
   onRestoreComplete,
   cachedScrollPosition,
+  cacheWrites = true,
 }: UsePageStateCacheOptions<TParams, TData>) {
   const hasRestoredRef = useRef(false);
   const pathname = usePathname();
@@ -78,7 +82,15 @@ export function usePageStateCache<TParams, TData = unknown>({
     }
   }, [routeKey, setFilterParams, setData, cachedScrollPosition]);
 
-  // Save state before navigation (on any click)
+  useEffect(() => {
+    if (cacheWrites) {
+      return;
+    }
+    clearPageState(routeKey);
+  }, [cacheWrites, routeKey]);
+
+  // A link click stores the list for Back. While cache writes are off, that click drops the
+  // stored list.
   useEffect(() => {
     const saveState = () => {
       savePageState<TParams, TData>(routeKey, {
@@ -88,23 +100,33 @@ export function usePageStateCache<TParams, TData = unknown>({
       });
     };
 
-    // Save on link clicks
-    const handleClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
+    const storeOrDrop = () => {
+      if (cacheWrites) {
+        saveState();
+        return;
+      }
+      clearPageState(routeKey);
+    };
+
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target === null) {
+        return;
+      }
       const link = target.closest('a');
       if (link && link.href && !link.href.startsWith('#')) {
-        saveState();
+        storeOrDrop();
       }
     };
 
     document.addEventListener('click', handleClick, true);
-    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('beforeunload', storeOrDrop);
 
     return () => {
       document.removeEventListener('click', handleClick, true);
-      window.removeEventListener('beforeunload', saveState);
+      window.removeEventListener('beforeunload', storeOrDrop);
     };
-  }, [routeKey, filterParams, data]);
+  }, [cacheWrites, routeKey, filterParams, data]);
 
   // Reset restoration flag when route changes
   useEffect(() => {

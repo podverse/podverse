@@ -4,6 +4,7 @@ import { buildPublicMembershipCatalog } from '@api/controllers/membership.js';
 import { resolveStatsTrackEventRetentionDays } from '@api/lib/legal/termsContent.js';
 import type { Request, Response } from 'express';
 
+import { directoryFilterPublicMode } from '@podverse/directory-filter-engine';
 import type { PublicClientConfig } from '@podverse/helpers';
 
 export class PublicClientConfigController {
@@ -25,6 +26,7 @@ export class PublicClientConfigController {
           tasteProfileAgreementVersion: config.tasteProfileAgreement.version,
           statsRetentionDays: resolveStatsTrackEventRetentionDays(),
         },
+        directoryFilter: directoryFilterPublicMode(config.directoryFilter),
       };
       res.json({ data });
     } catch (error) {

@@ -178,6 +178,9 @@ export async function startTestApp(options?: StartTestAppOptions): Promise<TestA
   const { initObservability } = await import('@podverse/observability');
   initObservability(appConfig.observability);
 
+  const { initDirectoryFilterEngine } = await import('@podverse/directory-filter-engine');
+  initDirectoryFilterEngine(appConfig.directoryFilter);
+
   const { app, startApp } = await import('../../app.js');
   const maybeServer = await startApp();
   await waitForTestKeyvaldbReady();

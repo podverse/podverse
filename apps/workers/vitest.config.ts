@@ -18,6 +18,10 @@ export default defineConfig({
         __dirname,
         '../../packages/helpers-requests/src/_requestOutbound.ts'
       ),
+      '@podverse/directory-filter-engine': path.resolve(
+        __dirname,
+        '../../packages/directory-filter-engine/src/index.ts'
+      ),
     },
   },
   test: {

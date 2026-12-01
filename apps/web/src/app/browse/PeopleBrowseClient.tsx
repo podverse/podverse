@@ -7,6 +7,8 @@ import type { DTOPerson, SortPrefScope, StatsPopularityRange } from '@podverse/h
 import { browseListScope, buildPersonPath } from '@podverse/helpers';
 import { Button, MainHeader } from '@podverse/ui';
 
+import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
+import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
 import { SignedOutHomeEmpty } from '../../components/HowToStartInfo/SignedOutHomeEmpty';
 import { Link } from '../../components/Link/Link';
 import { ListSortChip } from '../../components/ListSortChip/ListSortChip';
@@ -72,6 +74,7 @@ export function PeopleBrowseClient({
   );
   const [sort, setSort] = useState<PeopleSort>(opening.sort);
   const [range, setRange] = useState<StatsPopularityRange>(opening.range);
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [people, setPeople] = useState<DTOPerson[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,7 +91,18 @@ export function PeopleBrowseClient({
     const request =
       variant === 'subscribed'
         ? api.reqPersonListSubscribed({ limit: 50, page: 1, q: query, range, sort })
-        : api.reqPersonList({ limit: 50, page: 1, q: query, range, sort });
+        : api.reqPersonList({
+            limit: 50,
+            page: 1,
+            range,
+            sort,
+            ...browseDirectoryListQuery({
+              browse: true,
+              categoryChosen: false,
+              subscribed: false,
+              term: directoryTerm,
+            }),
+          });
     request
       .then((response) => {
         if (!cancelled) {
@@ -108,7 +122,7 @@ export function PeopleBrowseClient({
     return () => {
       cancelled = true;
     };
-  }, [query, range, signedOut, sort, variant]);
+  }, [directoryTerm, query, range, signedOut, sort, variant]);
 
   const follow = async (person: DTOPerson) => {
     if (loggedInAccount === null || loggedInAccount === undefined) {
@@ -176,21 +190,30 @@ export function PeopleBrowseClient({
           {signedOut ? (
             <SignedOutHomeEmpty />
           ) : (
-            <>
-              <div>
-                <label>
-                  {tInfo('people.search_placeholder')}
-                  <input
-                    data-testid="people-search"
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                    }}
-                    type="search"
-                    value={query}
-                  />
-                </label>
-                {variant === 'browse' ? sortChip : null}
-              </div>
+            <BrowseDirectorySearch
+              active={variant === 'browse'}
+              categoryChosen={false}
+              categoryListOpen={false}
+              chip="people"
+              onDirectoryTerm={setDirectoryTerm}
+            >
+              {variant === 'subscribed' ? (
+                <div>
+                  <label>
+                    {tInfo('people.search_placeholder')}
+                    <input
+                      data-testid="people-search"
+                      onChange={(event) => {
+                        setQuery(event.target.value);
+                      }}
+                      type="search"
+                      value={query}
+                    />
+                  </label>
+                </div>
+              ) : (
+                sortChip
+              )}
               {!loading && people.length === 0 ? (
                 <NoResults message={tInfo('people.no_people_found')} />
               ) : null}
@@ -210,7 +233,7 @@ export function PeopleBrowseClient({
                   </Button>
                 </div>
               ))}
-            </>
+            </BrowseDirectorySearch>
           )}
         </MainChipColumn>
       </MainWrapper>

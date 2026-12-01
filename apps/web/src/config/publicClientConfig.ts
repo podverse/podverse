@@ -1,8 +1,13 @@
-import type { AccountSignupMode, PublicClientConfig } from '@podverse/helpers';
+import type {
+  AccountSignupMode,
+  PublicClientConfig,
+  PublicClientConfigDirectoryFilter,
+} from '@podverse/helpers';
 import {
   ACCOUNT_SIGNUP_MODE_VALUES,
   PLAYLIST_TAG_MAX_PER_PLAYLIST,
   PLAYLIST_TAG_NAME_MAX_LENGTH,
+  readPublicClientDirectoryFilter,
 } from '@podverse/helpers';
 
 import type { WebConfig } from './index';
@@ -13,6 +18,7 @@ export type ResolvedWebConfig = WebConfig & {
       maxPerPlaylist: number;
       nameMaxLength: number;
     };
+    directoryFilter: PublicClientConfigDirectoryFilter;
   };
 };
 
@@ -33,6 +39,7 @@ export function applyPublicClientConfig(
           maxPerPlaylist: PLAYLIST_TAG_MAX_PER_PLAYLIST,
           nameMaxLength: PLAYLIST_TAG_NAME_MAX_LENGTH,
         },
+        directoryFilter: 'column',
       },
     };
   }
@@ -79,6 +86,7 @@ export function applyPublicClientConfig(
         maxPerPlaylist: remote.playlistLimits.maxPerPlaylist,
         nameMaxLength: remote.playlistLimits.nameMaxLength,
       },
+      directoryFilter: readPublicClientDirectoryFilter(remote.directoryFilter),
     },
   };
 }

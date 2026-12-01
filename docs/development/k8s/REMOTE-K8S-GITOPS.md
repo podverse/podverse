@@ -299,7 +299,7 @@ At **`$GITOPS_REPO_DIR`**, run `kubectl kustomize` for every application overlay
 
 ```fish
 cd "$GITOPS_REPO_DIR"
-for c in common db keyvaldb mq ops api management-api workers cron web management-web
+for c in common db keyvaldb directory-filter mq ops api management-api workers cron web management-web
   kubectl kustomize "apps/$NAMESPACE/$c" --load-restrictor LoadRestrictionsNone >/dev/null
   echo "ok apps/$NAMESPACE/$c"
 end
@@ -322,7 +322,7 @@ kubectl apply -f "argocd/$NAMESPACE/"
 If the `argocd` CLI is installed, sync child apps **in the order of the loop below** (shared resources and datastores first, then APIs, workers, and cron, then web frontends). Example:
 
 ```fish
-for a in common db keyvaldb mq ops api management-api workers cron web management-web
+for a in common db keyvaldb directory-filter mq ops api management-api workers cron web management-web
   printf 'argocd app sync %s-%s\n' $NAMESPACE $a
 end
 ```

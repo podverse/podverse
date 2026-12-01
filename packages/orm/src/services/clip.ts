@@ -1,7 +1,16 @@
 import { Clip } from '@orm/entities/clip.js';
 import { getChannelCategoryWhere } from '@orm/lib/categoryFilterWhere.js';
+import {
+  acceptedDirectoryFilterIds,
+  orderByIdTexts,
+  titleContains,
+} from '@orm/lib/directoryFilterTerm.js';
 import { AccountService } from '@orm/services/account/account.js';
 import { BaseManyService } from '@orm/services/base/baseManyService.js';
+import {
+  flushDirectoryFilterPending,
+  noteDirectoryFilter,
+} from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { EntityManager, FindManyOptions, FindOneOptions } from 'typeorm';
 import { In, IsNull } from 'typeorm';
 
@@ -46,6 +55,45 @@ function toTimeOrNull(value: string | number | null | undefined): number | null 
   return Number(value);
 }
 
+function clipHasItem(clip: Pick<Clip, 'item_id' | 'item'>): boolean {
+  const itemId: unknown = clip.item_id;
+  if (typeof itemId === 'string' && itemId !== '') {
+    return true;
+  }
+  if (typeof itemId === 'number' && Number.isInteger(itemId)) {
+    return true;
+  }
+  const item = clip.item;
+  return typeof item === 'object' && item !== null && typeof item.id === 'number';
+}
+
+function clipHasTitle(clip: Pick<Clip, 'title'>): boolean {
+  return typeof clip.title === 'string' && clip.title.trim() !== '';
+}
+
+function clipIsDirectoryIndexable(
+  clip: Pick<Clip, 'sharable_status_id' | 'item_id' | 'item' | 'title'>
+): boolean {
+  return (
+    clip.sharable_status_id === SharableStatusEnum.Public && clipHasItem(clip) && clipHasTitle(clip)
+  );
+}
+
+async function noteClipDirectoryChange(wasIndexable: boolean, saved: Clip): Promise<void> {
+  const id = saved.id_text;
+  if (id === '') {
+    return;
+  }
+  if (clipIsDirectoryIndexable(saved)) {
+    noteDirectoryFilter({ kind: 'clip', id, op: 'sync', wait: false });
+  } else if (wasIndexable) {
+    noteDirectoryFilter({ kind: 'clip', id, op: 'sync', wait: true });
+  } else {
+    return;
+  }
+  await flushDirectoryFilterPending();
+}
+
 export class ClipService extends BaseManyService<Clip, 'account'> {
   private accountService: AccountService;
   private itemService: ItemService;
@@ -82,7 +130,12 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
     };
 
     const whereKeys = [] as (keyof Clip)[];
-    return this._update(account, whereKeys, finalDto);
+    const saved = await this._update(account, whereKeys, finalDto);
+    if (dto.sharable_status_id === SharableStatusEnum.Public && saved.id_text !== '') {
+      noteDirectoryFilter({ kind: 'clip', id: saved.id_text, op: 'sync', wait: false });
+      await flushDirectoryFilterPending();
+    }
+    return saved;
   }
 
   async update(account_id: number, clip_id_text: string, dto: ClipUpdateDto): Promise<Clip> {
@@ -97,6 +150,8 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
     }
 
     const whereKeys = ['id_text'] as (keyof Clip)[];
+    const wasIndexable = clipIsDirectoryIndexable(clip);
+    let saved: Clip;
 
     if (isClipSourceRemoved(clip)) {
       const timesChanged =
@@ -109,38 +164,41 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
         );
       }
 
-      return this._update(
+      saved = await this._update(
         account,
         whereKeys,
         { title: dto.title || null, description: dto.description || null },
         undefined,
         clip
       );
+    } else {
+      if (!dto.item_id_text) {
+        throw new ClipUpdateRejectedError('item_id_text is required.');
+      }
+
+      const item = await this.itemService.getByIdOrIdText(dto.item_id_text);
+      if (!item) {
+        throw new Error('Item not found.');
+      }
+
+      if (dto.end_time && parseFloat(dto.end_time) <= parseFloat(dto.start_time)) {
+        throw new Error('End time must be greater than start time.');
+      }
+
+      const finalDto = {
+        start_time: dto.start_time,
+        end_time: dto.end_time || null,
+        title: dto.title || null,
+        description: dto.description || null,
+        item,
+        sharable_status_id: dto.sharable_status_id,
+      };
+
+      saved = await this._update(account, whereKeys, finalDto, undefined, clip);
     }
 
-    if (!dto.item_id_text) {
-      throw new ClipUpdateRejectedError('item_id_text is required.');
-    }
-
-    const item = await this.itemService.getByIdOrIdText(dto.item_id_text);
-    if (!item) {
-      throw new Error('Item not found.');
-    }
-
-    if (dto.end_time && parseFloat(dto.end_time) <= parseFloat(dto.start_time)) {
-      throw new Error('End time must be greater than start time.');
-    }
-
-    const finalDto = {
-      start_time: dto.start_time,
-      end_time: dto.end_time || null,
-      title: dto.title || null,
-      description: dto.description || null,
-      item,
-      sharable_status_id: dto.sharable_status_id,
-    };
-
-    return this._update(account, whereKeys, finalDto, undefined, clip);
+    await noteClipDirectoryChange(wasIndexable, saved);
+    return saved;
   }
 
   async delete(account_id: number, clip_id_text: string): Promise<void> {
@@ -149,7 +207,16 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
       throw new Error('Account not found.');
     }
 
-    return this._delete(account, { id_text: clip_id_text });
+    const clip = await this._get(account, { id_text: clip_id_text });
+    await this._delete(account, { id_text: clip_id_text });
+    if (
+      clip !== null &&
+      clip.sharable_status_id === SharableStatusEnum.Public &&
+      clip.id_text !== ''
+    ) {
+      noteDirectoryFilter({ kind: 'clip', id: clip.id_text, op: 'delete', wait: true });
+      await flushDirectoryFilterPending();
+    }
   }
 
   async getByIdText(clip_id_text: string, config?: FindOneOptions<Clip>): Promise<Clip | null> {
@@ -164,24 +231,52 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
   async getManyPublic(
     mediumType: QueryParamsMedium | null,
     category_id: number | null,
-    config: FindManyOptions<Clip>
+    config: FindManyOptions<Clip>,
+    listOptions?: {
+      titleTerm?: string;
+      idTexts?: string[];
+    }
   ): Promise<Clip[]> {
+    const idTexts = listOptions?.idTexts;
+    const acceptedIds = idTexts === undefined ? undefined : acceptedDirectoryFilterIds(idTexts);
+    if (acceptedIds !== undefined && acceptedIds.length === 0) {
+      return [];
+    }
+
+    const titleTerm = listOptions?.titleTerm;
     const medium_ids = mediumType ? getMediumIdArrayFromType(mediumType) : null;
-    return this.repositoryRead.find({
-      where: {
-        sharable_status_id: SharableStatusEnum.Public,
-        item: {
-          channel: {
-            feed: {
-              feed_policy: {
-                public_visible: true,
-              },
+    const where = {
+      ...(acceptedIds !== undefined ? { id_text: In(acceptedIds) } : {}),
+      sharable_status_id: SharableStatusEnum.Public,
+      ...(acceptedIds === undefined && titleTerm !== undefined && titleTerm !== ''
+        ? { title: titleContains(titleTerm) }
+        : {}),
+      item: {
+        channel: {
+          feed: {
+            feed_policy: {
+              public_visible: true,
             },
-            ...(medium_ids ? { medium_id: In(medium_ids) } : {}),
-            ...getChannelCategoryWhere(category_id),
           },
+          ...(medium_ids ? { medium_id: In(medium_ids) } : {}),
+          ...getChannelCategoryWhere(category_id),
         },
       },
+    };
+
+    if (acceptedIds !== undefined) {
+      // These ids are already one page. Skip and take stay off so visibility cannot drop a hit
+      // before that id order is applied.
+      const { skip: _skip, take: _take, ...idTextConfig } = config;
+      const rows = await this.repositoryRead.find({
+        ...idTextConfig,
+        where,
+      });
+      return orderByIdTexts(rows, acceptedIds, (clip) => clip.id_text);
+    }
+
+    return this.repositoryRead.find({
+      where,
       ...config,
     });
   }

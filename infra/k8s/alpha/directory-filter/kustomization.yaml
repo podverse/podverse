@@ -1,0 +1,27 @@
+# Directory filter engine overlay. The image tag is set here.
+# The master key Secret is applied separately; it is not generated into this overlay.
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - https://github.com/podverse/podverse//infra/k8s/base/directory-filter?ref=X.Y.Z-staging.N
+  # Note: We will uncomment the secret line below once you run the generation script
+  # - secrets/podverse-alpha-directory-filter-opaque.enc.yaml
+
+# 2. Namespace to apply to all resources (optional, but good practice)
+namespace: podverse-alpha
+
+labels:
+  - pairs:
+      app: podverse-directory-filter
+      environment: alpha
+    # This ensures the labels are also applied to the selectors,
+    # so the Service correctly finds the Pods.
+    includeSelectors: true
+
+# 3. Image Variables
+# Change the 'newTag' here to update versions across all files.
+images:
+  - name: getmeili/meilisearch
+    newTag: "v1.58.0"

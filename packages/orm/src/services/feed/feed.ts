@@ -7,6 +7,7 @@ import type { FeedPolicy } from '@orm/entities/feed/feedPolicy.js';
 import { applyProperties } from '@orm/lib/applyProperties.js';
 import { isPostgresUniqueViolation } from '@orm/lib/postgresUniqueViolation.js';
 import { readQueryResultRows } from '@orm/lib/queryResultRows.js';
+import { flushDirectoryFilterPending } from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import type { EntityManager, FindOptionsRelations } from 'typeorm';
 import { QueryFailedError } from 'typeorm';
 
@@ -277,9 +278,12 @@ export class FeedService {
     };
 
     if (params.manager) {
+      // The caller's transaction is still open. The feed note stays pending until that caller
+      // flushes.
       await apply(params.manager);
     } else {
       await AppDataSourceReadWrite.transaction(apply);
+      await flushDirectoryFilterPending();
     }
 
     const fed = params.manager
@@ -323,6 +327,7 @@ export class FeedService {
       const fp = new FeedPolicyService(manager);
       policy = await fp.recomputePolicy(feedId);
     });
+    await flushDirectoryFilterPending();
 
     if (!policy) {
       throw new Error(

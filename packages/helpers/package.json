@@ -155,6 +155,10 @@
       "types": "./dist/lib/listScreenDefaults.d.ts",
       "default": "./dist/lib/listScreenDefaults.js"
     },
+    "./browseDirectoryFilter": {
+      "types": "./dist/lib/browseDirectoryFilter.d.ts",
+      "default": "./dist/lib/browseDirectoryFilter.js"
+    },
     "./playlistTag": {
       "types": "./dist/lib/playlistTag.d.ts",
       "default": "./dist/lib/playlistTag.js"

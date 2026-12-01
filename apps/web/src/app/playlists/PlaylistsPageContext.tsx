@@ -7,6 +7,9 @@ import type { DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
 import type { QueryParamsPlaylists } from '@podverse/helpers-requests';
 
+import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import { getApiRequestService } from '../../factories/apiRequestService';
@@ -29,6 +32,7 @@ interface PlaylistsPageContextType {
   setIsLoading: (isLoading: boolean) => void;
   showLoginMessage: boolean;
   setShowLoginMessage: (show: boolean) => void;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const PlaylistsPageContext = createContext<PlaylistsPageContextType | undefined>(undefined);
@@ -53,6 +57,7 @@ export const PlaylistsPageContextProvider = ({
   ssrTotalPages,
 }: PlaylistsPageContextProviderProps) => {
   const musicEnabled = useConfig().public.catalog.musicEnabled;
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   // Use the list page cache hook for back navigation caching
   const {
     filterParams,
@@ -72,6 +77,7 @@ export const PlaylistsPageContextProvider = ({
     initialParams: initialQueryParams,
     ssrData: ssrPlaylists ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -94,6 +100,19 @@ export const PlaylistsPageContextProvider = ({
     },
     [setCachedFilterParams]
   );
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
 
   const cookieFilterParams = useMemo(() => {
     if (!keepRememberedMedium || rememberedMedium === undefined) {
@@ -115,11 +134,11 @@ export const PlaylistsPageContextProvider = ({
   );
 
   useSkipInitialEffect(() => {
-    // Skip fetch if we just restored from cache - data is already correct
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
 
     const requestId = playlistRequestIdRef.current + 1;
     playlistRequestIdRef.current = requestId;
@@ -138,71 +157,95 @@ export const PlaylistsPageContextProvider = ({
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
 
-      const { currentSort, currentRange, currentType, currentMedium } =
-        getPlaylistsPageFilterParams(
-          {
-            page: filterParams.page,
-            type: filterParams.type,
-            sort: filterParams.sort,
-            range: filterParams.range,
-            medium: filterParams.medium,
-          },
-          !!loggedInAccount
-        );
+      try {
+        const { currentSort, currentRange, currentType, currentMedium } =
+          getPlaylistsPageFilterParams(
+            {
+              page: filterParams.page,
+              type: filterParams.type,
+              sort: filterParams.sort,
+              range: filterParams.range,
+              medium: filterParams.medium,
+            },
+            !!loggedInAccount
+          );
 
-      const api = getApiRequestService();
-      const visitorTag = playlistQueryTag(currentType, filterParams.tag ?? null);
-      const listQuery = (
-        page: number,
-        medium: QueryParamsQueueMedium,
-        tag: string | undefined
-      ): QueryParamsPlaylists => ({
-        page,
-        type: currentType,
-        sort: currentSort,
-        range: currentRange,
-        medium,
-        ...(tag === undefined ? {} : { tag }),
-      });
+        const api = getApiRequestService();
+        const visitorTag = playlistQueryTag(currentType, filterParams.tag ?? null);
+        const directoryQuery = browseDirectoryListQuery({
+          browse: listScope === 'browse',
+          subscribed: currentType !== 'public',
+          term: directoryTerm,
+          categoryChosen: false,
+        });
+        const listQuery = (
+          page: number,
+          medium: QueryParamsQueueMedium,
+          tag: string | undefined
+        ): QueryParamsPlaylists => ({
+          page,
+          type: currentType,
+          sort: currentSort,
+          range: currentRange,
+          medium,
+          ...(tag === undefined ? {} : { tag }),
+        });
 
-      if (musicEnabled) {
-        const response = await api.reqPlaylistGetMany(
-          listQuery(filterParams.page, currentMedium, visitorTag)
-        );
+        if (musicEnabled) {
+          const response = await api.reqPlaylistGetMany({
+            ...listQuery(filterParams.page, currentMedium, visitorTag),
+            ...directoryQuery,
+          });
+          if (!isCurrent()) {
+            return;
+          }
+          applyPlaylistPage(response, filterParams.page);
+          setMusicFilterVisible(true);
+          return;
+        }
+
+        if (currentMedium === 'music') {
+          const response = await api.reqPlaylistGetMany({
+            ...listQuery(filterParams.page, 'music', visitorTag),
+            ...directoryQuery,
+          });
+          if (!isCurrent()) {
+            return;
+          }
+          if (response.data.length === 0) {
+            setFilterParams({ ...filterParams, medium: 'all', page: 1 });
+            return;
+          }
+          applyPlaylistPage(response, filterParams.page);
+          setMusicFilterVisible(true);
+          return;
+        }
+
+        const [response, musicProbe] = await Promise.all([
+          api.reqPlaylistGetMany({
+            ...listQuery(filterParams.page, currentMedium, visitorTag),
+            ...directoryQuery,
+          }),
+          api.reqPlaylistGetMany(listQuery(1, 'music', undefined)),
+        ]);
         if (!isCurrent()) {
           return;
         }
         applyPlaylistPage(response, filterParams.page);
-        setMusicFilterVisible(true);
-        return;
-      }
-
-      if (currentMedium === 'music') {
-        const response = await api.reqPlaylistGetMany(
-          listQuery(filterParams.page, 'music', visitorTag)
-        );
+        setMusicFilterVisible(musicProbe.data.length > 0);
+      } catch (error) {
         if (!isCurrent()) {
           return;
         }
-        if (response.data.length === 0) {
-          setFilterParams({ ...filterParams, medium: 'all', page: 1 });
-          return;
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setPlaylists([]);
+          setTotalPages(1);
         }
-        applyPlaylistPage(response, filterParams.page);
-        setMusicFilterVisible(true);
-        return;
+        setIsLoading(false);
       }
-
-      const [response, musicProbe] = await Promise.all([
-        api.reqPlaylistGetMany(listQuery(filterParams.page, currentMedium, visitorTag)),
-        api.reqPlaylistGetMany(listQuery(1, 'music', undefined)),
-      ]);
-      if (!isCurrent()) {
-        return;
-      }
-      applyPlaylistPage(response, filterParams.page);
-      setMusicFilterVisible(musicProbe.data.length > 0);
     }
 
     function applyPlaylistPage(
@@ -222,7 +265,7 @@ export const PlaylistsPageContextProvider = ({
     }
 
     void fetchPlaylists();
-  }, [filterParams, loggedInAccount, musicEnabled, setFilterParams]);
+  }, [directoryTerm, filterParams, listScope, loggedInAccount, musicEnabled, setFilterParams]);
 
   return (
     <PlaylistsPageContext.Provider
@@ -239,6 +282,7 @@ export const PlaylistsPageContextProvider = ({
         setIsLoading,
         showLoginMessage,
         setShowLoginMessage,
+        applyDirectoryTerm,
       }}
     >
       {children}

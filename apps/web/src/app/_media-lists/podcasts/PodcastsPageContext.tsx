@@ -1,12 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import type { DTOChannel } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
 import type { QueryParamsGetMany } from '@podverse/helpers-requests';
 
+import { browseDirectoryListQuery } from '../../../components/Browse/browseDirectoryListQuery';
+import { setDirectoryFilterError } from '../../../components/Browse/directoryFilterErrorStore';
+import { isDirectoryFilterHttpError } from '../../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../../contexts/Account';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useFilterDefaults } from '../../../hooks/useFilterDefaults';
@@ -36,6 +39,7 @@ interface PodcastsPageContextType {
   setShowSubscribeMessage: (show: boolean) => void;
   isCategoryListOpen: boolean;
   setIsCategoryListOpen: (open: boolean) => void;
+  applyDirectoryTerm: (term: string | null) => void;
 }
 
 const PodcastsPageContext = createContext<PodcastsPageContextType | undefined>(undefined);
@@ -57,6 +61,7 @@ export const PodcastsPageContextProvider = ({
   ssrChannels,
   ssrTotalPages,
 }: PodcastsPageContextProviderProps) => {
+  const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const {
     filterParams,
     setFilterParams,
@@ -70,6 +75,7 @@ export const PodcastsPageContextProvider = ({
     initialParams: initialQueryParams,
     ssrData: ssrChannels ?? [],
     ssrTotalPages,
+    cacheWrites: directoryTerm === null,
   });
 
   const { loggedInAccount } = useAccount();
@@ -80,6 +86,29 @@ export const PodcastsPageContextProvider = ({
   );
   const [isCategoryListOpen, setIsCategoryListOpen] = useState<boolean>(false);
   const medium = 'av';
+  const filterParamsRef = useRef(filterParams);
+  filterParamsRef.current = filterParams;
+  const listRequestIdRef = useRef(0);
+  const applyDirectoryTerm = useCallback(
+    (term: string | null) => {
+      setDirectoryFilterError(false);
+      setDirectoryTerm(term);
+      const current = filterParamsRef.current;
+      if (current.page !== 1) {
+        setFilterParams({ ...current, page: 1 });
+      }
+    },
+    [setFilterParams]
+  );
+  const categoryChosen = filterParams.category !== null && filterParams.category !== '';
+
+  // Choosing a category drops the directory term. The category write already sets the page, so
+  // this effect leaves filter params alone.
+  useEffect(() => {
+    if (categoryChosen) {
+      setDirectoryTerm(null);
+    }
+  }, [categoryChosen]);
 
   useFilterDefaults(scope === 'subscribed' ? 'subscribed-podcasts' : 'podcasts', filterParams);
 
@@ -127,22 +156,27 @@ export const PodcastsPageContextProvider = ({
   }, [category, range, scope, sort, trimmedFilterTerm, type]);
 
   useSkipInitialEffect(() => {
-    // Skip the fetch when the list was just restored from cache. That data is already current.
-    if (shouldSkipFetch.current) {
+    if (shouldSkipFetch.current && directoryTerm === null) {
       shouldSkipFetch.current = false;
       return;
     }
+    shouldSkipFetch.current = false;
+
+    const requestId = listRequestIdRef.current + 1;
+    listRequestIdRef.current = requestId;
 
     async function fetchChannels() {
       if (filterParams.type === 'subscribed') {
         if (!loggedInAccount) {
           setChannels([]);
           setShowSubscribeMessage(true);
+          setIsLoading(false);
           return;
         }
       }
 
       setIsLoading(true);
+      setDirectoryFilterError(false);
 
       const { currentSort, currentRange, currentType, currentCategory } =
         getPodcastsPageFilterParams(
@@ -157,28 +191,51 @@ export const PodcastsPageContextProvider = ({
           scope
         );
 
-      const response = await getApiRequestService().reqChannelGetMany({
-        page: filterParams.page,
-        medium,
-        type: currentType,
-        sort: currentSort,
-        range: currentRange,
-        category: currentCategory,
-      });
+      try {
+        const response = await getApiRequestService().reqChannelGetMany({
+          page: filterParams.page,
+          medium,
+          type: currentType,
+          sort: currentSort,
+          range: currentRange,
+          category: currentCategory,
+          ...browseDirectoryListQuery({
+            browse: scope === 'browse',
+            subscribed: currentType === 'subscribed',
+            term: directoryTerm,
+            categoryChosen: filterParams.category !== null && filterParams.category !== '',
+          }),
+        });
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
 
-      const totalPages = getTotalPages(
-        response.meta.count,
-        response.meta.limit,
-        response.data.length,
-        filterParams.page
-      );
-      setTotalPages(totalPages);
-      setChannels(response.data);
-      setShowSubscribeMessage(false);
-      setIsLoading(false);
+        const nextTotalPages = getTotalPages(
+          response.meta.count,
+          response.meta.limit,
+          response.data.length,
+          filterParams.page
+        );
+        setTotalPages(nextTotalPages);
+        setChannels(response.data);
+        setShowSubscribeMessage(false);
+      } catch (error) {
+        if (listRequestIdRef.current !== requestId) {
+          return;
+        }
+        if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
+          setDirectoryFilterError(true);
+          setChannels([]);
+          setTotalPages(1);
+        }
+      } finally {
+        if (listRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
+      }
     }
     fetchChannels();
-  }, [filterParams, loggedInAccount, scope]);
+  }, [directoryTerm, filterParams, loggedInAccount, scope]);
 
   return (
     <PodcastsPageContext.Provider
@@ -198,6 +255,7 @@ export const PodcastsPageContextProvider = ({
         setShowSubscribeMessage,
         isCategoryListOpen,
         setIsCategoryListOpen,
+        applyDirectoryTerm,
       }}
     >
       {children}

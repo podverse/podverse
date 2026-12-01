@@ -12,8 +12,8 @@ who may import whom.
 | 1    | design-tokens, external-services-object-storage, helpers, i18n-catalog, integrations-web, observability, v4v-helpers, worker-commands                                                                                                                 |
 | 2    | extension-metrics-sdk, external-services-apple-app-store, external-services-firebase, external-services-google-play, external-services-paypal, helpers-backend, helpers-browser, helpers-config, helpers-validation, http-request-core, playback-core |
 | 3    | external-services-strike, helpers-requests, management-api-requests, orm, ui, v4v-metaboost                                                                                                                                                           |
-| 4    | billing, external-services-podcast-index, notifications, parser-mapping, v4v-btc-ln                                                                                                                                                                   |
-| 5    | parser                                                                                                                                                                                                                                                |
+| 4    | billing, directory-filter-engine, external-services-podcast-index, notifications, parser-mapping, v4v-btc-ln                                                                                                                                          |
+| 5    | parser, directory-filter-index                                                                                                                                                                                                                        |
 | 6    | mq                                                                                                                                                                                                                                                    |
 
 ## Directory structure

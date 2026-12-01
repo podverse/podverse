@@ -27,13 +27,15 @@ Build packages in this order (dependencies must be built first):
    - `helpers-backend` (backend-specific utilities)
    - `helpers-browser` (browser-specific utilities)
    - `helpers-config` (configuration validation)
-4. `external-services-firebase`, `external-services-paypal`, `external-services-strike`,
-   `external-services-apple-app-store`, `external-services-google-play`,
-   `external-services-object-storage`, `external-services-podcast-index` (parallel)
+4. `directory-filter-engine`, `external-services-firebase`, `external-services-paypal`,
+   `external-services-strike`, `external-services-apple-app-store`,
+   `external-services-google-play`, `external-services-object-storage`,
+   `external-services-podcast-index` (parallel)
 5. `orm`
-6. `notifications`, `billing` (parallel)
-7. `parser`
-8. `mq`
+6. `directory-filter-index` (after orm; depends on orm and directory-filter-engine)
+7. `notifications`, `billing` (parallel)
+8. `parser`
+9. `mq`
 
 **Note:** `playback-core` depends only on `@podverse/helpers`. The 5 specialized helper packages (validation, requests, backend, browser, config) all depend on core `@podverse/helpers` but don't depend on each other, so they can build in parallel after `helpers` and `playback-core` complete.
 

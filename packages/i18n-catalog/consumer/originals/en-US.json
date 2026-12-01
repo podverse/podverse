@@ -142,7 +142,11 @@
       "no_users_found": "No Users Found",
       "search_coming_soon": "Coming Soon",
       "search_global": "Search Global",
-      "search_placeholder": "Search"
+      "search_placeholder": "Search",
+      "filter_label": "Filter",
+      "filter_by_title": "Filter by Title",
+      "filter_by_name": "Filter by Name",
+      "filter_unavailable": "The filter is unavailable. Try again."
     },
     "recommendations": {
       "title": "Recommendations",

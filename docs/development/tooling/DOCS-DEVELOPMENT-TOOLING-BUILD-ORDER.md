@@ -27,8 +27,10 @@ The root build flow must therefore run in dependency-safe stages.
 
 `npm run build:packages` uses an explicit workspace order in `package.json` so foundational
 packages (for example `helpers`, `playback-core`, `observability`, request helpers,
-`external-services-paypal`, `external-services-strike`, `external-services-apple-app-store`,
-`external-services-google-play`, ORM, parser) are built before dependents.
+`directory-filter-engine`, `external-services-paypal`, `external-services-strike`,
+`external-services-apple-app-store`, `external-services-google-play`, ORM,
+`directory-filter-index`, parser) are built before dependents. `directory-filter-index` is the
+package after orm. It depends on orm and directory-filter-engine.
 
 ### 2) Apps and sidecars second
 

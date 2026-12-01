@@ -14,6 +14,7 @@ import {
   type ComputedFeedEffectivePolicy,
   computeEffectivePolicyFromConditionKeys,
 } from '@orm/lib/feedEffectivePolicyComputed.js';
+import { noteDirectoryFilter } from '@orm/services/directoryFilter/directoryFilterIndexNote.js';
 import { recomputePersonsForFeed } from '@orm/services/person/personCreditSync.js';
 import type { EntityManager } from 'typeorm';
 import type { Repository } from 'typeorm';
@@ -195,6 +196,12 @@ export class FeedPolicyService {
 
     const saved = await this.policyReadWriteRepo().save(policy);
     await recomputePersonsForFeed(this.policyReadWriteRepo().manager, feedId);
+    noteDirectoryFilter({
+      kind: 'feed',
+      id: String(feedId),
+      op: 'sync',
+      wait: saved.public_visible === false,
+    });
     return saved;
   }
 

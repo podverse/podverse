@@ -1,9 +1,17 @@
+import {
+  DIRECTORY_FILTER_INDEX,
+  mediumIdClauses,
+  readDirectoryFilterTerm,
+  resolveDirectoryFilter,
+  sendDirectoryFilterError,
+} from '@api/lib/directoryFilter/query.js';
 import { getFollowedChannelIds } from '@api/lib/followed.js';
 import { getParamRequired } from '@api/lib/params.js';
 import { getStatsOrder } from '@api/lib/stats.js';
 import {
   channelIdTextParamSchema,
   clipIdTextParamSchema,
+  directoryFilterTermSchema,
   itemIdTextParamSchema,
   mediumCategoryPageQuerySchema,
   mediumCategoryPageRangeQuerySchema,
@@ -18,9 +26,11 @@ import {
 import type { NextFunction, Request, Response } from 'express';
 import Joi from 'joi';
 
+import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type { CategoryMappingKeys, QueryParamsMedium } from '@podverse/helpers';
 import {
   getCategoryEnumValue,
+  getMediumIdArrayFromType,
   pageLookaheadTake,
   resolvePageLookahead,
   SharableStatusEnum,
@@ -108,6 +118,21 @@ const emptyClipPage = (page: number, limit: number): ApiListResponse<Clip> => {
     meta: { page, count: 0, limit },
   };
 };
+
+function resolveClipDirectoryFilter(args: {
+  term: string | null;
+  medium: QueryParamsMedium;
+  limit: number;
+  offset: number;
+}) {
+  return resolveDirectoryFilter(getDirectoryFilterEngine(), {
+    term: args.term,
+    indexUid: DIRECTORY_FILTER_INDEX.clips,
+    filter: mediumIdClauses(getMediumIdArrayFromType(args.medium)),
+    limit: args.limit,
+    offset: args.offset,
+  });
+}
 
 const statsPopularityItemRelations: FindOptionsRelations<StatsPopularityClip> =
   findOptionsRelationsFromPaths<StatsPopularityClip>([
@@ -298,100 +323,188 @@ class ClipController {
   }
 
   static async getManyPublicRecent(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { medium } = req.query as {
-          medium: QueryParamsMedium;
-        };
-        const category_id = null;
+    validateQueryObject(
+      Joi.object({ ...mediumPageQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { medium } = req.query as {
+            medium: QueryParamsMedium;
+          };
+          const category_id = null;
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
 
-        const clips = await ClipController.clipService.getManyPublic(medium, category_id, {
-          order: { created_at: 'DESC' },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: clipPublicManyRelations,
-        });
-        const lookahead = resolvePageLookahead(clips, limit, offset);
+          if (resolution.mode === 'hits') {
+            const clips = await ClipController.clipService.getManyPublic(
+              medium,
+              category_id,
+              { relations: clipPublicManyRelations },
+              { idTexts: resolution.ids }
+            );
+            const response: ApiListResponse<Clip> = {
+              data: clips,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.status(200).json(response);
+            return;
+          }
 
-        const response: ApiListResponse<Clip> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
+          const clips = await ClipController.clipService.getManyPublic(
+            medium,
+            category_id,
+            {
+              order: { created_at: 'DESC' },
+              skip: offset,
+              take: pageLookaheadTake(limit),
+              relations: clipPublicManyRelations,
+            },
+            resolution.mode === 'column' ? { titleTerm: resolution.term } : undefined
+          );
+          const lookahead = resolvePageLookahead(clips, limit, offset);
 
-        res.status(200).json(response);
-      } catch (err) {
-        handleGenericErrorResponse(res, err);
+          const response: ApiListResponse<Clip> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
+
+          res.status(200).json(response);
+        } catch (err) {
+          handleGenericErrorResponse(res, err);
+        }
       }
-    });
+    );
   }
 
   static async getManyPublicOldest(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { medium } = req.query as {
-          medium: QueryParamsMedium;
-        };
-        const category_id = null;
+    validateQueryObject(
+      Joi.object({ ...mediumPageQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { medium } = req.query as {
+            medium: QueryParamsMedium;
+          };
+          const category_id = null;
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
 
-        const clips = await ClipController.clipService.getManyPublic(medium, category_id, {
-          order: { created_at: 'ASC' },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: clipPublicManyRelations,
-        });
-        const lookahead = resolvePageLookahead(clips, limit, offset);
+          if (resolution.mode === 'hits') {
+            const clips = await ClipController.clipService.getManyPublic(
+              medium,
+              category_id,
+              { relations: clipPublicManyRelations },
+              { idTexts: resolution.ids }
+            );
+            const response: ApiListResponse<Clip> = {
+              data: clips,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.status(200).json(response);
+            return;
+          }
 
-        const response: ApiListResponse<Clip> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
+          const clips = await ClipController.clipService.getManyPublic(
+            medium,
+            category_id,
+            {
+              order: { created_at: 'ASC' },
+              skip: offset,
+              take: pageLookaheadTake(limit),
+              relations: clipPublicManyRelations,
+            },
+            resolution.mode === 'column' ? { titleTerm: resolution.term } : undefined
+          );
+          const lookahead = resolvePageLookahead(clips, limit, offset);
 
-        res.status(200).json(response);
-      } catch (err) {
-        handleGenericErrorResponse(res, err);
+          const response: ApiListResponse<Clip> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
+
+          res.status(200).json(response);
+        } catch (err) {
+          handleGenericErrorResponse(res, err);
+        }
       }
-    });
+    );
   }
 
   static async getManyPublicTop(req: Request, res: Response): Promise<void> {
-    validateQueryObject(Joi.object(mediumPageRangeQuerySchema), req, res, async () => {
-      try {
-        const { page, limit, offset } = getPaginationParams(req);
-        const { range, medium } = req.query as {
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-        };
+    validateQueryObject(
+      Joi.object({ ...mediumPageRangeQuerySchema, ...directoryFilterTermSchema }),
+      req,
+      res,
+      async () => {
+        try {
+          const { page, limit, offset } = getPaginationParams(req);
+          const { range, medium } = req.query as {
+            range: QueryParamsStatsRange;
+            medium: QueryParamsMedium;
+          };
+          const category_id = null;
+          const term = readDirectoryFilterTerm(req.query.q);
+          const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
+          if (resolution.mode === 'error') {
+            sendDirectoryFilterError(res, resolution);
+            return;
+          }
 
-        const category_id = null;
+          if (resolution.mode === 'hits') {
+            const clips = await ClipController.clipService.getManyPublic(
+              medium,
+              category_id,
+              { relations: clipPublicManyRelations },
+              { idTexts: resolution.ids }
+            );
+            const response: ApiListResponse<Clip> = {
+              data: clips,
+              meta: { page, count: resolution.estimatedTotal, limit },
+            };
+            res.status(200).json(response);
+            return;
+          }
 
-        const order = getStatsOrder(range);
-        const config: FindManyOptions<StatsPopularityClip> = {
-          order: { [order]: 'DESC', clip_id: 'ASC' },
-          skip: offset,
-          take: pageLookaheadTake(limit),
-          relations: statsPopularityRelations,
-        };
-        const statsResults = await ClipController.statsPopularityClipService.getManyPublic(
-          config,
-          medium,
-          category_id,
-          order
-        );
-        const clips = statsResults.map((stat: { clip: Clip }) => stat.clip).filter(Boolean);
-        const lookahead = resolvePageLookahead(clips, limit, offset);
+          const order = getStatsOrder(range);
+          const config: FindManyOptions<StatsPopularityClip> = {
+            order: { [order]: 'DESC', clip_id: 'ASC' },
+            skip: offset,
+            take: pageLookaheadTake(limit),
+            relations: statsPopularityRelations,
+          };
+          const statsResults = await ClipController.statsPopularityClipService.getManyPublic(
+            config,
+            medium,
+            category_id,
+            order,
+            resolution.mode === 'column' ? resolution.term : undefined
+          );
+          const clips = statsResults.map((stat: { clip: Clip }) => stat.clip).filter(Boolean);
+          const lookahead = resolvePageLookahead(clips, limit, offset);
 
-        const response: ApiListResponse<Clip> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
+          const response: ApiListResponse<Clip> = {
+            data: lookahead.rows,
+            meta: { page, count: lookahead.count, limit },
+          };
 
-        res.status(200).json(response);
-      } catch (err) {
-        handleGenericErrorResponse(res, err);
+          res.status(200).json(response);
+        } catch (err) {
+          handleGenericErrorResponse(res, err);
+        }
       }
-    });
+    );
   }
 
   static async getManyByCategoryPublicRecent(req: Request, res: Response): Promise<void> {

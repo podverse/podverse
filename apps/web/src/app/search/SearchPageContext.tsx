@@ -10,6 +10,7 @@ import type {
 } from '@podverse/helpers';
 import { getTotalPages, SEARCH_LIST_SORT_PREF_SCOPE } from '@podverse/helpers';
 
+import { isDirectoryFilterHttpError } from '../../components/Browse/isDirectoryFilterHttpError';
 import { useConfig } from '../../contexts/Config';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { useSortPref } from '../../hooks/useSortPref';
@@ -28,6 +29,7 @@ interface SearchPageContextType {
   setIsLoading: (isLoading: boolean) => void;
   isCatalogSearch: boolean;
   catalogChannels: DTOChannel[];
+  catalogFilterError: boolean;
   catalogPage: number;
   setCatalogPage: (page: number) => void;
   catalogTotalPages: number;
@@ -70,6 +72,7 @@ export const SearchPageContextProvider = ({
   const [isLoading, setIsLoading] = useState<boolean>(trimmedInitialQuery.length > 0);
   const isCatalogSearch = useConfig().public.catalog.podcastIndexIdAllowlist !== null;
   const [catalogChannels, setCatalogChannels] = useState<DTOChannel[]>([]);
+  const [catalogFilterError, setCatalogFilterError] = useState(false);
   const [catalogPage, setCatalogPage] = useState<number>(1);
   const [catalogTotalPages, setCatalogTotalPages] = useState<number>(1);
   const catalogRequestIdRef = useRef(0);
@@ -78,6 +81,7 @@ export const SearchPageContextProvider = ({
   const setSearchParams = useCallback((params: SearchPageParams) => {
     setSearchParamsState(params);
     setCatalogPage(1);
+    setCatalogFilterError(false);
     writeSearchQueryToUrl(params.q);
   }, []);
 
@@ -101,6 +105,7 @@ export const SearchPageContextProvider = ({
       const requestId = catalogRequestIdRef.current;
       const trimmedQ = searchParams.q.trim();
       setIsLoading(true);
+      setCatalogFilterError(false);
       if (!trimmedQ) {
         setSearchResultFeeds([]);
         setCatalogChannels([]);
@@ -128,9 +133,13 @@ export const SearchPageContextProvider = ({
           if (requestId !== catalogRequestIdRef.current) {
             return;
           }
-          console.error('Error fetching catalog search results:', error);
           setCatalogChannels([]);
           setCatalogTotalPages(1);
+          if (isDirectoryFilterHttpError(error)) {
+            setCatalogFilterError(true);
+          } else {
+            console.error('Error fetching catalog search results:', error);
+          }
         }
       } else {
         try {
@@ -160,6 +169,7 @@ export const SearchPageContextProvider = ({
         setIsLoading,
         isCatalogSearch,
         catalogChannels,
+        catalogFilterError,
         catalogPage,
         setCatalogPage,
         catalogTotalPages,

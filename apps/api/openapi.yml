@@ -136,6 +136,18 @@ components:
       schema:
         type: integer
         minimum: 1
+    DirectoryFilterQuery:
+      in: query
+      name: q
+      required: false
+      description: >-
+        Directory filter term. Blank lists the directory. At most 200 characters are used. With
+        `DIRECTORY_FILTER_ENGINE` empty, the match is one title or name column. With `off`, a
+        non-empty term answers 400. With `meilisearch`, matches come from that index; a failed or
+        unavailable search answers 400 or 503 and never falls back to the column.
+      schema:
+        type: string
+        maxLength: 2000
     PageQueryOptional:
       in: query
       name: page
@@ -356,6 +368,15 @@ components:
                   type: integer
                   minimum: 1
                   example: 90
+            directoryFilter:
+              type: string
+              enum:
+                - column
+                - off
+                - engine
+              description: >-
+                How browse directory text search runs on this instance. Absent on older servers
+                means column. `off` hides the browse field and Search Global on clients.
     ErrorResponse:
       type: object
       required:
@@ -6975,8 +6996,8 @@ paths:
         - meta
       summary: GET /config
       description: >-
-        Public client settings. Membership product numbers, playlist tag limits, and instance
-        identity. No authentication.
+        Public client settings. Membership product numbers, playlist tag limits, instance identity,
+        and the browse directory filter mode. No authentication.
       security: []
       responses:
         "200":
@@ -7014,6 +7035,7 @@ paths:
                     termsVersion: "2026-01-01"
                     tasteProfileAgreementVersion: "2026-01-01"
                     statsRetentionDays: 90
+                  directoryFilter: column
         "500":
           description: Internal server error
           content:
@@ -11622,6 +11644,7 @@ paths:
         - cookieAuth: []
       parameters:
         - $ref: "#/components/parameters/PageQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -12177,6 +12200,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageQueryRequired"
         - $ref: "#/components/parameters/StatsRangeQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -15368,6 +15392,7 @@ paths:
               - publisher-music
               - publisher-av
         - $ref: "#/components/parameters/PageQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -15431,6 +15456,7 @@ paths:
               - publisher-av
         - $ref: "#/components/parameters/PageQueryRequired"
         - $ref: "#/components/parameters/StatsRangeQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -15476,10 +15502,12 @@ paths:
       summary: GET /channel/search/title
       description: >-
         Public title search over stored directory channels, available only while the instance sets
-        a Podcast Index id allowlist (`CATALOG_PODCAST_INDEX_ID_ALLOWLIST`). Titles that start with
-        the term come before titles that only contain it; within each group, the newest last
-        publish date comes first. `meta.count` is the total number of matches. With no allowlist
-        the route answers 404.
+        a Podcast Index id allowlist (`CATALOG_PODCAST_INDEX_ID_ALLOWLIST`). With the directory
+        filter engine off or on the column match, titles that start with the term come before
+        titles that only contain it; within each group, the newest last publish date comes first.
+        With the engine on, matches come from the channel directory filter index and never from a
+        title column scan. `meta.count` is the total number of matches. With no allowlist the
+        route answers 404.
       security: []
       parameters:
         - in: query
@@ -15509,7 +15537,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChannelListResponse"
         "400":
-          description: Bad request
+          description: >-
+            Bad request, or the directory filter engine rejected the search (including a page past
+            the engine window).
           content:
             application/json:
               schema:
@@ -15520,6 +15550,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NotFoundErrorResponse"
+        "503":
+          description: The directory filter engine is on and the search is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "500":
           description: Internal server error
           content:
@@ -16640,6 +16676,7 @@ paths:
                 publisher-av,
               ]
         - $ref: "#/components/parameters/PageQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -16692,6 +16729,7 @@ paths:
                 publisher-av,
               ]
         - $ref: "#/components/parameters/PageQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -16872,6 +16910,7 @@ paths:
           schema:
             type: string
             enum: [day, week, month, all-time]
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -18091,6 +18130,7 @@ paths:
               - pending
               - live
               - ended
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -18163,6 +18203,7 @@ paths:
               - pending
               - live
               - ended
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -18942,6 +18983,7 @@ paths:
               - publisher-music
               - publisher-av
         - $ref: "#/components/parameters/PageQueryRequired"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -21827,6 +21869,7 @@ paths:
             maxLength: 50
         - $ref: "#/components/parameters/PageQueryRequired"
         - $ref: "#/components/parameters/LimitQueryOptional"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -21887,6 +21930,7 @@ paths:
             maxLength: 50
         - $ref: "#/components/parameters/PageQueryRequired"
         - $ref: "#/components/parameters/LimitQueryOptional"
+        - $ref: "#/components/parameters/DirectoryFilterQuery"
       responses:
         "200":
           description: Successful response
@@ -24917,7 +24961,7 @@ paths:
       tags:
         - person
       summary: GET /person
-      description: Public people directory. Recent orders by latest appearance. Top orders by distinct listeners in the requested range. A name query is matched on the indexed name key.
+      description: Public people directory. Recent orders by latest appearance. Top orders by distinct listeners in the requested range. A directory term matches the person name. With the directory filter engine off, the match is the stored name key. With the engine on, the match is the displayed name, and the public list reloads those people.
       security: []
       parameters:
         - name: page
@@ -24937,6 +24981,7 @@ paths:
           in: query
           schema:
             type: string
+            maxLength: 2000
         - name: sort
           in: query
           schema:

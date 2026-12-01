@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { DTOClip } from '@podverse/helpers';
 import type { QueryParamsGetManyPartial } from '@podverse/helpers-requests';
 
@@ -10,7 +12,7 @@ import type { MediaListChipsConfig } from '../../../components/MediaListChips/Me
 import type { MediaListScope } from '../../../utils/mediaListChips';
 import { MediaListPageHeader } from '../MediaListPageHeader';
 import { ClipsPageChipRow } from './ClipsPageChipRow';
-import { ClipsPageContextProvider } from './ClipsPageContext';
+import { ClipsPageContextProvider, useClipsPageContext } from './ClipsPageContext';
 import { ClipsPageList } from './ClipsPageList';
 
 type ClipsPageClientProps = {
@@ -36,11 +38,27 @@ export function ClipsPageClient(props: ClipsPageClientProps) {
       <MediaListPageHeader scope={scope} />
       <MainWrapper>
         <MainChipColumn chips={<ClipsPageChipRow chipsConfig={chipsConfig} />}>
-          <BrowseDirectorySearch active={scope === 'browse'} chip="clips">
+          <ClipsDirectorySearch>
             <ClipsPageList />
-          </BrowseDirectorySearch>
+          </ClipsDirectorySearch>
         </MainChipColumn>
       </MainWrapper>
     </ClipsPageContextProvider>
+  );
+}
+
+function ClipsDirectorySearch({ children }: { children: ReactNode }) {
+  const { applyDirectoryTerm, filterParams, isCategoryListOpen, scope } = useClipsPageContext();
+
+  return (
+    <BrowseDirectorySearch
+      active={scope === 'browse'}
+      categoryChosen={filterParams.category !== null && filterParams.category !== ''}
+      categoryListOpen={isCategoryListOpen}
+      chip="clips"
+      onDirectoryTerm={applyDirectoryTerm}
+    >
+      {children}
+    </BrowseDirectorySearch>
   );
 }

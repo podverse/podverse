@@ -2,6 +2,7 @@ import { AppDataSourceRead } from '@orm/db/index.js';
 import type { LiveItem } from '@orm/entities/liveItem/liveItem.js';
 import { StatsPopularityItem } from '@orm/entities/stats/statsPopularityItem.js';
 import { getLiveItemStatusEnumValue } from '@orm/index.js';
+import { titleContains } from '@orm/lib/directoryFilterTerm.js';
 import { getActiveFeedWhere } from '@orm/lib/feedFlagHelpers.js';
 import {
   buildCurrentLiveItemTimeVariants,
@@ -17,6 +18,7 @@ export type StatsPopularityItemListOptions = {
   channelIds?: number[] | null;
   excludeChannelIds?: number[] | null;
   minCountField?: StatsPopularityCountField;
+  titleTerm?: string;
 };
 
 /**
@@ -48,15 +50,23 @@ export class StatsPopularityItemService {
     };
 
     const countWhere = options?.minCountField ? { [options.minCountField]: MoreThan(0) } : {};
+    const titleTerm = options?.titleTerm;
 
     const buildWhere = (
       live_item: FindOptionsWhere<LiveItem>
     ): FindOptionsWhere<StatsPopularityItem> => ({
       ...countWhere,
-      item: {
-        ...activeFeedWhere,
-        live_item,
-      },
+      item:
+        titleTerm === undefined || titleTerm === ''
+          ? {
+              ...activeFeedWhere,
+              live_item,
+            }
+          : {
+              ...activeFeedWhere,
+              title: titleContains(titleTerm),
+              live_item,
+            },
     });
 
     return liveItemType === 'ended'
@@ -94,13 +104,15 @@ export class StatsPopularityItemService {
     liveItemType: 'pending' | 'live' | 'ended' | null,
     minCountField: StatsPopularityCountField,
     channelIds?: number[] | null,
-    excludeChannelIds?: number[] | null
+    excludeChannelIds?: number[] | null,
+    titleTerm?: string
   ): Promise<number> {
     return this.repositoryRead.count({
       where: this.buildListWhere(mediumType, category_id, itemType, liveItemType, {
         channelIds,
         excludeChannelIds,
         minCountField,
+        ...(titleTerm !== undefined ? { titleTerm } : {}),
       }),
     });
   }
@@ -113,7 +125,8 @@ export class StatsPopularityItemService {
     minCountField: StatsPopularityCountField,
     take: number,
     channelIds?: number[] | null,
-    excludeChannelIds?: number[] | null
+    excludeChannelIds?: number[] | null,
+    titleTerm?: string
   ): Promise<number[]> {
     const rows = await this.repositoryRead.find({
       select: { item_id: true },
@@ -122,6 +135,7 @@ export class StatsPopularityItemService {
         channelIds,
         excludeChannelIds,
         minCountField,
+        ...(titleTerm !== undefined ? { titleTerm } : {}),
       }),
     });
     return rows.map((row) => row.item_id);

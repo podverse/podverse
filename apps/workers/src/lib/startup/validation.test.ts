@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { validateStartupRequirements } from './validation.js';
+import {
+  getRequiredEnvKeysForCommand,
+  getValidationResultsForCommand,
+  validateStartupRequirements,
+} from './validation.js';
 
 const CREDENTIALS_KEY = 'ADD_BY_RSS_CREDENTIALS_ENCRYPTION_KEY';
 
@@ -191,5 +195,138 @@ describe('Catalog validation', () => {
       CATALOG_MUSIC_DISABLED: 'yes',
     });
     expectStartupSucceeds('accountSessionPurge');
+  });
+});
+
+const directoryFilterKey = '0123456789abcdef';
+const directoryFilterUrl = 'http://directory-filter.example:7700';
+
+describe('directory filter engine validation', () => {
+  let envSnapshot: Record<string, string | undefined>;
+
+  beforeEach(() => {
+    envSnapshot = snapshotProcessEnv();
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    restoreProcessEnv(envSnapshot);
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the engine off when the engine and URL are empty, even if the API key is set', () => {
+    const env = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_API_KEY: directoryFilterKey,
+    };
+    installEnv(env);
+    expectStartupSucceeds('accountSessionPurge');
+    const results = getValidationResultsForCommand('accountSessionPurge', env, []).filter(
+      (result) => result.category === 'Directory filter'
+    );
+    expect(results).toEqual([
+      expect.objectContaining({
+        isRequired: false,
+        isValid: true,
+        message: 'Skipped (directory filter column match)',
+      }),
+    ]);
+    const required = getRequiredEnvKeysForCommand('accountSessionPurge', env, []);
+    expect(required).not.toContain('DIRECTORY_FILTER_ENGINE');
+    expect(required).not.toContain('DIRECTORY_FILTER_URL');
+    expect(required).not.toContain('DIRECTORY_FILTER_API_KEY');
+  });
+
+  it('accepts off with an empty URL', () => {
+    const env = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'off',
+      DIRECTORY_FILTER_API_KEY: directoryFilterKey,
+    };
+    installEnv(env);
+    expectStartupSucceeds('accountSessionPurge');
+    const results = getValidationResultsForCommand('accountSessionPurge', env, []).filter(
+      (result) => result.category === 'Directory filter'
+    );
+    expect(results).toEqual([
+      expect.objectContaining({
+        name: 'DIRECTORY_FILTER_ENGINE',
+        isRequired: false,
+        isValid: true,
+        message: 'Directory filter text search off',
+      }),
+    ]);
+  });
+
+  it('rejects off when a URL is set', () => {
+    const env = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'off',
+      DIRECTORY_FILTER_URL: directoryFilterUrl,
+    };
+    installEnv(env);
+    expect(() => validateStartupRequirements('accountSessionPurge')).toThrow(/FATAL:/);
+    const invalid = getValidationResultsForCommand('accountSessionPurge', env, [])
+      .filter((result) => result.category === 'Directory filter' && !result.isValid)
+      .map((result) => result.name);
+    expect(invalid).toEqual(['DIRECTORY_FILTER_URL']);
+  });
+
+  it('rejects a partial directory filter engine', () => {
+    const env = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'meilisearch',
+    };
+    installEnv(env);
+    expect(() => validateStartupRequirements('accountSessionPurge')).toThrow(/FATAL:/);
+    const invalid = getValidationResultsForCommand('accountSessionPurge', env, [])
+      .filter((result) => result.category === 'Directory filter' && !result.isValid)
+      .map((result) => result.name);
+    expect(invalid).toEqual(['DIRECTORY_FILTER_URL', 'DIRECTORY_FILTER_API_KEY']);
+  });
+
+  it('rejects Meilisearch and a non-http URL', () => {
+    const wrongEngine = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'Meilisearch',
+      DIRECTORY_FILTER_URL: directoryFilterUrl,
+      DIRECTORY_FILTER_API_KEY: directoryFilterKey,
+    };
+    const engineNames = getValidationResultsForCommand('accountSessionPurge', wrongEngine, [])
+      .filter((result) => !result.isValid)
+      .map((result) => result.name);
+    expect(engineNames).toContain('DIRECTORY_FILTER_ENGINE');
+
+    const wrongUrl = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'meilisearch',
+      DIRECTORY_FILTER_URL: 'ftp://directory-filter.example:7700',
+      DIRECTORY_FILTER_API_KEY: directoryFilterKey,
+    };
+    const urlNames = getValidationResultsForCommand('accountSessionPurge', wrongUrl, [])
+      .filter((result) => !result.isValid)
+      .map((result) => result.name);
+    expect(urlNames).toContain('DIRECTORY_FILTER_URL');
+  });
+
+  it('accepts meilisearch when the URL and key are set', () => {
+    const env = {
+      ...startupEnv(),
+      DIRECTORY_FILTER_ENGINE: 'meilisearch',
+      DIRECTORY_FILTER_URL: directoryFilterUrl,
+      DIRECTORY_FILTER_API_KEY: directoryFilterKey,
+    };
+    installEnv(env);
+    expectStartupSucceeds('accountSessionPurge');
+    const required = getRequiredEnvKeysForCommand('accountSessionPurge', env, []);
+    expect(required).toEqual(
+      expect.arrayContaining([
+        'DIRECTORY_FILTER_ENGINE',
+        'DIRECTORY_FILTER_URL',
+        'DIRECTORY_FILTER_API_KEY',
+      ])
+    );
   });
 });
