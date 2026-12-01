@@ -280,6 +280,21 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const [channelTitle, setChannelTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
+  const trackRef = useRef<DTOItem | null>(track);
+  const [loadedTrackId, setLoadedTrackId] = useState(trackId);
+  if (loadedTrackId !== trackId) {
+    trackRef.current = null;
+    setLoadedTrackId(trackId);
+    setTrack(null);
+    setChannel(null);
+    setChannelTitle(null);
+    setErrorKey(null);
+    setIsLoading(true);
+  } else {
+    trackRef.current = track;
+  }
   const [previewHasFunding, setPreviewHasFunding] = useState<boolean>(
     cachedItemChrome?.hasFunding === true
   );
@@ -295,11 +310,6 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const [transcriptErrorKey, setTranscriptErrorKey] = useState<string | null>(null);
   const { playbackNoticeKey, runMarkAsPlayedAction, runPlayAction, runQueueAction } =
     useHomeRowPlayback();
-
-  const authContext = useMemo(
-    () => ({ accessToken, clearSession, refreshToken, setTokens }),
-    [accessToken, clearSession, refreshToken, setTokens]
-  );
 
   const styles = useMemo(
     () =>
@@ -352,8 +362,12 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   );
 
   const loadTrack = useCallback(async () => {
-    setIsLoading(true);
+    const keepVisible = trackRef.current !== null;
+    if (!keepVisible) {
+      setIsLoading(true);
+    }
     setErrorKey(null);
+    const auth = authRef.current;
     const stored = await channelItemsRepository.getByIdText(trackId);
 
     if (stored !== null) {
@@ -380,7 +394,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     }
 
     try {
-      const fresh = await requestWithMobileAuthRefresh(authContext, async (api) =>
+      const fresh = await requestWithMobileAuthRefresh(auth, async (api) =>
         api.reqItemGetByIdOrIdText(trackId)
       );
       void channelItemsRepository.updateStoredItem(fresh);
@@ -389,7 +403,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       let nextChannel = fresh.channel ?? null;
       if (nextChannel === null) {
         try {
-          nextChannel = await requestWithMobileAuthRefresh(authContext, async (api) =>
+          nextChannel = await requestWithMobileAuthRefresh(auth, async (api) =>
             api.reqChannelGetByIdOrIdText(fresh.channel_id)
           );
         } catch {
@@ -402,19 +416,15 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
         currentIdText: trackId,
         error,
         loadChannel: (idText) =>
-          requestWithMobileAuthRefresh(authContext, async (api) =>
-            api.reqChannelGetByIdOrIdText(idText)
-          ),
+          requestWithMobileAuthRefresh(auth, async (api) => api.reqChannelGetByIdOrIdText(idText)),
         loadItem: (idText) =>
-          requestWithMobileAuthRefresh(authContext, async (api) =>
-            api.reqItemGetByIdOrIdText(idText)
-          ),
+          requestWithMobileAuthRefresh(auth, async (api) => api.reqItemGetByIdOrIdText(idText)),
         navigation,
       });
       if (replaced) {
         return;
       }
-      if (stored === null) {
+      if (!keepVisible && stored === null) {
         setErrorKey('errors.generic');
         setTrack(null);
         setChannel(null);
@@ -423,7 +433,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     } finally {
       setIsLoading(false);
     }
-  }, [applyTrack, authContext, navigation, offlineModeEnabled, trackId]);
+  }, [applyTrack, navigation, offlineModeEnabled, trackId]);
 
   useEffect(() => {
     void loadTrack();
@@ -500,7 +510,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     setTranscriptErrorKey(null);
     try {
       const rows = await loadEpisodeTranscriptPane(async () =>
-        requestWithMobileAuthRefresh(authContext, async (api) => api.reqItemTranscriptGet(trackId))
+        requestWithMobileAuthRefresh(authRef.current, async (api) =>
+          api.reqItemTranscriptGet(trackId)
+        )
       );
       setTranscriptRows(rows);
     } catch {
@@ -508,7 +520,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     } finally {
       setIsTranscriptLoading(false);
     }
-  }, [authContext, offlineModeEnabled, trackId]);
+  }, [offlineModeEnabled, trackId]);
 
   useEffect(() => {
     if (activeTab !== 'transcript' || transcriptRows.length > 0) {

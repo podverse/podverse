@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ApiRequestService } from '@podverse/helpers-requests';
 
@@ -47,6 +47,7 @@ export const PODCAST_SECTION_OFFLINE_MESSAGE_KEY = 'features.channel.section_req
  *
  * `fetchPage` must be memoized by the caller — its identity is the reload trigger. When the channel
  * or the sort changes the closure changes with it, and the section starts again at the first page.
+ * A refreshed access token is read from a ref, so it does not start the section again.
  */
 export function usePodcastSectionRows<TRow>(
   fetchPage: PodcastSectionFetchPage<TRow>
@@ -66,10 +67,8 @@ export function usePodcastSectionRows<TRow>(
   /** Which read failed, so Retry repeats that read instead of always restarting at page 1. */
   const failedLoadRef = useRef<'first' | 'more' | null>(null);
 
-  const authContext = useMemo(
-    () => ({ accessToken, clearSession, refreshToken, setTokens }),
-    [accessToken, clearSession, refreshToken, setTokens]
-  );
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
 
   const loadFirstPage = useCallback(
     async (isPullToRefresh: boolean) => {
@@ -84,7 +83,8 @@ export function usePodcastSectionRows<TRow>(
 
       try {
         const page = await emptyIfNotFound(
-          async () => requestWithMobileAuthRefresh(authContext, async (api) => fetchPage(api, 1)),
+          async () =>
+            requestWithMobileAuthRefresh(authRef.current, async (api) => fetchPage(api, 1)),
           { hasMore: false, rows: [] }
         );
         if (generationRef.current !== generation) {
@@ -107,7 +107,7 @@ export function usePodcastSectionRows<TRow>(
         }
       }
     },
-    [authContext, fetchPage]
+    [fetchPage]
   );
 
   /**
@@ -131,7 +131,7 @@ export function usePodcastSectionRows<TRow>(
     try {
       const page = await emptyIfNotFound(
         async () =>
-          requestWithMobileAuthRefresh(authContext, async (api) => fetchPage(api, nextPage)),
+          requestWithMobileAuthRefresh(authRef.current, async (api) => fetchPage(api, nextPage)),
         { hasMore: false, rows: [] }
       );
       if (generationRef.current !== generation) {
@@ -152,7 +152,7 @@ export function usePodcastSectionRows<TRow>(
       isLoadingMoreRef.current = false;
       setIsLoadingMore(false);
     }
-  }, [authContext, fetchPage]);
+  }, [fetchPage]);
 
   useLayoutEffect(() => {
     setIsInitialLoading(true);

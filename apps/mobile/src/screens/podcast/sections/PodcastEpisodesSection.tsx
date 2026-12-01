@@ -139,10 +139,8 @@ export function PodcastEpisodesSection({
   const navigation =
     useNavigation<NativeStackNavigationProp<ChannelBrowseStackParamList, 'PodcastDetail'>>();
 
-  const authContext = useMemo(
-    () => ({ accessToken, clearSession, refreshToken, setTokens }),
-    [accessToken, clearSession, refreshToken, setTokens]
-  );
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
 
   // Held in a ref rather than read as a dependency: the show's name arrives after the first load,
   // and treating it as an input would sync the feed a second time for a value only written
@@ -215,10 +213,10 @@ export function PodcastEpisodesSection({
         const storedCount = storedBefore.length;
 
         try {
-          const livePromise = requestWithMobileAuthRefresh(authContext, async (api) =>
+          const livePromise = requestWithMobileAuthRefresh(authRef.current, async (api) =>
             api.reqLiveItemGetManyByChannel(channelIdText)
           );
-          const outcome = await syncDirectoryChannelOrDropGone(authContext, channelIdText, {
+          const outcome = await syncDirectoryChannelOrDropGone(authRef.current, channelIdText, {
             channelTitle: channelTitleRef.current,
           });
           if (outcome.kind === 'gone' || outcome.kind === 'remapped') {
@@ -266,7 +264,7 @@ export function PodcastEpisodesSection({
         setIsInitialLoading(false);
       }
     },
-    [authContext, channelIdText, fetchStoredEpisodes]
+    [channelIdText, fetchStoredEpisodes]
   );
 
   /**
@@ -283,7 +281,7 @@ export function PodcastEpisodesSection({
     isLoadingMoreRef.current = true;
     setIsLoadingMore(true);
     try {
-      const outcome = await extendDirectoryChannelOrDropGone(authContext, channelIdText, {
+      const outcome = await extendDirectoryChannelOrDropGone(authRef.current, channelIdText, {
         channelTitle: channelTitleRef.current,
       });
       if (outcome.kind === 'gone' || outcome.kind === 'remapped') {
@@ -302,7 +300,7 @@ export function PodcastEpisodesSection({
       isLoadingMoreRef.current = false;
       setIsLoadingMore(false);
     }
-  }, [authContext, channelIdText, readStoredEpisodes]);
+  }, [channelIdText, readStoredEpisodes]);
 
   useEffect(() => {
     void loadEpisodes({ source: 'initial' });
