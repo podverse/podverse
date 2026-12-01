@@ -43,6 +43,11 @@ type PlayButtonRowProps = {
    * of their own.
    */
   completed?: boolean;
+  /**
+   * Saved listen fraction for this episode when it is not the live row. Clip, chapter, soundbite,
+   * and livestream rows ignore it.
+   */
+  savedProgressRatio?: number | null;
 };
 
 function isAddByRSSLivestreamResource(resourceData: AddByRSSResourceData): boolean {
@@ -52,15 +57,8 @@ function isAddByRSSLivestreamResource(resourceData: AddByRSSResourceData): boole
   );
 }
 
-/**
- * Playhead for the active list row only. Reads current time from the dedicated context so sibling
- * `PlayButtonRow` instances (session match only) do not re-render on every timeupdate.
- */
-function PlayButtonRowProgress() {
-  const { mpDuration } = useMediaPlayer();
-  const { mpCurrentTime } = useMediaPlayerCurrentTime();
-  const ratio = mpDuration > 0 ? clampRatio(mpCurrentTime / mpDuration) : 0;
-  const percent = ratio * 100;
+function PlayButtonRowProgressTrack({ ratio }: { ratio: number }) {
+  const percent = clampRatio(ratio) * 100;
 
   return (
     <div
@@ -71,6 +69,18 @@ function PlayButtonRowProgress() {
       <div className={styles.playButtonRowProgressFill} style={{ width: `${percent}%` }} />
     </div>
   );
+}
+
+/**
+ * Playhead for the active list row only. Reads current time from the dedicated context so sibling
+ * `PlayButtonRow` instances (session match only) do not re-render on every timeupdate.
+ */
+function PlayButtonRowProgress() {
+  const { mpDuration } = useMediaPlayer();
+  const { mpCurrentTime } = useMediaPlayerCurrentTime();
+  const ratio = mpDuration > 0 ? mpCurrentTime / mpDuration : 0;
+
+  return <PlayButtonRowProgressTrack ratio={ratio} />;
 }
 
 /**
@@ -82,18 +92,9 @@ function RemotePlayButtonRowProgress() {
   const positionSeconds = useRemotePlaybackPositionSeconds(true);
   const durationSeconds = remote?.state.duration_seconds ?? 0;
   const position = positionSeconds ?? 0;
-  const ratio = durationSeconds > 0 ? clampRatio(position / durationSeconds) : 0;
-  const percent = ratio * 100;
+  const ratio = durationSeconds > 0 ? position / durationSeconds : 0;
 
-  return (
-    <div
-      aria-hidden="true"
-      className={styles.playButtonRowProgress}
-      data-testid="play-button-row-progress"
-    >
-      <div className={styles.playButtonRowProgressFill} style={{ width: `${percent}%` }} />
-    </div>
-  );
+  return <PlayButtonRowProgressTrack ratio={ratio} />;
 }
 
 export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
@@ -107,6 +108,7 @@ export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
   afterPlay,
   beforeProgress,
   completed = false,
+  savedProgressRatio = null,
 }) => {
   const { mpIsPlaying, mpItem, mpItemChapter, mpItemSoundbite, mpClip, mpAddByRSS } =
     useMediaPlayer();
@@ -151,11 +153,18 @@ export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
         mpAddByRSS.idText === addByRSSIdText &&
         isAddByRSSLivestreamResource(mpAddByRSS.resourceData)));
 
+  const showSavedProgress =
+    !isClipChapterOrSoundbite &&
+    (item === null || !checkIsLiveItem(item)) &&
+    savedProgressRatio !== null &&
+    savedProgressRatio > 0;
   const progress =
     isLocalMatch && !isLocalLivestream ? (
       <PlayButtonRowProgress />
     ) : remoteRow.showsProgress ? (
       <RemotePlayButtonRowProgress />
+    ) : showSavedProgress && savedProgressRatio !== null ? (
+      <PlayButtonRowProgressTrack ratio={savedProgressRatio} />
     ) : null;
   const showCompleted =
     completed && item_chapter === undefined && (item === null || !checkIsLiveItem(item));
@@ -181,6 +190,91 @@ export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
           {beforeProgress}
         </div>
       ) : null}
+      {showCompleted ? (
+        <span
+          aria-label={tFeatures('history.played')}
+          className={styles.playButtonRowCompleted}
+          data-testid="play-button-row-completed"
+          role="img"
+        >
+          <FaCheck aria-hidden="true" />
+        </span>
+      ) : null}
+      {progress}
+    </div>
+  );
+};
+
+type EpisodeHeaderPlayProgressProps = {
+  addByRSSHashIds?: readonly string[] | null;
+  addByRSSIdText?: string | null;
+  completed: boolean;
+  item?: DTOItem | null;
+  savedProgressRatio: number | null;
+};
+
+/**
+ * Played check and listen bar for an episode detail header.
+ *
+ * The live fill is its own leaf, so the header follows the playhead only while this episode is
+ * playing on this device. A saved position draws the same track when playback is elsewhere.
+ */
+export const EpisodeHeaderPlayProgress: React.FC<EpisodeHeaderPlayProgressProps> = ({
+  addByRSSHashIds = null,
+  addByRSSIdText = null,
+  completed,
+  item = null,
+  savedProgressRatio,
+}) => {
+  const tFeatures = useTranslations('features');
+  const { mpAddByRSS, mpClip, mpItem, mpItemSoundbite } = useMediaPlayer();
+  const remoteRow = useRemoteRowPlayback({
+    addByRSSHashIds,
+    chapterIdText: null,
+    clipIdText: null,
+    itemIdText: item?.id_text ?? null,
+    soundbiteIdText: null,
+  });
+
+  if (item === null && (addByRSSIdText === null || addByRSSIdText.length === 0)) {
+    return null;
+  }
+
+  const isLocalMatch =
+    (addByRSSIdText !== null &&
+      addByRSSIdText.length > 0 &&
+      mpAddByRSS?.idText === addByRSSIdText) ||
+    (item !== null &&
+      mpClip === null &&
+      mpItemSoundbite === null &&
+      mpItem?.id_text === item.id_text);
+  const isLocalLivestream =
+    isLocalMatch &&
+    ((item !== null && checkIsLiveItem(item)) ||
+      (addByRSSIdText !== null &&
+        mpAddByRSS !== null &&
+        mpAddByRSS.idText === addByRSSIdText &&
+        isAddByRSSLivestreamResource(mpAddByRSS.resourceData)));
+  const progress =
+    isLocalMatch && !isLocalLivestream ? (
+      <PlayButtonRowProgress />
+    ) : remoteRow.showsProgress ? (
+      <RemotePlayButtonRowProgress />
+    ) : !isLocalLivestream && savedProgressRatio !== null && savedProgressRatio > 0 ? (
+      <PlayButtonRowProgressTrack ratio={savedProgressRatio} />
+    ) : null;
+  const showCompleted = completed && !isLocalLivestream;
+
+  if (!showCompleted && progress === null) {
+    return null;
+  }
+
+  return (
+    <div
+      className={
+        progress !== null ? styles.playButtonRowClusterActive : styles.playButtonRowCluster
+      }
+    >
       {showCompleted ? (
         <span
           aria-label={tFeatures('history.played')}

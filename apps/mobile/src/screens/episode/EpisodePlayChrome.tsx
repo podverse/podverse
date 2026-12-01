@@ -7,6 +7,8 @@ import { itemHeaderLightboxArtworkCandidates } from '@podverse/helpers';
 import { itemDetailDateLabel, ItemDetailHeader } from '../../components/content';
 import { buildMediaRowMoreActions } from '../../components/player/MediaRowActions';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
+import { useQueueResourceCompleted } from '../../data/useQueueResourceCompleted';
+import { useQueueResourceProgress } from '../../data/useQueueResourceProgress';
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
@@ -86,6 +88,8 @@ export function EpisodePlayChrome({
   const { t, i18n } = useTranslation();
   const { isTablet, width } = useResponsive();
   const { stored } = useEpisodeStoredProgress(episode);
+  const completed = useQueueResourceCompleted(episodeRow.completion ?? null);
+  const savedProgressRatio = useQueueResourceProgress(episodeRow.completion ?? null);
   const { activeTarget, enclosureSelectedParams } = usePlaybackSession();
   const activeMediaId = activeTarget !== null ? playbackTargetRowMediaId(activeTarget) : null;
   const explicitSelectedParams =
@@ -177,6 +181,7 @@ export function EpisodePlayChrome({
     <ItemDetailHeader
       artworkUri={artworkUri}
       channelTitle={podcastTitle}
+      completed={completed}
       dateLabel={dateLabel}
       downloadItem={episode}
       durationLabel={durationLabel}
@@ -186,6 +191,7 @@ export function EpisodePlayChrome({
       onPlayPress={() => {
         onPlayPress(episodeRow);
       }}
+      savedProgressRatio={savedProgressRatio}
       testIDPrefix="episode-detail"
       title={episodeTitle}
       viewerUri={viewerUri}

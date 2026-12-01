@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { itemDetailDateLabel, ItemDetailHeader } from '../../../components/content';
+import { useQueueResourceCompleted } from '../../../data/useQueueResourceCompleted';
+import { useQueueResourceProgress } from '../../../data/useQueueResourceProgress';
 import { useAddByRssArtworkHeaders } from '../../../hooks/useAddByRssArtworkHeaders';
 import { itemDetailArtworkUri } from '../../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../../lib/formatPlaybackDurationLabel';
@@ -40,6 +42,16 @@ export function AddByRssEpisodeHeader({
   onQueuePress,
 }: AddByRssEpisodeHeaderProps) {
   const { t, i18n } = useTranslation();
+  const progressKey =
+    episode.playbackMediaId.length > 0
+      ? {
+          idText: episode.playbackMediaId,
+          kind: 'add_by_rss' as const,
+          numericId: null,
+        }
+      : null;
+  const completed = useQueueResourceCompleted(progressKey);
+  const savedProgressRatio = useQueueResourceProgress(progressKey);
   const { isTablet, width } = useResponsive();
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const artworkUri = itemDetailArtworkUri(
@@ -74,6 +86,7 @@ export function AddByRssEpisodeHeader({
       artworkHeaders={artworkHeaders}
       artworkUri={artworkUri}
       channelTitle={channelTitle}
+      completed={completed}
       dateLabel={dateLabel}
       downloadItem={episode.downloadItem}
       durationLabel={durationLabel}
@@ -82,6 +95,7 @@ export function AddByRssEpisodeHeader({
       moreActions={moreActions}
       onChannelPress={onChannelPress}
       onPlayPress={onPlayPress}
+      savedProgressRatio={savedProgressRatio}
       testIDPrefix="add-by-rss-episode-detail"
       title={episode.title}
       viewerUri={artworkUri}

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, ne, or } from 'drizzle-orm';
 
 import { toEpochMsOrNull } from '@podverse/helpers';
 import type { DTOQueue, DTOQueueResource, QueueExtraParams } from '@podverse/helpers/dto';
+import { savedPlaybackProgressRatio } from '@podverse/helpers/math';
 import type { PlaybackEventKind, PlaybackZone } from '@podverse/helpers/playbackEvents';
 import { PLAYBACK_EVENT_KINDS } from '@podverse/helpers/playbackEvents';
 import { PLAYBACK_REPLAY_BATCH_LIMIT } from '@podverse/helpers/playbackOutboxLimits';
@@ -12,6 +13,7 @@ import { createUuid } from '../../lib/createUuid';
 import { isEffectivelyOffline } from '../../net/connectivity';
 import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { noteQueueCompletionFromPlayback } from '../queueCompletionStore';
+import { setQueueProgressOverride } from '../queueProgressStore';
 import { readPlaybackClockOffsetMs, writePlaybackClockOffsetMs } from '../sync';
 import type {
   PlaybackLocalStateValue,
@@ -731,6 +733,15 @@ export const playbackOutboxRepository = {
 
     await initializeDatabase();
 
+    const progressPublish: {
+      value: {
+        duration: number | null;
+        idText: string;
+        kind: 'add_by_rss' | 'item';
+        position: number;
+      } | null;
+    } = { value: null };
+
     await getDb().transaction(async (transaction) => {
       const occurredAt =
         Number.isFinite(event.occurredAt) && event.occurredAt > 0
@@ -834,6 +845,14 @@ export const playbackOutboxRepository = {
         existingStateRows[0] === undefined ? null : rowToLocalStateValue(existingStateRows[0]),
         incomingState
       );
+      if (event.resourceKind === 'item' || event.resourceKind === 'add_by_rss') {
+        progressPublish.value = {
+          duration: mergedState.mediaFileDuration,
+          idText: event.resourceIdText,
+          kind: event.resourceKind,
+          position: mergedState.playbackPosition,
+        };
+      }
 
       await transaction
         .insert(schema.playbackLocalState)
@@ -907,6 +926,13 @@ export const playbackOutboxRepository = {
 
     if (event.completed === true) {
       noteQueueCompletionFromPlayback(event.resourceKind, event.resourceIdText);
+    }
+    if (progressPublish.value !== null) {
+      setQueueProgressOverride(
+        progressPublish.value.kind,
+        progressPublish.value.idText,
+        savedPlaybackProgressRatio(progressPublish.value.position, progressPublish.value.duration)
+      );
     }
 
     return true;

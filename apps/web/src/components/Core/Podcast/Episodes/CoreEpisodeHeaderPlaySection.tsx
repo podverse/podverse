@@ -19,11 +19,17 @@ import { useMarkQueueResourcePlayed } from '../../../../hooks/useMarkQueueResour
 import { useMediaPlayerResourceUpdate } from '../../../../hooks/useMediaPlayerResourceUpdate';
 import { useQueueAddWithGate } from '../../../../hooks/useQueueAddWithGate';
 import { playbackTargetFromStandardLoad } from '../../../../lib/playback';
-import { markPlayedAfterWrite } from '../../../../lib/queue/queueResourcePlayed';
+import {
+  isQueueResourcePlayed,
+  markPlayedAfterWrite,
+} from '../../../../lib/queue/queueResourcePlayed';
+import { savedItemProgressRatio } from '../../../../lib/queue/savedQueueProgress';
 import { downloadEpisodeWithModal } from '../../../../utils/downloadModal/downloadEpisodeWithModal';
 import { downloadAndSaveFile } from '../../../../utils/fileDownloader';
+import { checkIsLiveItem } from '../../../../utils/mediaPlayer/mediaPlayerItemEnclosureType';
 import { ItemRowMoreActions } from '../../../Media/ItemRowMoreActions';
 import { PlayButtonLarge } from '../../../MediaPlayer/Buttons/PlayButtonLarge';
+import { EpisodeHeaderPlayProgress } from '../../../MediaPlayer/Buttons/PlayButtonRow';
 import { ReadableDate } from '../../../Time/ReadableDate';
 import { getDurationAndPositionStr, ReadableDuration } from '../../../Time/ReadableDuration';
 import { showToastPromise, showToastPromiseWithLoading } from '../../../Toast/Toast';
@@ -249,6 +255,19 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
           {item.item_about?.duration ? ' • ' : null}
           <ReadableDuration durationStr={durationStr} positionStr={positionStr} />
         </div>
+        <EpisodeHeaderPlayProgress
+          completed={
+            checkIsLiveItem(item)
+              ? false
+              : isQueueResourcePlayed(queueResourcesAbridgedIndex, { id: item.id, kind: 'item' })
+          }
+          item={item}
+          savedProgressRatio={
+            checkIsLiveItem(item)
+              ? null
+              : savedItemProgressRatio(queueResourcesAbridgedIndex, item.id)
+          }
+        />
       </div>
       <div className={styles.sectionEnd}>
         <ItemRowMoreActions
