@@ -18,12 +18,44 @@ const xcode = require('xcode') as {
   project: (projectPath: string) => XcodeProject;
 };
 
-const { addNotificationServiceExtension } = require('./notificationServiceExtension') as {
-  addNotificationServiceExtension: (project: XcodeProject) => {
-    bundleId: string;
-    created: boolean;
+type AppExtensionDeclaration = {
+  targetName: string;
+  bundleIdentifier: string;
+};
+
+type DeclaredMobileConfig = {
+  ios?: { bundleIdentifier?: string };
+  extra?: {
+    eas?: {
+      projectId?: string;
+      build?: {
+        experimental?: {
+          ios?: { appExtensions?: AppExtensionDeclaration[] };
+        };
+      };
+    };
   };
 };
+
+const { addNotificationServiceExtension, declareNotificationServiceExtension } =
+  require('./notificationServiceExtension') as {
+    addNotificationServiceExtension: (project: XcodeProject) => {
+      bundleId: string;
+      created: boolean;
+    };
+    declareNotificationServiceExtension: (config: DeclaredMobileConfig) => {
+      extra: {
+        eas: {
+          projectId?: string;
+          build: {
+            experimental: {
+              ios: { appExtensions: AppExtensionDeclaration[] };
+            };
+          };
+        };
+      };
+    };
+  };
 
 const fixturePath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -63,5 +95,50 @@ describe('addNotificationServiceExtension', () => {
     );
     expect(written).toContain('dstSubfolderSpec = 13;');
     expect(written).not.toContain('fileEncoding = undefined');
+  });
+});
+
+describe('declareNotificationServiceExtension', () => {
+  it('registers the extension with EAS and keeps other extra values', () => {
+    const declared = declareNotificationServiceExtension({
+      ios: { bundleIdentifier: 'com.podverse.app.next' },
+      extra: {
+        eas: {
+          projectId: 'b6f9f8a2-ea16-44b1-b725-2942c35b6f33',
+          build: {
+            experimental: {
+              ios: {
+                appExtensions: [
+                  {
+                    targetName: 'OtherExtension',
+                    bundleIdentifier: 'com.podverse.app.next.OtherExtension',
+                  },
+                  {
+                    targetName: 'ImageNotification',
+                    bundleIdentifier: 'com.example.stale',
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    });
+
+    expect(declared.extra.eas.projectId).toBe('b6f9f8a2-ea16-44b1-b725-2942c35b6f33');
+    expect(declared.extra.eas.build.experimental.ios.appExtensions).toEqual([
+      {
+        targetName: 'OtherExtension',
+        bundleIdentifier: 'com.podverse.app.next.OtherExtension',
+      },
+      {
+        targetName: 'ImageNotification',
+        bundleIdentifier: 'com.podverse.app.next.ImageNotification',
+      },
+    ]);
+  });
+
+  it('requires the app bundle identifier', () => {
+    expect(() => declareNotificationServiceExtension({})).toThrow(/ios.bundleIdentifier/);
   });
 });
