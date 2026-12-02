@@ -35,6 +35,12 @@
       "addLabels": ["major"]
     },
     {
+      "description": "AndroidX is published on Google Maven. The media-engine Gradle file does not declare repositories, so these packages are looked up there.",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["/^androidx\\./"],
+      "registryUrls": ["https://dl.google.com/dl/android/maven2/"]
+    },
+    {
       "description": "apps/mobile pins Expo, React Native, and native modules to one Expo SDK, so every update there waits for approval on the Dependency Dashboard.",
       "matchFileNames": ["apps/mobile/**"],
       "dependencyDashboardApproval": true

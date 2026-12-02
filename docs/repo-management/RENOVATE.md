@@ -20,6 +20,10 @@ once and 2 open per hour.
 - Kustomize and Kubernetes manifests under `infra/k8s`.
 - GitHub Actions in `.github/workflows`.
 - `.nvmrc`, which carries the Node major.
+- Gradle in `apps/mobile/modules/podverse-media-engine/android/build.gradle`. AndroidX
+  packages in that file are looked up on Google Maven. The file does not declare
+  repositories; the generated app project supplies `google()` at build time. Other Gradle
+  packages stay on Maven Central.
 
 Podverse images (`ghcr.io/podverse/**`) are left to the publish and deploy flow.
 
