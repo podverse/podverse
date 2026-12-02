@@ -92,7 +92,7 @@ This runs Prettier with the plugin only on `**/*.sh`. Use it at your discretion 
 
 To prevent abuse of GitHub Actions, CI does not run automatically on PRs from external contributors. A maintainer must comment `/test` on the PR to trigger the CI workflow.
 
-**Exception**: Dependabot PRs run CI automatically since Dependabot is a trusted GitHub bot.
+Renovate pull requests follow the same rule. A maintainer comments `/test` before merging one.
 
 The `/test` CI workflow runs lint/type-check/builds (including `apps/mobile` ESLint via
 `npm run lint`) — it does **not** run unit or E2E suites (web Playwright or mobile Maestro).
