@@ -39,6 +39,8 @@ const SCHEMA_TABLE_NAMES = [
   'v4_carryover_entry',
   'v4_download_carryover_entry',
   'add_by_rss_local_episode',
+  'followed_account',
+  'followed_person',
 ] as const;
 
 describe('customApiSqliteTableNames', () => {
