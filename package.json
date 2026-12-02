@@ -86,7 +86,7 @@
     "globals": "^17.4.0",
     "pg": "^8.23.0",
     "prettier": "^3.4.2",
-    "prettier-plugin-sh": "^0.18.0",
+    "prettier-plugin-sh": "^0.20.0",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.57.0"
   },
