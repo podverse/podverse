@@ -7,7 +7,7 @@ networks:
 
 services:
   podverse_alpha_mq:
-    image: apache/activemq-artemis:2.37.0
+    image: apache/activemq-artemis:2.44.0
     container_name: podverse_alpha_mq
     env_file:
       - ../../../config/alpha/mq.env

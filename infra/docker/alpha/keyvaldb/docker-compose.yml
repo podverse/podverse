@@ -7,7 +7,7 @@ volumes:
 
 services:
   podverse_alpha_keyvaldb:
-    image: valkey/valkey:9.0.1
+    image: valkey/valkey:9.2.1
     container_name: podverse_alpha_keyvaldb
     env_file:
       - ../../../config/alpha/keyvaldb.env

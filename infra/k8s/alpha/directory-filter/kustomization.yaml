@@ -24,4 +24,4 @@ labels:
 # Change the 'newTag' here to update versions across all files.
 images:
   - name: getmeili/meilisearch
-    newTag: "v1.58.0"
+    newTag: "v1.59.0"

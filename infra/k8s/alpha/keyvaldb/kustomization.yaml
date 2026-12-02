@@ -25,4 +25,4 @@ labels:
 # Change the 'newTag' here to update versions across all files.
 images:
   - name: valkey/valkey
-    newTag: "9.0.1"
+    newTag: "9.2.1"
