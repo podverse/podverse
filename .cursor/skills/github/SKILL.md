@@ -1,6 +1,6 @@
 ---
 name: podverse-github-workflows
-description: GitHub workflows for podverse/podverse — gh policy, issue and PR lookup, and Dependabot updates. Use when asked to create or update a GitHub issue, when a bug fix or feature needs an issue, or when working with gh, issues, or pull requests.
+description: GitHub workflows for podverse/podverse — gh policy, issue and PR lookup, and Renovate updates. Use when asked to create or update a GitHub issue, when a bug fix or feature needs an issue, or when working with gh, issues, or pull requests.
 version: 1.0.0
 ---
 
@@ -78,34 +78,44 @@ If the user provides a GitHub URL or mentions a PR/issue number, you can:
 2. Search for it in git history: `git log --all --oneline --grep="#35"`
 3. Check the external links provided by the user in the conversation
 
-## Common Dependabot PR Patterns
+## Common Renovate PR Patterns
 
-Dependabot creates PRs with predictable patterns:
+Renovate opens dependency PRs against `develop` and never merges them. The rules are in
+`renovate.json` and the shared preset `podverse/renovate-config`. See
+[RENOVATE.md](/docs/repo-management/RENOVATE.md). Renovate PRs live on `renovate/` branches.
 
 ### PR Title Format
 
 ```
-chore(deps): bump {package} from {old-version} to {new-version}
+chore(deps): update dependency {package} to v{new-version}
+chore(deps): update {group name}
 ```
 
 Examples:
 
-- `chore(deps): bump @types/node from 24.10.9 to 25.0.10`
-- `chore(deps): bump openai from 5.23.2 to 6.16.0`
-- `chore(deps): bump globals from 16.5.0 to 17.2.0`
+- `chore(deps): update dependency openai to v6`
+- `chore(deps): update npm non-major`
+- `chore(deps): update node to v26`
 
 ### Labels
 
-Dependabot PRs typically have labels like:
+Renovate PRs carry `dependencies`, plus `major` on a major update and `security` on a security
+fix. The PR labeler adds the workspace labels:
 
 - `dependencies` - Changes to dependencies
 - `apps Changes to apps/` - Affects apps workspace
 - `packages Changes to packages/` - Affects packages workspace
 - `tools Changes to tools/` - Affects tools workspace
 
+### Dependency Dashboard
+
+The Dependency Dashboard issue lists pending updates. A major update, and every update in
+`apps/mobile`, opens a PR only after someone checks its box there. CI runs on a PR when a
+maintainer comments `/test`.
+
 ### Finding Affected Files
 
-When working on a Dependabot PR, search for the package in all `package.json` files:
+When working on a Renovate PR, search for the package in all `package.json` files:
 
 ```bash
 # Find all instances of a package

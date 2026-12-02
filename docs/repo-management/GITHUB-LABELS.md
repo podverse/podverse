@@ -95,10 +95,11 @@ issue it creates. It also applies one priority label from the advisory severity:
 `priority:critical`, `high` → `priority:high`, `moderate` → `priority:medium`, `low` →
 `priority:low`. Any other severity gets no priority label.
 
-### Dependabot
+### Renovate
 
-`.github/dependabot.yml` applies `dependencies` to every update it opens, and `docker` as well
-on Docker updates. See [Dependabot](DEPENDABOT.md) for how to work with those pull requests.
+The shared Renovate preset applies `dependencies` to every update it opens. `renovate.json` adds
+`major` on major updates, and the preset adds `security` on security fixes. See
+[Renovate](RENOVATE.md) for how to work with those pull requests.
 
 ### PR labeler
 
