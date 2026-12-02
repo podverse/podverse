@@ -46,6 +46,10 @@ infra/config/alpha/
 .cache/
 .llm/plans/
 
+# Shared guidance submodule. Prettier reads only this file and the root .gitignore, so without this
+# entry `prettier --write .` rewrites that repo's files from inside this checkout.
+llm-guidance/
+
 # Mobile native / Expo output (also in apps/mobile/.gitignore).
 # Prettier only reads root .gitignore and .prettierignore — not nested gitignores —
 # so without these entries `prettier --write .` walks Pods, Gradle, and .cxx trees.
