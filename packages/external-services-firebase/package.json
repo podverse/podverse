@@ -22,7 +22,8 @@
   },
   "dependencies": {
     "@podverse/helpers": "*",
-    "firebase-admin": "^14.3.0"
+    "firebase-admin": "^14.3.0",
+    "google-auth-library": "^11.3.3"
   },
   "type": "module"
 }

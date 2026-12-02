@@ -91,7 +91,7 @@ async function fetchManagementAuthMe(
  * Server-rendered pages cannot store that `Set-Cookie` themselves. A failed fetch leaves the
  * browser cookie alone.
  */
-export async function middleware(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (shouldSkipSessionFetch(request)) {
     return NextResponse.next();
   }

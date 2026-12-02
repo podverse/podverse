@@ -86,10 +86,10 @@ const run = async () => {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
   try {
-    loggerService.warn('Connecting to the management database');
+    loggerService.info('Connecting to the management database');
     await AppDataSourceRead.initialize();
     await AppDataSourceReadWrite.initialize();
-    loggerService.warn('Connected to the management database');
+    loggerService.info('Connected to the management database');
 
     if (command === ADMIN_SESSION_PURGE_COMMAND) {
       try {
@@ -102,10 +102,10 @@ const run = async () => {
       }
     }
 
-    loggerService.warn('Connecting to the app database (database console queries)');
+    loggerService.info('Connecting to the app database (database console queries)');
     await AppDbDataSourceRead.initialize();
     await AppDbDataSourceReadWrite.initialize();
-    loggerService.warn('Connected to the app database');
+    loggerService.info('Connected to the app database');
 
     const { bindORMContext, warnIfNoAccountEventPublisher } = await import('@podverse/orm');
     bindORMContext({

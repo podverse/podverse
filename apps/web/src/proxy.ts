@@ -181,7 +181,7 @@ async function sessionRenewalForRequest(request: NextRequest): Promise<WebSessio
   });
 }
 
-export async function middleware(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const renewal = await sessionRenewalForRequest(request);
 
   // A cleared cookie is forwarded, but the request keeps the ended token so the layout's own

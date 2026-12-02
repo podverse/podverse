@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-import { androidpublisher, auth as androidPublisherAuth } from '@googleapis/androidpublisher';
-import { OAuth2Client } from 'google-auth-library';
+import { androidpublisher } from '@googleapis/androidpublisher';
+import { JWT, OAuth2Client } from 'google-auth-library';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -88,7 +88,14 @@ function toIsoFromMillis(value: string | null): string | null {
   return new Date(parsed).toISOString();
 }
 
-function ensureServiceAccountJson(path: string): void {
+const ANDROID_PUBLISHER_SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
+
+type ServiceAccountKey = {
+  clientEmail: string;
+  privateKey: string;
+};
+
+function readServiceAccountKey(path: string): ServiceAccountKey {
   const trimmedPath = path.trim();
   if (trimmedPath === '') {
     throw new Error('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH is required');
@@ -98,13 +105,15 @@ function ensureServiceAccountJson(path: string): void {
   if (!isRecord(parsed)) {
     throw new Error('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH must point to a JSON object');
   }
+  const type = readString(parsed, 'type');
   const clientEmail = readString(parsed, 'client_email');
   const privateKey = readString(parsed, 'private_key');
-  if (clientEmail === null || privateKey === null) {
+  if (type !== 'service_account' || clientEmail === null || privateKey === null) {
     throw new Error(
-      'GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH JSON must include client_email and private_key'
+      'GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH JSON must be a service account with client_email and private_key'
     );
   }
+  return { clientEmail, privateKey };
 }
 
 export interface GoogleIdTokenPayload {
@@ -225,10 +234,11 @@ export class PlayDeveloperClient implements GooglePlayClient {
     if (config.androidPublisherClient !== undefined) {
       this.publisher = config.androidPublisherClient;
     } else {
-      ensureServiceAccountJson(config.serviceAccountJsonPath);
-      const auth = new androidPublisherAuth.GoogleAuth({
-        keyFile: config.serviceAccountJsonPath,
-        scopes: ['https://www.googleapis.com/auth/androidpublisher'],
+      const serviceAccount = readServiceAccountKey(config.serviceAccountJsonPath);
+      const auth = new JWT({
+        email: serviceAccount.clientEmail,
+        key: serviceAccount.privateKey,
+        scopes: [ANDROID_PUBLISHER_SCOPE],
       });
       this.publisher = androidpublisher({
         auth,
