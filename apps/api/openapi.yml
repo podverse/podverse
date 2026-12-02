@@ -1080,6 +1080,35 @@ components:
             code:
               type: string
               example: internal_server_error
+    ServiceUnavailableErrorResponse:
+      allOf:
+        - $ref: "#/components/schemas/ErrorResponse"
+        - type: object
+          properties:
+            message:
+              type: string
+              example: Index provider unavailable
+    TooManyRequestsErrorResponse:
+      type: object
+      description: Body the request rate limiter returns with a 429.
+      required:
+        - tooManyRequests
+        - timeUntilResetMs
+        - minutesRemaining
+      properties:
+        tooManyRequests:
+          type: boolean
+          enum:
+            - true
+        timeUntilResetMs:
+          type: integer
+          description: Milliseconds until the rate limit window resets.
+          example: 61000
+        minutesRemaining:
+          type: integer
+          minimum: 1
+          description: Whole minutes until the window resets, never less than 1.
+          example: 2
     ApiPatchAccountSettingsLocaleRequest:
       type: object
       required:
