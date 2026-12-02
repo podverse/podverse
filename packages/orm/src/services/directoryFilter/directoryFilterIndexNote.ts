@@ -46,10 +46,14 @@ function restoreAbsent(notes: readonly DirectoryFilterNote[]): void {
   }
 }
 
-function writeLog(
-  status: DirectoryFilterApplyStatus,
-  fields: { kind: string; id: string; status: DirectoryFilterApplyStatus }
-): void {
+type NoteLogFields = {
+  kind?: string;
+  id?: string;
+  status: DirectoryFilterApplyStatus;
+  count?: number;
+};
+
+function writeLog(status: DirectoryFilterApplyStatus, fields: NoteLogFields): void {
   const message = 'directory filter index note';
   try {
     const logger = getLoggerService();
@@ -63,7 +67,10 @@ function writeLog(
     }
     logger.error(message, fields);
   } catch {
-    const line = `${message} kind=${fields.kind} id=${fields.id} status=${fields.status}`;
+    const count = fields.count === undefined ? '' : ` count=${fields.count}`;
+    const kind = fields.kind === undefined ? '' : ` kind=${fields.kind}`;
+    const id = fields.id === undefined ? '' : ` id=${fields.id}`;
+    const line = `${message}${kind}${id}${count} status=${fields.status}`;
     if (status === 'drop') {
       console.error(line);
       return;
@@ -73,9 +80,12 @@ function writeLog(
 }
 
 function logNotes(notes: readonly DirectoryFilterNote[], status: DirectoryFilterApplyStatus): void {
-  for (const note of notes) {
+  const note = notes[0];
+  if (notes.length === 1 && note !== undefined) {
     writeLog(status, { kind: note.kind, id: note.id, status });
+    return;
   }
+  writeLog(status, { status, count: notes.length });
 }
 
 async function enqueueNotes(notes: readonly DirectoryFilterNote[]): Promise<void> {

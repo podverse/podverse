@@ -17,7 +17,9 @@ local_network_create:
 	docker network create podverse_local_network 2>/dev/null || true
 
 local_network_remove:
-	docker network rm podverse_local_network
+	@if docker network inspect podverse_local_network >/dev/null 2>&1; then \
+		docker network rm podverse_local_network; \
+	fi
 
 local_db_up: local_network_create infra/config/local/db.env
 	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml up podverse_local_db -d
@@ -191,16 +193,19 @@ local_all_down:
 	-$(MAKE) local_db_down
 	-$(MAKE) local_management_db_down
 
+# Refuse when the daemon is down. down -v removes volumes. --remove-orphans removes
+# containers the compose file no longer defines, which otherwise keep the network.
 local_clean:
-	-$(MAKE) local_stop_all_apps
-	-$(MAKE) local_pgadmin_down
+	@docker info >/dev/null 2>&1 || (echo "Docker is not running. Start Docker Desktop, then run make local_clean again." && exit 1)
+	$(MAKE) local_stop_all_apps
+	$(MAKE) local_pgadmin_down
 	-$(MAKE) local_ln_down
-	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml down -v 2>/dev/null || true
-	docker compose -f infra/docker/local/mq/docker-compose.yml down -v 2>/dev/null || true
-	docker compose -f infra/docker/local/keyvaldb/docker-compose.yml down -v 2>/dev/null || true
-	docker compose -f infra/docker/local/directory-filter/docker-compose.yml down -v 2>/dev/null || true
-	-$(MAKE) local_workers_down
-	-$(MAKE) local_network_remove
+	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml down -v --remove-orphans
+	docker compose -f infra/docker/local/mq/docker-compose.yml down -v --remove-orphans
+	docker compose -f infra/docker/local/keyvaldb/docker-compose.yml down -v --remove-orphans
+	docker compose -f infra/docker/local/directory-filter/docker-compose.yml down -v --remove-orphans
+	$(MAKE) local_workers_down
+	$(MAKE) local_network_remove
 	@echo "Local environment cleaned. Images preserved for faster restart."
 
 local_prune_podverse_images:

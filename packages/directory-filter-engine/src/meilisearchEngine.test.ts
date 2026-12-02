@@ -248,8 +248,8 @@ describe('directory filter engine HTTP client', () => {
         'proximity',
         'attribute',
         'exactness',
-        'desc(popularity)',
-        'asc(title)',
+        'popularity:desc',
+        'title:asc',
         'sort',
       ],
     });

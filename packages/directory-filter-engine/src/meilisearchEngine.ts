@@ -189,7 +189,7 @@ function rankingRules(rules: readonly DirectoryFilterRankingRule[]): string[] | 
     if (rule.direction !== 'asc' && rule.direction !== 'desc') {
       return null;
     }
-    rendered.push(`${rule.direction}(${rule.attribute})`);
+    rendered.push(`${rule.attribute}:${rule.direction}`);
   }
   return rendered;
 }

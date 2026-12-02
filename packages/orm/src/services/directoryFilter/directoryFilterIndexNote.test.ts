@@ -143,4 +143,21 @@ describe('directory filter index notes', () => {
     await expect(flushDirectoryFilterPending()).resolves.toBeUndefined();
     expect(upsertByDedupeKeyMock).not.toHaveBeenCalled();
   });
+
+  it('logs one line when a flush of several notes is dropped', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    setDirectoryFilterIndexBridge({
+      enabled: () => true,
+      apply: async () => 'drop',
+    });
+    noteDirectoryFilter(clipDelete);
+    noteDirectoryFilter(personSync);
+
+    await flushDirectoryFilterPending();
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy.mock.calls[0]?.[0]).toContain('count=2');
+    expect(errorSpy.mock.calls[0]?.[0]).toContain('status=drop');
+    errorSpy.mockRestore();
+  });
 });
