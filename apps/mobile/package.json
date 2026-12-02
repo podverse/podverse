@@ -93,6 +93,6 @@
   "overrides": {
     "expo": "^58.0.0",
     "react-native": "0.88.0",
-    "@xmldom/xmldom": "0.8.10"
+    "@xmldom/xmldom": "0.8.15"
   }
 }
