@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-native', () => {
+  return { Platform: { OS: 'ios' } };
+});
+
 import { readBrowseListPrefs } from '../screens/browse/browseListPrefs';
+import { defaultBrowseViewMode } from '../screens/browse/browseTypes';
 import {
   DEFAULT_HOME_RANGE,
   DEFAULT_HOME_SORT,
@@ -78,13 +83,13 @@ describe('homeListPrefs', () => {
     });
   });
 
-  it('leaves Browse podcasts on list when Home podcasts is grid', async () => {
-    await writeHomeViewMode('podcasts', 'grid');
+  it('leaves Browse podcasts on its default view when Home podcasts changes view', async () => {
+    const browseDefault = defaultBrowseViewMode();
+    const homeView = browseDefault === 'grid' ? 'list' : 'grid';
+    await writeHomeViewMode('podcasts', homeView);
 
-    await expect(readHomeListPrefs('podcasts')).resolves.toMatchObject({ viewMode: 'grid' });
-    await expect(readBrowseListPrefs()).resolves.toMatchObject({
-      viewMode: DEFAULT_HOME_VIEW_MODE,
-    });
+    await expect(readHomeListPrefs('podcasts')).resolves.toMatchObject({ viewMode: homeView });
+    await expect(readBrowseListPrefs()).resolves.toMatchObject({ viewMode: browseDefault });
   });
 
   it('leaves the sort alone when the view changes, and the view alone when the sort does', async () => {

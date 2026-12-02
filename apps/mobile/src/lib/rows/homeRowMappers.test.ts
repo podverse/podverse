@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-native', () => {
+  return { Platform: { OS: 'ios' } };
+});
 
 import type { DTOPlaylistResource, DTOQueueResource } from '@podverse/helpers/dto';
 
