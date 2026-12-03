@@ -13,7 +13,10 @@ const {
  */
 const withPodverseNotificationService = (config) =>
   withXcodeProject(declareNotificationServiceExtension(config), (modConfig) => {
-    copyExtensionSources(modConfig.modRequest.platformProjectRoot);
+    copyExtensionSources(modConfig.modRequest.platformProjectRoot, {
+      version: modConfig.version,
+      buildNumber: modConfig.ios?.buildNumber,
+    });
     addNotificationServiceExtension(modConfig.modResults);
     return modConfig;
   });

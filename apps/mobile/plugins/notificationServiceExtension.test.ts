@@ -37,25 +37,32 @@ type DeclaredMobileConfig = {
   };
 };
 
-const { addNotificationServiceExtension, declareNotificationServiceExtension } =
-  require('./notificationServiceExtension') as {
-    addNotificationServiceExtension: (project: XcodeProject) => {
-      bundleId: string;
-      created: boolean;
-    };
-    declareNotificationServiceExtension: (config: DeclaredMobileConfig) => {
-      extra: {
-        eas: {
-          projectId?: string;
-          build: {
-            experimental: {
-              ios: { appExtensions: AppExtensionDeclaration[] };
-            };
+const {
+  addNotificationServiceExtension,
+  copyExtensionSources,
+  declareNotificationServiceExtension,
+} = require('./notificationServiceExtension') as {
+  addNotificationServiceExtension: (project: XcodeProject) => {
+    bundleId: string;
+    created: boolean;
+  };
+  copyExtensionSources: (
+    iosRoot: string,
+    versions: { version?: string; buildNumber?: string }
+  ) => void;
+  declareNotificationServiceExtension: (config: DeclaredMobileConfig) => {
+    extra: {
+      eas: {
+        projectId?: string;
+        build: {
+          experimental: {
+            ios: { appExtensions: AppExtensionDeclaration[] };
           };
         };
       };
     };
   };
+};
 
 const fixturePath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -95,6 +102,37 @@ describe('addNotificationServiceExtension', () => {
     );
     expect(written).toContain('dstSubfolderSpec = 13;');
     expect(written).not.toContain('fileEncoding = undefined');
+  });
+});
+
+describe('copyExtensionSources', () => {
+  const readWrittenPlist = (versions: { version?: string; buildNumber?: string }): string => {
+    const iosRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nse-ios-'));
+    copyExtensionSources(iosRoot, versions);
+    return fs.readFileSync(
+      path.join(iosRoot, 'PodverseNext', 'ImageNotification', 'Info.plist'),
+      'utf8'
+    );
+  };
+
+  it('writes a plist with the bundle identifier and the app version and build number', () => {
+    const plist = readWrittenPlist({ version: '5.6.0', buildNumber: '25' });
+
+    expect(plist).toContain('<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>');
+    expect(plist).toContain('<string>$(EXECUTABLE_NAME)</string>');
+    expect(plist).toContain('<string>5.6.0</string>');
+    expect(plist).toContain('<string>25</string>');
+    expect(plist).not.toContain('__APP_');
+  });
+
+  it('uses build number 1 when the config has none', () => {
+    expect(readWrittenPlist({ version: '5.6.0' })).toMatch(
+      /<key>CFBundleVersion<\/key>\s*<string>1<\/string>/
+    );
+  });
+
+  it('requires the app version', () => {
+    expect(() => readWrittenPlist({})).toThrow(/version is required/);
   });
 });
 
