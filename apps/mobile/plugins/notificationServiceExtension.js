@@ -269,7 +269,16 @@ const declareNotificationServiceExtension = (config) => {
   };
 };
 
-const copyExtensionSources = (iosRoot) => {
+/**
+ * The extension's version and build number must equal the app's, or App Store Connect
+ * flags the mismatch. The app's Info.plist holds them as literals, so this one does too.
+ */
+const copyExtensionSources = (iosRoot, { version, buildNumber }) => {
+  if (typeof version !== 'string' || version === '') {
+    throw new Error('withPodverseNotificationService: version is required');
+  }
+  const resolvedBuildNumber =
+    typeof buildNumber === 'string' && buildNumber !== '' ? buildNumber : '1';
   const destinationDir = path.join(iosRoot, 'PodverseNext', 'ImageNotification');
   fs.mkdirSync(destinationDir, { recursive: true });
   const templateDir = path.join(__dirname, 'ios');
@@ -277,10 +286,11 @@ const copyExtensionSources = (iosRoot) => {
     path.join(templateDir, 'NotificationService.swift'),
     path.join(destinationDir, 'NotificationService.swift')
   );
-  fs.copyFileSync(
-    path.join(templateDir, 'ImageNotification-Info.plist'),
-    path.join(destinationDir, 'Info.plist')
-  );
+  const plist = fs
+    .readFileSync(path.join(templateDir, 'ImageNotification-Info.plist'), 'utf8')
+    .replace('__APP_VERSION__', version)
+    .replace('__APP_BUILD_NUMBER__', resolvedBuildNumber);
+  fs.writeFileSync(path.join(destinationDir, 'Info.plist'), plist);
 };
 
 module.exports = {
