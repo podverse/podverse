@@ -47,8 +47,7 @@ const lengthenSeededTrack = (page: Page) =>
       const rowRect = row.getBoundingClientRect();
       const artistStyle = artist instanceof HTMLElement ? getComputedStyle(artist) : null;
       const artistRect = artist instanceof HTMLElement ? artist.getBoundingClientRect() : null;
-      const artistFontSize =
-        artistStyle === null ? null : Number.parseFloat(artistStyle.fontSize);
+      const artistFontSize = artistStyle === null ? null : Number.parseFloat(artistStyle.fontSize);
       return {
         titleRight: titleRect.right,
         titleHeight: titleRect.height,

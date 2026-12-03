@@ -50,7 +50,5 @@ export const descriptionViewHasProse = (
   if (resolved === null) {
     return false;
   }
-  return (
-    (resolved.html !== null && resolved.html.length > 0) || resolved.preview.length > 0
-  );
+  return (resolved.html !== null && resolved.html.length > 0) || resolved.preview.length > 0;
 };

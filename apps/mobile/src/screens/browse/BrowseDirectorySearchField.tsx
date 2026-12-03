@@ -39,7 +39,9 @@ export function BrowseDirectorySearchField({
       autoCorrect={false}
       clearAccessibilityLabel={t('misc.clear_filter')}
       clearTestID="browse-search-clear"
-      leading={<Ionicons color={themeStyles.textPlaceholder.color} name="funnel-outline" size={18} />}
+      leading={
+        <Ionicons color={themeStyles.textPlaceholder.color} name="funnel-outline" size={18} />
+      }
       maxLength={BROWSE_DIRECTORY_FILTER_MAX_LENGTH}
       onChangeText={onChangeText}
       placeholder={placeholder}

@@ -493,9 +493,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         learned: previewHasAbout,
         offered: channel !== null && buildChannelAboutCells(channel).length > 0,
       }) === 'show';
-    const tabs: ArtistTab[] = includeAbout
-      ? ['albums', 'tracks', 'about']
-      : ['albums', 'tracks'];
+    const tabs: ArtistTab[] = includeAbout ? ['albums', 'tracks', 'about'] : ['albums', 'tracks'];
     if (hasPodroll) {
       tabs.push('podroll');
     }
@@ -509,7 +507,14 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
       tabs.push('people');
     }
     return tabs;
-  }, [channel, previewHasAbout, previewHasBoosts, previewHasFunding, previewHasPeople, previewHasPodroll]);
+  }, [
+    channel,
+    previewHasAbout,
+    previewHasBoosts,
+    previewHasFunding,
+    previewHasPeople,
+    previewHasPodroll,
+  ]);
 
   useEffect(() => {
     if (availableSections.length === 0) {

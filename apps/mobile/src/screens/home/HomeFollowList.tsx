@@ -2,13 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
 import { commaSeparatedLine, MediumEnum } from '@podverse/helpers';

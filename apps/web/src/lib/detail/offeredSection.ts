@@ -5,10 +5,7 @@
  * through to the first section still offered. Any other requested section stays as requested,
  * including one this page is not offering.
  */
-export function sectionWhenHidden<T extends string>(
-  requested: T,
-  offered: readonly T[]
-): T | null {
+export function sectionWhenHidden<T extends string>(requested: T, offered: readonly T[]): T | null {
   if (offered.includes(requested)) {
     return requested;
   }

@@ -168,7 +168,9 @@ export function PeoplePane({
   );
   const titledPeople = useMemo(
     () =>
-      usesAppearanceSections ? people.map((person) => withChannelTitles(person, roleLists)) : people,
+      usesAppearanceSections
+        ? people.map((person) => withChannelTitles(person, roleLists))
+        : people,
     [people, roleLists, usesAppearanceSections]
   );
 

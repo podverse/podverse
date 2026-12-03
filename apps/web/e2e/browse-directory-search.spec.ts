@@ -266,6 +266,8 @@ test.describe('Browse directory filter', () => {
     await page.getByRole('button', { name: 'Next Page', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Page Two Person', exact: true })).toBeVisible();
     await expect(page.getByText('Second Show', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Page One Person', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Page One Person', exact: true })).toHaveCount(
+      0
+    );
   });
 });

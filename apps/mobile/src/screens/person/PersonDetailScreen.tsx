@@ -53,7 +53,7 @@ import {
   isBrowseRangeOption,
 } from '../browse/browseTypes';
 import type { HomeFeedRowData } from '../home/homeFeedData';
-import { mapItemToHomeFeedRow, mapItemsToHomeFeedRows } from '../home/homeFeedData';
+import { mapItemsToHomeFeedRows, mapItemToHomeFeedRow } from '../home/homeFeedData';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import type { QueueActionPosition } from '../home/useHomeRowPlayback';
 import { useHomeRowPlayback } from '../home/useHomeRowPlayback';
@@ -250,10 +250,7 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
         api.reqPersonChannels(personId, { chip, limit: PERSON_PAGE_LIMIT, page: 1, range, sort })
       )
         .then((response) => {
-          applyChannels(
-            response.data,
-            listResponseHasMore(response.meta, response.data.length)
-          );
+          applyChannels(response.data, listResponseHasMore(response.meta, response.data.length));
         })
         .catch(fail);
     } else {
@@ -261,10 +258,7 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
         api.reqPersonItems(personId, { chip, limit: PERSON_PAGE_LIMIT, page: 1, range, sort })
       )
         .then((response) => {
-          applyItems(
-            response.data,
-            listResponseHasMore(response.meta, response.data.length)
-          );
+          applyItems(response.data, listResponseHasMore(response.meta, response.data.length));
         })
         .catch(fail);
     }

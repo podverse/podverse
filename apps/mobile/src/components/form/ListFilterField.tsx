@@ -90,7 +90,9 @@ export function ListFilterField({
       autoCorrect={false}
       clearAccessibilityLabel={t('misc.clear_filter')}
       clearTestID={`${testID}-clear`}
-      leading={<Ionicons color={themeStyles.textPlaceholder.color} name="funnel-outline" size={18} />}
+      leading={
+        <Ionicons color={themeStyles.textPlaceholder.color} name="funnel-outline" size={18} />
+      }
       onChangeText={onChangeTerm}
       placeholder={placeholder ?? label}
       style={style}

@@ -29,11 +29,11 @@ import { ListTracksRemoteItems } from '../../../components/List/Music/Albums/Tra
 import { useAccount } from '../../../contexts/Account';
 import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
 import { artistSectionKeys } from '../../../lib/detail/sectionKeys';
-import { ArtistPageAlbumSections } from './ArtistPageAlbumSections';
 import {
   ArtistPageYourAddByRssTracks,
   useArtistPageAddByRssPresence,
 } from './ArtistPageAddByRssSections';
+import { ArtistPageAlbumSections } from './ArtistPageAlbumSections';
 import { useArtistPageContext } from './ArtistPageContext';
 
 type ArtistPageListProps = {

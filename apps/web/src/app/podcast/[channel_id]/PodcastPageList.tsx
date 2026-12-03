@@ -4,7 +4,11 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { DTOChannel, RemoteItemsResponse } from '@podverse/helpers';
-import { descriptionProseText, hasDescriptionProse, isDescriptionTruncated } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 
 import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMessagesSection';
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
@@ -44,8 +48,7 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
 
   const { type } = filterParams;
   const hasAbout = hasDescriptionProse(ssrChannel.channel_description);
-  const section =
-    sectionWhenHidden(type, hasAbout ? ['episodes', 'about'] : ['episodes']) ?? type;
+  const section = sectionWhenHidden(type, hasAbout ? ['episodes', 'about'] : ['episodes']) ?? type;
   const { boostsPageFetcher, breadcrumbLinkResolver, refreshTrigger } = useBoostMessagesView({
     channel: ssrChannel,
     scopeType: 'channel',

@@ -56,11 +56,11 @@ import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutosc
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
+import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
 import {
   descriptionViewHasProse,
   summaryChipVisibility,
 } from '../../lib/content/summaryChipVisibility';
-import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';

@@ -6,9 +6,9 @@ const ALWAYS_ON = ['summary', 'clips'] as const;
 
 describe('resolveEpisodeTabs', () => {
   it('omits Summary when the notes are known to be empty', () => {
-    expect(
-      resolveEpisodeTabs({ episode: null, previewFlags: null, summary: 'hide' })
-    ).toEqual(['clips']);
+    expect(resolveEpisodeTabs({ episode: null, previewFlags: null, summary: 'hide' })).toEqual([
+      'clips',
+    ]);
   });
   it('offers Summary and Clips before any evidence tabs', () => {
     expect(resolveEpisodeTabs({ episode: null, previewFlags: null })).toEqual([...ALWAYS_ON]);

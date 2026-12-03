@@ -19,9 +19,7 @@ export function MembershipComparison({ initial, showHeading = false }: Membershi
   const t = useTranslations('membership');
   const document = useMembershipComparison(initial);
 
-  const table = (
-    <FeatureComparison className={styles.comparisonTable} document={document} />
-  );
+  const table = <FeatureComparison className={styles.comparisonTable} document={document} />;
 
   return (
     <>

@@ -443,7 +443,10 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
 
   const descriptionView = useItemDescriptionView(episode);
   const description = descriptionView.resolved;
-  const descriptionHasProse = descriptionViewHasProse(episode?.item_description ?? null, description);
+  const descriptionHasProse = descriptionViewHasProse(
+    episode?.item_description ?? null,
+    description
+  );
   const summaryVisibility = summaryChipVisibility({
     itemLoaded: episode !== null,
     learned: previewFlags?.hasSummary,

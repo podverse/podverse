@@ -53,7 +53,6 @@ import { scrollMainToTop } from '../../../utils/scroll';
 import buttonStyles from '../../../styles/components/Common/Media/Header/SubscribeButton.module.scss';
 import desktopStyles from '../../../styles/components/Common/Media/Podcast/PodcastHeaderViewDesktop.module.scss';
 import tabletStyles from '../../../styles/components/Common/Media/Podcast/PodcastHeaderViewTablet.module.scss';
-
 import styles from './PersonPageClient.module.scss';
 
 type ChannelChip = 'podcasts' | 'albums' | 'artists';
@@ -64,11 +63,11 @@ type LoadState = 'error' | 'loading' | 'ready';
 /** Person content routes accept at most 50 rows on a page. */
 const PERSON_PAGE_LIMIT = 50;
 
-function isChannelChip(chip: PersonContentChip): chip is ChannelChip {
+function isChannelChip(chip: PersonSection): chip is ChannelChip {
   return chip === 'podcasts' || chip === 'albums' || chip === 'artists';
 }
 
-function isItemChip(chip: PersonContentChip): chip is ItemChip {
+function isItemChip(chip: PersonSection): chip is ItemChip {
   return chip === 'episodes' || chip === 'tracks' || chip === 'livestreams';
 }
 
@@ -152,12 +151,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
       setTotalPages(getTotalPages(count, limit, rows.length, responsePage));
       setLoadState('ready');
     };
-    const finishItems = (
-      rows: DTOItem[],
-      count: number,
-      limit: number,
-      responsePage: number
-    ) => {
+    const finishItems = (rows: DTOItem[], count: number, limit: number, responsePage: number) => {
       if (cancelled) {
         return;
       }
@@ -202,12 +196,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
           sort,
         })
         .then((response) => {
-          finishItems(
-            response.data,
-            response.meta.count,
-            response.meta.limit,
-            response.meta.page
-          );
+          finishItems(response.data, response.meta.count, response.meta.limit, response.meta.page);
         })
         .catch(fail);
     }
@@ -238,7 +227,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
   };
 
   const summary = person.summary !== null && person.summary !== '' ? person.summary : null;
-  const headerParts = (titleClassName: string) => ({
+  const headerParts = (titleClassName: string | undefined) => ({
     buttonsNode: (
       <Button
         className={buttonStyles.button}
@@ -335,7 +324,9 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
     selected === 'settings' ? (
       <PersonNotificationSettings personIdText={person.id_text} />
     ) : selected === null || loadState === 'loading' ? (
-      selected === null ? null : <p role="status">{tMisc('loading')}</p>
+      selected === null ? null : (
+        <p role="status">{tMisc('loading')}</p>
+      )
     ) : loadState === 'error' ? (
       <>
         <p role="alert">{tErrors('generic')}</p>

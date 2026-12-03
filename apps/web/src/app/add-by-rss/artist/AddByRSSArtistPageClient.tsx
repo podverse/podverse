@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AddByRSSParseStatus, DTOChannel } from '@podverse/helpers';
-import { descriptionProseText, hasDescriptionProse, isDescriptionTruncated } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 import {
   buildAddByRssBoostChannel,
   localPeopleSectionsFromMappedFeed,
@@ -142,7 +146,6 @@ type AddByRSSArtistPageClientProps = {
 export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> = ({ idText }) => {
   const tFeatures = useTranslations('features');
   const tFilters = useTranslations('filters');
-  const tInfo = useTranslations('info');
   const tMedia = useTranslations('media');
   const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
@@ -643,7 +646,9 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
             }
           />
         }
-        constrain={!((visibleTab === 'albums' || visibleTab === 'tracks') && viewSelected === 'grid')}
+        constrain={
+          !((visibleTab === 'albums' || visibleTab === 'tracks') && viewSelected === 'grid')
+        }
       >
         {visibleTab === 'people' ? (
           <DetailListWrapper>

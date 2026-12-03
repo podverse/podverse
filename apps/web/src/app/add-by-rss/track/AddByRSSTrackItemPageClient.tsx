@@ -6,7 +6,11 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { TranscriptRow } from '@podverse/helpers';
-import { descriptionProseText, hasDescriptionProse, isDescriptionTruncated } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 import { buildAddByRssBoostChannel, buildAddByRssBoostItem } from '@podverse/parser-mapping';
 import type { ChipRowItem } from '@podverse/ui';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
