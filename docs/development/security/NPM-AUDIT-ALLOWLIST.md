@@ -20,6 +20,7 @@ pins: direct `dependencies` plus `overrides` that `$`-reference them, so nested 
 - `minimatch`: glob-parts amplification
 - `joi` on `apps/api`, `apps/management-api`, and `packages/helpers-validation`:
   `email({ multiple: true })` split. Those are direct dependencies, not root `overrides`.
+- `websocket-driver`: fragmented-frame memory exhaustion via `faye-websocket`
 
 After an override change, refresh `package-lock.json` as
 [LOCKFILE-LINUX.md](/docs/development/tooling/LOCKFILE-LINUX.md) describes.
@@ -46,14 +47,18 @@ The root **`ip-address`** override is kept because **express-rate-limit** declar
 `^10.2.0`. The override pins the hoisted package to a release that includes the SSRF classification
 fixes, the cross-family subnet check, and the bounded address-parse diagnostic.
 
+The root **`websocket-driver`** override pins the package `faye-websocket` installs for
+**`@firebase/database`**. `faye-websocket@0.11.4` accepts `websocket-driver@>=0.5.1`, which resolved
+to `0.8.0`. Releases before `0.8.2` are in the high memory-exhaustion advisories. `0.8.3` includes
+those fixes and the later `maxLength` caps.
+
 ### Remaining root audit finding
 
 `npm audit --omit=dev` is clean, so the publish gate passes with an empty allowlist. A full
-`npm audit` (devDependencies included) still reports `braces` `<=3.0.3`
-([GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), advisory **1240992**)
-through `nodemon` and `tsc-alias`. The latest `braces` release is `3.0.3`, so there is no patched
-version to pin, and npm's proposed fix is a major downgrade of those dev tools. The publish gate
-omits devDependencies, so this does not block staging or main promotion.
+`npm audit` (devDependencies included) still reports `cross-spawn` `7.0.0` to `7.0.6`
+([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), advisory **1250823**)
+through `eslint` and `execa`. That advisory is command injection when spawning batch files on
+Windows. The publish gate omits devDependencies, so this does not block staging or main promotion.
 
 ## Active allowlist
 
