@@ -18,8 +18,8 @@ who may import whom.
 
 ## Directory structure
 
-- `apps/` — api, web, workers, management-api, management-web, and mobile. Mobile installs
-  outside the root npm workspaces.
+- `apps/` — api, web, workers, management-api, management-web, mcp, and mobile. Mobile installs
+  outside the root npm workspaces. `apps/mcp` does not depend on other `@podverse/*` packages.
 - `packages/` — `@podverse/*` libraries
 - `tools/` — development tools, including qa
 - `infra/` — local config under `infra/config/`, Docker, and Kubernetes. App database
@@ -51,6 +51,12 @@ Admin API for internal operations. Separate from main API for security isolation
 ### apps/management-web
 
 Admin dashboard (Next.js). Used for content moderation and system management.
+
+### apps/mcp
+
+MCP server. A tool call runs when `MCP_RELEASE` matches the API meta release, using that
+API's live OpenAPI document. It does not import other workspace packages. The HTTP listener is
+`MCP_TRANSPORT=http` and answers `GET /health` before that match.
 
 ## Common Code Patterns
 

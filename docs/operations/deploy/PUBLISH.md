@@ -48,6 +48,7 @@ Base images (for Next.js app builds) are built first, then app images. All are p
 | `management-web-deploy`         | Management web (production bundle)        |
 | `web-runtime-config`            | Web runtime-config sidecar                |
 | `management-web-runtime-config` | Management web runtime-config sidecar     |
+| `mcp`                           | MCP server for the Podverse API           |
 | `extension-prometheus`          | OTLP → Prometheus extension sidecar       |
 
 Each image is tagged with **`:staging`** and an immutable **version** tag `X.Y.Z-staging.N`. The base `X.Y.Z` comes from root `package.json` (prerelease stripped). The `reserve-version` job creates `refs/tags/X.Y.Z-staging.N` at the workflow commit via the GitHub Git Refs API. Promotion state is branch-based (`refs/heads/staging`, `refs/heads/main`), not moving Git tags.
@@ -76,8 +77,8 @@ package build, lint, type-check, local env setup, and app build. `make validate_
 that check, then builds local test images. The local tags are `podverse-api:test`, the web and
 management-web base images from `local_build_web_base` and `local_build_management_web_base`,
 `podverse-web:test`, `podverse-web-runtime-config:test`, `podverse-workers:test`,
-`podverse-management-api:test`, `podverse-management-web:test`, and
-`podverse-management-web-runtime-config:test`. This does not push to GHCR.
+`podverse-management-api:test`, `podverse-management-web:test`,
+`podverse-management-web-runtime-config:test`, and `podverse-mcp:test`. This does not push to GHCR.
 
 ## How to publish
 

@@ -234,7 +234,8 @@ npm run dev:all:watch
 
 This starts package watch, workers **compile** watch, API (`:3000`), web sidecar,
 test-assets (`:2111`), web (`:3002`), management API (`:3100`), management-web
-sidecar, and management-web (`:3102`).
+sidecar, management-web (`:3102`), and MCP (`:3010`). `npm run dev:main:all`
+starts MCP as well.
 
 Wait until the API answers. Run the curl in **Root** or **Mobile**, not in
 **Dev**:
