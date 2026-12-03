@@ -175,7 +175,11 @@ describe('Channel person appearances', () => {
       `${appearancesBase}/${hostOnlyChannel.channelId}/person-appearances`
     );
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ data: [], meta: { count: 0 } });
+    expect(response.body).toMatchObject({
+      data: [],
+      meta: { count: 0 },
+      roles: [{ id_text: hostOnlyIdText, roles: ['host'] }],
+    });
   });
 
   it('returns the item guest and leaves the cast-only host out', async () => {
@@ -193,9 +197,14 @@ describe('Channel person appearances', () => {
           id_text: guestIdText,
           img: guestImage,
           item_count: 1,
+          roles: ['guest'],
         },
       ],
       meta: { count: 1 },
+      roles: [
+        { id_text: castIdText, roles: ['host'] },
+        { id_text: guestIdText, roles: ['guest'] },
+      ],
     });
   });
 });

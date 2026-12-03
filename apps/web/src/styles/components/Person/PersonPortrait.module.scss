@@ -1,0 +1,13 @@
+.slot {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+// Doubled so this beats the shared placeholder frame's hairline.
+.frame.frame {
+  box-shadow: none;
+}
+
+.frame img {
+  object-fit: contain;
+}

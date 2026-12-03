@@ -12,12 +12,14 @@
 .image {
   object-fit: cover;
   border-radius: var(--border-radius-artwork);
+  flex: none;
 }
 
 .imageMobile {
   display: none;
   object-fit: cover;
   border-radius: var(--border-radius-artwork);
+  flex: none;
 }
 
 .content {
@@ -67,11 +69,28 @@
   text-align: left;
 }
 
+.trackTitleLine {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trackTitleLine > :last-child:not(.trackTitle) {
+  flex: none;
+}
+
 .trackTitle {
   @include line-clamp(1);
+  min-width: 0;
+  max-width: 100%;
   font-weight: var(--font-weight-light);
   color: var(--text-color-primary);
   font-size: var(--font-size-lg);
+}
+
+.trackTitleLine .trackTitle {
+  flex: 0 1 auto;
 }
 
 .channelTitle {
@@ -122,20 +141,35 @@
 .trackRow {
   display: flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .trackClickable {
   display: flex !important;
-  flex: 1 !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100%;
   justify-content: flex-start !important;
   margin-right: var(--spacing-xl) !important;
   border-radius: var(--border-radius) !important;
+
+  // The unstyled button wraps its children in a span that keeps its intrinsic width.
+  > span {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
 }
 
 .trackWrapper {
   @include flexBetween;
   padding: 0 0 0 var(--spacing-xl);
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--spacing-xl);
 }
 
@@ -143,15 +177,22 @@
   display: flex;
   flex: 1;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .trackTextWrapper {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   text-align: left;
 }
 
 .trackArtist {
   @include line-clamp(1);
+  min-width: 0;
+  max-width: 100%;
   font-weight: var(--font-weight-light);
   color: var(--text-color-link);
   font-size: var(--font-size-sm);

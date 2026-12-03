@@ -15,6 +15,8 @@ export type LocalPersonCredit = {
   img: string | null;
   name: string;
   role: string | null;
+  /** Titles on this channel, most frequent first. */
+  roles: string[];
 };
 
 /** One person grouped across items and livestreams. */
@@ -22,6 +24,8 @@ export type LocalPersonAppearance = {
   img: string | null;
   itemCount: number;
   name: string;
+  /** Titles on this channel, most frequent first. */
+  roles: string[];
 };
 
 /** People on one item or livestream, with the instant used to pick the latest image. */
@@ -53,6 +57,8 @@ type AppearanceGroup = {
   name: string;
   nameRecency: Recency;
 };
+
+const ROLE_LINE_LIMIT = 20;
 
 const publishedAtMs = (value: Date | string | number | null | undefined): number | null => {
   if (value === null || value === undefined) {
@@ -89,24 +95,58 @@ const isNewer = (next: Recency, current: Recency): boolean => {
  * livestream credits by `personNameKey`, count each person once per item, and keep the image
  * from the latest credit that has one. A person who is also in Cast stays in Appearances and
  * uses the Cast name. A name that does not produce a key is left out of Appearances.
+ * Titles are the distinct roles, most frequent first. A channel role counts once.
  */
 export const localChannelPeopleSections = (
   input: LocalChannelPeopleSectionsInput
 ): LocalPersonSections => {
-  const cast: LocalPersonCredit[] = [];
+  const cast: Omit<LocalPersonCredit, 'roles'>[] = [];
   const castNames = new Map<string, string>();
+  const roleCounts = new Map<string, Map<string, number>>();
+  const bumpRole = (key: string | null, role: string | null | undefined) => {
+    if (key === null) {
+      return;
+    }
+    const trimmed = toNonEmptyTrimmedString(role);
+    if (trimmed === null) {
+      return;
+    }
+    const counts = roleCounts.get(key) ?? new Map<string, number>();
+    counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
+    roleCounts.set(key, counts);
+  };
+  const orderedRoles = (key: string | null, fallback: string | null): string[] => {
+    if (key === null) {
+      return fallback === null ? [] : [fallback];
+    }
+    const counts = roleCounts.get(key);
+    if (counts === undefined || counts.size === 0) {
+      return fallback === null ? [] : [fallback];
+    }
+    return [...counts.entries()]
+      .sort((left, right) => {
+        if (left[1] !== right[1]) {
+          return right[1] - left[1];
+        }
+        return left[0].localeCompare(right[0]);
+      })
+      .slice(0, ROLE_LINE_LIMIT)
+      .map(([role]) => role);
+  };
   for (const credit of input.cast) {
     const name = toNonEmptyTrimmedString(credit.name);
     if (name === null) {
       continue;
     }
+    const role = toNonEmptyTrimmedString(credit.role);
     cast.push({
       href: toNonEmptyTrimmedString(credit.href),
       img: toNonEmptyTrimmedString(credit.img),
       name,
-      role: toNonEmptyTrimmedString(credit.role),
+      role,
     });
     const key = personNameKey(name);
+    bumpRole(key, role);
     if (key !== null && !castNames.has(key)) {
       castNames.set(key, name);
     }
@@ -125,6 +165,7 @@ export const localChannelPeopleSections = (
       if (key === null) {
         continue;
       }
+      bumpRole(key, credit.role);
       order += 1;
       const recency: Recency = { at, order };
       const img = toNonEmptyTrimmedString(credit.img);
@@ -158,6 +199,7 @@ export const localChannelPeopleSections = (
     img: group.image,
     itemCount: group.itemIndexes.size,
     name: castNames.get(key) ?? group.name,
+    roles: orderedRoles(key, null),
   }));
   appearances.sort((a, b) => {
     if (a.itemCount !== b.itemCount) {
@@ -168,7 +210,10 @@ export const localChannelPeopleSections = (
 
   return {
     appearances,
-    cast,
+    cast: cast.map((person) => ({
+      ...person,
+      roles: orderedRoles(personNameKey(person.name), person.role),
+    })),
     hasPeople: cast.length > 0 || appearances.length > 0,
   };
 };

@@ -15,6 +15,7 @@ import {
   buildDTOChannelImageLoadCandidates,
   buildPersonPath,
   buildPodcastPath,
+  commaSeparatedLine,
   isTasteProfileTrackingAllowed,
   recommendationsListViewModeScope,
 } from '@podverse/helpers';
@@ -274,6 +275,7 @@ export function RecommendationsPageClient({
                   item.person.list_image_url !== null && item.person.list_image_url !== ''
                     ? [item.person.list_image_url]
                     : [],
+                subtitle: commaSeparatedLine(item.person.top_channel_titles),
                 title: item.person.display_name,
               }))}
               viewSelected={viewSelected}

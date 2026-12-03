@@ -3,10 +3,11 @@
 import { useTranslations } from 'next-intl';
 
 import type { DTOChannelPerson, DTOItemPerson, DTOPersonAppearance } from '@podverse/helpers';
-import { buildPersonPath, personCreditHttpUrl } from '@podverse/helpers';
-import { Image } from '@podverse/ui';
+import { buildPersonPath, commaSeparatedLine, personCreditHttpUrl } from '@podverse/helpers';
 
+import { IMAGES } from '../../../constants/images';
 import { Link } from '../../Link/Link';
+import { PersonPortrait } from '../../Person/PersonPortrait';
 
 import styles from '../../../styles/components/Content/About/ContentPeopleRow.module.scss';
 
@@ -17,6 +18,8 @@ export type ContentPeoplePlainCredit = {
   img?: string | null;
   name: string;
   role?: string | null;
+  /** Titles on this channel, most frequent first. */
+  roles?: readonly string[];
 };
 
 type ContentPeopleRowProps = {
@@ -24,6 +27,8 @@ type ContentPeopleRowProps = {
   channel_person?: DTOChannelPerson;
   item_person?: DTOItemPerson;
   plain?: ContentPeoplePlainCredit;
+  /** Titles on this channel, most frequent first. */
+  titles?: readonly string[];
 };
 
 export const ContentPeopleRow = ({
@@ -31,6 +36,7 @@ export const ContentPeopleRow = ({
   channel_person,
   item_person,
   plain,
+  titles,
 }: ContentPeopleRowProps) => {
   const tInfo = useTranslations('info');
   const credit = item_person ?? channel_person;
@@ -48,6 +54,9 @@ export const ContentPeopleRow = ({
       : appearance !== undefined
         ? appearance.item_count
         : null;
+  const titleLabels = plain?.roles ?? titles ?? appearance?.roles;
+  const titlesLine = commaSeparatedLine(titleLabels);
+  const showRole = titlesLine === '' && role !== null && role !== '';
 
   if (name === '') {
     return null;
@@ -55,7 +64,7 @@ export const ContentPeopleRow = ({
 
   const nameNode =
     personIdText !== null && personIdText !== '' ? (
-      <Link className={styles.name} color="secondary" href={buildPersonPath(personIdText)}>
+      <Link className={styles.name} href={buildPersonPath(personIdText)}>
         {name}
       </Link>
     ) : (
@@ -64,19 +73,20 @@ export const ContentPeopleRow = ({
 
   return (
     <div className={styles.row}>
-      <Image alt={name} className={styles.personImage} height={64} src={imageUrl} width={64} />
-      <div className={styles.textWrapper}>
+      <PersonPortrait alt={name} size={IMAGES.LIST.PODCASTS.SIZE} url={imageUrl} />
+      <div className={styles.text}>
         {nameNode}
-        {role !== null && role !== '' ? <div className={styles.role}>{role}</div> : null}
+        {titlesLine !== '' ? <div className={styles.line}>{titlesLine}</div> : null}
+        {showRole ? <div className={styles.line}>{role}</div> : null}
         {appearanceCount !== null ? (
-          <div className={styles.role}>
+          <div className={styles.line}>
             {tInfo('people.appearance_count', { count: appearanceCount })}
           </div>
         ) : null}
         {website !== null ? (
           <Link
             aria-label={tInfo('people.link_to_persons_webpage')}
-            className={styles.role}
+            className={styles.line}
             color="secondary"
             href={website}
             rel="noopener noreferrer"

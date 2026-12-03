@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { E2E_PERSON_HOST_NAME } from './helpers/seedConstants';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const PODCAST_TITLE = 'E2E Directory Match Podcast';
 const EPISODE_TITLE = 'E2E Directory Match Episode 1';
 const ARTIST_TITLE = 'E2E Directory Artist';
-const PERSON_NAME = 'E2E Channel Host';
+const PERSON_NAME = E2E_PERSON_HOST_NAME;
 const PROFILE_NAME = 'E2E SEO Public Profile';
 
 const filterField = (page: Page) => page.getByLabel('Filter', { exact: true });
@@ -212,6 +213,7 @@ test.describe('Browse directory filter', () => {
     page,
   }) => {
     await page.goto('/browse?tab=people');
+    await expect(page.getByRole('heading', { name: 'Browse', exact: true })).toBeVisible();
     const field = filterField(page);
     await expect(field).toHaveAttribute('placeholder', 'Filter by Name');
     await expect(searchGlobal(page)).toHaveCount(0);
@@ -219,5 +221,51 @@ test.describe('Browse directory filter', () => {
     await field.fill(PERSON_NAME);
     await matched;
     await expect(page.getByText(PERSON_NAME, { exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: PERSON_NAME })).toBeVisible();
+    await expect(
+      page.getByTestId('media-list-chips-trailing').getByTestId('people-sort-button')
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toHaveCount(0);
+  });
+
+  test('people browse turns the page', async ({ page }) => {
+    await page.route(/\/api\/v2\/person\?/, (route) => {
+      if (route.request().method() !== 'GET') {
+        return route.continue();
+      }
+      const url = new URL(route.request().url());
+      if (!url.pathname.endsWith('/person')) {
+        return route.continue();
+      }
+      const pageNum = url.searchParams.get('page') === '2' ? 2 : 1;
+      const name = pageNum === 2 ? 'Page Two Person' : 'Page One Person';
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          data: [
+            {
+              id_text: `pagePerson${pageNum}`,
+              display_name: name,
+              summary: null,
+              list_image_url: null,
+              item_appearance_count: 0,
+              channel_cast_count: 0,
+              latest_appearance_at: null,
+              top_channel_titles: pageNum === 2 ? ['Second Show'] : ['First Show'],
+            },
+          ],
+          meta: { count: 80, limit: 50, page: pageNum },
+        }),
+      });
+    });
+
+    await page.goto('/browse?tab=people');
+    await expect(page.getByRole('heading', { name: 'Page One Person', exact: true })).toBeVisible();
+    await expect(page.getByText('First Show', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Next Page', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Page Two Person', exact: true })).toBeVisible();
+    await expect(page.getByText('Second Show', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page One Person', exact: true })).toHaveCount(0);
   });
 });

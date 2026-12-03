@@ -19,7 +19,7 @@
 
 .listHeaderBottom {
   display: flex;
-  margin-bottom: var(--spacing-2xl);
+  margin-bottom: var(--spacing-chip-content);
 }
 
 @media (max-width: breakpoints.$breakpoint-md-max) {

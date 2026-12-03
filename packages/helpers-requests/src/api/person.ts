@@ -1,8 +1,9 @@
 import type {
+  DTOChannelPersonRoles,
+  DTOItem,
   DTOPerson,
   DTOPersonAppearance,
   DTOPersonChannel,
-  DTOPersonItem,
   DTOPersonRecommendation,
   PersonContentChip,
   StatsPopularityRange,
@@ -13,6 +14,10 @@ import type { ApiRequestService } from './_request.js';
 type PageMeta = { page: number; count: number; limit: number };
 
 type PageResult<T> = { data: T[]; meta: PageMeta };
+
+export type ChannelPersonAppearancesResult = PageResult<DTOPersonAppearance> & {
+  roles: DTOChannelPersonRoles[];
+};
 
 type PersonListParams = {
   page?: number;
@@ -93,10 +98,10 @@ export function reqPersonItems(
   params: PersonListParams & {
     chip: Extract<PersonContentChip, 'episodes' | 'tracks' | 'livestreams'>;
   }
-): Promise<PageResult<DTOPersonItem>> {
+): Promise<PageResult<DTOItem>> {
   const query = pageQuery(params);
   const chip = `chip=${encodeURIComponent(params.chip)}`;
-  return api.apiRequest<PageResult<DTOPersonItem>>({
+  return api.apiRequest<PageResult<DTOItem>>({
     path: `/person/${encodeURIComponent(idText)}/items${query === '' ? `?${chip}` : `${query}&${chip}`}`,
     method: 'GET',
   });
@@ -106,8 +111,8 @@ export function reqChannelPersonAppearances(
   api: ApiRequestService,
   channelIdOrIdText: string,
   params: { page?: number; limit?: number }
-): Promise<PageResult<DTOPersonAppearance>> {
-  return api.apiRequest<PageResult<DTOPersonAppearance>>({
+): Promise<ChannelPersonAppearancesResult> {
+  return api.apiRequest<ChannelPersonAppearancesResult>({
     path: `/channel/${encodeURIComponent(channelIdOrIdText)}/person-appearances${pageQuery(params)}`,
     method: 'GET',
   });

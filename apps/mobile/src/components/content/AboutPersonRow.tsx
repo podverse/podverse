@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
-import { personCreditHttpUrl } from '@podverse/helpers/person';
+import { commaSeparatedLine, personCreditHttpUrl } from '@podverse/helpers/person';
 
 import { LIST_ROW_ARTWORK_SIZE } from '../../theme/screenLayout';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
@@ -43,6 +43,15 @@ export function AboutPersonRow({ onOpenPerson, person, testID }: AboutPersonRowP
   const hasWebsite = href !== null;
   const personIdText = person.personIdText;
   const opensPerson = personIdText !== null && personIdText !== '' && onOpenPerson !== undefined;
+  const titlesLine = commaSeparatedLine(person.titles);
+  const roleLine = person.role !== null && person.role !== '' ? person.role : undefined;
+  const subtitle = titlesLine !== '' ? titlesLine : roleLine;
+  const footer =
+    person.appearanceCount !== undefined
+      ? t('info.people.appearance_count', { count: person.appearanceCount })
+      : !opensPerson && hasWebsite
+        ? t('info.people.website')
+        : undefined;
 
   return (
     <ListRow
@@ -53,7 +62,17 @@ export function AboutPersonRow({ onOpenPerson, person, testID }: AboutPersonRowP
             ? `${person.name}, ${t('info.people.website')}`
             : undefined
       }
-      leading={<CoverImage opensViewer={false} style={styles.personImage} uri={imageUrl} />}
+      footer={footer}
+      leading={
+        <CoverImage
+          contentFit="contain"
+          decodeEdge={LIST_ROW_ARTWORK_SIZE}
+          frameBorder={false}
+          opensViewer={false}
+          style={styles.personImage}
+          uri={imageUrl}
+        />
+      }
       onPress={
         opensPerson
           ? () => {
@@ -65,7 +84,8 @@ export function AboutPersonRow({ onOpenPerson, person, testID }: AboutPersonRowP
               }
             : undefined
       }
-      subtitle={person.role ?? undefined}
+      subtitle={subtitle}
+      subtitleNumberOfLines={1}
       testID={testID}
       title={person.name}
     />

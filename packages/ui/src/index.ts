@@ -405,6 +405,8 @@ export type {
 } from './components/form/RadioButton/RadioButton';
 export { SwitchButton } from './components/form/SwitchButton/SwitchButton';
 export type { SwitchButtonProps } from './components/form/SwitchButton/SwitchButton';
+export { FilterInput } from './components/form/FilterInput/FilterInput';
+export type { FilterInputProps } from './components/form/FilterInput/FilterInput';
 export { SearchInput } from './components/form/SearchInput/SearchInput';
 export type { SearchInputProps } from './components/form/SearchInput/SearchInput';
 export { TextCheckboxes } from './components/form/TextCheckboxes/TextCheckboxes';

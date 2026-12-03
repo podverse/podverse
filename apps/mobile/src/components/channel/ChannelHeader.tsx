@@ -43,6 +43,9 @@ export type ChannelHeaderSubtitleLink = {
 export type ChannelHeaderProps = {
   /** List-size artwork. Missing art uses the shared headphone placeholder. */
   artworkUri: string | null;
+  /** Person portraits pass `contain` and turn the placeholder stroke off. */
+  artworkContentFit?: 'contain' | 'cover';
+  artworkFrameBorder?: boolean;
   /** Feed URL for protected add-by-RSS artwork. Forwarded to `CoverImage`. */
   artworkAddByRssFeedUrl?: string | null;
   /** Request headers for that artwork. Forwarded to `CoverImage`. */
@@ -304,6 +307,8 @@ function ChannelHeaderActionRow({
 export function ChannelHeader({
   actions,
   artworkAddByRssFeedUrl,
+  artworkContentFit,
+  artworkFrameBorder,
   artworkHeaders,
   artworkUri,
   description,
@@ -368,7 +373,9 @@ export function ChannelHeader({
         <CoverImage
           accessibilityLabel={title}
           addByRssFeedUrl={artworkAddByRssFeedUrl}
+          contentFit={artworkContentFit}
           decodeEdge={CHANNEL_HEADER_ARTWORK_EDGE}
+          frameBorder={artworkFrameBorder}
           headers={artworkHeaders}
           style={styles.artwork}
           uri={artworkUri}

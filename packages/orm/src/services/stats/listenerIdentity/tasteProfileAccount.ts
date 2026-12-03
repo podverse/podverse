@@ -5,6 +5,7 @@ import { StatsChannelHidden } from '@orm/entities/stats/statsChannelHidden.js';
 import { StatsRecommendation } from '@orm/entities/stats/statsRecommendation.js';
 import { StatsTasteProfile } from '@orm/entities/stats/statsTasteProfile.js';
 import { StatsTasteProfileHidden } from '@orm/entities/stats/statsTasteProfileHidden.js';
+import { PERSON_TOP_CHANNEL_TITLES_SELECT } from '@orm/services/person/person.js';
 import type { EntityManager } from 'typeorm';
 import { In, IsNull } from 'typeorm';
 
@@ -366,6 +367,7 @@ export class TasteProfileAccountService {
                 person.item_appearance_count,
                 person.channel_cast_count,
                 person.latest_appearance_at,
+                ${PERSON_TOP_CHANNEL_TITLES_SELECT},
                 recommendation.strength
          FROM stats_person_recommendation recommendation
          JOIN person ON person.id = recommendation.person_id
@@ -412,6 +414,11 @@ export class TasteProfileAccountService {
               list_image_url:
                 typeof record.list_image_url === 'string' ? record.list_image_url : null,
               summary: typeof record.summary === 'string' ? record.summary : null,
+              top_channel_titles: Array.isArray(record.top_channel_titles)
+                ? record.top_channel_titles.flatMap((title) =>
+                    typeof title === 'string' && title.trim() !== '' ? [title] : []
+                  )
+                : [],
             },
             strength: strengthNumber,
           },

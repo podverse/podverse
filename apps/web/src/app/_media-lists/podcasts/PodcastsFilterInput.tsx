@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { TextInput } from '@podverse/ui';
+import { FilterInput } from '@podverse/ui';
 
 import { PODCASTS_FILTER_MAX_LENGTH } from './podcastsFilter';
 
@@ -25,7 +25,7 @@ export const PodcastsFilterInput: React.FC<PodcastsFilterInputProps> = ({ onChan
   const tMisc = useTranslations('misc');
 
   return (
-    <TextInput
+    <FilterInput
       aria-label={tSubscriptions('filter.label')}
       clearButton={{ ariaLabel: tMisc('clear_filter'), onClear: () => onChange('') }}
       id={FILTER_INPUT_ID}

@@ -567,6 +567,12 @@ export { buildSearchResultDetailParams };
 export type { TrackDetailRouteParams };
 export { buildTrackDetailParams };
 
+export type PersonDetailRouteParams = {
+  personId: string;
+  previewImageUrl?: string | null;
+  previewTitle?: string | null;
+};
+
 /** Channel/item detail params shared by Home, Browse, Library, and Search stacks (tab isolation). */
 export type ChannelBrowseStackParamList = {
   AlbumDetail: AlbumDetailRouteParams;
@@ -575,7 +581,7 @@ export type ChannelBrowseStackParamList = {
   EpisodeDetail: { episodeId: string };
   PlaylistCreate: undefined;
   PodcastDetail: PodcastDetailRouteParams;
-  PersonDetail: { personId: string };
+  PersonDetail: PersonDetailRouteParams;
   SearchResultDetail: SearchResultDetailParams;
   TrackDetail: TrackDetailRouteParams;
 };
@@ -617,7 +623,7 @@ export type LibraryStackParamList = AddByRssDetailStackParamList & {
   LibraryPlaylists: undefined;
   LibraryQueue: undefined;
   PodcastDetail: PodcastDetailRouteParams;
-  PersonDetail: { personId: string };
+  PersonDetail: PersonDetailRouteParams;
   SearchResultDetail: SearchResultDetailParams;
   TrackDetail: TrackDetailRouteParams;
 };
@@ -653,7 +659,7 @@ export type MoreStackParamList = {
   ClipDetail: { clipId: string };
   PlaylistDetail: { playlistId: string };
   PodcastDetail: PodcastDetailRouteParams;
-  PersonDetail: { personId: string };
+  PersonDetail: PersonDetailRouteParams;
   MoreRoot: undefined;
   MoreSettings: undefined;
   MoreValueProviders: undefined;

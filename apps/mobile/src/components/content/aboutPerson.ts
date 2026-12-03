@@ -5,12 +5,16 @@ import type { DTOChannelPerson, DTOItemPerson } from '@podverse/helpers';
  * carry them; callers pass whichever array they own.
  */
 export type AboutPerson = {
+  /** Item credits on this channel, when the row is an appearance. */
+  appearanceCount?: number;
   href: string | null;
   id: number;
   img: string | null;
   name: string;
   personIdText: string | null;
   role: string | null;
+  /** Titles on this channel, most frequent first. */
+  titles?: readonly string[];
 };
 
 export const toAboutPersonFromChannel = (person: DTOChannelPerson): AboutPerson => ({

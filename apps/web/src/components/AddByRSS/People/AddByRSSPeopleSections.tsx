@@ -38,6 +38,7 @@ export const AddByRSSChannelPeople = ({
       appearanceCount: person.itemCount,
       img: person.img,
       name: person.name,
+      roles: person.roles,
     }))
   );
 

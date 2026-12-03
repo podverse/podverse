@@ -10,7 +10,7 @@ export type CallToActionMessageProps = {
   buttonLabel: ReactNode;
   onButtonClick: () => void;
   className?: string;
-  /** Tighter outer margins and more space between message and action when embedded in a modal. */
+  /** Centers the column in a dialog and increases the space between the sentence and the action. */
   layout?: 'default' | 'modal';
 };
 
