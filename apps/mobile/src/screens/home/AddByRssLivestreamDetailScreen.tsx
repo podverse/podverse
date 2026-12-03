@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { LiveItemStatusEnum } from '@podverse/helpers';
+import { hasDescriptionProse, LiveItemStatusEnum } from '@podverse/helpers';
 import { buildAddByRssBoostChannel } from '@podverse/parser-mapping';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -175,10 +175,17 @@ export function AddByRssLivestreamDetailScreen({
   });
   const musicFeed = feed !== null && isAddByRssMusicFeed(feed.resourceType);
   const tabs = useMemo((): AddByRssLivestreamDetailTab[] => {
-    const base: AddByRssLivestreamTab[] =
-      aboutPeople.length === 0 ? ['summary'] : ['summary', 'people'];
+    const hasSummary =
+      liveItem === null || hasDescriptionProse({ value: liveItem.descriptionHtml });
+    const base: AddByRssLivestreamTab[] = [];
+    if (hasSummary) {
+      base.push('summary');
+    }
+    if (aboutPeople.length > 0) {
+      base.push('people');
+    }
     return insertBoostsChip(base, boostMessages.fetcher !== null, 'people');
-  }, [aboutPeople.length, boostMessages.fetcher]);
+  }, [aboutPeople.length, boostMessages.fetcher, liveItem]);
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssLivestreamDetailTab>[] =>
       tabs.map((key) => ({
@@ -188,7 +195,7 @@ export function AddByRssLivestreamDetailScreen({
       })),
     [t, tabs]
   );
-  const activeTab: AddByRssLivestreamDetailTab = tabs.includes(tab) ? tab : 'summary';
+  const activeTab: AddByRssLivestreamDetailTab = tabs.includes(tab) ? tab : (tabs[0] ?? tab);
   const isLive = liveItem?.statusId === LiveItemStatusEnum.Live;
 
   const handlePlayPress = useCallback(() => {
@@ -258,14 +265,16 @@ export function AddByRssLivestreamDetailScreen({
             {t(playbackNoticeKey)}
           </Text>
         ) : null}
-        <View style={styles.chipRow}>
-          <SectionChipRow
-            items={sectionChips}
-            onSelect={handleTabPress}
-            selectedKey={activeTab}
-            testID="add-by-rss-livestream-detail-sections"
-          />
-        </View>
+        {sectionChips.length > 0 ? (
+          <View style={styles.chipRow}>
+            <SectionChipRow
+              items={sectionChips}
+              onSelect={handleTabPress}
+              selectedKey={activeTab}
+              testID="add-by-rss-livestream-detail-sections"
+            />
+          </View>
+        ) : null}
       </View>
     );
 
@@ -293,7 +302,7 @@ export function AddByRssLivestreamDetailScreen({
         testIDPrefix="add-by-rss-livestream-detail"
       />
     );
-  } else if (liveItem !== null) {
+  } else if (liveItem !== null && tabs.includes('summary')) {
     listFooter = (
       <View testID="add-by-rss-livestream-detail-summary">
         <DescriptionText

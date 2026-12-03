@@ -20,4 +20,15 @@ describe('resolveAddByRssEpisodeTabs', () => {
       resolveAddByRssEpisodeTabs({ hasChapters: false, hasPeople: true, hasTranscript: true })
     ).toEqual(['summary', 'transcript', 'people']);
   });
+
+  it('omits Summary when the item has no notes', () => {
+    expect(
+      resolveAddByRssEpisodeTabs({
+        hasChapters: true,
+        hasPeople: false,
+        hasSummary: false,
+        hasTranscript: true,
+      })
+    ).toEqual(['chapters', 'transcript']);
+  });
 });

@@ -1,4 +1,5 @@
 import type { DTOChannel, DTOItem, QueryParamsQueueMedium } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsLiveItem } from '@podverse/helpers-requests';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -32,6 +33,7 @@ export function LivestreamPageClient(props: LivestreamPageClientProps) {
           above={<LivestreamHeader channel={ssrChannel} item={ssrItem} medium={medium} />}
           chips={
             <LivestreamPageListHeader
+              ssrHasSummary={hasDescriptionProse(ssrItem.item_description)}
               ssrCanShowBoosts={ssrCanShowBoosts}
               ssrHasPeople={(ssrItem.item_persons?.length ?? 0) > 0}
             />

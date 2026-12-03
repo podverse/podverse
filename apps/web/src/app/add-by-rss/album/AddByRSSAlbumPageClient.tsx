@@ -7,7 +7,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AddByRSSParseStatus } from '@podverse/helpers';
 import {
   DEDUPE_WINDOW_ADD_BY_RSS_ON_DEMAND_MS,
+  descriptionProseText,
   getTotalPages,
+  hasDescriptionProse,
   isDescriptionTruncated,
   PAGINATION,
 } from '@podverse/helpers';
@@ -183,7 +185,8 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
   const mappedChannel = mappedFeed?.channel;
   const channelTitle = mappedChannel?.channel?.title ?? localFeed.title ?? localFeed.feedUrl;
   const channelImageUrl = localFeed.imageUrl ?? mappedChannel?.images?.[0]?.url ?? undefined;
-  const channelDescription = mappedChannel?.description?.value ?? null;
+  const channelDescription = descriptionProseText(mappedChannel?.description);
+  const hasAbout = hasDescriptionProse(mappedChannel?.description);
   const items = mappedFeed?.items ?? [];
   const hasPeople = useMemo(
     () => localPeopleSectionsFromMappedFeed(mappedFeed).hasPeople,
@@ -382,7 +385,10 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
 
   const sortedLiveItems = useMemo(() => selectChannelOrderedLiveItems(liveItems), [liveItems]);
 
-  const showLiveItems = activeTab === 'tracks' && currentPage === 1 && sortedLiveItems.length > 0;
+  const showLiveItems =
+    (activeTab === 'tracks' || (activeTab === 'about' && !hasAbout)) &&
+    currentPage === 1 &&
+    sortedLiveItems.length > 0;
   const handleTabSelect = useCallback(
     (key: AddByRSSAlbumPageTabKey) => {
       setActiveTab(key);
@@ -458,20 +464,29 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
     handleTabSelect('tracks');
   }, [activeTab, handleTabSelect, hasPeople, mappedFeed]);
 
+  useEffect(() => {
+    if (activeTab === 'about' && !hasAbout) {
+      setActiveTab('tracks');
+    }
+  }, [activeTab, hasAbout]);
+
+  const section = activeTab === 'about' && !hasAbout ? 'tracks' : activeTab;
+
   return (
     <MainWrapper>
       <AddByRSSAlbumHeader feed={localFeed} />
       <MainChipColumn
         chips={
           <AddByRSSAlbumPageListHeader
-            selectedKey={activeTab}
+            selectedKey={section}
             onSelect={handleTabSelect}
             canShowBoosts={canShowBoostTab}
+            hasAbout={hasAbout}
             hasPeople={hasPeople}
             hasPodroll={podroll.hasRows}
             hasRemoteItems={remoteItems.hasRows}
             trailing={
-              activeTab === 'tracks' ? (
+              section === 'tracks' ? (
                 <ListSortChip
                   onChange={(nextSort) => {
                     handleSortChange(nextSort);
@@ -488,7 +503,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
         }
       >
         <DetailListWrapper>
-          {activeTab === 'tracks' && (
+          {section === 'tracks' && (
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
@@ -517,7 +532,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
               </div>
             </Pagination>
           )}
-          {activeTab === 'about' && channelDescription ? (
+          {section === 'about' && channelDescription ? (
             <>
               <DescriptionRenderer description={channelDescription} />
               {isDescriptionTruncated(mappedChannel?.description) ? (
@@ -527,10 +542,10 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
                 />
               ) : null}
             </>
-          ) : activeTab === 'about' ? (
+          ) : section === 'about' ? (
             <NoResults message={tInfo('summary.no_summary')} />
           ) : null}
-          {activeTab === 'podroll' && (
+          {section === 'podroll' && (
             <AddByRSSRemoteItemList
               rows={podroll.rows}
               openReference={podroll.openReference}
@@ -538,7 +553,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
               errorMessage={podroll.errorMessage}
             />
           )}
-          {activeTab === 'remote_items' && (
+          {section === 'remote_items' && (
             <AddByRSSRemoteItemList
               rows={remoteItems.rows}
               openReference={remoteItems.openReference}
@@ -546,8 +561,8 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
               errorMessage={remoteItems.errorMessage}
             />
           )}
-          {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
-          {activeTab === 'boosts' && boostsPageFetcher !== null && (
+          {section === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
+          {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection
               heading={tV4VBoostMessages('title')}
               pageFetcher={boostsPageFetcher}
@@ -555,7 +570,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
               refreshTrigger={refreshTrigger}
             />
           )}
-          {activeTab === 'settings' && (
+          {section === 'settings' && (
             <SettingsWrapper removeWrapperMargin>
               {!loggedInAccount && (
                 <CallToActionMessage

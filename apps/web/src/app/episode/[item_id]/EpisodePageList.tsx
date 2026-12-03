@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
-import { isDescriptionTruncated } from '@podverse/helpers';
+import { descriptionProseText, isDescriptionTruncated } from '@podverse/helpers';
 
 import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMessagesSection';
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
@@ -18,6 +18,8 @@ import { ListItemSoundbites } from '../../../components/List/ItemSoundbites/List
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { useDescriptionClockPlayback } from '../../../hooks/useDescriptionClockPlayback';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
+import { episodeSectionKeys } from '../../../lib/detail/sectionKeys';
 import { useEpisodePageContext } from './EpisodePageContext';
 
 const ItemTranscript = dynamic(
@@ -35,12 +37,20 @@ type EpisodePageListProps = {
   ssrChannel: DTOChannel;
   ssrItem: DTOItem;
   ssrCanShowBoosts: boolean;
+  ssrHasSummary: boolean;
+  ssrHasChapters: boolean;
+  ssrHasSoundbites: boolean;
+  ssrHasTranscripts: boolean;
 };
 
 export const EpisodePageList: React.FC<EpisodePageListProps> = ({
   ssrChannel,
   ssrItem,
   ssrCanShowBoosts,
+  ssrHasSummary,
+  ssrHasChapters,
+  ssrHasSoundbites,
+  ssrHasTranscripts,
 }) => {
   const tFeatures = useTranslations('features');
   const tInfo = useTranslations('info');
@@ -56,6 +66,15 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
     transcriptRows,
   } = useEpisodePageContext();
   const { page, type } = filterParams;
+  const keys = episodeSectionKeys({
+    hasBoosts: ssrCanShowBoosts,
+    hasChapters: ssrHasChapters,
+    hasPeople: (ssrItem.item_persons?.length ?? 0) > 0,
+    hasSoundbites: ssrHasSoundbites,
+    hasSummary: ssrHasSummary,
+    hasTranscripts: ssrHasTranscripts,
+  });
+  const section = sectionWhenHidden(type, keys) ?? type;
   const clock = useDescriptionClockPlayback({
     channel: ssrChannel,
     item: ssrItem,
@@ -70,18 +89,18 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
   });
 
   return (
-    <DetailListWrapper fill={type === 'transcript'}>
-      {type === 'summary' && (
+    <DetailListWrapper fill={section === 'transcript'}>
+      {section === 'summary' && (
         <CoreEpisodeSummary
-          description={ssrItem.item_description?.value}
+          description={descriptionProseText(ssrItem.item_description)}
           descriptionClockLabel={clock.descriptionClockLabel}
           onDescriptionClock={clock.onDescriptionClock}
           isTruncated={isDescriptionTruncated(ssrItem.item_description)}
           fullNotesUrl={ssrItem.item_about?.website_link_url}
         />
       )}
-      {type === 'people' && <ContentPeopleRows item_persons={ssrItem.item_persons} />}
-      {type === 'chapters' && (
+      {section === 'people' && <ContentPeopleRows item_persons={ssrItem.item_persons} />}
+      {section === 'chapters' && (
         <ListItemChapters
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -93,7 +112,7 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'soundbites' && (
+      {section === 'soundbites' && (
         <ListItemSoundbites
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -106,7 +125,7 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'clips' && (
+      {section === 'clips' && (
         <ListClips
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -119,7 +138,7 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'boosts' && boostsPageFetcher !== null && (
+      {section === 'boosts' && boostsPageFetcher !== null && (
         <BoostMessagesSection
           heading={tV4VBoostMessages('title')}
           pageFetcher={boostsPageFetcher}
@@ -127,10 +146,10 @@ export const EpisodePageList: React.FC<EpisodePageListProps> = ({
           refreshTrigger={refreshTrigger}
         />
       )}
-      {type === 'transcript' && !isLoading && transcriptRows.length === 0 ? (
+      {section === 'transcript' && !isLoading && transcriptRows.length === 0 ? (
         <NoResults message={tInfo('transcript.no_transcript')} role="status" />
       ) : null}
-      {type === 'transcript' && (isLoading || transcriptRows.length > 0) ? (
+      {section === 'transcript' && (isLoading || transcriptRows.length > 0) ? (
         <ItemTranscript rows={transcriptRows} />
       ) : null}
       <WebLoadingSpinnerOverlay isLoading={isLoading} />

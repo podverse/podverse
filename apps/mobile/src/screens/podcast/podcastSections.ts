@@ -37,7 +37,6 @@ const FILTERABLE_SECTIONS: readonly PodcastTab[] = ['episodes', 'soundbites', 'd
 
 /** Always offered. An empty list is a real answer, not a reason to hide the chip. */
 const ALWAYS_ON_PODCAST_SECTIONS: ReadonlySet<PodcastTab> = new Set([
-  'about',
   'clips',
   'downloaded',
   'episodes',
@@ -72,7 +71,8 @@ export const channelHasBoosts = (channel: PodcastSectionChannel | null): boolean
 /**
  * Which sections this podcast can offer.
  *
- * Episodes, Downloaded, About, and Clips are always answerable. Official clips, Podroll, and
+ * Episodes, Downloaded, and Clips are always answerable. About is offered when the channel has
+ * description prose or an RSS or website link. Official clips, Podroll, and
  * Remote Items sit after those and appear from cached evidence, then from the channel DTO /
  * stored episodes once those have been read. Boosts sits immediately before Funding when this
  * channel's MetaBoost eligibility exposes a public message list. Funding appears when this
@@ -83,6 +83,7 @@ export const channelHasBoosts = (channel: PodcastSectionChannel | null): boolean
 export const resolvePodcastSections = ({
   channel,
   hasSoundbites,
+  includeAbout = true,
   previewHasBoosts,
   previewHasFunding,
   previewHasPeople,
@@ -91,6 +92,7 @@ export const resolvePodcastSections = ({
 }: {
   channel: PodcastSectionChannel | null;
   hasSoundbites: boolean;
+  includeAbout?: boolean;
   previewHasBoosts?: boolean;
   previewHasFunding?: boolean;
   previewHasPeople?: boolean;
@@ -105,6 +107,9 @@ export const resolvePodcastSections = ({
   const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople === true;
 
   return PODCAST_TABS.filter((section) => {
+    if (section === 'about') {
+      return includeAbout;
+    }
     if (ALWAYS_ON_PODCAST_SECTIONS.has(section)) {
       return true;
     }

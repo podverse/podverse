@@ -13,4 +13,5 @@ export const resolveEpisodeDetailTabs = (input: {
   episode: EpisodeTabItem | null;
   previewFlags: ItemSectionChromeFlags | null;
   hasBoosts: boolean;
+  summary?: 'hide' | 'pending' | 'show';
 }): EpisodeDetailTab[] => insertBoostsChip(resolveEpisodeTabs(input), input.hasBoosts, 'funding');

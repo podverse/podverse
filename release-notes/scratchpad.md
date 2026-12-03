@@ -95,3 +95,10 @@
 - Change: The subscribed podcasts filter and the browse directory filter show a filter icon at the left of the field, in the same place as the search field's magnifying glass. On web that glass is no longer a button; typing still searches. Both marks use the placeholder color. Mobile list filters and browse filters keep their funnel, and that funnel and the search glass use the placeholder color.
 - Who notices: anyone using search or a list filter on web or mobile
 - Operator steps: none
+
+## Hide empty About and Summary chips
+
+- Surfaces: web, mobile
+- Change: Podcast, album, artist, and Add by RSS channel pages omit About when there is no description prose. On mobile, About stays when the channel has an RSS or website link, because those links are in that section. Episode, track, livestream, and full-player pages omit Summary when the item has no description prose. The open section moves to the first chip still offered. A chip row with nothing left to offer is not shown. On mobile, Summary stays up while notes are still loading unless this item was already learned to have none.
+- Who notices: listeners on shows, albums, artists, episodes, tracks, and livestreams whose About or Summary has no text
+- Operator steps: none

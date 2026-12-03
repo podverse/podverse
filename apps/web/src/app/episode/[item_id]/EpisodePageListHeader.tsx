@@ -1,16 +1,20 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import type { QueryParamsItemSort, QueryParamsItemType } from '@podverse/helpers-requests';
 import type { ChipRowItem } from '@podverse/ui';
 
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
+import { episodeSectionKeys } from '../../../lib/detail/sectionKeys';
+import { useSyncHiddenSection } from '../../../lib/detail/useSyncHiddenSection';
 import { useEpisodePageContext } from './EpisodePageContext';
 
 type EpisodePageListHeaderProps = {
+  ssrHasSummary: boolean;
   ssrHasChapters: boolean;
   ssrHasPeople: boolean;
   ssrHasSoundbites: boolean;
@@ -21,6 +25,7 @@ type EpisodePageListHeaderProps = {
 type EpisodeClipSort = 'recent' | 'oldest';
 
 export const EpisodePageListHeader: React.FC<EpisodePageListHeaderProps> = ({
+  ssrHasSummary,
   ssrHasChapters,
   ssrHasPeople,
   ssrHasSoundbites,
@@ -34,52 +39,49 @@ export const EpisodePageListHeader: React.FC<EpisodePageListHeaderProps> = ({
   const tFeatures = useTranslations('features');
   const tValue = useTranslations('value');
 
-  const items: ChipRowItem<QueryParamsItemType>[] = [
-    {
-      key: 'summary',
-      label: tInfo('summary.summary'),
-    },
-  ];
-
-  if (ssrHasChapters) {
-    items.push({
-      key: 'chapters',
-      label: tInfo('chapter.chapters'),
-    });
-  }
-
-  if (ssrHasSoundbites) {
-    items.push({
-      key: 'soundbites',
-      label: tInfo('soundbite.official_clips'),
-    });
-  }
-
-  items.push({
-    key: 'clips',
-    label: tFeatures('clip.clips'),
+  const keys = episodeSectionKeys({
+    hasBoosts: ssrCanShowBoosts === true,
+    hasChapters: ssrHasChapters,
+    hasPeople: ssrHasPeople,
+    hasSoundbites: ssrHasSoundbites,
+    hasSummary: ssrHasSummary,
+    hasTranscripts: ssrHasTranscripts,
   });
+  const resolved = sectionWhenHidden(type, keys);
+  const commitSection = useCallback(
+    (nextType: QueryParamsItemType) => {
+      setFilterParams({ ...filterParams, page: 1, type: nextType });
+    },
+    [filterParams, setFilterParams]
+  );
+  useSyncHiddenSection(type, resolved, commitSection);
 
-  if (ssrCanShowBoosts) {
-    items.push({
-      key: 'boosts',
-      label: tValue('boost'),
-    });
-  }
-
-  if (ssrHasTranscripts) {
-    items.push({
-      key: 'transcript',
-      label: tInfo('transcript.transcript'),
-    });
-  }
-
-  if (ssrHasPeople) {
-    items.push({
-      key: 'people',
-      label: tInfo('people.people'),
-    });
-  }
+  const labelFor = (key: QueryParamsItemType): string => {
+    switch (key) {
+      case 'summary':
+        return tInfo('summary.summary');
+      case 'chapters':
+        return tInfo('chapter.chapters');
+      case 'soundbites':
+        return tInfo('soundbite.official_clips');
+      case 'clips':
+        return tFeatures('clip.clips');
+      case 'boosts':
+        return tValue('boost');
+      case 'transcript':
+        return tInfo('transcript.transcript');
+      case 'people':
+        return tInfo('people.people');
+      default: {
+        const unexpected: never = key;
+        return unexpected;
+      }
+    }
+  };
+  const items: ChipRowItem<QueryParamsItemType>[] = keys.map((key) => ({
+    key,
+    label: labelFor(key),
+  }));
 
   const clipSortOptions: { value: QueryParamsItemSort; label: string }[] = [
     { value: 'recent', label: tFilters('sort.recent') },
@@ -93,7 +95,7 @@ export const EpisodePageListHeader: React.FC<EpisodePageListHeaderProps> = ({
   const soundbiteSort: EpisodeClipSort = sort === 'oldest' ? 'oldest' : 'recent';
 
   let trailing: React.ReactNode = null;
-  if (type === 'clips') {
+  if (resolved === 'clips') {
     trailing = (
       <ListSortChip
         onChange={(nextSort, nextRange) => {
@@ -107,7 +109,7 @@ export const EpisodePageListHeader: React.FC<EpisodePageListHeaderProps> = ({
         value={sort}
       />
     );
-  } else if (type === 'soundbites') {
+  } else if (resolved === 'soundbites') {
     trailing = (
       <ListSortChip
         onChange={(nextSort) => {
@@ -128,7 +130,7 @@ export const EpisodePageListHeader: React.FC<EpisodePageListHeaderProps> = ({
       onSelect={(nextType) => {
         setFilterParams({ ...filterParams, type: nextType, page: 1 });
       }}
-      selectedKey={type}
+      selectedKey={resolved}
       testId="episode-detail-chips"
       trailing={trailing}
     />

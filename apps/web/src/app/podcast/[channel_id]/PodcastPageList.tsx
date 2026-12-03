@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { DTOChannel, RemoteItemsResponse } from '@podverse/helpers';
-import { isDescriptionTruncated } from '@podverse/helpers';
+import { descriptionProseText, hasDescriptionProse, isDescriptionTruncated } from '@podverse/helpers';
 
 import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMessagesSection';
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
@@ -18,6 +18,7 @@ import { ListItemSoundbites } from '../../../components/List/ItemSoundbites/List
 import { ListChannelSettings } from '../../../components/List/ListChannelSettings';
 import { ListEpisodes } from '../../../components/List/Podcasts/Episodes/ListEpisodes';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
 import { usePodcastPageContext } from './PodcastPageContext';
 
 type PodcastPageListProps = {
@@ -42,6 +43,9 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
   const { page } = filterParams;
 
   const { type } = filterParams;
+  const hasAbout = hasDescriptionProse(ssrChannel.channel_description);
+  const section =
+    sectionWhenHidden(type, hasAbout ? ['episodes', 'about'] : ['episodes']) ?? type;
   const { boostsPageFetcher, breadcrumbLinkResolver, refreshTrigger } = useBoostMessagesView({
     channel: ssrChannel,
     scopeType: 'channel',
@@ -51,7 +55,7 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
 
   return (
     <DetailListWrapper>
-      {type === 'episodes' && (
+      {section === 'episodes' && (
         <ListEpisodes
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -63,7 +67,7 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'soundbites' && (
+      {section === 'soundbites' && (
         <ListItemSoundbites
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -76,7 +80,7 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'clips' && (
+      {section === 'clips' && (
         <ListClips
           page={page}
           setPage={(page) => setFilterParams({ ...filterParams, page })}
@@ -88,7 +92,7 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
           isLoading={isLoading}
         />
       )}
-      {type === 'boosts' && boostsPageFetcher !== null && (
+      {section === 'boosts' && boostsPageFetcher !== null && (
         <BoostMessagesSection
           heading={tV4VBoostMessages('title')}
           pageFetcher={boostsPageFetcher}
@@ -96,22 +100,22 @@ export const PodcastPageList: React.FC<PodcastPageListProps> = ({
           refreshTrigger={refreshTrigger}
         />
       )}
-      {type === 'about' && (
+      {section === 'about' && (
         <ContentAbout
-          description={ssrChannel.channel_description?.value}
+          description={descriptionProseText(ssrChannel.channel_description)}
           isTruncated={isDescriptionTruncated(ssrChannel.channel_description)}
           fullDescriptionUrl={ssrChannel.channel_about?.website_link_url}
         />
       )}
-      {type === 'people' && (
+      {section === 'people' && (
         <ChannelPeopleSections
           channelIdText={ssrChannel.id_text}
           channelPersons={ssrChannel.channel_persons ?? []}
         />
       )}
-      {type === 'podroll' && <ContentPodroll remoteItemsResponse={podroll} />}
-      {type === 'remote-items' && <ContentRemoteItems remoteItemsResponse={remoteItems} />}
-      {type === 'settings' && <ListChannelSettings channel={ssrChannel} />}
+      {section === 'podroll' && <ContentPodroll remoteItemsResponse={podroll} />}
+      {section === 'remote-items' && <ContentRemoteItems remoteItemsResponse={remoteItems} />}
+      {section === 'settings' && <ListChannelSettings channel={ssrChannel} />}
       <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </DetailListWrapper>
   );

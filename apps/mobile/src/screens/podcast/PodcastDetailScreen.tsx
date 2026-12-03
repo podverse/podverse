@@ -20,6 +20,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { ChannelDetailShell, ChannelHeader, ChannelSettingsPane } from '../../components/channel';
+import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
 import { ListFilterField, MenuSelectChip } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
@@ -35,6 +36,7 @@ import { useChannelNotifications } from '../../hooks/useChannelNotifications';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
 import { resolveSupportedLocale } from '../../i18n/locale';
 import { resolveInitialSubscribed } from '../../lib/channelActionChrome';
+import { aboutChipVisibility } from '../../lib/content/summaryChipVisibility';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import {
@@ -171,6 +173,9 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   const [previewHasPeople, setPreviewHasPeople] = useState<boolean>(
     cachedChrome?.hasPeople === true
   );
+  const [previewHasAbout, setPreviewHasAbout] = useState<boolean | undefined>(
+    cachedChrome?.hasAbout
+  );
   const [hasCheckedSoundbites, setHasCheckedSoundbites] = useState<boolean>(cachedChrome !== null);
   const chromeConfirmedRef = useRef(false);
   const [isSubscribed, setIsSubscribed] = useState<boolean>(() =>
@@ -226,6 +231,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
     setPreviewHasFunding(nextChrome?.hasFunding === true);
     setPreviewHasBoosts(nextChrome?.hasBoosts === true);
     setPreviewHasPeople(nextChrome?.hasPeople === true);
+    setPreviewHasAbout(nextChrome?.hasAbout);
     setHasCheckedSoundbites(nextChrome !== null);
     setIsSubscribed(resolveInitialSubscribed(podcastId, previewIsSubscribed));
   }, [podcastId, previewIsSubscribed]);
@@ -271,12 +277,15 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
         const hasFunding = channelHasFunding(response);
         const hasBoosts = channelHasBoosts(response);
         const hasPeople = channelHasPeople(response);
+        const hasAbout = buildChannelAboutCells(response).length > 0;
         setPreviewHasPodroll(hasPodroll);
         setPreviewHasRemoteItems(hasRemoteItems);
         setPreviewHasFunding(hasFunding);
         setPreviewHasBoosts(hasBoosts);
         setPreviewHasPeople(hasPeople);
+        setPreviewHasAbout(hasAbout);
         void sectionChromeFlagsRepository.mergeChannel(podcastId, {
+          hasAbout,
           hasBoosts,
           hasFunding,
           hasOfficialClips: soundbites,
@@ -638,6 +647,12 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
       resolvePodcastSections({
         channel,
         hasSoundbites,
+        includeAbout:
+          aboutChipVisibility({
+            channelLoaded: channel !== null,
+            learned: previewHasAbout,
+            offered: channel !== null && buildChannelAboutCells(channel).length > 0,
+          }) === 'show',
         previewHasBoosts,
         previewHasFunding,
         previewHasPeople,
@@ -647,6 +662,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
     [
       channel,
       hasSoundbites,
+      previewHasAbout,
       previewHasBoosts,
       previewHasFunding,
       previewHasPeople,

@@ -1,6 +1,7 @@
 export type SectionChromeEntityKind = 'channel' | 'item';
 
 export type ChannelSectionChromeFlags = {
+  hasAbout?: boolean;
   hasBoosts: boolean;
   hasFunding: boolean;
   hasOfficialClips: boolean;
@@ -15,6 +16,7 @@ export type ItemSectionChromeFlags = {
   hasFunding: boolean;
   hasPeople: boolean;
   hasSoundbites: boolean;
+  hasSummary?: boolean;
   hasTranscript: boolean;
 };
 
@@ -48,11 +50,20 @@ const readBooleanFlag = (record: Record<string, unknown>, key: string): boolean 
   return record[key] === true;
 };
 
+/** Missing and non-boolean values stay unknown. Explicit false is a learned absence. */
+const readLearnedFlag = (record: Record<string, unknown>, key: string): boolean | undefined => {
+  const value = record[key];
+  if (value === true || value === false) {
+    return value;
+  }
+  return undefined;
+};
+
 export const parseChannelSectionChromeFlags = (value: unknown): ChannelSectionChromeFlags => {
   if (!isPlainRecord(value)) {
     return { ...EMPTY_CHANNEL_SECTION_CHROME_FLAGS };
   }
-  return {
+  const parsed: ChannelSectionChromeFlags = {
     hasBoosts: readBooleanFlag(value, 'hasBoosts'),
     hasFunding: readBooleanFlag(value, 'hasFunding'),
     hasOfficialClips: readBooleanFlag(value, 'hasOfficialClips'),
@@ -60,13 +71,18 @@ export const parseChannelSectionChromeFlags = (value: unknown): ChannelSectionCh
     hasPodroll: readBooleanFlag(value, 'hasPodroll'),
     hasRemoteItems: readBooleanFlag(value, 'hasRemoteItems'),
   };
+  const hasAbout = readLearnedFlag(value, 'hasAbout');
+  if (hasAbout === undefined) {
+    return parsed;
+  }
+  return { ...parsed, hasAbout };
 };
 
 export const parseItemSectionChromeFlags = (value: unknown): ItemSectionChromeFlags => {
   if (!isPlainRecord(value)) {
     return { ...EMPTY_ITEM_SECTION_CHROME_FLAGS };
   }
-  return {
+  const parsed: ItemSectionChromeFlags = {
     hasBoosts: readBooleanFlag(value, 'hasBoosts'),
     hasChapters: readBooleanFlag(value, 'hasChapters'),
     hasFunding: readBooleanFlag(value, 'hasFunding'),
@@ -74,6 +90,11 @@ export const parseItemSectionChromeFlags = (value: unknown): ItemSectionChromeFl
     hasSoundbites: readBooleanFlag(value, 'hasSoundbites'),
     hasTranscript: readBooleanFlag(value, 'hasTranscript'),
   };
+  const hasSummary = readLearnedFlag(value, 'hasSummary');
+  if (hasSummary === undefined) {
+    return parsed;
+  }
+  return { ...parsed, hasSummary };
 };
 
 export const mergeChannelSectionChromeFlags = (
