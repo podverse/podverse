@@ -1,0 +1,24 @@
+appId: com.podverse.app.next
+name: Person Detail
+---
+# Seeded host. The portrait, Subscribe, sort chip, and hosted podcast are on the person page.
+
+- runFlow: shared/launch-and-connect.yaml
+- openLink: podverse-next://person/e2ePersHost1
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: person-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: person-detail-subscribe
+- assertVisible:
+    id: person-detail-sort-button
+- assertVisible: "E2E Channel Host"
+- scrollUntilVisible:
+    element:
+      text: "E2E Podcast Seed Channel"
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible: "E2E Podcast Seed Channel"
+- takeScreenshot: person-detail-seeded-host

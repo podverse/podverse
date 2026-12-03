@@ -2554,6 +2554,7 @@ components:
         - item_appearance_count
         - channel_cast_count
         - latest_appearance_at
+        - top_channel_titles
       properties:
         id_text:
           type: string
@@ -2577,6 +2578,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        top_channel_titles:
+          type: array
+          items:
+            type: string
+          description: Public shows this person appears on, most appearances first.
         is_followed:
           type: boolean
         counts:
@@ -2601,6 +2607,69 @@ components:
               type: integer
             livestreams:
               type: integer
+    PersonAppearance:
+      type: object
+      required:
+        - id_text
+        - display_name
+        - item_count
+        - img
+        - roles
+      properties:
+        id_text:
+          type: string
+        display_name:
+          type: string
+        item_count:
+          type: integer
+        img:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          description: Titles this person has held on the channel, most frequent first.
+          items:
+            type: string
+    ChannelPersonRoles:
+      type: object
+      required:
+        - id_text
+        - roles
+      properties:
+        id_text:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+    ApiGetChannelPersonAppearancesResponse200:
+      type: object
+      required:
+        - data
+        - meta
+        - roles
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonAppearance"
+        meta:
+          type: object
+          required:
+            - page
+            - count
+            - limit
+          properties:
+            page:
+              type: integer
+            count:
+              type: integer
+            limit:
+              type: integer
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChannelPersonRoles"
     ApiGetPersonListResponse200:
       type: object
       required:
@@ -25139,7 +25208,7 @@ paths:
       tags:
         - person
       summary: GET /person/{id_text}/items
-      description: Public episodes, tracks, or livestreams that credit the person.
+      description: Public active episodes, tracks, or livestreams that credit the person. Each row is the item list shape, including its channel.
       security: []
       parameters:
         - name: id_text
@@ -25190,7 +25259,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ApiGetPersonListResponse200"
+                $ref: "#/components/schemas/ItemListResponse"
         "404":
           description: Person not found
           content:
@@ -25227,7 +25296,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ApiGetPersonListResponse200"
+                $ref: "#/components/schemas/ApiGetChannelPersonAppearancesResponse200"
         "404":
           description: Channel not found
           content:

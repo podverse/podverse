@@ -13,7 +13,7 @@ import {
   feedDirectoryGlobalSearchMedium,
   isBrowseDirectoryFilterVisible,
 } from '@podverse/helpers';
-import { Button, TextInput } from '@podverse/ui';
+import { Button, FilterInput } from '@podverse/ui';
 
 import { ROUTES } from '../../constants/routes';
 import { useConfig } from '../../contexts/Config';
@@ -147,7 +147,7 @@ export function BrowseDirectorySearch({
       {showField ? (
         <div className={styles.row}>
           <div className={styles.field}>
-            <TextInput
+            <FilterInput
               aria-label={t('filter_label')}
               clearButton={{
                 ariaLabel: tMisc('clear_filter'),

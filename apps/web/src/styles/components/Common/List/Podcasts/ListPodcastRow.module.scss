@@ -17,6 +17,11 @@
   }
 }
 
+/* The block above the list already owns the offset, so the first row starts there. */
+.link:first-of-type > .listItem {
+  margin-top: 0;
+}
+
 .artwork {
   position: relative;
   flex-shrink: 0;

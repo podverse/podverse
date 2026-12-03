@@ -4,8 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import type { DTOPerson, SortPrefScope, StatsPopularityRange } from '@podverse/helpers';
-import { browseListScope, buildPersonPath } from '@podverse/helpers';
-import { Button, MainHeader } from '@podverse/ui';
+import {
+  browseListScope,
+  buildPersonPath,
+  commaSeparatedLine,
+  getTotalPages,
+} from '@podverse/helpers';
 
 import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
 import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
@@ -17,19 +21,27 @@ import { MainWrapper } from '../../components/Main/MainWrapper';
 import type { MediaListChipsConfig } from '../../components/MediaListChips/MediaListChips';
 import { MediaListChips } from '../../components/MediaListChips/MediaListChips';
 import { NoResults } from '../../components/NoResults/NoResults';
+import { Pagination } from '../../components/Pagination/Pagination';
+import { PersonPortrait } from '../../components/Person/PersonPortrait';
+import { IMAGES } from '../../constants/images';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
-import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
-import { useMembershipGate } from '../../hooks/useMembershipGate';
 import {
   getParsedLocalSettings,
   getStoredSortPref,
   updateStoredSortPref,
 } from '../../utils/localSettings/localSettings';
+import { scrollMainToTop } from '../../utils/scroll';
+import { MediaListPageHeader } from '../_media-lists/MediaListPageHeader';
+
+import listStyles from '../../styles/components/Common/List/Podcasts/ListPodcastRow.module.scss';
+import styles from './PeopleBrowseClient.module.scss';
 
 const BROWSE_PEOPLE_SCOPE = browseListScope('people');
 const SUBSCRIBED_PEOPLE_SCOPE: SortPrefScope = { kind: 'list', name: 'subscribed-people' };
+/** Person list routes accept at most 50 rows on a page. */
+const PEOPLE_PAGE_LIMIT = 50;
 
 type PeopleSort = 'recent' | 'top';
 
@@ -51,6 +63,27 @@ function readOpening(
   return { range, sort };
 }
 
+function PeopleBrowseRow({ person }: { person: DTOPerson }) {
+  const channels = commaSeparatedLine(person.top_channel_titles);
+  return (
+    <Link className={listStyles.link} href={buildPersonPath(person.id_text)}>
+      <div className={listStyles.listItem}>
+        <div className={listStyles.artwork}>
+          <PersonPortrait
+            alt={person.display_name}
+            size={IMAGES.LIST.PODCASTS.SIZE}
+            url={person.list_image_url}
+          />
+        </div>
+        <div className={`${listStyles.content} ${styles.content}`}>
+          <h3 className={listStyles.title}>{person.display_name}</h3>
+          {channels !== '' ? <p className={styles.channels}>{channels}</p> : null}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 export function PeopleBrowseClient({
   chipsConfig,
   variant = 'browse',
@@ -60,11 +93,8 @@ export function PeopleBrowseClient({
 }) {
   const tFilters = useTranslations('filters');
   const tInfo = useTranslations('info');
-  const tSubscriptions = useTranslations('subscriptions');
   const config = useConfig();
   const { loggedInAccount } = useAccount();
-  const { setModalAuthLogin } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
   const scope = variant === 'subscribed' ? SUBSCRIBED_PEOPLE_SCOPE : BROWSE_PEOPLE_SCOPE;
   const signedOut =
     variant === 'subscribed' && (loggedInAccount === null || loggedInAccount === undefined);
@@ -77,23 +107,27 @@ export function PeopleBrowseClient({
   const [directoryTerm, setDirectoryTerm] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [people, setPeople] = useState<DTOPerson[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (signedOut) {
       setPeople([]);
+      setTotalPages(1);
       setLoading(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
+    setPeople([]);
     const api = getApiRequestService();
     const request =
       variant === 'subscribed'
-        ? api.reqPersonListSubscribed({ limit: 50, page: 1, q: query, range, sort })
+        ? api.reqPersonListSubscribed({ limit: PEOPLE_PAGE_LIMIT, page, q: query, range, sort })
         : api.reqPersonList({
-            limit: 50,
-            page: 1,
+            limit: PEOPLE_PAGE_LIMIT,
+            page,
             range,
             sort,
             ...browseDirectoryListQuery({
@@ -107,11 +141,20 @@ export function PeopleBrowseClient({
       .then((response) => {
         if (!cancelled) {
           setPeople(response.data);
+          setTotalPages(
+            getTotalPages(
+              response.meta.count,
+              response.meta.limit,
+              response.data.length,
+              response.meta.page
+            )
+          );
         }
       })
       .catch(() => {
         if (!cancelled) {
           setPeople([]);
+          setTotalPages(1);
         }
       })
       .finally(() => {
@@ -122,31 +165,7 @@ export function PeopleBrowseClient({
     return () => {
       cancelled = true;
     };
-  }, [directoryTerm, query, range, signedOut, sort, variant]);
-
-  const follow = async (person: DTOPerson) => {
-    if (loggedInAccount === null || loggedInAccount === undefined) {
-      setModalAuthLogin({ isOpen: true });
-      return;
-    }
-    const api = getApiRequestService();
-    try {
-      if (person.is_followed === true) {
-        await api.reqAccountUnfollowPerson({ person_id_text: person.id_text });
-      } else {
-        await api.reqAccountFollowPerson({ person_id_text: person.id_text });
-      }
-      setPeople((current) =>
-        current.map((row) =>
-          row.id_text === person.id_text
-            ? { ...row, is_followed: person.is_followed !== true }
-            : row
-        )
-      );
-    } catch (error) {
-      tryHandleMembershipGateError(error);
-    }
-  };
+  }, [directoryTerm, page, query, range, signedOut, sort, variant]);
 
   const sortChip = (
     <ListSortChip
@@ -156,6 +175,7 @@ export function PeopleBrowseClient({
         }
         setSort(nextSort);
         setRange(nextRange ?? 'week');
+        setPage(1);
         updateStoredSortPref(scope, {
           range: nextRange ?? 'week',
           sort: nextSort,
@@ -174,7 +194,7 @@ export function PeopleBrowseClient({
 
   return (
     <>
-      {variant === 'subscribed' ? <MainHeader title={tSubscriptions('subscribed')} /> : null}
+      <MediaListPageHeader scope={variant} />
       <MainWrapper>
         <MainChipColumn
           chips={
@@ -182,7 +202,7 @@ export function PeopleBrowseClient({
               chips={chipsConfig.chips}
               page={chipsConfig.page}
               selected={chipsConfig.selected}
-              trailing={variant === 'subscribed' ? sortChip : undefined}
+              trailing={sortChip}
               urlChip={chipsConfig.urlChip}
             />
           }
@@ -195,44 +215,45 @@ export function PeopleBrowseClient({
               categoryChosen={false}
               categoryListOpen={false}
               chip="people"
-              onDirectoryTerm={setDirectoryTerm}
+              onDirectoryTerm={(term) => {
+                setDirectoryTerm(term);
+                setPage(1);
+              }}
             >
               {variant === 'subscribed' ? (
-                <div>
+                <div className={styles.search}>
                   <label>
                     {tInfo('people.search_placeholder')}
                     <input
                       data-testid="people-search"
                       onChange={(event) => {
                         setQuery(event.target.value);
+                        setPage(1);
                       }}
                       type="search"
                       value={query}
                     />
                   </label>
                 </div>
-              ) : (
-                sortChip
-              )}
+              ) : null}
               {!loading && people.length === 0 ? (
                 <NoResults message={tInfo('people.no_people_found')} />
               ) : null}
-              {people.map((person) => (
-                <div key={person.id_text}>
-                  <Link href={buildPersonPath(person.id_text)}>{person.display_name}</Link>
-                  <Button
-                    onClick={() => {
-                      void follow(person);
-                    }}
-                    type="button"
-                    variant="secondary"
-                  >
-                    {person.is_followed === true
-                      ? tInfo('people.subscribed')
-                      : tInfo('people.subscribe')}
-                  </Button>
-                </div>
-              ))}
+              {people.length > 0 ? (
+                <Pagination
+                  currentPage={page}
+                  paginationControlsClassName={styles.paginationControls}
+                  setPage={(nextPage) => {
+                    setPage(nextPage);
+                    scrollMainToTop();
+                  }}
+                  totalPages={totalPages}
+                >
+                  {people.map((person) => (
+                    <PeopleBrowseRow key={person.id_text} person={person} />
+                  ))}
+                </Pagination>
+              ) : null}
             </BrowseDirectorySearch>
           )}
         </MainChipColumn>

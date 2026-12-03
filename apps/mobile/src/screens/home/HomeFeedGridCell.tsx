@@ -23,6 +23,9 @@ export type HomeFeedGridCellRemoveAction = {
 
 type HomeFeedGridCellProps = {
   artworkEdge?: number;
+  /** Person tiles pass `contain` and turn the placeholder stroke off. */
+  imageContentFit?: 'contain' | 'cover';
+  imageFrameBorder?: boolean;
   onPress: (row: HomeFeedRowData) => void;
   removeAction?: HomeFeedGridCellRemoveAction;
   row: HomeFeedRowData;
@@ -74,6 +77,8 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
  */
 export const HomeFeedGridCell = memo(function HomeFeedGridCell({
   artworkEdge,
+  imageContentFit,
+  imageFrameBorder,
   onPress,
   removeAction,
   row,
@@ -161,7 +166,9 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
             Artwork is decorative here: the Pressable owns the accessible name (title + badges).
           */}
           <CoverImage
+            contentFit={imageContentFit}
             decodeEdge={artworkEdge}
+            frameBorder={imageFrameBorder}
             opensViewer={false}
             style={styles.artwork}
             uri={row.imageUrl}

@@ -4,19 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
-import { MediumEnum } from '@podverse/helpers';
+import { commaSeparatedLine, MediumEnum } from '@podverse/helpers';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
+import { PersonListRow } from '../../components/person/PersonListRow';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { followedDirectoryRepository } from '../../data/repositories/followedDirectoryRepository';
 import { playlistRepository } from '../../data/repositories/playlistRepository';
@@ -209,7 +208,11 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
         navigation.navigate(HOME_STACK_ROUTES.Profile, { accountIdText: row.account.id_text });
         return;
       }
-      navigation.navigate(HOME_STACK_ROUTES.PersonDetail, { personId: row.person.id_text });
+      navigation.navigate(HOME_STACK_ROUTES.PersonDetail, {
+        personId: row.person.id_text,
+        previewImageUrl: row.person.list_image_url,
+        previewTitle: row.person.display_name,
+      });
     },
     [navigation]
   );
@@ -218,11 +221,6 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
     () =>
       StyleSheet.create({
         list: { flex: 1 },
-        personName: {
-          color: themeStyles.textPrimary.color,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        },
         search: {
           borderColor: themeStyles.border.borderColor,
           borderWidth: StyleSheet.hairlineWidth,
@@ -301,14 +299,15 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
               );
             }
             return (
-              <Pressable
+              <PersonListRow
+                channels={commaSeparatedLine(item.person.top_channel_titles)}
+                imageUrl={item.person.list_image_url}
+                name={item.person.display_name}
                 onPress={() => {
                   openRow(item);
                 }}
                 testID={`home-person-row-${item.id}`}
-              >
-                <Text style={styles.personName}>{item.person.display_name}</Text>
-              </Pressable>
+              />
             );
           }}
           testID="home-follow-rows"

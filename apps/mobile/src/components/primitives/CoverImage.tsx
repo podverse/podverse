@@ -33,6 +33,9 @@ const createStyles = ({ styles: themeStyles }: ThemedStylesTheme) =>
       borderWidth: 1,
       overflow: 'hidden',
     },
+    placeholderPlain: {
+      borderWidth: 0,
+    },
     viewerHit: {
       overflow: 'hidden',
     },
@@ -75,6 +78,16 @@ export type CoverImageProps = {
   addByRssFeedUrl?: string | null;
   style?: StyleProp<CoverImageStyle>;
   testID?: string;
+  /**
+   * How the bitmap sits in the square. `cover` fills the square. `contain` keeps the
+   * picture's aspect ratio inside it. Person portraits pass `contain`.
+   */
+  contentFit?: 'contain' | 'cover';
+  /**
+   * The missing-art frame draws a hairline. Person portraits turn it off so the placeholder
+   * sits in the same square with no stroke.
+   */
+  frameBorder?: boolean;
   /** Called when this URI fails to load. The placeholder still shows until `uri` changes. */
   onLoadError?: () => void;
 };
@@ -115,7 +128,9 @@ const noteImageLoad = (width: number, height: number): void => {
 export const CoverImage = memo(function CoverImage({
   accessibilityLabel,
   addByRssFeedUrl,
+  contentFit = 'cover',
   decodeEdge,
+  frameBorder = true,
   headers,
   opensViewer = true,
   onLoadError,
@@ -169,7 +184,7 @@ export const CoverImage = memo(function CoverImage({
         accessibilityLabel={opensViewer ? resolvedLabel : undefined}
         accessibilityRole={opensViewer ? 'image' : undefined}
         importantForAccessibility={opensViewer ? 'yes' : 'no'}
-        style={[styles.placeholderFrame, style]}
+        style={[styles.placeholderFrame, frameBorder ? null : styles.placeholderPlain, style]}
         testID={testID}
       >
         <Image
@@ -203,7 +218,7 @@ export const CoverImage = memo(function CoverImage({
       accessibilityIgnoresInvertColors
       allowDownscaling
       cachePolicy="memory-disk"
-      contentFit="cover"
+      contentFit={contentFit}
       importantForAccessibility="no"
       onError={() => {
         onLoadError?.();

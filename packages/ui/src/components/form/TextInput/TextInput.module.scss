@@ -188,6 +188,9 @@
   @include formFieldEyebrow;
 }
 
+// The hint and a leading mark share this. The mark is part of the field, not a control.
+$field-placeholder-color: color-mix(in srgb, var(--text-color-primary) 54%, transparent);
+
 .input {
   all: unset;
   box-sizing: border-box;
@@ -195,6 +198,11 @@
   @include flexItemAllowShrink;
   padding: var(--spacing-form-input-inner);
   width: 100%;
+
+  &::placeholder {
+    color: $field-placeholder-color;
+    opacity: 1;
+  }
 
   &:focus,
   &:focus-visible {
@@ -356,6 +364,23 @@
 
 .button {
   margin-left: var(--spacing-lg);
+}
+
+.leadingIcon {
+  color: $field-placeholder-color;
+  cursor: inherit;
+  flex-shrink: 0;
+  font-size: var(--font-size-md);
+  height: 28px;
+  margin-right: var(--spacing-md);
+  width: 28px;
+  @include flexCenter;
+
+  svg {
+    display: block;
+    height: 1em;
+    width: 1em;
+  }
 }
 
 .buttonIcon {

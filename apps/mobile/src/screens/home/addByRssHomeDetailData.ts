@@ -50,6 +50,8 @@ export type AddByRssHomeAppearance = {
   img: string | null;
   itemCount: number;
   name: string;
+  /** Titles on this channel, most frequent first. */
+  roles: string[];
 };
 
 /**
@@ -98,6 +100,7 @@ type AddByRssParsedPerson = {
   img: string | null;
   name: string;
   role: string | null;
+  roles?: readonly string[];
 };
 
 /** Parsed feed or item people as About people, numbered from 1, empty names dropped. */
@@ -107,6 +110,8 @@ export const toAddByRssAboutPeople = (people: readonly AddByRssParsedPerson[]): 
     if (person.name.length === 0) {
       continue;
     }
+    const titles =
+      person.roles !== undefined && person.roles.length > 0 ? [...person.roles] : undefined;
     aboutPeople.push({
       href: person.href ?? null,
       id: aboutPeople.length + 1,
@@ -114,6 +119,7 @@ export const toAddByRssAboutPeople = (people: readonly AddByRssParsedPerson[]): 
       name: person.name,
       personIdText: null,
       role: person.role ?? null,
+      ...(titles !== undefined ? { titles } : {}),
     });
   }
   return aboutPeople;

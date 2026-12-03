@@ -9,12 +9,17 @@ import type {
   DTOPersonRecommendation,
   RecommendationChip,
 } from '@podverse/helpers';
-import { isTasteProfileTrackingAllowed, primaryChannelListArtworkUrl } from '@podverse/helpers';
+import {
+  commaSeparatedLine,
+  isTasteProfileTrackingAllowed,
+  primaryChannelListArtworkUrl,
+} from '@podverse/helpers';
 
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
+import { PersonListRow } from '../../components/person/PersonListRow';
 import { Button, FillList, SwipeActionRow } from '../../components/primitives';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
@@ -314,7 +319,7 @@ export function RecommendationsScreen() {
       return people.map((item) => ({
         id: item.person.id_text,
         imageUrl: item.person.list_image_url,
-        subtitle: null,
+        subtitle: commaSeparatedLine(item.person.top_channel_titles),
         title: item.person.display_name,
       }));
     }
@@ -324,7 +329,11 @@ export function RecommendationsScreen() {
   const openRow = useCallback(
     (row: HomeFeedRowData) => {
       if (chip === 'people') {
-        navigation.navigate(BROWSE_STACK_ROUTES.PersonDetail, { personId: row.id });
+        navigation.navigate(BROWSE_STACK_ROUTES.PersonDetail, {
+          personId: row.id,
+          previewImageUrl: row.imageUrl,
+          previewTitle: row.title,
+        });
         return;
       }
       const item = items.find((candidate) => candidate.channel.id_text === row.id);
@@ -355,6 +364,8 @@ export function RecommendationsScreen() {
           <View style={styles.columnCell}>
             <HomeFeedGridCell
               artworkEdge={cellWidth}
+              imageContentFit={chip === 'people' ? 'contain' : undefined}
+              imageFrameBorder={chip === 'people' ? false : undefined}
               onPress={openRow}
               removeAction={chip === 'people' ? undefined : gridRemoveAction}
               row={item}
@@ -365,11 +376,13 @@ export function RecommendationsScreen() {
       }
 
       return chip === 'people' ? (
-        <HomeFeedRow
-          mediaType="podcasts"
-          onPlayPress={openRow}
-          onPress={openRow}
-          row={item}
+        <PersonListRow
+          channels={item.subtitle ?? undefined}
+          imageUrl={item.imageUrl}
+          name={item.title}
+          onPress={() => {
+            openRow(item);
+          }}
           testID={`recommendations-row-${item.id}`}
         />
       ) : (
