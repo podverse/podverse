@@ -14,6 +14,7 @@ type AddByRSSAlbumPageListHeaderProps = {
   selectedKey: AddByRSSAlbumPageTabKey;
   onSelect: (key: AddByRSSAlbumPageTabKey) => void;
   canShowBoosts?: boolean;
+  hasAbout: boolean;
   hasPeople: boolean;
   hasPodroll: boolean;
   hasRemoteItems: boolean;
@@ -24,6 +25,7 @@ export function AddByRSSAlbumPageListHeader({
   selectedKey,
   onSelect,
   canShowBoosts = false,
+  hasAbout,
   hasPeople,
   hasPodroll,
   hasRemoteItems,
@@ -65,6 +67,9 @@ export function AddByRSSAlbumPageListHeader({
     },
   ];
   const visibleItems = items.filter((item) => {
+    if (item.key === 'about' && !hasAbout) {
+      return false;
+    }
     if (item.key === 'boosts' && !canShowBoosts) {
       return false;
     }

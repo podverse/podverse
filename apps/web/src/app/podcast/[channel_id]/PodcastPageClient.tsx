@@ -5,6 +5,7 @@ import type {
   DTOItemSoundbite,
   RemoteItemsResponse,
 } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsChannel } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
@@ -81,6 +82,7 @@ export function PodcastPageClient(props: PodcastPageClientProps) {
             <MainChipColumn
               chips={
                 <PodcastPageListHeader
+                  ssrHasAbout={hasDescriptionProse(ssrChannel.channel_description)}
                   ssrHasPeople={
                     (ssrChannel.channel_persons?.length ?? 0) > 0 ||
                     (ssrChannel.person_appearance_count ?? 0) > 0

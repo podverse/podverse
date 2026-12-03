@@ -39,6 +39,12 @@ const artist = {
 };
 
 describe('add-by-RSS detail sections', () => {
+  it('omits About when the feed has no prose and no links', () => {
+    expect(
+      resolveAddByRssSections({ ...podcast, hasAbout: false, hasFunding: false, hasPeople: false })
+    ).toEqual(['episodes', 'downloaded']);
+  });
+
   it('orders podcast chips and adds funding and people when the feed has them', () => {
     expect(resolveAddByRssSections({ ...podcast, hasFunding: false, hasPeople: false })).toEqual([
       'episodes',

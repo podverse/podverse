@@ -1,4 +1,5 @@
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsItem } from '@podverse/helpers-requests';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -49,6 +50,7 @@ export function EpisodePageClient(props: EpisodePageClientProps) {
           above={<CoreEpisodeHeader channel={ssrChannel} item={ssrItem} />}
           chips={
             <EpisodePageListHeader
+              ssrHasSummary={hasDescriptionProse(ssrItem.item_description)}
               ssrHasChapters={ssrHasChapters}
               ssrHasPeople={(ssrItem.item_persons?.length ?? 0) > 0}
               ssrHasTranscripts={ssrHasTranscripts}
@@ -61,6 +63,10 @@ export function EpisodePageClient(props: EpisodePageClientProps) {
             ssrChannel={ssrChannel}
             ssrItem={ssrItem}
             ssrCanShowBoosts={ssrCanShowBoosts}
+            ssrHasSummary={hasDescriptionProse(ssrItem.item_description)}
+            ssrHasChapters={ssrHasChapters}
+            ssrHasSoundbites={ssrHasSoundbites}
+            ssrHasTranscripts={ssrHasTranscripts}
           />
         </MainChipColumn>
       </MainWrapper>

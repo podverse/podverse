@@ -1,4 +1,5 @@
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsItemMusic } from '@podverse/helpers-requests';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -32,6 +33,7 @@ export function TrackPageClient(props: TrackPageClientProps) {
           above={<CoreTrackHeader channel={ssrChannel} item={ssrItem} />}
           chips={
             <TrackPageListHeader
+              ssrHasSummary={hasDescriptionProse(ssrItem.item_description)}
               ssrHasPeople={(ssrItem.item_persons?.length ?? 0) > 0}
               ssrHasTranscripts={ssrHasTranscripts}
               ssrCanShowBoosts={ssrCanShowBoosts}
@@ -42,6 +44,8 @@ export function TrackPageClient(props: TrackPageClientProps) {
             ssrChannel={ssrChannel}
             ssrItem={ssrItem}
             ssrCanShowBoosts={ssrCanShowBoosts}
+            ssrHasSummary={hasDescriptionProse(ssrItem.item_description)}
+            ssrHasTranscripts={ssrHasTranscripts}
           />
         </MainChipColumn>
       </MainWrapper>

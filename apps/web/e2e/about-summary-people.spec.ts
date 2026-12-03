@@ -23,6 +23,8 @@ test.describe('About and Summary people', () => {
     await expect(hostName).toBeVisible();
     await expect(hostName).toHaveAttribute('href', /\/person\//);
     await expect(page.getByRole('link', { name: 'E2E Episode Guest', exact: true })).toBeVisible();
+    await expect(page.getByText('host', { exact: true })).toBeVisible();
+    await expect(page.getByText('guest', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: "Link to Person's Webpage" })).toHaveAttribute(
       'href',
       'https://e2e-seed-podcast.example/host'
@@ -47,6 +49,7 @@ test.describe('About and Summary people', () => {
 
     const guestName = page.getByRole('link', { name: 'E2E Episode Guest', exact: true });
     await expect(guestName).toBeVisible();
+    await expect(page.getByText('guest', { exact: true })).toBeVisible();
     await expect(guestName).toHaveAttribute('href', /\/person\//);
     await captureVerifiedElement(
       page,

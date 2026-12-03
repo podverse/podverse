@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import type { QueryParamsChannelSort, QueryParamsChannelType } from '@podverse/helpers-requests';
 import type { ChipRowItem } from '@podverse/ui';
@@ -10,10 +10,14 @@ import type { ChipRowItem } from '@podverse/ui';
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
 import { useAccount } from '../../../contexts/Account';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
+import { podcastSectionKeys } from '../../../lib/detail/sectionKeys';
+import { useSyncHiddenSection } from '../../../lib/detail/useSyncHiddenSection';
 import { detailSectionPath } from '../../../utils/detailSectionPath';
 import { usePodcastPageContext } from './PodcastPageContext';
 
 type PodcastPageListHeaderProps = {
+  ssrHasAbout: boolean;
   ssrHasPeople: boolean;
   ssrHasPodroll?: boolean;
   ssrHasRemoteItems?: boolean;
@@ -22,6 +26,7 @@ type PodcastPageListHeaderProps = {
 };
 
 export const PodcastPageListHeader: React.FC<PodcastPageListHeaderProps> = ({
+  ssrHasAbout,
   ssrHasPeople,
   ssrHasPodroll,
   ssrHasRemoteItems,
@@ -39,62 +44,54 @@ export const PodcastPageListHeader: React.FC<PodcastPageListHeaderProps> = ({
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
-  const items: ChipRowItem<QueryParamsChannelType>[] = [
-    {
-      key: 'episodes',
-      label: tMedia('podcast.episodes'),
+  const keys = podcastSectionKeys({
+    hasAbout: ssrHasAbout,
+    hasBoosts: ssrCanShowBoosts === true,
+    hasPeople: ssrHasPeople,
+    hasPodroll: ssrHasPodroll === true,
+    hasRemoteItems: ssrHasRemoteItems === true,
+    hasSoundbites: ssrHasItemSoundbites === true,
+    signedIn: loggedInAccount !== null && loggedInAccount !== undefined,
+  });
+  const resolved = sectionWhenHidden(type, keys);
+  const commitSection = useCallback(
+    (nextType: QueryParamsChannelType) => {
+      setFilterParams({ ...filterParams, page: 1, type: nextType });
     },
-    {
-      key: 'about',
-      label: tInfo('about'),
-    },
-    {
-      key: 'clips',
-      label: tFeatures('clip.clips'),
-    },
-  ];
+    [filterParams, setFilterParams]
+  );
+  useSyncHiddenSection(type, resolved, commitSection);
 
-  if (ssrHasItemSoundbites) {
-    items.push({
-      key: 'soundbites',
-      label: tInfo('soundbite.official_clips'),
-    });
-  }
-
-  if (ssrHasPodroll) {
-    items.push({
-      key: 'podroll',
-      label: tInfo('podroll'),
-    });
-  }
-
-  if (ssrHasRemoteItems) {
-    items.push({
-      key: 'remote-items',
-      label: tInfo('remote_items'),
-    });
-  }
-
-  if (ssrCanShowBoosts) {
-    items.push({
-      key: 'boosts',
-      label: tValue('boost'),
-    });
-  }
-
-  if (ssrHasPeople) {
-    items.push({
-      key: 'people',
-      label: tInfo('people.people'),
-    });
-  }
-
-  if (loggedInAccount) {
-    items.push({
-      key: 'settings',
-      label: tSettings('settings'),
-    });
-  }
+  const labelFor = (key: QueryParamsChannelType): string => {
+    switch (key) {
+      case 'episodes':
+        return tMedia('podcast.episodes');
+      case 'about':
+        return tInfo('about');
+      case 'clips':
+        return tFeatures('clip.clips');
+      case 'soundbites':
+        return tInfo('soundbite.official_clips');
+      case 'podroll':
+        return tInfo('podroll');
+      case 'remote-items':
+        return tInfo('remote_items');
+      case 'boosts':
+        return tValue('boost');
+      case 'people':
+        return tInfo('people.people');
+      case 'settings':
+        return tSettings('settings');
+      default: {
+        const unexpected: never = key;
+        return unexpected;
+      }
+    }
+  };
+  const items: ChipRowItem<QueryParamsChannelType>[] = keys.map((key) => ({
+    key,
+    label: labelFor(key),
+  }));
 
   const sortOptions: { value: QueryParamsChannelSort; label: string }[] = [
     { value: 'recent', label: tFilters('sort.recent') },
@@ -112,10 +109,10 @@ export const PodcastPageListHeader: React.FC<PodcastPageListHeaderProps> = ({
           { scroll: false }
         );
       }}
-      selectedKey={type}
+      selectedKey={resolved}
       testId="podcast-detail-chips"
       trailing={
-        type === 'episodes' || type === 'clips' ? (
+        resolved === 'episodes' || resolved === 'clips' ? (
           <ListSortChip
             onChange={(nextSort, nextRange) => {
               setFilterParams({ ...filterParams, page: 1, range: nextRange, sort: nextSort });

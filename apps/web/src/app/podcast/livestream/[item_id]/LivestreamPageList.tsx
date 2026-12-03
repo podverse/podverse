@@ -9,6 +9,8 @@ import {
   buildMusicLivestreamPath,
   buildPodcastLivestreamPath,
   buildPodcastPath,
+  descriptionProseText,
+  hasDescriptionProse,
   isDescriptionTruncated,
 } from '@podverse/helpers';
 
@@ -19,6 +21,8 @@ import { CoreEpisodeSummary } from '../../../../components/Core/Podcast/Episodes
 import { DetailListWrapper } from '../../../../components/List/DetailListWrapper';
 import { WebLoadingSpinnerOverlay } from '../../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { useDescriptionClockPlayback } from '../../../../hooks/useDescriptionClockPlayback';
+import { sectionWhenHidden } from '../../../../lib/detail/offeredSection';
+import { livestreamSectionKeys } from '../../../../lib/detail/sectionKeys';
 import { useLivestreamPageContext } from './LivestreamPageContext';
 
 type LivestreamPageListProps = {
@@ -37,6 +41,12 @@ export const LivestreamPageList: React.FC<LivestreamPageListProps> = ({
   const tV4VBoostMessages = useTranslations('v4v.boost_messages');
   const { filterParams, isLoading } = useLivestreamPageContext();
   const { type } = filterParams;
+  const keys = livestreamSectionKeys({
+    hasBoosts: ssrCanShowBoosts,
+    hasPeople: (ssrItem.item_persons?.length ?? 0) > 0,
+    hasSummary: hasDescriptionProse(ssrItem.item_description),
+  });
+  const section = sectionWhenHidden(type, keys);
   const clock = useDescriptionClockPlayback({
     channel: ssrChannel,
     item: ssrItem,
@@ -59,17 +69,17 @@ export const LivestreamPageList: React.FC<LivestreamPageListProps> = ({
 
   return (
     <DetailListWrapper>
-      {type === 'summary' && (
+      {section === 'summary' && (
         <CoreEpisodeSummary
-          description={ssrItem.item_description?.value}
+          description={descriptionProseText(ssrItem.item_description)}
           descriptionClockLabel={clock.descriptionClockLabel}
           onDescriptionClock={clock.onDescriptionClock}
           isTruncated={isDescriptionTruncated(ssrItem.item_description)}
           fullNotesUrl={ssrItem.item_about?.website_link_url}
         />
       )}
-      {type === 'people' && <ContentPeopleRows item_persons={ssrItem.item_persons} />}
-      {type === 'boosts' && boostsPageFetcher !== null && (
+      {section === 'people' && <ContentPeopleRows item_persons={ssrItem.item_persons} />}
+      {section === 'boosts' && boostsPageFetcher !== null && (
         <BoostMessagesSection
           heading={tV4VBoostMessages('title')}
           pageFetcher={boostsPageFetcher}

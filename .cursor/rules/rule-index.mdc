@@ -43,3 +43,7 @@ file of theirs is in context.
   or the cross-device "Sending to…" status → `e2e-problematic-assertions`
 - A capitalized function that returns React nodes, or a list that renders `*Nodes` →
   `react-components-as-elements`
+- An internal model job, person research, or inference for the directory → read
+  `.llm/plans/active/llm-internal-jobs/00-INDEX.md` and
+  `.llm/plans/active/412-person-research/00-REQUEST.md` before planning or implementing. Both
+  are parked. Do not provision a host from those files.

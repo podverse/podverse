@@ -94,7 +94,7 @@ test.describe('Manage membership', () => {
     );
   });
 
-  test('A Premium member on a site that can sell memberships sees Extend Membership centered, and a line for questions.', async ({
+  test('A Premium member on a site that can sell memberships sees Extend Membership on the left, and a line for questions.', async ({
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post(`${API_ORIGIN}/auth/login`, {
@@ -140,17 +140,15 @@ test.describe('Manage membership', () => {
     await expect(extendMembership).toBeVisible();
     await expect(extendMembership).toHaveAttribute('href', '/checkout');
     await expect(extendMembership).toHaveCSS('background-color', 'rgb(21, 128, 61)');
-    const centered = await extendMembership.evaluate((element) => {
+    const alignedLeft = await extendMembership.evaluate((element) => {
       const button = element.getBoundingClientRect();
-      const column = element.parentElement?.getBoundingClientRect();
-      if (column === undefined) {
+      const column = element.closest('[data-testid="main-column"]');
+      if (column === null) {
         return false;
       }
-      const buttonMid = button.left + button.width / 2;
-      const columnMid = column.left + column.width / 2;
-      return Math.abs(buttonMid - columnMid) < 4;
+      return Math.abs(button.left - column.getBoundingClientRect().left) < 2;
     });
-    expect(centered).toBe(true);
+    expect(alignedLeft).toBe(true);
 
     const contact = page.getByTestId('membership-contact');
     await expect(contact).toContainText('If you have questions, please contact us at');
@@ -160,7 +158,7 @@ test.describe('Manage membership', () => {
     await capturePageLoad(
       page,
       testInfo,
-      'Membership shows a centered Extend Membership button under the expiry date, and a questions line.',
+      'Membership shows Extend Membership on the left under the expiry date, and a questions line.',
       extendMembership
     );
   });

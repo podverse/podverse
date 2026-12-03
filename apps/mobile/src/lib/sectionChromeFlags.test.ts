@@ -49,6 +49,12 @@ describe('parseChannelSectionChromeFlags', () => {
     expect(parseChannelSectionChromeFlags({ hasPeople: true }).hasPeople).toBe(true);
     expect(parseChannelSectionChromeFlags({ hasPeople: 'yes' }).hasPeople).toBe(false);
   });
+
+  it('leaves a missing About flag unknown and keeps an explicit false', () => {
+    expect(parseChannelSectionChromeFlags({ hasPodroll: true }).hasAbout).toBeUndefined();
+    expect(parseChannelSectionChromeFlags({ hasAbout: false }).hasAbout).toBe(false);
+    expect(parseChannelSectionChromeFlags({ hasAbout: true }).hasAbout).toBe(true);
+  });
 });
 
 describe('parseItemSectionChromeFlags', () => {
@@ -66,6 +72,12 @@ describe('parseItemSectionChromeFlags', () => {
       hasSoundbites: false,
       hasTranscript: true,
     });
+  });
+
+  it('leaves a missing Summary flag unknown and keeps an explicit false', () => {
+    expect(parseItemSectionChromeFlags({ hasChapters: true }).hasSummary).toBeUndefined();
+    expect(parseItemSectionChromeFlags({ hasSummary: false }).hasSummary).toBe(false);
+    expect(parseItemSectionChromeFlags({ hasSummary: true }).hasSummary).toBe(true);
   });
 });
 

@@ -7,7 +7,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AddByRSSParseStatus } from '@podverse/helpers';
 import {
   DEDUPE_WINDOW_ADD_BY_RSS_ON_DEMAND_MS,
+  descriptionProseText,
   getTotalPages,
+  hasDescriptionProse,
   isDescriptionTruncated,
   PAGINATION,
 } from '@podverse/helpers';
@@ -152,7 +154,8 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
   const mappedChannel = mappedFeed?.channel;
   const channelTitle = mappedChannel?.channel?.title ?? localFeed.title ?? localFeed.feedUrl;
   const channelImageUrl = localFeed.imageUrl ?? mappedChannel?.images?.[0]?.url ?? undefined;
-  const channelDescription = mappedChannel?.description?.value ?? null;
+  const channelDescription = descriptionProseText(mappedChannel?.description);
+  const hasAbout = hasDescriptionProse(mappedChannel?.description);
   const items = mappedFeed?.items ?? [];
   const hasPeople = useMemo(
     () => localPeopleSectionsFromMappedFeed(mappedFeed).hasPeople,
@@ -297,7 +300,10 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
 
   const sortedLiveItems = useMemo(() => selectChannelOrderedLiveItems(liveItems), [liveItems]);
 
-  const showLiveItems = activeTab === 'episodes' && currentPage === 1 && sortedLiveItems.length > 0;
+  const showLiveItems =
+    (activeTab === 'episodes' || (activeTab === 'about' && !hasAbout)) &&
+    currentPage === 1 &&
+    sortedLiveItems.length > 0;
   const isAwaitingFirstEpisodes =
     mappedFeed === undefined &&
     (localFeed.status === 'queued' || localFeed.status === 'processing');
@@ -361,6 +367,14 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
     handleTabSelect('episodes');
   }, [activeTab, handleTabSelect, hasPeople, mappedFeed]);
 
+  useEffect(() => {
+    if (activeTab === 'about' && !hasAbout) {
+      setActiveTab('episodes');
+    }
+  }, [activeTab, hasAbout]);
+
+  const section = activeTab === 'about' && !hasAbout ? 'episodes' : activeTab;
+
   return (
     <MainWrapper>
       <AddByRssSeenPageView feedUrl={localFeed.feedUrl} />
@@ -368,14 +382,15 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
       <MainChipColumn
         chips={
           <AddByRSSPodcastPageListHeader
-            selectedKey={activeTab}
+            selectedKey={section}
             onSelect={handleTabSelect}
             canShowBoosts={canShowBoostTab}
+            hasAbout={hasAbout}
             hasPeople={hasPeople}
             hasPodroll={podroll.hasRows}
             hasRemoteItems={remoteItems.hasRows}
             trailing={
-              activeTab === 'episodes' ? (
+              section === 'episodes' ? (
                 <ListSortChip
                   onChange={(nextSort) => {
                     handleSortChange(nextSort);
@@ -392,7 +407,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
         }
       >
         <DetailListWrapper>
-          {activeTab === 'episodes' && (
+          {section === 'episodes' && (
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
@@ -433,7 +448,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
               </div>
             </Pagination>
           )}
-          {activeTab === 'about' && channelDescription ? (
+          {section === 'about' && channelDescription ? (
             <>
               <DescriptionRenderer description={channelDescription} />
               {isDescriptionTruncated(mappedChannel?.description) ? (
@@ -443,10 +458,10 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
                 />
               ) : null}
             </>
-          ) : activeTab === 'about' ? (
+          ) : section === 'about' ? (
             <NoResults message={tInfo('summary.no_summary')} />
           ) : null}
-          {activeTab === 'podroll' && (
+          {section === 'podroll' && (
             <AddByRSSRemoteItemList
               rows={podroll.rows}
               openReference={podroll.openReference}
@@ -454,7 +469,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
               errorMessage={podroll.errorMessage}
             />
           )}
-          {activeTab === 'remote_items' && (
+          {section === 'remote_items' && (
             <AddByRSSRemoteItemList
               rows={remoteItems.rows}
               openReference={remoteItems.openReference}
@@ -462,8 +477,8 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
               errorMessage={remoteItems.errorMessage}
             />
           )}
-          {activeTab === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
-          {activeTab === 'boosts' && boostsPageFetcher !== null && (
+          {section === 'people' && <AddByRSSChannelPeople mappedFeed={mappedFeed} />}
+          {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection
               heading={tV4VBoostMessages('title')}
               pageFetcher={boostsPageFetcher}
@@ -471,7 +486,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
               refreshTrigger={refreshTrigger}
             />
           )}
-          {activeTab === 'settings' && (
+          {section === 'settings' && (
             <SettingsWrapper removeWrapperMargin>
               {!loggedInAccount && (
                 <CallToActionMessage

@@ -1,81 +1,62 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base", ":semanticCommits", ":preserveSemverRanges"],
-
-  "labels": ["dependencies"],
+  "extends": ["github>podverse/renovate-config", ":semanticCommits", ":preserveSemverRanges"],
   "assignees": ["mitchdowney"],
-
-  "schedule": ["before 8am on monday"],
-  "timezone": "America/Chicago",
-
-  "prConcurrentLimit": 5,
-  "prHourlyLimit": 2,
-
-  "packageRules": [
-    {
-      "description": "Group all non-major dependencies",
-      "matchPackagePatterns": ["*"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "all-non-major",
-      "groupSlug": "all-minor-patch"
-    },
-    {
-      "description": "Group dev dependencies",
-      "matchDepTypes": ["devDependencies"],
-      "groupName": "dev-dependencies",
-      "groupSlug": "dev-deps"
-    },
-    {
-      "description": "Group TypeScript-related",
-      "matchPackagePatterns": ["^@types/", "^typescript"],
-      "groupName": "typescript",
-      "groupSlug": "typescript"
-    },
-    {
-      "description": "Group ESLint-related",
-      "matchPackagePatterns": ["eslint"],
-      "groupName": "eslint",
-      "groupSlug": "eslint"
-    },
-    {
-      "description": "Group Next.js-related",
-      "matchPackagePatterns": ["^next", "^@next/"],
-      "groupName": "nextjs",
-      "groupSlug": "nextjs"
-    },
-    {
-      "description": "Auto-merge patch updates",
-      "matchUpdateTypes": ["patch"],
-      "matchCurrentVersion": "!/^0/",
-      "automerge": true,
-      "automergeType": "pr",
-      "automergeStrategy": "squash"
-    },
-    {
-      "description": "Major updates require manual review",
-      "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true,
-      "labels": ["dependencies", "major"]
-    },
-    {
-      "description": "Security updates - high priority",
-      "matchPackagePatterns": ["*"],
-      "matchUpdateTypes": ["patch", "minor"],
-      "vulnerabilityAlerts": true,
-      "schedule": ["at any time"],
-      "prPriority": 10
-    }
+  "ignoreDeps": ["podverse-partytime"],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**",
+    "tools/web-perf/bundle-analyzer/reports/**"
   ],
-
-  "vulnerabilityAlerts": {
-    "labels": ["security"],
-    "schedule": ["at any time"]
+  "kubernetes": {
+    "managerFilePatterns": ["/^infra/k8s/.+\\.ya?ml$/"]
   },
-
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 5am on the first day of the month"]
   },
-
-  "ignoreDeps": ["podverse-partytime"]
+  "packageRules": [
+    {
+      "description": "Group TypeScript-related updates.",
+      "matchPackageNames": ["/^@types\\//", "/^typescript/"],
+      "groupName": "typescript",
+      "groupSlug": "typescript"
+    },
+    {
+      "description": "Group ESLint-related updates.",
+      "matchPackageNames": ["/eslint/"],
+      "groupName": "eslint",
+      "groupSlug": "eslint"
+    },
+    {
+      "description": "Group Next.js-related updates.",
+      "matchPackageNames": ["/^next/", "/^@next\\//"],
+      "groupName": "nextjs",
+      "groupSlug": "nextjs"
+    },
+    {
+      "description": "Major updates carry a major label next to dependencies.",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"]
+    },
+    {
+      "description": "AndroidX is published on Google Maven. The media-engine Gradle file does not declare repositories, so these packages are looked up there.",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["/^androidx\\./"],
+      "registryUrls": ["https://dl.google.com/dl/android/maven2/"]
+    },
+    {
+      "description": "apps/mobile pins Expo, React Native, and native modules to one Expo SDK, so every update there waits for approval on the Dependency Dashboard.",
+      "matchFileNames": ["apps/mobile/**"],
+      "dependencyDashboardApproval": true
+    }
+  ]
 }

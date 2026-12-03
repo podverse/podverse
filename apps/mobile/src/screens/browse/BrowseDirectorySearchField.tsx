@@ -19,8 +19,8 @@ type BrowseDirectorySearchFieldProps = {
 };
 
 /**
- * Directory filter for the chip on screen. A funnel leads the pill. When this chip can open
- * Search, the globe sits after the clear control.
+ * Directory filter for the chip on screen. A funnel in the placeholder color leads the pill. When
+ * this chip can open Search, the globe sits after the clear control.
  */
 export function BrowseDirectorySearchField({
   label,
@@ -39,7 +39,9 @@ export function BrowseDirectorySearchField({
       autoCorrect={false}
       clearAccessibilityLabel={t('misc.clear_filter')}
       clearTestID="browse-search-clear"
-      leading={<Ionicons color={themeStyles.textSecondary.color} name="funnel-outline" size={18} />}
+      leading={
+        <Ionicons color={themeStyles.textPlaceholder.color} name="funnel-outline" size={18} />
+      }
       maxLength={BROWSE_DIRECTORY_FILTER_MAX_LENGTH}
       onChangeText={onChangeText}
       placeholder={placeholder}

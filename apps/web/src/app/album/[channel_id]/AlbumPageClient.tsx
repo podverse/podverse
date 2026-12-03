@@ -1,4 +1,5 @@
 import type { DTOChannel, DTOItem, RemoteItemsResponse } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsChannelMusicAlbum } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
@@ -67,6 +68,7 @@ export function AlbumPageClient(props: AlbumPageClientProps) {
             <MainChipColumn
               chips={
                 <AlbumPageListHeader
+                  ssrHasAbout={hasDescriptionProse(ssrChannel.channel_description)}
                   ssrHasPeople={
                     (ssrChannel.channel_persons?.length ?? 0) > 0 ||
                     (ssrChannel.person_appearance_count ?? 0) > 0

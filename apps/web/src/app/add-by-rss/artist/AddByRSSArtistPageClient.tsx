@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AddByRSSParseStatus, DTOChannel } from '@podverse/helpers';
-import { isDescriptionTruncated } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 import {
   buildAddByRssBoostChannel,
   localPeopleSectionsFromMappedFeed,
@@ -142,7 +146,6 @@ type AddByRSSArtistPageClientProps = {
 export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> = ({ idText }) => {
   const tFeatures = useTranslations('features');
   const tFilters = useTranslations('filters');
-  const tInfo = useTranslations('info');
   const tMedia = useTranslations('media');
   const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
@@ -441,10 +444,10 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
 
   const sortedLiveItems = useMemo(() => selectChannelOrderedLiveItems(liveItems), [liveItems]);
 
-  const description = feed?.mappedFeed?.channel?.description?.value ?? null;
+  const description = feed?.mappedFeed?.channel?.description;
   const hasAlbums = sortedAlbumItems.length > 0 || needsCredentials.length > 0;
   const hasTracks = sortedTrackItems.length > 0;
-  const hasDescription = !!description;
+  const hasDescription = hasDescriptionProse(description);
   const boostChannel = useMemo(() => (feed ? buildAddByRssBoostChannel(feed) : null), [feed]);
   const { canShowBoostTab, boostsPageFetcher, breadcrumbLinkResolver, refreshTrigger } =
     useBoostMessagesView({
@@ -470,6 +473,21 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
     () => localPeopleSectionsFromMappedFeed(artistMappedFeed).hasPeople,
     [artistMappedFeed]
   );
+  const aboutFallback: AddByRSSArtistPageTabKey = hasAlbums
+    ? 'albums'
+    : hasTracks
+      ? 'tracks'
+      : hasPodroll
+        ? 'podroll'
+        : canShowBoostTab
+          ? 'boosts'
+          : hasPeople
+            ? 'people'
+            : 'settings';
+  const visibleTab =
+    !isLoading && hasLoadedRelated && activeTab === 'about' && !hasDescription
+      ? aboutFallback
+      : activeTab;
   const peopleKnown = artistMappedFeed !== undefined;
   const handleTabSelect = React.useCallback(
     (key: AddByRSSArtistPageTabKey) => {
@@ -537,6 +555,10 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
       }
       const nextTab = availableTabs[0];
       if (nextTab) {
+        if (activeTab === 'about' && nextTab === 'albums') {
+          setActiveTab('albums');
+          return;
+        }
         fallbackFromTabRef.current ??= activeTab;
         handleTabSelect(nextTab);
       }
@@ -590,11 +612,9 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
       ? tMedia('music.no_albums_found')
       : activeTab === 'tracks' && !hasTracks
         ? tMedia('music.no_tracks_found')
-        : activeTab === 'about' && !hasDescription
-          ? tInfo('summary.no_summary')
-          : activeTab === 'boosts' && boostsPageFetcher === null
-            ? tV4VBoostMessages('public_messages_empty')
-            : null;
+        : activeTab === 'boosts' && boostsPageFetcher === null
+          ? tV4VBoostMessages('public_messages_empty')
+          : null;
 
   return (
     <MainWrapper>
@@ -602,7 +622,7 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
       <MainChipColumn
         chips={
           <AddByRSSArtistPageListHeader
-            selectedKey={activeTab}
+            selectedKey={visibleTab}
             onSelect={handleUserTabSelect}
             hasAlbums={hasAlbums}
             hasTracks={hasTracks}
@@ -611,7 +631,7 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
             hasPeople={hasPeople}
             hasPodroll={hasPodroll}
             trailing={
-              activeTab === 'albums' || activeTab === 'tracks' ? (
+              visibleTab === 'albums' || visibleTab === 'tracks' ? (
                 <ListSortChip
                   onChange={(nextSort) => {
                     setSort(toSortOption(nextSort));
@@ -626,13 +646,15 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
             }
           />
         }
-        constrain={!((activeTab === 'albums' || activeTab === 'tracks') && viewSelected === 'grid')}
+        constrain={
+          !((visibleTab === 'albums' || visibleTab === 'tracks') && viewSelected === 'grid')
+        }
       >
-        {activeTab === 'people' ? (
+        {visibleTab === 'people' ? (
           <DetailListWrapper>
             <AddByRSSChannelPeople mappedFeed={feed.mappedFeed} />
           </DetailListWrapper>
-        ) : activeTab === 'podroll' ? (
+        ) : visibleTab === 'podroll' ? (
           <DetailListWrapper>
             <AddByRSSRemoteItemList
               rows={podroll.rows}
@@ -645,12 +667,12 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
           <NoResults message={emptyActiveTabMessage} />
         ) : (
           <AddByRSSArtistPageList
-            activeTab={activeTab}
+            activeTab={visibleTab}
             albumItems={sortedAlbumItems}
             needsCredentials={needsCredentials}
             trackItems={sortedTrackItems}
             liveItems={sortedLiveItems}
-            description={description}
+            description={descriptionProseText(description)}
             descriptionIsTruncated={isDescriptionTruncated(feed?.mappedFeed?.channel?.description)}
             fullDescriptionUrl={feed?.mappedFeed?.channel?.about?.website_link_url ?? null}
             viewSelected={viewSelected}

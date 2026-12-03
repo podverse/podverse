@@ -315,6 +315,7 @@ class PersonController {
           res.json({
             data: result.appearances,
             meta: { count: result.count, limit: query.limit, page: query.page },
+            roles: result.roles,
           });
         } catch (err) {
           handleGenericErrorResponse(res, err);

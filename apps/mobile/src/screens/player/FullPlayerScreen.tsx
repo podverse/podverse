@@ -93,12 +93,13 @@ import { getMobileConfig } from '../../config';
 import { useAutoQueue } from '../../contexts/AutoQueueProvider';
 import { addByRssRepository } from '../../data/repositories/addByRssRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
+import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useAddByRssArtistIndexVersion } from '../../hooks/useAddByRssArtistIndexVersion';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
-import { useItemDescription } from '../../hooks/useItemDescription';
+import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { usePrimaryQueue } from '../../hooks/usePrimaryQueue';
 import { useQueueMutations } from '../../hooks/useQueueMutations';
@@ -115,6 +116,10 @@ import {
 import { addByRssEpisodeItemKey } from '../../lib/addByRss/localResourceData';
 import { isAddByRssLivestreamResourceData } from '../../lib/addByRss/resourceData';
 import { getChannelActionChrome } from '../../lib/channelActionChrome';
+import {
+  descriptionViewHasProse,
+  summaryChipVisibility,
+} from '../../lib/content/summaryChipVisibility';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
 import {
   isEpisodeTabNetworkBody,
@@ -127,6 +132,7 @@ import type { LineArtist } from '../../lib/playback/lineArtist';
 import { joinLineArtistTitles } from '../../lib/playback/lineArtist';
 import { playbackTargetArtists } from '../../lib/playback/verifiedArtists';
 import { clipToHomeRow } from '../../lib/rows/homeRowMappers';
+import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
 import {
   buildNowPlayingShareUrl,
   buildRemotePlaybackShareUrl,
@@ -543,8 +549,37 @@ export function FullPlayerScreen({
       itemValues: directoryBoost.item?.item_values,
     }).canShowBoostAction;
   const activePaneNoticeKey = actionNoticeKey ?? playbackNoticeKey;
-  const summaryDescription = useItemDescription(currentItem);
+  const summaryView = useItemDescriptionView(currentItem, {
+    addByRss: activeTarget?.kind === 'add-by-rss',
+  });
+  const summaryDescription = summaryView.resolved;
   const summaryHtml = summaryDescription?.html ?? (summaryDescription?.preview || null);
+  const summaryHasProse = descriptionViewHasProse(
+    currentItem?.item_description ?? null,
+    summaryDescription
+  );
+  const summaryVisibility = summaryChipVisibility({
+    itemLoaded: currentItem !== null,
+    learned:
+      currentItemIdText === null
+        ? undefined
+        : getCachedItemSectionFlags(currentItemIdText)?.hasSummary,
+    prose: summaryHasProse,
+    settled: summaryView.settled,
+  });
+  useEffect(() => {
+    if (
+      activeTarget?.kind === 'add-by-rss' ||
+      currentItem === null ||
+      currentItemIdText === null ||
+      !summaryView.settled
+    ) {
+      return;
+    }
+    void sectionChromeFlagsRepository.mergeItem(currentItemIdText, {
+      hasSummary: descriptionViewHasProse(currentItem.item_description ?? null, summaryDescription),
+    });
+  }, [activeTarget?.kind, currentItem, currentItemIdText, summaryDescription, summaryView.settled]);
   const visibleTitle = nowPlaying?.title ?? null;
   const visibleChannelTitle = nowPlaying?.channelTitle ?? null;
   const titleLink = useMemo(
@@ -732,6 +767,7 @@ export function FullPlayerScreen({
     itemIdText: currentItemIdText,
     offlineModeEnabled,
     previewFlags,
+    summary: summaryVisibility,
   });
   const addByRssPeople = useMemo(
     () => toAddByRssAboutPeople(addByRssSource?.itemBundle.people ?? []),
@@ -744,9 +780,10 @@ export function FullPlayerScreen({
         : resolveAddByRssEpisodeTabs({
             hasChapters: addByRssSource?.sectionUrls?.chaptersFeedUrl !== undefined,
             hasPeople: addByRssPeople.length > 0,
+            hasSummary: summaryVisibility !== 'hide',
             hasTranscript: addByRssSource?.sectionUrls?.transcriptUrl !== undefined,
           }),
-    [addByRssItemResourceData, addByRssPeople.length, addByRssSource]
+    [addByRssItemResourceData, addByRssPeople.length, addByRssSource, summaryVisibility]
   );
   const addByRssPaneState =
     addByRssItemResourceData === null
@@ -892,6 +929,7 @@ export function FullPlayerScreen({
           : supportedTabs,
     [addByRssTabs, isMusicNowPlaying, supportedTabs]
   );
+  const showSections = hasSections && playerTabs.length > 0;
   useEffect(() => {
     if (playerTabs.length === 0) {
       return;
@@ -956,19 +994,18 @@ export function FullPlayerScreen({
     paneChapterRows,
     soundbiteRows,
   ]);
-  const paneRows =
-    !hasSections || !isPrefsHydrated || playerTabs.length === 0 ? EMPTY_PANE_ROWS : listRows;
+  const paneRows = !showSections || !isPrefsHydrated ? EMPTY_PANE_ROWS : listRows;
 
   const layoutHasArtistLine = !isRemoteDisplay && hasArtistLine;
   const sheetBottomInset = tokens.spacing.md;
-  const sheetBottomGap = hasSections ? insets.bottom + sheetBottomInset : 0;
+  const sheetBottomGap = showSections ? insets.bottom + sheetBottomInset : 0;
   const layout = useMemo(
     () =>
       resolveFullPlayerLayout({
         chipStripHeight,
         hasArtistLine: layoutHasArtistLine,
         hasSegmentBand,
-        hasSections,
+        hasSections: showSections,
         isTablet,
         maxContentWidth: Math.max(
           0,
@@ -985,7 +1022,7 @@ export function FullPlayerScreen({
       contentMaxWidth,
       hasSegmentBand,
       layoutHasArtistLine,
-      hasSections,
+      showSections,
       insets.bottom,
       isTablet,
       sheetBottomInset,
@@ -1513,7 +1550,7 @@ export function FullPlayerScreen({
   );
 
   const renderPaneFooter = useCallback(() => {
-    if (!hasSections || !isPrefsHydrated) {
+    if (!showSections || !isPrefsHydrated) {
       return null;
     }
 
@@ -1591,14 +1628,27 @@ export function FullPlayerScreen({
       }
     }
 
-    if (body === null && activeTab === 'summary') {
+    if (
+      body === null &&
+      activeTab === 'summary' &&
+      summaryVisibility === 'pending' &&
+      !summaryHasProse
+    ) {
+      body = (
+        <View style={styles.pane} testID="full-player-summary-loading">
+          <LoadingSection testID="full-player-summary-loading-indicator" />
+        </View>
+      );
+    }
+
+    if (body === null && activeTab === 'summary' && summaryVisibility !== 'hide') {
       body = (
         <View style={styles.paneProse} testID="full-player-summary-pane">
           <View style={styles.column}>
             <DescriptionText
               collapseLength={summaryPreview?.collapseLength}
               collapsedMaxLines={summaryPreview?.collapsedMaxLines}
-              emptyLabel={t('info.summary.no_summary')}
+              emptyLabel={summaryView.settled ? t('info.summary.no_summary') : undefined}
               html={addByRssItemResourceData === null ? summaryHtml : addByRssSummary.html}
               linkStyle={styles.showMore}
               onDescriptionClock={
@@ -1726,7 +1776,7 @@ export function FullPlayerScreen({
     currentItem,
     handleAddByRssDescriptionClock,
     handleRetryClipsPage,
-    hasSections,
+    showSections,
     isLoadingMoreClips,
     isPrefsHydrated,
     isTabLoading,
@@ -1747,14 +1797,17 @@ export function FullPlayerScreen({
     styles.paneText,
     styles.showMore,
     summaryDescription,
+    summaryHasProse,
     summaryHtml,
+    summaryView.settled,
+    summaryVisibility,
     summaryPreview,
     t,
     tabErrorKey,
   ]);
 
   const chipStrip =
-    hasSections && isPrefsHydrated ? (
+    showSections && isPrefsHydrated ? (
       <View style={styles.chipHeader} testID="full-player-section-header">
         <View onLayout={handleChipStripLayout} style={styles.chipRowSlot}>
           <SectionChipRow
@@ -1978,7 +2031,7 @@ export function FullPlayerScreen({
       </View>
     ) : null;
 
-  const canOuterScroll = hasSections && isPrefsHydrated;
+  const canOuterScroll = showSections && isPrefsHydrated;
 
   return (
     <View style={styles.container} testID="full-player-screen">
@@ -2037,7 +2090,7 @@ export function FullPlayerScreen({
         >
           {playerRegion}
           {chipStrip}
-          {hasSections ? (
+          {showSections ? (
             <FullPlayerPaneSheet height={layout.paneSheetHeight} marginBottom={sheetBottomGap}>
               <View style={activeTab === 'summary' ? styles.proseFrame : styles.list}>
                 {showTranscriptFollowBar ? (

@@ -20,6 +20,9 @@ export function CommonDetailListHeader<T extends string>({
   trailing?: ReactNode;
 }) {
   const tFilters = useTranslations('filters');
+  if (items.length === 0) {
+    return null;
+  }
   return (
     <ChipRow
       ariaLabel={tFilters('screen.sections_heading')}

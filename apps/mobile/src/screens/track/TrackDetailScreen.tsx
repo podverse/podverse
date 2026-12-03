@@ -50,13 +50,17 @@ import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChr
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
-import { useItemDescription } from '../../hooks/useItemDescription';
+import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
 import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
+import {
+  descriptionViewHasProse,
+  summaryChipVisibility,
+} from '../../lib/content/summaryChipVisibility';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
@@ -304,6 +308,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const [previewHasBoosts, setPreviewHasBoosts] = useState<boolean>(
     cachedItemChrome?.hasBoosts === true
   );
+  const [previewHasSummary, setPreviewHasSummary] = useState<boolean | undefined>(
+    cachedItemChrome?.hasSummary
+  );
   const [activeTab, setActiveTab] = useState<TrackTab>(DEFAULT_TRACK_TAB);
   const [transcriptRows, setTranscriptRows] = useState<TranscriptRow[]>([]);
   const [isTranscriptLoading, setIsTranscriptLoading] = useState(false);
@@ -441,7 +448,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
 
   useEffect(() => {
     setActiveTab(DEFAULT_TRACK_TAB);
-    setPreviewHasBoosts(getCachedItemSectionFlags(trackId)?.hasBoosts === true);
+    const nextChrome = getCachedItemSectionFlags(trackId);
+    setPreviewHasBoosts(nextChrome?.hasBoosts === true);
+    setPreviewHasSummary(nextChrome?.hasSummary);
     setTranscriptRows([]);
     setTranscriptErrorKey(null);
     setIsTranscriptLoading(false);
@@ -482,8 +491,20 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       ? getBoostEligibilityForContent({ channel, itemGuid: track.guid ?? null })
           .canShowBoostMessagesTab
       : previewHasBoosts;
+  const descriptionView = useItemDescriptionView(track);
+  const description = descriptionView.resolved;
+  const descriptionHasProse = descriptionViewHasProse(track?.item_description ?? null, description);
+  const summaryVisibility = summaryChipVisibility({
+    itemLoaded: track !== null,
+    learned: previewHasSummary,
+    prose: descriptionHasProse,
+    settled: descriptionView.settled,
+  });
   const supportedTabs = useMemo<TrackTab[]>(() => {
-    const tabs: TrackTab[] = ['summary'];
+    const tabs: TrackTab[] = [];
+    if (summaryVisibility !== 'hide') {
+      tabs.push('summary');
+    }
     if (hasTranscript || transcriptRows.length > 0) {
       tabs.push('transcript');
     }
@@ -494,11 +515,24 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       tabs.push('people');
     }
     return insertBoostsChip(tabs, hasBoosts, 'funding');
-  }, [hasBoosts, hasFunding, hasPeople, hasTranscript, transcriptRows.length]);
+  }, [hasBoosts, hasFunding, hasPeople, hasTranscript, summaryVisibility, transcriptRows.length]);
 
   useEffect(() => {
-    if (!supportedTabs.includes(activeTab)) {
-      setActiveTab('summary');
+    if (track === null || !descriptionView.settled) {
+      return;
+    }
+    const hasSummary = descriptionViewHasProse(track.item_description ?? null, description);
+    setPreviewHasSummary(hasSummary);
+    void sectionChromeFlagsRepository.mergeItem(trackId, { hasSummary });
+  }, [description, descriptionView.settled, track, trackId]);
+
+  useEffect(() => {
+    if (supportedTabs.length === 0 || supportedTabs.includes(activeTab)) {
+      return;
+    }
+    const next = supportedTabs[0];
+    if (next !== undefined) {
+      setActiveTab(next);
     }
   }, [activeTab, supportedTabs]);
 
@@ -547,7 +581,6 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     setActiveTab(tab);
   }, []);
 
-  const description = useItemDescription(track);
   const descriptionHtml = description?.html ?? (description?.preview || null);
   const onDescriptionClock = useItemDescriptionClock(track, channel);
 
@@ -842,14 +875,16 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
           {playbackNoticeKey !== null ? (
             <Text style={styles.notice}>{t(playbackNoticeKey)}</Text>
           ) : null}
-          <View style={styles.chipRow}>
-            <SectionChipRow
-              items={sectionChips}
-              onSelect={handleTabPress}
-              selectedKey={activeTab}
-              testID="track-detail-sections"
-            />
-          </View>
+          {sectionChips.length > 0 ? (
+            <View style={styles.chipRow}>
+              <SectionChipRow
+                items={sectionChips}
+                onSelect={handleTabPress}
+                selectedKey={activeTab}
+                testID="track-detail-sections"
+              />
+            </View>
+          ) : null}
         </View>
       ) : null,
     [
@@ -879,6 +914,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   );
 
   const paneFooter = useMemo(() => {
+    if (sectionChips.length === 0) {
+      return null;
+    }
     if (activeTab === 'boosts') {
       return (
         <ReceivedBoostsSection
@@ -896,10 +934,16 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     }
 
     if (activeTab === 'summary') {
+      if (summaryVisibility === 'hide') {
+        return null;
+      }
+      if (summaryVisibility === 'pending' && !descriptionHasProse) {
+        return <LoadingSection testID="track-detail-summary-loading" />;
+      }
       return (
         <View testID="track-detail-summary">
           <DescriptionText
-            emptyLabel={t('info.summary.no_summary')}
+            emptyLabel={descriptionView.settled ? t('info.summary.no_summary') : undefined}
             html={descriptionHtml}
             linkStyle={styles.showMore}
             onDescriptionClock={onDescriptionClock}
@@ -976,11 +1020,14 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     activeTab,
     channel,
     description,
+    descriptionHasProse,
     descriptionHtml,
     handleRetryTranscript,
     listHeader,
     onDescriptionClock,
     isTranscriptLoading,
+    sectionChips.length,
+    summaryVisibility,
     offlineModeEnabled,
     openAlbum,
     openBoostDirectoryItem,

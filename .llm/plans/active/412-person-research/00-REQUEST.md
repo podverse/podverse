@@ -5,6 +5,12 @@
 Parked. Full planning is deferred. Do not implement from this file, and do not write numbered
 plans or COPY-PASTA until the operator asks to plan this feature.
 
+On 1 December 2026 the operator deferred it again. Hosting is not chosen: a DigitalOcean
+droplet and a Mac Mini are both still open. Do not provision either from this file. How any
+internal model job is allowed to run, what it may spend, and how a later research stage is
+added, live in [llm-internal-jobs](../llm-internal-jobs/00-INDEX.md). This file stays the
+product behavior. Read that index before planning this job.
+
 ## Issue
 
 https://github.com/podverse/podverse/issues/412
@@ -56,21 +62,44 @@ These are already the schema and product rules. A later plan keeps them.
 - Add by RSS stays on the device and is not part of the directory.
 - Image fallbacks for person pictures stay on issue 411. This request does not cover them.
 
-The directory migration is `0023_person.sql`. This work starts after that change is on `develop`.
-There is no research table, no confidence column, and no management approval screen for proposed
-feeds.
+The directory migration is `0023_person.sql`. As of 1 December 2026 that file is on `develop`.
+Alpha and production still depend on deploy. There is no research table, no confidence column,
+and no management approval screen for proposed feeds.
+
+`person.summary` is the short person descriptor in the list above. It is not the item Summary
+tab. Do not rename the column to avoid that word.
+
+## Defaults from the boundary brief
+
+These apply when this job is planned, unless the Overrides section in
+[llm-internal-jobs](../llm-internal-jobs/00-INDEX.md) says otherwise. They do not answer the
+product questions below.
+
+- The model has no database login. A worker command inserts proposal rows and nothing else.
+- A match on content already stored, a suggested person split, and a suggested descriptor are
+  proposals until a publish path runs. That path does not call the model.
+- A feed that is not stored yet stays a proposal. The research role cannot insert it.
+- The first slice uses title, description, show notes, and person tags already stored. It does
+  not call the internet and does not transcribe audio.
+- Before an inferred appearance is public, a trial set of episodes with known people is checked
+  against the threshold in question 1.
 
 ## Still open
 
 A later planning pass asks these before it writes implementation plans. Do not invent the answers
-here.
+here. The 1 December 2026 conversation did not answer them.
 
 1. What confidence is high enough for a match on content already stored to show on the person page
    and in channel Appearances, and does that match still wait for an administrator?
-2. A feed that is not stored yet always waits for approval. Which outside sources may the job
-   call, and what does limited access allow it to read and write?
+2. Which outside sources may the job call, once the later research stage is allowed? The default
+   access boundary (what the research role may read and write) is in the
+   [job boundary](../llm-internal-jobs/job-boundary/00-BRIEF.md). The sources themselves are
+   still unnamed. A feed that is not stored yet always waits for approval.
 3. Can the job join different spellings (`Dave Jones` and `David Jones`), or only split one
    standardized name into more than one person?
 4. After a summary is written, who can edit or clear it?
 5. An approved feed still has to enter through the existing catalog add path. Planning has to name
    that path. It does not add a side door that inserts a feed the allowlist would refuse.
+
+Hosting is a separate open choice. It is recorded on the
+[internal model jobs index](../llm-internal-jobs/00-INDEX.md), not here.

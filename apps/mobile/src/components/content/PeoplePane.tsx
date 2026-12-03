@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { DTOPersonAppearance } from '@podverse/helpers';
+import type { DTOChannelPersonRoles, DTOPersonAppearance } from '@podverse/helpers';
 
 import { createMobileApiRequestService } from '../../auth/mobileApi';
 import { screenBodyInsets } from '../../theme/screenLayout';
@@ -38,18 +38,45 @@ type PeopleEntry =
   | { key: string; kind: 'title'; title: string }
   | { key: string; kind: 'person'; person: AboutPerson };
 
+function withChannelTitles(
+  person: AboutPerson,
+  roleLists: readonly DTOChannelPersonRoles[]
+): AboutPerson {
+  const listed =
+    person.personIdText !== null
+      ? roleLists.find((row) => row.id_text === person.personIdText)
+      : undefined;
+  if (listed !== undefined && listed.roles.length > 0) {
+    return { ...person, titles: listed.roles };
+  }
+  if (person.titles !== undefined && person.titles.length > 0) {
+    return person;
+  }
+  if (person.role !== null && person.role !== '') {
+    return { ...person, titles: [person.role] };
+  }
+  return person;
+}
+
 function appearanceRows(
   appearances: readonly DTOPersonAppearance[],
-  appearanceCount: (count: number) => string
+  roleLists: readonly DTOChannelPersonRoles[]
 ): AboutPerson[] {
-  return appearances.map((appearance, index) => ({
-    href: null,
-    id: index + 1,
-    img: appearance.img,
-    name: appearance.display_name,
-    personIdText: appearance.id_text,
-    role: appearanceCount(appearance.item_count),
-  }));
+  return appearances.map((appearance, index) =>
+    withChannelTitles(
+      {
+        appearanceCount: appearance.item_count,
+        href: null,
+        id: index + 1,
+        img: appearance.img,
+        name: appearance.display_name,
+        personIdText: appearance.id_text,
+        role: null,
+        titles: appearance.roles,
+      },
+      roleLists
+    )
+  );
 }
 
 /**
@@ -70,6 +97,7 @@ export function PeoplePane({
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const [appearances, setAppearances] = useState<DTOPersonAppearance[]>([]);
+  const [roleLists, setRoleLists] = useState<DTOChannelPersonRoles[]>([]);
   const hasPrecomputedAppearances = appearancePeople !== undefined;
 
   useEffect(() => {
@@ -78,6 +106,7 @@ export function PeoplePane({
     }
     if (appearanceChannelIdText === undefined || appearanceChannelIdText === '') {
       setAppearances([]);
+      setRoleLists([]);
       return;
     }
     const channelIdText = appearanceChannelIdText;
@@ -91,11 +120,13 @@ export function PeoplePane({
       .then((page) => {
         if (!cancelled) {
           setAppearances(page.data);
+          setRoleLists(page.roles ?? []);
         }
       })
       .catch(() => {
         if (!cancelled) {
           setAppearances([]);
+          setRoleLists([]);
         }
       });
     return () => {
@@ -126,24 +157,31 @@ export function PeoplePane({
     [themeStyles, tokens]
   );
 
+  const usesAppearanceSections =
+    appearancePeople !== undefined || appearanceChannelIdText !== undefined;
   const resolvedAppearancePeople = useMemo(
     () =>
       appearancePeople !== undefined
-        ? [...appearancePeople]
-        : appearanceRows(appearances, (count) => t('info.people.appearance_count', { count })),
-    [appearancePeople, appearances, t]
+        ? appearancePeople.map((person) => withChannelTitles(person, roleLists))
+        : appearanceRows(appearances, roleLists),
+    [appearancePeople, appearances, roleLists]
   );
-  const usesAppearanceSections =
-    appearancePeople !== undefined || appearanceChannelIdText !== undefined;
+  const titledPeople = useMemo(
+    () =>
+      usesAppearanceSections
+        ? people.map((person) => withChannelTitles(person, roleLists))
+        : people,
+    [people, roleLists, usesAppearanceSections]
+  );
 
   const sectionEntries = useMemo((): PeopleEntry[] => {
     if (!usesAppearanceSections) {
       return [];
     }
     const entries: PeopleEntry[] = [];
-    if (people.length > 0) {
+    if (titledPeople.length > 0) {
       entries.push({ key: 'cast-title', kind: 'title', title: t('info.people.cast') });
-      for (const person of people) {
+      for (const person of titledPeople) {
         entries.push({
           key: `cast-${person.personIdText ?? person.id}`,
           kind: 'person',
@@ -166,7 +204,7 @@ export function PeoplePane({
       }
     }
     return entries;
-  }, [people, resolvedAppearancePeople, t, usesAppearanceSections]);
+  }, [resolvedAppearancePeople, t, titledPeople, usesAppearanceSections]);
 
   if (layout === 'inline') {
     if (isLoading && people.length === 0) {

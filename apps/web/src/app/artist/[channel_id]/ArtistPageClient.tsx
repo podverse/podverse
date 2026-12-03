@@ -4,6 +4,7 @@ import type {
   DTORemoteChannelStub,
   RemoteItemsResponse,
 } from '@podverse/helpers';
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { QueryParamsChannelMusicArtist } from '@podverse/helpers-requests';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
@@ -41,7 +42,7 @@ export function ArtistPageClient(props: ArtistPageClientProps) {
   } = props;
   const ssrHasAlbums = ssrChannelsAdded.length > 0 || ssrChannelsUnadded.length > 0;
   const ssrHasTracks = ssrItemsAdded.length > 0;
-  const ssrHasDescription = !!ssrChannel.channel_description;
+  const ssrHasDescription = hasDescriptionProse(ssrChannel.channel_description);
   const ssrHasPodroll = remoteItemsResponseHasRows(ssrPodroll);
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
     channel: ssrChannel,

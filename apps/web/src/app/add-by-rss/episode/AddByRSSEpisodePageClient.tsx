@@ -5,9 +5,12 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import type { DTOItemChapter } from '@podverse/helpers';
-import type { TranscriptRow } from '@podverse/helpers';
-import { isDescriptionTruncated } from '@podverse/helpers';
+import type { DTOItemChapter, TranscriptRow } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 import { buildAddByRssBoostChannel, buildAddByRssBoostItem } from '@podverse/parser-mapping';
 import type { ChipRowItem } from '@podverse/ui';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
@@ -154,37 +157,10 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
   );
 
   React.useEffect(() => {
-    if (!canShowBoostTab && selectedTab === 'boosts') {
-      handleTabSelect('summary');
-    }
-  }, [canShowBoostTab, handleTabSelect, selectedTab]);
-
-  React.useEffect(() => {
     if (searchParams.has('type')) {
       setSelectedTab(initialType);
     }
   }, [initialType, searchParams]);
-
-  React.useEffect(() => {
-    if (selectedTab === 'chapters' && !chaptersFeedUrl) {
-      handleTabSelect('summary');
-      return;
-    }
-    if (selectedTab === 'transcript' && !transcriptUrl) {
-      handleTabSelect('summary');
-      return;
-    }
-    if (selectedTab === 'boosts' && boostsPageFetcher === null) {
-      handleTabSelect('summary');
-    }
-    if (
-      selectedTab === 'people' &&
-      episode !== null &&
-      !addByRssItemHasPeople(episode.bundle.people)
-    ) {
-      handleTabSelect('summary');
-    }
-  }, [boostsPageFetcher, chaptersFeedUrl, episode, handleTabSelect, selectedTab, transcriptUrl]);
 
   React.useEffect(() => {
     if (!episode || !hasChaptersOrTranscript) return;
@@ -332,13 +308,15 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
   }, [itemIdText, loggedInAccount]);
 
   const hasItemPeople = addByRssItemHasPeople(episode?.bundle.people);
+  const hasSummary = hasDescriptionProse(episode?.bundle.description);
   const items = React.useMemo(() => {
-    const next: ChipRowItem<'summary' | 'boosts' | 'chapters' | 'transcript' | 'people'>[] = [
-      {
+    const next: ChipRowItem<'summary' | 'boosts' | 'chapters' | 'transcript' | 'people'>[] = [];
+    if (hasSummary) {
+      next.push({
         key: 'summary',
         label: tInfo('summary.summary'),
-      },
-    ];
+      });
+    }
     if (canShowBoostTab) {
       next.push({
         key: 'boosts',
@@ -364,7 +342,15 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
       });
     }
     return next;
-  }, [canShowBoostTab, chaptersFeedUrl, hasItemPeople, tInfo, tValue, transcriptUrl]);
+  }, [canShowBoostTab, chaptersFeedUrl, hasItemPeople, hasSummary, tInfo, tValue, transcriptUrl]);
+  const offered = items.map((item) => item.key);
+  const section = offered.includes(selectedTab) ? selectedTab : (offered[0] ?? null);
+  React.useEffect(() => {
+    if (episode === null || section === null || section === selectedTab) {
+      return;
+    }
+    setSelectedTab(section);
+  }, [episode, section, selectedTab]);
 
   const handlePlayChapter = React.useCallback(
     (chapter: DTOItemChapter) => {
@@ -407,7 +393,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
 
   const title = episode.bundle.item.title ?? tInfo('episode.episode');
   const boostItem = buildAddByRssBoostItem(episode);
-  const description = episode.bundle.description?.value ?? null;
+  const description = descriptionProseText(episode.bundle.description);
   const chaptersTotalPages = itemChapters.length > 0 ? 1 : 1;
 
   return (
@@ -426,13 +412,13 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
-            selectedKey={selectedTab}
+            selectedKey={section}
             testId="add-by-rss-episode-detail-chips"
           />
         }
       >
-        <DetailListWrapper fill={selectedTab === 'transcript'}>
-          {selectedTab === 'summary' &&
+        <DetailListWrapper fill={section === 'transcript'}>
+          {section === 'summary' &&
             (description ? (
               <CoreEpisodeSummary
                 description={description}
@@ -442,7 +428,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
                 fullNotesUrl={episode.bundle.about.website_link_url}
               />
             ) : null)}
-          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+          {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection
               heading={tV4VBoostMessages('title')}
               pageFetcher={boostsPageFetcher}
@@ -450,7 +436,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
               refreshTrigger={refreshTrigger}
             />
           )}
-          {selectedTab === 'chapters' && (
+          {section === 'chapters' && (
             <>
               {chaptersTranscriptError ? (
                 <NoResults message={chaptersTranscriptError} />
@@ -469,8 +455,8 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
               <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
             </>
           )}
-          {selectedTab === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
-          {selectedTab === 'transcript' && (
+          {section === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
+          {section === 'transcript' && (
             <>
               {chaptersTranscriptError ? (
                 <NoResults message={chaptersTranscriptError} />

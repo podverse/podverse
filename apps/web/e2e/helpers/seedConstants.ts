@@ -16,6 +16,13 @@ export const E2E_PODCAST_CHANNEL_ID_TEXT = 'e2ePodChnl001';
 /** Sync with tools/web/seed-e2e.mjs. */
 export const E2E_PODCAST_FEED_PI_ID = 876543211;
 export const E2E_PODCAST_CHANNEL_TITLE = 'E2E Podcast Seed Channel';
+/** Host credited on the seeded podcast. Sync with tools/web/seed-e2e.mjs. */
+export const E2E_PERSON_HOST_ID_TEXT = 'e2ePersHost1';
+export const E2E_PERSON_HOST_NAME = 'E2E Channel Host';
+/** Guest credited on the seeded resume episode. Sync with tools/web/seed-e2e.mjs. */
+export const E2E_PERSON_GUEST_ID_TEXT = 'e2ePersGuest';
+export const E2E_PERSON_GUEST_NAME = 'E2E Episode Guest';
+export const E2E_PERSON_GUEST_EPISODE_TITLE = 'E2E Podcast Resume P > 0';
 
 /** Public directory channel an Add by RSS URL can match. Sync with tools/web/seed-e2e.mjs. */
 export const E2E_DIRECTORY_MATCH_CHANNEL_ID_TEXT = 'e2eDirMtchCh01';

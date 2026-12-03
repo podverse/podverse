@@ -20,7 +20,7 @@ export type EpisodeTabItem = {
   item_transcripts?: readonly unknown[] | null;
 };
 
-const ALWAYS_ON_EPISODE_TABS: ReadonlySet<EpisodeTab> = new Set(['clips', 'summary']);
+const ALWAYS_ON_EPISODE_TABS: ReadonlySet<EpisodeTab> = new Set(['clips']);
 
 export const itemHasChapters = (item: EpisodeTabItem): boolean => {
   return item.item_chapters_feed !== null && item.item_chapters_feed !== undefined;
@@ -56,16 +56,19 @@ export const itemSectionFlagsFromDto = (item: EpisodeTabItem): EpisodePanePrevie
 };
 
 /**
- * Summary and Clips are always offered. Chapters, official clips, and transcript sit after those
+ * Clips is always offered. Summary is offered unless this item's notes are known to be empty.
+ * Chapters, official clips, and transcript sit after those
  * and appear from cached evidence until the item DTO confirms them. Funding follows when this
  * item has funding rows. People is last, and only when this item has people.
  */
 export const resolveEpisodeTabs = ({
   episode,
   previewFlags,
+  summary = 'show',
 }: {
   episode: EpisodeTabItem | null;
   previewFlags: EpisodePanePreviewFlags | null;
+  summary?: 'hide' | 'pending' | 'show';
 }): EpisodeTab[] => {
   const hasChapters =
     episode !== null ? itemHasChapters(episode) : previewFlags?.hasChapters === true;
@@ -77,6 +80,9 @@ export const resolveEpisodeTabs = ({
   const hasPeople = episode !== null ? itemHasPeople(episode) : previewFlags?.hasPeople === true;
 
   return EPISODE_TABS.filter((tab) => {
+    if (tab === 'summary') {
+      return summary !== 'hide';
+    }
     if (ALWAYS_ON_EPISODE_TABS.has(tab)) {
       return true;
     }
@@ -106,5 +112,7 @@ export const resolveEpisodeTabForItem = ({
   selectedTab: EpisodeTab;
   supportedTabs: readonly EpisodeTab[];
 }): EpisodeTab => {
-  return supportedTabs.includes(selectedTab) ? selectedTab : DEFAULT_EPISODE_TAB;
+  return supportedTabs.includes(selectedTab)
+    ? selectedTab
+    : (supportedTabs[0] ?? DEFAULT_EPISODE_TAB);
 };

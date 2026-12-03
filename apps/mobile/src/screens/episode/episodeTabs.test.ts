@@ -5,6 +5,11 @@ import { resolveEpisodeTabForItem, resolveEpisodeTabs } from './episodeTabs';
 const ALWAYS_ON = ['summary', 'clips'] as const;
 
 describe('resolveEpisodeTabs', () => {
+  it('omits Summary when the notes are known to be empty', () => {
+    expect(resolveEpisodeTabs({ episode: null, previewFlags: null, summary: 'hide' })).toEqual([
+      'clips',
+    ]);
+  });
   it('offers Summary and Clips before any evidence tabs', () => {
     expect(resolveEpisodeTabs({ episode: null, previewFlags: null })).toEqual([...ALWAYS_ON]);
   });
@@ -76,12 +81,18 @@ describe('resolveEpisodeTabForItem', () => {
     ).toBe('chapters');
   });
 
-  it('falls back to Summary when the selected tab is not available', () => {
+  it('falls back to the first offered tab when the selected tab is not available', () => {
     expect(
       resolveEpisodeTabForItem({
         selectedTab: 'transcript',
         supportedTabs: ['summary', 'clips'],
       })
     ).toBe('summary');
+    expect(
+      resolveEpisodeTabForItem({
+        selectedTab: 'summary',
+        supportedTabs: ['clips'],
+      })
+    ).toBe('clips');
   });
 });

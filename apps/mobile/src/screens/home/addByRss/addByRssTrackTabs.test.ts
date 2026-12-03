@@ -23,4 +23,10 @@ describe('resolveAddByRssTrackTabs', () => {
       'people',
     ]);
   });
+
+  it('omits Summary when the track has no notes', () => {
+    expect(
+      resolveAddByRssTrackTabs({ hasPeople: true, hasSummary: false, hasTranscript: false })
+    ).toEqual(['people']);
+  });
 });

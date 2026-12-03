@@ -381,7 +381,7 @@ Show **`ListFilterField`** only when **`isFilterableSection(section)`** is true
 podroll is a short publisher list without title filtering. Episodes, official soundbites, and
 **Downloaded** are filterable.
 
-**Downloaded** is always offered (with Episodes, About, and Clips): it lists finished offline
+**Downloaded** is always offered (with Episodes and Clips): it lists finished offline
 episodes for this channel from `downloadsRepository.listCompleteByChannel`. An empty list is a
 real answer. Evidence chips (Official Clips, Podroll, …) sit **after** that always-on set so a
 first-visit insert is at the end of the row — **mobile-section-chrome-cache**. While **Offline

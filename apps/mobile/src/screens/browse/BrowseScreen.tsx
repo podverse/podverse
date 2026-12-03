@@ -4,12 +4,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist } from '@podverse/helpers';
 import {
   ACTIVE_FEED_DIRECTORY_ID,
   categoryChipPressAction,
+  commaSeparatedLine,
   feedDirectoryGlobalSearchMedium,
 } from '@podverse/helpers';
 import {
@@ -22,6 +23,7 @@ import {
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
 import { ListFilterHeader, SectionChip } from '../../components/form';
+import { PersonListRow } from '../../components/person/PersonListRow';
 import { FillList } from '../../components/primitives';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -1336,13 +1338,19 @@ export function BrowseScreen() {
 
       if (item.kind === 'person') {
         return (
-          <Pressable
+          <PersonListRow
+            channels={commaSeparatedLine(item.person.top_channel_titles)}
+            imageUrl={item.person.list_image_url}
+            name={item.person.display_name}
             onPress={() => {
-              navigation.navigate('PersonDetail', { personId: item.person.id_text });
+              navigation.navigate('PersonDetail', {
+                personId: item.person.id_text,
+                previewImageUrl: item.person.list_image_url,
+                previewTitle: item.person.display_name,
+              });
             }}
-          >
-            <Text>{item.person.display_name}</Text>
-          </Pressable>
+            testID={`browse-person-row-${item.person.id_text}`}
+          />
         );
       }
 

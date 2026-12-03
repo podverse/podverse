@@ -35,8 +35,12 @@ describe('SearchInput', () => {
   });
 
   it('shows the clear button after the field has text', () => {
-    render(<SearchInput clearButtonAriaLabel="Clear Search" onSearch={vi.fn()} />);
+    const { container } = render(
+      <SearchInput clearButtonAriaLabel="Clear Search" onSearch={vi.fn()} />
+    );
 
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear Search' })).toBeNull();
 
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'abc' } });

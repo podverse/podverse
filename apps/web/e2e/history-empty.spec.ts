@@ -31,14 +31,13 @@ async function expectMessageUnderChips(page: Page, message: Locator) {
   const bannerBox = await banner.boundingBox();
   const chipBox = await podcastsChip.boundingBox();
   const mainBox = await page.locator('#mainOuterWrapper main').boundingBox();
-  const spacing2xlPx = await page.evaluate(() => {
-    const root = document.documentElement;
-    const raw = getComputedStyle(root).getPropertyValue('--spacing-2xl').trim();
-    const value = Number.parseFloat(raw);
-    if (raw.endsWith('rem')) {
-      return value * Number.parseFloat(getComputedStyle(root).fontSize);
-    }
-    return value;
+  const spacingChipContentPx = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.marginTop = 'var(--spacing-chip-content)';
+    document.body.appendChild(probe);
+    const px = Number.parseFloat(getComputedStyle(probe).marginTop);
+    probe.remove();
+    return px;
   });
 
   expect(bannerBox).not.toBeNull();
@@ -49,8 +48,8 @@ async function expectMessageUnderChips(page: Page, message: Locator) {
   }
 
   const gap = bannerBox.y - (chipBox.y + chipBox.height);
-  expect(gap).toBeGreaterThanOrEqual(spacing2xlPx - 1);
-  expect(gap).toBeLessThanOrEqual(spacing2xlPx + 1);
+  expect(gap).toBeGreaterThanOrEqual(spacingChipContentPx - 1);
+  expect(gap).toBeLessThanOrEqual(spacingChipContentPx + 1);
   expect(bannerBox.y).toBeLessThan(mainBox.y + mainBox.height / 2);
   expect(bannerBox.x).toBeGreaterThanOrEqual(mainBox.x - 1);
 }

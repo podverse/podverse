@@ -6,7 +6,11 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { TranscriptRow } from '@podverse/helpers';
-import { isDescriptionTruncated } from '@podverse/helpers';
+import {
+  descriptionProseText,
+  hasDescriptionProse,
+  isDescriptionTruncated,
+} from '@podverse/helpers';
 import { buildAddByRssBoostChannel, buildAddByRssBoostItem } from '@podverse/parser-mapping';
 import type { ChipRowItem } from '@podverse/ui';
 import { MainColumnStack, MainSidebarLayout } from '@podverse/ui';
@@ -139,29 +143,10 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
   );
 
   React.useEffect(() => {
-    if (!canShowBoostTab && selectedTab === 'boosts') {
-      handleTabSelect('summary');
-    }
-  }, [canShowBoostTab, handleTabSelect, selectedTab]);
-
-  React.useEffect(() => {
     if (searchParams.has('type')) {
       setSelectedTab(initialType);
     }
   }, [initialType, searchParams]);
-
-  React.useEffect(() => {
-    if (selectedTab === 'transcript' && !transcriptUrl) {
-      handleTabSelect('summary');
-      return;
-    }
-    if (selectedTab === 'boosts' && boostsPageFetcher === null) {
-      handleTabSelect('summary');
-    }
-    if (selectedTab === 'people' && track !== null && !addByRssItemHasPeople(track.bundle.people)) {
-      handleTabSelect('summary');
-    }
-  }, [boostsPageFetcher, handleTabSelect, selectedTab, track, transcriptUrl]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -326,13 +311,15 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
   }, [track, feed, selectedTab, transcriptUrl, tMisc, accountId]);
 
   const hasItemPeople = addByRssItemHasPeople(track?.bundle.people);
+  const hasSummary = hasDescriptionProse(track?.bundle.description);
   const items = React.useMemo(() => {
-    const next: ChipRowItem<'summary' | 'boosts' | 'transcript' | 'people'>[] = [
-      {
+    const next: ChipRowItem<'summary' | 'boosts' | 'transcript' | 'people'>[] = [];
+    if (hasSummary) {
+      next.push({
         key: 'summary',
         label: tInfo('summary.summary'),
-      },
-    ];
+      });
+    }
     if (canShowBoostTab) {
       next.push({
         key: 'boosts',
@@ -352,7 +339,15 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
       });
     }
     return next;
-  }, [canShowBoostTab, hasItemPeople, tInfo, tValue, transcriptUrl]);
+  }, [canShowBoostTab, hasItemPeople, hasSummary, tInfo, tValue, transcriptUrl]);
+  const offered = items.map((item) => item.key);
+  const section = offered.includes(selectedTab) ? selectedTab : (offered[0] ?? null);
+  React.useEffect(() => {
+    if (track === null || section === null || section === selectedTab) {
+      return;
+    }
+    setSelectedTab(section);
+  }, [section, selectedTab, track]);
 
   const clock = useDescriptionClockPlayback(
     track === null ? null : { indexItem: track, kind: 'add-by-rss' }
@@ -376,7 +371,7 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
 
   const title = track.bundle.item.title ?? tInfo('track.track');
   const boostItem = buildAddByRssBoostItem(track);
-  const description = track.bundle.description?.value ?? null;
+  const description = descriptionProseText(track.bundle.description);
 
   return (
     <MainWrapper>
@@ -394,13 +389,13 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
-            selectedKey={selectedTab}
+            selectedKey={section}
             testId="add-by-rss-track-detail-chips"
           />
         }
       >
-        <DetailListWrapper fill={selectedTab === 'transcript'}>
-          {selectedTab === 'summary' &&
+        <DetailListWrapper fill={section === 'transcript'}>
+          {section === 'summary' &&
             (description ? (
               <CoreEpisodeSummary
                 description={description}
@@ -410,7 +405,7 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
                 fullNotesUrl={track.bundle.about.website_link_url}
               />
             ) : null)}
-          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+          {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection
               heading={tV4VBoostMessages('title')}
               pageFetcher={boostsPageFetcher}
@@ -418,8 +413,8 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
               refreshTrigger={refreshTrigger}
             />
           )}
-          {selectedTab === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
-          {selectedTab === 'transcript' && (
+          {section === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
+          {section === 'transcript' && (
             <>
               {transcriptError ? (
                 <NoResults message={transcriptError} />

@@ -16,10 +16,10 @@ export type SearchFieldProps = {
 };
 
 /**
- * Directory search on top of `TextField`: compact pill, a leading magnifying glass, a search
- * return key, and an X at the right edge while `value` is non-empty. The X is named with the
- * shared Clear Search string. Pressing it clears the value and leaves the field focused. The
- * whole pill focuses, including the glass.
+ * Directory search on top of `TextField`: compact pill, a leading magnifying glass in the
+ * placeholder color, a search return key, and an X at the right edge while `value` is non-empty.
+ * The X is named with the shared Clear Search string. Pressing it clears the value and leaves the
+ * field focused. The whole pill focuses, including the glass.
  */
 export function SearchField({
   accessibilityLabel,
@@ -41,7 +41,7 @@ export function SearchField({
       clearAccessibilityLabel={t('misc.clear_search')}
       clearTestID={testID !== undefined ? `${testID}-clear` : undefined}
       inputRef={inputRef}
-      leading={<Ionicons color={themeStyles.textSecondary.color} name="search" size={18} />}
+      leading={<Ionicons color={themeStyles.textPlaceholder.color} name="search" size={18} />}
       onChangeText={onChangeText}
       onSubmitEditing={onSubmit}
       placeholder={placeholder}

@@ -18,6 +18,7 @@ import { ReceivedBoostsSection } from '../../components/boost/ReceivedBoostsSect
 import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { usePublicBoostMessagesFetchState } from '../../components/boost/useMbrssPublicMessagesCapability';
 import { ChannelDetailShell, ChannelHeader } from '../../components/channel';
+import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
 import { ListFilterField, MenuSelectChip } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
@@ -443,6 +444,8 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   const availableSections = useMemo(
     () =>
       resolveAddByRssSections({
+        hasAbout:
+          detailForRoute !== null && buildChannelAboutCells(detailForRoute.about).length > 0,
         hasBoosts: boostMessages.fetcher !== null,
         hasFunding: (detailForRoute?.fundings.length ?? 0) > 0,
         hasPeople:

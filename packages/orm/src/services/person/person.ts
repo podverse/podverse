@@ -1,18 +1,21 @@
 import { getDataSourceRead } from '@orm/context.js';
+import type { Item } from '@orm/entities/item/item.js';
+import { ItemFlagStatusStatusEnum } from '@orm/entities/item/itemFlagStatus.js';
 import {
   acceptedDirectoryFilterIds,
   escapeLikePattern,
   orderByIdTexts,
   prefixLikePattern,
 } from '@orm/lib/directoryFilterTerm.js';
+import { itemGetManyRelationsWithChannel, ItemService } from '@orm/services/item/item.js';
 import type { EntityManager } from 'typeorm';
 
 import type {
+  DTOChannelPersonRoles,
   DTOPerson,
   DTOPersonAppearance,
   DTOPersonChannel,
   DTOPersonContentCounts,
-  DTOPersonItem,
   StatsPopularityRange,
 } from '@podverse/helpers';
 import { MediumEnum, personNameKey, STATS_POPULARITY_COUNT_FIELDS } from '@podverse/helpers';
@@ -25,6 +28,34 @@ const PUBLIC_PERSON = `(person.item_appearance_count > 0 OR person.channel_cast_
 const PUBLIC_CHANNEL = `COALESCE((
   SELECT policy.public_visible FROM feed_policy policy WHERE policy.feed_id = channel.feed_id
 ), true)`;
+
+/** How many show titles a people-list row keeps. The line ellipsizes after that. */
+const TOP_CHANNEL_TITLE_LIMIT = 8;
+
+/** How many titles a channel People row keeps for one person. */
+const CHANNEL_ROLE_LINE_LIMIT = 20;
+
+/**
+ * Public shows this person appears on, most appearances first.
+ * The people-list selects use this. The count query does not.
+ */
+export const PERSON_TOP_CHANNEL_TITLES_SELECT = `(
+  SELECT COALESCE(
+    array_agg(ranked.title ORDER BY ranked.item_count DESC, ranked.title),
+    ARRAY[]::text[]
+  )
+  FROM (
+    SELECT channel.title::text AS title, counted.item_count
+    FROM channel_item_person_count counted
+    JOIN channel ON channel.id = counted.channel_id
+    WHERE counted.person_id = person.id
+      AND channel.title IS NOT NULL
+      AND btrim(channel.title) <> ''
+      AND ${PUBLIC_CHANNEL}
+    ORDER BY counted.item_count DESC, channel.title
+    LIMIT ${TOP_CHANNEL_TITLE_LIMIT}
+  ) ranked
+) AS top_channel_titles`;
 
 export class PersonNotFoundError extends Error {
   constructor() {
@@ -45,6 +76,19 @@ function asNumber(value: unknown): number {
 
 function asString(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
+}
+
+function stringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const titles: string[] = [];
+  for (const entry of value) {
+    if (typeof entry === 'string' && entry.trim() !== '') {
+      titles.push(entry);
+    }
+  }
+  return titles;
 }
 
 function asDateString(value: unknown): string | null {
@@ -76,6 +120,7 @@ function personFromRow(
     latest_appearance_at: asDateString(row.latest_appearance_at),
     list_image_url: asString(row.list_image_url),
     summary: asString(row.summary),
+    top_channel_titles: stringArray(row.top_channel_titles),
   };
   if (row.is_followed === true || row.is_followed === false) {
     person.is_followed = row.is_followed;
@@ -158,6 +203,7 @@ export class PersonService {
               person.item_appearance_count,
               person.channel_cast_count,
               person.latest_appearance_at,
+              ${PERSON_TOP_CHANNEL_TITLES_SELECT},
               ${followedSql} AS is_followed
        FROM person
        LEFT JOIN stats_popularity_person popularity ON popularity.person_id = person.id
@@ -238,6 +284,7 @@ export class PersonService {
               person.item_appearance_count,
               person.channel_cast_count,
               person.latest_appearance_at,
+              ${PERSON_TOP_CHANNEL_TITLES_SELECT},
               true AS is_followed
        FROM person
        LEFT JOIN stats_popularity_person popularity ON popularity.person_id = person.id
@@ -287,6 +334,7 @@ export class PersonService {
               person.item_appearance_count,
               person.channel_cast_count,
               person.latest_appearance_at,
+              ${PERSON_TOP_CHANNEL_TITLES_SELECT},
               ${followedSql} AS is_followed
        FROM person
        WHERE ${PUBLIC_PERSON}
@@ -324,6 +372,7 @@ export class PersonService {
               person.item_appearance_count,
               person.channel_cast_count,
               person.latest_appearance_at,
+              ${PERSON_TOP_CHANNEL_TITLES_SELECT},
               ${followedSql} AS is_followed
        FROM person
        WHERE person.id_text = $1`,
@@ -337,6 +386,59 @@ export class PersonService {
     return personFromRow(row, await this.contentCounts(personId));
   }
 
+  /**
+   * Titles each linked person has held on this channel. Item credits are counted,
+   * and a channel credit adds one for that same title. Most frequent first.
+   */
+  async channelPersonRoles(channelId: number): Promise<DTOChannelPersonRoles[]> {
+    const rows: unknown = await this.manager().query(
+      `SELECT person.id_text,
+              src.role,
+              sum(src.role_count)::int AS role_count
+       FROM (
+         SELECT credit.person_id, btrim(credit.role) AS role, count(*)::int AS role_count
+         FROM item_person credit
+         JOIN item ON item.id = credit.item_id
+         WHERE item.channel_id = $1
+           AND credit.person_id IS NOT NULL
+           AND credit.role IS NOT NULL
+           AND btrim(credit.role) <> ''
+         GROUP BY credit.person_id, btrim(credit.role)
+         UNION ALL
+         SELECT credit.person_id, btrim(credit.role), 1
+         FROM channel_person credit
+         WHERE credit.channel_id = $1
+           AND credit.person_id IS NOT NULL
+           AND credit.role IS NOT NULL
+           AND btrim(credit.role) <> ''
+       ) src
+       JOIN person ON person.id = src.person_id
+       GROUP BY person.id_text, src.role
+       ORDER BY person.id_text, sum(src.role_count) DESC, src.role`,
+      [channelId]
+    );
+    const grouped = new Map<string, string[]>();
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        const record = rowObject(row);
+        const idText = record === null ? null : asString(record.id_text);
+        const role = record === null ? null : asString(record.role);
+        if (idText === null || idText === '' || role === null || role.trim() === '') {
+          continue;
+        }
+        const existing = grouped.get(idText);
+        if (existing === undefined) {
+          grouped.set(idText, [role]);
+          continue;
+        }
+        if (existing.length < CHANNEL_ROLE_LINE_LIMIT) {
+          existing.push(role);
+        }
+      }
+    }
+    return [...grouped.entries()].map(([id_text, roles]) => ({ id_text, roles }));
+  }
+
   async appearances(
     channelId: number,
     page: number,
@@ -344,17 +446,22 @@ export class PersonService {
   ): Promise<{
     appearances: DTOPersonAppearance[];
     count: number;
+    roles: DTOChannelPersonRoles[];
   }> {
-    const countRows: unknown = await this.manager().query(
-      `SELECT count(*)::int AS total
-       FROM channel_item_person_count counted
-       WHERE counted.channel_id = $1`,
-      [channelId]
-    );
+    const [countRows, roles] = await Promise.all([
+      this.manager().query(
+        `SELECT count(*)::int AS total
+         FROM channel_item_person_count counted
+         WHERE counted.channel_id = $1`,
+        [channelId]
+      ),
+      this.channelPersonRoles(channelId),
+    ]);
+    const rolesFor = new Map(roles.map((row) => [row.id_text, row.roles]));
     const count = asNumber((Array.isArray(countRows) ? rowObject(countRows[0]) : null)?.total);
     const offset = (page - 1) * limit;
     if (count === 0 || offset >= count) {
-      return { appearances: [], count };
+      return { appearances: [], count, roles };
     }
     const rows: unknown = await this.manager().query(
       `SELECT person.id_text,
@@ -385,17 +492,20 @@ export class PersonService {
             if (record === null || asString(record.id_text) === null) {
               return [];
             }
+            const idText = asString(record.id_text) ?? '';
             return [
               {
                 display_name: asString(record.display_name) ?? '',
-                id_text: asString(record.id_text) ?? '',
+                id_text: idText,
                 img: asString(record.img),
                 item_count: asNumber(record.item_count),
+                roles: rolesFor.get(idText) ?? [],
               },
             ];
           })
         : [],
       count,
+      roles,
     };
   }
 
@@ -415,16 +525,17 @@ export class PersonService {
           ? ALBUM_MEDIUMS
           : ARTIST_MEDIUMS;
     const params: unknown[] = [personId, mediums];
+    // `cast` is reserved in Postgres, so this join cannot use that alias.
     const from = `FROM channel
-      LEFT JOIN channel_person cast
-        ON cast.channel_id = channel.id AND cast.person_id = $1
+      LEFT JOIN channel_person channel_credit
+        ON channel_credit.channel_id = channel.id AND channel_credit.person_id = $1
       LEFT JOIN channel_item_person_count counted
         ON counted.channel_id = channel.id AND counted.person_id = $1
       LEFT JOIN channel_about about ON about.channel_id = channel.id
       LEFT JOIN stats_popularity_channel popularity ON popularity.channel_id = channel.id
       WHERE channel.medium_id = ANY($2::int[])
         AND ${PUBLIC_CHANNEL}
-        AND (cast.person_id IS NOT NULL OR counted.person_id IS NOT NULL)`;
+        AND (channel_credit.person_id IS NOT NULL OR counted.person_id IS NOT NULL)`;
     return this.pageChannels(from, params, args);
   }
 
@@ -435,7 +546,7 @@ export class PersonService {
     page: number;
     range: StatsPopularityRange;
     sort: 'recent' | 'top';
-  }): Promise<{ items: DTOPersonItem[]; count: number }> {
+  }): Promise<{ items: Item[]; count: number }> {
     const personId = await this.requirePersonId(args.idText);
     const mediums = args.chip === 'tracks' ? ALBUM_MEDIUMS : PODCAST_MEDIUMS;
     const liveSql =
@@ -450,6 +561,7 @@ export class PersonService {
       LEFT JOIN stats_popularity_item popularity ON popularity.item_id = item.id
       WHERE ${mediumSql}
         AND ${liveSql}
+        AND item.item_flag_status_id = ${ItemFlagStatusStatusEnum.Active}
         AND ${PUBLIC_CHANNEL}`;
     const count = await this.countDistinct('item.id', from, params);
     const offset = (args.page - 1) * args.limit;
@@ -457,23 +569,12 @@ export class PersonService {
       return { items: [], count };
     }
     const rows: unknown = await this.manager().query(
-      `SELECT picked.id_text,
-              picked.title,
-              picked.pub_date,
-              picked.channel_id_text,
-              picked.channel_title,
-              picked.medium_id,
-              picked.image_url
+      `SELECT picked.id_text
        FROM (
          SELECT DISTINCT ON (item.id)
                 item.id,
                 item.id_text,
-                item.title,
                 item.pub_date,
-                channel.id_text AS channel_id_text,
-                channel.title AS channel_title,
-                channel.medium_id,
-                credit.img AS image_url,
                 COALESCE(popularity.${popularityColumn(args.range)}, 0) AS popularity_count
          ${from}
          ORDER BY item.id, credit.id
@@ -486,27 +587,27 @@ export class PersonService {
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, args.limit, offset]
     );
+    const idTexts = Array.isArray(rows)
+      ? rows.flatMap((row) => {
+          const idText = asString(rowObject(row)?.id_text);
+          return idText === null || idText === '' ? [] : [idText];
+        })
+      : [];
+    if (idTexts.length === 0) {
+      return { items: [], count };
+    }
+    // Episode, track, and livestream rows read the item and its channel, including artwork.
+    const loaded = await new ItemService().getManyActiveByIdText(
+      idTexts,
+      itemGetManyRelationsWithChannel
+    );
+    const byIdText = new Map(loaded.map((item) => [item.id_text, item]));
     return {
       count,
-      items: Array.isArray(rows)
-        ? rows.flatMap((row) => {
-            const record = rowObject(row);
-            if (record === null) {
-              return [];
-            }
-            return [
-              {
-                channel_id_text: asString(record.channel_id_text) ?? '',
-                channel_title: asString(record.channel_title),
-                id_text: asString(record.id_text) ?? '',
-                image_url: asString(record.image_url),
-                medium_id: asNumber(record.medium_id),
-                pub_date: asDateString(record.pub_date),
-                title: asString(record.title),
-              },
-            ];
-          })
-        : [],
+      items: idTexts.flatMap((idText) => {
+        const item = byIdText.get(idText);
+        return item === undefined ? [] : [item];
+      }),
     };
   }
 
@@ -540,12 +641,12 @@ export class PersonService {
                   ORDER BY image.image_width_size ASC NULLS LAST, image.id ASC
                   LIMIT 1
                 ) AS image_url,
-                cast.role,
+                channel_credit.role,
                 COALESCE(counted.item_count, 0) AS item_count,
                 about.last_pub_date,
                 COALESCE(popularity.${popularityColumn(args.range)}, 0) AS popularity_count
          ${from}
-         ORDER BY channel.id, cast.id NULLS LAST
+         ORDER BY channel.id, channel_credit.id NULLS LAST
        ) picked
        ORDER BY ${
          args.sort === 'top'
@@ -630,6 +731,7 @@ export class PersonService {
            JOIN channel ON channel.id = item.channel_id
            WHERE credit.person_id = $1
              AND channel.medium_id = ANY($2::int[])
+             AND item.item_flag_status_id = ${ItemFlagStatusStatusEnum.Active}
              AND ${PUBLIC_CHANNEL}
              AND NOT EXISTS (SELECT 1 FROM live_item live WHERE live.item_id = item.id)
          ) AS episodes,
@@ -640,6 +742,7 @@ export class PersonService {
            JOIN channel ON channel.id = item.channel_id
            WHERE credit.person_id = $1
              AND channel.medium_id = ANY($3::int[])
+             AND item.item_flag_status_id = ${ItemFlagStatusStatusEnum.Active}
              AND ${PUBLIC_CHANNEL}
              AND NOT EXISTS (SELECT 1 FROM live_item live WHERE live.item_id = item.id)
          ) AS tracks,
@@ -649,6 +752,7 @@ export class PersonService {
            JOIN item ON item.id = credit.item_id
            JOIN channel ON channel.id = item.channel_id
            WHERE credit.person_id = $1
+             AND item.item_flag_status_id = ${ItemFlagStatusStatusEnum.Active}
              AND ${PUBLIC_CHANNEL}
              AND EXISTS (SELECT 1 FROM live_item live WHERE live.item_id = item.id)
          ) AS livestreams`,

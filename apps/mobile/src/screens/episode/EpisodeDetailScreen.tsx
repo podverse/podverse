@@ -49,12 +49,16 @@ import { downloadsRepository } from '../../data/repositories/downloadsRepository
 import { playableItemRepository } from '../../data/repositories/playableItemRepository';
 import { playbackContentRepository } from '../../data/repositories/playbackContentRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
-import { useItemDescription } from '../../hooks/useItemDescription';
+import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
+import {
+  descriptionViewHasProse,
+  summaryChipVisibility,
+} from '../../lib/content/summaryChipVisibility';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import {
   isEpisodeTabNetworkBody,
@@ -437,6 +441,27 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     });
   }, [canShowBoost, channel, episode, handleShare, navigation, openBoost, t]);
 
+  const descriptionView = useItemDescriptionView(episode);
+  const description = descriptionView.resolved;
+  const descriptionHasProse = descriptionViewHasProse(
+    episode?.item_description ?? null,
+    description
+  );
+  const summaryVisibility = summaryChipVisibility({
+    itemLoaded: episode !== null,
+    learned: previewFlags?.hasSummary,
+    prose: descriptionHasProse,
+    settled: descriptionView.settled,
+  });
+  useEffect(() => {
+    if (episode === null || !descriptionView.settled) {
+      return;
+    }
+    const hasSummary = descriptionViewHasProse(episode.item_description ?? null, description);
+    void sectionChromeFlagsRepository.mergeItem(episodeId, { hasSummary });
+    setPreviewFlags((current) => (current === null ? current : { ...current, hasSummary }));
+  }, [description, descriptionView.settled, episode, episodeId]);
+
   const {
     activeTab,
     chapterRows,
@@ -459,6 +484,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     itemIdText: episodeId,
     offlineModeEnabled,
     previewFlags,
+    summary: summaryVisibility,
   });
   const chapterListShowsImages = chapterSectionHasImages(chapterRows);
   const chapterFallbackImageUrl = episode !== null ? getItemPrimaryImageUrl(episode) : null;
@@ -520,8 +546,9 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         episode,
         hasBoosts,
         previewFlags,
+        summary: summaryVisibility,
       }),
-    [episode, hasBoosts, previewFlags]
+    [episode, hasBoosts, previewFlags, summaryVisibility]
   );
   const detailTab: EpisodeDetailTab =
     boostsSelected && detailTabs.includes('boosts') ? 'boosts' : activeTab;
@@ -547,7 +574,6 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     [detailTabs, t]
   );
 
-  const description = useItemDescription(episode);
   const descriptionHtml = description?.html ?? (description?.preview || null);
 
   const downloadableEpisode = useMemo((): DTOItem | null => {
@@ -849,10 +875,16 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     }
 
     if (activeTab === 'summary') {
+      if (summaryVisibility === 'hide') {
+        return null;
+      }
+      if (summaryVisibility === 'pending' && !descriptionHasProse) {
+        return <LoadingSection testID="episode-detail-summary-loading" />;
+      }
       return (
         <View testID="episode-detail-summary">
           <DescriptionText
-            emptyLabel={t('info.summary.no_summary')}
+            emptyLabel={descriptionView.settled ? t('info.summary.no_summary') : undefined}
             html={descriptionHtml}
             linkStyle={styles.showMore}
             onDescriptionClock={onDescriptionClock}
@@ -954,6 +986,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     clipLoadMoreErrorKey,
     clipRows.length,
     description,
+    descriptionHasProse,
     descriptionHtml,
     detailTab,
     episode,
@@ -970,6 +1003,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     soundbiteRows.length,
     styles.description,
     styles.showMore,
+    summaryVisibility,
     t,
     tabErrorKey,
     transcriptRows.length,

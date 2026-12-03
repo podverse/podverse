@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { FlatList } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { hasDescriptionProse } from '@podverse/helpers';
 import type { TranscriptRow } from '@podverse/helpers/dto';
 import { buildAddByRssBoostChannel } from '@podverse/parser-mapping';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
@@ -230,12 +231,13 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
       insertBoostsChip(
         resolveAddByRssTrackTabs({
           hasPeople: people.length > 0,
+          hasSummary: track === null || hasDescriptionProse(track.itemBundle.description),
           hasTranscript: sectionUrls?.transcriptUrl !== undefined,
         }),
         boostMessages.fetcher !== null,
         'people'
       ),
-    [boostMessages.fetcher, people.length, sectionUrls]
+    [boostMessages.fetcher, people.length, sectionUrls, track]
   );
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssTrackDetailTab>[] =>
@@ -246,7 +248,7 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
       })),
     [t, tabs]
   );
-  const activeTab: AddByRssTrackDetailTab = tabs.includes(tab) ? tab : 'summary';
+  const activeTab: AddByRssTrackDetailTab = tabs.includes(tab) ? tab : (tabs[0] ?? tab);
   const { status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
   const { enabled: offlineModeEnabled } = useOfflineMode();
@@ -521,14 +523,16 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
             {t(noticeKey)}
           </Text>
         ) : null}
-        <View style={styles.chipRow}>
-          <SectionChipRow
-            items={sectionChips}
-            onSelect={handleTabPress}
-            selectedKey={activeTab}
-            testID="add-by-rss-track-detail-sections"
-          />
-        </View>
+        {sectionChips.length > 0 ? (
+          <View style={styles.chipRow}>
+            <SectionChipRow
+              items={sectionChips}
+              onSelect={handleTabPress}
+              selectedKey={activeTab}
+              testID="add-by-rss-track-detail-sections"
+            />
+          </View>
+        ) : null}
       </View>
     );
 
@@ -590,7 +594,7 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
         testIDPrefix="add-by-rss-track-detail"
       />
     );
-  } else if (track !== null) {
+  } else if (track !== null && tabs.includes('summary')) {
     listFooter = (
       <View testID="add-by-rss-track-detail-summary">
         <DescriptionText
