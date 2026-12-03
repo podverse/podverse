@@ -71,7 +71,12 @@ commits them.
 | Phone-storage spike passed on iOS and Android (doc 08)                   | Decided               |
 | Continue Migration OPML screen ships; field spike passed on both         | Decided               |
 | First v5 store listing asks v4 users to Export OPML before updating      | Decided               |
-| F-Droid is a placeholder until later                                     | Decided               |
+| F-Droid is a placeholder until later                                     | Superseded 2026-12-01 |
+| NextGen F-Droid updates `com.podverse.fdroid` in place                   | Decided 2026-12-01    |
+| F-Droid keeps building and signing; no Podverse key for that listing     | Decided 2026-12-01    |
+| F-Droid ships only after a stable iOS and Google Play beta               | Decided 2026-12-01    |
+| F-Droid beta is one unstable build; recommended stays on v4              | Decided 2026-12-01    |
+| v4 minimum-version raise waits for F-Droid to recommend NextGen          | Decided 2026-12-01    |
 | Do not import `subscribedPodcastListIds`                                 | Decided               |
 | App Store rows from 2023-12-27 through 2024-01-31 are not real purchases | Decided               |
 | Official chapters and soundbites stay out of `clip`                      | Decided               |
@@ -157,7 +162,7 @@ flowchart LR
 | [11](11-web-api-and-url-cutover.md)            | Web host, API host, and URL redirects                     |
 | [12](12-production-launch-and-grace-period.md) | Store rollout and the rolling upgrade window              |
 | [13](13-forced-migration-and-v4-shutdown.md)   | Batch remaining users and retire v4                       |
-| [14](14-fdroid.md)                             | F-Droid placeholder                                       |
+| [14](14-fdroid.md)                             | F-Droid in-place update, signing, and beta                |
 | [15](15-near-term-rehearsal-checklist.md)      | Ordered rehearsal steps before migration code             |
 | [16](16-full-local-migration-rehearsal.md)     | Pilot is the last local account-copy test                 |
 | [17](17-storage-v4-vs-v5.md)                   | Storage per episode, full-database estimate, savings      |
@@ -202,7 +207,8 @@ flowchart LR
   starts empty.
 - Guess store-approval dates. The grace period starts when the stores approve
   the v5 build, not when we submit it.
-- Treat F-Droid like Play. F-Droid builds and signs from source; plan later.
+- Treat F-Droid like Play. F-Droid builds and signs from source with its own
+  key; see [14](14-fdroid.md).
 
 ## Parallel tracks (can start early)
 

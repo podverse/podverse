@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { isFossAndroidFlavor } = require('./androidFlavor');
 
 /** Play-store-only native modules. A UnifiedPush build leaves every one of these unlinked. */
 const FIREBASE_NATIVE_MODULES = ['@react-native-firebase/app', '@react-native-firebase/messaging'];
@@ -13,18 +14,26 @@ const trimToNull = (value) => {
 
 /**
  * FCM is the default push provider. UnifiedPush and `none` do not link Firebase.
+ * The free-software flavor never links these modules.
  * @param {NodeJS.ProcessEnv} env
  */
 const wantsFcmNativeModules = (env) => {
+  if (isFossAndroidFlavor(env)) {
+    return false;
+  }
   const push = trimToNull(env.EXPO_PUBLIC_MOBILE_PUSH_PROVIDER);
   return push !== 'unifiedpush' && push !== 'none';
 };
 
 /**
- * Store billing stays linked unless this build is the FOSS flavor or billing is unavailable.
+ * Store billing stays linked unless the push provider is UnifiedPush or billing is unavailable.
+ * The free-software flavor never links this module.
  * @param {NodeJS.ProcessEnv} env
  */
 const wantsStoreBillingNativeModule = (env) => {
+  if (isFossAndroidFlavor(env)) {
+    return false;
+  }
   if (trimToNull(env.EXPO_PUBLIC_MOBILE_PUSH_PROVIDER) === 'unifiedpush') {
     return false;
   }

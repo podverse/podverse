@@ -42,13 +42,13 @@ Examples called out in the master plan: FCM/Firebase (14.7), media engine Play S
 
 ### Register (running list)
 
-| Component / dep                                                  | License / source                                                        | FOSS status               | Flavor gating                                                                                                                                                                                                         |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `podverse-media-engine` — Android (Media3 **ExoPlayer**)         | Apache-2.0 (`androidx.media3`)                                          | **FOSS-clean**            | None — ships in both flavors                                                                                                                                                                                          |
-| `podverse-media-engine` — iOS (AVFoundation / AVPlayer)          | Apple system framework                                                  | n/a (iOS only)            | None                                                                                                                                                                                                                  |
-| `expo-iap` (StoreKit 2, Play Billing)                            | MIT library; Play Billing is Google proprietary                         | Not FOSS-clean on Android | playstore. JS uses `unavailableBillingClient` when `EXPO_PUBLIC_MOBILE_BILLING=unavailable` or the push provider is `unifiedpush`. `apps/mobile/fossNativeModules.js` drops it from autolinking in those builds.      |
-| `@react-native-firebase/app`, `@react-native-firebase/messaging` | Apache-2.0 wrapper around proprietary Firebase / Play Services          | Not FOSS-clean            | playstore, and only when `GOOGLE_SERVICES_INFO_PLIST` / `GOOGLE_SERVICES_JSON` exist. UnifiedPush, `none`, and file-less builds unlink both packages. The app reads `getToken()`, which is an FCM registration token. |
-| `expo-notifications` Android `firebase-messaging`                | Expo module; Gradle depends on `com.google.firebase:firebase-messaging` | Not FOSS-clean on Android | Still linked in every Android build, including UnifiedPush. An F-Droid binary is not submittable until this dependency is removed or replaced. Track 20 owns that. Do not add another Google library beside it.       |
+| Component / dep                                                  | License / source                                                        | FOSS status                 | Flavor gating                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `podverse-media-engine` — Android (Media3 **ExoPlayer**)         | Apache-2.0 (`androidx.media3`)                                          | **FOSS-clean**              | None — ships in both flavors                                                                                                                                                                                                                                                                                                                                                                      |
+| `podverse-media-engine` — iOS (AVFoundation / AVPlayer)          | Apple system framework                                                  | n/a (iOS only)              | None                                                                                                                                                                                                                                                                                                                                                                                              |
+| `expo-iap` (StoreKit 2, Play Billing)                            | MIT library; Play Billing is Google proprietary                         | Not FOSS-clean on Android   | playstore. JS uses `unavailableBillingClient` when `EXPO_PUBLIC_MOBILE_BILLING=unavailable` or the push provider is `unifiedpush`. `apps/mobile/fossNativeModules.js` drops it from autolinking in those builds.                                                                                                                                                                                  |
+| `@react-native-firebase/app`, `@react-native-firebase/messaging` | Apache-2.0 wrapper around proprietary Firebase / Play Services          | Not FOSS-clean              | playstore, and only when `GOOGLE_SERVICES_INFO_PLIST` / `GOOGLE_SERVICES_JSON` exist. UnifiedPush, `none`, and file-less builds unlink both packages. The app reads `getToken()`, which is an FCM registration token.                                                                                                                                                                             |
+| `expo-notifications` Android `firebase-messaging`                | Expo module; Gradle depends on `com.google.firebase:firebase-messaging` | Not FOSS-clean as published | Play keeps it. `npm run mobile:fdroid:build` applies `apps/mobile/fdroid/patches/expo-notifications+<version>.patch`, which drops the dependency, the FCM service, push tokens, and topics, compiles the module from source, and restores `node_modules` on exit. Local notification APIs, channels, the permission request, and tap routing stay. Regenerate the patch when the version changes. |
 
 **Media engine (step 2.31):** the first-party engine uses **Media3 ExoPlayer** on Android and
 **AVFoundation** on iOS. It links **no Google Play Services, no Firebase, no `react-native-track-player`**,
@@ -58,28 +58,44 @@ flavor and add a row here in the same PR — do not add Play Services solely to 
 
 ## F-Droid build gate
 
-A UnifiedPush build (`EXPO_PUBLIC_MOBILE_PUSH_PROVIDER=unifiedpush`) is the FOSS flavor.
-`apps/mobile/react-native.config.js` asks Expo autolinking to skip every package
-`fossNativeModules.js` marks. `app.config.ts` omits the Firebase config plugins and the store
-billing plugin in that build.
+`npm run mobile:fdroid:build` is the free-software build. It sets `MOBILE_ANDROID_FLAVOR=foss`,
+`EXPO_PUBLIC_MOBILE_PUSH_PROVIDER=unifiedpush`, and `EXPO_PUBLIC_MOBILE_BILLING=unavailable`.
+A prebuild that sets the flavor outside that command is not this gate.
 
 Before calling an Android binary F-Droid compliant:
 
-1. Prebuild with the UnifiedPush provider and billing `unavailable`.
-2. Confirm the generated Android project does not depend on `@react-native-firebase/*` or `expo-iap`.
-3. Confirm it also does not depend on `com.google.firebase` or `com.google.android.gms`.
-   `expo-notifications` still fails this check. Replacing or patching that module is required
-   before submission. Local notification display and the permission prompt have to keep working
-   on UnifiedPush after that replacement.
-4. Keep Firebase calls behind the FCM push provider so UnifiedPush JavaScript never needs the
+1. Build with `npm run mobile:fdroid:build`. The checks below read that prebuild and that
+   release APK.
+2. The generated project does not autolink `@react-native-firebase/*` or `expo-iap`.
+   `fossNativeModules.js` drops both when `MOBILE_ANDROID_FLAVOR=foss`.
+3. `expo-notifications` passes only through the recipe's patch. A prebuild with
+   `MOBILE_ANDROID_FLAVOR=foss` outside `npm run mobile:fdroid:build` still links Firebase
+   through it.
+4. The recipe's dependency scan fails the build when `releaseRuntimeClasspath` or the APK dex
+   contains a forbidden library: `com.google.firebase`, `com.google.android.gms`,
+   `com.google.android.play`, `com.google.mlkit`, `com.google.ads`, `com.android.billingclient`,
+   `io.github.hyochan.openiap`, or Crashlytics. Dex matches are Dalvik type descriptors
+   (`Lcom/google/android/gms/`). In the release manifest, the only allowed
+   `com.google.android.gms` string is `com.google.android.gms.car.application`. The scan prints
+   `com.android.installreferrer` and does not fail on it. Results land in
+   `.artifacts/mobile-fdroid/dependency-scan.json` and in `build-info.json` under
+   `dependencyScan`. Open blockers live in `apps/mobile/fdroid/DRIFT.md`.
+5. `npm --prefix apps/mobile run test` includes `fdroid/fossSourceImports.test.ts`, which
+   fails when a value import or `require` of those npm packages, or a static import of the
+   Play and StoreKit billing clients, appears outside the gate files.
+6. Keep Firebase calls behind the FCM push provider so UnifiedPush JavaScript never needs the
    native module.
 
 ## LLM guidance
 
 - Prefer **interfaces + flavor-specific implementations** over `#ifdef`-style copy-paste.
 - FOSS builds must not require Google Play Services or Firebase at runtime.
+- Code the free-software build runs must not call `getDevicePushTokenAsync`,
+  `unregisterForNotificationsAsync`, or the topic APIs of `expo-notifications`; they reject there.
 - IAP and Play billing code must not ship in FOSS artifacts (step 20.6).
 - Defer F-Droid metadata and submission to operator steps (20.4, 20.7).
+- Before adding or upgrading a native module, an Expo module, or a Maven dependency under
+  `apps/mobile`, read `apps/mobile/fdroid/DRIFT.md` and `.cursor/rules/mobile-fdroid-drift.mdc`.
 
 ## Related
 

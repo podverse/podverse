@@ -345,6 +345,14 @@ npm run mobile:lint
 npm run mobile:lint:fix
 ```
 
+The free-software APK is built with `npm run mobile:fdroid:build` and installed with
+`npm run mobile:fdroid:install`. Details are in [fdroid/README.md](fdroid/README.md).
+
+```bash
+npm run mobile:fdroid:build
+npm run mobile:fdroid:install
+```
+
 `mobile:dev` (Metro; alias `dev:mobile`) is a **root** script that runs `npm --prefix apps/mobile run start`. Metro is
 pure JS and does not compile native code, so it runs fine under direnv:
 
@@ -1053,6 +1061,9 @@ There is no `.github/workflows/mobile-*.yml`. Day-to-day simulator and emulator 
 
 `apps/mobile/app.config.ts` is the source of truth for next-gen store identity and currently uses
 `com.podverse.app.next` for both iOS `bundleIdentifier` and Android `applicationId`.
+
+The free-software Android build (`MOBILE_ANDROID_FLAVOR=foss`) uses `com.podverse.fdroid`. It is
+built locally and never uploaded from this repo. See [fdroid/README.md](fdroid/README.md).
 
 Store-safety rule for PG-3 through step 4.25: **never** upload next-gen binaries to existing
 Podverse production listings.

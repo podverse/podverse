@@ -1,5 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
 
+import {
+  assertFossAndroidEnv,
+  FOSS_ANDROID_APPLICATION_ID,
+  fossAndroidVersionCode,
+  isFossAndroidFlavor,
+} from './androidFlavor';
 import { googleServicesPaths, wantsFcmNativeModules } from './fossNativeModules';
 import packageJson from './package.json';
 import {
@@ -57,6 +63,10 @@ const storeBillingPlugins: NonNullable<ExpoConfig['plugins']> =
   getMobileBillingModeFromEnv() === 'store' ? ['expo-iap'] : [];
 
 const googleServices = googleServicesPaths(process.env);
+const fossAndroid = isFossAndroidFlavor(process.env);
+if (fossAndroid) {
+  assertFossAndroidEnv(process.env);
+}
 const linkFirebase =
   wantsFcmNativeModules(process.env) &&
   (googleServices.ios !== null || googleServices.android !== null);
@@ -107,8 +117,11 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: 'com.podverse.app.next',
-    ...(googleServices.android === null ? {} : { googleServicesFile: googleServices.android }),
+    package: fossAndroid ? FOSS_ANDROID_APPLICATION_ID : 'com.podverse.app.next',
+    ...(fossAndroid ? { versionCode: fossAndroidVersionCode(packageJson.version) } : {}),
+    ...(fossAndroid || googleServices.android === null
+      ? {}
+      : { googleServicesFile: googleServices.android }),
     permissions: [
       'android.permission.FOREGROUND_SERVICE',
       'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
@@ -187,10 +200,6 @@ const config: ExpoConfig = {
             ? { useFrameworks: 'dynamic' as const }
             : {}),
         },
-        // ExoPlayer needs cleartext for E2E test-assets at http://10.0.2.2:2111 (and local API).
-        android: {
-          usesCleartextTraffic: true,
-        },
       },
     ],
     './plugins/withPodverseIosPodBuildSettings',
@@ -205,6 +214,7 @@ const config: ExpoConfig = {
     ...firebasePlugins,
     ['expo-screen-orientation', { initialOrientation: 'PORTRAIT_UP' }],
     './plugins/withPodverseVideoPlayback',
+    './plugins/withPodverseAndroidNetworkSecurity',
   ],
 };
 

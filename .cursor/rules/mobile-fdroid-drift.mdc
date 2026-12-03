@@ -1,0 +1,30 @@
+---
+description: Read the free-software Android drift file when changing native, Expo, or Maven dependencies
+globs:
+  - "apps/mobile/**"
+alwaysApply: false
+---
+
+# Free-software Android drift
+
+- A change that adds or upgrades a native module, an Expo module, or a Maven dependency under
+  `apps/mobile` reads `apps/mobile/fdroid/DRIFT.md` in the same change.
+- When that change would make `npm run mobile:fdroid:build` fail its dependency scan, the same
+  change fixes the dependency or adds a block under Open blockers. Do not leave a newly failing
+  scan with the file untouched.
+- Do not empty `apps/mobile/fdroid/DRIFT.md`. When a blocker is resolved, move that block to
+  History with the date. The dependency scan does not edit the file.
+- A value import or `require` of `@react-native-firebase/*` or `expo-iap` belongs only in the
+  gate files the source check allows: `apps/mobile/src/push/firebaseNativeModules.ts` (the two
+  `require` calls), `apps/mobile/src/billing/playBillingClient.ts`, and
+  `apps/mobile/src/billing/storekitBillingClient.ts` (the `expo-iap` value import).
+  `playBillingClient` and `storekitBillingClient` load through `import()` in
+  `apps/mobile/src/billing/createBillingClient.ts`. `apps/mobile/fdroid/fossSourceImports.test.ts`
+  fails the mobile unit tests otherwise.
+- The Android Auto descriptor string `com.google.android.gms.car.application` is not a Play
+  Services dependency. Do not remove it to satisfy a text search. The dex scan matches Dalvik
+  type descriptors in `classes*.dex`. The manifest scan allows that one string and fails on any
+  other `com.google.android.gms` text in the release manifest.
+- Before a stable F-Droid submission, a person re-reads the policy pages named at the top of
+  `DRIFT.md` and updates that date. The deploy checklist owns that step. The local recipe does
+  not.

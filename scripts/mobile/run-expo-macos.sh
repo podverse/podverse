@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Run `expo run:ios` / `expo run:android` with a macOS-native toolchain and without Nix env pollution.
-# xcodebuild (and Gradle's native steps) must use Xcode's clang, not the Nix clang wrapper. direnv/Nix
-# sets NIX_CC/NIX_CFLAGS_COMPILE/DEVELOPER_DIR/SDKROOT and puts Nix tools on PATH, so xcodebuild feeds
-# Apple-only flags (e.g. -index-store-path) to the wrong clang and fails. The Nix shell also exports the
-# stdenv toolchain vars (CC=clang, CXX=clang++, LD, AR, …); xcodebuild honors those, resolves the bare
-# name off PATH, and then cannot pair libclang.dylib with the configured compiler, which silently
-# disables explicit module builds and breaks Swift targets that import their own C headers via
-# -import-underlying-module. Unset those plus NIX_* + DEVELOPER_DIR + SDKROOT first, re-derive Xcode,
-# trim PATH to macOS tools (keeping node from the caller), then run expo.
+# Run `expo run:ios` / `expo run:android` with a macOS-native toolchain.
+# Nix variable stripping and Android SDK / JDK detection live in
+# scripts/mobile/native-toolchain-env.sh. This script trims PATH to macOS tools
+# (keeping node from the caller), re-derives Xcode for iOS, and runs expo.
 # Usage: bash scripts/mobile/run-expo-macos.sh <ios|android> [expo run args...]
 # Run from repo root (or any cwd — script resolves repo root).
 
@@ -23,21 +18,15 @@ shift
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# shellcheck source=native-toolchain-env.sh
+source "$SCRIPT_DIR/native-toolchain-env.sh"
 
 if [[ "$PLATFORM" == "ios" && "$(uname -s)" != "Darwin" ]]; then
   echo "Error: expo run:ios requires macOS with Xcode." >&2
   exit 1
 fi
 
-# Strip Nix/direnv pollution before xcode-select/xcrun (they honor DEVELOPER_DIR/SDKROOT).
-unset DEVELOPER_DIR SDKROOT
-unset CC CXX CPP LD LDPLUSPLUS AR AS NM RANLIB STRIP SIZE STRINGS OBJCOPY OBJDUMP READELF
-unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MACOSX_DEPLOYMENT_TARGET SOURCE_DATE_EPOCH
-while IFS='=' read -r var _; do
-  case "$var" in
-    NIX_* | __NIX_* | DETERMINISTIC_BUILD) unset "$var" ;;
-  esac
-done < <(env)
+strip_nix_toolchain_env
 
 if ! command -v node &>/dev/null; then
   echo "Error: node not found on PATH. Enter the repo dev shell (direnv) or run via ./scripts/nix/with-env." >&2
@@ -83,38 +72,7 @@ if [[ "$PLATFORM" == "ios" ]]; then
     exit 1
   fi
 else
-  # Android: SDK + JDK for Gradle. Prefer an existing JAVA_HOME; otherwise use Android Studio's
-  # bundled JBR (JetBrains Runtime). macOS /usr/bin/java is only a stub without a system JDK.
-  if [[ -z "${ANDROID_HOME:-}" ]]; then
-    if [[ -d "$HOME/Library/Android/sdk" ]]; then
-      export ANDROID_HOME="$HOME/Library/Android/sdk"
-    elif [[ -d "$HOME/Android/Sdk" ]]; then
-      export ANDROID_HOME="$HOME/Android/Sdk"
-    fi
-  fi
-  if [[ -z "${ANDROID_HOME:-}" || ! -d "$ANDROID_HOME" ]]; then
-    echo "Error: Android SDK not found. Install Android Studio and set ANDROID_HOME (default: ~/Library/Android/sdk)." >&2
-    exit 1
-  fi
-  export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-
-  if [[ -z "${JAVA_HOME:-}" || ! -x "${JAVA_HOME}/bin/java" ]]; then
-    for jbr in \
-      "/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-      "/Applications/Android Studio Preview.app/Contents/jbr/Contents/Home"
-    do
-      if [[ -x "$jbr/bin/java" ]]; then
-        export JAVA_HOME="$jbr"
-        break
-      fi
-    done
-  fi
-  if [[ -z "${JAVA_HOME:-}" || ! -x "${JAVA_HOME}/bin/java" ]]; then
-    echo "Error: no JDK found for Gradle. Install Android Studio (bundled JBR) or set JAVA_HOME to JDK 17+." >&2
-    exit 1
-  fi
-
-  export PATH="$JAVA_HOME/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+  export_android_toolchain_env || exit 1
 
   if [[ ! -d "$REPO_ROOT/apps/mobile/android" ]]; then
     echo "Error: apps/mobile/android does not exist. Run npm run mobile:prebuild first." >&2

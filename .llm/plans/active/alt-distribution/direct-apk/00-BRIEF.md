@@ -2,6 +2,11 @@
 
 Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 
+Held on 2026-12-01 in `.llm/plans/active/foss-apk-release-deferred/` (#295). Nothing is attached
+to a release before a stable iOS and Google Play beta exists and our signing key exists. Open:
+an APK under `com.podverse.fdroid` signed with our key cannot update, or be updated by, the
+F-Droid-signed build (parent Overrides).
+
 ## Purpose
 
 Publish a downloadable free-software APK from the pipeline we already run, so a listener can
@@ -70,7 +75,7 @@ website, and the install file name. No claim that the file is on F-Droid until i
 A GitHub Release of an APK is an allowed distribution channel. See the policy brief. The Play
 app does not link to this file from inside a purchase flow.
 
-## Later detailed-plan steps (`foss-apk-release`)
+## Later detailed-plan steps (`foss-apk-release-deferred`)
 
 1. Re-read `mobile-store-builds-on-demand` and both publish workflows so the new job matches
    their release-creation behavior, including the "release already exists" skip.
