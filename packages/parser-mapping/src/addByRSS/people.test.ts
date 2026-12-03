@@ -34,7 +34,9 @@ describe('localPeopleSectionsFromMappedFeed', () => {
     const sections = localPeopleSectionsFromMappedFeed(mapped);
 
     expect(sections.cast.map((person) => person.name)).toEqual(['Ada Host']);
-    expect(sections.appearances).toEqual([{ img: null, itemCount: 1, name: 'Live Guest' }]);
+    expect(sections.appearances).toEqual([
+      { img: null, itemCount: 1, name: 'Live Guest', roles: [] },
+    ]);
   });
 
   it('is empty when the feed is missing', () => {

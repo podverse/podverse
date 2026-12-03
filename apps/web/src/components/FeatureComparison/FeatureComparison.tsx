@@ -7,10 +7,11 @@ import type { FeatureComparisonRow } from '@podverse/ui';
 import { FeatureComparison as SharedFeatureComparison } from '@podverse/ui';
 
 type FeatureComparisonProps = {
+  className?: string;
   document: DTOMembershipComparison;
 };
 
-export const FeatureComparison: FC<FeatureComparisonProps> = ({ document }) => {
+export const FeatureComparison: FC<FeatureComparisonProps> = ({ className, document }) => {
   const rows: FeatureComparisonRow[] = document.features.map((feature) => ({
     available: { free: feature.free, premium: feature.premium },
     comingSoon: feature.comingSoon,
@@ -19,6 +20,7 @@ export const FeatureComparison: FC<FeatureComparisonProps> = ({ document }) => {
 
   return (
     <SharedFeatureComparison
+      className={className}
       features={rows}
       labels={{
         available: document.availableLabel,

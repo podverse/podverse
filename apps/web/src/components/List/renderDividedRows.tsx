@@ -4,8 +4,8 @@ import { Fragment } from 'react';
 import { Divider } from '@podverse/ui';
 
 /**
- * Row lists draw the shared divider above the first row and between rows.
- * The last row has no divider under it. An empty list draws no divider.
+ * Dividers sit between rows. The last row has none under it.
+ * An empty list draws no divider.
  */
 export function renderDividedRows<T>(
   items: readonly T[],
@@ -18,7 +18,6 @@ export function renderDividedRows<T>(
 
   return (
     <>
-      <Divider />
       {items.map((item, index) => (
         <Fragment key={getKey(item, index)}>
           {renderRow(item, index)}

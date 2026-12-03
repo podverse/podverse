@@ -573,6 +573,8 @@ name: Browse Tab And Tab Bar Pref
     id: browse-search-input
 - assertVisible: "Filter by Name"
 - assertNotVisible:
+    text: "Subscribe"
+- assertNotVisible:
     id: browse-search-global
 - tapOn:
     id: tab-more

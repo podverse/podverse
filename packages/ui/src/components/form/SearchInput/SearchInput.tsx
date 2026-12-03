@@ -72,17 +72,6 @@ export function SearchInput({
     onChange?.(e);
   };
 
-  const handleButtonClick = useCallback(() => {
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current);
-    }
-    if (inputValue === null) {
-      return;
-    }
-    lastSearchedRef.current = inputValue;
-    onSearchRef.current(inputValue);
-  }, [inputValue]);
-
   const handleClear = useCallback(() => {
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
@@ -108,11 +97,7 @@ export function SearchInput({
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       clearButton={{ ariaLabel: clearButtonAriaLabel, onClear: handleClear }}
-      buttonIcon={{
-        position: 'start',
-        icon: <FaMagnifyingGlass />,
-        onClick: handleButtonClick,
-      }}
+      leadingIcon={<FaMagnifyingGlass aria-hidden />}
       type="text"
     />
   );

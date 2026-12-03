@@ -44,10 +44,10 @@ const trackContent = (
       <div className={styles.trackContent}>
         <div className={styles.trackTextWrapper}>
           {subtitle ? <div className={styles.trackArtist}>{subtitle}</div> : null}
-          <h3 className={styles.trackTitle}>
-            {title}
+          <div className={styles.trackTitleLine}>
+            <h3 className={styles.trackTitle}>{title}</h3>
             {titleMarker}
-          </h3>
+          </div>
         </div>
       </div>
     </div>

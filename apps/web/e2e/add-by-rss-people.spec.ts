@@ -27,7 +27,7 @@ const PARSED_FEED = {
       },
       explicit: false,
       guid: 'e2e-people-guest-episode',
-      podcastPeople: [{ name: GUEST_NAME }],
+      podcastPeople: [{ name: GUEST_NAME, role: 'guest' }],
       pubDate: '2026-03-01T00:00:00.000Z',
       title: 'E2E Guest Episode',
     },
@@ -76,8 +76,10 @@ test.describe('Add by RSS people', () => {
     const castName = people.getByText(HOST_NAME, { exact: true });
     await expect(people.getByRole('heading', { name: 'Cast' })).toBeVisible();
     await expect(castName).toBeVisible();
+    await expect(people.getByText('host', { exact: true })).toBeVisible();
     await expect(people.getByRole('heading', { name: 'Appearances' })).toBeVisible();
     await expect(people.getByText(GUEST_NAME, { exact: true })).toBeVisible();
+    await expect(people.getByText('guest', { exact: true })).toBeVisible();
     await expect(people.getByText('1 appearance', { exact: true })).toBeVisible();
     await expect(page.locator('a[href*="/person/"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: HOST_NAME })).toHaveCount(0);

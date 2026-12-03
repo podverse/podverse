@@ -265,7 +265,7 @@ export function TextField({
           onSubmitEditing={onSubmitEditing}
           submitBehavior={submitBehavior}
           placeholder={placeholder}
-          placeholderTextColor={placeholderTextColor ?? themeStyles.textSecondary.color}
+          placeholderTextColor={placeholderTextColor ?? themeStyles.textPlaceholder.color}
           ref={setInputRef}
           returnKeyType={returnKeyType}
           secureTextEntry={secureTextEntry}

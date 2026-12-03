@@ -73,6 +73,8 @@
   --spacing-section-y: 1.5rem 0;
   --spacing-section-bottom: 1.5rem;
   --spacing-section-top: 1.5rem;
+  /* Space from a chip row, or the block above a list, to the first content. */
+  --spacing-chip-content: var(--spacing-2xl);
   --spacing-form-input: 0.5rem 1rem;
   --spacing-form-input-vertical: 0.25rem 0;
   --spacing-form-input-inner: 0.25rem 0 0.25rem 0;

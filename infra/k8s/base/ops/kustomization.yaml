@@ -26,7 +26,7 @@ configMapGenerator:
   - name: podverse-ops-migration-scripts
     literals:
       - MIGRATION_BUNDLE_SHA=linear-migrations-v1
-      - API_EXPECTED_MIGRATION_FILENAME=0025_account_notification_person.sql
+      - API_EXPECTED_MIGRATION_FILENAME=0026_person_channel_title_index.sql
       - MANAGEMENT_API_EXPECTED_MIGRATION_FILENAME=0003_admin_second_factor.sql
     files:
       - source/database/runner/run-linear-migrations.sh
@@ -67,6 +67,7 @@ configMapGenerator:
       - source/database/linear-migrations/app/0023_playlist_tag.sql
       - source/database/linear-migrations/app/0024_account_second_factor.sql
       - source/database/linear-migrations/app/0025_account_notification_person.sql
+      - source/database/linear-migrations/app/0026_person_channel_title_index.sql
   - name: podverse-ops-management-linear-migrations
     options:
       annotations:

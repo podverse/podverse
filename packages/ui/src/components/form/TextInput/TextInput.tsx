@@ -54,6 +54,11 @@ export type TextInputProps = {
   buttonIcon?: TextInputButtonIcon;
   className?: string;
   /**
+   * Decorative mark at the start of the field, in the placeholder color. A press focuses the
+   * input. It is not a control.
+   */
+  leadingIcon?: ReactNode;
+  /**
    * Icon-only clear control at the end of the field, shown while `value` is non-empty and the
    * field is editable.
    */
@@ -131,6 +136,7 @@ export function TextInput({
   button,
   buttonIcon,
   clearButton,
+  leadingIcon,
   onWheel,
   min,
   max,
@@ -240,6 +246,21 @@ export function TextInput({
       <div
         className={classNames(styles.textInputWrapper, disabled && styles.textInputWrapperDisabled)}
       >
+        {leadingIcon !== undefined && leadingIcon !== null ? (
+          <span
+            aria-hidden
+            className={styles.leadingIcon}
+            onMouseDown={(event) => {
+              if (disabled) {
+                return;
+              }
+              event.preventDefault();
+              inputRef.current?.focus();
+            }}
+          >
+            {leadingIcon}
+          </span>
+        ) : null}
         {buttonIcon?.position === 'start' ? (
           <button
             className={classNames(styles.buttonIcon, styles.buttonIconStart, buttonIcon.className)}

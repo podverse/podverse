@@ -6,6 +6,11 @@ export type DTOPerson = {
   item_appearance_count: number;
   channel_cast_count: number;
   latest_appearance_at: string | null;
+  /**
+   * Public shows this person appears on, most appearances first.
+   * A followed-people row saved before this field has none; treat that as no line.
+   */
+  top_channel_titles?: string[];
   is_followed?: boolean;
   counts?: DTOPersonContentCounts;
 };
@@ -24,6 +29,14 @@ export type DTOPersonAppearance = {
   display_name: string;
   item_count: number;
   img: string | null;
+  /** Titles this person has held on the channel, most frequent first. */
+  roles: string[];
+};
+
+/** Every title one person has held on one channel, most frequent first. */
+export type DTOChannelPersonRoles = {
+  id_text: string;
+  roles: string[];
 };
 
 export type DTOPersonChannel = {
@@ -33,16 +46,6 @@ export type DTOPersonChannel = {
   image_url: string | null;
   role: string | null;
   item_count: number;
-};
-
-export type DTOPersonItem = {
-  id_text: string;
-  title: string | null;
-  channel_id_text: string;
-  channel_title: string | null;
-  medium_id: number;
-  image_url: string | null;
-  pub_date: string | null;
 };
 
 /** One recommended person. `strength` is the 1–5 mark for that listener. */

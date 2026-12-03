@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { CallToActionMessage, MainHeader } from '@podverse/ui';
+import { CallToActionMessage, MainColumnStack, MainHeader, MainSidebarLayout } from '@podverse/ui';
 
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { useModals } from '../../contexts/Modals';
@@ -19,13 +19,17 @@ export function MyProfileLoginRequired({ title }: MyProfileLoginRequiredProps) {
     <>
       <MainHeader title={title} />
       <MainWrapper>
-        <CallToActionMessage
-          buttonLabel={tAuth('login')}
-          message={tAuth('login_required')}
-          onButtonClick={() => {
-            setModalAuthLogin({ isOpen: true });
-          }}
-        />
+        <MainSidebarLayout>
+          <MainColumnStack>
+            <CallToActionMessage
+              buttonLabel={tAuth('login')}
+              message={tAuth('login_required')}
+              onButtonClick={() => {
+                setModalAuthLogin({ isOpen: true });
+              }}
+            />
+          </MainColumnStack>
+        </MainSidebarLayout>
       </MainWrapper>
     </>
   );

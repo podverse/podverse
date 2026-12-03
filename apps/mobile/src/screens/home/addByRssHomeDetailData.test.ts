@@ -239,6 +239,7 @@ describe('add-by-RSS Home detail data', () => {
         name: 'Ada',
         personIdText: null,
         role: 'Host',
+        titles: ['Host'],
       },
     ]);
     expect(detail.appearances).toEqual([]);
@@ -264,7 +265,9 @@ describe('add-by-RSS Home detail data', () => {
     const detail = buildAddByRssHomeDetailData(feed, guestsOnly);
 
     expect(detail.people).toEqual([]);
-    expect(detail.appearances).toEqual([{ img: null, itemCount: 1, name: 'Grace Guest' }]);
+    expect(detail.appearances).toEqual([
+      { img: null, itemCount: 1, name: 'Grace Guest', roles: [] },
+    ]);
   });
 
   it('builds an about source with only the feed url when the bundle is missing', () => {

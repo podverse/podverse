@@ -35,9 +35,12 @@ describe('localChannelPeopleSections', () => {
         img: null,
         name: 'Ada Host',
         role: 'host',
+        roles: ['host'],
       },
     ]);
-    expect(sections.appearances).toEqual([{ img: null, itemCount: 1, name: 'Grace Guest' }]);
+    expect(sections.appearances).toEqual([
+      { img: null, itemCount: 1, name: 'Grace Guest', roles: ['guest'] },
+    ]);
     expect(sections.hasPeople).toBe(true);
   });
 
@@ -53,7 +56,9 @@ describe('localChannelPeopleSections', () => {
       ],
     });
 
-    expect(sections.appearances).toEqual([{ img: null, itemCount: 2, name: 'Grace Guest' }]);
+    expect(sections.appearances).toEqual([
+      { img: null, itemCount: 2, name: 'Grace Guest', roles: ['guest'] },
+    ]);
   });
 
   it('keeps a person who is in Cast in Appearances and uses the Cast name', () => {
@@ -63,7 +68,9 @@ describe('localChannelPeopleSections', () => {
     });
 
     expect(sections.cast.map((person) => person.name)).toEqual(['Dave Jones']);
-    expect(sections.appearances).toEqual([{ img: null, itemCount: 1, name: 'Dave Jones' }]);
+    expect(sections.appearances).toEqual([
+      { img: null, itemCount: 1, name: 'Dave Jones', roles: ['host'] },
+    ]);
   });
 
   it('drops an empty name and leaves a name that does not key out of Appearances', () => {
@@ -94,7 +101,7 @@ describe('localChannelPeopleSections', () => {
     });
 
     expect(sections.appearances).toEqual([
-      { img: 'https://example.com/late.png', itemCount: 3, name: 'Grace Guest' },
+      { img: 'https://example.com/late.png', itemCount: 3, name: 'Grace Guest', roles: [] },
     ]);
   });
 
@@ -108,6 +115,19 @@ describe('localChannelPeopleSections', () => {
     });
 
     expect(sections.appearances.map((person) => person.name)).toEqual(['Amy', 'Zoe']);
+  });
+
+  it('orders titles by how often the person held them', () => {
+    const sections = localChannelPeopleSections({
+      cast: [credit('Ada Host', { role: 'host' })],
+      items: [
+        item([credit('Ada Host', { role: 'guest' })], '2026-03-01T00:00:00.000Z'),
+        item([credit('Ada Host', { role: 'guest' })], '2026-03-02T00:00:00.000Z'),
+      ],
+    });
+
+    expect(sections.cast[0]?.roles).toEqual(['guest', 'host']);
+    expect(sections.appearances[0]?.roles).toEqual(['guest', 'host']);
   });
 
   it('treats a missing date as older than any date', () => {

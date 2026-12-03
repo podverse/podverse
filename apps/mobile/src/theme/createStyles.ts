@@ -37,6 +37,10 @@ export type MobileThemeStyles = {
   textSecondary: {
     color: string;
   };
+  /** Empty-field hint. Leading search and filter marks use this. They are not controls. */
+  textPlaceholder: {
+    color: string;
+  };
 };
 
 export const createStyles = (theme: UITheme): MobileThemeStyles => {
@@ -74,6 +78,9 @@ export const createStyles = (theme: UITheme): MobileThemeStyles => {
       color: tokens.text.primary,
     },
     textSecondary: {
+      color: tokens.text.secondary,
+    },
+    textPlaceholder: {
       color: tokens.text.secondary,
     },
   };

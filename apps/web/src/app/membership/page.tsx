@@ -170,7 +170,7 @@ export default async function MembershipPage() {
       <MainWrapper>
         <MainSidebarLayout>
           <MainColumnStack>
-            <div className={styles.content} data-testid="membership-content">
+            <div data-testid="membership-content">
               <div className={styles.lead}>
                 {showPremiumExpiry && membershipExpiresAt !== null ? (
                   <section className={styles.expiryBanner} data-testid="membership-expiry">

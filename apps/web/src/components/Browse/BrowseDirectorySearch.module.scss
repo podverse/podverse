@@ -3,15 +3,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-base);
-  margin-bottom: var(--spacing-2xl);
+  margin-bottom: var(--spacing-chip-content);
 }
 
 .field {
   flex: 1 1 16rem;
+  max-width: var(--form-max-width);
   min-width: 0;
 }
 
 .filterError {
   color: var(--text-warning);
-  margin: 0 0 var(--spacing-2xl);
+  margin: 0 0 var(--spacing-chip-content);
 }
