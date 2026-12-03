@@ -24,6 +24,7 @@ import {
   RemoteItemListRow,
   toAboutPersonFromChannel,
 } from '../../components/content';
+import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
 import { MenuSelectChip } from '../../components/form';
 import { FillList } from '../../components/primitives';
@@ -44,6 +45,7 @@ import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { useOpenRemoteItemListEntry } from '../../hooks/useOpenRemoteItemListEntry';
 import { resolveSupportedLocale } from '../../i18n/locale';
 import { resolveInitialSubscribed } from '../../lib/channelActionChrome';
+import { aboutChipVisibility } from '../../lib/content/summaryChipVisibility';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
@@ -224,6 +226,9 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
   const [previewHasPeople, setPreviewHasPeople] = useState<boolean>(
     cachedChrome?.hasPeople === true
   );
+  const [previewHasAbout, setPreviewHasAbout] = useState<boolean | undefined>(
+    cachedChrome?.hasAbout
+  );
   const [previewHeaderTitle, setPreviewHeaderTitle] = useState<string | null>(
     previewTitle !== undefined && previewTitle.length > 0 ? previewTitle : null
   );
@@ -312,6 +317,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     setPreviewHasFunding(nextChrome?.hasFunding === true);
     setPreviewHasBoosts(nextChrome?.hasBoosts === true);
     setPreviewHasPeople(nextChrome?.hasPeople === true);
+    setPreviewHasAbout(nextChrome?.hasAbout);
     setIsSubscribed(resolveInitialSubscribed(albumId, previewIsSubscribed));
   }, [albumId, previewIsSubscribed]);
 
@@ -385,12 +391,15 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         const hasFunding = channelHasFunding(response);
         const hasBoosts = channelHasBoosts(response);
         const hasPeople = channelHasPeople(response);
+        const hasAbout = buildChannelAboutCells(response).length > 0;
         setPreviewHasPodroll(hasPodroll);
         setPreviewHasRemoteItems(hasRemoteItems);
         setPreviewHasFunding(hasFunding);
         setPreviewHasBoosts(hasBoosts);
         setPreviewHasPeople(hasPeople);
+        setPreviewHasAbout(hasAbout);
         void sectionChromeFlagsRepository.mergeChannel(albumId, {
+          hasAbout,
           hasBoosts,
           hasFunding,
           hasPeople,
@@ -594,6 +603,15 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     const hasBoosts = channel !== null ? channelHasBoosts(channel) : previewHasBoosts;
     const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople;
     return ALBUM_TABS.filter((tab) => {
+      if (tab === 'about') {
+        return (
+          aboutChipVisibility({
+            channelLoaded: channel !== null,
+            learned: previewHasAbout,
+            offered: channel !== null && buildChannelAboutCells(channel).length > 0,
+          }) === 'show'
+        );
+      }
       if (tab === 'podroll') {
         return hasPodroll;
       }
@@ -613,6 +631,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     });
   }, [
     channel,
+    previewHasAbout,
     previewHasBoosts,
     previewHasFunding,
     previewHasPeople,

@@ -10,10 +10,15 @@ import { initialItemDescription } from '../lib/content/resolveItemDescription';
  * then the full notes once the device cache or the server answers. Nothing here blocks paint, and
  * a failed read keeps the preview.
  */
-export const useItemDescription = (
+export type ItemDescriptionView = {
+  resolved: ResolvedItemDescription | null;
+  settled: boolean;
+};
+
+export const useItemDescriptionView = (
   item: ItemDescriptionSourceItem | null,
   options: { addByRss?: boolean } = {}
-): ResolvedItemDescription | null => {
+): ItemDescriptionView => {
   const addByRss = options.addByRss === true;
   const subject = useMemo(
     () => (item === null ? null : itemDescriptionSubject(item, addByRss)),
@@ -45,10 +50,20 @@ export const useItemDescription = (
   }, [initial, subject]);
 
   if (subject === null || initial === null) {
-    return null;
+    return { resolved: null, settled: false };
   }
-  if (initial.source !== 'payload' && loaded !== null && loaded.itemIdText === subject.itemIdText) {
-    return loaded.resolved;
+  const settledImmediately =
+    subject.addByRss || subject.itemIdText === null || initial.source === 'payload';
+  if (settledImmediately) {
+    return { resolved: initial, settled: true };
   }
-  return initial;
+  if (loaded !== null && loaded.itemIdText === subject.itemIdText) {
+    return { resolved: loaded.resolved, settled: true };
+  }
+  return { resolved: initial, settled: false };
 };
+
+export const useItemDescription = (
+  item: ItemDescriptionSourceItem | null,
+  options: { addByRss?: boolean } = {}
+): ResolvedItemDescription | null => useItemDescriptionView(item, options).resolved;

@@ -30,6 +30,7 @@ type UseEpisodeSectionPanesParams = {
   itemIdText: string | null;
   offlineModeEnabled: boolean;
   previewFlags: EpisodePanePreviewFlags | null;
+  summary?: 'hide' | 'pending' | 'show';
 };
 
 type LoadedTabs = Record<EpisodeTab, boolean>;
@@ -69,6 +70,7 @@ export function useEpisodeSectionPanes({
   itemIdText,
   offlineModeEnabled,
   previewFlags,
+  summary = 'show',
 }: UseEpisodeSectionPanesParams): UseEpisodeSectionPanesResult {
   const { accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const clipGenerationRef = useRef(0);
@@ -89,8 +91,8 @@ export function useEpisodeSectionPanes({
   const [loadedTabs, setLoadedTabs] = useState<LoadedTabs>(createLoadedTabs);
 
   const supportedTabs = useMemo(
-    () => resolveEpisodeTabs({ episode, previewFlags }),
-    [episode, previewFlags]
+    () => resolveEpisodeTabs({ episode, previewFlags, summary }),
+    [episode, previewFlags, summary]
   );
 
   useEffect(() => {

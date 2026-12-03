@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import type { DTOChannel } from '@podverse/helpers';
 import type { QueryParamsChannelMusicArtistType } from '@podverse/helpers-requests';
@@ -9,6 +9,9 @@ import type { ChipRowItem } from '@podverse/ui';
 
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
 import { useAccount } from '../../../contexts/Account';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
+import { artistSectionKeys } from '../../../lib/detail/sectionKeys';
+import { useSyncHiddenSection } from '../../../lib/detail/useSyncHiddenSection';
 import { useArtistPageAddByRssPresence } from './ArtistPageAddByRssSections';
 import { useArtistPageContext } from './ArtistPageContext';
 
@@ -42,56 +45,50 @@ export const ArtistPageListHeader: React.FC<ArtistPageListHeaderProps> = ({
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
-  const items: ChipRowItem<QueryParamsChannelMusicArtistType>[] = [];
+  const keys = artistSectionKeys({
+    hasAbout: ssrHasDescription,
+    hasAlbums: showAlbums,
+    hasBoosts: ssrCanShowBoosts,
+    hasPeople: ssrHasPeople,
+    hasPodroll: ssrHasPodroll,
+    hasTracks: showTracks,
+    signedIn: loggedInAccount !== null && loggedInAccount !== undefined,
+  });
+  const resolved = sectionWhenHidden(type, keys);
+  const commitSection = useCallback(
+    (nextType: QueryParamsChannelMusicArtistType) => {
+      setFilterParams({ ...filterParams, type: nextType });
+    },
+    [filterParams, setFilterParams]
+  );
+  useSyncHiddenSection(type, resolved, commitSection);
 
-  if (showAlbums) {
-    items.push({
-      key: 'albums',
-      label: tMedia('music.albums'),
-    });
-  }
-
-  if (showTracks) {
-    items.push({
-      key: 'tracks',
-      label: tMedia('music.tracks'),
-    });
-  }
-
-  if (ssrHasDescription) {
-    items.push({
-      key: 'about',
-      label: tInfo('about'),
-    });
-  }
-
-  if (ssrHasPodroll) {
-    items.push({
-      key: 'podroll',
-      label: tInfo('podroll'),
-    });
-  }
-
-  if (ssrCanShowBoosts) {
-    items.push({
-      key: 'boosts',
-      label: tValue('boost'),
-    });
-  }
-
-  if (ssrHasPeople) {
-    items.push({
-      key: 'people',
-      label: tInfo('people.people'),
-    });
-  }
-
-  if (loggedInAccount) {
-    items.push({
-      key: 'settings',
-      label: tSettings('settings'),
-    });
-  }
+  const labelFor = (key: QueryParamsChannelMusicArtistType): string => {
+    switch (key) {
+      case 'albums':
+        return tMedia('music.albums');
+      case 'tracks':
+        return tMedia('music.tracks');
+      case 'about':
+        return tInfo('about');
+      case 'podroll':
+        return tInfo('podroll');
+      case 'boosts':
+        return tValue('boost');
+      case 'people':
+        return tInfo('people.people');
+      case 'settings':
+        return tSettings('settings');
+      default: {
+        const unexpected: never = key;
+        return unexpected;
+      }
+    }
+  };
+  const items: ChipRowItem<QueryParamsChannelMusicArtistType>[] = keys.map((key) => ({
+    key,
+    label: labelFor(key),
+  }));
 
   return (
     <CommonDetailListHeader
@@ -99,7 +96,7 @@ export const ArtistPageListHeader: React.FC<ArtistPageListHeaderProps> = ({
       onSelect={(nextType) => {
         setFilterParams({ ...filterParams, type: nextType });
       }}
-      selectedKey={type}
+      selectedKey={resolved}
       testId="artist-detail-chips"
     />
   );

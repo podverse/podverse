@@ -11,3 +11,10 @@
 - Change: Custom ranking rules are sent as `popularity:desc`. `desc(popularity)` made Meilisearch 1.58.0 reject index settings with HTTP 400, and every channel, episode, and person in that flush was logged as an error and left out of the index. A failed flush now logs once, with the note count.
 - Who notices: operators seeding a local catalog with Meilisearch on, and browse text search on any deployment using that engine
 - Operator steps: rebuild packages, then run the catalog seed again so the indexes receive the rows the rejected settings update dropped
+
+## Hide empty About and Summary chips
+
+- Surfaces: web, mobile
+- Change: Podcast, album, artist, and Add by RSS channel pages omit About when there is no description prose. On mobile, About stays when the channel has an RSS or website link, because those links are in that section. Episode, track, livestream, and full-player pages omit Summary when the item has no description prose. The open section moves to the first chip still offered. A chip row with nothing left to offer is not shown. On mobile, Summary stays up while notes are still loading unless this item was already learned to have none.
+- Who notices: listeners on shows, albums, artists, episodes, tracks, and livestreams whose About or Summary has no text
+- Operator steps: none

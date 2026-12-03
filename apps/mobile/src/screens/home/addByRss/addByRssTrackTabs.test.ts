@@ -18,9 +18,15 @@ describe('resolveAddByRssTrackTabs', () => {
   });
 
   it('offers Summary and People when the track has no transcript', () => {
-    expect(resolveAddByRssTrackTabs({ hasPeople: true, hasTranscript: false })).toEqual([
+    expect(resolveAddByRssTrackTabs({ hasPeople: true, hasTranscript: false })    ).toEqual([
       'summary',
       'people',
     ]);
+  });
+
+  it('omits Summary when the track has no notes', () => {
+    expect(
+      resolveAddByRssTrackTabs({ hasPeople: true, hasSummary: false, hasTranscript: false })
+    ).toEqual(['people']);
   });
 });

@@ -11,6 +11,15 @@ const channelWithPodroll = {
 };
 
 describe('resolvePodcastSections', () => {
+  it('omits About when the channel has no prose and no links', () => {
+    expect(
+      resolvePodcastSections({
+        channel: null,
+        hasSoundbites: false,
+        includeAbout: false,
+      })
+    ).toEqual(['episodes', 'downloaded', 'clips']);
+  });
   it('offers the always-on chips in row order before any evidence chips', () => {
     expect(resolvePodcastSections({ channel: null, hasSoundbites: false })).toEqual([...ALWAYS_ON]);
   });

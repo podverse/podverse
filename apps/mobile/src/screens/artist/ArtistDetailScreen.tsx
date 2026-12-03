@@ -23,6 +23,7 @@ import {
   RemoteItemListRow,
   toAboutPersonFromChannel,
 } from '../../components/content';
+import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import { HelperNote } from '../../components/feedback/HelperNote';
 import type { SectionChipItem } from '../../components/form';
 import { CoverImage, FillList, ListRow } from '../../components/primitives';
@@ -42,6 +43,7 @@ import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPr
 import { useOpenRemoteItemListEntry } from '../../hooks/useOpenRemoteItemListEntry';
 import { resolveSupportedLocale } from '../../i18n/locale';
 import { resolveInitialSubscribed } from '../../lib/channelActionChrome';
+import { aboutChipVisibility } from '../../lib/content/summaryChipVisibility';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
@@ -238,6 +240,9 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
   const [previewHasPeople, setPreviewHasPeople] = useState<boolean>(
     cachedChrome?.hasPeople === true
   );
+  const [previewHasAbout, setPreviewHasAbout] = useState<boolean | undefined>(
+    cachedChrome?.hasAbout
+  );
   const [artistTitle, setArtistTitle] = useState<string | null>(
     previewTitle !== undefined && previewTitle.length > 0 ? previewTitle : null
   );
@@ -321,6 +326,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
     setPreviewHasFunding(nextChrome?.hasFunding === true);
     setPreviewHasBoosts(nextChrome?.hasBoosts === true);
     setPreviewHasPeople(nextChrome?.hasPeople === true);
+    setPreviewHasAbout(nextChrome?.hasAbout);
     setTracksAdded([]);
     setAlbumsAdded([]);
     setAlbumsUnadded([]);
@@ -398,11 +404,14 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         const hasFunding = channelHasFunding(response.channel);
         const hasBoosts = channelHasBoosts(response.channel);
         const hasPeople = channelHasPeople(response.channel);
+        const hasAbout = buildChannelAboutCells(response.channel).length > 0;
         setPreviewHasPodroll(hasPodroll);
         setPreviewHasFunding(hasFunding);
         setPreviewHasBoosts(hasBoosts);
         setPreviewHasPeople(hasPeople);
+        setPreviewHasAbout(hasAbout);
         void sectionChromeFlagsRepository.mergeChannel(artistId, {
+          hasAbout,
           hasBoosts,
           hasFunding,
           hasPeople,
@@ -470,14 +479,23 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
   }, [isSectionHydrated, loadPodroll, offlineModeEnabled, section]);
 
   const availableSections = useMemo<ArtistTab[]>(() => {
-    // Albums, Tracks, and About are always offered. An empty albums or tracks list is a real
-    // answer, so Tracks stays in the row while the publisher-feed request is still out.
+    // Albums and Tracks are always offered. About follows when this artist has prose or a link.
+    // An empty albums or tracks list is a real answer, so Tracks stays in the row while the
+    // publisher-feed request is still out.
     const hasPodroll = channel !== null ? channelHasPodroll(channel) : previewHasPodroll;
     const hasFunding = channel !== null ? channelHasFunding(channel) : previewHasFunding;
     const hasBoosts = channel !== null ? channelHasBoosts(channel) : previewHasBoosts;
     const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople;
 
-    const tabs: ArtistTab[] = ['albums', 'tracks', 'about'];
+    const includeAbout =
+      aboutChipVisibility({
+        channelLoaded: channel !== null,
+        learned: previewHasAbout,
+        offered: channel !== null && buildChannelAboutCells(channel).length > 0,
+      }) === 'show';
+    const tabs: ArtistTab[] = includeAbout
+      ? ['albums', 'tracks', 'about']
+      : ['albums', 'tracks'];
     if (hasPodroll) {
       tabs.push('podroll');
     }
@@ -491,7 +509,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
       tabs.push('people');
     }
     return tabs;
-  }, [channel, previewHasBoosts, previewHasFunding, previewHasPeople, previewHasPodroll]);
+  }, [channel, previewHasAbout, previewHasBoosts, previewHasFunding, previewHasPeople, previewHasPodroll]);
 
   useEffect(() => {
     if (availableSections.length === 0) {

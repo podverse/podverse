@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { hasDescriptionProse } from '@podverse/helpers';
 import {
   buildAddByRssBoostChannel,
   buildAddByRssBoostItem,
@@ -107,6 +108,30 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     () => (livestream === null ? [] : compatItemPersonDtos(livestream.item)),
     [livestream]
   );
+  const hasSummary = hasDescriptionProse({ value: livestream?.item.description ?? null });
+
+  React.useEffect(() => {
+    if (livestream === null) {
+      return;
+    }
+    const offered: Array<'summary' | 'boosts' | 'people'> = [];
+    if (hasSummary) {
+      offered.push('summary');
+    }
+    if (canShowBoostTab) {
+      offered.push('boosts');
+    }
+    if (livestreamPeople.length > 0) {
+      offered.push('people');
+    }
+    if (offered.includes(selectedTab)) {
+      return;
+    }
+    const next = offered[0];
+    if (next !== undefined) {
+      setSelectedTab(next);
+    }
+  }, [canShowBoostTab, hasSummary, livestream, livestreamPeople.length, selectedTab]);
 
   const handleTabSelect = React.useCallback(
     (tab: 'summary' | 'boosts' | 'people') => {
@@ -122,15 +147,6 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     },
     [pathname, router, searchParams]
   );
-
-  React.useEffect(() => {
-    if (!canShowBoostTab && selectedTab === 'boosts') {
-      handleTabSelect('summary');
-    }
-    if (selectedTab === 'people' && livestream !== null && livestreamPeople.length === 0) {
-      handleTabSelect('summary');
-    }
-  }, [canShowBoostTab, handleTabSelect, livestream, livestreamPeople.length, selectedTab]);
 
   React.useEffect(() => {
     if (searchParams.has('type')) {
@@ -220,12 +236,13 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
   const boostItem = buildAddByRssBoostItem(livestream);
   const description = livestream.item.description ?? null;
 
-  const items: ChipRowItem<'summary' | 'boosts' | 'people'>[] = [
-    {
+  const items: ChipRowItem<'summary' | 'boosts' | 'people'>[] = [];
+  if (hasSummary) {
+    items.push({
       key: 'summary',
       label: tInfo('summary.summary'),
-    },
-  ];
+    });
+  }
   if (canShowBoostTab) {
     items.push({
       key: 'boosts',
@@ -239,6 +256,9 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     });
   }
 
+  const section = items.some((item) => item.key === selectedTab)
+    ? selectedTab
+    : (items[0]?.key ?? null);
   const headerNode =
     feed.resourceType === 'artists' ? (
       <AddByRSSArtistHeader boostItem={boostItem} feed={feed} />
@@ -264,13 +284,13 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
           <CommonDetailListHeader
             items={items}
             onSelect={handleTabSelect}
-            selectedKey={selectedTab}
+            selectedKey={section}
             testId="add-by-rss-livestream-detail-chips"
           />
         }
       >
         <DetailListWrapper>
-          {selectedTab === 'summary' &&
+          {section === 'summary' &&
             (description ? (
               <CoreEpisodeSummary
                 description={description}
@@ -278,8 +298,8 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
                 onDescriptionClock={clock.onDescriptionClock}
               />
             ) : null)}
-          {selectedTab === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
-          {selectedTab === 'boosts' && boostsPageFetcher !== null && (
+          {section === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
+          {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection
               heading={tV4VBoostMessages('title')}
               pageFetcher={boostsPageFetcher}

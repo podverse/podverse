@@ -76,7 +76,10 @@ Official Clips, Podroll, Remote Items, Boosts, People, Settings. Album: Tracks, 
 Remote Items, Boosts, People, Settings. Artist: Albums, Tracks, About, Podroll, Boosts, People,
 Settings. Add by RSS uses the same order for the chips that feed offers. Boosts sits in Funding's
 place. Settings is a chip after People when the visitor is signed in. Evidence chips stay
-conditional. About is always offered on podcast and album pages.
+conditional. About is offered when the channel has description prose. On mobile it is also offered
+when the channel has an RSS or website link, because those links live in About. Summary is offered
+when the item has description prose. A page with neither the prose nor, on mobile, those links
+does not show that chip.
 
 | Field | Web | Mobile |
 | ----- | --- | ------ |

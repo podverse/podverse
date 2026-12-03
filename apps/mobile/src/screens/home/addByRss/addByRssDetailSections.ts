@@ -43,6 +43,7 @@ export const isAddByRssFilterableSection = (section: AddByRssDetailTab): boolean
  */
 export const resolveAddByRssSections = ({
   hasBoosts = false,
+  hasAbout = true,
   hasFunding,
   hasPeople,
   hasPodroll,
@@ -51,6 +52,7 @@ export const resolveAddByRssSections = ({
   isMusicFeed,
 }: {
   hasBoosts?: boolean;
+  hasAbout?: boolean;
   hasFunding: boolean;
   hasPeople: boolean;
   hasPodroll: boolean;
@@ -78,7 +80,7 @@ export const resolveAddByRssSections = ({
   if (hasPeople) {
     sections.push('people');
   }
-  return sections;
+  return hasAbout ? sections : sections.filter((section) => section !== 'about');
 };
 
 /**

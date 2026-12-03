@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import type {
   QueryParamsChannelMusicAlbumSort,
@@ -13,10 +13,14 @@ import type { ChipRowItem } from '@podverse/ui';
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
 import { ListSortChip } from '../../../components/ListSortChip/ListSortChip';
 import { useAccount } from '../../../contexts/Account';
+import { sectionWhenHidden } from '../../../lib/detail/offeredSection';
+import { albumSectionKeys } from '../../../lib/detail/sectionKeys';
+import { useSyncHiddenSection } from '../../../lib/detail/useSyncHiddenSection';
 import { detailSectionPath } from '../../../utils/detailSectionPath';
 import { useAlbumPageContext } from './AlbumPageContext';
 
 type AlbumPageListHeaderProps = {
+  ssrHasAbout: boolean;
   ssrHasPeople: boolean;
   ssrHasPodroll?: boolean;
   ssrHasRemoteItems?: boolean;
@@ -24,6 +28,7 @@ type AlbumPageListHeaderProps = {
 };
 
 export const AlbumPageListHeader: React.FC<AlbumPageListHeaderProps> = ({
+  ssrHasAbout,
   ssrHasPeople,
   ssrHasPodroll,
   ssrHasRemoteItems,
@@ -39,51 +44,49 @@ export const AlbumPageListHeader: React.FC<AlbumPageListHeaderProps> = ({
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
-  const items: ChipRowItem<QueryParamsChannelMusicAlbumType>[] = [
-    {
-      key: 'tracks',
-      label: tMedia('music.tracks'),
+  const keys = albumSectionKeys({
+    hasAbout: ssrHasAbout,
+    hasBoosts: ssrCanShowBoosts,
+    hasPeople: ssrHasPeople,
+    hasPodroll: ssrHasPodroll === true,
+    hasRemoteItems: ssrHasRemoteItems === true,
+    signedIn: loggedInAccount !== null && loggedInAccount !== undefined,
+  });
+  const resolved = sectionWhenHidden(type, keys);
+  const commitSection = useCallback(
+    (nextType: QueryParamsChannelMusicAlbumType) => {
+      setFilterParams({ ...filterParams, page: 1, type: nextType });
     },
-    {
-      key: 'about',
-      label: tInfo('about'),
-    },
-  ];
+    [filterParams, setFilterParams]
+  );
+  useSyncHiddenSection(type, resolved, commitSection);
 
-  if (ssrHasPodroll) {
-    items.push({
-      key: 'podroll',
-      label: tInfo('podroll'),
-    });
-  }
-
-  if (ssrHasRemoteItems) {
-    items.push({
-      key: 'remote-items',
-      label: tInfo('remote_items'),
-    });
-  }
-
-  if (ssrCanShowBoosts) {
-    items.push({
-      key: 'boosts',
-      label: tValue('boost'),
-    });
-  }
-
-  if (ssrHasPeople) {
-    items.push({
-      key: 'people',
-      label: tInfo('people.people'),
-    });
-  }
-
-  if (loggedInAccount) {
-    items.push({
-      key: 'settings',
-      label: tSettings('settings'),
-    });
-  }
+  const labelFor = (key: QueryParamsChannelMusicAlbumType): string => {
+    switch (key) {
+      case 'tracks':
+        return tMedia('music.tracks');
+      case 'about':
+        return tInfo('about');
+      case 'podroll':
+        return tInfo('podroll');
+      case 'remote-items':
+        return tInfo('remote_items');
+      case 'boosts':
+        return tValue('boost');
+      case 'people':
+        return tInfo('people.people');
+      case 'settings':
+        return tSettings('settings');
+      default: {
+        const unexpected: never = key;
+        return unexpected;
+      }
+    }
+  };
+  const items: ChipRowItem<QueryParamsChannelMusicAlbumType>[] = keys.map((key) => ({
+    key,
+    label: labelFor(key),
+  }));
 
   const sortOptions: { value: QueryParamsChannelMusicAlbumSort; label: string }[] = [
     { value: 'forward', label: tFilters('sort.forward') },
@@ -101,10 +104,10 @@ export const AlbumPageListHeader: React.FC<AlbumPageListHeaderProps> = ({
           { scroll: false }
         );
       }}
-      selectedKey={type}
+      selectedKey={resolved}
       testId="album-detail-chips"
       trailing={
-        type === 'tracks' ? (
+        resolved === 'tracks' ? (
           <ListSortChip
             onChange={(nextSort, nextRange) => {
               setFilterParams({ ...filterParams, page: 1, range: nextRange, sort: nextSort });

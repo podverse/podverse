@@ -16,15 +16,21 @@ learned on the **detail** query and stored **on the device**.
 Some chips are always offered; an empty list is a real answer. Evidence chips appear only when
 this entity has been seen to carry that content.
 
-**Podcast** always-on (in this order): Episodes, Downloaded, About, Clips.
+**Podcast** always-on (in this order): Episodes, Downloaded, Clips. About is offered when this
+channel has description prose or an RSS or website link. `hasAbout` is a learned flag: missing
+stays unknown, and only an explicit `true` shows About before the channel arrives.
 
 **Podcast** evidence chips (after the always-on set): Official Clips, Podroll, and later Boosts
 or anything else that would pop in after the detail DTO. Put every evidence chip at the **end**
-of the horizontal row so a first-visit insert is more likely off-screen on a phone.
+of the horizontal row so a first-visit insert is more likely off-screen on a phone. About keeps
+its place between Downloaded and Clips when it is offered.
 
-**Episode** always-on: Summary, Clips. Evidence chips last: Chapters, Official Clips, Transcript.
+**Episode** always-on: Clips. Summary stays in front of Clips while notes are still loading,
+unless this item was already learned to have none (`hasSummary: false`). A settled read replaces
+that memory. Evidence chips last: Chapters, Official Clips, Transcript.
 
-**Artist** always-on (in this order): Albums, Tracks, About. Tracks stays when the track list is
+**Artist** always-on (in this order): Albums, Tracks. About follows Tracks when this artist has
+description prose or an RSS or website link, using the same `hasAbout` rule as a podcast. Tracks stays when the track list is
 empty, including while the request is still out. An empty list is a real answer. Podroll,
 Funding, and People stay evidence chips after that set. Channel settings are the gear on
 `ChannelHeader`, not a chip, so they are not part of this cache.

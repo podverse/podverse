@@ -6,7 +6,7 @@ import type { FlatList } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DTOItemChapter, TranscriptRow } from '@podverse/helpers';
-import { chapterSectionHasImages } from '@podverse/helpers';
+import { chapterSectionHasImages, hasDescriptionProse } from '@podverse/helpers';
 import { buildAddByRssBoostChannel } from '@podverse/parser-mapping';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -220,12 +220,13 @@ export function AddByRssEpisodeDetailScreen({
         resolveAddByRssEpisodeTabs({
           hasChapters: sectionUrls?.chaptersFeedUrl !== undefined,
           hasPeople: people.length > 0,
+          hasSummary: episode === null || hasDescriptionProse(episode.itemBundle.description),
           hasTranscript: sectionUrls?.transcriptUrl !== undefined,
         }),
         boostMessages.fetcher !== null,
         'people'
       ),
-    [boostMessages.fetcher, people.length, sectionUrls]
+    [boostMessages.fetcher, episode, people.length, sectionUrls]
   );
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssEpisodeDetailTab>[] =>
@@ -236,7 +237,7 @@ export function AddByRssEpisodeDetailScreen({
       })),
     [t, tabs]
   );
-  const activeTab = tabs.includes(tab) ? tab : 'summary';
+  const activeTab = tabs.includes(tab) ? tab : (tabs[0] ?? tab);
   const { status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
   const { enabled: offlineModeEnabled } = useOfflineMode();
@@ -491,14 +492,16 @@ export function AddByRssEpisodeDetailScreen({
             {t(noticeKey)}
           </Text>
         ) : null}
-        <View style={styles.chipRow}>
-          <SectionChipRow
-            items={sectionChips}
-            onSelect={handleTabPress}
-            selectedKey={activeTab}
-            testID="add-by-rss-episode-detail-sections"
-          />
-        </View>
+        {sectionChips.length > 0 ? (
+          <View style={styles.chipRow}>
+            <SectionChipRow
+              items={sectionChips}
+              onSelect={handleTabPress}
+              selectedKey={activeTab}
+              testID="add-by-rss-episode-detail-sections"
+            />
+          </View>
+        ) : null}
       </View>
     );
 
@@ -568,7 +571,7 @@ export function AddByRssEpisodeDetailScreen({
         testIDPrefix="add-by-rss-episode-detail"
       />
     );
-  } else if (episode !== null) {
+  } else if (episode !== null && tabs.includes('summary')) {
     listFooter = (
       <View testID="add-by-rss-episode-detail-summary">
         <DescriptionText
