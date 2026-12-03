@@ -3,6 +3,19 @@
   "extends": ["github>podverse/renovate-config", ":semanticCommits", ":preserveSemverRanges"],
   "assignees": ["mitchdowney"],
   "ignoreDeps": ["podverse-partytime"],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**",
+    "tools/web-perf/bundle-analyzer/reports/**"
+  ],
   "kubernetes": {
     "managerFilePatterns": ["/^infra/k8s/.+\\.ya?ml$/"]
   },
