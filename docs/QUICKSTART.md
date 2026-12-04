@@ -79,8 +79,8 @@ Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
 
 ## 1. Teardown
 
-**Docker.** Stop containers and **wipe volumes** (Postgres, Artemis, Valkey).
-Images stay.
+**Docker.** Stop containers and **wipe volumes** (Postgres, Artemis, Valkey), and
+stop the local MCP container. Images stay.
 
 ```bash
 make local_clean

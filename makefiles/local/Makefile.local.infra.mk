@@ -209,6 +209,7 @@ local_clean:
 	docker compose -f infra/docker/local/keyvaldb/docker-compose.yml down -v --remove-orphans
 	docker compose -f infra/docker/local/directory-filter/docker-compose.yml down -v --remove-orphans
 	$(MAKE) local_workers_down
+	$(MAKE) local_mcp_down
 	$(MAKE) local_network_remove
 	@echo "Local environment cleaned. Images preserved for faster restart."
 
