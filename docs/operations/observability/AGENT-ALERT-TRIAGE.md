@@ -10,6 +10,13 @@ says **triage bot** for the job. It says **Grok Bot** only for that product's ap
 routines, allowance, and limits. Podverse alpha is the first deployment. The alpha walkthrough
 is the product setup.
 
+This bot only triages alerts. Another job gets its own bot, its own routine, and its own
+directory under `/workspace`. Do not add that routine here. Grok Bot runs every bot on one
+Cursor account on one cloud computer, so a separate bot is a separate set of instructions,
+not a separate machine. Scripts in `/workspace` stay at the copied version. A routine does
+not refresh them from GitHub. When those files change, the operator sends one prompt to
+replace them and leaves the state file in place.
+
 ## Feasibility at a glance
 
 Facts about Grok Bot come from Cursor's docs as of November 2026; links are in

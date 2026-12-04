@@ -14,7 +14,8 @@ may need different names or identifiers.
 ## Grok Bot setup
 
 1. Sign in to the Grok Bot desktop app with the Cursor account.
-2. Create a Bot named `Podverse alpha triage`.
+2. Create a Bot named `Podverse alpha triage`. This bot only triages alerts. Another job
+   gets its own bot.
 3. In **Settings**, open **Computer**. Set **Execution on this computer** to **Never allow**.
    Leave **Route traffic through this computer** off. The Bot's computer was on the latest
    version.

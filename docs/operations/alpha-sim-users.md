@@ -48,15 +48,17 @@ Do this after the Alpha workers image includes `alphaSimUsersSeed`. That image i
 published with the workers image on the staging publish, then pinned for Alpha the
 usual way. If the job logs an unknown command, the image is older than this change.
 
-Generate one password and keep it out of git. It must be at least 8 characters and
-include one character that is not a lowercase letter. The same value goes in the
-Job secret and, later, the Grok bot secret.
+Choose one password and keep it out of git and out of shell history. It must be at
+least 8 characters and include one character that is not a lowercase letter. The
+same value goes in the Job secret and, later, on the Grok bot secret card.
 
-In **Root**, create the secret in `podverse-alpha`. Replace the quoted value with
-the password. The quotes keep it a literal.
+In **Root**, from the repo root, run the script. It asks for the password twice,
+does not echo it, and does not take it as an argument. A secret that already
+exists is updated. Store the value in a password manager so you can enter it on
+the Grok card later.
 
 ```bash
-kubectl -n podverse-alpha create secret generic alpha-sim-users --from-literal=ALPHA_SIM_PASSWORD='replace-with-the-generated-password'
+bash tools/alpha-sim-users/create-password-secret.sh
 ```
 
 Copy the current `TERMS_OF_SERVICE_VERSION` and `TASTE_PROFILE_AGREEMENT_VERSION`
@@ -98,10 +100,11 @@ run, only when the current end is inside 60 days. It does not remove follows or
 taste. Notifications stay off (`allow_notifications` false). Signup still inserts
 the short trial; the seed's next step replaces it with Premium.
 
-## Put the runner on the Grok bot
+## Put the runner on its own bot
 
-Use a new Grok bot. It can share the computer with the alert-triage bot. Keep this
-bot's files under `/workspace/alpha-sim/` so the two do not share a state file. Do
+Create a new bot for this job. Do not add this routine to the triage bot. Grok Bot
+runs every bot on one Cursor account on one cloud computer, so keep this job's
+files under `/workspace/alpha-sim/` and do not read the triage bot's directory. Do
 not give this bot a database URL, a management token, or any secret except
 `ALPHA_SIM_PASSWORD`.
 
@@ -123,6 +126,12 @@ https://raw.githubusercontent.com/podverse/podverse/develop/tools/alpha-sim-user
 
 If the download is rejected, copy those three files from a local checkout of
 `develop` into that directory. `node` must be on the bot's PATH (Node 20 or newer).
+
+The daily routine does not download these files again. When a reviewed change is
+on `develop`, send a one-time prompt to replace the three files and leave
+`/workspace/alpha-sim/state.json` in place. Do not add that download to the
+schedule. A pause or a directory-add edit on the bot is kept until you send that
+prompt on purpose.
 
 Add the password the same way the alert-triage walkthrough adds a secret: ask for a
 secure secret card, and do not paste the password in chat.
@@ -156,7 +165,7 @@ mask. Then create the daily routine. If the product asks for a cron expression, 
 Create a routine named alpha-sim-day. Schedule it once a day at 16:00 UTC.
 The routine does only this:
 1. Run node /workspace/alpha-sim/run-day.mjs
-2. Read its stdout. Do not call the Podverse API yourself. Do not edit the scripts, profiles, or /workspace/alpha-sim/state.json. Do not print ALPHA_SIM_PASSWORD or the state file.
+2. Read its stdout. Do not call the Podverse API yourself. Do not download or replace the scripts or profiles. Do not edit the scripts, profiles, or /workspace/alpha-sim/state.json. Do not print ALPHA_SIM_PASSWORD or the state file.
 3. Reply with a short summary. One line per account, including accounts that rested or already finished today. Use the slug and the status from stdout. If a result says miss or error, quote that show or message. Do not add listens or follows the script did not report.
 ```
 
