@@ -13,7 +13,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: worker
-          image: REPLACE_WITH_WORKERS_IMAGE
+          image: "ghcr.io/podverse/podverse/workers:5.6.0-staging.23"
           command:
             - node
             - apps/workers/dist/index.js
@@ -38,14 +38,17 @@ spec:
                   name: alpha-sim-users
                   key: ALPHA_SIM_PASSWORD
             - name: TERMS_OF_SERVICE_VERSION
-              value: REPLACE_WITH_TERMS_OF_SERVICE_VERSION
+              value: "2026-10-15"
             - name: TASTE_PROFILE_AGREEMENT_VERSION
-              value: REPLACE_WITH_TASTE_PROFILE_AGREEMENT_VERSION
+              value: "2026-10-24"
           envFrom:
             - configMapRef:
                 name: podverse-workers-config
             - secretRef:
                 name: podverse-db-opaque
+            - secretRef:
+                name: podverse-directory-filter-opaque
+                optional: true
           volumeMounts:
             - name: logs-volume
               mountPath: /logs

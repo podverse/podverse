@@ -198,18 +198,24 @@ When the operator asks to remove worktrees, the commands run from the primary ch
 sibling in one paste, including a merge worktree whose branch is already in `develop`. A
 checkout cannot remove itself, so do not give the paste for a feature or merge worktree.
 
-`git pull` on `develop` first when that checkout is behind `origin/develop`. `git branch -d`
-refuses a branch that is not in the current tip. Omit `develop`, omit any worktree the operator
-did not ask to remove, and omit remote deletes. `git worktree remove` stops when the directory
-still has untracked or modified files; say what `--force` would discard before adding it.
+`git pull` on `develop` first when that checkout is behind `origin/develop`. Omit `develop`,
+omit any worktree the operator did not ask to remove, and omit remote deletes.
+
+Give `../llm-guidance/scripts/remove-worktree.sh`. That is the llm-guidance repo beside this
+checkout. `git worktree remove` stops when the worktree has a submodule checked out, which
+these checkouts do (`llm-guidance`). The script removes that kind of worktree. It leaves the
+primary checkout and that checkout's submodules in place. It stops when the worktree has
+uncommitted or untracked files, or a submodule commit that is only in that worktree, and it
+prints those paths. Say what `--force` would discard before adding it. `--delete-branch` runs
+`git branch -d` and leaves a branch that is not in the current tip.
 
 ```bash
 cd /Users/mitcheldowney/repos/pv/podverse
 git pull
-git worktree remove ../podverse_feature_tracking_consent
-git worktree prune
-git branch -d feature/tracking-consent
+../llm-guidance/scripts/remove-worktree.sh --delete-branch ../podverse_feature_tracking_consent
 ```
+
+Several worktrees are extra path arguments on that same command. Do not paste `git worktree remove`.
 
 ## Agent rules
 
