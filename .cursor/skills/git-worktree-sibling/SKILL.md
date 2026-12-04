@@ -215,7 +215,9 @@ git pull
 ../llm-guidance/scripts/remove-worktree.sh --delete-branch ../podverse_feature_tracking_consent
 ```
 
-Several worktrees are extra path arguments on that same command. Do not paste `git worktree remove`.
+Several worktrees are extra path arguments on that same command. Do not paste
+`git worktree remove` or `git worktree prune`. The always-on rule is
+**worktree-remove-script**.
 
 ## Agent rules
 
