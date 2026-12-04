@@ -14,6 +14,24 @@ describe('resolveEpisodeTabs', () => {
     expect(resolveEpisodeTabs({ episode: null, previewFlags: null })).toEqual([...ALWAYS_ON]);
   });
 
+  it('omits Clips when the item is a live item', () => {
+    expect(
+      resolveEpisodeTabs({
+        episode: { live_item: { id: 1 } },
+        previewFlags: null,
+      })
+    ).toEqual(['summary']);
+  });
+
+  it('keeps Clips when live_item is null', () => {
+    expect(
+      resolveEpisodeTabs({
+        episode: { live_item: null },
+        previewFlags: null,
+      })
+    ).toEqual([...ALWAYS_ON]);
+  });
+
   it('seeds evidence tabs from cache and keeps them last', () => {
     expect(
       resolveEpisodeTabs({

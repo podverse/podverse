@@ -918,16 +918,17 @@ export function FullPlayerScreen({
     addByRssSource?.sectionUrls?.chaptersFeedUrl !== undefined ||
     chapters.length > 0;
 
-  // Music cannot be clipped, so the player drops the Clips chip. Episode detail keeps it.
+  // A music item and a livestream cannot be clipped, so the player drops the Clips chip.
   // Add by RSS items take their chips from the parsed item.
+  const nowPlayingOmitsClips = isMusicNowPlaying || isLiveNowPlaying;
   const playerTabs = useMemo(
     () =>
       addByRssTabs !== null
         ? addByRssTabs
-        : isMusicNowPlaying
+        : nowPlayingOmitsClips
           ? supportedTabs.filter((tab) => tab !== 'clips')
           : supportedTabs,
-    [addByRssTabs, isMusicNowPlaying, supportedTabs]
+    [addByRssTabs, nowPlayingOmitsClips, supportedTabs]
   );
   const showSections = hasSections && playerTabs.length > 0;
   useEffect(() => {
@@ -2071,7 +2072,7 @@ export function FullPlayerScreen({
         onOpenV4v={onOpenV4v}
         onShare={handleShare}
         showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
-        showCreateClip={!isRemoteDisplay && !isMusicNowPlaying}
+        showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
         showV4v={!isRemoteDisplay && showV4v}
       />
 
