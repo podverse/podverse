@@ -32,6 +32,11 @@ export type ButtonProps = {
   size?: ButtonSize;
   disabled?: boolean;
   loading?: boolean;
+  /**
+   * Keep the control pressable while `loading` is set. The spinner still marks the control busy.
+   * The player transport uses this so a second press during a play-start cancels it.
+   */
+  loadingPressable?: boolean;
   fullWidth?: boolean;
   accessibilityLabel?: string;
   /** Marks a choice in a set, such as the selected weight. */
@@ -139,6 +144,7 @@ export const Button = memo(function Button({
   size = 'md',
   disabled = false,
   loading = false,
+  loadingPressable = false,
   fullWidth = false,
   accessibilityLabel,
   selected = false,
@@ -170,7 +176,7 @@ export const Button = memo(function Button({
                     backgroundColor: 'transparent',
                     color: tokens.text.accent,
                   };
-  const isDisabled = disabled || loading;
+  const isDisabled = disabled || (loading && !loadingPressable);
   const isOutline = variant === 'outline' || variant === 'play';
   const isForm = size === 'form';
   const isLarge = size === 'lg' || size === 'xl';

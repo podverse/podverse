@@ -104,7 +104,7 @@ export function PlayerTransportButton({
       onErrorPress(event);
       return;
     }
-    if (state === 'playing') {
+    if (state === 'playing' || state === 'loading') {
       onPause(event);
       return;
     }
@@ -154,6 +154,7 @@ export function PlayerTransportButton({
       iconOnly
       label={label}
       loading={state === 'loading'}
+      loadingPressable
       onPress={handlePress}
       size={size}
       testID={testID}

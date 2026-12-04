@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type {
   DTOChannel,
@@ -54,6 +54,11 @@ import {
   listenSessionTargetForClip,
   selectItemChapterForTime,
 } from '../../../lib/playback';
+import {
+  beginPlayStartForMedia,
+  bindNonLivePlayMedia,
+  clearPlayStartSpinner,
+} from '../../../lib/playback/playStartSpinner';
 import { tryOptimisticQueueNext } from '../../../lib/queue/optimisticQueueLeave';
 import {
   decideBlockedHostPlayback,
@@ -244,6 +249,12 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
   const allowVideoOnAudioOrchestrator = embedPlayerSize === 'compact';
 
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  useLayoutEffect(() => {
+    bindNonLivePlayMedia(mediaRef.current);
+    return () => {
+      bindNonLivePlayMedia(null);
+    };
+  });
 
   const mpAddByRSSRef = useRef(mpAddByRSS);
   useEffect(() => {
@@ -491,9 +502,11 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
       settlePlaybackFailure(fallback, error.code);
     },
     onPlaying() {
+      clearPlayStartSpinner();
       setMPPlaybackError?.(null);
     },
     onPlayRejected(error) {
+      clearPlayStartSpinner();
       crossDevicePlaybackStore.notifyLocalPlayRejected(error);
       const kind = playRejectionKind(error);
       if (kind === null) {
@@ -1131,12 +1144,18 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
 
   useEffect(() => {
     if (playbackError !== null) {
+      clearPlayStartSpinner();
       bridge.pause();
       return;
     }
     if (!mpIsPlaying) {
+      clearPlayStartSpinner();
       bridge.pause();
       return;
+    }
+    const startingMedia = mediaRef.current;
+    if (startingMedia !== null && !checkIsLiveItem(mpItemRef.current)) {
+      beginPlayStartForMedia(startingMedia, null);
     }
     let cancelled = false;
     void (async () => {
@@ -1153,8 +1172,11 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
         return;
       }
       const media = mediaRef.current;
-      if (media !== null && liveMediaStore.prepareResume(media) === 'reconnecting') {
+      if (media !== null && liveMediaStore.prepareResume(media).next === 'reconnecting') {
         return;
+      }
+      if (media !== null) {
+        beginPlayStartForMedia(media, null);
       }
       await bridge.play();
     })();
