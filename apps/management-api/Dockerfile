@@ -76,6 +76,7 @@ COPY --from=builder /opt/packages/worker-commands/package.json ./packages/worker
 COPY --from=builder /opt/packages/worker-commands/dist/ ./packages/worker-commands/dist/
 COPY --from=builder /opt/apps/management-api/package.json ./apps/management-api/
 COPY --from=builder /opt/apps/management-api/dist/ ./apps/management-api/dist/
+COPY --from=builder /opt/apps/management-api/openapi.yml ./apps/management-api/openapi.yml
 
 # Install production dependencies only
 RUN npm ci --omit=dev --ignore-scripts

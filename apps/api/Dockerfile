@@ -80,6 +80,7 @@ COPY --from=builder /opt/apps/api/package.json ./apps/api/
 COPY --from=builder /opt/apps/api/dist/ ./apps/api/dist/
 COPY --from=builder /opt/apps/api/legal/ ./apps/api/legal/
 COPY --from=builder /opt/apps/api/managed-copy/ ./apps/api/managed-copy/
+COPY --from=builder /opt/apps/api/openapi.yml ./apps/api/openapi.yml
 
 # Install production dependencies only
 RUN npm ci --omit=dev --ignore-scripts
