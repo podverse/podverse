@@ -19,6 +19,12 @@ import {
 } from '../lib/crossDevicePlayback/remotePlaybackRouting';
 import { sendPlaybackCommand } from '../lib/crossDevicePlayback/sendPlaybackCommand';
 import { liveMediaStore } from '../lib/livePlayback/liveMediaStore';
+import {
+  beginPlayStartForMedia,
+  beginPlayStartSpinner,
+  clearPlayStartSpinner,
+  getBoundNonLivePlayMedia,
+} from '../lib/playback/playStartSpinner';
 
 export type PlayerTransport = {
   isRemote: boolean;
@@ -81,8 +87,28 @@ export function usePlayerTransport(): PlayerTransport {
       );
       return;
     }
-    setMPIsPlaying(!mpIsPlaying);
-  }, [mpIsPlaying, setMPIsPlaying]);
+    if (mpIsPlaying) {
+      clearPlayStartSpinner();
+      setMPIsPlaying(false);
+      return;
+    }
+    if (isPlayerResourceLive({ mpItem, mpAddByRSS })) {
+      const preview = liveMediaStore.previewResume();
+      if (preview !== null) {
+        beginPlayStartForMedia(preview.media, preview.action);
+      } else {
+        beginPlayStartSpinner('immediate');
+      }
+    } else {
+      const media = getBoundNonLivePlayMedia();
+      if (media !== null) {
+        beginPlayStartForMedia(media, null);
+      } else {
+        beginPlayStartSpinner('immediate');
+      }
+    }
+    setMPIsPlaying(true);
+  }, [mpAddByRSS, mpIsPlaying, mpItem, setMPIsPlaying]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -143,6 +169,7 @@ export function usePlayerTransport(): PlayerTransport {
     if (!isPlayerResourceLive({ mpItem, mpAddByRSS })) {
       return;
     }
+    beginPlayStartSpinner('immediate');
     liveMediaStore.goToLive();
     setMPIsPlaying(true);
   }, [mpAddByRSS, mpItem, setMPIsPlaying]);

@@ -4,4 +4,12 @@
   @include mediaPlayerButtonMobile;
   @include mediaPlayerPlayPauseIconCentering;
   @include mediaPlayerLargePlayIconOpticalNudge;
+
+  &[data-media-player-starting] {
+    padding-left: 0;
+
+    svg {
+      transform: none;
+    }
+  }
 }

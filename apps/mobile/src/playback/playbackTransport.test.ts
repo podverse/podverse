@@ -43,6 +43,17 @@ describe('playbackTransportForEngineState', () => {
     expect(playbackTransportForEngineState('playing', true, true)).toBe('playing');
     expect(playbackTransportForEngineState('error', true, true)).toBe('error');
   });
+
+  it('spins a playable source while a play-start is still waiting to be heard', () => {
+    expect(playbackTransportForEngineState('loading', true, true, true)).toBe('loading');
+    expect(playbackTransportForEngineState('stalled', true, false, true)).toBe('loading');
+    expect(playbackTransportForEngineState('playing', true, true, true)).toBe('playing');
+  });
+
+  it('keeps the glyph when a source that is already playing later stalls', () => {
+    expect(playbackTransportForEngineState('stalled', true, false, false)).toBeNull();
+    expect(playbackTransportForEngineState('loading', true, false, false)).toBeNull();
+  });
 });
 
 describe('engine state predicates', () => {

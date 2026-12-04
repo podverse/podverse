@@ -13,4 +13,12 @@
   font-size: var(--font-size-base);
   @include mediaPlayerPlayPauseIconCentering;
   @include mediaPlayerLargePlayIconOpticalNudge;
+
+  &[data-media-player-starting] {
+    padding-left: 0;
+
+    svg {
+      transform: none;
+    }
+  }
 }

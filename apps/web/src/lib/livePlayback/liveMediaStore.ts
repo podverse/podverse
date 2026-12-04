@@ -1,5 +1,9 @@
 import type { MediaSourceDelivery } from '@podverse/helpers';
-import type { LivePlaybackDisplay, LiveSeekWindow } from '@podverse/playback-core';
+import type {
+  LivePlaybackDisplay,
+  LivePositionAction,
+  LiveSeekWindow,
+} from '@podverse/playback-core';
 import {
   clampLiveSeekSeconds,
   isRewindableLiveWindow,
@@ -10,6 +14,7 @@ import {
 } from '@podverse/playback-core';
 
 import { readManagedHlsLiveSyncPosition } from '../../hooks/mediaElementBridgeSurface';
+import { clearPlayStartSpinner } from '../playback/playStartSpinner';
 import { readLiveSeekWindow } from './liveSeekWindow';
 
 /** The live element a host plays. One is registered at a time. */
@@ -27,10 +32,20 @@ export type LiveMediaSnapshot = {
 };
 
 /**
- * What a host does after `prepareResume`. `play`: call `play()`. `reconnecting`: the host was
- * asked for a fresh connection, which starts playing on its own, so it must not call `play()`.
+ * What a host does after `prepareResume`. `next: 'play'` means call `play()`.
+ * `next: 'reconnecting'` means a fresh element starts on its own, so the host must not call `play()`.
+ * `action` is the live resume that was applied, or null when this element was not a paused livestream.
  */
-export type LiveResumeOutcome = 'play' | 'reconnecting';
+export type LiveResumeOutcome = {
+  next: 'play' | 'reconnecting';
+  action: LivePositionAction | null;
+};
+
+/** The registered live element when it is paused, so a play request can classify the resume. */
+export type LiveResumePreview = {
+  media: HTMLMediaElement;
+  action: LivePositionAction | null;
+};
 
 export type LiveMediaStore = {
   /**
@@ -59,6 +74,8 @@ export type LiveMediaStore = {
    * reconnects when the stream holds no window. Any other element passes through untouched.
    */
   prepareResume: (media: HTMLMediaElement) => LiveResumeOutcome;
+  /** The paused live element and the resume it would take, without applying that resume. */
+  previewResume: () => LiveResumePreview | null;
 };
 
 const REFRESH_EVENTS = [
@@ -226,6 +243,7 @@ export function createLiveMediaStore(options?: {
       }
       if (event.type === 'playing') {
         checkNativeJoinOffset(entry);
+        clearPlayStartSpinner();
       }
       refresh();
     };
@@ -329,10 +347,10 @@ export function createLiveMediaStore(options?: {
     prepareResume: (media) => {
       const entry = active;
       if (entry === null || entry.registration.media !== media) {
-        return 'play';
+        return { next: 'play', action: null };
       }
       if ((!entry.playbackStarted && !hasPlayed(media)) || !media.paused) {
-        return 'play';
+        return { next: 'play', action: null };
       }
       const action = resolveLiveResume({
         positionSeconds: media.currentTime,
@@ -340,14 +358,32 @@ export function createLiveMediaStore(options?: {
       });
       switch (action.action) {
         case 'resume-in-place':
-          return 'play';
+          return { next: 'play', action };
         case 'seek':
           media.currentTime = action.seconds;
-          return 'play';
+          return { next: 'play', action };
         case 'reconnect':
           entry.registration.reconnect();
-          return 'reconnecting';
+          return { next: 'reconnecting', action };
       }
+    },
+
+    previewResume: () => {
+      const entry = active;
+      if (entry === null || !entry.registration.media.paused) {
+        return null;
+      }
+      const media = entry.registration.media;
+      if (!entry.playbackStarted && !hasPlayed(media)) {
+        return { media, action: null };
+      }
+      return {
+        media,
+        action: resolveLiveResume({
+          positionSeconds: media.currentTime,
+          window: readWindowOf(entry),
+        }),
+      };
     },
   };
 }

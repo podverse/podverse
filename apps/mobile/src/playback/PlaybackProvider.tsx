@@ -65,7 +65,15 @@ import {
   clampCommandStartToFileEnd,
   clampPlaybackPositionForStorage,
 } from '@podverse/playback-core/clampNearEndSeconds';
-import { clampLiveSeekSeconds, isRewindableLiveWindow } from '@podverse/playback-core/livePlayback';
+import type { PlayStartFeedback } from '@podverse/playback-core/livePlayback';
+import {
+  clampLiveSeekSeconds,
+  isRewindableLiveWindow,
+  PLAY_START_SPINNER_GRACE_MS,
+  resolveGoToLive,
+  resolveLiveResume,
+  resolvePlayStartFeedback,
+} from '@podverse/playback-core/livePlayback';
 import { resolvePlaybackLoadDecision } from '@podverse/playback-core/resolvePlaybackLoadDecision';
 import { resolveQueueAdvance } from '@podverse/playback-core/resolveQueueAdvance';
 
@@ -748,13 +756,17 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   const downloadSourceSwapSawReadyRef = useRef(false);
   const downloadSourceSwapSeekSecondsRef = useRef<number | null>(null);
   const downloadSourceSwapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Whether the engine has reported the current source playable. Gates the transport spinner: it
-  // means "cannot start yet", never "buffering again mid-episode".
+  // Whether the engine has reported the current source playable. After audio has started, a
+  // later stall keeps the play/pause glyph.
   const sourcePlayableRef = useRef<boolean>(false);
-  // A start-play load owns the glyph until it settles. The load sets pause; startup engine beats
-  // must not move it. The latch drops after `playing`, on error, or after a max wait.
+  // A start-play load owns the glyph until audio is heard. Startup beats must not move it.
+  // The latch drops after `playing`, on error, or after a max wait.
   const pendingStartRef = useRef<boolean>(false);
   const startHasPlayedRef = useRef<boolean>(false);
+  // True once this play-start is allowed to show the spinner. Immediate starts set it now.
+  // A start that might already be buffered sets it only after the grace.
+  const awaitingAudibleRef = useRef<boolean>(false);
+  const playStartGraceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestEngineStateRef = useRef<PlaybackStateValue | null>(null);
   const pendingStartSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPlaybackSnapshotWriteRef = useRef<number>(0);
@@ -975,14 +987,23 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     return rate;
   }, []);
 
+  const clearPlayStartGrace = useCallback((): void => {
+    if (playStartGraceTimerRef.current !== null) {
+      clearTimeout(playStartGraceTimerRef.current);
+      playStartGraceTimerRef.current = null;
+    }
+  }, []);
+
   const releasePendingStart = useCallback((): void => {
     pendingStartRef.current = false;
     startHasPlayedRef.current = false;
+    awaitingAudibleRef.current = false;
+    clearPlayStartGrace();
     if (pendingStartSettleTimerRef.current !== null) {
       clearTimeout(pendingStartSettleTimerRef.current);
       pendingStartSettleTimerRef.current = null;
     }
-  }, []);
+  }, [clearPlayStartGrace]);
 
   const schedulePendingStartRelease = useCallback(
     (delayMs: number): void => {
@@ -1014,6 +1035,29 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     pendingStartRef.current = true;
     schedulePendingStartRelease(PENDING_START_MAX_MS);
   }, [schedulePendingStartRelease]);
+
+  const armPlayStartFeedback = useCallback(
+    (feedback: PlayStartFeedback): void => {
+      armPendingStart();
+      clearPlayStartGrace();
+      if (feedback === 'immediate') {
+        awaitingAudibleRef.current = true;
+        setTransportState('loading');
+        return;
+      }
+      awaitingAudibleRef.current = false;
+      setTransportState('playing');
+      playStartGraceTimerRef.current = setTimeout(() => {
+        playStartGraceTimerRef.current = null;
+        if (!pendingStartRef.current || startHasPlayedRef.current) {
+          return;
+        }
+        awaitingAudibleRef.current = true;
+        setTransportState('loading');
+      }, PLAY_START_SPINNER_GRACE_MS);
+    },
+    [armPendingStart, clearPlayStartGrace]
+  );
 
   const setEnclosureSelectedParams = useCallback((params: EnclosureSelectedParams): void => {
     enclosureSelectedParamsRef.current = params;
@@ -1342,15 +1386,22 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       sourcePlayableRef.current = false;
       latestEngineStateRef.current = null;
       const effectiveRate = applyEffectiveRateForTarget(target);
-      // Arm before the native load so startup `ready` / `paused` / `stalled` cannot move the glyph
-      // before this function sets pause.
+      // Arm before the native load so startup beats cannot move the glyph. A remote source
+      // that has not played stays on the spinner until audio starts. A local file shows pause
+      // and the spinner only if that audio is still missing after the grace.
       const expectsAutoPlay = params.autoPlayOverride !== false;
       if (expectsAutoPlay) {
-        armPendingStart();
+        armPlayStartFeedback(
+          resolvePlayStartFeedback({
+            isLocalFile: isLocalDownloadUrl(params.url),
+            liveAction: null,
+            sourceAlreadyPlayable: false,
+          })
+        );
       } else {
         releasePendingStart();
+        setTransportState('paused');
       }
-      setTransportState('loading');
       const commandedStartSeconds =
         params.commandedStartSeconds !== undefined && !isLivePlaybackTarget(target)
           ? params.commandedStartSeconds
@@ -1441,13 +1492,11 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         positionSeconds: decision.initialSeekSeconds,
       });
       if (shouldAutoPlay) {
-        // The load was issued. The glyph becomes pause here; an error that already arrived released
-        // the latch, so this does not overwrite it.
+        // The load was issued. The glyph stays where armPlayStartFeedback put it until audio
+        // is heard. An error that already arrived released the latch, so this does not overwrite it.
         if (pendingStartRef.current) {
-          sourcePlayableRef.current = true;
           setLastPlaybackError(null);
           setPlaybackPlaying(true);
-          setTransportState('playing');
         }
       } else {
         releasePendingStart();
@@ -1473,7 +1522,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       applyAutoQueueDirective,
       applyEffectiveRateForTarget,
       applyLoad,
-      armPendingStart,
+      armPlayStartFeedback,
       clearAddByRssFeedWalk,
       clearDownloadSourceSwap,
       clearSeekHold,
@@ -3711,10 +3760,13 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       const nextTransport = playbackTransportForEngineState(
         event.state,
         sourcePlayableRef.current,
-        pendingStart && !settledStart
+        pendingStart && !settledStart,
+        awaitingAudibleRef.current
       );
       if (event.state === 'playing' && pendingStart) {
         startHasPlayedRef.current = true;
+        awaitingAudibleRef.current = false;
+        clearPlayStartGrace();
         schedulePendingStartRelease(START_PLAY_SETTLE_MS);
       }
       if (nextTransport !== null) {
@@ -3966,8 +4018,14 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     }
     sourcePlayableRef.current = false;
     latestEngineStateRef.current = null;
-    armPendingStart();
-    setTransportState('loading');
+    const urlForFeedback = url;
+    armPlayStartFeedback(
+      resolvePlayStartFeedback({
+        isLocalFile: isLocalDownloadUrl(urlForFeedback),
+        liveAction: null,
+        sourceAlreadyPlayable: false,
+      })
+    );
     try {
       const target = activeTargetRef.current;
       await nativePlaybackBridge.loadAndStart(
@@ -3978,10 +4036,8 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       );
       nativePlaybackBridge.setRate(playbackRateRef.current);
       if (pendingStartRef.current) {
-        sourcePlayableRef.current = true;
         setLastPlaybackError(null);
         setPlaybackPlaying(true);
-        setTransportState('playing');
       }
     } catch (error) {
       releasePendingStart();
@@ -3990,12 +4046,26 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       setLastPlaybackError(failure);
       setTransportState('error');
     }
-  }, [armPendingStart, recordPlaybackError, releasePendingStart, setPlaybackPlaying]);
+  }, [armPlayStartFeedback, recordPlaybackError, releasePendingStart, setPlaybackPlaying]);
 
   const resume = useCallback(async () => {
+    const target = activeTargetRef.current;
+    const liveAction =
+      target !== null && isLivePlaybackTarget(target)
+        ? resolveLiveResume({
+            positionSeconds: positionRef.current,
+            window: getLivePlaybackWindow(),
+          })
+        : null;
+    armPlayStartFeedback(
+      resolvePlayStartFeedback({
+        isLocalFile: isLocalDownloadUrl(lastSourceUrlRef.current ?? ''),
+        liveAction,
+        sourceAlreadyPlayable: sourcePlayableRef.current,
+      })
+    );
     await nativePlaybackBridge.play();
     setPlaybackPlaying(true);
-    setTransportState('playing');
 
     await writePlaybackEvent({
       eventKind: playbackEventFromDiscreteSignal('play'),
@@ -4004,7 +4074,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       mediaFileDurationSeconds: durationRef.current > 0 ? durationRef.current : undefined,
       playbackPositionSeconds: positionRef.current,
     });
-  }, [setPlaybackPlaying, writePlaybackEvent]);
+  }, [armPlayStartFeedback, setPlaybackPlaying, writePlaybackEvent]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -4082,9 +4152,15 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       setPlaybackPositionSeconds(liveWindow.liveEdgeSeconds);
     }
     markLivePlaybackPlayed();
+    armPlayStartFeedback(
+      resolvePlayStartFeedback({
+        isLocalFile: false,
+        liveAction: resolveGoToLive(liveWindow),
+        sourceAlreadyPlayable: false,
+      })
+    );
     await nativePlaybackBridge.goToLive();
     setPlaybackPlaying(true);
-    setTransportState('playing');
     if (!wasPlaying) {
       await writePlaybackEvent({
         eventKind: playbackEventFromDiscreteSignal('play'),
@@ -4093,7 +4169,13 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         playbackPositionSeconds: positionRef.current,
       });
     }
-  }, [clearSeekHold, getListenSession, setPlaybackPlaying, writePlaybackEvent]);
+  }, [
+    armPlayStartFeedback,
+    clearSeekHold,
+    getListenSession,
+    setPlaybackPlaying,
+    writePlaybackEvent,
+  ]);
 
   /**
    * A seek another device asked for. At or past this phone's own file end it lands 5 seconds before
