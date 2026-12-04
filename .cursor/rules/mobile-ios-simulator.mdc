@@ -25,6 +25,10 @@ target **E2E** devices (never manual).
 | Manual (dev) | `"iPhone 17 Pro"` | `Pixel_6_Pro_API_33` |
 | Manual (USB phone) | — | `npm run mobile:android:device` + Metro `npm run mobile:dev:device` (LAN API host; skips `emulator-*`) |
 | Automated (E2E) | `"iPhone 17 Pro E2E"` | `Pixel_6_Pro_API_33_e2e` |
+| Free-software APK (no Play services) | — | `Pixel_6_Pro_API_33_foss` via `npm run mobile:fdroid:emulator`; install with `npm run mobile:fdroid:install` |
+
+The free-software slot is never used for Expo dev runs or Maestro; the APK it runs is
+`com.podverse.fdroid`, so it sits beside the dev app.
 
 ```bash
 # Manual day-to-day — Mobile iOS / Mobile Android

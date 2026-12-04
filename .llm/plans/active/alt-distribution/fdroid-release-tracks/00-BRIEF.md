@@ -28,9 +28,14 @@ So:
 
 | Play, today and later | Free-software Android |
 | --- | --- |
-| Internal testing (what alpha's EAS `beta` profile uploads now) | Staging GitHub **prerelease** APK of the same commit. Not uploaded to the official F-Droid repo. |
-| A future Play open-testing or closed beta | The same prerelease APK. Still not the official F-Droid recommended version. |
-| Production, when `main` ships a mobile release | Official F-Droid recommended version, plus the GitHub **release** (not prerelease) of the same APK. |
+| Internal testing (what alpha's EAS `beta` profile uploads now) | Local installs on our own phones. No GitHub prerelease until `foss-apk-release-deferred` starts. |
+| A future Play open-testing or closed beta | One unstable F-Droid build of `com.podverse.fdroid`, with `CurrentVersionCode` held on v4 (parent Overrides, 2026-12-01). |
+| Production, when `main` ships a mobile release | F-Droid recommends the NextGen build (`CurrentVersionCode` moves). A GitHub release APK only if `foss-apk-release-deferred` ships. |
+
+The v4-to-v5 beta is the one exception to "no beta on F-Droid" (parent Overrides,
+2026-12-01). It is a single NextGen build of `com.podverse.fdroid` above
+`CurrentVersionCode`, after a stable iOS and Google Play beta exists. Staging tags still never
+reach F-Droid.
 
 `UpdateCheckMode` for the official repo, when we get there, matches stable tags only
 (`X.Y.Z` with no `-staging` suffix). Staging tags never become `CurrentVersionCode`.
@@ -43,25 +48,21 @@ roll out the Play draft, and rolling out Play does not submit anything to F-Droi
 | Build | Id | When |
 | --- | --- | --- |
 | Play alpha, and the future Play production app until cutover | `com.podverse.app.next` | Unchanged. `.cursor/rules/mobile-next-store-identity.mdc` |
-| Free-software alpha and the GitHub APK | `com.podverse.app.next.foss` | From the first APK. Side by side with Play. Cannot overwrite v4. |
-| v4 F-Droid, already in the wild | `com.podverse.fdroid` | Do not publish NextGen under this id yet. |
-| Production cutover | `com.podverse.fdroid`, version code above v4 | A later migration step, together with the Play id move to `com.podverse`. Not this effort. |
+| Free-software build | `com.podverse.fdroid` | From the first build. Local installs only until shipping opens. A locally signed build cannot update an F-Droid-signed install. |
+| v4 F-Droid, already in the wild | `com.podverse.fdroid`, 105001–105004, signed by F-Droid | NextGen updates it in place with a higher version code and F-Droid's signature. |
+| F-Droid production | `com.podverse.fdroid`, version code above 105004 | `CurrentVersionCode` moves to NextGen in the Play and App Store production window. |
 
-The cutover has a signing choice that this brief does not settle, because no one is installing
-the new id yet:
-
-- Keep publishing with **our** free-software key. v4 F-Droid users reinstall once. GitHub,
-  IzzyOnDroid, and F-Droid stay one file. This is the default we will recommend at cutover.
-- Or keep F-Droid's historical key for `com.podverse.fdroid` so v4 installs update in place.
-  The GitHub APK would have to be that same F-Droid-signed file, or the two channels could
-  not update each other.
-
-Write that choice into the parent Overrides section when production mobile is real. Do not
-block alpha on it.
+Settled on 2026-12-01 (parent Overrides). F-Droid keeps building and signing
+`com.podverse.fdroid`, so v4 installs update in place. Publishing only our signed APK on F-Droid
+is rejected, because every v4 F-Droid user would reinstall. F-Droid can later publish both its
+signature and ours for each version; that waits for a reproducible build and our own key
+(`fdroid-signing-key-deferred`). The explanation is
+`docs/proposals/v4-to-v5-migration/14-fdroid.md`.
 
 ### Signing key
 
-- One key for every free-software APK we publish. Operator-held. Not the Play upload key.
+- One key for every free-software APK we sign ourselves (GitHub, IzzyOnDroid, Accrescent). The
+  F-Droid listing is signed by F-Droid. Operator-held. Not the Play upload key.
   Not in git. Matches `.cursor` signing notes in the master-plan detail `574` in spirit: a
   separate key, secrets stay with the operator.
 - Generate it before the first APK that leaves the machine. Rotating it later means every
@@ -75,6 +76,7 @@ block alpha on it.
 - If reproducibility fails, F-Droid can still list a build they sign. We would then be
   maintaining two signatures. Do not start that way. Fix the recipe, or ship only the GitHub
   APK until the rebuild matches.
+- Held in `fdroid-signing-key-deferred`. No APK leaves our machines before it exists.
 
 ### Android developer verification
 
@@ -90,11 +92,14 @@ The early enforcement named on the guide is Brazil, Indonesia, Singapore, and Th
 30 September 2026, and at first the partner stores (Play, Samsung, and several OEM stores).
 Web APKs were described as still installable in that first phase. F-Droid's letter treats a
 wider requirement, including stores and direct downloads, as the direction for 2027.
+Re-read on 2026-12-01: the guide (updated 2026-11-30) names certified devices worldwide in
+2027, and ADB installs are unchanged.
 
 We are already Play developers, so the account exists. Before the free-software APK is offered
-to the public, register `com.podverse.app.next.foss` and this signing certificate in that
-console. If F-Droid also signs a copy, add their certificate as an additional key on that
-package. The registration properties file Google asks apps to embed is added by the operator
+to the public, register `com.podverse.fdroid` in that console. F-Droid holds that package's
+signing key, so the registration follows fdroid/admin 665. Add our own certificate as an
+additional key only if we publish our own APK under that id. The registration properties file
+Google asks apps to embed is added by the operator
 at build time. Do not commit it until we know it is not a credential. The public-repo rule
 wins over a convenient default.
 
@@ -102,23 +107,25 @@ Re-read the verification guide in the listing plan. The dates moved during 2026.
 
 ## Later detailed-plan steps
 
-Split across `foss-android-build` (the id and the release build type) and `foss-listing`
-(the key ceremony, the verification registration, the reproducible-build recipe):
+Split across `foss-android-build` (the id and the release build type) and
+`foss-listing-deferred` (the key ceremony, the verification registration, the
+reproducible-build recipe):
 
-1. Set the free-software `applicationId` only on that build. Leave `app.config.ts`'s Play
-   package on `com.podverse.app.next`.
+1. Set the free-software `applicationId` to `com.podverse.fdroid` only on that build. Leave
+   `app.config.ts`'s Play package on `com.podverse.app.next`.
 2. Document the key ceremony for the operator: where the keystore lives, which GitHub Actions
    secret names receive it, and the confirmation that it differs from Play. No secret values
    in the doc.
 3. Pin JDK, SDK, NDK, Gradle, and Node in the recipe so a second machine can match the APK.
 4. Add `AllowedAPKSigningKeys` to the future metadata notes, using the certificate fingerprint
    the operator computes locally. Do not paste a private key.
-5. Leave `com.podverse.fdroid` untouched.
+5. Do not edit `fdroid/fdroiddata` or `podverse/podverse-fdroid` from `foss-android-build`.
 
 ## Operator overrides
 
-- Using `com.podverse.fdroid` for alpha is an override. It would offer NextGen as an update to
-  current v4 F-Droid users. Do not do that from this briefing.
+- Taken on 2026-12-01 for the free-software build (parent Overrides): it uses
+  `com.podverse.fdroid`, installed locally only. No build reaches v4 F-Droid users before the
+  F-Droid beta.
 - A second application id for "beta" is an override. One id plus GitHub prereleases is the
   simpler tester story.
 

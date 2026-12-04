@@ -22,7 +22,10 @@ release. It is not a new line of development.
 
 We do not revive `podverse-fdroid` as the NextGen source tree. That checkout is the v4 F-Droid
 history. NextGen source is this monorepo. The v4 tree is reference material for how the old
-listing was described, nothing else.
+listing was described, nothing else. At cutover the fdroiddata metadata moves its source
+repository to this monorepo, and `podverse-fdroid` gets a README pointer and is archived
+(`foss-listing-deferred`). Until then, do not push a numeric tag to `podverse-fdroid`: the
+F-Droid bot builds any tag matching `^[0-9.]+$`.
 
 ## Why flags and a scratchpad, instead of a fork
 

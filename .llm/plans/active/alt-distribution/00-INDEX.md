@@ -34,17 +34,17 @@ Overrides section below. Until then, do not reopen them.
 1. **One monorepo, the existing branches.** No `fdroid/develop`, `fdroid/staging`, or
    `fdroid/main`. A long-lived second line will drift under an agent workflow. The free-software
    binary is a build of the same commit Play uses.
-2. **Play and App Store identity stay `com.podverse.app.next`.** That is the alpha app. Do not
-   point a free-software build at the live v4 F-Droid id `com.podverse.fdroid` until the
-   production cutover. Alpha free-software builds use `com.podverse.app.next.foss`, so they
-   install beside the Play build and cannot replace a v4 F-Droid install by accident.
+2. **Play and App Store identity stay `com.podverse.app.next`.** The free-software build uses
+   the v4 F-Droid id `com.podverse.fdroid` from its first build (Overrides, 2026-12-01).
 3. **One free-software signing key**, held by the operator, distinct from the Play upload key.
    GitHub, Obtainium, IzzyOnDroid, and F-Droid reproducible publication all ship that same APK.
-   The key is never committed.
+   The key is never committed. The F-Droid listing itself stays signed by F-Droid
+   (Overrides, 2026-12-01).
 4. **Official F-Droid is the stable listing only.** F-Droid has no internal-test track and no
    Play-style beta track. Tester builds are the staging GitHub prerelease. Obtainium users who
    opt into prereleases follow that file. The official repo's recommended version follows stable
-   tags only, once production mobile exists.
+   tags only, once production mobile exists. The v4-to-v5 F-Droid beta is the exception
+   (Overrides, 2026-12-01).
 5. **The free-software binary links no Firebase, no Play Services, and no Play Billing.**
    Feature flags and autolinking already drop some of this. They are not sufficient.
    `expo-notifications` still pulls `firebase-messaging` into every Android build. That
@@ -79,6 +79,9 @@ Overrides section below. Until then, do not reopen them.
 
 ## Later detailed plan sets
 
+As of 2026-12-01, `foss-android-build` is the active set. Every other row below is held as a
+deferred planning folder (Overrides). Those folders are not implementation prompts.
+
 Write these only after the operator has had a chance to edit Overrides. Each set is its own
 folder under `.llm/plans/active/`, small enough for one planning pass, then an implementation
 run. Order:
@@ -102,7 +105,7 @@ No implementation set for Accrescent, OEM stores, or iOS alternative distributio
 - Custom API screen: `apps/mobile/src/screens/more/MoreCustomApiScreen.tsx`
 - License: AGPL-3.0, named in the root `README.md`, with the AGPL v3 text in `LICENSE`
 - Alpha application id: `com.podverse.app.next` in `apps/mobile/app.config.ts`
-- v4 F-Droid id, not to be reused yet: `com.podverse.fdroid`
+- v4 F-Droid id, which the free-software build now uses: `com.podverse.fdroid`
   (`docs/proposals/v4-to-v5-migration/14-fdroid.md`)
 - Staging already creates a GitHub prerelease: job `github-prerelease-create` in
   `.github/workflows/publish-staging.yml`
@@ -113,5 +116,34 @@ No implementation set for Accrescent, OEM stores, or iOS alternative distributio
 
 ## Overrides
 
-None yet. When the operator returns, add dated notes here. A later planning pass treats a note
-in this section as newer than the decision list above.
+A later planning pass treats a note in this section as newer than the decision list above.
+
+### 2026-12-01 — `foss-android-build` (#502)
+
+1. **Application id.** Decision 2 is replaced. The free-software build uses
+   `com.podverse.fdroid` from its first build. There is no `.next` F-Droid id and no
+   `com.podverse.app.next.foss`. Play and the App Store stay `com.podverse.app.next`. Builds are
+   installed locally on our own phones until shipping opens.
+2. **Signing.** Decisions 3 and 10 no longer cover the F-Droid listing. v4 F-Droid builds are
+   built and signed by F-Droid with a key F-Droid holds. F-Droid keeps building and signing
+   NextGen so v4 installs update in place. Publishing only our signed APK on F-Droid is
+   rejected, because every v4 F-Droid user would reinstall. Our own key, when it exists, signs
+   only APKs we publish ourselves. Whether that APK shares the id, and whether F-Droid later
+   publishes both signatures, is in `fdroid-signing-key-deferred` and
+   `foss-apk-release-deferred`.
+3. **Beta and gate.** Decision 4 is amended. The v4-to-v5 F-Droid beta is one NextGen build
+   published above `CurrentVersionCode`, which stays on 4.16.3, so only people with unstable
+   updates turned on receive it. Staging tags still never reach F-Droid. Nothing ships to
+   anyone, on F-Droid, GitHub, Obtainium, or a store, before a stable iOS and Google Play beta
+   exists.
+4. **Later sets.** The sets in the table below are held as deferred planning folders under
+   `.llm/plans/active/`: `foss-apk-release-deferred` (with #295), `foss-listing-deferred`,
+   `abcdeploysteps-foss-deferred`, and `izzyondroid-deferred`. Four more are new:
+   `fdroid-signing-key-deferred`, `fdroid-in-place-update-test-deferred` (required before a
+   production deploy), `accrescent-deferred`, and `other-android-stores-deferred`. Acceptance by
+   IzzyOnDroid, Accrescent, Amazon, or any other store is not assumed.
+5. **Migration.** `docs/proposals/v4-to-v5-migration/14-fdroid.md` owns the F-Droid migration:
+   the in-place update, the signing paths, the beta stage, and the remaining steps.
+6. **Policy re-read.** All linked pages were re-read on 2026-12-01. The anti-feature list is
+   unchanged and has no AI flag. fdroid/admin 699 is still an open proposal; it now encourages
+   disclosure and does not require it. Client issues 3211 and 3403 are closed with no flag.

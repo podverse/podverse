@@ -18,7 +18,7 @@ Draft. Needs operator review. Decision to use v4 store ids is **made**.
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iOS          | `com.podverse.fm` (notification extension `com.podverse.fm.ImageNotification`). App Store Connect Apple ID `1390888454`. SKU `podverse.fm`. Team `DF9KG8H54B`. |
 | Android Play | `com.podverse`. Play App Signing is on. Google signs the releases people install. The whole install base uses that key.                                        |
-| F-Droid      | `com.podverse.fdroid` (separate; see [14](14-fdroid.md))                                                                                                       |
+| F-Droid      | `com.podverse.fdroid`. F-Droid builds and signs it with its own key; see [14](14-fdroid.md)                                                                    |
 | Version      | App `4.16.4`; Android `versionCode` **5280**                                                                                                                   |
 
 Sources: `podverse-rn` Xcode project and `android/app/build.gradle`.
@@ -37,6 +37,9 @@ production cutover. See
 - **Android:** same `applicationId`, same Play App Signing key.
 - **Version:** Android `versionCode` must be greater than 5280. iOS build number
   must increase.
+- **F-Droid:** same `com.podverse.fdroid`, a version code above 105004, and
+  F-Droid's own signature, so F-Droid keeps building and signing NextGen
+  ([14](14-fdroid.md)).
 - **Deep links:** keep `podverse://` and `podverse.fm` AASA / assetlinks. During
   transition, list both `com.podverse.fm` / `com.podverse` and
   `com.podverse.app.next` where needed so beta and prod both verify.

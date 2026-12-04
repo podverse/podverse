@@ -11,6 +11,7 @@ type FossNativeModulesEnv = {
   EXPO_PUBLIC_MOBILE_PUSH_PROVIDER?: string;
   GOOGLE_SERVICES_INFO_PLIST?: string;
   GOOGLE_SERVICES_JSON?: string;
+  MOBILE_ANDROID_FLAVOR?: string;
 };
 
 // createRequire returns an untyped module. The assertion matches module.exports.
@@ -78,5 +79,20 @@ describe('fossNativeModules', () => {
         EXPO_PUBLIC_MOBILE_PUSH_PROVIDER: 'fcm',
       })['expo-iap']
     ).toEqual({ platforms: { ios: null, android: null } });
+  });
+
+  it('leaves Firebase and store billing out of the free-software flavor', () => {
+    const dependencies = reactNativeDependencyOverrides({
+      EXPO_PUBLIC_MOBILE_BILLING: 'store',
+      EXPO_PUBLIC_MOBILE_PUSH_PROVIDER: 'fcm',
+      GOOGLE_SERVICES_INFO_PLIST: existingFile,
+      GOOGLE_SERVICES_JSON: existingFile,
+      MOBILE_ANDROID_FLAVOR: 'foss',
+    });
+
+    for (const name of FIREBASE_NATIVE_MODULES) {
+      expect(dependencies[name]).toEqual({ platforms: { ios: null, android: null } });
+    }
+    expect(dependencies['expo-iap']).toEqual({ platforms: { ios: null, android: null } });
   });
 });

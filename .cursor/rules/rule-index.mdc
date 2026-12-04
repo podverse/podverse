@@ -11,6 +11,8 @@ file of theirs is in context.
 - Store build or submit steps, EAS, store identity, or an `apps/mobile` `@podverse/*`
   dependency (including an EAS bundle that cannot resolve that package's `dist/index.js`) →
   `mobile-store-builds-on-demand`, `mobile-next-store-identity`
+- A native module, an Expo module, or a Maven dependency under `apps/mobile`, or the
+  free-software Android build → `mobile-fdroid-drift`
 - About or Summary content → `about-summary-web-mobile-alignment`
 - Naming description, About, or Summary fields, sections, or catalog keys → `domain-terms`
 - Playlist versus HLS playlist (m3u8) naming or searches → `domain-terms`

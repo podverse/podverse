@@ -15,7 +15,7 @@ Alpha and beta builds of this app are a separate store app from the old-gen prod
 
 ## Until the operator explicitly says to replace the old production app
 
-- Do not change `bundleIdentifier` or `package` away from `com.podverse.app.next`.
+- Do not change iOS bundleIdentifier or the Play Android package away from com.podverse.app.next.
 - Do not set `ascAppId` in `apps/mobile/eas.json` to the old Podverse App Store app. It must be a
   new App Store Connect app whose bundle id is `com.podverse.app.next`.
 - Do not upload a binary to the old Play listing or reuse that app's signing key. Play matches the
@@ -30,3 +30,16 @@ key. Do not do that as part of an alpha or beta build.
 
 The later cutover checklist (same bundle id, same listing, in-place upgrade) is
 **mobile-deep-links-and-prod-cutover**. The old production bundle id is not assumed here.
+
+## Free-software Android build
+
+`MOBILE_ANDROID_FLAVOR=foss` is the one build that leaves `com.podverse.app.next`. It sets the
+Android `package` to `com.podverse.fdroid`, the id F-Droid already publishes for the old app,
+and derives `versionCode` from `apps/mobile/package.json` above that app's `105004`. Identity
+logic lives in `apps/mobile/androidFlavor.js`; `app.config.ts` applies it.
+
+- Do not add a `.next` or `.foss` variant of the F-Droid id.
+- Do not change the Play or iOS identity to make the free-software build work.
+- The local build signs with the debug keystore from the generated project. Never hand that APK
+  to anyone else, and never upload it anywhere. Its signature cannot update an installed F-Droid
+  copy, which is expected.

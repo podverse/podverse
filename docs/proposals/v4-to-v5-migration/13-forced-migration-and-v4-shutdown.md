@@ -30,7 +30,9 @@ Draft. Needs operator review.
 4. Set the v4 `MINIMUM_MOBILE_VERSION` to the first live NextGen store version
    so remaining v4 installs see Update Required. Leave the number unset until
    that build exists. Raise it while the public v4 meta endpoint still
-   answers, before public v4 API requests are blocked.
+   answers, before public v4 API requests are blocked. For F-Droid, wait
+   until the F-Droid listing recommends the NextGen build
+   ([14](14-fdroid.md)).
 5. Block public requests to the v4 API. Stop parsers and queues so the
    leftover process does not keep writing. The process may stay on the server
    with no public route.
@@ -55,6 +57,9 @@ Draft. Needs operator review.
 - Turning off v4 too early while staged rollout is not at 100% strands users
   who have not received the v5 binary yet. **Require 100% store rollout (or
   equivalent) before min-version enforcement.**
+- F-Droid's equivalent of full rollout is the listing recommending NextGen
+  (`CurrentVersionCode` on the NextGen build). Until then the v4 overlay
+  sends F-Droid users to a listing that still recommends v4.
 - The v4 overlay is fetched from the public v4 meta endpoint. After public
   requests are blocked, an old app that has not opened yet cannot load that
   overlay.
@@ -102,8 +107,9 @@ Shape:
 - The blocking screen covers the app. The button label is Update Now. The
   sentence asks the person to update Podverse. Both strings live in the i18n
   catalog. The button opens the store listing for the application id of the
-  binary that is running. F-Droid stays out of this check until
-  [14](14-fdroid.md).
+  binary that is running. On the F-Droid build the button opens the F-Droid
+  listing for `com.podverse.fdroid` and never downloads an APK
+  ([14](14-fdroid.md)).
 - This check does not replace the v4 `MINIMUM_MOBILE_VERSION` raise. That one
   still forces the old binary, and it is raised while the public v4 meta
   endpoint still answers.

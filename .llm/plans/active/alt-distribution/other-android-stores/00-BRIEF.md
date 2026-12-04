@@ -2,6 +2,12 @@
 
 Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 
+Held on 2026-12-01: IzzyOnDroid in `izzyondroid-deferred`, Accrescent in
+`accrescent-deferred`, and the device-maker stores in `other-android-stores-deferred`, all
+under `.llm/plans/active/`. Acceptance by any of them is not assumed. Re-read 2026-12-01:
+IzzyOnDroid's 30 MB rule of thumb is unchanged, and Accrescent is still not accepting new
+allowlist requests.
+
 ## Purpose
 
 Decide which Android distribution channels besides official F-Droid and a direct APK are worth
@@ -15,7 +21,7 @@ that needs a proprietary billing SDK, or that would put the Play account at risk
 | --- | --- | --- |
 | GitHub Releases | Our APK | Yes. The direct-APK brief. |
 | Obtainium | A client that installs that APK | Yes. Documentation only. |
-| Official F-Droid | They compile, or they republish our reproducible APK | Yes, after the build is clean. Stable tags only. |
+| Official F-Droid | They compile and sign `com.podverse.fdroid` (parent Overrides, 2026-12-01) | Yes, after a stable iOS and Google Play beta. One unstable build is the F-Droid beta. |
 | IzzyOnDroid | F-Droid-compatible repository. They do not compile. They take the developer's signed APK from a tagged GitHub, GitLab, or Codeberg release. Updates often land within a day. | Measure first. Include only if the arm64 APK fits, or they grant an exception. |
 | Accrescent | Small security-focused store. Developer-signed `.apks` sets. | Not now. They are not taking new apps. |
 | Amazon, Samsung Galaxy Store, Huawei, Xiaomi, OPPO, and the other OEM stores | Proprietary stores, several of them larger than F-Droid | No. |
@@ -96,7 +102,7 @@ a Play-flavor listing, not the free-software APK, and it would be a new plan set
 We do not upload to Aptoide or any store that redistributes APKs we did not sign for that
 purpose. People can still install our GitHub APK themselves.
 
-## Later detailed-plan steps (`izzyondroid-size`)
+## Later detailed-plan steps (`izzyondroid-deferred`)
 
 1. Re-read the IzzyOnDroid inclusion page. Confirm the cap has not moved.
 2. Read the size recorded by `foss-android-build`. If that number is stale, measure the current

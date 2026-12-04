@@ -14,7 +14,8 @@ Build one Android release from the same commit as Play, with:
 
 - `EXPO_PUBLIC_MOBILE_PUSH_PROVIDER=unifiedpush`
 - `EXPO_PUBLIC_MOBILE_BILLING=unavailable`
-- application id `com.podverse.app.next.foss` (see the tracks brief)
+- application id `com.podverse.fdroid`, the v4 F-Droid id (see the tracks brief
+  and the parent Overrides)
 - no `google-services.json` and no Google services Gradle plugin
 
 Behavior flags stay. They are not the compliance boundary. The boundary is a scan of the
