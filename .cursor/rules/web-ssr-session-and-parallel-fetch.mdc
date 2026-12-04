@@ -1,0 +1,54 @@
+---
+description: A server page in apps/web fetches content without waiting on the session, and runs independent server calls together
+globs:
+  - "apps/web/src/app/**/page.tsx"
+  - "apps/web/src/app/**/layout.tsx"
+  - "apps/web/src/lib/seo/fetchers.ts"
+  - "apps/web/src/utils/auth/ssrAuth.ts"
+alwaysApply: false
+---
+
+# Web server fetches: session check and parallel calls
+
+A signed-in server render that waits on the session before it loads content holds the
+navigation until that check returns. A signed-out render skips the check. Content the API
+answers the same way with or without a token does not wait.
+
+Helpers live in `apps/web/src/utils/auth/ssrAuth.ts`.
+
+## Do
+
+- Fetch content with `getSSRApiRequestServiceFromCookie()`. It sends the viewer's token and
+  makes no session call. The API checks the token on routes that read it.
+- Call `getSSRAuthState` or `getSSRAuthService` only when this page branches on signed-in,
+  terms, or the session-ended notice. Either one costs at most one `/auth/me` per request,
+  shared with the layout and with `generateMetadata`.
+- A list page that chooses which request to send from the session (subscribed versus global,
+  or any private list) awaits `getSSRAuthService` or `getSSRAuthState` before that request.
+- Load the entity the page renders first when later calls need its id. Detail entities go
+  through a `get*ForSeoPage` fetcher (`web-detail-route-not-found`).
+- Start the calls that need only that entity in one `Promise.all`.
+- On a full load, start the root layout's independent calls together. The layout does not
+  render again on client navigation, so a page's own server calls are what that navigation
+  waits on.
+
+## Don't
+
+- Don't `await getSSRAuthService()` just to obtain a request client.
+- Don't call `/auth/check-session` from a server page. `/auth/me` is the session read.
+- Don't add `loading.tsx`. The route keeps the navigation spinner.
+- Don't cache the category list with a revalidate window. Category edits should show on the
+  next full load.
+- Don't drop a branch on the session-ended notice, the terms gate, subscribe state, seen
+  marks, queue markers, the notification bell, or a membership gate to make the page faster.
+
+## Mobile
+
+A read that is the same for every viewer uses `requestWithoutMobileAuth`. A read that depends
+on the signed-in user keeps `requestWithMobileAuthRefresh`. A loader for viewer-independent
+content does not depend on `accessToken`. The 401 path stays in `mobile-auth-refresh-terminates`.
+
+## Related
+
+- `web-detail-route-not-found` — an API 404 on the page's entity renders Not Found
+- `mobile-auth-refresh-terminates` — bearer refresh and the 401 path

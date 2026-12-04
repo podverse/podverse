@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AddByRSSResourceType, DTOCategory } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
@@ -31,6 +31,7 @@ import {
   mergeSubscribedChannelEntries,
   toEpochMsOrNull,
 } from '../../../utils/subscribed/mergeSubscribedChannels';
+import { channelListPaint } from '../../../utils/subscribed/subscribedListPaint';
 import { selectFilteredSubscribedPage } from './podcastsFilter';
 import { PodcastsFilterInput } from './PodcastsFilterInput';
 import { usePodcastsPageContext } from './PodcastsPageContext';
@@ -80,13 +81,36 @@ export const PodcastsPageList: React.FC = () => {
     setLocalPage(1);
   }, [range, sort, trimmedTerm]);
 
+  const fullListWasReadyRef = useRef(fullList.isReady);
+  useEffect(() => {
+    if (!fullListWasReadyRef.current && fullList.isReady) {
+      setLocalPage(1);
+    }
+    fullListWasReadyRef.current = fullList.isReady;
+  }, [fullList.isReady]);
+
+  // The server page paints immediately. Stored feeds mix into that page when the read
+  // returns, and the full subscribed walk re-sorts in the background. The spinner covers
+  // only an empty server page whose stored feeds are still unknown. A non-empty filter
+  // term narrows those rows before the full list is ready. The results count and the
+  // no-matches message wait for that list.
+  const paint = channelListPaint({
+    subscribed: isSubscribedScope,
+    serverRowCount: channels.length,
+    feedsReady: addByRSS.isReady,
+    feedCount: addByRSS.feeds.length,
+    fullListReady: fullList.isReady,
+  });
+
   const merged = useMemo(() => {
-    if (!isMerged || !fullList.isReady) {
+    if (paint !== 'provisional-merge' && paint !== 'final-merge') {
       return NO_MERGED_PODCASTS;
     }
 
+    const serverChannels = paint === 'final-merge' ? fullList.channels : channels;
+
     return mergeSubscribedChannelEntries({
-      server: fullList.channels.map((channel) => {
+      server: serverChannels.map((channel) => {
         const item = podcastListItemFromChannel(channel, unseenBadges.get(channel.id_text) ?? null);
         return {
           item,
@@ -104,7 +128,7 @@ export const PodcastsPageList: React.FC = () => {
       }),
       sort,
     });
-  }, [addByRSS.feeds, fullList.channels, fullList.isReady, isMerged, sort, unseenBadges]);
+  }, [addByRSS.feeds, channels, fullList.channels, paint, sort, unseenBadges]);
 
   // Memoized because the list below treats a new `channels` array as a new list and scrolls to the
   // top when it sees one. Rebuilding the slice on every render would scroll the page out from under
@@ -131,11 +155,21 @@ export const PodcastsPageList: React.FC = () => {
     [localPage, merged, trimmedTerm]
   );
 
+  const earlyServerSlice = useMemo(
+    () =>
+      selectFilteredSubscribedPage({
+        channels,
+        page: localPage,
+        pageSize: PAGINATION.DEFAULT_LIMIT,
+        term: trimmedTerm,
+      }),
+    [channels, localPage, trimmedTerm]
+  );
+
   const showMergedList = isMerged && fullList.isReady;
-  // Hold the server page until local feeds are known, and until the full list is ready when those feeds mix in.
-  const awaitingSubscribedRows =
-    isSubscribedScope && (!addByRSS.isReady || (isMerged && !fullList.isReady));
-  const showFilteredOnly = isFiltering && !isMerged;
+  const showFilteredOnly = isFiltering && !isMerged && fullList.isReady;
+  const narrowServerPage = isFiltering && !fullList.isReady && paint === 'server-page';
+  const showMergedPaint = paint === 'provisional-merge' || paint === 'final-merge';
   const matchCount = showMergedList ? mergedSlice.matchCount : filtered.matchCount;
   const showNoFilterMatches = isFiltering && fullList.isReady && matchCount === 0;
 
@@ -178,6 +212,28 @@ export const PodcastsPageList: React.FC = () => {
     setFilterParams({ ...filterParams, page: 1, sort: 'recent', range: null });
   };
 
+  const pageLocally = narrowServerPage || showMergedPaint || showFilteredOnly;
+  const listPage = narrowServerPage
+    ? earlyServerSlice.page
+    : showMergedPaint
+      ? mergedSlice.page
+      : showFilteredOnly
+        ? filtered.page
+        : page;
+  const listChannels = narrowServerPage
+    ? earlyServerSlice.channels
+    : showFilteredOnly
+      ? filtered.channels
+      : channels;
+  const listItems = showMergedPaint ? mergedSlice.channels : undefined;
+  const listTotalPages = narrowServerPage
+    ? earlyServerSlice.totalPages
+    : showMergedPaint
+      ? mergedSlice.totalPages
+      : showFilteredOnly
+        ? filtered.totalPages
+        : totalPages;
+
   return (
     <>
       {/* The subscribed list is already in memory, so the field narrows it locally. Global and
@@ -189,18 +245,18 @@ export const PodcastsPageList: React.FC = () => {
       ) : null}
       {isSubscribedScope && addByRSS.isReady && !showSubscribeMessage && (
         <HowToStartInfo
-          rows={showMergedList ? merged : isMerged ? addByRSS.feeds : channels}
+          rows={showMergedPaint ? merged : channels}
           totalPages={showMergedList ? mergedSlice.totalPages : totalPages}
         />
       )}
-      {showSubscribeMessage && !awaitingSubscribedRows ? <SignedOutHomeEmpty /> : null}
+      {showSubscribeMessage ? <SignedOutHomeEmpty /> : null}
       {isSubscribedScope && (
         <p
           className={isFiltering ? styles.resultsCount : styles.resultsCountIdle}
           data-testid="podcasts-filter-results-count"
           role="status"
         >
-          {isFiltering && !awaitingSubscribedRows
+          {isFiltering && fullList.isReady
             ? tSubscriptions('filter.results_count', { count: matchCount })
             : ''}
         </p>
@@ -213,23 +269,17 @@ export const PodcastsPageList: React.FC = () => {
           message={tMedia('podcast.no_podcasts_found')}
           onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
         />
-      ) : showSubscribeMessage || awaitingSubscribedRows ? null : (
+      ) : showSubscribeMessage || paint === 'empty-wait' ? null : (
         <CorePodcasts
-          page={showMergedList ? mergedSlice.page : showFilteredOnly ? filtered.page : page}
+          page={listPage}
           setPage={
-            showMergedList || showFilteredOnly
+            pageLocally
               ? setLocalPage
               : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
           }
-          channels={showFilteredOnly ? filtered.channels : channels}
-          items={showMergedList ? mergedSlice.channels : undefined}
-          totalPages={
-            showMergedList
-              ? mergedSlice.totalPages
-              : showFilteredOnly
-                ? filtered.totalPages
-                : totalPages
-          }
+          channels={listChannels}
+          items={listItems}
+          totalPages={listTotalPages}
           showSubscribeMessage={showSubscribeMessage}
           type={type}
           category={category}
@@ -237,9 +287,7 @@ export const PodcastsPageList: React.FC = () => {
           viewSelected={viewSelected}
         />
       )}
-      <WebLoadingSpinnerOverlay
-        isLoading={isLoading || fullList.isLoading || awaitingSubscribedRows}
-      />
+      <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
     </>
   );
 };

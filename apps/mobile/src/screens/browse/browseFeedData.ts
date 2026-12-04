@@ -1,6 +1,10 @@
 import type { DTOAccount, DTOPerson, DTOPlaylist, QueryParamsMedium } from '@podverse/helpers';
 
-import { createMobileApiRequestService, requestWithMobileAuthRefresh } from '../../auth';
+import {
+  createMobileApiRequestService,
+  requestWithMobileAuthRefresh,
+  requestWithoutMobileAuth,
+} from '../../auth';
 import type { MobileAuthRequestContext } from '../../data/repositories';
 import { listResponseHasMore } from '../../lib/pagination/pagedList';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -95,6 +99,10 @@ const itemMedium = (mediaType: BrowseMediaType): QueryParamsMedium => {
  * creator, and bio. Those types have no artwork. Playlists include the applied tag when one is set.
  * A non-empty directory term is `q`. Podcasts, episodes, and clips leave it off when a category
  * is set.
+ *
+ * Podcasts, albums, artists, episodes, tracks, and people hide what the signed-in viewer
+ * excluded, so they wait for a fresh access token. Playlists, users, clips, and livestreams are
+ * the same for every viewer and go out with no bearer.
  */
 export const fetchBrowseFeedRows = async (
   mediaType: BrowseMediaType,
@@ -115,7 +123,7 @@ export const fetchBrowseFeedRows = async (
     category !== null && category.length > 0 ? {} : directoryTermParam(options.q);
 
   if (mediaType === 'playlists') {
-    const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
+    const response = await requestWithoutMobileAuth(async (api) =>
       api.reqPlaylistGetMany(
         browsePlaylistListParams({
           page: options.page,
@@ -130,7 +138,7 @@ export const fetchBrowseFeedRows = async (
   }
 
   if (mediaType === 'users') {
-    const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
+    const response = await requestWithoutMobileAuth(async (api) =>
       api.reqAccountGetMany({
         page: options.page,
         range,
@@ -156,7 +164,7 @@ export const fetchBrowseFeedRows = async (
   }
 
   if (mediaType === 'clips') {
-    const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
+    const response = await requestWithoutMobileAuth(async (api) =>
       api.reqClipGetManyPublic({
         category,
         medium: 'av',
@@ -171,7 +179,7 @@ export const fetchBrowseFeedRows = async (
   }
 
   if (mediaType === 'livestreams') {
-    const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
+    const response = await requestWithoutMobileAuth(async (api) =>
       api.reqLiveItemGetManyUpcoming({
         medium: 'all',
         page: options.page,
@@ -235,12 +243,7 @@ export const fetchBrowseFeedRows = async (
  * Tag names that match `query` on public playlists.
  * The caller skips an empty query. A failed request throws.
  */
-export const searchBrowsePlaylistTags = async (
-  authDeps: BrowseFeedAuthDeps,
-  query: string
-): Promise<string[]> => {
-  const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
-    api.reqPlaylistTagSearch(query)
-  );
+export const searchBrowsePlaylistTags = async (query: string): Promise<string[]> => {
+  const response = await requestWithoutMobileAuth(async (api) => api.reqPlaylistTagSearch(query));
   return response.data;
 };

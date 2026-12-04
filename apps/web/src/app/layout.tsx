@@ -65,16 +65,34 @@ async function loadCompiledMessages(locale: string) {
   }
 }
 
+async function loadQueueSummary(
+  ssrApiRequestService: ReturnType<typeof getSSRApiRequestService>
+): Promise<QueueResourcesAbridgedIndex | null> {
+  try {
+    const response = await ssrApiRequestService.reqQueueResourcesGetAllByAccountAbridged();
+    return generateQueueResourceAbridgedIndex(response);
+  } catch {
+    return null;
+  }
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const runtimeConfig = await resolveWebRuntimeConfigForRequest();
-  const config = await getConfigResolved();
-  const customThemeCssText = getCustomThemeCssText(runtimeConfig);
   const cookieStore = await cookies();
   const ssrLocalSettings = getParsedLocalSettings(cookieStore);
   const ssrUITheme = toUITheme(ssrLocalSettings.uit);
 
   const jwt = await getSSRJwtFromCookies();
-  const { account: ssrLoggedInAccount, sessionEndedNotice } = await getSSRAuthState();
+  const ssrApiRequestService = getSSRApiRequestService(jwt);
+
+  const [runtimeConfig, config, authState, categoriesResponse, queueSummary] = await Promise.all([
+    resolveWebRuntimeConfigForRequest(),
+    getConfigResolved(),
+    getSSRAuthState(),
+    ssrApiRequestService.reqCategoryGetAll(),
+    jwt ? loadQueueSummary(ssrApiRequestService) : null,
+  ]);
+  const { account: ssrLoggedInAccount, sessionEndedNotice } = authState;
+  const customThemeCssText = getCustomThemeCssText(runtimeConfig);
   const ssrShouldLogout = !!(jwt && !ssrLoggedInAccount);
   let ssrAccountIdText: string | null = null;
   if (ssrShouldLogout && jwt) {
@@ -87,27 +105,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const locale = await useLocaleDetect(ssrLoggedInAccount);
 
-  let ssrQueueResourcesAbridgedIndex: QueueResourcesAbridgedIndex | null = null;
-
-  const ssrApiRequestService = getSSRApiRequestService(jwt);
   const termsAcceptanceRequired = isTermsAcceptanceRequired(
     ssrLoggedInAccount,
     config.public.legal.terms.version
   );
-
-  if (jwt && !termsAcceptanceRequired) {
-    try {
-      const ssrQueueResourcesAbridgedIndexResponseData =
-        await ssrApiRequestService.reqQueueResourcesGetAllByAccountAbridged();
-      ssrQueueResourcesAbridgedIndex = generateQueueResourceAbridgedIndex(
-        ssrQueueResourcesAbridgedIndexResponseData
-      );
-    } catch {
-      // do nothing
-    }
-  }
-
-  const categoriesResponse = await ssrApiRequestService.reqCategoryGetAll();
+  const ssrQueueResourcesAbridgedIndex = termsAcceptanceRequired ? null : queueSummary;
   const categories = categoriesResponse.data;
 
   const messages = await loadCompiledMessages(locale);

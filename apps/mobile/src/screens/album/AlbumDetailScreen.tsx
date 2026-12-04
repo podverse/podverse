@@ -8,7 +8,7 @@ import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '
 import type { ApiRequestService } from '@podverse/helpers-requests';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
+import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import {
@@ -275,6 +275,9 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
     [accessToken, clearSession, refreshToken, setTokens]
   );
+  /** Gated reads use the latest tokens without reloading when a refresh replaces them. */
+  const authRef = useRef(authContext);
+  authRef.current = authContext;
   const isSignedIn = status === 'authenticated';
 
   const styles = useMemo(
@@ -382,7 +385,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
       }
 
       try {
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+        const response = await requestWithoutMobileAuth(async (api) =>
           api.reqChannelGetByIdOrIdText(albumId)
         );
         setChannel(response);
@@ -411,13 +414,9 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
           currentIdText: albumId,
           error,
           loadChannel: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqChannelGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqChannelGetByIdOrIdText(idText)),
           loadItem: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqItemGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqItemGetByIdOrIdText(idText)),
           navigation,
         });
         if (replaced) {
@@ -427,7 +426,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     } finally {
       setIsChannelLoading(false);
     }
-  }, [albumId, authContext, navigation, offlineModeEnabled]);
+  }, [albumId, navigation, offlineModeEnabled]);
 
   useEffect(() => {
     void loadChannel();
@@ -464,17 +463,17 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
           return;
         }
 
-        const seasonResponse = await requestWithMobileAuthRefresh(authContext, async (api) =>
-          api.reqItemGetManyByChannelBySeason({
-            idOrIdText: albumId,
-            page: FIRST_PAGE,
-            range: sort === 'top' ? range : null,
-            sort,
-          })
-        );
-        const liveItems = await requestWithMobileAuthRefresh(authContext, async (api) =>
-          api.reqLiveItemGetManyByChannel(albumId)
-        );
+        const [seasonResponse, liveItems] = await Promise.all([
+          requestWithMobileAuthRefresh(authRef.current, async (api) =>
+            api.reqItemGetManyByChannelBySeason({
+              idOrIdText: albumId,
+              page: FIRST_PAGE,
+              range: sort === 'top' ? range : null,
+              sort,
+            })
+          ),
+          requestWithoutMobileAuth(async (api) => api.reqLiveItemGetManyByChannel(albumId)),
+        ]);
         const merged = removeDuplicateItems([...liveItems, ...seasonResponse.data]);
         if (generation !== tracksGenerationRef.current) {
           return;
@@ -500,7 +499,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         }
       }
     },
-    [albumId, authContext, offlineModeEnabled, range, readStoredTracks, sort]
+    [albumId, offlineModeEnabled, range, readStoredTracks, sort]
   );
 
   const loadNextTracksPage = useCallback(async (): Promise<void> => {
@@ -512,7 +511,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     setIsTracksLoadingMore(true);
     setTracksLoadMoreErrorKey(null);
     try {
-      const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+      const response = await requestWithMobileAuthRefresh(authRef.current, async (api) =>
         api.reqItemGetManyByChannelBySeason({
           idOrIdText: albumId,
           page: nextPage,
@@ -539,7 +538,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         setIsTracksLoadingMore(false);
       }
     }
-  }, [albumId, authContext, offlineModeEnabled, range, sort]);
+  }, [albumId, offlineModeEnabled, range, sort]);
 
   const handleTracksEndReached = useLoadMoreOnEndReached({
     canLoadMore:
@@ -573,7 +572,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
       }
       setPodrollErrorKey(null);
       try {
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+        const response = await requestWithoutMobileAuth(async (api) =>
           api.reqPodrollGetForChannel(albumId)
         );
         setPodrollRows(toRemoteItemListEntries(response));
@@ -585,7 +584,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         setIsPodrollLoading(false);
       }
     },
-    [albumId, authContext]
+    [albumId]
   );
 
   useEffect(() => {

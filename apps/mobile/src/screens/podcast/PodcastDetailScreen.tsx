@@ -15,7 +15,7 @@ import type { DTOChannel } from '@podverse/helpers';
 import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '@podverse/helpers';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
+import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import { useBoostSheet } from '../../components/boost/useBoostSheet';
@@ -97,6 +97,8 @@ type PodcastDetailScreenProps = NativeStackScreenProps<
   ChannelBrowseStackParamList,
   'PodcastDetail'
 >;
+
+type ChannelLoadResult = { ok: true; response: DTOChannel } | { error: unknown; ok: false };
 
 const SORT_LABEL_KEYS: Record<PodcastDetailSort, string> = {
   oldest: 'filters.sort.oldest',
@@ -250,14 +252,23 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
    * Failure is deliberately quiet: the sections below carry their own error states, and a channel
    * that will not load leaves a header with a generic title rather than replacing a working list
    * with an error.
+   *
+   * The channel is the same for every viewer, so it goes out with no bearer and an access-token
+   * refresh does not read it again.
    */
   const loadChannel = useCallback(async () => {
     try {
+      const channelRequest: Promise<ChannelLoadResult> | null = offlineModeEnabled
+        ? null
+        : requestWithoutMobileAuth(async (api) => api.reqChannelGetByIdOrIdText(podcastId)).then(
+            (response): ChannelLoadResult => ({ ok: true, response }),
+            (error: unknown): ChannelLoadResult => ({ error, ok: false })
+          );
       const soundbites = await readHasStoredSoundbites(podcastId);
       setHasSoundbites(soundbites);
       setHasCheckedSoundbites(true);
 
-      if (offlineModeEnabled) {
+      if (channelRequest === null) {
         const local = await subscriptionsRepository.getByIdText(podcastId);
         if (local !== null) {
           setPreviewHasPodroll(false);
@@ -267,10 +278,9 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
         return;
       }
 
-      try {
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
-          api.reqChannelGetByIdOrIdText(podcastId)
-        );
+      const result = await channelRequest;
+      if (result.ok) {
+        const response = result.response;
         setChannel(response);
         const hasPodroll = channelHasPodroll(response);
         const hasRemoteItems = channelHasRemoteItems(response);
@@ -300,18 +310,15 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
           channelTitle: response.title ?? null,
         });
         chromeConfirmedRef.current = true;
-      } catch (error) {
+      } else {
+        const error = result.error;
         const replaced = await replaceScreenIfMerged({
           currentIdText: podcastId,
           error,
           loadChannel: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqChannelGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqChannelGetByIdOrIdText(idText)),
           loadItem: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqItemGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqItemGetByIdOrIdText(idText)),
           navigation,
         });
         if (replaced) {
@@ -325,7 +332,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
     } finally {
       setIsChannelLoading(false);
     }
-  }, [authContext, navigation, offlineModeEnabled, podcastId]);
+  }, [navigation, offlineModeEnabled, podcastId]);
 
   useEffect(() => {
     void loadChannel();

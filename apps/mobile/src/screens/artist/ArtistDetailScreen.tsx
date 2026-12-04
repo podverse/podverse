@@ -7,7 +7,7 @@ import type { DTOChannel, DTOItem, DTORemoteChannelStub } from '@podverse/helper
 import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '@podverse/helpers';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
+import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import {
@@ -390,7 +390,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
           return;
         }
 
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+        const response = await requestWithoutMobileAuth(async (api) =>
           api.reqPublisherFeedGetRemoteItemsForChannel(artistId)
         );
 
@@ -422,13 +422,9 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
           currentIdText: artistId,
           error,
           loadChannel: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqChannelGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqChannelGetByIdOrIdText(idText)),
           loadItem: (idText) =>
-            requestWithMobileAuthRefresh(authContext, async (api) =>
-              api.reqItemGetByIdOrIdText(idText)
-            ),
+            requestWithoutMobileAuth(async (api) => api.reqItemGetByIdOrIdText(idText)),
           navigation,
         });
         if (!replaced) {
@@ -440,7 +436,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         setIsChannelLoading(false);
       }
     },
-    [artistId, authContext, navigation, offlineModeEnabled]
+    [artistId, navigation, offlineModeEnabled]
   );
 
   useEffect(() => {
@@ -456,7 +452,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
       }
       setPodrollErrorKey(null);
       try {
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+        const response = await requestWithoutMobileAuth(async (api) =>
           api.reqPodrollGetForChannel(artistId)
         );
         setPodrollRows(toRemoteItemListEntries(response));
@@ -468,7 +464,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         setIsPodrollRefreshing(false);
       }
     },
-    [artistId, authContext]
+    [artistId]
   );
 
   useEffect(() => {

@@ -16,7 +16,7 @@ import { chapterSectionHasImages, primaryChannelListArtworkUrl } from '@podverse
 import { formatHHMMSS } from '@podverse/helpers/time';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
+import { requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import {
@@ -200,7 +200,7 @@ function EpisodeClipRow({
 export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
-  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { status } = useAuth();
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { openGate } = useMembershipGate();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
@@ -216,8 +216,6 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const [channelTitle, setChannelTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
-  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
   const episodeRef = useRef<DTOItem | null>(episode);
   const [loadedEpisodeId, setLoadedEpisodeId] = useState(episodeId);
   if (loadedEpisodeId !== episodeId) {
@@ -318,7 +316,6 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       setIsLoading(true);
     }
     setErrorKey(null);
-    const auth = authRef.current;
     const stored = await channelItemsRepository.getByIdText(episodeId);
     let paintedFromPlayable = false;
 
@@ -354,7 +351,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     }
 
     try {
-      const fresh = await requestWithMobileAuthRefresh(auth, async (api) =>
+      const fresh = await requestWithoutMobileAuth(async (api) =>
         api.reqItemGetByIdOrIdText(episodeId)
       );
       void channelItemsRepository.updateStoredItem(fresh);
@@ -363,7 +360,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       let nextChannel = fresh.channel ?? null;
       if (nextChannel === null) {
         try {
-          nextChannel = await requestWithMobileAuthRefresh(auth, async (api) =>
+          nextChannel = await requestWithoutMobileAuth(async (api) =>
             api.reqChannelGetByIdOrIdText(fresh.channel_id)
           );
         } catch {
@@ -377,9 +374,9 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         currentIdText: episodeId,
         error,
         loadChannel: (idText) =>
-          requestWithMobileAuthRefresh(auth, async (api) => api.reqChannelGetByIdOrIdText(idText)),
+          requestWithoutMobileAuth(async (api) => api.reqChannelGetByIdOrIdText(idText)),
         loadItem: (idText) =>
-          requestWithMobileAuthRefresh(auth, async (api) => api.reqItemGetByIdOrIdText(idText)),
+          requestWithoutMobileAuth(async (api) => api.reqItemGetByIdOrIdText(idText)),
         navigation,
       });
       if (replaced) {

@@ -1,6 +1,6 @@
 export { AuthPromptProvider, useAuthPrompt } from './AuthPromptContext';
 export { AuthProvider, useAuth } from './AuthProvider';
-export { requestWithMobileAuthRefresh } from './authRequestWithRefresh';
+export { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from './authRequestWithRefresh';
 export type { AuthRequestDeps } from './authRequestWithRefresh';
 export {
   completeMobilePasswordLogin,

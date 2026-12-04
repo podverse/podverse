@@ -30,17 +30,16 @@ const MyComponent: React.FC = () => {
 ### Server Component Pattern
 
 ```typescript
-import { getSSRAuthService } from "../../utils/auth/ssrAuth";
+import { getSSRApiRequestServiceFromCookie } from '../../utils/auth/ssrAuth';
 
 export default async function MyPage() {
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const api = await getSSRApiRequestServiceFromCookie();
 
   try {
-    const response = await ssrApiRequestService.reqMyNewEndpoint({ param: "value" });
+    const response = await api.reqMyNewEndpoint({ param: 'value' });
     const data = response.data;
     return <MyClientComponent ssrData={data} />;
   } catch (error) {
-    // Handle error
     return <ErrorComponent />;
   }
 }
@@ -49,7 +48,9 @@ export default async function MyPage() {
 ### Key Points
 
 - Client: Use `apiRequestService` from `apps/web/src/factories/apiRequestService`
-- Server: Use `getSSRAuthService()` to get `ssrApiRequestService`
+- Server: Content uses `getSSRApiRequestServiceFromCookie()`. A page that branches on the
+  session uses `getSSRAuthService` or `getSSRAuthState`, which share one `/auth/me` per request.
+  A list that chooses its request from the session awaits that helper first.
 - Always handle errors, especially rate limits
 - Use proper TypeScript types from `@podverse/helpers`
 

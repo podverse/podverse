@@ -181,4 +181,34 @@ describe('AccountNotificationPreferenceService', () => {
     expect(result).toEqual([]);
     expect(findReadMock).not.toHaveBeenCalled();
   });
+
+  it('hasEveryCategory is true when every category row exists', async () => {
+    findReadMock.mockResolvedValue(
+      NOTIFICATION_CATEGORY_VALUES.map((category) => ({
+        category,
+      }))
+    );
+
+    const service = new AccountNotificationPreferenceService();
+    const result = await service.hasEveryCategory(88);
+
+    expect(result).toBe(true);
+    expect(findReadMock).toHaveBeenCalledWith({
+      where: { account_id: 88 },
+      select: { category: true },
+    });
+  });
+
+  it('hasEveryCategory is false when one category row is missing', async () => {
+    findReadMock.mockResolvedValue(
+      NOTIFICATION_CATEGORY_VALUES.filter(
+        (category) => category !== NotificationCategoryEnum.General
+      ).map((category) => ({ category }))
+    );
+
+    const service = new AccountNotificationPreferenceService();
+    const result = await service.hasEveryCategory(88);
+
+    expect(result).toBe(false);
+  });
 });

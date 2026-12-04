@@ -222,9 +222,14 @@ export class AccountController {
           const jwtUser = getAuthenticatedUser(req);
           const account_id = jwtUser.id;
 
-          const data = await AccountController.accountService.get(account_id, {
-            relations: accountFullRelations,
-          });
+          // Each relation loads in its own query so the row count stays the sum of the list sizes.
+          const [data, sender_guid] = await Promise.all([
+            AccountController.accountService.get(account_id, {
+              relations: accountFullRelations,
+              relationLoadStrategy: 'query',
+            }),
+            AccountController.accountMetaboostService.getSenderGuidByAccountId(account_id),
+          ]);
 
           if (data === null) {
             handleReturnDataOrNotFound(res, null, 'Account');
@@ -237,8 +242,6 @@ export class AccountController {
               credentialsWithoutPassword as typeof data.account_credentials;
           }
 
-          const sender_guid =
-            await AccountController.accountMetaboostService.getSenderGuidByAccountId(account_id);
           if (sender_guid !== null) {
             Object.assign(data, { sender_guid });
           }

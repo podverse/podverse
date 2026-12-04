@@ -24,7 +24,14 @@ client only rethrows without clearing, every effect retries forever.
 
 ## Do
 
-- Route authenticated product requests through `requestWithMobileAuthRefresh`.
+- Route authenticated product requests through `requestWithMobileAuthRefresh`. A read whose
+  response is the same for every viewer goes through `requestWithoutMobileAuth` instead, so it
+  never waits on a refresh. A read the API answers differently for a signed-in viewer (excluded
+  channels hidden, an archived feed's follow link, private content) keeps the gate: an expired
+  bearer reads as anonymous.
+- A loader for viewer-independent content does not list `accessToken` (or a memo built from it)
+  as a dependency. When it must use the gate, read the auth deps through a ref, so a refresh
+  does not reload the screen.
 - Refresh once before sending when the access token's `exp` is missing, unreadable, or inside the
   60-second skew window. Do not send an expired access token to provoke a 401.
 - Run that gate on every bearer request, including one that starts after the access token aged out

@@ -8,7 +8,7 @@ import type {
   TranscriptRow,
 } from '@podverse/helpers/dto';
 
-import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
+import { requestWithoutMobileAuth } from '../../auth';
 import type { EpisodeClipSort, EpisodeTab } from '../../prefs/detailListPrefs';
 import {
   DEFAULT_EPISODE_CLIP_SORT,
@@ -72,7 +72,6 @@ export function useEpisodeSectionPanes({
   previewFlags,
   summary = 'show',
 }: UseEpisodeSectionPanesParams): UseEpisodeSectionPanesResult {
-  const { accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const clipGenerationRef = useRef(0);
   const clipPageRef = useRef(0);
   const isLoadingMoreClipsRef = useRef(false);
@@ -172,31 +171,16 @@ export function useEpisodeSectionPanes({
       try {
         if (tab === 'chapters') {
           const chapters = await loadEpisodeChaptersPane(async () =>
-            requestWithMobileAuthRefresh(
-              {
-                accessToken,
-                clearSession,
-                refreshToken,
-                setTokens,
-              },
-              async (api) => api.reqItemParseAndGetChapters(itemIdText)
-            )
+            requestWithoutMobileAuth(async (api) => api.reqItemParseAndGetChapters(itemIdText))
           );
           setChapterRows(chapters);
         } else if (tab === 'soundbites') {
           const soundbites = await loadEpisodeSoundbitesPane(async () =>
-            requestWithMobileAuthRefresh(
-              {
-                accessToken,
-                clearSession,
-                refreshToken,
-                setTokens,
-              },
-              async (api) =>
-                api.reqItemSoundbiteGetManyByItemIdText(itemIdText, {
-                  page: 1,
-                  sort: 'recent',
-                })
+            requestWithoutMobileAuth(async (api) =>
+              api.reqItemSoundbiteGetManyByItemIdText(itemIdText, {
+                page: 1,
+                sort: 'recent',
+              })
             )
           );
           setSoundbiteRows(soundbites);
@@ -204,20 +188,13 @@ export function useEpisodeSectionPanes({
           clipGenerationRef.current += 1;
           const clips = await loadEpisodeClipsPane(
             async () =>
-              requestWithMobileAuthRefresh(
-                {
-                  accessToken,
-                  clearSession,
-                  refreshToken,
-                  setTokens,
-                },
-                async (api) =>
-                  api.reqClipGetManyByItemPublic({
-                    idOrIdText: itemIdText,
-                    page: 1,
-                    range: null,
-                    sort: clipSort,
-                  })
+              requestWithoutMobileAuth(async (api) =>
+                api.reqClipGetManyByItemPublic({
+                  idOrIdText: itemIdText,
+                  page: 1,
+                  range: null,
+                  sort: clipSort,
+                })
               ),
             1
           );
@@ -226,15 +203,7 @@ export function useEpisodeSectionPanes({
           setClipHasMore(clips.hasMore);
         } else if (tab === 'transcript') {
           const rows = await loadEpisodeTranscriptPane(async () =>
-            requestWithMobileAuthRefresh(
-              {
-                accessToken,
-                clearSession,
-                refreshToken,
-                setTokens,
-              },
-              async (api) => api.reqItemTranscriptGet(itemIdText)
-            )
+            requestWithoutMobileAuth(async (api) => api.reqItemTranscriptGet(itemIdText))
           );
           setTranscriptRows(rows);
         }
@@ -249,17 +218,7 @@ export function useEpisodeSectionPanes({
         setIsTabFetching(false);
       }
     },
-    [
-      accessToken,
-      clearSession,
-      clipSort,
-      episode,
-      itemIdText,
-      loadedTabs,
-      offlineModeEnabled,
-      refreshToken,
-      setTokens,
-    ]
+    [clipSort, episode, itemIdText, loadedTabs, offlineModeEnabled]
   );
 
   useEffect(() => {
@@ -315,20 +274,13 @@ export function useEpisodeSectionPanes({
       const nextPage = clipPageRef.current + 1;
       const next = await loadEpisodeClipsPane(
         async () =>
-          requestWithMobileAuthRefresh(
-            {
-              accessToken,
-              clearSession,
-              refreshToken,
-              setTokens,
-            },
-            async (api) =>
-              api.reqClipGetManyByItemPublic({
-                idOrIdText: itemIdText,
-                page: nextPage,
-                range: null,
-                sort: clipSort,
-              })
+          requestWithoutMobileAuth(async (api) =>
+            api.reqClipGetManyByItemPublic({
+              idOrIdText: itemIdText,
+              page: nextPage,
+              range: null,
+              sort: clipSort,
+            })
           ),
         nextPage
       );
@@ -347,16 +299,7 @@ export function useEpisodeSectionPanes({
       isLoadingMoreClipsRef.current = false;
       setIsLoadingMoreClips(false);
     }
-  }, [
-    accessToken,
-    clearSession,
-    clipHasMore,
-    clipSort,
-    itemIdText,
-    offlineModeEnabled,
-    refreshToken,
-    setTokens,
-  ]);
+  }, [clipHasMore, clipSort, itemIdText, offlineModeEnabled]);
 
   // Unloaded network tabs stay on the spinner until loadedTabs flips — otherwise chapters/clips
   // paint "nothing found" for a frame before loadTab runs.

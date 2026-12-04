@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { z } from 'zod';
 
+import type { RemoteItemsResponse } from '@podverse/helpers';
 import { buildArtistPath } from '@podverse/helpers';
 import { QUERY_PARAMS_CHANNEL_MUSIC_ARTIST_TYPE_VALUES } from '@podverse/helpers-requests';
 
@@ -13,7 +14,7 @@ import {
 } from '../../../lib/seo/fetchers';
 import { toSeoPlainText } from '../../../lib/seo/toSeoPlainText';
 import { truncateMetaDescription } from '../../../lib/seo/truncateMetaDescription';
-import { getSSRAuthService } from '../../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../../utils/auth/ssrAuth';
 import { resolveStoredToken } from '../../../utils/localSettings/detailSortPrefs';
 import { enforceCanonicalChannelRoute } from '../../../utils/redirect/enforceCanonicalMediumRoute';
 import { permanentRedirectIfMerged } from '../../../utils/redirect/permanentRedirectIfMerged';
@@ -77,26 +78,30 @@ export default async function ArtistPage({ params, searchParams }: ArtistPagePro
     searchParams: queryParams,
   });
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
   const response = await getPublisherRemoteItemsForChannelSeoPage(channel_id);
   enforceCanonicalChannelRoute(response.channel, 'artist');
 
   const { currentType } = parseSearchParams(queryParams);
 
-  let ssrPodroll = null;
-  if ((response.channel?.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0) {
-    ssrPodroll = await ssrApiRequestService.reqPodrollGetForChannel(response.channel.id_text);
-  }
+  const hasPodroll =
+    (response.channel.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0;
+  const podrollRequest: Promise<RemoteItemsResponse | null> = hasPodroll
+    ? ssrApiRequestService.reqPodrollGetForChannel(response.channel.id_text)
+    : Promise.resolve(null);
 
-  const itemList = await loadChannelItemList(() =>
-    ssrApiRequestService.reqItemGetManyByChannel({
-      idOrIdText: response.channel.id_text,
-      page: 1,
-      sort: 'recent',
-      range: null,
-    })
-  );
+  const [ssrPodroll, itemList] = await Promise.all([
+    podrollRequest,
+    loadChannelItemList(() =>
+      ssrApiRequestService.reqItemGetManyByChannel({
+        idOrIdText: response.channel.id_text,
+        page: 1,
+        sort: 'recent',
+        range: null,
+      })
+    ),
+  ]);
   const directoryRemoved = itemList.kind === 'archived';
 
   return (

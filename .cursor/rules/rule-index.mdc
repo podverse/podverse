@@ -37,6 +37,8 @@ file of theirs is in context.
 - Stacked headings, paragraphs, buttons, dividers, or other block copy → `even-content-spacing`
 - A new dynamic detail page in `apps/web`, or a server fetch for the entity a page renders →
   `web-detail-route-not-found`
+- A server page, server layout, or server data fetch in `apps/web` →
+  `web-ssr-session-and-parallel-fetch`
 - Notification `Last-Event-ID` replay, the iOS livestream rewind scrubber, landscape video Exit,
   or the cross-device "Sending to…" status → `e2e-problematic-assertions`
 - A capitalized function that returns React nodes, or a list that renders `*Nodes` →

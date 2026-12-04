@@ -34,6 +34,7 @@ apps/web/e2e/playlist-and-edit-route-not-found.spec.ts
 apps/web/e2e/playlist-page-tags.spec.ts
 apps/web/e2e/artist-page-albums-and-tracks.spec.ts
 apps/web/e2e/podcast-podroll-stubs.spec.ts
+apps/web/e2e/podcast-signed-in-navigation.spec.ts
 apps/web/e2e/boost-signed-out-form.spec.ts
 apps/web/e2e/boost-eligibility.spec.ts
 apps/web/e2e/boost-channel-and-episode.spec.ts

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { PAGINATION } from '@podverse/helpers';
+
 import { buildPodcastsPagePath, selectFilteredSubscribedPage } from './podcastsFilter';
 
 const channels = (titles: (string | null)[]): { title: string | null }[] =>
@@ -155,5 +157,50 @@ describe('selectFilteredSubscribedPage', () => {
     });
 
     expect(result.channels.map((c) => c.title)).toEqual(['The Daily']);
+  });
+
+  it('returns the same matches, in source order, for a term applied to the on-screen rows and to the full list', () => {
+    const onScreen = selectFilteredSubscribedPage({
+      channels: channels(['The Daily', 'Marketplace']),
+      page: 1,
+      pageSize: PAGINATION.DEFAULT_LIMIT,
+      term: 'daily',
+    });
+    const fullList = selectFilteredSubscribedPage({
+      channels: channels(['The Daily', 'Marketplace', 'Daily News Hour']),
+      page: 1,
+      pageSize: PAGINATION.DEFAULT_LIMIT,
+      term: 'daily',
+    });
+
+    expect(onScreen.channels.map((channel) => channel.title)).toEqual(['The Daily']);
+    expect(onScreen.matchCount).toBe(1);
+    expect(fullList.channels.map((channel) => channel.title)).toEqual([
+      'The Daily',
+      'Daily News Hour',
+    ]);
+    expect(fullList.matchCount).toBe(2);
+  });
+
+  it('returns an empty page when the on-screen rows miss, and the same term finds the later row in the full list', () => {
+    const onScreen = selectFilteredSubscribedPage({
+      channels: channels(['First Page Alpha', 'First Page Beta']),
+      page: 1,
+      pageSize: PAGINATION.DEFAULT_LIMIT,
+      term: 'second page',
+    });
+    const fullList = selectFilteredSubscribedPage({
+      channels: channels(['First Page Alpha', 'First Page Beta', 'Second Page Only Show']),
+      page: 1,
+      pageSize: PAGINATION.DEFAULT_LIMIT,
+      term: 'second page',
+    });
+
+    expect(onScreen.channels).toEqual([]);
+    expect(onScreen.matchCount).toBe(0);
+    expect(onScreen.totalPages).toBe(1);
+    expect(onScreen.page).toBe(1);
+    expect(fullList.channels.map((channel) => channel.title)).toEqual(['Second Page Only Show']);
+    expect(fullList.matchCount).toBe(1);
   });
 });

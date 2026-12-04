@@ -85,6 +85,26 @@ const requiredRelations: FindOptionsRelations<Account> = findOptionsRelationsFro
   'account_settings.account_settings_playback',
 ]);
 
+/**
+ * False when `ensureAccountSettings` would insert a settings row or a default notification
+ * type.
+ */
+function accountSettingsAreComplete(account: Account): boolean {
+  const settings = account.account_settings;
+  if (!settings) {
+    return false;
+  }
+  if (!settings.account_settings_locale || !settings.account_settings_playback) {
+    return false;
+  }
+  const notification = settings.account_settings_notification;
+  if (!notification) {
+    return false;
+  }
+  const types = notification.account_settings_notification_types;
+  return Array.isArray(types) && types.length > 0;
+}
+
 export class AccountService {
   protected repositoryRead: Repository<Account>;
   protected repositoryReadWrite: Repository<Account>;
@@ -100,19 +120,27 @@ export class AccountService {
     }
 
     const mergedRelations = mergeFindOptionsRelations(requiredRelations, config?.relations);
-
-    const account = await this.repositoryRead.findOne({
+    const findOptions: FindOneOptions<Account> = {
       ...(config || {}),
       where: { id },
       relations: mergedRelations,
-    });
+    };
+
+    const [account, hasEveryPreference] = await Promise.all([
+      this.repositoryRead.findOne(findOptions),
+      new AccountNotificationPreferenceService().hasEveryCategory(id),
+    ]);
     if (!account) {
       return null;
     }
 
+    if (hasEveryPreference && accountSettingsAreComplete(account)) {
+      return account;
+    }
+
     await this.ensureAccountSettings(account, { alwaysCreate: false, locale: getDefaultLocale() });
 
-    return this.repositoryRead.findOne({ where: { id }, relations: mergedRelations });
+    return this.repositoryRead.findOne(findOptions);
   }
 
   async getByEmail(email: string, config?: FindOneOptions<Account>): Promise<Account | null> {

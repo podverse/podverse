@@ -54,6 +54,19 @@ export class AccountNotificationPreferenceService {
     });
   }
 
+  /**
+   * True when the account has a preference row for every category in
+   * `NOTIFICATION_CATEGORY_VALUES`.
+   */
+  async hasEveryCategory(account_id: number): Promise<boolean> {
+    const rows = await this.repositoryRead.find({
+      where: { account_id },
+      select: { category: true },
+    });
+    const present = new Set(rows.map((row) => row.category));
+    return NOTIFICATION_CATEGORY_VALUES.every((category) => present.has(category));
+  }
+
   async upsert(
     dto: UpsertAccountNotificationPreferenceDto
   ): Promise<AccountNotificationPreference> {

@@ -1,5 +1,5 @@
 import { buildNoindexMetadata } from '../../../lib/seo/buildNoindexMetadata';
-import { getSSRAuthService } from '../../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../../utils/auth/ssrAuth';
 import { TakedownNoticeClient } from './TakedownNoticeClient';
 
 type TakedownNoticePageProps = {
@@ -12,7 +12,7 @@ export async function generateMetadata() {
 
 export default async function TakedownNoticePage({ params }: TakedownNoticePageProps) {
   const { podcast_index_id } = await params;
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
   const ssrFeed = await ssrApiRequestService.reqFeedGetByPodcastIndexId(podcast_index_id);
   return <TakedownNoticeClient ssrFeed={ssrFeed} />;
 }

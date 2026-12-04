@@ -18,6 +18,7 @@ import {
   shouldShowBrowseEmptyMessage,
 } from '../../../utils/mediaListChips';
 import { mergeSubscribedItemEntries } from '../../../utils/subscribed/mergeSubscribedItems';
+import { itemListEmptyWait } from '../../../utils/subscribed/subscribedListPaint';
 import { useEpisodesPageContext } from './EpisodesPageContext';
 
 const NO_TYPES: readonly AddByRSSResourceType[] = [];
@@ -56,11 +57,16 @@ export const EpisodesPageList: React.FC = () => {
       totalPages,
     });
   }, [addByRSS.items, items, page, sort, totalPages]);
-  // Recent page 1 and the last Top page mix in local episodes. Hold those rows until that read settles.
-  const awaitingAddByRSS =
-    sort !== null &&
-    ((sort === 'recent' && page === 1) || (sort === 'top' && page === totalPages)) &&
-    !addByRSS.isReady;
+  const pageMixesStoredItems =
+    sort !== null && ((sort === 'recent' && page === 1) || (sort === 'top' && page === totalPages));
+  // Server rows stay on screen while the stored read is in flight. The spinner covers only an
+  // empty mixing page.
+  const emptyWait = itemListEmptyWait({
+    subscribed: scope === 'subscribed',
+    serverRowCount: items.length,
+    feedsReady: addByRSS.isReady,
+    pageMixesStoredItems,
+  });
 
   const handleOnClickCategory = (category: DTOCategory) => {
     onClickCategory({
@@ -103,7 +109,6 @@ export const EpisodesPageList: React.FC = () => {
 
   return (
     <>
-      {/* Wait until the Add by RSS read settles so a feed-only list does not flash this. */}
       {type === 'subscribed' && addByRSS.isReady && (
         <HowToStartInfo rows={entries ?? items} totalPages={totalPages} />
       )}
@@ -112,7 +117,7 @@ export const EpisodesPageList: React.FC = () => {
           message={tMedia('podcast.no_episodes_found')}
           onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
         />
-      ) : awaitingAddByRSS ? null : (
+      ) : emptyWait ? null : (
         <CoreEpisodes
           page={page}
           setPage={(nextPage) => setFilterParams({ ...filterParams, page: nextPage })}
@@ -125,7 +130,7 @@ export const EpisodesPageList: React.FC = () => {
           entries={entries}
         />
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || awaitingAddByRSS} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading || emptyWait} />
     </>
   );
 };

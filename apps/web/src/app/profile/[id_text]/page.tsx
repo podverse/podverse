@@ -13,7 +13,7 @@ import { buildNoindexMetadata } from '../../../lib/seo/buildNoindexMetadata';
 import { buildStaticPageMetadata } from '../../../lib/seo/buildStaticPageMetadata';
 import { getAccountForSeoPage } from '../../../lib/seo/fetchers';
 import { toSeoPlainText } from '../../../lib/seo/toSeoPlainText';
-import { getSSRAuthService } from '../../../utils/auth/ssrAuth';
+import { getSSRAuthState } from '../../../utils/auth/ssrAuth';
 
 export type ProfilePageProps = {
   params: Promise<{ id_text: string }>;
@@ -77,14 +77,17 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
 export default async function ProfilePage({ params }: ProfilePageProps) {
   const { id_text } = await params;
 
-  const { isValidAuthSession, ssrApiRequestService } = await getSSRAuthService();
-  const ssrAccount = await getAccountOrRedirectToProfiles(id_text);
+  const [authState, ssrAccount] = await Promise.all([
+    getSSRAuthState(),
+    getAccountOrRedirectToProfiles(id_text),
+  ]);
 
-  if (isValidAuthSession) {
-    const ssrLoggedInAccount = await ssrApiRequestService.reqAuthMe();
-    if (ssrLoggedInAccount.id === ssrAccount.id) {
-      redirect(ROUTES.MY_PROFILE);
-    }
+  if (authState.status === 'unknown') {
+    throw authState.error;
+  }
+
+  if (authState.status === 'signed_in' && authState.account.id === ssrAccount.id) {
+    redirect(ROUTES.MY_PROFILE);
   }
 
   // Import ProfileClient dynamically to avoid circular dependencies

@@ -3,7 +3,7 @@ import { permanentRedirect } from 'next/navigation';
 
 import type { DTOChannel } from '@podverse/helpers';
 
-import { getSSRAuthService } from '../auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../auth/ssrAuth';
 import {
   channelPathForMedium,
   channelPathForRoute,
@@ -34,7 +34,7 @@ export async function permanentRedirectIfMerged(input: {
     return;
   }
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
   const search =
     input.kind === 'podcast_index' || input.searchParams === undefined
       ? ''

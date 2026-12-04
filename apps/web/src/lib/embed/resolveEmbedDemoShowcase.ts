@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import type { EmbedDemoShowcaseApiEntry } from '@podverse/helpers';
 
 import { getCatalogConfig } from '../../lib/catalog/catalogPolicy';
-import { getSSRAuthService } from '../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../utils/auth/ssrAuth';
 import { embedDemoRouteOffered } from './embedDemoMusicRoutes';
 import {
   getEmbedDemoShowcaseLabelKey,
@@ -34,7 +34,7 @@ export type EmbedDemoShowcaseEntry = EmbedDemoShowcaseApiEntry & {
 };
 
 export async function resolveEmbedDemoShowcase(): Promise<EmbedDemoShowcaseEntry[]> {
-  const { ssrApiRequestService: api } = await getSSRAuthService();
+  const api = await getSSRApiRequestServiceFromCookie();
   const t = await getTranslations('features');
 
   let configured: EmbedDemoShowcaseApiEntry[];

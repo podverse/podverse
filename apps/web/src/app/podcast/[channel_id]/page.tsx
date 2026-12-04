@@ -26,7 +26,7 @@ import { buildNoindexMetadata } from '../../../lib/seo/buildNoindexMetadata';
 import { getChannelForSeoPage, getChannelHeroImageUrl } from '../../../lib/seo/fetchers';
 import { toSeoPlainText } from '../../../lib/seo/toSeoPlainText';
 import { truncateMetaDescription } from '../../../lib/seo/truncateMetaDescription';
-import { getSSRAuthService } from '../../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../../utils/auth/ssrAuth';
 import {
   hasExplicitControlParams,
   resolveStoredRange,
@@ -116,7 +116,7 @@ export default async function PodcastPage({ params, searchParams }: PodcastPageP
     searchParams: queryParams,
   });
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
   const ssrChannel = await getChannelForSeoPage(channel_id);
   if (ssrChannel?.feed?.podcast_index_id && ssrChannel.feed.feed_policy?.public_visible === false) {
@@ -132,32 +132,40 @@ export default async function PodcastPage({ params, searchParams }: PodcastPageP
   const { currentPage, currentType, currentSort, currentRange, hasExplicitUrlParams } =
     parseSearchParams(queryParams, storedSortPref);
 
+  const hasPodroll = (ssrChannel.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0;
+  const hasRemoteItems = (ssrChannel.channel_remote_items?.length ?? 0) > 0;
+  const podrollRequest: Promise<RemoteItemsResponse | null> = hasPodroll
+    ? ssrApiRequestService.reqPodrollGetForChannel(ssrChannel.id_text)
+    : Promise.resolve(null);
+  const remoteItemsRequest: Promise<RemoteItemsResponse | null> = hasRemoteItems
+    ? ssrApiRequestService.reqRemoteItemGetForChannel(ssrChannel.id_text)
+    : Promise.resolve(null);
+
+  const [responseItemSoundbites, ssrItemsWithLiveItem, itemList, ssrPodroll, ssrRemoteItems] =
+    await Promise.all([
+      ssrApiRequestService.reqItemSoundbiteGetManyByChannelIdText(ssrChannel.id_text, {
+        page: currentPage,
+        sort: currentSort !== 'top' ? currentSort : 'recent',
+      }),
+      ssrApiRequestService.reqLiveItemGetManyByChannel(ssrChannel.id_text),
+      loadChannelItemList(() =>
+        ssrApiRequestService.reqItemGetManyByChannel({
+          idOrIdText: ssrChannel.id_text,
+          page: currentPage,
+          sort: currentSort,
+          range: currentRange,
+        })
+      ),
+      podrollRequest,
+      remoteItemsRequest,
+    ]);
+
   let ssrItems: DTOItem[] = [];
   let ssrClips: DTOClip[] = [];
   let ssrTotalPages = 1;
 
-  const responseItemSoundbites = await ssrApiRequestService.reqItemSoundbiteGetManyByChannelIdText(
-    ssrChannel.id_text,
-    {
-      page: currentPage,
-      sort: currentSort !== 'top' ? currentSort : 'recent',
-    }
-  );
   const ssrItemSoundbites = responseItemSoundbites.data;
   const ssrHasItemSoundbites = responseItemSoundbites.data.length > 0;
-
-  const ssrItemsWithLiveItem = await ssrApiRequestService.reqLiveItemGetManyByChannel(
-    ssrChannel.id_text
-  );
-
-  const itemList = await loadChannelItemList(() =>
-    ssrApiRequestService.reqItemGetManyByChannel({
-      idOrIdText: ssrChannel.id_text,
-      page: currentPage,
-      sort: currentSort,
-      range: currentRange,
-    })
-  );
   const directoryRemoved = itemList.kind === 'archived';
 
   if (itemList.kind === 'archived') {
@@ -178,16 +186,6 @@ export default async function PodcastPage({ params, searchParams }: PodcastPageP
       responseItems: itemList.response,
       currentPage,
     });
-  }
-
-  let ssrPodroll = null;
-  if ((ssrChannel?.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0) {
-    ssrPodroll = await ssrApiRequestService.reqPodrollGetForChannel(ssrChannel.id_text);
-  }
-
-  let ssrRemoteItems: RemoteItemsResponse | null = null;
-  if ((ssrChannel.channel_remote_items?.length ?? 0) > 0) {
-    ssrRemoteItems = await ssrApiRequestService.reqRemoteItemGetForChannel(ssrChannel.id_text);
   }
 
   return (

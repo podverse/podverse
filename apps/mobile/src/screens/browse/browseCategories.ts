@@ -1,7 +1,6 @@
 import type { DTOCategory } from '@podverse/helpers';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
-import type { MobileAuthRequestContext } from '../../data/repositories';
+import { requestWithoutMobileAuth } from '../../auth';
 
 export type BrowseCategoryOption = {
   mappingKey: string;
@@ -16,12 +15,8 @@ export type BrowseCategoryOption = {
   hasChildren: boolean;
 };
 
-export const fetchBrowseCategories = async (
-  authDeps: MobileAuthRequestContext
-): Promise<BrowseCategoryOption[]> => {
-  const response = await requestWithMobileAuthRefresh(authDeps, async (api) =>
-    api.reqCategoryGetAll()
-  );
+export const fetchBrowseCategories = async (): Promise<BrowseCategoryOption[]> => {
+  const response = await requestWithoutMobileAuth(async (api) => api.reqCategoryGetAll());
   if (!Array.isArray(response.data)) {
     return [];
   }

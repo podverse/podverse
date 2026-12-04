@@ -27,6 +27,7 @@ import type { AuthSessionEndedNotice } from '@podverse/helpers/authSessionNotice
 import {
   adoptStoredCredentials,
   advanceAuthSessionGeneration,
+  primeAccessTokenRefresh,
   refreshAccessTokenSingleFlight,
   rememberSavedCredentials,
   requestWithMobileAuthRefresh,
@@ -658,6 +659,128 @@ describe('requestWithMobileAuthRefresh', () => {
     await requestWithMobileAuthRefresh(deps, runRequest);
 
     expect(reqAuthMobileRefresh.mock.calls).toEqual([['R2'], ['R5']]);
+  });
+});
+
+describe('primeAccessTokenRefresh', () => {
+  const clearSession = vi.fn(
+    async (_reason: SessionEndReason, _notice?: AuthSessionEndedNotice | null) => undefined
+  );
+  const setTokens = vi.fn(async () => undefined);
+
+  beforeEach(() => {
+    isOfflineModeEnabled.mockReset();
+    isOfflineModeEnabled.mockReturnValue(false);
+    reportNetworkOutcome.mockReset();
+    createMobileApiRequestService.mockReset();
+    clearSession.mockReset();
+    clearSession.mockResolvedValue(undefined);
+    setTokens.mockReset();
+    setTokens.mockResolvedValue(undefined);
+    advanceAuthSessionGeneration();
+  });
+
+  it('starts one refresh and saves the new pair when the access token expires inside the skew window', async () => {
+    const expiringAccessToken = accessTokenExpiringIn(30);
+    const nextAccessToken = accessTokenExpiringIn(3600);
+    const reqAuthMobileRefresh = vi.fn(async () => ({
+      access_token: nextAccessToken,
+      refresh_token: 'new-refresh',
+    }));
+    serveRefreshWith(reqAuthMobileRefresh);
+    const deps = {
+      accessToken: expiringAccessToken,
+      clearSession,
+      refreshToken: 'refresh',
+      setTokens,
+    };
+
+    primeAccessTokenRefresh(deps);
+    await expect(
+      requestWithMobileAuthRefresh(deps, vi.fn().mockResolvedValue({ ok: true }))
+    ).resolves.toEqual({ ok: true });
+
+    expect(reqAuthMobileRefresh).toHaveBeenCalledTimes(1);
+    expect(reqAuthMobileRefresh).toHaveBeenCalledWith('refresh');
+    expect(setTokens).toHaveBeenCalledTimes(1);
+    expect(setTokens).toHaveBeenCalledWith({
+      accessToken: nextAccessToken,
+      refreshToken: 'new-refresh',
+    });
+    expect(sentAccessTokens()).toEqual([nextAccessToken]);
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the access token is still fresh', async () => {
+    primeAccessTokenRefresh({
+      accessToken: accessTokenExpiringIn(3600),
+      clearSession,
+      refreshToken: 'refresh',
+      setTokens,
+    });
+    await Promise.resolve();
+
+    expect(createMobileApiRequestService).not.toHaveBeenCalled();
+    expect(setTokens).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing under Offline Mode', async () => {
+    isOfflineModeEnabled.mockReturnValue(true);
+
+    primeAccessTokenRefresh({
+      accessToken: accessTokenExpiringIn(30),
+      clearSession,
+      refreshToken: 'refresh',
+      setTokens,
+    });
+    await Promise.resolve();
+
+    expect(createMobileApiRequestService).not.toHaveBeenCalled();
+    expect(setTokens).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing without a refresh token', async () => {
+    primeAccessTokenRefresh({
+      accessToken: accessTokenExpiringIn(30),
+      clearSession,
+      refreshToken: null,
+      setTokens,
+    });
+    await Promise.resolve();
+
+    expect(createMobileApiRequestService).not.toHaveBeenCalled();
+    expect(setTokens).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('a refresh that fails with a network error neither clears the session nor throws', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const reqAuthMobileRefresh = vi.fn(async () => {
+      throw new Error('network down');
+    });
+    serveRefreshWith(reqAuthMobileRefresh);
+
+    try {
+      expect(() => {
+        primeAccessTokenRefresh({
+          accessToken: accessTokenExpiringIn(30),
+          clearSession,
+          refreshToken: 'refresh',
+          setTokens,
+        });
+      }).not.toThrow();
+
+      await vi.waitFor(() => {
+        expect(reqAuthMobileRefresh).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalled();
+      });
+      expect(clearSession).not.toHaveBeenCalled();
+      expect(setTokens).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 
