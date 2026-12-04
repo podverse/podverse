@@ -7,7 +7,8 @@ description: When changing the Podverse triage bot or giving the operator prompt
 
 Use this when the work changes the Podverse triage bot, or when the reply tells the operator
 how to change that bot (routine text, `/workspace` scripts, secrets, schedule, or follow-up
-behavior). **abctriagereply** is the chat delta. This skill is the from-scratch docs.
+behavior). The message the operator pastes back into the bot is the chat delta. This skill is
+the from-scratch docs.
 
 Call it the triage bot. Say Grok Bot only for the Cursor product: its app, secrets, routines,
 allowance, and the alpha walkthrough's setup clicks. The operator may say Grok Bot for either.

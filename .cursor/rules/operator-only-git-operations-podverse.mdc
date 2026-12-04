@@ -14,14 +14,10 @@ product edit. Plan approval is not a gate. It does not authorize `gh issue comme
 issue number. Comment and close stay with the operator, after the change is on `develop`. See
 [.cursor/rules/plan-github-issue.mdc](/.cursor/rules/plan-github-issue.mdc).
 
-**abcbranchesmerge podverse** is the explicit request to merge the named branches into a new
-`feature/merge-YYYY-MM-DD` branch, commit on that branch, and push that branch with no force.
-It does not authorize a push to any other branch, or deleting branches or worktrees. See
-[.cursor/skills/abcbranchesmerge/SKILL.md](/.cursor/skills/abcbranchesmerge/SKILL.md).
-
-**abcwtpr podverse** is the explicit request to implement the plan this chat just wrote in a new
-sibling worktree, commit on that branch, push that branch with no force, and open a pull request
-into `develop`. It does not authorize a merge, or a push to any other branch. See
+**abcwtpr**, when the plan this chat just wrote is in this repo, is the explicit request to
+implement that plan in a new sibling worktree, commit on that branch, push that branch with no
+force, and open a pull request into `develop`. It does not authorize a merge, or a push to any
+other branch. See
 [.cursor/skills/abcwtpr/SKILL.md](/.cursor/skills/abcwtpr/SKILL.md).
 
 **abcdeployrun podverse alpha** is the explicit request to push `develop` when that push is a

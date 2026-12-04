@@ -578,8 +578,7 @@ instructions disagree, and the bot will follow the older one.
 The bot writes `/workspace/<app>-<env>/handoffs.md`. One entry per alert name and namespace. A
 repeat of the same alert updates the count and the last-seen time. The chat summary names each
 new or updated handoff by title. The operator asks the bot for the full prompt when they are
-ready to work on it, then pastes that prompt into the local agent. The local agent answers with
-**abctriagereply**: a message the operator pastes back into the triage bot's chat.
+ready to work on it, then pastes that prompt into the local agent. The local agent answers with a message the operator pastes back into the triage bot's chat.
 
 `handoffs.md` lists only unresolved handoffs. When the operator marks one resolved, the triage
 bot deletes that entry and records the handoff key under `resolved`. It does not recreate the

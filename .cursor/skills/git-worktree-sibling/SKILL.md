@@ -90,7 +90,7 @@ moment.
 ## Plan sets in a worktree
 
 Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
-set. **abctestall**, **abcsmoketest**, and **abctestdeferred** are the exception: they run in the
+set. **abctestall** and **abctestdeferred** are the exception: they run in the
 current checkout on the current branch, and their steps leave fixes unstaged. The worktree is opened in its own Cursor window, so the chat that answers a stopped run
 (**abcresume**), and any fix made by hand, works in that worktree. A chat in another window reads
 the other checkout's `.artifacts/plan-runner/` and edits the other checkout's files.
@@ -233,8 +233,6 @@ Several worktrees are extra path arguments on that same command. Do not paste
 - **abcissue** — a pasted issue stays on the current branch. Give the worktree blocks only
   when the operator asked for a worktree. A small set is then a chat in that window. A large
   set uses the abcplan blocks
-- **abcbranchesmerge** — a new `feature/merge-YYYY-MM-DD` worktree off `develop`; the run
-  pushes only that branch, and the agent does not remove the worktree
 - **mobile-worktree-scope** — which mobile tracks can run in parallel worktrees
 - Contributor LLM overview: [docs/development/llm/DOCS-DEVELOPMENT-LLM.md](/docs/development/llm/DOCS-DEVELOPMENT-LLM.md)
 - Nix wrapper (run from worktree root): [nix-terminal-wrapper](/.cursor/rules/nix-terminal-wrapper.mdc) skill / `.cursor/rules/nix-terminal-wrapper.mdc`

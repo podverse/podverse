@@ -88,8 +88,6 @@ continue.
 
 ## Related
 
-- **abce2efulltestdebug** / **abce2etestdebug** — how to debug a flow once you have decided a
-  device run is the right rung
 - **mobile-e2e-screenshots** — how to run the flow and read the report
 - **mobile-maestro-timeouts** — measure a wait before raising it
 - **unit-test-priority-confident** — device-only logic ranks first for extraction

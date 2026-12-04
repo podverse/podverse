@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the abctestall sweep, the abcsmoketest run, or the abctestdeferred queue under plan-runner
+# Runs the abctestall sweep, the smoke run, or the abctestdeferred queue under plan-runner
 # (sibling checkout), one fresh Cursor agent per step, one step at a time.
 #
 # Each run is a plan set at .llm/plans/active/abctest-<mode>-<timestamp>/ built from
