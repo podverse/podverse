@@ -1,5 +1,9 @@
 # MetaBoost practice sweep
 
+## Status
+
+Closed without a planning run. The alignment passes and metaboost-refresh already landed. The remaining pattern change is the MetaBoost set shared-ui-copy. Do not start this set.
+
 This set is not ready.
 
 `./scripts/abcplan/run.sh plan` waits until `shared-org-guidance` is implemented and in use. When this set is ready, the command is `./scripts/abcplan/run.sh plan metaboost-practice-sweep`.

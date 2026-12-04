@@ -1,5 +1,9 @@
 # MetaBoost CI, deployment, and publishing alignment
 
+## Status
+
+Closed without a planning run. CI validate, the i18n workflow, the publish gates, and the release-notes scratchpad landed in metaboost-refresh. Do not start this set.
+
 This set is not ready.
 
 `./scripts/abcplan/run.sh plan` waits until `shared-org-guidance` is implemented and in use. When this set is ready, the command is `./scripts/abcplan/run.sh plan metaboost-ci-publish-align`.
