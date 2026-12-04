@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { buildNoindexMetadata } from '../../lib/seo/buildNoindexMetadata';
-import { getSSRAuthService } from '../../utils/auth/ssrAuth';
+import { getSSRAuthState } from '../../utils/auth/ssrAuth';
 import { MyProfileLoginRequired } from './MyProfileLoginRequired';
 import { MyProfilePageClient } from './MyProfilePageClient';
 
@@ -26,25 +26,18 @@ function isClipsTab(tab: string | string[] | undefined): boolean {
 }
 
 export default async function MyProfilePage({ searchParams }: MyProfilePageProps) {
-  const { isValidAuthSession, ssrApiRequestService } = await getSSRAuthService();
+  const authState = await getSSRAuthState();
 
-  if (!isValidAuthSession) {
-    const params = await searchParams;
-    const tFeatures = await getTranslations('features');
-    const title = isClipsTab(params.tab) ? tFeatures('my_clips') : tFeatures('my_profile');
-    return <MyProfileLoginRequired title={title} />;
+  if (authState.status === 'signed_in') {
+    return <MyProfilePageClient ssrAccount={authState.account} />;
   }
 
-  try {
-    const ssrAccount = await ssrApiRequestService.reqAuthMe();
-
-    if (!ssrAccount) {
-      redirect('/');
-      return;
-    }
-
-    return <MyProfilePageClient ssrAccount={ssrAccount} />;
-  } catch {
+  if (authState.status === 'unknown') {
     redirect('/');
   }
+
+  const params = await searchParams;
+  const tFeatures = await getTranslations('features');
+  const title = isClipsTab(params.tab) ? tFeatures('my_clips') : tFeatures('my_profile');
+  return <MyProfileLoginRequired title={title} />;
 }

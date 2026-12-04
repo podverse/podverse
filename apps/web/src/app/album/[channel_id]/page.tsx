@@ -18,7 +18,7 @@ import { buildContentMetadata } from '../../../lib/seo/buildContentMetadata';
 import { getChannelForSeoPage, getChannelHeroImageUrl } from '../../../lib/seo/fetchers';
 import { toSeoPlainText } from '../../../lib/seo/toSeoPlainText';
 import { truncateMetaDescription } from '../../../lib/seo/truncateMetaDescription';
-import { getSSRAuthService } from '../../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../../utils/auth/ssrAuth';
 import {
   hasExplicitControlParams,
   resolveStoredRange,
@@ -108,7 +108,7 @@ export default async function AlbumPage({ params, searchParams }: AlbumPageProps
     searchParams: queryParams,
   });
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
   const ssrChannel = await getChannelForSeoPage(channel_id);
   if (ssrChannel?.feed?.podcast_index_id && ssrChannel.feed.feed_policy?.public_visible === false) {
@@ -124,18 +124,28 @@ export default async function AlbumPage({ params, searchParams }: AlbumPageProps
   const { currentPage, currentType, currentSort, currentRange, hasExplicitUrlParams } =
     parseSearchParams(queryParams, storedSortPref);
 
-  const ssrItemsWithLiveItem = await ssrApiRequestService.reqLiveItemGetManyByChannel(
-    ssrChannel.id_text
-  );
+  const hasPodroll = (ssrChannel.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0;
+  const hasRemoteItems = (ssrChannel.channel_remote_items?.length ?? 0) > 0;
+  const podrollRequest: Promise<RemoteItemsResponse | null> = hasPodroll
+    ? ssrApiRequestService.reqPodrollGetForChannel(ssrChannel.id_text)
+    : Promise.resolve(null);
+  const remoteItemsRequest: Promise<RemoteItemsResponse | null> = hasRemoteItems
+    ? ssrApiRequestService.reqRemoteItemGetForChannel(ssrChannel.id_text)
+    : Promise.resolve(null);
 
-  const itemList = await loadChannelItemList(() =>
-    ssrApiRequestService.reqItemGetManyByChannelBySeason({
-      idOrIdText: ssrChannel.id_text,
-      page: currentPage,
-      sort: currentSort,
-      range: currentRange,
-    })
-  );
+  const [ssrItemsWithLiveItem, itemList, ssrPodroll, ssrRemoteItems] = await Promise.all([
+    ssrApiRequestService.reqLiveItemGetManyByChannel(ssrChannel.id_text),
+    loadChannelItemList(() =>
+      ssrApiRequestService.reqItemGetManyByChannelBySeason({
+        idOrIdText: ssrChannel.id_text,
+        page: currentPage,
+        sort: currentSort,
+        range: currentRange,
+      })
+    ),
+    podrollRequest,
+    remoteItemsRequest,
+  ]);
   if (itemList.kind === 'missing') {
     notFound();
   }
@@ -150,16 +160,6 @@ export default async function AlbumPage({ params, searchParams }: AlbumPageProps
           currentPage,
         })
       : 1;
-
-  let ssrPodroll = null;
-  if ((ssrChannel?.channel_podroll?.channel_podroll_remote_items?.length ?? 0) > 0) {
-    ssrPodroll = await ssrApiRequestService.reqPodrollGetForChannel(ssrChannel.id_text);
-  }
-
-  let ssrRemoteItems: RemoteItemsResponse | null = null;
-  if ((ssrChannel.channel_remote_items?.length ?? 0) > 0) {
-    ssrRemoteItems = await ssrApiRequestService.reqRemoteItemGetForChannel(ssrChannel.id_text);
-  }
 
   return (
     <AlbumPageClient

@@ -2,24 +2,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BrowseMediaType } from './browseTypes';
 
-const { directoryApi } = vi.hoisted(() => {
+const { directoryApi, gatedRequest, publicRequest } = vi.hoisted(() => {
   const resolveList = () =>
     Promise.resolve({
       data: [],
       meta: { count: 0, limit: 20, page: 1 },
     });
-  return {
-    directoryApi: {
-      reqAccountGetMany: vi.fn((_params?: object) => resolveList()),
-      reqChannelGetMany: vi.fn((_params?: object) => resolveList()),
-      reqClipGetManyPublic: vi.fn((_params?: object) => resolveList()),
-      reqItemGetMany: vi.fn((_params?: object) => resolveList()),
-      reqLiveItemGetManyUpcoming: vi.fn((_params?: object) => resolveList()),
-      reqPersonList: vi.fn((_params?: object) => resolveList()),
-      reqPlaylistGetMany: vi.fn((_params?: object) => resolveList()),
-      reqPlaylistTagSearch: vi.fn((_query: string) => resolveList()),
-    },
+  const directoryApi = {
+    reqAccountGetMany: vi.fn((_params?: object) => resolveList()),
+    reqChannelGetMany: vi.fn((_params?: object) => resolveList()),
+    reqClipGetManyPublic: vi.fn((_params?: object) => resolveList()),
+    reqItemGetMany: vi.fn((_params?: object) => resolveList()),
+    reqLiveItemGetManyUpcoming: vi.fn((_params?: object) => resolveList()),
+    reqPersonList: vi.fn((_params?: object) => resolveList()),
+    reqPlaylistGetMany: vi.fn((_params?: object) => resolveList()),
+    reqPlaylistTagSearch: vi.fn((_query: string) => resolveList()),
   };
+  const gatedRequest = vi.fn(
+    (_deps: unknown, run: (api: typeof directoryApi) => Promise<unknown>) => run(directoryApi)
+  );
+  const publicRequest = vi.fn((run: (api: typeof directoryApi) => Promise<unknown>) =>
+    run(directoryApi)
+  );
+  return { directoryApi, gatedRequest, publicRequest };
 });
 
 vi.mock('../home/homeFeedData', () => ({
@@ -31,10 +36,8 @@ vi.mock('../home/homeFeedData', () => ({
 
 vi.mock('../../auth', () => ({
   createMobileApiRequestService: () => directoryApi,
-  requestWithMobileAuthRefresh: (
-    _deps: unknown,
-    run: (api: typeof directoryApi) => Promise<unknown>
-  ) => run(directoryApi),
+  requestWithMobileAuthRefresh: gatedRequest,
+  requestWithoutMobileAuth: publicRequest,
 }));
 
 import { fetchBrowseFeedRows, searchBrowsePlaylistTags } from './browseFeedData';
@@ -114,11 +117,29 @@ const directoryCases = [
   without?: readonly string[];
 }>;
 
+const tokenGateCases = [
+  { mediaType: 'podcasts', variesByViewer: true },
+  { mediaType: 'albums', variesByViewer: true },
+  { mediaType: 'artists', variesByViewer: true },
+  { mediaType: 'episodes', variesByViewer: true },
+  { mediaType: 'tracks', variesByViewer: true },
+  { mediaType: 'people', variesByViewer: true },
+  { mediaType: 'playlists', variesByViewer: false },
+  { mediaType: 'users', variesByViewer: false },
+  { mediaType: 'clips', variesByViewer: false },
+  { mediaType: 'livestreams', variesByViewer: false },
+] as const satisfies ReadonlyArray<{
+  mediaType: BrowseMediaType;
+  variesByViewer: boolean;
+}>;
+
 describe('fetchBrowseFeedRows directory term', () => {
   beforeEach(() => {
     for (const method of Object.values(directoryApi)) {
       method.mockClear();
     }
+    gatedRequest.mockClear();
+    publicRequest.mockClear();
   });
 
   it.each(directoryCases)(
@@ -176,8 +197,23 @@ describe('fetchBrowseFeedRows directory term', () => {
   });
 
   it('searches playlist tags without loading the playlist directory', async () => {
-    await searchBrowsePlaylistTags(authDeps, 'news');
+    await searchBrowsePlaylistTags('news');
     expect(directoryApi.reqPlaylistTagSearch).toHaveBeenCalledWith('news');
     expect(directoryApi.reqPlaylistGetMany).not.toHaveBeenCalled();
+  });
+
+  it.each(tokenGateCases)(
+    '$mediaType waits for a fresh token only when the list varies by viewer',
+    async ({ mediaType, variesByViewer }) => {
+      await fetchBrowseFeedRows(mediaType, authDeps, dailyOptions);
+      expect(gatedRequest).toHaveBeenCalledTimes(variesByViewer ? 1 : 0);
+      expect(publicRequest).toHaveBeenCalledTimes(variesByViewer ? 0 : 1);
+    }
+  );
+
+  it('searches playlist tags through the public read', async () => {
+    await searchBrowsePlaylistTags('news');
+    expect(publicRequest).toHaveBeenCalledTimes(1);
+    expect(gatedRequest).toHaveBeenCalledTimes(0);
   });
 });

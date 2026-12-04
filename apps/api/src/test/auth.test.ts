@@ -58,6 +58,11 @@ function decodedRefreshTokenId(token: string): unknown {
   return typeof decoded === 'object' && decoded !== null ? Reflect.get(decoded, 'rid') : undefined;
 }
 
+type AccountServiceGetOptions = {
+  relations?: Record<string, unknown>;
+  relationLoadStrategy?: 'join' | 'query';
+};
+
 const {
   getByEmailMock,
   getByUsernameMock,
@@ -77,7 +82,7 @@ const {
     verified: true,
     account_credentials: { username: 'auth-test-username', password: 'hashed-password' },
   })),
-  getMock: vi.fn(async () => ({
+  getMock: vi.fn(async (_id: number, _options?: AccountServiceGetOptions) => ({
     id: TEST_USER_ID,
     id_text: TEST_ACCOUNT_ID_TEXT,
     account_credentials: { email: TEST_EMAIL },
@@ -107,13 +112,13 @@ vi.mock('@podverse/orm', async (importOriginal) => {
 
     async get(
       id: number,
-      _options?: { relations?: string[] }
+      options?: AccountServiceGetOptions
     ): Promise<{
       id: number;
       account_credentials: { email: string; password?: string };
       account_membership_status: { membership_expires_at: Date };
     } | null> {
-      return getMock(id);
+      return getMock(id, options);
     }
   }
 
@@ -493,6 +498,57 @@ describe('auth routes', () => {
       expect(res.body.sharable_status).toBeUndefined();
       expect(res.body.account_credentials).toBeDefined();
       expect(res.body.account_credentials.password).toBeUndefined();
+      expect(getMock).toHaveBeenNthCalledWith(
+        2,
+        TEST_USER_ID,
+        expect.objectContaining({
+          relationLoadStrategy: 'query',
+          relations: expect.objectContaining({
+            account_following_channels: true,
+          }),
+        })
+      );
+    });
+
+    it('returns the MetaBoost sender id with the account', async () => {
+      const loggedInAccount = {
+        id: TEST_USER_ID,
+        id_text: TEST_ACCOUNT_ID_TEXT,
+        account_credentials: { email: TEST_EMAIL, password: 'hashed-password' },
+        account_membership_status: {
+          membership_expires_at: new Date(Date.now() + 86400000 * 365),
+        },
+      };
+      getMock.mockResolvedValueOnce(loggedInAccount);
+      getMock.mockResolvedValueOnce(loggedInAccount);
+      getSenderGuidByAccountIdMock.mockResolvedValueOnce('sender-guid-1');
+
+      const res = await request(app)
+        .get(`${authBase}/me`)
+        .set(authHeaders(TEST_USER_ID, TEST_ACCOUNT_ID_TEXT));
+
+      expect(res.status).toBe(200);
+      expect(res.body.sender_guid).toBe('sender-guid-1');
+      expect(res.body.account_credentials.password).toBeUndefined();
+    });
+
+    it('returns 404 when the account load finds nothing', async () => {
+      getMock.mockResolvedValueOnce({
+        id: TEST_USER_ID,
+        id_text: TEST_ACCOUNT_ID_TEXT,
+        account_credentials: { email: TEST_EMAIL },
+        account_membership_status: {
+          membership_expires_at: new Date(Date.now() + 86400000 * 365),
+        },
+      });
+      getMock.mockResolvedValueOnce(null);
+
+      const res = await request(app)
+        .get(`${authBase}/me`)
+        .set(authHeaders(TEST_USER_ID, TEST_ACCOUNT_ID_TEXT));
+
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual({ message: 'Account not found' });
     });
 
     it('returns 401 without auth', async () => {

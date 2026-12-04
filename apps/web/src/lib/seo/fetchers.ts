@@ -6,12 +6,11 @@ import {
   mergeDTOItemThenChannelImageHeroCandidates,
 } from '@podverse/helpers';
 
-import { getSSRAuthService } from '../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../utils/auth/ssrAuth';
 import { loadOrNotFound } from '../ssr/loadOrNotFound';
 
 const getSsrApiRequestService = cache(async () => {
-  const { ssrApiRequestService } = await getSSRAuthService();
-  return ssrApiRequestService;
+  return getSSRApiRequestServiceFromCookie();
 });
 
 export const getChannelForSeoPage = cache(async (idOrIdText: string | number) => {

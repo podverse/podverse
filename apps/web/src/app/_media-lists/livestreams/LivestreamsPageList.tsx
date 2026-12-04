@@ -6,6 +6,7 @@ import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/Web
 import { useAccount } from '../../../contexts/Account';
 import { useUpcomingAddByRSSLivestreams } from '../../../hooks/useUpcomingAddByRSSLivestreams';
 import { mergeSubscribedLivestreamEntries } from '../../../utils/subscribed/mergeSubscribedLivestreams';
+import { itemListEmptyWait } from '../../../utils/subscribed/subscribedListPaint';
 import { useLivestreamsPageContext } from './LivestreamsPageContext';
 
 export const LivestreamsPageList: React.FC = () => {
@@ -13,8 +14,16 @@ export const LivestreamsPageList: React.FC = () => {
     useLivestreamsPageContext();
   const { loggedInAccount } = useAccount();
   const addByRSS = useUpcomingAddByRSSLivestreams(scope === 'subscribed' && !!loggedInAccount);
-  const awaitingAddByRSS =
-    scope === 'subscribed' && !!loggedInAccount && !addByRSS.isReady && filterParams.page === 1;
+  const pageMixesStoredItems =
+    scope === 'subscribed' && loggedInAccount !== null && filterParams.page === 1;
+  // Server rows stay on screen while the stored read is in flight. The spinner covers only an
+  // empty mixing page.
+  const emptyWait = itemListEmptyWait({
+    subscribed: scope === 'subscribed',
+    serverRowCount: items.length,
+    feedsReady: addByRSS.isReady,
+    pageMixesStoredItems,
+  });
   const entries = useMemo(
     () =>
       addByRSS.items.length === 0
@@ -32,7 +41,7 @@ export const LivestreamsPageList: React.FC = () => {
       {scope === 'subscribed' && !loggedInAccount && (
         <HowToStartInfo rows={entries ?? items} totalPages={totalPages} />
       )}
-      {awaitingAddByRSS ? null : (
+      {emptyWait ? null : (
         <CoreLivestreams
           page={filterParams.page}
           setPage={(page) => setFilterParams({ page })}
@@ -45,7 +54,7 @@ export const LivestreamsPageList: React.FC = () => {
           entries={entries}
         />
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || awaitingAddByRSS} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading || emptyWait} />
     </>
   );
 };

@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AddByRSSResourceType } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
@@ -24,6 +24,7 @@ import {
   mergeSubscribedChannelEntries,
   toEpochMsOrNull,
 } from '../../../utils/subscribed/mergeSubscribedChannels';
+import { channelListPaint } from '../../../utils/subscribed/subscribedListPaint';
 import { selectFilteredSubscribedPage } from '../podcasts/podcastsFilter';
 import { useArtistsPageContext } from './ArtistsPageContext';
 import { artistsListViewModeScope } from './ArtistsPageDropdownConfig';
@@ -56,13 +57,34 @@ export const ArtistsPageList: React.FC = () => {
     setLocalPage(1);
   }, [range, sort]);
 
+  const fullListWasReadyRef = useRef(fullList.isReady);
+  useEffect(() => {
+    if (!fullListWasReadyRef.current && fullList.isReady) {
+      setLocalPage(1);
+    }
+    fullListWasReadyRef.current = fullList.isReady;
+  }, [fullList.isReady]);
+
+  // The server page paints immediately. Stored feeds mix into that page when the read
+  // returns, and the full subscribed walk re-sorts in the background. The spinner covers
+  // only an empty server page whose stored feeds are still unknown.
+  const paint = channelListPaint({
+    subscribed: isSubscribedScope,
+    serverRowCount: channels.length,
+    feedsReady: addByRSS.isReady,
+    feedCount: addByRSS.feeds.length,
+    fullListReady: fullList.isReady,
+  });
+
   const merged = useMemo(() => {
-    if (!isMerged || !fullList.isReady) {
+    if (paint !== 'provisional-merge' && paint !== 'final-merge') {
       return NO_MERGED_ARTISTS;
     }
 
+    const serverChannels = paint === 'final-merge' ? fullList.channels : channels;
+
     return mergeSubscribedChannelEntries({
-      server: fullList.channels.map((channel) => {
+      server: serverChannels.map((channel) => {
         const item = artistListItemFromChannel(channel);
         return {
           item,
@@ -80,7 +102,7 @@ export const ArtistsPageList: React.FC = () => {
       }),
       sort,
     });
-  }, [addByRSS.feeds, fullList.channels, fullList.isReady, isMerged, sort]);
+  }, [addByRSS.feeds, channels, fullList.channels, paint, sort]);
 
   const slice = useMemo(
     () =>
@@ -93,10 +115,7 @@ export const ArtistsPageList: React.FC = () => {
     [localPage, merged]
   );
 
-  const showMergedList = isMerged && fullList.isReady;
-  // Hold the server page until local feeds are known, and until the full list is ready when those feeds mix in.
-  const awaitingSubscribedRows =
-    isSubscribedScope && (!addByRSS.isReady || (isMerged && !fullList.isReady));
+  const showLocalList = paint === 'provisional-merge' || paint === 'final-merge';
 
   const showEmpty = shouldShowBrowseEmptyMessage({
     isBrowse: scope === 'browse',
@@ -116,8 +135,8 @@ export const ArtistsPageList: React.FC = () => {
     <>
       {isSubscribedScope && addByRSS.isReady && (
         <HowToStartInfo
-          rows={showMergedList ? merged : isMerged ? addByRSS.feeds : channels}
-          totalPages={showMergedList ? slice.totalPages : totalPages}
+          rows={showLocalList ? merged : channels}
+          totalPages={paint === 'final-merge' ? slice.totalPages : totalPages}
         />
       )}
       {showEmpty ? (
@@ -125,25 +144,23 @@ export const ArtistsPageList: React.FC = () => {
           message={tMedia('music.no_artists_found')}
           onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
         />
-      ) : awaitingSubscribedRows ? null : (
+      ) : paint === 'empty-wait' ? null : (
         <CoreArtists
-          page={showMergedList ? slice.page : page}
+          page={showLocalList ? slice.page : page}
           setPage={
-            showMergedList
+            showLocalList
               ? setLocalPage
               : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
           }
           channels={channels}
-          items={showMergedList ? slice.channels : undefined}
-          totalPages={showMergedList ? slice.totalPages : totalPages}
+          items={showLocalList ? slice.channels : undefined}
+          totalPages={showLocalList ? slice.totalPages : totalPages}
           showSubscribeMessage={showSubscribeMessage}
           type={type}
           viewSelected={viewSelected}
         />
       )}
-      <WebLoadingSpinnerOverlay
-        isLoading={isLoading || fullList.isLoading || awaitingSubscribedRows}
-      />
+      <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
     </>
   );
 };

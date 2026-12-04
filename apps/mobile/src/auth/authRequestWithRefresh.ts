@@ -415,7 +415,8 @@ const sendWithAccessToken = async <T>(
 };
 
 /**
- * Start a refresh when the hydrated access token is already due, without awaiting it.
+ * Start a refresh when the access token is already due (at hydrate, and when the app returns
+ * from the background), without awaiting it.
  * The signed-in shell paints from local data; the next bearer request joins this refresh.
  */
 export const primeAccessTokenRefresh = (deps: AuthRequestDeps): void => {
@@ -518,9 +519,13 @@ export const requestWithMobileAuthRefreshIfSignedIn = async <T>(
 };
 
 /**
- * A public endpoint read with no bearer, for work that runs outside a signed-in screen (download
- * completion, background passes). Offline Mode still refuses it, and its outcome still feeds the
- * connectivity machine. It never refreshes or clears a session.
+ * A read whose response is the same for every viewer, sent with no bearer. It never waits on an
+ * access-token refresh, and a token change never has to repeat it. Offline Mode still refuses it,
+ * and its outcome still feeds the connectivity machine. It never refreshes or clears a session.
+ *
+ * A read that looks at the session keeps `requestWithMobileAuthRefresh`: writes, private lists,
+ * directory lists that hide the viewer's excluded channels, and channel episode lists (an archived
+ * feed answers with the viewer's follow link).
  */
 export const requestWithoutMobileAuth = async <T>(
   runRequest: (apiRequestService: ApiRequestService) => Promise<T>

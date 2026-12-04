@@ -14,6 +14,7 @@ import {
   shouldShowBrowseEmptyMessage,
 } from '../../../utils/mediaListChips';
 import { mergeSubscribedItemEntries } from '../../../utils/subscribed/mergeSubscribedItems';
+import { itemListEmptyWait } from '../../../utils/subscribed/subscribedListPaint';
 import { useTracksPageContext } from './TracksPageContext';
 
 const NO_TYPES: readonly AddByRSSResourceType[] = [];
@@ -49,11 +50,16 @@ export const TracksPageList: React.FC = () => {
       totalPages,
     });
   }, [addByRSS.items, items, page, sort, totalPages]);
-  // Recent page 1 and the last Top page mix in local tracks. Hold those rows until that read settles.
-  const awaitingAddByRSS =
-    sort !== null &&
-    ((sort === 'recent' && page === 1) || (sort === 'top' && page === totalPages)) &&
-    !addByRSS.isReady;
+  const pageMixesStoredItems =
+    sort !== null && ((sort === 'recent' && page === 1) || (sort === 'top' && page === totalPages));
+  // Server rows stay on screen while the stored read is in flight. The spinner covers only an
+  // empty mixing page.
+  const emptyWait = itemListEmptyWait({
+    subscribed: scope === 'subscribed',
+    serverRowCount: items.length,
+    feedsReady: addByRSS.isReady,
+    pageMixesStoredItems,
+  });
 
   const showEmpty = shouldShowBrowseEmptyMessage({
     isBrowse: scope === 'browse',
@@ -71,7 +77,6 @@ export const TracksPageList: React.FC = () => {
 
   return (
     <>
-      {/* Wait until the Add by RSS read settles so a feed-only list does not flash this. */}
       {type === 'subscribed' && addByRSS.isReady && (
         <HowToStartInfo rows={entries ?? items} totalPages={totalPages} />
       )}
@@ -80,7 +85,7 @@ export const TracksPageList: React.FC = () => {
           message={tMedia('music.no_tracks_found')}
           onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
         />
-      ) : awaitingAddByRSS ? null : (
+      ) : emptyWait ? null : (
         <CoreTracks
           page={page}
           setPage={(nextPage) => setFilterParams({ ...filterParams, page: nextPage })}
@@ -93,7 +98,7 @@ export const TracksPageList: React.FC = () => {
           entries={entries}
         />
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || awaitingAddByRSS} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading || emptyWait} />
     </>
   );
 };

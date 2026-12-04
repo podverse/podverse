@@ -1,6 +1,6 @@
 import { getTotalPages } from '@podverse/helpers';
 
-import { getSSRAuthService } from '../../utils/auth/ssrAuth';
+import { getSSRApiRequestServiceFromCookie } from '../../utils/auth/ssrAuth';
 import { getChannelForSeoPage, getItemForSeoPage, getPlaylistForSeoPage } from '../seo/fetchers';
 import type { EmbedListData, EmbedListFetchResult, EmbedListGroup } from './embedListTypes';
 import type {
@@ -86,7 +86,7 @@ async function fetchEmbedEpisodeChaptersListData(
     return { status: 'not_available' };
   }
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
   const response = await ssrApiRequestService.reqItemParseAndGetChapters(item.id_text);
   const chapters = sortEmbedItemChapters(response.data, listQuery.sort);
 
@@ -123,7 +123,7 @@ async function fetchEmbedChannelListData(
     return { status: 'not_available' };
   }
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
   if (routeKind === 'album') {
     const albumQuery = listQuery as EmbedAlbumListQueryParams;
@@ -327,7 +327,7 @@ async function fetchEmbedPlaylistListData(
     return { status: 'not_available' };
   }
 
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
   const response = await ssrApiRequestService.reqPlaylistResourceGetManyByPlaylistIdText(
     playlist.id_text,
     {

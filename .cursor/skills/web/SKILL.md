@@ -45,6 +45,8 @@ For the most critical patterns, see:
 - **[Translation Requirements](08-best-practices.md#translation-requirements-critical)** - CRITICAL: Always use translations
 - **[Component Patterns](01-component-patterns.md)** - How to create pages, components, modals, lists
 - **[Configuration](04-configuration.md)** - Environment variables and constants
+- **Server session and parallel fetches** — `web-ssr-session-and-parallel-fetch`, and the server
+  samples in [02-api-data-fetching.md](02-api-data-fetching.md)
 
 ## Pattern Files
 
@@ -60,6 +62,7 @@ For the most critical patterns, see:
 ### [02-api-data-fetching.md](02-api-data-fetching.md)
 
 - Adding a New API Endpoint Call (Client & Server patterns)
+- Server content fetch uses `getSSRApiRequestServiceFromCookie`
 - API error handling
 
 ### [03-styling.md](03-styling.md)

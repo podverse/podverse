@@ -4,7 +4,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { DTOChannel } from '@podverse/helpers';
 
-import { requestWithMobileAuthRefresh } from '../../auth';
+import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import { useFeedParseStatusLines } from '../../components/channel';
 import { Button } from '../../components/primitives/Button';
@@ -68,7 +68,7 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
 
     void (async () => {
       try {
-        const response = await requestWithMobileAuthRefresh(authContext, async (api) =>
+        const response = await requestWithoutMobileAuth(async (api) =>
           api.reqChannelGetByIdOrIdText(podcastId)
         );
         if (isMounted) {
@@ -83,7 +83,7 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
     return () => {
       isMounted = false;
     };
-  }, [authContext, podcastId]);
+  }, [podcastId]);
 
   useEffect(() => {
     let isMounted = true;

@@ -323,11 +323,34 @@ import NextImage from 'next/image';
 
 ```typescript
 // ✅ Good: Server component fetches data
-export default async function PodcastPage({ params }: { params: { id: string } }) {
-  const { ssrApiRequestService } = await getSSRAuthService();
-  const podcast = await ssrApiRequestService.reqPodcastGet({ id: params.id });
+import { getChannelForSeoPage } from '../../../lib/seo/fetchers';
+import { getSSRApiRequestServiceFromCookie } from '../../../utils/auth/ssrAuth';
 
-  return <PodcastClient podcast={podcast.data} />;
+export default async function PodcastPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [api, channel] = await Promise.all([
+    getSSRApiRequestServiceFromCookie(),
+    getChannelForSeoPage(id),
+  ]);
+  const [soundbites, liveItems, episodes] = await Promise.all([
+    api.reqItemSoundbiteGetManyByChannelIdText(channel.id_text, { page: 1, sort: 'recent' }),
+    api.reqLiveItemGetManyByChannel(channel.id_text),
+    api.reqItemGetManyByChannel({
+      idOrIdText: channel.id_text,
+      page: 1,
+      sort: 'recent',
+      range: null,
+    }),
+  ]);
+
+  return (
+    <PodcastClient
+      channel={channel}
+      episodes={episodes.data}
+      liveItems={liveItems}
+      soundbites={soundbites.data}
+    />
+  );
 }
 
 // ❌ Bad: Client component fetches on mount
@@ -388,6 +411,9 @@ const data1 = await fetch('https://api.example.com/podcasts');
 const data2 = await fetch('https://api.example.com/podcasts');
 // Only one network request is made
 ```
+
+Next dedupes identical `fetch` calls. The web API client is axios, so two session reads are not
+deduped that way. One `/auth/me` per request is `getSSRAuthState`'s React `cache()`.
 
 ### Optimistic Updates
 

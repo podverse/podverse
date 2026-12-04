@@ -535,20 +535,9 @@ export function BrowseScreen() {
     [selectedMediaType]
   );
 
-  const searchPlaylistTags = useCallback(
-    (query: string) => {
-      return searchBrowsePlaylistTags(
-        {
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        },
-        query
-      );
-    },
-    [accessToken, clearSession, refreshToken, setTokens]
-  );
+  const searchPlaylistTags = useCallback((query: string) => {
+    return searchBrowsePlaylistTags(query);
+  }, []);
 
   const handleViewModeChange = useCallback(
     (nextViewMode: HomeViewMode) => {
@@ -590,12 +579,7 @@ export function BrowseScreen() {
         setCategoryErrorKey(null);
       }
       try {
-        const rows = await fetchBrowseCategories({
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        });
+        const rows = await fetchBrowseCategories();
         if (requestId !== categoryRequestIdRef.current) {
           return;
         }
@@ -618,7 +602,7 @@ export function BrowseScreen() {
         }
       }
     },
-    [accessToken, clearSession, isCategoryRefreshing, offlineModeEnabled, refreshToken, setTokens]
+    [isCategoryRefreshing, offlineModeEnabled]
   );
 
   const loadFeed = useCallback(

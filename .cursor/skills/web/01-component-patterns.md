@@ -6,7 +6,8 @@
 
 1. Create `page.tsx` in `apps/web/src/app/[route]/`
 2. Make it an async server component
-3. Fetch data using `getSSRApiRequestService()`
+3. Fetch content with `getSSRApiRequestServiceFromCookie()`. Call `getSSRAuthState` or
+   `getSSRAuthService` only when the page branches on the session.
 4. Parse and validate search params with Zod
 5. Pass SSR data to a client component
 
@@ -14,13 +15,17 @@
 
 ```typescript
 // apps/web/src/app/my-feature/page.tsx
-import { z } from "zod";
-import { getSSRAuthService } from "../../utils/auth/ssrAuth";
-import { MyFeatureClient } from "./MyFeatureClient";
+import { z } from 'zod';
+import { getSSRApiRequestServiceFromCookie } from '../../utils/auth/ssrAuth';
+import { MyFeatureClient } from './MyFeatureClient';
 
 const searchParamsSchema = z.object({
-  page: z.string().transform((v) => parseInt(v, 10)).optional().default("1"),
-  sort: z.enum(["recent", "top"]).optional().default("recent"),
+  page: z
+    .string()
+    .transform((v) => parseInt(v, 10))
+    .optional()
+    .default('1'),
+  sort: z.enum(['recent', 'top']).optional().default('recent'),
 });
 
 type SearchParams = z.infer<typeof searchParamsSchema>;
@@ -31,14 +36,14 @@ export type MyFeaturePageProps = {
 
 export default async function MyFeaturePage({ searchParams }: MyFeaturePageProps) {
   const queryParams = await searchParams;
-  const { ssrApiRequestService } = await getSSRAuthService();
+  const api = await getSSRApiRequestServiceFromCookie();
 
   // Parse and validate search params
   const parsed = searchParamsSchema.safeParse(queryParams);
-  const { page, sort } = parsed.success ? parsed.data : { page: 1, sort: "recent" };
+  const { page, sort } = parsed.success ? parsed.data : { page: 1, sort: 'recent' };
 
   // Fetch data
-  const response = await ssrApiRequestService.reqSomeEndpoint({ page, sort });
+  const response = await api.reqSomeEndpoint({ page, sort });
   const data = response.data;
 
   // Pass to client component
@@ -48,7 +53,9 @@ export default async function MyFeaturePage({ searchParams }: MyFeaturePageProps
 
 ### Key Points
 
-- Use `getSSRAuthService()` to get authenticated API service
+- Content uses `getSSRApiRequestServiceFromCookie()`. A page that branches on the session uses
+  `getSSRAuthService` or `getSSRAuthState`, which share one `/auth/me` per request. A list that
+  chooses its request from the session awaits that helper first.
 - Validate search params with Zod schemas
 - Use `safeParse()` for error handling
 - Pass SSR data as props to client components

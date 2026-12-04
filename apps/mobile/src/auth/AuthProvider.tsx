@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { AppState } from 'react-native';
 
 import type { DTOAccount } from '@podverse/helpers/dto';
 
@@ -24,6 +25,7 @@ import { queueRepository } from '../data/repositories/queueRepository';
 import { debugTrace } from '../debug/debugTraceRuntime';
 import { resolveSupportedLocale } from '../i18n/locale';
 import { startFcmTokenRefreshSync, stopFcmTokenRefreshSync } from '../push/fcmDeviceSync';
+import { shouldRequestForegroundSync } from '../sync/foregroundAppSync';
 import {
   adoptStoredCredentials,
   advanceAuthSessionGeneration,
@@ -183,6 +185,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
+  /** The foreground listener reads the current pair without re-subscribing on every refresh. */
+  const primeDepsRef = useRef({ accessToken, clearSession, refreshToken, setTokens, status });
+  primeDepsRef.current = { accessToken, clearSession, refreshToken, setTokens, status };
+
   const hydrateFromSecureStorage = useCallback(async () => {
     if (await shouldResetLeakedE2eSession()) {
       await clearSession('reset');
@@ -281,6 +287,25 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     void hydrateFromSecureStorage();
   }, [hydrateFromSecureStorage]);
+
+  useEffect(() => {
+    let previousState = AppState.currentState;
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      const previous = previousState;
+      previousState = nextState;
+      if (!shouldRequestForegroundSync(previous, nextState)) {
+        return;
+      }
+      const { accessToken, clearSession, refreshToken, setTokens, status } = primeDepsRef.current;
+      if (status !== 'authenticated' || refreshToken === null) {
+        return;
+      }
+      primeAccessTokenRefresh({ accessToken, clearSession, refreshToken, setTokens });
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (status !== 'authenticated') {

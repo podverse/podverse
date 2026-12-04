@@ -6,13 +6,14 @@ import type { DTOItem } from '@podverse/helpers';
 import { matchesTitleFilter } from '@podverse/helpers';
 import type { LiveItemStatusEnum } from '@podverse/helpers/dto';
 
-import { requestWithMobileAuthRefresh } from '../../../auth';
+import { requestWithoutMobileAuth } from '../../../auth';
 import { useAuth } from '../../../auth/AuthProvider';
 import { channelItemsRepository } from '../../../data/repositories/channelItemsRepository';
 import {
   extendDirectoryChannelOrDropGone,
   syncDirectoryChannelOrDropGone,
 } from '../../../data/repositories/directoryChannelGone';
+import { shouldReplaceCachedValue } from '../../../lib/cachedValue';
 import { toChannelLiveRow } from '../../../lib/rows/liveItemRows';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../../membership/MembershipGateProvider';
@@ -128,6 +129,8 @@ export function PodcastEpisodesSection({
   const [storedItems, setStoredItems] = useState<DTOItem[]>([]);
   const [liveItems, setLiveItems] = useState<DTOItem[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
+  /** This load has published stored rows and its network sync is still running. */
+  const [isSyncingStored, setIsSyncingStored] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -151,6 +154,8 @@ export function PodcastEpisodesSection({
   const isLoadingMoreRef = useRef<boolean>(false);
   /** Which read failed, so Retry repeats that read instead of always reloading the section. */
   const failedLoadRef = useRef<'first' | 'more' | null>(null);
+  /** Latest `loadEpisodes` call. A slower sync must not publish over a newer sort or refresh. */
+  const loadRequestIdRef = useRef<number>(0);
 
   /**
    * Read the stored window in the order the caller settled on.
@@ -187,12 +192,15 @@ export function PodcastEpisodesSection({
   );
 
   /**
-   * Publish the stored episode window and live items together, then drop the spinner.
+   * Paint the stored episode window as soon as it is read, then sync and apply the result only
+   * when it differs. Live items have nothing stored, so they arrive with the synced window and
+   * can push the list down once. The full-list spinner shows only while there is nothing stored
+   * to paint. Rows wait for `visitLastSeenAtMs` before their first paint so the unseen dots do
+   * not appear a frame late.
    *
-   * Live items sit at the top of the same list. Publishing them a frame later would push every
-   * episode down after first paint. The refresh that follows runs directly rather than through the
-   * sync queue: somebody opened this screen and is waiting on it, and queued work is for passes
-   * nobody asked for (`mobile-sync-orchestration`).
+   * The refresh that follows runs directly rather than through the sync queue: somebody opened this
+   * screen and is waiting on it, and queued work is for passes nobody asked for
+   * (`mobile-sync-orchestration`).
    *
    * A refresh that fails is only surfaced when the user asked for one. On open it is silent,
    * because what is stored is still worth reading and an error over the top of a working list would
@@ -201,24 +209,52 @@ export function PodcastEpisodesSection({
    */
   const loadEpisodes = useCallback(
     async ({ source }: { source: 'initial' | 'refresh' | 'retry' }) => {
+      loadRequestIdRef.current += 1;
+      const requestId = loadRequestIdRef.current;
+      const isCurrent = () => requestId === loadRequestIdRef.current;
+
       if (source === 'refresh') {
         setIsRefreshing(true);
       } else {
+        setIsRefreshing(false);
         setIsInitialLoading(true);
       }
+      setIsSyncingStored(false);
       setErrorKey(null);
 
       try {
         const storedBefore = await fetchStoredEpisodes();
+        if (!isCurrent()) {
+          return;
+        }
         const storedCount = storedBefore.length;
+        const paintedStored = source !== 'refresh' && storedCount > 0;
+        if (paintedStored) {
+          setStoredItems(storedBefore);
+          setIsSyncingStored(true);
+          setIsInitialLoading(false);
+        }
+
+        const publishStored = (stored: DTOItem[]): void => {
+          if (!paintedStored || shouldReplaceCachedValue(storedBefore, stored)) {
+            setStoredItems(stored);
+          }
+        };
 
         try {
-          const livePromise = requestWithMobileAuthRefresh(authRef.current, async (api) =>
+          const livePromise = requestWithoutMobileAuth(async (api) =>
             api.reqLiveItemGetManyByChannel(channelIdText)
           );
           const outcome = await syncDirectoryChannelOrDropGone(authRef.current, channelIdText, {
             channelTitle: channelTitleRef.current,
           });
+          if (!isCurrent()) {
+            void livePromise.then(
+              () => undefined,
+              () => undefined
+            );
+            return;
+          }
           if (outcome.kind === 'gone' || outcome.kind === 'remapped') {
             void livePromise.then(
               () => undefined,
@@ -226,13 +262,23 @@ export function PodcastEpisodesSection({
             );
             setHasMorePages(false);
             const stored = await fetchStoredEpisodes();
-            setStoredItems(stored);
+            if (!isCurrent()) {
+              return;
+            }
+            publishStored(stored);
             setLiveItems([]);
             failedLoadRef.current = null;
             return;
           }
           setHasMorePages(outcome.result.hasMore);
           const stored = await fetchStoredEpisodes();
+          if (!isCurrent()) {
+            void livePromise.then(
+              () => undefined,
+              () => undefined
+            );
+            return;
+          }
 
           let liveResponse: DTOItem[] = [];
           try {
@@ -244,24 +290,35 @@ export function PodcastEpisodesSection({
               throw liveError;
             }
           }
+          if (!isCurrent()) {
+            return;
+          }
 
-          setStoredItems(stored);
+          publishStored(stored);
           setLiveItems(liveResponse);
           failedLoadRef.current = null;
         } catch (error) {
+          if (!isCurrent()) {
+            return;
+          }
           if (storedCount === 0 || source !== 'initial') {
             throw error;
           }
-          setStoredItems(storedBefore);
           setLiveItems([]);
           failedLoadRef.current = null;
         }
       } catch {
+        if (!isCurrent()) {
+          return;
+        }
         failedLoadRef.current = 'first';
         setErrorKey('errors.generic');
       } finally {
-        setIsRefreshing(false);
-        setIsInitialLoading(false);
+        if (isCurrent()) {
+          setIsRefreshing(false);
+          setIsInitialLoading(false);
+          setIsSyncingStored(false);
+        }
       }
     },
     [channelIdText, fetchStoredEpisodes]
@@ -430,7 +487,7 @@ export function PodcastEpisodesSection({
         errorKey={errorKey}
         hasFilterHiddenEverything={loadedRowCount > 0 && visibleRows.length === 0}
         hasMore={hasMorePages}
-        isInitialLoading={isInitialLoading}
+        isInitialLoading={isInitialLoading || (isSyncingStored && visitLastSeenAtMs === undefined)}
         isLoadingMore={isLoadingMore}
         isRefreshing={isRefreshing}
         keyExtractor={episodeRowKeyExtractor}
