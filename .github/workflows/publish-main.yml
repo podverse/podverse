@@ -64,7 +64,7 @@ jobs:
 
           BASE="${{ steps.version.outputs.base_version }}"
           PREFIX="${BASE}-staging."
-          APPS="web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config extension-prometheus"
+          APPS="web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config mcp extension-prometheus"
           MINS=""
 
           # GHCR returns at most 100 tags per page and the newest tags sit on the last page.
@@ -172,7 +172,7 @@ jobs:
             done
           }
 
-          APPS="web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config extension-prometheus"
+          APPS="web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config mcp extension-prometheus"
           for APP in $APPS; do
             IMAGE_PATH="${{ github.repository }}/${APP}"
             echo "Checking tags for ${IMAGE_PATH}"
@@ -256,12 +256,12 @@ jobs:
             echo ""
             echo "| Image | Pinned as |"
             echo "|-------|-----------|"
-            for a in web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config extension-prometheus; do
+            for a in web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config mcp extension-prometheus; do
               echo "| \`ghcr.io/${REPO}/${a}\` | \`$BASE\`, \`latest\` |"
             done
             echo ""
             echo "## All published image references"
-            for a in web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config extension-prometheus; do
+            for a in web-base management-web-base api workers management-api web-deploy management-web-deploy web-runtime-config management-web-runtime-config mcp extension-prometheus; do
               echo "- \`ghcr.io/${REPO}/${a}:${BASE}\` (immutable)"
               echo "- \`ghcr.io/${REPO}/${a}:latest\` (floating)"
             done

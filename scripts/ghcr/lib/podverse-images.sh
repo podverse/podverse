@@ -11,6 +11,7 @@ PODVERSE_GHCR_APPS=(
   management-web-deploy
   web-runtime-config
   management-web-runtime-config
+  mcp
   extension-prometheus
 )
 

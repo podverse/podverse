@@ -24,6 +24,7 @@ MANAGEMENT_WEB_INFRA_ENV="infra/config/local/management-web.env"
 MANAGEMENT_WEB_SIDECAR_INFRA_ENV="infra/config/local/management-web-sidecar.env"
 
 API_APP_ENV="apps/api/.env"
+MCP_APP_ENV="apps/mcp/.env"
 WORKERS_APP_ENV="apps/workers/.env"
 MANAGEMENT_API_APP_ENV="apps/management-api/.env"
 MOBILE_APP_ENV="apps/mobile/.env"
@@ -370,6 +371,62 @@ apply_directory_filter_local_default() {
 	fi
 }
 
+# Local HTTP MCP. The API keeps LOCAL_API_PORT. MCP uses 3010 unless mcp.env sets another port.
+# The bearer token is shared across work trees through local-secrets.env.
+apply_mcp_local_env() {
+	local file="$MCP_APP_ENV"
+	local transport http_host http_port origins auth_mode api_base openapi_url mcp_release
+
+	[ -f "$file" ] || return 0
+
+	transport="$(printf '%s' "${MCP_TRANSPORT-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	[ -n "$transport" ] || transport="http"
+	http_host="$(printf '%s' "${MCP_HTTP_HOST-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	[ -n "$http_host" ] || http_host="0.0.0.0"
+	http_port="$(printf '%s' "${MCP_HTTP_PORT-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	[ -n "$http_port" ] || http_port="3010"
+	origins="$(printf '%s' "${MCP_ALLOWED_ORIGINS-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	[ -n "$origins" ] || origins="*"
+	auth_mode="$(printf '%s' "${PODVERSE_AUTH_MODE-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	[ -n "$auth_mode" ] || auth_mode="auto"
+
+	api_base="$(printf '%s' "${PODVERSE_API_BASE_URL-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	if [ -z "$api_base" ]; then
+		api_base="${LOCAL_API_PROTOCOL_EFFECTIVE}://${LOCAL_API_HOST_EFFECTIVE}${LOCAL_API_PORT_PART}${LOCAL_API_BASE_PATH}"
+	fi
+	api_base="${api_base%/}"
+
+	openapi_url="$(printf '%s' "${OPENAPI_URL-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+	if [ -z "$openapi_url" ]; then
+		openapi_url="${api_base}/docs.yaml"
+	fi
+
+	upsert_var "$file" "MCP_TRANSPORT" "$transport"
+	upsert_var "$file" "MCP_HTTP_HOST" "$http_host"
+	upsert_var "$file" "MCP_HTTP_PORT" "$http_port"
+	upsert_var "$file" "MCP_ALLOWED_ORIGINS" "$origins"
+	upsert_var "$file" "PODVERSE_AUTH_MODE" "$auth_mode"
+	upsert_var "$file" "PODVERSE_API_BASE_URL" "$api_base"
+	upsert_var "$file" "OPENAPI_URL" "$openapi_url"
+
+	# Same release tag the local API process already has. Rewritten on every setup.
+	mcp_release="$(get_var "$API_APP_ENV" "API_RELEASE")"
+	upsert_var "$file" "MCP_RELEASE" "$mcp_release"
+
+	apply_override "PODVERSE_API_KEY" "$file"
+	apply_override "PODVERSE_BEARER_TOKEN" "$file"
+	apply_override "ALLOWED_METHODS" "$file"
+	apply_override "ALLOWED_TAGS" "$file"
+	apply_override "MCP_ALLOWED_HOSTS" "$file"
+	apply_override "OPENAPI_FILE_PATH" "$file"
+	apply_override "MCP_TOOLS_PAGE_SIZE" "$file"
+	apply_override "PODVERSE_API_TIMEOUT_MS" "$file"
+	apply_override "PODVERSE_MAX_RESPONSE_BYTES" "$file"
+
+	resolve_secret_hex MCP_AUTH_TOKEN "$file:MCP_AUTH_TOKEN"
+	upsert_var "$file" "MCP_AUTH_TOKEN" "$MCP_AUTH_TOKEN"
+}
+
 normalize_api_prefix() {
 	local value="${1:-/api}"
 	if [ -z "$value" ]; then
@@ -592,6 +649,8 @@ localhost|127.0.0.1)
 	LOCAL_API_ANDROID_HOST="10.0.2.2"
 	;;
 esac
+
+apply_mcp_local_env
 
 EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS="${LOCAL_API_PROTOCOL_EFFECTIVE}://${LOCAL_API_HOST_EFFECTIVE}${LOCAL_API_PORT_PART}${LOCAL_API_BASE_PATH}"
 EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID="${LOCAL_API_PROTOCOL_EFFECTIVE}://${LOCAL_API_ANDROID_HOST}${LOCAL_API_PORT_PART}${LOCAL_API_BASE_PATH}"

@@ -33,6 +33,7 @@ local_env_clean:
 		infra/config/local/extension-sidecar-otel.env \
 		infra/config/local/extension-prometheus.env \
 		apps/api/.env \
+		apps/mcp/.env \
 		apps/workers/.env \
 		apps/management-api/.env \
 		apps/mobile/.env \
@@ -51,7 +52,7 @@ local_env_prepare:
 #   setup.sh writes .env.local (RUNTIME_CONFIG_URL + OTEL_/PROMETHEUS_ from sidecar catalog)
 # - Generate passwords/keys when empty
 # - Apply manual overrides from dev/env-overrides/local/*.env
-local_env_setup: infra/config/local/db.env infra/config/local/mq.env infra/config/local/keyvaldb.env infra/config/local/directory-filter.env infra/config/local/api.env infra/config/local/workers.env infra/config/local/management-api.env infra/config/local/web.env infra/config/local/web-sidecar.env infra/config/local/management-web.env infra/config/local/management-web-sidecar.env infra/config/local/extensions.env infra/config/local/extension-sidecar-otel.env infra/config/local/extension-prometheus.env apps/api/.env apps/workers/.env apps/management-api/.env apps/mobile/.env apps/web/.env.local apps/web/sidecar/.env apps/management-web/.env.local apps/management-web/sidecar/.env
+local_env_setup: infra/config/local/db.env infra/config/local/mq.env infra/config/local/keyvaldb.env infra/config/local/directory-filter.env infra/config/local/api.env infra/config/local/workers.env infra/config/local/management-api.env infra/config/local/web.env infra/config/local/web-sidecar.env infra/config/local/management-web.env infra/config/local/management-web-sidecar.env infra/config/local/extensions.env infra/config/local/extension-sidecar-otel.env infra/config/local/extension-prometheus.env apps/api/.env apps/mcp/.env apps/workers/.env apps/management-api/.env apps/mobile/.env apps/web/.env.local apps/web/sidecar/.env apps/management-web/.env.local apps/management-web/sidecar/.env
 	bash scripts/local-env/setup.sh
 	@echo "Local env setup complete."
 
@@ -147,6 +148,11 @@ apps/api/.env:
 	@echo "Missing: $@"
 	@echo "Copying from example file"
 	cp ./apps/api/.env.example ./$@
+
+apps/mcp/.env:
+	@echo "Missing: $@"
+	@echo "Copying from example file"
+	cp ./apps/mcp/.env.example ./$@
 
 apps/workers/.env:
 	@echo "Missing: $@"
