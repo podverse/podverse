@@ -25,7 +25,7 @@ or anything else that would pop in after the detail DTO. Put every evidence chip
 of the horizontal row so a first-visit insert is more likely off-screen on a phone. About keeps
 its place between Downloaded and Clips when it is offered.
 
-**Episode** always-on: Clips. Summary stays in front of Clips while notes are still loading,
+**Episode** always-on: Clips, except a live item, which omits Clips. Summary stays in front of Clips while notes are still loading,
 unless this item was already learned to have none (`hasSummary: false`). A settled read replaces
 that memory. Evidence chips last: Chapters, Official Clips, Transcript.
 
