@@ -48,6 +48,26 @@ test('supports explicitly disabling upstream auth', () => {
   assert.equal(config.upstreamToken, '');
 });
 
+test('reports every invalid value in one error', () => {
+  assert.throws(
+    () =>
+      loadConfig({
+        MCP_RELEASE: ' ',
+        MCP_TRANSPORT: 'carrier-pigeon',
+        ALLOWED_METHODS: 'GET,TELEPORT',
+        PODVERSE_AUTH_MODE: 'magic',
+      }),
+    (error) => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /Missing or empty MCP_RELEASE/);
+      assert.match(error.message, /Invalid MCP_TRANSPORT/);
+      assert.match(error.message, /Invalid ALLOWED_METHODS/);
+      assert.match(error.message, /Invalid PODVERSE_AUTH_MODE/);
+      return true;
+    }
+  );
+});
+
 test('rejects invalid methods and auth modes', () => {
   assert.throws(
     () => loadConfig({ MCP_RELEASE: 'X.Y.Z-staging.N', ALLOWED_METHODS: 'GET,TELEPORT' }),

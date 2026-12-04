@@ -283,7 +283,7 @@ In the Podverse monorepo, [`infra/k8s/alpha/`](/infra/k8s/alpha) per-component `
 
 **Recommended**
 
-1. **Update every overlay you deploy** (`api`, `web`, `management-api`, `management-web`, `workers`, `cron`, plus `common` ingress/TLS if you maintain it there).
+1. **Update every overlay you deploy** (`api`, `mcp`, `web`, `management-api`, `management-web`, `workers`, `cron`, plus `common` ingress/TLS if you maintain it there).
 2. **ConfigMap vs Secret:** put non-sensitive values in **ConfigMap** / `configMapGenerator` with `envs:` (small `source/*.env` files merged into base or alpha). Put passwords and API keys in **SOPS Secrets** from the [`create_*` generator reference](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md).
 3. **Ingress and workload hostnames:** use the same hostnames in ingress TLS `host` rules and in workload env (cookie domain, link generation, server-side fetch URLs) for that environment.
 4. **Cluster issuer (cert-manager):** the monorepo’s [`infra/k8s/alpha/common/ingress-hosts-patch.yaml`](/infra/k8s/alpha/common/ingress-hosts-patch.yaml) defaults to `letsencrypt-staging`. In the **GitOps** repository, set `cert-manager.io/cluster-issuer` to `letsencrypt-prod` on the alpha ingress when you want production ACME certificates and the cluster has a `ClusterIssuer` with that name.
@@ -299,7 +299,7 @@ At **`$GITOPS_REPO_DIR`**, run `kubectl kustomize` for every application overlay
 
 ```fish
 cd "$GITOPS_REPO_DIR"
-for c in common db keyvaldb directory-filter mq ops api management-api workers cron web management-web
+for c in common db keyvaldb directory-filter mq ops api management-api workers cron mcp web management-web
   kubectl kustomize "apps/$NAMESPACE/$c" --load-restrictor LoadRestrictionsNone >/dev/null
   echo "ok apps/$NAMESPACE/$c"
 end
@@ -322,7 +322,7 @@ kubectl apply -f "argocd/$NAMESPACE/"
 If the `argocd` CLI is installed, sync child apps **in the order of the loop below** (shared resources and datastores first, then APIs, workers, and cron, then web frontends). Example:
 
 ```fish
-for a in common db keyvaldb directory-filter mq ops api management-api workers cron web management-web
+for a in common db keyvaldb directory-filter mq ops api management-api workers cron mcp web management-web
   printf 'argocd app sync %s-%s\n' $NAMESPACE $a
 end
 ```

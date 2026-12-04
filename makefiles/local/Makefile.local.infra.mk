@@ -7,7 +7,7 @@ COMPOSE_LOCAL_DB_ENV ?= --env-file infra/config/local/db.env
 .PHONY: local_network_create local_network_remove local_db_up local_pgadmin_up local_pgadmin_down
 .PHONY: local_db_down local_db_reset local_db_init local_mq_up local_mq_down
 .PHONY: local_keyvaldb_up local_keyvaldb_down local_directory_filter_up local_directory_filter_down local_management_db_up local_management_db_down
-.PHONY: local_workers_down local_management_db_reset local_management_db_init
+.PHONY: local_workers_down local_mcp_down local_management_db_reset local_management_db_init
 .PHONY: local_management_superuser_create local_management_superuser_update
 .PHONY: local_management_superuser_create_k8s local_management_superuser_update_k8s
 .PHONY: local_infra_up local_setup local_all_down local_clean local_prune_podverse_images local_teardown_apps
@@ -94,6 +94,9 @@ local_management_db_up: local_db_up
 local_management_db_down:
 	@echo "Management DB is hosted in podverse_local_db; stopping Postgres container."
 	@$(MAKE) local_db_down
+
+local_mcp_down:
+	docker compose -f infra/docker/local/mcp/docker-compose.yml down --remove-orphans
 
 local_workers_down:
 	docker compose -f infra/docker/local/workers/docker-compose.yml down --remove-orphans
@@ -185,6 +188,7 @@ local_setup: local_env_setup local_infra_up local_db_init
 
 local_all_down:
 	-$(MAKE) local_stop_all_apps
+	-$(MAKE) local_mcp_down
 	-$(MAKE) local_workers_down
 	-$(MAKE) local_pgadmin_down
 	-$(MAKE) local_keyvaldb_down

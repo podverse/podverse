@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podverse-alpha-mcp
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: <argocd-project>
+  source:
+    repoURL: <gitops-repo-url>
+    targetRevision: <gitops-branch>
+    path: apps/podverse-alpha/mcp
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: podverse-alpha
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

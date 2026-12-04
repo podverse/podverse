@@ -79,3 +79,10 @@
   `npm run dev:all:watch`, and `npm run dev:main:all` start that process.
 - Who notices: local development. Restart the Dev terminal after setup.
 - Operator steps: from the repo root, `make local_env_prepare` then `make local_env_setup`.
+
+## MCP cluster manifests and config exit 78
+
+- Surfaces: mcp, k8s
+- Change: `infra/k8s` now has a `podverse-mcp` Deployment, Service, and ConfigMap for `ghcr.io/podverse/podverse/mcp`. The container command is the image `CMD` (`node dist/index.js` in `/opt/apps/mcp`). Alpha overlay tag is `X.Y.Z-staging.N`. Sync wave is 1, with web. `create_mcp_secret.sh` writes Secret `podverse-mcp-opaque` (`MCP_AUTH_TOKEN`). A failed config check collects every invalid value and the process exits 78. Host dev stays on port 3010. `make local_test_mcp` publishes the local container on `127.0.0.1:3040`.
+- Who notices: operators adding MCP to a GitOps checkout. The running alpha Deployment is unchanged until that checkout retargets its image.
+- Operator steps: copy the example Application into the GitOps repo, run `create_mcp_secret.sh`, and set the image to `ghcr.io/podverse/podverse/mcp`

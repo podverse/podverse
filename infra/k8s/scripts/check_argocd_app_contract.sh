@@ -32,5 +32,6 @@ check_wave api 0
 check_wave management-api 0
 check_wave web 1
 check_wave management-web 1
+check_wave mcp 1
 
 echo "Argo app contract check passed for $TARGET_DIR"

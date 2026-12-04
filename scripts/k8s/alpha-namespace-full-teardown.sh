@@ -126,6 +126,7 @@ delete_argo_applications() {
   local components=(
     management-web
     web
+    mcp
     cron
     workers
     management-api

@@ -1,7 +1,8 @@
 import type { Server } from '@modelcontextprotocol/sdk/server/index.js';
 
-import { loadConfig } from './config.js';
 import { startHttpServer } from './http.js';
+import { EXIT_CODE_CONFIG_INVALID, StartupConfigInvalidError } from './lib/startup/exitCodes.js';
+import { validateStartupRequirements } from './lib/startup/validation.js';
 import { startStdioServer } from './stdio.js';
 import type { ToolRegistry } from './toolgen.js';
 
@@ -36,7 +37,7 @@ function installShutdownHandlers(
 }
 
 async function main(): Promise<void> {
-  const config = loadConfig();
+  const config = validateStartupRequirements();
 
   console.error(
     `Upstream auth mode: ${config.upstreamAuthMode}${
@@ -58,6 +59,9 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  if (error instanceof StartupConfigInvalidError) {
+    process.exit(EXIT_CODE_CONFIG_INVALID);
+  }
   const message = error instanceof Error ? error.message : String(error);
   console.error('Failed to start server:', message);
   process.exit(1);

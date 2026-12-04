@@ -44,37 +44,35 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const transport = (env.MCP_TRANSPORT ?? 'stdio').toLowerCase();
-  if (transport !== 'stdio' && transport !== 'http') {
-    throw new Error(`Invalid MCP_TRANSPORT "${env.MCP_TRANSPORT}". Expected "stdio" or "http".`);
+  const errors: string[] = [];
+
+  const transportRaw = (env.MCP_TRANSPORT ?? 'stdio').toLowerCase();
+  let transport: TransportMode = 'stdio';
+  if (transportRaw === 'stdio' || transportRaw === 'http') {
+    transport = transportRaw;
+  } else {
+    errors.push(`Invalid MCP_TRANSPORT "${env.MCP_TRANSPORT}". Expected "stdio" or "http".`);
   }
 
   const allowedMethods = parseList(env.ALLOWED_METHODS).map((method) => method.toUpperCase());
   const invalidMethods = allowedMethods.filter((method) => !VALID_METHODS.has(method));
   if (invalidMethods.length > 0) {
-    throw new Error(
+    errors.push(
       `Invalid ALLOWED_METHODS value(s): ${invalidMethods.join(', ')}. Expected HTTP methods such as GET, POST, PUT, DELETE, PATCH.`
     );
   }
 
   const authModeValue = (env.PODVERSE_AUTH_MODE ?? 'auto').toLowerCase();
-  if (!VALID_AUTH_MODES.has(authModeValue)) {
-    throw new Error(
-      `Invalid PODVERSE_AUTH_MODE "${env.PODVERSE_AUTH_MODE}". Expected "auto", "apiKey", "bearer", or "none".`
-    );
-  }
-
-  const mcpRelease = (env.MCP_RELEASE ?? '').trim();
-  if (mcpRelease.length === 0) {
-    throw new Error('Missing or empty MCP_RELEASE.');
-  }
-
   const apiKey = env.PODVERSE_API_KEY ?? '';
   const bearerToken = env.PODVERSE_BEARER_TOKEN ?? '';
-  let upstreamAuthMode: UpstreamAuthMode;
+  let upstreamAuthMode: UpstreamAuthMode = 'none';
   let upstreamToken = '';
 
-  if (authModeValue === 'auto') {
+  if (!VALID_AUTH_MODES.has(authModeValue)) {
+    errors.push(
+      `Invalid PODVERSE_AUTH_MODE "${env.PODVERSE_AUTH_MODE}". Expected "auto", "apiKey", "bearer", or "none".`
+    );
+  } else if (authModeValue === 'auto') {
     if (apiKey) {
       upstreamAuthMode = 'apiKey';
       upstreamToken = apiKey;
@@ -92,6 +90,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     upstreamToken = bearerToken || apiKey;
   } else {
     upstreamAuthMode = 'none';
+  }
+
+  const mcpRelease = (env.MCP_RELEASE ?? '').trim();
+  if (mcpRelease.length === 0) {
+    errors.push('Missing or empty MCP_RELEASE.');
+  }
+
+  if (errors.length > 0) {
+    throw new Error(errors.join('\n'));
   }
 
   const openapiFilePath = env.OPENAPI_FILE_PATH

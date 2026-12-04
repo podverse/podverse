@@ -1,0 +1,75 @@
+---
+description: apps/mcp stays a stateless OpenAPI tool proxy with global fetch, stderr logs, relative imports, and a live release check
+globs:
+  - "apps/mcp/**"
+alwaysApply: false
+---
+
+# MCP app boundaries
+
+`apps/mcp` (`@podverse/mcp`) is the OpenAPI-to-tools proxy. These boundaries win over the
+monorepo fetch helper, the shared logger, and the Node-app path-alias rule.
+
+## Do
+
+- Keep `executeApiCall` in `src/request.ts` on global `fetch`. `loadLiveRegistry` in
+  `src/server.ts` uses that same global `fetch` for `config.apiBaseUrl + "/meta"` and for
+  `config.apiBaseUrl + "/docs.yaml"`. Those two requests send no `Authorization` header.
+- Log with `console.error`. The stdio transport owns stdout.
+- Keep imports as relative NodeNext specifiers (`./config.js` and the other sibling files).
+- Keep `sessionIdGenerator: undefined` in `transportOptions` (`src/http.ts`). `handleMcpRequest`
+  builds one `StreamableHTTPServerTransport` and one server per request and closes both in
+  `finally`. HTTP stays on Node's `http` module.
+- Keep `repairMissingRefs` in front of `SwaggerParser.dereference` inside `loadOpenApiSpec`
+  (`src/openapi.ts`). The release gate calls that function with the docs.yaml URL only.
+- Keep `inputSchema.type` in `generateToolRegistry` (`src/toolgen.ts`) as the string literal
+  `"object"`.
+- Keep `selectUpstreamAuth` (`src/request.ts`) as the only place that attaches an upstream
+  credential. It sends a token when the operation's OpenAPI `security` lists that mode. An
+  operation that does not require auth receives no credential.
+- A tool call runs only when `MCP_RELEASE` equals the `release` string from `GET /api/v2/meta`
+  and `loadOpenApiSpec` loaded `config.apiBaseUrl + "/docs.yaml"` for that call.
+  `loadLiveRegistry` (`src/server.ts`) does that check. On a mismatch it does not call
+  `loadOpenApiSpec`. `MCP_RELEASE` is not the key `API_RELEASE` and it is not the package
+  version. `serverVersion` is the `version` in `package.json`.
+- When the releases differ, the meta call fails, or the live-spec fetch fails, the process stays
+  up. The call tool returns the wait message with `isError: true` and does not call
+  `executeApiCall`. List tools returns `{ tools: [] }` and does not return that sentence.
+  `/health` still returns 200 and does not fetch. The release gate does not exit the process.
+  `index.ts` does not load a spec before `startHttpServer` or `startStdioServer`.
+- The wait message is this one sentence:
+  `Podverse MCP is waiting for MCP_RELEASE to match the API release and for the live spec to load. This tool was not called.`
+- Read environment variables inside `loadConfig` (`src/config.ts`). Invalid values are collected
+  into one error. `validateStartupRequirements` exits 78 for that error and leaves every other
+  failure on exit 1. The key list lives in `loadConfig` and in `ENV.md`.
+- Keep `OPENAPI_URL` and `OPENAPI_FILE_PATH` off the tool-call path. A relative file path resolves
+  from the process working directory.
+
+## Don't
+
+- Do not add `@podverse/helpers`, `@podverse/helpers-backend`, or any other `@podverse/*`
+  dependency.
+- Do not switch this app to `fetchWithTimeout`.
+- Do not add a logger, a `@mcp/*` path alias, `tsc-alias`, or a `paths` entry in `tsconfig.json`.
+- Do not give the HTTP transport a session id generator, or hold one transport for the life of
+  the process.
+- Do not call `SwaggerParser.dereference` on the parsed document until `repairMissingRefs` has run.
+- Do not type the tool `inputSchema` as `Record<string, unknown>` or `Record<string, any>`. The
+  SDK requires the literal `"object"`.
+- Do not attach `PODVERSE_API_KEY` or `PODVERSE_BEARER_TOKEN` to an operation whose security
+  list does not accept that mode.
+- Do not add `apps/mcp/openapi.yml`, and do not copy or regenerate a spec from
+  `apps/api/openapi.yml`. A committed or baked file cannot make a tool call succeed.
+- Do not load `OPENAPI_URL` or `OPENAPI_FILE_PATH` for a tool call.
+- Do not call `executeApiCall` when `loadLiveRegistry` returns `undefined`, and do not exit the
+  process for a release mismatch, a failed meta call, or a failed live-spec fetch.
+- Do not write a second wait sentence.
+- Do not exit 78 for anything except a failed config check.
+- Do not add a Nix flake or a Forgejo workflow for this app. Dependencies change in
+  `apps/mcp/package.json`, then `./scripts/development/update-lockfile-linux.sh` from the repo
+  root.
+
+## Related
+
+- [apps/mcp/AGENTS.md](/apps/mcp/AGENTS.md)
+- [apps/mcp/APPS-MCP.md](/apps/mcp/APPS-MCP.md)

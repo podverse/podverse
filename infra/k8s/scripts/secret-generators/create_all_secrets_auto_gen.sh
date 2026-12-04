@@ -28,6 +28,7 @@ AUTO_GEN_SCRIPTS=(
 	"create_mq_secret.sh"
 	"create_workers_add_by_rss_secret.sh"
 	"create_workers_webpush_secret.sh"
+	"create_mcp_secret.sh"
 )
 
 # -------------------------------------------------------------------

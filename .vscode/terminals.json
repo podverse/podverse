@@ -16,6 +16,13 @@
       "command": "clear"
     },
     {
+      "name": "MCP",
+      "description": "Leave running: npm run dev:mcp. Host HTTP listens on 3010. make local_test_mcp publishes the container on 127.0.0.1:3040. Stop that container with make local_mcp_down before using 3040.",
+      "cwd": ".",
+      "open": true,
+      "command": "clear"
+    },
+    {
       "name": "Docker",
       "description": "Docker and make commands",
       "cwd": ".",

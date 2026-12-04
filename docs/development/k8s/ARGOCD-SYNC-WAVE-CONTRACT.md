@@ -19,6 +19,7 @@ This contract standardizes **Application** sync ordering in GitOps repositories.
 - `management-api`: `0`
 - `web`: `1`
 - `management-web`: `1`
+- `mcp`: `1`
 
 ## Why
 
