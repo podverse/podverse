@@ -102,9 +102,9 @@ the short trial; the seed's next step replaces it with Premium.
 
 ## Put the runner on its own bot
 
-Create a new bot for this job. Do not add this routine to the triage bot. Grok Bot
-runs every bot on one Cursor account on one cloud computer, so keep this job's
-files under `/workspace/alpha-sim/` and do not read the triage bot's directory. Do
+Create a bot named `Podverse alpha sim`. Do not add this routine to `Podverse alpha triage`.
+Grok Bot runs every bot on one Cursor account on one cloud computer, so keep this
+job's files under `/workspace/alpha-sim/` and do not read the triage bot's directory. Do
 not give this bot a database URL, a management token, or any secret except
 `ALPHA_SIM_PASSWORD`.
 

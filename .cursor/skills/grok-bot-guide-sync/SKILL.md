@@ -12,8 +12,9 @@ behavior). **abctriagereply** is the chat delta. This skill is the from-scratch 
 Call it the triage bot. Say Grok Bot only for the Cursor product: its app, secrets, routines,
 allowance, and the alpha walkthrough's setup clicks. The operator may say Grok Bot for either.
 
-The triage bot only triages alerts. Another job gets its own bot. A routine does not refresh
-`/workspace` scripts from GitHub. **grok-bot-one-job** is that rule.
+The triage bot only triages alerts. Its name is `Podverse alpha triage`. Another job gets its
+own bot, and the reply tells the operator that name. The alpha sim bot is `Podverse alpha sim`.
+A routine does not refresh `/workspace` scripts from GitHub. **grok-bot-one-job** is that rule.
 
 ## Docs are the from-scratch setup
 
