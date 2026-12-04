@@ -11,6 +11,8 @@ file of theirs is in context.
 - Store build or submit steps, EAS, store identity, or an `apps/mobile` `@podverse/*`
   dependency (including an EAS bundle that cannot resolve that package's `dist/index.js`) →
   `mobile-store-builds-on-demand`, `mobile-next-store-identity`
+- A native module, an Expo module, or a Maven dependency under `apps/mobile`, or the
+  free-software Android build → `mobile-fdroid-drift`
 - About or Summary content → `about-summary-web-mobile-alignment`
 - Naming description, About, or Summary fields, sections, or catalog keys → `domain-terms`
 - Playlist versus HLS playlist (m3u8) naming or searches → `domain-terms`
@@ -43,6 +45,7 @@ file of theirs is in context.
   or the cross-device "Sending to…" status → `e2e-problematic-assertions`
 - A capitalized function that returns React nodes, or a list that renders `*Nodes` →
   `react-components-as-elements`
+- `apps/mcp` fetch, logging, imports, or the release check → `mcp-app-boundaries`
 - An internal model job, person research, or inference for the directory → read
   `.llm/plans/active/llm-internal-jobs/00-INDEX.md` and
   `.llm/plans/active/412-person-research/00-REQUEST.md` before planning or implementing. Both

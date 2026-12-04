@@ -5,6 +5,9 @@ Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 Research date: 18 November 2026. Re-fetch every URL in this file at the start of the detailed
 plan, and again before any submission. The inclusion policy and the anti-feature list move.
 
+Re-read on 2026-12-01 for `foss-android-build`. The anti-feature list did not change. The AI
+notes below are updated.
+
 ## Purpose
 
 State what "good standing" means for the official F-Droid repository, which flags exist, and
@@ -56,16 +59,16 @@ The bar that matters for this app:
    or the GitHub Release page. It may not download an APK. Consent has to be opt-in and as easy
    to refuse as to accept.
 5. **Application id** comes from a domain we control, and it is unique. Forks need a new id.
-   See the tracks brief for the id we will use before production cutover.
+   The free-software build uses the existing listing id `com.podverse.fdroid` (tracks brief).
 6. **Fastlane-style text and images** live in the app repo before inclusion: short description,
    full description, icon, screenshots.
 7. **The app must do what the description says**, be useful to end users, and be maintained.
    The three-month activity rule has exceptions for apps that already have users. Podverse has
    users. Do not describe Play-only features (FCM, Play Billing) as available in this build.
 8. **Reproducible builds are not required for inclusion.** They are the recommended path for a
-   new listing, because Android will not update an install onto a different signing key. We
-   take that path so the GitHub APK and the F-Droid APK are the same file. Details are in the
-   tracks brief.
+   new listing, because Android will not update an install onto a different signing key. The
+   F-Droid listing stays F-Droid-signed so v4 installs update in place (parent Overrides,
+   2026-12-01). Publishing our signature as well waits in `fdroid-signing-key-deferred`.
 9. **Donation links** are verified from `FUNDING.yml`, the README, or the project site. Add
    nothing until the operator points at the link they want verified.
 
@@ -99,7 +102,9 @@ reach the flag).
 Read on 18 November 2026:
 
 - [Interim policy on generative AI](https://gitlab.com/fdroid/admin/-/work_items/699)
-  (fdroid/admin 699). F-Droid neither endorses nor bans generative AI. The person who submits
+  (fdroid/admin 699). F-Droid neither endorses nor bans generative AI. As of 2026-12-01 it is
+  still an open proposal, adapted from a Debian resolution. It encourages contributors to
+  disclose AI assistance and does not require it. The person who submits
   is responsible. They must understand, review, test, and where needed change the output.
   Uploading unreviewed AI output conflicts with their practice. The same licensing and freedom
   rules apply. Do not send private keys, credentials, or embargoed vulnerabilities to a
@@ -109,6 +114,7 @@ Read on 18 November 2026:
   [client issue 3211](https://gitlab.com/fdroid/fdroidclient/-/work_items/3211) (AI-generated
   assets, AI dependencies, AI-generated code) and
   [client issue 3403](https://gitlab.com/fdroid/fdroidclient/-/work_items/3403).
+  Both are closed (3211 on 2026-03-05, 3403 on 2026-09-27) and neither added a flag.
   Do not invent an `AntiFeatures:` value for these. An unknown value can fail their parser.
 
 If a later re-read shows a real flag, the drift file's "re-read policy" line is what makes the
@@ -128,7 +134,7 @@ or to a website checkout in order to avoid Play Billing for digital goods. The f
 binary, under its own application id, may open the membership website. The two binaries stay
 separate. The iOS brief covers Apple.
 
-## Later detailed-plan steps (`foss-listing`)
+## Later detailed-plan steps (`foss-listing-deferred`)
 
 1. Re-read the five F-Droid URLs and the AI policy issue.
 2. Inventory licenses for icons, fonts, splash art, and sounds under `apps/mobile/assets` and
@@ -138,9 +144,10 @@ separate. The iOS brief covers Apple.
 4. Add Fastlane metadata under the mobile app: title, short description, full description
    (including the AI sentence and the UnifiedPush / website-membership limits), and a contact.
 5. Confirm screenshots exist and show this build, not the Play build's billing sheet.
-6. Write the `fdroiddata` recipe outline: public repo, tag pattern, build script, no secrets.
-   Do not open the inclusion issue until the flavor plan's scan is clean and a builder outside
-   EAS has produced the APK.
+6. Write the change to the existing `metadata/com.podverse.fdroid.yml`: source repository,
+   NextGen recipe, update check, and `CurrentVersionCode` held for the beta. It is an update to
+   a listed app, not a new inclusion request. Do not open the merge request until the scan is
+   clean and the gate in the parent Overrides has opened.
 
 ## Operator overrides
 

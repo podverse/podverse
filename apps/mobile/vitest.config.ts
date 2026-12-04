@@ -20,7 +20,14 @@ import { defineConfig } from 'vitest/config';
  * half stays in `channelLiveStatusRepository.ts`), the Home row metadata join that indexes the four
  * local stores against the subscription list (`src/screens/home/homeRowMetadata.ts` — pure; the
  * repository reads stay in `homeFeedData.ts`), the env-driven deep-link scheme / prefix helpers
- * (`src/config/deepLinkSchemes.js`), the custom API address and health verdict
+ * (`src/config/deepLinkSchemes.js`), the Android build flavor and free-software identity
+ * (`androidFlavor.js`, `app.config.ts`), the free-software `expo-notifications` patch matches
+ * the installed version and adds no Google library (`fdroid/expoNotificationsPatch.test.ts`),
+ * the free-software source import boundary (`fdroid/fossSourceImports.test.ts`),
+ * the free-software dependency-scan classifier (`fdroid/scanDependencies.test.ts`),
+ * the Android network security config that permits
+ * cleartext in general and refuses it to the app's HTTPS API host
+ * (`plugins/androidNetworkSecurity.js`), the custom API address and health verdict
  * (`src/config/customApiUrl.ts`), the clear-screen row copy and the AsyncStorage / sqlite keep-or-drop
  * rules (`src/config/customApiClearLists.ts`, `src/data/customApiLocalClearPlan.ts` — the erase module
  * talks to SQLite and SecureStore and stays out of this suite), deep-link path mapping
@@ -181,6 +188,7 @@ export default defineConfig({
     environment: 'node',
     include: [
       'modules/podverse-media-engine/src/**/*.test.ts',
+      'plugins/androidNetworkSecurity.test.ts',
       'plugins/notificationServiceExtension.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
       'src/auth/e2eSessionReset.test.ts',
@@ -321,7 +329,12 @@ export default defineConfig({
       'src/prefs/prefsStore.test.ts',
       'src/prefs/errorLogShareWarning.test.ts',
       'src/prefs/signInPushPromptPrefs.test.ts',
+      'androidFlavor.test.ts',
+      'app.config.test.ts',
       'fossNativeModules.test.ts',
+      'fdroid/expoNotificationsPatch.test.ts',
+      'fdroid/fossSourceImports.test.ts',
+      'fdroid/scanDependencies.test.ts',
       'src/push/accountNotificationLink.test.ts',
       'src/push/fcmTransport.test.ts',
       'src/push/devicePushState.test.ts',

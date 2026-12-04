@@ -10,7 +10,14 @@
     },
     {
       "name": "Dev",
-      "description": "Leave running: npm run dev:all:watch (main + management). Focused: npm run dev:main:all (no admin). Stuck :3000: npm run dev:api:stop from Root.",
+      "description": "Leave running: npm run dev:all:watch (main + management + MCP). Focused: npm run dev:main:all (no admin, includes MCP). Stuck :3000: npm run dev:api:stop from Root.",
+      "cwd": ".",
+      "open": true,
+      "command": "clear"
+    },
+    {
+      "name": "MCP",
+      "description": "Leave running: npm run dev:mcp. Host HTTP listens on 3010. make local_test_mcp publishes the container on 127.0.0.1:3040. Stop that container with make local_mcp_down before using 3040.",
       "cwd": ".",
       "open": true,
       "command": "clear"

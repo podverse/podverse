@@ -16,6 +16,7 @@ MQ_ENV="infra/config/local/mq.env"
 KEYVALDB_ENV="infra/config/local/keyvaldb.env"
 DIRECTORY_FILTER_ENV="infra/config/local/directory-filter.env"
 API_APP_ENV="apps/api/.env"
+MCP_APP_ENV="apps/mcp/.env"
 MANAGEMENT_API_APP_ENV="apps/management-api/.env"
 
 mkdir -p "$(dirname "$HOME_SECRETS")"
@@ -47,6 +48,10 @@ fi
 
 if [ -f "$DIRECTORY_FILTER_ENV" ]; then
 	persist_if_home_empty "MEILI_MASTER_KEY" "$(local_secrets_get_var "$DIRECTORY_FILTER_ENV" "MEILI_MASTER_KEY")"
+fi
+
+if [ -f "$MCP_APP_ENV" ]; then
+	persist_if_home_empty "MCP_AUTH_TOKEN" "$(local_secrets_get_var "$MCP_APP_ENV" "MCP_AUTH_TOKEN")"
 fi
 
 if [ -f "$API_APP_ENV" ]; then

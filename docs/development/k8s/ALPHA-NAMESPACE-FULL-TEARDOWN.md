@@ -97,13 +97,13 @@ Then delete the child applications. For the default **Podverse** GitOps layout, 
 
 ```fish
 # Requires TARGET_PATTERN from §1 (default: podverse-alpha). Override the list if your Application names differ.
-set -l delete_order management-web web cron workers management-api api ops mq directory-filter keyvaldb db common
+set -l delete_order management-web web mcp cron workers management-api api ops mq directory-filter keyvaldb db common
 for s in $delete_order
   kubectl -n argocd delete application $TARGET_PATTERN-$s
 end
 ```
 
-Full names, for search or one-off use: `podverse-alpha-management-web`, `podverse-alpha-web`, `podverse-alpha-cron`, `podverse-alpha-workers`, `podverse-alpha-management-api`, `podverse-alpha-api`, `podverse-alpha-ops`, `podverse-alpha-mq`, `podverse-alpha-directory-filter`, `podverse-alpha-keyvaldb`, `podverse-alpha-db`, `podverse-alpha-common`.
+Full names, for search or one-off use: `podverse-alpha-management-web`, `podverse-alpha-web`, `podverse-alpha-mcp`, `podverse-alpha-cron`, `podverse-alpha-workers`, `podverse-alpha-management-api`, `podverse-alpha-api`, `podverse-alpha-ops`, `podverse-alpha-mq`, `podverse-alpha-directory-filter`, `podverse-alpha-keyvaldb`, `podverse-alpha-db`, `podverse-alpha-common`.
 
 Wait until no matching apps remain:
 

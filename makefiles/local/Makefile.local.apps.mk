@@ -3,7 +3,7 @@
 .PHONY: local_test_docker_builds local_test_api local_test_workers local_run_parsers_all local_stop_parsers
 .PHONY: local_run_image_shrink_consumer local_stop_image_shrink_consumer local_run_image_shrink_backfill
 .PHONY: local_run_workers_all local_stop_workers_all local_test_management_api local_test_web
-.PHONY: local_test_management_web local_test_all_apps local_stop_all_apps local_start_all_apps
+.PHONY: local_test_management_web local_test_mcp local_test_all_apps local_stop_all_apps local_start_all_apps
 .PHONY: local_rebuild_all_apps local_nuke_rebuild_run local_nuke_rebuild_run_v4v local_refresh_parsers_all
 
 local_test_docker_builds:
@@ -23,6 +23,11 @@ local_test_api: local_build_api
 	docker compose -f infra/docker/local/api/docker-compose.yml up -d
 	@echo "API started. Check logs with: docker compose -f infra/docker/local/api/docker-compose.yml logs -f"
 	@echo "Stop with: docker compose -f infra/docker/local/api/docker-compose.yml down"
+
+local_test_mcp: local_build_mcp infra/config/local/mcp.env
+	docker compose -f infra/docker/local/mcp/docker-compose.yml up -d
+	@echo "MCP started on http://127.0.0.1:3040. Check logs with: docker compose -f infra/docker/local/mcp/docker-compose.yml logs -f"
+	@echo "Stop with: make local_mcp_down"
 
 local_test_workers: local_build_workers
 	docker compose -f infra/docker/local/workers/docker-compose.yml up -d
@@ -126,6 +131,7 @@ local_test_all_apps: local_build_all infra/config/local/web.env infra/config/loc
 
 local_stop_all_apps:
 	docker compose -f infra/docker/local/api/docker-compose.yml down --remove-orphans
+	docker compose -f infra/docker/local/mcp/docker-compose.yml down --remove-orphans
 	docker compose -f infra/docker/local/web/docker-compose.yml down --remove-orphans
 	docker compose -f infra/docker/local/management-api/docker-compose.yml down --remove-orphans
 	docker compose -f infra/docker/local/management-web/docker-compose.yml down --remove-orphans

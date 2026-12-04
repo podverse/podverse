@@ -89,6 +89,7 @@ export default tseslint.config(
       'apps/api/**/*.{ts,tsx}',
       'apps/management-api/**/*.{ts,tsx}',
       'apps/workers/**/*.{ts,tsx}',
+      'apps/mcp/**/*.{ts,tsx}',
       'apps/web/sidecar/**/*.{ts,tsx}',
       'apps/management-web/sidecar/**/*.{ts,tsx}',
       'tools/**/*.{ts,tsx}',

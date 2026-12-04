@@ -5,6 +5,7 @@
 #   bash scripts/mobile/ensure-devices.sh e2e
 #   bash scripts/mobile/ensure-devices.sh manual-ios
 #   bash scripts/mobile/ensure-devices.sh manual-android
+#   bash scripts/mobile/ensure-devices.sh foss-android
 #   bash scripts/mobile/ensure-devices.sh resolve-e2e-ios-udid
 #   bash scripts/mobile/ensure-devices.sh resolve-e2e-android-serial
 #   bash scripts/mobile/ensure-devices.sh recover-e2e-android
@@ -22,6 +23,9 @@ E2E_ANDROID_AVD='Pixel_6_Pro_API_33_e2e'
 MANUAL_IOS_TABLET_NAME='iPad Pro 13-inch (M4)'
 E2E_IOS_TABLET_NAME='iPad Pro 13-inch (M4) E2E'
 E2E_ANDROID_TABLET_AVD='Pixel_Tablet_API_33_e2e'
+# No Google Play services: AOSP image, for the free-software APK (com.podverse.fdroid).
+FOSS_ANDROID_AVD='Pixel_6_Pro_API_33_foss'
+FOSS_ANDROID_API=33
 APP_ID='com.podverse.app.next'
 
 ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
@@ -52,7 +56,7 @@ die() {
 
 print_matrix() {
   cat <<EOF
-Podverse mobile device matrix (same app id: ${APP_ID})
+Podverse mobile device matrix (app id ${APP_ID} unless noted)
   Manual iOS:           ${MANUAL_IOS_NAME}
   Manual Android:       ${MANUAL_ANDROID_AVD}
   E2E iOS phone:        ${E2E_IOS_NAME}
@@ -60,6 +64,7 @@ Podverse mobile device matrix (same app id: ${APP_ID})
   Manual iOS tablet:    ${MANUAL_IOS_TABLET_NAME} (optional)
   E2E iOS tablet:       ${E2E_IOS_TABLET_NAME} (opt-in)
   E2E Android tablet:   ${E2E_ANDROID_TABLET_AVD} (opt-in)
+  Free-software Android: ${FOSS_ANDROID_AVD} (no Play services; com.podverse.fdroid)
 EOF
 }
 
@@ -414,7 +419,44 @@ ensure_android_avd() {
     tune_android_tablet_avd_display "$E2E_ANDROID_TABLET_AVD"
     return 0
   fi
+  if [[ "$name" == "$FOSS_ANDROID_AVD" ]]; then
+    create_foss_android_avd
+    return 0
+  fi
   die "Android AVD missing: ${name}. Create it in Android Studio (phone AVD, API 33, arm64-v8a)."
+}
+
+# AOSP system image for the free-software slot. arm64-v8a on Apple Silicon and other ARM hosts;
+# x86_64 elsewhere. default is the image with no Google APIs and no Play Store.
+foss_android_system_image() {
+  local abi='x86_64'
+  case "$(uname -m)" in
+    arm64 | aarch64) abi='arm64-v8a' ;;
+  esac
+  echo "system-images;android-${FOSS_ANDROID_API};default;${abi}"
+}
+
+create_foss_android_avd() {
+  # shellcheck source=native-toolchain-env.sh
+  source "$SCRIPT_DIR/native-toolchain-env.sh"
+  export_android_toolchain_env || exit 1
+  # The assignment at the top of this script sets ANDROID_HOME without exporting it, and the
+  # helper exports that variable only when it was empty. avdmanager reads the environment.
+  export ANDROID_HOME
+  local image
+  image="$(foss_android_system_image)"
+  local image_dir="${ANDROID_HOME}/${image//;//}"
+  if [[ ! -f "${image_dir}/system.img" ]]; then
+    die "System image ${image} is not installed. Install it, then re-run:
+  sdkmanager \"${image}\""
+  fi
+  local avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+  if [[ ! -x "$avdmanager" ]]; then
+    die "avdmanager is not executable at ${avdmanager}. Install Android Studio › SDK Manager › SDK Tools › Android SDK Command-line Tools."
+  fi
+  echo "Creating Android AVD ${FOSS_ANDROID_AVD} (${image})" >&2
+  echo no | "$avdmanager" create avd --name "$FOSS_ANDROID_AVD" --package "$image" --device pixel_6_pro >/dev/null
+  tune_android_avd_config "$FOSS_ANDROID_AVD"
 }
 
 android_serial_for_avd() {
@@ -609,9 +651,15 @@ case "$MODE" in
   manual-android)
     boot_android_avd "$MANUAL_ANDROID_AVD" >/dev/null
     ;;
+  foss-android)
+    [[ -x "$EMULATOR_BIN" ]] || die "Android emulator not found at ${EMULATOR_BIN}"
+    serial="$(boot_android_avd "$FOSS_ANDROID_AVD")"
+    echo "Free-software Android ready: ${FOSS_ANDROID_AVD} (${serial})"
+    echo "Install the APK: npm run mobile:fdroid:install -- --serial ${serial}"
+    ;;
   tune-android)
-    # Re-apply performance profile to manual + E2E AVDs without booting.
-    # Restart any running emulator afterward for RAM/CPU/GPU changes to take effect.
+    # Re-apply performance profile without booting. The free-software AVD is included when it
+    # exists. Restart any running emulator afterward for RAM/CPU/GPU changes to take effect.
     android_avd_exists "$MANUAL_ANDROID_AVD" || die "Manual AVD ${MANUAL_ANDROID_AVD} not found."
     tune_android_avd_config "$MANUAL_ANDROID_AVD"
     if android_avd_exists "$E2E_ANDROID_AVD"; then
@@ -622,6 +670,9 @@ case "$MODE" in
     if android_avd_exists "$E2E_ANDROID_TABLET_AVD"; then
       tune_android_avd_config "$E2E_ANDROID_TABLET_AVD"
       tune_android_tablet_avd_display "$E2E_ANDROID_TABLET_AVD"
+    fi
+    if android_avd_exists "$FOSS_ANDROID_AVD"; then
+      tune_android_avd_config "$FOSS_ANDROID_AVD"
     fi
     echo "Android AVD tune complete. Quit and re-launch the emulator to apply RAM/CPU/GPU."
     ;;
@@ -685,7 +736,7 @@ case "$MODE" in
     cat <<EOF >&2
 Usage: bash scripts/mobile/ensure-devices.sh <command>
   print-matrix | e2e | e2e-ios | e2e-android | e2e-tablet | e2e-ios-tablet | e2e-android-tablet
-  manual-ios | manual-android | tune-android
+  manual-ios | manual-android | foss-android | tune-android
   recover-e2e-ios | recover-e2e-android | recover-e2e-ios-tablet | recover-e2e-android-tablet
   resolve-e2e-ios-udid | resolve-e2e-android-serial
   resolve-e2e-ios-tablet-udid | resolve-e2e-android-tablet-serial

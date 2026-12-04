@@ -43,6 +43,7 @@ package after orm. It depends on orm and directory-filter-engine.
 - `apps/management-web`
 - `apps/web/sidecar`
 - `apps/management-web/sidecar`
+- `apps/mcp`
 
 ### 3) Tools last
 

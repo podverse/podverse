@@ -1,0 +1,24 @@
+networks:
+  podverse_local_network:
+    external: true
+
+services:
+  podverse_local_mcp:
+    build:
+      context: ../../../..
+      dockerfile: apps/mcp/Dockerfile
+    image: podverse-mcp:latest
+    container_name: podverse_local_mcp
+    env_file:
+      - ../../../config/local/mcp.env
+    networks:
+      podverse_local_network:
+        aliases:
+          - podverse_local_mcp
+    ports:
+      - 127.0.0.1:3040:3000
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "1"
+        max-size: "50m"

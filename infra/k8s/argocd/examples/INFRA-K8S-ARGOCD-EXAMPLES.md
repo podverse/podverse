@@ -9,4 +9,4 @@ These files are **templates** for GitOps repositories.
   - db, keyvaldb, directory-filter, mq: `-2`
   - ops: `-1`
   - api, management-api: `0`
-  - web, management-web: `1`
+  - web, management-web, mcp: `1`

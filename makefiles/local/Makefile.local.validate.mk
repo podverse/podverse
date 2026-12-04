@@ -70,6 +70,9 @@ validate_docker: validate
 	@echo "Building management-web runtime config sidecar..."
 	docker build -f apps/management-web/sidecar/Dockerfile -t podverse-management-web-runtime-config:test .
 	@echo ""
+	@echo "Building mcp..."
+	docker build -f apps/mcp/Dockerfile -t podverse-mcp:test .
+	@echo ""
 	@echo "============================================"
 	@echo "  All Docker images built successfully!"
 	@echo "============================================"

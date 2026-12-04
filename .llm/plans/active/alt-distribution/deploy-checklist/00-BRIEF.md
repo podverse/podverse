@@ -2,6 +2,10 @@
 
 Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 
+Held on 2026-12-01 in `.llm/plans/active/abcdeploysteps-foss-deferred/`. The F-Droid listing is
+built and signed by F-Droid (parent Overrides), so the `fdroid` checklist confirms the tag
+F-Droid builds, not a GitHub asset.
+
 ## Purpose
 
 Say how the existing deploy command learns the free-software APK, F-Droid, and the channels we
@@ -64,18 +68,20 @@ the APK lane is omitted and the reply says why. We do not attach a binary the sc
 
 1. Re-read the policy URLs in the policy brief. Update the date in `apps/mobile/fdroid/DRIFT.md`.
 2. Confirm the drift file has no open blocker.
-3. Confirm the APK on the **stable** GitHub Release (the main pipeline, not a staging
-   prerelease) matches the tag we want listed.
-4. Confirm the reproducible rebuild, once F-Droid is building it. Until the first inclusion,
+3. Confirm the local in-place update test passed (`fdroid-in-place-update-test-deferred`).
+4. Confirm the v4 minimum-version raise has not happened yet. It waits until F-Droid recommends
+   NextGen (`docs/proposals/v4-to-v5-migration/14-fdroid.md`).
+5. Confirm the tag F-Droid will build and the version code above the one F-Droid recommends today.
+6. Confirm the reproducible rebuild, once F-Droid is building it. Until the first inclusion,
    the step is "open or update the `fdroiddata` request" and it stays with the operator.
-5. Do not change `com.podverse.app.next`. Do not submit this APK to Play.
+7. Do not change `com.podverse.app.next`. Do not submit this APK to Play.
 
 This command refuses while `release-notes/scratchpad.md` is non-empty, for the same reason
 alpha does, when the stable release is what would ship. A docs-only drift-file edit is not
 "nothing to ship" if the operator asked for a listing update. The skill text should say that
 explicitly so the hard stop for empty product diffs does not swallow a metadata fix.
 
-## Later detailed-plan steps (`abcdeploysteps-foss`)
+## Later detailed-plan steps (`abcdeploysteps-foss-deferred`)
 
 1. Re-read the skill. Keep alpha's hard stops (dirty tree, scratchpad, migrations, env).
 2. Add the environment word `fdroid` to the "what the names mean" table, with the stop

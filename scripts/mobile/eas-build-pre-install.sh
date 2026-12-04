@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # EAS Build `eas-build-pre-install` hook (runs on the build server, before EAS installs
-# apps/mobile dependencies).
+# apps/mobile dependencies). Also the package step of apps/mobile/fdroid/build.sh.
 #
 # apps/mobile consumes shared packages through `file:` links that resolve to each package's dist/,
 # and dist/ is not committed. EAS evaluates app.config.ts (which loads @podverse/helpers) before
