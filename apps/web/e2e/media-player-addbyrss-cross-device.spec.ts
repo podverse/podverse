@@ -9,6 +9,7 @@ import {
   stubAddByRSSParse,
   stubAddByRSSParseAll,
 } from './helpers/addByRSSCredentials';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleAbsent,
@@ -71,11 +72,13 @@ const PARSED_FEED = {
 
 async function postPhoneNowPlaying(page: Page): Promise<void> {
   const activate = await page.request.post(`${PODCAST_QUEUE_URL}/update-is-active`, {
+    headers: withCookieWriteIntent(),
     data: { is_active_queue: true },
   });
   expect(activate.ok(), await activate.text()).toBeTruthy();
 
   const nowPlaying = await page.request.post(`${PODCAST_QUEUE_URL}/item-add-by-rss/now-playing`, {
+    headers: withCookieWriteIntent(),
     data: {
       add_by_rss_resource_data: phoneResourceData,
       playback_position: PHONE_POSITION_SECONDS,
@@ -117,7 +120,8 @@ test.describe('Add by RSS resume from another device', () => {
 
   test.afterEach(async ({ page }) => {
     await page.request.delete(
-      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(phoneResourceData)}`
+      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(phoneResourceData)}`,
+      { headers: withCookieWriteIntent() }
     );
   });
 

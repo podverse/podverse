@@ -6,6 +6,7 @@ import {
   SIGN_IN_PUSH_PROMPT_SHOWN_VALUE,
 } from '@podverse/helpers';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_PODCAST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
 import { actionAndCapture } from './helpers/stepScreenshots';
 import {
@@ -38,13 +39,14 @@ const readAccountIdText = (body: unknown): string => {
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
 }
 
 async function turnPodcastNotificationsOff(page: Page): Promise<void> {
-  await page.request.delete(API_CHANNEL_NOTIFICATION_URL);
+  await page.request.delete(API_CHANNEL_NOTIFICATION_URL, { headers: withCookieWriteIntent() });
 }
 
 function trackChannelCreateRequests(page: Page): Request[] {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
@@ -11,6 +12,7 @@ test.describe('Checkout page when no processor is offered', () => {
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post(API_LOGIN_URL, {
+      headers: withCookieWriteIntent(),
       data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

@@ -13,10 +13,11 @@ import { createAdminSecondFactorRepository } from './adminSecondFactorStore.js';
 const CONNECTION_NAME = 'podverse-management-api-second-factor';
 
 let connection: Redis | null = null;
+let opening: Promise<void> | null = null;
 
 function redis(): Redis {
   if (connection === null) {
-    connection = new Redis({
+    const client = new Redis({
       host: config.keyvaldb.host,
       port: config.keyvaldb.port,
       password: config.keyvaldb.password,
@@ -25,25 +26,50 @@ function redis(): Redis {
       enableOfflineQueue: false,
       maxRetriesPerRequest: 1,
     });
+    // ioredis emits `error` for the same failure the command promise rejects.
+    client.on('error', () => undefined);
+    connection = client;
   }
   return connection;
 }
 
-function keyValue(client: Redis): SecondFactorKeyValue {
+async function readyClient(): Promise<Redis> {
+  const client = redis();
+  if (client.status !== 'ready') {
+    if (client.status === 'wait') {
+      opening ??= client.connect().then(
+        () => undefined,
+        (error: unknown) => {
+          opening = null;
+          throw error;
+        }
+      );
+      await opening;
+      opening = null;
+    }
+  }
+  if (client.status !== 'ready') {
+    throw new Error('Second factor store is unavailable');
+  }
+  return client;
+}
+
+function keyValue(): SecondFactorKeyValue {
   return {
     async get(key) {
-      return client.get(key);
+      return (await readyClient()).get(key);
     },
     async set(key, value, ttlSeconds) {
-      await client.set(key, value, 'EX', ttlSeconds);
+      await (await readyClient()).set(key, value, 'EX', ttlSeconds);
     },
     async replace(key, value) {
-      await client.set(key, value, 'KEEPTTL');
+      await (await readyClient()).set(key, value, 'KEEPTTL');
     },
     async del(key) {
-      await client.del(key);
+      await (await readyClient()).del(key);
     },
     async increment(key, ttlSeconds) {
+      const client = await readyClient();
       const count = await client.incr(key);
       if (count === 1) {
         await client.expire(key, ttlSeconds);
@@ -51,14 +77,14 @@ function keyValue(client: Redis): SecondFactorKeyValue {
       return count;
     },
     async ttlSeconds(key) {
-      const ttl = await client.ttl(key);
+      const ttl = await (await readyClient()).ttl(key);
       return ttl > 0 ? ttl : 0;
     },
   };
 }
 
 export function managementSecondFactorDeps(): SecondFactorDeps {
-  const store = keyValue(redis());
+  const store = keyValue();
   return {
     mode: () => config.secondFactor.mode(),
     keyHex: () => config.secondFactor.keyHex(),
@@ -80,13 +106,13 @@ export function managementSecondFactorDeps(): SecondFactorDeps {
 const SETTINGS_ATTEMPT_TTL_SECONDS = 10 * 60;
 
 export async function settingsCodeAttempts(adminAccountId: number): Promise<number> {
-  const raw = await keyValue(redis()).get(`sf:admin:settings:${String(adminAccountId)}`);
+  const raw = await keyValue().get(`sf:admin:settings:${String(adminAccountId)}`);
   const count = Number(raw ?? '0');
   return Number.isInteger(count) && count > 0 ? count : 0;
 }
 
 export async function noteSettingsCodeFailure(adminAccountId: number): Promise<boolean> {
-  const count = await keyValue(redis()).increment(
+  const count = await keyValue().increment(
     `sf:admin:settings:${String(adminAccountId)}`,
     SETTINGS_ATTEMPT_TTL_SECONDS
   );
@@ -94,5 +120,5 @@ export async function noteSettingsCodeFailure(adminAccountId: number): Promise<b
 }
 
 export async function clearSettingsCodeFailures(adminAccountId: number): Promise<void> {
-  await keyValue(redis()).del(`sf:admin:settings:${String(adminAccountId)}`);
+  await keyValue().del(`sf:admin:settings:${String(adminAccountId)}`);
 }

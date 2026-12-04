@@ -90,6 +90,14 @@ describe('Followed people', () => {
         [accountIdText]
       )
     );
+    const termsVersion = process.env.TERMS_OF_SERVICE_VERSION;
+    if (termsVersion !== undefined && termsVersion !== '') {
+      await db.query(
+        `INSERT INTO account_terms_acceptance (account_id, terms_version, accepted_at)
+         VALUES ($1, $2, now())`,
+        [accountId, termsVersion]
+      );
+    }
     const followedPersonId = insertedId(
       await db.query(
         `INSERT INTO person (id_text, name_key, display_name, item_appearance_count)

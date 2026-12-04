@@ -3,6 +3,8 @@ import { expect } from '@playwright/test';
 
 import type { AddByRSSParseCacheEntry, AddByRSSPublisherListedFeed } from '@podverse/helpers';
 
+import { withCookieWriteIntent } from './cookieWriteIntent';
+
 export const E2E_API_BASE_URL = 'http://localhost:4030/api/v2';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
@@ -23,6 +25,7 @@ export const buildE2eProtectedFeedUrl = (label: string): string =>
 
 export async function loginSeedUser(page: Page): Promise<void> {
   const response = await page.request.post(`${E2E_API_BASE_URL}/auth/login`, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
@@ -35,6 +38,7 @@ export async function followFeedOnServer(
   const response = await page.request.post(
     `${E2E_API_BASE_URL}/account/follow/add-by-rss-channel`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         feed_url: params.feedUrl,
         title: params.title,
@@ -48,6 +52,7 @@ export async function followFeedOnServer(
 /** Best-effort cleanup; a spec that failed before following leaves nothing to remove. */
 export async function unfollowFeedOnServer(page: Page, feedUrl: string): Promise<void> {
   await page.request.post(`${E2E_API_BASE_URL}/account/unfollow/add-by-rss-channel`, {
+    headers: withCookieWriteIntent(),
     data: { feed_url: feedUrl },
   });
 }

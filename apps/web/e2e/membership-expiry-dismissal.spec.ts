@@ -1,9 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+
 import { Client } from 'pg';
 
 import { AccountMembershipEnum } from '@podverse/helpers';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
@@ -51,6 +53,7 @@ async function setMembershipExpiry(email: string, expiresAt: Date): Promise<void
 
 async function login(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

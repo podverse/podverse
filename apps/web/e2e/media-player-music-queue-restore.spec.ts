@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   clickDetailPagePlayButton,
@@ -30,6 +31,7 @@ const PODCAST_NO_STORED_POSITION_TITLE = 'E2E Podcast No Stored Position';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -63,6 +65,7 @@ async function promoteMusicTrackToNowPlaying(
   const response = await page.request.post(
     `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/item/${E2E_MUSIC_TRACK_ONE_ID_TEXT}/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         last_played_at: new Date().toISOString(),
         media_file_duration: E2E_MUSIC_TRACK_DURATION_SECONDS,
@@ -112,13 +115,13 @@ test.describe('Media player logged-in music queue restore', () => {
   }) => {
     const activate = await page.request.post(
       `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/update-is-active`,
-      { data: { is_active_queue: true } }
+      { headers: withCookieWriteIntent(), data: { is_active_queue: true } }
     );
     expect(activate.ok(), await activate.text()).toBeTruthy();
 
     const addLast = await page.request.post(
       `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/item/${E2E_MUSIC_TRACK_ONE_ID_TEXT}/last`,
-      { data: { playback_event_kind: 'queue_add' } }
+      { headers: withCookieWriteIntent(), data: { playback_event_kind: 'queue_add' } }
     );
     expect(addLast.ok(), await addLast.text()).toBeTruthy();
 
@@ -173,13 +176,13 @@ test.describe('Media player logged-in music queue restore', () => {
   }) => {
     const activate = await page.request.post(
       `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/update-is-active`,
-      { data: { is_active_queue: true } }
+      { headers: withCookieWriteIntent(), data: { is_active_queue: true } }
     );
     expect(activate.ok(), await activate.text()).toBeTruthy();
 
     const addLast = await page.request.post(
       `${API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT}/last`,
-      { data: { playback_event_kind: 'queue_add' } }
+      { headers: withCookieWriteIntent(), data: { playback_event_kind: 'queue_add' } }
     );
     expect(addLast.ok(), await addLast.text()).toBeTruthy();
 

@@ -143,6 +143,7 @@ vi.mock('@podverse/parser-mapping', () => ({
 }));
 
 vi.mock('@podverse/orm', () => ({
+  flushDirectoryFilterPending: vi.fn(() => Promise.resolve()),
   AccountService: class AccountService {
     get = accountGetMock;
   },

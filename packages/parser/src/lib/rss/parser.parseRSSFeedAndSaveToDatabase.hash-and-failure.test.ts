@@ -37,6 +37,7 @@ const {
   followChannelMock,
   accountGetMock,
   logErrorMock,
+  getByFeedIdMock,
   getOrCreateByFeedMock,
   resolveRemoteItemStubsForChannelMock,
   deleteRemoteStubsForParsedFeedMock,
@@ -67,6 +68,7 @@ const {
   followChannelMock: vi.fn(),
   accountGetMock: vi.fn(),
   logErrorMock: vi.fn(),
+  getByFeedIdMock: vi.fn().mockResolvedValue(null),
   getOrCreateByFeedMock: vi.fn().mockResolvedValue({ id: 1, id_text: 'c1' }),
   resolveRemoteItemStubsForChannelMock: vi.fn(),
   deleteRemoteStubsForParsedFeedMock: vi.fn(),
@@ -137,7 +139,12 @@ vi.mock('@parser/lib/rss/remoteItemStubs.js', () => ({
 }));
 
 vi.mock('../notifications/handleNewItemNotifications.js', () => ({
+  getMessageTypeFromMedium: vi.fn(() => 'new-episode'),
   handleNewItemNotifications: handleNewItemNotificationsMock,
+}));
+
+vi.mock('../notifications/handlePersonAppearanceNotifications.js', () => ({
+  handlePersonAppearanceNotifications: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('../notifications/handleNewItemAutoDownloadPushes.js', () => ({
@@ -178,12 +185,17 @@ vi.mock('@podverse/helpers-requests', () => ({
   isTlsOrProtocolError: vi.fn(() => false),
 }));
 
-vi.mock('@podverse/parser-mapping', () => ({
-  compatChannelImageDtos: compatChannelImageDtosMock,
-  compatItemImageDtos: compatItemImageDtosMock,
-}));
+vi.mock('@podverse/parser-mapping', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@podverse/parser-mapping')>();
+  return {
+    ...actual,
+    compatChannelImageDtos: compatChannelImageDtosMock,
+    compatItemImageDtos: compatItemImageDtosMock,
+  };
+});
 
 vi.mock('@podverse/orm', () => ({
+  flushDirectoryFilterPending: vi.fn(() => Promise.resolve()),
   AccountService: class AccountService {
     get = accountGetMock;
   },
@@ -191,7 +203,7 @@ vi.mock('@podverse/orm', () => ({
     getChannelSeasonIndex = vi.fn().mockResolvedValue({});
   },
   ChannelService: class ChannelService {
-    getByFeedId = vi.fn().mockResolvedValue(null);
+    getByFeedId = getByFeedIdMock;
     getOrCreateByFeed = getOrCreateByFeedMock;
   },
   checkIfSpamFeed: vi.fn(() => false),
@@ -791,6 +803,7 @@ describe('parseRSSFeedAndSaveToDatabase remote item handling', () => {
   });
 
   it('writes remote stubs when the feed has no changes since the last parse', async () => {
+    getByFeedIdMock.mockResolvedValueOnce({ id: 1, id_text: 'c1', title: 'Show' });
     handleRequestRSSFeedMock.mockRejectedValueOnce(
       new FeedNoChangesSinceLastParsedError(baseFeed.id)
     );

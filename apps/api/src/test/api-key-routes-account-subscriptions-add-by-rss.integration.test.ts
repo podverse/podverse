@@ -362,10 +362,10 @@ describe('API key access for account, subscriptions, and Add by RSS', () => {
   }
 
   it('covers every labeled account, subscription, and Add by RSS route', () => {
-    expect(ROUTE_CASES).toHaveLength(50);
+    expect(ROUTE_CASES).toHaveLength(51);
     expect(ROUTE_CASES.filter((routeCase) => routeCase.resource === 'account')).toHaveLength(8);
     expect(ROUTE_CASES.filter((routeCase) => routeCase.resource === 'subscriptions')).toHaveLength(
-      30
+      31
     );
     expect(ROUTE_CASES.filter((routeCase) => routeCase.resource === 'add_by_rss')).toHaveLength(12);
     expect(distinctRequirements(ROUTE_CASES)).toHaveLength(9);

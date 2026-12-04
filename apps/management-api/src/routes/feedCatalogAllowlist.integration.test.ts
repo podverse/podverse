@@ -33,6 +33,8 @@ const reader = {
   ...superuser,
   id: 2,
   id_text: 'pvMgtAd002',
+  admin_account_role_id: 2,
+  admin_account_role: { role: 'admin' },
   permissions: { ...superuser.permissions, id: 2, admin_account_id: 2, feedsCrud: 2 },
 };
 

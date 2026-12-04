@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   E2E_PODCAST_CHANNEL_ID_TEXT,
   E2E_PODCAST_CHANNEL_TITLE,
@@ -17,6 +18,7 @@ const PODCAST_PATH = `/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}`;
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
+import { withCookieWriteIntent } from './cookieWriteIntent';
+
 export const E2E_CUSTOM_THEMES_MINIMAL_URL =
   'http://localhost:2111/themes/custom-themes.minimal.json';
 export const E2E_CUSTOM_THEMES_MULTI_URL = 'http://localhost:2111/themes/custom-themes.multi.json';
@@ -29,6 +31,7 @@ const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 
 export async function loginE2eUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: E2E_LOGIN_EMAIL, password: E2E_LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

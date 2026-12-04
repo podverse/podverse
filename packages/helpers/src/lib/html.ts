@@ -38,6 +38,10 @@ export function htmlToPlainText(input?: string): string {
     input
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(
+        /<\/(?:a|abbr|b|cite|code|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var)>(?=[.,;:!?])/gi,
+        ''
+      )
       .replace(/<[^>]+>/g, ' ')
   )
     .replace(/\s+/g, ' ')

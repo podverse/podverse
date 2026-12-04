@@ -12,6 +12,7 @@ const addMock = vi.fn();
 vi.mock('../otel/meterProvider.js', () => ({
   createExtensionMeterProvider: vi.fn(() => ({
     getMeter: () => ({
+      createCounter: () => ({ add: vi.fn() }),
       createHistogram: () => ({ record: recordMock }),
       createUpDownCounter: () => ({ add: addMock }),
     }),

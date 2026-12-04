@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { getAddByRSSHashId } from '@podverse/helpers';
 
 import { E2E_API_BASE_URL, loginSeedUser } from './helpers/addByRSSCredentials';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   expectMediaPlayerTitleVisible,
   expectPersistentPlayerPlaying,
@@ -127,10 +128,12 @@ test.describe('Add by RSS off', () => {
     test.beforeEach(async ({ page }) => {
       await loginSeedUser(page);
       const activate = await page.request.post(`${PODCAST_QUEUE_URL}/update-is-active`, {
+        headers: withCookieWriteIntent(),
         data: { is_active_queue: true },
       });
       expect(activate.ok(), await activate.text()).toBeTruthy();
       const addLast = await page.request.post(`${PODCAST_QUEUE_URL}/item-add-by-rss/last`, {
+        headers: withCookieWriteIntent(),
         data: { add_by_rss_resource_data: addByRSSResourceData },
       });
       expect(addLast.ok(), await addLast.text()).toBeTruthy();
@@ -138,7 +141,8 @@ test.describe('Add by RSS off', () => {
 
     test.afterEach(async ({ page }) => {
       await page.request.delete(
-        `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`
+        `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`,
+        { headers: withCookieWriteIntent() }
       );
     });
 
@@ -196,7 +200,8 @@ test.describe('Add by RSS off', () => {
 
       await test.step('Removing the saved episode leaves the queue without it.', async () => {
         const response = await page.request.delete(
-          `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`
+          `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`,
+          { headers: withCookieWriteIntent() }
         );
         expect(response.ok(), await response.text()).toBeTruthy();
         await page.goto('/queues?medium=av');

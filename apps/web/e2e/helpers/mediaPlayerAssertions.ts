@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
+import { withCookieWriteIntent } from './cookieWriteIntent';
 import {
   E2E_ADD_BY_RSS_RESOURCE_FRESH_HASH_ID,
   E2E_ADD_BY_RSS_RESOURCE_WITH_POSITION_HASH_ID,
@@ -159,7 +160,8 @@ export async function clearSeededPodcastQueueResources(page: Page): Promise<void
   for (const { id_text: queueIdText } of queues) {
     for (const itemIdText of itemIdTexts) {
       const response = await page.request.delete(
-        `${API_BASE_URL}/queue/${queueIdText}/item/${itemIdText}`
+        `${API_BASE_URL}/queue/${queueIdText}/item/${itemIdText}`,
+        { headers: withCookieWriteIntent() }
       );
       const status = response.status();
       if (![200, 204, 404].includes(status)) {
@@ -170,7 +172,8 @@ export async function clearSeededPodcastQueueResources(page: Page): Promise<void
     }
     for (const clipIdText of clipIdTexts) {
       const response = await page.request.delete(
-        `${API_BASE_URL}/queue/${queueIdText}/clip/${clipIdText}`
+        `${API_BASE_URL}/queue/${queueIdText}/clip/${clipIdText}`,
+        { headers: withCookieWriteIntent() }
       );
       const status = response.status();
       if (![200, 204, 404].includes(status)) {
@@ -181,7 +184,8 @@ export async function clearSeededPodcastQueueResources(page: Page): Promise<void
     }
     for (const soundbiteIdText of soundbiteIdTexts) {
       const response = await page.request.delete(
-        `${API_BASE_URL}/queue/${queueIdText}/item-soundbite/${soundbiteIdText}`
+        `${API_BASE_URL}/queue/${queueIdText}/item-soundbite/${soundbiteIdText}`,
+        { headers: withCookieWriteIntent() }
       );
       const status = response.status();
       if (![200, 204, 404].includes(status)) {
@@ -192,7 +196,8 @@ export async function clearSeededPodcastQueueResources(page: Page): Promise<void
     }
     for (const hashId of addByRssHashIds) {
       const response = await page.request.delete(
-        `${API_BASE_URL}/queue/${queueIdText}/item-add-by-rss/${hashId}`
+        `${API_BASE_URL}/queue/${queueIdText}/item-add-by-rss/${hashId}`,
+        { headers: withCookieWriteIntent() }
       );
       const status = response.status();
       if (![200, 204, 404].includes(status)) {

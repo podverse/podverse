@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleAbsent,
@@ -27,6 +28,7 @@ const PODCAST_NO_STORED_POSITION_TITLE = 'E2E Podcast No Stored Position';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -36,6 +38,7 @@ async function putNowPlaying(page: Page, itemIdText: string): Promise<void> {
   const nowPlaying = await page.request.post(
     `${API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${itemIdText}/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         last_played_at: new Date().toISOString(),
         media_file_duration: 120,
@@ -48,7 +51,7 @@ async function putNowPlaying(page: Page, itemIdText: string): Promise<void> {
 
   const activate = await page.request.post(
     `${API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/update-is-active`,
-    { data: { is_active_queue: true } }
+    { headers: withCookieWriteIntent(), data: { is_active_queue: true } }
   );
   expect(activate.ok(), await activate.text()).toBeTruthy();
 }
@@ -110,7 +113,7 @@ test.describe('Media player logged-in livestream queue restore', () => {
     await putNowPlaying(page, E2E_LIVE_AV_ENDED_ITEM_ID_TEXT);
     const addLast = await page.request.post(
       `${API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${E2E_PODCAST_ITEM_RESUME_NONE_ID_TEXT}/last`,
-      { data: { playback_event_kind: 'queue_add' } }
+      { headers: withCookieWriteIntent(), data: { playback_event_kind: 'queue_add' } }
     );
     expect(addLast.ok(), await addLast.text()).toBeTruthy();
 

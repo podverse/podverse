@@ -42,6 +42,8 @@ export const E2E_TERMS_OF_SERVICE_VERSION = '2026-10-15';
 const E2E_WEBPUSH_VAPID_PUBLIC_KEY =
   'BER17z1zCUu6JYYReKCZzNn5TrdOo_FjuSvOphTq17gZoOwWWQL8_OvYWsSFQ8o8LbL0HL8IM2mWzYDN9QJxrJg';
 
+const WEB_E2E_CONTACT_EMAIL = 'contact-e2e@example.com';
+
 const WEB_E2E_NEXT_PUBLIC_ENV_BASE: Record<string, string> = {
   NEXT_PUBLIC_SSR_API_PROTOCOL: 'http',
   NEXT_PUBLIC_SSR_API_HOST: 'localhost',
@@ -56,7 +58,7 @@ const WEB_E2E_NEXT_PUBLIC_ENV_BASE: Record<string, string> = {
   NEXT_PUBLIC_BRAND_DOMAIN: 'main.example.test',
   NEXT_PUBLIC_BRAND_NAME: 'PodverseE2E',
   NEXT_PUBLIC_BRAND_LOGO_SQUARE_100X100: 'http://localhost:4032/images/placeholder-image.png',
-  NEXT_PUBLIC_CONTACT_EMAIL: 'contact-e2e@example.com',
+  NEXT_PUBLIC_CONTACT_EMAIL: WEB_E2E_CONTACT_EMAIL,
   NEXT_PUBLIC_LEGAL_NAME: 'PodverseE2E Legal',
   NEXT_PUBLIC_TERMS_OF_SERVICE_VERSION: E2E_TERMS_OF_SERVICE_VERSION,
   NEXT_PUBLIC_TASTE_PROFILE_AGREEMENT_VERSION: '2026-10-21',
@@ -138,6 +140,8 @@ const WEB_E2E_INTEGRATIONS_ENV_ENABLED = [
 export function buildE2eWebApiEnvPrefix(options?: E2eWebSidecarEnvOptions): string {
   const apiEnv = {
     ...buildPodverseApiTestEnv({ profile: 'apiWebE2e' }),
+    // Public client config replaces the web contact address with the API value.
+    CONTACT_EMAIL: WEB_E2E_CONTACT_EMAIL,
     ...(options?.userSignupEmail === true ? { ACCOUNT_SIGNUP_MODE: 'user_signup_email' } : {}),
     ...buildE2eCatalogEnv(options?.catalog),
     ...PODVERSE_SKIP_DOTENV_ENV,

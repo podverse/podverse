@@ -117,7 +117,7 @@ test.describe('Embed demo index', () => {
 
   test('Footer embed link opens the demo index', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Embed' }).click();
+    await page.getByRole('link', { name: 'Embed', exact: true }).click();
     await expect(page).toHaveURL('/embed');
     const chrome = page.locator('[data-appearance="web"]');
     await expect(chrome.getByRole('heading', { level: 1, name: 'Embed Player' })).toBeVisible();

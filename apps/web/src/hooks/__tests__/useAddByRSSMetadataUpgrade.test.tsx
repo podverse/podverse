@@ -30,6 +30,12 @@ vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({ loggedInAccount: { id_text: 'acct-1' } }),
 }));
 
+vi.mock('../../contexts/Config', () => ({
+  useConfig: () => ({
+    public: { catalog: { addByRSSEnabled: true } },
+  }),
+}));
+
 vi.mock('../../contexts/MediaPlayer', () => ({
   useMediaPlayer: () => ({
     mpAddByRSS: hoisted.player.mpAddByRSS,

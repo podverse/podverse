@@ -173,11 +173,15 @@ describe('PodcastIndexService.podcastIndexAPIRequest retries', () => {
         timeoutMs: 5000,
       })
     );
-    expect(passedAbort).not.toEqual(
-      expect.objectContaining({
-        controller: abortController,
-      })
-    );
+    if (
+      passedAbort === null ||
+      typeof passedAbort !== 'object' ||
+      !('controller' in passedAbort) ||
+      !(passedAbort.controller instanceof AbortController)
+    ) {
+      throw new Error('expected a fresh abort controller');
+    }
+    expect(passedAbort.controller).not.toBe(abortController);
   });
 
   it('does not retry abort or timeout failures when abort options are provided', async () => {

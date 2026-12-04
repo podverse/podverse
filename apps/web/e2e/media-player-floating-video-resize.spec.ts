@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   E2E_EMBED_VIDEO_ITEM_ID_TEXT,
   EMBED_SAMPLE_EPISODE_VIDEO_TITLE,
@@ -16,6 +17,7 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 };
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

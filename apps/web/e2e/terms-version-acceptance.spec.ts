@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   E2E_CONFIGURED_TERMS_VERSION,
   E2E_STALE_TERMS_EMAIL,
@@ -16,6 +17,7 @@ const TERMS_DATE = `Valid since ${E2E_CONFIGURED_TERMS_VERSION}`;
 
 async function loginStaleTermsUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: E2E_STALE_TERMS_EMAIL, password: E2E_STALE_TERMS_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

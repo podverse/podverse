@@ -6,6 +6,8 @@ import { Client } from 'pg';
 
 import { buildPodverseApiTestEnv } from '@podverse/helpers-config';
 
+import { withCookieWriteIntent } from './cookieWriteIntent';
+
 /**
  * Account-session E2E helpers. The sessions account is dedicated to these specs so ending its
  * sessions never signs out the shared e2e user. Sync the email with tools/web/seed-e2e.mjs.
@@ -22,6 +24,7 @@ export const FIREFOX_WINDOWS_USER_AGENT =
 /** Pass `page.request` so the session cookie lands in the browser's context. */
 export async function loginSessionsUser(request: APIRequestContext): Promise<void> {
   const response = await request.post(`${E2E_API_BASE_URL}/auth/login`, {
+    headers: withCookieWriteIntent(),
     data: { email: E2E_SESSIONS_EMAIL, password: E2E_SESSIONS_PASSWORD },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
@@ -29,7 +32,9 @@ export async function loginSessionsUser(request: APIRequestContext): Promise<voi
 
 /** Ends every session but the caller's, so earlier runs leave nothing behind. */
 export async function endOtherSessions(request: APIRequestContext): Promise<void> {
-  const response = await request.post(`${E2E_API_BASE_URL}/auth/sessions/revoke-others`);
+  const response = await request.post(`${E2E_API_BASE_URL}/auth/sessions/revoke-others`, {
+    headers: withCookieWriteIntent(),
+  });
   expect(response.ok(), await response.text()).toBeTruthy();
 }
 
@@ -39,6 +44,7 @@ export async function loginSessionsUserMobile(
   deviceLabel: string
 ): Promise<string> {
   const response = await request.post(`${E2E_API_BASE_URL}/auth/mobile/token`, {
+    headers: withCookieWriteIntent(),
     data: {
       email: E2E_SESSIONS_EMAIL,
       password: E2E_SESSIONS_PASSWORD,

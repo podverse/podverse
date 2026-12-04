@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { expectMediaPlayerTitleVisible } from './helpers/mediaPlayerAssertions';
 import { E2E_REMOVED_EPISODE_TITLE, E2E_REMOVED_PLAYLIST_ID_TEXT } from './helpers/seedConstants';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
@@ -12,6 +13,7 @@ const CHAPTERED_EPISODE_TITLE = 'E2E Podcast With Chapters';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

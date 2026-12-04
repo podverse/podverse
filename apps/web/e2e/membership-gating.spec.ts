@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { setE2eAccountTrial } from './helpers/setE2eAccountTrial';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
@@ -32,6 +33,7 @@ test.describe('Membership gate on member-only actions', () => {
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post('http://localhost:4030/api/v2/auth/login', {
+      headers: withCookieWriteIntent(),
       data: { email: 'e2e-user@example.com', password: 'Test!1Aa' },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -101,6 +103,7 @@ test.describe('Membership gate on member-only actions', () => {
     });
 
     const loginResponse = await page.request.post('http://localhost:4030/api/v2/auth/login', {
+      headers: withCookieWriteIntent(),
       data: { email: 'e2e-user@example.com', password: 'Test!1Aa' },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   expectMediaPlayerTitleVisible,
   waitForAudioReadyAtLeast,
@@ -33,6 +34,7 @@ const FRESH_TITLE = 'E2E Add-by-RSS Fresh';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -171,6 +173,7 @@ async function promoteAddByRssResourceToNowPlaying(
   const response = await page.request.post(
     `${API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item-add-by-rss/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         add_by_rss_resource_data: resourceData,
         playback_position: playbackPositionSeconds,

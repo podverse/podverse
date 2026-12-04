@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { clearSeededPodcastQueueResources } from './helpers/mediaPlayerAssertions';
 import { E2E_MUSIC_CHANNEL_ID_TEXT, E2E_MUSIC_TRACK_ONE_ID_TEXT } from './helpers/seedConstants';
 import { capturePageLoad, captureVerifiedElement } from './helpers/stepScreenshots';
@@ -12,6 +13,7 @@ const LOGIN_PASSWORD = 'Test!1Aa';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

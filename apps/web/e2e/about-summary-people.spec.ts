@@ -16,7 +16,7 @@ test.describe('About and Summary people', () => {
       new RegExp(`/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}.*type=people`)
     );
 
-    await expect(page.getByRole('heading', { name: 'Cast' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cast', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Appearances' })).toBeVisible();
 
     const hostName = page.getByRole('link', { name: 'E2E Channel Host', exact: true });

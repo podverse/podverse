@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { waitForAudioReadyAtLeast } from './helpers/mediaPlayerAssertions';
 import {
   E2E_EMBED_VIDEO_ITEM_ID_TEXT,
@@ -20,6 +21,7 @@ const DESKTOP_VIEWPORT = { width: 1200, height: 900 };
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -30,6 +32,7 @@ async function promoteSeededPodcastNowPlaying(page: Page): Promise<void> {
   const response = await page.request.post(
     `http://localhost:4030/api/v2/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT}/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         playback_position: E2E_PODCAST_ITEM_RESUME_P_POS_SECONDS,
         media_file_duration: E2E_PODCAST_ITEM_RESUME_DURATION_SECONDS,

@@ -12,6 +12,7 @@ import {
   readNeedsCredentialsFeedIdText,
   unfollowFeedOnServer,
 } from './helpers/addByRSSCredentials';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   E2E_ADD_BY_RSS_CHANNEL_IMAGE_URL,
   E2E_ADD_BY_RSS_ITEM_DURATION_SECONDS,
@@ -62,6 +63,7 @@ async function setNowPlaying(page: Page, resourceData: Record<string, unknown>):
   const response = await page.request.post(
     `${E2E_API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item-add-by-rss/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         add_by_rss_resource_data: resourceData,
         playback_position: 0,
@@ -83,7 +85,8 @@ test.describe('Add by RSS protected media on the web', () => {
   test.afterEach(async ({ page }) => {
     if (resourceData) {
       await page.request.delete(
-        `${E2E_API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item-add-by-rss/${getAddByRSSHashId(resourceData)}`
+        `${E2E_API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item-add-by-rss/${getAddByRSSHashId(resourceData)}`,
+        { headers: withCookieWriteIntent() }
       );
       resourceData = null;
     }

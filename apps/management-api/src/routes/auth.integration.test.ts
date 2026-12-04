@@ -97,6 +97,20 @@ vi.mock('@management-api/orm/services/adminAccount.js', () => {
 });
 
 // Avoid loading management orm/entities (auditLog imports orm DataSource; see feeds test).
+vi.mock('@management-api/lib/auth/adminSecondFactorStore.js', () => ({
+  createAdminSecondFactorRepository: () => ({
+    find: async () => null,
+    saveInitial: async () => undefined,
+    savePending: async () => undefined,
+    markConfirmed: async () => undefined,
+    promotePending: async () => undefined,
+    replaceBackupCodes: async () => undefined,
+    unusedBackupHashes: async () => [],
+    markBackupUsed: async () => false,
+    clear: async () => undefined,
+  }),
+}));
+
 vi.mock('@management-api/lib/database/auditLog.js', () => {
   class AuditLogService {
     async record() {

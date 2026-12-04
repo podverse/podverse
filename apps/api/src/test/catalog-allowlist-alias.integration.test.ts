@@ -39,11 +39,11 @@ describe('catalog allowlist id alias', () => {
     app = started.app;
     server = started.server;
     ormContext = started.ormContext;
-    apiBase = getBaseApiUrl();
+    apiBase = await getBaseApiUrl();
   });
 
   afterAll(async () => {
-    await stopTestApp({ server, ormContext });
+    await stopTestApp(server, ormContext);
   });
 
   it('loads the feed stored under the resolved id for the listed id', async () => {

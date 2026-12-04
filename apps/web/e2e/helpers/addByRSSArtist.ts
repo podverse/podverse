@@ -4,6 +4,7 @@ import type { AddByRSSPublisherListedFeed } from '@podverse/helpers';
 
 import type { StubbedParseOutcome } from './addByRSSCredentials';
 import { corsHeaders, E2E_API_BASE_URL } from './addByRSSCredentials';
+import { withCookieWriteIntent } from './cookieWriteIntent';
 import { E2E_MUSIC_ALBUM_ID_TEXT, E2E_MUSIC_ALBUM_TITLE } from './seedConstants';
 
 /** Fixed fixture guids and URLs. `.example` hosts are never fetched; every parse is stubbed. */
@@ -183,7 +184,9 @@ export async function removeAddByRSSNowPlayingFromQueues(
     const resourceData = nowPlaying['add_by_rss_resource_data'];
     const hashId = nowPlaying['add_by_rss_hash_id'];
     if (isRecord(resourceData) && resourceData['guid'] === itemGuid && typeof hashId === 'string') {
-      await page.request.delete(`${queueUrl}/item-add-by-rss/${hashId}`);
+      await page.request.delete(`${queueUrl}/item-add-by-rss/${hashId}`, {
+        headers: withCookieWriteIntent(),
+      });
     }
   }
 }

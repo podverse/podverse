@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { config } from '@api/config/index.js';
 import type { Server } from 'http';
 import request from 'supertest';
 import type { EntityManager } from 'typeorm';
@@ -46,6 +45,7 @@ describe('on-demand add under the catalog allowlist', () => {
   let app: import('express').Express | undefined;
   let server: Server | undefined;
   let ormContext: ORMContext | undefined;
+  let config: (typeof import('@api/config/index.js'))['config'] | undefined;
   let apiBase = '';
 
   function requireApp(): import('express').Express {
@@ -53,6 +53,13 @@ describe('on-demand add under the catalog allowlist', () => {
       throw new Error('test app required');
     }
     return app;
+  }
+
+  function requireConfig(): (typeof import('@api/config/index.js'))['config'] {
+    if (!config) {
+      throw new Error('config required');
+    }
+    return config;
   }
 
   function requireManager(): EntityManager {
@@ -96,6 +103,7 @@ describe('on-demand add under the catalog allowlist', () => {
     app = started.app;
     server = started.server;
     ormContext = started.ormContext;
+    config = (await import('@api/config/index.js')).config;
     apiBase = await getBaseApiUrl();
   }, 120000);
 
@@ -105,8 +113,8 @@ describe('on-demand add under the catalog allowlist', () => {
 
   it('refuses the on-demand add with catalog_add_disabled and does not enqueue', async () => {
     mqRSSAddMock.mockClear();
-    const original = config.catalog;
-    config.catalog = { ...original, podcastIndexIdAllowlist: [920666] };
+    const original = requireConfig().catalog;
+    requireConfig().catalog = { ...original, podcastIndexIdAllowlist: [920666] };
     try {
       const account = await createPremiumAccount();
       const headers = authHeaders(account.id, account.idText);
@@ -124,14 +132,14 @@ describe('on-demand add under the catalog allowlist', () => {
       });
       expect(mqRSSAddMock).not.toHaveBeenCalled();
     } finally {
-      config.catalog = original;
+      requireConfig().catalog = original;
     }
   });
 
   it('keeps the on-demand refresh open under the allowlist', async () => {
     mqRSSAddMock.mockClear();
-    const original = config.catalog;
-    config.catalog = { ...original, podcastIndexIdAllowlist: [920666] };
+    const original = requireConfig().catalog;
+    requireConfig().catalog = { ...original, podcastIndexIdAllowlist: [920666] };
     try {
       const account = await createPremiumAccount();
       const headers = authHeaders(account.id, account.idText);
@@ -145,14 +153,18 @@ describe('on-demand add under the catalog allowlist', () => {
       expect(refresh.status).toBe(201);
       expect(mqRSSAddMock).toHaveBeenCalledTimes(1);
     } finally {
-      config.catalog = original;
+      requireConfig().catalog = original;
     }
   });
 
   it('accepts the on-demand add in open mode with Add by RSS off', async () => {
     mqRSSAddMock.mockClear();
-    const original = config.catalog;
-    config.catalog = { ...original, podcastIndexIdAllowlist: null, addByRSSEnabled: false };
+    const original = requireConfig().catalog;
+    requireConfig().catalog = {
+      ...original,
+      podcastIndexIdAllowlist: null,
+      addByRSSEnabled: false,
+    };
     try {
       const account = await createPremiumAccount();
       const headers = authHeaders(account.id, account.idText);
@@ -166,7 +178,7 @@ describe('on-demand add under the catalog allowlist', () => {
       expect(onDemand.status).toBe(201);
       expect(mqRSSAddMock).toHaveBeenCalledTimes(1);
     } finally {
-      config.catalog = original;
+      requireConfig().catalog = original;
     }
   });
 });

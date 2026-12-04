@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { config } from '@api/config/index.js';
 import type { Server } from 'http';
 import request from 'supertest';
 import type { EntityManager } from 'typeorm';
@@ -52,6 +51,7 @@ describe('Add by RSS turned off', () => {
   let server: Server | undefined;
   let ormContext: ORMContext | undefined;
   let app: import('express').Express | undefined;
+  let config: (typeof import('@api/config/index.js'))['config'] | undefined;
   let accountBase = '';
 
   function requireApp(): import('express').Express {
@@ -110,6 +110,9 @@ describe('Add by RSS turned off', () => {
   }
 
   async function withAddByRSSOff<T>(run: () => Promise<T>): Promise<T> {
+    if (!config) {
+      throw new Error('config required');
+    }
     const previous = config.catalog;
     config.catalog = { ...previous, addByRSSEnabled: false };
     try {
@@ -132,6 +135,7 @@ describe('Add by RSS turned off', () => {
     app = started.app;
     server = started.server;
     ormContext = started.ormContext;
+    config = (await import('@api/config/index.js')).config;
     accountBase = `${await getBaseApiUrl()}/account`;
   }, 120000);
 

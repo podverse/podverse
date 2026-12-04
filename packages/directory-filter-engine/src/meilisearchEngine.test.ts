@@ -227,7 +227,9 @@ describe('directory filter engine HTTP client', () => {
   });
 
   it('patches settings with ranking rules and posts document batches', async () => {
-    fetchWithTimeout.mockResolvedValue(jsonResponse(202, { taskUid: 3 }));
+    fetchWithTimeout.mockImplementation(() =>
+      Promise.resolve(jsonResponse(202, { taskUid: 3 }))
+    );
     const engine = enabledEngine();
     await expect(engine.updateSettings('channels', settings)).resolves.toEqual({
       status: 'accepted',
