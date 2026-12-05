@@ -23,7 +23,7 @@
           with pkgs;
           [
             bash
-            nodejs_24
+            nodejs_26
             prettier
             argocd
             kompose
