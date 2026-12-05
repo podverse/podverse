@@ -72,7 +72,7 @@ services:
         max-size: "50m"
 
   podverse_lighthouse_keyvaldb:
-    image: valkey/valkey:9.0.1
+    image: valkey/valkey:9.2.0
     container_name: podverse_lighthouse_keyvaldb
     env_file:
       - ./env/keyvaldb.env
