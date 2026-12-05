@@ -77,13 +77,8 @@ finished_for_head() {
 append_prompt() {
   local out="$1" i="$2" number="$3" title="$4" url="$5" branch="$6" head="$7" labels="$8"
   local model reasoning title_esc id
-  if printf '%s' "$labels" | grep -qw 'major'; then
-    model='Opus 5.5'
-    reasoning='high'
-  else
-    model='Cursor Grok 4.7'
-    reasoning='medium'
-  fi
+  model='Cursor Grok 4.7'
+  reasoning='extra high'
   title_esc="$(escape_md "$title")"
   id="$(printf '%02d' "$i")"
   {
