@@ -145,8 +145,29 @@
       "command": "clear"
     },
     {
-      "name": "Metaboost",
-      "description": "Metaboost development",
+      "name": "Metaboost Root",
+      "description": "One-shots from the MetaBoost repo root: git, make, npm run lint, npm run test:unit, and make e2e_* targets. Not for a leave-running dev server.",
+      "cwd": "../metaboost",
+      "open": true,
+      "command": "clear"
+    },
+    {
+      "name": "Metaboost Dev",
+      "description": "Leave running in MetaBoost: npm run dev:all:watch (api, management-api, web, management-web, sidecars, package watchers, storybook). Narrower leave-running: npm run dev:all (api, web, both sidecars, storybook). Not for tests.",
+      "cwd": "../metaboost",
+      "open": true,
+      "command": "clear"
+    },
+    {
+      "name": "Metaboost Docker",
+      "description": "MetaBoost one-shots: make local_clean_env_setup_infra_up, make local_management_superuser_create, make local_infra_up (containers stay up after the target returns), make local_db_init, make local_setup, make test_deps, make local_down. Not Podverse Docker.",
+      "cwd": "../metaboost",
+      "open": true,
+      "command": "clear"
+    },
+    {
+      "name": "Metaboost Tools",
+      "description": "MetaBoost tools: leave running when Metaboost Dev is not already serving it: npm run storybook. One-shots: npm run build -w @metaboost/generate-data, then npm run generate:both -w @metaboost/generate-data (or another generate:* script on that package).",
       "cwd": "../metaboost",
       "open": true,
       "command": "clear"
