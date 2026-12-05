@@ -1,9 +1,11 @@
-# 09: Rename pv-dev-env to org-dev-env
+# 04: Rename pv-dev-env to org-dev-env
 
-Read `00-INDEX.md` first. Start only after `chore/pv-dev-env-integration` has merged into
-`develop` in both Podverse and MetaBoost. Check with
+Read `00-INDEX.md` first. Do not start until this set's gate is open. Also start only after
+`chore/pv-dev-env-integration` has merged into `develop` in both Podverse and MetaBoost, and
+plan 01 of this set is merged, so Podverse edits land on the `org-shared` submodule. Do not
+start while plan 03 has uncommitted work: both can edit startup validation. Check with
 `git -C PV_ROOT/podverse log origin/develop --oneline -- dev-env.env.example` and the MetaBoost
-equivalent. If either has not merged, stop and tell the operator.
+equivalent. If either integration branch has not merged, stop and tell the operator.
 
 ## Goal
 
@@ -34,7 +36,8 @@ in org-dev-env, podverse, metaboost, and org-shared.
   it is already neutral. The operator reruns `make link` in org-dev-env and
   `make local_env_setup` in each monorepo.
 - **org-shared:** `labels/repos.json`, `.vscode/terminals.json` (`Dev Env` tab `cwd`
-  `../org-dev-env`), `org.code-workspace`, and the trunk-repo lists under `llm/`.
+  `../org-dev-env`), `org.code-workspace`, and the trunk-repo lists under `llm/`. Edit `llm/`
+  in the sibling org-shared checkout, on `main`. Do not edit `llm-guidance`.
 - **Podverse and MetaBoost:** branch `chore/org-dev-env` in each. Docs, scripts, and terminal
   tabs from the `rg` above. Add a release scratchpad entry only if a shipped surface reads one
   of the renamed variables (local-only dev tooling does not count).

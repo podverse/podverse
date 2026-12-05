@@ -1,4 +1,4 @@
-# 12 (future): Org constants, `@podverse/org-constants`
+# 07 (future): Org constants, `@podverse/org-constants`
 
 Read `00-INDEX.md` first. This is a future plan. When you are given it, write a detailed plan in
 its place, then stop for the operator. Do not implement.
