@@ -5,6 +5,19 @@ import Address from 'ipaddr.js';
 
 const BLOCKED_HOSTNAMES = new Set(['localhost']);
 
+/**
+ * Local development only: `OUTBOUND_ALLOW_LOOPBACK=true` lets outbound fetches reach this machine,
+ * so feeds served on localhost (pv-dev-env) parse. Private ranges stay blocked. Production never
+ * allows loopback.
+ */
+function loopbackAllowed(): boolean {
+  return process.env.NODE_ENV !== 'production' && process.env.OUTBOUND_ALLOW_LOOPBACK === 'true';
+}
+
+function isBlockedHostname(key: string): boolean {
+  return BLOCKED_HOSTNAMES.has(key) && !loopbackAllowed();
+}
+
 export class OutboundUrlBlockedError extends Error {
   readonly code = 'OUTBOUND_URL_BLOCKED';
 
@@ -38,7 +51,11 @@ function isBlockedParsedIp(addr: Address.IPv4 | Address.IPv6): boolean {
     return isBlockedParsedIp(addr.toIPv4Address());
   }
 
-  return addr.range() !== 'unicast';
+  const range = addr.range();
+  if (range === 'loopback' && loopbackAllowed()) {
+    return false;
+  }
+  return range !== 'unicast';
 }
 
 export function assertIpLiteralAllowed(ipString: string): void {
@@ -106,7 +123,7 @@ export async function resolveOutboundHostname(
   hostname: string
 ): Promise<readonly OutboundAddress[]> {
   const key = outboundHostKey(hostname);
-  if (key === '' || BLOCKED_HOSTNAMES.has(key)) {
+  if (key === '' || isBlockedHostname(key)) {
     throw new OutboundUrlBlockedError(`Blocked hostname for outbound fetch: ${hostname}`);
   }
 
@@ -176,7 +193,7 @@ export function validateOutboundRedirectLocation(options: Record<string, unknown
   assertNoCredentials(parsed);
 
   const hostname = outboundHostKey(parsed.hostname);
-  if (BLOCKED_HOSTNAMES.has(hostname)) {
+  if (isBlockedHostname(hostname)) {
     throw new OutboundUrlBlockedError(`Blocked hostname for outbound redirect: ${hostname}`);
   }
 

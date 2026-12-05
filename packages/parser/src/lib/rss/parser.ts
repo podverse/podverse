@@ -96,6 +96,7 @@ import {
 import { getParsedFeedMd5Hash } from './hash/parsedFeed.js';
 import { createParsedItemStableKeySet } from './itemStableKey.js';
 import { installPartytimeResponseBodyLogFilter } from './partytimeLogFilter.js';
+import { resolveAllowInsecureHttpMetaboost } from './partytimeMetaBoostOptions.js';
 
 /*
   A directory feed is saved when it has a podcast_index_id and the catalog settings allow a new
@@ -121,7 +122,11 @@ export const getAndParseRSSFeed = async (url: string, maxFeedBodyBytes: number) 
     },
   });
   const bodyBytes = Buffer.byteLength(data, 'utf8');
-  const parsedFeed = parseFeed(data, { allowMissingGuid: true, maxFeedBodyBytes });
+  const parsedFeed = parseFeed(data, {
+    allowMissingGuid: true,
+    allowInsecureHTTPMetaboost: resolveAllowInsecureHttpMetaboost(),
+    maxFeedBodyBytes,
+  });
 
   if (!parsedFeed) {
     if (bodyBytes > maxFeedBodyBytes) {

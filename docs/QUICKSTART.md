@@ -409,6 +409,18 @@ user-content seed. Optional `-itemsPerChannel 30` (max 80).
 Generated local RSS (no PI keys):
 [LOCAL-PARSER-WORKER-FEED-TEST-FLOW.md](testing/LOCAL-PARSER-WORKER-FEED-TEST-FLOW.md).
 
+### Shared corpus with MetaBoost (pv-dev-env)
+
+The sibling [pv-dev-env](https://github.com/podverse/pv-dev-env) checkout (`../pv-dev-env`)
+generates one set of feeds for Podverse and MetaBoost. It serves them on `localhost:4300` with a
+stand-in Podcast Index, so no Podcast Index keys are needed. Its `make link` writes `dev-env.env`
+into the home overrides directory (`PV_DEV_ENV_DIRECTORY_URL`). `local_env_setup` then points the
+host API and workers at the stand-in, allows outbound fetches to loopback, and keeps
+`http://localhost` MetaBoost tags (`OUTBOUND_ALLOW_LOOPBACK`, `PARSER_ALLOW_INSECURE_HTTP_METABOOST`).
+Its `make seed` runs the parse and seed commands above against that corpus. Shows that
+`workers:seed_local_user_content` names by Podcast Index id are not in the corpus, so that command
+warns and skips them. `make unlink`, then `make local_env_setup`, restores the public directory.
+
 ## 7. Mobile Metro (leave running)
 
 Pick **one** command in **Mobile Metro**. Only one Metro on `:8081` — stop this

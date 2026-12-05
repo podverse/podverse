@@ -479,6 +479,10 @@ function validateParser(env: StartupEnv): ValidationResult[] {
   results.push(
     validateOptional(env, 'PARSER_MAX_FEED_BODY_BYTES', 'Parser', 'Use Default (20971520 / 20 MiB)')
   );
+  results.push(
+    validateOptional(env, 'PARSER_ALLOW_INSECURE_HTTP_METABOOST', 'Parser', 'Use Default (false)')
+  );
+  results.push(validateOptional(env, 'OUTBOUND_ALLOW_LOOPBACK', 'Parser', 'Use Default (false)'));
   return results;
 }
 

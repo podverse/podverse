@@ -173,6 +173,13 @@
       "command": "clear"
     },
     {
+      "name": "Dev Env",
+      "description": "pv-dev-env (../pv-dev-env): shared Podverse + MetaBoost corpus. Leave running: make serve. One-shots in another tab: make check, make up, make seed, make status, make down.",
+      "cwd": "../pv-dev-env",
+      "open": true,
+      "command": "clear"
+    },
+    {
       "name": "Metaboost Registry",
       "description": "Metaboost registry development",
       "cwd": "../metaboost-registry",
