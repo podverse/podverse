@@ -11,6 +11,7 @@ Use this skill when answering implementation requests in this repo.
 ## Do not run tests during agent or plan work
 
 - **Never run** test or verification commands as part of agent or plan implementation unless the user explicitly asks.
+- **Exceptions:** the last **abcplan** prompt and every **abcrenovate** step run lint, type-check, build, and `npm run test:unit` themselves (**abcplan**, **abcrenovate**).
 - **Only instruct the operator** to run those commands after your work is done. Provide exact command(s) in a fenced `bash` block.
 - For **web UI changes** (`apps/web/src`, `apps/management-web/src`, or `packages/ui/src` consumed by those apps), follow **ui-e2e-screenshot-report** to pick the narrowest `make e2e_test_*_report_spec` command and tell the operator to open the hub at `.artifacts/e2e-reports/latest/index.html` (slot cards open reports in new tabs).
 - For **mobile changes** (`apps/mobile/src/**`, `apps/mobile/e2e/**`), follow **mobile-e2e-screenshots**: end with the **most focused** `npm run mobile:e2e:test -- <area>` (or default smoke when that is the right scope) and report paths under `.artifacts/mobile-e2e-reports/latest/` (`failures.json` + slot summaries). Do **not** put leave-running `mobile:dev`, `mobile:dev:e2e`, or `mobile:e2e:api` in the same fenced verification `bash` block as Maestro — those block the shell. Name leave-running tabs from [`.vscode/terminals.json`](/.vscode/terminals.json) (**Mobile E2E Metro**, **Mobile E2E API**) per **vscode-terminals-commands**.
@@ -71,10 +72,16 @@ The operator does not test between COPY-PASTA prompts. They run everything after
 When you complete the **last** step in a plan set (`COPY-PASTA.md` / `00-EXECUTION-ORDER.md`):
 
 1. Assume the operator ran every COPY-PASTA prompt back-to-back **without** running tests until this final step.
-2. Start from the cumulative list in the last prompt or Close. Add any spec, Maestro flow, or test
+2. An **abcplan** last prompt already ran lint, type-check, build, and `npm run test:unit`. Start
+   from the cumulative list in the last prompt or Close. Add any spec, Maestro flow, or test
    file the set created that the list misses (check `git status`). Older sets that put a
    **Verification** section in each numbered plan: merge those instead.
-3. Merge into one fenced `bash` block for the operator: `npm run build:packages`, `npm run lint`, `npm run test:unit` (or scoped `npm run test -w <workspace>` when the phase is narrow), `npm run test:e2e:api`, scoped `make e2e_test_*_report_spec`, scoped `npm run mobile:e2e:test -- <area>`, etc., as applicable to the set. For mobile API-backed sets, keep leave-running Metro/API out of that block (HOW-TO-RUN prose / comments only).
+3. Merge into one fenced `bash` block for the operator. After an abcplan gate, omit lint, build,
+   and unit; list API, E2E web, and Maestro only. Otherwise include `npm run build:packages`,
+   `npm run lint`, `npm run test:unit` (or scoped `npm run test -w <workspace>` when the phase is
+   narrow), `npm run test:e2e:api`, scoped `make e2e_test_*_report_spec`, scoped
+   `npm run mobile:e2e:test -- <area>`, etc., as applicable to the set. For mobile API-backed
+   sets, keep leave-running Metro/API out of that block (HOW-TO-RUN prose / comments only).
 4. Deduplicate commands; order: build/lint → unit → API → E2E web → E2E mobile (scoped before full suite).
 
 ## Spec variables

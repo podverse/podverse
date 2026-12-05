@@ -20,6 +20,12 @@ force, and open a pull request into `develop`. It does not authorize a merge, or
 other branch. See
 [.cursor/skills/abcwtpr/SKILL.md](/.cursor/skills/abcwtpr/SKILL.md).
 
+**abcrenovate podverse** finishes open Renovate pull requests via
+`./scripts/abcrenovate/run.sh`. It authorizes a non-force push of each `renovate/*` branch and a
+`gh pr comment` on that pull request. It does not merge, does not comment `/test`, and does not
+edit the Dependency Dashboard. See
+[.cursor/skills/abcrenovate/SKILL.md](/.cursor/skills/abcrenovate/SKILL.md).
+
 **abcdeployrun podverse alpha** is the explicit request to push `develop` when that push is a
 fast-forward, run `./scripts/publish/sync-develop-to-staging.sh` (that script pushes `staging`
 and waits for Publish (staging)), and in `k.podcastdj.com` commit and push `main` with the alpha

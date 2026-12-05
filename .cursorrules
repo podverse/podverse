@@ -83,6 +83,7 @@ operator asks for more. Brevity never drops a command the operator must run or a
 ### Agent/plan work: do not run tests
 
 - `.cursor/rules/end-with-targeted-make-report-verify.mdc` and `.cursor/skills/response-ending-make-verify/SKILL.md`.
+- Exceptions: the last **abcplan** prompt and every **abcrenovate** step run the lint, type-check, build, and unit gate themselves (**abcplan**, **abcrenovate**).
 
 ### User vocabulary
 

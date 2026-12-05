@@ -88,5 +88,6 @@ When implementing features or executing plans that touch **api** or **management
 
 - **Do** add or update tests when the change requires them (see the paragraph above and **feature-implementation-testing**).
 - **Do not run** tests during agent or plan work. End with the operator's commands, including the cumulative list on the last COPY-PASTA prompt. See `.cursor/rules/end-with-targeted-make-report-verify.mdc` and `.cursor/skills/response-ending-make-verify/SKILL.md`.
+- **Exceptions:** the last **abcplan** prompt and every **abcrenovate** step run lint, type-check, build, and `npm run test:unit` themselves and fix until they pass. Their operator verification list then omits those commands.
 - Test ports, `make test_deps`, E2E setup, and the operator's pre-submit checks are in
   [AGENTS-REFERENCE.md](docs/development/AGENTS-REFERENCE.md).

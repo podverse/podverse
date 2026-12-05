@@ -8,6 +8,9 @@ alwaysApply: true
 Also follow **abcmemory-vocabulary**. The repo word and the per-command holds live there.
 This file does not define a second way to invoke those commands.
 
+**abcrenovate** `podverse` finishes open Renovate pull requests with
+`./scripts/abcrenovate/run.sh`. It does not edit the Dependency Dashboard and does not merge.
+
 ## legacy app
 
 **v4 / OGen / Legacy** is current production: `podverse-api`, `podverse-rn`, and the other v4

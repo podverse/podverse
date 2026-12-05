@@ -19,6 +19,9 @@ behavior change has no open issue. File it before the first product edit. Commen
 closing stay operator-only, and only after the change is on `develop`. Commit messages for
 that work include the issue number.
 
+**abcrenovate** is another exception for Renovate pull requests: it may `gh pr comment` on the
+pull request it is finishing. It does not merge, approve, close, or edit. See **abcrenovate**.
+
 After implementation, give the operator fenced `bash` commands (`git` and `gh`) for commit, push, PR, and merge. See **operator-only-git-operations** rule.
 
 ## Repository Information
