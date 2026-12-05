@@ -182,7 +182,7 @@ docker run --rm --network "container:$CONTAINER_NAME" \
   -e DB_MANAGEMENT_READ_WRITE_USER="$DB_MANAGEMENT_READ_WRITE_USER" \
   -e DB_MANAGEMENT_READ_WRITE_PASSWORD="$DB_MANAGEMENT_READ_WRITE_PASSWORD" \
   -v "$REPO_ROOT/infra/k8s/base/ops/source/database/management-superuser:/opt/scripts/management:ro" \
-  node:24-slim \
+  node:26-slim \
   /bin/sh -ceu \
   'cp -R /opt/scripts/management /tmp/management; cd /tmp/management; npm install --silent; node create-superuser.mjs --random-password'
 

@@ -77,7 +77,7 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-NODE_IMAGE="${SYNC_STAGING_NODE_IMAGE:-node:24}"
+NODE_IMAGE="${SYNC_STAGING_NODE_IMAGE:-node:26}"
 DOCKER_PLATFORM="${LOCKFILE_DOCKER_PLATFORM:-linux/amd64}"
 
 if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" && "$DOCKER_PLATFORM" == "linux/amd64" ]]; then

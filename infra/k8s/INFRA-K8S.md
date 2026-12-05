@@ -188,7 +188,7 @@ manifest sets `spec.suspend: true`, and `scheduled` otherwise.
 `spec.jobTemplate.spec.activeDeadlineSeconds` is required so a run that never exits is stopped
 instead of blocking the next one under `concurrencyPolicy: Forbid`. Worker and management-api Job
 pods (`restartPolicy: Never`) set `podFailurePolicy` so exit 78 (startup config missing) fails the
-Job immediately, without retries. Postgres and `node:24-slim` ops CronJobs do not exit 78, so they
+Job immediately, without retries. Postgres and `node:26-slim` ops CronJobs do not exit 78, so they
 do not set that policy.
 
 `bash infra/k8s/scripts/check_cronjob_contract.sh` fails when a CronJob is missing the label, the
