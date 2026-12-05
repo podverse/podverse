@@ -29,7 +29,7 @@ spec:
     spec:
       initContainers:
         - name: wait-management-api-version-contract
-          image: curlimages/curl:8.13.0
+          image: curlimages/curl:8.23.0
           envFrom:
             - configMapRef:
                 name: podverse-management-web-runtime-config
