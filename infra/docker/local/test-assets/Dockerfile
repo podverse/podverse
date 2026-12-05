@@ -2,7 +2,7 @@
 #   docker build -f infra/docker/local/test-assets/Dockerfile -t podverse-test-assets:latest .
 # Single-stage for simplicity. Serves tools/test-assets at http://0.0.0.0:2111.
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /opt
 
 COPY package.json package-lock.json tsconfig.base.json ./
