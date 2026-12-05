@@ -77,12 +77,70 @@ operator's personal `k.podcastdj.com`, and v4 repos that will be archived after 
 `llm-guidance`, so do not run those two at the same time. 06 waits until 02, 03, and 05 are
 committed, because those plans can edit `llm-guidance` and the import should include those edits.
 
+## Clean branches
+
+Do not edit the checkout the chat was started in, and do not switch its branch. That checkout
+may be on another branch or hold uncommitted work. Leave it as it is, including a submodule
+pointer that does not match the index.
+
+Podverse and MetaBoost each get a new sibling worktree for that plan's branch. The worktree is
+created from `origin/develop`, so the work starts at the current `develop` tip and does not
+pick up uncommitted files from the primary checkout. Each repo gets its own branch and its own
+pull request into `develop`. A plan that edits both repos creates two worktrees and two pull
+requests. Do not put this plan's edits on a branch another plan uses, and do not add them to
+the branch the chat started on.
+
+The agent creates the worktree. That creates a local branch. It is not a commit. The agent
+does not commit, push, or open the pull request.
+
+From the primary checkout, before the first edit in that repo:
+
+```bash
+git fetch origin develop
+git worktree add -b <type>/<slug> PV_ROOT/<repo>_<type>_<slug_underscored> origin/develop
+git -C PV_ROOT/<repo>_<type>_<slug_underscored> submodule update --init --recursive
+```
+
+The directory name replaces every `/` and `-` in the branch with `_`. `chore/org-labels` in
+Podverse is `PV_ROOT/podverse_chore_org_labels`. Run `git fetch` and `git worktree add` with
+`git -C` on the primary checkout (`PV_ROOT/podverse` or `PV_ROOT/metaboost`). Do not
+`git checkout` or `git switch` there.
+
+If the worktree path or the branch already exists, stop and report `git status --short` and
+the branch name. Continue in that worktree only when the status is empty, the branch is the
+one this plan names, and `origin/develop` is an ancestor of HEAD. If the branch is checked
+out in the primary checkout, stop. Do not switch the primary checkout.
+
+Every edit for that repo happens in its worktree. Do not copy `node_modules` or other
+untracked files from the primary checkout.
+
+`org-shared`, llm-guidance, agent-tools, and pv-dev-env commit on `main` and do not get a
+pull request. Before editing one, `git status --short` must be empty and the branch must be
+`main`. If either check fails, stop. Do not stash, reset, or switch it.
+
+renovate-config uses this same worktree procedure when it has a `develop` branch. When it has
+only `main`, stop and ask, as the plan that edits it already says.
+
+End with the operator's commands, run from the worktree. One pull request per repo. Fish-safe:
+no heredocs. Name the branch in the push. Add the files this plan changed.
+
+```bash
+git add <paths>
+git commit -m 'Short why.'
+git push -u origin <branch>
+gh pr create --repo podverse/<repo> --base develop --head <branch> --title 'Short why.' --body 'What changed and how to verify it.'
+```
+
+Trunk repos use `git push origin main` and no pull request.
+
 ## Rules for every plan in this set
 
-- Git is operator-only. Leave changes in the working tree and end with fish-safe `git` and `gh`
-  commands. No heredocs in operator blocks. Name the branch in every push.
-- `org-shared`, llm-guidance, agent-tools, and pv-dev-env commit on `main`. Every other repo uses
-  a `<type>/<slug>` branch from `develop` and a pull request into `develop`.
+- Git commits, pushes, and pull requests are operator-only. The agent creates the worktree
+  described in **Clean branches**, leaves the edits there, and ends with fish-safe `git` and
+  `gh` commands. No heredocs in operator blocks. Name the branch in every push.
+- Follow **Clean branches**. `org-shared`, llm-guidance, agent-tools, and pv-dev-env commit on
+  `main`. Podverse, MetaBoost, and any other repo with `develop` use a `<type>/<slug>` branch
+  from `origin/develop` and a pull request into `develop`.
 - A plan that changes Podverse behavior files a GitHub issue first (`plan-github-issue`). Plans
   that only move guidance, docs, or tooling do not.
 - A Podverse or MetaBoost change to a shipped surface adds a release scratchpad entry

@@ -2,6 +2,12 @@
 
 Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`.
 
+## Checkout
+
+org-shared is a trunk repo. Edit it only when `git status --short` is empty and the branch is
+`main`. If not, stop. Do not create a branch, do not use a worktree, and do not open a pull
+request. Do not edit Podverse or MetaBoost.
+
 ## Goal
 
 One source for design tokens and themes. Web gets CSS custom properties and SCSS. React Native

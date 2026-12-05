@@ -15,6 +15,10 @@ Only Podverse has a mobile app today. A second app would otherwise copy Podverse
 plumbing and drift the way the two web UI packages did. The theme layer is small and has no
 Podverse domain logic, so it is the natural first piece to share.
 
+The detailed plan follows **Clean branches** in `00-INDEX.md` for every repo it edits: a new
+worktree from `origin/develop`, and a pull request into `develop`. It does not edit the
+primary checkout.
+
 ## Pieces, in order
 
 1. **Theme runtime** from `PV_ROOT/podverse/apps/mobile/src/theme/`: `ThemeProvider`,

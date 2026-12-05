@@ -3,6 +3,12 @@
 Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`. Plan 06 must be on org-shared `main`.
 The import script and the `llm/` tree come from that plan.
 
+## Checkout
+
+org-shared is a trunk repo. Edit it only when `git status --short` is empty and the branch is
+`main`. If not, stop. Do not create a branch, do not use a worktree, and do not open a pull
+request. Do not edit Podverse or MetaBoost.
+
 ## Goal
 
 The plan runner lives at `org-shared/agent-tools/plan-runner/` with its history. Podverse and

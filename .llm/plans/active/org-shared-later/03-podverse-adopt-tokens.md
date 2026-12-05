@@ -4,8 +4,20 @@ Read `00-INDEX.md` first. Do not start until this set's gate is open (the Podver
 queue is finished) and plan 01 of this set is merged in Podverse, so shared skills resolve
 through the `org-shared` submodule.
 
-Work in `PV_ROOT/podverse` on branch `feature/org-tokens` from `develop`. Requires
-`@podverse/org-tokens` on npm (`org-shared-now` plan 04).
+Requires `@podverse/org-tokens` on npm (`org-shared-now` plan 04).
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary Podverse checkout.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| podverse | `feature/org-tokens` | `PV_ROOT/podverse_feature_org_tokens` | into `develop` |
+
+Create that worktree from `origin/develop` before editing. This branch is Podverse's. It is not
+MetaBoost's `feature/org-tokens` from `org-shared-now` plan 05. Skill edits land in the sibling
+`PV_ROOT/org-shared` checkout on a clean `main`, then this worktree's submodule pointer moves
+to that commit. Do not edit a `llm-guidance` checkout.
 
 ## Goal
 
@@ -87,7 +99,9 @@ token package).
 
 ## Operator steps (end of your response)
 
-Commit with the issue number, push `feature/org-tokens`, open a pull request into `develop`. Then
+From `PV_ROOT/podverse_feature_org_tokens`, commit with the issue number, push
+`feature/org-tokens`, and open a pull request into `develop`, using the pull-request block in
+**Clean branches**. Then
 the verification block: `npm run build:packages`, `npm run test:unit`, the theme E2E spec via
 `make e2e_test_web_report_spec SPEC=...`, `npm --prefix apps/mobile run test`, and the Maestro
 area. Name the terminal tab for each block (`vscode-terminals-commands`).

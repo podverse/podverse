@@ -1,8 +1,23 @@
 # 01: Point Podverse and MetaBoost at `org-shared/llm/`
 
-Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`. Do not start until this set's gate is
-open, and until `org-shared-now` plan 06 is on org-shared `main`. The history import and the
-path rewrites under `llm/` are already done. This plan does not import again.
+Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared` only to read this plan. Do not start
+until this set's gate is open, and until `org-shared-now` plan 06 is on org-shared `main`. The
+history import and the path rewrites under `llm/` are already done. This plan does not import
+again.
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary Podverse or MetaBoost
+checkouts, and do not run the submodule commands there.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| podverse | `llm/org-shared-submodule` | `PV_ROOT/podverse_llm_org_shared_submodule` | into `develop` |
+| metaboost | `llm/org-shared-submodule` | `PV_ROOT/metaboost_llm_org_shared_submodule` | into `develop` |
+
+Create both worktrees from `origin/develop` before the stop below. The archive notice is
+edited in `PV_ROOT/llm-guidance` only when that checkout is clean and on `main`, with no pull
+request.
 
 ## Goal
 
@@ -21,8 +36,9 @@ Podverse and MetaBoost mount `org-shared` as a submodule at `org-shared/` instea
 
 ## Submodule swap (stop for the operator)
 
-Branch `llm/org-shared-submodule` in each monorepo. Tell the operator to run the submodule swap
-first, because it stages git changes. Stop until they reply. From each monorepo root:
+Create both worktrees first. Tell the operator to run the submodule swap inside each worktree,
+because it stages git changes. Stop until they reply. Do not run these commands in the primary
+checkouts. From each worktree root:
 
 ```bash
 git submodule deinit -f llm-guidance
@@ -32,7 +48,7 @@ git submodule add -b main ../org-shared.git org-shared
 
 Then:
 
-- From the consumer root, run `./org-shared/llm/link-into-consumer.sh`. Confirm every old link
+- From the worktree root, run `./org-shared/llm/link-into-consumer.sh`. Confirm every old link
   is gone and the new links resolve (`find .cursor -xtype l` prints nothing).
 - `llm-guidance-load.mdc`: the `HEAD:org-shared` and `git -C org-shared` commands, and the
   `org-shared/llm/MARKER` path. Rename the file to `org-shared-load.mdc`, and update everything
@@ -50,8 +66,9 @@ Add a short `README.md` notice to `PV_ROOT/llm-guidance`: moved to `podverse/org
 
 ## Operator steps (end of your response)
 
-1. Commit each consumer's `llm/org-shared-submodule`, push with `-u`, open pull requests into
-   `develop`, and merge both.
+1. From each worktree, commit `llm/org-shared-submodule`, push with `-u`, and open a pull
+   request into `develop`, using the pull-request block in **Clean branches**. One pull request
+   per repo. Merge both.
 2. Commit the llm-guidance notice on `main` and push.
 3. After both consumer pull requests merge: `gh repo archive podverse/llm-guidance --yes`.
 4. Existing worktrees need `git submodule update --init --recursive` after they merge `develop`.
