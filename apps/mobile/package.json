@@ -88,6 +88,7 @@
     "@types/react": "~19.3.0",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.3",
+    "vite": "^8.4.1",
     "vitest": "^5.0.0"
   },
   "overrides": {
