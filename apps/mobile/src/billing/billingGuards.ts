@@ -6,14 +6,26 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const billingErrorCode = (error: unknown): string | null =>
   getErrorResponseBodyCode(error) ?? getErrorCode(error) ?? null;
 
-/** StoreKit Ask to Buy and Play pending both leave the transaction unfinished. */
+/**
+ * StoreKit Ask to Buy and Play pending leave the transaction unfinished. A second
+ * request while one is already running is `purchase-in-progress`: the first purchase
+ * continues, and this request is not a failure of it.
+ */
 export const isWaitingStoreError = (error: unknown): boolean => {
   const code = billingErrorCode(error);
-  return code === 'E_PENDING' || code === 'E_DEFERRED_PAYMENT';
+  return (
+    code === 'pending' ||
+    code === 'deferred-payment' ||
+    code === 'purchase-in-progress' ||
+    code === 'E_PENDING' ||
+    code === 'E_DEFERRED_PAYMENT'
+  );
 };
 
-export const isCancelledStoreError = (error: unknown): boolean =>
-  billingErrorCode(error) === 'E_USER_CANCELLED';
+export const isCancelledStoreError = (error: unknown): boolean => {
+  const code = billingErrorCode(error);
+  return code === 'user-cancelled' || code === 'E_USER_CANCELLED' || code === 'E_USER_CANCELED';
+};
 
 /**
  * Play returns one of these when the same prepaid product is still owned. A top-up is a new
