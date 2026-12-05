@@ -57,6 +57,12 @@
       "description": "apps/mobile pins Expo, React Native, and native modules to one Expo SDK, so every update there waits for approval on the Dependency Dashboard.",
       "matchFileNames": ["apps/mobile/**"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "@expo/plist calls parseFromString without a mimeType. xmldom 0.9 throws, so the mobile override stays on 0.8.",
+      "matchFileNames": ["apps/mobile/**"],
+      "matchPackageNames": ["@xmldom/xmldom"],
+      "allowedVersions": "<0.9.0"
     }
   ]
 }
