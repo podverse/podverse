@@ -71,7 +71,7 @@
     "joi": "^18.0.1",
     "podverse-partytime": "^5.2.0",
     "react": "19.3.1",
-    "react-i18next": "^17.0.8",
+    "react-i18next": "^18.0.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.5.0",
     "react-native-qrcode-svg": "^6.3.26",
