@@ -63,6 +63,11 @@
       "matchFileNames": ["apps/mobile/**"],
       "matchPackageNames": ["@xmldom/xmldom"],
       "allowedVersions": "<0.9.0"
+    },
+    {
+      "description": "http-proxy-agent 8+ is ESM-only. @apimatic/proxy and teeny-request stay on 7.",
+      "matchPackageNames": ["http-proxy-agent"],
+      "allowedVersions": "<8.0.0"
     }
   ]
 }
