@@ -27,21 +27,22 @@ describe('buildOtelcolConfigYaml', () => {
     expect(yaml).toContain('prometheus:');
   });
 
-  it('omits hostmetrics when process metrics collection is disabled', () => {
+  it('omits host metrics when process metrics collection is disabled', () => {
     const yaml = buildOtelcolConfigYaml({
       ...baseConfig,
       collectProcessMetrics: false,
     });
 
-    expect(yaml).not.toContain('hostmetrics:');
-    expect(yaml).not.toContain('- hostmetrics');
+    expect(yaml).not.toContain('host_metrics:');
+    expect(yaml).not.toContain('- host_metrics');
   });
 
-  it('includes hostmetrics when process metrics collection is enabled', () => {
+  it('includes host metrics when process metrics collection is enabled', () => {
     const yaml = buildOtelcolConfigYaml(baseConfig);
 
-    expect(yaml).toContain('hostmetrics:');
-    expect(yaml).toContain('- hostmetrics');
+    expect(yaml).toContain('host_metrics:');
+    expect(yaml).toContain('- host_metrics');
+    expect(yaml).not.toContain('hostmetrics');
   });
 
   it('omits traces pipeline when traces exporter mode is none', () => {
@@ -70,9 +71,10 @@ describe('buildOtelcolConfigYaml', () => {
       tracesExporterOtlpHeaders: { Authorization: 'Bearer test-token' },
     });
 
-    expect(yaml).toContain('otlp/traces:');
+    expect(yaml).toContain('otlp_grpc/traces:');
     expect(yaml).toContain('endpoint: https://tempo.example.com:4318');
     expect(yaml).toContain('Authorization: Bearer test-token');
-    expect(yaml).toContain('- otlp/traces');
+    expect(yaml).toContain('- otlp_grpc/traces');
+    expect(yaml).not.toContain('otlp/traces');
   });
 });
