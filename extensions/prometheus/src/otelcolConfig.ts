@@ -24,7 +24,7 @@ const buildTraceExportersBlock = (config: ExtensionPrometheusConfig): string => 
 
   const headersBlock = formatYamlHeaders(config.tracesExporterOtlpHeaders);
   return `
-  otlp/traces:
+  otlp_grpc/traces:
     endpoint: ${config.tracesExporterOtlpEndpoint}${headersBlock}`;
 };
 
@@ -33,7 +33,7 @@ const buildTraceExporterRef = (config: ExtensionPrometheusConfig): string => {
     return 'debug/traces';
   }
   if (config.tracesExporterMode === 'otlp') {
-    return 'otlp/traces';
+    return 'otlp_grpc/traces';
   }
   return '';
 };
@@ -57,7 +57,7 @@ const buildTracesPipelineBlock = (config: ExtensionPrometheusConfig): string => 
 export const buildOtelcolConfigYaml = (config: ExtensionPrometheusConfig): string => {
   const hostMetricsBlock = config.collectProcessMetrics
     ? `
-  hostmetrics:
+  host_metrics:
     collection_interval: 15s
     scrapers:
       process:
@@ -69,7 +69,7 @@ export const buildOtelcolConfigYaml = (config: ExtensionPrometheusConfig): strin
 
   const hostMetricsPipeline = config.collectProcessMetrics
     ? `
-        - hostmetrics`
+        - host_metrics`
     : '';
 
   const traceExportersBlock = buildTraceExportersBlock(config);
