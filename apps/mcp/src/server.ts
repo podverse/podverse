@@ -43,7 +43,10 @@ async function loadLiveRegistry(config: AppConfig): Promise<ToolRegistry | undef
   }
 
   try {
-    const spec = await loadOpenApiSpec(`${config.apiBaseUrl}/docs.yaml`);
+    const spec = await loadOpenApiSpec(
+      `${config.apiBaseUrl}/docs.yaml`,
+      config.requestTimeoutMs,
+    );
     return generateToolRegistry(spec, config.allowedTags, config.allowedMethods);
   } catch {
     return undefined;

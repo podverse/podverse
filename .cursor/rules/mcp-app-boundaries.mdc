@@ -13,15 +13,19 @@ monorepo fetch helper, the shared logger, and the Node-app path-alias rule.
 ## Do
 
 - Keep `executeApiCall` in `src/request.ts` on global `fetch`. `loadLiveRegistry` in
-  `src/server.ts` uses that same global `fetch` for `config.apiBaseUrl + "/meta"` and for
-  `config.apiBaseUrl + "/docs.yaml"`. Those two requests send no `Authorization` header.
+  `src/server.ts` uses that same global `fetch` for `config.apiBaseUrl + "/meta"`.
+  `loadOpenApiSpec` fetches an `http://` or `https://` source with that same global
+  `fetch` and the configured request timeout, then SwaggerParser parses the body and
+  does not download the URL. The release gate calls it with
+  `config.apiBaseUrl + "/docs.yaml"`. Those requests send no `Authorization` header.
 - Log with `console.error`. The stdio transport owns stdout.
 - Keep imports as relative NodeNext specifiers (`./config.js` and the other sibling files).
 - Keep `sessionIdGenerator: undefined` in `transportOptions` (`src/http.ts`). `handleMcpRequest`
   builds one `StreamableHTTPServerTransport` and one server per request and closes both in
   `finally`. HTTP stays on Node's `http` module.
 - Keep `repairMissingRefs` in front of `SwaggerParser.dereference` inside `loadOpenApiSpec`
-  (`src/openapi.ts`). The release gate calls that function with the docs.yaml URL only.
+  (`src/openapi.ts`). The release gate calls that function with the docs.yaml URL and the
+  configured request timeout.
 - Keep `inputSchema.type` in `generateToolRegistry` (`src/toolgen.ts`) as the string literal
   `"object"`.
 - Keep `selectUpstreamAuth` (`src/request.ts`) as the only place that attaches an upstream

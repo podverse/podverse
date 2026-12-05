@@ -20,7 +20,7 @@
     "node": ">=24.15.0"
   },
   "dependencies": {
-    "@apidevtools/swagger-parser": "^10.1.0",
+    "@apidevtools/swagger-parser": "^13.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2"
   }
 }
