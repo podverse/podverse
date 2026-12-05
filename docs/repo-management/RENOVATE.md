@@ -58,11 +58,14 @@ After Renovate opens pull requests, finish them with:
 ./scripts/abcrenovate/run.sh
 ```
 
-That command never checks Dependency Dashboard boxes. It finds open Renovate pull requests that
-do not yet have an `<!-- abcrenovate head=<sha> -->` comment for the current head, runs one agent
-per pull request in a sibling worktree, completes any upgrade work, runs lint, type-check, build,
-and the unit tier, pushes the `renovate/*` branch when needed, and leaves a ready-to-merge
-comment. It does not merge and does not comment `/test`. See **abcrenovate**.
+That command never checks Dependency Dashboard boxes. It checks every open Renovate pull request
+and skips the green ones: the newest `<!-- abcrenovate head=<sha> -->` comment names the current
+head, there is no merge conflict, and no check failed. For each other pull request it runs one
+agent in a sibling worktree with the reasons (unfinished upgrade, failing check, conflict, or a
+new head). The agent fixes them, runs lint, type-check, build, and the unit tier, pushes the
+`renovate/*` branch when needed, and leaves a ready-to-merge comment. Run it again after a check
+fails or `develop` moves. `--dry-run` prints the selection only. It does not merge and does not
+comment `/test`. See **abcrenovate**.
 
 ## Working with the pull requests
 
