@@ -7,10 +7,12 @@ volumes:
 
 services:
   podverse_local_directory_filter:
-    image: getmeili/meilisearch:v1.58.0
+    image: getmeili/meilisearch:v1.59.0
     container_name: podverse_local_directory_filter
     env_file:
       - ../../../config/local/directory-filter.env
+    environment:
+      MEILI_UPGRADE_DB: "true"
     networks:
       - podverse_local_network
     ports:
