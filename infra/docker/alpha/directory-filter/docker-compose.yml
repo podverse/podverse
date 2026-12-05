@@ -7,7 +7,7 @@ volumes:
 
 services:
   podverse_alpha_directory_filter:
-    image: getmeili/meilisearch:v1.58.0
+    image: getmeili/meilisearch:v1.59.0
     container_name: podverse_alpha_directory_filter
     env_file:
       - ../../../config/alpha/directory-filter.env
