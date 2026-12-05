@@ -108,7 +108,7 @@
     "winston-daily-rotate-file": "^5.0.0"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "^1.54.1",
+    "@dotenvx/dotenvx": "^2.0.0",
     "@types/bcrypt": "^6.0.0",
     "@types/node": "^24.12.0",
     "nodemon": "^3.1.14",
