@@ -55,6 +55,9 @@ These are requirements, not preferences.
 Each of these can fail lint or unit tests. Fix that on the renovate branch, then merge.
 
 1. **[#573](https://github.com/podverse/podverse/pull/573) jsdom 31.** Unit tests that need a DOM.
+   Left for review on 5 December 2026. Conflicts with `develop` after #567 and #569.
+   jsdom 31 moves focus asynchronously and ships `PointerEvent`, so the UI
+   `activeElement` tests and the web drag tests need a local run before merge.
 2. **[#576](https://github.com/podverse/podverse/pull/576) Vitest 5.** After jsdom.
 3. **[#568](https://github.com/podverse/podverse/pull/568) `@next/bundle-analyzer` 16.** Dev
    tool. The diff drops the nested 15.5.29 copy. Confirm 16 resolves and its Next peer matches
