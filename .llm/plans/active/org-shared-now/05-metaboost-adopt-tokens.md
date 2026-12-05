@@ -1,8 +1,19 @@
 # 05: MetaBoost adopts `@podverse/org-tokens`
 
-Read `00-INDEX.md` first. Work in `PV_ROOT/metaboost` on branch `feature/org-tokens` from
-`develop`. Requires `@podverse/org-tokens` on npm (plan 04). MetaBoost does not file GitHub
-issues for plans.
+Read `00-INDEX.md` first. Requires `@podverse/org-tokens` on npm (plan 04). MetaBoost does not
+file GitHub issues for plans.
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary MetaBoost checkout.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| metaboost | `feature/org-tokens` | `PV_ROOT/metaboost_feature_org_tokens` | into `develop` |
+
+Create that worktree from `origin/develop` before editing. This branch is MetaBoost's. Do not
+create a Podverse `feature/org-tokens` branch in this plan. A symlink into llm-guidance is
+edited in `PV_ROOT/llm-guidance` on a clean `main`, with no pull request.
 
 ## Goal
 
@@ -74,7 +85,9 @@ choices carried over).
 
 ## Operator steps (end of your response)
 
-Commit, push `feature/org-tokens`, open a pull request into `develop`. Verification: `npm run
+From `PV_ROOT/metaboost_feature_org_tokens`, commit, push `feature/org-tokens`, and open a
+pull request into `develop`, using the pull-request block in **Clean branches**. Verification:
+`npm run
 build`, `npm run lint`, `npm run test:unit`, the theme E2E spec with
 `make e2e_test_web_report_spec SPEC=...` and the management-web equivalent, and a Storybook
 check. Use the MetaBoost tab names.

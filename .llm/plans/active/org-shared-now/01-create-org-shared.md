@@ -10,6 +10,37 @@ sets move from Podverse into it: this one (`org-shared-now`) and the set that wa
 
 Do not run anything in `org-shared-later`.
 
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the Podverse checkout the chat was
+started in, and do not switch its branch.
+
+The Podverse change is only the deletion of the two plan directories. Before creating a
+worktree, confirm both directories are on `origin/develop`:
+
+```bash
+git -C PV_ROOT/podverse fetch origin develop
+git -C PV_ROOT/podverse cat-file -e origin/develop:.llm/plans/active/org-shared-now/00-INDEX.md
+git -C PV_ROOT/podverse cat-file -e origin/develop:.llm/plans/active/org-shared-later/00-INDEX.md
+```
+
+If either `cat-file` fails, stop. Do not create the worktree, and do not delete the directories
+from the checkout that has them.
+
+When both exist:
+
+```bash
+git -C PV_ROOT/podverse worktree add -b llm/org-shared-plans-move PV_ROOT/podverse_llm_org_shared_plans_move origin/develop
+git -C PV_ROOT/podverse_llm_org_shared_plans_move submodule update --init --recursive
+```
+
+Copy the plan directories from that worktree. Delete them only there. The pull request is
+`llm/org-shared-plans-move` into `develop`.
+
+`org-shared` is a new repo on `main` (no pull request). llm-guidance is edited only when
+`git -C PV_ROOT/llm-guidance status --short` is empty and the branch is `main`. If not, stop.
+The operator commits that edit on `main`. Do not open a pull request for it.
+
 ## Before you start
 
 Confirm `PV_ROOT/llm-guidance/rules/org-naming.mdc` exists. If it does not, stop and tell the
@@ -82,13 +113,15 @@ into `llm/`):
 
 ### 6. Move both plan sets
 
-Move these directories to the same paths under `PV_ROOT/org-shared/.llm/plans/active/`:
+Copy these directories from the worktree into the same paths under
+`PV_ROOT/org-shared/.llm/plans/active/`:
 
-- `PV_ROOT/podverse/.llm/plans/active/org-shared-now/`
-- `PV_ROOT/podverse/.llm/plans/active/org-shared-later/`
+- `PV_ROOT/podverse_llm_org_shared_plans_move/.llm/plans/active/org-shared-now/`
+- `PV_ROOT/podverse_llm_org_shared_plans_move/.llm/plans/active/org-shared-later/`
 
-Delete them from Podverse. Continue from the copies in org-shared. Mark plan 01 done in
-`COPY-PASTA.md` and move this file to `.llm/plans/completed/org-shared-now/` in org-shared.
+Delete them only in that worktree. Do not delete them from any other checkout. Continue from
+the copies in org-shared. Mark plan 01 done in `COPY-PASTA.md` and move this file to
+`.llm/plans/completed/org-shared-now/` in org-shared.
 
 ### 7. Trunk-repo lists
 
@@ -118,9 +151,10 @@ git -C ../org-shared push -u origin main
 ```
 
 3. Commit llm-guidance on `main` (trunk list change) and push `main`.
-4. In Podverse, the plan-set removal goes on branch `llm/org-shared-plans-move`, pushed with
-   `git push -u origin llm/org-shared-plans-move`, and a pull request into `develop`. That
-   removal is both directories and nothing else.
+4. In the Podverse worktree `PV_ROOT/podverse_llm_org_shared_plans_move`, commit only the
+   deletion of the two plan directories, push `llm/org-shared-plans-move`, and open a pull
+   request into `develop`. Use the pull-request block in **Clean branches**. Do not commit
+   from the primary Podverse checkout.
 
 Write the exact commands with paths relative to where the operator runs them.
 

@@ -1,8 +1,22 @@
 # 02: Point Podverse and MetaBoost at `org-shared/agent-tools/`
 
-Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`. Plan 01 of this set must be merged in
-both consumers. `org-shared-now` plan 07 must be on org-shared `main`. The history import is
-already done.
+Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared` only to read this plan. Plan 01 of this
+set must be merged in both consumers. `org-shared-now` plan 07 must be on org-shared `main`.
+The history import is already done.
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary Podverse or MetaBoost
+checkouts.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| podverse | `chore/org-shared-agent-tools` | `PV_ROOT/podverse_chore_org_shared_agent_tools` | into `develop` |
+| metaboost | `chore/org-shared-agent-tools` | `PV_ROOT/metaboost_chore_org_shared_agent_tools` | into `develop` |
+
+Create each worktree from `origin/develop` before editing that repo. The archive notice is
+edited in `PV_ROOT/agent-tools` only when that checkout is clean and on `main`, with no pull
+request.
 
 ## Goal
 
@@ -27,7 +41,7 @@ The sibling is one install, always on `main`.
 
 ## Consumers
 
-Branch `chore/org-shared-agent-tools` in Podverse and MetaBoost (scripts change, so not `llm/`):
+In each worktree from **Checkout** (scripts change, so the branch is `chore/`, not `llm/`):
 
 - `RUNNER_DIR` in the three `run.sh` scripts and the path in `find-stops.mjs`. Update the install
   hint each script prints when the runner is missing.
@@ -43,7 +57,8 @@ consumer pull requests have merged.
 
 ## Operator steps (end of your response)
 
-1. Commit and push both consumer branches with `-u`, open pull requests into `develop`, merge.
+1. From each worktree, commit, push with `-u`, and open a pull request into `develop`, using
+   the pull-request block in **Clean branches**. One pull request per repo. Merge both.
 2. Commit the agent-tools notice on `main` and push.
 3. Smoke test: start any small plan set with `./scripts/abcplan/run.sh` in Podverse and confirm
    it finds the runner at `../org-shared/agent-tools/plan-runner`.

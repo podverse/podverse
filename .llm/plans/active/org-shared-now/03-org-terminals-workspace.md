@@ -1,6 +1,22 @@
 # 03: Org terminals file and workspace file
 
-Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`.
+Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared` for the files this plan adds there.
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary Podverse or MetaBoost
+checkouts.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| podverse | `chore/org-terminals` | `PV_ROOT/podverse_chore_org_terminals` | into `develop` |
+| metaboost | `chore/org-terminals` | `PV_ROOT/metaboost_chore_org_terminals` | into `develop` |
+
+Create each worktree from `origin/develop` before editing that repo. These branches are not
+`chore/org-labels`. org-shared commits on `main` with no pull request, and only when that
+checkout is clean and on `main`. A symlink into llm-guidance is edited in
+`PV_ROOT/llm-guidance` on a clean `main`, with no pull request. Reading
+`podverse_chore_pv_dev_env_integration` does not mean editing it.
 
 ## Goal
 
@@ -52,6 +68,8 @@ Create `org-shared/.vscode/terminals.json`:
 
 ### 3. Podverse and MetaBoost
 
+Edit `PV_ROOT/podverse_chore_org_terminals` and `PV_ROOT/metaboost_chore_org_terminals`.
+
 - Podverse `terminals.json` keeps only tabs whose `cwd` is `.`.
 - Update both `vscode-terminals-commands` rules: product tabs come from each repo's own file,
   cross-repo tabs from `org-shared/.vscode/terminals.json`, and the shared workspace is
@@ -67,7 +85,9 @@ issue, no scratchpad entry.
 
 ## Operator steps (end of your response)
 
-- Commit and push org-shared `main` and both monorepo branches with pull requests.
+- Commit and push org-shared `main` (no pull request). Commit each monorepo from its worktree
+  and open a pull request into `develop`, using the pull-request block in **Clean branches**.
+  One pull request per repo.
 - Open `org-shared/org.code-workspace` in Cursor, run "Terminals: Run" (or the extension's
   picker), and confirm every tab opens in the right directory with no duplicate names.
 - After that works, the operator may delete `PV_ROOT/pv.code-workspace`.

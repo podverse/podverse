@@ -25,4 +25,6 @@ limits, tiers, media types, pagination sizes, auth messages.
 1. Inventory: values duplicated between `PV_ROOT/podverse/packages/helpers/src/lib/constants/`
    and `PV_ROOT/metaboost/packages/helpers/src/`, and whether each is truly org-wide.
 2. Package in `org-shared/packages/constants`, published like `@podverse/org-tokens`.
-3. One adoption plan per repo.
+3. One adoption plan per repo. Each one follows **Clean branches** in `00-INDEX.md`: a new
+   worktree from `origin/develop`, and a pull request into `develop`. It does not edit the
+   primary checkout.

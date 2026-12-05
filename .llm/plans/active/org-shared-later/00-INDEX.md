@@ -38,12 +38,71 @@ already happened in `org-shared-now` plan 06. Plan 03 rewrites Podverse manifest
 lockfiles, so it stays behind the gate even though plan 01 does not touch those files. Plans 05,
 06, and 07 are future: an agent given one writes a detailed plan and stops.
 
+## Clean branches
+
+Do not edit the checkout the chat was started in, and do not switch its branch. That checkout
+may be on another branch or hold uncommitted work. Leave it as it is, including a submodule
+pointer that does not match the index.
+
+Podverse and MetaBoost each get a new sibling worktree for that plan's branch. The worktree is
+created from `origin/develop`, so the work starts at the current `develop` tip and does not
+pick up uncommitted files from the primary checkout. Each repo gets its own branch and its own
+pull request into `develop`. A plan that edits both repos creates two worktrees and two pull
+requests. Do not put this plan's edits on a branch another plan uses, and do not add them to
+the branch the chat started on.
+
+The agent creates the worktree. That creates a local branch. It is not a commit. The agent
+does not commit, push, or open the pull request.
+
+From the primary checkout, before the first edit in that repo:
+
+```bash
+git fetch origin develop
+git worktree add -b <type>/<slug> PV_ROOT/<repo>_<type>_<slug_underscored> origin/develop
+git -C PV_ROOT/<repo>_<type>_<slug_underscored> submodule update --init --recursive
+```
+
+The directory name replaces every `/` and `-` in the branch with `_`. `chore/org-dev-env` in
+MetaBoost is `PV_ROOT/metaboost_chore_org_dev_env`. Run `git fetch` and `git worktree add`
+with `git -C` on the primary checkout (`PV_ROOT/podverse` or `PV_ROOT/metaboost`). Do not
+`git checkout` or `git switch` there.
+
+If the worktree path or the branch already exists, stop and report `git status --short` and
+the branch name. Continue in that worktree only when the status is empty, the branch is the
+one this plan names, and `origin/develop` is an ancestor of HEAD. If the branch is checked
+out in the primary checkout, stop. Do not switch the primary checkout.
+
+Every edit for that repo happens in its worktree. Do not copy `node_modules` or other
+untracked files from the primary checkout.
+
+`org-shared` and org-dev-env (still `pv-dev-env` until plan 04) commit on `main` and do not
+get a pull request. The archive notices in llm-guidance and agent-tools also commit on `main`.
+Before editing one, `git status --short` must be empty and the branch must be `main`. If
+either check fails, stop. Do not stash, reset, or switch it.
+
+End with the operator's commands, run from the worktree. One pull request per repo. Fish-safe:
+no heredocs. Name the branch in the push. Add the files this plan changed.
+
+```bash
+git add <paths>
+git commit -m 'Short why.'
+git push -u origin <branch>
+gh pr create --repo podverse/<repo> --base develop --head <branch> --title 'Short why.' --body 'What changed and how to verify it.'
+```
+
+Trunk repos use `git push origin main` and no pull request.
+
+Plans 05, 06, and 07 are future. The detailed plan they write names the branch, the worktree
+path, and the pull request for each repo, and it follows this section.
+
 ## Rules for every plan in this set
 
-- Git is operator-only. Leave changes in the working tree and end with fish-safe `git` and `gh`
-  commands. No heredocs in operator blocks. Name the branch in every push.
-- `org-shared` and org-dev-env commit on `main`. Podverse and MetaBoost use a `<type>/<slug>`
-  branch from `develop` and a pull request into `develop`.
+- Git commits, pushes, and pull requests are operator-only. The agent creates the worktree
+  described in **Clean branches**, leaves the edits there, and ends with fish-safe `git` and
+  `gh` commands. No heredocs in operator blocks. Name the branch in every push.
+- Follow **Clean branches**. `org-shared` and org-dev-env commit on `main`. Podverse and
+  MetaBoost use a `<type>/<slug>` branch from `origin/develop` and a pull request into
+  `develop`.
 - A plan that changes Podverse behavior files a GitHub issue first (`plan-github-issue`). Plans
   that only move guidance, docs, or tooling do not.
 - A Podverse or MetaBoost change to a shipped surface adds a release scratchpad entry

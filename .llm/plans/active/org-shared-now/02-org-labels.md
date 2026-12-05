@@ -1,6 +1,22 @@
 # 02: Org-wide GitHub labels
 
-Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`.
+Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared` for the files this plan adds there.
+
+## Checkout
+
+Follow **Clean branches** in `00-INDEX.md`. Do not edit the primary Podverse or MetaBoost
+checkouts.
+
+| Repo | Branch | Worktree | Pull request |
+| --- | --- | --- | --- |
+| podverse | `chore/org-labels` | `PV_ROOT/podverse_chore_org_labels` | into `develop` |
+| metaboost | `chore/org-labels` | `PV_ROOT/metaboost_chore_org_labels` | into `develop` |
+| renovate-config | `chore/major-label` when it has `develop` | `PV_ROOT/renovate-config_chore_major_label` | into `develop` |
+
+Create each worktree from `origin/develop` before editing that repo. org-shared commits on
+`main` with no pull request, and only when that checkout is clean and on `main`. A symlink
+into llm-guidance is edited in `PV_ROOT/llm-guidance` on a clean `main`, with no pull request.
+If renovate-config has only `main`, do not create a worktree; ask which branch to use.
 
 ## Goal
 
@@ -81,7 +97,7 @@ writing operator commands and ask which branch to use.
 
 ## 6. Monorepos
 
-Podverse (branch `chore/org-labels`):
+Podverse, in `PV_ROOT/podverse_chore_org_labels`:
 
 - Remove the `major` rule from `renovate.json` (the `packageRules` entry with
   `matchUpdateTypes: ["major"]`).
@@ -94,14 +110,16 @@ Podverse (branch `chore/org-labels`):
 - If a hit is a symlink into `llm-guidance`, edit that file in `PV_ROOT/llm-guidance`.
   Plan 06 imports that repo after this plan is committed. Do not edit `org-shared/llm` here.
 
-MetaBoost (branch `chore/org-labels`): the same steps, and correct `RENOVATE.md`.
+MetaBoost, in `PV_ROOT/metaboost_chore_org_labels`: the same steps, and correct `RENOVATE.md`.
 
 No GitHub issue (no product behavior change). No release scratchpad entry.
 
 ## Operator steps (end of your response)
 
-Commit and push org-shared `main`, renovate-config, and both monorepo branches with pull
-requests. After org-shared is pushed, from `org-shared`:
+Commit and push org-shared `main` (no pull request). For renovate-config and both monorepos,
+commit from each worktree and open a pull request into `develop`, using the pull-request
+block in **Clean branches**. One pull request per repo. After org-shared is pushed, from
+`org-shared`:
 
 ```bash
 ./labels/sync-labels.sh

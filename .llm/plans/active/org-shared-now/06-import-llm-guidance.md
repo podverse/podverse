@@ -4,6 +4,12 @@ Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`. Start only after plans
 are committed, including any edits they made in `PV_ROOT/llm-guidance`. Those edits have to be
 in the history this plan imports.
 
+## Checkout
+
+org-shared is a trunk repo. Edit it only when `git status --short` is empty and the branch is
+`main`. If not, stop. Do not create a branch, do not use a worktree, and do not open a pull
+request. Do not edit Podverse or MetaBoost.
+
 ## Goal
 
 The shared rules, skills, prompts, and scripts live at `org-shared/llm/` with their history.

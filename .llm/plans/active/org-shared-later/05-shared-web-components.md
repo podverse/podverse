@@ -34,6 +34,8 @@ only org tokens, it has no product imports, and both repos agree on its props.
 3. Package setup: React and Next as peer dependencies, CSS modules or plain SCSS using org
    tokens, build to `dist`, Storybook (MetaBoost already runs Storybook 11 in `packages/ui`), and
    tag-triggered publish like `@podverse/org-tokens`.
-4. Adoption: one plan per repo, so each switches and is verified on its own.
+4. Adoption: one plan per repo, so each switches and is verified on its own. Each adoption
+   plan follows **Clean branches** in `00-INDEX.md`: a new worktree from `origin/develop`, and
+   a pull request into `develop`. It does not edit the primary checkout.
 5. Guidance: the promotion criteria above go in the `org-shared-design-layers` skill under
    `org-shared/llm/skills/`, which this plan creates.
