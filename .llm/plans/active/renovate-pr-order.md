@@ -54,62 +54,61 @@ These are requirements, not preferences.
 
 Each of these can fail lint or unit tests. Fix that on the renovate branch, then merge.
 
-1. **[#576](https://github.com/podverse/podverse/pull/576) Vitest 5.** After jsdom.
-2. **[#568](https://github.com/podverse/podverse/pull/568) `@next/bundle-analyzer` 16.** Dev
+1. **[#568](https://github.com/podverse/podverse/pull/568) `@next/bundle-analyzer` 16.** Dev
    tool. The diff drops the nested 15.5.29 copy. Confirm 16 resolves and its Next peer matches
    the Next version in the repo before merging.
 
 ### Root library majors
 
-3. **[#571](https://github.com/podverse/podverse/pull/571) `http-proxy-agent` 9.** An override
+2. **[#571](https://github.com/podverse/podverse/pull/571) `http-proxy-agent` 9.** An override
    that forces the whole tree. Confirm callers still construct the agent the same way.
-4. **[#575](https://github.com/podverse/podverse/pull/575) `teeny-request` 11.** Override used
+3. **[#575](https://github.com/podverse/podverse/pull/575) `teeny-request` 11.** Override used
    by `@google-cloud/storage`. After the agent bump.
-5. **[#587](https://github.com/podverse/podverse/pull/587) `glob` 15.** Direct pin, and the
+4. **[#587](https://github.com/podverse/podverse/pull/587) `glob` 15.** Direct pin, and the
    override forces every consumer onto 15. Version 15 removes `globStream`. Search for that
    call before merging. Glob 14 is on develop. This bump replaces it with 15.
-6. **[#580](https://github.com/podverse/podverse/pull/580) `@apidevtools/swagger-parser` 13.**
+5. **[#580](https://github.com/podverse/podverse/pull/580) `@apidevtools/swagger-parser` 13.**
    Jumps from 10, pulls `js-yaml` 5, and wants Node >= 22.19. OpenAPI tooling only.
 
 ### i18n pair
 
-7. **[#589](https://github.com/podverse/podverse/pull/589) i18next 27.**
-8. **[#590](https://github.com/podverse/podverse/pull/590) react-i18next 18.** Only after #589
-    is on develop. Then merge develop into this branch so the peer is satisfied.
+6. **[#589](https://github.com/podverse/podverse/pull/589) i18next 27.**
+7. **[#590](https://github.com/podverse/podverse/pull/590) react-i18next 18.** Only after #589
+   is on develop. Then merge develop into this branch so the peer is satisfied.
 
 ### Mobile product
 
-9. **[#583](https://github.com/podverse/podverse/pull/583) `@react-native-async-storage/async-storage` 3.**
-    Stored device data goes through this module. Read the 3.x upgrade notes before merging.
-10. **[#585](https://github.com/podverse/podverse/pull/585) expo-iap 6.** Purchase flow. Read the
-    6.x upgrade notes and keep it off the async-storage review.
-11. **[#584](https://github.com/podverse/podverse/pull/584) OkHttp 5.5.1.** One line in the
+8. **[#583](https://github.com/podverse/podverse/pull/583) `@react-native-async-storage/async-storage` 3.**
+   Stored device data goes through this module. Read the 3.x upgrade notes before merging.
+9. **[#585](https://github.com/podverse/podverse/pull/585) expo-iap 6.** Purchase flow. Read the
+   6.x upgrade notes and keep it off the async-storage review.
+10. **[#584](https://github.com/podverse/podverse/pull/584) OkHttp 5.5.1.** One line in the
     media-engine Gradle file. Compile the Android module. Media3's OkHttp data source has to
     accept OkHttp 5.
-12. **[#565](https://github.com/podverse/podverse/pull/565) `androidx.core:core-ktx` 1.19.1.**
+11. **[#565](https://github.com/podverse/podverse/pull/565) `androidx.core:core-ktx` 1.19.1.**
     Do not merge the pin alone. 1.19.0 requires `compileSdk` 37 and Android Gradle Plugin 9.1
     or newer. The module is on `compileSdk` 36. Put the SDK and plugin bump on this branch,
     then compile.
 
 ### API, runtime, toolchain
 
-13. **[#586](https://github.com/podverse/podverse/pull/586) Express 5.** One line, and a breaking
+12. **[#586](https://github.com/podverse/podverse/pull/586) Express 5.** One line, and a breaking
     server release (routing, path matching, query parsing). Give it its own pass through the API.
-14. **[#574](https://github.com/podverse/podverse/pull/574) Node 26 in GitHub workflows.** Four
+13. **[#574](https://github.com/podverse/podverse/pull/574) Node 26 in GitHub workflows.** Four
     workflow files. The merge needs the `workflow` scope.
-15. **[#577](https://github.com/podverse/podverse/pull/577) Node 26 in Dockerfiles and jobs.**
+14. **[#577](https://github.com/podverse/podverse/pull/577) Node 26 in Dockerfiles and jobs.**
     Immediately after #574. Images, the local extension Dockerfiles, and the superuser cron
     jobs. `.nvmrc` is a separate check: if this branch does not move it, move it in the same change.
-16. **[#579](https://github.com/podverse/podverse/pull/579) TypeScript 5.9 → 7.** Touches
+15. **[#579](https://github.com/podverse/podverse/pull/579) TypeScript 5.9 → 7.** Touches
     package manifests across apps, packages, and tools. After the Node pair so a type error is
     the only new variable. No engines line was confirmed that forces Node 26 first; the order
     is so the two changes are not debugged together.
 
 ### Database major, then lockfiles
 
-17. **[#578](https://github.com/podverse/podverse/pull/578) Postgres 19.** 18.7 is on develop.
+16. **[#578](https://github.com/podverse/podverse/pull/578) Postgres 19.** 18.7 is on develop.
     Start a database on 18.7 before this. This is `pg_upgrade`, new baselines, and a
     data-directory migration. Not a tag swap.
-18. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
+17. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
     Rebase onto develop after the package bumps above, then merge. Doing it earlier guarantees
     another conflict on every later package pull request.
