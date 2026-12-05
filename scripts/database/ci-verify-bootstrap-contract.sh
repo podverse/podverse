@@ -77,7 +77,7 @@ docker run -d --name "$CONTAINER_NAME" \
   -v "$REPO_ROOT/infra/k8s/base/db/source/bootstrap/0003_apply_linear_baselines.sh:/docker-entrypoint-initdb.d/0003_apply_linear_baselines.sh:ro" \
   -v "$REPO_ROOT/infra/k8s/base/db/source/bootstrap/0004_app_linear_baseline.sql.gz:/linear-baseline/app.sql.gz:ro" \
   -v "$REPO_ROOT/infra/k8s/base/db/source/bootstrap/0005_management_linear_baseline.sql.gz:/linear-baseline/management.sql.gz:ro" \
-  postgres:18.3 >/dev/null
+  postgres:18.7 >/dev/null
 
 for attempt in $(seq 1 60); do
   if docker exec "$CONTAINER_NAME" pg_isready -U "$DB_APP_OWNER_USER" -d "$DB_APP_NAME" >/dev/null 2>&1; then
