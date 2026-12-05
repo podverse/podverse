@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
-    "@formatjs/intl-pluralrules": "^6.3.16",
+    "@formatjs/intl-pluralrules": "^7.0.0",
     "@formatjs/intl-relativetimeformat": "^13.0.0",
     "@podverse/design-tokens": "file:../../packages/design-tokens",
     "@podverse/helpers": "file:../../packages/helpers",
