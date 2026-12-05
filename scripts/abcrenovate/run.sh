@@ -3,8 +3,9 @@
 # fresh Cursor agent per pull request that needs work, each in its own worktree on that
 # renovate/* branch.
 #
-# The Dependency Dashboard is never edited. Open Renovate PRs are the input. A PR is green and
-# skipped when all of these hold:
+# The Dependency Dashboard is never edited. Open Renovate PRs are the input. A PR counts only
+# when its user is the Mend Renovate GitHub App (renovate[bot], id 29139614). A login that
+# merely contains "renovate" is refused. A PR is green and skipped when all of these hold:
 #   - its newest <!-- abcrenovate head=<sha> --> comment names the current head SHA
 #   - GitHub does not report a merge conflict with the base branch
 #   - no check on the head commit failed
@@ -87,6 +88,28 @@ latest_marker() {
   gh api "repos/{owner}/{repo}/issues/$1/comments" --paginate \
     --jq '.[] | select(.body | test("<!-- abcrenovate head=[0-9a-f]+ -->")) | .body | capture("<!-- abcrenovate head=(?<sha>[0-9a-f]+) -->").sha' \
     2>/dev/null | tail -n 1
+}
+
+# Mend Renovate GitHub App: https://github.com/apps/renovate
+# gh pr list reports this app as app/renovate. The pull request user is renovate[bot].
+# Same check as operator-only-git-operations (Renovate account).
+RENOVATE_BOT_LOGIN='renovate[bot]'
+RENOVATE_BOT_ID='29139614'
+
+# Prints ok, or "<login> id=<id> type=<type>" when the pull request user is someone else.
+# A failed lookup prints a missing author so the caller skips the pull request.
+renovate_author_status() {
+  local number="$1" login id type
+  IFS=$'\t' read -r login id type < <(
+    gh api "repos/{owner}/{repo}/pulls/$number" \
+      --jq '[.user.login // "missing", ((.user.id // "missing") | tostring), (.user.type // "missing")] | @tsv' \
+      2>/dev/null || printf 'missing\tmissing\tmissing\n'
+  )
+  if [ "$login" = "$RENOVATE_BOT_LOGIN" ] && [ "$id" = "$RENOVATE_BOT_ID" ] && [ "$type" = "Bot" ]; then
+    printf 'ok'
+    return 0
+  fi
+  printf '%s id=%s type=%s' "${login:-missing}" "${id:-missing}" "${type:-missing}"
 }
 
 worktree_dir() {
@@ -489,9 +512,10 @@ echo "Fetching origin…"
 git fetch --quiet origin
 
 TMP_LIST="$(mktemp)"
+VERIFIED_LIST="$(mktemp)"
 QUEUE="$(mktemp)"
 READY_QUEUE="$(mktemp)"
-trap 'rm -f "$TMP_LIST" "$QUEUE" "$READY_QUEUE"' EXIT
+trap 'rm -f "$TMP_LIST" "$VERIFIED_LIST" "$QUEUE" "$READY_QUEUE"' EXIT
 
 gh pr list --state open --limit 50 \
   --json number,title,url,headRefName,headRefOid,author,labels,mergeable,statusCheckRollup \
@@ -516,6 +540,19 @@ gh pr list --state open --limit 50 \
       ]
     | join("\u001f")
   ' >"$TMP_LIST"
+
+# The jq above only finds logins containing "renovate", including gh's app/renovate form.
+# Keep a pull request only when the REST user is the official app.
+while IFS="$SEP" read -r number title url branch head labels mergeable running failing; do
+  [ -z "${number:-}" ] && continue
+  author_status="$(renovate_author_status "$number")"
+  if [ "$author_status" != "ok" ]; then
+    echo "Refuse #$number ($branch): author is not the Renovate GitHub App ($author_status)." >&2
+    continue
+  fi
+  printf '%s\n' "$number$SEP$title$SEP$url$SEP$branch$SEP$head$SEP$labels$SEP$mergeable$SEP$running$SEP$failing"
+done <"$TMP_LIST" >"$VERIFIED_LIST"
+mv "$VERIFIED_LIST" "$TMP_LIST"
 
 OPEN_TOTAL=0
 SELECTED=0

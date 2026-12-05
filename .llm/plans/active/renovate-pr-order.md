@@ -3,20 +3,27 @@
 Status: order only. This is not a plan-runner set. There is no `COPY-PASTA.md`. Do not
 implement the whole list in one pass.
 
-Written: 5 December 2026, after the first merge pass. Re-read GitHub before starting an
-item. Renovate rebases these branches, and a pull request merged since this file was
-written drops out of the list.
+Written: 5 December 2026. The list below is what is still open. Re-read GitHub before
+starting an item. Renovate rebases these branches.
 
-## Already on develop
+## When an item is finished
 
-- [#581](https://github.com/podverse/podverse/pull/581) `@formatjs/intl-pluralrules` 7
-- [#582](https://github.com/podverse/podverse/pull/582) `@formatjs/intl-relativetimeformat` 13
-- [#588](https://github.com/podverse/podverse/pull/588) `he` 2 (mobile)
+A pull request is finished when it is merged to `develop`, or when it is closed because
+the work landed some other way. In that same change to this file:
+
+- Delete that item from **Order**.
+- Delete any **Hard order** row that names it. If the row still names a pull request that
+  is open, keep the row and drop only the finished number.
+- Renumber **Order** from 1 so the first remaining item is the next one to take.
+- Do not add a "done" section, and do not leave the finished item anywhere in this file.
+
+When **Order** has no items left, delete this file. Do not move it to `completed/`. The
+plan is finished only when the file is gone.
 
 ## How to take the next item
 
-One pull request, then stop. Merge it, or leave a note on that row and move to the next
-only when this one is blocked on a decision.
+Take the item numbered 1. One pull request, then stop. Merge it and remove it here, or
+leave a note on that row and move on only when this one is blocked on a decision.
 
 When GitHub reports the branch conflicting, merge `origin/develop` into that `renovate/*`
 branch and push the result to the same remote ref. The local pre-push hook rejects a
