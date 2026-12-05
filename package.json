@@ -84,7 +84,7 @@
     "concurrently": "^10.0.3",
     "eslint": "^10.0.1",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "globals": "^17.4.0",
     "pg": "^8.23.0",
     "prettier": "^3.4.2",
