@@ -91,6 +91,8 @@ Podverse (branch `chore/org-labels`):
   Podverse-only notes about who applies a label (the PR labeler workflow, issue templates).
 - `rg -n "setup-all-labels"` and fix every reference (Makefile, docs, rules, skills).
 - `docs/repo-management/RENOVATE.md`: `major` comes from the shared preset.
+- If a hit is a symlink into `llm-guidance`, edit that file in `PV_ROOT/llm-guidance`.
+  Plan 06 imports that repo after this plan is committed. Do not edit `org-shared/llm` here.
 
 MetaBoost (branch `chore/org-labels`): the same steps, and correct `RENOVATE.md`.
 

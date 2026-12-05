@@ -1,4 +1,4 @@
-# 06: MetaBoost adopts `@podverse/org-tokens`
+# 05: MetaBoost adopts `@podverse/org-tokens`
 
 Read `00-INDEX.md` first. Work in `PV_ROOT/metaboost` on branch `feature/org-tokens` from
 `develop`. Requires `@podverse/org-tokens` on npm (plan 04). MetaBoost does not file GitHub
@@ -62,7 +62,9 @@ CSS in `preview.scss`.
 
 Update MetaBoost's styles skill (`.cursor/skills/styles-source-of-truth` if repo-only) and
 `packages/ui/PACKAGES-UI.md`: values come from org-tokens, MetaBoost-only properties live in
-`_overrides.scss`, and the attribute is `data-ui-theme`.
+`_overrides.scss`, and the attribute is `data-ui-theme`. If the skill is a symlink into
+`llm-guidance`, edit it in `PV_ROOT/llm-guidance`. Plan 06 imports that repo after this plan is
+committed. Do not edit `org-shared/llm` here.
 
 ## 8. Tests
 

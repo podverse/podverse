@@ -1,11 +1,11 @@
-# 11 (future): Shared React Native, `@podverse/org-react-native`
+# 06 (future): Shared React Native, `@podverse/org-react-native`
 
 Read `00-INDEX.md` first. This is a future plan. When you are given it, write a detailed plan
 (or a small set) in its place, then stop for the operator. Do not implement.
 
 ## Start when
 
-- Plan 05 is merged, so Podverse mobile reads `@podverse/org-tokens`.
+- Plan 03 is merged, so Podverse mobile reads `@podverse/org-tokens`.
 - A second mobile app is planned (MetaBoost mobile is the likely first), or the operator asks to
   prepare for one.
 
@@ -22,7 +22,7 @@ Podverse domain logic, so it is the natural first piece to share.
    helpers. Podverse-only layout rules (the dark screen background rule in `createStyles.ts`)
    stay in Podverse as overrides through `extendTheme`.
 2. **Primitives** with no app logic: text, pressable rows, dividers, spinners, icons wrapper.
-   Same promotion criteria as plan 10.
+   Same promotion criteria as plan 05.
 3. **App starter guide** in `org-shared/docs/`: how a new Expo app wires org tokens, the theme
    runtime, i18n layering, and the E2E setup. It links Podverse's `apps/mobile/APPS-MOBILE.md`
    for patterns rather than copying them.

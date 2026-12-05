@@ -5,7 +5,8 @@ Read `00-INDEX.md` first. Work from `PV_ROOT/org-shared`.
 ## Goal
 
 One source for design tokens and themes. Web gets CSS custom properties and SCSS. React Native
-gets typed objects. Podverse (plan 05) and MetaBoost (plan 06) consume it from npm.
+gets typed objects. MetaBoost (plan 05) consumes it from npm. Podverse adoption is
+`org-shared-later` plan 03, and that plan waits until the Podverse Renovate queue has merged.
 
 ## Sources to read
 
@@ -14,8 +15,8 @@ gets typed objects. Podverse (plan 05) and MetaBoost (plan 06) consume it from n
 - `PV_ROOT/podverse/packages/ui/src/styles/_themes.scss`: six themes (`dark` is also `:root`,
   plus `light`, `dracula`, `violet`, `ember`, `dawn`) on `[data-ui-theme='<id>']`.
 - `PV_ROOT/podverse/packages/design-tokens/src/tokens.ts` and `uiTheme.ts`: the TypeScript copy
-  mobile uses today, and its API (`getThemeTokens`, `UITheme`). Keep that API shape so plan 05 is
-  a swap.
+mobile uses today, and its API (`getThemeTokens`, `UITheme`). Keep that API shape so the later
+Podverse adoption is a swap.
 - `PV_ROOT/podverse/packages/design-tokens/PACKAGES-DESIGN-TOKENS.md`.
 - `PV_ROOT/metaboost/packages/ui/src/styles/_themes.scss`: MetaBoost's `light`, `dark`, and
   `dracula` (16 properties each).
@@ -63,7 +64,7 @@ name a compile error.
   theme. Same selector shape as Podverse today.
 - `dist/css/theme-<id>.css`: one theme per file, for apps that ship a subset.
 - `dist/scss/_tokens.scss`: `$` variables that alias `var(--...)`, matching the names in
-  Podverse's `_variables.scss` so plan 05 can `@forward` it.
+  Podverse's `_variables.scss` so the later Podverse adoption can `@forward` it.
 
 `package.json` `exports`: `"."` (types and JS), `"./css/*"`, `"./scss/*"`. `files`: `dist`.
 `build`: tsc, then the CSS script. Use `tsx` or `node --experimental-strip-types` for the script,

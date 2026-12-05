@@ -57,7 +57,9 @@ Create `org-shared/.vscode/terminals.json`:
   cross-repo tabs from `org-shared/.vscode/terminals.json`, and the shared workspace is
   `org-shared/org.code-workspace`. Keep the rule that agents name a real tab.
 - `rg -n "pv.code-workspace"` across podverse, metaboost, and llm-guidance and point each hit at
-  `org-shared/org.code-workspace`.
+  `org-shared/org.code-workspace`. If a hit is a symlink into `llm-guidance`, edit that file in
+  `PV_ROOT/llm-guidance`. Plan 06 imports that repo after this plan is committed. Do not edit
+  `org-shared/llm` here.
 
 Branches: Podverse `chore/org-terminals`, MetaBoost `chore/org-terminals`. Rule-only edits under
 `.cursor/` could use `llm/`, but `.vscode/` is outside the `llm/` paths, so use `chore/`. No

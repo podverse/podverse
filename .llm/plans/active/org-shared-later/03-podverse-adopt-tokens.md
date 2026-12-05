@@ -1,7 +1,11 @@
-# 05: Podverse adopts `@podverse/org-tokens`
+# 03: Podverse adopts `@podverse/org-tokens`
 
-Read `00-INDEX.md` first. Work in `PV_ROOT/podverse` on branch `feature/org-tokens` from
-`develop`. Requires `@podverse/org-tokens` on npm (plan 04).
+Read `00-INDEX.md` first. Do not start until this set's gate is open (the Podverse Renovate
+queue is finished) and plan 01 of this set is merged in Podverse, so shared skills resolve
+through the `org-shared` submodule.
+
+Work in `PV_ROOT/podverse` on branch `feature/org-tokens` from `develop`. Requires
+`@podverse/org-tokens` on npm (`org-shared-now` plan 04).
 
 ## Goal
 
@@ -67,8 +71,9 @@ operator to run `./scripts/development/update-lockfile-linux.sh`.
   (`packages/tokens`), then the version bumps here. Podverse-only properties go in
   `_overrides.scss`. Remove the instruction to update the SCSS and the TypeScript copy together.
 - `.cursor/skills/mobile-theme-parity`: eight theme ids, from org-tokens.
-- These skills may be shared files in the submodule. If a file is a symlink into the submodule,
-  edit it in `PV_ROOT/llm-guidance` instead and say so.
+- These skills are symlinks into the `org-shared` submodule after plan 01. Edit the file in
+  the sibling `PV_ROOT/org-shared` checkout on `main`, then bump this branch's submodule
+  pointer to that commit. Do not edit a `llm-guidance` checkout.
 
 ## 7. Tests
 

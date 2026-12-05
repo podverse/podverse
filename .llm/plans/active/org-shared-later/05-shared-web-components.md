@@ -1,11 +1,12 @@
-# 10 (future): Shared web components, `@podverse/org-react-web`
+# 05 (future): Shared web components, `@podverse/org-react-web`
 
 Read `00-INDEX.md` first. This is a future plan. When you are given it, write a detailed plan
 (or a small set) in its place, then stop for the operator. Do not implement.
 
 ## Start when
 
-- Plans 05 and 06 are merged, so both monorepos use the org token names.
+- `org-shared-later` plan 03 and `org-shared-now` plan 05 are merged, so both monorepos use the
+  org token names.
 - A component has been stable in both repos for at least one release.
 
 ## Why it waits
