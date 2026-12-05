@@ -18,13 +18,13 @@ spec:
     spec:
       initContainers:
         - name: wait-postgres
-          image: busybox:1.36
+          image: busybox:1.38
           command:
             - sh
             - -c
             - until nc -z podverse-db 5432; do echo waiting for podverse-db; sleep 2; done; echo podverse-db ready
         - name: wait-keyvaldb
-          image: busybox:1.36
+          image: busybox:1.38
           command:
             - sh
             - -c
