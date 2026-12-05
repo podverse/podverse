@@ -64,6 +64,19 @@ These are requirements, not preferences.
    `http-proxy-agent` >= 8.
 2. **[#580](https://github.com/podverse/podverse/pull/580) `@apidevtools/swagger-parser` 13.**
    Jumps from 10, pulls `js-yaml` 5, and wants Node >= 22.19. OpenAPI tooling only.
+   **Blocked on an operator decision (5 Dec).** Do not merge as built. `loadOpenApiSpec`
+   calls `SwaggerParser.parse` on `PODVERSE_API_BASE_URL + /docs.yaml` with no resolver
+   options. v12+ defaults `safeUrlResolver` on, and v16 of the ref parser then refuses
+   hostnames that are localhost or that resolve to a private address. That covers the
+   local default (`http://localhost:3000/api/v2`), the local container
+   (`http://podverse_local_api:3000/api/v2`), and the cluster env
+   (`http://podverse-api:3000/api/v2` in `infra/k8s/base/mcp/source/mcp.env`).
+   `loadLiveRegistry` swallows that error. List tools comes back empty and a tool call
+   returns the release-gate wait sentence. The process stays up.
+   The file-path unit test still passes, and Node 24 already meets `>=22.19`. `js-yaml`
+   5 is only the ref parser's dependency. Recommended: keep this open until
+   `loadOpenApiSpec` loads that URL with the app's own fetch (then dereference the
+   object), or explicitly allows that host.
 
 ### i18n pair
 
