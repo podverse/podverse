@@ -7,7 +7,7 @@ volumes:
 
 services:
   podverse_lighthouse_test_db:
-    image: postgres:18.7
+    image: postgres:19.0
     container_name: podverse_lighthouse_test_db
     env_file:
       - ./env/db.env
