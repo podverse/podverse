@@ -7,7 +7,7 @@ alwaysApply: true
 
 For implementation responses in this repo:
 
-0. **Do not run tests during agent or plan work.** Never run test, lint, or verification commands as part of implementation. Only instruct the operator in a fenced `bash` block at the end of the response.
+0. **Do not run tests during agent or plan work.** Never run test, lint, or verification commands as part of implementation. Only instruct the operator in a fenced `bash` block at the end of the response. Exceptions: the last prompt of an **abcplan** implementation run, and every **abcrenovate** runner step, run the lint, type-check, build, and unit gate themselves and fix until it passes (**abcplan**, **abcrenovate**).
 1. **Give the user** one or more runnable verification commands they can copy and run; place them in a fenced `bash` code block at the end of your response.
 2. **UI changes (apps/web, apps/management-web, packages/ui):** Instruct the operator to run the narrowest targeted screenshot report and open the hub at `.artifacts/e2e-reports/latest/index.html` (slot cards open each report in a new tab). See **ui-e2e-screenshot-report** skill.
 3. **Mobile changes (apps/mobile):** Same habit as web — end with the **most focused** Maestro report command(s) and slot report paths. See **mobile-e2e-screenshots**. Example:

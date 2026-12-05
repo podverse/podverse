@@ -50,6 +50,20 @@ updates. Container images each get their own pull request. The groups `typescrip
 CI in this repository runs when a maintainer comments `/test` on a pull request. Comment `/test`
 on a Renovate pull request before you merge it. See [CONTRIBUTING.md](../development/CONTRIBUTING.md).
 
+## Finishing upgrades with abcrenovate
+
+After Renovate opens pull requests, finish them with:
+
+```bash
+./scripts/abcrenovate/run.sh
+```
+
+That command never checks Dependency Dashboard boxes. It finds open Renovate pull requests that
+do not yet have an `<!-- abcrenovate head=<sha> -->` comment for the current head, runs one agent
+per pull request in a sibling worktree, completes any upgrade work, runs lint, type-check, build,
+and the unit tier, pushes the `renovate/*` branch when needed, and leaves a ready-to-merge
+comment. It does not merge and does not comment `/test`. See **abcrenovate**.
+
 ## Working with the pull requests
 
 The Dependency Dashboard is a GitHub issue titled Dependency Dashboard. It lists open and pending
