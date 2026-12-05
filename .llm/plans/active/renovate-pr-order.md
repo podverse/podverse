@@ -43,7 +43,7 @@ These are requirements, not preferences.
 | First | Then | Why |
 | --- | --- | --- |
 | 18.7 is on develop; start a database on it | #578 Postgres 19 | 19 is a major upgrade. Start a database on 18.7 before `pg_upgrade`. |
-| #589 i18next 27 | #590 react-i18next 18 | react-i18next 18 requires `i18next` >= 27. |
+| i18next 27 is on develop | #590 react-i18next 18 | react-i18next 18 requires `i18next` >= 27. |
 | #574 Node 26 workflows | #577 Node 26 images | CI and the images should move together. Workflows first. |
 | #584 OkHttp 5 | #565 core-ktx 1.19.1 | Same `build.gradle`. core-ktx 1.19.1 also needs a compile SDK and Gradle plugin bump, so it is its own change. |
 | everything else | #591 lockfile maintenance | That branch rewrites both lockfiles. |
@@ -80,43 +80,42 @@ These are requirements, not preferences.
 
 ### i18n pair
 
-3. **[#589](https://github.com/podverse/podverse/pull/589) i18next 27.**
-4. **[#590](https://github.com/podverse/podverse/pull/590) react-i18next 18.** Only after #589
-   is on develop. Then merge develop into this branch so the peer is satisfied.
+3. **[#590](https://github.com/podverse/podverse/pull/590) react-i18next 18.** Merge develop
+   into this branch so the peer is satisfied.
 
 ### Mobile product
 
-5. **[#583](https://github.com/podverse/podverse/pull/583) `@react-native-async-storage/async-storage` 3.**
+4. **[#583](https://github.com/podverse/podverse/pull/583) `@react-native-async-storage/async-storage` 3.**
    Stored device data goes through this module. Read the 3.x upgrade notes before merging.
-6. **[#585](https://github.com/podverse/podverse/pull/585) expo-iap 6.** Purchase flow. Read the
+5. **[#585](https://github.com/podverse/podverse/pull/585) expo-iap 6.** Purchase flow. Read the
    6.x upgrade notes and keep it off the async-storage review.
-7. **[#584](https://github.com/podverse/podverse/pull/584) OkHttp 5.5.1.** One line in the
+6. **[#584](https://github.com/podverse/podverse/pull/584) OkHttp 5.5.1.** One line in the
    media-engine Gradle file. Compile the Android module. Media3's OkHttp data source has to
    accept OkHttp 5.
-8. **[#565](https://github.com/podverse/podverse/pull/565) `androidx.core:core-ktx` 1.19.1.**
+7. **[#565](https://github.com/podverse/podverse/pull/565) `androidx.core:core-ktx` 1.19.1.**
    Do not merge the pin alone. 1.19.0 requires `compileSdk` 37 and Android Gradle Plugin 9.1
    or newer. The module is on `compileSdk` 36. Put the SDK and plugin bump on this branch,
    then compile.
 
 ### API, runtime, toolchain
 
-9. **[#586](https://github.com/podverse/podverse/pull/586) Express 5.** One line, and a breaking
+8. **[#586](https://github.com/podverse/podverse/pull/586) Express 5.** One line, and a breaking
     server release (routing, path matching, query parsing). Give it its own pass through the API.
-10. **[#574](https://github.com/podverse/podverse/pull/574) Node 26 in GitHub workflows.** Four
+9. **[#574](https://github.com/podverse/podverse/pull/574) Node 26 in GitHub workflows.** Four
     workflow files. The merge needs the `workflow` scope.
-11. **[#577](https://github.com/podverse/podverse/pull/577) Node 26 in Dockerfiles and jobs.**
+10. **[#577](https://github.com/podverse/podverse/pull/577) Node 26 in Dockerfiles and jobs.**
     Immediately after #574. Images, the local extension Dockerfiles, and the superuser cron
     jobs. `.nvmrc` is a separate check: if this branch does not move it, move it in the same change.
-12. **[#579](https://github.com/podverse/podverse/pull/579) TypeScript 5.9 → 7.** Touches
+11. **[#579](https://github.com/podverse/podverse/pull/579) TypeScript 5.9 → 7.** Touches
     package manifests across apps, packages, and tools. After the Node pair so a type error is
     the only new variable. No engines line was confirmed that forces Node 26 first; the order
     is so the two changes are not debugged together.
 
 ### Database major, then lockfiles
 
-13. **[#578](https://github.com/podverse/podverse/pull/578) Postgres 19.** 18.7 is on develop.
+12. **[#578](https://github.com/podverse/podverse/pull/578) Postgres 19.** 18.7 is on develop.
     Start a database on 18.7 before this. This is `pg_upgrade`, new baselines, and a
     data-directory migration. Not a tag swap.
-14. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
+13. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
     Rebase onto develop after the package bumps above, then merge. Doing it earlier guarantees
     another conflict on every later package pull request.
