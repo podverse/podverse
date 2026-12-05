@@ -34,6 +34,9 @@ spec:
               value: "0.0.0.0:7700"
             - name: MEILI_DB_PATH
               value: "/meili_data"
+            # Migrates /meili_data when it was written by an older binary.
+            - name: MEILI_UPGRADE_DB
+              value: "true"
             - name: MEILI_MASTER_KEY
               valueFrom:
                 secretKeyRef:

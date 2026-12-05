@@ -11,6 +11,8 @@ services:
     container_name: podverse_alpha_directory_filter
     env_file:
       - ../../../config/alpha/directory-filter.env
+    environment:
+      MEILI_UPGRADE_DB: "true"
     networks:
       - podverse_alpha_network
     ports:

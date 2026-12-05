@@ -11,6 +11,8 @@ services:
     container_name: podverse_local_directory_filter
     env_file:
       - ../../../config/local/directory-filter.env
+    environment:
+      MEILI_UPGRADE_DB: "true"
     networks:
       - podverse_local_network
     ports:
