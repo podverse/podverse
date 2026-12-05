@@ -20,4 +20,4 @@ images:
   - name: ghcr.io/podverse/podverse/workers
     newTag: "X.Y.Z-staging.N"
   - name: postgres
-    newTag: "18.3"
+    newTag: "18.7"
