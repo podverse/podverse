@@ -1,0 +1,118 @@
+# 01: Create the org-shared repo and move this plan set into it
+
+Read `00-INDEX.md` first.
+
+## Goal
+
+A new local repo at `PV_ROOT/org-shared` with the skeleton every later plan builds on. This plan
+set moves from Podverse into it. The operator creates the GitHub repo and pushes.
+
+## Before you start
+
+Confirm `PV_ROOT/llm-guidance/rules/org-naming.mdc` exists. If it does not, stop and tell the
+operator the naming rule must be committed first.
+
+Ask the operator one question, then continue: license for `org-shared`, MIT or AGPL-3.0? (MIT lets
+outside apps use the published packages. AGPL-3.0 matches Podverse.)
+
+## Steps
+
+### 1. Create the repo
+
+`git init -b main PV_ROOT/org-shared`. Do not commit.
+
+### 2. Skeleton
+
+```text
+org-shared/
+  README.md
+  AGENTS.md
+  LICENSE
+  .gitignore              node_modules, dist, .direnv, .DS_Store
+  .envrc                  use flake
+  flake.nix, flake.lock   copy the shape of PV_ROOT/pv-dev-env/flake.nix (Node 24, plus gh, jq)
+  package.json            private root, "workspaces": ["packages/*"], engines node >=24
+  renovate.json           extends github>podverse/renovate-config, like PV_ROOT/agent-tools/renovate.json
+  docs/                   org docs (LABELS.md arrives in plan 02)
+  labels/                 empty until plan 02 (add .gitkeep)
+  packages/               empty until plan 04 (add .gitkeep)
+  .cursor/rules/
+  .llm/plans/active/
+  .llm/plans/completed/
+```
+
+Do not create `flake.lock` by hand. Tell the operator to run `nix flake lock` (step 6).
+
+### 3. README.md
+
+Short. What the repo is (org-wide files shared by the organization's repos), what lives here
+today, what arrives later (labels, terminals and workspace file, `@podverse/org-tokens`, LLM
+guidance under `llm/`, agent tools under `agent-tools/`), and that it commits on `main` without
+pull requests. Link the plan index at `.llm/plans/active/org-shared/00-INDEX.md`.
+
+### 4. AGENTS.md
+
+Cover:
+
+- Trunk repo: commit on `main`, push is `git push origin main`, no pull requests. Agents do not
+  commit or push unless the operator's current message asks.
+- Naming: follow `org-naming`.
+- Plans live in `.llm/plans/active/` and move to `.llm/plans/completed/` when done.
+- Packages under `packages/` publish to npm as `@podverse/org-*` from a git tag. Agents run a
+  package's own build and tests when they change it. Agents never publish.
+- Operator commands are fish-safe and go in fenced `bash` blocks.
+
+### 5. Cursor rules
+
+Copy these into `org-shared/.cursor/rules/` as normal files (plan 07 replaces them with symlinks
+into `llm/`):
+
+- `PV_ROOT/llm-guidance/rules/org-naming.mdc`
+- `PV_ROOT/llm-guidance/rules/fish-operator-commands.mdc`
+- `PV_ROOT/podverse/.cursor/rules/public-repo-no-secrets.mdc` (drop the Podverse-only lines about
+  the rehearsal account and EAS)
+- `PV_ROOT/partytime/.cursor/rules/operator-next.mdc`
+
+### 6. Move this plan set
+
+Move `PV_ROOT/podverse/.llm/plans/active/org-shared/` to
+`PV_ROOT/org-shared/.llm/plans/active/org-shared/`. Delete it from Podverse. Mark plan 01 done in
+`COPY-PASTA.md` and move this file to `.llm/plans/completed/org-shared/` in org-shared.
+
+### 7. Trunk-repo lists
+
+`org-shared` is a trunk repo. In `PV_ROOT/llm-guidance`, add it wherever the trunk repos are
+listed (llm-guidance, agent-tools, pv-dev-env). Find them with
+`rg -n "pv-dev-env" PV_ROOT/llm-guidance`. Today that is `rules/branch-naming.mdc`,
+`rules/operator-only-git-operations.mdc`, and `skills/abcwtpr/SKILL.md`. Keep the wording
+pattern of each file.
+
+### 8. Workspace file
+
+Add `org-shared` as the first folder in `PV_ROOT/pv.code-workspace` so the operator can open it.
+Plan 03 moves that file into the repo.
+
+## Operator steps (end of your response)
+
+1. `nix flake lock` in `org-shared`, then `direnv allow`.
+2. Create and push the GitHub repo:
+
+```bash
+gh repo create podverse/org-shared --public --description 'Org-wide shared files, packages, and agent guidance'
+git -C ../org-shared add -A
+git -C ../org-shared commit -m 'Create org-shared with skeleton and the org-shared plan set.'
+git -C ../org-shared remote add origin git@github.com:podverse/org-shared.git
+git -C ../org-shared push -u origin main
+```
+
+3. Commit llm-guidance on `main` (trunk list change) and push `main`.
+4. In Podverse, the plan-set removal goes on branch `llm/org-shared-plans-move`, pushed with
+   `git push -u origin llm/org-shared-plans-move`, and a pull request into `develop`.
+
+Write the exact commands with paths relative to where the operator runs them.
+
+## Done when
+
+- `org-shared` exists with the skeleton, rules, and this plan set.
+- Podverse no longer has `.llm/plans/active/org-shared/`.
+- llm-guidance lists `org-shared` as a trunk repo.
