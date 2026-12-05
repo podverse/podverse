@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthSessionEndedNotice } from '@podverse/helpers';
@@ -83,45 +85,50 @@ function refused(notice: AuthSessionEndedNotice): unknown {
   return { response: { status: 401, data: { code: 'session_ended', notice } } };
 }
 
-function isReloadTarget(value: unknown): value is { reload: () => void } {
-  if (typeof value !== 'object' || value === null || !('reload' in value)) {
+const require = createRequire(import.meta.url);
+
+type LocationImplPrototype = {
+  reload: () => void;
+};
+
+type LocationImplModule = {
+  implementation: {
+    prototype: LocationImplPrototype;
+  };
+};
+
+function isLocationImplModule(value: unknown): value is LocationImplModule {
+  if (typeof value !== 'object' || value === null || !('implementation' in value)) {
     return false;
   }
-  return typeof value.reload === 'function';
+  const implementation: unknown = value.implementation;
+  if (typeof implementation !== 'function') {
+    return false;
+  }
+  const prototype: unknown = implementation.prototype;
+  if (typeof prototype !== 'object' || prototype === null || !('reload' in prototype)) {
+    return false;
+  }
+  return typeof prototype.reload === 'function';
 }
 
 /**
- * jsdom marks `window.location` and its `reload` non-configurable, so the reload implementation
- * behind `window.location.reload` is replaced and restored.
+ * `window.location.reload` is not configurable. The wrapper calls `LocationImpl.reload`, so the
+ * test replaces that method and restores it.
  */
 function installReloadMock(): { reload: ReturnType<typeof vi.fn>; restore: () => void } {
-  let target: { reload: () => void } | undefined;
-  for (const key of Object.getOwnPropertySymbols(window.location)) {
-    const value: unknown = Reflect.get(window.location, key);
-    if (isReloadTarget(value)) {
-      target = value;
-      break;
-    }
-  }
-  if (target === undefined) {
+  const loaded: unknown = require('jsdom/lib/jsdom/living/window/Location-impl.js');
+  if (!isLocationImplModule(loaded)) {
     throw new Error('window.location.reload cannot be replaced');
   }
-  const reloadTarget = target;
-  const previous = Object.getOwnPropertyDescriptor(reloadTarget, 'reload');
+  const prototype = loaded.implementation.prototype;
+  const previous = prototype.reload;
   const reload = vi.fn();
-  Object.defineProperty(reloadTarget, 'reload', {
-    configurable: true,
-    writable: true,
-    value: reload,
-  });
+  prototype.reload = reload;
   return {
     reload,
     restore: () => {
-      if (previous === undefined) {
-        Reflect.deleteProperty(reloadTarget, 'reload');
-      } else {
-        Object.defineProperty(reloadTarget, 'reload', previous);
-      }
+      prototype.reload = previous;
     },
   };
 }

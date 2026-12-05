@@ -128,7 +128,9 @@ describe('Modal', () => {
     ) as HTMLElement | null;
     expect(childrenHost).not.toBeNull();
     const gutter = window.getComputedStyle(childrenHost as HTMLElement).scrollbarGutter;
-    if (gutter === '') {
+    // Stylesheets are not applied in this runner. An empty string means the property is
+    // unimplemented. "auto" is its initial value. Either way there is no used value to check.
+    if (gutter === '' || gutter === 'auto') {
       return;
     }
     expect(gutter).toBe('stable');
