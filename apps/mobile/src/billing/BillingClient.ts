@@ -1,8 +1,8 @@
 /**
  * Store billing for the mobile app.
  *
- * The native module is `expo-iap` 5.x (OpenIAP bridge). It provides StoreKit 2 and
- * Google Play Billing 8+ wrappers for Expo SDK 57 / RN 0.86.
+ * The native module is `expo-iap` 6.x (OpenIAP bridge). It provides StoreKit 2 and
+ * Google Play Billing wrappers for Expo SDK 58 / RN 0.88.
  *
  * Finish or acknowledge a store transaction only after the API returns `confirmed: true`.
  * Pending and Ask to Buy stay unfinished. `syncUnfinishedTransactions` is the cold-start pass;
