@@ -93,7 +93,9 @@ append_prompt() {
     echo
     echo "**Worktree:** \`$branch\`"
     echo
-    echo "**Setup:** npm run deps:init"
+      echo "**Setup:** git fetch origin develop && git merge --no-edit origin/develop && git submodule update --init --recursive"
+      echo
+      echo "**Setup:** npm run deps:init"
     echo
     echo "**Git:** push"
     echo
