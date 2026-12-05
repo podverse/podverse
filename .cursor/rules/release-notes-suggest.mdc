@@ -23,10 +23,11 @@ refuse, it stops. See **abcdeployrun**.
 
 ## Where the notes come from
 
-Agents log each shipped change to `release-notes/scratchpad.md` during normal work
-(**release-notes-scratchpad**). **abcreleasenotes** turns those entries into the files below
-and empties the scratchpad. The staging sync and store builds refuse while the scratchpad has
-entries, so when it is not blank, the first ship step is abcreleasenotes and its commit.
+Agents log each shipped change to `release-notes/scratchpad/<type>-<slug>.md` during normal
+work (**release-notes-scratchpad**). **abcreleasenotes** turns those entries into the files
+below and deletes the entry files. The staging sync and store builds refuse while any entry
+file remains (or a leftover `release-notes/scratchpad.md` still has text), so when the
+scratchpad is not empty, the first ship step is abcreleasenotes and its commit.
 
 Three files, one formal version (`X.Y.Z` from root `package.json`, suffix removed).
 None is a per-staging file. Update each in place until that version ships.

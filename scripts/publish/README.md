@@ -52,14 +52,16 @@ them yet. See [release-notes/web/README.md](/release-notes/web/README.md).
 
 ### Release scratchpad
 
-Agents append an entry to `release-notes/scratchpad.md` with each change that
-ships. Before a staging sync, an agent runs **abcreleasenotes**: it moves those
-entries into the GitHub, store, and web notes (or drops them) and empties the
-scratchpad in the same commit.
+Agents append an entry to `release-notes/scratchpad/<type>-<slug>.md` (one file
+per branch) with each change that ships. Before a staging sync, an agent runs
+**abcreleasenotes**: it moves those entries into the GitHub, store, and web
+notes (or drops them) and deletes the entry files in the same commit.
+`release-notes/scratchpad/README.md` stays.
 
 `sync-develop-to-staging.sh` and store builds run
 [`require-empty-release-scratchpad.sh`](require-empty-release-scratchpad.sh).
-They refuse when the scratchpad is missing, or still has entries, on the
+They refuse when the scratchpad directory is missing its README, still has
+entry files, or a leftover `release-notes/scratchpad.md` still has text, on the
 revision being released.
 
 ## Typical flow
