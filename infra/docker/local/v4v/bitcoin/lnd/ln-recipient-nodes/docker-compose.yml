@@ -3,6 +3,7 @@
 # Alby connects to the main Nigiri LND (port 8181 via the HTTP proxy) as the sender.
 # All three nodes connect to Nigiri's Bitcoin Core via host.docker.internal.
 # Channels are opened FROM the main Nigiri LND TO each recipient in provision-ln-recipient-nodes.sh.
+# These nodes do not bootstrap peers. Provisioning connects each one to Nigiri.
 #
 # Ports (host:container):
 #   alice: P2P 9736:9735, REST 18081:8080, gRPC 10011:10009
@@ -23,7 +24,7 @@ volumes:
     external: true
 
 x-lnd-common: &lnd-common
-  image: lightninglabs/lnd:v0.19.3-beta
+  image: lightninglabs/lnd:v0.21.8-beta
   restart: unless-stopped
   extra_hosts:
     - "host.docker.internal:host-gateway"
@@ -32,7 +33,6 @@ x-lnd-common: &lnd-common
   # Bitcoin Core credentials from Nigiri (admin1/123, ZMQ on host ports 28332/28333)
   command:
     - lnd
-    - --bitcoin.active
     - --bitcoin.regtest
     - --bitcoin.node=bitcoind
     - --bitcoind.rpchost=host.docker.internal:18443
@@ -41,6 +41,7 @@ x-lnd-common: &lnd-common
     - --bitcoind.zmqpubrawblock=tcp://host.docker.internal:28332
     - --bitcoind.zmqpubrawtx=tcp://host.docker.internal:28333
     - --noseedbackup
+    - --nobootstrap
     - --listen=0.0.0.0:9735
     - --rpclisten=0.0.0.0:10009
     - --restlisten=0.0.0.0:8080
@@ -59,7 +60,6 @@ services:
       - "10011:10009"
     command:
       - lnd
-      - --bitcoin.active
       - --bitcoin.regtest
       - --bitcoin.node=bitcoind
       - --bitcoind.rpchost=host.docker.internal:18443
@@ -68,6 +68,7 @@ services:
       - --bitcoind.zmqpubrawblock=tcp://host.docker.internal:28332
       - --bitcoind.zmqpubrawtx=tcp://host.docker.internal:28333
       - --noseedbackup
+      - --nobootstrap
       - --lnddir=/data/.lnd
       - --alias=alice
       - --listen=0.0.0.0:9735
@@ -87,7 +88,6 @@ services:
       - "10012:10009"
     command:
       - lnd
-      - --bitcoin.active
       - --bitcoin.regtest
       - --bitcoin.node=bitcoind
       - --bitcoind.rpchost=host.docker.internal:18443
@@ -96,6 +96,7 @@ services:
       - --bitcoind.zmqpubrawblock=tcp://host.docker.internal:28332
       - --bitcoind.zmqpubrawtx=tcp://host.docker.internal:28333
       - --noseedbackup
+      - --nobootstrap
       - --lnddir=/data/.lnd
       - --alias=bob
       - --listen=0.0.0.0:9735
@@ -115,7 +116,6 @@ services:
       - "10013:10009"
     command:
       - lnd
-      - --bitcoin.active
       - --bitcoin.regtest
       - --bitcoin.node=bitcoind
       - --bitcoind.rpchost=host.docker.internal:18443
@@ -124,6 +124,7 @@ services:
       - --bitcoind.zmqpubrawblock=tcp://host.docker.internal:28332
       - --bitcoind.zmqpubrawtx=tcp://host.docker.internal:28333
       - --noseedbackup
+      - --nobootstrap
       - --lnddir=/data/.lnd
       - --alias=fee
       - --listen=0.0.0.0:9735
