@@ -22,4 +22,4 @@ labels:
 
 images:
   - name: valkey/valkey
-    newTag: "9.0.1"
+    newTag: "9.2.0"
