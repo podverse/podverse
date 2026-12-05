@@ -239,7 +239,7 @@ The mini player and full player share one transport control (`PlayerTransportBut
 | ---------------------------------------------- | ---------- | -------------------------------------------------- |
 | Start-play load issued, and playing            | Pause icon | Pause                                              |
 | Paused / ready / ended, once the start settled | Play icon  | Resume                                             |
-| Waiting for the load to be issued              | Spinner    | None                                               |
+| Play requested, audio not started yet          | Spinner    | Pause (drops the request)                          |
 | Error                                          | Error icon | Retry (`retryPlayback` reloads the current source) |
 
 The glyph and its accent color match list rows and detail chrome; `appearance` decides the frame.
@@ -248,19 +248,19 @@ The full player uses `ring` — the same bordered play circle as those rows. The
 and titles it sits beside; a bare glyph there takes the larger icon size bare row controls use.
 Neither ever wears a filled/primary face that would read as a different kind of button.
 
-**The spinner means "this source cannot start yet", never "buffering".** It shows from the tap until
-the load is issued. The moment the engine accepts the source, the glyph is pause. Engine startup
-beats (`ready`, `paused`, `loading`, `stalled`, `idle`, and a stale `ended`) never move that glyph.
-After `playing`, the start latch stays up briefly so a following startup `paused` cannot flash the
-play icon; if that pause is still the latest state when the latch drops, the glyph becomes play. A
-thrown load or an engine `error` is the only thing that replaces the start glyph, so a failed URL
-cannot leave the control spinning forever. A load that does not autoplay (cold-start restore) goes
-spinner → play.
-
-Once the source has played, later `loading` / `stalled` events keep the play/pause mark, because
-there is already enough media to play and a spinner flickering over the control the listener is
-aiming at is worse than silence about the network. `playbackTransport.ts` gates the start with
-`pendingStart`, and rebuffers after that with the playable flag.
+**The spinner means "play was requested and audio has not started."** It does not mean a stall after
+audio is already playing. A livestream that must reconnect or seek to the live edge, and a new
+remote URL the engine has not played, spin immediately. A resume that can stay in place, a source
+that is already playable, and a local file show pause immediately and spin only when audio has not
+started after `PLAY_START_SPINNER_GRACE_MS` (200ms). One startup `loading` or `stalled` beat during
+that grace does not replace the pause icon. `playing` returns the pause icon. After that, later
+`loading` or `stalled` leave the glyph alone. A second press while the control is spinning pauses
+and drops the request. After `playing`, the start latch stays up briefly so a following startup
+`paused` cannot flash the play icon; if that pause is still the latest state when the latch drops,
+the glyph becomes play. A thrown load or an engine `error` is the only thing that replaces the
+start glyph, so a failed URL cannot leave the control spinning forever. A load that does not
+autoplay (cold-start restore) goes to the play icon. `playbackTransport.ts` gates the start with
+`pendingStart` and `awaitingAudible`.
 
 The mini player's elapsed/remaining glance is the **top edge** of the bar — a flush 2px
 `ProgressTrack`, not a separate bar and not a second `borderTop`. The full player's scrubber stays

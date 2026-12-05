@@ -9,6 +9,7 @@ import {
   resolveGoToLive,
   resolveLivePlaybackDisplay,
   resolveLiveResume,
+  resolvePlayStartFeedback,
 } from '../livePlayback.js';
 
 const window = { startSeconds: 100, liveEdgeSeconds: 400 };
@@ -208,5 +209,61 @@ describe('resolveGoToLive', () => {
 
   it('seeks to the live edge when the window is present', () => {
     expect(resolveGoToLive(window)).toEqual({ action: 'seek', seconds: 400 });
+  });
+});
+
+describe('resolvePlayStartFeedback', () => {
+  it('shows the spinner immediately when a live resume must reconnect or seek', () => {
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: { action: 'reconnect' },
+        sourceAlreadyPlayable: true,
+        isLocalFile: true,
+      })
+    ).toBe('immediate');
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: { action: 'seek', seconds: 400 },
+        sourceAlreadyPlayable: true,
+        isLocalFile: false,
+      })
+    ).toBe('immediate');
+  });
+
+  it('waits when the live resume can stay in place', () => {
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: { action: 'resume-in-place' },
+        sourceAlreadyPlayable: false,
+        isLocalFile: false,
+      })
+    ).toBe('grace');
+  });
+
+  it('waits for a local file or a source that is already playable', () => {
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: null,
+        sourceAlreadyPlayable: false,
+        isLocalFile: true,
+      })
+    ).toBe('grace');
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: null,
+        sourceAlreadyPlayable: true,
+        isLocalFile: false,
+      })
+    ).toBe('grace');
+  });
+
+  it('shows the spinner immediately for a remote source that is not playable yet', () => {
+    expect(
+      resolvePlayStartFeedback({
+        liveAction: null,
+        sourceAlreadyPlayable: false,
+        isLocalFile: false,
+      })
+    ).toBe('immediate');
   });
 });

@@ -21,16 +21,18 @@ export const isEnginePlayableState = (state: PlaybackStateValue): boolean => {
 /**
  * Transport glyph for an engine state, or `null` when the state must not change the glyph.
  *
- * The spinner means "this source cannot start yet". A start-play load (`pendingStart`) owns the
- * glyph itself: spinner until the load is issued, pause once the engine accepts the source.
- * `ready`, `paused`, `loading`, `stalled`, `idle`, and `ended` during that load are startup beats
- * and must not move the glyph. `playing` confirms pause, and `error` is the only failure glyph.
- * Once the source is playable, later buffering keeps the current glyph.
+ * The spinner means a play request has not produced audio yet. A start-play load
+ * (`pendingStart`) owns the glyph until that audio starts: startup beats stay off the
+ * button, except `playing` and `error`. `awaitingAudible` is that same wait after the
+ * grace, or immediately when the start cannot already be buffered, so `loading` and
+ * `stalled` show the spinner even though the source has played before. Once audio has
+ * started, a later stall keeps the current glyph.
  */
 export const playbackTransportForEngineState = (
   state: PlaybackStateValue,
   sourcePlayable: boolean,
-  pendingStart = false
+  pendingStart = false,
+  awaitingAudible = false
 ): PlaybackTransportState | null => {
   if (state === 'error') {
     return 'error';
@@ -38,13 +40,19 @@ export const playbackTransportForEngineState = (
   if (state === 'playing') {
     return 'playing';
   }
-  // A start-play load owns the glyph: spinner until the load is issued, pause once it is.
-  // ready / paused / stalled / loading / idle during startup are beats, not a transport change.
-  if (pendingStart) {
+  // During the grace the pause icon is already showing. Startup beats, including a
+  // one-frame stall, must not replace it.
+  if (pendingStart && !awaitingAudible) {
     return null;
   }
   if (isEngineBufferingState(state)) {
-    return sourcePlayable ? null : 'loading';
+    if (awaitingAudible || !sourcePlayable) {
+      return 'loading';
+    }
+    return null;
+  }
+  if (pendingStart) {
+    return null;
   }
   if (state === 'idle') {
     return null;

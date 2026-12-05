@@ -178,11 +178,14 @@ describe('liveMediaStore', () => {
       const { media, state } = createFakeMedia({ currentTime: 60, seekable: timeRanges([0, 120]) });
       store.register(registration(media));
 
-      expect(store.prepareResume(media)).toBe('play');
+      expect(store.prepareResume(media)).toEqual({ next: 'play', action: null });
       expect(state.currentTime).toBe(60);
 
       state.played = timeRanges([0, 60]);
-      expect(store.prepareResume(media)).toBe('play');
+      expect(store.prepareResume(media)).toEqual({
+        next: 'play',
+        action: { action: 'resume-in-place' },
+      });
       expect(state.currentTime).toBe(60);
     });
 
@@ -191,7 +194,10 @@ describe('liveMediaStore', () => {
       const { media, state } = playedAndPausedAt(3);
       store.register(registration(media));
 
-      expect(store.prepareResume(media)).toBe('play');
+      expect(store.prepareResume(media)).toEqual({
+        next: 'play',
+        action: { action: 'seek', seconds: 102 },
+      });
       expect(state.currentTime).toBe(102);
     });
 
@@ -205,7 +211,10 @@ describe('liveMediaStore', () => {
       const progressive = registration(media, 'file');
       store.register(progressive);
 
-      expect(store.prepareResume(media)).toBe('reconnecting');
+      expect(store.prepareResume(media)).toEqual({
+        next: 'reconnecting',
+        action: { action: 'reconnect' },
+      });
       expect(progressive.reconnect).toHaveBeenCalledTimes(1);
       expect(state.currentTime).toBe(300);
     });
@@ -217,7 +226,7 @@ describe('liveMediaStore', () => {
       store.register(replacedRegistration);
       store.register(registration(createFakeMedia().media, 'file'));
 
-      expect(store.prepareResume(replaced.media)).toBe('play');
+      expect(store.prepareResume(replaced.media)).toEqual({ next: 'play', action: null });
       expect(replacedRegistration.reconnect).not.toHaveBeenCalled();
     });
   });

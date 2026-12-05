@@ -18,6 +18,8 @@ export type EpisodeTabItem = {
   item_persons?: readonly unknown[] | null;
   item_soundbites?: readonly unknown[] | null;
   item_transcripts?: readonly unknown[] | null;
+  /** Present on a livestream. A regular episode leaves it null. */
+  live_item?: unknown;
 };
 
 const ALWAYS_ON_EPISODE_TABS: ReadonlySet<EpisodeTab> = new Set(['clips']);
@@ -56,10 +58,11 @@ export const itemSectionFlagsFromDto = (item: EpisodeTabItem): EpisodePanePrevie
 };
 
 /**
- * Clips is always offered. Summary is offered unless this item's notes are known to be empty.
- * Chapters, official clips, and transcript sit after those
- * and appear from cached evidence until the item DTO confirms them. Funding follows when this
- * item has funding rows. People is last, and only when this item has people.
+ * Clips is offered for a regular item. A live item omits it, because a livestream is not a
+ * downloadable item and never has listener clips. Summary is offered unless this item's notes
+ * are known to be empty. Chapters, official clips, and transcript sit after those and appear
+ * from cached evidence until the item DTO confirms them. Funding follows when this item has
+ * funding rows. People is last, and only when this item has people.
  */
 export const resolveEpisodeTabs = ({
   episode,
@@ -70,6 +73,8 @@ export const resolveEpisodeTabs = ({
   previewFlags: EpisodePanePreviewFlags | null;
   summary?: 'hide' | 'pending' | 'show';
 }): EpisodeTab[] => {
+  const offersClips =
+    episode === null || episode.live_item === null || episode.live_item === undefined;
   const hasChapters =
     episode !== null ? itemHasChapters(episode) : previewFlags?.hasChapters === true;
   const hasSoundbites =
@@ -84,7 +89,7 @@ export const resolveEpisodeTabs = ({
       return summary !== 'hide';
     }
     if (ALWAYS_ON_EPISODE_TABS.has(tab)) {
-      return true;
+      return offersClips;
     }
     if (tab === 'chapters') {
       return hasChapters;

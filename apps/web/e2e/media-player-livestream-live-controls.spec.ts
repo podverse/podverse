@@ -64,6 +64,9 @@ test.describe('Media player livestream live controls', () => {
       await expect(
         player(page).locator('[data-testid="media-player-duration"]:visible')
       ).toHaveText(/^\d+:\d{2}$/);
+      await expect(
+        player(page).locator('[data-testid="media-player-clip-button"]:visible')
+      ).toBeVisible();
     });
 
     await test.step('The progressive livestream shows Live and hides the duration, behind-live time, scrubber, and skip buttons', async () => {
@@ -90,6 +93,9 @@ test.describe('Media player livestream live controls', () => {
       ).toHaveCount(0);
       await expect(player(page).getByRole('button', { name: /^Jump Back/ })).toHaveCount(0);
       await expect(player(page).getByRole('button', { name: /^Jump Forward/ })).toHaveCount(0);
+      await expect(
+        player(page).locator('[data-testid="media-player-clip-button"]:visible')
+      ).toHaveCount(0);
     });
 
     await test.step('Pressing Live after a pause reconnects the progressive stream and plays', async () => {

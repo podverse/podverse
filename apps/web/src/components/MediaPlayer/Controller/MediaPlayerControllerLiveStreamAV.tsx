@@ -11,6 +11,10 @@ import { getSelectedLabeledItemEnclosureAndSource, isEqual, isHlsSource } from '
 import type { MediaElementSource } from '../../../hooks/useMediaElementBridge';
 import { crossDevicePlaybackStore } from '../../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { liveMediaStore } from '../../../lib/livePlayback/liveMediaStore';
+import {
+  beginPlayStartForMedia,
+  clearPlayStartSpinner,
+} from '../../../lib/playback/playStartSpinner';
 import { MediaElement } from '../MediaElement/MediaElement';
 import { resolveLivestreamSourceType } from './livestreamSourceType';
 
@@ -60,24 +64,43 @@ function LivestreamMediaElement({
       return;
     }
     if (!playing) {
+      clearPlayStartSpinner();
       media.pause();
       return;
     }
+    const preview = liveMediaStore.previewResume();
+    if (preview !== null && preview.media === media) {
+      beginPlayStartForMedia(preview.media, preview.action);
+    } else {
+      beginPlayStartForMedia(media, null);
+    }
+    const onPlaying = () => {
+      clearPlayStartSpinner();
+    };
+    media.addEventListener('playing', onPlaying);
     const start = () => {
-      if (liveMediaStore.prepareResume(media) === 'reconnecting') {
+      const outcome = liveMediaStore.prepareResume(media);
+      if (outcome.action !== null) {
+        beginPlayStartForMedia(media, outcome.action);
+      }
+      if (outcome.next === 'reconnecting') {
         return;
       }
       void media.play().catch((error: unknown) => {
+        clearPlayStartSpinner();
         crossDevicePlaybackStore.notifyLocalPlayRejected(error);
       });
     };
     if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       start();
-      return;
+      return () => {
+        media.removeEventListener('playing', onPlaying);
+      };
     }
     media.addEventListener('canplay', start, { once: true });
     return () => {
       media.removeEventListener('canplay', start);
+      media.removeEventListener('playing', onPlaying);
     };
   }, [playing]);
 

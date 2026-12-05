@@ -147,3 +147,34 @@ export function resolveGoToLive(
   }
   return { action: 'seek', seconds: window.liveEdgeSeconds };
 }
+
+/**
+ * How long a play request that might already be buffered waits before the transport
+ * spinner replaces the pause icon. A warm buffer starts inside this window, so the
+ * spinner never appears. A live reconnect or seek does not use this wait.
+ */
+export const PLAY_START_SPINNER_GRACE_MS = 200;
+
+/** When the transport spinner may appear after play is requested. */
+export type PlayStartFeedback = 'immediate' | 'grace';
+
+/**
+ * `immediate` when this start cannot already be buffered: a live reconnect or seek,
+ * or a remote source the player has not already made playable.
+ * `grace` when it might: live resume-in-place, a local file, or a source that has
+ * already reached a playable state.
+ */
+export function resolvePlayStartFeedback(params: {
+  liveAction: LivePositionAction | null;
+  sourceAlreadyPlayable: boolean;
+  isLocalFile: boolean;
+}): PlayStartFeedback {
+  const { liveAction, sourceAlreadyPlayable, isLocalFile } = params;
+  if (liveAction !== null && liveAction.action !== 'resume-in-place') {
+    return 'immediate';
+  }
+  if (liveAction?.action === 'resume-in-place' || sourceAlreadyPlayable || isLocalFile) {
+    return 'grace';
+  }
+  return 'immediate';
+}
