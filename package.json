@@ -64,7 +64,7 @@
       "uuid": "$uuid"
     },
     "teeny-request": {
-      "http-proxy-agent": "7.0.2",
+      "http-proxy-agent": "9.1.0",
       "uuid": "$uuid"
     },
     "websocket-driver": "0.8.3"
