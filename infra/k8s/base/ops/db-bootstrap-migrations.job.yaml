@@ -23,7 +23,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: bootstrap-migrations
-          image: postgres:18.3
+          image: postgres:18.7
           imagePullPolicy: Always
           command:
             - bash
