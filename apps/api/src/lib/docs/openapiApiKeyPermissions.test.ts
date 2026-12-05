@@ -28,7 +28,7 @@ type ApiKeyOperationRow = {
 const sectionCounts: Record<ApiKeyResource, number> = {
   account: 9,
   settings: 6,
-  subscriptions: 36,
+  subscriptions: 37,
   add_by_rss: 12,
   playlists: 31,
   queue: 32,
@@ -434,9 +434,9 @@ function hasEmptyRequirement(operation: string): boolean {
 describe('OpenAPI API key permissions', () => {
   const rows = operationRows();
 
-  it('expands to 174 operations with the section counts', () => {
-    expect(rows).toHaveLength(174);
-    expect(new Set(rows.map((row) => `${row.method} ${row.path}`)).size).toBe(174);
+  it('expands to 178 operations with the section counts', () => {
+    expect(rows).toHaveLength(178);
+    expect(new Set(rows.map((row) => `${row.method} ${row.path}`)).size).toBe(178);
     for (const resource of API_KEY_RESOURCES) {
       expect(rows.filter((row) => row.resource === resource)).toHaveLength(sectionCounts[resource]);
     }
@@ -504,7 +504,7 @@ describe('OpenAPI API key permissions', () => {
         failures.push(`closed operation accepts a key: ${key}`);
       }
     }
-    if (permissionCount !== 174) {
+    if (permissionCount !== 178) {
       failures.push(`x-api-key-permission count ${permissionCount}`);
     }
 

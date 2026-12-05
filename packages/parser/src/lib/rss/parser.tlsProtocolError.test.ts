@@ -121,6 +121,7 @@ vi.mock('@podverse/parser-mapping', () => ({
 }));
 
 vi.mock('@podverse/orm', () => ({
+  flushDirectoryFilterPending: vi.fn(() => Promise.resolve()),
   ChannelSeasonService: class ChannelSeasonService {
     getChannelSeasonIndex = vi.fn();
   },

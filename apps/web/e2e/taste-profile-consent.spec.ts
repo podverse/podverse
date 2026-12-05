@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   E2E_CONSENT_ORDER_EMAIL,
   E2E_CONSENT_ORDER_PASSWORD,
@@ -20,6 +21,7 @@ const TERMS_CHECKBOX_NAME = 'I have read and agree to the Terms of Service.';
 
 async function loginViaApi(page: Page, email: string, password = LOGIN_PASSWORD): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email, password },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

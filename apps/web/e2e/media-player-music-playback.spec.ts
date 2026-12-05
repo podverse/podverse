@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleVisible,
@@ -21,6 +22,7 @@ const LOGIN_PASSWORD = 'Test!1Aa';
 
 async function loginSeedUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -64,7 +66,8 @@ async function fastForwardAudioTo(page: Page, seconds: number): Promise<void> {
  */
 async function removeMusicTrackTwoFromQueue(page: Page): Promise<void> {
   const deleteResponse = await page.request.delete(
-    `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/item/${E2E_MUSIC_TRACK_TWO_ID_TEXT}`
+    `${API_BASE_URL}/queue/${E2E_MUSIC_QUEUE_ID_TEXT}/item/${E2E_MUSIC_TRACK_TWO_ID_TEXT}`,
+    { headers: withCookieWriteIntent() }
   );
   const status = deleteResponse.status();
   expect([200, 204, 404], await deleteResponse.text()).toContain(status);

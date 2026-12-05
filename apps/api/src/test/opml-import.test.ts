@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { config } from '@api/config/index.js';
 import type { Server } from 'http';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -122,6 +121,7 @@ describe('OPML import endpoints', () => {
   let app: import('express').Express;
   let server: Server | undefined;
   let ormContext: ORMContext | undefined;
+  let config: (typeof import('@api/config/index.js'))['config'] | undefined;
   let accountBase = '';
   let previousFixturesEnv: string | undefined;
 
@@ -132,6 +132,7 @@ describe('OPML import endpoints', () => {
     app = started.app;
     server = started.server;
     ormContext = started.ormContext;
+    config = (await import('@api/config/index.js')).config;
     accountBase = `${await getBaseApiUrl()}/account`;
   });
 
@@ -370,6 +371,9 @@ ${outlines}
       { title: 'Unknown', url: 'https://example.com/unknown.xml' },
     ]);
 
+    if (!config) {
+      throw new Error('config required');
+    }
     const previous = config.catalog;
     config.catalog = { ...previous, addByRSSEnabled: false };
     try {

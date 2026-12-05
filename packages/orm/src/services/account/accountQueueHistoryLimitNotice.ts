@@ -6,6 +6,7 @@ import {
 } from '@podverse/helpers';
 
 import { getDataSourceRead, getDataSourceReadWrite } from '../../context.js';
+import { readTypeOrmQueryRows } from '../../lib/queryResultRows.js';
 
 export type AcknowledgeQueueHistoryLimitNoticeResult =
   | { outcome: 'saved'; notice: QueueHistoryLimitNotice }
@@ -91,7 +92,7 @@ export async function acknowledgeQueueHistoryLimitNotice(
   accountId: number,
   limit: number
 ): Promise<AcknowledgeQueueHistoryLimitNoticeResult> {
-  const updated = rowsOf(
+  const updated = readTypeOrmQueryRows(
     await getDataSourceReadWrite().manager.query(
       `UPDATE account_membership_status
        SET queue_history_limit_notice_limit = $2

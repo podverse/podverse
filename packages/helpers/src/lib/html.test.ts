@@ -14,6 +14,15 @@ describe('htmlToPlainText', () => {
   it('decodes entities and collapses whitespace', () => {
     expect(htmlToPlainText('A&nbsp;&amp;&nbsp;B &lt; C &gt; D')).toBe('A & B < C > D');
   });
+
+  it('keeps punctuation against the word an inline tag closed', () => {
+    expect(htmlToPlainText('<p>Visit <strong>more</strong>.</p>')).toBe('Visit more.');
+  });
+
+  it('keeps a space that was written before punctuation', () => {
+    expect(htmlToPlainText('Hello .')).toBe('Hello .');
+    expect(htmlToPlainText('<p>Hello <strong>more</strong> .</p>')).toBe('Hello more .');
+  });
 });
 
 describe('htmlToPlainTextPreview', () => {

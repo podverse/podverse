@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
@@ -47,6 +48,7 @@ test.describe('Manage membership', () => {
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post(`${API_ORIGIN}/auth/login`, {
+      headers: withCookieWriteIntent(),
       data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -62,6 +64,7 @@ test.describe('Manage membership', () => {
     const periodEnd = new Date(periodStart.getTime());
     periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
     const activateResponse = await page.request.post(`${API_ORIGIN}/billing/test/simulate`, {
+      headers: withCookieWriteIntent(),
       data: {
         event: {
           type: 'payment_settled',
@@ -98,6 +101,7 @@ test.describe('Manage membership', () => {
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post(`${API_ORIGIN}/auth/login`, {
+      headers: withCookieWriteIntent(),
       data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -113,6 +117,7 @@ test.describe('Manage membership', () => {
     const periodEnd = new Date(periodStart.getTime());
     periodEnd.setUTCFullYear(periodEnd.getUTCFullYear() + 1);
     const activateResponse = await page.request.post(`${API_ORIGIN}/billing/test/simulate`, {
+      headers: withCookieWriteIntent(),
       data: {
         event: {
           type: 'payment_settled',

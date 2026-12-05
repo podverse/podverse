@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { getAddByRSSHashId } from '@podverse/helpers';
 
 import { E2E_API_BASE_URL, loginSeedUser } from './helpers/addByRSSCredentials';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleVisible,
@@ -69,6 +70,7 @@ const PODCAST_QUEUE_URL = `${E2E_API_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT
 
 async function preparePodcastQueue(page: Page): Promise<void> {
   const activate = await page.request.post(`${PODCAST_QUEUE_URL}/update-is-active`, {
+    headers: withCookieWriteIntent(),
     data: { is_active_queue: true },
   });
   expect(activate.ok(), await activate.text()).toBeTruthy();
@@ -76,6 +78,7 @@ async function preparePodcastQueue(page: Page): Promise<void> {
   const nowPlaying = await page.request.post(
     `${PODCAST_QUEUE_URL}/item/${E2E_PODCAST_ITEM_RESUME_NONE_ID_TEXT}/now-playing`,
     {
+      headers: withCookieWriteIntent(),
       data: {
         playback_position: 0,
         media_file_duration: E2E_PODCAST_ITEM_RESUME_DURATION_SECONDS,
@@ -85,6 +88,7 @@ async function preparePodcastQueue(page: Page): Promise<void> {
   expect(nowPlaying.ok(), await nowPlaying.text()).toBeTruthy();
 
   const addLast = await page.request.post(`${PODCAST_QUEUE_URL}/item-add-by-rss/last`, {
+    headers: withCookieWriteIntent(),
     data: { add_by_rss_resource_data: addByRSSResourceData },
   });
   expect(addLast.ok(), await addLast.text()).toBeTruthy();
@@ -133,7 +137,8 @@ test.describe('Add by RSS playback keeps its item', () => {
 
   test.afterEach(async ({ page }) => {
     await page.request.delete(
-      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`
+      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(addByRSSResourceData)}`,
+      { headers: withCookieWriteIntent() }
     );
   });
 

@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { ApiKeyPermissions } from '@podverse/helpers';
 import { API_KEY_RESOURCES, emptyApiKeyPermissions } from '@podverse/helpers';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const API_BASE_URL = 'http://localhost:4030/api/v2';
@@ -102,6 +103,7 @@ function watchApiKeyPosts(page: Page): string[] {
 
 async function login(page: Page, email: string): Promise<void> {
   const loginResponse = await page.request.post(LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email, password: LOGIN_PASSWORD },
   });
   await expectOk(loginResponse, `POST /auth/login ${email}`);
@@ -113,7 +115,7 @@ async function deleteAllApiKeys(request: APIRequestContext): Promise<void> {
   const body: unknown = await listResponse.json();
   for (const row of readApiKeyList(body)) {
     const deleteResponse = await request.delete(
-      `${API_KEYS_URL}/${encodeURIComponent(row.id_text)}`
+      `${API_KEYS_URL}/${encodeURIComponent(row.id_text)}`, { headers: withCookieWriteIntent() }
     );
     await expectOk(deleteResponse, `DELETE /auth/api-keys/${row.id_text}`);
   }
@@ -123,7 +125,10 @@ async function createApiKey(
   request: APIRequestContext,
   body: { name: string; expires_in_days: number | null; permissions: ApiKeyPermissions }
 ): Promise<CreatedApiKey> {
-  const response = await request.post(API_KEYS_URL, { data: body });
+  const response = await request.post(API_KEYS_URL, {
+    headers: withCookieWriteIntent(),
+    data: body,
+  });
   await expectOk(response, `POST /auth/api-keys ${body.name}`);
   const created: unknown = await response.json();
   return readCreatedToken(created);

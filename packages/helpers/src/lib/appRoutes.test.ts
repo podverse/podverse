@@ -29,6 +29,7 @@ describe('appRoutes', () => {
       `${APP_ROUTES.ARTIST}/`,
       `${APP_ROUTES.TRACK}/`,
       `${APP_ROUTES.PLAYLIST}/`,
+      `${APP_ROUTES.PERSON}/`,
       `${APP_ROUTES.CLIP}/`,
       `${APP_ROUTES.PROFILE}/`,
     ]);

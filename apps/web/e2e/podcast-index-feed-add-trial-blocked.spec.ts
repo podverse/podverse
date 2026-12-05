@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { setE2eAccountTrial } from './helpers/setE2eAccountTrial';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
@@ -29,6 +30,7 @@ test.describe('Podcast Index add feed when directory add is blocked for Trial', 
   }, testInfo) => {
     test.setTimeout(30_000);
     const loginResponse = await page.request.post('http://localhost:4030/api/v2/auth/login', {
+      headers: withCookieWriteIntent(),
       data: { email: 'e2e-user@example.com', password: 'Test!1Aa' },
     });
     expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();

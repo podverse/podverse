@@ -141,13 +141,7 @@ function expectSeparatorPattern(testId: string, hasSeparatorAfter: boolean[]): v
   const rowNodes = screen.getAllByTestId(testId);
   expect(rowNodes).toHaveLength(hasSeparatorAfter.length);
   const trailingCount = hasSeparatorAfter.filter((hasSeparator) => hasSeparator).length;
-  const leadingCount = rowNodes.length > 0 ? 1 : 0;
-  expect(rowNodes[0]?.parentElement?.querySelectorAll('hr')).toHaveLength(
-    trailingCount + leadingCount
-  );
-  if (rowNodes.length > 0) {
-    expect(rowNodes[0]?.previousElementSibling?.tagName).toBe('HR');
-  }
+  expect(rowNodes[0]?.parentElement?.querySelectorAll('hr')).toHaveLength(trailingCount);
   hasSeparatorAfter.forEach((hasSeparator, index) => {
     const next = rowNodes[index]?.nextElementSibling;
     if (hasSeparator) {
@@ -207,7 +201,7 @@ function describeCommonItemList(options: {
       expect(rows).toEqual([]);
     });
 
-    it('renders three rows under the rows class, with a separator above the first row and after every row except the last, using the parent channel', () => {
+    it('renders three rows under the rows class, with a separator after every row except the last, using the parent channel', () => {
       const channel = createChannel('parent');
       const items = itemsWithOwnChannels();
       const { container } = render(

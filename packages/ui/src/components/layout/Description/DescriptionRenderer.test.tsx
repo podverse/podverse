@@ -32,8 +32,10 @@ describe('DescriptionRenderer', () => {
     expect(screen.getByRole('link', { name: 'the index' }).getAttribute('href')).toBe(
       'https://podcastindex.org'
     );
-    expect(screen.getByRole('listitem', { name: 'Chapters' })).toBeTruthy();
-    expect(screen.getByRole('listitem', { name: 'Transcripts' })).toBeTruthy();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Chapters',
+      'Transcripts',
+    ]);
   });
 
   it('renders a rich link when the markup is balanced', () => {

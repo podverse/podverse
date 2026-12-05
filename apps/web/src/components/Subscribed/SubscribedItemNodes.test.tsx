@@ -174,7 +174,7 @@ describe.each(surfaces)('$label', (surface) => {
     surface.addByRssGrid.mockClear();
   });
 
-  it('renders one visible server row with a separator above it and none after it', () => {
+  it('renders one visible server row and no separator', () => {
     const server = serverEntry(1, { id: 'channel-1' });
     const { container } = render(<surface.Nodes entries={[server.entry]} viewSelected="rows" />);
 
@@ -182,16 +182,15 @@ describe.each(surfaces)('$label', (surface) => {
     const rowsClass = surface.rowsClass ?? '';
     const children = root === null ? [] : Array.from(root.children);
     expect(root?.classList.contains(rowsClass)).toBe(true);
-    expect(children).toHaveLength(2);
-    expect(children[0]?.tagName).toBe('HR');
-    expect(children[1]?.getAttribute('data-testid')).toBe(surface.serverRowTestId);
+    expect(children).toHaveLength(1);
+    expect(children[0]?.getAttribute('data-testid')).toBe(surface.serverRowTestId);
     expect(screen.queryByTestId(surface.addByRssRowTestId)).toBeNull();
     expect(surface.serverRow).toHaveBeenCalledTimes(1);
     expect(surface.addByRssRow).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('separator')).toHaveLength(1);
+    expect(screen.queryAllByRole('separator')).toHaveLength(0);
   });
 
-  it('places a separator above the first row and between two visible rows, and none after the last row', () => {
+  it('places a separator between two visible rows and none after the last row', () => {
     const server = serverEntry(1, { id: 'channel-1' });
     const rss = addByRssEntry({
       id: 'only',
@@ -207,15 +206,14 @@ describe.each(surfaces)('$label', (surface) => {
 
     const root = container.firstElementChild;
     const children = root === null ? [] : Array.from(root.children);
-    expect(children).toHaveLength(4);
-    expect(children[0]?.tagName).toBe('HR');
-    expect(children[1]?.getAttribute('data-testid')).toBe(surface.serverRowTestId);
-    expect(children[2]?.tagName).toBe('HR');
-    expect(children[3]?.getAttribute('data-testid')).toBe(surface.addByRssRowTestId);
-    expect(screen.getAllByRole('separator')).toHaveLength(2);
+    expect(children).toHaveLength(3);
+    expect(children[0]?.getAttribute('data-testid')).toBe(surface.serverRowTestId);
+    expect(children[1]?.tagName).toBe('HR');
+    expect(children[2]?.getAttribute('data-testid')).toBe(surface.addByRssRowTestId);
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
   });
 
-  it('skips a server row whose channel is null and draws a separator above the Add by RSS row', () => {
+  it('skips a server row whose channel is null and draws the Add by RSS row with no separator', () => {
     const hidden = serverEntry(1, null);
     const rss = addByRssEntry({
       id: 'only',
@@ -232,9 +230,9 @@ describe.each(surfaces)('$label', (surface) => {
     expect(screen.queryByTestId(surface.serverRowTestId)).toBeNull();
     expect(surface.addByRssRow).toHaveBeenCalledTimes(1);
     const row = screen.getByTestId(surface.addByRssRowTestId);
-    expect(row.previousElementSibling?.tagName).toBe('HR');
+    expect(row.previousElementSibling).toBeNull();
     expect(row.nextElementSibling).toBeNull();
-    expect(screen.getAllByRole('separator')).toHaveLength(1);
+    expect(screen.queryAllByRole('separator')).toHaveLength(0);
   });
 
   it('passes each Add by RSS row its own fields and a shared recent list context', () => {

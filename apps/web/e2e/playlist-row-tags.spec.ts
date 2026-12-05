@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
@@ -30,6 +31,7 @@ const readCreatedPlaylistIdText = (body: unknown): string => {
 
 const loginSeedUser = async (page: Page): Promise<void> => {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
     data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
@@ -45,7 +47,10 @@ const createTaggedPlaylist = async (
     tags: string[];
   }
 ): Promise<string> => {
-  const response = await page.request.post(API_PLAYLIST_URL, { data });
+  const response = await page.request.post(API_PLAYLIST_URL, {
+    headers: withCookieWriteIntent(),
+    data,
+  });
   const raw = await response.text();
   expect(response.status(), raw).toBe(201);
   const parsed: unknown = JSON.parse(raw);
@@ -164,7 +169,9 @@ test.describe('Playlist row tags', () => {
       });
     } finally {
       for (const idText of createdIdTexts) {
-        await page.request.delete(`${API_PLAYLIST_URL}/${idText}`);
+        await page.request.delete(`${API_PLAYLIST_URL}/${idText}`, {
+          headers: withCookieWriteIntent(),
+        });
       }
     }
   });

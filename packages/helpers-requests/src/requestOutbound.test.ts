@@ -3,7 +3,7 @@ import type { LookupFunction } from 'node:net';
 import { Readable } from 'node:stream';
 
 import type { InternalAxiosRequestConfig } from 'axios';
-import axios, { HttpStatusCode } from 'axios';
+import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -184,7 +184,7 @@ describe('requestForOutbound', () => {
     expect(() => {
       beforeRedirect(
         { href: 'http://10.0.0.1/secret' },
-        { headers: {}, statusCode: HttpStatusCode.Found },
+        { headers: {}, statusCode: 302 },
         { headers: {}, method: 'GET', url: 'http://1.1.1.1/feed.xml' }
       );
     }).toThrow(OutboundUrlBlockedError);
@@ -213,7 +213,8 @@ describe('fetchForOutbound', () => {
     const response = await fetchForOutbound('https://cdn.example/image.jpg');
 
     expect(response.status).toBe(304);
-    await expect(response.arrayBuffer()).resolves.toHaveLength(0);
+    const bytes = await response.arrayBuffer();
+    expect(bytes.byteLength).toBe(0);
   });
 
   it('refuses a redirect to a private address', async () => {

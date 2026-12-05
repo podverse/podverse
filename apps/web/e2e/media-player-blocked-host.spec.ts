@@ -9,6 +9,7 @@ import {
   stubAddByRSSParse,
   stubAddByRSSParseAll,
 } from './helpers/addByRSSCredentials';
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleVisible,
@@ -74,11 +75,13 @@ async function postNowPlaying(page: Page, resource: Record<string, unknown>): Pr
   await stubAddByRSSParseAll(page);
 
   const activate = await page.request.post(`${PODCAST_QUEUE_URL}/update-is-active`, {
+    headers: withCookieWriteIntent(),
     data: { is_active_queue: true },
   });
   expect(activate.ok(), await activate.text()).toBeTruthy();
 
   const nowPlaying = await page.request.post(`${PODCAST_QUEUE_URL}/item-add-by-rss/now-playing`, {
+    headers: withCookieWriteIntent(),
     data: {
       add_by_rss_resource_data: resource,
       playback_position: 0,
@@ -121,7 +124,8 @@ test.describe('Media behind a blocking redirect', () => {
       return;
     }
     await page.request.delete(
-      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(postedResource)}`
+      `${PODCAST_QUEUE_URL}/item-add-by-rss/${getAddByRSSHashId(postedResource)}`,
+      { headers: withCookieWriteIntent() }
     );
     postedResource = null;
   });

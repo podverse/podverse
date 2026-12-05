@@ -20,6 +20,7 @@ vi.mock('../parser.js', () => ({
 }));
 
 vi.mock('./recordFeedParseFailure.js', () => ({
+  markFeedParseFailureRecorded: vi.fn(),
   recordFeedParseFailure: recordFeedParseFailureMock,
 }));
 

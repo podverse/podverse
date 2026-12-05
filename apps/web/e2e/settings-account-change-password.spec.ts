@@ -1,6 +1,7 @@
 import type { APIRequestContext, Locator, Page, PlaywrightWorkerArgs } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const E2E_API_BASE_URL = 'http://localhost:4030/api/v2';
@@ -17,6 +18,7 @@ const SUCCESS_SENTENCE =
 
 async function postLogin(request: APIRequestContext, password: string) {
   return request.post(`${E2E_API_BASE_URL}/auth/login`, {
+    headers: withCookieWriteIntent(),
     data: { email: CHANGE_PASSWORD_EMAIL, password },
   });
 }
@@ -31,6 +33,7 @@ async function loginChangePasswordUser(page: Page): Promise<void> {
       throw new Error('Change-password account login failed');
     }
     const restored = await page.request.post(`${E2E_API_BASE_URL}/account/change-password`, {
+      headers: withCookieWriteIntent(),
       data: {
         current_password: TEMPORARY_PASSWORD,
         new_password: STABLE_PASSWORD,
@@ -52,6 +55,7 @@ async function loginChangePasswordUser(page: Page): Promise<void> {
 
 async function restoreStablePassword(page: Page): Promise<void> {
   await page.request.post(`${E2E_API_BASE_URL}/account/change-password`, {
+    headers: withCookieWriteIntent(),
     data: {
       current_password: TEMPORARY_PASSWORD,
       new_password: STABLE_PASSWORD,
