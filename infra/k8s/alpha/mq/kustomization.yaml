@@ -20,4 +20,4 @@ labels:
 
 images:
   - name: apache/activemq-artemis
-    newTag: "2.37.0"
+    newTag: "2.44.0"
