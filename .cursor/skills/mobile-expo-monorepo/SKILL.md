@@ -194,7 +194,7 @@ error, and remove it once the dependency chain no longer needs it.
 
 ## Design tokens
 
-Mobile depends on `@podverse/design-tokens` via `file:`. It is on `build:packages`. Do not import
+Mobile depends on `@podverse/org-tokens` from npm. Do not import
 `@podverse/ui`. Theme alignment: **mobile-theme-parity** skill.
 
 ## Marketing version

@@ -13,7 +13,7 @@ const API_LOGIN_URL = `${API_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 
-/** Sync with packages/ui/src/styles/_variables-root.scss (`--media-player-height`, `--media-player-height-top-section`) + #media-player 1px border-top */
+/** Sync with @podverse/org-tokens (`--media-player-height`, `--media-player-height-top-section`) + #media-player 1px border-top */
 const MEDIA_PLAYER_HEIGHT_DESKTOP_PX = 100;
 const MEDIA_PLAYER_BORDER_TOP_PX = 1;
 const MEDIA_PLAYER_SEGMENT_STRIP_HEIGHT_PX = 28;

@@ -9,8 +9,8 @@ description: Design tokens, themes, mixins, and font-faces live in @podverse/ui.
 
 `packages/ui/src/styles/` is the canonical home for:
 
-- Design tokens (CSS custom properties + SCSS-mirror variables): `_variables.scss`, `_breakpoints.scss`
-- Themes (dark/light/dracula/violet/ember/dawn on `[data-ui-theme]`): `_themes.scss`
+- Design tokens (CSS custom properties + SCSS-mirror variables): `_variables.scss`, `_variables-root.scss`, `_breakpoints.scss`. Color, spacing, radii, and theme values come from `@podverse/org-tokens`. Breakpoints stay in `_breakpoints.scss`.
+- Themes (`dark`, `light`, `dracula`, `violet`, `ember`, `dawn`, `graphite`, `graphite-light` on `[data-ui-theme]`): `_themes.scss` loads `@podverse/org-tokens/css/tokens.css`
 - Shared SCSS mixins: `_mixins.scss` (includes **`flexItemAllowShrink`** / **`flexItemClampToParent`** in `mixins/_flexShrink.scss` for flex/grid shrink-safe items — use instead of repeating bare `min-width: 0`). **`ellipsisSingleLineParent`** delegates to **`flexItemAllowShrink`**.
 - Roboto font-faces: `_font-faces.scss`
 
@@ -43,20 +43,21 @@ If `@use '@podverse/ui/styles/...'` does not resolve in a given app (e.g. some N
 - If page/module styles repeat across multiple pages (forms, table wrappers, badges, header action rows), prefer a reusable React component in `@podverse/ui` rather than adding more duplicated SCSS blocks.
 - Theme-dependent values (any color, any gradient, button states) MUST be defined in every built-in theme block in `packages/ui/src/styles/_themes.scss` (`dark`, `light`, `dracula`, `violet`, `ember`, `dawn`).
 - **Operator remote custom themes sample:** When theme-scoped `--*` keys change, also update [`docs/operations/branding/custom-themes.operator-sample.json`](/docs/operations/branding/custom-themes.operator-sample.json) (full override reference for operators). See **custom-themes-operator-sample-sync** rule and `customThemesOperatorSample.test.ts`.
-- Non-theme values (spacing, font-size, border-radius, breakpoints, etc.) live in `:root` inside `_variables.scss`.
-- The default theme (when no `data-ui-theme` is set) is `dark`. Both `:root` and `[data-ui-theme='dark']` declare the same dark palette in `_themes.scss`.
-- If you need to change a value used by both apps, change it in `packages/ui/src/styles/` and verify the web and management E2E smoke targets still pass.
+- Non-theme values (spacing, font-size, border-radius) and theme palettes live in `@podverse/org-tokens`. `_variables-root.scss` and `_themes.scss` load that sheet. Breakpoints stay in `_breakpoints.scss`.
+- The default theme (when no `data-ui-theme` is set) is `dark`.
+- Change a shared token in the org-shared `packages/tokens` package, publish a version, then bump `@podverse/org-tokens` here. Verify the web and management E2E smoke targets still pass.
 
 ## Mobile (React Native)
 
 Web and management-web consume tokens via SCSS/CSS custom properties. Mobile **does not** import
 `@podverse/ui` or SCSS.
 
-- **RN-safe export:** `@podverse/design-tokens` — TS maps for colors, spacing, radii per `UITheme`,
-  kept in sync with `_themes.scss` and `_variables-root.scss`.
-- **Same theme IDs:** `dark`, `light`, `dracula`, `violet`, `ember`, `dawn` — see
-  `packages/ui/src/lib/uiTheme/uiTheme.ts` and **mobile-theme-parity** skill.
-- When adding or changing a theme-scoped token, update **both** SCSS and `@podverse/design-tokens`.
+- **RN-safe export:** `@podverse/org-tokens` — TS maps for colors, spacing, radii per `UITheme`.
+  The same package supplies the CSS sheet web loads.
+- **Same theme IDs:** `dark`, `light`, `dracula`, `violet`, `ember`, `dawn`, `graphite`,
+  `graphite-light` — see `packages/ui/src/lib/uiTheme/uiTheme.ts` and **mobile-theme-parity** skill.
+- When adding or changing a theme-scoped token, change it in `@podverse/org-tokens` and bump the
+  version this repo depends on.
 - Default theme is `dark` on mobile as on web.
 
 ## When to break this skill

@@ -19,7 +19,9 @@
       "dracula": "Δράκουλας",
       "violet": "Βιολέ",
       "ember": "Βράσα",
-      "dawn": "Αυγή"
+      "dawn": "Αυγή",
+      "graphite": "Γραφίτης",
+      "graphite-light": "Ανοιχτός γραφίτης"
     }
   },
   "errors": {

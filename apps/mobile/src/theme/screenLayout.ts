@@ -1,6 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-import type { ThemeTokens } from '@podverse/design-tokens';
+import type { ThemeTokens } from '@podverse/org-tokens';
 
 /**
  * Square edge length for media list-row artwork (`HomeFeedRow`, podroll, and peers). Keep this the

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { ALL_THEME_IDS } from '@podverse/org-tokens';
+
 import type { RemoteThemeDefinition } from '../customThemes/customThemes';
 import type { ConfiguredThemeSelection } from './configuredTheme';
 import {
@@ -9,7 +11,7 @@ import {
   resolveConfiguredThemeIds,
 } from './configuredTheme';
 
-const builtInThemeIds = ['dark', 'light', 'dracula', 'violet', 'ember', 'dawn'];
+const builtInThemeIds = [...ALL_THEME_IDS];
 
 const builtInThemeIdSet = new Set<string>(builtInThemeIds);
 

@@ -20,11 +20,13 @@ export const getBrandLogoSrc = (uiTheme: UITheme) => {
   switch (uiTheme) {
     case 'light':
     case 'dawn':
+    case 'graphite-light':
       return brand.logoLight;
     case 'dark':
     case 'dracula':
     case 'violet':
     case 'ember':
+    case 'graphite':
     default:
       return brand.logoDark;
   }

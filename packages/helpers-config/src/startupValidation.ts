@@ -13,6 +13,7 @@ import {
   validatePositiveNumberValue,
   validateRequiredValue,
 } from '@podverse/helpers';
+import { ALL_THEME_IDS } from '@podverse/org-tokens';
 
 /**
  * Types and functions for validating environment variables at application startup.
@@ -770,8 +771,8 @@ export function validateJwtSecretValue(
   };
 }
 
-/** Supported UI themes (keep in sync with ENV.md / frontend). */
-export const SUPPORTED_THEMES = ['dark', 'light', 'dracula', 'violet', 'ember', 'dawn'] as const;
+/** Theme ids published by @podverse/org-tokens. */
+export const SUPPORTED_THEMES = ALL_THEME_IDS;
 
 /**
  * Validates NEXT_PUBLIC_SUPPORTED_THEMES - "all-available" or comma-delimited list of valid themes.

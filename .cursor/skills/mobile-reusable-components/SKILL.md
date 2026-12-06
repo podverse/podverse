@@ -45,7 +45,7 @@ Consistency and DRYness across tabs/screens matter as much as on web. Rebuilding
 | Shared stateful logic                       | `hooks/`                                                                                                                                                                                                     |
 | Pure helpers                                | `lib/`                                                                                                                                                                                                       |
 
-Do **not** import `@podverse/ui` (web components / SCSS). Tokens come from `@podverse/design-tokens`
+Do **not** import `@podverse/ui` (web components / SCSS). Tokens come from `@podverse/org-tokens`
 via **mobile-theme-parity**.
 
 **Static form-style screens:** Body copy/fields stay in one tight stack. Choice chips use

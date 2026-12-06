@@ -138,7 +138,7 @@ preview path via the fixtures sentinel query `unparsedfixture`.
 ## Tablet-adaptive navigation (Track 7.17)
 
 - Navigation exports `MOBILE_TABLET_NAV_MIN_WIDTH` from `src/navigation/index.ts`.
-- When `useWindowDimensions().width >= MOBILE_TABLET_NAV_MIN_WIDTH` (currently design-tokens
+- When `useWindowDimensions().width >= MOBILE_TABLET_NAV_MIN_WIDTH` (currently org-tokens
   `breakpoints.lg` = `900`), tabs adapt to a side rail (`tabBarPosition: 'left'`).
 - Phone layout remains bottom tabs, including the mini-player slot above the tab bar.
 - Home / browse column grids and tablet layout branching use `useResponsive()`
@@ -631,7 +631,7 @@ rm -rf apps/mobile/ios apps/mobile/android
 npm run mobile:prebuild
 ```
 
-### `Cannot find module '@podverse/helpers'` (or design-tokens)
+### `Cannot find module '@podverse/helpers'` (or org-tokens)
 
 Mobile `file:` links are missing or stale. From repo root:
 
