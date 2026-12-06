@@ -1,7 +1,7 @@
 # How to run mobile E2E
 
 From the **monorepo root**. Use the VS Code / Cursor tabs from
-[`.vscode/terminals.json`](/.vscode/terminals.json) — exact names below. Do not paste
+`org-shared/.vscode/terminals.json` — exact names below. Do not paste
 leave-running processes into the same shell as one-shot commands. Metro, the mobile E2E API,
 and test-assets block until you stop them.
 
