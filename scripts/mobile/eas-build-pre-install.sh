@@ -18,7 +18,6 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 MOBILE_PACKAGES=(
   packages/helpers
-  packages/design-tokens
   packages/playback-core
   packages/helpers-validation
   packages/v4v-metaboost

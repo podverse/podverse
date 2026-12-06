@@ -12,6 +12,7 @@ import { useQueueResourceProgress } from '../../data/useQueueResourceProgress';
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
@@ -118,7 +119,11 @@ export function EpisodePlayChrome({
     [episode.pub_date, i18n.language]
   );
 
-  const durationLabel = formatProgressTimeLabel(stored, t, episodeRow.duration ?? null);
+  const durationLabel = formatProgressTimeLabel(
+    stored,
+    bindTranslate(t),
+    episodeRow.duration ?? null
+  );
 
   const moreActions = useMemo(
     () =>

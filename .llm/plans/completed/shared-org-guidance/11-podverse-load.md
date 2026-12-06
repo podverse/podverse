@@ -42,7 +42,7 @@ none. The load mechanism, the repo name, the refuse rule, and the pointer-bump t
 
 ## Work in this checkout
 
-Edit the Podverse worktree this plan set is already using. Do not create another branch. Do not commit, push, or run `gh`. Do not edit `.cursorrules`, `.cursorignore`, `.cursor/hooks.json`, or `pv.code-workspace`. Do not set `submodule.recurse` or change git config.
+Edit the Podverse worktree this plan set is already using. Do not create another branch. Do not commit, push, or run `gh`. Do not edit `.cursorrules`, `.cursorignore`, `.cursor/hooks.json`, or `org-shared/org.code-workspace`. Do not set `submodule.recurse` or change git config.
 
 ## Submodule
 

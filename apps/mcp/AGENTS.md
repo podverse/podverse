@@ -49,8 +49,10 @@ Host dev listens on port 3010. `npm run dev:all`, `npm run dev:all:watch`, and
 
 - A tool call runs only when `MCP_RELEASE` equals the `release` string from `GET /api/v2/meta` and
   `loadOpenApiSpec` loaded the live spec for that call. The live spec URL is
-  `config.apiBaseUrl + "/docs.yaml"`. `loadLiveRegistry` in `src/server.ts` performs that check
-  and uses global `fetch`. On a mismatch it does not call `loadOpenApiSpec`.
+  `config.apiBaseUrl + "/docs.yaml"`. `loadLiveRegistry` in `src/server.ts` fetches `/meta`
+  with global `fetch`. `loadOpenApiSpec` fetches an `http://` or `https://` source with
+  that same `fetch` and the configured request timeout, then SwaggerParser parses the
+  body. On a mismatch `loadLiveRegistry` does not call `loadOpenApiSpec`.
 - `MCP_RELEASE` is not the key `API_RELEASE` and it is not package version `5.6.0`.
   `serverVersion` stays the `version` in `package.json`. The value and how local env sets it are
   in `loadConfig` (`src/config.ts`) and [ENV.md](ENV.md).
@@ -67,7 +69,8 @@ Host dev listens on port 3010. `npm run dev:all`, `npm run dev:all:watch`, and
 - `generateToolRegistry` sets `inputSchema.type` to the string literal `"object"`.
 - Tool names come from `operationId`, sanitized to `[a-zA-Z0-9_-]`, capped at 64 characters.
 - `loadOpenApiSpec` runs `repairMissingRefs` before `SwaggerParser.dereference`, and logs the
-  repair count with `console.error`. The release gate calls it with the docs.yaml URL only.
+  repair count with `console.error`. The release gate calls it with the docs.yaml URL and
+  the configured request timeout.
 - `selectUpstreamAuth` attaches a credential only when the operation's OpenAPI `security` includes
   that mode.
 - `ALLOWED_TAGS` and `ALLOWED_METHODS` filter the tool list. An empty list leaves that dimension

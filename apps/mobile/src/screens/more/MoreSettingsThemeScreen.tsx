@@ -2,8 +2,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { UITheme } from '@podverse/design-tokens';
-import { ALL_POSSIBLE_THEMES } from '@podverse/design-tokens';
+import type { UITheme } from '@podverse/org-tokens';
+import { ALL_POSSIBLE_THEMES } from '@podverse/org-tokens';
 
 import { OptionListScreen } from '../../components/form';
 import type { MoreStackParamList } from '../../navigation';

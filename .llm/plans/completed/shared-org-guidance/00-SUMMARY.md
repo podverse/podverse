@@ -45,7 +45,7 @@ PartyTime is an evaluation, not a day-one consumer.
 ### A — Load mechanism
 
 - Rows: R5, R8, R9, R10, R11, R13, R14, R19, R20, R22, R26, R27, R28, R29, R31, R32
-- Starts from: Podverse `.cursor/skills/llm-cursor-source/SKILL.md`, `.cursorrules`, `docs/development/llm/DOCS-DEVELOPMENT-LLM.md`, `scripts/abcplan/run.sh`; MetaBoost checkout `/Users/mitcheldowney/repos/pv/metaboost` (`.cursorrules`, `.cursor/`). `podverse-mcp` is an API tool server, not a guidance store. `pv.code-workspace` is the current multi-root workspace, not a chosen design.
+- Starts from: Podverse `.cursor/skills/llm-cursor-source/SKILL.md`, `.cursorrules`, `docs/development/llm/DOCS-DEVELOPMENT-LLM.md`, `scripts/abcplan/run.sh`; MetaBoost checkout `/Users/mitcheldowney/repos/pv/metaboost` (`.cursorrules`, `.cursor/`). `podverse-mcp` is an API tool server, not a guidance store. `org-shared/org.code-workspace` is the current multi-root workspace, not a chosen design.
 - Depends on: no other area
 - Shares files with: area B and area D, only for the shared store and any load-contract text this area adds. This area chooses the mechanism and plans the store container plus how each day-one repo loads it. It does not move or rewrite existing skill, rule, prompt, or hook bodies. Prefer a new load-contract file so Podverse `.cursorrules` stays with area B and MetaBoost `.cursorrules` stays with area D. If a plan does edit `.cursorrules`, limit that edit to the load pointer and name the file in `## Files`.
 - Plan number block: 10–19

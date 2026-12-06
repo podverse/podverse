@@ -11,6 +11,7 @@ import { FormActions, FormField, OptionChipGroup, TextField } from '../../compon
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { accountRepository } from '../../data';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { resolveSupportedLocale } from '../../i18n/locale';
 import {
   applyAccountProfileUpdate,
@@ -144,7 +145,7 @@ export function MyProfileEditScreen({ navigation }: MyProfileEditScreenProps) {
       navigation.goBack();
     } catch (saveError) {
       if (!handleGateError(saveError)) {
-        setError(handleRateLimitMessage(saveError, t) ?? t('errors.generic'));
+        setError(handleRateLimitMessage(saveError, bindTranslate(t)) ?? t('errors.generic'));
       }
     } finally {
       savingRef.current = false;

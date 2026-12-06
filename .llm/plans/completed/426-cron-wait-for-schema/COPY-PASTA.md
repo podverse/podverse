@@ -12,7 +12,7 @@ Paste the prompt into a chat on this branch. One agent. Do not post the issue co
 you want to read the result before anything is archived.
 
 **Optional — run the set unattended (Root tab):**
-`node ../agent-tools/plan-runner/run-plan-set.mjs 426-cron-wait-for-schema`. It stops at the first blocker; see the
+`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs 426-cron-wait-for-schema`. It stops at the first blocker; see the
 plan-runner README to resume.
 
 ## Phase 1

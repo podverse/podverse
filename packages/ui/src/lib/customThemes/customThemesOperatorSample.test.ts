@@ -8,17 +8,20 @@ import { parseRemoteThemePack } from './customThemes.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../../../../..');
-const themesScssPath = path.join(repoRoot, 'packages/ui/src/styles/_themes.scss');
+const tokensCssPath = path.join(
+  repoRoot,
+  'node_modules/@podverse/org-tokens/dist/css/tokens.css'
+);
 const operatorSamplePath = path.join(
   repoRoot,
   'docs/operations/branding/custom-themes.operator-sample.json'
 );
 
-function readThemeCssVariableKeysFromThemesScss(): string[] {
-  const scss = readFileSync(themesScssPath, 'utf8');
-  const start = scss.indexOf(':root,');
-  const end = scss.indexOf('// Light theme');
-  const darkSection = scss.slice(start, end);
+function readThemeCssVariableKeysFromOrgTokens(): string[] {
+  const css = readFileSync(tokensCssPath, 'utf8');
+  const start = css.indexOf("[data-ui-theme='dark']");
+  const end = css.indexOf("[data-ui-theme='light']");
+  const darkSection = css.slice(start, end);
   const keys = [...darkSection.matchAll(/^\s+(--[a-z-]+):/gm)]
     .map((match) => match[1])
     .filter((key): key is string => key !== undefined);
@@ -26,8 +29,8 @@ function readThemeCssVariableKeysFromThemesScss(): string[] {
 }
 
 describe('customThemes operator sample', () => {
-  it('parses and includes every theme CSS variable from _themes.scss', () => {
-    const expectedKeys = readThemeCssVariableKeysFromThemesScss();
+  it('parses and includes every theme CSS variable from @podverse/org-tokens', () => {
+    const expectedKeys = readThemeCssVariableKeysFromOrgTokens();
     expect(expectedKeys.length).toBeGreaterThan(0);
 
     const rawJson: unknown = JSON.parse(readFileSync(operatorSamplePath, 'utf8'));

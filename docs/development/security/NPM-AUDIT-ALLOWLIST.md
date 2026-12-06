@@ -95,6 +95,10 @@ These were allowlisted until overrides and dependency layout cleared `npm audit 
 | **1116970** | `@tootallnate/once` (High) | Old proxy-agent chain (lifted via `http-proxy-agent` override on teeny-request) |
 | **1113715** | `ajv` ReDoS (`$data`)      | Was under `expo-dev-launcher`; resolved by moving mobile off the root lockfile  |
 
+The `teeny-request` pin of `http-proxy-agent` 7.0.2 is gone. `teeny-request` is not in the
+lockfile, and `@apimatic/proxy` still resolves `http-proxy-agent` 7.0.2. Renovate stays below
+8 because 8 and later are ESM-only.
+
 ## References
 
 - npm docs: [Dependency overrides](https://docs.npmjs.com/cli/v10/configuring-npm/package-json#overrides)

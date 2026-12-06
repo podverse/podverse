@@ -44,7 +44,7 @@ none. The load mechanism, the repo name, the refuse rule, and the pointer-bump t
 
 ## Branch
 
-MetaBoost's primary checkout is `/Users/mitcheldowney/repos/pv/metaboost`, on `develop` with a clean tree when this plan was written. Create `llm/guidance` from `develop` and edit there. When that branch already exists, check it out. Do not commit, push, or run `gh`. Do not edit `.cursorrules`, `.cursorignore`, `.cursor/hooks.json`, MetaBoost `docs/development/llm/DOCS-DEVELOPMENT-LLM.md`, or MetaBoost `.cursor/skills/llm-cursor-source/SKILL.md`. Do not set `submodule.recurse` or change git config. Do not edit `pv.code-workspace`.
+MetaBoost's primary checkout is `/Users/mitcheldowney/repos/pv/metaboost`, on `develop` with a clean tree when this plan was written. Create `llm/guidance` from `develop` and edit there. When that branch already exists, check it out. Do not commit, push, or run `gh`. Do not edit `.cursorrules`, `.cursorignore`, `.cursor/hooks.json`, MetaBoost `docs/development/llm/DOCS-DEVELOPMENT-LLM.md`, or MetaBoost `.cursor/skills/llm-cursor-source/SKILL.md`. Do not set `submodule.recurse` or change git config. Do not edit `org-shared/org.code-workspace`.
 
 Area D updates the MetaBoost skill, the matching rule, and the MetaBoost contributor doc so they match the Podverse policy plan 11 writes. This plan does not do that.
 

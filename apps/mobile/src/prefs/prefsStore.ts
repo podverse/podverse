@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { UITheme } from '@podverse/design-tokens';
-import { ALL_POSSIBLE_THEMES } from '@podverse/design-tokens';
+import type { UITheme } from '@podverse/org-tokens';
+import { ALL_POSSIBLE_THEMES } from '@podverse/org-tokens';
 import type { MediaTypePreference } from '@podverse/helpers';
 import { DEFAULT_MEDIA_TYPE_PREFERENCE } from '@podverse/helpers';
 import type { AuthSessionEndedNotice } from '@podverse/helpers/authSessionNotice';

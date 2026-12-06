@@ -1,11 +1,11 @@
-import type { ThemeTokens } from '@podverse/design-tokens';
-import { getThemeTokens } from '@podverse/design-tokens';
+import type { ThemeTokens } from '@podverse/org-tokens';
+import { getThemeTokens } from '@podverse/org-tokens';
 
 /**
  * Static spacing / radii scales for modules that render outside a `useTheme()` context. Primitives
  * and screens should prefer `useTheme().tokens.spacing` / `tokens.radii` (theme-reactive) — these
- * ramps are theme-independent in `@podverse/design-tokens`, so any theme yields identical values.
- * Single-sourced from design-tokens; never hardcode spacing/radii numbers elsewhere.
+ * ramps are theme-independent in `@podverse/org-tokens`, so any theme yields identical values.
+ * Single-sourced from org-tokens; never hardcode spacing/radii numbers elsewhere.
  */
 export type SpacingScale = ThemeTokens['spacing'];
 export type SpacingKey = keyof SpacingScale;

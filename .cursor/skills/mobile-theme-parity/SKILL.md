@@ -15,16 +15,16 @@ When Phase 2 work is driven by previous-generation (`../podverse-rn`) screenshot
 **layout and information architecture** — row structure, control placement, screen boundaries,
 what metadata appears where. Do **not** align the **color scheme**. Nextgen has its own themes, and
 legacy's palette is not a target. Sampling colors out of a legacy screenshot is always wrong; use
-`@podverse/design-tokens` through the active theme.
+`@podverse/org-tokens` through the active theme.
 
 If a legacy screenshot shows a color-carried meaning (a live badge, an unseen indicator, a disabled
 state), reproduce the **meaning** with nextgen tokens, not the legacy hue.
 
 ## Supported themes
 
-Same as web — from `@podverse/ui` / `@podverse/design-tokens`:
+Same as web — from `@podverse/org-tokens`:
 
-`dark`, `light`, `dracula`, `violet`, `ember`, `dawn`
+`dark`, `light`, `dracula`, `violet`, `ember`, `dawn`, `graphite`, `graphite-light`
 
 Default when unset: **`dark`** (matches web `:root` / `[data-ui-theme='dark']`).
 
@@ -32,8 +32,8 @@ Default when unset: **`dark`** (matches web `:root` / `[data-ui-theme='dark']`).
 
 | Allowed                                                                              | Forbidden                              |
 | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| `@podverse/design-tokens` (RN-safe TS token maps)                                    | `@podverse/ui` components              |
-| `UITheme`, `ALL_POSSIBLE_THEMES` from design-tokens or `@podverse/ui` type re-export | SCSS, CSS custom properties at runtime |
+| `@podverse/org-tokens` (RN-safe TS token maps)                                    | `@podverse/ui` components              |
+| `UITheme`, `ALL_POSSIBLE_THEMES` from org-tokens or `@podverse/ui` type re-export | SCSS, CSS custom properties at runtime |
 | Theme labels via i18n `settings.ui_theme.*`                                          | Hardcoded hex colors in screens        |
 
 ## Pref storage
@@ -50,7 +50,7 @@ apps/mobile/src/theme/
 ├── ThemeProvider.tsx   # Context: uiTheme, setUITheme, token map
 ├── useTheme.ts         # Hook for screens
 ├── useThemedStyles.ts  # Cache a StyleSheet per factory + theme, shared across instances
-└── createStyles.ts     # Map design-tokens → StyleSheet factories
+└── createStyles.ts     # Map org-tokens → StyleSheet factories
 ```
 
 - Wrap app root (with nav shell, Track 7.11+).
@@ -65,12 +65,13 @@ apps/mobile/src/theme/
 
 ## Token source of truth
 
-SCSS in `packages/ui/src/styles/_themes.scss` and `_variables-root.scss` remains canonical for web/management-web.
+`@podverse/org-tokens` is the source for web, management-web, and mobile. `_themes.scss` and
+`_variables-root.scss` load its CSS. Mobile imports the TypeScript maps from the same package.
 
 When adding or changing theme-scoped tokens:
 
-1. Update SCSS in `packages/ui/src/styles/`.
-2. Sync `@podverse/design-tokens` RN export (see **styles-source-of-truth** skill).
+1. Change them in the org-shared `packages/tokens` package and publish a version.
+2. Bump `@podverse/org-tokens` in this repo (see **styles-source-of-truth** skill).
 3. Update operator sample JSON if applicable (**custom-themes-operator-sample-sync** rule).
 
 ## Screen & visual parity — reference the web app
@@ -93,7 +94,7 @@ and mirror its **information architecture and actions**, adapted to React Native
    `StyleSheet` factories from `createStyles.ts`; never import `@podverse/ui` or SCSS. Components
    that can mount once per list row read their styles through `useThemedStyles` with a module-scope
    factory rather than `useMemo(() => StyleSheet.create(…))` — see **mobile-row-render-cost**.
-5. **Tokens only** — all colors, spacing, and radii come from `@podverse/design-tokens` via the
+5. **Tokens only** — all colors, spacing, and radii come from `@podverse/org-tokens` via the
    theme. **No hardcoded hex** in screens (enforced by this skill + `mobile-react-native` rule).
 6. **Diverge only with reason** — platform conventions (native back, pull-to-refresh, bottom sheets,
    safe-area, tab bar) win over pixel-copying the web chrome. Note intentional divergences in the
@@ -114,6 +115,6 @@ re-describing the rule per screen.
 
 ## Related
 
-- **styles-source-of-truth** — SCSS + design-tokens sync
+- **styles-source-of-truth** — `@podverse/org-tokens` loaded by web SCSS and mobile
 - [DOCS-MOBILE-PROCESS-SHARED-VS-DIVERGENT.md](/docs/proposals/mobile/app-development-process/DOCS-MOBILE-PROCESS-SHARED-VS-DIVERGENT.md) — theme row in parity matrix
 - Master plan **Ship bar**, Track 7.11–7.16 (PG-4), Track 9d, Track 16.1/16.3, Track 23

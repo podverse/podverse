@@ -24,7 +24,7 @@ function wrapperFor(set) {
   if (existsSync(path.join(ACTIVE_DIR, set, '00-REQUEST.md'))) {
     return `./scripts/abcplan/run.sh run ${set}`;
   }
-  return `node ../agent-tools/plan-runner/run-plan-set.mjs ${set}`;
+  return `node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs ${set}`;
 }
 
 function hasUntickedStep(set) {

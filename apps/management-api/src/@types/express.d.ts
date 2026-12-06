@@ -1,3 +1,5 @@
+import "express";
+
 export type AuthenticatedAdmin = {
   id: number;
   id_text: string;

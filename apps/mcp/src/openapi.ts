@@ -58,16 +58,56 @@ function repairMissingRefs(root: unknown): number {
   return repaired;
 }
 
+const DEFAULT_SPEC_TIMEOUT_MS = 30_000;
+
+function isHttpSource(source: string): boolean {
+  return source.startsWith('http://') || source.startsWith('https://');
+}
+
+/**
+ * An HTTP(S) document is loaded here so SwaggerParser does not download it.
+ * The parser refuses loopback names, private addresses, and hostnames that
+ * resolve to them. The Podverse API base is one of those hosts.
+ */
+async function parseHttpSource(source: string, timeoutMs: number) {
+  const response = await fetch(source, {
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    throw new Error(`OpenAPI spec request failed with status ${response.status}`);
+  }
+
+  const body = await response.text();
+  return SwaggerParser.parse(source, {
+    resolve: {
+      http: {
+        canRead: /^https?:\/\//i,
+        read() {
+          return body;
+        },
+      },
+    },
+  });
+}
+
 /**
  * Parse and dereference an OpenAPI document from a file path or HTTP(S) URL.
+ *
+ * An HTTP(S) URL is loaded with global fetch. SwaggerParser parses that body
+ * and does not download the URL. A file path is read by SwaggerParser.
  *
  * Some generated PVNG specs contain references to components that have not been
  * emitted yet. SwaggerParser.dereference refuses to run in that case, so repair
  * those dangling local references first and keep the rest of the tool registry
  * usable.
  */
-export async function loadOpenApiSpec(source: string): Promise<OpenApiSpecLike> {
-  const parsed = await SwaggerParser.parse(source);
+export async function loadOpenApiSpec(
+  source: string,
+  timeoutMs: number = DEFAULT_SPEC_TIMEOUT_MS
+): Promise<OpenApiSpecLike> {
+  const parsed = isHttpSource(source)
+    ? await parseHttpSource(source, timeoutMs)
+    : await SwaggerParser.parse(source);
   const repaired = repairMissingRefs(parsed);
 
   if (repaired > 0) {

@@ -43,6 +43,10 @@ name: Settings Select Pages
 - assertVisible:
     id: more-settings-theme-screen
 - takeScreenshot: settings-theme-list
+- assertVisible:
+    id: more-settings-theme-graphite
+- assertVisible:
+    id: more-settings-theme-graphite-light
 - tapOn:
     id: more-settings-theme-light
 - assertVisible:

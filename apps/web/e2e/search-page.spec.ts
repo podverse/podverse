@@ -98,6 +98,7 @@ test.describe('Search page', () => {
     await expect(searchField).toBeFocused();
 
     await sidebar.getByRole('link', { name: 'Browse' }).click();
+    await expect(page).toHaveURL(/\/browse\/?$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/search\/?$/);
     await expect(searchField).not.toBeFocused();

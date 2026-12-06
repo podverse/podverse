@@ -13,6 +13,7 @@ import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { useOpmlExport } from '../../hooks/useOpmlExport';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -187,7 +188,7 @@ export function SignUpAddByRssLimitScreen({
                 style={styles.status}
                 testID="signup-add-by-rss-limit-export-notice"
               >
-                {t(opmlExport.notice.key, opmlExport.notice.params)}
+                {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
               </Text>
             ) : null}
             {opmlExport.errorKey !== null ? (

@@ -17,7 +17,7 @@ From the repo root (requires Docker):
 ./scripts/development/update-lockfile-linux.sh
 ```
 
-This runs `npm install --include=optional` inside a Node 24 Linux x64 container. The script
+This runs `npm install --include=optional` inside a Node 26 Linux x64 container. The script
 copies the working tree to a temporary directory, installs there, and copies back only
 `package-lock.json`. Host `node_modules` is not changed. Forcing Linux x64 keeps optional native
 dependency resolution aligned with GitHub Actions runners. Commit the updated lockfile so CI

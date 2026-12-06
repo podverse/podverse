@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { DTOAccount } from '@podverse/helpers';
 
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { profileBio, profileDisplayName } from '../../lib/rows/catalogRowCopy';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
@@ -43,7 +44,7 @@ export const ProfileListRow = memo(function ProfileListRow({
         subtitleNumberOfLines={2}
         subtitleTestID={bio !== null && testID !== undefined ? `${testID}-bio` : undefined}
         testID={testID}
-        title={profileDisplayName(account, t)}
+        title={profileDisplayName(account, bindTranslate(t))}
       />
     </View>
   );

@@ -28,14 +28,18 @@ if [[ "$PLATFORM" == "ios" ]]; then
   bash "$SCRIPT_DIR/ensure-devices.sh" e2e-ios
   echo "=== E2E iOS install/launch (${E2E_IOS_NAME}, --no-bundler) ==="
   echo "Ensure Metro is running in another terminal: npm run mobile:dev"
-  exec bash "$SCRIPT_DIR/run-expo-macos.sh" ios --device "$E2E_IOS_NAME" --no-bundler
+  bash "$SCRIPT_DIR/run-expo-macos.sh" ios --device "$E2E_IOS_NAME" --no-bundler
+  bash "$SCRIPT_DIR/e2e-native-stamp.sh" write ios
+  exit 0
 fi
 
 if [[ "$PLATFORM" == "ios-tablet" ]]; then
   bash "$SCRIPT_DIR/ensure-devices.sh" e2e-ios-tablet
   echo "=== E2E iOS tablet install/launch (${E2E_IOS_TABLET_NAME}, --no-bundler) ==="
   echo "Ensure Metro is running in another terminal: npm run mobile:dev:e2e"
-  exec bash "$SCRIPT_DIR/run-expo-macos.sh" ios --device "$E2E_IOS_TABLET_NAME" --no-bundler
+  bash "$SCRIPT_DIR/run-expo-macos.sh" ios --device "$E2E_IOS_TABLET_NAME" --no-bundler
+  bash "$SCRIPT_DIR/e2e-native-stamp.sh" write ios-tablet
+  exit 0
 fi
 
 if [[ "$PLATFORM" == "android-tablet" ]]; then

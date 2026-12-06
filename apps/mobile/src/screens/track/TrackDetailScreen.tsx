@@ -53,6 +53,7 @@ import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
@@ -197,7 +198,7 @@ function TrackPlayChrome({
     [i18n.language, item.pub_date]
   );
 
-  const durationLabel = formatProgressTimeLabel(stored, t, itemRow.duration ?? null);
+  const durationLabel = formatProgressTimeLabel(stored, bindTranslate(t), itemRow.duration ?? null);
 
   const moreActions = useMemo(
     () =>

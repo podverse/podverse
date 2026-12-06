@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { UITheme } from '@podverse/design-tokens';
-import { getThemeTokens } from '@podverse/design-tokens';
+import type { UITheme } from '@podverse/org-tokens';
+import { getThemeTokens } from '@podverse/org-tokens';
 
 vi.mock('react-native', () => {
   return {
@@ -20,6 +20,7 @@ vi.mock('./useTheme', () => {
 });
 
 import { createStyles } from './createStyles';
+import { isLightUiTheme } from './lightUiThemes';
 import type { ThemedStylesTheme } from './useThemedStyles';
 import { resolveThemedStyles } from './useThemedStyles';
 
@@ -28,7 +29,7 @@ const themeValue = (uiTheme: UITheme): ThemedStylesTheme => {
     setUITheme: (nextTheme: UITheme) => {
       void nextTheme;
     },
-    statusBarStyle: uiTheme === 'light' || uiTheme === 'dawn' ? 'dark' : 'light',
+    statusBarStyle: isLightUiTheme(uiTheme) ? 'dark' : 'light',
     styles: createStyles(uiTheme),
     tokens: getThemeTokens(uiTheme),
     uiTheme,

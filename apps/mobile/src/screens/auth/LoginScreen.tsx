@@ -23,6 +23,7 @@ import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { getMobileConfig } from '../../config';
 import { accountRepository } from '../../data/repositories/accountRepository';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { formActionsTopGap } from '../../theme/screenLayout';
@@ -211,7 +212,9 @@ export function LoginScreen({
           return;
         }
         if (result.error === 'rate_limited') {
-          setError(handleRateLimitMessage(result.rateLimitError, t) ?? t('errors.generic'));
+          setError(
+            handleRateLimitMessage(result.rateLimitError, bindTranslate(t)) ?? t('errors.generic')
+          );
           return;
         }
         if (result.error === 'account_not_verified') {
@@ -245,7 +248,7 @@ export function LoginScreen({
       await apiRequestService.reqAccountSendVerificationEmail({ email });
       setVerificationEmailSent(true);
     } catch (resendError) {
-      const rateLimitText = handleRateLimitMessage(resendError, t);
+      const rateLimitText = handleRateLimitMessage(resendError, bindTranslate(t));
       if (rateLimitText !== null) {
         setError(rateLimitText);
         return;

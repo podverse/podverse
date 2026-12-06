@@ -14,6 +14,7 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
 import { syncAutoDownloadRegistrationNow } from '../../downloads/autoDownloadRegistrationSync';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationTypeRows';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
@@ -141,7 +142,7 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
       if (handleGateError(error)) {
         return;
       }
-      const rateLimitMessage = handleRateLimitMessage(error, t);
+      const rateLimitMessage = handleRateLimitMessage(error, bindTranslate(t));
       setFeedNotice(rateLimitMessage ?? t('errors.generic'));
     } finally {
       setIsCheckingFeed(false);

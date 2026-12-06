@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALL_THEME_IDS } from '@podverse/org-tokens';
 import type { RemoteThemeDefinition } from '@podverse/ui';
 
 type ThemeConfigShape = {
@@ -42,7 +43,7 @@ describe('uiTheme utilities', () => {
   });
 
   it('returns all themes when valid theme config is blank', () => {
-    expect(getValidThemes()).toEqual(['dark', 'light', 'dracula', 'violet', 'ember', 'dawn']);
+    expect(getValidThemes()).toEqual([...ALL_THEME_IDS]);
   });
 
   it('filters invalid configured themes', () => {

@@ -29,18 +29,18 @@ case "$mode" in
     ;;
 esac
 
-RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/agent-tools/plan-runner"
+RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/org-shared/agent-tools/plan-runner"
 RUNNER="$RUNNER_DIR/run-plan-set.mjs"
 TEMPLATE=".cursor/prompts/abctest/$mode-COPY-PASTA.md"
 ACTIVE_DIR=".llm/plans/active"
 DEFERRED_FILE="$ACTIVE_DIR/abctestall-deferred.md"
 
 if [ ! -f "$RUNNER" ]; then
-  echo "plan-runner not found at $RUNNER. Clone agent-tools next to this repo." >&2
+  echo "plan-runner not found at $RUNNER. Clone org-shared next to this repo." >&2
   exit 1
 fi
 if [ ! -d "$RUNNER_DIR/node_modules" ]; then
-  echo "Install plan-runner first: npm --prefix ../agent-tools/plan-runner install" >&2
+  echo "Install plan-runner first: npm --prefix ../org-shared/agent-tools/plan-runner install" >&2
   exit 1
 fi
 if ! command -v node >/dev/null 2>&1; then
@@ -66,64 +66,6 @@ run_needs_e2e_metro() {
     return 0
   fi
   return 1
-}
-
-process_tree() {
-  local pid="$1" depth=0 cmd ppid seen='|'
-  while [ -n "$pid" ] && [ "$pid" != "0" ] && [ "$depth" -lt 40 ]; do
-    case "$seen" in
-      *"|$pid|"*) break ;;
-    esac
-    seen="${seen}${pid}|"
-    cmd="$(ps -ww -o command= -p "$pid" 2>/dev/null || true)"
-    printf '%s\n' "$cmd"
-    ppid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d '[:space:]' || true)"
-    if [ -z "$ppid" ] || [ "$ppid" = "$pid" ] || [ "$ppid" = "0" ] || [ "$ppid" = "1" ]; then
-      break
-    fi
-    pid="$ppid"
-    depth=$((depth + 1))
-  done
-}
-
-require_e2e_metro() {
-  local tree="" pid line plain_dev=0
-  while IFS= read -r pid; do
-    [ -n "$pid" ] || continue
-    tree="${tree}
-$(process_tree "$pid")"
-  done < <(lsof -nP -t -iTCP:8081 -sTCP:LISTEN 2>/dev/null || true)
-
-  if [ -z "${tree//[[:space:]]/}" ]; then
-    echo "Mobile E2E Metro is not listening on port 8081." >&2
-    echo "In Mobile E2E Metro, leave this running:" >&2
-    echo "  npm run mobile:dev:e2e" >&2
-    echo "Then run this command again." >&2
-    exit 1
-  fi
-
-  while IFS= read -r line; do
-    case "$line" in
-      *scripts/mobile/dev-e2e.sh* | *mobile:dev:e2e*)
-        echo "Mobile E2E Metro is listening on port 8081."
-        return 0
-        ;;
-      *mobile:dev*)
-        plain_dev=1
-        ;;
-    esac
-  done <<< "$tree"
-
-  if [ "$plain_dev" -eq 1 ]; then
-    echo "Port 8081 is Mobile Metro (npm run mobile:dev), not the E2E bundle." >&2
-    echo "Stop Mobile Metro. In Mobile E2E Metro, leave this running:" >&2
-  else
-    echo "Port 8081 is in use by a process that is not Mobile E2E Metro." >&2
-    echo "Free port 8081. In Mobile E2E Metro, leave this running:" >&2
-  fi
-  echo "  npm run mobile:dev:e2e" >&2
-  echo "Then run this command again." >&2
-  exit 1
 }
 
 # Removes finished runs of this mode and prints the newest open one, if any.
@@ -168,7 +110,11 @@ else
 fi
 
 if run_needs_e2e_metro; then
-  require_e2e_metro
+  # Full preflight (Metro, managed API, test-assets, Docker, free disk, native stamp).
+  # Exit 78 means the environment is blocked; fix the Error lines and rerun.
+  if ! bash "$REPO_ROOT/scripts/mobile/e2e-preflight.sh"; then
+    exit $?
+  fi
 fi
 
 if [ -z "$open_set" ]; then

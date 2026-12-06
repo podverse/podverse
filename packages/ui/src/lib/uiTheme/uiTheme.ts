@@ -1,10 +1,2 @@
-export type UITheme = 'dark' | 'light' | 'dracula' | 'violet' | 'ember' | 'dawn';
-
-export const ALL_POSSIBLE_THEMES: readonly UITheme[] = [
-  'dark',
-  'light',
-  'dracula',
-  'violet',
-  'ember',
-  'dawn',
-];
+export { ALL_POSSIBLE_THEMES } from '@podverse/org-tokens';
+export type { UITheme } from '@podverse/org-tokens';

@@ -115,9 +115,9 @@ Rerun one failing base spec with make e2e_test_management_web_report_spec SPEC=<
 
 ## iOS Maestro
 
-`./scripts/abctest/run.sh all` exits until Mobile E2E Metro is listening. In the **Mobile E2E
-Metro** tab, leave `npm run mobile:dev:e2e` running first. Port 8081 must be that E2E bundle.
-Do not start Android.
+`./scripts/abctest/run.sh all` runs `npm run mobile:e2e:preflight` before the set starts.
+Leave Mobile E2E Metro (`npm run mobile:dev:e2e`), Mobile E2E API, and Mobile E2E test-assets
+running first. Port 8081 must be the E2E bundle. Do not start Android.
 
 - [ ] **07 — iOS Maestro prep and areas a–d**
 
@@ -129,9 +129,13 @@ You are step 07 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKIL
 
 Stay in this checkout on the current branch. Do not create a git worktree. Do not run git add, git commit, or git push. Leave every change unstaged. Do not run Android.
 
-Prepare the mobile services, then run every iOS area in apps/mobile/e2e/HOW-TO-RUN.md
-§ Complete area list whose name starts with a, b, c, or d, one flow at a time.
-Use npm run mobile:e2e:test -- --platform ios <area>. Never pass --platform android.
+Prepare the mobile services (run `npm run mobile:e2e:preflight` first). Then build one
+comma-separated list of every iOS area in apps/mobile/e2e/HOW-TO-RUN.md § Complete area list
+whose name starts with a, b, c, or d, and run a single invocation:
+npm run mobile:e2e:test -- --platform ios <comma-list>
+Do not invoke once per area. The runner still executes the flows one after another; this step
+gets one report hub. Exit 78 means the environment is blocked — fix it and rerun the step.
+Never pass --platform android.
 ```
 
 - [ ] **08 — iOS Maestro areas e–o**
@@ -144,9 +148,11 @@ You are step 08 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKIL
 
 Stay in this checkout on the current branch. Do not create a git worktree. Do not run git add, git commit, or git push. Leave every change unstaged. Do not run Android.
 
-Confirm the mobile services are healthy, then run every iOS area in
-apps/mobile/e2e/HOW-TO-RUN.md § Complete area list whose name starts with e through o, one flow
-at a time. Use npm run mobile:e2e:test -- --platform ios <area>. Never pass --platform android.
+Confirm the mobile services are healthy (`npm run mobile:e2e:preflight`). Build one
+comma-separated list of every iOS area in apps/mobile/e2e/HOW-TO-RUN.md § Complete area list
+whose name starts with e through o, and run a single invocation:
+npm run mobile:e2e:test -- --platform ios <comma-list>
+Do not invoke once per area. Exit 78 stops the step. Never pass --platform android.
 ```
 
 - [ ] **09 — iOS Maestro areas p**
@@ -159,9 +165,11 @@ You are step 09 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKIL
 
 Stay in this checkout on the current branch. Do not create a git worktree. Do not run git add, git commit, or git push. Leave every change unstaged. Do not run Android.
 
-Confirm the mobile services are healthy, then run every iOS area in
-apps/mobile/e2e/HOW-TO-RUN.md § Complete area list whose name starts with p, one flow at a time.
-Use npm run mobile:e2e:test -- --platform ios <area>. Never pass --platform android.
+Confirm the mobile services are healthy (`npm run mobile:e2e:preflight`). Build one
+comma-separated list of every iOS area in apps/mobile/e2e/HOW-TO-RUN.md § Complete area list
+whose name starts with p, and run a single invocation:
+npm run mobile:e2e:test -- --platform ios <comma-list>
+Do not invoke once per area. Exit 78 stops the step. Never pass --platform android.
 ```
 
 - [ ] **10 — iOS Maestro areas q–z**
@@ -174,9 +182,11 @@ You are step 10 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKIL
 
 Stay in this checkout on the current branch. Do not create a git worktree. Do not run git add, git commit, or git push. Leave every change unstaged. Do not run Android.
 
-Confirm the mobile services are healthy, then run every iOS area in
-apps/mobile/e2e/HOW-TO-RUN.md § Complete area list whose name starts with q through z, one flow
-at a time. Use npm run mobile:e2e:test -- --platform ios <area>. Never pass --platform android.
+Confirm the mobile services are healthy (`npm run mobile:e2e:preflight`). Build one
+comma-separated list of every iOS area in apps/mobile/e2e/HOW-TO-RUN.md § Complete area list
+whose name starts with q through z, and run a single invocation:
+npm run mobile:e2e:test -- --platform ios <comma-list>
+Do not invoke once per area. Exit 78 stops the step. Never pass --platform android.
 ```
 
 - [ ] **11 — iOS Maestro unlisted flows and tablet**
@@ -189,11 +199,11 @@ You are step 11 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKIL
 
 Stay in this checkout on the current branch. Do not create a git worktree. Do not run git add, git commit, or git push. Leave every change unstaged. Do not run Android.
 
-Confirm the mobile services are healthy. Run every top-level apps/mobile/e2e/*.yaml phone flow
-that HOW-TO-RUN.md § Complete area list does not name, one at a time, with --platform ios.
-Then run tablet last, as § iOS Maestro describes. Never pass --platform android.
+Confirm the mobile services are healthy (`npm run mobile:e2e:preflight`). Build one
+comma-separated list of every top-level apps/mobile/e2e/*.yaml phone flow that HOW-TO-RUN.md
+§ Complete area list does not name, and run a single invocation with --platform ios.
+Then run tablet last, as § iOS Maestro describes. Exit 78 stops the step. Never pass --platform android.
 ```
-
 ## Close
 
 - [ ] **Close — Sweep summary**

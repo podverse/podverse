@@ -60,18 +60,18 @@
     "esbuild": "0.28.2",
     "uuid": "$uuid",
     "@google-cloud/storage": {
-      "teeny-request": "10.1.4",
+      "teeny-request": "11.1.1",
       "uuid": "$uuid"
     },
     "teeny-request": {
-      "http-proxy-agent": "7.0.2",
       "uuid": "$uuid"
     },
-    "websocket-driver": "0.8.3"
+    "websocket-driver": "0.8.3",
+    "@typescript/native": "npm:typescript@^7.0.2"
   },
   "dependencies": {
     "follow-redirects": "1.16.3",
-    "glob": "14.0.7",
+    "glob": "15.0.0",
     "minimatch": "11.0.10",
     "postcss": "8.5.34",
     "sharp": "0.35.6",
@@ -89,15 +89,16 @@
     "pg": "^8.23.0",
     "prettier": "^3.4.2",
     "prettier-plugin-sh": "^0.20.0",
-    "typescript": "^5.9.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.57.0"
   },
   "scripts": {
     "prepare": "bash scripts/git-hooks/install-hooks.sh",
     "start-feature": "bash scripts/start-feature.sh",
     "build": "npm run build:packages && npm run build:apps && npm run build:tools",
-    "build:packages": "node scripts/ci/run-workspaces.mjs --script build --workspaces packages/worker-commands packages/helpers packages/design-tokens packages/playback-core packages/observability packages/extension-metrics-sdk packages/integrations-web packages/helpers-validation packages/v4v-metaboost packages/v4v-helpers packages/parser-mapping packages/http-request-core packages/helpers-requests packages/management-api-requests packages/helpers-backend packages/helpers-browser packages/helpers-config packages/runtime-config-sidecar packages/directory-filter-engine packages/external-services-firebase packages/external-services-paypal packages/external-services-strike packages/external-services-apple-app-store packages/external-services-google-play packages/external-services-object-storage packages/external-services-podcast-index packages/orm packages/directory-filter-index packages/notifications packages/billing packages/parser packages/mq packages/v4v-btc-ln",
-    "build:packages:prod": "node scripts/ci/run-workspaces.mjs --script build:prod --workspaces packages/worker-commands packages/helpers packages/design-tokens packages/playback-core packages/observability packages/extension-metrics-sdk packages/integrations-web packages/helpers-validation packages/v4v-metaboost packages/v4v-helpers packages/parser-mapping packages/http-request-core packages/helpers-requests packages/management-api-requests packages/helpers-backend packages/helpers-browser packages/helpers-config packages/runtime-config-sidecar packages/directory-filter-engine packages/external-services-firebase packages/external-services-paypal packages/external-services-strike packages/external-services-apple-app-store packages/external-services-google-play packages/external-services-object-storage packages/external-services-podcast-index packages/orm packages/directory-filter-index packages/notifications packages/billing packages/parser packages/mq packages/v4v-btc-ln",
+    "build:packages": "node scripts/ci/run-workspaces.mjs --script build --workspaces packages/worker-commands packages/helpers packages/playback-core packages/observability packages/extension-metrics-sdk packages/integrations-web packages/helpers-validation packages/v4v-metaboost packages/v4v-helpers packages/parser-mapping packages/http-request-core packages/helpers-requests packages/management-api-requests packages/helpers-backend packages/helpers-browser packages/helpers-config packages/runtime-config-sidecar packages/directory-filter-engine packages/external-services-firebase packages/external-services-paypal packages/external-services-strike packages/external-services-apple-app-store packages/external-services-google-play packages/external-services-object-storage packages/external-services-podcast-index packages/orm packages/directory-filter-index packages/notifications packages/billing packages/parser packages/mq packages/v4v-btc-ln",
+    "build:packages:prod": "node scripts/ci/run-workspaces.mjs --script build:prod --workspaces packages/worker-commands packages/helpers packages/playback-core packages/observability packages/extension-metrics-sdk packages/integrations-web packages/helpers-validation packages/v4v-metaboost packages/v4v-helpers packages/parser-mapping packages/http-request-core packages/helpers-requests packages/management-api-requests packages/helpers-backend packages/helpers-browser packages/helpers-config packages/runtime-config-sidecar packages/directory-filter-engine packages/external-services-firebase packages/external-services-paypal packages/external-services-strike packages/external-services-apple-app-store packages/external-services-google-play packages/external-services-object-storage packages/external-services-podcast-index packages/orm packages/directory-filter-index packages/notifications packages/billing packages/parser packages/mq packages/v4v-btc-ln",
     "build:apps": "node scripts/ci/run-workspaces.mjs --script build --workspaces apps/api apps/web apps/workers apps/management-api apps/management-web apps/web/sidecar apps/management-web/sidecar apps/mcp",
     "build:tools": "node scripts/ci/run-workspaces.mjs --script build --workspaces tools/qa tools/test-assets",
     "clean": "npm run clean --workspaces --if-present",
@@ -173,6 +174,7 @@
     "mobile:e2e:test-assets:stop": "bash scripts/mobile/e2e-test-assets.sh stop",
     "mobile:e2e:test-assets:health": "bash scripts/mobile/e2e-test-assets.sh health",
     "mobile:e2e:test-assets:status": "bash scripts/mobile/e2e-test-assets.sh status",
+    "mobile:e2e:preflight": "bash scripts/mobile/e2e-preflight.sh",
     "mobile:e2e:test": "bash scripts/mobile/e2e-test.sh",
     "mobile:e2e:test:all": "bash scripts/mobile/e2e-test.sh all",
     "mobile:e2e:test:all:parallel": "bash scripts/mobile/e2e-test.sh --parallel all",

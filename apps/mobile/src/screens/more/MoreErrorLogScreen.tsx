@@ -15,6 +15,7 @@ import type { SyncEventLogEntry } from '../../data/repositories';
 import { formatSyncEventLogExport, syncEventLogRepository } from '../../data/repositories';
 import { formatDebugTraceRemaining } from '../../debug/debugTrace';
 import { useDebugTraceRecording } from '../../debug/useDebugTraceRecording';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import {
@@ -132,7 +133,7 @@ export function MoreErrorLogScreen() {
   );
 
   const renderRow = ({ item, index }: { index: number; item: SyncEventLogEntry }) => {
-    const category = errorLogCategoryLabel(t, item.jobKind);
+    const category = errorLogCategoryLabel(bindTranslate(t), item.jobKind);
     const outcomeLabel = t(ERROR_LOG_OUTCOME_LABEL_KEYS[item.outcome]);
     const timestamp = timestampFormatter.format(new Date(item.occurredAt));
     const subtitle = item.errorCode === null ? timestamp : `${timestamp} · ${item.errorCode}`;

@@ -33,7 +33,7 @@ name: Removed Content
       id: clip-detail-screen
     timeout: ${TIMEOUT_SLOWEST}
 - assertVisible:
-    text: "The episode for this clip was removed from Podverse Next."
+    text: "The episode for this clip was removed from PodverseTest."
 - assertNotVisible:
     id: clip-detail-bounded-play
 - takeScreenshot: removed-content-clip-detail

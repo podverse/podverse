@@ -1,4 +1,4 @@
-import type { ThemeTokens } from '@podverse/design-tokens';
+import type { ThemeTokens } from '@podverse/org-tokens';
 
 import { bottomChromeStripHeight } from './bottomChromeStrip';
 import { MINI_PLAYER_ARTWORK_SIZE, MINI_PLAYER_PROGRESS_EDGE_HEIGHT } from './screenLayout';

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { SectionChipItem } from '../../components/form';
 import { SectionChipRow } from '../../components/form';
+import { bindTranslate } from '../../i18n/bindTranslate';
 
 export type MediaTypeSelectorProps<T extends string> = {
   labelKeys: Record<T, string>;
@@ -33,7 +34,7 @@ export function MediaTypeSelector<T extends string>({
     () =>
       types.map((mediaType) => ({
         key: mediaType,
-        label: t(labelKeys[mediaType]),
+        label: bindTranslate(t)(labelKeys[mediaType]),
         testID: `${testIDPrefix}-media-type-${mediaType}`,
       })),
     [labelKeys, t, testIDPrefix, types]

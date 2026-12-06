@@ -22,7 +22,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@podverse/helpers": "*"
+    "@podverse/helpers": "*",
+    "@podverse/org-tokens": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.12.0",

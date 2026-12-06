@@ -138,7 +138,7 @@ preview path via the fixtures sentinel query `unparsedfixture`.
 ## Tablet-adaptive navigation (Track 7.17)
 
 - Navigation exports `MOBILE_TABLET_NAV_MIN_WIDTH` from `src/navigation/index.ts`.
-- When `useWindowDimensions().width >= MOBILE_TABLET_NAV_MIN_WIDTH` (currently design-tokens
+- When `useWindowDimensions().width >= MOBILE_TABLET_NAV_MIN_WIDTH` (currently org-tokens
   `breakpoints.lg` = `900`), tabs adapt to a side rail (`tabBarPosition: 'left'`).
 - Phone layout remains bottom tabs, including the mini-player slot above the tab bar.
 - Home / browse column grids and tablet layout branching use `useResponsive()`
@@ -482,7 +482,7 @@ This app uses **`expo-dev-client`** (not Expo Go). Metro serves JavaScript; a **
 | Mobile E2E Metro     | `npm run mobile:dev:e2e`                                                  | Keep running — Maestro Metro on `:8081` (API `:4230`). Stop Mobile Metro first. |
 | Mobile iOS / Android | `npm run mobile:ios` / `mobile:android` / `mobile:android:device`         | Install/launch only (`--no-bundler` always); local Metro in Mobile Metro        |
 
-VS Code preset tabs: [`.vscode/terminals.json`](/.vscode/terminals.json) — `Mobile` (one-shots:
+VS Code preset tabs: `org-shared/.vscode/terminals.json` — `Mobile` (one-shots:
 `build:packages`, `mobile_e2e_deps` / seed / health), `Mobile Metro` (`mobile:dev`),
 `Mobile E2E Metro` (`mobile:dev:e2e`), `Mobile E2E iOS`, `Mobile E2E Android`,
 `Mobile E2E API`, `Mobile Maestro`. Pause/resume:
@@ -631,7 +631,7 @@ rm -rf apps/mobile/ios apps/mobile/android
 npm run mobile:prebuild
 ```
 
-### `Cannot find module '@podverse/helpers'` (or design-tokens)
+### `Cannot find module '@podverse/helpers'` (or org-tokens)
 
 Mobile `file:` links are missing or stale. From repo root:
 

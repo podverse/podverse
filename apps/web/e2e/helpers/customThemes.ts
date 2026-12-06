@@ -14,7 +14,7 @@ export const CUSTOM_THEME_MINIMAL_ID = 'custom_minimal';
 export const CUSTOM_THEME_MIDNIGHT_OCEAN_ID = 'custom_midnight_ocean';
 export const CUSTOM_THEME_SUNRISE_SAND_ID = 'custom_sunrise_sand';
 
-/** Built-in dark theme from packages/ui/src/styles/_themes.scss */
+/** Built-in dark theme background from @podverse/org-tokens. */
 export const BUILT_IN_DARK_BACKGROUND_PRIMARY_HEX = '#030626';
 
 /** From custom-themes.minimal.json */

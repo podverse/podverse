@@ -4,7 +4,11 @@ import { getMobileBillingModeFromEnv } from '../config/billingEnv';
 import type { BillingApi } from './billingApi';
 import type { BillingStoreProduct } from './BillingClient';
 import { billingPurchaseOutcome, BillingUnavailableError } from './BillingClient';
-import { isAlreadyOwnedStoreError } from './billingGuards';
+import {
+  isAlreadyOwnedStoreError,
+  isCancelledStoreError,
+  isWaitingStoreError,
+} from './billingGuards';
 import { bindAccountToken } from './bindAccountToken';
 import {
   createFakeBillingClient,
@@ -314,6 +318,24 @@ describe('isAlreadyOwnedStoreError', () => {
     expect(isAlreadyOwnedStoreError({ code: 'already-owned' })).toBe(true);
     expect(isAlreadyOwnedStoreError({ code: '7' })).toBe(true);
     expect(isAlreadyOwnedStoreError({ code: 'E_USER_CANCELLED' })).toBe(false);
+  });
+});
+
+describe('store purchase error codes', () => {
+  it('treats a cancelled purchase as cancelled', () => {
+    expect(isCancelledStoreError({ code: 'user-cancelled' })).toBe(true);
+    expect(isCancelledStoreError({ code: 'E_USER_CANCELLED' })).toBe(true);
+    expect(isCancelledStoreError({ code: 'E_USER_CANCELED' })).toBe(true);
+    expect(isWaitingStoreError({ code: 'user-cancelled' })).toBe(false);
+  });
+
+  it('treats pending, Ask to Buy, and a purchase already in progress as waiting', () => {
+    expect(isWaitingStoreError({ code: 'pending' })).toBe(true);
+    expect(isWaitingStoreError({ code: 'deferred-payment' })).toBe(true);
+    expect(isWaitingStoreError({ code: 'purchase-in-progress' })).toBe(true);
+    expect(isWaitingStoreError({ code: 'E_PENDING' })).toBe(true);
+    expect(isCancelledStoreError({ code: 'purchase-in-progress' })).toBe(false);
+    expect(isAlreadyOwnedStoreError({ code: 'purchase-in-progress' })).toBe(false);
   });
 });
 

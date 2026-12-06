@@ -1,7 +1,7 @@
 # How to run mobile E2E
 
 From the **monorepo root**. Use the VS Code / Cursor tabs from
-[`.vscode/terminals.json`](/.vscode/terminals.json) — exact names below. Do not paste
+`org-shared/.vscode/terminals.json` — exact names below. Do not paste
 leave-running processes into the same shell as one-shot commands. Metro, the mobile E2E API,
 and test-assets block until you stop them.
 
@@ -200,6 +200,20 @@ npm run mobile:e2e:android
 **Mobile Maestro** (exit when done). Prefer one platform at a time so you can read the
 report before the next run replaces `latest`.
 
+### Preflight
+
+Before a sweep (or when the environment may have drifted), run:
+
+```bash
+npm run mobile:e2e:preflight
+```
+
+Exit **78** means the environment is blocked. One Error line names each problem: Metro on
+`:8081` is not the E2E bundle, the API on `:4230` is missing / unmanaged / without fixtures,
+test-assets on `:2111` is down, Docker is down, free disk is under 30 GB, or the installed
+native stamp does not match this checkout (reinstall with `npm run mobile:e2e:ios`). Fix
+those, then rerun. `./scripts/abctest/run.sh` runs this check before an iOS-bound set.
+
 ### One flow
 
 `<area>` is the basename of `apps/mobile/e2e/<area>.yaml` (not `shared/`).
@@ -209,10 +223,16 @@ npm run mobile:e2e:test -- --platform ios <area>
 npm run mobile:e2e:test -- --platform android <area>
 ```
 
+A comma-separated list runs several areas in one invocation and writes **one** report hub
+(`latest` points at that hub):
+
+```bash
+npm run mobile:e2e:test -- --platform ios hello-world,locale-switch-home-smoke
+```
+
 Omit `--platform` to run both phones. Bare `npm run mobile:e2e:test` is UI-only
 `hello-world` only. Which stack each area needs is in
 [One flow at a time](#one-flow-at-a-time).
-
 ### Complete area list
 
 Every phone `<area>` you can pass. Each line is one top-level file under
@@ -450,8 +470,16 @@ Flow pages show sequence-aware command order when Maestro provides sequence meta
 Legacy logs without that metadata are labeled as having unavailable ordering.
 `failures.json` also includes the failed step and raw command-log path.
 
-The runbook ends here. Everything below is reference (scoped flows, tablet, failures).
+A hub that says **0 passed, 0 failed** or **No flow logs recognized** means the report
+parser did not read any Maestro command log. It is not a pass and not "nothing ran." Trust
+the terminal `[Passed]`/`[Failed]` lines and the screenshots. Recognized layouts are
+`commands-(Title).json` and Maestro 2.12+ `<timestamp>/<Flow Title>/commands.json`.
 
+Each `npm run mobile:e2e:test` invocation writes its own report directory under
+`.artifacts/mobile-e2e-reports/`; `latest` is a symlink to the last one. Prefer a
+comma-list when you want one hub for several areas.
+
+The runbook ends here. Everything below is reference (scoped flows, tablet, failures).
 ## One flow at a time
 
 The command pattern and the [complete area list](#complete-area-list) are in
@@ -731,7 +759,7 @@ open .artifacts/mobile-e2e-reports/latest/android-tablet/index.html
 | App not installed on E2E iOS / Android tablet                                              | **Mobile E2E iOS** / **Mobile E2E Android**: `npm run mobile:e2e:ios:tablet` / `npm run mobile:e2e:android:tablet`                                                                                                                                       |
 | `full-player-title` missing on tablet flow                                                 | Flow sets landscape; ensure tablet device is wide enough (`iPad Pro 13-inch (M4) E2E` / `Pixel_Tablet_API_33_e2e`). Re-run `ensure-devices.sh e2e-tablet`                                                                                                |
 | API-backed flow cannot reach API (`:4230`)                                                 | **Mobile E2E API**: `npm run mobile:e2e:api:bg`; then in **Mobile** `npm run mobile:e2e:api:health`                                                                                                                                                      |
-| Runner exits: “Mobile E2E API … is stale (no fixtures)”                                    | API was started before fixture code. **Mobile E2E API**: stop and `npm run mobile:e2e:api:bg` (rebuilds; health must show `fixturesEnabled: true`)                                                                                                       |
+| Runner exits **78**: “Mobile E2E API … is stale (no fixtures)” / missing / unmanaged       | Environment block (not a flow failure). API was started before fixture code, is down, or is unmanaged. **Mobile E2E API**: stop and `npm run mobile:e2e:api:bg` (rebuilds; health must show `fixturesEnabled: true`). Run `npm run mobile:e2e:preflight` first |
 | Runner exits: playback flows need tools/test-assets on :2111                               | **Mobile E2E test-assets**: `npm run mobile:e2e:test-assets`; health: `npm run mobile:e2e:test-assets:health`                                                                                                                                            |
 | Empty search / no `search-result-row-0` / no `rss-feed-row-first`                          | Same stale-API issue, or seed missing — runner auto-seeds; restart API if fixtures flag is false                                                                                                                                                         |
 | Add-by-RSS Play never shows `E2E Add-by-RSS Episode` in `playback-now-playing-title-e2e`   | Restart **Mobile E2E test-assets** (`npm run mobile:e2e:test-assets` — binds `0.0.0.0` so IPv4/`10.0.2.2` works). Reload app after JS rewrite changes.                                                                                                   |
@@ -752,11 +780,13 @@ open .artifacts/mobile-e2e-reports/latest/android-tablet/index.html
 
 ### Blocked runs (exit 78)
 
+Exit **1** is a flow failure (assertion or Maestro error). Exit **78** is the environment.
 A run can fail because the environment stopped working rather than because a flow is
 wrong. Waiting on one of these looks like waiting on a slow test. The runner detects them
 instead of waiting them out, and exits **78** — distinct from exit 1, because no flow in
-that run passed or failed on its merits.
-
+that run passed or failed on its merits. Missing, stale (no fixtures), or unmanaged mobile
+E2E API checks also exit **78**. Run `npm run mobile:e2e:preflight` first so a sweep stops
+before those hours of false failures.
 Evidence lands in `.artifacts/mobile-e2e-reports/<run>/`: per-invocation Maestro output
 under `logs/<seq>-<label>.log`, and device state under
 `diagnostics/<timestamp>-<label>/`. The runner recovers the disposable E2E device once
@@ -788,6 +818,12 @@ If every probe says the device is healthy and Maestro still produces nothing, th
 on the host. `kill -QUIT <maestro-jvm-pid>` dumps its threads into the log; a stack in
 `dadb.AdbReader.readMessage` or `dadb.Dadb$Companion.list` is device discovery hanging on
 a host socket — the adb-scan-range conflict above.
+
+**Disk after a sweep.** The runner deletes each run's `$TMPDIR/maestro_xctestrunner_xcodebuild_output*`
+and the simulator's `tmp/Attachments`, and keeps `device-simulator.log` only for failed
+flows. Old report trees under `.artifacts/mobile-e2e-reports/` stay until you remove them.
+When free disk is low before the next sweep, delete unused report directories there (keep
+`latest` if you still need it) and confirm Docker still starts.
 
 Knobs (defaults are the supported configuration):
 

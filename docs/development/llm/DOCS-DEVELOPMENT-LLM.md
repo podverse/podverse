@@ -12,7 +12,7 @@ Authoritative repo-only AI guidance for this repository lives only in:
 - `.cursorignore` — path-level ignores for Cursor
 
 Cursor reads this repo's own `.cursor` files after `git pull`. Shared rules and skills follow
-the recorded `llm-guidance` commit, so a pull that changes that commit still needs
+the recorded `org-shared` commit, so a pull that changes that commit still needs
 `git submodule update --init --recursive` before those files change. There is no generated
 mirror tree in the repo.
 
@@ -20,34 +20,34 @@ mirror tree in the repo.
 
 ## Shared LLM guidance
 
-Shared LLM guidance is the `llm-guidance` submodule. Author those rules, skills, and prompts in
-that repo.
+Shared LLM guidance is the `org-shared` submodule. Author those rules, skills, and prompts in
+that repo, under `llm/`.
 
 This checkout loads them through symlinks in `.cursor/rules`, `.cursor/skills`, and
 `.cursor/prompts`. Those symlinks are already committed. After a clone, in each new worktree,
-and after a `git pull` or branch checkout that changes the recorded `llm-guidance` commit,
+and after a `git pull` or branch checkout that changes the recorded `org-shared` commit,
 run this from the repo root:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-A pull updates the recorded commit and leaves the `llm-guidance/` folder on the previous
+A pull updates the recorded commit and leaves the `org-shared/` folder on the previous
 commit. `git pull --recurse-submodules` updates the record and the folder together. The
 command checks out the commit this repo records. Leave `--remote` off. `--remote` checks out
 the tip of `main`.
 
-`llm-guidance/MARKER` should then be readable. `git submodule status` prints a leading space
+`org-shared/llm/MARKER` should then be readable. `git submodule status` prints a leading space
 when the folder matches the record. There is no generated copy of the shared files.
 
-`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed. Run it
+`./org-shared/llm/link-into-consumer.sh` is for a shared file that was added or removed. Run it
 from this repo root after the marker is readable, and commit the symlink changes here with the
-submodule pointer. A body edit is a commit in llm-guidance and a submodule pointer update here.
+submodule pointer. A body edit is a commit in org-shared and a submodule pointer update here.
 
-`llm-guidance/test/link-into-consumer.sh` checks the linker in a temporary directory. It leaves
+`org-shared/llm/test/link-into-consumer.sh` checks the linker in a temporary directory. It leaves
 this checkout unchanged.
 
-`.cursor/rules/llm-guidance-load.mdc` stays a normal file in this repo.
+`.cursor/rules/org-shared-load.mdc` stays a normal file in this repo.
 
 ## What to commit
 
@@ -56,7 +56,7 @@ When you add or change repo-only skills, rules, prompts, hooks, or root Cursor c
 1. Edit files under `.cursor/`, `.cursorrules`, or `.cursorignore`.
 2. Commit and push **only** those source paths in your PR.
 
-A shared-guidance change includes the commit in the llm-guidance repo and this repo's submodule
+A shared-guidance change includes the commit in the org-shared repo and this repo's submodule
 pointer. When the shared file list changed, also commit the new or removed symlinks. Do not
 commit only `.cursor/` for that kind of change.
 
@@ -92,9 +92,9 @@ A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` 
 When a path outside that list changes, use `feature/`, `fix/`, `chore/`, `docs/`, `hotfix/`, or
 `release/`.
 
-This section is for this product repo. The llm-guidance repo and the agent-tools repo commit on
-`main` and the push is `git push origin main`. Neither repo has a `develop` branch. Those two
-repos do not use a `<type>/<slug>` branch or a pull request.
+This section is for this product repo. The org-shared repo commits on `main` and the push is
+`git push origin main`. It has no `develop` branch. It does not use a `<type>/<slug>` branch
+or a pull request.
 
 The branch starts at `develop`. The pull request merges into `develop`. `npm run start-feature`
 asks for the type and the slug. Or:

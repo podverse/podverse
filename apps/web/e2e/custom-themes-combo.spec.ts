@@ -28,7 +28,14 @@ test.describe('Custom themes (built-in plus remote pack)', () => {
     await expectCustomThemeStyleTagContains(page, "[data-ui-theme='custom_sunrise_sand']");
 
     const themeSelector = page.locator('#settings_theme_selector');
-    await expectThemeMenuLabels(page, ['Midnight Ocean', 'Sunrise Sand', 'Podverse', 'Light']);
+    await expectThemeMenuLabels(page, [
+      'Midnight Ocean',
+      'Sunrise Sand',
+      'Podverse',
+      'Light',
+      'Graphite',
+      'Graphite Light',
+    ]);
 
     await capturePageLoad(
       page,
@@ -75,6 +82,17 @@ test.describe('Custom themes (built-in plus remote pack)', () => {
       async () => {
         await selectThemeByMenuLabel(page, 'Podverse');
         await expectHtmlUiTheme(page, 'dark');
+      },
+      page.locator('html')
+    );
+
+    await actionAndCapture(
+      page,
+      testInfo,
+      'After selecting Graphite, the document uses the graphite data-ui-theme attribute.',
+      async () => {
+        await selectThemeByMenuLabel(page, 'Graphite');
+        await expectHtmlUiTheme(page, 'graphite');
       },
       page.locator('html')
     );

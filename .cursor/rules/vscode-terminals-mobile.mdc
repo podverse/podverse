@@ -8,7 +8,7 @@ alwaysApply: false
 
 # Mobile terminal tabs
 
-## Mobile tab map (current `terminals.json`)
+## Mobile tab map (`org-shared/.vscode/terminals.json`)
 
 | Tab | Typical commands |
 | --- | --- |

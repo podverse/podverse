@@ -56,16 +56,16 @@ git checkout develop
 git worktree add ../podverse_feature_tracking_consent feature/tracking-consent
 ```
 
-A new worktree does not populate the llm-guidance submodule. The symlinks under `.cursor/` are
+A new worktree does not populate the org-shared submodule. The symlinks under `.cursor/` are
 already committed. From the new worktree root, before agent work in that window:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-`llm-guidance/MARKER` should be readable after that. Run the same command again after a later
+`org-shared/llm/MARKER` should be readable after that. Run the same command again after a later
 pull in that worktree changes the recorded commit.
-`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed.
+`./org-shared/llm/link-into-consumer.sh` is for a shared file that was added or removed.
 
 Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
 
@@ -118,16 +118,16 @@ direnv allow ../podverse_feature_<slug_underscored>
 cursor --new-window ../podverse_feature_<slug_underscored>
 ```
 
-A new worktree does not populate the llm-guidance submodule. The symlinks under `.cursor/` are
+A new worktree does not populate the org-shared submodule. The symlinks under `.cursor/` are
 already committed. From the new worktree root, before agent work in that window:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-`llm-guidance/MARKER` should be readable after that. Run the same command again after a later
+`org-shared/llm/MARKER` should be readable after that. Run the same command again after a later
 pull in that worktree changes the recorded commit.
-`./llm-guidance/link-into-consumer.sh` is for a shared file that was added or removed.
+`./org-shared/llm/link-into-consumer.sh` is for a shared file that was added or removed.
 
 Leave out the `mkdir` and `mv` lines when the set is already committed on the base.
 
@@ -140,7 +140,7 @@ npm run deps:init
 ```
 
 Use `run <slug>` instead of `plan <slug>` when the set is already planned. A plain plan set uses
-`node ../agent-tools/plan-runner/run-plan-set.mjs <slug>`.
+`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <slug>`.
 
 ### Base and scope
 
@@ -201,9 +201,9 @@ checkout cannot remove itself, so do not give the paste for a feature or merge w
 `git pull` on `develop` first when that checkout is behind `origin/develop`. Omit `develop`,
 omit any worktree the operator did not ask to remove, and omit remote deletes.
 
-Give `../llm-guidance/scripts/remove-worktree.sh`. That is the llm-guidance repo beside this
+Give `../org-shared/llm/scripts/remove-worktree.sh`. That is the org-shared repo beside this
 checkout. `git worktree remove` stops when the worktree has a submodule checked out, which
-these checkouts do (`llm-guidance`). The script removes that kind of worktree. It leaves the
+these checkouts do (`org-shared`). The script removes that kind of worktree. It leaves the
 primary checkout and that checkout's submodules in place. It stops when the worktree has
 uncommitted or untracked files, or a submodule commit that is only in that worktree, and it
 prints those paths. Say what `--force` would discard before adding it. `--delete-branch` runs
@@ -212,7 +212,7 @@ prints those paths. Say what `--force` would discard before adding it. `--delete
 ```bash
 cd /Users/mitcheldowney/repos/pv/podverse
 git pull
-../llm-guidance/scripts/remove-worktree.sh --delete-branch ../podverse_feature_tracking_consent
+../org-shared/llm/scripts/remove-worktree.sh --delete-branch ../podverse_feature_tracking_consent
 ```
 
 Several worktrees are extra path arguments on that same command. Do not paste

@@ -21,8 +21,8 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-# Use Node 24 to match .nvmrc and CI
-NODE_IMAGE="node:24"
+# Use Node 26 so lockfile regeneration matches the Node 26 runtime images.
+NODE_IMAGE="node:26"
 
 # Default linux/amd64 matches GitHub Actions (ubuntu-latest = x64) optional native deps.
 # On Apple Silicon, emulated amd64 (QEMU) can crash with "Bus error" when optional

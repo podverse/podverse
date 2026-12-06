@@ -7,6 +7,7 @@ import type { DTOChannel } from '@podverse/helpers';
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
 import type { ChannelNotificationsState } from '../../hooks/useChannelNotifications';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationTypeRows';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
@@ -118,7 +119,7 @@ export function ChannelSettingsPane({
       if (handleGateError(error)) {
         return;
       }
-      const rateLimitMessage = handleRateLimitMessage(error, t);
+      const rateLimitMessage = handleRateLimitMessage(error, bindTranslate(t));
       setFeedNotice(rateLimitMessage ?? t('errors.generic'));
     } finally {
       setIsCheckingFeed(false);

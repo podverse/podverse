@@ -19,7 +19,9 @@
       "dracula": "Drácula",
       "violet": "Violeta",
       "ember": "Brasa",
-      "dawn": "Amanecer"
+      "dawn": "Amanecer",
+      "graphite": "Grafito",
+      "graphite-light": "Grafito claro"
     }
   },
   "errors": {

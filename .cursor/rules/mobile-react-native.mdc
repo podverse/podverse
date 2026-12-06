@@ -9,7 +9,7 @@ alwaysApply: false
 
 - This is **React Native + Expo** (prebuild / dev client). Do **not** use `next/*`, server components,
   SSR, Playwright, or `@podverse/ui` (components/SCSS).
-- **Themes:** import `@podverse/design-tokens` and use **mobile-theme-parity** skill — same theme IDs
+- **Themes:** import `@podverse/org-tokens` and use **mobile-theme-parity** skill — same theme IDs
   and token values as web; RN `ThemeProvider` + `StyleSheet`, not CSS.
 - **Visual parity:** when a screen has a web counterpart, reference the web design first
   (`apps/web/src/app/<area>/` route client + `apps/web/src/components/<Area>/`) and mirror its
