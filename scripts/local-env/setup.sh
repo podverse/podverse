@@ -605,7 +605,7 @@ for v in PODCAST_INDEX_AUTH_KEY PODCAST_INDEX_SECRET_KEY; do
 	apply_override "$v" "${API_AND_WORKERS_ENV_FILES[@]}"
 done
 
-# From dev-env.env (../org-dev-env). Host API and workers only: the stand-in directory listens on the
+# From dev-env.env (../org-shared/dev-env). Host API and workers only: the stand-in directory listens on the
 # host. Set: use the stand-in directory, fill empty Podcast Index keys with values it ignores, fetch
 # feeds from localhost, and keep http://localhost MetaBoost tags. Empty: restore the public
 # directory and drop those values.
