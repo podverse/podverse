@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:18.7
+          image: postgres:19.0
           ports:
             - containerPort: 5432
               name: postgres

@@ -29,7 +29,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: linear-migrate-app
-              image: postgres:18.7
+              image: postgres:19.0
               imagePullPolicy: Always
               command:
                 - "bash"
