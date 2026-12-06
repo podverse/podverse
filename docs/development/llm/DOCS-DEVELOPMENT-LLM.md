@@ -92,9 +92,9 @@ A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` 
 When a path outside that list changes, use `feature/`, `fix/`, `chore/`, `docs/`, `hotfix/`, or
 `release/`.
 
-This section is for this product repo. The org-shared repo and the agent-tools repo commit on
-`main` and the push is `git push origin main`. Neither repo has a `develop` branch. Those two
-repos do not use a `<type>/<slug>` branch or a pull request.
+This section is for this product repo. The org-shared repo commits on `main` and the push is
+`git push origin main`. It has no `develop` branch. It does not use a `<type>/<slug>` branch
+or a pull request.
 
 The branch starts at `develop`. The pull request merges into `develop`. `npm run start-feature`
 asks for the type and the slug. Or:
