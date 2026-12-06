@@ -42,17 +42,13 @@ These are requirements, not preferences.
 
 | First | Then | Why |
 | --- | --- | --- |
-| 18.7 is on develop; start a database on it | #578 Postgres 19 | 19 is a major upgrade. Start a database on 18.7 before `pg_upgrade`. |
 | everything else | #591 lockfile maintenance | That branch rewrites both lockfiles. |
 
 ## Order
 
-### Database major, then lockfiles
+### Lockfiles
 
-1. **[#578](https://github.com/podverse/podverse/pull/578) Postgres 19.** 18.7 is on develop.
-   **Left for review (5 Dec).** The diff only swaps image tags to `postgres:19.0`. There is
-   no `pg_upgrade` and no regenerated baseline. Start a database on 18.7 before that work.
-2. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
+1. **[#591](https://github.com/podverse/podverse/pull/591) Lockfile maintenance.** Last.
    **Left for review (5 Dec).** The root lockfile refresh resolves `puppeteer-core` from
    26.0.0 down to 25.19.0. `http-proxy-agent` stays at 7.0.2. Rebase after any package
    bump above, then decide whether that downgrade is acceptable.
