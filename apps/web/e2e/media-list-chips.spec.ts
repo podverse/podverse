@@ -324,10 +324,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
       await chipButton(page, 'Artists').click();
       await expectAppPath(page, '/browse?tab=artists');
       await expectPressedChip(page, 'Artists');
-      const artistTitle = page.getByRole('heading', {
-        name: E2E_DIRECTORY_ARTIST_TITLE,
-        level: 3,
-      });
+      const artistTitle = page.getByRole('link', { name: E2E_DIRECTORY_ARTIST_TITLE });
       await expect(artistTitle).toBeVisible();
 
       await capturePageLoad(
@@ -373,7 +370,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const artistTitle = page.getByRole('heading', { name: E2E_DIRECTORY_ARTIST_TITLE, level: 3 });
+    const artistTitle = page.getByRole('link', { name: E2E_DIRECTORY_ARTIST_TITLE });
     let tracksBefore: { x: number; y: number } = { x: 0, y: 0 };
     let releaseTracks: () => void = () => undefined;
 

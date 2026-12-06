@@ -245,6 +245,7 @@ export const BoostFormFields = ({
           <div className={styles.boostAmountInputRow}>
             <div className={styles.boostAmountInputControl}>
               <TextInputNumber
+                id="boost-send-to-creator"
                 eyebrow={tValue('send_to.creator')}
                 stepperAriaLabels={{
                   decrement: tMisc('decrement'),
@@ -314,6 +315,7 @@ export const BoostFormFields = ({
           <div className={styles.boostAmountInputRow}>
             <div className={styles.boostAmountInputControl}>
               <TextInputNumber
+                id="boost-send-to-app"
                 eyebrow={tValue('send_to.app', { brand_name: brandName })}
                 stepperAriaLabels={{
                   decrement: tMisc('decrement'),
@@ -394,6 +396,7 @@ export const BoostFormFields = ({
             </p>
           )}
           <TextInput
+            id="boost-your-name"
             eyebrow={tValue('your_name')}
             value={yourName}
             placeholder={tMisc('anonymous')}
@@ -401,6 +404,7 @@ export const BoostFormFields = ({
             disabled={nameMessageFieldsDisabled}
           />
           <FormTextArea
+            id="boost-message"
             eyebrow={tValue('message')}
             value={message}
             placeholder={tMisc('optional')}

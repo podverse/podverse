@@ -110,11 +110,12 @@ test.describe('Subscribed podcasts filter', () => {
       expect(searchRequests).toEqual([]);
     });
 
-    await test.step('The filter belongs to the subscribed list alone', async () => {
+    await test.step('Opening Browse does not keep the subscribed filter term', async () => {
       await page.goto(GLOBAL_PODCASTS_URL);
-      await expect(filterInput(page)).toHaveCount(0);
+      await expect(page).not.toHaveURL(/filter=/);
+      await expect(filterInput(page)).toHaveValue('');
 
-      await capturePageLoad(page, testInfo, 'The global list carries no filter input.');
+      await capturePageLoad(page, testInfo, 'Browse opens without the subscribed filter term.');
     });
   });
 

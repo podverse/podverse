@@ -84,6 +84,21 @@ export function SearchPageListHeader() {
   }, []);
 
   useEffect(() => {
+    const arrival = arrivalRef.current;
+    if (arrival === null || shouldFocusSearchInput(arrival)) {
+      return;
+    }
+    const blur = () => {
+      searchInputElement()?.blur();
+    };
+    blur();
+    const frame = window.requestAnimationFrame(blur);
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) {
         return;

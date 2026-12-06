@@ -18,14 +18,14 @@ const headerBoostButton = (page: Page): Locator =>
     .and(page.locator('[aria-label="Boost"]'));
 
 test.describe('Boost on channel and episode pages', () => {
-  test('When a visitor opens the seeded podcast that has episode value rows and no channel value rows, the page has no Boost button.', async ({
+  test('When a visitor opens the seeded podcast, the page shows a Boost button.', async ({
     page,
   }, testInfo) => {
     await page.goto(`/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}`);
     await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}`));
     const heading = page.getByRole('heading', { name: E2E_PODCAST_CHANNEL_TITLE, level: 1 });
     await expect(heading).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Boost', exact: true })).toHaveCount(0);
+    await expect(headerBoostButton(page)).toHaveCount(1);
 
     await capturePageLoad(
       page,

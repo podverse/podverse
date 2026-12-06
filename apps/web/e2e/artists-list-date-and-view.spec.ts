@@ -16,7 +16,8 @@ test.describe('Artists list date and view', () => {
   test('When a visitor opens Artists, they see the seeded last-updated date, and switching that list to rows leaves Podcasts on grid.', async ({
     page,
   }, testInfo) => {
-    const artistTitle = page.getByRole('heading', {
+    const artistCard = page.getByRole('link', { name: E2E_DIRECTORY_ARTIST_TITLE });
+    const artistRowTitle = page.getByRole('heading', {
       level: 3,
       name: E2E_DIRECTORY_ARTIST_TITLE,
     });
@@ -37,7 +38,7 @@ test.describe('Artists list date and view', () => {
       await expect(
         page.getByTestId('media-list-chips').getByRole('button', { name: 'Artists', exact: true })
       ).toHaveAttribute('aria-pressed', 'true');
-      await expect(artistTitle).toBeVisible();
+      await expect(artistCard).toBeVisible();
       await expect(artistDate).toBeVisible();
 
       await capturePageLoad(
@@ -68,7 +69,12 @@ test.describe('Artists list date and view', () => {
         await expect(podcastsChip).toHaveAttribute('aria-pressed', 'true');
 
         await layoutButton.click();
-        await page.getByRole('menuitemradio', { name: 'Grid View', exact: true }).click();
+        const gridMenuItem = page.getByRole('menuitemradio', { name: 'Grid View', exact: true });
+        if ((await gridMenuItem.getAttribute('aria-checked')) !== 'true') {
+          await gridMenuItem.click();
+        } else {
+          await page.keyboard.press('Escape');
+        }
         await layoutButton.click();
         await expect(gridViewItem).toBeVisible();
       },
@@ -82,12 +88,12 @@ test.describe('Artists list date and view', () => {
       async () => {
         await page.goto(ARTISTS_URL);
         await expect(page).toHaveURL(/\/browse\?tab=artists$/);
-        await expect(artistTitle).toBeVisible();
+        await expect(artistCard).toBeVisible();
         await expect(artistDate).toBeVisible();
 
         await layoutButton.click();
         await page.getByRole('menuitemradio', { name: 'List View', exact: true }).click();
-        await expect(artistTitle).toBeVisible();
+        await expect(artistRowTitle).toBeVisible();
         await expect(artistDate).toBeVisible();
         await expect(page).toHaveURL(/\/browse\?tab=artists$/);
       },
