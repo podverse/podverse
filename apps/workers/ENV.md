@@ -527,7 +527,7 @@ These variables are used to build the Parser configuration:
 
 - **`PARSER_MAX_FEED_BODY_BYTES`** (Optional) - Shared max RSS/XML response bytes used by outbound fetch + partytime parser limit. Default: `20971520` (20 MiB). Must be an integer between `1000` and `50000000` when set.
 
-- **`PARSER_ALLOW_INSECURE_HTTP_METABOOST`** (Optional, local development only) - `"true"` keeps a plain-HTTP `podcast:metaBoost` URL when parsing, so feeds that point at a local MetaBoost API on `http://localhost` keep their MetaBoost link. Ignored when `NODE_ENV` is `production`. Default: unset (HTTPS only). [pv-dev-env](https://github.com/podverse/pv-dev-env) sets it through the `dev-env.env` override.
+- **`PARSER_ALLOW_INSECURE_HTTP_METABOOST`** (Optional, local development only) - `"true"` keeps a plain-HTTP `podcast:metaBoost` URL when parsing, so feeds that point at a local MetaBoost API on `http://localhost` keep their MetaBoost link. Ignored when `NODE_ENV` is `production`. Default: unset (HTTPS only). [org-dev-env](https://github.com/podverse/org-dev-env) sets it through the `dev-env.env` override.
 
 - **`OUTBOUND_ALLOW_LOOPBACK`** (Optional, local development only) - `"true"` lets outbound feed, chapter, and image fetches reach loopback addresses (`localhost`, `127.0.0.0/8`, `::1`), so feeds served on this machine parse. Private and link-local ranges stay blocked. Ignored when `NODE_ENV` is `production`. Default: unset (loopback blocked). Set through the `dev-env.env` override with the flag above.
 

@@ -7,7 +7,7 @@ const BLOCKED_HOSTNAMES = new Set(['localhost']);
 
 /**
  * Local development only: `OUTBOUND_ALLOW_LOOPBACK=true` lets outbound fetches reach this machine,
- * so feeds served on localhost (pv-dev-env) parse. Private ranges stay blocked. Production never
+ * so feeds served on localhost (org-dev-env) parse. Private ranges stay blocked. Production never
  * allows loopback.
  */
 function loopbackAllowed(): boolean {
