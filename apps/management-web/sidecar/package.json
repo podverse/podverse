@@ -33,6 +33,6 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.1",
-    "typescript": "^5.9.2"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

@@ -5,13 +5,13 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "types": ["node", "express"],
     "outDir": "./dist",
     "rootDir": "./src",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "baseUrl": "./",
     "paths": {
-      "@management-api/*": ["src/*"]
+      "@management-api/*": ["./src/*"]
     }
   },
   "include": ["./src/**/*.ts", "./src/@types/**/*.d.ts"],

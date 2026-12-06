@@ -10,9 +10,8 @@
     "rootDir": "./src",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "baseUrl": "./",
     "paths": {
-      "@workers/*": ["src/*"],
+      "@workers/*": ["./src/*"],
       "@podverse/orm": ["../../packages/orm/src/index.ts"]
     }
   },
