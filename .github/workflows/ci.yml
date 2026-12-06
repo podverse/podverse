@@ -59,7 +59,7 @@ jobs:
       - name: Pull DB test images
         run: |
           set -euo pipefail
-          for image in postgres:18.7 node:24-slim; do
+          for image in postgres:18.7 node:26-slim; do
             for attempt in 1 2 3 4 5; do
               if docker pull "$image"; then
                 break

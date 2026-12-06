@@ -1,5 +1,5 @@
 # Context is the monorepo root.
-FROM node:24-slim AS base
+FROM node:26-slim AS base
 WORKDIR /opt
 
 FROM base AS deps
@@ -11,7 +11,7 @@ FROM deps AS builder
 COPY apps/mcp/ ./apps/mcp/
 RUN npm run build -w @podverse/mcp
 
-FROM node:24-slim AS runner
+FROM node:26-slim AS runner
 WORKDIR /opt
 COPY --from=builder /opt/package.json /opt/package-lock.json ./
 COPY --from=builder /opt/apps/mcp/package.json ./apps/mcp/
