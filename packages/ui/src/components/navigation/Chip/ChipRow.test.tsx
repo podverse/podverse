@@ -62,7 +62,12 @@ function stubRowLayout({ hiddenKey }: { hiddenKey?: MediaKey } = {}) {
   vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
     const hidden =
       hiddenKey !== undefined && this.getAttribute('data-testid') === `row-${hiddenKey}`;
-    return { length: hidden ? 0 : 1, item: () => null };
+    const rects: DOMRect[] = hidden ? [] : [rectAt(0, 80)];
+    return Object.assign(rects, {
+      item(index: number): DOMRect | null {
+        return rects[index] ?? null;
+      },
+    });
   });
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
     return isScroller(this) ? 300 : 0;

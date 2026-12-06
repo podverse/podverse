@@ -9,9 +9,8 @@
     "rootDir": "./src",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "baseUrl": "./",
     "paths": {
-      "@parser/*": ["src/*"]
+      "@parser/*": ["./src/*"]
     }
   },
   "include": ["./src/**/*.ts"],

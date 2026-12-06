@@ -3,6 +3,7 @@
   "compilerOptions": {
     "jsx": "react-native",
     "lib": ["ES2022"],
+    "types": ["node", "react"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,

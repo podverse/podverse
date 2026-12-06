@@ -66,7 +66,8 @@
     "teeny-request": {
       "uuid": "$uuid"
     },
-    "websocket-driver": "0.8.3"
+    "websocket-driver": "0.8.3",
+    "@typescript/native": "npm:typescript@^7.0.2"
   },
   "dependencies": {
     "follow-redirects": "1.16.3",
@@ -88,7 +89,8 @@
     "pg": "^8.23.0",
     "prettier": "^3.4.2",
     "prettier-plugin-sh": "^0.20.0",
-    "typescript": "^5.9.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.57.0"
   },
   "scripts": {

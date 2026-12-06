@@ -5,6 +5,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],
+    "types": ["node", "express"],
     "strict": true,
     "noImplicitAny": true,
     "noImplicitReturns": true,
@@ -22,9 +23,8 @@
     "forceConsistentCasingInFileNames": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "baseUrl": "./",
     "paths": {
-      "@api/*": ["src/*"]
+      "@api/*": ["./src/*"]
     }
   },
   "include": ["./src/**/*.ts", "./src/@types/**/*.d.ts"],
