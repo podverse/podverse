@@ -1,6 +1,6 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import type { ThemeTokens } from '@podverse/design-tokens';
+import type { ThemeTokens } from '@podverse/org-tokens';
 
 import { typography } from './typography';
 

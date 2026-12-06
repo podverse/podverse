@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { breakpoints } from '@podverse/design-tokens';
+import { breakpoints } from '@podverse/org-tokens';
 import {
   chapterSectionHasImages,
   MEDIA_JUMP_BACK_SECONDS,

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
-import type { ThemeTokens } from '@podverse/design-tokens';
+import type { ThemeTokens } from '@podverse/org-tokens';
 
 import { useTheme } from '../../theme/useTheme';
 

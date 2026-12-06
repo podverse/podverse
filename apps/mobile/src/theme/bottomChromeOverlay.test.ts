@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getThemeTokens } from '@podverse/design-tokens';
+import { getThemeTokens } from '@podverse/org-tokens';
 
 import {
   bottomChromeStripOverlayHeight,

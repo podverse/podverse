@@ -1,4 +1,4 @@
-import type { UITheme } from '@podverse/design-tokens';
+import type { UITheme } from '@podverse/org-tokens';
 
 import { getPref, setPref } from './prefsStore';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { breakpoints } from '@podverse/design-tokens';
+import { breakpoints } from '@podverse/org-tokens';
 
 import {
   resolveColumns,

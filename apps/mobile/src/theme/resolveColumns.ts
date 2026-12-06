@@ -1,5 +1,5 @@
-import type { Breakpoints } from '@podverse/design-tokens';
-import { breakpoints as defaultBreakpoints } from '@podverse/design-tokens';
+import type { Breakpoints } from '@podverse/org-tokens';
+import { breakpoints as defaultBreakpoints } from '@podverse/org-tokens';
 
 /**
  * Pure column count for tablet/phone grids. Kept free of React Native so node Vitest can cover it.

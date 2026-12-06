@@ -66,9 +66,11 @@ describe('brandLogo utilities', () => {
   it('returns horizontal wordmarks by UI theme', () => {
     expect(getBrandLogoSrc('light')).toBe('/branding/logo-rectangle.svg');
     expect(getBrandLogoSrc('dawn')).toBe('/branding/logo-rectangle.svg');
+    expect(getBrandLogoSrc('graphite-light')).toBe('/branding/logo-rectangle.svg');
     expect(getBrandLogoSrc('dark')).toBe('/branding/logo-rectangle-dark.svg');
     expect(getBrandLogoSrc('ember')).toBe('/branding/logo-rectangle-dark.svg');
     expect(getBrandLogoSrc('dracula')).toBe('/branding/logo-rectangle-dark.svg');
+    expect(getBrandLogoSrc('graphite')).toBe('/branding/logo-rectangle-dark.svg');
   });
 
   it('returns null for embed square mark when env is unset', () => {

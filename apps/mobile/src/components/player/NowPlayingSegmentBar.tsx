@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { breakpoints } from '@podverse/design-tokens';
+import { breakpoints } from '@podverse/org-tokens';
 
 import {
   useCrossDevicePlayerDisplay,
