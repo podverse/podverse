@@ -70,8 +70,8 @@ git submodule update --init --recursive
 ```
 
 That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
-already in the clone. `llm-guidance/MARKER` should be readable. Run the same command again
-after a later `git pull` that changes the `llm-guidance` commit. Details:
+already in the clone. `org-shared/llm/MARKER` should be readable. Run the same command again
+after a later `git pull` that changes the `org-shared` commit. Details:
 [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).

@@ -48,7 +48,7 @@ infra/config/alpha/
 
 # Shared guidance submodule. Prettier reads only this file and the root .gitignore, so without this
 # entry `prettier --write .` rewrites that repo's files from inside this checkout.
-llm-guidance/
+org-shared/
 
 # Mobile native / Expo output (also in apps/mobile/.gitignore).
 # Prettier only reads root .gitignore and .prettierignore — not nested gitignores —

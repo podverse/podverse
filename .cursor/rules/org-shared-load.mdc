@@ -1,0 +1,45 @@
+---
+description: Shared LLM guidance must match this repo's recorded commit before any work
+alwaysApply: true
+---
+
+# LLM guidance load
+
+Shared LLM guidance is the git submodule at `org-shared/` in this repo. Cursor loads those rules, skills, and prompts through symlinks in `.cursor/rules`, `.cursor/skills`, and `.cursor/prompts`. Those symlinks are already committed. This file stays a normal file in this repo so it still loads when the submodule is absent.
+
+Before other work, read `org-shared/llm/MARKER`. From this repo root, compare the recorded commit with the checkout:
+
+```bash
+git rev-parse HEAD:org-shared
+git -C org-shared rev-parse HEAD
+```
+
+This repo records the `org-shared` commit to use. A `git pull` or branch checkout updates that record and leaves the `org-shared/` folder on the previous commit. A leading `+` from `git submodule status` means the folder and the record differ. A leading `-` means the folder is not checked out. A leading space means they match.
+
+When `git -C org-shared rev-parse HEAD` fails, stop. Tell the operator to run the update command below.
+
+When both commands print a SHA, compare them. `git merge-base --is-ancestor A B` exits 0 when A is an ancestor of B, including when A and B are equal. Use the checkout SHA as A and `HEAD:org-shared` as B. When that exits 0 and the SHAs differ, the folder is behind the record. Stop and tell the operator to run the update command below. When the SHAs match, the folder is current.
+
+When `HEAD:org-shared` is A and the checkout SHA is B, and that check exits 0 while the SHAs differ, the folder has commits this repo has not recorded. Leave the folder as it is and tell the operator that this repo's pointer is behind that checkout.
+
+When neither check exits 0, stop. The checkout and the record have diverged. A `U` from `git submodule status` is a merge conflict in the pointer. Leave that for the operator to resolve.
+
+Tell the operator to run this from the repo root when the folder is missing or behind the record:
+
+```bash
+git submodule update --init --recursive
+```
+
+That checks out the commit this repo records. Leave `--remote` off that command. `--remote` checks out the tip of `main` instead of the recorded commit. A new worktree needs the same command. When the folder has local changes, the command stops. Leave those changes in place.
+
+Do not plan, edit, or answer the task until `org-shared/llm/MARKER` is readable and `git submodule status` prints the `org-shared` line with a leading space, or the operator has confirmed the folder is intentionally ahead of the record.
+
+When the marker is readable, the status line begins with a space, and a symlink under `.cursor/rules`, `.cursor/skills`, or `.cursor/prompts` points at `org-shared/` and the target is missing, tell the operator to run this from the repo root:
+
+```bash
+./org-shared/llm/link-into-consumer.sh
+```
+
+That script is for a shared file that was added or removed. `org-shared/llm/test/link-into-consumer.sh` checks the linker in a temporary directory and leaves this checkout unchanged.
+
+Repo-only guidance stays as normal files in this repo. Edit a shared file in the org-shared repo, under `llm/`, then move this repo's submodule pointer to that commit. When the shared file list changed, commit the symlink updates from the link script with that pointer. Opening this repo is what loads the guidance.
