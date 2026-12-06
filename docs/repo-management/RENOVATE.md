@@ -44,8 +44,8 @@ Podverse images (`ghcr.io/podverse/**`) are left to the publish and deploy flow.
 
 Minor and patch npm updates share one pull request, and so do minor and patch GitHub Actions
 updates. Container images each get their own pull request. The groups `typescript`, `eslint`,
-`nextjs`, and `node` collect those families. Major updates carry the `major` label next to
-`dependencies`. Security fixes carry `security`.
+`nextjs`, and `node` collect those families. The shared preset adds `major` on major updates,
+next to `dependencies`, and `security` on security fixes.
 
 CI in this repository runs when a maintainer comments `/test` on a pull request. Comment `/test`
 on a Renovate pull request before you merge it. See [CONTRIBUTING.md](../development/CONTRIBUTING.md).

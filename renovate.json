@@ -43,11 +43,6 @@
       "groupSlug": "nextjs"
     },
     {
-      "description": "Major updates carry a major label next to dependencies.",
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["major"]
-    },
-    {
       "description": "AndroidX is published on Google Maven. The media-engine Gradle file does not declare repositories, so these packages are looked up there.",
       "matchManagers": ["gradle"],
       "matchPackageNames": ["/^androidx\\./"],
