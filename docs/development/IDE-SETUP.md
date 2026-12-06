@@ -7,10 +7,7 @@
 1. Install VS Code
 2. Open the podverse monorepo folder
 3. Install recommended extensions (prompt appears)
-4. Copy terminal config:
-   ```bash
-   cp .vscode/terminals-rundev.json.example .vscode/terminals.json
-   ```
+4. Open `org-shared/org.code-workspace` so the shared terminal tabs load.
 
 ### Recommended Extensions
 
@@ -28,36 +25,19 @@ When you open the project, VS Code will prompt you to install recommended extens
 ### Terminals Manager
 
 The Terminals Manager extension opens multiple terminals with predefined commands.
+The only terminals file is `org-shared/.vscode/terminals.json`. Open
+`org-shared/org.code-workspace` so that file is in the window.
 
 #### Installation
 
 1. Install extension: `fabiospampinato.vscode-terminals`
-2. Copy your preferred configuration:
-
-   ```bash
-   # For full development (all packages + apps)
-   cp .vscode/terminals-rundev.json.example .vscode/terminals.json
-
-   # For services only (database, message queue, etc.)
-   cp .vscode/terminals-services.json.example .vscode/terminals.json
-
-   # For basic terminals
-   cp .vscode/terminals.json.example .vscode/terminals.json
-   ```
+2. Open `org-shared/org.code-workspace`
 
 #### Running Terminals
 
 1. Open Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`)
 2. Type "Terminals: Run"
-3. All configured terminals open with their commands
-
-#### Available Configurations
-
-| File                              | Purpose                                          |
-| --------------------------------- | ------------------------------------------------ |
-| `terminals-rundev.json.example`   | Full development with all packages in watch mode |
-| `terminals-services.json.example` | Infrastructure services only                     |
-| `terminals.json.example`          | Basic terminals for general use                  |
+3. The terminals in `org-shared/.vscode/terminals.json` open
 
 ### Debugging
 
@@ -119,5 +99,5 @@ npm install # Ensure dependencies are installed
 ### Terminals not starting
 
 1. Ensure Terminals Manager extension is installed
-2. Copy a template to `.vscode/terminals.json`
-3. Reload VS Code window
+2. Open `org-shared/org.code-workspace`
+3. Reload the window

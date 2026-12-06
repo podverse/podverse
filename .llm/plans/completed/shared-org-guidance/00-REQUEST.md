@@ -135,7 +135,7 @@ Facts checked from the checkouts on 2026-11-28. All three app repos were on loca
 - `github.com/podverse/podverse` remote `origin` is `git@github.com:podverse/podverse.git`. There is also a `suorcd` remote.
 - `github.com/podverse/metaboost` remote `origin` is `git@github.com:podverse/metaboost.git`.
 - `github.com/podverse/partytime` remote `origin` is `git@github.com:podverse/partytime.git`.
-- `/Users/mitcheldowney/repos/pv/pv.code-workspace` is not inside a git repo. Its folders are podverse-ansible, partytime, podverse, metaboost, metaboost-registry, pv-nixos-flake, k.podcastdj.com, and metaboost.cc.
+- The multi-root workspace is `org-shared/org.code-workspace`. On 2026-11-28 the workspace file was untracked, beside the checkouts, with folders podverse-ansible, partytime, podverse, metaboost, metaboost-registry, pv-nixos-flake, k.podcastdj.com, and metaboost.cc.
 - `github.com/podverse/boilerplate` is checked out at `/Users/mitcheldowney/repos/pv/boilerplate`. It is not a folder in that workspace file.
 - `/Users/mitcheldowney/repos/pv/podverse-mcp/README.md` describes an MCP server that turns the Podverse OpenAPI spec into tools that call the Podverse API. It is not a guidance store. Its git remote was not checked.
 - Podverse abcplan runner: `scripts/abcplan/run.sh`. MetaBoost has no `scripts/abcplan/`.

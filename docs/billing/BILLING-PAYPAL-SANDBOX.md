@@ -5,7 +5,7 @@ Local processor webhooks need a public HTTPS URL that forwards to the API on
 
 ## Named tunnel
 
-The leave-running tab is **Billing Tunnel** in [`.vscode/terminals.json`](/.vscode/terminals.json).
+The leave-running tab is **Billing Tunnel** in `org-shared/.vscode/terminals.json`.
 **Dev** must already be serving the API on `:3000`.
 
 One-time setup, from **Root**, after `cloudflared tunnel login` on the Cloudflare account

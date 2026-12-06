@@ -85,7 +85,7 @@ implementation. For mobile feature/UI PRs, instruct the operator to generate slo
 
 1. Narrowest Maestro flow under `apps/mobile/e2e/<area>.yaml` (add/update when behavior changes).
 2. Assume / point to [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md) and label tabs from
-   [`.vscode/terminals.json`](/.vscode/terminals.json) (**vscode-terminals-commands** rule):
+   `org-shared/.vscode/terminals.json` (**vscode-terminals-commands** rule):
    - **UI-only:** **Mobile Metro** (`mobile:dev`) or **Mobile E2E Metro** + **Mobile E2E iOS** /
      **Mobile E2E Android** installs + **Mobile Maestro**.
    - **API-backed / full suite:** **Mobile** one-shots (`make mobile_e2e_deps` / `mobile_e2e_seed`),
