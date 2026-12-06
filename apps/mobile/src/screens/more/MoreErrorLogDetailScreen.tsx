@@ -17,6 +17,7 @@ import {
   listSyncEventLogDetails,
   syncEventLogRepository,
 } from '../../data/repositories';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
 import {
   BottomChromeScrollSpacer,
@@ -128,7 +129,7 @@ export function MoreErrorLogDetailScreen() {
       },
       { key: 'code', label: t('error_log.detail.code'), value: entry.errorCode ?? '-' },
     ];
-    const message = errorLogMessage(t, entry);
+    const message = errorLogMessage(bindTranslate(t), entry);
     if (message !== null) {
       summaryFields.push({ key: 'message', label: t('error_log.detail.message'), value: message });
     }
@@ -331,7 +332,7 @@ export function MoreErrorLogDetailScreen() {
             tone={ERROR_LOG_OUTCOME_BADGE_TONES[entry.outcome]}
           />
           <Text accessibilityRole="header" style={styles.category}>
-            {errorLogCategoryLabel(t, entry.jobKind)}
+            {errorLogCategoryLabel(bindTranslate(t), entry.jobKind)}
           </Text>
         </View>
         <Text style={styles.timestamp}>

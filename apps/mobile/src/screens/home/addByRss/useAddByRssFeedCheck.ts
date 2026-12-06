@@ -5,6 +5,7 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { addByRssCredentialStore, addByRssRepository } from '../../../data';
 import { syncEventLogRepository } from '../../../data/repositories';
 import { useAddByRssParsePath } from '../../../hooks/useAddByRssParsePath';
+import { bindTranslate } from '../../../i18n/bindTranslate';
 import { buildAddByRssParseFailureLog } from '../../../lib/addByRss/addByRssErrorLog';
 import { credentialNoticeKeyForParse } from '../../../lib/addByRss/credentials';
 import { homeFeedRefresh } from '../../../lib/home/homeFeedRefresh';
@@ -128,7 +129,7 @@ export function useAddByRssFeedCheck({
         if (!isMountedRef.current || feedUrlRef.current !== feedUrl) {
           return;
         }
-        setNoticeKey(handleRateLimitMessage(error, t) ?? 'errors.generic');
+        setNoticeKey(handleRateLimitMessage(error, bindTranslate(t)) ?? 'errors.generic');
       } finally {
         isBusyRef.current = false;
         if (isMountedRef.current) {

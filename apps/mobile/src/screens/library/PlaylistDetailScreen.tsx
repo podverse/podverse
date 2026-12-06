@@ -21,6 +21,7 @@ import { SectionCard } from '../../components/section/SectionCard';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { playlistRepository } from '../../data';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import type { PlaylistReorderMutation } from '../../lib/reorder/resolvePlaylistDrop';
@@ -839,7 +840,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
   }, [loadNextPage]);
 
   const creator = playlist?.account?.account_profile?.display_name ?? t('misc.anonymous');
-  const mediumLabel = mediumLabelFromId(playlist?.medium_id, t);
+  const mediumLabel = mediumLabelFromId(playlist?.medium_id, bindTranslate(t));
   const updatedLabel =
     playlist?.last_updated !== undefined && playlist.last_updated.length > 0
       ? t('media.updated_with_date', {

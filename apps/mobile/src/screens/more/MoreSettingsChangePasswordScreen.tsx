@@ -19,6 +19,7 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { getMobileConfig } from '../../config';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useOfflineMode } from '../../prefs/offlineMode';
@@ -122,7 +123,7 @@ export function MoreSettingsChangePasswordScreen() {
       setNewPassword('');
       setSuccessMessage(t('settings.account.change_password.success'));
     } catch (error: unknown) {
-      const rateLimitText = handleRateLimitMessage(error, t);
+      const rateLimitText = handleRateLimitMessage(error, bindTranslate(t));
       if (rateLimitText !== null) {
         setFormError(rateLimitText);
         return;

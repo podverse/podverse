@@ -55,13 +55,12 @@ const summarize = (entries: readonly V4StagedEntry[]): ReadCounts => {
 };
 
 const readStoredState = async () => {
-  const stored = await AsyncStorage.multiGet([...V4_ASYNC_STORAGE_KEYS]);
-  const byKey = new Map(stored);
+  const stored = await AsyncStorage.getMany([...V4_ASYNC_STORAGE_KEYS]);
   return parseV4LocalState({
-    addByRssFeedUrls: byKey.get(V4_LOCAL_STATE_KEYS.addByRssFeedUrls) ?? null,
-    addByRssPodcasts: byKey.get(V4_LOCAL_STATE_KEYS.addByRssPodcasts) ?? null,
-    subscribedPodcastIds: byKey.get(V4_LOCAL_STATE_KEYS.subscribedPodcastIds) ?? null,
-    subscribedPodcasts: byKey.get(V4_LOCAL_STATE_KEYS.subscribedPodcasts) ?? null,
+    addByRssFeedUrls: stored[V4_LOCAL_STATE_KEYS.addByRssFeedUrls] ?? null,
+    addByRssPodcasts: stored[V4_LOCAL_STATE_KEYS.addByRssPodcasts] ?? null,
+    subscribedPodcastIds: stored[V4_LOCAL_STATE_KEYS.subscribedPodcastIds] ?? null,
+    subscribedPodcasts: stored[V4_LOCAL_STATE_KEYS.subscribedPodcasts] ?? null,
   });
 };
 

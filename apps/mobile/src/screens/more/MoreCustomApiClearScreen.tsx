@@ -19,6 +19,7 @@ import {
 } from '../../config/customApiClearLists';
 import { clearLocalLibraryForApiSwitch } from '../../data/clearLocalLibraryForApiSwitch';
 import { useOpmlExport } from '../../hooks/useOpmlExport';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -303,7 +304,7 @@ export function MoreCustomApiClearScreen({ navigation, route }: Props) {
               style={styles.notice}
               testID="custom-api-clear-export-notice"
             >
-              {t(opmlExport.notice.key, opmlExport.notice.params)}
+              {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
             </Text>
           ) : null}
           {opmlExport.errorKey !== null ? (

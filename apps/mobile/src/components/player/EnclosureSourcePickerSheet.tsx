@@ -7,6 +7,7 @@ import type {
 } from '@podverse/helpers/item/itemEnclosure';
 import { getSelectedLabeledItemEnclosureAndSource } from '@podverse/helpers/item/itemEnclosure';
 
+import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreMenuSection } from '../primitives';
 import { MoreMenu } from '../primitives';
 
@@ -150,7 +151,7 @@ export function EnclosureSourcePickerSheet({
           const hasMultipleSources = entry.enclosure.item_enclosure_sources.length > 1;
           return {
             key: `enclosure-${enclosureAbsoluteIndex}`,
-            label: buildEnclosureLabel(entry, t),
+            label: buildEnclosureLabel(entry, bindTranslate(t)),
             onPress: () => {
               if (hasMultipleSources) {
                 setPendingEnclosureAbsoluteIndex(enclosureAbsoluteIndex);
@@ -188,7 +189,7 @@ export function EnclosureSourcePickerSheet({
       {
         items: labeledEnclosure.enclosure.item_enclosure_sources.map((_, sourceIndex) => ({
           key: `source-${sourceIndex}`,
-          label: buildSourceLabel(labeledEnclosure, sourceIndex, t),
+          label: buildSourceLabel(labeledEnclosure, sourceIndex, bindTranslate(t)),
           onPress: () => {
             onSelectParams({
               enclosureRowSelected: enclosureTypeIndex,
@@ -203,7 +204,7 @@ export function EnclosureSourcePickerSheet({
           testID: `${testID}-source-${sourceIndex}`,
         })),
         key: 'sources',
-        title: buildEnclosureLabel(labeledEnclosure, t),
+        title: buildEnclosureLabel(labeledEnclosure, bindTranslate(t)),
       },
     ];
   }, [

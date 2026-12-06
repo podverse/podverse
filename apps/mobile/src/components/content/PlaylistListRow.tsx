@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import type { DTOPlaylist } from '@podverse/helpers';
 import { formatPlaylistTagLine } from '@podverse/helpers/playlistTagLine';
 
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { formatPlaylistRowSubtitle, playlistCreatorLabel } from '../../lib/rows/catalogRowCopy';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
@@ -39,8 +40,9 @@ export const PlaylistListRow = memo(function PlaylistListRow({
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const title = playlist.title?.trim() || playlist.id_text;
-  const subtitle = formatPlaylistRowSubtitle(playlist, t);
-  const creator = showCreator ? playlistCreatorLabel(playlist, t) : undefined;
+  const translate = bindTranslate(t);
+  const subtitle = formatPlaylistRowSubtitle(playlist, translate);
+  const creator = showCreator ? playlistCreatorLabel(playlist, translate) : undefined;
   const tagLine = formatPlaylistTagLine(playlist.tags);
 
   return (

@@ -10,6 +10,7 @@ import {
 } from '../../auth';
 import { HEADER_BAR_HEIGHT } from '../../components/screen/HeaderBar';
 import { getMobileConfig } from '../../config';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { useTheme } from '../../theme/useTheme';
 import { handleRateLimitMessage } from '../rateLimit/handleRateLimitMessage';
 import { isE2eQuickLoginEnabled } from './e2eQuickLoginGate';
@@ -104,7 +105,9 @@ export function E2eQuickLogin() {
       });
       if (!result.ok) {
         if (result.error === 'rate_limited') {
-          setError(handleRateLimitMessage(result.rateLimitError, t) ?? t('errors.generic'));
+          setError(
+            handleRateLimitMessage(result.rateLimitError, bindTranslate(t)) ?? t('errors.generic')
+          );
           return;
         }
         if (result.error === 'second_factor') {

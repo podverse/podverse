@@ -13,6 +13,7 @@ import { Button, Card } from '../components/primitives';
 import { getMobileConfig } from '../config';
 import { isMobileE2eFromEnv } from '../config/env';
 import { useOpmlExport } from '../hooks/useOpmlExport';
+import { bindTranslate } from '../i18n/bindTranslate';
 import { formActionsTopGap } from '../theme/screenLayout';
 import { useTheme } from '../theme/useTheme';
 import { AccountAccessChangeEmail } from './AccountAccessChangeEmail';
@@ -222,7 +223,9 @@ export function AccountAccessPanel({ onReviewTerms }: AccountAccessPanelProps) {
       />
 
       {opmlExport.notice !== null ? (
-        <Text style={styles.notice}>{t(opmlExport.notice.key, opmlExport.notice.params)}</Text>
+        <Text style={styles.notice}>
+          {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
+        </Text>
       ) : noticeKey !== null ? (
         <Text style={styles.notice}>{t(noticeKey)}</Text>
       ) : null}

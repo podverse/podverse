@@ -17,6 +17,7 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { AlbumListRow } from '../../../components/content';
 import { HelperNote } from '../../../components/feedback/HelperNote';
 import { addByRssRepository } from '../../../data/repositories';
+import { bindTranslate } from '../../../i18n/bindTranslate';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../../lib/offlineModeViews';
 import { handleRateLimitMessage } from '../../../lib/rateLimit/handleRateLimitMessage';
 import type { ChannelBrowseStackParamList } from '../../../navigation';
@@ -358,7 +359,7 @@ export function AddByRssRemoteItemListSection({
               return unhandled;
             } catch (error: unknown) {
               setNotice(
-                handleRateLimitMessage(error, t) ??
+                handleRateLimitMessage(error, bindTranslate(t)) ??
                   t('features.add_by_rss.remote_item_lookup_failed')
               );
             } finally {
