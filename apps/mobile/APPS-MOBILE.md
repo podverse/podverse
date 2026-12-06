@@ -482,7 +482,7 @@ This app uses **`expo-dev-client`** (not Expo Go). Metro serves JavaScript; a **
 | Mobile E2E Metro     | `npm run mobile:dev:e2e`                                                  | Keep running — Maestro Metro on `:8081` (API `:4230`). Stop Mobile Metro first. |
 | Mobile iOS / Android | `npm run mobile:ios` / `mobile:android` / `mobile:android:device`         | Install/launch only (`--no-bundler` always); local Metro in Mobile Metro        |
 
-VS Code preset tabs: [`.vscode/terminals.json`](/.vscode/terminals.json) — `Mobile` (one-shots:
+VS Code preset tabs: `org-shared/.vscode/terminals.json` — `Mobile` (one-shots:
 `build:packages`, `mobile_e2e_deps` / seed / health), `Mobile Metro` (`mobile:dev`),
 `Mobile E2E Metro` (`mobile:dev:e2e`), `Mobile E2E iOS`, `Mobile E2E Android`,
 `Mobile E2E API`, `Mobile Maestro`. Pause/resume:

@@ -13,7 +13,7 @@ This is **not** the test verification ladder and **not** the Maestro E2E stack
   [apps/mobile/e2e/HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md)
 
 All commands are from the **monorepo root**. Use the named tabs in
-[`.vscode/terminals.json`](/.vscode/terminals.json).
+`org-shared/.vscode/terminals.json`.
 
 ## Terminals
 
