@@ -72,15 +72,15 @@ uses its own prompt's reasoning.
 ## Plan runner
 
 The operator can run a whole set unattended with **plan-runner**, a Cursor SDK script in the
-sibling `agent-tools` repo at `plan-runner/`. It starts one agent per prompt on the prompt's
-own model and reasoning, stops at the first blocker, and starts nothing else until that blocker
-is resumed. `--worktrees` runs one heading across branches instead, and a blocked lane does not
+sibling `org-shared` checkout at `agent-tools/plan-runner/`. It starts one agent per prompt
+on the prompt's own model and reasoning, stops at the first blocker, and starts nothing else
+until that blocker is resumed. `--worktrees` runs one heading across branches instead, and a blocked lane does not
 cancel the others.
 Put one line under "How to use" in every COPY-PASTA:
 
 ```markdown
 **Optional — run the set unattended (Root tab):**
-`node ../agent-tools/plan-runner/run-plan-set.mjs <set>`. It stops at the first blocker; see the
+`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <set>`. It stops at the first blocker; see the
 plan-runner README to resume.
 ```
 
@@ -168,7 +168,8 @@ plan-runner's `models.json` pins one entry per level, each with Fast off. Fast o
 assumed: a model's default variant can have Fast on (Codex 5.3's does), so the runner sends
 `fast=false` for every model that offers it, and any pin with `params` lists `fast=false` itself.
 Before handing over a run command for a set that uses a model not yet seen in a run, confirm with
-`node ../agent-tools/plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads `fast=false`.
+`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads
+`fast=false`.
 Codex 5.3 → **high**.
 Opus 5.5 → **high**, **extra high** only for billing, concurrency, or safety-critical design.
 

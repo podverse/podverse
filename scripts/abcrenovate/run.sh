@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finishes open Renovate pull requests under plan-runner (sibling agent-tools checkout): one
+# Finishes open Renovate pull requests under plan-runner (sibling org-shared checkout): one
 # fresh Cursor agent per pull request that needs work, each in its own worktree on that
 # renovate/* branch.
 #
@@ -28,17 +28,17 @@ usage() {
   echo "Usage: ./scripts/abcrenovate/run.sh [--dry-run] [--resume 'msg'] [--clear] [--stop-after NN]" >&2
 }
 
-RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/agent-tools/plan-runner"
+RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/org-shared/agent-tools/plan-runner"
 RUNNER="$RUNNER_DIR/run-plan-set.mjs"
 ACTIVE_DIR=".llm/plans/active"
 SEP=$'\x1f'
 
 if [ ! -f "$RUNNER" ]; then
-  echo "plan-runner not found at $RUNNER. Clone agent-tools next to this repo." >&2
+  echo "plan-runner not found at $RUNNER. Clone org-shared next to this repo." >&2
   exit 1
 fi
 if [ ! -d "$RUNNER_DIR/node_modules" ]; then
-  echo "Install plan-runner first: npm --prefix ../agent-tools/plan-runner install" >&2
+  echo "Install plan-runner first: npm --prefix ../org-shared/agent-tools/plan-runner install" >&2
   exit 1
 fi
 if ! command -v node >/dev/null 2>&1; then
