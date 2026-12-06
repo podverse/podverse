@@ -65,7 +65,7 @@ Per-item symlinks are the shape that reaches those paths:
 
 Cursor team rules and a team plugin marketplace are a remote store. They apply across the whole team when required, which would cover repos this set leaves unwired, and a content edit waits on a push plus a refresh (marketplace auto-refresh is at most every 10 minutes; a running cloud agent keeps the plugin version it started with). User-level `~/.cursor` has the same scope problem. Do not use them.
 
-`/Users/mitcheldowney/repos/pv/pv.code-workspace` is the current multi-root window, not the design. A multi-root window loads every root's always-on rules. Adding the store there, or treating that file as the way Podverse and MetaBoost share guidance, would also pull Podverse-only and MetaBoost-only rules into the same chat. Do not edit that workspace file. Opening the consumer repo is what loads the guidance, after `git submodule update --init --recursive`.
+`org-shared/org.code-workspace` is the current multi-root window, not the design. A multi-root window loads every root's always-on rules. Adding the store there, or treating that file as the way Podverse and MetaBoost share guidance, would also pull Podverse-only and MetaBoost-only rules into the same chat. Do not edit that workspace file. Opening the consumer repo is what loads the guidance, after `git submodule update --init --recursive`.
 
 ### Publish-before-local, weighed
 
