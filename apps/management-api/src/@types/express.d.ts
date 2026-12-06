@@ -1,4 +1,4 @@
-import 'express';
+import "express";
 
 export type AuthenticatedAdmin = {
   id: number;

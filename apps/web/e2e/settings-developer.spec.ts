@@ -115,7 +115,8 @@ async function deleteAllApiKeys(request: APIRequestContext): Promise<void> {
   const body: unknown = await listResponse.json();
   for (const row of readApiKeyList(body)) {
     const deleteResponse = await request.delete(
-      `${API_KEYS_URL}/${encodeURIComponent(row.id_text)}`, { headers: withCookieWriteIntent() }
+      `${API_KEYS_URL}/${encodeURIComponent(row.id_text)}`,
+      { headers: withCookieWriteIntent() }
     );
     await expectOk(deleteResponse, `DELETE /auth/api-keys/${row.id_text}`);
   }
