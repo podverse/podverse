@@ -8,14 +8,15 @@
  * Prints one absolute-or-as-passed YAML path per line. Only titles that match a `name:` in the
  * given YAML list are considered.
  *
- * - `failed` (default): flows whose *latest* commands-(Title).json run (by mtime) has status
- *   failed/ERROR/timedOut. This is the retry set.
+ * - `failed` (default): flows whose *latest* command log (by mtime) has status failed/ERROR/timedOut.
+ *   Recognizes legacy `commands-(Title).json` and Maestro 2.12+ `<run>/<Title>/commands.json`.
  * - `unresolved`: the above plus flows with no command log at all. Used after the runner reboots
  *   a wedged device, where "never got to run" and "ran and failed" both still need a real result.
  */
 
 import fs from 'fs';
-import path from 'path';
+
+import { listCommandLogs } from './e2e-command-logs.mjs';
 
 const args = process.argv.slice(2);
 let mode = 'failed';
@@ -80,26 +81,6 @@ function flowStatusFromCommands(commands) {
   return flowStatus;
 }
 
-function walkCommandFiles(dir, out = []) {
-  if (!fs.existsSync(dir)) {
-    return out;
-  }
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'flows') {
-        continue;
-      }
-      walkCommandFiles(abs, out);
-      continue;
-    }
-    if (entry.name.startsWith('commands-') && entry.name.endsWith('.json')) {
-      out.push(abs);
-    }
-  }
-  return out;
-}
-
 const nameToYaml = new Map();
 for (const flowPath of flowPaths) {
   if (!fs.existsSync(flowPath)) {
@@ -114,12 +95,8 @@ for (const flowPath of flowPaths) {
 /** @type {Map<string, { mtimeMs: number, status: string }>} */
 const latestByTitle = new Map();
 
-for (const abs of walkCommandFiles(slotDir)) {
-  const titleMatch = path.basename(abs).match(/^commands-\((.+)\)\.json$/);
-  if (titleMatch === null) {
-    continue;
-  }
-  const title = titleMatch[1];
+for (const log of listCommandLogs(slotDir)) {
+  const { abs, title, mtimeMs } = log;
   if (!nameToYaml.has(title)) {
     continue;
   }
@@ -132,7 +109,6 @@ for (const abs of walkCommandFiles(slotDir)) {
   if (!Array.isArray(commands)) {
     continue;
   }
-  const mtimeMs = fs.statSync(abs).mtimeMs;
   const prev = latestByTitle.get(title);
   if (prev !== undefined && prev.mtimeMs >= mtimeMs) {
     continue;

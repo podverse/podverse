@@ -12,8 +12,8 @@
 #   bash scripts/mobile/e2e-test.sh --parallel all   # iOS and Android slots at the same time
 #   bash scripts/mobile/e2e-test.sh --skip-seed --platform ios home   # debug loop, keeps DB state
 #
-# Exit codes: 0 pass, 1 flow failure, 78 blocked by the test environment (wedged device) —
-# see MOBILE_E2E_ENV_BLOCKED_EXIT below.
+# Exit codes: 0 pass, 1 flow failure, 78 blocked by the test environment (wedged device,
+# missing/stale/unmanaged E2E API, and other env blocks) — see MOBILE_E2E_ENV_BLOCKED_EXIT below.
 
 set -euo pipefail
 
@@ -775,7 +775,7 @@ seed_mobile_e2e_db_safely() {
   if lsof -nP -iTCP:"$MOBILE_E2E_API_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
     echo "Error: cannot reseed while an unmanaged mobile E2E API is listening on :${MOBILE_E2E_API_PORT}." >&2
     echo "Stop the foreground API, then rerun it with npm run mobile:e2e:api:bg so the runner can manage its lifecycle." >&2
-    exit 1
+    exit "$MOBILE_E2E_ENV_BLOCKED_EXIT"
   fi
 
   if ! make mobile_e2e_seed; then
@@ -816,7 +816,7 @@ if [[ "$NEEDS_E2E_API" -eq 1 ]]; then
     echo "Error: API-backed flows need the mobile E2E API on :${MOBILE_E2E_API_PORT}." >&2
     echo "Start it in tab Mobile E2E API: npm run mobile:e2e:api:bg" >&2
     echo "(Leave-running; no need to restart when only reloading Metro.)" >&2
-    exit 1
+    exit "$MOBILE_E2E_ENV_BLOCKED_EXIT"
   fi
 
   # Fail fast when the leave-running API was started before PODVERSE_E2E_FIXTURES
@@ -827,7 +827,7 @@ if [[ "$NEEDS_E2E_API" -eq 1 ]]; then
     echo "Restart it in tab Mobile E2E API so dist rebuilds with PODVERSE_E2E_FIXTURES:" >&2
     echo "  npm run mobile:e2e:api:bg" >&2
     echo "Health check: ${HEALTH_URL}" >&2
-    exit 1
+    exit "$MOBILE_E2E_ENV_BLOCKED_EXIT"
   fi
 
   # Mirror web Playwright make targets: always seed before API-backed Maestro.
@@ -1142,6 +1142,46 @@ unresolved_flows_in_slot() {
   node "$SCRIPT_DIR/e2e-list-failed-flows.mjs" --mode=unresolved "$slot_dir" "$@"
 }
 
+# Drop Maestro's per-run xcodebuild dumps and the simulator's Attachments folder so an overnight
+# sweep does not fill the disk. Keep device-simulator.log only under failed flow trees.
+cleanup_after_maestro_slot() {
+  local device="$1"
+  local platform="$2"
+  local slot_dir="$3"
+  local tmp_root="${TMPDIR:-/tmp}"
+  local attach_dir log_file flow_dir commands_file
+
+  # Maestro leaves one of these under $TMPDIR for every iOS run (~hundreds of MB each).
+  shopt -s nullglob
+  for leftover in "$tmp_root"/maestro_xctestrunner_xcodebuild_output*; do
+    rm -rf "$leftover"
+  done
+  shopt -u nullglob
+
+  if [[ "$platform" == 'ios' && -n "$device" ]]; then
+    attach_dir="$HOME/Library/Developer/CoreSimulator/Devices/$device/data/tmp/Attachments"
+    if [[ -d "$attach_dir" ]]; then
+      rm -rf "$attach_dir"
+    fi
+  fi
+
+  if [[ -d "$slot_dir" ]]; then
+    while IFS= read -r -d '' log_file; do
+      flow_dir="$(dirname "$(dirname "$log_file")")"
+      commands_file="$flow_dir/commands.json"
+      # Passed flows: drop the multi-MB simulator log. Failed / unrecognized keep it for triage.
+      if [[ ! -f "$commands_file" ]]; then
+        continue
+      fi
+      if grep -Eq '"status"[[:space:]]*:[[:space:]]*"(ERROR|FAILED)"' "$commands_file" \
+        || grep -Eqi '"status"[[:space:]]*:[[:space:]]*"[^"]*TIMEOUT[^"]*"' "$commands_file"; then
+        continue
+      fi
+      rm -f "$log_file"
+    done < <(find "$slot_dir" -type f -path '*/logs/device-simulator.log' -print0 2>/dev/null)
+  fi
+}
+
 # Run Maestro for a platform slot; on failure, re-run only still-failed flow YAMLs. A wedged
 # device short-circuits the loop: the emulator is rebooted once and only the flows without a
 # result are re-run, because retrying a flow against a broken device proves nothing.
@@ -1221,6 +1261,8 @@ run_maestro_slot() {
       rc=$?
       set -e
     fi
+
+    cleanup_after_maestro_slot "$device" "$platform" "$slot_dir"
 
     if [[ "$rc" -eq 0 ]]; then
       return 0
