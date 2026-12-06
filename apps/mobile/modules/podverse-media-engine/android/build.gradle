@@ -34,7 +34,7 @@ dependencies {
   // needs the types in order to compile.
   compileOnly "com.facebook.react:react-android"
   // ContextCompat (used by PodverseAudioEngine to start the foreground MediaLibraryService).
-  implementation "androidx.core:core-ktx:1.13.1"
+  implementation "androidx.core:core-ktx:1.19.1"
   implementation "androidx.media3:media3-exoplayer:${media3Version}"
   implementation "androidx.media3:media3-exoplayer-hls:${media3Version}"
   implementation "androidx.media3:media3-session:${media3Version}"
