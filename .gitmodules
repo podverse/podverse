@@ -1,4 +1,4 @@
-[submodule "llm-guidance"]
-	path = llm-guidance
-	url = ../llm-guidance.git
+[submodule "org-shared"]
+	path = org-shared
+	url = ../org-shared.git
 	branch = main
