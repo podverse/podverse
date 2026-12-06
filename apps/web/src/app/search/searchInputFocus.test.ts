@@ -31,9 +31,9 @@ describe('shouldFocusSearchInput', () => {
     expect(shouldFocusSearchInput({ ...arrival, backNavFlag: true })).toBe(false);
   });
 
-  it('focuses a push even when a stale back flag is still set', () => {
+  it('leaves the field unfocused when Back set the flag, even if the activation reads as a push', () => {
     expect(shouldFocusSearchInput({ ...arrival, activationType: 'push', backNavFlag: true })).toBe(
-      true
+      false
     );
   });
 

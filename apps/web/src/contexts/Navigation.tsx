@@ -53,9 +53,19 @@ const rememberBackNavigation = (): void => {
   sessionStorage.setItem(BACK_NAV_FLAG_KEY, 'true');
 };
 
+const clearBackFlagOnLinkClick = (event: MouseEvent): void => {
+  const target = event.target;
+  if (!(target instanceof Element) || target.closest('a') === null) {
+    return;
+  }
+  sessionStorage.removeItem(BACK_NAV_FLAG_KEY);
+};
+
 // Registered at load so the flag is set before a router render that runs inside the same popstate.
+// A link click is a new visit, so it clears a flag left by the previous Back before that page reads it.
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', rememberBackNavigation);
+  window.addEventListener('click', clearBackFlagOnLinkClick, true);
 }
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {

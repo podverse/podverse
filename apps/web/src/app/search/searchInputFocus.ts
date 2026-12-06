@@ -22,17 +22,11 @@ const isActivationType = (value: unknown): value is Exclude<SearchInputActivatio
  * document load of `/search` via Back or Forward leave it unfocused.
  */
 export function shouldFocusSearchInput(arrival: SearchInputArrival): boolean {
-  if (arrival.activationType === 'traverse') {
-    return false;
-  }
   if (
-    arrival.activationType === 'push' ||
-    arrival.activationType === 'replace' ||
-    arrival.activationType === 'reload'
+    arrival.activationType === 'traverse' ||
+    arrival.backNavFlag ||
+    arrival.documentOpenedSearchViaBackForward
   ) {
-    return true;
-  }
-  if (arrival.backNavFlag || arrival.documentOpenedSearchViaBackForward) {
     return false;
   }
   return true;

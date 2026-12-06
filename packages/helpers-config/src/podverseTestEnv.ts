@@ -145,6 +145,8 @@ const apiProfileOverrides: Record<PodverseApiTestEnvProfile, Record<string, stri
   apiWebE2e: {
     SERVER_ENV: 'local',
     API_PORT: '4030',
+    // The web app shows this brand from the API public config, over the Next public env.
+    BRAND_NAME: 'PodverseE2E',
     API_ALLOWED_CORS_ORIGINS: 'http://localhost:4032',
     KEYVALDB_PASSWORD: 'test',
     ACCOUNT_SIGNUP_MODE: 'admin_only_email',

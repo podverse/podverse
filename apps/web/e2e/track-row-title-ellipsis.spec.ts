@@ -70,6 +70,9 @@ test.describe('Track row titles', () => {
   }, testInfo) => {
     await page.goto('/browse?tab=tracks');
     await expectAppPath(page, '/browse?tab=tracks');
+    const layoutButton = page.getByRole('button', { name: 'Change Layout View' });
+    await layoutButton.click();
+    await page.getByRole('menuitemradio', { name: 'List View', exact: true }).click();
     const seededTitle = page.getByRole('heading', { name: TRACK_TITLE, exact: true });
     await expect(seededTitle).toBeVisible();
 

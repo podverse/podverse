@@ -20,12 +20,12 @@
 
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
-const reportRoot = process.argv[2];
-if (!reportRoot) {
-  console.error('Usage: node scripts/mobile/e2e-html-report.mjs <report-root-dir>');
-  process.exit(1);
-}
+import {
+  listCommandLogs,
+  slotHasUnrecognizedMaestroOutput,
+} from './e2e-command-logs.mjs';
 
 const isPartialReport = process.env.MOBILE_E2E_REPORT_PARTIAL === '1';
 
@@ -354,16 +354,14 @@ function preferFlowCandidate(a, b) {
   return rank(a.status) >= rank(b.status) ? a : b;
 }
 
-function loadFlowsFromSlot(slotDir) {
+export function loadFlowsFromSlot(slotDir) {
   const files = walkFiles(slotDir);
-  const commandFiles = files.filter(
-    (rel) => path.basename(rel).startsWith('commands-') && rel.endsWith('.json')
-  );
+  const commandLogs = listCommandLogs(slotDir);
   /** @type {Map<string, object>} */
   const byTitle = new Map();
 
-  for (const commandsRel of commandFiles) {
-    const abs = path.join(slotDir, commandsRel);
+  for (const log of commandLogs) {
+    const { abs, rel: commandsRel, title, mtimeMs } = log;
     let commands;
     try {
       commands = JSON.parse(fs.readFileSync(abs, 'utf8'));
@@ -374,11 +372,7 @@ function loadFlowsFromSlot(slotDir) {
       continue;
     }
 
-    const runDir = path.dirname(commandsRel);
-    const flowNameMatch = path.basename(commandsRel).match(/^commands-\((.+)\)\.json$/);
-    const title = flowNameMatch !== null ? flowNameMatch[1] : path.basename(runDir);
-    const mtimeMs = fs.statSync(abs).mtimeMs;
-
+    const runDir = path.posix.dirname(commandsRel);
     const images = collectImagesForFlow(files, runDir === '.' ? '.' : runDir, commands, title);
 
     const orderedCommands = orderCommandEntries(commands);
@@ -800,7 +794,7 @@ function buildNavChrome() {
 /**
  * Slot index: compact fails-first summary with links to per-flow pages (no embedded screenshots).
  */
-function buildSlotHtml(slot, flows, hasMaestroRaw, timings) {
+function buildSlotHtml(slot, flows, hasMaestroRaw, timings, hasUnrecognizedLogs) {
   const passed = flows.filter((f) => f.status === 'passed').length;
   const failed = flows.filter((f) => f.status === 'failed').length;
   const timedOut = flows.filter((f) => f.status === 'timedOut').length;
@@ -858,7 +852,13 @@ function buildSlotHtml(slot, flows, hasMaestroRaw, timings) {
   parts.push(buildTimingSection(timings));
 
   if (flows.length === 0) {
-    parts.push(`  <p class="meta">No Maestro command logs found in this slot yet.</p>\n`);
+    if (hasUnrecognizedLogs) {
+      parts.push(
+        `  <p class="meta">No flow logs recognized. Maestro wrote artifacts in this slot, but none matched <code>commands-(Title).json</code> or <code>&lt;run&gt;/&lt;Flow Title&gt;/commands.json</code>. Trust the terminal [Passed]/[Failed] lines and the screenshots, not a 0/0 count.</p>\n`
+      );
+    } else {
+      parts.push(`  <p class="meta">No Maestro command logs found in this slot yet.</p>\n`);
+    }
   } else {
     parts.push(
       `  <p class="meta">Open a flow page for error text, steps, and screenshots. Agents: prefer <code>failures.json</code> then only failing flow HTML.</p>\n`
@@ -975,9 +975,13 @@ function buildHubHtml(slotStatuses, failuresDoc) {
         : st.total === 0
           ? 'prefix-skip'
           : 'prefix-pass';
+    const countLine =
+      st.total === 0 && st.unrecognized
+        ? 'No flow logs recognized (0 flows counted)'
+        : `${st.passed} passed, ${st.failed} failed${st.timedOut > 0 ? `, ${st.timedOut} timed out` : ''} (${st.total} flow${st.total === 1 ? '' : 's'})`;
     return `    <div class="hub-card">
       <h2><a href="${escapeHtml(st.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(slot.label)}</a></h2>
-      <p class="${prefix}">${st.passed} passed, ${st.failed} failed${st.timedOut > 0 ? `, ${st.timedOut} timed out` : ''} (${st.total} flow${st.total === 1 ? '' : 's'})</p>
+      <p class="${prefix}">${countLine}</p>
       <p class="meta"><code>${escapeHtml(slot.id)}</code> · per-flow pages under <code>${escapeHtml(slot.id)}/flows/</code></p>
     </div>`;
   }).join('\n');
@@ -1076,83 +1080,108 @@ function writeFlowPages(slotDir, slot, flows) {
   }
 }
 
-const slotDirs = resolveSlotDirs(reportRoot);
-/** @type {Map<string, { total: number, passed: number, failed: number, timedOut: number, href: string }>} */
-const slotStatuses = new Map();
-
-const runId = path.basename(path.resolve(reportRoot));
-/** @type {{ runId: string, partial: boolean, slots: Record<string, { failed: Array<{ flow: string, slug: string, error: string, commandOrdering: string, failedStep: object | null, rawCommands: string | null, html: string, screenshot: string | null }> }> }} */
-const failuresDoc = {
-  runId,
-  partial: isPartialReport,
-  slots: {},
-};
-
-for (const slot of SLOT_META) {
-  const resolved = slotDirs.get(slot.id);
-  if (!resolved) {
-    continue;
-  }
-  const dir = resolved.abs;
-
-  // If Maestro wrote index.html in the slot, preserve it as maestro.html once.
-  const maestroOut = path.join(dir, 'index.html');
-  const maestroRaw = path.join(dir, 'maestro.html');
-  if (fs.existsSync(maestroOut) && !fs.existsSync(maestroRaw)) {
-    fs.renameSync(maestroOut, maestroRaw);
+function main(reportRoot) {
+  if (!reportRoot) {
+    console.error('Usage: node scripts/mobile/e2e-html-report.mjs <report-root-dir>');
+    process.exit(1);
   }
 
-  const flows = loadFlowsFromSlot(dir);
-  writeFlowPages(dir, slot, flows);
-  const timings = loadCommandTimings(dir);
-  const html = buildSlotHtml(slot, flows, fs.existsSync(path.join(dir, 'maestro.html')), timings);
-  fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
-  // Machine-readable twin of the timing table so A/B runs can be diffed without scraping HTML.
+  const slotDirs = resolveSlotDirs(reportRoot);
+  /** @type {Map<string, { total: number, passed: number, failed: number, timedOut: number, href: string, unrecognized: boolean }>} */
+  const slotStatuses = new Map();
+
+  const runId = path.basename(path.resolve(reportRoot));
+  /** @type {{ runId: string, partial: boolean, slots: Record<string, { failed: Array<{ flow: string, slug: string, error: string, commandOrdering: string, failedStep: object | null, rawCommands: string | null, html: string, screenshot: string | null }> }> }} */
+  const failuresDoc = {
+    runId,
+    partial: isPartialReport,
+    slots: {},
+  };
+
+  for (const slot of SLOT_META) {
+    const resolved = slotDirs.get(slot.id);
+    if (!resolved) {
+      continue;
+    }
+    const dir = resolved.abs;
+
+    // If Maestro wrote index.html in the slot, preserve it as maestro.html once.
+    const maestroOut = path.join(dir, 'index.html');
+    const maestroRaw = path.join(dir, 'maestro.html');
+    if (fs.existsSync(maestroOut) && !fs.existsSync(maestroRaw)) {
+      fs.renameSync(maestroOut, maestroRaw);
+    }
+
+    const flows = loadFlowsFromSlot(dir);
+    const unrecognized = flows.length === 0 && slotHasUnrecognizedMaestroOutput(dir);
+    writeFlowPages(dir, slot, flows);
+    const timings = loadCommandTimings(dir);
+    const html = buildSlotHtml(
+      slot,
+      flows,
+      fs.existsSync(path.join(dir, 'maestro.html')),
+      timings,
+      unrecognized
+    );
+    fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
+    // Machine-readable twin of the timing table so A/B runs can be diffed without scraping HTML.
+    fs.writeFileSync(
+      path.join(dir, 'command-timings.json'),
+      `${JSON.stringify(timings, null, 2)}\n`,
+      'utf8'
+    );
+
+    const failedEntries = flows
+      .filter((f) => f.status === 'failed' || f.status === 'timedOut')
+      .map((f) => ({
+        flow: f.title,
+        slug: f.slug,
+        error: f.errorMessage === '' ? statusDisplayLabel(f.status) : f.errorMessage,
+        commandOrdering: f.commandOrdering,
+        failedStep: f.failedStep,
+        rawCommands: f.commandsRel === '' ? null : `${resolved.rel}/${f.commandsRel}`,
+        html: `${resolved.rel}/${f.href}`,
+        screenshot:
+          f.primaryFailureRel !== null ? `${resolved.rel}/flows/${f.slug}/failure.png` : null,
+      }));
+
+    failuresDoc.slots[slot.id] = { failed: failedEntries };
+
+    slotStatuses.set(slot.id, {
+      total: flows.length,
+      passed: flows.filter((f) => f.status === 'passed').length,
+      failed: flows.filter((f) => f.status === 'failed').length,
+      timedOut: flows.filter((f) => f.status === 'timedOut').length,
+      href: `${resolved.rel}/index.html`,
+      unrecognized,
+    });
+    console.log(
+      `Wrote ${path.join(dir, 'index.html')} + ${flows.length} flow page(s) under ${path.join(dir, 'flows')}`
+    );
+  }
+
+  fs.mkdirSync(reportRoot, { recursive: true });
   fs.writeFileSync(
-    path.join(dir, 'command-timings.json'),
-    `${JSON.stringify(timings, null, 2)}\n`,
+    path.join(reportRoot, 'failures.json'),
+    `${JSON.stringify(failuresDoc, null, 2)}\n`,
     'utf8'
   );
-
-  const failedEntries = flows
-    .filter((f) => f.status === 'failed' || f.status === 'timedOut')
-    .map((f) => ({
-      flow: f.title,
-      slug: f.slug,
-      error: f.errorMessage === '' ? statusDisplayLabel(f.status) : f.errorMessage,
-      commandOrdering: f.commandOrdering,
-      failedStep: f.failedStep,
-      rawCommands: f.commandsRel === '' ? null : `${resolved.rel}/${f.commandsRel}`,
-      html: `${resolved.rel}/${f.href}`,
-      screenshot:
-        f.primaryFailureRel !== null ? `${resolved.rel}/flows/${f.slug}/failure.png` : null,
-    }));
-
-  failuresDoc.slots[slot.id] = { failed: failedEntries };
-
-  slotStatuses.set(slot.id, {
-    total: flows.length,
-    passed: flows.filter((f) => f.status === 'passed').length,
-    failed: flows.filter((f) => f.status === 'failed').length,
-    timedOut: flows.filter((f) => f.status === 'timedOut').length,
-    href: `${resolved.rel}/index.html`,
-  });
-  console.log(
-    `Wrote ${path.join(dir, 'index.html')} + ${flows.length} flow page(s) under ${path.join(dir, 'flows')}`
+  fs.writeFileSync(
+    path.join(reportRoot, 'index.html'),
+    buildHubHtml(slotStatuses, failuresDoc),
+    'utf8'
   );
+  console.log(`Wrote hub ${path.join(reportRoot, 'index.html')}`);
+  console.log(`Wrote ${path.join(reportRoot, 'failures.json')}`);
+  console.log(`Slots present: ${[...slotStatuses.keys()].join(', ') || '(none)'}`);
 }
 
-fs.mkdirSync(reportRoot, { recursive: true });
-fs.writeFileSync(
-  path.join(reportRoot, 'failures.json'),
-  `${JSON.stringify(failuresDoc, null, 2)}\n`,
-  'utf8'
-);
-fs.writeFileSync(
-  path.join(reportRoot, 'index.html'),
-  buildHubHtml(slotStatuses, failuresDoc),
-  'utf8'
-);
-console.log(`Wrote hub ${path.join(reportRoot, 'index.html')}`);
-console.log(`Wrote ${path.join(reportRoot, 'failures.json')}`);
-console.log(`Slots present: ${[...slotStatuses.keys()].join(', ') || '(none)'}`);
+const isCli =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isCli) {
+  main(process.argv[2]);
+}
+
+export { main as writeMobileE2eHtmlReport };

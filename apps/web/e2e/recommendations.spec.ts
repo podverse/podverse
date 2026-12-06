@@ -20,17 +20,14 @@ async function loginViaApi(page: Page): Promise<void> {
 }
 
 test.describe('Recommendations page', () => {
-  test('The sidebar lists Recommendations after Browse, and a signed-out visit asks for login.', async ({
+  test('A signed-out sidebar lists Browse and Premium, and a signed-out visit asks for login.', async ({
     page,
   }, testInfo) => {
     await page.goto('/browse');
-    const nav = page.getByRole('navigation');
-    const links = nav.getByRole('link');
-    const names = await links.allInnerTexts();
-    const browseIndex = names.findIndex((name) => name.trim() === 'Browse');
-    const recommendationsIndex = names.findIndex((name) => name.trim() === 'Recommendations');
-    expect(browseIndex).toBeGreaterThanOrEqual(0);
-    expect(recommendationsIndex).toBe(browseIndex + 1);
+    const nav = page.locator('#sidebar');
+    await expect(nav.getByRole('link', { name: 'Browse', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Premium', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Recommendations', exact: true })).toHaveCount(0);
 
     await page.goto('/recommendations');
     const chrome = page.locator('[data-appearance="web"]');
