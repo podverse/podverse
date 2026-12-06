@@ -8,8 +8,7 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "baseUrl": "./"
+    "emitDecoratorMetadata": true
   },
   "include": ["./src/**/*.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"],
