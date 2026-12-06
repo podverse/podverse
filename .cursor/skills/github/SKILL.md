@@ -206,6 +206,7 @@ merged into `develop`. The operator posts that comment and closes the issue.
 
 ## Related Documentation
 
-- [GitHub Labels](/docs/repo-management/GITHUB-LABELS.md) - Complete label documentation
+- [GitHub Labels](/docs/repo-management/GITHUB-LABELS.md) - Who applies labels in this repo.
+  The org list is in org-shared.
 - [Contributing Guide](/docs/development/CONTRIBUTING.md) - Contribution workflow
 - [Global Skill](/.cursor/skills/global/SKILL.md) - General patterns and workflows

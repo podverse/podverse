@@ -114,7 +114,8 @@ When giving terminal or npm commands, **always give them relative to the monorep
 
 **Issue Templates & Labels**: [docs/repo-management/GITHUB-LABELS.md](/docs/repo-management/GITHUB-LABELS.md)
 
-The repository uses 23 carefully curated labels and 5 issue templates. When creating issues or discussing GitHub workflows, refer to the label documentation.
+Label names and colors are the org list. That page says which workflow applies each label.
+Issue templates apply a label when an issue is opened.
 
 **Available issue templates**:
 
