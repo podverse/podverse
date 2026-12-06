@@ -6,6 +6,7 @@ import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { primaryListArtworkUrl } from '@podverse/helpers';
 import { showBoostNameAndMessageFields } from '@podverse/v4v-helpers';
 
+import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
 import { stopPropagation } from '../../lib/gesture/stopPropagation';
@@ -197,7 +198,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
   }, [channelId, itemId]);
 
   if (send.notice !== null) {
-    noticeCopyRef.current = noticeCopy(send.notice, t);
+    noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
   }
   const shownNotice = noticeCopyRef.current;
 
@@ -596,7 +597,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
                               style={styles.status}
                               testID={`boost-sheet-recipient-${recipient.id}-status`}
                             >
-                              {lightningStatusCopy(status, t)}
+                              {lightningStatusCopy(status, bindTranslate(t))}
                             </Text>
                           ) : null}
                         </View>

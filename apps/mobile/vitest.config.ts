@@ -186,6 +186,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    server: {
+      deps: {
+        // async-storage's ESM entry imports "./createAsyncStorage" with no extension.
+        // Node will not resolve that file. Inlining lets Vite rewrite the import.
+        inline: ['@react-native-async-storage/async-storage'],
+      },
+    },
     include: [
       'modules/podverse-media-engine/src/**/*.test.ts',
       'plugins/androidNetworkSecurity.test.ts',

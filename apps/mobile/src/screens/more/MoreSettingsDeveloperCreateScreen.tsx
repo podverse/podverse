@@ -34,6 +34,7 @@ import { CheckboxRow } from '../../components/primitives/CheckboxMark';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { membershipGateConfirmVariant } from '../../membership/membershipGateCopy';
@@ -319,7 +320,7 @@ export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) 
       setToken(created.token);
       navigation.setOptions({ title: t('settings.developer.created_title') });
     } catch (error: unknown) {
-      const rateLimitText = handleRateLimitMessage(error, t);
+      const rateLimitText = handleRateLimitMessage(error, bindTranslate(t));
       if (rateLimitText !== null) {
         setFormError(rateLimitText);
         return;

@@ -9,6 +9,7 @@ import type { OpmlImportStatusResponse } from '@podverse/helpers-requests';
 import { requestWithMobileAuthRefresh } from '../auth';
 import { useAuth } from '../auth/AuthProvider';
 import { isMobileE2eFromEnv } from '../config/env';
+import { bindTranslate } from '../i18n/bindTranslate';
 import { buildE2eSampleOpml } from '../lib/opml/e2eSampleOpml';
 import { pollOpmlImportStatus } from '../lib/opml/pollOpmlImportStatus';
 import {
@@ -118,7 +119,7 @@ export function useOpmlImport() {
           buildOpmlRateLimitMessage(
             finalReport.rateLimited.limit,
             finalReport.rateLimited.retryAfterSeconds,
-            t
+            bindTranslate(t)
           )
         );
       }
@@ -128,7 +129,7 @@ export function useOpmlImport() {
       // however many pages the account now needs.
       requestSync('pull-to-refresh');
     } catch (error) {
-      const rateLimitText = handleRateLimitMessage(error, t);
+      const rateLimitText = handleRateLimitMessage(error, bindTranslate(t));
       if (rateLimitText !== null) {
         setRateLimitMessage(rateLimitText);
         setImportNoticeKey(null);
@@ -137,7 +138,7 @@ export function useOpmlImport() {
       } else {
         const resolved = resolveOpmlImportError(error);
         if (resolved !== null) {
-          setImportErrorMessage(t(`settings.${resolved.i18nKey}`, resolved.values));
+          setImportErrorMessage(bindTranslate(t)(`settings.${resolved.i18nKey}`, resolved.values));
           setImportErrorKey(null);
         } else {
           setImportErrorKey('settings.opml.import_error');

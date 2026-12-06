@@ -13,6 +13,7 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { getMobileConfig } from '../../config';
 import { useOpmlExport } from '../../hooks/useOpmlExport';
 import { useOpmlImport } from '../../hooks/useOpmlImport';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { stopPropagation } from '../../lib/gesture/stopPropagation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { useOfflineMode } from '../../prefs/offlineMode';
@@ -181,7 +182,7 @@ export function MoreOpmlScreen() {
               style={styles.statusText}
               testID="opml-export-notice"
             >
-              {t(opmlExport.notice.key, opmlExport.notice.params)}
+              {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
             </Text>
           ) : null}
           {opmlExport.errorKey !== null ? (

@@ -103,7 +103,7 @@ async function parseHttpSource(source: string, timeoutMs: number) {
  */
 export async function loadOpenApiSpec(
   source: string,
-  timeoutMs: number = DEFAULT_SPEC_TIMEOUT_MS,
+  timeoutMs: number = DEFAULT_SPEC_TIMEOUT_MS
 ): Promise<OpenApiSpecLike> {
   const parsed = isHttpSource(source)
     ? await parseHttpSource(source, timeoutMs)

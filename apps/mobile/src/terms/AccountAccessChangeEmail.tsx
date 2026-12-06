@@ -7,6 +7,7 @@ import { getEmailErrorKey } from '@podverse/helpers-validation/client';
 import { requestWithMobileAuthRefresh, useAuth } from '../auth';
 import { FormActions, TextField } from '../components/form';
 import { Button, Card } from '../components/primitives';
+import { bindTranslate } from '../i18n/bindTranslate';
 import { handleRateLimitMessage } from '../lib/rateLimit/handleRateLimitMessage';
 import { formActionsTopGap } from '../theme/screenLayout';
 import { typography } from '../theme/typography';
@@ -99,7 +100,7 @@ export function AccountAccessChangeEmail() {
       );
       setSent(true);
     } catch (error) {
-      setServerError(handleRateLimitMessage(error, t) ?? t('errors.generic'));
+      setServerError(handleRateLimitMessage(error, bindTranslate(t)) ?? t('errors.generic'));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

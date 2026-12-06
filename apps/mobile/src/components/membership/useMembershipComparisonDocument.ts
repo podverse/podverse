@@ -12,6 +12,7 @@ import {
 } from '@podverse/helpers';
 
 import { createMobileApiRequestService } from '../../auth/mobileApi';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { resolveSupportedLocale } from '../../i18n/locale';
 
 const COMPARISON_NAME_KEYS = [
@@ -141,7 +142,7 @@ export function useMembershipComparisonDocument(): DTOMembershipComparison {
         trialAllowDirectoryAddByRSS: defaults.trialAllowDirectoryAddByRSS,
         trialMaxManualRefreshesPerHour: defaults.trialMaxManualRefreshesPerHour,
       },
-      fallbackMessages(t)
+      fallbackMessages(bindTranslate(t))
     );
   }, [locale, t]);
   const [document, setDocument] = useState<DTOMembershipComparison>(fallback);

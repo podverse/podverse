@@ -8,6 +8,7 @@ import { createMobileApiRequestService } from '../../auth';
 import { FormActions, TextField } from '../../components/form';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
+import { bindTranslate } from '../../i18n/bindTranslate';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -66,7 +67,7 @@ export function ForgotPasswordScreen({ onBackToLogin }: ForgotPasswordScreenProp
       await apiRequestService.reqAccountSendResetPasswordEmail({ email });
       setEmailSent(true);
     } catch (sendError) {
-      setError(handleRateLimitMessage(sendError, t) ?? t('errors.generic'));
+      setError(handleRateLimitMessage(sendError, bindTranslate(t)) ?? t('errors.generic'));
     } finally {
       setIsLoading(false);
     }

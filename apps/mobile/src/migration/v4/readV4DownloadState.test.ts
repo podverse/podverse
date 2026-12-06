@@ -8,7 +8,7 @@ const downloadRoots = () => ({
   sharedFolder: null,
 });
 
-const multiGet = vi.fn(async (..._args: unknown[]): Promise<[string, string | null][]> => []);
+const getMany = vi.fn(async (..._args: unknown[]): Promise<Record<string, string | null>> => ({}));
 const hasRead = vi.fn(async () => false);
 const saveRead = vi.fn(async (_input: unknown) => undefined);
 const resolveRoots = vi.fn(async (_sharedFolder: unknown) => downloadRoots());
@@ -16,7 +16,7 @@ const listOrphans = vi.fn(async (..._args: unknown[]): Promise<OrphanFile[]> => 
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
-    multiGet: (...args: unknown[]) => multiGet(...args),
+    getMany: (...args: unknown[]) => getMany(...args),
   },
 }));
 
@@ -38,11 +38,11 @@ const stored = (
   downloaded: string | null,
   downloading: string | null,
   sharedFolder: string | null
-): [string, string | null][] => [
-  ['DOWNLOADED_PODCASTS', downloaded],
-  ['DOWNLOADING_EPISODES', downloading],
-  ['EXT_STORAGE_DLOAD_LOCATION', sharedFolder],
-];
+): Record<string, string | null> => ({
+  DOWNLOADED_PODCASTS: downloaded,
+  DOWNLOADING_EPISODES: downloading,
+  EXT_STORAGE_DLOAD_LOCATION: sharedFolder,
+});
 
 const downloadedEntry = {
   addByRssFeedUrl: null,
@@ -97,7 +97,7 @@ describe('performV4DownloadRead', () => {
   beforeEach(() => {
     warnLog.mockClear();
     readLog.mockClear();
-    multiGet.mockReset();
+    getMany.mockReset();
     hasRead.mockReset();
     hasRead.mockResolvedValue(false);
     saveRead.mockReset();
@@ -114,13 +114,13 @@ describe('performV4DownloadRead', () => {
   });
 
   it('does not stage rows when the download list read throws, and tries again', async () => {
-    multiGet.mockRejectedValue(new Error('unavailable'));
+    getMany.mockRejectedValue(new Error('unavailable'));
 
     await expect(performV4DownloadRead()).resolves.toBe(false);
     await expect(performV4DownloadRead()).resolves.toBe(false);
 
-    expect(multiGet).toHaveBeenCalledTimes(2);
-    expect(multiGet).toHaveBeenCalledWith([
+    expect(getMany).toHaveBeenCalledTimes(2);
+    expect(getMany).toHaveBeenCalledWith([
       'DOWNLOADED_PODCASTS',
       'DOWNLOADING_EPISODES',
       'EXT_STORAGE_DLOAD_LOCATION',
@@ -134,20 +134,20 @@ describe('performV4DownloadRead', () => {
   });
 
   it('does not stage rows when the download list read throws three times', async () => {
-    multiGet.mockRejectedValue(new Error('unavailable'));
+    getMany.mockRejectedValue(new Error('unavailable'));
 
     await performV4DownloadRead();
     await performV4DownloadRead();
     await performV4DownloadRead();
 
-    expect(multiGet).toHaveBeenCalledTimes(3);
+    expect(getMany).toHaveBeenCalledTimes(3);
     expect(saveRead).not.toHaveBeenCalled();
     expect(listOrphans).not.toHaveBeenCalled();
     expect(resolveRoots).not.toHaveBeenCalled();
   });
 
   it('stages an orphan after a finished read that named no episode', async () => {
-    multiGet.mockResolvedValue(stored(null, null, null));
+    getMany.mockResolvedValue(stored(null, null, null));
     listOrphans.mockResolvedValue([{ fileKey: 'unnamed.mp3', root: 'app_documents' }]);
 
     await expect(performV4DownloadRead()).resolves.toBe(true);
@@ -171,7 +171,7 @@ describe('performV4DownloadRead', () => {
   });
 
   it('stages the downloaded episode when the folder listing throws', async () => {
-    multiGet.mockResolvedValue(
+    getMany.mockResolvedValue(
       stored(
         JSON.stringify([
           {

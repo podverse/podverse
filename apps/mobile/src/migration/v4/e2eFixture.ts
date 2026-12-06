@@ -64,6 +64,14 @@ export const isV4E2eFixtureUrl = (url: string): boolean => {
   return appPath(url) === FIXTURE_PATH;
 };
 
+const storageEntries = (pairs: readonly (readonly [string, string])[]): Record<string, string> => {
+  const entries: Record<string, string> = {};
+  for (const [key, value] of pairs) {
+    entries[key] = value;
+  }
+  return entries;
+};
+
 const fixturePairs = (): [string, string][] => {
   const subscribedPodcasts = [
     {
@@ -121,7 +129,7 @@ export const runV4E2eFixture = async (): Promise<void> => {
   }
   try {
     await enqueueV4CarryoverWork(async () => {
-      await AsyncStorage.multiSet(fixturePairs());
+      await AsyncStorage.setMany(storageEntries(fixturePairs()));
       await v4CarryoverRepository.clearRead();
     });
     await runV4CarryoverReadOnce();
@@ -302,7 +310,7 @@ export const runV4DownloadE2eFixture = async (): Promise<void> => {
   try {
     await enqueueV4CarryoverWork(async () => {
       await plantFixtureFiles();
-      await AsyncStorage.multiSet(downloadFixturePairs());
+      await AsyncStorage.setMany(storageEntries(downloadFixturePairs()));
       await AsyncStorage.removeItem(V4_DOWNLOAD_STATE_KEYS.sharedFolder);
       await v4DownloadCarryoverRepository.clearRead();
     });

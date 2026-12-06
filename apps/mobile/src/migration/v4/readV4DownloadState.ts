@@ -92,12 +92,11 @@ export const performV4DownloadRead = async (): Promise<boolean> => {
     if (await v4DownloadCarryoverRepository.hasRead()) {
       return false;
     }
-    const stored = await AsyncStorage.multiGet([...V4_DOWNLOAD_ASYNC_STORAGE_KEYS]);
-    const byKey = new Map(stored);
+    const stored = await AsyncStorage.getMany([...V4_DOWNLOAD_ASYNC_STORAGE_KEYS]);
     const parsed = parseV4DownloadState({
-      downloadedPodcasts: byKey.get(V4_DOWNLOAD_STATE_KEYS.downloadedPodcasts) ?? null,
-      downloadingEpisodes: byKey.get(V4_DOWNLOAD_STATE_KEYS.downloadingEpisodes) ?? null,
-      sharedFolder: byKey.get(V4_DOWNLOAD_STATE_KEYS.sharedFolder) ?? null,
+      downloadedPodcasts: stored[V4_DOWNLOAD_STATE_KEYS.downloadedPodcasts] ?? null,
+      downloadingEpisodes: stored[V4_DOWNLOAD_STATE_KEYS.downloadingEpisodes] ?? null,
+      sharedFolder: stored[V4_DOWNLOAD_STATE_KEYS.sharedFolder] ?? null,
     });
     const orphans = await stageOrphans(parsed.entries);
     const entries = [...parsed.entries, ...orphans];
