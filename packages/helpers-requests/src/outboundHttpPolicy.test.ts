@@ -95,6 +95,46 @@ describe('validateOutboundFetchUrl', () => {
   });
 });
 
+describe('OUTBOUND_ALLOW_LOOPBACK', () => {
+  beforeEach(() => {
+    lookup.mockReset();
+    lookup.mockImplementation(async () => [{ address: '127.0.0.1', family: 4 }]);
+    vi.unstubAllEnvs();
+  });
+
+  it('allows loopback outside production and keeps private ranges blocked', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('OUTBOUND_ALLOW_LOOPBACK', 'true');
+    await expect(validateOutboundFetchUrl('http://localhost:4300/feeds/a.xml')).resolves.toBe(
+      undefined
+    );
+    await expect(validateOutboundFetchUrl('http://127.0.0.1:4300/')).resolves.toBeUndefined();
+    await expect(validateOutboundFetchUrl('http://[::1]:4300/')).resolves.toBeUndefined();
+    expect(() =>
+      validateOutboundRedirectLocation({ href: 'http://localhost:4300/next' })
+    ).not.toThrow();
+    await expect(validateOutboundFetchUrl('http://10.0.0.1/')).rejects.toThrow(
+      OutboundUrlBlockedError
+    );
+    await expect(validateOutboundFetchUrl('http://169.254.169.254/')).rejects.toThrow(
+      OutboundUrlBlockedError
+    );
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps loopback blocked in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('OUTBOUND_ALLOW_LOOPBACK', 'true');
+    await expect(validateOutboundFetchUrl('http://localhost:4300/')).rejects.toThrow(
+      OutboundUrlBlockedError
+    );
+    await expect(validateOutboundFetchUrl('http://127.0.0.1/')).rejects.toThrow(
+      OutboundUrlBlockedError
+    );
+    vi.unstubAllEnvs();
+  });
+});
+
 describe('validateOutboundRedirectLocation', () => {
   beforeEach(() => {
     lookup.mockReset();

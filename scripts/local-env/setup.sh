@@ -605,6 +605,28 @@ for v in PODCAST_INDEX_AUTH_KEY PODCAST_INDEX_SECRET_KEY; do
 	apply_override "$v" "${API_AND_WORKERS_ENV_FILES[@]}"
 done
 
+# From dev-env.env (../pv-dev-env). Host API and workers only: the stand-in directory listens on the
+# host. Set: use the stand-in directory, fill empty Podcast Index keys with values it ignores, fetch
+# feeds from localhost, and keep http://localhost MetaBoost tags. Empty: restore the public
+# directory and drop those values.
+PV_DEV_ENV_PLACEHOLDER_KEY="pv-dev-env"
+PODCAST_INDEX_PUBLIC_BASE_URL="https://api.podcastindex.org/api/1.0"
+for file in "$API_APP_ENV" "$WORKERS_APP_ENV"; do
+	if [ -n "${PV_DEV_ENV_DIRECTORY_URL:-}" ]; then
+		upsert_var "$file" "PODCAST_INDEX_BASE_URL" "$PV_DEV_ENV_DIRECTORY_URL"
+		set_if_empty "$file" "PODCAST_INDEX_AUTH_KEY" "$PV_DEV_ENV_PLACEHOLDER_KEY"
+		set_if_empty "$file" "PODCAST_INDEX_SECRET_KEY" "$PV_DEV_ENV_PLACEHOLDER_KEY"
+		upsert_var "$file" "OUTBOUND_ALLOW_LOOPBACK" "true"
+		upsert_var "$file" "PARSER_ALLOW_INSECURE_HTTP_METABOOST" "true"
+	elif [ "$(get_var "$file" "OUTBOUND_ALLOW_LOOPBACK")" = "true" ]; then
+		upsert_var "$file" "PODCAST_INDEX_BASE_URL" "$PODCAST_INDEX_PUBLIC_BASE_URL"
+		set_if_empty_or_equals "$file" "PODCAST_INDEX_AUTH_KEY" "" "$PV_DEV_ENV_PLACEHOLDER_KEY"
+		set_if_empty_or_equals "$file" "PODCAST_INDEX_SECRET_KEY" "" "$PV_DEV_ENV_PLACEHOLDER_KEY"
+		upsert_var "$file" "OUTBOUND_ALLOW_LOOPBACK" ""
+		upsert_var "$file" "PARSER_ALLOW_INSECURE_HTTP_METABOOST" ""
+	fi
+done
+
 # Shared local API endpoint (from api.env override when set):
 # define once and derive web sidecar + mobile platform-specific URLs.
 LOCAL_API_PROTOCOL_EFFECTIVE="$(first_non_empty_or_default "http" "$WEB_APP_SIDECAR_ENV:NEXT_PUBLIC_API_PROTOCOL" "$WEB_SIDECAR_INFRA_ENV:NEXT_PUBLIC_API_PROTOCOL")"

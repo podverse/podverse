@@ -13,6 +13,7 @@ import type { CredentialsWithheldDecision } from './addByRSSRedirectAuth.js';
 import { buildCredentialScopedBeforeRedirect } from './addByRSSRedirectAuth.js';
 import { getRawFeedMd5Hash } from './hash/rawFeed.js';
 import { installPartytimeResponseBodyLogFilter } from './partytimeLogFilter.js';
+import { resolveAllowInsecureHttpMetaboost } from './partytimeMetaBoostOptions.js';
 
 export type AddByRSSConditionalCache = {
   feedHash?: string;
@@ -147,6 +148,7 @@ export const parseRSSFeedForAddByRSS = async (
   installPartytimeResponseBodyLogFilter();
   const parsedFeed = parseFeed(rawFeed, {
     allowMissingGuid: true,
+    allowInsecureHTTPMetaboost: resolveAllowInsecureHttpMetaboost(),
     maxFeedBodyBytes: resolveParserMaxFeedBodyBytes(process.env.PARSER_MAX_FEED_BODY_BYTES),
   });
   if (!parsedFeed) {
