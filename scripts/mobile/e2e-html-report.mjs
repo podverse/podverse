@@ -22,10 +22,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
-import {
-  listCommandLogs,
-  slotHasUnrecognizedMaestroOutput,
-} from './e2e-command-logs.mjs';
+import { listCommandLogs, slotHasUnrecognizedMaestroOutput } from './e2e-command-logs.mjs';
 
 const isPartialReport = process.env.MOBILE_E2E_REPORT_PARTIAL === '1';
 

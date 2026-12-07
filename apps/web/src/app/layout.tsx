@@ -16,7 +16,6 @@ import { resolveWebRuntimeConfigForRequest } from '../config/resolve-runtime-con
 import { ASSETS } from '../constants/assets';
 import { getSSRApiRequestService } from '../factories/apiRequestService';
 import { useLocaleDetect } from '../hooks/useLocaleDetect';
-import { setSSRAccountForLocale } from '../i18n/request';
 import { decodeJwtPayloadUnverified } from '../lib/auth/jwtPayload';
 import { isTermsAcceptanceRequired } from '../lib/termsAcceptanceRequired';
 import Providers from '../providers/Providers';
@@ -100,8 +99,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const idText = payload?.id_text;
     ssrAccountIdText = typeof idText === 'string' ? idText : null;
   }
-
-  setSSRAccountForLocale(ssrLoggedInAccount);
 
   const locale = await useLocaleDetect(ssrLoggedInAccount);
 

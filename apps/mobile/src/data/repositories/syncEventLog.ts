@@ -1,4 +1,4 @@
-import { isObjectLike } from '@podverse/helpers/guards';
+import { getOwnPropertyValue, isObjectLike } from '@podverse/helpers/guards';
 
 /**
  * Shape and retention rules for the on-device error log.
@@ -41,12 +41,14 @@ export const SYNC_EVENT_DETAIL_KEYS = [
   'channel_title',
   'item_id_text',
   'channel_id_text',
+  'queue_id_text',
   'clip_id_text',
   'soundbite_id_text',
   'chapter_id_text',
   'add_by_rss_id_text',
   'item_guid',
   'resource_kind',
+  'event_count',
   'source',
   'position_seconds',
   'error_kind',
@@ -85,7 +87,12 @@ export type SyncEventLogEntry = {
   outcome: SyncEventOutcome;
 };
 
-/** Userinfo in a feed-published URL is a credential and must not end up in a copied report. */
+/**
+ * Userinfo and query-parameter values in a stored URL are credentials and must not reach a copied
+ * report. Parameter names stay, and each removed value is `[REDACTED]`, so a report shows that
+ * text was removed.
+ */
+const REDACTED = '[REDACTED]';
 const URL_USERINFO_PATTERN = /^([a-z][a-z0-9+.-]*:\/\/)[^/?#@]*@/i;
 
 const URL_DETAIL_KEYS: ReadonlySet<SyncEventDetailKey> = new Set([
@@ -94,8 +101,58 @@ const URL_DETAIL_KEYS: ReadonlySet<SyncEventDetailKey> = new Set([
   'media_url',
 ]);
 
+const queryEnd = (value: string, from: number): number => {
+  const stops = ['#', ' ', '\t', '\n', '\r'].map((char) => {
+    const index = value.indexOf(char, from);
+    return index === -1 ? value.length : index;
+  });
+  return Math.min(...stops);
+};
+
+const whitespaceBreakBefore = (value: string, offset: number): number => {
+  return Math.max(
+    value.lastIndexOf(' ', offset),
+    value.lastIndexOf('\t', offset),
+    value.lastIndexOf('\n', offset),
+    value.lastIndexOf('\r', offset)
+  );
+};
+
+/** Replaces each non-empty query value with `[REDACTED]`. A `?` inside a `#fragment` is left alone. */
+const redactQueryParameterValues = (value: string): string => {
+  let cursor = 0;
+  let result = '';
+  while (cursor < value.length) {
+    const queryIndex = value.indexOf('?', cursor);
+    if (queryIndex === -1) {
+      result += value.slice(cursor);
+      break;
+    }
+    if (value.lastIndexOf('#', queryIndex) > whitespaceBreakBefore(value, queryIndex)) {
+      result += value.slice(cursor, queryIndex + 1);
+      cursor = queryIndex + 1;
+      continue;
+    }
+    const end = queryEnd(value, queryIndex + 1);
+    const redacted = value
+      .slice(queryIndex + 1, end)
+      .split('&')
+      .map((part) => {
+        const eq = part.indexOf('=');
+        if (eq === -1 || part.slice(eq + 1).length === 0) {
+          return part;
+        }
+        return `${part.slice(0, eq + 1)}${REDACTED}`;
+      })
+      .join('&');
+    result += `${value.slice(cursor, queryIndex)}?${redacted}`;
+    cursor = end;
+  }
+  return result;
+};
+
 export const redactUrlCredentials = (url: string): string => {
-  return url.replace(URL_USERINFO_PATTERN, '$1');
+  return redactQueryParameterValues(url.replace(URL_USERINFO_PATTERN, `$1${REDACTED}@`));
 };
 
 /**
@@ -140,6 +197,42 @@ export const parseSyncEventLogDetails = (raw: string | null): SyncEventLogDetail
     }
   }
   return details;
+};
+
+const SYNC_LOG_DETAILS_PROPERTY = 'syncLogDetails';
+
+/**
+ * Copy safe detail keys onto a thrown value so the error log can read them after the queue catches
+ * it. Callers pass a `SyncEventLogDetails` map; keys outside that map are dropped on read.
+ */
+export const attachSyncLogDetails = (error: unknown, details: SyncEventLogDetails): void => {
+  if (!isObjectLike(error)) {
+    return;
+  }
+  Object.assign(error, { [SYNC_LOG_DETAILS_PROPERTY]: details });
+};
+
+/**
+ * Detail keys a thrown value carried. Unknown keys are ignored, the same way a stored row ignores
+ * them, so an email or a request payload attached beside the map does not reach the log.
+ */
+export const readSyncLogDetails = (error: unknown): SyncEventLogDetails | undefined => {
+  const raw = getOwnPropertyValue(error, SYNC_LOG_DETAILS_PROPERTY);
+  if (!isObjectLike(raw)) {
+    return undefined;
+  }
+  const details: SyncEventLogDetails = {};
+  for (const key of SYNC_EVENT_DETAIL_KEYS) {
+    const value = raw[key];
+    if (typeof value === 'string') {
+      details[key] = value;
+    }
+  }
+  const serialized = serializeSyncEventLogDetails(details);
+  if (serialized === null) {
+    return undefined;
+  }
+  return parseSyncEventLogDetails(serialized);
 };
 
 /** Detail pairs in display order. */

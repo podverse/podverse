@@ -1,9 +1,8 @@
 # Internal model job boundary
 
-Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
-
-Recorded 1 December 2026. Do not implement from this file. The first job that must follow it
-is person research ([issue 412](https://github.com/podverse/podverse/issues/412)).
+Dropped. Parent: [../00-INDEX.md](../00-INDEX.md). [Issue 412](https://github.com/podverse/podverse/issues/412)
+is closed. Do not implement from this file, and do not provision a host. No internal model job
+is approved. The sections below record the boundary that was drafted. They do not authorize work.
 
 ## Purpose
 
@@ -89,16 +88,16 @@ optional audio, then a stored judgment with confidence and evidence. It also sai
 pipeline is the right start, and that a fully autonomous agent can wait.
 
 This brief does not adopt the Python agent, a database login on the inference machine, a
-tool-calling framework, scraping, or Whisper. Those remain unbuilt. The host row above is
-still an operator choice.
+tool-calling framework, scraping, or Whisper. The host row above is part of the dropped draft.
 
 ## Before anything inferred is public
 
-Run a trial set of episodes whose people are already known. Issue 412 still decides how
-confident a match must be before it shows on a person page, and whether an administrator
-approves it. This brief does not set that threshold.
+Inferred appearances are not stored. Issue 412 is closed, and this brief sets no threshold
+and no trial.
 
 ## Still open
+
+These choices closed with the drop. Do not pick a host from this list.
 
 1. Which host: DigitalOcean, a Mac Mini, or a hosted API.
 2. If a droplet or a Mac Mini wins: which model, which quantization, and how the worker

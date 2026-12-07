@@ -5905,6 +5905,11 @@ components:
               type: boolean
     QueuePlaybackReplayEventRequest:
       type: object
+      description: >-
+        Exactly one queue resource. A catalog reference is one of item_id_text, clip_id_text, or
+        item_soundbite_id_text. An Add by RSS reference is add_by_rss_hash_id,
+        add_by_rss_resource_data, or both. An Add by RSS reference cannot be combined with a
+        catalog reference.
       required:
         - playback_event_kind
       properties:
@@ -5949,18 +5954,68 @@ components:
       oneOf:
         - required:
             - item_id_text
+          not:
+            anyOf:
+              - required:
+                  - clip_id_text
+              - required:
+                  - item_soundbite_id_text
+              - required:
+                  - add_by_rss_hash_id
+              - required:
+                  - add_by_rss_resource_data
         - required:
             - clip_id_text
+          not:
+            anyOf:
+              - required:
+                  - item_id_text
+              - required:
+                  - item_soundbite_id_text
+              - required:
+                  - add_by_rss_hash_id
+              - required:
+                  - add_by_rss_resource_data
         - required:
             - item_soundbite_id_text
-        - required:
-            - add_by_rss_hash_id
-        - required:
-            - add_by_rss_resource_data
+          not:
+            anyOf:
+              - required:
+                  - item_id_text
+              - required:
+                  - clip_id_text
+              - required:
+                  - add_by_rss_hash_id
+              - required:
+                  - add_by_rss_resource_data
+        - anyOf:
+            - required:
+                - add_by_rss_hash_id
+            - required:
+                - add_by_rss_resource_data
+          not:
+            anyOf:
+              - required:
+                  - item_id_text
+              - required:
+                  - clip_id_text
+              - required:
+                  - item_soundbite_id_text
     QueuePlaybackReplayRequest:
       type: object
       required:
         - events
+      example:
+        events:
+          - add_by_rss_hash_id: "0123456789abcdef0123456789abcdef"
+            add_by_rss_resource_data:
+              enclosure_url: "https://example.com/episode.mp3"
+              feed_url: "https://example.com/feed.xml"
+              guid: "episode-guid-1"
+              title: "Add by RSS Episode"
+            last_played_at: "2026-09-13T10:00:00.000Z"
+            playback_event_kind: "play"
+            playback_position: 12
       properties:
         events:
           type: array
