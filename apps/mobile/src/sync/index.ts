@@ -11,7 +11,8 @@ export {
   readPlaybackReconcileConflicts,
   subscribePlaybackReconcileConflicts,
 } from './playbackReconcileConflict';
-export { attachSyncEventLogSink, toSyncEventLogAppend } from './syncEventLogSink';
+export { attachSyncEventLogSink } from './syncEventLogSink';
+export { toSyncEventLogAppend } from './syncFailureLog';
 export {
   getSyncLogLabelKey,
   SYNC_DIAGNOSTIC_LOG_KIND_LABEL_KEYS,
