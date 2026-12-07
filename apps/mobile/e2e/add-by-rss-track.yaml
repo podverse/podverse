@@ -63,7 +63,7 @@ name: Add By RSS Track Flow
       text: ".*Magni valetudo odio.*"
     timeout: ${TIMEOUT_SLOWER}
 - assertVisible:
-    id: add-by-rss-track-detail-transcript-filter-input
+    id: add-by-rss-track-detail-transcript-search-input
 - assertVisible:
     id: add-by-rss-track-detail-transcript-autoscroll
 - takeScreenshot: add-by-rss-track-detail-lyrics
@@ -97,7 +97,7 @@ name: Add By RSS Track Flow
       text: ".*Magni valetudo odio.*"
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
-    id: full-player-transcript-filter-input
+    id: full-player-transcript-search-input
 - assertVisible:
     id: full-player-transcript-autoscroll
 # Swipes on the chip strip drive the outer scroller. Direction down brings the title back.

@@ -5,6 +5,8 @@ import type { AddByRSSResourceType } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
 
 import { BrowseEmptyResults } from '../../../components/Browse/BrowseEmptyResults';
+import { DirectoryGlobalSearchPrompt } from '../../../components/Browse/DirectoryGlobalSearchPrompt';
+import { useDirectoryGlobalSearchOffer } from '../../../components/Browse/DirectorySearchHandoff';
 import type { AlbumListItem } from '../../../components/Common/Artist/Album/types';
 import { CoreAlbums } from '../../../components/Core/Artist/Album/CoreAlbums';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
@@ -45,6 +47,7 @@ export const AlbumsPageList: React.FC = () => {
   } = useAlbumsPageContext();
   const { viewSelected } = useListViewMode(albumsListViewModeScope(scope));
   const tMedia = useTranslations('media');
+  const offerGlobalSearch = useDirectoryGlobalSearchOffer(isLoading);
   const { medium, page, range, sort, type } = filterParams;
 
   const isSubscribedScope = scope === 'subscribed';
@@ -140,25 +143,34 @@ export const AlbumsPageList: React.FC = () => {
         />
       )}
       {showEmpty ? (
-        <BrowseEmptyResults
-          message={tMedia('music.no_albums_found')}
-          onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
-        />
+        offerGlobalSearch ? (
+          <DirectoryGlobalSearchPrompt variant="empty" />
+        ) : (
+          <BrowseEmptyResults
+            message={tMedia('music.no_albums_found')}
+            onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
+          />
+        )
       ) : paint === 'empty-wait' ? null : (
-        <CoreAlbums
-          page={showLocalList ? slice.page : page}
-          setPage={
-            showLocalList
-              ? setLocalPage
-              : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
-          }
-          channels={channels}
-          items={showLocalList ? slice.channels : undefined}
-          totalPages={showLocalList ? slice.totalPages : totalPages}
-          showSubscribeMessage={showSubscribeMessage}
-          type={type}
-          viewSelected={viewSelected}
-        />
+        <>
+          <CoreAlbums
+            page={showLocalList ? slice.page : page}
+            setPage={
+              showLocalList
+                ? setLocalPage
+                : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
+            }
+            channels={channels}
+            items={showLocalList ? slice.channels : undefined}
+            totalPages={showLocalList ? slice.totalPages : totalPages}
+            showSubscribeMessage={showSubscribeMessage}
+            type={type}
+            viewSelected={viewSelected}
+          />
+          {offerGlobalSearch && page === totalPages && channels.length > 0 ? (
+            <DirectoryGlobalSearchPrompt variant="lastPage" />
+          ) : null}
+        </>
       )}
       <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
     </>

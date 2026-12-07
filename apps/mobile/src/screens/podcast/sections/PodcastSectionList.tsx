@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, StyleSheet, Text } from 'react-native';
 
-import { ListFilterHeader } from '../../../components/form';
+import { ListSearchHeader } from '../../../components/form';
 import { FillList } from '../../../components/primitives';
 import { ListEmpty } from '../../../components/state/ListEmpty';
 import { ListError } from '../../../components/state/ListError';
@@ -11,7 +11,7 @@ import { ListLoading } from '../../../components/state/ListLoading';
 import { LoadingSection } from '../../../components/state/LoadingSection';
 import { useLoadMoreOnEndReached } from '../../../hooks/useLoadMoreOnEndReached';
 import { canLoadNextPage, LIST_END_REACHED_THRESHOLD } from '../../../lib/pagination/pagedList';
-import { listFilterFieldBottomMargin, screenBodyInsets } from '../../../theme/screenLayout';
+import { listSearchFieldBottomMargin, screenBodyInsets } from '../../../theme/screenLayout';
 import { useTheme } from '../../../theme/useTheme';
 
 export type PodcastSectionListProps<TRow> = {
@@ -97,7 +97,7 @@ export function PodcastSectionList<TRow>({
           paddingHorizontal: screenBodyInsets(tokens.spacing).paddingHorizontal,
         },
         filterHeader: {
-          marginBottom: listFilterFieldBottomMargin(tokens.spacing, tokens.spacing.base),
+          marginBottom: listSearchFieldBottomMargin(tokens.spacing, tokens.spacing.base),
         },
         list: {
           backgroundColor: themeStyles.screen.backgroundColor,
@@ -201,9 +201,9 @@ export function PodcastSectionList<TRow>({
       }
       ListHeaderComponent={
         listHeader !== null && listHeader !== undefined ? (
-          <ListFilterHeader hasItemsBelow style={styles.filterHeader}>
+          <ListSearchHeader hasItemsBelow style={styles.filterHeader}>
             {listHeader}
-          </ListFilterHeader>
+          </ListSearchHeader>
         ) : null
       }
       accessibilityLabel={accessibilityLabel}

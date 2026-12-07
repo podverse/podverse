@@ -319,7 +319,7 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
         return (
           <TranscriptFollowBar
             autoScrollOn={autoScrollOn}
-            filterTestID="add-by-rss-track-detail-transcript-filter"
+            filterTestID="add-by-rss-track-detail-transcript-search"
             onChangeFilterTerm={setFilterTerm}
             onToggleAutoScroll={toggleAutoScroll}
             term={filterTerm}

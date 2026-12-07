@@ -5,7 +5,7 @@ import type {
   DirectoryFilterEngine,
   DirectoryFilterSearchRequest,
 } from '@podverse/directory-filter-engine';
-import { browseDirectoryFilterTerm } from '@podverse/helpers';
+import { browseDirectorySearchTerm } from '@podverse/helpers';
 
 const DIRECTORY_FILTER_HIT_LIMIT = 100;
 const DIRECTORY_FILTER_ID_MAX_LENGTH = 512;
@@ -29,7 +29,7 @@ export function readDirectoryFilterTerm(value: unknown): string | null {
   if (typeof value !== 'string') {
     return null;
   }
-  return browseDirectoryFilterTerm(value);
+  return browseDirectorySearchTerm(value);
 }
 
 export function mediumIdClauses(mediumIds: number[] | null): DirectoryFilterClause[] {

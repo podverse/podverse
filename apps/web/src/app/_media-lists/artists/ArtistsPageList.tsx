@@ -5,6 +5,8 @@ import type { AddByRSSResourceType } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
 
 import { BrowseEmptyResults } from '../../../components/Browse/BrowseEmptyResults';
+import { DirectoryGlobalSearchPrompt } from '../../../components/Browse/DirectoryGlobalSearchPrompt';
+import { useDirectoryGlobalSearchOffer } from '../../../components/Browse/DirectorySearchHandoff';
 import type { ArtistListItem } from '../../../components/Common/Artist/types';
 import { CoreArtists } from '../../../components/Core/Artist/CoreArtists';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
@@ -45,6 +47,7 @@ export const ArtistsPageList: React.FC = () => {
   } = useArtistsPageContext();
   const { viewSelected } = useListViewMode(artistsListViewModeScope(scope));
   const tMedia = useTranslations('media');
+  const offerGlobalSearch = useDirectoryGlobalSearchOffer(isLoading);
   const { medium, page, range, sort, type } = filterParams;
 
   const isSubscribedScope = scope === 'subscribed';
@@ -140,25 +143,34 @@ export const ArtistsPageList: React.FC = () => {
         />
       )}
       {showEmpty ? (
-        <BrowseEmptyResults
-          message={tMedia('music.no_artists_found')}
-          onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
-        />
+        offerGlobalSearch ? (
+          <DirectoryGlobalSearchPrompt variant="empty" />
+        ) : (
+          <BrowseEmptyResults
+            message={tMedia('music.no_artists_found')}
+            onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
+          />
+        )
       ) : paint === 'empty-wait' ? null : (
-        <CoreArtists
-          page={showLocalList ? slice.page : page}
-          setPage={
-            showLocalList
-              ? setLocalPage
-              : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
-          }
-          channels={channels}
-          items={showLocalList ? slice.channels : undefined}
-          totalPages={showLocalList ? slice.totalPages : totalPages}
-          showSubscribeMessage={showSubscribeMessage}
-          type={type}
-          viewSelected={viewSelected}
-        />
+        <>
+          <CoreArtists
+            page={showLocalList ? slice.page : page}
+            setPage={
+              showLocalList
+                ? setLocalPage
+                : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
+            }
+            channels={channels}
+            items={showLocalList ? slice.channels : undefined}
+            totalPages={showLocalList ? slice.totalPages : totalPages}
+            showSubscribeMessage={showSubscribeMessage}
+            type={type}
+            viewSelected={viewSelected}
+          />
+          {offerGlobalSearch && page === totalPages && channels.length > 0 ? (
+            <DirectoryGlobalSearchPrompt variant="lastPage" />
+          ) : null}
+        </>
       )}
       <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
     </>

@@ -14,8 +14,8 @@ import type { MenuSelectChipOption } from '../../components/form';
 import {
   ChipAction,
   ChipRowWithActions,
-  ListFilterField,
-  ListFilterHeader,
+  ListSearchField,
+  ListSearchHeader,
   MenuSelectChip,
 } from '../../components/form';
 import { FillList, SwipeActionRow } from '../../components/primitives';
@@ -56,7 +56,7 @@ import {
 } from '../../prefs/addByRssListPrefs';
 import { useSync } from '../../sync';
 import { resolveGridCellWidth, resolveGridColumns } from '../../theme/resolveColumns';
-import { listFilterFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
+import { listSearchFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useResponsive } from '../../theme/useResponsive';
 import { useTheme } from '../../theme/useTheme';
@@ -638,7 +638,7 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
 
   const styles = useMemo(() => {
     const insets = screenBodyInsets(tokens.spacing);
-    const filterBottomMargin = listFilterFieldBottomMargin(
+    const filterBottomMargin = listSearchFieldBottomMargin(
       tokens.spacing,
       isGridView ? 0 : tokens.spacing.base
     );
@@ -691,17 +691,18 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
     return (
       <>
         {showFilterField ? (
-          <ListFilterHeader
+          <ListSearchHeader
             hasItemsBelow={!isGridView && (visibleRows.length > 0 || showNoFilterMatches)}
             style={styles.filterRow}
           >
-            <ListFilterField
-              label={t('subscriptions.filter.placeholder')}
+            <ListSearchField
+              label={t('subscriptions.filter.label')}
               onChangeTerm={setFilterTerm}
+              placeholder={t('subscriptions.filter.placeholder')}
               term={filterTerm}
-              testID="rss-filter"
+              testID="rss-list-search"
             />
-          </ListFilterHeader>
+          </ListSearchHeader>
         ) : null}
         {feedErrorKey !== null ? (
           <ListError
@@ -869,7 +870,7 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
           isFeedBusy ? (
             <LoadingSection testID="rss-feeds-loading" />
           ) : showNoFilterMatches ? (
-            <ListEmpty messageKey="subscriptions.filter.no_matches" testID="rss-filter-empty" />
+            <ListEmpty messageKey="subscriptions.no_filter_matches" testID="rss-list-search-empty" />
           ) : showEmpty ? (
             <ListEmpty
               actionLabelKey={

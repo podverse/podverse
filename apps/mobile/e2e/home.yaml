@@ -183,22 +183,22 @@ name: Home Media Types
 
 # The Filter input sits above the list.
 - assertVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertNotVisible:
-    id: home-filter-clear
+    id: home-list-search-clear
 - tapOn:
-    id: home-filter-input
+    id: home-list-search-input
 - inputText: "seed"
 - assertVisible:
-    id: home-filter-clear
+    id: home-list-search-clear
 - assertVisible:
     id: home-feed-row-e2ePodChnl001
 - assertNotVisible:
     id: home-list-no-filter-matches
 - tapOn:
-    id: home-filter-clear
+    id: home-list-search-clear
 - assertNotVisible:
-    id: home-filter-clear
+    id: home-list-search-clear
 
 # Episodes
 # The X leaves the filter focused and the keyboard up. iOS consumes the first tap
@@ -210,7 +210,7 @@ name: Home Media Types
     id: home-media-type-episodes
 - assertVisible: Episodes
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - takeScreenshot: home-media-type-episodes
 # Mixed episode lists name the show above the episode title.
 - assertVisible:
@@ -253,7 +253,7 @@ name: Home Media Types
     id: home-media-type-clips
 - assertVisible: Clips
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertNotVisible: "Dummy clip"
 - assertVisible:
     id: home-feed-row-e2eClip00000001
@@ -342,7 +342,7 @@ name: Home Media Types
     id: home-media-type-artists
 - assertVisible: Artists
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertVisible:
     id: home-list-empty-search
 - assertVisible:
@@ -394,7 +394,7 @@ name: Home Media Types
     id: home-media-type-albums
 - assertVisible: Albums
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertVisible:
     id: home-list-empty-browse
 - takeScreenshot: home-media-type-albums
@@ -408,7 +408,7 @@ name: Home Media Types
     id: home-media-type-tracks
 - assertVisible: Tracks
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertVisible:
     id: home-list-empty-browse
 - takeScreenshot: home-media-type-tracks

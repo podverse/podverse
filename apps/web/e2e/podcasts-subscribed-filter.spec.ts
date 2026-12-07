@@ -23,10 +23,10 @@ async function loginSeedUser(page: Page): Promise<void> {
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
 }
 
-const filterInput = (page: Page) => page.getByLabel('Filter', { exact: true });
+const filterInput = (page: Page) => page.getByLabel('Search', { exact: true });
 
 const clearFilterButton = (page: Page) =>
-  page.getByRole('button', { name: 'Clear Filter', exact: true });
+  page.getByRole('button', { name: 'Clear Search', exact: true });
 
 // Unseen badges are also announced as status regions, so the count is addressed directly rather
 // than by role.

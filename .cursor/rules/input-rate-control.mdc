@@ -52,6 +52,6 @@ Choose the mechanism by intent — do not sprinkle `setTimeout` as a default.
 
 ## Do not
 
-- Debounce a local in-memory list filter (`ListFilterField`).
+- Debounce a local in-memory directory search (`ListSearchField`).
 - Debounce the visible playback clock — clocks already quantize to whole seconds.
 - Persist free-text filter terms to device prefs (see **filter-sort-persistence**).

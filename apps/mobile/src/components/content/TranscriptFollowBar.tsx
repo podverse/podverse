@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
-import { ListFilterField } from '../form/ListFilterField';
+import { ListSearchField } from '../form/ListSearchField';
 import { Button } from '../primitives/Button';
 
 export type TranscriptFollowBarProps = {
@@ -27,6 +27,10 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
       flexDirection: 'row',
       gap: tokens.spacing.base,
       paddingBottom: tokens.spacing.base,
+      paddingTop: tokens.spacing.base,
+    },
+    toggle: {
+      alignSelf: 'center',
     },
   });
 
@@ -37,7 +41,7 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
 export const TRANSCRIPT_FOLLOW_BAR_STICKY_INDEX = 1;
 
 /**
- * Sticky transcript toolbar: free-text body filter on the left, Autoscroll On/Off on the right.
+ * Sticky transcript toolbar: directory search on the left, Autoscroll On/Off on the right.
  */
 export function TranscriptFollowBar({
   autoScrollOn,
@@ -50,28 +54,31 @@ export function TranscriptFollowBar({
 }: TranscriptFollowBarProps) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
-  const filterLabel = t('info.transcript.search_transcript');
+  const filterLabel = t('features.search.search');
+  const filterPlaceholder = t('info.transcript.search_transcript');
   const toggleLabel = autoScrollOn
     ? t('misc.autoscroll.autoscroll_on')
     : t('misc.autoscroll.autoscroll_off');
 
   return (
     <View style={[styles.row, { paddingHorizontal: paddingHorizontal ?? 0 }]}>
-      <ListFilterField
+      <ListSearchField
         label={filterLabel}
         onChangeTerm={onChangeFilterTerm}
-        placeholder={filterLabel}
+        placeholder={filterPlaceholder}
         style={styles.filter}
         term={term}
         testID={filterTestID}
       />
-      <Button
-        label={toggleLabel}
-        onPress={onToggleAutoScroll}
-        size="sm"
-        testID={toggleTestID}
-        variant="outline"
-      />
+      <View style={styles.toggle}>
+        <Button
+          label={toggleLabel}
+          onPress={onToggleAutoScroll}
+          size="sm"
+          testID={toggleTestID}
+          variant="outline"
+        />
+      </View>
     </View>
   );
 }

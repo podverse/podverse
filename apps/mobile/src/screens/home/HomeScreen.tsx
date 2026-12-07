@@ -11,7 +11,7 @@ import type { DTOItem } from '@podverse/helpers/dto';
 
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
-import { ListFilterField, ListFilterHeader, MenuSelectChip } from '../../components/form';
+import { ListSearchField, ListSearchHeader, MenuSelectChip } from '../../components/form';
 import { FillList, SwipeActionRow } from '../../components/primitives';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
@@ -88,7 +88,7 @@ import {
 import { useSync } from '../../sync';
 import {
   chipRowGap,
-  listFilterFieldBottomMargin,
+  listSearchFieldBottomMargin,
   screenBodyInsets,
 } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -1471,8 +1471,8 @@ export function HomeScreen() {
   const styles = useMemo(() => {
     const insets = screenBodyInsets(tokens.spacing);
     // List rows already carry `spacing.base` top padding; grid tiles do not — compensate so the
-    // filter→content seam matches `listFilterContentGap` in both view modes.
-    const filterBottomMargin = listFilterFieldBottomMargin(
+    // filter→content seam matches `listSearchContentGap` in both view modes.
+    const filterBottomMargin = listSearchFieldBottomMargin(
       tokens.spacing,
       isGridView ? 0 : tokens.spacing.base
     );
@@ -1605,17 +1605,18 @@ export function HomeScreen() {
     () => (
       <>
         {showFilterField ? (
-          <ListFilterHeader
+          <ListSearchHeader
             hasItemsBelow={!isGridView && (visibleRows.length > 0 || showNoFilterMatches)}
             style={styles.filterRow}
           >
-            <ListFilterField
-              label={t('subscriptions.filter.placeholder')}
+            <ListSearchField
+              label={t('subscriptions.filter.label')}
               onChangeTerm={handleFilterTermChange}
+              placeholder={t('subscriptions.filter.placeholder')}
               term={filterTerm}
-              testID="home-filter"
+              testID="home-list-search"
             />
-          </ListFilterHeader>
+          </ListSearchHeader>
         ) : null}
         {showActionError && actionErrorKey !== null ? (
           <Text style={styles.feedNotice} testID="home-action-error">

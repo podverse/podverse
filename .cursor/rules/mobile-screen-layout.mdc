@@ -48,13 +48,14 @@ per-screen inset under the title bar.
   route `NotificationsInbox` with `ROOT_SLIDE_UP_SCREEN_OPTIONS`. The leading control is a down
   caret (testID `notifications-inbox-dismiss`, catalog `misc.dismiss`). Link path `notifications`
   (a link, push tap, or banner tap opens this route; signed out, that path opens the inbox login
-  fill). The unread count is this bell's badge. **Search** is the Home tab root only, in
-  `headerLeft` (`HomeSearchButton`, testID `home-search`). `navigateToSearchScreen()` raises
-  root route `Search` with `ROOT_SLIDE_UP_SCREEN_OPTIONS`. The Search root leading control is a
-  down caret (testID `search-dismiss`). Pages pushed on that stack keep a back chevron. It is
-  not a bottom tab or a Tab Bar settings row. It stays visible signed out. Browse, For Me,
-  My Library, and More roots do not show this control. When Home is opened from More, back
-  occupies the leading slot. **Turning notifications on or off for a channel**
+  fill). The unread count is this bell's badge. **Search** is the Home and Browse tab roots, in
+  `headerLeft` (`HeaderSearchButton`, testID `home-search` on Home and `browse-search` on
+  Browse). Both open the same Search screen. `navigateToSearchScreen()` raises root route
+  `Search` with `ROOT_SLIDE_UP_SCREEN_OPTIONS`. The Search root leading control is a down caret
+  (testID `search-dismiss`). Pages pushed on that stack keep a back chevron. It is not a bottom
+  tab or a Tab Bar settings row. It stays visible signed out. For Me, My Library, and More roots
+  do not show this control. When Home or Browse is opened from More, back occupies the leading
+  slot. **Turning notifications on or off for a channel**
   is podcast, album, and artist detail only. Prop `notifications` on `ChannelHeader`, trailing
   on the action row, `layout="inline"`, `CHANNEL_HEADER_SETTINGS_ICON_SIZE`. testIDs
   `podcast-detail-notifications-toggle`, `album-detail-notifications-toggle`, and
@@ -122,14 +123,12 @@ under the chips, using the page gutter. It does not replace that gutter.
 **`TextField`** owns the painted pill: tertiary fill, no resting outline, a 2px transparent
 border that becomes `tokens.border.primary` on focus. Form fields pass **`eyebrow` + a
 distinct `placeholder`** (web inset caption; taller pill) —
-**form-eyebrow-placeholder**. **`SearchField`** and **`ListFilterField`** omit `eyebrow` and
-stay compact. Search adds the leading magnifying glass and a search return key. **`ListFilterField`**
-adds a leading funnel, the same size and color as that glass. Search puts the All / Music chips
-above the field. Browse may put a directory search field under its media-type chips, with a globe
-at the far right of the pill when that directory can search the selected chip. Both fields paint an X
-at the right edge of the pill while the value is non-empty. The X is icon-only. **`SearchField`**
-names it with the shared Clear Search string. **`ListFilterField`** names it with the shared Clear
-Filter string. Neither field takes a label prop for the X. Pressing it sets the value to an empty
+**form-eyebrow-placeholder**. **`SearchField`** and **`ListSearchField`** omit `eyebrow` and
+stay compact. Both add the leading magnifying glass. Search adds a search return key and puts the
+All / Music chips above the field. Browse may put a directory search field under its media-type
+chips. Both fields paint an X at the right edge of the pill while the value is non-empty. The X
+is icon-only. Both name it with the shared Clear Search string. Neither field takes a label prop
+for the X. Pressing it sets the value to an empty
 string through the same change handler as typing, then focuses the field so the keyboard stays up.
 It does not submit. Form **`TextField`**s omit it. Do not restyle a bare `TextInput` with a
 perimeter stroke, and do not put a second label above an eyebrow field.
@@ -296,7 +295,7 @@ in `@podverse/ui` `ChipRowWithActions`. Recommendations Edit is an overflow-menu
 chip-row action.
 
 Space **below** chips that sit above a list is **`listChipRowBottomGap(tokens.spacing)`**
-(`spacing.base`, the same value as `listFilterContentGap`). **`SectionChipRow`** applies it as
+(`spacing.base`, the same value as `listSearchContentGap`). **`SectionChipRow`** applies it as
 the row's own `paddingBottom`. An **`OptionChipGroup`** placed above a list (Queue, History,
 Search) gets that same `paddingBottom` on the header that holds the chips. Do **not** add a
 second `paddingBottom` / `marginTop` on a screen that already uses `SectionChipRow` (Home/Browse
@@ -305,24 +304,24 @@ disappears when the next sibling changes. Form chips inside a card stay on form 
 
 Whatever follows the chips (filter field, episode list, about prose, podroll) inherits that same
 gap. A filter between the chips and the hairline then has equal space above the field and below
-it. Filter fields use **`listFilterFieldBottomMargin`** for the filter→row seam only.
+it. Filter fields use **`listSearchFieldBottomMargin`** for the filter→row seam only.
 
 ## Filter field → content seam
 
-The gap from a **`ListFilterField`** bottom edge to the first list row or grid tile is
-**`listFilterContentGap(tokens.spacing)`** (`spacing.base`). Wrap the field in
-**`ListFilterHeader`** and put **`listFilterFieldBottomMargin(tokens.spacing, nextContentTopPadding)`**
+The gap from a **`ListSearchField`** bottom edge to the first list row or grid tile is
+**`listSearchContentGap(tokens.spacing)`** (`spacing.base`). Wrap the field in
+**`ListSearchHeader`** and put **`listSearchFieldBottomMargin(tokens.spacing, nextContentTopPadding)`**
 on that wrapper's `style` (`marginBottom`):
 
 - **List** rows that use `listRowVerticalPadding(spacing.base)`: pass `spacing.base` so the field
   does not double the row's top padding.
 - **Grid** tiles with no top padding: pass `0`.
 
-`ListFilterHeader` does not paint a line. When **`hasItemsBelow`** is true, its `paddingBottom`
-is `listFilterContentGap` so the field does not sit on whatever follows — a row, tile, empty
-banner, spinner, or error. On list mode (where `listFilterFieldBottomMargin` is `0` because rows
+`ListSearchHeader` does not paint a line. When **`hasItemsBelow`** is true, its `paddingBottom`
+is `listSearchContentGap` so the field does not sit on whatever follows — a row, tile, empty
+banner, spinner, or error. On list mode (where `listSearchFieldBottomMargin` is `0` because rows
 already pad their top), pass `hasItemsBelow` whenever any of those follow. On grid mode (where
-`listFilterFieldBottomMargin` already supplies the full gap), leave `hasItemsBelow` false so the
+`listSearchFieldBottomMargin` already supplies the full gap), leave `hasItemsBelow` false so the
 padding and margin do not stack. Do not put that padding on the field itself.
 
 Do not use a raw `marginBottom: spacing.md` on the filter (too tight on grid once list padding is
@@ -368,7 +367,7 @@ Podcast section lists use **`PodcastSectionList`**, which already composes **`Fi
 ## Podcast detail pinned chrome
 
 **`ChannelHeader`** and the section chip row stay **outside** the section list so they remain
-visible while the rows scroll. **`ListFilterField`** stays in that list's `ListHeaderComponent` —
+visible while the rows scroll. **`ListSearchField`** stays in that list's `ListHeaderComponent` —
 it is not pinned. Pull-to-refresh belongs on **`PodcastSectionList`** (the list below the chips),
 so the spinner appears above the filter. Share and Boost stay in the stack `headerRight`.
 The channel notification bell is the trailing control on `ChannelHeader`'s action row. Channel
@@ -376,7 +375,7 @@ settings are the gear at the top right of `ChannelHeader`.
 
 ## Podcast detail filter visibility
 
-Show **`ListFilterField`** only when **`isFilterableSection(section)`** is true
+Show **`ListSearchField`** only when **`isFilterableSection(section)`** is true
 (`podcastSections.ts`). Clips and podroll are **not** filterable — clips are server-paginated, and
 podroll is a short publisher list without title filtering. Episodes, official soundbites, and
 **Downloaded** are filterable.
@@ -530,10 +529,10 @@ the same reason. Do not rely on the root provider alone for full-screen Modals.
   `LIST_ROW_SHOW_VERTICAL_INSET`, not `spacing.lg` or `spacing.md`.
 - Do not add a Notifications tab, a More row that opens the inbox, or an inbox bell on a
   non-Home tab root, a pushed screen, or a tab opened from More.
-- Do not add a Search tab, or a More row that opens Search. Home's title-bar search
-  (`home-search`) stays on Home. Browse may put a search field in the body, under the chips,
-  with a globe that opens Search when the directory can search that chip. Do not add a search
-  control on any other tab root, a pushed screen, or a tab opened from More.
+- Do not add a Search tab, or a More row that opens Search. The title-bar search stays on the
+  Home root (`home-search`) and the Browse root (`browse-search`). Both open the same Search
+  screen. Browse may put a directory search field in the body, under the chips. Do not add a
+  search control on any other tab root, a pushed screen, or a tab opened from More.
 - Do not put the channel on/off bell in a stack title bar, on an item screen, or inside
   `ChannelHeader` `actions`.
 
@@ -542,8 +541,8 @@ the same reason. Do not rely on the root provider alone for full-screen Modals.
 - Page gutter: `apps/mobile/src/theme/screenLayout.ts`
 - Chip→next seam: `listChipRowBottomGap` (on `SectionChipRow`, and on an `OptionChipGroup`
   header above a list)
-- Filter→content seam: `ListFilterHeader` (`hasItemsBelow`) + `listFilterContentGap` /
-  `listFilterFieldBottomMargin` in `screenLayout.ts`
+- Filter→content seam: `ListSearchHeader` (`hasItemsBelow`) + `listSearchContentGap` /
+  `listSearchFieldBottomMargin` in `screenLayout.ts`
 - Top chrome: `apps/mobile/src/components/screen/HeaderBar.tsx`
 - Fill lists: `apps/mobile/src/components/primitives/FillList.tsx`
 - Skill: **mobile-reusable-components**

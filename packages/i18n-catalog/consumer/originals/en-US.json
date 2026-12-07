@@ -142,11 +142,13 @@
       "no_users_found": "No Users Found",
       "search_coming_soon": "Coming Soon",
       "search_global": "Search Global",
-      "search_placeholder": "Search",
-      "filter_label": "Filter",
-      "filter_by_title": "Filter by Title",
-      "filter_by_name": "Filter by Name",
-      "filter_unavailable": "The filter is unavailable. Try again."
+      "search_label": "Search",
+      "search_by_title": "Search by Title...",
+      "search_by_name": "Search by Name...",
+      "search_unavailable": "The search is unavailable. Try again.",
+      "directory_no_results": "No results found in our directory. You can try searching the global directory.",
+      "directory_last_page": "Not finding what you're looking for in our directory? Try searching the global directory.",
+      "search_placeholder": "Search"
     },
     "recommendations": {
       "title": "Recommendations",
@@ -772,9 +774,9 @@
       "selected": "Tag: {name}"
     },
     "list": {
-      "title_label": "Filter by Title",
-      "placeholder": "Filter...",
-      "no_matches": "No results match your filter."
+      "title_label": "Search",
+      "placeholder": "Search by Title...",
+      "no_matches": "No results match your search."
     },
     "screen": {
       "title": "Filter & Sort",
@@ -977,13 +979,13 @@
     "how_to_start_message": "Try <searchLink>searching</searchLink> for your favorite content, or browse <podcastsLink>podcasts</podcastsLink>, <videosLink>videos</videosLink>, or <musicLink>music</musicLink>. Your subscriptions will appear here.",
     "signed_out_home_message": "Your subscriptions will appear here. <loginLink>Login</loginLink>",
     "empty_message": "You are not subscribed to anything yet.",
-    "no_filter_matches": "No subscriptions match your filter.",
+    "no_filter_matches": "No subscriptions match your search.",
     "filter": {
       "all": "All",
       "add_by_rss": "Add by RSS",
-      "label": "Filter",
-      "placeholder": "Filter...",
-      "by_title": "Filter by title",
+      "label": "Search",
+      "placeholder": "Search by Title...",
+      "by_title": "Search by Title...",
       "results_count": "Showing {count}"
     },
     "row": {

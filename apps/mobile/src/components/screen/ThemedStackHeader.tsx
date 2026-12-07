@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { ROOT_SEARCH_ROUTE_NAME } from '../../navigation/slideUpScreen';
 import { HomeNotificationsBell } from '../../screens/home/HomeNotificationsBell';
-import { HomeSearchButton } from '../../screens/home/HomeSearchButton';
 import { headerBackChoice } from './headerBackChoice';
 import { HeaderBarActions } from './HeaderBarActions';
 import { HeaderBarChrome } from './HeaderBarChrome';
+import { HeaderSearchButton } from './HeaderSearchButton';
 
 /**
  * Custom themed native-stack header. Renders a solid, token-colored bar so the header/back button
@@ -55,10 +55,15 @@ export function ThemedStackHeader({ navigation, options }: NativeStackHeaderProp
   const parentRouteName = parentState?.routes[parentState.index]?.name;
   const dismissesSearchSheet =
     choice === 'parentGoBack' && parentRouteName === ROOT_SEARCH_ROUTE_NAME;
-  // Search and the inbox bell belong only on the Home tab root. Compare the route name as a
-  // string so this header does not import navigation route constants (that module loads these
-  // screen options).
-  const isHomeRoot = choice === 'none' && state.routes[state.index]?.name === 'HomeRoot';
+  // Search belongs on the Home and Browse tab roots. The inbox bell belongs only on Home.
+  // Compare the route name as a string so this header does not import navigation route
+  // constants (that module loads these screen options).
+  const routeName = state.routes[state.index]?.name;
+  const isHomeRoot = choice === 'none' && routeName === 'HomeRoot';
+  // Recommendations reuses the Browse stack, so its root is also named BrowseRoot. The tab
+  // name is what makes this the Browse tab.
+  const isBrowseRoot =
+    choice === 'none' && routeName === 'BrowseRoot' && parentRouteName === 'Browse';
   const screenRight =
     options.headerRight === undefined
       ? undefined
@@ -73,8 +78,8 @@ export function ThemedStackHeader({ navigation, options }: NativeStackHeaderProp
       backIcon={dismissesSearchSheet ? 'chevron-down' : 'chevron-back'}
       backTestID={dismissesSearchSheet ? 'search-dismiss' : 'stack-header-back'}
       left={
-        isHomeRoot ? (
-          <HomeSearchButton />
+        isHomeRoot || isBrowseRoot ? (
+          <HeaderSearchButton testID={isBrowseRoot ? 'browse-search' : 'home-search'} />
         ) : onBack === undefined && options.headerLeft !== undefined ? (
           options.headerLeft({
             canGoBack: false,

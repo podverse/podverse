@@ -52,7 +52,7 @@ name: Add By RSS Anonymous Sections
       id: add-by-rss-episode-detail-tab-transcript-content
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
-    id: add-by-rss-episode-detail-transcript-filter-input
+    id: add-by-rss-episode-detail-transcript-search-input
 - assertVisible:
     id: add-by-rss-episode-detail-transcript-autoscroll
 - takeScreenshot: add-by-rss-anonymous-sections-transcript

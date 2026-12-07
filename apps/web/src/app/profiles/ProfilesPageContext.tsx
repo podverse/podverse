@@ -12,7 +12,7 @@ import type {
 } from '@podverse/helpers-requests';
 
 import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
-import { setDirectoryFilterError } from '../../components/Browse/directoryFilterErrorStore';
+import { setDirectorySearchError } from '../../components/Browse/directorySearchErrorStore';
 import { isDirectoryFilterHttpError } from '../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../contexts/Account';
 import { getApiRequestService } from '../../factories/apiRequestService';
@@ -95,7 +95,7 @@ export const ProfilesPageContextProvider = ({
   const listRequestIdRef = useRef(0);
   const applyDirectoryTerm = useCallback(
     (term: string | null) => {
-      setDirectoryFilterError(false);
+      setDirectorySearchError(false);
       setDirectoryTerm(term);
       const current = filterParamsRef.current;
       if (current.page !== 1) {
@@ -135,7 +135,7 @@ export const ProfilesPageContextProvider = ({
       }
 
       setIsLoading(true);
-      setDirectoryFilterError(false);
+      setDirectorySearchError(false);
 
       const { currentSort, currentRange, currentType } = getProfilesPageFilterParams(
         {
@@ -179,7 +179,7 @@ export const ProfilesPageContextProvider = ({
           return;
         }
         if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
-          setDirectoryFilterError(true);
+          setDirectorySearchError(true);
           setAccounts([]);
           setTotalPages(1);
         }
