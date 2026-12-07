@@ -15,6 +15,7 @@ import {
   isAddByRssLivestreamResourceData,
 } from '../addByRss/resourceData';
 import { resolveEngineAudioProfile } from './engineAudioProfile';
+import { mediaEngineSourceMetaFromTarget } from './mediaEngineSourceMeta';
 
 /**
  * Build the `PlaybackTarget` for an item by medium (audio-first). Mirrors playback-core
@@ -71,8 +72,10 @@ export function resolveItemPlaybackStart(params: {
 }
 
 /**
- * Source for a native reload of the current item. A livestream omits a start seek so the
- * engine stays on the live edge instead of restoring a file position.
+ * Source for a native reload of the current item. Carries the same now-playing meta a play
+ * load sends, so the engine keeps the title, artwork, and identity across the swap. A
+ * livestream omits a start seek so the engine stays on the live edge instead of restoring a
+ * file position.
  */
 export function playbackReloadSource(
   target: PlaybackTarget | null,
@@ -80,10 +83,12 @@ export function playbackReloadSource(
   positionSeconds: number
 ): MediaEngineSource {
   const audioProfile = resolveEngineAudioProfile(target);
+  const meta = target === null ? null : mediaEngineSourceMetaFromTarget(target, 'js');
+  const metaFields = meta === null ? {} : { meta };
   if (target?.kind === 'livestream') {
-    return { audioProfile, url };
+    return { audioProfile, ...metaFields, url };
   }
-  return { audioProfile, initialSeekSeconds: positionSeconds, url };
+  return { audioProfile, initialSeekSeconds: positionSeconds, ...metaFields, url };
 }
 
 export function buildClipPlaybackTarget(

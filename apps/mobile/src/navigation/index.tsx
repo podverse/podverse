@@ -25,9 +25,9 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { breakpoints } from '@podverse/org-tokens';
 import { APP_ROUTES, MOBILE_HOME_TAB_SEGMENT } from '@podverse/helpers';
 import { getChannelRouteKind } from '@podverse/helpers/medium';
+import { breakpoints } from '@podverse/org-tokens';
 
 import { useAuth } from '../auth/AuthProvider';
 import { GlobalActivityBar } from '../components/feedback/GlobalActivityBar';

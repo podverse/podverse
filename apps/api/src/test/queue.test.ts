@@ -496,6 +496,53 @@ describe('queue routes', () => {
           ],
         });
       expect(res.status).toBe(400);
+
+      res = await request(app)
+        .post(replayUrl())
+        .set(auth())
+        .send({
+          events: [
+            {
+              add_by_rss_hash_id: 'abc123',
+              item_id_text: ITEM_ID_TEXT,
+              playback_event_kind: 'play',
+            },
+          ],
+        });
+      expect(res.status).toBe(400);
+
+      res = await request(app)
+        .post(replayUrl())
+        .set(auth())
+        .send({
+          events: [{ playback_event_kind: 'play' }],
+        });
+      expect(res.status).toBe(400);
+    });
+
+    it('accepts an Add by RSS hash together with resource data', async () => {
+      const resourceData = { title: 'Add by RSS Episode' };
+      const res = await request(app)
+        .post(replayUrl())
+        .set(auth())
+        .send({
+          events: [
+            {
+              add_by_rss_hash_id: 'abc123',
+              add_by_rss_resource_data: resourceData,
+              playback_event_kind: 'play',
+            },
+          ],
+        });
+
+      expect(res.status).toBe(200);
+      expect(qrReplayPlaybackEventsMock).toHaveBeenCalledWith(QUEUE_ID_TEXT, [
+        expect.objectContaining({
+          add_by_rss_hash_id: 'abc123',
+          add_by_rss_resource_data: resourceData,
+          playback_event_kind: 'play',
+        }),
+      ]);
     });
 
     it('returns 401 without auth and 403 for non-owner', async () => {
