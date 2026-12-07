@@ -156,6 +156,7 @@ export function ItemDetailHeader({
           accessibilityLabel={title}
           addByRssFeedUrl={artworkAddByRssFeedUrl}
           headers={artworkHeaders}
+          holdPrevious
           style={styles.artwork}
           testID={`${testIDPrefix}-artwork`}
           uri={artworkUri}

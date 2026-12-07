@@ -24,7 +24,7 @@ import { formatDownloadByteProgress } from '../../downloads/formatDownloadBytePr
 import { useDownloadsList, useItemDownload } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import type { LibraryStackParamList } from '../../navigation';
-import { LIBRARY_STACK_ROUTES } from '../../navigation';
+import { buildEpisodeDetailParams, LIBRARY_STACK_ROUTES } from '../../navigation';
 import {
   BottomChromeScrollSpacer,
   useBottomChromeScrollIndicatorInsets,
@@ -404,9 +404,13 @@ export function LibraryDownloadsScreen() {
         return;
       }
       if (record.status === 'complete') {
-        navigation.navigate(LIBRARY_STACK_ROUTES.EpisodeDetail, {
-          episodeId: record.itemIdText,
-        });
+        navigation.navigate(
+          LIBRARY_STACK_ROUTES.EpisodeDetail,
+          buildEpisodeDetailParams({
+            episodeId: record.itemIdText,
+            previewImageUrl: record.artworkUrl,
+          })
+        );
       }
     },
     [navigation, openDownloadError]

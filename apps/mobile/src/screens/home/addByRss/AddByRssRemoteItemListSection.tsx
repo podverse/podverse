@@ -24,6 +24,7 @@ import type { ChannelBrowseStackParamList } from '../../../navigation';
 import {
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildSearchResultDetailParams,
   buildTrackDetailParams,
@@ -267,19 +268,30 @@ export function AddByRssRemoteItemListSection({
   );
 
   const openItem = useCallback(
-    (itemIdText: string, mediumId: number | null, title: string | null) => {
+    (
+      itemIdText: string,
+      mediumId: number | null,
+      title: string | null,
+      imageUrl: string | null
+    ) => {
       if (getItemTypeFromMedium(mediumId) === 'track') {
         navigation.navigate(
           CHANNEL_BROWSE_STACK_ROUTES.TrackDetail,
           buildTrackDetailParams({
-            previewImageUrl: null,
+            previewImageUrl: imageUrl,
             previewTitle: title,
             trackId: itemIdText,
           })
         );
         return;
       }
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: itemIdText });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+        buildEpisodeDetailParams({
+          episodeId: itemIdText,
+          previewImageUrl: imageUrl,
+        })
+      );
     },
     [navigation]
   );
@@ -294,7 +306,7 @@ export function AddByRssRemoteItemListSection({
           openChannel(entry.channelIdText, entry.mediumId, entry.title);
           return;
         case 'item':
-          openItem(entry.itemIdText, entry.mediumId, entry.title);
+          openItem(entry.itemIdText, entry.mediumId, entry.title, entry.imageUrl);
           return;
         case 'provider_feed':
           navigation.navigate(

@@ -18,6 +18,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import { LIST_END_REACHED_THRESHOLD } from '../../lib/pagination/pagedList';
+import type { EpisodeDetailRouteParams } from '../../navigation/episodeDetailParams';
+import { buildEpisodeDetailParams } from '../../navigation/episodeDetailParams';
 import type { TrackDetailRouteParams } from '../../navigation/trackDetailParams';
 import { buildTrackDetailParams } from '../../navigation/trackDetailParams';
 import { useOfflineMode } from '../../prefs/offlineMode';
@@ -46,7 +48,7 @@ export type ReceivedBoostsSectionProps = {
 };
 
 export type DirectoryBoostItemDestination =
-  | { kind: 'episode'; params: { episodeId: string } }
+  | { kind: 'episode'; params: EpisodeDetailRouteParams }
   | { kind: 'track'; params: TrackDetailRouteParams };
 
 /**
@@ -58,7 +60,13 @@ export const directoryBoostItemRoute = (
   mediumId: number | null | undefined
 ): DirectoryBoostItemDestination => {
   if (item.live_item !== null && item.live_item !== undefined) {
-    return { kind: 'episode', params: { episodeId: item.id_text } };
+    return {
+      kind: 'episode',
+      params: buildEpisodeDetailParams({
+        episodeId: item.id_text,
+        previewImageUrl: getItemPrimaryImageUrl(item),
+      }),
+    };
   }
   if (isMusicMediumId(mediumId)) {
     const imageUrl = getItemPrimaryImageUrl(item);
@@ -71,7 +79,13 @@ export const directoryBoostItemRoute = (
       }),
     };
   }
-  return { kind: 'episode', params: { episodeId: item.id_text } };
+  return {
+    kind: 'episode',
+    params: buildEpisodeDetailParams({
+      episodeId: item.id_text,
+      previewImageUrl: getItemPrimaryImageUrl(item),
+    }),
+  };
 };
 
 const receivedBoostsStyles = (theme: ThemedStylesTheme) => ({

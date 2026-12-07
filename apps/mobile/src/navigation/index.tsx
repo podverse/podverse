@@ -147,6 +147,8 @@ import { buildAlbumDetailParams } from './albumDetailParams';
 import type { ArtistDetailRouteParams } from './artistDetailParams';
 import { buildArtistDetailParams } from './artistDetailParams';
 import { mapScopedPathToFlatPath } from './deepLinking';
+import type { EpisodeDetailRouteParams } from './episodeDetailParams';
+import { buildEpisodeDetailParams } from './episodeDetailParams';
 import { focusedTabPop } from './focusedTabPop';
 import { resolveMobileDeepLinkAction, resolveMobileDeepLinkState } from './notificationStack';
 import { OrderedTabBar } from './OrderedTabBar';
@@ -561,6 +563,8 @@ export type { AlbumDetailRouteParams };
 export { buildAlbumDetailParams };
 export type { ArtistDetailRouteParams };
 export { buildArtistDetailParams };
+export type { EpisodeDetailRouteParams };
+export { buildEpisodeDetailParams };
 export type { PodcastDetailRouteParams };
 export { buildPodcastDetailParams };
 export type { SearchResultDetailParams };
@@ -579,7 +583,7 @@ export type ChannelBrowseStackParamList = {
   AlbumDetail: AlbumDetailRouteParams;
   ArtistDetail: ArtistDetailRouteParams;
   ClipDetail: { clipId: string };
-  EpisodeDetail: { episodeId: string };
+  EpisodeDetail: EpisodeDetailRouteParams;
   PlaylistCreate: undefined;
   PodcastDetail: PodcastDetailRouteParams;
   PersonDetail: PersonDetailRouteParams;
@@ -612,7 +616,7 @@ export type LibraryStackParamList = AddByRssDetailStackParamList & {
   AddByRssRoot: undefined;
   AlbumDetail: AlbumDetailRouteParams;
   ArtistDetail: ArtistDetailRouteParams;
-  EpisodeDetail: { episodeId: string };
+  EpisodeDetail: EpisodeDetailRouteParams;
   LibraryClipDetail: { clipId: string };
   LibraryDownloads: undefined;
   LibraryHistory: undefined;
@@ -903,7 +907,13 @@ const playerChannelRoute = (channel: FullPlayerContentTarget): PlayerStackRoute 
 const playerItemRoute = (item: FullPlayerContentTarget): PlayerStackRoute | null => {
   switch (item.kind) {
     case 'episode':
-      return { name: HOME_STACK_ROUTES.EpisodeDetail, params: { episodeId: item.idText } };
+      return {
+        name: HOME_STACK_ROUTES.EpisodeDetail,
+        params: buildEpisodeDetailParams({
+          episodeId: item.idText,
+          previewImageUrl: item.imageUrl,
+        }),
+      };
     case 'clip':
       return { name: HOME_STACK_ROUTES.ClipDetail, params: { clipId: item.idText } };
     case 'track':
@@ -993,7 +1003,11 @@ const homeContentParams = (
 ): NavigatorScreenParams<HomeStackParamList> => {
   switch (request.kind) {
     case 'episode':
-      return { initial: false, params: { episodeId: request.idText }, screen: 'EpisodeDetail' };
+      return {
+        initial: false,
+        params: buildEpisodeDetailParams({ episodeId: request.idText, previewImageUrl }),
+        screen: 'EpisodeDetail',
+      };
     case 'clip':
       return { initial: false, params: { clipId: request.idText }, screen: 'ClipDetail' };
     case 'track':
@@ -1070,7 +1084,11 @@ const catalogContentParams = (
 ): NavigatorScreenParams<ChannelBrowseStackParamList> => {
   switch (request.kind) {
     case 'episode':
-      return { initial: false, params: { episodeId: request.idText }, screen: 'EpisodeDetail' };
+      return {
+        initial: false,
+        params: buildEpisodeDetailParams({ episodeId: request.idText, previewImageUrl }),
+        screen: 'EpisodeDetail',
+      };
     case 'clip':
       return { initial: false, params: { clipId: request.idText }, screen: 'ClipDetail' };
     case 'track':

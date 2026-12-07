@@ -64,6 +64,7 @@ import type { ChannelBrowseStackParamList } from '../../navigation';
 import {
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildEpisodeDetailParams,
   buildTrackDetailParams,
   CHANNEL_BROWSE_STACK_ROUTES,
 } from '../../navigation';
@@ -879,7 +880,13 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
 
   const handleOpenLivestream = useCallback(
     (nextRow: HomeFeedRowData) => {
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: nextRow.id });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+        buildEpisodeDetailParams({
+          episodeId: nextRow.id,
+          previewImageUrl: nextRow.imageUrl,
+        })
+      );
     },
     [navigation]
   );

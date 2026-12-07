@@ -90,6 +90,12 @@ export type CoverImageProps = {
   frameBorder?: boolean;
   /** Called when this URI fails to load. The placeholder still shows until `uri` changes. */
   onLoadError?: () => void;
+  /**
+   * Keep the bitmap already on screen when `uri` changes, until the next file loads.
+   * Detail headers use this so a list image can upgrade to a larger file without a blank
+   * frame. List rows leave it off: a recycled row must not keep the previous item's art.
+   */
+  holdPrevious?: boolean;
 };
 
 /**
@@ -133,6 +139,7 @@ export const CoverImage = memo(function CoverImage({
   frameBorder = true,
   headers,
   opensViewer = true,
+  holdPrevious = false,
   onLoadError,
   style,
   testID,
@@ -142,6 +149,7 @@ export const CoverImage = memo(function CoverImage({
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const [failedUri, setFailedUri] = useState<string | null>(null);
+  const [shownUri, setShownUri] = useState<string | null>(null);
   const tapStartRef = useRef<CoverImageTapPoint | null>(null);
   const tapMovedRef = useRef(false);
 
@@ -161,6 +169,7 @@ export const CoverImage = memo(function CoverImage({
     viewerUri !== null && viewerUri !== undefined && viewerUri.length > 0
       ? resolveE2eMediaUrl(viewerUri)
       : displayUri;
+  const heldUri = holdPrevious && shownUri !== null && shownUri !== displayUri ? shownUri : null;
 
   const openViewer = () => {
     if (resolvedViewerUri === null) {
@@ -226,8 +235,12 @@ export const CoverImage = memo(function CoverImage({
       }}
       onLoad={(event) => {
         noteImageLoad(event.source.width, event.source.height);
+        if (holdPrevious && displayUri !== null) {
+          setShownUri((current) => (current === displayUri ? current : displayUri));
+        }
       }}
-      recyclingKey={displayUri}
+      placeholder={heldUri !== null ? { uri: heldUri } : undefined}
+      recyclingKey={holdPrevious ? 'detail-cover' : displayUri}
       source={imageSource}
       style={imageStyle}
       testID={opensViewer ? undefined : testID}

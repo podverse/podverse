@@ -42,6 +42,7 @@ import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import { buildAlbumDetailParams } from '../../navigation/albumDetailParams';
 import { buildArtistDetailParams } from '../../navigation/artistDetailParams';
+import { buildEpisodeDetailParams } from '../../navigation/episodeDetailParams';
 import { buildPodcastDetailParams } from '../../navigation/podcastDetailParams';
 import { buildTrackDetailParams } from '../../navigation/trackDetailParams';
 import { readSortPref, writeSortPref } from '../../prefs/sortPrefs';
@@ -423,7 +424,13 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
         runPlayAction(row, 'tracks');
         return;
       }
-      navigation.navigate('EpisodeDetail', { episodeId: row.id });
+      navigation.navigate(
+        'EpisodeDetail',
+        buildEpisodeDetailParams({
+          episodeId: row.id,
+          previewImageUrl: row.imageUrl,
+        })
+      );
     },
     [chip, navigation, runPlayAction]
   );

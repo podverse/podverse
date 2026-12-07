@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DTOItem } from '@podverse/helpers';
-import { matchesTitleFilter } from '@podverse/helpers';
+import { matchesTitleFilter, primaryChannelListArtworkUrl } from '@podverse/helpers';
 import type { LiveItemStatusEnum } from '@podverse/helpers/dto';
 
 import { requestWithoutMobileAuth } from '../../../auth';
@@ -18,9 +18,13 @@ import { toChannelLiveRow } from '../../../lib/rows/liveItemRows';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../../navigation';
-import { CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
+import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
 import type { HomeFeedRowData } from '../../home/homeFeedData';
-import { mapItemsToHomeFeedRows, mapItemToHomeFeedRow } from '../../home/homeFeedData';
+import {
+  mapItemsToHomeFeedRows,
+  mapItemToHomeFeedRow,
+  withChannelImageFallback,
+} from '../../home/homeFeedData';
 import { HomeFeedRow } from '../../home/HomeFeedRow';
 import type { QueueActionPosition } from '../../home/useHomeRowPlayback';
 import { useHomeRowPlayback } from '../../home/useHomeRowPlayback';
@@ -179,11 +183,18 @@ export function PodcastEpisodesSection({
    * Rows are derived from the items rather than stored beside them, because the row actions need the
    * item itself: whether it can be downloaded is a question only the enclosure can answer.
    */
+  const channelListImageUrl = primaryChannelListArtworkUrl(channel?.channel_images);
   const episodeRows = useMemo<HomeFeedRowData[]>(
-    () => mapItemsToHomeFeedRows(storedItems),
-    [storedItems]
+    () =>
+      mapItemsToHomeFeedRows(storedItems).map((row) =>
+        withChannelImageFallback(row, channelListImageUrl)
+      ),
+    [channelListImageUrl, storedItems]
   );
-  const liveRows = useMemo<PodcastLiveRow[]>(() => toLiveRows(liveItems), [liveItems]);
+  const liveRows = useMemo<PodcastLiveRow[]>(
+    () => toLiveRows(liveItems).map((row) => withChannelImageFallback(row, channelListImageUrl)),
+    [channelListImageUrl, liveItems]
+  );
 
   /** Every item on screen, live ones first, addressable by the id its row carries. */
   const itemsById = useMemo<Map<string, DTOItem>>(
@@ -366,7 +377,13 @@ export function PodcastEpisodesSection({
   const handleEpisodePress = useCallback(
     (row: HomeFeedRowData) => {
       onEngageItem?.(row.id);
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: row.id });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+        buildEpisodeDetailParams({
+          episodeId: row.id,
+          previewImageUrl: row.imageUrl,
+        })
+      );
     },
     [navigation, onEngageItem]
   );

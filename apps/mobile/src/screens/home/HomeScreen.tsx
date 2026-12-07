@@ -45,6 +45,7 @@ import {
   BROWSE_STACK_ROUTES,
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
   HOME_STACK_ROUTES,
@@ -1175,9 +1176,13 @@ export function HomeScreen() {
       }
 
       if (selectedMediaType === 'episodes') {
-        navigation.navigate(HOME_STACK_ROUTES.EpisodeDetail, {
-          episodeId: row.id,
-        });
+        navigation.navigate(
+          HOME_STACK_ROUTES.EpisodeDetail,
+          buildEpisodeDetailParams({
+            episodeId: row.id,
+            previewImageUrl: row.imageUrl,
+          })
+        );
         return;
       }
 
@@ -1216,7 +1221,13 @@ export function HomeScreen() {
 
       if (selectedMediaType === 'livestreams') {
         if (row.source !== 'addByRss') {
-          navigation.navigate(HOME_STACK_ROUTES.EpisodeDetail, { episodeId: row.id });
+          navigation.navigate(
+            HOME_STACK_ROUTES.EpisodeDetail,
+            buildEpisodeDetailParams({
+              episodeId: row.id,
+              previewImageUrl: row.imageUrl,
+            })
+          );
           return;
         }
         const target = addByRssLiveItemsById.get(row.id);
