@@ -2,21 +2,21 @@
 
 ## Status
 
-Parked. Full planning is deferred. Do not implement from this file, and do not write numbered
-plans or COPY-PASTA until the operator asks to plan this feature.
+Dropped. [Issue 412](https://github.com/podverse/podverse/issues/412) is closed. Do not implement
+this file, do not write plans from it, and do not provision a host.
 
-On 1 December 2026 the operator deferred it again. Hosting is not chosen: a DigitalOcean
-droplet and a Mac Mini are both still open. Do not provision either from this file. How any
-internal model job is allowed to run, what it may spend, and how a later research stage is
-added, live in [llm-internal-jobs](../llm-internal-jobs/00-INDEX.md). This file stays the
-product behavior. Read that index before planning this job.
+People, Cast, and Appearances stay on `podcast:person` credits. A title, description, or show
+notes do not create an appearance. `distinction_key` stays empty and `summary` stays empty until
+a real shared-name collision needs a human decision. That decision is a new issue.
+
+The sections below record the brief that was dropped. They do not authorize work.
 
 ## Issue
 
 https://github.com/podverse/podverse/issues/412
 
 Issue 411 is the people directory (Cast, Appearances, the Browse People chip, person pages, and
-follows). This request is the later research mode. It ships on its own issue.
+follows). This request was the research mode. It does not ship.
 
 ## Request
 
@@ -86,8 +86,7 @@ product questions below.
 
 ## Still open
 
-A later planning pass asks these before it writes implementation plans. Do not invent the answers
-here. The 1 December 2026 conversation did not answer them.
+These questions closed with the drop. Do not answer them by planning the job.
 
 1. What confidence is high enough for a match on content already stored to show on the person page
    and in channel Appearances, and does that match still wait for an administrator?
@@ -98,8 +97,9 @@ here. The 1 December 2026 conversation did not answer them.
 3. Can the job join different spellings (`Dave Jones` and `David Jones`), or only split one
    standardized name into more than one person?
 4. After a summary is written, who can edit or clear it?
-5. An approved feed still has to enter through the existing catalog add path. Planning has to name
-   that path. It does not add a side door that inserts a feed the allowlist would refuse.
+5. An approved feed still has to enter through the existing catalog add path. That path is
+   unnamed because the job is dropped. There is no side door that inserts a feed.
 
-Hosting is a separate open choice. It is recorded on the
-[internal model jobs index](../llm-internal-jobs/00-INDEX.md), not here.
+Hosting was a separate choice on the
+[internal model jobs index](../llm-internal-jobs/00-INDEX.md). That choice is dropped with this
+request.

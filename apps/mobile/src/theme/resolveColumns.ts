@@ -8,6 +8,13 @@ type ColumnBreakpoints = {
 };
 
 /**
+ * Widths in px. The shared token object uses fixed sizes; a caller can pass other widths.
+ */
+type ColumnBreakpoints = {
+  [Key in keyof Breakpoints]: number;
+};
+
+/**
  * Pure column count for tablet/phone grids. Kept free of React Native so node Vitest can cover it.
  */
 export function resolveColumns(
