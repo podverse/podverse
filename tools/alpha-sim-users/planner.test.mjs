@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ACTION_TYPES,
+  catalogShowAction,
   countedListenSeconds,
   isoWeekKey,
   parseMediaDurationSeconds,
@@ -41,7 +42,7 @@ describe('alpha sim day plan', () => {
     assert.equal(accountNamed(plan, 'podfather-daily').status, 'active');
     assert.equal(accountNamed(plan, 'no-agenda-regular').status, 'active');
     assert.equal(accountNamed(plan, 'commute-brief').status, 'rest');
-    assert.equal(accountNamed(plan, 'commute-brief').reason, 'weekday');
+    assert.equal(accountNamed(plan, 'commute-brief').reason, 'inactive');
     assert.equal(accountNamed(plan, 'light-member').status, 'rest');
     assert.equal(accountNamed(plan, 'album-skimmer').status, 'rest');
   });
@@ -60,13 +61,20 @@ describe('alpha sim day plan', () => {
     const plan = planDay(profiles, monday, {});
     for (const slug of ['evening-comedy', 'comedy-regular', 'comedy-wind-down']) {
       const follow = actionNamed(accountNamed(plan, slug), 'follow-shows');
-      assert.deepEqual(follow.titles, ["Conan O'Brien Needs a Friend", 'SmartLess']);
+      assert.deepEqual(
+        follow.shows.map((show) => show.title),
+        ["Conan O'Brien Needs a Friend", 'SmartLess']
+      );
+      assert.deepEqual(
+        follow.shows.map((show) => show.podcastIndexId),
+        [503644, 150970]
+      );
     }
     const listen = actionNamed(accountNamed(plan, 'podfather-daily'), 'listen');
     assert.equal(listen.queue, true);
     assert.equal(listen.playlist, true);
-    assert.ok(listen.showTitles.includes('No Agenda'));
-    assert.ok(listen.showTitles.includes('Podcasting 2.0'));
+    assert.ok(listen.shows.some((show) => show.title === 'No Agenda Show'));
+    assert.ok(listen.shows.some((show) => show.podcastIndexId === 920666));
     assert.ok(actionNamed(accountNamed(plan, 'clip-saver'), 'clip'));
     assert.equal(actionNamed(accountNamed(plan, 'podfather-daily'), 'clip'), undefined);
     const types = new Set(
@@ -80,9 +88,44 @@ describe('alpha sim day plan', () => {
     }
   });
 
+  it('retries shows that were not followed and ignores a slug-wide follow flag', () => {
+    const partial = planDay(profiles, monday, {
+      followedShowIds: { 'evening-comedy': [503644] },
+      bootstrapped: ['evening-comedy'],
+    });
+    const follow = actionNamed(accountNamed(partial, 'evening-comedy'), 'follow-shows');
+    assert.deepEqual(
+      follow.shows.map((show) => show.podcastIndexId),
+      [150970]
+    );
+    const finished = planDay(profiles, monday, {
+      followedShowIds: { 'evening-comedy': [503644, 150970] },
+      bootstrapped: ['evening-comedy'],
+    });
+    assert.equal(actionNamed(accountNamed(finished, 'evening-comedy'), 'follow-shows'), undefined);
+    const listen = actionNamed(accountNamed(finished, 'evening-comedy'), 'listen');
+    assert.equal(listen.shows.length, 2);
+  });
+
+  it('asks for an add until that Podcast Index id is already queued', () => {
+    assert.equal(catalogShowAction(227573, false, []), 'add');
+    assert.equal(
+      catalogShowAction(227573, false, [
+        { podcastIndexId: 227573, url: 'https://podnews.net/rss' },
+      ]),
+      'waiting'
+    );
+    assert.equal(catalogShowAction(227573, true, []), 'ready');
+  });
+
   it('allows one ready directory add per week and skips an empty candidate', () => {
+    const sharedShow = {
+      title: 'No Agenda Show',
+      podcastIndexId: 5926064,
+      url: 'https://feeds.noagendaassets.com/noagenda.xml',
+    };
     const synthetic = {
-      sharedShowTitles: ['No Agenda'],
+      sharedShows: [sharedShow],
       accounts: [
         {
           slug: 'first-add',
@@ -95,7 +138,7 @@ describe('alpha sim day plan', () => {
           clip: false,
           queueExtra: false,
           useSharedShows: true,
-          showTitles: [],
+          shows: [],
           personName: null,
           directoryAdd: {
             url: 'https://feeds.example.com/first.xml',
@@ -114,7 +157,7 @@ describe('alpha sim day plan', () => {
           clip: false,
           queueExtra: false,
           useSharedShows: true,
-          showTitles: [],
+          shows: [],
           personName: null,
           directoryAdd: {
             url: 'https://feeds.example.com/second.xml',
@@ -133,9 +176,9 @@ describe('alpha sim day plan', () => {
           clip: false,
           queueExtra: false,
           useSharedShows: true,
-          showTitles: [],
+          shows: [],
           personName: null,
-          directoryAdd: { url: '', podcastIndexId: null, relatedShowTitle: 'No Agenda' },
+          directoryAdd: { url: '', podcastIndexId: null, relatedShowTitle: 'No Agenda Show' },
         },
       ],
     };
@@ -155,7 +198,7 @@ describe('alpha sim day plan', () => {
   it('rests an inactive account', () => {
     const plan = planDay(
       {
-        sharedShowTitles: [],
+        sharedShows: [],
         accounts: [
           {
             ...profiles.accounts[0],

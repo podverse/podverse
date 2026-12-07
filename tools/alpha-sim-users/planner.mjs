@@ -67,11 +67,30 @@ function fail(message) {
   throw new Error(message);
 }
 
-function stringList(value, label) {
-  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string' && item !== '')) {
-    fail(`${label} must be a list of titles`);
+function parseShow(value, label) {
+  if (typeof value !== 'object' || value === null) {
+    fail(`${label} must be a show`);
   }
-  return value;
+  const title = typeof value.title === 'string' ? value.title.trim() : '';
+  const url = typeof value.url === 'string' ? value.url.trim() : '';
+  const podcastIndexId = value.podcastIndexId;
+  if (title === '') {
+    fail(`${label} needs a title`);
+  }
+  if (!url.startsWith('https://')) {
+    fail(`${label} needs an https feed url`);
+  }
+  if (!Number.isInteger(podcastIndexId) || podcastIndexId < 1) {
+    fail(`${label} needs a Podcast Index id`);
+  }
+  return { title, podcastIndexId, url };
+}
+
+function showList(value, label) {
+  if (!Array.isArray(value)) {
+    fail(`${label} must be a list of shows`);
+  }
+  return value.map((item, index) => parseShow(item, `${label} ${index + 1}`));
 }
 
 function readyDirectoryAdd(add) {
@@ -96,7 +115,7 @@ export function parseProfiles(raw) {
   if (typeof raw !== 'object' || raw === null) {
     fail('Profiles must be an object');
   }
-  const sharedShowTitles = stringList(raw.sharedShowTitles, 'sharedShowTitles');
+  const sharedShows = showList(raw.sharedShows, 'sharedShows');
   if (!Array.isArray(raw.accounts)) {
     fail('Profiles need an accounts array');
   }
@@ -150,7 +169,7 @@ export function parseProfiles(raw) {
       clip: row.clip === true,
       queueExtra: row.queueExtra === true,
       useSharedShows: row.useSharedShows === true,
-      showTitles: stringList(row.showTitles, `${slug} showTitles`),
+      shows: showList(row.shows, `${slug} shows`),
       personName,
       directoryAdd: readyDirectoryAdd(row.directoryAdd),
     };
@@ -158,19 +177,33 @@ export function parseProfiles(raw) {
   if (accounts.length === 0) {
     fail('Profiles have no accounts');
   }
-  return { sharedShowTitles, accounts };
+  return { sharedShows, accounts };
 }
 
 export function emptyState() {
   return {
     completedDates: {},
     bootstrapped: [],
+    followedShowIds: {},
     personFollowed: [],
     playlistIds: {},
     directoryAdds: [],
+    catalogAdds: [],
     listenCounts: {},
     sessions: {},
   };
+}
+
+export function catalogShowAction(podcastIndexId, stored, catalogAdds) {
+  if (stored === true) {
+    return 'ready';
+  }
+  const queued =
+    Array.isArray(catalogAdds) &&
+    catalogAdds.some(
+      (row) => typeof row === 'object' && row !== null && row.podcastIndexId === podcastIndexId
+    );
+  return queued ? 'waiting' : 'add';
 }
 
 function normalizeState(raw) {
@@ -181,10 +214,15 @@ function normalizeState(raw) {
         ? state.completedDates
         : {},
     bootstrapped: Array.isArray(state.bootstrapped) ? state.bootstrapped : [],
+    followedShowIds:
+      typeof state.followedShowIds === 'object' && state.followedShowIds !== null
+        ? state.followedShowIds
+        : {},
     personFollowed: Array.isArray(state.personFollowed) ? state.personFollowed : [],
     playlistIds:
       typeof state.playlistIds === 'object' && state.playlistIds !== null ? state.playlistIds : {},
     directoryAdds: Array.isArray(state.directoryAdds) ? state.directoryAdds : [],
+    catalogAdds: Array.isArray(state.catalogAdds) ? state.catalogAdds : [],
     listenCounts:
       typeof state.listenCounts === 'object' && state.listenCounts !== null
         ? state.listenCounts
@@ -193,31 +231,36 @@ function normalizeState(raw) {
   };
 }
 
-function showTitlesFor(profile, sharedShowTitles) {
-  const combined = profile.useSharedShows
-    ? [...sharedShowTitles, ...profile.showTitles]
-    : [...profile.showTitles];
-  const titles = [];
+function showsFor(profile, sharedShows) {
+  const combined = profile.useSharedShows ? [...sharedShows, ...profile.shows] : [...profile.shows];
+  const shows = [];
   const seen = new Set();
-  for (const title of combined) {
-    const key = title.toLowerCase();
-    if (seen.has(key)) {
+  for (const show of combined) {
+    if (seen.has(show.podcastIndexId)) {
       continue;
     }
-    seen.add(key);
-    titles.push(title);
-    if (titles.length === SHOW_CAP) {
+    seen.add(show.podcastIndexId);
+    shows.push(show);
+    if (shows.length === SHOW_CAP) {
       break;
     }
   }
-  return titles;
+  return shows;
+}
+
+function followedIdsFor(state, slug) {
+  const raw = state.followedShowIds[slug];
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.filter((id) => Number.isInteger(id) && id >= 1);
 }
 
 function includesSlug(list, slug) {
   return list.includes(slug);
 }
 
-function planAccount(profile, sharedShowTitles, context) {
+function planAccount(profile, sharedShows, context) {
   const base = {
     slug: profile.slug,
     displayName: profile.displayName,
@@ -237,7 +280,10 @@ function planAccount(profile, sharedShowTitles, context) {
     return { account: { ...base, status: 'done', reason: 'already-ran' }, consumedWeek: false };
   }
 
-  const titles = showTitlesFor(profile, sharedShowTitles);
+  const shows = showsFor(profile, sharedShows);
+  if (shows.length === 0) {
+    fail(`${profile.slug} needs at least one show`);
+  }
   const actions = [
     {
       type: 'browse',
@@ -250,8 +296,11 @@ function planAccount(profile, sharedShowTitles, context) {
       ],
     },
   ];
-  if (!includesSlug(context.state.bootstrapped, profile.slug)) {
-    actions.push({ type: 'follow-shows', titles });
+  const unfollowed = shows.filter(
+    (show) => !followedIdsFor(context.state, profile.slug).includes(show.podcastIndexId)
+  );
+  if (unfollowed.length > 0) {
+    actions.push({ type: 'follow-shows', shows: unfollowed });
   }
   if (profile.personName !== null && !includesSlug(context.state.personFollowed, profile.slug)) {
     actions.push({ type: 'follow-person', name: profile.personName });
@@ -278,7 +327,7 @@ function planAccount(profile, sharedShowTitles, context) {
   }
   actions.push({
     type: 'listen',
-    showTitles: titles,
+    shows,
     count: profile.listenCount,
     secondsCap: profile.secondsCap,
     queue: true,
@@ -320,7 +369,7 @@ export function planDay(profiles, date, state) {
   let weekUsed = normalized.directoryAdds.some((row) => row.week === weekKey);
   const accounts = [];
   for (const profile of parsed.accounts) {
-    const planned = planAccount(profile, parsed.sharedShowTitles, {
+    const planned = planAccount(profile, parsed.sharedShows, {
       dateKey,
       weekday: date.getUTCDay(),
       state: normalized,
