@@ -160,21 +160,21 @@ describe('error log details', () => {
       media_url: 'https://host.example/a@b.mp3?k=v#f',
     });
     expect(parseSyncEventLogDetails(stored)).toEqual({
-      feed_url: 'https://host.example/feed.xml',
-      media_url: 'https://host.example/a@b.mp3?k=#f',
+      feed_url: 'https://[REDACTED]@host.example/feed.xml',
+      media_url: 'https://host.example/a@b.mp3?k=[REDACTED]#f',
     });
   });
 
-  it('clears query-parameter values on stored URLs and keeps the names', () => {
+  it('marks removed query values and userinfo as redacted and keeps the names', () => {
     const stored = serializeSyncEventLogDetails({
-      engine_url: 'https://cdn.example/ep.mp3?preview&token=abc&sig=def#t=12',
+      engine_url: 'https://cdn.example/ep.mp3?preview&empty=&token=abc&sig=def#t=12',
       feed_url: 'https://user:secret@host.example/feed.xml?auth=secret',
       media_url: 'https://host.example/ep.mp3?download=1',
     });
     expect(parseSyncEventLogDetails(stored)).toEqual({
-      engine_url: 'https://cdn.example/ep.mp3?preview&token=&sig=#t=12',
-      feed_url: 'https://host.example/feed.xml?auth=',
-      media_url: 'https://host.example/ep.mp3?download=',
+      engine_url: 'https://cdn.example/ep.mp3?preview&empty=&token=[REDACTED]&sig=[REDACTED]#t=12',
+      feed_url: 'https://[REDACTED]@host.example/feed.xml?auth=[REDACTED]',
+      media_url: 'https://host.example/ep.mp3?download=[REDACTED]',
     });
   });
 

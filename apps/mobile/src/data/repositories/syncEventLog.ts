@@ -87,8 +87,10 @@ export type SyncEventLogEntry = {
 
 /**
  * Userinfo and query-parameter values in a stored URL are credentials and must not reach a copied
- * report. Parameter names stay, so support can see that an auth query was present.
+ * report. Parameter names stay, and each removed value is `[REDACTED]`, so a report shows that
+ * text was removed.
  */
+const REDACTED = '[REDACTED]';
 const URL_USERINFO_PATTERN = /^([a-z][a-z0-9+.-]*:\/\/)[^/?#@]*@/i;
 
 const URL_DETAIL_KEYS: ReadonlySet<SyncEventDetailKey> = new Set([
@@ -114,7 +116,7 @@ const whitespaceBreakBefore = (value: string, offset: number): number => {
   );
 };
 
-/** Clears each query value. A `?` inside a `#fragment` is left alone. */
+/** Replaces each non-empty query value with `[REDACTED]`. A `?` inside a `#fragment` is left alone. */
 const redactQueryParameterValues = (value: string): string => {
   let cursor = 0;
   let result = '';
@@ -135,7 +137,10 @@ const redactQueryParameterValues = (value: string): string => {
       .split('&')
       .map((part) => {
         const eq = part.indexOf('=');
-        return eq === -1 ? part : part.slice(0, eq + 1);
+        if (eq === -1 || part.slice(eq + 1).length === 0) {
+          return part;
+        }
+        return `${part.slice(0, eq + 1)}${REDACTED}`;
       })
       .join('&');
     result += `${value.slice(cursor, queryIndex)}?${redacted}`;
@@ -145,7 +150,7 @@ const redactQueryParameterValues = (value: string): string => {
 };
 
 export const redactUrlCredentials = (url: string): string => {
-  return redactQueryParameterValues(url.replace(URL_USERINFO_PATTERN, '$1'));
+  return redactQueryParameterValues(url.replace(URL_USERINFO_PATTERN, `$1${REDACTED}@`));
 };
 
 /**
