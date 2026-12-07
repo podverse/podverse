@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { toSyncEventLogAppend } from './syncFailureLog';
 import type { SyncJobKind } from './syncJobKinds';
 import { planSyncRun } from './syncJobPlan';
 import type { SyncJob, SyncJobFailure, SyncJobPriority, SyncQueueState } from './syncQueue';
@@ -160,6 +161,51 @@ describe('createSyncQueue', () => {
     expect(failures).toHaveLength(1);
     expect(failures[0]?.errorCode).toBe('http_500');
     expect(failures[0]?.isOffline).toBe(false);
+  });
+
+  it('records the API body message for an HTTP 400, and the safe replay details', async () => {
+    const queue = createSyncQueue();
+    const failures: SyncJobFailure[] = [];
+    queue.subscribeToFailures((failure) => {
+      failures.push(failure);
+    });
+    const after = vi.fn(async () => undefined);
+    const joiMessage = '"events[0].item_id_text" is not allowed to be empty';
+
+    queue.enqueue([
+      job({
+        dedupeKey: 'replay',
+        kind: 'playback-replay',
+        run: async () => {
+          throw Object.assign(new Error('Request failed with status code 400'), {
+            response: { data: { message: joiMessage }, status: 400 },
+            syncLogDetails: {
+              email: 'listener@example.com',
+              event_count: '2',
+              queue_id_text: 'queue-1',
+              resource_kind: 'add_by_rss, item',
+            },
+          });
+        },
+      }),
+      job({ dedupeKey: 'after', kind: 'queue-hydrate', run: after }),
+    ]);
+
+    await vi.waitFor(() => {
+      expect(queue.getState().status).toBe('idle');
+    });
+
+    expect(after).toHaveBeenCalledTimes(1);
+    const failure = failures[0];
+    const logged = failure === undefined ? null : toSyncEventLogAppend(failure);
+    expect(logged?.errorCode).toBe('http_400');
+    expect(logged?.message).toBe(joiMessage);
+    expect(logged?.outcome).toBe('failure');
+    expect(logged?.details).toEqual({
+      event_count: '2',
+      queue_id_text: 'queue-1',
+      resource_kind: 'add_by_rss, item',
+    });
   });
 
   it('parks the run when a job fails because the network is unreachable', async () => {

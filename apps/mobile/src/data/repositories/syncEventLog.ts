@@ -1,4 +1,4 @@
-import { isObjectLike } from '@podverse/helpers/guards';
+import { getOwnPropertyValue, isObjectLike } from '@podverse/helpers/guards';
 
 /**
  * Shape and retention rules for the on-device error log.
@@ -41,12 +41,14 @@ export const SYNC_EVENT_DETAIL_KEYS = [
   'channel_title',
   'item_id_text',
   'channel_id_text',
+  'queue_id_text',
   'clip_id_text',
   'soundbite_id_text',
   'chapter_id_text',
   'add_by_rss_id_text',
   'item_guid',
   'resource_kind',
+  'event_count',
   'source',
   'position_seconds',
   'error_kind',
@@ -190,6 +192,42 @@ export const parseSyncEventLogDetails = (raw: string | null): SyncEventLogDetail
     }
   }
   return details;
+};
+
+const SYNC_LOG_DETAILS_PROPERTY = 'syncLogDetails';
+
+/**
+ * Copy safe detail keys onto a thrown value so the error log can read them after the queue catches
+ * it. Callers pass a `SyncEventLogDetails` map; keys outside that map are dropped on read.
+ */
+export const attachSyncLogDetails = (error: unknown, details: SyncEventLogDetails): void => {
+  if (!isObjectLike(error)) {
+    return;
+  }
+  Object.assign(error, { [SYNC_LOG_DETAILS_PROPERTY]: details });
+};
+
+/**
+ * Detail keys a thrown value carried. Unknown keys are ignored, the same way a stored row ignores
+ * them, so an email or a request payload attached beside the map does not reach the log.
+ */
+export const readSyncLogDetails = (error: unknown): SyncEventLogDetails | undefined => {
+  const raw = getOwnPropertyValue(error, SYNC_LOG_DETAILS_PROPERTY);
+  if (!isObjectLike(raw)) {
+    return undefined;
+  }
+  const details: SyncEventLogDetails = {};
+  for (const key of SYNC_EVENT_DETAIL_KEYS) {
+    const value = raw[key];
+    if (typeof value === 'string') {
+      details[key] = value;
+    }
+  }
+  const serialized = serializeSyncEventLogDetails(details);
+  if (serialized === null) {
+    return undefined;
+  }
+  return parseSyncEventLogDetails(serialized);
 };
 
 /** Detail pairs in display order. */

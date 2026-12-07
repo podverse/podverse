@@ -2,6 +2,7 @@ import {
   getErrorCode,
   getErrorMessage,
   getErrorResponseBodyCode,
+  getErrorResponseBodyMessage,
   getErrorResponseStatus,
 } from '@podverse/helpers/error';
 
@@ -117,4 +118,19 @@ export const classifySyncError = (error: unknown): SyncErrorClassification => {
   }
 
   return { code: 'unknown', isOffline: false, isServerUnreachable: false };
+};
+
+/**
+ * Sentence stored beside the stable code.
+ *
+ * The HTTP client's own message only names the status. The response body's `message` is the
+ * sentence the API wrote. When that sentence is present, it is the one the error log keeps. The
+ * code stays `http_<status>`, with the body's `code` appended when the body has one.
+ */
+export const syncFailureMessage = (error: unknown, fallback: string): string => {
+  const bodyMessage = getErrorResponseBodyMessage(error);
+  if (bodyMessage !== undefined) {
+    return bodyMessage;
+  }
+  return getErrorMessage(error, fallback);
 };
