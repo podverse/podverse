@@ -6,6 +6,4 @@
 
 @use 'sass:meta';
 
-@include meta.load-css(
-  '../../../../node_modules/@podverse/org-tokens/dist/css/tokens.css'
-);
+@include meta.load-css('../../../../node_modules/@podverse/org-tokens/dist/css/tokens.css');

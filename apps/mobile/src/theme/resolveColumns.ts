@@ -1,5 +1,11 @@
-import type { Breakpoints } from '@podverse/org-tokens';
 import { breakpoints as defaultBreakpoints } from '@podverse/org-tokens';
+
+/** Numeric thresholds. Callers may pass values other than the shared token literals. */
+type ColumnBreakpoints = {
+  lg: number;
+  md: number;
+  sm: number;
+};
 
 /**
  * Widths in px. The shared token object uses fixed sizes; a caller can pass other widths.

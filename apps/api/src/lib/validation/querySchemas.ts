@@ -1,3 +1,4 @@
+import type { CustomHelpers, ErrorReport } from 'joi';
 import Joi from 'joi';
 
 import {
@@ -33,6 +34,40 @@ export const queuePlaybackWriteFieldsSchema = {
     .optional(),
 };
 
+const CATALOG_REPLAY_REFERENCE_KEYS = [
+  'item_id_text',
+  'clip_id_text',
+  'item_soundbite_id_text',
+] as const;
+
+const ADD_BY_RSS_REPLAY_REFERENCE_KEYS = [
+  'add_by_rss_hash_id',
+  'add_by_rss_resource_data',
+] as const;
+
+const replayValueHasKey = (value: Record<string, unknown>, key: string): boolean =>
+  value[key] !== undefined;
+
+/**
+ * One queue resource per event. A catalog reference is a single item, clip, or soundbite id.
+ * An Add by RSS reference is the hash, the resource payload, or both. The two groups cannot
+ * appear on the same event.
+ */
+const queuePlaybackReplayEventReferencesOneResource = (
+  value: Record<string, unknown>,
+  helpers: CustomHelpers
+): Record<string, unknown> | ErrorReport => {
+  const catalogCount = CATALOG_REPLAY_REFERENCE_KEYS.filter((key) =>
+    replayValueHasKey(value, key)
+  ).length;
+  const hasAddByRss = ADD_BY_RSS_REPLAY_REFERENCE_KEYS.some((key) => replayValueHasKey(value, key));
+  const groupCount = (catalogCount > 0 ? 1 : 0) + (hasAddByRss ? 1 : 0);
+  if (catalogCount > 1 || groupCount !== 1) {
+    return helpers.error('any.custom');
+  }
+  return value;
+};
+
 const queuePlaybackReplayEventSchema = Joi.object({
   item_id_text: Joi.string().optional(),
   clip_id_text: Joi.string().optional(),
@@ -47,13 +82,11 @@ const queuePlaybackReplayEventSchema = Joi.object({
   media_file_duration: Joi.number().min(0).optional(),
   completed: Joi.boolean().optional(),
 })
-  .xor(
-    'item_id_text',
-    'clip_id_text',
-    'item_soundbite_id_text',
-    'add_by_rss_hash_id',
-    'add_by_rss_resource_data'
-  )
+  .custom(queuePlaybackReplayEventReferencesOneResource)
+  .messages({
+    'any.custom':
+      'must reference one item, clip, soundbite, or Add by RSS resource (hash, resource data, or both)',
+  })
   .required();
 
 export type QueuePlaybackReplayBodyEvent = {

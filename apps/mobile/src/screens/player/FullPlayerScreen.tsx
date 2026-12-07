@@ -16,7 +16,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { breakpoints } from '@podverse/org-tokens';
 import {
   chapterSectionHasImages,
   MEDIA_JUMP_BACK_SECONDS,
@@ -33,6 +32,7 @@ import type {
   TranscriptRow,
 } from '@podverse/helpers/dto';
 import { formatHHMMSS } from '@podverse/helpers/time';
+import { breakpoints } from '@podverse/org-tokens';
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 import type { PlaybackTarget } from '@podverse/playback-core';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';

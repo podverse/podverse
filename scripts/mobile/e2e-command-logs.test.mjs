@@ -1,10 +1,5 @@
 import assert from 'node:assert/strict';
-import {
-  mkdtempSync,
-  mkdirSync,
-  writeFileSync,
-  rmSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -36,10 +31,7 @@ const failedCommands = [
 ];
 
 test('titleFromCommandLogRel accepts legacy and Maestro 2.12 layouts', () => {
-  assert.equal(
-    titleFromCommandLogRel('commands-(Home Media Types).json'),
-    'Home Media Types'
-  );
+  assert.equal(titleFromCommandLogRel('commands-(Home Media Types).json'), 'Home Media Types');
   assert.equal(
     titleFromCommandLogRel('2026-12-05_221122/Home Media Types/commands.json'),
     'Home Media Types'
@@ -68,10 +60,7 @@ test('listCommandLogs and loadFlowsFromSlot read both layouts', () => {
 
     const logs = listCommandLogs(slot);
     assert.equal(logs.length, 2);
-    assert.deepEqual(
-      logs.map((l) => l.title).sort(),
-      ['Hello World', 'Home Media Types']
-    );
+    assert.deepEqual(logs.map((l) => l.title).sort(), ['Hello World', 'Home Media Types']);
 
     const flows = loadFlowsFromSlot(slot);
     assert.equal(flows.length, 2);
