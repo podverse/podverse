@@ -37,8 +37,11 @@ MetaBoost tabs in that same file: **Metaboost Root**, **Metaboost Dev**, **Metab
 **Metaboost Tools**. Their `cwd` is the MetaBoost repo. Do not send MetaBoost commands to
 **Podverse Docker** or **Podverse Dev**.
 
-Also in that file: **Org Shared**, **Partytime**, and **Metaboost Registry**. dev-env and the
-plan runner run in **Org Shared**.
+Also in that file: **Org Shared Root**, **Org Shared Dev Env**, **Org Shared Dev Env Serve**,
+**Partytime**, and **Metaboost Registry**. Repo git, packages, and the plan runner run in
+**Org Shared Root**. dev-env one-shots (`make check`, `make up`, `make seed`, `make status`,
+`make down`) run in **Org Shared Dev Env**. Leave `make serve` running in **Org Shared Dev Env
+Serve**.
 
 If `org-shared/.vscode/terminals.json` is updated, match that file’s current `name` /
 `description` values — do not invent tab names that are not listed there.
