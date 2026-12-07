@@ -1,7 +1,10 @@
-import { getErrorMessage } from '@podverse/helpers/error';
-
 import type { SyncEventLogDetails } from '../data/repositories/syncEventLog';
-import { classifySyncError, SyncJobTimeoutError } from './syncErrorClassification';
+import { readSyncLogDetails } from '../data/repositories/syncEventLog';
+import {
+  classifySyncError,
+  syncFailureMessage,
+  SyncJobTimeoutError,
+} from './syncErrorClassification';
 import type { SyncJobKind } from './syncJobKinds';
 
 /**
@@ -168,6 +171,11 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
 
   const reportFailure = (job: SyncJob, error: unknown): void => {
     const { code, isOffline, isServerUnreachable } = classifySyncError(error);
+    const attachedDetails = readSyncLogDetails(error);
+    const details =
+      job.logDetails === undefined && attachedDetails === undefined
+        ? undefined
+        : { ...job.logDetails, ...attachedDetails };
 
     if (isOffline || isServerUnreachable) {
       // Park the rest of the run instead of walking every remaining job into the same wall. The
@@ -177,12 +185,12 @@ export const createSyncQueue = (options: CreateSyncQueueOptions = {}): SyncQueue
     }
 
     const failure: SyncJobFailure = {
-      details: job.logDetails,
+      details,
       errorCode: code,
       isOffline,
       kind: job.kind,
       labelKey: job.labelKey,
-      message: getErrorMessage(error, code),
+      message: syncFailureMessage(error, code),
       occurredAtMs: Date.now(),
     };
 
