@@ -32,8 +32,8 @@ MetaBoost tabs in that same file: **Metaboost Root**, **Metaboost Dev**, **Metab
 **Metaboost Tools**. Their `cwd` is the MetaBoost repo. Do not send MetaBoost commands to
 Podverse **Docker** or **Dev**.
 
-Also in that file: **Org Shared**, **partytime**, **Dev Env**, **Metaboost Registry**,
-**LLM Guidance**, and **Agent Tools**.
+Also in that file: **Org Shared**, **partytime**, and **Metaboost Registry**. dev-env and the
+plan runner run in **Org Shared**.
 
 If `org-shared/.vscode/terminals.json` is updated, match that file’s current `name` /
 `description` values — do not invent tab names that are not listed there.
