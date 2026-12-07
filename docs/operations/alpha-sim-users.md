@@ -14,11 +14,19 @@ Profiles live in [tools/alpha-sim-users/profiles.json](/tools/alpha-sim-users/pr
 The slug is the username. The email is `alpha-sim-<slug>@example.com`. `example.com`
 does not deliver mail. The seed marks the address verified.
 
-About half the accounts follow the same podcasting shows (No Agenda, Podcasting 2.0,
-and Podnews) and the person Adam Curry. Three comedy accounts share Conan O'Brien
-Needs a Friend and SmartLess. The rest have their own shows. Album Skimmer is the
-only music account, so album recommendations will not form from this set. A show
-pair needs at least three listeners who both have that pair in Taste Profile.
+About half the accounts follow the same podcasting shows (No Agenda Show, Podcasting 2.0,
+and Podnews Daily) and the person Adam Curry. Three comedy accounts share Conan O'Brien
+Needs a Friend and SmartLess. The rest have their own shows. There is no music account
+in this set, so album recommendations will not form. Commute Brief is inactive until
+The Daily has a chosen feed. A show pair needs at least three listeners who both have
+that pair in Taste Profile.
+
+Each show has a title, a Podcast Index id, and an https feed URL. The runner loads the
+stored channel with `GET /channel/podcast-index/:id`. When that channel is not stored,
+it requests the feed once with `POST /mq/rss/add/on-demand` and reports the show as
+waiting. A later day follows and listens after the parser stores the channel. One
+successful follow does not skip the shows that were missed. A failed add is not
+recorded, so a later day can try again.
 
 `weekdays` is a list of UTC days, Sunday = 0. An account with `"active": false` is
 seeded and then rests every day. `listenCount` is 1, 2, or 3 short counted listens.
@@ -166,8 +174,12 @@ Create a routine named alpha-sim-day. Schedule it once a day at 16:00 UTC.
 The routine does only this:
 1. Run node /workspace/alpha-sim/run-day.mjs
 2. Read its stdout. Do not call the Podverse API yourself. Do not download or replace the scripts or profiles. Do not edit the scripts, profiles, or /workspace/alpha-sim/state.json. Do not print ALPHA_SIM_PASSWORD or the state file.
-3. Reply with a short summary. One line per account, including accounts that rested or already finished today. Use the slug and the status from stdout. If a result says miss or error, quote that show or message. Do not add listens or follows the script did not report.
+3. Reply with a short summary. One line per account, including accounts that rested or already finished today. Use the slug and the status from stdout. If a result says miss, error, or waiting, quote that show or message. Waiting means the feed was requested and is not stored yet. Do not add listens or follows the script did not report.
 ```
+
+When the bot is already running and these files have changed on `develop`, follow
+[alpha-sim-bot-update.md](alpha-sim-bot-update.md). That update does not wait on an
+Alpha image publish. The runner is the files on the bot.
 
 The state file is created on the first real run. It holds refresh tokens, playlist
 ids, and which accounts already ran today. A second run the same UTC day prints

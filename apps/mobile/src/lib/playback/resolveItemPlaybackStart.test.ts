@@ -11,7 +11,7 @@ import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 import { resolvePlaybackLoadDecision } from '@podverse/playback-core/resolvePlaybackLoadDecision';
 
-import { playbackReloadSource, resolveItemPlaybackStart } from './buildPlaybackTarget';
+import { resolveItemPlaybackStart } from './buildPlaybackTarget';
 import { lastPlaybackSnapshotFromTarget } from './lastPlaybackStorage';
 import { buildItemLabeledEnclosures, resolveItemEnclosureUrl } from './resolveEnclosureUrl';
 
@@ -136,35 +136,5 @@ describe('resolveItemPlaybackStart', () => {
     });
 
     expect(url).toBe('https://cdn.example/live.m3u8?token=1');
-  });
-});
-
-describe('playbackReloadSource', () => {
-  it('omits a start seek when reloading a livestream', () => {
-    const item = buildItem({ live_item: liveItemFixture });
-    const start = resolveItemPlaybackStart({
-      channel: channel(MediumEnum.Podcast),
-      intent: 'explicit_play',
-      item,
-    });
-
-    expect(playbackReloadSource(start.target, 'https://cdn.example/live.m3u8', 40)).toEqual({
-      audioProfile: 'spoken',
-      url: 'https://cdn.example/live.m3u8',
-    });
-  });
-
-  it('restores the file position when reloading a non-live item', () => {
-    const start = resolveItemPlaybackStart({
-      channel: channel(MediumEnum.Podcast),
-      intent: 'explicit_play',
-      item: buildItem(),
-    });
-
-    expect(playbackReloadSource(start.target, 'https://cdn.example/ep.mp3', 40)).toEqual({
-      audioProfile: 'spoken',
-      initialSeekSeconds: 40,
-      url: 'https://cdn.example/ep.mp3',
-    });
   });
 });

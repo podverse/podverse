@@ -24,6 +24,7 @@ Operator and platform runbooks for Podverse deployments, data stores, and platfo
 | [TRACING.md](observability/TRACING.md)                       | Always-on tracing and optional OTLP export               |
 | [AGENT-ALERT-TRIAGE.md](observability/AGENT-ALERT-TRIAGE.md) | Grok Bot triage of ntfy alerts into GitHub issues (opt.) |
 | [alpha-sim-users.md](alpha-sim-users.md)                     | Alpha simulated listeners: seed job and Grok routine     |
+| [alpha-sim-bot-update.md](alpha-sim-bot-update.md)           | Update the alpha sim bot after runner files change       |
 
 ### Integrations
 

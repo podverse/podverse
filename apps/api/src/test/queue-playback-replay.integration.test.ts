@@ -35,6 +35,7 @@ type PlaybackAccount = {
 };
 
 type PlaybackFixture = {
+  addByRssAccount: PlaybackAccount;
   arrivalOrderAccount: PlaybackAccount;
   oneAtATimeAccount: PlaybackAccount;
   replayAccount: PlaybackAccount;
@@ -121,6 +122,7 @@ async function seedPlaybackFixture(ormContext: ORMContext): Promise<PlaybackFixt
   };
 
   return {
+    addByRssAccount: await seedAccount('add-by-rss'),
     arrivalOrderAccount: await seedAccount('arrival'),
     itemIdTexts: [firstItemIdText, secondItemIdText, thirdItemIdText],
     itemTitles,
@@ -213,6 +215,61 @@ describe('queue playback writes and replay (real QueueResourceService)', () => {
     return body.item?.title ?? null;
   };
 
+  type AddByRssPlaybackRow = {
+    hashId: string | null;
+    listPosition: number;
+    playbackPosition: string;
+    title: string | null;
+  };
+
+  const readResourceTitle = (value: unknown): string | null => {
+    if (value === null || typeof value !== 'object' || !('title' in value)) {
+      return null;
+    }
+    return typeof value.title === 'string' ? value.title : null;
+  };
+
+  const readAddByRssPlaybackRow = (value: unknown): AddByRssPlaybackRow | null => {
+    if (value === null || typeof value !== 'object' || !('playback_position' in value)) {
+      return null;
+    }
+    const hash = 'add_by_rss_hash_id' in value ? value.add_by_rss_hash_id : null;
+    const listPosition = 'list_position' in value ? Number(value.list_position) : Number.NaN;
+    const resourceData =
+      'add_by_rss_resource_data' in value ? value.add_by_rss_resource_data : null;
+    return {
+      hashId: typeof hash === 'string' ? hash : null,
+      listPosition,
+      playbackPosition: String(Number(value.playback_position)),
+      title: readResourceTitle(resourceData),
+    };
+  };
+
+  const getNowPlayingAddByRss = async (
+    account: PlaybackAccount
+  ): Promise<AddByRssPlaybackRow | null> => {
+    const res = await request(app)
+      .get(`${queueBase}/${account.queueIdText}/resources/now-playing`)
+      .set(authHeaders(account.accountId, account.accountIdText));
+    expect(res.status).toBe(200);
+    return readAddByRssPlaybackRow(res.body);
+  };
+
+  const getAddByRssHistory = async (account: PlaybackAccount): Promise<AddByRssPlaybackRow[]> => {
+    const res = await request(app)
+      .get(`${queueBase}/${account.queueIdText}/resources/history-paginated`)
+      .set(authHeaders(account.accountId, account.accountIdText));
+    expect(res.status).toBe(200);
+    const data: unknown = res.body?.data;
+    if (!Array.isArray(data)) {
+      return [];
+    }
+    return data.flatMap((row) => {
+      const parsed = readAddByRssPlaybackRow(row);
+      return parsed === null ? [] : [parsed];
+    });
+  };
+
   beforeAll(async () => {
     const started = await startTestApp();
     app = started.app;
@@ -279,5 +336,88 @@ describe('queue playback writes and replay (real QueueResourceService)', () => {
     // now-playing even though it was first in the submitted array.
     expect(await getNowPlayingTitle(replayAccount)).toBe(itemTitles[2]);
     expect(await getNowPlayingTitle(oneAtATimeAccount)).toBe(itemTitles[2]);
+  });
+
+  it('replays Add by RSS events that send the hash, the resource data, or both', async () => {
+    const { addByRssAccount } = fixture;
+    const resourceDataOnly = {
+      enclosure_url: 'https://queue-playback-replay.example.com/resource-only.mp3',
+      feed_url: 'https://queue-playback-replay.example.com/feed.xml',
+      guid: 'queue-playback-replay-resource-only',
+      title: 'Resource data only',
+    };
+    const hashAndResourceData = {
+      enclosure_url: 'https://queue-playback-replay.example.com/hash-and-data.mp3',
+      feed_url: 'https://queue-playback-replay.example.com/feed.xml',
+      guid: 'queue-playback-replay-hash-and-data',
+      title: 'Hash plus resource data',
+    };
+
+    const created = await request(app)
+      .post(`${queueBase}/${addByRssAccount.queueIdText}/playback-events/replay`)
+      .set(authHeaders(addByRssAccount.accountId, addByRssAccount.accountIdText))
+      .send({
+        events: [
+          {
+            add_by_rss_resource_data: resourceDataOnly,
+            last_played_at: isoMinutesAgo(30),
+            media_file_duration: 300,
+            playback_event_kind: 'play',
+            playback_position: 11.5,
+          },
+          {
+            add_by_rss_hash_id: 'client-hash-ignored-when-resource-data-is-present',
+            add_by_rss_resource_data: hashAndResourceData,
+            last_played_at: isoMinutesAgo(20),
+            media_file_duration: 300,
+            playback_event_kind: 'play',
+            playback_position: 22.5,
+          },
+        ],
+      });
+    expect(created.status).toBe(200);
+
+    const nowPlayingAfterCreate = await getNowPlayingAddByRss(addByRssAccount);
+    expect(nowPlayingAfterCreate?.title).toBe('Hash plus resource data');
+    expect(nowPlayingAfterCreate?.playbackPosition).toBe('22.5');
+
+    const historyAfterCreate = (await getAddByRssHistory(addByRssAccount)).filter(
+      (row) => row.listPosition < 0
+    );
+    expect(historyAfterCreate.map((row) => row.title)).toEqual(['Resource data only']);
+    const resourceOnlyHash = historyAfterCreate[0]?.hashId;
+    if (typeof resourceOnlyHash !== 'string' || resourceOnlyHash.length === 0) {
+      throw new Error('Expected the resource-data replay row to store a hash');
+    }
+
+    const hashOnly = await request(app)
+      .post(`${queueBase}/${addByRssAccount.queueIdText}/playback-events/replay`)
+      .set(authHeaders(addByRssAccount.accountId, addByRssAccount.accountIdText))
+      .send({
+        events: [
+          {
+            add_by_rss_hash_id: resourceOnlyHash,
+            last_played_at: isoMinutesAgo(10),
+            media_file_duration: 300,
+            playback_event_kind: 'play',
+            playback_position: 33.5,
+          },
+        ],
+      });
+    expect(hashOnly.status).toBe(200);
+
+    const nowPlayingAfterHash = await getNowPlayingAddByRss(addByRssAccount);
+    expect(nowPlayingAfterHash).toEqual({
+      hashId: resourceOnlyHash,
+      listPosition: 0,
+      playbackPosition: '33.5',
+      title: 'Resource data only',
+    });
+
+    const historyAfterHash = (await getAddByRssHistory(addByRssAccount)).filter(
+      (row) => row.listPosition < 0
+    );
+    expect(historyAfterHash.map((row) => row.title)).toEqual(['Hash plus resource data']);
+    expect(historyAfterHash.map((row) => row.playbackPosition)).toEqual(['22.5']);
   });
 });
