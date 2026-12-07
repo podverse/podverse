@@ -161,7 +161,20 @@ describe('error log details', () => {
     });
     expect(parseSyncEventLogDetails(stored)).toEqual({
       feed_url: 'https://host.example/feed.xml',
-      media_url: 'https://host.example/a@b.mp3?k=v#f',
+      media_url: 'https://host.example/a@b.mp3?k=#f',
+    });
+  });
+
+  it('clears query-parameter values on stored URLs and keeps the names', () => {
+    const stored = serializeSyncEventLogDetails({
+      engine_url: 'https://cdn.example/ep.mp3?preview&token=abc&sig=def#t=12',
+      feed_url: 'https://user:secret@host.example/feed.xml?auth=secret',
+      media_url: 'https://host.example/ep.mp3?download=1',
+    });
+    expect(parseSyncEventLogDetails(stored)).toEqual({
+      engine_url: 'https://cdn.example/ep.mp3?preview&token=&sig=#t=12',
+      feed_url: 'https://host.example/feed.xml?auth=',
+      media_url: 'https://host.example/ep.mp3?download=',
     });
   });
 

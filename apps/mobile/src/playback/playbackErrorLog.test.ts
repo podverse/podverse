@@ -65,7 +65,7 @@ describe('buildPlaybackErrorLog', () => {
         http_status: '404',
         item_id_text: 'ep1',
         item_title: 'Episode one',
-        media_url: 'https://host.example/ep1.mp3?t=1',
+        media_url: 'https://host.example/ep1.mp3?t=',
         native_code: 'ERROR_CODE_IO_BAD_HTTP_STATUS',
         native_detail: 'InvalidResponseCodeException: Response code: 404',
         position_seconds: '61',

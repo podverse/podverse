@@ -85,7 +85,10 @@ export type SyncEventLogEntry = {
   outcome: SyncEventOutcome;
 };
 
-/** Userinfo in a feed-published URL is a credential and must not end up in a copied report. */
+/**
+ * Userinfo and query-parameter values in a stored URL are credentials and must not reach a copied
+ * report. Parameter names stay, so support can see that an auth query was present.
+ */
 const URL_USERINFO_PATTERN = /^([a-z][a-z0-9+.-]*:\/\/)[^/?#@]*@/i;
 
 const URL_DETAIL_KEYS: ReadonlySet<SyncEventDetailKey> = new Set([
@@ -94,8 +97,55 @@ const URL_DETAIL_KEYS: ReadonlySet<SyncEventDetailKey> = new Set([
   'media_url',
 ]);
 
+const queryEnd = (value: string, from: number): number => {
+  const stops = ['#', ' ', '\t', '\n', '\r'].map((char) => {
+    const index = value.indexOf(char, from);
+    return index === -1 ? value.length : index;
+  });
+  return Math.min(...stops);
+};
+
+const whitespaceBreakBefore = (value: string, offset: number): number => {
+  return Math.max(
+    value.lastIndexOf(' ', offset),
+    value.lastIndexOf('\t', offset),
+    value.lastIndexOf('\n', offset),
+    value.lastIndexOf('\r', offset)
+  );
+};
+
+/** Clears each query value. A `?` inside a `#fragment` is left alone. */
+const redactQueryParameterValues = (value: string): string => {
+  let cursor = 0;
+  let result = '';
+  while (cursor < value.length) {
+    const queryIndex = value.indexOf('?', cursor);
+    if (queryIndex === -1) {
+      result += value.slice(cursor);
+      break;
+    }
+    if (value.lastIndexOf('#', queryIndex) > whitespaceBreakBefore(value, queryIndex)) {
+      result += value.slice(cursor, queryIndex + 1);
+      cursor = queryIndex + 1;
+      continue;
+    }
+    const end = queryEnd(value, queryIndex + 1);
+    const redacted = value
+      .slice(queryIndex + 1, end)
+      .split('&')
+      .map((part) => {
+        const eq = part.indexOf('=');
+        return eq === -1 ? part : part.slice(0, eq + 1);
+      })
+      .join('&');
+    result += `${value.slice(cursor, queryIndex)}?${redacted}`;
+    cursor = end;
+  }
+  return result;
+};
+
 export const redactUrlCredentials = (url: string): string => {
-  return url.replace(URL_USERINFO_PATTERN, '$1');
+  return redactQueryParameterValues(url.replace(URL_USERINFO_PATTERN, '$1'));
 };
 
 /**
