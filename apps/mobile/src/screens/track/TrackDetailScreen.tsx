@@ -796,7 +796,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
         return (
           <TranscriptFollowBar
             autoScrollOn={autoScrollOn}
-            filterTestID="track-detail-transcript-filter"
+            filterTestID="track-detail-transcript-search"
             onChangeFilterTerm={setFilterTerm}
             onToggleAutoScroll={toggleAutoScroll}
             term={filterTerm}

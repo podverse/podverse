@@ -8,7 +8,7 @@ import { getTotalPages } from '@podverse/helpers';
 import type { QueryParamsPlaylists } from '@podverse/helpers-requests';
 
 import { browseDirectoryListQuery } from '../../components/Browse/browseDirectoryListQuery';
-import { setDirectoryFilterError } from '../../components/Browse/directoryFilterErrorStore';
+import { setDirectorySearchError } from '../../components/Browse/directorySearchErrorStore';
 import { isDirectoryFilterHttpError } from '../../components/Browse/isDirectoryFilterHttpError';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
@@ -104,7 +104,7 @@ export const PlaylistsPageContextProvider = ({
   filterParamsRef.current = filterParams;
   const applyDirectoryTerm = useCallback(
     (term: string | null) => {
-      setDirectoryFilterError(false);
+      setDirectorySearchError(false);
       setDirectoryTerm(term);
       const current = filterParamsRef.current;
       if (current.page !== 1) {
@@ -157,7 +157,7 @@ export const PlaylistsPageContextProvider = ({
       }
 
       setIsLoading(true);
-      setDirectoryFilterError(false);
+      setDirectorySearchError(false);
 
       try {
         const { currentSort, currentRange, currentType, currentMedium } =
@@ -240,7 +240,7 @@ export const PlaylistsPageContextProvider = ({
           return;
         }
         if (directoryTerm !== null && isDirectoryFilterHttpError(error)) {
-          setDirectoryFilterError(true);
+          setDirectorySearchError(true);
           setPlaylists([]);
           setTotalPages(1);
         }

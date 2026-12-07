@@ -159,23 +159,22 @@ export function listHeaderStackGap(spacing: ThemeTokens['spacing']): number {
 }
 
 /**
- * Target distance from a `ListFilterField` bottom edge to the first content below it (list-row
- * artwork or grid tile). Midway between a bare filter margin (tight grid) and filter margin plus
- * list-row top padding (loose list). Prefer this over a raw `spacing.md` / `spacing.lg` pick.
+ * Target distance from a `ListSearchField` bottom edge to the first content below it (list-row
+ * artwork or grid tile). Prefer this over a raw `spacing.md` / `spacing.lg` pick.
  */
-export function listFilterContentGap(spacing: ThemeTokens['spacing']): number {
+export function listSearchContentGap(spacing: ThemeTokens['spacing']): number {
   return spacing.base;
 }
 
 /**
- * Space below a `SectionChipRow` / `MediaTypeSelector` before the next block (filter, list, about
+ * Space below a `SectionChipRow` / `MediaTypeSelector` before the next block (search field, list, about
  * prose). Applied as the row's own `paddingBottom` so every chip surface shares one seam and
- * screens cannot omit it. Same distance as `listFilterContentGap`, which is the space from a
- * filter field down to the first row or tile, so the field sits equally between the chips and
+ * screens cannot omit it. Same distance as `listSearchContentGap`, which is the space from a
+ * search field down to the first row or tile, so the field sits equally between the chips and
  * that content.
  */
 export function listChipRowBottomGap(spacing: ThemeTokens['spacing']): number {
-  return listFilterContentGap(spacing);
+  return listSearchContentGap(spacing);
 }
 
 /**
@@ -187,8 +186,8 @@ export function chipRowGap(): number {
 }
 
 /**
- * `marginBottom` for a `ListFilterHeader` so the visual gap from the field to the first row or tile
- * equals `listFilterContentGap`, after subtracting top padding the next content already carries.
+ * `marginBottom` for a `ListSearchHeader` so the visual gap from the field to the first row or tile
+ * equals `listSearchContentGap`, after subtracting top padding the next content already carries.
  * Put it on the header wrapper, not the field. The header's own `paddingBottom` (only when content
  * follows) is that same gap above the first row or tile. A list row's top hairline sits at the
  * bottom of that gap. The header does not paint the line.
@@ -196,11 +195,11 @@ export function chipRowGap(): number {
  * List rows that use `listRowVerticalPadding(spacing.base)` pass `spacing.base`; grid tiles with no
  * top padding pass `0`.
  */
-export function listFilterFieldBottomMargin(
+export function listSearchFieldBottomMargin(
   spacing: ThemeTokens['spacing'],
   nextContentTopPadding = 0
 ): number {
-  return Math.max(0, listFilterContentGap(spacing) - nextContentTopPadding);
+  return Math.max(0, listSearchContentGap(spacing) - nextContentTopPadding);
 }
 
 /**

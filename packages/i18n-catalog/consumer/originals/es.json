@@ -142,11 +142,13 @@
       "browse_by_most_recent": "Explorar por más recientes",
       "search_coming_soon": "Próximamente",
       "search_global": "Búsqueda global",
-      "search_placeholder": "Buscar",
-      "filter_label": "Filtrar",
-      "filter_by_title": "Filtrar por título",
-      "filter_by_name": "Filtrar por nombre",
-      "filter_unavailable": "El filtro no está disponible. Inténtalo de nuevo."
+      "search_label": "Buscar",
+      "search_by_title": "Buscar por título...",
+      "search_by_name": "Buscar por nombre...",
+      "search_unavailable": "La búsqueda no está disponible. Inténtalo de nuevo.",
+      "directory_no_results": "No se encontraron resultados en nuestro directorio. Puedes buscar en el directorio global.",
+      "directory_last_page": "¿No encuentras lo que buscas en nuestro directorio? Prueba a buscar en el directorio global.",
+      "search_placeholder": "Buscar"
     },
     "recommendations": {
       "title": "Recomendaciones",
@@ -772,9 +774,9 @@
       "selected": "Etiqueta: {name}"
     },
     "list": {
-      "title_label": "Filtrar por título",
-      "placeholder": "Filtrar...",
-      "no_matches": "Ningún resultado coincide con tu filtro."
+      "title_label": "Buscar",
+      "placeholder": "Buscar por título...",
+      "no_matches": "Ningún resultado coincide con tu búsqueda."
     },
     "screen": {
       "title": "Filtrar y ordenar",
@@ -977,13 +979,13 @@
     "how_to_start_message": "Prueba <searchLink>buscar</searchLink> tu contenido favorito, o explora <podcastsLink>podcasts</podcastsLink>, <videosLink>videos</videosLink>, o <musicLink>música</musicLink>. Tus suscripciones aparecerán aquí.",
     "signed_out_home_message": "Tus suscripciones aparecerán aquí. <loginLink>Iniciar sesión</loginLink>",
     "empty_message": "Aún no tienes suscripciones.",
-    "no_filter_matches": "Ninguna suscripción coincide con tu filtro.",
+    "no_filter_matches": "Ninguna suscripción coincide con tu búsqueda.",
     "filter": {
       "all": "Todos",
       "add_by_rss": "Añadir por RSS",
-      "label": "Filtrar",
-      "placeholder": "Filtrar...",
-      "by_title": "Escribe un título",
+      "label": "Buscar",
+      "placeholder": "Buscar por título...",
+      "by_title": "Buscar por título...",
       "results_count": "Mostrando {count}"
     },
     "row": {

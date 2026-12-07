@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-let directoryFilterError = false;
+let directorySearchError = false;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -9,11 +9,11 @@ function emit(): void {
   }
 }
 
-export function setDirectoryFilterError(next: boolean): void {
-  if (directoryFilterError === next) {
+export function setDirectorySearchError(next: boolean): void {
+  if (directorySearchError === next) {
     return;
   }
-  directoryFilterError = next;
+  directorySearchError = next;
   emit();
 }
 
@@ -25,9 +25,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 function getSnapshot(): boolean {
-  return directoryFilterError;
+  return directorySearchError;
 }
 
-export function useDirectoryFilterError(): boolean {
+export function useDirectorySearchError(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }

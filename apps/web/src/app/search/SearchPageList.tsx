@@ -41,8 +41,8 @@ export const SearchPageList: React.FC = () => {
   let results: React.ReactNode = null;
   if (catalogFilterError) {
     results = (
-      <p className={filterStyles.filterError} role="alert">
-        {tBrowse('filter_unavailable')}
+      <p className={filterStyles.searchError} role="alert">
+        {tBrowse('search_unavailable')}
       </p>
     );
   } else if (showEmpty) {

@@ -142,11 +142,13 @@
       "browse_by_most_recent": "Περιήγηση κατά πιο πρόσφατα",
       "search_coming_soon": "Σύντομα",
       "search_global": "Καθολική αναζήτηση",
-      "search_placeholder": "Αναζήτηση",
-      "filter_label": "Φίλτρο",
-      "filter_by_title": "Φίλτρο κατά τίτλο",
-      "filter_by_name": "Φίλτρο κατά όνομα",
-      "filter_unavailable": "Το φίλτρο δεν είναι διαθέσιμο. Δοκιμάστε ξανά."
+      "search_label": "Αναζήτηση",
+      "search_by_title": "Αναζήτηση κατά τίτλο...",
+      "search_by_name": "Αναζήτηση κατά όνομα...",
+      "search_unavailable": "Η αναζήτηση δεν είναι διαθέσιμη. Δοκιμάστε ξανά.",
+      "directory_no_results": "Δεν βρέθηκαν αποτελέσματα στον κατάλογό μας. Μπορείτε να αναζητήσετε στον καθολικό κατάλογο.",
+      "directory_last_page": "Δεν βρίσκετε αυτό που ψάχνετε στον κατάλογό μας; Δοκιμάστε την αναζήτηση στον καθολικό κατάλογο.",
+      "search_placeholder": "Αναζήτηση"
     },
     "recommendations": {
       "title": "Προτάσεις",
@@ -772,9 +774,9 @@
       "selected": "Ετικέτα: {name}"
     },
     "list": {
-      "title_label": "Φιλτράρισμα κατά τίτλο",
-      "placeholder": "Φιλτράρισμα...",
-      "no_matches": "Κανένα αποτέλεσμα δεν ταιριάζει με το φίλτρο σας."
+      "title_label": "Αναζήτηση",
+      "placeholder": "Αναζήτηση κατά τίτλο...",
+      "no_matches": "Κανένα αποτέλεσμα δεν ταιριάζει με την αναζήτησή σας."
     },
     "screen": {
       "title": "Φίλτρο και ταξινόμηση",
@@ -977,13 +979,13 @@
     "how_to_start_message": "Δοκιμάστε <searchLink>αναζητώντας</searchLink> το αγαπημένο σας περιεχόμενο, ή περιηγηθείτε σε <podcastsLink>podcasts</podcastsLink>, <videosLink>βίντεο</videosLink>, ή <musicLink>μουσική</musicLink>. Οι συνδρομές σας θα εμφανιστούν εδώ.",
     "signed_out_home_message": "Οι συνδρομές σας θα εμφανιστούν εδώ. <loginLink>Σύνδεση</loginLink>",
     "empty_message": "Δεν έχετε ακόμη συνδρομές.",
-    "no_filter_matches": "Καμία συνδρομή δεν ταιριάζει με το φίλτρο σας.",
+    "no_filter_matches": "Καμία συνδρομή δεν ταιριάζει με την αναζήτησή σας.",
     "filter": {
       "all": "Όλα",
       "add_by_rss": "Προσθήκη μέσω RSS",
-      "label": "Φιλτράρισμα",
-      "placeholder": "Φιλτράρισμα...",
-      "by_title": "Πληκτρολογήστε έναν τίτλο",
+      "label": "Αναζήτηση",
+      "placeholder": "Αναζήτηση κατά τίτλο...",
+      "by_title": "Αναζήτηση κατά τίτλο...",
       "results_count": "Εμφάνιση {count}"
     },
     "row": {

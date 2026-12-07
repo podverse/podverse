@@ -38,7 +38,7 @@ Consistency and DRYness across tabs/screens matter as much as on web. Rebuilding
 | Loading / empty / error / auth-gated chrome | `components/state/` (`ListLoading`, `EmptyStateText`, `ListEmpty`, `ListError`, `CallToActionSection`, `LoadingSection`, `AuthAwareLoadState`, `RetryableError`)                                             |
 | Playback row actions / mini player          | `components/player/`                                                                                                                                                                                         |
 | Membership / gate feedback                  | `components/feedback/` (`ConfirmDialog` via `openGate`, `HelperNote`, `GatedFeatureNotice` only when there is no action to attach)                                                                           |
-| Form / settings selects                     | `components/form/` (`TextField`, `FormField`, `FormActions`, `SearchField`, `ListFilterField`, `OptionChipGroup`, `SettingsSwitchRow`, `SettingsDependentGroup`, `SettingsOptionNavRow`, `OptionListScreen`) |
+| Form / settings selects                     | `components/form/` (`TextField`, `FormField`, `FormActions`, `SearchField`, `ListSearchField`, `OptionChipGroup`, `SettingsSwitchRow`, `SettingsDependentGroup`, `SettingsOptionNavRow`, `OptionListScreen`) |
 | Domain controls (download, filters)         | `components/download/`, `components/subscriptions/`                                                                                                                                                          |
 | Chapter list rows                           | `components/content/ChapterListRow` — full player and episode detail; images only when the section has any (**mobile-chapter-artwork**)                                                                      |
 | Playlist / user catalog rows                | `components/content/PlaylistListRow`, `ProfileListRow` — text-only (no artwork); copy helpers in `lib/rows/catalogRowCopy`                                                                                   |
@@ -74,9 +74,9 @@ add-by-RSS), matching web `TextInput` inset eyebrow. The caption lives _inside_ 
 not add a second `<Text>` label above it. The placeholder must **differ** from the eyebrow
 (example, `Optional` / `Required`, default-if-blank, or a short instruction) —
 **form-eyebrow-placeholder**. Eyebrow fields are taller than the compact pill.
-**Omit `eyebrow` only** for directory search and on-screen list filters (`SearchField`,
-`ListFilterField`). Both search and list filters add an X inside the pill while the value is
-non-empty. Each field reads its own shared accessible name. Pressing the X clears the value and
+**Omit `eyebrow` only** for global search and directory search (`SearchField`,
+`ListSearchField`). Both add an X inside the pill while the value is
+non-empty. Each field uses the shared Clear Search name. Pressing the X clears the value and
 keeps the keyboard up. Form fields omit it. `TextField` owns the focus target and the X, and
 blurs when the host screen loses focus. Do not wrap a thin input in a padded `View`, and do
 not grow `TextInput` padding to fake a larger target. Field, chips, and the list rule share one
@@ -236,7 +236,7 @@ drag dismiss, and a text + link switch under Submit. See **mobile-screen-layout*
       use `FillList`, not a raw `FlatList` with hand-toggled `scrollEnabled`.
 - [ ] User-facing strings go through i18n (`t()`), including `accessibilityLabel` (**i18n-user-facing-strings**).
 - [ ] New shared UI gets a stable `testID` where E2E will assert it.
-- [ ] Boxed fields use `TextField` / `SearchField` / `ListFilterField` so the painted chrome
+- [ ] Boxed fields use `TextField` / `SearchField` / `ListSearchField` so the painted chrome
       is the hit target. Forms pass `eyebrow` + a **distinct** `placeholder`
       (**form-eyebrow-placeholder**); search and list filters omit `eyebrow` and show the X
       only while the value is non-empty. Do not wrap a

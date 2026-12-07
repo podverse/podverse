@@ -418,7 +418,7 @@ export function AddByRssEpisodeDetailScreen({
         return (
           <TranscriptFollowBar
             autoScrollOn={autoScrollOn}
-            filterTestID="add-by-rss-episode-detail-transcript-filter"
+            filterTestID="add-by-rss-episode-detail-transcript-search"
             onChangeFilterTerm={setFilterTerm}
             onToggleAutoScroll={toggleAutoScroll}
             term={filterTerm}

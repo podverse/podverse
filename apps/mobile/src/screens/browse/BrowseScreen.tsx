@@ -14,17 +14,18 @@ import {
   feedDirectoryGlobalSearchMedium,
 } from '@podverse/helpers';
 import {
-  BROWSE_DIRECTORY_FILTER_LABEL_KEY,
-  browseDirectoryFilterForChip,
-  browseDirectoryFilterTerm,
-  isBrowseDirectoryFilterVisible,
-} from '@podverse/helpers/browseDirectoryFilter';
+  BROWSE_DIRECTORY_SEARCH_LABEL_KEY,
+  browseDirectorySearchForChip,
+  browseDirectorySearchTerm,
+  isBrowseDirectorySearchVisible,
+} from '@podverse/helpers/browseDirectorySearch';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
-import { ListFilterHeader, SectionChip } from '../../components/form';
+import { ListSearchHeader, SectionChip } from '../../components/form';
 import { PersonListRow } from '../../components/person/PersonListRow';
 import { FillList } from '../../components/primitives';
+import { DirectoryGlobalSearchPrompt } from '../../components/state/DirectoryGlobalSearchPrompt';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
@@ -44,11 +45,10 @@ import {
   buildArtistDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
-  navigateToSearchScreen,
 } from '../../navigation';
 import type { HomeViewMode } from '../../prefs/homeListPrefs';
 import { useOfflineMode } from '../../prefs/offlineMode';
-import { listFilterFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
+import { listSearchFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -668,7 +668,7 @@ export function BrowseScreen() {
         }
         const statusCode = getApiErrorStatus(error);
         if (appliedDirectoryTerm !== null && (statusCode === 400 || statusCode === 503)) {
-          setFeedErrorKey('features.browse.filter_unavailable');
+          setFeedErrorKey('features.browse.search_unavailable');
         } else {
           setFeedErrorKey('errors.generic');
         }
@@ -834,7 +834,7 @@ export function BrowseScreen() {
     if (directorySearchMediaType !== selectedMediaType) {
       return;
     }
-    const term = browseDirectoryFilterTerm(directorySearchTerm);
+    const term = browseDirectorySearchTerm(directorySearchTerm);
     if (term === null) {
       setAppliedDirectoryTerm((current) => {
         if (current === null) {
@@ -1096,7 +1096,7 @@ export function BrowseScreen() {
         backgroundColor: themeStyles.screen.backgroundColor,
       },
       searchRow: {
-        marginBottom: listFilterFieldBottomMargin(
+        marginBottom: listSearchFieldBottomMargin(
           tokens.spacing,
           isGridView ? 0 : tokens.spacing.base
         ),
@@ -1200,11 +1200,23 @@ export function BrowseScreen() {
     handleSortChange('recent');
   }, [handleSortChange]);
 
+  const displayedMediaType = pendingMediaType ?? selectedMediaType;
+  const globalSearchMedium = feedDirectoryGlobalSearchMedium(
+    ACTIVE_FEED_DIRECTORY_ID,
+    displayedMediaType
+  );
+
   const listEmpty = useMemo(
     () =>
       // Feed loading lives in the list-area overlay for the whole showsLoading interval.
       showCategoryLoading ? (
         <LoadingSection testID="browse-category-loading" />
+      ) : showEmptyDirectory && appliedDirectoryTerm !== null && globalSearchMedium !== null ? (
+        <DirectoryGlobalSearchPrompt
+          medium={globalSearchMedium}
+          query={appliedDirectoryTerm}
+          variant="empty"
+        />
       ) : showEmptyDirectory ? (
         <ListEmpty
           actionLabelKey={showBrowseByRecent ? 'features.browse.browse_by_most_recent' : undefined}
@@ -1214,6 +1226,8 @@ export function BrowseScreen() {
         />
       ) : null,
     [
+      appliedDirectoryTerm,
+      globalSearchMedium,
       handleBrowseByRecent,
       selectedMediaType,
       showBrowseByRecent,
@@ -1238,14 +1252,31 @@ export function BrowseScreen() {
           {playbackNoticeKey !== null ? (
             <Text style={styles.feedNotice}>{t(playbackNoticeKey)}</Text>
           ) : null}
+          {showFeedRows &&
+          directoryCount > 0 &&
+          !feedHasMore &&
+          !isFeedLoadingMore &&
+          appliedDirectoryTerm !== null &&
+          globalSearchMedium !== null ? (
+            <DirectoryGlobalSearchPrompt
+              medium={globalSearchMedium}
+              query={appliedDirectoryTerm}
+              variant="lastPage"
+            />
+          ) : null}
         </>
       ),
     [
+      appliedDirectoryTerm,
+      directoryCount,
+      feedHasMore,
       feedLoadMoreErrorKey,
+      globalSearchMedium,
       handleRetryFeedPage,
       isCategoryView,
       isFeedLoadingMore,
       playbackNoticeKey,
+      showFeedRows,
       styles.feedNotice,
       t,
     ]
@@ -1430,15 +1461,10 @@ export function BrowseScreen() {
     ]
   );
 
-  const displayedMediaType = pendingMediaType ?? selectedMediaType;
   if (directorySearchMediaType !== displayedMediaType) {
     setDirectorySearchMediaType(displayedMediaType);
     setDirectorySearchTerm('');
   }
-  const globalSearchMedium = feedDirectoryGlobalSearchMedium(
-    ACTIVE_FEED_DIRECTORY_ID,
-    displayedMediaType
-  );
   const sortChipPrefs =
     listPrefs !== null && listPrefs.mediaType === displayedMediaType ? listPrefs : null;
   const isSwitchPending = pendingMediaType !== null;
@@ -1461,13 +1487,6 @@ export function BrowseScreen() {
     }
   }, [directoryFeed, isCategoryView, isFeedLoading, isSwitchPending]);
 
-  const openDirectoryGlobalSearch = useCallback(() => {
-    if (globalSearchMedium === null) {
-      return;
-    }
-    navigateToSearchScreen({ medium: globalSearchMedium, query: directorySearchTerm.trim() });
-  }, [directorySearchTerm, globalSearchMedium]);
-
   if (offlineModeEnabled) {
     return (
       <View style={styles.container} testID="browse-screen">
@@ -1480,13 +1499,13 @@ export function BrowseScreen() {
   }
 
   const browseCategoryChip = shouldShowBrowseCategoryChip(displayedMediaType);
-  const directoryFilter = browseDirectoryFilterForChip(displayedMediaType);
-  const directoryFilterLabel = t(BROWSE_DIRECTORY_FILTER_LABEL_KEY);
+  const directoryFilter = browseDirectorySearchForChip(displayedMediaType);
+  const directoryFilterLabel = t(BROWSE_DIRECTORY_SEARCH_LABEL_KEY);
   const directoryFilterPlaceholder = t(directoryFilter.placeholderKey);
   const showDirectoryFilter =
     directoryFilterMode !== 'off' &&
     isHydrated &&
-    isBrowseDirectoryFilterVisible({
+    isBrowseDirectorySearchVisible({
       categoryListOpen: browseCategoryChip && isCategoryView,
       categoryChosen: browseCategoryChip && selectedCategory !== null && selectedCategory !== '',
     });
@@ -1532,15 +1551,14 @@ export function BrowseScreen() {
           />
         ) : null}
         {showDirectoryFilter ? (
-          <ListFilterHeader hasItemsBelow={!isGridView} style={styles.searchRow}>
+          <ListSearchHeader hasItemsBelow={!isGridView} style={styles.searchRow}>
             <BrowseDirectorySearchField
               label={directoryFilterLabel}
               onChangeText={setDirectorySearchTerm}
-              onSearchGlobal={globalSearchMedium === null ? undefined : openDirectoryGlobalSearch}
               placeholder={directoryFilterPlaceholder}
               value={directorySearchTerm}
             />
-          </ListFilterHeader>
+          </ListSearchHeader>
         ) : null}
       </View>
       <View style={styles.listArea}>

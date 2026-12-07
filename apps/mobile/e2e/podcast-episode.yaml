@@ -119,7 +119,7 @@ name: Podcast Episode Flow
 - assertVisible:
     id: podcast-detail-sort-button
 - assertNotVisible:
-    id: podcast-detail-filter-input
+    id: podcast-detail-search-input
 - assertVisible:
     id: home-feed-row-subtitle-e2eClip00000001
 - takeScreenshot: podcast-episode-section-clips
@@ -207,7 +207,7 @@ name: Podcast Episode Flow
       id: podcast-detail-downloaded-list
     timeout: ${TIMEOUT_FASTER}
 - assertVisible:
-    id: podcast-detail-filter-input
+    id: podcast-detail-search-input
 - assertNotVisible:
     id: podcast-detail-sort-button
 - takeScreenshot: podcast-episode-section-downloaded

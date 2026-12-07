@@ -55,7 +55,7 @@ name: Add By RSS Episode Sections Flow
       text: ".*Magni valetudo odio.*"
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    id: add-by-rss-episode-detail-transcript-filter-input
+    id: add-by-rss-episode-detail-transcript-search-input
 - assertVisible:
     id: add-by-rss-episode-detail-transcript-autoscroll
 - takeScreenshot: add-by-rss-episode-sections-transcript
@@ -97,7 +97,7 @@ name: Add By RSS Episode Sections Flow
       text: ".*Magni valetudo odio.*"
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    id: full-player-transcript-filter-input
+    id: full-player-transcript-search-input
 - assertVisible:
     id: full-player-transcript-autoscroll
 - takeScreenshot: add-by-rss-full-player-transcript
