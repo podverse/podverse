@@ -149,7 +149,7 @@ function LibraryNowPlayingQueueRow({
   );
 }
 
-export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
+export function QueueScreenBody() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
@@ -248,6 +248,9 @@ export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
         gap: tokens.spacing.base,
         paddingBottom: listChipRowBottomGap(tokens.spacing),
         paddingTop: bodyInsets.paddingTop,
+      },
+      nowPlayingHeading: {
+        marginBottom: tokens.spacing.lg,
       },
       listContent: {
         flexGrow: 1,
@@ -779,7 +782,7 @@ export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
         />
         {showNowPlayingSection ? (
           <View>
-            <SectionHeading testID="library-queue-now-playing">
+            <SectionHeading style={styles.nowPlayingHeading} testID="library-queue-now-playing">
               {t('features.queue.now_playing')}
             </SectionHeading>
             {nowPlayingHomeRow !== null && nowPlayingQueueResource !== null ? (
@@ -814,6 +817,7 @@ export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
       selectedMedium,
       showNowPlayingSection,
       styles.headerSection,
+      styles.nowPlayingHeading,
       t,
     ]
   );
@@ -910,4 +914,8 @@ export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
       </AuthAwareLoadState>
     </View>
   );
+}
+
+export function LibraryQueueScreen(_props: LibraryQueueScreenProps) {
+  return <QueueScreenBody />;
 }

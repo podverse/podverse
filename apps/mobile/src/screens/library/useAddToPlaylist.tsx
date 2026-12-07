@@ -3,19 +3,20 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AddByRSSResourceData, DTOPlaylist } from '@podverse/helpers';
 
 import { useAuth } from '../../auth/AuthProvider';
 import type { FormAction } from '../../components/form';
 import { FormActions } from '../../components/form';
-import { AppOverlay, OverlayPanel, OverlayScrim } from '../../components/overlay';
+import { AppOverlay, OverlayPanel } from '../../components/overlay';
+import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { playlistRepository } from '../../data';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
-import { stopPropagation } from '../../lib/gesture/stopPropagation';
 import {
   appendUniqueBy,
   canLoadNextPage,
@@ -25,7 +26,6 @@ import {
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
-import { formActionsTopGap } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 
 /**
@@ -40,18 +40,19 @@ const FIRST_PAGE = 1;
 type UseAddToPlaylist = {
   /** Opens the picker for a resource. No-op when unauthenticated. */
   requestAddToPlaylist: (target: AddToPlaylistTarget) => void;
-  /** Render once in the host screen tree; drives the picker sheet + notices. */
+  /** Render once in the host screen tree; drives the picker overlay + notices. */
   addToPlaylistSheet: ReactNode;
 };
 
 /**
- * Shared "Add to playlist" affordance. Returns an imperative opener plus a bottom-sheet
- * element the caller renders once. The sheet lists owned playlists for the target medium and adds
+ * Shared "Add to playlist" affordance. Returns an imperative opener plus a full-screen overlay
+ * the caller renders once. The overlay lists owned playlists for the target medium and adds
  * the resource to the top of the selected playlist.
  */
 export function useAddToPlaylist(): UseAddToPlaylist {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
+  const insets = useSafeAreaInsets();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { evaluateFeature, isTierKnown } = useAccessTier();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -249,13 +250,12 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        backdrop: {
-          flex: 1,
-          justifyContent: 'flex-end',
+        actions: {
+          paddingBottom: tokens.spacing.lg,
+          paddingHorizontal: tokens.spacing.lg,
         },
-        scrim: {
-          ...StyleSheet.absoluteFill,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        body: {
+          flex: 1,
         },
         notice: {
           color: themeStyles.textSecondary.color,
@@ -274,28 +274,15 @@ export function useAddToPlaylist(): UseAddToPlaylist {
           fontSize: 16,
         },
         optionsScroll: {
-          maxHeight: 320,
+          flex: 1,
         },
-        sheet: {
+        root: {
           backgroundColor: themeStyles.screen.backgroundColor,
-          borderTopLeftRadius: tokens.radii.md,
-          borderTopRightRadius: tokens.radii.md,
-          paddingBottom: tokens.spacing['2xl'],
-          paddingTop: tokens.spacing.sm,
-        },
-        sheetActions: {
-          marginTop: formActionsTopGap(tokens.spacing),
-          paddingHorizontal: tokens.spacing.lg,
-        },
-        sheetTitle: {
-          color: themeStyles.textSecondary.color,
-          fontSize: 13,
-          fontWeight: '600',
-          paddingHorizontal: tokens.spacing.lg,
-          paddingVertical: tokens.spacing.md,
+          flex: 1,
+          paddingBottom: insets.bottom,
         },
       }),
-    [themeStyles, tokens]
+    [insets.bottom, themeStyles, tokens]
   );
 
   const playlistListFooter = useMemo(() => {
@@ -317,12 +304,6 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   }, [hasLoadMoreError, isLoadingMore, loadNextPlaylistsPage]);
 
   const showEmpty = !isLoading && noticeKey === null && playlists.length === 0;
-  const closeSheetAction: FormAction = {
-    label: t('misc.close'),
-    onPress: closeSheet,
-    testID: 'add-to-playlist-close',
-    variant: 'secondary',
-  };
   const playlistSheetActions: readonly FormAction[] = canOpenPlaylistCreate
     ? [
         {
@@ -331,64 +312,63 @@ export function useAddToPlaylist(): UseAddToPlaylist {
           testID: 'add-to-playlist-create',
           variant: 'secondary',
         },
-        closeSheetAction,
       ]
-    : [closeSheetAction];
+    : [];
 
   const addToPlaylistSheet = (
     <AppOverlay animation="slide" onRequestClose={closeSheet} visible={target !== null}>
-      <Pressable
-        accessibilityLabel={t('misc.close')}
-        onPress={closeSheet}
-        style={styles.backdrop}
-        testID="add-to-playlist-backdrop"
-      >
-        <OverlayScrim pointerEvents="none" style={styles.scrim} />
-        <OverlayPanel>
-          <Pressable onPress={stopPropagation} style={styles.sheet} testID="add-to-playlist-sheet">
-            <Text style={styles.sheetTitle}>{t('features.playlist.add_to_playlist')}</Text>
-            {isLoading ? (
-              <Text style={styles.notice} testID="add-to-playlist-loading">
-                {t('misc.loading_your_content')}
-              </Text>
-            ) : null}
-            {showEmpty ? (
-              <Text style={styles.notice} testID="add-to-playlist-empty">
-                {t('features.playlist.my_playlists')}
-              </Text>
-            ) : null}
-            {!isLoading && playlists.length > 0 ? (
-              <FlatList
-                ListFooterComponent={playlistListFooter}
-                data={playlists}
-                keyExtractor={(playlist) => playlist.id_text}
-                onEndReached={handleEndReached}
-                onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-                renderItem={({ item: playlist }) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={isSaving}
-                    onPress={() => {
-                      void addToPlaylist(playlist);
-                    }}
-                    style={styles.optionRow}
-                    testID={`add-to-playlist-option-${playlist.id_text}`}
-                  >
-                    <Text style={styles.optionText}>{playlist.title ?? playlist.id_text}</Text>
-                  </Pressable>
-                )}
-                style={styles.optionsScroll}
-              />
-            ) : null}
-            {noticeKey !== null ? (
-              <Text style={styles.notice} testID="add-to-playlist-notice">
-                {t(noticeKey)}
-              </Text>
-            ) : null}
-            <FormActions actions={playlistSheetActions} style={styles.sheetActions} />
-          </Pressable>
-        </OverlayPanel>
-      </Pressable>
+      <OverlayPanel style={styles.root} testID="add-to-playlist-sheet">
+        <HeaderBarChrome
+          backAccessibilityLabel={t('misc.dismiss')}
+          backIcon="chevron-down"
+          backTestID="add-to-playlist-close"
+          onBack={closeSheet}
+          title={t('features.playlist.add_to_playlist')}
+        />
+        <View style={styles.body}>
+          {isLoading ? (
+            <Text style={styles.notice} testID="add-to-playlist-loading">
+              {t('misc.loading_your_content')}
+            </Text>
+          ) : null}
+          {showEmpty ? (
+            <Text style={styles.notice} testID="add-to-playlist-empty">
+              {t('features.playlist.my_playlists')}
+            </Text>
+          ) : null}
+          {!isLoading && playlists.length > 0 ? (
+            <FlatList
+              ListFooterComponent={playlistListFooter}
+              data={playlists}
+              keyExtractor={(playlist) => playlist.id_text}
+              onEndReached={handleEndReached}
+              onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+              renderItem={({ item: playlist }) => (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={isSaving}
+                  onPress={() => {
+                    void addToPlaylist(playlist);
+                  }}
+                  style={styles.optionRow}
+                  testID={`add-to-playlist-option-${playlist.id_text}`}
+                >
+                  <Text style={styles.optionText}>{playlist.title ?? playlist.id_text}</Text>
+                </Pressable>
+              )}
+              style={styles.optionsScroll}
+            />
+          ) : null}
+          {noticeKey !== null ? (
+            <Text style={styles.notice} testID="add-to-playlist-notice">
+              {t(noticeKey)}
+            </Text>
+          ) : null}
+        </View>
+        {playlistSheetActions.length > 0 ? (
+          <FormActions actions={playlistSheetActions} style={styles.actions} />
+        ) : null}
+      </OverlayPanel>
     </AppOverlay>
   );
 
