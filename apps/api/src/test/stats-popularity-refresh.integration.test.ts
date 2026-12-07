@@ -87,6 +87,7 @@ describe('Popularity range totals refresh (real database)', () => {
   const runId = Date.now();
   const createdAccountIds: number[] = [];
   const createdFeedIds: number[] = [];
+  const createdPersonIds: number[] = [];
 
   let windowChannel: SeededChannel;
   let exclusionChannel: SeededChannel;
@@ -136,6 +137,63 @@ describe('Popularity range totals refresh (real database)', () => {
     }
     createdAccountIds.push(account.id);
     return account.id;
+  };
+
+  const seedPerson = async (label: string, displayName: string): Promise<number> => {
+    const idText = `pp${label}${String(runId).slice(-8)}`;
+    const name = `${displayName} ${runId}`;
+    const row = rowsOf(
+      await query(
+        `INSERT INTO person (id_text, name_key, display_name)
+         VALUES ($1, public.person_name_key($2), $2)
+         RETURNING id`,
+        [idText, name]
+      )
+    )[0];
+    const id = row === undefined ? undefined : row.id;
+    if (typeof id === 'number' && Number.isInteger(id)) {
+      createdPersonIds.push(id);
+      return id;
+    }
+    if (typeof id === 'string' && /^[1-9][0-9]*$/.test(id)) {
+      const parsed = Number(id);
+      createdPersonIds.push(parsed);
+      return parsed;
+    }
+    throw new Error(`expected a person id for ${label}`);
+  };
+
+  const creditItemPerson = async (
+    itemId: number,
+    personId: number,
+    label: string
+  ): Promise<void> => {
+    const idText = `pp${label}${String(runId).slice(-8)}`;
+    await query(
+      `INSERT INTO item_person (item_id, name, role, person_group, person_id, person_id_text)
+       VALUES ($1, $2, 'guest', 'cast', $3, $4)`,
+      [itemId, `Person ${label} ${runId}`, personId, idText]
+    );
+  };
+
+  const personPopularity = async (personId: number): Promise<PopularityCounts | null> => {
+    const row = rowsOf(
+      await query(
+        `SELECT day_count, week_count, month_count, all_time_count
+           FROM stats_popularity_person
+          WHERE person_id = $1`,
+        [personId]
+      )
+    )[0];
+    if (row === undefined) {
+      return null;
+    }
+    return {
+      day_count: asNumber(row.day_count),
+      week_count: asNumber(row.week_count),
+      month_count: asNumber(row.month_count),
+      all_time_count: asNumber(row.all_time_count),
+    };
   };
 
   const seedListener = async (label: string): Promise<string> => {
@@ -399,6 +457,9 @@ describe('Popularity range totals refresh (real database)', () => {
       if (createdFeedIds.length > 0) {
         await query('DELETE FROM feed WHERE id = ANY($1::int[])', [createdFeedIds]);
       }
+      if (createdPersonIds.length > 0) {
+        await query('DELETE FROM person WHERE id = ANY($1::int[])', [createdPersonIds]);
+      }
     }
     await stopTestApp(server, ormContext);
   });
@@ -542,6 +603,56 @@ describe('Popularity range totals refresh (real database)', () => {
       week_count: 1,
       month_count: 2,
       all_time_count: 3,
+    });
+  });
+
+  it('adds an all-time mark on an existing person row and counts a person seen for the first time', async () => {
+    const existingChannel = await seedChannel('person-existing');
+    const newChannel = await seedChannel('person-new');
+    const existingListener = await seedListener('person-existing');
+    const newListener = await seedListener('person-new');
+    const existingPersonId = await seedPerson('ex', 'Existing person');
+    const newPersonId = await seedPerson('nw', 'New person');
+
+    await creditItemPerson(existingChannel.itemId, existingPersonId, 'ex');
+    await creditItemPerson(newChannel.itemId, newPersonId, 'nw');
+    await query(
+      `INSERT INTO stats_popularity_person
+         (person_id, day_count, week_count, month_count, all_time_count)
+       VALUES ($1, 0, 0, 0, 4)`,
+      [existingPersonId]
+    );
+    await insertListen(existingListener, existingChannel, '2001-06-30');
+    await insertListen(newListener, newChannel, '2001-06-30');
+
+    await refresh('2001-06-30', 'recent');
+
+    expect(await personPopularity(existingPersonId)).toEqual({
+      day_count: 1,
+      week_count: 1,
+      month_count: 1,
+      all_time_count: 5,
+    });
+    expect(await personPopularity(newPersonId)).toEqual({
+      day_count: 1,
+      week_count: 1,
+      month_count: 1,
+      all_time_count: 1,
+    });
+
+    await refresh('2001-06-30', 'recent');
+
+    expect(await personPopularity(existingPersonId)).toEqual({
+      day_count: 1,
+      week_count: 1,
+      month_count: 1,
+      all_time_count: 5,
+    });
+    expect(await personPopularity(newPersonId)).toEqual({
+      day_count: 1,
+      week_count: 1,
+      month_count: 1,
+      all_time_count: 1,
     });
   });
 });

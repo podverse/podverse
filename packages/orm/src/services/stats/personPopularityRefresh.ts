@@ -12,34 +12,51 @@ import {
  * retained events, so a refresh that does not run before those events age out under-counts that
  * window. All-time uses a mark so a listener adds at most once per recount period, the same
  * default period as show all-time.
+ *
+ * Window totals and all-time marks write `stats_popularity_person` in separate statements. Each
+ * row is updated once, and the all-time update sees a person row this refresh just inserted.
  */
-const PERSON_REFRESH_SQL = `
-WITH person_events AS (
-  SELECT credit.person_id, event.listener_id, event.created_at
-  FROM stats_listen_event event
-  JOIN item_person credit ON credit.item_id = event.item_id AND credit.person_id IS NOT NULL
-  WHERE event.created_at >= (($1::date - $4::int)::timestamp AT TIME ZONE 'UTC')
-    AND event.created_at < (($1::date + 1)::timestamp AT TIME ZONE 'UTC')
-    AND event.popularity_counted
-    AND NOT EXISTS (
-      SELECT 1 FROM stats_flagged_listener flag
-      WHERE flag.listener_id = event.listener_id AND flag.cleared_at IS NULL
-    )
-  UNION ALL
-  SELECT credit.person_id, event.listener_id, event.created_at
-  FROM stats_listen_event event
-  JOIN channel_person credit ON credit.channel_id = event.channel_id AND credit.person_id IS NOT NULL
-  WHERE event.created_at >= (($1::date - $4::int)::timestamp AT TIME ZONE 'UTC')
-    AND event.created_at < (($1::date + 1)::timestamp AT TIME ZONE 'UTC')
-    AND event.popularity_counted
-    AND NOT EXISTS (
-      SELECT 1 FROM stats_flagged_listener flag
-      WHERE flag.listener_id = event.listener_id AND flag.cleared_at IS NULL
-    )
-),
-window_listeners AS (
+
+/** Dropped when the transaction ends. */
+const CREATE_EVENTS_SQL = `
+CREATE TEMP TABLE person_popularity_refresh_event (
+  person_id integer NOT NULL,
+  listener_id uuid NOT NULL,
+  created_at timestamptz NOT NULL
+) ON COMMIT DROP
+`;
+
+/** `$1` today, `$2` month lookback. */
+const INSERT_EVENTS_SQL = `
+INSERT INTO person_popularity_refresh_event (person_id, listener_id, created_at)
+SELECT credit.person_id, event.listener_id, event.created_at
+FROM stats_listen_event event
+JOIN item_person credit ON credit.item_id = event.item_id AND credit.person_id IS NOT NULL
+WHERE event.created_at >= (($1::date - $2::int)::timestamp AT TIME ZONE 'UTC')
+  AND event.created_at < (($1::date + 1)::timestamp AT TIME ZONE 'UTC')
+  AND event.popularity_counted
+  AND NOT EXISTS (
+    SELECT 1 FROM stats_flagged_listener flag
+    WHERE flag.listener_id = event.listener_id AND flag.cleared_at IS NULL
+  )
+UNION ALL
+SELECT credit.person_id, event.listener_id, event.created_at
+FROM stats_listen_event event
+JOIN channel_person credit ON credit.channel_id = event.channel_id AND credit.person_id IS NOT NULL
+WHERE event.created_at >= (($1::date - $2::int)::timestamp AT TIME ZONE 'UTC')
+  AND event.created_at < (($1::date + 1)::timestamp AT TIME ZONE 'UTC')
+  AND event.popularity_counted
+  AND NOT EXISTS (
+    SELECT 1 FROM stats_flagged_listener flag
+    WHERE flag.listener_id = event.listener_id AND flag.cleared_at IS NULL
+  )
+`;
+
+/** `$1` today, `$2` day lookback, `$3` week lookback. Month is every row in the event table. */
+const WINDOW_SQL = `
+WITH window_listeners AS (
   SELECT person_id, listener_id, max(created_at) AS last_at
-  FROM person_events
+  FROM person_popularity_refresh_event
   GROUP BY person_id, listener_id
 ),
 window_totals AS (
@@ -70,15 +87,23 @@ zeroed AS (
   WHERE NOT EXISTS (SELECT 1 FROM window_totals totals WHERE totals.person_id = popularity.person_id)
     AND (popularity.day_count <> 0 OR popularity.week_count <> 0 OR popularity.month_count <> 0)
   RETURNING person_id
-),
-new_marks AS (
+)
+SELECT (SELECT count(*) FROM upserted) + (SELECT count(*) FROM zeroed)
+`;
+
+/**
+ * `$1` recount days. Adds each newly stored mark to `all_time_count`. The popularity row already
+ * exists from the window statement, including a person seen for the first time in this refresh.
+ */
+const ALL_TIME_SQL = `
+WITH new_marks AS (
   INSERT INTO stats_person_all_time_mark (listener_id, person_id, counted_at)
   SELECT listener_id, person_id, max(created_at)
-  FROM person_events
+  FROM person_popularity_refresh_event
   GROUP BY listener_id, person_id
   ON CONFLICT (listener_id, person_id) DO UPDATE
     SET counted_at = EXCLUDED.counted_at
-    WHERE stats_person_all_time_mark.counted_at < EXCLUDED.counted_at - ($5::int * interval '1 day')
+    WHERE stats_person_all_time_mark.counted_at < EXCLUDED.counted_at - ($1::int * interval '1 day')
   RETURNING person_id
 ),
 mark_counts AS (
@@ -86,10 +111,11 @@ mark_counts AS (
   FROM new_marks
   GROUP BY person_id
 )
-UPDATE stats_popularity_person popularity
-SET all_time_count = popularity.all_time_count + mark_counts.added
+INSERT INTO stats_popularity_person (person_id, day_count, week_count, month_count, all_time_count)
+SELECT person_id, 0, 0, 0, added
 FROM mark_counts
-WHERE popularity.person_id = mark_counts.person_id
+ON CONFLICT (person_id) DO UPDATE
+  SET all_time_count = stats_popularity_person.all_time_count + EXCLUDED.all_time_count
 `;
 
 const DAILY_SQL = `
@@ -120,13 +146,10 @@ export async function refreshPersonPopularity(
   await manager.query(
     `SELECT pg_advisory_xact_lock(hashtextextended('popularity_refresh:person', 0))`
   );
-  await manager.query(PERSON_REFRESH_SQL, [
-    today,
-    day,
-    week,
-    month,
-    POPULARITY_DEFAULT_ALL_TIME_RECOUNT_DAYS,
-  ]);
+  await manager.query(CREATE_EVENTS_SQL);
+  await manager.query(INSERT_EVENTS_SQL, [today, month]);
+  await manager.query(WINDOW_SQL, [today, day, week]);
+  await manager.query(ALL_TIME_SQL, [POPULARITY_DEFAULT_ALL_TIME_RECOUNT_DAYS]);
   await manager.query(DAILY_SQL, [today]);
 }
 
