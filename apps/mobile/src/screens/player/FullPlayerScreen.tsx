@@ -2097,7 +2097,7 @@ export function FullPlayerScreen({
                 {showTranscriptFollowBar ? (
                   <TranscriptFollowBar
                     autoScrollOn={autoScrollOn}
-                    filterTestID="full-player-transcript-filter"
+                    filterTestID="full-player-transcript-search"
                     onChangeFilterTerm={setFilterTerm}
                     onToggleAutoScroll={toggleAutoScroll}
                     paddingHorizontal={tokens.spacing.lg}

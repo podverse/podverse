@@ -6,6 +6,8 @@ import type { AddByRSSResourceType, DTOCategory } from '@podverse/helpers';
 import { PAGINATION } from '@podverse/helpers';
 
 import { BrowseEmptyResults } from '../../../components/Browse/BrowseEmptyResults';
+import { DirectoryGlobalSearchPrompt } from '../../../components/Browse/DirectoryGlobalSearchPrompt';
+import { useDirectoryGlobalSearchOffer } from '../../../components/Browse/DirectorySearchHandoff';
 import { CategoriesList } from '../../../components/Category/CategoriesList';
 import type { PodcastListItem } from '../../../components/Common/Podcast/types';
 import { CorePodcasts } from '../../../components/Core/Podcast/CorePodcasts';
@@ -33,9 +35,9 @@ import {
 } from '../../../utils/subscribed/mergeSubscribedChannels';
 import { channelListPaint } from '../../../utils/subscribed/subscribedListPaint';
 import { selectFilteredSubscribedPage } from './podcastsFilter';
-import { PodcastsFilterInput } from './PodcastsFilterInput';
 import { usePodcastsPageContext } from './PodcastsPageContext';
 import { podcastsListViewModeScope } from './PodcastsPageDropdownConfig';
+import { PodcastsSearchInput } from './PodcastsSearchInput';
 
 import styles from '../../../styles/components/Common/List/Podcasts/ListPodcastsFilter.module.scss';
 
@@ -62,6 +64,7 @@ export const PodcastsPageList: React.FC = () => {
   const router = useRouter();
   const tSubscriptions = useTranslations('subscriptions');
   const tMedia = useTranslations('media');
+  const offerGlobalSearch = useDirectoryGlobalSearchOffer(isLoading);
   // Only the subscribed list: unseen is measured against what the account follows, so it says
   // nothing about a category or top-charts list the user is browsing.
   const unseenBadges = useChannelUnseenBadges(type === 'subscribed');
@@ -240,7 +243,7 @@ export const PodcastsPageList: React.FC = () => {
           category lists are paged directory queries, where search is the right tool. */}
       {type === 'subscribed' ? (
         <div className={styles.filterField}>
-          <PodcastsFilterInput value={filterTerm} onChange={setFilterTerm} />
+          <PodcastsSearchInput value={filterTerm} onChange={setFilterTerm} />
         </div>
       ) : null}
       {isSubscribedScope && addByRSS.isReady && !showSubscribeMessage && (
@@ -265,27 +268,36 @@ export const PodcastsPageList: React.FC = () => {
         <NoResults message={tSubscriptions('no_filter_matches')} role="status" />
       )}
       {showEmpty ? (
-        <BrowseEmptyResults
-          message={tMedia('podcast.no_podcasts_found')}
-          onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
-        />
+        offerGlobalSearch ? (
+          <DirectoryGlobalSearchPrompt variant="empty" />
+        ) : (
+          <BrowseEmptyResults
+            message={tMedia('podcast.no_podcasts_found')}
+            onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
+          />
+        )
       ) : showSubscribeMessage || paint === 'empty-wait' ? null : (
-        <CorePodcasts
-          page={listPage}
-          setPage={
-            pageLocally
-              ? setLocalPage
-              : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
-          }
-          channels={listChannels}
-          items={listItems}
-          totalPages={listTotalPages}
-          showSubscribeMessage={showSubscribeMessage}
-          type={type}
-          category={category}
-          unseenBadges={unseenBadges}
-          viewSelected={viewSelected}
-        />
+        <>
+          <CorePodcasts
+            page={listPage}
+            setPage={
+              pageLocally
+                ? setLocalPage
+                : (nextPage) => setFilterParams({ ...filterParams, page: nextPage })
+            }
+            channels={listChannels}
+            items={listItems}
+            totalPages={listTotalPages}
+            showSubscribeMessage={showSubscribeMessage}
+            type={type}
+            category={category}
+            unseenBadges={unseenBadges}
+            viewSelected={viewSelected}
+          />
+          {offerGlobalSearch && page === totalPages && channels.length > 0 ? (
+            <DirectoryGlobalSearchPrompt variant="lastPage" />
+          ) : null}
+        </>
       )}
       <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
     </>

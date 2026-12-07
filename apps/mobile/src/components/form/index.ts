@@ -6,8 +6,8 @@ export { FormActions } from './FormActions';
 export type { FormAction, FormActionsProps } from './FormActions';
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';
-export { ListFilterField, ListFilterHeader } from './ListFilterField';
-export type { ListFilterFieldProps, ListFilterHeaderProps } from './ListFilterField';
+export { ListSearchField, ListSearchHeader } from './ListSearchField';
+export type { ListSearchFieldProps, ListSearchHeaderProps } from './ListSearchField';
 export { ListSortChip } from './ListSortChip';
 export type {
   ListSortChipOption,

@@ -20,7 +20,7 @@ import { usePublicBoostMessagesFetchState } from '../../components/boost/useMbrs
 import { ChannelDetailShell, ChannelHeader } from '../../components/channel';
 import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
-import { ListFilterField, MenuSelectChip } from '../../components/form';
+import { ListSearchField, MenuSelectChip } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
 import { ListError } from '../../components/state/ListError';
@@ -789,12 +789,12 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   );
 
   const listHeader = isAddByRssFilterableSection(section) ? (
-    <ListFilterField
+    <ListSearchField
       label={t('filters.list.title_label')}
       onChangeTerm={setFilterTerm}
       placeholder={t('filters.list.placeholder')}
       term={filterTerm}
-      testID="add-by-rss-home-filter"
+      testID="add-by-rss-home-search"
     />
   ) : null;
 

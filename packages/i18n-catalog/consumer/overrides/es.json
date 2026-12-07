@@ -142,11 +142,13 @@
       "browse_by_most_recent": "",
       "search_coming_soon": "",
       "search_global": "",
-      "search_placeholder": "",
-      "filter_label": "",
-      "filter_by_title": "",
-      "filter_by_name": "",
-      "filter_unavailable": ""
+      "search_label": "",
+      "search_by_title": "",
+      "search_by_name": "",
+      "search_unavailable": "",
+      "directory_no_results": "",
+      "directory_last_page": "",
+      "search_placeholder": ""
     },
     "recommendations": {
       "title": "",

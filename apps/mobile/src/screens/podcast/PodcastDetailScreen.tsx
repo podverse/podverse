@@ -22,7 +22,7 @@ import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { ChannelDetailShell, ChannelHeader, ChannelSettingsPane } from '../../components/channel';
 import { buildChannelAboutCells } from '../../components/content/channelAboutCells';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
-import { ListFilterField, MenuSelectChip } from '../../components/form';
+import { ListSearchField, MenuSelectChip } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
@@ -812,12 +812,12 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   );
 
   const listHeader = isFilterableSection(deferredSection) ? (
-    <ListFilterField
+    <ListSearchField
       label={t('filters.list.title_label')}
       onChangeTerm={setFilterTerm}
       placeholder={t('filters.list.placeholder')}
       term={filterTerm}
-      testID="podcast-detail-filter"
+      testID="podcast-detail-search"
     />
   ) : null;
 

@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Browse Tab And Tab Bar Pref
 ---
-# Default bar is Home / Browse / For Me / My Library / More. Search is the Home header control.
+# Default bar is Home / Browse / For Me / My Library / More. Search is the Home and Browse header control.
 # Settings does not list Search. For Me is already on the bar.
 # Browse is one chip row: directory types in a stable order. Categories and the sort chip
 # (filter chrome) appear only when the current type can use them. Playlists also shows a
@@ -20,6 +20,8 @@ name: Browse Tab And Tab Bar Pref
     id: tab-browse
 - assertVisible:
     id: browse-screen
+- assertVisible:
+    id: browse-search
 - extendedWaitUntil:
     visible:
       id: browse-media-type-selector
@@ -92,8 +94,8 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     id: browse-search-input
 - assertNotVisible:
-    id: browse-search-global
-- assertVisible: "Filter by Title"
+    id: browse-directory-search-global
+- assertVisible: "Search by Title..."
 - runFlow:
     file: shared/reveal-chip-row-trailing.yaml
     env:
@@ -126,9 +128,9 @@ name: Browse Tab And Tab Bar Pref
     timeout: ${TIMEOUT_SLOWER}
 - assertVisible:
     id: browse-search-input
-- assertVisible: "Filter by Name"
+- assertVisible: "Search by Name..."
 - assertNotVisible:
-    id: browse-search-global
+    id: browse-directory-search-global
 - assertVisible: "Sort: Recent"
 - assertNotVisible:
     id: browse-playlist-tag-button
@@ -232,8 +234,8 @@ name: Browse Tab And Tab Bar Pref
     id: browse-media-type-podcasts
 - assertVisible:
     id: browse-search-input
-- assertVisible:
-    id: browse-search-global
+- assertNotVisible:
+    id: browse-directory-search-global
 - assertNotVisible:
     id: browse-feed-summary
 # Wait for the directory list so the Podcasts screenshot includes host → title → date rows.
@@ -249,7 +251,7 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     text: "E2E HLS VOD Channel"
 - takeScreenshot: browse-screen-podcasts
-- assertVisible: "Filter by Title"
+- assertVisible: "Search by Title..."
 - tapOn:
     id: browse-search-input
 - inputText: "Seed"
@@ -262,6 +264,8 @@ name: Browse Tab And Tab Bar Pref
     visible:
       text: "E2E Podcast Seed Channel"
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: browse-directory-search-global
 - assertNotVisible:
     id: browse-search-pending
 - tapOn:
@@ -273,7 +277,7 @@ name: Browse Tab And Tab Bar Pref
 - assertVisible:
     id: browse-search-input
 - assertNotVisible:
-    id: browse-search-global
+    id: browse-directory-search-global
 - assertNotVisible:
     id: browse-search-pending
 - assertVisible:
@@ -443,7 +447,7 @@ name: Browse Tab And Tab Bar Pref
       LEADING_ID: browse-media-type-artists
 - tapOn:
     id: browse-media-type-artists
-- assertVisible: "Filter by Name"
+- assertVisible: "Search by Name..."
 - runFlow:
     file: shared/reveal-chip-row-trailing.yaml
     env:
@@ -571,11 +575,11 @@ name: Browse Tab And Tab Bar Pref
     id: browse-media-type-people
 - assertVisible:
     id: browse-search-input
-- assertVisible: "Filter by Name"
+- assertVisible: "Search by Name..."
 - assertNotVisible:
     text: "Subscribe"
 - assertNotVisible:
-    id: browse-search-global
+    id: browse-directory-search-global
 - tapOn:
     id: tab-more
 # A tab on the bar is not a More row. Notifications is not a tab.

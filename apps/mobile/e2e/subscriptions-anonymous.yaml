@@ -32,7 +32,7 @@ name: Anonymous Subscriptions Persist
 - assertVisible:
     id: home-overflow-trigger
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertNotVisible:
     id: home-feed-summary
 - takeScreenshot: home-empty-no-subscriptions
@@ -213,26 +213,26 @@ name: Anonymous Subscriptions Persist
 - copyTextFrom:
     id: "home-feed-row-title-.*"
 - tapOn:
-    id: home-filter-input
+    id: home-list-search-input
 - inputText: ${maestro.copiedText}
 - assertNotVisible:
     id: home-list-no-filter-matches
-- takeScreenshot: home-filter-matching-subscription
+- takeScreenshot: home-list-search-matching-subscription
 - tapOn:
-    id: home-filter-clear
+    id: home-list-search-clear
 
 # A term nothing answers to is the other empty state: no matches, and no Search button, because the
 # user has subscriptions and only needs to change what they typed.
 - tapOn:
-    id: home-filter-input
+    id: home-list-search-input
 - inputText: "zzzznomatch"
 - assertVisible:
     id: home-list-no-filter-matches
 - assertNotVisible:
     id: home-list-empty-search
-- takeScreenshot: home-filter-no-matches
+- takeScreenshot: home-list-search-no-matches
 - tapOn:
-    id: home-filter-clear
+    id: home-list-search-clear
 - assertNotVisible:
     id: home-list-no-filter-matches
 - hideKeyboard
@@ -272,7 +272,7 @@ name: Anonymous Subscriptions Persist
 - assertNotVisible:
     id: home-list-empty-browse
 - assertNotVisible:
-    id: home-filter-input
+    id: home-list-search-input
 - assertNotVisible: "Dummy clip"
 - takeScreenshot: home-clips-login-required
 

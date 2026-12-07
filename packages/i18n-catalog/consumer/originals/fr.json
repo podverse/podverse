@@ -142,11 +142,13 @@
       "browse_by_most_recent": "Parcourir par plus récents",
       "search_coming_soon": "Bientôt disponible",
       "search_global": "Recherche globale",
-      "search_placeholder": "Rechercher",
-      "filter_label": "Filtrer",
-      "filter_by_title": "Filtrer par titre",
-      "filter_by_name": "Filtrer par nom",
-      "filter_unavailable": "Le filtre est indisponible. Réessayez."
+      "search_label": "Rechercher",
+      "search_by_title": "Rechercher par titre...",
+      "search_by_name": "Rechercher par nom...",
+      "search_unavailable": "La recherche est indisponible. Réessayez.",
+      "directory_no_results": "Aucun résultat dans notre répertoire. Vous pouvez essayer de chercher dans le répertoire global.",
+      "directory_last_page": "Vous ne trouvez pas ce que vous cherchez dans notre répertoire ? Essayez de chercher dans le répertoire global.",
+      "search_placeholder": "Rechercher"
     },
     "recommendations": {
       "title": "Recommandations",
@@ -772,9 +774,9 @@
       "selected": "Étiquette : {name}"
     },
     "list": {
-      "title_label": "Filtrer par titre",
-      "placeholder": "Filtrer...",
-      "no_matches": "Aucun résultat ne correspond à votre filtre."
+      "title_label": "Rechercher",
+      "placeholder": "Rechercher par titre...",
+      "no_matches": "Aucun résultat ne correspond à votre recherche."
     },
     "screen": {
       "title": "Filtrer et trier",
@@ -977,13 +979,13 @@
     "how_to_start_message": "Essayez <searchLink>de rechercher</searchLink> votre contenu préféré, ou parcourez <podcastsLink>les podcasts</podcastsLink>, <videosLink>les vidéos</videosLink> ou <musicLink>la musique</musicLink>. Vos abonnements apparaîtront ici.",
     "signed_out_home_message": "Vos abonnements apparaîtront ici. <loginLink>Connexion</loginLink>",
     "empty_message": "Vous n'avez encore aucun abonnement.",
-    "no_filter_matches": "Aucun abonnement ne correspond à votre filtre.",
+    "no_filter_matches": "Aucun abonnement ne correspond à votre recherche.",
     "filter": {
       "all": "Tous",
       "add_by_rss": "Ajouter par RSS",
-      "label": "Filtrer",
-      "placeholder": "Filtrer...",
-      "by_title": "Saisissez un titre",
+      "label": "Rechercher",
+      "placeholder": "Rechercher par titre...",
+      "by_title": "Rechercher par titre...",
       "results_count": "Affichage de {count}"
     },
     "row": {

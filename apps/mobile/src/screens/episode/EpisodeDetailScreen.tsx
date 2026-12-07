@@ -1012,7 +1012,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         return (
           <TranscriptFollowBar
             autoScrollOn={autoScrollOn}
-            filterTestID="episode-detail-transcript-filter"
+            filterTestID="episode-detail-transcript-search"
             onChangeFilterTerm={setFilterTerm}
             onToggleAutoScroll={toggleAutoScroll}
             term={filterTerm}

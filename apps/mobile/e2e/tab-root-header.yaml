@@ -1,8 +1,8 @@
 appId: com.podverse.app.next
 name: Tab Root Header
 ---
-# Search and the notifications bell sit on the Home tab root only. Other tab roots and a
-# pushed screen keep their own header buttons.
+# Search sits on the Home and Browse tab roots. The notifications bell sits on Home only.
+# Other tab roots and a pushed screen keep their own header buttons.
 
 - runFlow: shared/launch-and-connect.yaml
 
@@ -15,6 +15,8 @@ name: Tab Root Header
 
 - tapOn:
     id: tab-browse
+- assertVisible:
+    id: browse-search
 - assertNotVisible:
     id: home-search
 - assertNotVisible:
@@ -25,12 +27,16 @@ name: Tab Root Header
 - assertNotVisible:
     id: home-search
 - assertNotVisible:
+    id: browse-search
+- assertNotVisible:
     id: home-notifications-bell
 
 - tapOn:
     id: tab-my-library
 - assertNotVisible:
     id: home-search
+- assertNotVisible:
+    id: browse-search
 - assertNotVisible:
     id: home-notifications-bell
 
@@ -39,12 +45,16 @@ name: Tab Root Header
 - assertNotVisible:
     id: home-search
 - assertNotVisible:
+    id: browse-search
+- assertNotVisible:
     id: home-notifications-bell
 
 - tapOn:
     id: more-settings
 - assertNotVisible:
     id: home-search
+- assertNotVisible:
+    id: browse-search
 - assertNotVisible:
     id: home-notifications-bell
 - assertVisible:
