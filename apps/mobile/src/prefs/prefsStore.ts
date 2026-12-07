@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { UITheme } from '@podverse/org-tokens';
-import { ALL_POSSIBLE_THEMES } from '@podverse/org-tokens';
 import type { MediaTypePreference } from '@podverse/helpers';
 import { DEFAULT_MEDIA_TYPE_PREFERENCE } from '@podverse/helpers';
 import type { AuthSessionEndedNotice } from '@podverse/helpers/authSessionNotice';
 import { AUTH_SESSION_ENDED_NOTICES } from '@podverse/helpers/authSessionNotice';
+import type { UITheme } from '@podverse/org-tokens';
+import { ALL_POSSIBLE_THEMES } from '@podverse/org-tokens';
 
 const HOME_MEDIA_TYPES = [
   'podcasts',

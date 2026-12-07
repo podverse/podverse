@@ -168,7 +168,8 @@ import { defineConfig } from 'vitest/config';
  * fresh-read decision that loads, keeps, or retires that item
  * (`src/lib/playback/restoredItemLoad.ts`), and the
  * decision to swap a live remote stream onto a just-finished download of that same enclosure
- * (`src/lib/playback/planDownloadCompletePlaybackHandoff.ts`). The
+ * (`src/lib/playback/planDownloadCompletePlaybackHandoff.ts`), and the reload source that
+ * swap loads, including its now-playing meta (`src/lib/playback/playbackReloadSource.test.ts`). The
  * migration ladder (`src/data/db/migrations.ts`) is covered because the statement list is data, not a
  * connection. The signed-out list parser (`src/migration/v4/parseV4LocalState.ts`) is covered
  * because it is a pure function of four stored strings. The v4 download carryover
@@ -291,6 +292,7 @@ export default defineConfig({
       'src/lib/playback/mediaEngineSourceMeta.test.ts',
       'src/lib/playback/nativeAdvanceSource.test.ts',
       'src/lib/playback/planDownloadCompletePlaybackHandoff.test.ts',
+      'src/lib/playback/playbackReloadSource.test.ts',
       'src/lib/playback/resolvePlaybackUrl.test.ts',
       'src/lib/playback/restoredItemLoad.test.ts',
       'src/lib/playback/verifiedArtists.test.ts',
