@@ -5,6 +5,7 @@ import type { DTOAccount } from '@podverse/helpers';
 import { SUPPORTED_LOCALES } from '@podverse/helpers';
 
 import { getConfig } from '../config';
+import { getSSRAuthState } from '../utils/auth/ssrAuth';
 
 function getSupportedLocales(): string[] {
   const supportedLocalesEnv = getConfig().public.features.locales.supported;
@@ -84,13 +85,6 @@ async function detectLocale(ssrLoggedInAccount?: DTOAccount | null) {
   return supportedLocales[0] || SUPPORTED_LOCALES[0];
 }
 
-// Store the account in a module-level variable that can be set before calling getRequestConfig
-let cachedAccount: DTOAccount | null = null;
-
-export function setSSRAccountForLocale(account: DTOAccount | null) {
-  cachedAccount = account;
-}
-
 async function loadCompiledMessages(locale: string) {
   try {
     return (await import(`../../i18n/compiled/${locale}.json`)).default;
@@ -108,8 +102,11 @@ async function loadCompiledMessages(locale: string) {
   }
 }
 
-export default getRequestConfig(async () => {
-  const locale = await detectLocale(cachedAccount);
+export async function loadWebRequestConfig() {
+  // The account stays on this request, shared with the layout. Overlapping renders each
+  // read their own session.
+  const { account } = await getSSRAuthState();
+  const locale = await detectLocale(account);
   if (!locale) {
     throw new Error('Failed to detect locale');
   }
@@ -120,4 +117,6 @@ export default getRequestConfig(async () => {
     locale,
     messages,
   };
-});
+}
+
+export default getRequestConfig(loadWebRequestConfig);
