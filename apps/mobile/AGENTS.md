@@ -84,6 +84,7 @@ Mobile is a Tier 5 consumer: import **downward** only. Mirror
 | Allowed (mobile-safe)                                      | Forbidden (web/server-only)                                  |
 | ---------------------------------------------------------- | ------------------------------------------------------------ |
 | `@podverse/helpers`                                        | `@podverse/ui` (components, SCSS)                            |
+| `@podverse/org-react-native` (theme runtime)               | —                                                            |
 | `@podverse/org-tokens` (theme and token maps)              | —                                                            |
 | `@podverse/helpers-requests`                               | `@podverse/orm`                                              |
 | `@podverse/http-request-core`                              | `@podverse/parser`                                           |
@@ -111,7 +112,7 @@ they don't settle a question. See
 
 - Same supported theme IDs as web: `dark`, `light`, `dracula`, `violet`, `ember`, `dawn`,
   `graphite`, `graphite-light`. Unset `uit` is always **`dark`** — do not follow the OS color scheme.
-- Import token maps from `@podverse/org-tokens`; wrap app in `ThemeProvider` (`src/theme/`).
+- Import token maps from `@podverse/org-tokens`. The theme runtime is `@podverse/org-react-native`, re-exported from `src/theme/`. Wrap the app in `ThemeProvider`.
 - Persist user choice under pref key **`uit`** (same semantics as web `localSettings`).
 - Theme labels: i18n `settings.ui_theme.*` — not hardcoded English.
 - See **mobile-theme-parity** skill and **styles-source-of-truth** skill.

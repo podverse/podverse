@@ -33,6 +33,7 @@ Default when unset: **`dark`** (matches web `:root` / `[data-ui-theme='dark']`).
 | Allowed                                                                           | Forbidden                              |
 | --------------------------------------------------------------------------------- | -------------------------------------- |
 | `@podverse/org-tokens` (RN-safe TS token maps)                                    | `@podverse/ui` components              |
+| `@podverse/org-react-native` (theme runtime, re-exported from `src/theme/`)       | Package `Button`, `Divider`, `LoadingSpinner` in Podverse screens |
 | `UITheme`, `ALL_POSSIBLE_THEMES` from org-tokens or `@podverse/ui` type re-export | SCSS, CSS custom properties at runtime |
 | Theme labels via i18n `settings.ui_theme.*`                                       | Hardcoded hex colors in screens        |
 
@@ -50,18 +51,20 @@ apps/mobile/src/theme/
 ├── ThemeProvider.tsx   # Context: uiTheme, setUITheme, token map
 ├── useTheme.ts         # Hook for screens
 ├── useThemedStyles.ts  # Cache a StyleSheet per factory + theme, shared across instances
-└── createStyles.ts     # Map org-tokens → StyleSheet factories
+└── createStyles.ts     # Podverse dark screen exception over the package styles
 ```
 
 - Wrap app root (with nav shell, Track 7.11+).
 - Wire `StatusBar` style from active theme.
 - Settings theme selector (Track 16.3): same ids as web `SettingsThemeSelector.tsx`.
-- **Dark full-bleed chrome:** `createStyles` maps `screen.backgroundColor` to
-  `background.secondary` when `uiTheme === 'dark'`, and to `background.primary` otherwise.
-  Dark primary is the navy web page wash; on a phone it sits next to the black tab bar
-  (`background.secondary`) and reads as a blue wall. Other themes keep primary so cards
-  (`background.secondary`) still sit on a distinct page. Do not map every theme's screen
-  to secondary, and do not change the shared token hexes for a mobile-only look.
+- **Dark full-bleed chrome:** `createPodverseStyles` maps `screen.backgroundColor` to
+  `background.secondary` when `uiTheme === 'dark'`, and the pane sheet to `background.primary`.
+  The package `createStyles` keeps screen on `background.primary` and the pane sheet on
+  `background.secondary` for every theme, including dark. Dark primary is the navy web page
+  wash; on a phone it sits next to the black tab bar (`background.secondary`) and reads as a
+  blue wall. Other themes keep the package mapping so cards (`background.secondary`) still sit
+  on a distinct page. Do not map every theme's screen to secondary, and do not change the
+  shared token hexes for a mobile-only look.
 
 ## Token source of truth
 

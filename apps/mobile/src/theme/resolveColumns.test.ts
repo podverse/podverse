@@ -1,4 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-native', () => {
+  return {
+    StyleSheet: {
+      create: <T extends object>(styles: T): T => styles,
+    },
+  };
+});
 
 import { breakpoints } from '@podverse/org-tokens';
 
