@@ -8,21 +8,6 @@ type ColumnBreakpoints = {
 };
 
 /**
- * Widths in px. The shared token object uses fixed sizes; a caller can pass other widths.
- */
-type ColumnBreakpoints = {
-  [Key in keyof Breakpoints]: number;
-};
-
-/**
- * Widths in density-independent pixels. The shipped map is a fixed set of literals; a caller may
- * pass other widths.
- */
-type ColumnBreakpoints = {
-  readonly [Key in keyof Breakpoints]: number;
-};
-
-/**
  * Pure column count for tablet/phone grids. Kept free of React Native so node Vitest can cover it.
  */
 export function resolveColumns(
