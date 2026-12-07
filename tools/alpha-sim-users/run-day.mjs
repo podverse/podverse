@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ACTION_TYPES,
+  catalogShowAction,
   countedListenSeconds,
   emptyState,
   parseMediaDurationSeconds,
@@ -140,38 +141,52 @@ async function login(email, password, refreshToken) {
 
 const channelCache = new Map();
 
-async function findChannel(session, title, searchMedium) {
-  const key = `${searchMedium}:${title.toLowerCase()}`;
-  if (channelCache.has(key)) {
-    return channelCache.get(key);
+async function storedChannel(session, podcastIndexId) {
+  if (channelCache.has(podcastIndexId)) {
+    return channelCache.get(podcastIndexId);
   }
-  let found = null;
-  const exact = (row) => textOf(row, 'title')?.toLowerCase() === title.toLowerCase();
+  const body = await request(session, 'GET', `/channel/podcast-index/${podcastIndexId}`);
+  const channel = textOf(body, 'id_text') === null ? null : body;
+  channelCache.set(podcastIndexId, channel);
+  return channel;
+}
+
+function rememberCatalogAdd(state, show, dateKey) {
+  state.catalogAdds.push({
+    podcastIndexId: show.podcastIndexId,
+    url: show.url,
+    at: dateKey,
+  });
+}
+
+async function resolveShow(session, state, show, context) {
+  const channel = await storedChannel(session, show.podcastIndexId);
+  if (channel !== null) {
+    return { status: 'ready', channel };
+  }
+  if (catalogShowAction(show.podcastIndexId, false, state.catalogAdds) === 'waiting') {
+    return { status: 'waiting', channel: null };
+  }
   try {
-    const body = await request(
-      session,
-      'GET',
-      `/channel/search/title?q=${encodeURIComponent(title)}&page=1&medium=${searchMedium}`
-    );
-    found = rowsOf(body).find(exact) ?? null;
+    await request(session, 'POST', '/mq/rss/add/on-demand', {
+      url: show.url,
+      podcast_index_id: show.podcastIndexId,
+    });
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 404) {
+    if (!(error instanceof ApiError) || error.status !== 429) {
       throw error;
     }
-    for (const page of [1, 2]) {
-      const body = await request(
-        session,
-        'GET',
-        `/channel/global/top?page=${page}&medium=${searchMedium}&range=week`
-      );
-      found = rowsOf(body).find(exact) ?? null;
-      if (found !== null) {
-        break;
-      }
-    }
   }
-  channelCache.set(key, found);
-  return found;
+  rememberCatalogAdd(state, show, context.dateKey);
+  context.save();
+  return { status: 'waiting', channel: null };
+}
+
+function rememberFollow(state, slug, podcastIndexId) {
+  const current = Array.isArray(state.followedShowIds[slug]) ? state.followedShowIds[slug] : [];
+  if (!current.includes(podcastIndexId)) {
+    state.followedShowIds[slug] = [...current, podcastIndexId];
+  }
 }
 
 async function followChannel(session, channelIdText) {
@@ -244,21 +259,26 @@ async function runAction(action, session, state, account, context, memory) {
   }
   if (action.type === 'follow-shows') {
     const missed = [];
+    const waiting = [];
     let followed = 0;
-    for (const title of action.titles) {
-      const channel = await findChannel(session, title, account.searchMedium);
-      const channelIdText = textOf(channel, 'id_text');
+    for (const show of action.shows) {
+      const resolved = await resolveShow(session, state, show, context);
+      if (resolved.status === 'waiting') {
+        waiting.push(show.title);
+        continue;
+      }
+      const channelIdText = textOf(resolved.channel, 'id_text');
       if (channelIdText === null) {
-        missed.push(title);
+        missed.push(show.title);
         continue;
       }
       await followChannel(session, channelIdText);
+      rememberFollow(state, account.slug, show.podcastIndexId);
       followed += 1;
     }
-    if (followed > 0 && !state.bootstrapped.includes(account.slug)) {
-      state.bootstrapped.push(account.slug);
-    }
-    return { type: 'follow-shows', result: followed > 0 ? 'ok' : 'miss', followed, missed };
+    context.save();
+    const result = missed.length > 0 ? 'miss' : waiting.length > 0 ? 'waiting' : 'ok';
+    return { type: 'follow-shows', result, followed, missed, waiting };
   }
   if (action.type === 'follow-person') {
     const body = await request(
@@ -301,13 +321,21 @@ async function runAction(action, session, state, account, context, memory) {
     }
     const heard = [];
     for (let index = already; index < action.count; index += 1) {
-      const title = action.showTitles[index % action.showTitles.length];
-      const channel = await findChannel(session, title, account.searchMedium);
-      const channelIdText = textOf(channel, 'id_text');
-      if (channelIdText === null) {
-        heard.push({ title, result: 'miss' });
+      const show = action.shows[index % action.shows.length];
+      const resolved = await resolveShow(session, state, show, context);
+      if (resolved.status !== 'ready') {
+        heard.push({
+          title: show.title,
+          result: resolved.status === 'waiting' ? 'waiting' : 'miss',
+        });
         continue;
       }
+      const channelIdText = textOf(resolved.channel, 'id_text');
+      if (channelIdText === null) {
+        heard.push({ title: show.title, result: 'miss' });
+        continue;
+      }
+      const title = show.title;
       const items = await recentItems(session, channelIdText);
       const item = items[0];
       if (item === undefined) {
@@ -335,7 +363,9 @@ async function runAction(action, session, state, account, context, memory) {
       heard.push({ title, result: 'ok', seconds: posted.seconds });
     }
     const ok = heard.filter((row) => row.result === 'ok').length + Math.min(already, action.count);
-    return { type: 'listen', result: ok > 0 ? 'ok' : 'miss', heard };
+    const waiting = heard.some((row) => row.result === 'waiting');
+    const result = ok > 0 ? 'ok' : waiting ? 'waiting' : 'miss';
+    return { type: 'listen', result, heard };
   }
   if (action.type === 'clip') {
     const itemIdText = textOf(memory.item, 'id_text');
