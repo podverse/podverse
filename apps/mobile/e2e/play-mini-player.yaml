@@ -97,20 +97,19 @@ name: Play Mini Player
 - tapOn:
     id: full-player-sleep-sheet-cancel
 
-# Queue matches web: leave the player for the dedicated queue screen.
+# Queue slides up over the full player. Dismiss returns to the player.
 - tapOn:
     id: full-player-queue
 - extendedWaitUntil:
     visible:
-      id: library-queue-screen
+      id: player-queue-screen
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: play-mini-player-queue-screen
+- tapOn:
+    id: player-queue-dismiss
 - extendedWaitUntil:
-    notVisible:
+    visible:
       id: full-player-screen
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
-    id: mini-player
-- assertVisible:
     id: playback-active-e2e
-- takeScreenshot: play-mini-player-collapsed

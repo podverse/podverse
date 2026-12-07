@@ -1,5 +1,4 @@
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { Platform } from 'react-native';
 
 import { HEADER_BAR_HEIGHT } from '../components/screen/HeaderBar';
 
@@ -19,8 +18,8 @@ export const ROOT_SEARCH_ROUTE_NAME = 'Search';
  * screen. `presentation: 'modal'` is the iOS page sheet and leaves the previous screen peeking
  * above a detached card — do not use it here.
  *
- * V4V and Make Clip use this base. Screens with a down-caret dismiss (full player, Search,
- * image viewer, notifications) use {@link buildRootSlideUpDismissOptions} instead.
+ * V4V uses this base. Screens with a down-caret dismiss (full player, Search, image viewer,
+ * notifications, Make Clip, and the player queue) use {@link buildRootSlideUpDismissOptions}.
  */
 export const ROOT_SLIDE_UP_SCREEN_OPTIONS: NativeStackNavigationOptions = {
   animation: 'slide_from_bottom',
@@ -56,12 +55,3 @@ export function buildRootSlideUpDismissOptions(
     },
   };
 }
-
-/**
- * Make clip uses the same slide-up card as the full player. The iOS dismiss gesture is off;
- * header back closes this screen.
- */
-export const MAKE_CLIP_SCREEN_OPTIONS: NativeStackNavigationOptions = {
-  ...ROOT_SLIDE_UP_SCREEN_OPTIONS,
-  gestureEnabled: Platform.OS !== 'ios',
-};
