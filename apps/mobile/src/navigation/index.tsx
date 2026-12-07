@@ -121,6 +121,7 @@ import type {
 } from '../screens/player/fullPlayerContentLink';
 import { playerItemStackRoutes } from '../screens/player/fullPlayerContentLink';
 import { FullPlayerScreen } from '../screens/player/FullPlayerScreen';
+import { PlayerQueueScreen } from '../screens/player/PlayerQueueScreen';
 import { PodcastDetailScreen } from '../screens/podcast/PodcastDetailScreen';
 import { MyProfileEditScreen } from '../screens/profile/MyProfileEditScreen';
 import { MyProfileScreen } from '../screens/profile/MyProfileScreen';
@@ -158,7 +159,6 @@ import { buildSearchResultDetailParams } from './searchResultDetailParams';
 import { SlideUpDismissGesture } from './SlideUpDismissGesture';
 import {
   buildRootSlideUpDismissOptions,
-  MAKE_CLIP_SCREEN_OPTIONS,
   ROOT_SEARCH_ROUTE_NAME,
   ROOT_SLIDE_UP_SCREEN_OPTIONS,
 } from './slideUpScreen';
@@ -326,6 +326,7 @@ export const ROOT_STACK_ROUTES = {
   FullPlayer: 'FullPlayer',
   ImageViewer: 'ImageViewer',
   MakeClip: 'MakeClip',
+  PlayerQueue: 'PlayerQueue',
   MainTabs: 'MainTabs',
   V4ContinueMigration: 'V4ContinueMigration',
   NotificationsInbox: 'NotificationsInbox',
@@ -706,6 +707,7 @@ export type RootStackParamList = {
   FullPlayer: undefined;
   ImageViewer: ImageViewerRouteParams;
   MakeClip: { mode: 'create' } | { mode: 'edit'; clipId: string };
+  PlayerQueue: undefined;
   // Nested params so the global membership gate/banner (mounted above the navigator) can deep-navigate
   // to More ▸ Membership via `navigateToMembershipScreen()`.
   MainTabs: NavigatorScreenParams<MobileTabParamList> | undefined;
@@ -2661,10 +2663,7 @@ export function MobileTabNavigator({
                       props.navigation.navigate(ROOT_STACK_ROUTES.MakeClip, params);
                     }}
                     onOpenQueue={() => {
-                      returnToMainTabs(props.navigation, {
-                        params: { screen: LIBRARY_STACK_ROUTES.LibraryQueue },
-                        screen: 'My Library',
-                      });
+                      props.navigation.navigate(ROOT_STACK_ROUTES.PlayerQueue);
                     }}
                     onOpenV4v={() => {
                       props.navigation.navigate(ROOT_STACK_ROUTES.V4vInfo);
@@ -2677,7 +2676,12 @@ export function MobileTabNavigator({
           <RootStack.Screen
             component={MakeClipScreen}
             name={ROOT_STACK_ROUTES.MakeClip}
-            options={MAKE_CLIP_SCREEN_OPTIONS}
+            options={slideUpDismissOptions}
+          />
+          <RootStack.Screen
+            component={PlayerQueueScreen}
+            name={ROOT_STACK_ROUTES.PlayerQueue}
+            options={slideUpDismissOptions}
           />
           <RootStack.Screen
             component={V4vInfoScreen}

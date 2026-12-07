@@ -1,8 +1,8 @@
 import { CommonActions } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CLIP_END_PREVIEW_LEAD_SECONDS } from '@podverse/helpers';
 import {
@@ -18,6 +18,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { FormActions, FormField, OptionChipGroup, TextField } from '../../components/form';
 import { FullPlayerScrubber } from '../../components/player/FullPlayerScrubber';
 import { MakeClipTransportRow } from '../../components/player/MakeClipTransportRow';
+import { CoverImage } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -26,12 +27,18 @@ import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useManagedCopy } from '../../hooks/useManagedCopy';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import {
+  isBannerNotificationVisible,
+  subscribeBannerNotificationQueue,
+} from '../../notifications/bannerNotificationStore';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useNowPlayingChapters } from '../../playback/useNowPlayingChapters';
 import type { ClipVisibility } from '../../prefs/clipPrefs';
 import { hasSeenMakeClipHowToPref, writeSeenMakeClipHowToPref } from '../../prefs/clipPrefs';
-import { formActionsGap, screenBodyInsets } from '../../theme/screenLayout';
+import { LIST_ROW_ARTWORK_SIZE, screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
+import { MakeClipHowToCard } from './MakeClipHowToCard';
 import type { MakeClipValidationReason } from './makeClipValidation';
 import type { DeleteClipResult, SaveClipResult } from './useMakeClipForm';
 import { useMakeClipForm } from './useMakeClipForm';
@@ -43,7 +50,7 @@ type MakeClipStackParamList = {
 type MakeClipScreenProps = NativeStackScreenProps<MakeClipStackParamList, 'MakeClip'>;
 
 /**
- * Header back closes this screen and shows a new full player card when that card is the one
+ * Dismiss closes this screen and shows a new full player card when that card is the one
  * underneath. A close from any other screen just pops.
  */
 function closeMakeClipToFullPlayer(navigation: MakeClipScreenProps['navigation']) {
@@ -96,12 +103,17 @@ const VISIBILITY_OPTIONS: readonly { labelKey: string; testID: string; value: Cl
 export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
+  const bannerVisible = useSyncExternalStore(
+    subscribeBannerNotificationQueue,
+    isBannerNotificationVisible
+  );
   const {
     beginAuthoringHold,
     clearPauseBoundary,
     endAuthoringHold,
     jumpBy,
     lastPlaybackError,
+    nowPlaying,
     pause,
     previewWindow,
     resume,
@@ -112,6 +124,23 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   const { handleGateError } = useMembershipGate();
   const { openPlaybackError } = useActionError();
   const form = useMakeClipForm(route.params);
+  const isClosingRef = useRef(false);
+  const handleClose = useCallback(() => {
+    if (isClosingRef.current) {
+      return;
+    }
+    isClosingRef.current = true;
+    closeMakeClipToFullPlayer(navigation);
+  }, [navigation]);
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (event) => {
+      if (isClosingRef.current) {
+        return;
+      }
+      event.preventDefault();
+      handleClose();
+    });
+  }, [handleClose, navigation]);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [createdClipUrl, setCreatedClipUrl] = useState<string | null>(null);
   const [isFaqOpen, setIsFaqOpen] = useState<boolean>(false);
@@ -152,19 +181,55 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
       StyleSheet.create({
         body: {
           ...screenBodyInsets(tokens.spacing),
-          gap: tokens.spacing.md,
+          gap: tokens.spacing.xl,
           paddingBottom: tokens.spacing['2xl'],
         },
-        followingActions: {
-          marginTop: formActionsGap(tokens.spacing),
+        artwork: {
+          height: LIST_ROW_ARTWORK_SIZE,
+          width: LIST_ROW_ARTWORK_SIZE,
+        },
+        footer: {
+          gap: tokens.spacing.md,
+        },
+        identity: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: tokens.spacing.md,
+        },
+        identityCopy: {
+          flex: 1,
+        },
+        identitySubtitle: {
+          color: themeStyles.textSecondary.color,
+          marginTop: tokens.spacing.xs,
+        },
+        identityTitle: {
+          color: themeStyles.textPrimary.color,
+          fontSize: 18,
+          fontWeight: '700',
+        },
+        linkRow: {
+          flexDirection: 'row',
+          justifyContent: 'space-evenly',
+        },
+        linkText: {
+          color: tokens.text.link,
+          fontWeight: '600',
+        },
+        playback: {
+          gap: tokens.spacing.md,
         },
         root: {
           backgroundColor: themeStyles.screen.backgroundColor,
           flex: 1,
         },
-        tip: {
-          color: themeStyles.textSecondary.color,
-          fontSize: 14,
+        timeRow: {
+          alignItems: 'flex-start',
+          flexDirection: 'row',
+          gap: tokens.spacing.md,
+        },
+        timeSlot: {
+          flex: 1,
         },
       }),
     [themeStyles, tokens]
@@ -273,194 +338,219 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   }, [form.endSeconds, previewWindow]);
 
   return (
-    <View style={styles.root} testID="make-clip-screen">
-      <HeaderBarChrome
-        backAccessibilityLabel={t('misc.back')}
-        backTestID="make-clip-close"
-        onBack={() => {
-          closeMakeClipToFullPlayer(navigation);
-        }}
-        right={
-          <HeaderBarAction
-            accessibilityLabel={t('misc.save')}
-            disabled={!canSave}
-            label={form.isSaving ? t('misc.saving') : t('misc.save')}
-            onPress={handleSave}
-            testID="make-clip-save"
-          />
-        }
-        title={heading}
-      />
-      {form.isLoading ? (
-        <LoadingSection testID="make-clip-loading" />
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.body}
-          keyboardShouldPersistTaps="handled"
-          style={styles.root}
-        >
-          <Text style={styles.tip}>{t('features.clip.link_to_clip')}</Text>
-          <TextField
-            accessibilityLabel={t('misc.title')}
-            eyebrow={t('misc.title')}
-            onChangeText={form.setTitle}
-            placeholder={t('misc.optional')}
-            testID="make-clip-title"
-            value={form.title}
-          />
-          <FormField label={t('misc.sharable_status.sharable_status')}>
-            <OptionChipGroup
-              options={visibilityOptions}
-              onChange={form.setVisibility}
-              testID="make-clip-visibility"
-              value={form.visibility}
+    <SlideUpDismissGesture
+      enabled={Platform.OS === 'android' && !bannerVisible}
+      onDismiss={handleClose}
+    >
+      <View style={styles.root} testID="make-clip-screen">
+        <HeaderBarChrome
+          backAccessibilityLabel={t('misc.dismiss')}
+          backIcon="chevron-down"
+          backTestID="make-clip-close"
+          onBack={handleClose}
+          right={
+            <HeaderBarAction
+              accessibilityLabel={t('misc.save')}
+              disabled={!canSave}
+              label={form.isSaving ? t('misc.saving') : t('misc.save')}
+              onPress={handleSave}
+              testID="make-clip-save"
             />
-          </FormField>
-          <ClipTimeCard
-            emptyHintKey="misc.required"
-            label={t('features.clip.start_time')}
-            onCapture={form.captureStartTime}
-            onPreview={onStartPreview}
-            previewDisabled={form.startSeconds === null}
-            previewTestID="make-clip-start-preview"
-            seconds={form.startSeconds}
-            testID="make-clip-start-time"
-          />
-          <ClipTimeCard
-            emptyHintKey="misc.optional"
-            label={t('features.clip.end_time')}
-            onCapture={form.captureEndTime}
-            onClear={form.clearEndTime}
-            onPreview={onEndPreview}
-            previewDisabled={form.endSeconds === null}
-            previewTestID="make-clip-end-preview"
-            seconds={form.endSeconds}
-            testID="make-clip-end-time"
-          />
-          <FullPlayerScrubber chapters={chapters} />
-          <MakeClipTransportRow
-            onJumpBack={() => {
-              jumpBy(-MEDIA_JUMP_BACK_SECONDS);
-            }}
-            onJumpBackSmall={() => {
-              jumpBy(-MEDIA_MINI_JUMP_SECONDS);
-            }}
-            onJumpForward={() => {
-              jumpBy(MEDIA_JUMP_FORWARD_SECONDS);
-            }}
-            onJumpForwardSmall={() => {
-              jumpBy(MEDIA_MINI_JUMP_SECONDS);
-            }}
-            onPause={pause}
-            onPlay={() => {
-              void resume();
-            }}
-            onErrorPress={() => {
-              openPlaybackError(lastPlaybackError, () => {
-                void retryPlayback();
-              });
-            }}
-            state={transportState}
-          />
-          {errorKey !== null ? (
-            <RetryableError errorKey={errorKey} onRetry={handleSave} testID="make-clip-error" />
-          ) : null}
-          <View>
-            {isEdit ? (
-              <FormActions
-                actions={[
-                  {
-                    label: t('features.clip.delete_clip'),
-                    onPress: () => {
-                      setShowDeleteConfirm(true);
-                    },
-                    testID: 'make-clip-delete',
-                    variant: 'danger',
-                  },
-                ]}
-              />
+          }
+          title={heading}
+        />
+        {form.isLoading ? (
+          <LoadingSection testID="make-clip-loading" />
+        ) : (
+          <ScrollView
+            contentContainerStyle={styles.body}
+            keyboardShouldPersistTaps="handled"
+            style={styles.root}
+          >
+            {nowPlaying !== null ? (
+              <View style={styles.identity}>
+                <CoverImage opensViewer={false} style={styles.artwork} uri={nowPlaying.imageUrl} />
+                <View style={styles.identityCopy}>
+                  <Text numberOfLines={2} style={styles.identityTitle}>
+                    {nowPlaying.title}
+                  </Text>
+                  {nowPlaying.channelTitle !== null ? (
+                    <Text numberOfLines={1} style={styles.identitySubtitle}>
+                      {nowPlaying.channelTitle}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
             ) : null}
-            <FormActions
-              actions={[
-                {
-                  label: t('misc.how_to'),
-                  onPress: () => {
-                    setIsHowToOpen(true);
-                  },
-                  testID: 'make-clip-how-to',
-                  variant: 'secondary',
-                },
-                {
-                  label: t('misc.faq'),
-                  onPress: () => {
-                    setIsFaqOpen(true);
-                  },
-                  testID: 'make-clip-faq',
-                  variant: 'secondary',
-                },
-              ]}
-              style={isEdit ? styles.followingActions : undefined}
+            <TextField
+              accessibilityLabel={t('misc.title')}
+              eyebrow={t('misc.title')}
+              onChangeText={form.setTitle}
+              placeholder={t('misc.optional')}
+              testID="make-clip-title"
+              value={form.title}
             />
-          </View>
-        </ScrollView>
-      )}
-      <ConfirmDialog
-        body={t('features.clip.delete_clip_confirm')}
-        cancelLabel={t('misc.cancel')}
-        cancelTestID="make-clip-delete-cancel"
-        confirmLabel={t('features.clip.delete_clip')}
-        confirmTestID="make-clip-delete-confirm"
-        onCancel={() => {
-          setShowDeleteConfirm(false);
-        }}
-        onConfirm={handleDelete}
-        testID="make-clip-delete-dialog"
-        title={t('features.clip.delete_clip')}
-        visible={showDeleteConfirm}
-      />
-      <ConfirmDialog
-        body={createdClipUrl ?? ''}
-        cancelLabel={t('misc.close')}
-        cancelTestID="make-clip-created-close"
-        confirmLabel={t('features.share')}
-        confirmTestID="make-clip-created-share"
-        onCancel={closeCreatedDialog}
-        onConfirm={() => {
-          shareResolvedUrl(createdClipUrl);
-          closeCreatedDialog();
-        }}
-        testID="make-clip-created-dialog"
-        title={t('features.clip.clip_created')}
-        visible={createdClipUrl !== null}
-      />
-      <ManagedCopyModal
-        backAccessibilityLabel={t('misc.close')}
-        backTestID="make-clip-how-to-close"
-        errorKey={howToCopy.errorKey}
-        isLoading={howToCopy.isLoading}
-        markdown={howToCopy.markdown}
-        onClose={() => {
-          setIsHowToOpen(false);
-        }}
-        onRetry={howToCopy.retry}
-        testID="make-clip-how-to-modal"
-        title={t('misc.how_to')}
-        visible={isHowToOpen}
-      />
-      <ManagedCopyModal
-        backAccessibilityLabel={t('misc.close')}
-        backTestID="make-clip-faq-close"
-        errorKey={faqCopy.errorKey}
-        isLoading={faqCopy.isLoading}
-        markdown={faqCopy.markdown}
-        onClose={() => {
-          setIsFaqOpen(false);
-        }}
-        onRetry={faqCopy.retry}
-        testID="make-clip-faq-modal"
-        title={t('misc.faq')}
-        visible={isFaqOpen}
-      />
-    </View>
+            <FormField label={t('misc.sharable_status.sharable_status')}>
+              <OptionChipGroup
+                options={visibilityOptions}
+                onChange={form.setVisibility}
+                testID="make-clip-visibility"
+                value={form.visibility}
+              />
+            </FormField>
+            <View style={styles.timeRow}>
+              <View style={styles.timeSlot}>
+                <ClipTimeCard
+                  emptyHintKey="misc.required"
+                  label={t('features.clip.start_time')}
+                  onCapture={form.captureStartTime}
+                  onPreview={onStartPreview}
+                  previewDisabled={form.startSeconds === null}
+                  previewTestID="make-clip-start-preview"
+                  seconds={form.startSeconds}
+                  testID="make-clip-start-time"
+                />
+              </View>
+              <View style={styles.timeSlot}>
+                <ClipTimeCard
+                  emptyHintKey="misc.optional"
+                  label={t('features.clip.end_time')}
+                  onCapture={form.captureEndTime}
+                  onClear={form.clearEndTime}
+                  onPreview={onEndPreview}
+                  previewDisabled={form.endSeconds === null}
+                  previewTestID="make-clip-end-preview"
+                  seconds={form.endSeconds}
+                  testID="make-clip-end-time"
+                />
+              </View>
+            </View>
+            <View style={styles.playback}>
+              <FullPlayerScrubber chapters={chapters} />
+              <MakeClipTransportRow
+                onJumpBack={() => {
+                  jumpBy(-MEDIA_JUMP_BACK_SECONDS);
+                }}
+                onJumpBackSmall={() => {
+                  jumpBy(-MEDIA_MINI_JUMP_SECONDS);
+                }}
+                onJumpForward={() => {
+                  jumpBy(MEDIA_JUMP_FORWARD_SECONDS);
+                }}
+                onJumpForwardSmall={() => {
+                  jumpBy(MEDIA_MINI_JUMP_SECONDS);
+                }}
+                onPause={pause}
+                onPlay={() => {
+                  void resume();
+                }}
+                onErrorPress={() => {
+                  openPlaybackError(lastPlaybackError, () => {
+                    void retryPlayback();
+                  });
+                }}
+                state={transportState}
+              />
+              {errorKey !== null ? (
+                <RetryableError errorKey={errorKey} onRetry={handleSave} testID="make-clip-error" />
+              ) : null}
+            </View>
+            <View style={styles.footer}>
+              {isEdit ? (
+                <FormActions
+                  actions={[
+                    {
+                      label: t('features.clip.delete_clip'),
+                      onPress: () => {
+                        setShowDeleteConfirm(true);
+                      },
+                      testID: 'make-clip-delete',
+                      variant: 'danger',
+                    },
+                  ]}
+                />
+              ) : null}
+              <View style={styles.linkRow}>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => {
+                    setIsHowToOpen(true);
+                  }}
+                  testID="make-clip-how-to"
+                >
+                  <Text style={styles.linkText}>{t('misc.how_to')}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => {
+                    setIsFaqOpen(true);
+                  }}
+                  testID="make-clip-faq"
+                >
+                  <Text style={styles.linkText}>{t('misc.faq')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          </ScrollView>
+        )}
+        <ConfirmDialog
+          body={t('features.clip.delete_clip_confirm')}
+          cancelLabel={t('misc.cancel')}
+          cancelTestID="make-clip-delete-cancel"
+          confirmLabel={t('features.clip.delete_clip')}
+          confirmTestID="make-clip-delete-confirm"
+          onCancel={() => {
+            setShowDeleteConfirm(false);
+          }}
+          onConfirm={handleDelete}
+          testID="make-clip-delete-dialog"
+          title={t('features.clip.delete_clip')}
+          visible={showDeleteConfirm}
+        />
+        <ConfirmDialog
+          body={createdClipUrl ?? ''}
+          cancelLabel={t('misc.close')}
+          cancelTestID="make-clip-created-close"
+          confirmLabel={t('features.share')}
+          confirmTestID="make-clip-created-share"
+          onCancel={closeCreatedDialog}
+          onConfirm={() => {
+            shareResolvedUrl(createdClipUrl);
+            closeCreatedDialog();
+          }}
+          testID="make-clip-created-dialog"
+          title={t('features.clip.clip_created')}
+          visible={createdClipUrl !== null}
+        />
+        <MakeClipHowToCard
+          backAccessibilityLabel={t('misc.close')}
+          backTestID="make-clip-how-to-close"
+          errorKey={howToCopy.errorKey}
+          isLoading={howToCopy.isLoading}
+          markdown={howToCopy.markdown}
+          onClose={() => {
+            setIsHowToOpen(false);
+          }}
+          onRetry={howToCopy.retry}
+          testID="make-clip-how-to-modal"
+          title={t('misc.how_to')}
+          visible={isHowToOpen}
+        />
+        <ManagedCopyModal
+          backAccessibilityLabel={t('misc.close')}
+          backTestID="make-clip-faq-close"
+          errorKey={faqCopy.errorKey}
+          isLoading={faqCopy.isLoading}
+          markdown={faqCopy.markdown}
+          onClose={() => {
+            setIsFaqOpen(false);
+          }}
+          onRetry={faqCopy.retry}
+          testID="make-clip-faq-modal"
+          title={t('misc.faq')}
+          visible={isFaqOpen}
+        />
+      </View>
+    </SlideUpDismissGesture>
   );
 }

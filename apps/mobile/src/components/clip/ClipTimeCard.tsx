@@ -38,6 +38,7 @@ export function ClipTimeCard({
       StyleSheet.create({
         actions: {
           flexDirection: 'row',
+          flexWrap: 'wrap',
           gap: tokens.spacing.sm,
           marginTop: tokens.spacing.md,
         },
