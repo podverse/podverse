@@ -54,7 +54,7 @@
   "devDependencies": {
     "@playwright/test": "^1.59.1",
     "@podverse/helpers-config": "*",
-    "@types/node": "^24.12.0",
+    "@types/node": "^26.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.2",
     "dotenv": "^18.0.10",
