@@ -38,7 +38,9 @@ import type {
   PlaybackReconcileResourceState,
 } from './playbackReconcile';
 import { findNowPlayingInvariantViolations, planPlaybackReconcile } from './playbackReconcile';
+import { playbackReplayLogDetails } from './playbackReplayLogDetails';
 import { queueRepository } from './queueRepository';
+import { attachSyncLogDetails } from './syncEventLog';
 import type { MobileAuthRequestContext } from './types';
 
 type PlaybackReplayEventPayload = {
@@ -530,6 +532,43 @@ const toQueueExtraParams = (event: PlaybackOutboxEnqueueEvent): QueueExtraParams
   return params;
 };
 
+type PlaybackReplayPostResult = {
+  data: PlaybackReplayResponse;
+  headers: unknown;
+  status: number;
+};
+
+/**
+ * Posts one replay batch. A failure keeps the queue id, the event count, and the resource kinds
+ * on the thrown value for the error log. The event bodies stay on the request.
+ */
+const postPlaybackReplay = async (
+  context: MobileAuthRequestContext,
+  queueIdText: string,
+  replayEvents: PlaybackReplayEventPayload[],
+  resourceKinds: readonly string[]
+): Promise<PlaybackReplayPostResult> => {
+  try {
+    return await requestWithMobileAuthRefresh(context, async (api) =>
+      api.apiRequestWithHeaders<PlaybackReplayResponse>({
+        method: 'POST',
+        path: `/queue/${encodeURIComponent(queueIdText)}/playback-events/replay`,
+        data: { events: replayEvents },
+      })
+    );
+  } catch (error) {
+    attachSyncLogDetails(
+      error,
+      playbackReplayLogDetails({
+        eventCount: replayEvents.length,
+        queueIdText,
+        resourceKinds,
+      })
+    );
+    throw error;
+  }
+};
+
 const replayOneQueueBatch = async (
   context: MobileAuthRequestContext,
   queueIdText: string,
@@ -538,14 +577,19 @@ const replayOneQueueBatch = async (
   const storedClockOffset = await readPlaybackClockOffsetMs();
   const offsetMs = storedClockOffset?.offsetMs ?? 0;
 
-  const replayEvents = rows
-    .flatMap((row) => {
-      const payload = buildReplayEventPayload(row, offsetMs);
-      return payload === null ? [] : [payload];
-    })
-    .sort((left, right) => {
-      return Date.parse(left.last_played_at) - Date.parse(right.last_played_at);
-    });
+  const replayEvents: PlaybackReplayEventPayload[] = [];
+  const resourceKinds: string[] = [];
+  for (const row of rows) {
+    const payload = buildReplayEventPayload(row, offsetMs);
+    if (payload === null) {
+      continue;
+    }
+    replayEvents.push(payload);
+    resourceKinds.push(row.resourceKind);
+  }
+  replayEvents.sort((left, right) => {
+    return Date.parse(left.last_played_at) - Date.parse(right.last_played_at);
+  });
 
   if (replayEvents.length === 0) {
     await getDb()
@@ -559,13 +603,7 @@ const replayOneQueueBatch = async (
     return { deletedRows: rows.length, replayedEvents: 0 };
   }
 
-  const response = await requestWithMobileAuthRefresh(context, async (api) =>
-    api.apiRequestWithHeaders<PlaybackReplayResponse>({
-      method: 'POST',
-      path: `/queue/${encodeURIComponent(queueIdText)}/playback-events/replay`,
-      data: { events: replayEvents },
-    })
-  );
+  const response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
 
   const measuredOffset = computeClockOffsetMs(readDateHeader(response.headers), Date.now());
   if (measuredOffset !== null) {
@@ -607,26 +645,25 @@ const replayPlannedQueueActions = async (
 
   let replayedEvents = 0;
   for (const [queueIdText, queueActions] of grouped.entries()) {
-    const replayEvents = queueActions
-      .flatMap((action) => {
-        const payload = buildReplayPayloadFromPushAction(action, offsetMs);
-        return payload === null ? [] : [payload];
-      })
-      .sort((left, right) => {
-        return Date.parse(left.last_played_at) - Date.parse(right.last_played_at);
-      });
+    const replayEvents: PlaybackReplayEventPayload[] = [];
+    const resourceKinds: string[] = [];
+    for (const action of queueActions) {
+      const payload = buildReplayPayloadFromPushAction(action, offsetMs);
+      if (payload === null) {
+        continue;
+      }
+      replayEvents.push(payload);
+      resourceKinds.push(action.resourceKind);
+    }
+    replayEvents.sort((left, right) => {
+      return Date.parse(left.last_played_at) - Date.parse(right.last_played_at);
+    });
 
     if (replayEvents.length === 0) {
       continue;
     }
 
-    const response = await requestWithMobileAuthRefresh(context, async (api) =>
-      api.apiRequestWithHeaders<PlaybackReplayResponse>({
-        method: 'POST',
-        path: `/queue/${encodeURIComponent(queueIdText)}/playback-events/replay`,
-        data: { events: replayEvents },
-      })
-    );
+    const response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
     replayedEvents += replayEvents.length;
 
     const measuredOffset = computeClockOffsetMs(readDateHeader(response.headers), Date.now());

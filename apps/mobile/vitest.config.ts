@@ -94,14 +94,16 @@ import { defineConfig } from 'vitest/config';
  * opportunistic cache fetch gate that stays on local data once the app is effectively offline
  * (`src/data/sync/syncScheduler.ts` — connectivity is mocked so the gate is testable in node), the sync
  * failure taxonomy that
- * produces the quotable error code (`src/sync/syncErrorClassification.ts`), and the error log's
+ * produces the quotable error code (`src/sync/syncErrorClassification.ts`), the error-log row built
+ * from a sync failure (`src/sync/syncFailureLog.ts`), and the error log's
  * cap / eviction rule, detail storage, and copy/export format (`src/data/repositories/syncEventLog.ts`
  * — pure; the SQLite half stays in `syncEventLogRepository.ts`), the mailto URL builder and device
  * report lines (`src/screens/more/errorLogMailto.ts`, `src/screens/more/errorLogDeviceContext.ts` —
  * pure; the platform reader stays in `errorLogDeviceContext.read.ts`) along with the rows playback and
  * add-by-RSS write into it (`src/playback/playbackErrorLog.ts`,
  * `src/lib/addByRss/addByRssErrorLog.ts`). Playback reconciliation is here on the same
- * split: the bounded offline outbox ordering and drain batching
+ * split: the safe details kept when a replay batch fails
+ * (`src/data/repositories/playbackReplayLogDetails.ts`), the bounded offline outbox ordering and drain batching
  * (`src/data/repositories/playbackOutbox.ts`), the later-wins merge that decides adopt / ignore /
  * report-a-conflict (`src/data/repositories/playbackReconcile.ts`), the meaningful-event gate that
  * feeds it (`src/playback/playbackEventSource.ts`), and the handoff prompt and dismissal memory
@@ -166,7 +168,8 @@ import { defineConfig } from 'vitest/config';
  * fresh-read decision that loads, keeps, or retires that item
  * (`src/lib/playback/restoredItemLoad.ts`), and the
  * decision to swap a live remote stream onto a just-finished download of that same enclosure
- * (`src/lib/playback/planDownloadCompletePlaybackHandoff.ts`). The
+ * (`src/lib/playback/planDownloadCompletePlaybackHandoff.ts`), and the reload source that
+ * swap loads, including its now-playing meta (`src/lib/playback/playbackReloadSource.test.ts`). The
  * migration ladder (`src/data/db/migrations.ts`) is covered because the statement list is data, not a
  * connection. The signed-out list parser (`src/migration/v4/parseV4LocalState.ts`) is covered
  * because it is a pure function of four stored strings. The v4 download carryover
@@ -243,6 +246,7 @@ export default defineConfig({
       'src/playback/drainPlaybackJournal.test.ts',
       'src/data/repositories/playbackOutbox.test.ts',
       'src/data/repositories/playbackReconcile.test.ts',
+      'src/data/repositories/playbackReplayLogDetails.test.ts',
       'src/data/repositories/subscriptionsMerge.test.ts',
       'src/data/repositories/statsListenOutbox.test.ts',
       'src/data/repositories/subscriptionsSignupPlan.test.ts',
@@ -288,6 +292,7 @@ export default defineConfig({
       'src/lib/playback/mediaEngineSourceMeta.test.ts',
       'src/lib/playback/nativeAdvanceSource.test.ts',
       'src/lib/playback/planDownloadCompletePlaybackHandoff.test.ts',
+      'src/lib/playback/playbackReloadSource.test.ts',
       'src/lib/playback/resolvePlaybackUrl.test.ts',
       'src/lib/playback/restoredItemLoad.test.ts',
       'src/lib/playback/verifiedArtists.test.ts',
