@@ -12,15 +12,15 @@ alwaysApply: false
 
 | Tab | Typical commands |
 | --- | --- |
-| **Mobile** | One-shots: `build:packages`, `make mobile_e2e_deps` / `mobile_e2e_seed`, `mobile:e2e:api:health`, `open` reports, Expo peer installs (see below), store builds via `make mobile_eas_android_*` / `mobile_eas_ios_*` (build / download / submit / list / credentials) and `make mobile_eas_env_set` |
-| **Mobile Metro** | Leave running: `npm run mobile:dev` (local API `:3000`). Stop before E2E — only one Metro on `:8081`. |
-| **Mobile iOS** / **Mobile Android** | Manual install group (Android splits from iOS). `mobile:ios:uninstall` / `mobile:android:uninstall` for a signed-out reinstall, then `mobile:ios` / `mobile:android` with named devices. Xcode 27+ opens **Device Hub** (not Simulator.app) for the iOS window. |
-| **Mobile CarPlay** / **Mobile Android Auto** | Own **car** group (2-up split, separate from the Mobile iOS/Android device group). **Mobile CarPlay**: `xcrun simctl terminate booted com.podverse.app.next` (force-quit for app-closed proof), `xcrun simctl spawn booted log stream …` (native-cache/carplay), App Group cache `find`/`ls`; enable the CarPlay window via Device Hub / Simulator **I/O ▸ External Displays ▸ CarPlay**. **Mobile Android Auto**: `desktop-head-unit`, `adb forward tcp:5277 tcp:5277`, `adb logcat` for `PodverseMediaLibraryService` (emulator/phone from **Mobile Android** + **Mobile Metro** must be up). |
-| **Mobile E2E Metro** | Leave running: `npm run mobile:dev:e2e` (API `:4230`). Stop **Dev** and **Mobile Metro** first. After E2E, restart **Dev** + **Mobile Metro**, reload `"iPhone 17 Pro"`. |
-| **Mobile E2E iOS** / **Mobile E2E Android** | E2E install group (Android splits from iOS). `npm run mobile:e2e:ios` / `mobile:e2e:android` (tablet: `:tablet`). Metro in **Mobile E2E Metro**. |
-| **Mobile E2E API** | Leave running: `npm run mobile:e2e:api` (skip for UI-only). Independent of Metro — no restart solely because Metro restarted if `:4230` is healthy. |
-| **Mobile E2E test-assets** | Leave running: `npm run mobile:e2e:test-assets` (`:2111`, `0.0.0.0`). Do not reuse **Dev**’s `dev:test-assets`. Required for playback flows. |
-| **Mobile Maestro** | `npm run mobile:e2e:test -- <area>` (focused); `npm run mobile:e2e:test:all` (full suite) |
+| **Podverse Mobile** | One-shots: `build:packages`, `make mobile_e2e_deps` / `mobile_e2e_seed`, `mobile:e2e:api:health`, `open` reports, Expo peer installs (see below), store builds via `make mobile_eas_android_*` / `mobile_eas_ios_*` (build / download / submit / list / credentials) and `make mobile_eas_env_set` |
+| **Podverse Mobile Metro** | Leave running: `npm run mobile:dev` (local API `:3000`). Stop before E2E — only one Metro on `:8081`. |
+| **Podverse Mobile iOS** / **Podverse Mobile Android** | Manual install group (Android splits from iOS). `mobile:ios:uninstall` / `mobile:android:uninstall` for a signed-out reinstall, then `mobile:ios` / `mobile:android` with named devices. Xcode 27+ opens **Device Hub** (not Simulator.app) for the iOS window. |
+| **Podverse Mobile CarPlay** / **Podverse Mobile Android Auto** | Own **car** group (2-up split, separate from the Podverse Mobile iOS/Android device group). **Podverse Mobile CarPlay**: `xcrun simctl terminate booted com.podverse.app.next` (force-quit for app-closed proof), `xcrun simctl spawn booted log stream …` (native-cache/carplay), App Group cache `find`/`ls`; enable the CarPlay window via Device Hub / Simulator **I/O ▸ External Displays ▸ CarPlay**. **Podverse Mobile Android Auto**: `desktop-head-unit`, `adb forward tcp:5277 tcp:5277`, `adb logcat` for `PodverseMediaLibraryService` (emulator/phone from **Podverse Mobile Android** + **Podverse Mobile Metro** must be up). |
+| **Podverse Mobile E2E Metro** | Leave running: `npm run mobile:dev:e2e` (API `:4230`). Stop **Podverse Dev** and **Podverse Mobile Metro** first. After E2E, restart **Podverse Dev** + **Podverse Mobile Metro**, reload `"iPhone 17 Pro"`. |
+| **Podverse Mobile E2E iOS** / **Podverse Mobile E2E Android** | E2E install group (Android splits from iOS). `npm run mobile:e2e:ios` / `mobile:e2e:android` (tablet: `:tablet`). Metro in **Podverse Mobile E2E Metro**. |
+| **Podverse Mobile E2E API** | Leave running: `npm run mobile:e2e:api` (skip for UI-only). Independent of Metro — no restart solely because Metro restarted if `:4230` is healthy. |
+| **Podverse Mobile E2E test-assets** | Leave running: `npm run mobile:e2e:test-assets` (`:2111`, `0.0.0.0`). Do not reuse **Podverse Dev**’s `dev:test-assets`. Required for playback flows. |
+| **Podverse Mobile Maestro** | `npm run mobile:e2e:test -- <area>` (focused); `npm run mobile:e2e:test:all` (full suite) |
 
 ## CarPlay / device log streaming (avoid the endless firehose)
 
@@ -40,7 +40,7 @@ are **not** from our app).
 JS log subsystem — this drops the networking noise entirely:
 
 ```bash
-# Mobile CarPlay — lean stream (our markers + RN JS logs only, no network firehose)
+# Podverse Mobile CarPlay — lean stream (our markers + RN JS logs only, no network firehose)
 xcrun simctl spawn booted log stream --level default \
   --predicate 'process == "PodverseNext" AND (eventMessage CONTAINS[c] "carplay" OR eventMessage CONTAINS "native-cache" OR subsystem == "com.facebook.react.log")'
 ```
@@ -66,10 +66,10 @@ Expo lives only under `apps/mobile` (SDK 58). **Do not** tell the operator to ru
 from the monorepo root — that downloads a floating global Expo (e.g. 58) and fails with
 “module `expo` is not installed”.
 
-When suggesting Expo install/fix, label **Mobile** and use the local binary:
+When suggesting Expo install/fix, label **Podverse Mobile** and use the local binary:
 
 ```bash
-# Mobile
+# Podverse Mobile
 npm --prefix apps/mobile exec -- expo install <packages>
 # or after editing package.json ranges:
 npm run mobile:install
@@ -79,7 +79,7 @@ Full SDK peer pins and troubleshooting: **mobile-expo-monorepo**.
 
 ## EAS
 
-**EAS (`eas-cli` has no `--cwd`):** every operator command is a root Make target on the **Mobile**
+**EAS (`eas-cli` has no `--cwd`):** every operator command is a root Make target on the **Podverse Mobile**
 tab (`make mobile_eas_*`) or the matching `npm run mobile:eas:*`. `scripts/mobile/eas-store.sh` is
 the only place that enters `apps/mobile`. `npm --prefix apps/mobile exec` does not.
 
