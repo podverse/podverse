@@ -1,26 +1,24 @@
 # Internal model jobs — planning briefs
 
-Status: briefing only. Recorded 1 December 2026. These files are the input for a later planning
-pass. They are not a plan-runner set. There is no `COPY-PASTA.md`. Do not implement from this
-folder. Do not provision a server, buy hardware, or call a model provider from this folder.
+Status: dropped. [Issue 412](https://github.com/podverse/podverse/issues/412) is closed. No
+internal model job is approved. Do not implement from this folder, do not write plans from it,
+and do not provision a server, buy hardware, or call a model provider.
 
-The first job is person research, [issue 412](https://github.com/podverse/podverse/issues/412),
-briefed in [412-person-research](../412-person-research/00-REQUEST.md). That request owns the
-product behavior. This folder owns how any internal model job is allowed to run. Later jobs
-follow the same boundary.
+Person research was the job these notes described. It is dropped with that issue. People, Cast,
+and Appearances stay on `podcast:person` credits. The sections below record the boundary that
+was drafted. They do not authorize work.
 
 ## Read in this order
 
 | File | Question it answers |
 | --- | --- |
-| This index | What the operator has already decided, and what is still a choice. |
-| [job-boundary](job-boundary/00-BRIEF.md) | Permissions, writes, spend, and how a later research stage is added. |
-| [412-person-research](../412-person-research/00-REQUEST.md) | What the people job may conclude, and which product questions are open. |
+| This index | The boundary notes, retired by the override below. |
+| [job-boundary](job-boundary/00-BRIEF.md) | Permissions, writes, and spend in the dropped draft. |
+| [412-person-research](../412-person-research/00-REQUEST.md) | The dropped product brief. |
 
 ## Operator decisions, 1 December 2026
 
-A later planning pass uses these as settled. Change one by editing the Overrides section. Until
-then, do not reopen them.
+Recorded before the drop. The override below retires them. Do not plan from this list.
 
 1. **Person research is the first internal model job.** More jobs may follow, with different
    tasks. They share one boundary. Do not invent a second runtime for the second job.
@@ -33,12 +31,12 @@ then, do not reopen them.
    transcription is not part of the first slice.
 5. **The host is not chosen.** The operator named two options and deferred the choice:
    a DigitalOcean droplet, or a Mac Mini they would buy. A hosted model API was raised the
-   same day because of the monthly target. Do not provision, purchase, or integrate any of
-   the three until the operator picks one.
+   same day because of the monthly target. The override drops the choice. Do not provision,
+   purchase, or integrate any of the three.
 
 ## Defaults the boundary brief takes
 
-These are the shape a later plan follows unless an override below says otherwise.
+These were the shape a later plan would have followed. The override below drops that plan.
 
 - The model has no database login, no shell, and no general fetch tool.
 - A worker command owns the database connection. The model returns JSON. The worker checks
@@ -47,10 +45,11 @@ These are the shape a later plan follows unless an override below says otherwise
   The research role cannot insert a feed.
 - A later research stage is another step in the same command, called only for rows that stay
   ambiguous. It is not a second model service talking to the first.
-- The first slice writes proposals from text the catalog already stores. Nothing inferred is
-  public until the open questions on issue 412 are answered.
+- The first slice writes proposals from text the catalog already stores. That slice is dropped
+  with issue 412. Inferred appearances are not stored.
 
 ## Overrides
 
-None. Add a dated line here when the operator changes a decision above or a default in the
-boundary brief.
+6 December 2026: Person research is dropped with issue 412. No internal model job is approved.
+Do not provision a host, buy hardware, or call a model provider. The decisions above do not
+authorize work.
