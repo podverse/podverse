@@ -1,16 +1,11 @@
+import type { Breakpoints } from '@podverse/org-tokens';
 import { breakpoints as defaultBreakpoints } from '@podverse/org-tokens';
 
-/** Numeric thresholds. Callers may pass values other than the shared token literals. */
-type ColumnBreakpoints = {
-  lg: number;
-  md: number;
-  sm: number;
-};
-
 /**
- * Widths in px. The shared token object uses fixed sizes; a caller can pass other widths.
+ * Same keys as the shipped scale, with numeric values. A caller can pass another scale; the
+ * shipped breakpoints stay the default.
  */
-type ColumnBreakpoints = {
+type BreakpointScale = {
   [Key in keyof Breakpoints]: number;
 };
 
@@ -19,7 +14,7 @@ type ColumnBreakpoints = {
  */
 export function resolveColumns(
   width: number,
-  breakpoints: ColumnBreakpoints = defaultBreakpoints
+  breakpoints: BreakpointScale = defaultBreakpoints
 ): number {
   if (width >= breakpoints.lg) {
     return 3;
@@ -32,7 +27,7 @@ export function resolveColumns(
 
 export function resolveIsTablet(
   width: number,
-  breakpoints: ColumnBreakpoints = defaultBreakpoints
+  breakpoints: BreakpointScale = defaultBreakpoints
 ): boolean {
   return width >= breakpoints.md;
 }
@@ -49,7 +44,7 @@ export function resolveIsTablet(
  */
 export function resolveGridColumns(
   width: number,
-  breakpoints: ColumnBreakpoints = defaultBreakpoints
+  breakpoints: BreakpointScale = defaultBreakpoints
 ): number {
   if (width >= breakpoints.md) {
     return 5;
@@ -86,7 +81,7 @@ export function resolveGridCellWidth(options: {
  * of their own. A single column of rows fills the list without one, so `cellWidth` is 0 there.
  */
 export function resolveFeedListColumns(options: {
-  breakpoints?: ColumnBreakpoints;
+  breakpoints?: BreakpointScale;
   gap: number;
   horizontalInset: number;
   isGridView: boolean;
