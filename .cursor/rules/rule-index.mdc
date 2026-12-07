@@ -46,7 +46,7 @@ file of theirs is in context.
 - A capitalized function that returns React nodes, or a list that renders `*Nodes` →
   `react-components-as-elements`
 - `apps/mcp` fetch, logging, imports, or the release check → `mcp-app-boundaries`
-- An internal model job, person research, or inference for the directory → read
-  `.llm/plans/active/llm-internal-jobs/00-INDEX.md` and
-  `.llm/plans/active/412-person-research/00-REQUEST.md` before planning or implementing. Both
-  are parked. Do not provision a host from those files.
+- An internal model job, person research, or inference for the directory → People, Cast, and
+  Appearances come from `podcast:person` credits. Do not infer an appearance from a title,
+  description, or show notes, and do not plan a host for that. Issue 412 is closed. A
+  shared-name split waits until a real collision needs a human decision.
