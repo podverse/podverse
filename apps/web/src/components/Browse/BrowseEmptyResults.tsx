@@ -29,8 +29,8 @@ export const BrowseEmptyResults: React.FC<BrowseEmptyResultsProps> = ({
     <div className={styles.root}>
       <NoResults message={message} />
       {onBrowseByRecent !== undefined ? (
-        <div data-testid="browse-by-recent">
-          <Button block onClick={onBrowseByRecent} type="button" variant="primary">
+        <div className={styles.action} data-testid="browse-by-recent">
+          <Button onClick={onBrowseByRecent} type="button" variant="primary">
             {tBrowse('browse_by_most_recent')}
           </Button>
         </div>
