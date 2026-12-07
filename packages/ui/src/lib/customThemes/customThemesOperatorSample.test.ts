@@ -8,10 +8,7 @@ import { parseRemoteThemePack } from './customThemes.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../../../../..');
-const tokensCssPath = path.join(
-  repoRoot,
-  'node_modules/@podverse/org-tokens/dist/css/tokens.css'
-);
+const tokensCssPath = path.join(repoRoot, 'node_modules/@podverse/org-tokens/dist/css/tokens.css');
 const operatorSamplePath = path.join(
   repoRoot,
   'docs/operations/branding/custom-themes.operator-sample.json'

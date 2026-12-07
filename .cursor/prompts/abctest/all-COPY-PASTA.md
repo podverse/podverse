@@ -204,6 +204,7 @@ comma-separated list of every top-level apps/mobile/e2e/*.yaml phone flow that H
 § Complete area list does not name, and run a single invocation with --platform ios.
 Then run tablet last, as § iOS Maestro describes. Exit 78 stops the step. Never pass --platform android.
 ```
+
 ## Close
 
 - [ ] **Close — Sweep summary**
