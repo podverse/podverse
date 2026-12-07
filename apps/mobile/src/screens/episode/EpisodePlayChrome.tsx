@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { DTOItem } from '@podverse/helpers';
 import { itemHeaderLightboxArtworkCandidates } from '@podverse/helpers';
+import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
 
 import { itemDetailDateLabel, ItemDetailHeader } from '../../components/content';
 import { buildMediaRowMoreActions } from '../../components/player/MediaRowActions';
@@ -28,6 +29,8 @@ import { useEpisodeStoredProgress } from './useEpisodePlaybackProgress';
 type EpisodePlayChromeProps = {
   episode: DTOItem;
   episodeRow: HomeFeedRowData;
+  /** List or follow image already known, used until the item or channel images resolve. */
+  fallbackArtworkUri?: string | null;
   onAddToPlaylistPress: (row: HomeFeedRowData) => void;
   onMarkAsPlayedPress: (row: HomeFeedRowData) => void;
   onPlayPress: (row: HomeFeedRowData) => void;
@@ -78,6 +81,7 @@ const formatProgressTimeLabel = (
 export function EpisodePlayChrome({
   episode,
   episodeRow,
+  fallbackArtworkUri,
   onAddToPlaylistPress,
   onMarkAsPlayedPress,
   onPlayPress,
@@ -104,7 +108,8 @@ export function EpisodePlayChrome({
   } = useDownloadAction(episode, false, { explicitSelectedParams });
   const { openDownloadError } = useActionError();
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
-  const listArtworkUri = getItemPrimaryImageUrl(episode);
+  const listArtworkUri =
+    getItemPrimaryImageUrl(episode) ?? toNonEmptyTrimmedString(fallbackArtworkUri);
   const artworkUri = itemDetailArtworkUri(
     episode.item_images,
     episode.channel?.channel_images,

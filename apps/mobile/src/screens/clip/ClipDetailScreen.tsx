@@ -23,7 +23,7 @@ import { useItemDescription } from '../../hooks/useItemDescription';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
-import { CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
+import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
 import { navigateToMakeClipScreen } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useItemDescriptionClock } from '../../playback/useItemDescriptionClock';
@@ -433,9 +433,16 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
                 });
               }}
               onPress={() => {
-                navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, {
-                  episodeId: item.id_text,
-                });
+                navigation.navigate(
+                  CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+                  buildEpisodeDetailParams({
+                    episodeId: item.id_text,
+                    previewImageUrl: getItemPrimaryImageUrl({
+                      channel: channel ?? undefined,
+                      item_images: item.item_images,
+                    }),
+                  })
+                );
               }}
               onQueuePress={(row, position) => {
                 runQueueAction(row, 'clips', position);

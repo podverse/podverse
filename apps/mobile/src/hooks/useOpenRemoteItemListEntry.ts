@@ -9,6 +9,7 @@ import type { ChannelBrowseStackParamList } from '../navigation';
 import {
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildSearchResultDetailParams,
   buildTrackDetailParams,
@@ -69,9 +70,13 @@ const openParsedItem = (
     );
     return;
   }
-  navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, {
-    episodeId: entry.itemIdText,
-  });
+  navigation.navigate(
+    CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+    buildEpisodeDetailParams({
+      episodeId: entry.itemIdText,
+      previewImageUrl: entry.imageUrl,
+    })
+  );
 };
 
 /**

@@ -480,6 +480,24 @@ export const mapItemToHomeFeedRow = (
 };
 
 /**
+ * Home's per-channel item store omits nested channel images. When the follow list already has
+ * that show's image, use it for a row whose item has none.
+ */
+export const withChannelImageFallback = <T extends HomeFeedRowData>(
+  row: T,
+  channelImageUrl: string | null | undefined
+): T => {
+  if (row.imageUrl !== null && row.imageUrl.trim().length > 0) {
+    return row;
+  }
+  const trimmed = toNonEmptyTrimmedString(channelImageUrl);
+  if (trimmed === null) {
+    return row;
+  }
+  return { ...row, imageUrl: trimmed };
+};
+
+/**
  * Home's per-channel item store often omits nested `channel.title`. When the follow list already
  * names that show, use it for the row overline.
  */
@@ -768,6 +786,9 @@ export const fetchHomeFeed = async (
     const titleByChannelId = new Map(
       subscribed.map((channel) => [channel.idText, channel.title] as const)
     );
+    const imageByChannelId = new Map(
+      subscribed.map((channel) => [channel.idText, channel.imageUrl] as const)
+    );
     const directoryItemsById = new Map<string, DTOItem>();
     const directory: HomeItemMergeEntry[] = [];
     for (const entry of stored) {
@@ -776,9 +797,12 @@ export const fetchHomeFeed = async (
         continue;
       }
       directoryItemsById.set(item.id_text, item);
-      const row = withChannelTitleFallback(
-        mapItemToHomeFeedRow(item, { compact }),
-        titleByChannelId.get(channelIdText)
+      const row = withChannelImageFallback(
+        withChannelTitleFallback(
+          mapItemToHomeFeedRow(item, { compact }),
+          titleByChannelId.get(channelIdText)
+        ),
+        imageByChannelId.get(channelIdText)
       );
       if (row.id.length === 0) {
         continue;

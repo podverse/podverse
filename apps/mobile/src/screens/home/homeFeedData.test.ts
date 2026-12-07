@@ -20,6 +20,7 @@ import {
   normalizeItemRows,
   readChannelUpdatedAt,
   readUpdatedAt,
+  withChannelImageFallback,
   withChannelTitleFallback,
 } from './homeFeedData';
 
@@ -326,6 +327,35 @@ const itemFixture = (fixture: ItemFixture): DTOItem => ({
   title: fixture.title,
 });
 
+describe('withChannelImageFallback', () => {
+  const row = {
+    id: 'ep-1',
+    imageUrl: null as string | null,
+    subtitle: 'Show',
+    title: 'Episode',
+  };
+
+  it('uses the follow image when the row has none and keeps an item image', () => {
+    expect(withChannelImageFallback(row, 'https://example.com/show.jpg').imageUrl).toBe(
+      'https://example.com/show.jpg'
+    );
+    expect(
+      withChannelImageFallback(
+        { ...row, imageUrl: 'https://example.com/episode.jpg' },
+        'https://example.com/show.jpg'
+      ).imageUrl
+    ).toBe('https://example.com/episode.jpg');
+  });
+
+  it('trims the follow image and leaves the row unchanged when that image is blank', () => {
+    expect(withChannelImageFallback(row, '  https://example.com/show.jpg  ').imageUrl).toBe(
+      'https://example.com/show.jpg'
+    );
+    expect(withChannelImageFallback(row, '   ')).toBe(row);
+    expect(withChannelImageFallback(row, null)).toBe(row);
+  });
+});
+
 describe('withChannelTitleFallback', () => {
   it('keeps an existing subtitle and fills a blank one from the follow title', () => {
     expect(
@@ -617,6 +647,16 @@ describe('fetchHomeFeed isCurrent', () => {
         title: 'Episode Without Nested Channel',
       }),
     ]);
+  });
+
+  it('uses the follow image when the stored item has no artwork', async () => {
+    vi.mocked(subscriptionsRepository.list).mockResolvedValue([
+      { ...followedPodcast(), imageUrl: 'https://example.com/show.jpg' },
+    ]);
+
+    const read = await fetchHomeFeed('episodes');
+
+    expect(read.rows[0]?.imageUrl).toBe('https://example.com/show.jpg');
   });
 
   it('requests every ready follow for channel chips and directory follows for item channel ids', async () => {

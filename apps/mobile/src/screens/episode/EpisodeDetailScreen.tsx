@@ -13,6 +13,7 @@ import type {
   TranscriptRow,
 } from '@podverse/helpers';
 import { chapterSectionHasImages, primaryChannelListArtworkUrl } from '@podverse/helpers';
+import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
 import { formatHHMMSS } from '@podverse/helpers/time';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -49,6 +50,7 @@ import { downloadsRepository } from '../../data/repositories/downloadsRepository
 import { playableItemRepository } from '../../data/repositories/playableItemRepository';
 import { playbackContentRepository } from '../../data/repositories/playbackContentRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
+import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
 import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
@@ -206,6 +208,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
   const { boostSheet, openBoost } = useBoostSheet();
   const { episodeId } = route.params;
+  const previewImageUrl = route.params.previewImageUrl;
   const listRef = useRef<FlatList<EpisodePaneRow>>(null);
   const [previewFlags, setPreviewFlags] = useState<ItemSectionChromeFlags | null>(() =>
     getCachedItemSectionFlags(episodeId)
@@ -214,6 +217,9 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const [episode, setEpisode] = useState<DTOItem | null>(null);
   const [channel, setChannel] = useState<DTOChannel | null>(null);
   const [channelTitle, setChannelTitle] = useState<string | null>(null);
+  const [knownListArtworkUri, setKnownListArtworkUri] = useState<string | null>(() =>
+    toNonEmptyTrimmedString(route.params.previewImageUrl)
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const episodeRef = useRef<DTOItem | null>(episode);
@@ -224,6 +230,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     setEpisode(null);
     setChannel(null);
     setChannelTitle(null);
+    setKnownListArtworkUri(toNonEmptyTrimmedString(route.params.previewImageUrl));
     setErrorKey(null);
     setIsLoading(true);
   } else {
@@ -304,6 +311,36 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   );
 
   /**
+   * The stored item has no show image. Read the local follow before the header paints so the
+   * first frame uses that image. The route preview, when present, is already in state.
+   */
+  const rememberListArtwork = useCallback(
+    async (item: DTOItem) => {
+      if (toNonEmptyTrimmedString(previewImageUrl) !== null) {
+        return;
+      }
+      if (getItemPrimaryImageUrl(item) !== null) {
+        return;
+      }
+      const nestedChannelId = item.channel?.id_text?.trim() ?? '';
+      const channelId =
+        nestedChannelId.length > 0
+          ? nestedChannelId
+          : await channelItemsRepository.getChannelIdForItem(item.id_text);
+      if (channelId === null || channelId.length === 0) {
+        return;
+      }
+      const local = await subscriptionsRepository.getByIdText(channelId);
+      const imageUrl = toNonEmptyTrimmedString(local?.imageUrl ?? null);
+      if (imageUrl === null) {
+        return;
+      }
+      setKnownListArtworkUri((current) => (current === null ? imageUrl : current));
+    },
+    [previewImageUrl]
+  );
+
+  /**
    * Paint the stored item immediately when this device already has it, then correct it from the
    * server without a second render when the payloads match. Search / unfollowed episodes have
    * nothing stored and wait on the fetch. A download with no channel row paints from the stored
@@ -320,6 +357,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     let paintedFromPlayable = false;
 
     if (stored !== null) {
+      await rememberListArtwork(stored);
       applyEpisode(stored, stored.channel ?? null, stored.channel?.title ?? null);
       if (stored.channel === undefined || stored.channel === null) {
         const localChannel = await playbackContentRepository.getLocalChannelForItem(episodeId);
@@ -332,6 +370,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       const playable = await playableItemRepository.getByIdText(episodeId);
       if (playable !== null) {
         const download = await downloadsRepository.getByItemIdText(episodeId);
+        await rememberListArtwork(playable);
         applyEpisode(playable, null, download?.channelTitle ?? null);
         paintedFromPlayable = true;
         setIsLoading(false);
@@ -368,6 +407,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         }
       }
 
+      await rememberListArtwork(fresh);
       applyEpisode(fresh, nextChannel, nextChannel?.title ?? null);
     } catch (error) {
       const replaced = await replaceScreenIfMerged({
@@ -391,7 +431,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     } finally {
       setIsLoading(false);
     }
-  }, [applyEpisode, episodeId, navigation, offlineModeEnabled]);
+  }, [applyEpisode, episodeId, navigation, offlineModeEnabled, rememberListArtwork]);
 
   useEffect(() => {
     void loadEpisode();
@@ -768,6 +808,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
           <EpisodePlayChrome
             episode={downloadableEpisode}
             episodeRow={episodeRow}
+            fallbackArtworkUri={knownListArtworkUri}
             onAddToPlaylistPress={handleAddToPlaylist}
             onMarkAsPlayedPress={handleMarkAsPlayed}
             onPlayPress={handleEpisodePlay}
@@ -807,6 +848,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       clipSortOptions,
       downloadableEpisode,
       episodeRow,
+      knownListArtworkUri,
       handleAddToPlaylist,
       handleClipSortSelect,
       handleEpisodePlay,

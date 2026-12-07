@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { DTOItem } from '@podverse/helpers';
-import { matchesTitleFilter } from '@podverse/helpers';
+import { matchesTitleFilter, primaryChannelListArtworkUrl } from '@podverse/helpers';
 
 import { channelItemsRepository } from '../../../data/repositories/channelItemsRepository';
 import { downloadsRepository } from '../../../data/repositories/downloadsRepository';
@@ -11,9 +11,9 @@ import { downloadStore } from '../../../downloads/downloadStore';
 import type { DownloadRecord } from '../../../downloads/downloadTypes';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../../lib/share/shareNowPlaying';
 import type { ChannelBrowseStackParamList } from '../../../navigation';
-import { CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
+import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
 import type { HomeFeedRowData } from '../../home/homeFeedData';
-import { mapItemToHomeFeedRow } from '../../home/homeFeedData';
+import { mapItemToHomeFeedRow, withChannelImageFallback } from '../../home/homeFeedData';
 import { HomeFeedRow } from '../../home/HomeFeedRow';
 import type { QueueActionPosition } from '../../home/useHomeRowPlayback';
 import { useHomeRowPlayback } from '../../home/useHomeRowPlayback';
@@ -48,6 +48,7 @@ const rowFromDownloadRecord = (record: DownloadRecord): HomeFeedRowData => ({
  * match Episodes; otherwise they fall back to the download index fields alone.
  */
 export function PodcastDownloadedSection({
+  channel,
   channelIdText,
   filterTerm,
   listHeader,
@@ -112,14 +113,27 @@ export function PodcastDownloadedSection({
     return unsubscribe;
   }, [loadDownloads]);
 
+  const channelListImageUrl = primaryChannelListArtworkUrl(channel?.channel_images);
   const visibleEntries = useMemo(
-    () => entries.filter((entry) => matchesTitleFilter(entry.row.title, filterTerm)),
-    [entries, filterTerm]
+    () =>
+      entries
+        .filter((entry) => matchesTitleFilter(entry.row.title, filterTerm))
+        .map((entry) => ({
+          ...entry,
+          row: withChannelImageFallback(entry.row, channelListImageUrl),
+        })),
+    [channelListImageUrl, entries, filterTerm]
   );
 
   const handleEpisodePress = useCallback(
     (row: HomeFeedRowData) => {
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: row.id });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+        buildEpisodeDetailParams({
+          episodeId: row.id,
+          previewImageUrl: row.imageUrl,
+        })
+      );
     },
     [navigation]
   );

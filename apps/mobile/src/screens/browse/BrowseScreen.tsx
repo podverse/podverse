@@ -43,6 +43,7 @@ import {
   BROWSE_STACK_ROUTES,
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
 } from '../../navigation';
@@ -904,11 +905,23 @@ export function BrowseScreen() {
         return;
       }
       if (selectedMediaType === 'episodes') {
-        navigation.navigate(BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: row.id });
+        navigation.navigate(
+          BROWSE_STACK_ROUTES.EpisodeDetail,
+          buildEpisodeDetailParams({
+            episodeId: row.id,
+            previewImageUrl: row.imageUrl,
+          })
+        );
         return;
       }
       if (selectedMediaType === 'livestreams') {
-        navigation.navigate(BROWSE_STACK_ROUTES.EpisodeDetail, { episodeId: row.id });
+        navigation.navigate(
+          BROWSE_STACK_ROUTES.EpisodeDetail,
+          buildEpisodeDetailParams({
+            episodeId: row.id,
+            previewImageUrl: row.imageUrl,
+          })
+        );
         return;
       }
       if (selectedMediaType === 'clips') {
