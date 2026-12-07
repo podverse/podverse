@@ -18,7 +18,7 @@ import { isTermsAcceptanceRequired } from '../../lib/termsAcceptanceRequired';
  *   `getSSRAuthState` or `getSSRAuthService`.
  *
  * Every entry point costs at most one `/auth/me` per request, shared by the layout, the page,
- * `generateMetadata`, and any helper in the same server render.
+ * `generateMetadata`, locale detection, and any helper in the same server render.
  */
 
 export async function getSSRJwtFromCookies(): Promise<string | undefined> {
