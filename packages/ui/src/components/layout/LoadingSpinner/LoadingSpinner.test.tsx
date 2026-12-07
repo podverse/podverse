@@ -3,28 +3,38 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { LoadingSpinner } from './LoadingSpinner';
 
+function spinnerClassName(container: HTMLElement): string {
+  const spinner = container.querySelector('span');
+  if (spinner === null) {
+    throw new Error('Expected a spinner element.');
+  }
+  return spinner.className;
+}
+
 afterEach(() => {
   cleanup();
 });
 
 describe('LoadingSpinner', () => {
-  it('defaults to medium size', () => {
+  it('defaults to a status spinner without an svg glyph', () => {
     const { container } = render(<LoadingSpinner ariaLabel="Loading" />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('height')).toBe('32');
-    expect(svg?.getAttribute('width')).toBe('32');
+    const spinner = container.querySelector('span');
+    expect(spinner?.getAttribute('role')).toBe('status');
+    expect(spinner?.getAttribute('aria-label')).toBe('Loading');
+    expect(container.querySelector('svg')).toBeNull();
   });
 
-  it('renders small size', () => {
-    const { container } = render(<LoadingSpinner ariaLabel="x" size="small" />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('height')).toBe('18');
-  });
-
-  it('renders large size', () => {
-    const { container } = render(<LoadingSpinner ariaLabel="x" size="large" />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('height')).toBe('48');
+  it('uses a different size class for small and large', () => {
+    const { container: small } = render(<LoadingSpinner ariaLabel="x" size="small" />);
+    const smallClass = spinnerClassName(small);
+    cleanup();
+    const { container: medium } = render(<LoadingSpinner ariaLabel="x" size="medium" />);
+    const mediumClass = spinnerClassName(medium);
+    cleanup();
+    const { container: large } = render(<LoadingSpinner ariaLabel="x" size="large" />);
+    expect(smallClass).not.toBe(mediumClass);
+    expect(spinnerClassName(large)).not.toBe(mediumClass);
+    expect(spinnerClassName(large)).not.toBe(smallClass);
   });
 
   it('applies ariaLabel for assistive tech when not hidden', () => {
@@ -34,14 +44,23 @@ describe('LoadingSpinner', () => {
 
   it('uses aria-hidden when decorative is true', () => {
     const { container } = render(<LoadingSpinner ariaLabel="ignored" decorative size="medium" />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+    const spinner = container.querySelector('span');
+    expect(spinner?.getAttribute('aria-hidden')).toBe('true');
+    expect(spinner?.hasAttribute('aria-label')).toBe(false);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('uses aria-hidden for inline when no ariaLabel is provided', () => {
     const { container } = render(<LoadingSpinner size="inline" />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+    const spinner = container.querySelector('span');
+    expect(spinner?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('omits the accessible name when ariaLabel is empty', () => {
+    const { container } = render(<LoadingSpinner ariaLabel="" size="medium" />);
+    const spinner = container.querySelector('span');
+    expect(spinner?.getAttribute('aria-hidden')).toBe('true');
+    expect(spinner?.hasAttribute('aria-label')).toBe(false);
   });
 
   it('exposes ariaLabel for inline when provided', () => {
@@ -53,7 +72,7 @@ describe('LoadingSpinner', () => {
     const { container } = render(
       <LoadingSpinner ariaLabel="L" className="custom-spinner" size="small" />
     );
-    const svg = container.querySelector('svg');
-    expect(svg?.classList.contains('custom-spinner')).toBe(true);
+    const spinner = container.querySelector('span');
+    expect(spinner?.classList.contains('custom-spinner')).toBe(true);
   });
 });

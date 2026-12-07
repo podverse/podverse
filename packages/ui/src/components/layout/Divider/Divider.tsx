@@ -1,6 +1,4 @@
-import classNames from 'classnames';
-
-import styles from './Divider.module.scss';
+import { Divider as OrgDivider } from '@podverse/org-react-web';
 
 export type DividerProps = {
   className?: string;
@@ -8,13 +6,5 @@ export type DividerProps = {
 };
 
 export function Divider({ className, withSpacing = false }: DividerProps) {
-  return (
-    <hr
-      className={classNames(
-        styles.divider,
-        className,
-        withSpacing ? styles.dividerWithSpacing : null
-      )}
-    />
-  );
+  return <OrgDivider className={className} withSpacing={withSpacing} />;
 }

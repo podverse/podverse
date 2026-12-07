@@ -3,6 +3,8 @@ import type { AriaAttributes } from 'react';
 import React from 'react';
 import { FaChevronDown, FaSpinner } from 'react-icons/fa';
 
+import { Button as OrgButton } from '@podverse/org-react-web';
+
 import { cssClass } from '../../../lib/cssModule';
 
 import styles from './Button.module.scss';
@@ -67,6 +69,84 @@ type ButtonProps = {
   rel?: string;
 };
 
+type OrgButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
+
+function isOrgButtonVariant(variant: ButtonVariant): variant is OrgButtonVariant {
+  return (
+    variant === 'primary' || variant === 'secondary' || variant === 'danger' || variant === 'link'
+  );
+}
+
+function buttonFace({
+  children,
+  icon,
+  iconPosition,
+  isDropdownButton,
+  isLoading,
+  showSpinner,
+}: {
+  children: React.ReactNode;
+  icon: React.ReactNode;
+  iconPosition: ButtonIconPosition;
+  isDropdownButton: boolean;
+  isLoading: boolean;
+  showSpinner: boolean;
+}): React.ReactNode {
+  const hasIcon = icon !== undefined && icon !== null;
+  const hasGlyph = hasIcon || isDropdownButton;
+
+  return (
+    <>
+      <span
+        className={classNames(styles.buttonContent, {
+          [cssClass(styles, 'withIcon')]: hasGlyph,
+          [cssClass(styles, 'invisible')]: showSpinner && isLoading,
+        })}
+      >
+        {hasIcon && iconPosition === 'start' ? (
+          <span className={styles.buttonIcon} aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
+        {hasGlyph ? <span className={styles.buttonLabel}>{children}</span> : children}
+        {hasIcon && iconPosition === 'end' ? (
+          <span className={styles.buttonIcon} aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
+        {isDropdownButton ? (
+          <span className={styles.buttonIcon} aria-hidden="true">
+            <FaChevronDown />
+          </span>
+        ) : null}
+      </span>
+      {showSpinner && isLoading ? (
+        <span className={styles.spinnerWrapper}>
+          <FaSpinner className={styles.spinner} />
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function withButtonNotes(
+  control: React.ReactNode,
+  description: string | undefined,
+  errorMessage: string | undefined
+): React.ReactNode {
+  if (description || errorMessage) {
+    return (
+      <div className={styles.buttonWrapper}>
+        {description && <p className={styles.buttonDescription}>{description}</p>}
+        {control}
+        {errorMessage && <p className={styles.buttonError}>{errorMessage}</p>}
+      </div>
+    );
+  }
+
+  return control;
+}
+
 export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
   (
     {
@@ -112,47 +192,59 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     );
 
     const inactive = disabled || isLoading;
-    const hasIcon = icon !== undefined && icon !== null;
-    const hasGlyph = hasIcon || isDropdownButton;
-
-    const inner = (
-      <>
-        <span
-          className={classNames(styles.buttonContent, {
-            [cssClass(styles, 'withIcon')]: hasGlyph,
-            [cssClass(styles, 'invisible')]: isLoading,
-          })}
-        >
-          {hasIcon && iconPosition === 'start' ? (
-            <span className={styles.buttonIcon} aria-hidden="true">
-              {icon}
-            </span>
-          ) : null}
-          {hasGlyph ? <span className={styles.buttonLabel}>{children}</span> : children}
-          {hasIcon && iconPosition === 'end' ? (
-            <span className={styles.buttonIcon} aria-hidden="true">
-              {icon}
-            </span>
-          ) : null}
-          {isDropdownButton ? (
-            <span className={styles.buttonIcon} aria-hidden="true">
-              <FaChevronDown />
-            </span>
-          ) : null}
-        </span>
-        {isLoading && (
-          <span className={styles.spinnerWrapper}>
-            <FaSpinner className={styles.spinner} />
-          </span>
-        )}
-      </>
-    );
-
     const asLink = href !== undefined && href !== '';
+
+    // Shared variants render the org button. An href still renders an anchor in this file.
+    if (!asLink && isOrgButtonVariant(variant)) {
+      const control = (
+        <OrgButton
+          aria-describedby={ariaDescribedBy}
+          aria-expanded={ariaExpanded}
+          aria-haspopup={ariaHasPopup}
+          aria-label={ariaLabel}
+          aria-pressed={ariaPressed}
+          autoFocus={autoFocus}
+          className={classNames(block ? cssClass(styles, 'block') : undefined, className)}
+          disabled={disabled}
+          id={id}
+          loading={isLoading}
+          name={name}
+          onClick={onClick}
+          onKeyDown={onKeyDown}
+          role={role}
+          style={style}
+          tabIndex={tabIndex}
+          title={title}
+          type={type}
+          variant={variant}
+        >
+          {buttonFace({
+            children,
+            icon,
+            iconPosition,
+            isDropdownButton,
+            isLoading,
+            showSpinner: false,
+          })}
+        </OrgButton>
+      );
+
+      return withButtonNotes(control, description, errorMessage);
+    }
+
+    const inner = buttonFace({
+      children,
+      icon,
+      iconPosition,
+      isDropdownButton,
+      isLoading,
+      showSpinner: true,
+    });
 
     const linkElement = asLink ? (
       <a
         {...rest}
+        // The forwarded ref is a button or an anchor. This branch renders only the anchor.
         ref={ref as React.Ref<HTMLAnchorElement>}
         href={inactive ? undefined : href}
         target={target}
@@ -185,6 +277,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
 
     const buttonElement = !asLink ? (
       <button
+        // The forwarded ref is a button or an anchor. This branch renders only the button.
         ref={ref as React.Ref<HTMLButtonElement>}
         type={type}
         onClick={onClick}
@@ -209,19 +302,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
       </button>
     ) : null;
 
-    const controlElement = asLink ? linkElement : buttonElement;
-
-    if (description || errorMessage) {
-      return (
-        <div className={styles.buttonWrapper}>
-          {description && <p className={styles.buttonDescription}>{description}</p>}
-          {controlElement}
-          {errorMessage && <p className={styles.buttonError}>{errorMessage}</p>}
-        </div>
-      );
-    }
-
-    return controlElement;
+    return withButtonNotes(asLink ? linkElement : buttonElement, description, errorMessage);
   }
 );
 
