@@ -1,44 +1,25 @@
-import classNames from 'classnames';
 import type { CSSProperties } from 'react';
-import { FaSpinner } from 'react-icons/fa6';
 
-import styles from './LoadingSpinner.module.scss';
+import { LoadingSpinner as OrgLoadingSpinner } from '@podverse/org-react-web';
 
-const SIZE_PX = {
-  small: 18,
-  medium: 32,
-  large: 48,
+const ORG_SPINNER_SIZE = {
+  inline: 'inline',
+  small: 'sm',
+  medium: 'md',
+  large: 'lg',
 } as const;
 
-export type LoadingSpinnerSize = 'inline' | keyof typeof SIZE_PX;
+export type LoadingSpinnerSize = keyof typeof ORG_SPINNER_SIZE;
 
 export type LoadingSpinnerProps = {
   size?: LoadingSpinnerSize;
-  /** When not `aria-hidden`, sets the accessible name for the spinner. */
+  /** When not hidden, sets the accessible name for the spinner. */
   ariaLabel?: string;
-  /** When true, the spinner is presentational (`aria-hidden`). */
+  /** When true, the spinner is presentational. */
   decorative?: boolean;
   className?: string;
   style?: CSSProperties;
 };
-
-function shouldHideFromAssistiveTech(props: {
-  ariaLabel: string | undefined;
-  decorative: boolean | undefined;
-  size: LoadingSpinnerSize;
-}): boolean {
-  const { ariaLabel, decorative, size } = props;
-  if (decorative === true) {
-    return true;
-  }
-  if (size === 'inline' && (ariaLabel === undefined || ariaLabel === '')) {
-    return true;
-  }
-  if (size !== 'inline' && (ariaLabel === undefined || ariaLabel === '')) {
-    return true;
-  }
-  return false;
-}
 
 export function LoadingSpinner({
   size = 'medium',
@@ -47,21 +28,18 @@ export function LoadingSpinner({
   className,
   style,
 }: LoadingSpinnerProps) {
-  const ariaHidden = shouldHideFromAssistiveTech({
-    ariaLabel,
-    decorative,
-    size,
-  });
-
-  const px = size === 'inline' ? undefined : SIZE_PX[size];
-
-  return (
-    <FaSpinner
-      aria-hidden={ariaHidden}
-      aria-label={ariaHidden ? undefined : ariaLabel}
-      className={classNames(styles.root, size === 'inline' && styles.inline, className)}
-      size={px}
-      style={style}
+  const omitName = decorative === true || ariaLabel === undefined || ariaLabel === '';
+  const spinner = (
+    <OrgLoadingSpinner
+      ariaLabel={omitName ? undefined : ariaLabel}
+      className={className}
+      size={ORG_SPINNER_SIZE[size]}
     />
   );
+
+  if (style === undefined) {
+    return spinner;
+  }
+
+  return <span style={style}>{spinner}</span>;
 }

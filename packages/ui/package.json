@@ -59,6 +59,7 @@
   "dependencies": {
     "@podverse/helpers": "*",
     "@podverse/helpers-config": "*",
+    "@podverse/org-react-web": "^0.1.0",
     "@podverse/org-tokens": "^0.1.0",
     "classnames": "^2.5.1",
     "react-hot-toast": "^2.6.1",
