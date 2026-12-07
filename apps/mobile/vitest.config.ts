@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -186,14 +188,24 @@ import { defineConfig } from 'vitest/config';
  * The boost send helpers under `src/lib/boost/` map recipients, adapt Alby, and decide when a
  * manual boost posts.
  */
+const reactNativeStub = fileURLToPath(new URL('./vitest/reactNativeStub.ts', import.meta.url));
+
 export default defineConfig({
+  resolve: {
+    alias: {
+      // The shared theme package imports React Native. Node cannot parse that package's Flow
+      // entry. Tests keep the stub; the app keeps the real module.
+      'react-native': reactNativeStub,
+    },
+  },
   test: {
     environment: 'node',
     server: {
       deps: {
         // async-storage's ESM entry imports "./createAsyncStorage" with no extension.
         // Node will not resolve that file. Inlining lets Vite rewrite the import.
-        inline: ['@react-native-async-storage/async-storage'],
+        // The theme package is inlined so its React Native import hits the stub above.
+        inline: ['@react-native-async-storage/async-storage', '@podverse/org-react-native'],
       },
     },
     include: [

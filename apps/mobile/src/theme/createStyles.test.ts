@@ -1,18 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-native', () => {
+  return {
+    StyleSheet: {
+      create: <T extends object>(styles: T): T => styles,
+    },
+  };
+});
 
 import { getThemeTokens } from '@podverse/org-tokens';
 
-import { createStyles } from './createStyles';
+import { createPodverseStyles } from './createStyles';
 
-describe('createStyles paneSheet', () => {
+describe('createPodverseStyles paneSheet', () => {
   it('uses page ink on dark so the sheet sits on the black screen', () => {
     const tokens = getThemeTokens('dark');
-    expect(createStyles('dark').paneSheet.backgroundColor).toBe(tokens.background.primary);
-    expect(createStyles('dark').screen.backgroundColor).toBe(tokens.background.secondary);
+    expect(createPodverseStyles('dark').paneSheet.backgroundColor).toBe(tokens.background.primary);
+    expect(createPodverseStyles('dark').screen.backgroundColor).toBe(tokens.background.secondary);
   });
 
   it('uses the card surface on other themes', () => {
     const tokens = getThemeTokens('light');
-    expect(createStyles('light').paneSheet.backgroundColor).toBe(tokens.background.secondary);
+    expect(createPodverseStyles('light').paneSheet.backgroundColor).toBe(
+      tokens.background.secondary,
+    );
   });
 });

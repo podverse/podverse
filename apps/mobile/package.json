@@ -29,6 +29,7 @@
     "@podverse/helpers-requests": "file:../../packages/helpers-requests",
     "@podverse/helpers-validation": "file:../../packages/helpers-validation",
     "@podverse/http-request-core": "file:../../packages/http-request-core",
+    "@podverse/org-react-native": "^0.1.0",
     "@podverse/org-tokens": "^0.1.0",
     "@podverse/parser-mapping": "file:../../packages/parser-mapping",
     "@podverse/playback-core": "file:../../packages/playback-core",
