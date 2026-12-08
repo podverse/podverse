@@ -1,3 +1,8 @@
+import type {
+  RecommendationNotice,
+  RecommendationShowSource,
+} from '../../lib/recommendationSection.js';
+
 /**
  * Show fields a Taste Profile row needs to render and link. `channel_images` feeds
  * `primaryChannelListArtworkUrl`.
@@ -30,6 +35,19 @@ export type DTOAccountTasteProfileRow = {
 export type DTOAccountRecommendation = {
   channel: DTOAccountTasteProfileChannel;
   strength: number;
+};
+
+export type DTORecommendationShowSection = {
+  source: RecommendationShowSource;
+  items: DTOAccountRecommendation[];
+  /** Set when `items` is empty. The client turns the code into a sentence. */
+  empty_reason: RecommendationShowSource | null;
+};
+
+export type DTOAccountRecommendationList = {
+  items: DTOAccountRecommendation[];
+  sections: DTORecommendationShowSection[];
+  notice: RecommendationNotice | null;
 };
 
 /** One show on Not Counted in Recommendations or Hidden Channels. */

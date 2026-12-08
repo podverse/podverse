@@ -145,6 +145,7 @@ const historyRoutes: RouteCase[] = [
     body: UNHIDE_BODY,
   },
   { method: 'get', path: '/account/recommendations', requirement: historyRead },
+  { method: 'post', path: '/account/recommendations/refresh', requirement: historyUpdate },
   { method: 'get', path: '/account/channel-hidden', requirement: historyRead },
   {
     method: 'post',

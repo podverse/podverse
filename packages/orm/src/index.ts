@@ -392,6 +392,7 @@ export * from './services/stats/statsEventPartitions.js';
 export * from './services/stats/statsPopularityRefresh.js';
 export * from './services/stats/personPopularityRefresh.js';
 export * from './services/person/person.js';
+export * from './services/stats/recommendationSources.js';
 export * from './services/stats/recommendationsRefresh.js';
 export * from './services/stats/popularity/statsPopularityAccount.js';
 export * from './services/stats/popularity/statsPopularityChannel.js';

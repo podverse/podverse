@@ -1,8 +1,10 @@
 import type {
-  DTOAccountRecommendation,
+  DTOAccountRecommendationList,
   DTOAccountTasteProfileHiddenList,
   DTOAccountTasteProfileList,
   DTOAccountTasteProfileShowState,
+  DTOPersonRecommendationList,
+  RecommendationChip,
   RecommendationShowChip,
 } from '@podverse/helpers';
 
@@ -85,18 +87,52 @@ export const reqAccountTasteProfileUnhide = (
 export const reqAccountRecommendations = (
   api: ApiRequestService,
   params: { chip: RecommendationShowChip }
-): Promise<DTOAccountRecommendation[]> => {
+): Promise<DTOAccountRecommendationList> => {
   const query = new URLSearchParams();
   query.set('chip', params.chip);
   return api
-    .apiRequest<{ data: { items: DTOAccountRecommendation[] } }>({
+    .apiRequest<{ data: DTOAccountRecommendationList }>({
       path: `/account/recommendations?${query.toString()}`,
       method: 'GET',
       config: {
         withCredentials: true,
       },
     })
-    .then((response) => response.data.items);
+    .then((response) => response.data);
+};
+
+export const reqAccountRecommendationsRefresh = (
+  api: ApiRequestService,
+  params: { chip: RecommendationChip }
+): Promise<DTOAccountRecommendationList | DTOPersonRecommendationList> => {
+  const query = new URLSearchParams();
+  query.set('chip', params.chip);
+  return api
+    .apiRequest<{ data: DTOAccountRecommendationList | DTOPersonRecommendationList }>({
+      path: `/account/recommendations/refresh?${query.toString()}`,
+      method: 'POST',
+      config: {
+        withCredentials: true,
+      },
+    })
+    .then((response) => response.data);
+};
+
+export const reqRecommendationsPreview = (
+  api: ApiRequestService,
+  params: {
+    chip: RecommendationChip;
+    channel_id_texts: string[];
+    hidden_channel_id_texts: string[];
+  }
+): Promise<DTOAccountRecommendationList | DTOPersonRecommendationList> => {
+  return api
+    .apiRequest<{ data: DTOAccountRecommendationList | DTOPersonRecommendationList }>({
+      path: '/recommendations/preview',
+      method: 'POST',
+      data: params,
+    })
+    .then((response) => response.data);
 };
 
 export const reqAccountChannelHidden = (

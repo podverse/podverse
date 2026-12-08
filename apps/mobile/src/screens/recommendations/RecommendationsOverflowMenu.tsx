@@ -10,6 +10,8 @@ import type { HomeViewMode } from '../../prefs/homeListPrefs';
 type RecommendationsOverflowMenuProps = {
   /** Signed-in Taste Profile settings. Omitted when signed out. */
   onEdit?: () => void;
+  /** Rebuilds recommendations. Omitted when signed out. */
+  onRefresh?: () => void;
   onViewModeChange: (viewMode: HomeViewMode) => void;
   viewMode: HomeViewMode;
 };
@@ -21,6 +23,7 @@ type RecommendationsOverflowMenuProps = {
  */
 export function RecommendationsOverflowMenu({
   onEdit,
+  onRefresh,
   onViewModeChange,
   viewMode,
 }: RecommendationsOverflowMenuProps) {
@@ -48,6 +51,16 @@ export function RecommendationsOverflowMenu({
           selected: viewMode === 'grid',
           testID: 'recommendations-overflow-view-grid',
         },
+        ...(onRefresh !== undefined
+          ? [
+              {
+                key: 'refresh',
+                label: t('features.recommendations.refresh'),
+                onPress: onRefresh,
+                testID: 'recommendations-refresh',
+              },
+            ]
+          : []),
         ...(onEdit !== undefined
           ? [
               {

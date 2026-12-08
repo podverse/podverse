@@ -4338,8 +4338,8 @@ async function seedTasteProfileFixtures(client) {
   );
 
   await client.query(
-    `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-     VALUES ($1, $2, 7.5, 5, NOW() - INTERVAL '1 day')`,
+    `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+       VALUES ($1, $2, 7.5, 5, NOW() - INTERVAL '1 day', 1)`,
     [listenerId, channelIdByText.get(E2E_HLS_CHANNEL_ID_TEXT)]
   );
   await client.query(
