@@ -21,7 +21,7 @@ import {
 import { buildObservabilityValidationResults } from '@podverse/observability/config';
 
 // Load .env file based on NODE_ENV
-// Next.js loads .env files automatically, but this script runs standalone via ts-node
+// Next.js loads .env files automatically, but this script runs standalone via tsx
 // In production builds (Docker), env files are copied to .env.production
 // In development, use .env.local (if exists) or .env
 const nodeEnv = process.env.NODE_ENV || 'development';

@@ -27,8 +27,8 @@
     "start:standalone": "node .next/standalone/apps/web/server.js",
     "clean": "rm -rf .next",
     "type-check": "tsc --noEmit -p tsconfig.type-check.json",
-    "validate-env": "ts-node --project tsconfig.scripts.json scripts/validate-env.ts",
-    "i18n-compile": "ts-node --project ../../packages/i18n-catalog/tsconfig.scripts.json ../../packages/i18n-catalog/scripts/i18n-compile.ts"
+    "validate-env": "tsx --tsconfig tsconfig.scripts.json scripts/validate-env.ts",
+    "i18n-compile": "tsx --tsconfig ../../packages/i18n-catalog/tsconfig.scripts.json ../../packages/i18n-catalog/scripts/i18n-compile.ts"
   },
   "license": "AGPL-3.0",
   "dependencies": {
@@ -69,7 +69,7 @@
     "@playwright/test": "^1.59.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.0",
-    "@types/node": "^24.12.0",
+    "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.2",
@@ -78,7 +78,7 @@
     "dotenv": "^18.0.10",
     "jsdom": "^31.0.0",
     "nodemon": "^3.1.14",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2",
     "webpack": "^5.105.4"
