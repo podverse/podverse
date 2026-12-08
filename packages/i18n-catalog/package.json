@@ -5,11 +5,11 @@
   "description": "Layered i18n catalog sources and build scripts",
   "type": "module",
   "scripts": {
-    "i18n:compile": "ts-node --project tsconfig.scripts.json scripts/i18n-compile.ts",
-    "i18n:validate": "ts-node --project tsconfig.scripts.json scripts/i18n-validate.ts"
+    "i18n:compile": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-compile.ts",
+    "i18n:validate": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-validate.ts"
   },
   "devDependencies": {
-    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

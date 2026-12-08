@@ -19,7 +19,7 @@
   ],
   "license": "AGPL-3.0",
   "engines": {
-    "node": ">=24.15.0"
+    "node": ">=26.0.0"
   },
   "workspaces": [
     "packages/*",
@@ -79,7 +79,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.12.0",
+    "@types/node": "^26.6.11",
     "bcrypt": "^6.0.0",
     "concurrently": "^10.0.3",
     "eslint": "^10.0.1",
@@ -235,5 +235,8 @@
     "workers:discover_artist_publisher_feeds": "node apps/workers/dist/index.js devDiscoverArtistPublisherFeeds",
     "workers:seed_simulated_stats": "node apps/workers/dist/index.js devStatsSeedSimulatedPopularity",
     "workers:seed_local_user_content": "node apps/workers/dist/index.js devSeedLocalUserContent"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
