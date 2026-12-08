@@ -1,12 +1,18 @@
 import type { ImageRef, ImageSource } from 'expo-image';
 import { Image } from 'expo-image';
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GestureResponderEvent, ImageStyle, StyleProp, ViewStyle } from 'react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import placeholderArtwork from '../../../assets/images/placeholder-image.png';
 import { isMobilePerfNoImagesFromEnv } from '../../config/perfNoImagesEnv';
+import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
+import {
+  advanceCoverAttempt,
+  coverImagePhase,
+  normalizeArtworkUrls,
+} from '../../lib/content/coverImageDisplay';
 import { resolveE2eMediaUrl } from '../../lib/e2e/resolveE2eMediaUrl';
 import { perfCount, perfMark } from '../../lib/perf/perfSpans';
 import { isShareSheetPassthroughWindow } from '../../lib/share/shareSheetPassthrough';
@@ -21,8 +27,7 @@ const skipRemoteImages = isMobilePerfNoImagesFromEnv();
 
 /**
  * Missing-artwork bitmap, the same file web serves as `/images/placeholder-image.png`.
- * Shown when there is no URI or the remote file fails. Not painted behind a URI that is
- * already set — that would flash this icon while a known cover decodes.
+ * Painted only after the slot is finished and has no image, or every URL has failed.
  */
 const placeholderSource = typeof placeholderArtwork === 'number' ? placeholderArtwork : null;
 
@@ -47,15 +52,43 @@ const createStyles = ({ styles: themeStyles }: ThemedStylesTheme) =>
  */
 type CoverImageStyle = ImageStyle & ViewStyle;
 
+type ArtworkAttempt = {
+  index: number;
+  key: string;
+  shownUrl: string | null;
+};
+
+type RejectedArtwork = {
+  authMode: 'auth' | 'plain';
+  url: string;
+};
+
 export type CoverImageProps = {
   uri: string | null | undefined;
   /**
-   * Largest-original URL for the full-screen viewer. When omitted, the viewer uses `uri`.
+   * Ordered URLs to try. The first is the file to show as soon as it loads. Later files replace
+   * it only when `trySharperUrls` is set; otherwise they are fallbacks after a failure.
+   * When omitted, the slot uses `uri` alone.
+   */
+  uris?: readonly (string | null | undefined)[];
+  /**
+   * The parent may still learn a URL. An empty slot stays blank instead of the placeholder.
+   */
+  pending?: boolean;
+  /**
+   * After a URL loads, request the next one and swap only when that file loads. A failure of the
+   * later file leaves the loaded one up. Detail headers use this for a larger copy of the same
+   * picture. Leave it off when the next URL is a different picture.
+   */
+  trySharperUrls?: boolean;
+  /**
+   * Largest-original URL for the full-screen viewer. When omitted, the viewer uses the file on
+   * screen.
    */
   viewerUri?: string | null;
   accessibilityLabel?: string;
   /**
-   * When true (default) and `uri` is set, a stationary tap opens the full-screen image viewer.
+   * When true (default) and a URL is set, a stationary tap opens the full-screen image viewer.
    * A press that moves (scroll or drag) does not. Set false when this image sits inside a
    * pressable row, cell, or header. The placeholder bitmap never opens the viewer.
    */
@@ -69,6 +102,7 @@ export type CoverImageProps = {
   /**
    * Request headers for the artwork fetch — the `Authorization` of a protected add-by-RSS feed,
    * from `useAddByRssArtworkHeaders`. A failure without headers does not stick once they arrive.
+   * When `addByRssFeedUrl` is set, headers for the URL in flight replace these.
    */
   headers?: Record<string, string>;
   /**
@@ -88,10 +122,10 @@ export type CoverImageProps = {
    * sits in the same square with no stroke.
    */
   frameBorder?: boolean;
-  /** Called when this URI fails to load. The placeholder still shows until `uri` changes. */
+  /** Called when the URL in flight fails. The placeholder shows only after every URL fails. */
   onLoadError?: () => void;
   /**
-   * Keep the bitmap already on screen when `uri` changes, until the next file loads.
+   * Keep the bitmap already on screen when the URL list changes, until the next file loads.
    * Detail headers use this so a list image can upgrade to a larger file without a blank
    * frame. List rows leave it off: a recycled row must not keep the previous item's art.
    */
@@ -107,6 +141,16 @@ export const prefetchCoverImage = (uri: string | null | undefined): void => {
     return;
   }
   void Image.prefetch(resolveE2eMediaUrl(uri));
+};
+
+const artworkUrlKey = (
+  uris: readonly (string | null | undefined)[] | undefined,
+  uri: string | null | undefined
+): string => {
+  if (uris !== undefined) {
+    return uris.map((url) => (url === null || url === undefined ? '' : url)).join('\n');
+  }
+  return uri ?? '';
 };
 
 // Only a new largest edge is marked, which keeps the timeline small; the counter counts every load.
@@ -129,7 +173,8 @@ const noteImageLoad = (width: number, height: number): void => {
  * parent is the control. A dismiss tap from the system share sheet does not open the viewer.
  *
  * Uses expo-image with memory+disk cache so a list decode can be reused on a compact header
- * without a second network round-trip. A missing or failed URI shows the bundled placeholder.
+ * without a second network round-trip. The slot stays blank while a URL is loading or may still
+ * be learned. The bundled placeholder is the last resort.
  */
 export const CoverImage = memo(function CoverImage({
   accessibilityLabel,
@@ -138,38 +183,130 @@ export const CoverImage = memo(function CoverImage({
   decodeEdge,
   frameBorder = true,
   headers,
-  opensViewer = true,
   holdPrevious = false,
+  opensViewer = true,
   onLoadError,
+  pending = false,
   style,
   testID,
+  trySharperUrls = false,
   uri,
+  uris: orderedUris,
   viewerUri,
 }: CoverImageProps) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
-  const [failedUri, setFailedUri] = useState<string | null>(null);
-  const [shownUri, setShownUri] = useState<string | null>(null);
+  const urlsKey = `${skipRemoteImages ? 'skip' : 'live'}\n${artworkUrlKey(orderedUris, uri)}`;
+  const [attempt, setAttempt] = useState<ArtworkAttempt>({
+    index: 0,
+    key: urlsKey,
+    shownUrl: null,
+  });
+  const [rejected, setRejected] = useState<RejectedArtwork | null>(null);
   const tapStartRef = useRef<CoverImageTapPoint | null>(null);
   const tapMovedRef = useRef(false);
+
+  let current = attempt;
+  if (attempt.key !== urlsKey) {
+    const shownStill =
+      attempt.shownUrl !== null &&
+      (holdPrevious || orderedStillHas(orderedUris, uri, attempt.shownUrl));
+    const shownUrl = shownStill ? attempt.shownUrl : null;
+    const nextUrls = resolvedArtworkUrls(orderedUris, uri);
+    const nextIndex =
+      shownUrl !== null && nextUrls.includes(shownUrl) ? nextUrls.indexOf(shownUrl) + 1 : 0;
+    current = { index: nextIndex, key: urlsKey, shownUrl };
+    setAttempt(current);
+  }
+
+  const urlsRef = useRef<string[]>([]);
+  urlsRef.current = resolvedArtworkUrls(orderedUris, uri);
+
+  const phase = coverImagePhase({
+    attemptIndex: current.index,
+    pending: skipRemoteImages ? false : pending,
+    shownUrl: current.shownUrl,
+    urls: urlsRef.current,
+  });
+  const inFlightUrl = phase.kind === 'image' && phase.url !== current.shownUrl ? phase.url : null;
+  const thumbUri =
+    current.shownUrl === null ? inFlightUrl : inFlightUrl === null ? current.shownUrl : null;
+  const thumbnail = useCoverThumbnail(thumbUri, decodeEdge);
+  const headerUri = inFlightUrl ?? (phase.kind === 'image' ? phase.shownUrl : null);
+  const hookedHeaders = useAddByRssArtworkHeaders(addByRssFeedUrl ?? null, headerUri);
+  const requestHeaders = hookedHeaders !== undefined ? hookedHeaders : headers;
+  const authMode = requestHeaders !== undefined ? 'auth' : 'plain';
+
+  useEffect(() => {
+    if (!trySharperUrls) {
+      return;
+    }
+    const rest = urlsRef.current.slice(1);
+    for (const url of rest) {
+      prefetchCoverImage(url);
+    }
+  }, [trySharperUrls, urlsKey]);
+
+  useEffect(() => {
+    if (thumbnail.status !== 'failed' || inFlightUrl === null || thumbUri !== inFlightUrl) {
+      return;
+    }
+    const failedUrl = inFlightUrl;
+    setAttempt((prev) => {
+      const live = urlsRef.current;
+      if (prev.index >= live.length || live[prev.index] !== failedUrl) {
+        return prev;
+      }
+      return {
+        ...prev,
+        index: advanceCoverAttempt({
+          event: 'error',
+          index: prev.index,
+          trySharperUrls,
+          urlCount: live.length,
+        }),
+      };
+    });
+  }, [inFlightUrl, thumbUri, thumbnail.status, trySharperUrls]);
+
+  useEffect(() => {
+    if (rejected === null || inFlightUrl === null || rejected.url !== inFlightUrl) {
+      return;
+    }
+    if (rejected.authMode !== authMode) {
+      setRejected(null);
+      return;
+    }
+    const failedUrl = inFlightUrl;
+    setRejected(null);
+    setAttempt((prev) => {
+      const live = urlsRef.current;
+      if (prev.index >= live.length || live[prev.index] !== failedUrl) {
+        return prev;
+      }
+      return {
+        ...prev,
+        index: advanceCoverAttempt({
+          event: 'error',
+          index: prev.index,
+          trySharperUrls,
+          urlCount: live.length,
+        }),
+      };
+    });
+  }, [authMode, inFlightUrl, rejected, trySharperUrls]);
 
   const pointFromEvent = (event: GestureResponderEvent): CoverImageTapPoint => {
     return { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
   };
 
   const resolvedLabel = accessibilityLabel ?? t('media.image');
-  const displayUri =
-    skipRemoteImages || uri === null || uri === undefined || uri.length === 0
-      ? null
-      : resolveE2eMediaUrl(uri);
-  const thumbnail = useCoverThumbnail(displayUri, decodeEdge);
-  const failureKey =
-    displayUri !== null && headers !== undefined ? `${displayUri}\u0000auth` : displayUri;
+  const visibleUrl = phase.kind === 'image' ? (current.shownUrl ?? phase.url) : null;
   const resolvedViewerUri =
     viewerUri !== null && viewerUri !== undefined && viewerUri.length > 0
       ? resolveE2eMediaUrl(viewerUri)
-      : displayUri;
-  const heldUri = holdPrevious && shownUri !== null && shownUri !== displayUri ? shownUri : null;
+      : visibleUrl;
+  const upgrading = inFlightUrl !== null && current.shownUrl !== null;
 
   const openViewer = () => {
     if (resolvedViewerUri === null) {
@@ -186,40 +323,62 @@ export const CoverImage = memo(function CoverImage({
     );
   };
 
-  if (displayUri === null || failedUri === failureKey || thumbnail.status === 'failed') {
+  const thumbBlocking =
+    phase.kind === 'image' &&
+    current.shownUrl === null &&
+    thumbUri !== null &&
+    (thumbnail.status === 'loading' || thumbnail.status === 'failed');
+
+  if (phase.kind === 'placeholder' || phase.kind === 'blank' || thumbBlocking) {
+    const showBitmap = phase.kind === 'placeholder';
     return (
       <View
-        accessibilityElementsHidden={!opensViewer}
-        accessibilityLabel={opensViewer ? resolvedLabel : undefined}
-        accessibilityRole={opensViewer ? 'image' : undefined}
-        importantForAccessibility={opensViewer ? 'yes' : 'no'}
-        style={[styles.placeholderFrame, frameBorder ? null : styles.placeholderPlain, style]}
+        accessibilityElementsHidden={!opensViewer || !showBitmap}
+        accessibilityLabel={opensViewer && showBitmap ? resolvedLabel : undefined}
+        accessibilityRole={opensViewer && showBitmap ? 'image' : undefined}
+        importantForAccessibility={opensViewer && showBitmap ? 'yes' : 'no'}
+        style={[
+          showBitmap ? styles.placeholderFrame : null,
+          showBitmap && !frameBorder ? styles.placeholderPlain : null,
+          style,
+        ]}
         testID={testID}
       >
-        <Image
-          accessibilityElementsHidden
-          accessibilityIgnoresInvertColors
-          contentFit="contain"
-          importantForAccessibility="no"
-          source={placeholderSource}
-          style={StyleSheet.absoluteFill}
-        />
+        {showBitmap ? (
+          <Image
+            accessibilityElementsHidden
+            accessibilityIgnoresInvertColors
+            contentFit="contain"
+            importantForAccessibility="no"
+            source={placeholderSource}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
       </View>
     );
   }
 
-  // Artwork inside a parent Pressable (row / grid cell) is decorative: the parent owns the
-  // accessible name. Standalone covers hide the Image too — the outer Pressable speaks for it.
-  // No placeholder behind a known URI — that flashes the fallback icon while the bitmap paints
-  // (worse on slow Android decode).
-  let imageSource: ImageRef | ImageSource | null = { headers, uri: displayUri };
-  if (thumbnail.status === 'ready') {
+  let imageSource: ImageRef | ImageSource | null = null;
+  if (thumbnail.status === 'ready' && current.shownUrl === null) {
     imageSource = thumbnail.ref;
-  } else if (thumbnail.status === 'loading') {
-    imageSource = null;
-  } else if (decodeEdge !== undefined && Number.isFinite(decodeEdge) && decodeEdge > 0) {
-    imageSource = { headers, height: decodeEdge, uri: displayUri, width: decodeEdge };
+  } else if (
+    thumbnail.status === 'ready' &&
+    inFlightUrl === null &&
+    thumbUri === current.shownUrl
+  ) {
+    imageSource = thumbnail.ref;
+  } else if (inFlightUrl !== null && current.shownUrl === null) {
+    imageSource = imageRequestSource(inFlightUrl, requestHeaders, decodeEdge);
+  } else if (upgrading && inFlightUrl !== null) {
+    imageSource = { headers: requestHeaders, uri: inFlightUrl };
+  } else if (current.shownUrl !== null) {
+    imageSource = imageRequestSource(current.shownUrl, requestHeaders, undefined);
   }
+
+  if (imageSource === null) {
+    return <View style={style} testID={testID} />;
+  }
+  const resolvedSource = imageSource;
 
   const image = (imageStyle: StyleProp<CoverImageStyle>) => (
     <Image
@@ -230,18 +389,39 @@ export const CoverImage = memo(function CoverImage({
       contentFit={contentFit}
       importantForAccessibility="no"
       onError={() => {
+        if (inFlightUrl === null) {
+          return;
+        }
         onLoadError?.();
-        setFailedUri(failureKey);
+        setRejected({ authMode, url: inFlightUrl });
       }}
       onLoad={(event) => {
         noteImageLoad(event.source.width, event.source.height);
-        if (holdPrevious && displayUri !== null) {
-          setShownUri((current) => (current === displayUri ? current : displayUri));
+        const loaded = inFlightUrl ?? current.shownUrl;
+        if (loaded === null) {
+          return;
         }
+        setAttempt((prev) => {
+          const live = urlsRef.current;
+          const atLoaded = prev.index < live.length && live[prev.index] === loaded;
+          const nextIndex = atLoaded
+            ? advanceCoverAttempt({
+                event: 'load',
+                index: prev.index,
+                trySharperUrls,
+                urlCount: live.length,
+              })
+            : prev.index;
+          if (prev.shownUrl === loaded && prev.index === nextIndex) {
+            return prev;
+          }
+          return { ...prev, index: nextIndex, shownUrl: loaded };
+        });
       }}
-      placeholder={heldUri !== null ? { uri: heldUri } : undefined}
-      recyclingKey={holdPrevious ? 'detail-cover' : displayUri}
-      source={imageSource}
+      key={`${inFlightUrl ?? visibleUrl ?? 'cover'}\n${authMode}`}
+      placeholder={upgrading && current.shownUrl !== null ? { uri: current.shownUrl } : undefined}
+      recyclingKey={holdPrevious || trySharperUrls ? 'detail-cover' : (visibleUrl ?? 'cover')}
+      source={resolvedSource}
       style={imageStyle}
       testID={opensViewer ? undefined : testID}
       transition={0}
@@ -285,3 +465,33 @@ export const CoverImage = memo(function CoverImage({
     </Pressable>
   );
 });
+
+const resolvedArtworkUrls = (
+  orderedUris: readonly (string | null | undefined)[] | undefined,
+  uri: string | null | undefined
+): string[] => {
+  if (skipRemoteImages) {
+    return [];
+  }
+  const source = orderedUris !== undefined ? orderedUris : [uri];
+  return normalizeArtworkUrls(source).map((url) => resolveE2eMediaUrl(url));
+};
+
+const orderedStillHas = (
+  orderedUris: readonly (string | null | undefined)[] | undefined,
+  uri: string | null | undefined,
+  shownUrl: string
+): boolean => {
+  return resolvedArtworkUrls(orderedUris, uri).includes(shownUrl);
+};
+
+const imageRequestSource = (
+  url: string,
+  headers: Record<string, string> | undefined,
+  decodeEdge: number | undefined
+): ImageSource => {
+  if (decodeEdge !== undefined && Number.isFinite(decodeEdge) && decodeEdge > 0) {
+    return { headers, height: decodeEdge, uri: url, width: decodeEdge };
+  }
+  return { headers, uri: url };
+};

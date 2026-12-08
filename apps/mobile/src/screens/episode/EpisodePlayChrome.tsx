@@ -14,7 +14,7 @@ import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downl
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { bindTranslate } from '../../i18n/bindTranslate';
-import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
+import { itemDetailArtworkUrls } from '../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -31,6 +31,8 @@ type EpisodePlayChromeProps = {
   episodeRow: HomeFeedRowData;
   /** List or follow image already known, used until the item or channel images resolve. */
   fallbackArtworkUri?: string | null;
+  /** True while a later load may still learn an image URL. */
+  artworkPending?: boolean;
   onAddToPlaylistPress: (row: HomeFeedRowData) => void;
   onMarkAsPlayedPress: (row: HomeFeedRowData) => void;
   onPlayPress: (row: HomeFeedRowData) => void;
@@ -79,6 +81,7 @@ const formatProgressTimeLabel = (
  * `MediaRowActions` in the icon appearance the list rows use, with download left of More.
  */
 export function EpisodePlayChrome({
+  artworkPending = false,
   episode,
   episodeRow,
   fallbackArtworkUri,
@@ -110,13 +113,14 @@ export function EpisodePlayChrome({
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const listArtworkUri =
     getItemPrimaryImageUrl(episode) ?? toNonEmptyTrimmedString(fallbackArtworkUri);
-  const artworkUri = itemDetailArtworkUri(
+  const artworkUris = itemDetailArtworkUrls(
     episode.item_images,
     episode.channel?.channel_images,
     artworkEdge,
     listArtworkUri
   );
-  const viewerUri = itemHeaderLightboxArtworkCandidates(episode.item_images)[0] ?? artworkUri;
+  const viewerUri =
+    itemHeaderLightboxArtworkCandidates(episode.item_images)[0] ?? artworkUris[0] ?? null;
   const episodeTitle = episode.title ?? episode.id_text;
 
   const dateLabel = useMemo(
@@ -189,7 +193,9 @@ export function EpisodePlayChrome({
 
   return (
     <ItemDetailHeader
-      artworkUri={artworkUri}
+      artworkPending={artworkPending}
+      artworkUri={artworkUris[0] ?? null}
+      artworkUris={artworkUris}
       channelTitle={podcastTitle}
       completed={completed}
       dateLabel={dateLabel}

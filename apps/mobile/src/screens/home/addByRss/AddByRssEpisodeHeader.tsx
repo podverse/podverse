@@ -5,7 +5,10 @@ import { itemDetailDateLabel, ItemDetailHeader } from '../../../components/conte
 import { useQueueResourceCompleted } from '../../../data/useQueueResourceCompleted';
 import { useQueueResourceProgress } from '../../../data/useQueueResourceProgress';
 import { useAddByRssArtworkHeaders } from '../../../hooks/useAddByRssArtworkHeaders';
-import { itemDetailArtworkUri } from '../../../lib/content/itemDetailArtworkUri';
+import {
+  itemDetailArtworkUri,
+  itemDetailArtworkUrls,
+} from '../../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../../lib/formatPlaybackDurationLabel';
 import { itemDetailArtworkEdge } from '../../../theme/screenLayout';
 import { useResponsive } from '../../../theme/useResponsive';
@@ -54,6 +57,12 @@ export function AddByRssEpisodeHeader({
   const savedProgressRatio = useQueueResourceProgress(progressKey);
   const { isTablet, width } = useResponsive();
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
+  const artworkUris = itemDetailArtworkUrls(
+    episode.itemBundle.images,
+    null,
+    artworkEdge,
+    episode.imageUrl
+  );
   const artworkUri = itemDetailArtworkUri(
     episode.itemBundle.images,
     null,
@@ -84,7 +93,8 @@ export function AddByRssEpisodeHeader({
     <ItemDetailHeader
       artworkAddByRssFeedUrl={feedUrl}
       artworkHeaders={artworkHeaders}
-      artworkUri={artworkUri}
+      artworkUri={artworkUris[0] ?? null}
+      artworkUris={artworkUris}
       channelTitle={channelTitle}
       completed={completed}
       dateLabel={dateLabel}

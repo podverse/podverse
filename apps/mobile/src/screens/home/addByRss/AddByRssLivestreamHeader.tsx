@@ -10,6 +10,7 @@ import { toAddByRssLiveItemPlaybackResourceData } from '../../../lib/addByRss/do
 import type { AddByRssLiveItemDetail } from '../../../lib/addByRss/liveItemDetail';
 import { addByRssLiveStatusLabelKey } from '../../../lib/addByRss/liveItemDetail';
 import { addByRssPlaybackMediaId } from '../../../lib/addByRss/resourceData';
+import { normalizeArtworkUrls } from '../../../lib/content/coverImageDisplay';
 import type { MobileAddByRSSFeedRecord } from '../../../prefs/addByRSSFeeds';
 import { addByRssFeedHeaderArtwork } from '../addByRssHomeDetailData';
 
@@ -43,9 +44,19 @@ export function AddByRssLivestreamHeader({
     () => addByRssFeedHeaderArtwork(feed, mappedFeed),
     [feed, mappedFeed]
   );
-  // Prefer the largest known feed URL on a full-width square; the live item image has no size
-  // metadata to hero-select against.
-  const artworkUri = itemImage ?? headerArtwork.viewerUrl ?? headerArtwork.listUrl;
+  const itemArtwork =
+    itemImage !== null && itemImage !== undefined && itemImage.trim().length > 0
+      ? itemImage.trim()
+      : null;
+  // The live item's own image is a different picture from the feed art, so feed files are
+  // fallbacks. With no item image, the list file shows first and the larger file replaces it
+  // after that file loads.
+  const artworkUris = normalizeArtworkUrls(
+    itemArtwork !== null
+      ? [itemArtwork, headerArtwork.listUrl, headerArtwork.viewerUrl]
+      : [headerArtwork.listUrl, headerArtwork.viewerUrl]
+  );
+  const artworkUri = artworkUris[0] ?? null;
   const artworkHeaders = useAddByRssArtworkHeaders(feed.feedUrl, artworkUri);
   const playbackMediaId = useMemo(
     () =>
@@ -69,7 +80,9 @@ export function AddByRssLivestreamHeader({
     <ItemDetailHeader
       artworkAddByRssFeedUrl={feed.feedUrl}
       artworkHeaders={artworkHeaders}
+      artworkTrySharper={itemArtwork === null}
       artworkUri={artworkUri}
+      artworkUris={artworkUris}
       channelTitle={feed.title ?? feed.feedUrl}
       dateLabel={dateLabel}
       downloadItem={null}

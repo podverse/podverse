@@ -25,8 +25,18 @@ Prefer, in order:
 2. **SQLite / repository** hydration when preview is missing (deep link to a subscribed channel).
 3. Network DTO refresh replaces preview when it arrives. Preview is display-only until confirmed.
 
-The headphone placeholder (`CoverImage` with no `uri`, or a URI that fails to load) is only for a
-truly unknown channel — never for a row the user just tapped that already had art.
+The headphone placeholder is the last resort. While any URL is in flight, or the screen may still
+learn one (`pending`), the slot stays blank. A file that has loaded stays on screen until a later
+file loads. The placeholder shows only when the lookup is finished and there is no URL, or every
+URL has failed.
+
+Detail headers pass the list or preview URL first, then the larger files, with `trySharperUrls`.
+The first file paints as soon as it loads (a cache hit from the row the person just left). The
+larger file replaces it only after that file loads. Player and chapter art pass an ordered list
+without `trySharperUrls`: the next URL is a different picture, tried only after a failure, and a
+chapter change remounts so the previous picture does not linger. A failed iOS thumbnail is that
+URL failing. It does not skip straight to the placeholder while URLs remain, and it does not fall
+through to expo-image's main-thread URI resize.
 
 ## CoverImage owns the cache
 
@@ -38,8 +48,8 @@ compact header without a second network round-trip. Standalone covers open the l
 - List and compact header must use the **same list-size URL**
   (`primaryChannelListArtworkUrl` / `primaryListArtworkUrl`) so the disk cache hits.
 - Lightbox / full-screen viewer stays **largest original** and is **not** prefetched on list tap.
-- Do not paint the placeholder bitmap behind a `uri` that is already set — that flashes the
-  headphone icon while a known cover decodes.
+- Do not paint the placeholder bitmap while a URL is loading or may still arrive. Blank, then
+  the image. The placeholder is last.
 
 ## iOS list thumbnails
 

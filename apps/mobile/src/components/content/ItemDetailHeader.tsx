@@ -17,6 +17,17 @@ export type ItemDetailHeaderProps = {
   /** Feed URL of a private Add by RSS feed's artwork; set wherever `artworkHeaders` is set. */
   artworkAddByRssFeedUrl?: string | null;
   artworkHeaders?: Record<string, string>;
+  /**
+   * True while a later load may still learn a URL. An empty slot stays blank.
+   */
+  artworkPending?: boolean;
+  /**
+   * After the first file loads, request the later ones and swap when they load.
+   * Turn off when a later URL is a different picture, not a larger copy.
+   */
+  artworkTrySharper?: boolean;
+  /** Ordered artwork. The first file shows as soon as it loads. Omit to use `artworkUri` alone. */
+  artworkUris?: readonly (string | null | undefined)[];
   artworkUri: string | null;
   channelTitle: string;
   dateLabel: string | null;
@@ -53,6 +64,9 @@ export type ItemDetailHeaderProps = {
 export function ItemDetailHeader({
   artworkAddByRssFeedUrl,
   artworkHeaders,
+  artworkPending = false,
+  artworkTrySharper = true,
+  artworkUris,
   artworkUri,
   channelTitle,
   dateLabel,
@@ -157,9 +171,12 @@ export function ItemDetailHeader({
           addByRssFeedUrl={artworkAddByRssFeedUrl}
           headers={artworkHeaders}
           holdPrevious
+          pending={artworkPending}
           style={styles.artwork}
           testID={`${testIDPrefix}-artwork`}
+          trySharperUrls={artworkTrySharper}
           uri={artworkUri}
+          uris={artworkUris}
           viewerUri={viewerUri}
         />
       </View>

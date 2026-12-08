@@ -12,7 +12,7 @@ export type { MobileThemeStyles };
  */
 export function createPodverseStyles(
   theme: UITheme,
-  base: MobileThemeStyles = createStyles(theme),
+  base: MobileThemeStyles = createStyles(theme)
 ): MobileThemeStyles {
   if (theme !== 'dark') {
     return base;

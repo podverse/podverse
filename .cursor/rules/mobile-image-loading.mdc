@@ -26,10 +26,17 @@ When navigating from a painted list/grid/row into a detail header that shows the
 
 ## Don't
 
-- Don't navigate with only an id when the source already painted a title and image — that produces
-  the placeholder cover until the network returns.
+- Don't navigate with only an id when the source already painted a title and image — the
+  destination then has no cached file to paint on the first frame.
 - Don't `await` prefetch (or any image warm-up) before `navigation.navigate`.
-- Don't show the `CoverImage` placeholder when a URI is already known from preview or local store.
+- Don't show the `CoverImage` placeholder while a URL is loading, or while the screen may still
+  learn one. The slot stays blank. A file that has loaded stays up until a later file loads.
+  The headphone bitmap is only for a finished slot with no URL, or after every URL has failed.
+- Don't put a larger file ahead of the list or preview URL on a detail header. Pass the known
+  file first, then larger files (`trySharperUrls`). The larger file replaces the first only
+  after it loads. A failed larger file leaves the first.
+- Don't treat a failed iOS thumbnail as the end of the walk while URLs remain, and don't send
+  that tile through expo-image's URI resize path.
 - Don't prefetch lightbox / largest-original URLs on list tap.
 - Don't decode a list or grid thumbnail larger than the tile in device pixels. Extra pixels are
   minified by the GPU, photographs look softer, and the cache fills faster.
