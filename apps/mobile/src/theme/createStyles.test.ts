@@ -22,7 +22,7 @@ describe('createPodverseStyles paneSheet', () => {
   it('uses the card surface on other themes', () => {
     const tokens = getThemeTokens('light');
     expect(createPodverseStyles('light').paneSheet.backgroundColor).toBe(
-      tokens.background.secondary,
+      tokens.background.secondary
     );
   });
 });

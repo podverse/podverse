@@ -30,12 +30,12 @@ Default when unset: **`dark`** (matches web `:root` / `[data-ui-theme='dark']`).
 
 ## What mobile imports
 
-| Allowed                                                                           | Forbidden                              |
-| --------------------------------------------------------------------------------- | -------------------------------------- |
-| `@podverse/org-tokens` (RN-safe TS token maps)                                    | `@podverse/ui` components              |
+| Allowed                                                                           | Forbidden                                                         |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `@podverse/org-tokens` (RN-safe TS token maps)                                    | `@podverse/ui` components                                         |
 | `@podverse/org-react-native` (theme runtime, re-exported from `src/theme/`)       | Package `Button`, `Divider`, `LoadingSpinner` in Podverse screens |
-| `UITheme`, `ALL_POSSIBLE_THEMES` from org-tokens or `@podverse/ui` type re-export | SCSS, CSS custom properties at runtime |
-| Theme labels via i18n `settings.ui_theme.*`                                       | Hardcoded hex colors in screens        |
+| `UITheme`, `ALL_POSSIBLE_THEMES` from org-tokens or `@podverse/ui` type re-export | SCSS, CSS custom properties at runtime                            |
+| Theme labels via i18n `settings.ui_theme.*`                                       | Hardcoded hex colors in screens                                   |
 
 ## Pref storage
 

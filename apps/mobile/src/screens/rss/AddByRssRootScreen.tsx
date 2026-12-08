@@ -870,7 +870,10 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
           isFeedBusy ? (
             <LoadingSection testID="rss-feeds-loading" />
           ) : showNoFilterMatches ? (
-            <ListEmpty messageKey="subscriptions.no_filter_matches" testID="rss-list-search-empty" />
+            <ListEmpty
+              messageKey="subscriptions.no_filter_matches"
+              testID="rss-list-search-empty"
+            />
           ) : showEmpty ? (
             <ListEmpty
               actionLabelKey={

@@ -230,11 +230,7 @@ export const CoverImage = memo(function CoverImage({
   });
   const inFlightUrl = phase.kind === 'image' && phase.url !== current.shownUrl ? phase.url : null;
   const thumbUri =
-    current.shownUrl === null
-      ? inFlightUrl
-      : inFlightUrl === null
-        ? current.shownUrl
-        : null;
+    current.shownUrl === null ? inFlightUrl : inFlightUrl === null ? current.shownUrl : null;
   const thumbnail = useCoverThumbnail(thumbUri, decodeEdge);
   const headerUri = inFlightUrl ?? (phase.kind === 'image' ? phase.shownUrl : null);
   const hookedHeaders = useAddByRssArtworkHeaders(addByRssFeedUrl ?? null, headerUri);
@@ -424,9 +420,7 @@ export const CoverImage = memo(function CoverImage({
       }}
       key={`${inFlightUrl ?? visibleUrl ?? 'cover'}\n${authMode}`}
       placeholder={upgrading && current.shownUrl !== null ? { uri: current.shownUrl } : undefined}
-      recyclingKey={
-        holdPrevious || trySharperUrls ? 'detail-cover' : (visibleUrl ?? 'cover')
-      }
+      recyclingKey={holdPrevious || trySharperUrls ? 'detail-cover' : (visibleUrl ?? 'cover')}
       source={resolvedSource}
       style={imageStyle}
       testID={opensViewer ? undefined : testID}

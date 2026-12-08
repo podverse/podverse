@@ -1,30 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  advanceCoverAttempt,
-  coverImagePhase,
-  normalizeArtworkUrls,
-} from './coverImageDisplay';
+import { advanceCoverAttempt, coverImagePhase, normalizeArtworkUrls } from './coverImageDisplay';
 
 describe('normalizeArtworkUrls', () => {
   it('drops blanks and repeats and keeps the first order', () => {
-    expect(
-      normalizeArtworkUrls([' list ', null, '', 'list', ' hero ', undefined, 'hero'])
-    ).toEqual(['list', 'hero']);
+    expect(normalizeArtworkUrls([' list ', null, '', 'list', ' hero ', undefined, 'hero'])).toEqual(
+      ['list', 'hero']
+    );
   });
 });
 
 describe('coverImagePhase', () => {
   it('stays blank while a URL may still arrive', () => {
-    expect(
-      coverImagePhase({ attemptIndex: 0, pending: true, shownUrl: null, urls: [] })
-    ).toEqual({ kind: 'blank' });
+    expect(coverImagePhase({ attemptIndex: 0, pending: true, shownUrl: null, urls: [] })).toEqual({
+      kind: 'blank',
+    });
   });
 
   it('uses the placeholder only when the lookup is finished and nothing loaded', () => {
-    expect(
-      coverImagePhase({ attemptIndex: 0, pending: false, shownUrl: null, urls: [] })
-    ).toEqual({ kind: 'placeholder' });
+    expect(coverImagePhase({ attemptIndex: 0, pending: false, shownUrl: null, urls: [] })).toEqual({
+      kind: 'placeholder',
+    });
     expect(
       coverImagePhase({
         attemptIndex: 2,

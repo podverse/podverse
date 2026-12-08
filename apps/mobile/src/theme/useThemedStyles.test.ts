@@ -70,8 +70,12 @@ describe('resolveThemedStyles', () => {
     const darkAgain = resolveThemedStyles(rowStyles, dark);
 
     expect(lightStyles).not.toBe(darkStyles);
-    expect(lightStyles.row.backgroundColor).toBe(createPodverseStyles('light').screen.backgroundColor);
-    expect(darkStyles.row.backgroundColor).toBe(createPodverseStyles('dark').screen.backgroundColor);
+    expect(lightStyles.row.backgroundColor).toBe(
+      createPodverseStyles('light').screen.backgroundColor
+    );
+    expect(darkStyles.row.backgroundColor).toBe(
+      createPodverseStyles('dark').screen.backgroundColor
+    );
     expect(darkAgain).toBe(darkStyles);
   });
 

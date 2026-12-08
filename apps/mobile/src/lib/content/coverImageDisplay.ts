@@ -7,9 +7,7 @@ export type CoverImagePhase =
   | { kind: 'image'; shownUrl: string | null; url: string }
   | { kind: 'placeholder' };
 
-export function normalizeArtworkUrls(
-  urls: readonly (string | null | undefined)[]
-): string[] {
+export function normalizeArtworkUrls(urls: readonly (string | null | undefined)[]): string[] {
   const seen = new Set<string>();
   const normalized: string[] = [];
   for (const url of urls) {
