@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -76,6 +77,10 @@ import {
   FullPlayerScrubber,
 } from '../../components/player/FullPlayerScrubber';
 import { FullPlayerSegmentBand } from '../../components/player/FullPlayerSegmentBand';
+import {
+  FullPlayerOuterScrollGestureProvider,
+  FullPlayerTitleDismiss,
+} from '../../components/player/FullPlayerTitleDismiss';
 import { FullPlayerTransportRow } from '../../components/player/FullPlayerTransportRow';
 import { FullPlayerUtilityRow } from '../../components/player/FullPlayerUtilityRow';
 import {
@@ -140,7 +145,10 @@ import {
 } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
-import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
+import {
+  resetFullPlayerTitlePop,
+  ROOT_SLIDE_UP_ANIMATION_MS,
+} from '../../navigation/slideUpScreen';
 import { isLivePlaybackTarget } from '../../playback/crossDevice/crossDevicePlaybackPolicy';
 import {
   useCrossDevicePlayerDisplay,
@@ -456,6 +464,7 @@ export function FullPlayerScreen({
   const { chapters } = useNowPlayingChapters();
   const { playbackNoticeKey, runPlayAction, runQueueAction } = useHomeRowPlayback();
   const outerScrollRef = useRef<ScrollViewInstance>(null);
+  const outerScrollGesture = useMemo(() => Gesture.Native(), []);
   const paneListRef = useRef<FlatList<FullPlayerPaneRow>>(null);
 
   const seededViewport = resolveFullPlayerViewport({
@@ -1231,6 +1240,12 @@ export function FullPlayerScreen({
   }, []);
 
   useEffect(() => {
+    return () => {
+      resetFullPlayerTitlePop();
+    };
+  }, []);
+
+  useEffect(() => {
     if (Platform.OS !== 'android') {
       return;
     }
@@ -1880,8 +1895,7 @@ export function FullPlayerScreen({
       >
         <View style={[styles.column, styles.playerRegionContent, styles.playerRegionFull]}>
           <View style={styles.playerRegionUpperBands}>
-            <View
-              pointerEvents="box-none"
+            <FullPlayerTitleDismiss
               style={[
                 styles.titleBlock,
                 { height: resolveFullPlayerTitleBlockHeight(hasArtistLine) },
@@ -1955,7 +1969,7 @@ export function FullPlayerScreen({
                   </Text>
                 )
               ) : null}
-            </View>
+            </FullPlayerTitleDismiss>
 
             <View pointerEvents="box-none" style={styles.playerRegionArtworkBand}>
               <FullPlayerArtwork
@@ -2035,240 +2049,244 @@ export function FullPlayerScreen({
   const canOuterScroll = showSections && isPrefsHydrated;
 
   return (
-    <View style={styles.container} testID="full-player-screen">
-      <FullPlayerActionRow
-        disableAddToPlaylist={addToPlaylistTarget === null}
-        disableShare={shareUrl === null}
-        onAddToPlaylist={handleAddToPlaylist}
-        onClose={onClose}
-        onCreateClip={() => {
-          if (isTierKnown) {
-            const access = evaluateFeature('clip_authoring');
-            if (!access.allowed) {
-              openGate(access.reason);
+    <FullPlayerOuterScrollGestureProvider gesture={outerScrollGesture}>
+      <View style={styles.container} testID="full-player-screen">
+        <FullPlayerActionRow
+          disableAddToPlaylist={addToPlaylistTarget === null}
+          disableShare={shareUrl === null}
+          onAddToPlaylist={handleAddToPlaylist}
+          onClose={onClose}
+          onCreateClip={() => {
+            if (isTierKnown) {
+              const access = evaluateFeature('clip_authoring');
+              if (!access.allowed) {
+                openGate(access.reason);
+                return;
+              }
+            }
+            onOpenMakeClip({ mode: 'create' });
+          }}
+          onOpenBoost={() => {
+            if (activeTarget?.kind === 'add-by-rss') {
+              if (addByRssBoostTarget === null) {
+                return;
+              }
+              openBoost(addByRssBoostTarget);
               return;
             }
-          }
-          onOpenMakeClip({ mode: 'create' });
-        }}
-        onOpenBoost={() => {
-          if (activeTarget?.kind === 'add-by-rss') {
-            if (addByRssBoostTarget === null) {
+            if (directoryBoost.channel === null) {
               return;
             }
-            openBoost(addByRssBoostTarget);
-            return;
-          }
-          if (directoryBoost.channel === null) {
-            return;
-          }
-          openBoost({
-            addByRss: null,
-            channel: directoryBoost.channel,
-            item: directoryBoost.item,
-          });
-        }}
-        onOpenQueue={onOpenQueue}
-        onOpenV4v={onOpenV4v}
-        onShare={handleShare}
-        showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
-        showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
-        showV4v={!isRemoteDisplay && showV4v}
-      />
+            openBoost({
+              addByRss: null,
+              channel: directoryBoost.channel,
+              item: directoryBoost.item,
+            });
+          }}
+          onOpenQueue={onOpenQueue}
+          onOpenV4v={onOpenV4v}
+          onShare={handleShare}
+          showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
+          showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
+          showV4v={!isRemoteDisplay && showV4v}
+        />
 
-      <View onLayout={handleViewportLayout} style={styles.viewport}>
-        <ScrollView
-          alwaysBounceVertical={false}
-          bounces={false}
-          nestedScrollEnabled
-          overScrollMode="never"
-          ref={outerScrollRef}
-          scrollEnabled={canOuterScroll}
-          scrollsToTop
-          showsVerticalScrollIndicator={false}
-          style={styles.outerScroll}
-          testID="full-player-outer-scroll"
-        >
-          {playerRegion}
-          {chipStrip}
-          {showSections ? (
-            <FullPlayerPaneSheet height={layout.paneSheetHeight} marginBottom={sheetBottomGap}>
-              <View style={activeTab === 'summary' ? styles.proseFrame : styles.list}>
-                {showTranscriptFollowBar ? (
-                  <TranscriptFollowBar
-                    autoScrollOn={autoScrollOn}
-                    filterTestID="full-player-transcript-search"
-                    onChangeFilterTerm={setFilterTerm}
-                    onToggleAutoScroll={toggleAutoScroll}
-                    paddingHorizontal={tokens.spacing.lg}
-                    term={filterTerm}
-                    toggleTestID="full-player-transcript-autoscroll"
-                  />
-                ) : null}
-                <FlatList
-                  ListFooterComponent={renderPaneFooter}
-                  alwaysBounceVertical={false}
-                  bounces={false}
-                  contentContainerStyle={
-                    activeTab === 'summary' ||
-                    (activeTab === 'transcript' && paneTranscriptRows.length === 0) ||
-                    isTabLoading ||
-                    tabErrorKey !== null ||
-                    addByRssPaneState !== null
-                      ? styles.paneListFill
-                      : undefined
-                  }
-                  data={paneRows}
-                  extraData={paneListExtraData}
-                  keyExtractor={(row) => row.id}
-                  nestedScrollEnabled
-                  onEndReached={activeTab === 'clips' ? handleClipsEndReached : undefined}
-                  onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-                  onScrollToIndexFailed={
-                    activeTab === 'transcript' ? onTranscriptScrollToIndexFailed : undefined
-                  }
-                  onViewableItemsChanged={onTranscriptViewableItemsChanged}
-                  overScrollMode="never"
-                  ref={paneListRef}
-                  removeClippedSubviews={LIST_REMOVE_CLIPPED_SUBVIEWS}
-                  renderItem={({ item: row }) => {
-                    if (row.type === 'transcript') {
-                      return (
-                        <TranscriptListRow
-                          body={row.row.body}
-                          highlighted={row.index === playingTranscriptIndex}
-                          paddingHorizontal={tokens.spacing.lg}
-                          speaker={row.row.speaker}
-                          startTimeFormatted={row.row.startTimeFormatted}
-                          testID={
-                            row.index === 0
-                              ? 'full-player-transcript-text'
-                              : `full-player-transcript-row-${row.index}`
-                          }
-                        />
-                      );
-                    }
-
-                    if (row.type === 'chapter') {
-                      const artwork = resolveChapterRowArtwork(
-                        row.chapter,
-                        chapterFallbackImageUrl,
-                        chapterListShowsImages
-                      );
-                      return (
-                        <ChapterListRow
-                          artworkAccessibilityLabel={t('info.chapter.chapter_image')}
-                          artworkUri={artwork.show ? artwork.uri : null}
-                          isPlaying={row.chapter.id_text === playingChapterIdText}
-                          onPress={() => {
-                            handleChapterPress(row.chapter);
-                          }}
-                          paddingHorizontal={tokens.spacing.lg}
-                          showArtwork={artwork.show}
-                          testID={`full-player-chapter-row-${row.chapter.id_text}`}
-                          timeRange={t('features.clip.clip_time_range', {
-                            hhmmssEnd: formatHHMMSS(Number(row.chapter.end_time)),
-                            hhmmssStart: formatHHMMSS(Number(row.chapter.start_time)),
-                          })}
-                          title={row.chapter.title ?? row.chapter.id_text}
-                        />
-                      );
-                    }
-
-                    if (row.type === 'soundbite') {
-                      return (
-                        <View style={styles.column}>
-                          <HomeFeedRow
-                            mediaType="clips"
-                            onPlayPress={() => {
-                              if (currentItem !== null && channel !== null) {
-                                void playSoundbite(row.soundbite, currentItem, channel);
+        <View onLayout={handleViewportLayout} style={styles.viewport}>
+          <GestureDetector gesture={outerScrollGesture}>
+            <ScrollView
+              alwaysBounceVertical={false}
+              bounces={false}
+              nestedScrollEnabled
+              overScrollMode="never"
+              ref={outerScrollRef}
+              scrollEnabled={canOuterScroll}
+              scrollsToTop
+              showsVerticalScrollIndicator={false}
+              style={styles.outerScroll}
+              testID="full-player-outer-scroll"
+            >
+              {playerRegion}
+              {chipStrip}
+              {showSections ? (
+                <FullPlayerPaneSheet height={layout.paneSheetHeight} marginBottom={sheetBottomGap}>
+                  <View style={activeTab === 'summary' ? styles.proseFrame : styles.list}>
+                    {showTranscriptFollowBar ? (
+                      <TranscriptFollowBar
+                        autoScrollOn={autoScrollOn}
+                        filterTestID="full-player-transcript-search"
+                        onChangeFilterTerm={setFilterTerm}
+                        onToggleAutoScroll={toggleAutoScroll}
+                        paddingHorizontal={tokens.spacing.lg}
+                        term={filterTerm}
+                        toggleTestID="full-player-transcript-autoscroll"
+                      />
+                    ) : null}
+                    <FlatList
+                      ListFooterComponent={renderPaneFooter}
+                      alwaysBounceVertical={false}
+                      bounces={false}
+                      contentContainerStyle={
+                        activeTab === 'summary' ||
+                        (activeTab === 'transcript' && paneTranscriptRows.length === 0) ||
+                        isTabLoading ||
+                        tabErrorKey !== null ||
+                        addByRssPaneState !== null
+                          ? styles.paneListFill
+                          : undefined
+                      }
+                      data={paneRows}
+                      extraData={paneListExtraData}
+                      keyExtractor={(row) => row.id}
+                      nestedScrollEnabled
+                      onEndReached={activeTab === 'clips' ? handleClipsEndReached : undefined}
+                      onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+                      onScrollToIndexFailed={
+                        activeTab === 'transcript' ? onTranscriptScrollToIndexFailed : undefined
+                      }
+                      onViewableItemsChanged={onTranscriptViewableItemsChanged}
+                      overScrollMode="never"
+                      ref={paneListRef}
+                      removeClippedSubviews={LIST_REMOVE_CLIPPED_SUBVIEWS}
+                      renderItem={({ item: row }) => {
+                        if (row.type === 'transcript') {
+                          return (
+                            <TranscriptListRow
+                              body={row.row.body}
+                              highlighted={row.index === playingTranscriptIndex}
+                              paddingHorizontal={tokens.spacing.lg}
+                              speaker={row.row.speaker}
+                              startTimeFormatted={row.row.startTimeFormatted}
+                              testID={
+                                row.index === 0
+                                  ? 'full-player-transcript-text'
+                                  : `full-player-transcript-row-${row.index}`
                               }
-                            }}
-                            onPress={() => {
-                              if (currentItem !== null && channel !== null) {
-                                void playSoundbite(row.soundbite, currentItem, channel);
-                              }
-                            }}
-                            onQueuePress={(feedRow, position) => {
-                              runQueueAction(feedRow, 'clips', position);
-                            }}
-                            row={toSoundbiteRow(
-                              row.soundbite,
-                              row.index,
-                              t('info.soundbite.official_clip')
-                            )}
-                            showChannelContext={false}
-                          />
-                        </View>
-                      );
-                    }
+                            />
+                          );
+                        }
 
-                    return (
-                      <View style={styles.column}>
-                        <HomeFeedRow
-                          mediaType="clips"
-                          onPlayPress={(feedRow) => {
-                            runPlayAction(feedRow, 'clips');
-                          }}
-                          onPress={(feedRow) => {
-                            runPlayAction(feedRow, 'clips');
-                          }}
-                          onQueuePress={(feedRow, position) => {
-                            runQueueAction(feedRow, 'clips', position);
-                          }}
-                          row={clipToHomeRow(row.clip)}
-                          showChannelContext={false}
-                        />
-                      </View>
-                    );
-                  }}
-                  indicatorStyle={isLightUiTheme(uiTheme) ? 'black' : 'white'}
-                  persistentScrollbar
-                  scrollEnabled={canOuterScroll}
-                  scrollsToTop={false}
-                  showsVerticalScrollIndicator
-                  style={styles.list}
-                  testID="full-player-section-list"
-                  viewabilityConfig={transcriptViewabilityConfig}
-                />
-              </View>
-            </FullPlayerPaneSheet>
-          ) : null}
-        </ScrollView>
+                        if (row.type === 'chapter') {
+                          const artwork = resolveChapterRowArtwork(
+                            row.chapter,
+                            chapterFallbackImageUrl,
+                            chapterListShowsImages
+                          );
+                          return (
+                            <ChapterListRow
+                              artworkAccessibilityLabel={t('info.chapter.chapter_image')}
+                              artworkUri={artwork.show ? artwork.uri : null}
+                              isPlaying={row.chapter.id_text === playingChapterIdText}
+                              onPress={() => {
+                                handleChapterPress(row.chapter);
+                              }}
+                              paddingHorizontal={tokens.spacing.lg}
+                              showArtwork={artwork.show}
+                              testID={`full-player-chapter-row-${row.chapter.id_text}`}
+                              timeRange={t('features.clip.clip_time_range', {
+                                hhmmssEnd: formatHHMMSS(Number(row.chapter.end_time)),
+                                hhmmssStart: formatHHMMSS(Number(row.chapter.start_time)),
+                              })}
+                              title={row.chapter.title ?? row.chapter.id_text}
+                            />
+                          );
+                        }
+
+                        if (row.type === 'soundbite') {
+                          return (
+                            <View style={styles.column}>
+                              <HomeFeedRow
+                                mediaType="clips"
+                                onPlayPress={() => {
+                                  if (currentItem !== null && channel !== null) {
+                                    void playSoundbite(row.soundbite, currentItem, channel);
+                                  }
+                                }}
+                                onPress={() => {
+                                  if (currentItem !== null && channel !== null) {
+                                    void playSoundbite(row.soundbite, currentItem, channel);
+                                  }
+                                }}
+                                onQueuePress={(feedRow, position) => {
+                                  runQueueAction(feedRow, 'clips', position);
+                                }}
+                                row={toSoundbiteRow(
+                                  row.soundbite,
+                                  row.index,
+                                  t('info.soundbite.official_clip')
+                                )}
+                                showChannelContext={false}
+                              />
+                            </View>
+                          );
+                        }
+
+                        return (
+                          <View style={styles.column}>
+                            <HomeFeedRow
+                              mediaType="clips"
+                              onPlayPress={(feedRow) => {
+                                runPlayAction(feedRow, 'clips');
+                              }}
+                              onPress={(feedRow) => {
+                                runPlayAction(feedRow, 'clips');
+                              }}
+                              onQueuePress={(feedRow, position) => {
+                                runQueueAction(feedRow, 'clips', position);
+                              }}
+                              row={clipToHomeRow(row.clip)}
+                              showChannelContext={false}
+                            />
+                          </View>
+                        );
+                      }}
+                      indicatorStyle={isLightUiTheme(uiTheme) ? 'black' : 'white'}
+                      persistentScrollbar
+                      scrollEnabled={canOuterScroll}
+                      scrollsToTop={false}
+                      showsVerticalScrollIndicator
+                      style={styles.list}
+                      testID="full-player-section-list"
+                      viewabilityConfig={transcriptViewabilityConfig}
+                    />
+                  </View>
+                </FullPlayerPaneSheet>
+              ) : null}
+            </ScrollView>
+          </GestureDetector>
+        </View>
+
+        <FullPlayerSleepTimer onCancel={handleCloseSheet} visible={openSheet === 'sleep'} />
+        <FullPlayerSpeedControl onCancel={handleCloseSheet} visible={openSheet === 'speed'} />
+        <FullPlayerMoreSheet
+          canTogglePlayed={queueMutationTarget !== null}
+          canToggleSubscription={canToggleSubscription}
+          enclosureSelectedParams={enclosureSelectedParams}
+          itemLabeledEnclosures={itemLabeledEnclosures}
+          isMarkedPlayed={isMarkedPlayed}
+          isMarkingPlayed={isMarkingPlayed}
+          isSubscribed={isSubscribed}
+          onCancel={handleCloseSheet}
+          onSelectEnclosureParams={switchEnclosureSelectedParams}
+          onTogglePlayed={handleMarkAsPlayed}
+          onToggleSubscription={handleToggleSubscription}
+          visible={openSheet === 'more'}
+        />
+        <ArtistChooserSheet
+          artists={playerArtists}
+          onCancel={() => {
+            setIsArtistChooserOpen(false);
+          }}
+          onSelect={(artist) => {
+            setIsArtistChooserOpen(false);
+            openArtist(artist);
+          }}
+          testID="full-player-artist-chooser"
+          visible={isArtistChooserOpen}
+        />
+        {addToPlaylistSheet}
+        {boostSheet}
+        {firstSubscribePushDialog}
       </View>
-
-      <FullPlayerSleepTimer onCancel={handleCloseSheet} visible={openSheet === 'sleep'} />
-      <FullPlayerSpeedControl onCancel={handleCloseSheet} visible={openSheet === 'speed'} />
-      <FullPlayerMoreSheet
-        canTogglePlayed={queueMutationTarget !== null}
-        canToggleSubscription={canToggleSubscription}
-        enclosureSelectedParams={enclosureSelectedParams}
-        itemLabeledEnclosures={itemLabeledEnclosures}
-        isMarkedPlayed={isMarkedPlayed}
-        isMarkingPlayed={isMarkingPlayed}
-        isSubscribed={isSubscribed}
-        onCancel={handleCloseSheet}
-        onSelectEnclosureParams={switchEnclosureSelectedParams}
-        onTogglePlayed={handleMarkAsPlayed}
-        onToggleSubscription={handleToggleSubscription}
-        visible={openSheet === 'more'}
-      />
-      <ArtistChooserSheet
-        artists={playerArtists}
-        onCancel={() => {
-          setIsArtistChooserOpen(false);
-        }}
-        onSelect={(artist) => {
-          setIsArtistChooserOpen(false);
-          openArtist(artist);
-        }}
-        testID="full-player-artist-chooser"
-        visible={isArtistChooserOpen}
-      />
-      {addToPlaylistSheet}
-      {boostSheet}
-      {firstSubscribePushDialog}
-    </View>
+    </FullPlayerOuterScrollGestureProvider>
   );
 }

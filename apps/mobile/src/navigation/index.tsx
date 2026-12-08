@@ -159,6 +159,8 @@ import { buildSearchResultDetailParams } from './searchResultDetailParams';
 import { SlideUpDismissGesture } from './SlideUpDismissGesture';
 import {
   buildRootSlideUpDismissOptions,
+  fullPlayerSlideUpDismissOptions,
+  markFullPlayerTitlePop,
   ROOT_SEARCH_ROUTE_NAME,
   ROOT_SLIDE_UP_SCREEN_OPTIONS,
 } from './slideUpScreen';
@@ -2637,7 +2639,10 @@ export function MobileTabNavigator({
               />
             )}
           </RootStack.Screen>
-          <RootStack.Screen name={ROOT_STACK_ROUTES.FullPlayer} options={slideUpDismissOptions}>
+          <RootStack.Screen
+            name={ROOT_STACK_ROUTES.FullPlayer}
+            options={() => fullPlayerSlideUpDismissOptions(slideUpDismissOptions)}
+          >
             {(props) => {
               const closeFullPlayer = () => {
                 if (props.navigation.canGoBack()) {
@@ -2646,10 +2651,22 @@ export function MobileTabNavigator({
                 }
                 props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
               };
+              const dismissFromDrag = () => {
+                if (Platform.OS === 'ios') {
+                  markFullPlayerTitlePop();
+                  props.navigation.setOptions({
+                    animation: 'none',
+                    animationDuration: 0,
+                  });
+                }
+                closeFullPlayer();
+              };
               return (
                 <SlideUpDismissGesture
+                  childDriver
+                  childDriverActive={!bannerVisible}
                   enabled={Platform.OS === 'android' && !bannerVisible}
-                  onDismiss={closeFullPlayer}
+                  onDismiss={dismissFromDrag}
                 >
                   <FullPlayerScreen
                     onOpenContent={(request) => {
