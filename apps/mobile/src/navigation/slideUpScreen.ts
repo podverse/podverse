@@ -38,10 +38,37 @@ export function slideUpDismissHeaderBandHeight(statusBarInset: number): number {
   return statusBarInset + HEADER_BAR_HEIGHT;
 }
 
+let fullPlayerTitlePopSkipsSlide = false;
+
+/** The in-flight full-player pop skips the stack slide. A title drag translates the card itself. */
+export function markFullPlayerTitlePop(): void {
+  fullPlayerTitlePopSkipsSlide = true;
+}
+
+/** The next full-player open uses the slide-up animation. */
+export function resetFullPlayerTitlePop(): void {
+  fullPlayerTitlePopSkipsSlide = false;
+}
+
+export function fullPlayerSlideUpDismissOptions(
+  base: NativeStackNavigationOptions
+): NativeStackNavigationOptions {
+  if (!fullPlayerTitlePopSkipsSlide) {
+    return base;
+  }
+  return {
+    ...base,
+    animation: 'none',
+    animationDuration: 0,
+  };
+}
+
 /**
  * Down-caret slide-up screens. iOS needs `fullScreenGestureEnabled` for a vertical pop; the
- * response distance keeps recognition in the header band so the player's list and scrubber stay
- * free. Android ignores these native options — those screens use {@link SlideUpDismissGesture}.
+ * response distance keeps recognition in the header band so lists and the scrubber stay free.
+ * The full player's title block sits below this distance and uses its own pan, so an upward drag
+ * there can still scroll. Android ignores these native options — those screens use
+ * {@link SlideUpDismissGesture}.
  */
 export function buildRootSlideUpDismissOptions(
   statusBarInset: number
