@@ -299,6 +299,14 @@ router.get('/taste-profile/hidden', asyncHandler(AccountTasteProfileController.l
 router.post('/taste-profile/hide', asyncHandler(AccountTasteProfileController.hide));
 router.post('/taste-profile/unhide', asyncHandler(AccountTasteProfileController.unhide));
 router.get('/recommendations', asyncHandler(AccountTasteProfileController.listRecommendations));
+router.post(
+  '/recommendations/refresh',
+  rateLimitAuthEndpoint({
+    ...config.rateLimits.recommendationsRefresh,
+    apiKeyAccess: { resource: 'history', action: 'update' },
+  }),
+  asyncHandler(AccountTasteProfileController.refreshRecommendations)
+);
 router.get('/channel-hidden', asyncHandler(AccountTasteProfileController.listChannelHidden));
 router.post(
   '/channel-hidden/hide',

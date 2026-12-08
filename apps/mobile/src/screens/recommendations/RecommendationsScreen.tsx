@@ -2,29 +2,40 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type {
   DTOAccountRecommendation,
+  DTOAccountRecommendationList,
   DTOPersonRecommendation,
+  DTOPersonRecommendationList,
+  DTORecommendationPersonSection,
+  DTORecommendationShowSection,
   RecommendationChip,
+  RecommendationNotice,
 } from '@podverse/helpers';
 import {
   commaSeparatedLine,
+  isRecommendationShowChip,
   isTasteProfileTrackingAllowed,
   primaryChannelListArtworkUrl,
+  RECOMMENDATION_PERSON_SOURCES,
+  recommendationShowSourcesForChip,
 } from '@podverse/helpers';
 
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
-import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
+import {
+  requestWithMobileAuthRefresh,
+  requestWithoutMobileAuth,
+} from '../../auth/authRequestWithRefresh';
 import { PersonListRow } from '../../components/person/PersonListRow';
-import { Button, FillList, SwipeActionRow } from '../../components/primitives';
+import { Button, SwipeActionRow } from '../../components/primitives';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
-import { ListEmpty } from '../../components/state/ListEmpty';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
+import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
 import type { BrowseStackParamList } from '../../navigation';
 import {
   BROWSE_STACK_ROUTES,
@@ -36,6 +47,10 @@ import {
 } from '../../navigation';
 import type { HomeViewMode } from '../../prefs/homeListPrefs';
 import { DEFAULT_HOME_VIEW_MODE } from '../../prefs/homeListPrefs';
+import {
+  hideRecommendationChannel,
+  readHiddenRecommendationChannels,
+} from '../../prefs/recommendationHiddenChannels';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -72,7 +87,13 @@ type LoadState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; items: DTOAccountRecommendation[] };
+  | {
+      status: 'ready';
+      items: DTOAccountRecommendation[];
+      notice: RecommendationNotice | null;
+      personSections: DTORecommendationPersonSection[];
+      sections: DTORecommendationShowSection[];
+    };
 
 function openShow(
   navigation: NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>,
@@ -100,6 +121,13 @@ function openShow(
     BROWSE_STACK_ROUTES.PodcastDetail,
     buildPodcastDetailParams({ podcastId: idText, previewImageUrl, previewTitle })
   );
+}
+
+function isPersonRecommendationList(
+  page: DTOAccountRecommendationList | DTOPersonRecommendationList
+): page is DTOPersonRecommendationList {
+  const source = page.sections[0]?.source;
+  return source === 'followed_shows' || source === 'recommended_shows';
 }
 
 function recommendationRow(item: DTOAccountRecommendation, untitled: string): HomeFeedRowData {
@@ -161,16 +189,94 @@ export function RecommendationsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!isAuthenticated || !chipReady) {
-        setState({ status: 'idle' });
-        return;
-      }
-      if (!hasAccount) {
-        setState({ status: 'loading' });
+      if (!chipReady) {
         return;
       }
       let cancelled = false;
       setState({ status: 'loading' });
+      const applyShow = (page: DTOAccountRecommendationList) => {
+        if (cancelled) {
+          return;
+        }
+        const sections =
+          page.sections.length > 0
+            ? page.sections
+            : recommendationShowSourcesForChip(
+                isRecommendationShowChip(chip) ? chip : 'podcasts'
+              ).map((source) => ({
+                source,
+                items: source === 'listeners' ? page.items : [],
+                empty_reason: source === 'listeners' && page.items.length === 0 ? source : null,
+              }));
+        setPeople([]);
+        setState({
+          status: 'ready',
+          items: sections.flatMap((section) => section.items),
+          notice: page.notice,
+          personSections: [],
+          sections,
+        });
+      };
+      const applyPeople = (page: DTOPersonRecommendationList) => {
+        if (cancelled) {
+          return;
+        }
+        const personSections =
+          page.sections.length > 0
+            ? page.sections
+            : RECOMMENDATION_PERSON_SOURCES.map((source) => ({
+                source,
+                items: page.items,
+                empty_reason: page.items.length === 0 ? source : null,
+              }));
+        setPeople(personSections.flatMap((section) => section.items));
+        setState({
+          status: 'ready',
+          items: [],
+          notice: page.notice,
+          personSections,
+          sections: [],
+        });
+      };
+      if (!isAuthenticated) {
+        void (async () => {
+          try {
+            const follows = await subscriptionsRepository.list();
+            const hidden = await readHiddenRecommendationChannels();
+            const channelIdTexts = follows
+              .filter((follow) => follow.source === 'directory')
+              .map((follow) => follow.idText);
+            const page = await requestWithoutMobileAuth((api) =>
+              api.reqRecommendationsPreview({
+                chip,
+                channel_id_texts: channelIdTexts,
+                hidden_channel_id_texts: hidden,
+              })
+            );
+            if (chip === 'people') {
+              if (isPersonRecommendationList(page)) {
+                applyPeople(page);
+              }
+              return;
+            }
+            if (!isPersonRecommendationList(page)) {
+              applyShow(page);
+            }
+          } catch {
+            if (!cancelled) {
+              setState({ status: 'error' });
+            }
+          }
+        })();
+        return () => {
+          cancelled = true;
+        };
+      }
+      if (!hasAccount) {
+        return () => {
+          cancelled = true;
+        };
+      }
       const deps: AuthRequestDeps = {
         accessToken: auth.accessToken,
         clearSession: auth.clearSession,
@@ -180,21 +286,11 @@ export function RecommendationsScreen() {
       const load =
         chip === 'people'
           ? requestWithMobileAuthRefresh(deps, (api) => api.reqAccountPersonRecommendations()).then(
-              (nextPeople) => {
-                if (!cancelled) {
-                  setPeople(nextPeople);
-                  setState({ status: 'ready', items: [] });
-                }
-              }
+              applyPeople
             )
           : requestWithMobileAuthRefresh(deps, (api) =>
               api.reqAccountRecommendations({ chip })
-            ).then((items) => {
-              if (!cancelled) {
-                setPeople([]);
-                setState({ status: 'ready', items });
-              }
-            });
+            ).then(applyShow);
       void load.catch(() => {
         if (!cancelled) {
           setPeople([]);
@@ -223,11 +319,24 @@ export function RecommendationsScreen() {
         if (current.status !== 'ready') {
           return current;
         }
+        const sections = current.sections.map((section) => {
+          const nextItems = section.items.filter((item) => item.channel.id_text !== channelIdText);
+          return {
+            ...section,
+            items: nextItems,
+            empty_reason: nextItems.length === 0 ? section.source : null,
+          };
+        });
         return {
           ...current,
-          items: current.items.filter((item) => item.channel.id_text !== channelIdText),
+          items: sections.flatMap((section) => section.items),
+          sections,
         };
       });
+      if (!isAuthenticated) {
+        void hideRecommendationChannel(channelIdText);
+        return;
+      }
       const deps: AuthRequestDeps = {
         accessToken: auth.accessToken,
         clearSession: auth.clearSession,
@@ -241,13 +350,13 @@ export function RecommendationsScreen() {
         setRetryCount((count) => count + 1);
       });
     },
-    [auth.accessToken, auth.clearSession, auth.refreshToken, auth.setTokens]
+    [auth.accessToken, auth.clearSession, auth.refreshToken, auth.setTokens, isAuthenticated]
   );
 
   const items = state.status === 'ready' ? state.items : [];
   const visibleCount = chip === 'people' ? people.length : items.length;
   const isGridView = viewMode === 'grid' && visibleCount > 0;
-  const { cellWidth, columns, onListLayout } = useFeedListColumns({
+  const { cellWidth, onListLayout } = useFeedListColumns({
     gap: tokens.spacing.md,
     horizontalInset: tokens.spacing.lg,
     isGridView,
@@ -271,6 +380,14 @@ export function RecommendationsScreen() {
       note: {
         gap: tokens.spacing.md,
         paddingBottom: tokens.spacing.lg,
+      },
+      sectionTitle: {
+        color: themeStyles.textPrimary.color,
+        paddingBottom: tokens.spacing.sm,
+        paddingTop: tokens.spacing.lg,
+      },
+      sectionEmpty: {
+        color: themeStyles.textSecondary.color,
       },
       noteText: {
         ...typography.body,
@@ -302,29 +419,54 @@ export function RecommendationsScreen() {
     void writeRecommendationViewMode(chipRef.current, nextViewMode);
   }, []);
 
+  const refreshRecommendations = useCallback(() => {
+    if (!isAuthenticated || !hasAccount) {
+      setRetryCount((count) => count + 1);
+      return;
+    }
+    const deps: AuthRequestDeps = {
+      accessToken: auth.accessToken,
+      clearSession: auth.clearSession,
+      refreshToken: auth.refreshToken,
+      setTokens: auth.setTokens,
+    };
+    void requestWithMobileAuthRefresh(deps, (api) =>
+      api.reqAccountRecommendationsRefresh({ chip: chipRef.current })
+    )
+      .then(() => {
+        setRetryCount((count) => count + 1);
+      })
+      .catch(() => {
+        setRetryCount((count) => count + 1);
+      });
+  }, [
+    auth.accessToken,
+    auth.clearSession,
+    auth.refreshToken,
+    auth.setTokens,
+    hasAccount,
+    isAuthenticated,
+  ]);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <RecommendationsOverflowMenu
           onEdit={isAuthenticated ? openSettings : undefined}
+          onRefresh={isAuthenticated ? refreshRecommendations : undefined}
           onViewModeChange={handleViewModeChange}
           viewMode={viewMode}
         />
       ),
     });
-  }, [handleViewModeChange, isAuthenticated, navigation, openSettings, viewMode]);
-
-  const rows = useMemo(() => {
-    if (chip === 'people') {
-      return people.map((item) => ({
-        id: item.person.id_text,
-        imageUrl: item.person.list_image_url,
-        subtitle: commaSeparatedLine(item.person.top_channel_titles),
-        title: item.person.display_name,
-      }));
-    }
-    return items.map((item) => recommendationRow(item, t('misc.untitled')));
-  }, [chip, items, people, t]);
+  }, [
+    handleViewModeChange,
+    isAuthenticated,
+    navigation,
+    openSettings,
+    refreshRecommendations,
+    viewMode,
+  ]);
 
   const openRow = useCallback(
     (row: HomeFeedRowData) => {
@@ -429,33 +571,9 @@ export function RecommendationsScreen() {
       </View>
     ) : null;
 
-  const empty = !isAuthenticated ? (
-    <CallToActionSection
-      actionLabelKey="authentication.login"
-      messageKey="authentication.login_required"
-      onAction={onRequestLogin}
-      testID="recommendations-auth-required"
-    />
-  ) : !hasAccount || state.status === 'loading' || state.status === 'idle' ? (
-    <LoadingSection testID="recommendations-loading" />
-  ) : state.status === 'error' ? (
-    <RetryableError
-      errorKey="features.recommendations.load_error"
-      onRetry={() => {
-        setRetryCount((count) => count + 1);
-      }}
-      testID="recommendations-error"
-    />
-  ) : !trackingAllowed ? (
-    <CallToActionSection
-      actionLabelKey="features.recommendations.enable"
-      messageKey="features.recommendations.need_taste_profile"
-      onAction={openSettings}
-      testID="recommendations-need-taste-profile"
-    />
-  ) : (
-    <ListEmpty messageKey="features.recommendations.check_back" testID="recommendations-empty" />
-  );
+  const ready = state.status === 'ready' ? state : null;
+  const showSections = ready === null || chip === 'people' ? [] : ready.sections;
+  const personSections = ready === null || chip !== 'people' ? [] : ready.personSections;
 
   return (
     <View style={styles.screen} testID="recommendations-screen">
@@ -468,18 +586,111 @@ export function RecommendationsScreen() {
           types={CHIPS}
         />
       </View>
-      <FillList
-        ListEmptyComponent={empty}
-        ListHeaderComponent={header}
-        columnWrapperStyle={columns > 1 ? styles.columnWrapper : undefined}
+      <ScrollView
         contentContainerStyle={styles.content}
-        data={rows}
-        key={`cols-${columns}`}
-        keyExtractor={(item) => item.id}
-        numColumns={columns}
         onLayout={onListLayout}
-        renderItem={renderItem}
-      />
+        testID="recommendations-scroll"
+      >
+        {header}
+        {!isAuthenticated && ready !== null ? (
+          <CallToActionSection
+            actionLabelKey="authentication.login"
+            messageKey="authentication.login_required"
+            onAction={onRequestLogin}
+            testID="recommendations-auth-required"
+          />
+        ) : null}
+        {ready?.notice === 'create_account' ? (
+          <Text style={styles.noteText} testID="recommendations-notice-create-account">
+            {t('features.recommendations.notice_create_account')}
+          </Text>
+        ) : null}
+        {ready?.notice === 'taste_profile_off' ? (
+          <CallToActionSection
+            actionLabelKey="features.recommendations.enable"
+            messageKey="features.recommendations.need_taste_profile"
+            onAction={openSettings}
+            testID="recommendations-need-taste-profile"
+          />
+        ) : null}
+        {isAuthenticated &&
+        (!hasAccount || state.status === 'loading' || state.status === 'idle') ? (
+          <LoadingSection testID="recommendations-loading" />
+        ) : null}
+        {!isAuthenticated && state.status === 'loading' ? (
+          <LoadingSection testID="recommendations-loading" />
+        ) : null}
+        {state.status === 'error' ? (
+          <RetryableError
+            errorKey="features.recommendations.load_error"
+            onRetry={() => {
+              setRetryCount((count) => count + 1);
+            }}
+            testID="recommendations-error"
+          />
+        ) : null}
+        {showSections.map((section) => (
+          <View key={section.source} testID={`recommendations-section-${section.source}`}>
+            <Text style={styles.sectionTitle}>
+              {section.source === 'listeners'
+                ? t('features.recommendations.section_listeners')
+                : section.source === 'creators'
+                  ? t('features.recommendations.section_creators')
+                  : section.source === 'people'
+                    ? t('features.recommendations.section_shared_people')
+                    : t('features.recommendations.section_categories')}
+            </Text>
+            {section.items.length === 0 ? (
+              <Text style={styles.sectionEmpty}>
+                {section.source === 'listeners'
+                  ? t('features.recommendations.empty_listeners')
+                  : section.source === 'creators'
+                    ? t('features.recommendations.empty_creators')
+                    : section.source === 'people'
+                      ? t('features.recommendations.empty_shared_people')
+                      : t('features.recommendations.empty_categories')}
+              </Text>
+            ) : (
+              <View style={isGridView ? styles.columnWrapper : undefined}>
+                {section.items.map((item) => {
+                  const row = recommendationRow(item, t('misc.untitled'));
+                  return <View key={row.id}>{renderItem({ item: row })}</View>;
+                })}
+              </View>
+            )}
+          </View>
+        ))}
+        {personSections.map((section) => (
+          <View key={section.source} testID={`recommendations-section-${section.source}`}>
+            <Text style={styles.sectionTitle}>
+              {t(
+                section.source === 'followed_shows'
+                  ? 'features.recommendations.section_people_followed'
+                  : 'features.recommendations.section_people_recommended'
+              )}
+            </Text>
+            {section.items.length === 0 ? (
+              <Text style={styles.sectionEmpty}>
+                {t(
+                  section.source === 'followed_shows'
+                    ? 'features.recommendations.empty_people_followed'
+                    : 'features.recommendations.empty_people_recommended'
+                )}
+              </Text>
+            ) : (
+              section.items.map((item) => {
+                const row = {
+                  id: item.person.id_text,
+                  imageUrl: item.person.list_image_url,
+                  subtitle: commaSeparatedLine(item.person.top_channel_titles),
+                  title: item.person.display_name,
+                };
+                return <View key={row.id}>{renderItem({ item: row })}</View>;
+              })
+            )}
+          </View>
+        ))}
+      </ScrollView>
     </View>
   );
 }

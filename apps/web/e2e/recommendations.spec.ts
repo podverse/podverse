@@ -9,7 +9,7 @@ import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 const API_BASE = 'http://localhost:4030/api/v2';
 const CHECK_BACK_TEXT =
-  'Recommendations update as you subscribe to content and as you listen. A show other people have not listened to yet can stay empty until the nightly update.';
+  'Shows appear here when other listeners who follow what you follow enjoy something new.';
 
 async function loginViaApi(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
@@ -199,7 +199,9 @@ test.describe('Recommendations page', () => {
       }
     );
     await page.goto('/recommendations');
+    const listeners = page.getByRole('heading', { name: 'Listeners Like You' });
     const checkBack = page.getByText(CHECK_BACK_TEXT);
+    await expect(listeners).toBeVisible();
     await expect(checkBack).toBeVisible();
     await capturePageLoad(
       page,

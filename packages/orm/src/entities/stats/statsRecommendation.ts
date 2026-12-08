@@ -20,6 +20,10 @@ export class StatsRecommendation {
   @Column({ type: 'smallint' })
   strength!: number;
 
+  /** 1 listeners, 2 creators, 3 shared people, 4 categories. */
+  @Column({ type: 'smallint' })
+  source!: number;
+
   @Column({ type: 'timestamptz' })
   computed_at!: Date;
 

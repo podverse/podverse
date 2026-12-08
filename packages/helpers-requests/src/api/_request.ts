@@ -138,11 +138,13 @@ import {
   reqAccountChannelHiddenHide,
   reqAccountChannelHiddenUnhide,
   reqAccountRecommendations,
+  reqAccountRecommendationsRefresh,
   reqAccountTasteProfile,
   reqAccountTasteProfileHidden,
   reqAccountTasteProfileHide,
   reqAccountTasteProfileSetWeight,
   reqAccountTasteProfileUnhide,
+  reqRecommendationsPreview,
 } from './account/tasteProfile.js';
 import {
   reqAccountUPDeviceCreate,
@@ -1066,6 +1068,18 @@ export class ApiRequestService {
 
   reqAccountRecommendations(params: { chip: 'podcasts' | 'albums' | 'artists' }) {
     return reqAccountRecommendations(this, params);
+  }
+
+  reqAccountRecommendationsRefresh(params: { chip: 'podcasts' | 'albums' | 'artists' | 'people' }) {
+    return reqAccountRecommendationsRefresh(this, params);
+  }
+
+  reqRecommendationsPreview(params: {
+    chip: 'podcasts' | 'albums' | 'artists' | 'people';
+    channel_id_texts: string[];
+    hidden_channel_id_texts: string[];
+  }) {
+    return reqRecommendationsPreview(this, params);
   }
 
   reqAccountPersonRecommendations() {

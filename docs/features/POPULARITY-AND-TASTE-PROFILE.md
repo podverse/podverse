@@ -643,16 +643,21 @@ already on taste rows.
   product uses listeners who have both shows. A pair needs at least 3 shared listeners. Each
   show keeps its top 50 neighbors. The score is clamped at 1. Similarity stays on the nightly
   (and weekly full) job.
-- **Discoveries:** for each other show, sum the seed show's 1–5 weight times that neighbor's
-  similarity. Drop shows already in the Taste Profile, Not Counted in Recommendations, or Hidden
-  Channels. Keep the top 50 per medium: podcasts (podcast and podcast live), albums
-  (music and music live), and artists (music publishers).
+- **Discoveries:** four sources, in this order, with no show repeated. Listeners: for each other
+  show, sum the seed show's 1–5 weight times that neighbor's similarity. Creators: shows named in
+  the podroll of a show this listener follows. People: other shows that share a credited person
+  with a show this listener follows. Categories: podcasts that are popular this month in a
+  category of a podcast this listener follows. Categories are not built for albums or artists.
+  Drop shows already in the Taste Profile, Not Counted in Recommendations, or Hidden Channels.
+  Keep the top 25 of each source per medium: podcasts (podcast and podcast live), albums
+  (music and music live), and artists (music publishers). Each row stores its source.
 - **On-demand listener refresh:** after a taste write that adds a show, steps the 1–5 weight,
   changes an override, or removes a show from the Taste Profile, that listener's discoveries are
-  rebuilt from the current similarity graph. Listens that stay in the same weight band, and
-  completions, do not trigger a rebuild. A failure is logged and does not fail the listen or
-  settings save. A show with no neighbors yet (fewer than 3 shared listeners with anything else)
-  stays empty until the nightly similarity job catches up.
+  rebuilt from the current similarity graph and from the creator, person, and category sources.
+  Listens that stay in the same weight band, and completions, do not trigger a rebuild. A failure
+  is logged and does not fail the listen or settings save. A show with no neighbors yet (fewer
+  than 3 shared listeners with anything else) stays empty in the listeners section until the
+  nightly similarity job catches up. The other sections do not wait on that graph.
 - **Incremental:** daily CronJob `worker-stats-recommendations-refresh` at 02:15 UTC. A show is
   dirty when `GREATEST(scores_updated_at, weight_override_at)` is newer than its similarity
   stamp. A listener is dirty when a taste row changed after their recommendation stamp.
@@ -668,12 +673,17 @@ already on taste rows.
 - **Manual run:** `npm run stats_recommendations_refresh -w apps/workers` (append `-- -full`)
   after `npm run build -w apps/workers`. Nothing is scheduled locally.
 - **Reading the list:** `GET /account/recommendations?chip=podcasts|albums|artists|people`
-  drops shows the account subscribes to, and drops people the account follows. Signed-in, no
-  membership gate. Hide and unhide use `POST /account/channel-hidden/hide`,
-  `GET /account/channel-hidden`, and `POST /account/channel-hidden/unhide`. People have no hide.
-  Browse directory lists (`/channel/global/*`, `/channel/category/*`, `/item/global/*`,
-  `/item/category/*`) also omit hidden channels (and their items) when the request has an active
-  session; subscribed lists do not.
+  returns sections in source order and a flat `items` list of those same rows. A notice tells a
+  signed-out preview to create an account, or a signed-in listener whose Taste Profile is off
+  that listener recommendations are paused. `POST /account/recommendations/refresh` rebuilds that
+  account's list and is rate limited. `POST /recommendations/preview` takes channel id texts and
+  returns the same shape without an account; its listeners section stays empty. Hide works for a
+  signed-in account that does not yet have a listener id. Hide and unhide use
+  `POST /account/channel-hidden/hide`, `GET /account/channel-hidden`, and
+  `POST /account/channel-hidden/unhide`. People have no hide. Browse directory lists
+  (`/channel/global/*`, `/channel/category/*`, `/item/global/*`, `/item/category/*`) also omit
+  hidden channels (and their items) when the request has an active session; subscribed lists do
+  not.
 - **People:** after a listener's show recommendations are stored, the same job scores people
   credited on those shows. A channel credit counts in full. Item credits on that show count in
   proportion to how many of its items name the person, capped at five. The top 50 are stored in

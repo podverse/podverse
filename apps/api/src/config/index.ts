@@ -66,6 +66,8 @@ type Config = {
     mqRssOnDemand: { windowMs: number; max: number };
     billingPurchase: { windowMs: number; max: number };
     billingWebhook: { windowMs: number; max: number };
+    recommendationsRefresh: { windowMs: number; max: number };
+    recommendationsPreview: { windowMs: number; max: number };
   };
   nodeEnv: string;
   serverEnv: string;
@@ -430,6 +432,16 @@ export const config: Config = {
       envValue: process.env.BILLING_WEBHOOK_MAX_PER_MINUTE,
       key: 'BILLING_WEBHOOK_MAX_PER_MINUTE',
       defaultMax: 120,
+    }),
+    recommendationsRefresh: parseCountPerWindowEnvFromKey({
+      envValue: process.env.RECOMMENDATIONS_REFRESH_MAX_PER_HOUR,
+      key: 'RECOMMENDATIONS_REFRESH_MAX_PER_HOUR',
+      defaultMax: 6,
+    }),
+    recommendationsPreview: parseCountPerWindowEnvFromKey({
+      envValue: process.env.RECOMMENDATIONS_PREVIEW_MAX_PER_MINUTE,
+      key: 'RECOMMENDATIONS_PREVIEW_MAX_PER_MINUTE',
+      defaultMax: 30,
     }),
   },
   nodeEnv: process.env.NODE_ENV!,

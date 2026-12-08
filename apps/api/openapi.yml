@@ -1494,6 +1494,28 @@ components:
                     maximum: 5
                     description: Display mark for this chip. The top score is 5.
                     example: 5
+            sections:
+              type: array
+              description: Recommendations grouped by source, highest source first. Omitted sources are not in the array.
+              items:
+                type: object
+                required:
+                  - source
+                  - items
+                properties:
+                  source:
+                    type: string
+                  items:
+                    type: array
+                    items:
+                      type: object
+                  empty_reason:
+                    type: string
+                    nullable: true
+            notice:
+              type: string
+              nullable: true
+              description: create_account, taste_profile_off, or null when the list is complete for this viewer.
     ApiPostAccountTasteProfileShowStateResponse200:
       type: object
       required:
@@ -10792,7 +10814,7 @@ paths:
       tags:
         - account
       summary: GET /account/recommendations
-      description: Returns the signed-in account's recommendations for one chip, highest score first. Shows the account subscribes to are omitted. People the account follows are omitted. People are derived from the recommended shows. An API key needs history read.
+      description: Returns the signed-in account's recommendations for one chip. Each section names where those recommendations come from. Shows the account subscribes to are omitted. People the account follows are omitted. data.items is every section's rows in section order, so an older client still receives a flat list. An API key needs history read.
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -10831,6 +10853,123 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+    post:
+      operationId: apiPostAccountRecommendationsRefresh
+      tags:
+        - account
+      summary: POST /account/recommendations/refresh
+      description: Rebuilds the signed-in account's recommendations for one chip and returns the same list as GET. Rate limited per account. An API key needs history update.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: history
+        action: update
+      parameters:
+        - name: chip
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - podcasts
+              - albums
+              - artists
+              - people
+            default: podcasts
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiGetAccountRecommendationsResponse200"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TooManyRequestsErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /recommendations/preview:
+    post:
+      operationId: apiPostRecommendationsPreview
+      tags:
+        - recommendations
+      summary: POST /recommendations/preview
+      description: Recommendations for shows the caller already follows, without an account. The listeners section stays empty. The response includes a notice that an account would add listener recommendations.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - chip
+              properties:
+                chip:
+                  type: string
+                  enum:
+                    - podcasts
+                    - albums
+                    - artists
+                    - people
+                channel_id_texts:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: string
+                    maxLength: 64
+                hidden_channel_id_texts:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: string
+                    maxLength: 64
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiGetAccountRecommendationsResponse200"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TooManyRequestsErrorResponse"
         "500":
           description: Internal server error
           content:
