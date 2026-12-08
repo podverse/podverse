@@ -1,9 +1,9 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Image } from 'expo-image';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { CoverImage } from '../../components/primitives/CoverImage';
 import type { MoreMenuSection } from '../../components/primitives/MoreMenu';
 import { MoreMenu } from '../../components/primitives/MoreMenu';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
@@ -118,20 +118,23 @@ export function ImageViewerScreen({ navigation, route }: ImageViewerScreenProps)
           title={t('media.image')}
         />
         <View style={styles.body}>
-          <Image
-            accessibilityIgnoresInvertColors
+          <View
             accessibilityLabel={accessibilityLabel}
             accessibilityRole="image"
             accessible
-            contentFit="contain"
-            key={artworkHeaders === undefined ? 'plain' : 'authorized'}
-            source={
-              artworkHeaders === undefined
-                ? { uri }
-                : { cacheKey: `${uri}\u0000auth`, headers: artworkHeaders, uri }
-            }
             style={styles.image}
-          />
+          >
+            <CoverImage
+              accessibilityLabel={accessibilityLabel}
+              addByRssFeedUrl={addByRssFeedUrl ?? null}
+              contentFit="contain"
+              headers={artworkHeaders}
+              opensViewer={false}
+              style={StyleSheet.absoluteFill}
+              testID="image-viewer-image"
+              uri={uri}
+            />
+          </View>
         </View>
         <MoreMenu
           cancelLabel={t('misc.cancel')}

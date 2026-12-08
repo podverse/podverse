@@ -41,8 +41,17 @@ export type ChannelHeaderSubtitleLink = {
 };
 
 export type ChannelHeaderProps = {
-  /** List-size artwork. Missing art uses the shared headphone placeholder. */
+  /**
+   * List-size artwork. Missing art uses the headphone placeholder once lookup is finished.
+   */
   artworkUri: string | null;
+  /** True while a later load may still learn a URL. An empty slot stays blank. */
+  artworkPending?: boolean;
+  /**
+   * Preview first, then the loaded list URL. The preview shows as soon as it loads, and the
+   * list URL replaces it only after that file loads.
+   */
+  artworkUris?: readonly (string | null | undefined)[];
   /** Person portraits pass `contain` and turn the placeholder stroke off. */
   artworkContentFit?: 'contain' | 'cover';
   artworkFrameBorder?: boolean;
@@ -310,7 +319,9 @@ export function ChannelHeader({
   artworkContentFit,
   artworkFrameBorder,
   artworkHeaders,
+  artworkPending = false,
   artworkUri,
+  artworkUris,
   description,
   descriptionLines = 4,
   notice,
@@ -377,8 +388,12 @@ export function ChannelHeader({
           decodeEdge={CHANNEL_HEADER_ARTWORK_EDGE}
           frameBorder={artworkFrameBorder}
           headers={artworkHeaders}
+          holdPrevious
+          pending={artworkPending}
           style={styles.artwork}
+          trySharperUrls
           uri={artworkUri}
+          uris={artworkUris}
           viewerUri={viewerUri}
         />
         <View

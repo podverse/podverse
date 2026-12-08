@@ -768,6 +768,8 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
 
   const channelArtworkUri = primaryChannelListArtworkUrl(channel?.channel_images);
   const artworkUri = channelArtworkUri ?? previewArtworkUri;
+  const artworkPending =
+    isChannelLoading && channelArtworkUri === null && previewArtworkUri === null;
   const headerTitle = channel?.title ?? previewHeaderTitle ?? t('media.podcast.podcast');
   const sortEnabled = isSortableSection(section);
   const isSectionPending = section !== deferredSection;
@@ -785,7 +787,9 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
           variant="outline"
         />
       }
+      artworkPending={artworkPending}
       artworkUri={artworkUri}
+      artworkUris={[previewArtworkUri, channelArtworkUri]}
       notice={subscriptionNoticeKey === null ? null : t(subscriptionNoticeKey)}
       notifications={{
         accessibilityLabel: t(

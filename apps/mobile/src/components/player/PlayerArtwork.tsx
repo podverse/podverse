@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ImageStyle, StyleProp, ViewStyle } from 'react-native';
 
 import type { DTOItemChapter } from '@podverse/helpers/dto';
@@ -36,7 +36,7 @@ const fallbackUrls = (nowPlaying: PlaybackNowPlaying, role: PlayerArtworkRole): 
   return url !== null && url.length > 0 ? [url] : [];
 };
 
-/** Feed URL for player artwork headers. Looks up a local feed when the payload has no `feed_url`. */
+/** Feed URL for player artwork headers. Looks up a local feed when the payload has no feed URL. */
 const usePlayerAddByRssFeedUrl = (target: PlaybackTarget | null): string | null => {
   const inline =
     target !== null && target.kind === 'add-by-rss'
@@ -72,7 +72,9 @@ type ArtworkAttemptProps = {
   urls: readonly string[];
 };
 
-/** Tries each URL in order. A failed load moves to the next, then the placeholder. */
+/**
+ * Tries each URL in order. A failed load moves to the next. The placeholder waits until all fail.
+ */
 function ArtworkAttempt({
   accessibilityLabel,
   feedUrl,
@@ -81,32 +83,28 @@ function ArtworkAttempt({
   testID,
   urls,
 }: ArtworkAttemptProps) {
-  const [index, setIndex] = useState(0);
-  const uri = urls[index] ?? null;
+  const uri = urls[0] ?? null;
   const headers = useAddByRssArtworkHeaders(feedUrl, uri);
-  const onLoadError = useCallback(() => {
-    setIndex((current) => (current + 1 < urls.length ? current + 1 : current));
-  }, [urls.length]);
 
   return (
     <CoverImage
       accessibilityLabel={accessibilityLabel}
       addByRssFeedUrl={feedUrl}
       headers={headers}
-      onLoadError={onLoadError}
       opensViewer={opensViewer}
       style={style}
       testID={testID}
       uri={uri}
-      viewerUri={uri}
+      uris={urls}
     />
   );
 }
 
 /**
- * Mini-player and full-player cover. Walks the episode image, then the show image, then the
- * placeholder. A chapter image leads when one applies. Changing the playing item starts over,
- * including when the next item uses the same show image.
+ * Mini-player and full-player cover. Walks the chapter image, then the episode image, then the
+ * show image. The slot stays blank until one loads. The placeholder shows after every URL fails.
+ * Changing the playing item or chapter starts over, including when the next item uses the same
+ * show image.
  */
 export function PlayerArtwork({
   accessibilityLabel,
@@ -124,7 +122,9 @@ export function PlayerArtwork({
       ? fallbackUrls(nowPlaying, role)
       : playerArtworkUrlsForTarget({ activeChapter, chapters, role, target });
   const feedUrl = usePlayerAddByRssFeedUrl(target);
-  const attemptKey = `${target === null ? 'none' : playerArtworkRetryKey(target)}\n${urls.join('\n')}`;
+  const attemptKey = `${target === null ? 'none' : playerArtworkRetryKey(target)}\n${urls.join(
+    '\n'
+  )}`;
 
   return (
     <ArtworkAttempt

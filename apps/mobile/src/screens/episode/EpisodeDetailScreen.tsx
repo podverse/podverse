@@ -221,6 +221,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     toNonEmptyTrimmedString(route.params.previewImageUrl)
   );
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [artworkLookupSettled, setArtworkLookupSettled] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const episodeRef = useRef<DTOItem | null>(episode);
   const [loadedEpisodeId, setLoadedEpisodeId] = useState(episodeId);
@@ -233,6 +234,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     setKnownListArtworkUri(toNonEmptyTrimmedString(route.params.previewImageUrl));
     setErrorKey(null);
     setIsLoading(true);
+    setArtworkLookupSettled(false);
   } else {
     episodeRef.current = episode;
   }
@@ -351,6 +353,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     const keepVisible = episodeRef.current !== null;
     if (!keepVisible) {
       setIsLoading(true);
+      setArtworkLookupSettled(false);
     }
     setErrorKey(null);
     const stored = await channelItemsRepository.getByIdText(episodeId);
@@ -386,6 +389,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         setErrorKey(null);
         setIsLoading(false);
       }
+      setArtworkLookupSettled(true);
       return;
     }
 
@@ -430,6 +434,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       }
     } finally {
       setIsLoading(false);
+      setArtworkLookupSettled(true);
     }
   }, [applyEpisode, episodeId, navigation, offlineModeEnabled, rememberListArtwork]);
 
@@ -806,6 +811,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       downloadableEpisode !== null && episodeRow !== null ? (
         <View>
           <EpisodePlayChrome
+            artworkPending={!artworkLookupSettled}
             episode={downloadableEpisode}
             episodeRow={episodeRow}
             fallbackArtworkUri={knownListArtworkUri}
@@ -842,6 +848,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         </View>
       ) : null,
     [
+      artworkLookupSettled,
       activeTab,
       canOpenPodcast,
       clipSort,

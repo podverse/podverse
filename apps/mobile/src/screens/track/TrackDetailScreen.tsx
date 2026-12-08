@@ -57,7 +57,7 @@ import { bindTranslate } from '../../i18n/bindTranslate';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
-import { itemDetailArtworkUri } from '../../lib/content/itemDetailArtworkUri';
+import { itemDetailArtworkUrls } from '../../lib/content/itemDetailArtworkUri';
 import {
   descriptionViewHasProse,
   summaryChipVisibility,
@@ -149,6 +149,7 @@ function TrackPlayChrome({
   onAddToPlaylistPress,
   onMarkAsPlayedPress,
   onSharePress,
+  artworkPending,
 }: {
   item: DTOItem;
   itemRow: HomeFeedRowData;
@@ -159,6 +160,7 @@ function TrackPlayChrome({
   onAddToPlaylistPress: () => void;
   onMarkAsPlayedPress: () => void;
   onSharePress: () => void;
+  artworkPending: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { isTablet, width } = useResponsive();
@@ -185,13 +187,14 @@ function TrackPlayChrome({
 
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const listArtworkUri = getItemPrimaryImageUrl(item);
-  const artworkUri = itemDetailArtworkUri(
+  const artworkUris = itemDetailArtworkUrls(
     item.item_images,
     item.channel?.channel_images ?? channel?.channel_images,
     artworkEdge,
     listArtworkUri
   );
-  const viewerUri = itemHeaderLightboxArtworkCandidates(item.item_images)[0] ?? artworkUri;
+  const viewerUri =
+    itemHeaderLightboxArtworkCandidates(item.item_images)[0] ?? artworkUris[0] ?? null;
   const trackTitle = item.title ?? item.id_text;
   const dateLabel = useMemo(
     () => itemDetailDateLabel(item.pub_date, i18n.language),
@@ -254,7 +257,9 @@ function TrackPlayChrome({
   return (
     <TrackDetailHeader
       albumTitle={channel !== null ? (channel.title ?? channel.id_text) : (itemRow.subtitle ?? '')}
-      artworkUri={artworkUri}
+      artworkPending={artworkPending}
+      artworkUri={artworkUris[0] ?? null}
+      artworkUris={artworkUris}
       dateLabel={dateLabel}
       downloadItem={item}
       durationLabel={durationLabel}
@@ -284,6 +289,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const [channel, setChannel] = useState<DTOChannel | null>(null);
   const [channelTitle, setChannelTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [artworkLookupSettled, setArtworkLookupSettled] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const trackRef = useRef<DTOItem | null>(track);
   const [loadedTrackId, setLoadedTrackId] = useState(trackId);
@@ -295,6 +301,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     setChannelTitle(null);
     setErrorKey(null);
     setIsLoading(true);
+    setArtworkLookupSettled(false);
   } else {
     trackRef.current = track;
   }
@@ -371,6 +378,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     const keepVisible = trackRef.current !== null;
     if (!keepVisible) {
       setIsLoading(true);
+      setArtworkLookupSettled(false);
     }
     setErrorKey(null);
     const stored = await channelItemsRepository.getByIdText(trackId);
@@ -395,6 +403,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
         setErrorKey(null);
         setIsLoading(false);
       }
+      setArtworkLookupSettled(true);
       return;
     }
 
@@ -437,6 +446,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       }
     } finally {
       setIsLoading(false);
+      setArtworkLookupSettled(true);
     }
   }, [applyTrack, navigation, offlineModeEnabled, trackId]);
 
@@ -824,18 +834,23 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     [autoScrollOn, filterTerm, playingTranscriptIndex, setFilterTerm, toggleAutoScroll]
   );
 
-  const headerArtworkUri =
-    primaryChannelListArtworkUrl(channel?.channel_images) ??
-    (previewImageUrl !== undefined && previewImageUrl !== null && previewImageUrl.length > 0
+  const channelListArtworkUri = primaryChannelListArtworkUrl(channel?.channel_images);
+  const previewArtworkUri =
+    previewImageUrl !== undefined && previewImageUrl !== null && previewImageUrl.length > 0
       ? previewImageUrl
-      : null);
+      : null;
+  const headerArtworkUris = [previewArtworkUri, channelListArtworkUri];
+  const headerArtworkPending =
+    !artworkLookupSettled && previewArtworkUri === null && channelListArtworkUri === null;
 
   const listHeader = useMemo(
     () =>
       track !== null && trackRow !== null ? (
         <View>
           <ChannelHeader
-            artworkUri={headerArtworkUri}
+            artworkPending={headerArtworkPending}
+            artworkUri={channelListArtworkUri ?? previewArtworkUri}
+            artworkUris={headerArtworkUris}
             onTitlePress={channel !== null ? openAlbum : undefined}
             subtitle={
               artistByline.length > 0 ? artistByline : (channel?.channel_about?.author ?? null)
@@ -858,6 +873,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
             title={channel?.title ?? channelTitle ?? previewTitle ?? t('media.music.album')}
           />
           <TrackPlayChrome
+            artworkPending={!artworkLookupSettled}
             channel={channel}
             item={track}
             itemRow={trackRow}
@@ -894,7 +910,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       handleQueue,
       handleShare,
       handleTabPress,
-      headerArtworkUri,
+      artworkLookupSettled,
+      channelListArtworkUri,
+      previewArtworkUri,
       onArtistBylinePress,
       openAlbum,
       playbackNoticeKey,

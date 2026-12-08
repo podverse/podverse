@@ -784,7 +784,10 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
     void handleSubscriptionToggle();
   }, [handleSubscriptionToggle]);
 
-  const channelArtworkUri = primaryChannelListArtworkUrl(channel?.channel_images) ?? artistArtwork;
+  const channelListArtworkUri = primaryChannelListArtworkUrl(channel?.channel_images);
+  const channelArtworkUri = channelListArtworkUri ?? artistArtwork;
+  const artworkPending =
+    isChannelLoading && channelListArtworkUri === null && artistArtwork === null;
   const channelViewerUri =
     primaryChannelLightboxArtworkUrl(channel?.channel_images) ?? channelArtworkUri;
   const title = channel?.title ?? artistTitle ?? t('media.music.artist');
@@ -802,7 +805,9 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
           variant="outline"
         />
       }
+      artworkPending={artworkPending}
       artworkUri={channelArtworkUri}
+      artworkUris={[artistArtwork, channelListArtworkUri]}
       notice={subscriptionNoticeKey === null ? null : t(subscriptionNoticeKey)}
       notifications={{
         accessibilityLabel: t(

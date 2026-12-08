@@ -1053,8 +1053,10 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     [handlePodrollPress, untitledLabel]
   );
 
-  const channelArtworkUri =
-    primaryChannelListArtworkUrl(channel?.channel_images) ?? previewArtworkUri;
+  const channelListArtworkUri = primaryChannelListArtworkUrl(channel?.channel_images);
+  const channelArtworkUri = channelListArtworkUri ?? previewArtworkUri;
+  const artworkPending =
+    isChannelLoading && channelListArtworkUri === null && previewArtworkUri === null;
   const channelViewerUri =
     primaryChannelLightboxArtworkUrl(channel?.channel_images) ?? channelArtworkUri;
   const title = channel?.title ?? previewHeaderTitle ?? t('media.music.album');
@@ -1071,7 +1073,9 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
           variant="outline"
         />
       }
+      artworkPending={artworkPending}
       artworkUri={channelArtworkUri}
+      artworkUris={[previewArtworkUri, channelListArtworkUri]}
       notice={subscriptionNoticeKey === null ? null : t(subscriptionNoticeKey)}
       notifications={{
         accessibilityLabel: t(

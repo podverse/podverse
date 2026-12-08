@@ -19,6 +19,10 @@ export type TrackDetailHeaderProps = {
   /** Feed URL of a private Add by RSS feed's artwork; set wherever `artworkHeaders` is set. */
   artworkAddByRssFeedUrl?: string | null;
   artworkHeaders?: Record<string, string>;
+  /** True while a later load may still learn a URL. An empty slot stays blank. */
+  artworkPending?: boolean;
+  /** Ordered artwork. The first file shows as soon as it loads. Omit to use `artworkUri` alone. */
+  artworkUris?: readonly (string | null | undefined)[];
   artworkUri: string | null;
   dateLabel: string | null;
   /** Drives the one-tap download control left of More; null hides it. */
@@ -44,6 +48,8 @@ export function TrackDetailHeader({
   albumTitle,
   artworkAddByRssFeedUrl,
   artworkHeaders,
+  artworkPending = false,
+  artworkUris,
   artworkUri,
   dateLabel,
   downloadItem,
@@ -122,9 +128,13 @@ export function TrackDetailHeader({
           accessibilityLabel={title}
           addByRssFeedUrl={artworkAddByRssFeedUrl}
           headers={artworkHeaders}
+          holdPrevious
+          pending={artworkPending}
           style={styles.artwork}
           testID={`${testIDPrefix}-artwork`}
+          trySharperUrls
           uri={artworkUri}
+          uris={artworkUris}
           viewerUri={viewerUri}
         />
       </View>

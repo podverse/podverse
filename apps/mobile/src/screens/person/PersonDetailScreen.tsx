@@ -596,7 +596,13 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
       }
       artworkContentFit="contain"
       artworkFrameBorder={false}
+      artworkPending={
+        personStatus === 'loading' &&
+        (person?.list_image_url === null || person?.list_image_url === undefined) &&
+        (previewImageUrl === null || previewImageUrl === undefined || previewImageUrl.length === 0)
+      }
       artworkUri={person?.list_image_url ?? previewImageUrl ?? null}
+      artworkUris={[previewImageUrl, person?.list_image_url]}
       description={textOrNull(person?.summary)}
       settings={
         status === 'authenticated'
