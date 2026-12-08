@@ -39,10 +39,7 @@ export function coverImagePhase(input: {
   shownUrl: string | null;
   urls: readonly string[];
 }): CoverImagePhase {
-  const attemptUrl =
-    input.attemptIndex >= 0 && input.attemptIndex < input.urls.length
-      ? input.urls[input.attemptIndex]
-      : null;
+  const attemptUrl = urlAt(input.urls, input.attemptIndex);
 
   if (input.shownUrl !== null) {
     return {
@@ -62,6 +59,14 @@ export function coverImagePhase(input: {
 
   return { kind: 'placeholder' };
 }
+
+const urlAt = (urls: readonly string[], index: number): string | null => {
+  if (index < 0 || index >= urls.length) {
+    return null;
+  }
+  const url = urls[index];
+  return url === undefined ? null : url;
+};
 
 /**
  * Move past the URL that just settled.
