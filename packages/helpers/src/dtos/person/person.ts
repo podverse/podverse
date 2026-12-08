@@ -1,3 +1,8 @@
+import type {
+  RecommendationNotice,
+  RecommendationPersonSource,
+} from '../../lib/recommendationSection.js';
+
 export type DTOPerson = {
   id_text: string;
   display_name: string;
@@ -52,6 +57,18 @@ export type DTOPersonChannel = {
 export type DTOPersonRecommendation = {
   person: DTOPerson;
   strength: number;
+};
+
+export type DTORecommendationPersonSection = {
+  source: RecommendationPersonSource;
+  items: DTOPersonRecommendation[];
+  empty_reason: RecommendationPersonSource | null;
+};
+
+export type DTOPersonRecommendationList = {
+  items: DTOPersonRecommendation[];
+  sections: DTORecommendationPersonSection[];
+  notice: RecommendationNotice | null;
 };
 
 export const PERSON_CONTENT_CHIPS = [

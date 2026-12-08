@@ -1,3 +1,4 @@
+import { config } from '@api/config/index.js';
 import { handleGenericErrorResponse } from '@api/controllers/helpers/error.js';
 import type { AuthenticatedRequestOptions } from '@api/lib/auth/index.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
@@ -9,8 +10,12 @@ import { validateBodyObject, validateQueryObject } from '@api/lib/validation/ind
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import { isRecommendationChip, type RecommendationChip } from '@podverse/helpers';
-import { TasteProfileAccountService } from '@podverse/orm';
+import {
+  isRecommendationChip,
+  RECOMMENDATION_CHIPS,
+  type RecommendationChip,
+} from '@podverse/helpers';
+import { previewRecommendations, TasteProfileAccountService } from '@podverse/orm';
 
 const TASTE_PROFILE_DEFAULT_LIMIT = 20;
 const TASTE_PROFILE_MAX_LIMIT = 50;
@@ -44,7 +49,17 @@ const unhideBodySchema = Joi.object({
 });
 
 const recommendationsQuerySchema = Joi.object({
-  chip: Joi.string().valid('podcasts', 'albums', 'artists', 'people').default('podcasts'),
+  chip: Joi.string()
+    .valid(...RECOMMENDATION_CHIPS)
+    .default('podcasts'),
+});
+
+const previewBodySchema = Joi.object({
+  chip: Joi.string()
+    .valid(...RECOMMENDATION_CHIPS)
+    .required(),
+  channel_id_texts: Joi.array().items(Joi.string().max(64)).max(500).default([]),
+  hidden_channel_id_texts: Joi.array().items(Joi.string().max(64)).max(500).default([]),
 });
 
 const weightBodySchema = Joi.object({
@@ -94,6 +109,41 @@ function readRecommendationChip(value: unknown): RecommendationChip | null {
     return null;
   }
   return chip;
+}
+
+type PreviewBody = {
+  chip: RecommendationChip;
+  channel_id_texts: string[];
+  hidden_channel_id_texts: string[];
+};
+
+function stringList(value: unknown): string[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const texts: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string') {
+      return null;
+    }
+    texts.push(item);
+  }
+  return texts;
+}
+
+function isPreviewBody(value: unknown): value is PreviewBody {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const chip = Reflect.get(value, 'chip');
+  const channelIdTexts = stringList(Reflect.get(value, 'channel_id_texts'));
+  const hiddenChannelIdTexts = stringList(Reflect.get(value, 'hidden_channel_id_texts'));
+  return (
+    typeof chip === 'string' &&
+    isRecommendationChip(chip) &&
+    channelIdTexts !== null &&
+    hiddenChannelIdTexts !== null
+  );
 }
 
 function isWeightBody(value: unknown): value is WeightBody {
@@ -303,16 +353,13 @@ export class AccountTasteProfileController {
             const jwtUser = getAuthenticatedUser(req);
             const storesListens = await resolveAccountStoresListens(jwtUser.id);
             await seedTasteFromSubscriptions(jwtUser.id, storesListens);
-            const items =
-              chip === 'people'
-                ? await AccountTasteProfileController.tasteProfileAccountService.listPersonRecommendationsForAccount(
-                    jwtUser.id
-                  )
-                : await AccountTasteProfileController.tasteProfileAccountService.listRecommendationsForAccount(
-                    jwtUser.id,
-                    chip
-                  );
-            res.json({ data: { items } });
+            const page =
+              await AccountTasteProfileController.tasteProfileAccountService.listRecommendationSectionsForAccount(
+                jwtUser.id,
+                chip,
+                config.tasteProfileAgreement.version
+              );
+            res.json({ data: page });
           } catch (error) {
             handleGenericErrorResponse(res, error);
           }
@@ -481,6 +528,57 @@ export class AccountTasteProfileController {
         },
         tasteProfileUpdateAuthOptions
       );
+    });
+  }
+
+  static async refreshRecommendations(req: Request, res: Response): Promise<void> {
+    validateQueryObject(recommendationsQuerySchema, req, res, async () => {
+      ensureAuthenticated(
+        req,
+        res,
+        async () => {
+          try {
+            const chip = readRecommendationChip(req.query);
+            if (chip === null) {
+              res.status(400).json({ message: 'Validation error' });
+              return;
+            }
+            const jwtUser = getAuthenticatedUser(req);
+            const storesListens = await resolveAccountStoresListens(jwtUser.id);
+            await seedTasteFromSubscriptions(jwtUser.id, storesListens);
+            const page =
+              await AccountTasteProfileController.tasteProfileAccountService.refreshRecommendationSectionsForAccount(
+                jwtUser.id,
+                chip,
+                config.tasteProfileAgreement.version
+              );
+            res.json({ data: page });
+          } catch (error) {
+            handleGenericErrorResponse(res, error);
+          }
+        },
+        tasteProfileUpdateAuthOptions
+      );
+    });
+  }
+
+  static async preview(req: Request, res: Response): Promise<void> {
+    validateBodyObject(previewBodySchema, req, res, async () => {
+      try {
+        const body: unknown = req.body;
+        if (!isPreviewBody(body)) {
+          res.status(400).json({ message: 'Validation error' });
+          return;
+        }
+        const page = await previewRecommendations({
+          chip: body.chip,
+          channelIdTexts: body.channel_id_texts,
+          hiddenChannelIdTexts: body.hidden_channel_id_texts,
+        });
+        res.json({ data: page });
+      } catch (error) {
+        handleGenericErrorResponse(res, error);
+      }
     });
   }
 }

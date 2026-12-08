@@ -124,6 +124,7 @@ export * from './lib/person/creditUrl.js';
 export * from './lib/person/localCredits.js';
 export * from './lib/person/nameKey.js';
 export * from './lib/person/portrait.js';
+export * from './lib/recommendationSection.js';
 export * from './lib/recommendationWeight.js';
 export * from './managementAdminRoles/constants.js';
 export * from './lib/membershipFeatureComparison.js';

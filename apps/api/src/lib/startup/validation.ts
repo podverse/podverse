@@ -519,6 +519,16 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
     validateOptional('BILLING_PURCHASE_MAX_PER_10_MINUTES', 'Billing', 'Use Default (20)')
   );
   results.push(validateOptional('BILLING_WEBHOOK_MAX_PER_MINUTE', 'Billing', 'Use Default (120)'));
+  results.push(
+    validateOptional('RECOMMENDATIONS_REFRESH_MAX_PER_HOUR', 'Recommendations', 'Use Default (6)')
+  );
+  results.push(
+    validateOptional(
+      'RECOMMENDATIONS_PREVIEW_MAX_PER_MINUTE',
+      'Recommendations',
+      'Use Default (30)'
+    )
+  );
 
   // Premium/Membership
   // Note: validateSignupMode() is called earlier to determine conditional requirements

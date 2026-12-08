@@ -35,6 +35,10 @@ name: Recommendations
     id: tab-recommendations
 - assertVisible:
     id: recommendations-screen
+- extendedWaitUntil:
+    visible:
+      id: recommendations-section-listeners
+    timeout: ${TIMEOUT_SLOW}
 - assertNotVisible:
     id: recommendations-edit
 - assertNotVisible:
@@ -51,6 +55,8 @@ name: Recommendations
     id: recommendations-overflow-view-grid
 - assertVisible:
     id: recommendations-edit
+- assertVisible:
+    id: recommendations-refresh
 - tapOn:
     id: recommendations-overflow-menu-cancel
 - assertVisible: "E2E HLS VOD Channel"

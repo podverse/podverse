@@ -4,7 +4,7 @@ import type {
   DTOPerson,
   DTOPersonAppearance,
   DTOPersonChannel,
-  DTOPersonRecommendation,
+  DTOPersonRecommendationList,
   PersonContentChip,
   StatsPopularityRange,
 } from '@podverse/helpers';
@@ -120,12 +120,12 @@ export function reqChannelPersonAppearances(
 
 export function reqAccountPersonRecommendations(
   api: ApiRequestService
-): Promise<DTOPersonRecommendation[]> {
+): Promise<DTOPersonRecommendationList> {
   return api
-    .apiRequest<{ data: { items: DTOPersonRecommendation[] } }>({
+    .apiRequest<{ data: DTOPersonRecommendationList }>({
       path: '/account/recommendations?chip=people',
       method: 'GET',
       config: { withCredentials: true },
     })
-    .then((response) => response.data.items);
+    .then((response) => response.data);
 }

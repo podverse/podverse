@@ -11,19 +11,30 @@ import { In, IsNull } from 'typeorm';
 
 import type {
   DTOAccountRecommendation,
+  DTOAccountRecommendationList,
   DTOAccountTasteProfileChannel,
   DTOAccountTasteProfileHiddenRow,
   DTOAccountTasteProfileRow,
   DTOPersonRecommendation,
+  DTOPersonRecommendationList,
   RecommendationChip,
 } from '@podverse/helpers';
 import {
   isRecommendationShowChip,
+  isTasteProfileTrackingAllowed,
   RECOMMENDATION_MEDIUM_IDS,
   recommendationWeightChanged,
   recommendationWeightFromListenCount,
 } from '@podverse/helpers';
 
+import {
+  groupStoredShowRows,
+  liveRecommendedChannelIds,
+  liveShowRecommendations,
+  peopleOnChannels,
+  personRecommendationFromRecord,
+  personSections,
+} from '../recommendationSources.js';
 import { refreshRecommendationsForListener } from './recommendationsListenerRefresh.js';
 import { StatsListenerService } from './statsListener.js';
 import { lockListener, readTrackingConsentForUpdate, runListenerWrite } from './statsWriteGuard.js';
@@ -34,16 +45,6 @@ import { lockListener, readTrackingConsentForUpdate, runListenerWrite } from './
  */
 
 type TasteProfilePageParams = { limit: number; offset: number };
-
-function countField(value: unknown): number {
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return value;
-  }
-  if (typeof value === 'string' && value !== '' && Number.isFinite(Number(value))) {
-    return Number(value);
-  }
-  return 0;
-}
 
 type ChannelFields = {
   id_text: string;
@@ -266,10 +267,7 @@ export class TasteProfileAccountService {
     }
 
     return runListenerWrite(async (manager) => {
-      const listener_id = await this.listeners.findListenerId(account_id, manager);
-      if (listener_id === null) {
-        return { status: 'no_listener' };
-      }
+      const listener_id = await this.listeners.getOrCreateListenerId(account_id, manager);
 
       await lockListener(manager, listener_id);
       await manager
@@ -340,7 +338,8 @@ export class TasteProfileAccountService {
            )`,
           { account_id }
         )
-        .orderBy('recommendation.score', 'DESC')
+        .orderBy('recommendation.source', 'ASC')
+        .addOrderBy('recommendation.score', 'DESC')
         .addOrderBy('recommendation.channel_id', 'ASC')
         .getMany();
 
@@ -384,46 +383,204 @@ export class TasteProfileAccountService {
         return [];
       }
       return rows.flatMap((row) => {
-        if (typeof row !== 'object' || row === null) {
-          return [];
-        }
-        const record = Object.fromEntries(Object.entries(row));
-        const idText = record.id_text;
-        const displayName = record.display_name;
-        const strength = record.strength;
-        if (typeof idText !== 'string' || typeof displayName !== 'string') {
-          return [];
-        }
-        const strengthNumber = typeof strength === 'number' ? strength : Number(strength);
-        if (!Number.isInteger(strengthNumber)) {
-          return [];
-        }
-        return [
-          {
-            person: {
-              channel_cast_count: countField(record.channel_cast_count),
-              display_name: displayName,
-              id_text: idText,
-              item_appearance_count: countField(record.item_appearance_count),
-              latest_appearance_at:
-                record.latest_appearance_at instanceof Date
-                  ? record.latest_appearance_at.toISOString()
-                  : typeof record.latest_appearance_at === 'string'
-                    ? record.latest_appearance_at
-                    : null,
-              list_image_url:
-                typeof record.list_image_url === 'string' ? record.list_image_url : null,
-              summary: typeof record.summary === 'string' ? record.summary : null,
-              top_channel_titles: Array.isArray(record.top_channel_titles)
-                ? record.top_channel_titles.flatMap((title) =>
-                    typeof title === 'string' && title.trim() !== '' ? [title] : []
-                  )
-                : [],
-            },
-            strength: strengthNumber,
-          },
-        ];
+        const person = personRecommendationFromRecord(row);
+        return person === null ? [] : [person];
       });
+    });
+  }
+
+  async listRecommendationSectionsForAccount(
+    account_id: number,
+    chip: RecommendationChip,
+    agreementVersion: string
+  ): Promise<DTOAccountRecommendationList | DTOPersonRecommendationList> {
+    return runListenerWrite(async (manager) => {
+      const tracking = await this.trackingAllowed(manager, account_id, agreementVersion);
+      const notice = tracking ? null : 'taste_profile_off';
+      const listener_id = await this.listeners.findListenerId(account_id, manager);
+      const followIds = await this.channelIds(
+        manager,
+        `SELECT channel_id FROM account_following_channel WHERE account_id = $1`,
+        [account_id]
+      );
+      const hiddenIds =
+        listener_id === null
+          ? []
+          : await this.channelIds(
+              manager,
+              `SELECT channel_id FROM stats_channel_hidden WHERE listener_id = $1`,
+              [listener_id]
+            );
+      const tasteIds =
+        listener_id === null
+          ? []
+          : await this.channelIds(
+              manager,
+              `SELECT channel_id FROM stats_taste_profile WHERE listener_id = $1`,
+              [listener_id]
+            );
+      const seedIds = tracking ? tasteIds : followIds;
+
+      if (chip === 'people') {
+        const followed = await peopleOnChannels(manager, {
+          channelIds: seedIds,
+          accountId: account_id,
+          excludePersonIdTexts: [],
+        });
+        const recommended = tracking
+          ? listener_id === null
+            ? []
+            : await this.personRecommendations(manager, listener_id, account_id)
+          : await peopleOnChannels(manager, {
+              channelIds: await liveRecommendedChannelIds(manager, seedIds, hiddenIds),
+              accountId: account_id,
+              excludePersonIdTexts: followed.map((item) => item.person.id_text),
+            });
+        return personSections(followed, recommended, notice);
+      }
+
+      if (!isRecommendationShowChip(chip)) {
+        return { items: [], sections: [], notice };
+      }
+
+      if (tracking && listener_id !== null) {
+        const mediumIds = [...RECOMMENDATION_MEDIUM_IDS[chip]];
+        const rows = await manager
+          .getRepository(StatsRecommendation)
+          .createQueryBuilder('recommendation')
+          .innerJoinAndSelect('recommendation.channel', 'channel')
+          .leftJoinAndSelect('channel.channel_images', 'channel_images')
+          .where('recommendation.listener_id = :listener_id', { listener_id })
+          .andWhere('channel.medium_id IN (:...mediumIds)', { mediumIds })
+          .andWhere(
+            `NOT EXISTS (
+               SELECT 1 FROM account_following_channel follow
+               WHERE follow.account_id = :account_id
+                 AND follow.channel_id = recommendation.channel_id
+             )`,
+            { account_id }
+          )
+          .orderBy('recommendation.source', 'ASC')
+          .addOrderBy('recommendation.score', 'DESC')
+          .addOrderBy('recommendation.channel_id', 'ASC')
+          .getMany();
+        return groupStoredShowRows(
+          chip,
+          rows.map((row) => ({
+            source: row.source,
+            item: { channel: toChannelDto(row.channel), strength: row.strength },
+          })),
+          notice
+        );
+      }
+
+      return liveShowRecommendations(manager, {
+        seedChannelIds: seedIds,
+        excludeChannelIds: [...seedIds, ...hiddenIds],
+        chip,
+        notice,
+      });
+    });
+  }
+
+  async refreshRecommendationSectionsForAccount(
+    account_id: number,
+    chip: RecommendationChip,
+    agreementVersion: string
+  ): Promise<DTOAccountRecommendationList | DTOPersonRecommendationList> {
+    const listener_id = await runListenerWrite((manager) =>
+      this.listeners.findListenerId(account_id, manager)
+    );
+    if (listener_id !== null) {
+      await refreshRecommendationsForListener(listener_id);
+    }
+    return this.listRecommendationSectionsForAccount(account_id, chip, agreementVersion);
+  }
+
+  private async trackingAllowed(
+    manager: EntityManager,
+    account_id: number,
+    agreementVersion: string
+  ): Promise<boolean> {
+    const rows: unknown = await manager.query(
+      `SELECT listen_stats_accepted, listen_stats_agreement_version
+       FROM account_settings
+       WHERE account_id = $1`,
+      [account_id]
+    );
+    const row = Array.isArray(rows) ? rows[0] : undefined;
+    if (typeof row !== 'object' || row === null) {
+      return false;
+    }
+    const accepted = 'listen_stats_accepted' in row ? row.listen_stats_accepted : null;
+    const version =
+      'listen_stats_agreement_version' in row ? row.listen_stats_agreement_version : null;
+    return isTasteProfileTrackingAllowed(
+      {
+        listen_stats_accepted: typeof accepted === 'boolean' ? accepted : null,
+        listen_stats_agreement_version: typeof version === 'string' ? version : null,
+      },
+      agreementVersion
+    );
+  }
+
+  private async channelIds(
+    manager: EntityManager,
+    sql: string,
+    params: Array<number | string>
+  ): Promise<number[]> {
+    const rows: unknown = await manager.query(sql, params);
+    if (!Array.isArray(rows)) {
+      return [];
+    }
+    const ids: number[] = [];
+    for (const row of rows) {
+      if (typeof row !== 'object' || row === null || !('channel_id' in row)) {
+        continue;
+      }
+      const value = row.channel_id;
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        ids.push(value);
+      } else if (typeof value === 'string' && value !== '' && Number.isFinite(Number(value))) {
+        ids.push(Number(value));
+      }
+    }
+    return ids;
+  }
+
+  private async personRecommendations(
+    manager: EntityManager,
+    listener_id: string,
+    account_id: number
+  ): Promise<DTOPersonRecommendation[]> {
+    const rows: unknown = await manager.query(
+      `SELECT person.id_text,
+              person.display_name,
+              person.summary,
+              person.list_image_url,
+              person.item_appearance_count,
+              person.channel_cast_count,
+              person.latest_appearance_at,
+              ${PERSON_TOP_CHANNEL_TITLES_SELECT},
+              recommendation.strength
+       FROM stats_person_recommendation recommendation
+       JOIN person ON person.id = recommendation.person_id
+       WHERE recommendation.listener_id = $1
+         AND NOT EXISTS (
+           SELECT 1 FROM account_following_person follow
+           WHERE follow.account_id = $2
+             AND follow.person_id = recommendation.person_id
+         )
+       ORDER BY recommendation.score DESC, recommendation.person_id ASC
+       LIMIT 25`,
+      [listener_id, account_id]
+    );
+    if (!Array.isArray(rows)) {
+      return [];
+    }
+    return rows.flatMap((row) => {
+      const person = personRecommendationFromRecord(row);
+      return person === null ? [] : [person];
     });
   }
 

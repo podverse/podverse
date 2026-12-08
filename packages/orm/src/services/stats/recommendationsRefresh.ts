@@ -3,6 +3,12 @@ import type { EntityManager } from 'typeorm';
 
 import { MediumEnum } from '@podverse/helpers';
 
+import {
+  STORED_CATEGORY_RECOMMENDATION_SQL,
+  STORED_CREATOR_RECOMMENDATION_SQL,
+  STORED_SHARED_PEOPLE_RECOMMENDATION_SQL,
+} from './recommendationSources.js';
+
 /*
  * Rebuilds show similarity and per-listener recommendations from the 1–5 Taste Profile
  * weight. Incremental mode refreshes shows and listeners whose taste or override is newer
@@ -29,6 +35,7 @@ const LISTENER_CHUNK = 50;
 const MIN_SHARED_LISTENERS = 3;
 const NEIGHBOR_LIMIT = 50;
 const RECOMMENDATION_LIMIT = 50;
+const SHOW_SOURCE_LIMIT = 25;
 
 const PODCAST_MEDIUM_IDS = `${MediumEnum.Podcast}, ${MediumEnum.PodcastL}`;
 const ALBUM_MEDIUM_IDS = `${MediumEnum.Music}, ${MediumEnum.MusicL}`;
@@ -180,14 +187,15 @@ const RECOMMENDATION_INSERT_SQL = `WITH weights AS (
     FROM with_chip
     WHERE chip IS NOT NULL
   )
-  INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
+  INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
   SELECT listener_id,
          channel_id,
          score,
          GREATEST(1, LEAST(5, round(score / top_score * 5)))::smallint,
-         now()
+         now(),
+         1
   FROM ranked
-  WHERE rank <= ${RECOMMENDATION_LIMIT} AND top_score > 0
+  WHERE rank <= ${SHOW_SOURCE_LIMIT} AND top_score > 0
   RETURNING 1`;
 
 /**
@@ -316,6 +324,9 @@ export async function replaceRecommendationsForListeners(
     listenerIds,
   ]);
   const inserted: unknown = await manager.query(RECOMMENDATION_INSERT_SQL, [listenerIds]);
+  await manager.query(STORED_CREATOR_RECOMMENDATION_SQL, [listenerIds]);
+  await manager.query(STORED_SHARED_PEOPLE_RECOMMENDATION_SQL, [listenerIds]);
+  await manager.query(STORED_CATEGORY_RECOMMENDATION_SQL, [listenerIds]);
   await manager.query(
     `DELETE FROM stats_person_recommendation WHERE listener_id = ANY($1::uuid[])`,
     [listenerIds]
