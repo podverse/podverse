@@ -154,9 +154,10 @@ screen on the same dismiss options, with the same down-chevron and header-band d
 (`notifications-inbox-dismiss`). Search root uses that header-band drag. Search pages after the
 first route keep a back chevron and do not dismiss the card by drag. The full player dismisses
 from that header band and also from a downward drag on the title block under the bar (item title,
-artist line when that block includes one, and channel title). A tap on those titles still opens
-the linked screen, and an upward drag there still scrolls the outer column. The artwork, scrubber,
-and pane stay outside that zone. Pass
+artist line when that block includes one, and channel title). The bar, the space under it, and
+that title block are one continuous hit region (**mobile-swipe-down-dismiss**). A tap on those
+titles still opens the linked screen, and an upward drag there still scrolls the outer column.
+The artwork, scrubber, and pane stay outside that zone. Pass
 **`viewerUri`** from **`primaryLightboxArtworkUrl`** (or the channel variant) so the screen loads
 the largest original, not the list thumb. Pass **`addByRssFeedUrl`** when the artwork belongs to
 an Add by RSS feed. The route never carries an `Authorization` value; the screen resolves those

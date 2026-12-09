@@ -136,27 +136,15 @@ export function FullPlayerRemoteRegion({
   return (
     <View style={regionStyles.region} testID="full-player-remote-region">
       <View style={regionStyles.content}>
-        <View style={regionStyles.upperBands}>
-          <FullPlayerTitleDismiss style={[regionStyles.titleBlock, styles.titleBlock]}>
-            {titleLink !== null ? (
-              <Pressable
-                accessibilityLabel={contentLinkLabel(titleLink)}
-                accessibilityRole="link"
-                onPress={onOpenTitle}
-                style={({ pressed }) => [regionStyles.titleLink, pressed ? { opacity: 0.6 } : null]}
-                testID="full-player-remote-title-link"
-              >
-                <MarqueeText
-                  align="center"
-                  style={regionStyles.title}
-                  testID="full-player-remote-title"
-                  turnGroup="full-player"
-                  turnOrder={0}
-                >
-                  {title}
-                </MarqueeText>
-              </Pressable>
-            ) : (
+        <FullPlayerTitleDismiss style={[regionStyles.titleBlock, styles.titleBlock]}>
+          {titleLink !== null ? (
+            <Pressable
+              accessibilityLabel={contentLinkLabel(titleLink)}
+              accessibilityRole="link"
+              onPress={onOpenTitle}
+              style={({ pressed }) => [regionStyles.titleLink, pressed ? { opacity: 0.6 } : null]}
+              testID="full-player-remote-title-link"
+            >
               <MarqueeText
                 align="center"
                 style={regionStyles.title}
@@ -166,32 +154,44 @@ export function FullPlayerRemoteRegion({
               >
                 {title}
               </MarqueeText>
-            )}
-            {showChannelTitle && channelTitle !== null ? (
-              channelLink !== null ? (
-                <Pressable
-                  accessibilityLabel={contentLinkLabel(channelLink)}
-                  accessibilityRole="link"
-                  onPress={onOpenChannel}
-                  style={({ pressed }) => [pressed ? { opacity: 0.6 } : null]}
-                  testID="full-player-remote-channel-link"
-                >
-                  <Text numberOfLines={1} style={regionStyles.subtitleLink}>
-                    {channelTitle}
-                  </Text>
-                </Pressable>
-              ) : (
-                <Text
-                  numberOfLines={1}
-                  style={regionStyles.subtitle}
-                  testID="full-player-remote-channel"
-                >
+            </Pressable>
+          ) : (
+            <MarqueeText
+              align="center"
+              style={regionStyles.title}
+              testID="full-player-remote-title"
+              turnGroup="full-player"
+              turnOrder={0}
+            >
+              {title}
+            </MarqueeText>
+          )}
+          {showChannelTitle && channelTitle !== null ? (
+            channelLink !== null ? (
+              <Pressable
+                accessibilityLabel={contentLinkLabel(channelLink)}
+                accessibilityRole="link"
+                onPress={onOpenChannel}
+                style={({ pressed }) => [pressed ? { opacity: 0.6 } : null]}
+                testID="full-player-remote-channel-link"
+              >
+                <Text numberOfLines={1} style={regionStyles.subtitleLink}>
                   {channelTitle}
                 </Text>
-              )
-            ) : null}
-          </FullPlayerTitleDismiss>
+              </Pressable>
+            ) : (
+              <Text
+                numberOfLines={1}
+                style={regionStyles.subtitle}
+                testID="full-player-remote-channel"
+              >
+                {channelTitle}
+              </Text>
+            )
+          ) : null}
+        </FullPlayerTitleDismiss>
 
+        <View style={regionStyles.upperBands}>
           <View pointerEvents="box-none" style={regionStyles.artworkBand}>
             <View style={styles.viewerBand}>
               <View pointerEvents="box-none" style={styles.viewerSquare}>

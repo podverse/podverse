@@ -102,7 +102,9 @@ export const FULL_PLAYER_CONTROL_STACK_GAP_COUNT = 2;
 
 /**
  * Space between the header bar and the episode title. Counted as reserved chrome so the bands add
- * up to the region height instead of overflowing it by this much at the bottom.
+ * up to the region height instead of overflowing it by this much at the bottom. The title dismiss
+ * view renders this padding, so a drag that starts in the space is on that view. The titles stay
+ * where this distance puts them.
  */
 export const FULL_PLAYER_REGION_TOP_PADDING = 16;
 /**

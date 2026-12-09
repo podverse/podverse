@@ -11,6 +11,7 @@ import {
   useSlideUpDismissDriver,
 } from '../../navigation/SlideUpDismissGesture';
 import { FULL_PLAYER_REGION_TOP_PADDING } from '../../screens/player/fullPlayerLayout';
+import { useTheme } from '../../theme/useTheme';
 
 /**
  * Upward travel that releases the title drag so the outer column can scroll. A little past the
@@ -40,19 +41,11 @@ type FullPlayerTitleDismissProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * Downward drag on the full-player title block. It translates the slide-up card and leaves taps
- * to the pressables inside. An upward or sideways move fails so the outer column can scroll.
- * The gap above the titles is part of the drag, so it meets the header-band dismiss.
- */
-export function FullPlayerTitleDismiss({
-  children,
-  style,
-}: FullPlayerTitleDismissProps): ReactNode {
+function useFullPlayerTitleDismissPan(): GestureType | null {
   const driver = useSlideUpDismissDriver();
   const outerScroll = useContext(FullPlayerOuterScrollGestureContext);
 
-  const pan = useMemo(() => {
+  return useMemo(() => {
     if (driver === null) {
       return null;
     }
@@ -64,7 +57,6 @@ export function FullPlayerTitleDismiss({
       .activeOffsetY(SLIDE_UP_DISMISS_ACTIVATE_OFFSET_Y)
       .failOffsetY(TITLE_DISMISS_FAIL_OFFSET_Y)
       .failOffsetX([-SLIDE_UP_DISMISS_FAIL_OFFSET_X, SLIDE_UP_DISMISS_FAIL_OFFSET_X])
-      .hitSlop({ top: FULL_PLAYER_REGION_TOP_PADDING })
       .onUpdate((event) => {
         driver.drag(event.translationY);
       })
@@ -78,20 +70,43 @@ export function FullPlayerTitleDismiss({
 
     return gesture;
   }, [driver, outerScroll]);
+}
 
-  if (pan === null) {
-    return (
+/**
+ * Downward drag on the full-player titles. It translates the slide-up card and leaves taps to
+ * the pressables inside. An upward or sideways move fails so the outer column can scroll.
+ *
+ * The gesture view includes the space under the title bar and the side gutters beside the
+ * titles. Those areas are padding on this view, so a drag that starts there hits this view.
+ * The title block keeps the height and alignment it is given.
+ */
+export function FullPlayerTitleDismiss({
+  children,
+  style,
+}: FullPlayerTitleDismissProps): ReactNode {
+  const { tokens } = useTheme();
+  const pan = useFullPlayerTitleDismissPan();
+  const gutter = tokens.spacing.lg;
+  const hitStyle = useMemo(
+    (): ViewStyle => ({
+      paddingHorizontal: gutter,
+      paddingTop: FULL_PLAYER_REGION_TOP_PADDING,
+      width: '100%',
+    }),
+    [gutter]
+  );
+
+  const hit = (
+    <View collapsable={false} pointerEvents={pan === null ? 'box-none' : 'auto'} style={hitStyle}>
       <View pointerEvents="box-none" style={style}>
         {children}
       </View>
-    );
+    </View>
+  );
+
+  if (pan === null) {
+    return hit;
   }
 
-  return (
-    <GestureDetector gesture={pan}>
-      <View collapsable={false} pointerEvents="box-none" style={style}>
-        {children}
-      </View>
-    </GestureDetector>
-  );
+  return <GestureDetector gesture={pan}>{hit}</GestureDetector>;
 }

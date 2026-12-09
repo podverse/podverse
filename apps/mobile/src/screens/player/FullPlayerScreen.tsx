@@ -217,7 +217,6 @@ import {
   FULL_PLAYER_CONTROL_STACK_GAP,
   FULL_PLAYER_REGION_BOTTOM_PADDING,
   FULL_PLAYER_REGION_GAP,
-  FULL_PLAYER_REGION_TOP_PADDING,
   resolveFullPlayerLayout,
   resolveFullPlayerTitleBlockHeight,
   resolveFullPlayerViewport,
@@ -1135,8 +1134,6 @@ export function FullPlayerScreen({
         },
         playerRegionFull: {
           paddingBottom: FULL_PLAYER_REGION_BOTTOM_PADDING,
-          paddingHorizontal: tokens.spacing.lg,
-          paddingTop: FULL_PLAYER_REGION_TOP_PADDING,
         },
         playerRegionContent: {
           alignItems: 'stretch',
@@ -1146,6 +1143,7 @@ export function FullPlayerScreen({
         playerRegionControlStack: {
           gap: FULL_PLAYER_CONTROL_STACK_GAP,
           marginTop: FULL_PLAYER_CONTROL_STACK_GAP,
+          paddingHorizontal: tokens.spacing.lg,
           width: '100%',
         },
         playerRegionArtworkBand: {
@@ -1159,7 +1157,9 @@ export function FullPlayerScreen({
           flexGrow: 1,
           flexShrink: 1,
           gap: FULL_PLAYER_REGION_GAP,
+          marginTop: FULL_PLAYER_REGION_GAP,
           minHeight: 0,
+          paddingHorizontal: tokens.spacing.lg,
           width: '100%',
         },
         showMore: {
@@ -1894,32 +1894,20 @@ export function FullPlayerScreen({
         testID="full-player-region"
       >
         <View style={[styles.column, styles.playerRegionContent, styles.playerRegionFull]}>
-          <View style={styles.playerRegionUpperBands}>
-            <FullPlayerTitleDismiss
-              style={[
-                styles.titleBlock,
-                { height: resolveFullPlayerTitleBlockHeight(hasArtistLine) },
-              ]}
-            >
-              {titleLink !== null && visibleTitle !== null ? (
-                <Pressable
-                  accessibilityLabel={contentLinkLabel(titleLink)}
-                  accessibilityRole="link"
-                  onPress={openTitleContent}
-                  style={({ pressed }) => [styles.titleLink, pressed ? { opacity: 0.6 } : null]}
-                  testID="full-player-title-link"
-                >
-                  <MarqueeText
-                    align="center"
-                    style={styles.title}
-                    testID="full-player-title"
-                    turnGroup="full-player"
-                    turnOrder={0}
-                  >
-                    {visibleTitle}
-                  </MarqueeText>
-                </Pressable>
-              ) : (
+          <FullPlayerTitleDismiss
+            style={[
+              styles.titleBlock,
+              { height: resolveFullPlayerTitleBlockHeight(hasArtistLine) },
+            ]}
+          >
+            {titleLink !== null && visibleTitle !== null ? (
+              <Pressable
+                accessibilityLabel={contentLinkLabel(titleLink)}
+                accessibilityRole="link"
+                onPress={openTitleContent}
+                style={({ pressed }) => [styles.titleLink, pressed ? { opacity: 0.6 } : null]}
+                testID="full-player-title-link"
+              >
                 <MarqueeText
                   align="center"
                   style={styles.title}
@@ -1927,50 +1915,62 @@ export function FullPlayerScreen({
                   turnGroup="full-player"
                   turnOrder={0}
                 >
-                  {visibleTitle ?? t('media_player.fullscreen_media_player')}
+                  {visibleTitle}
                 </MarqueeText>
-              )}
-              {hasArtistLine && artistLineText.length > 0 ? (
+              </Pressable>
+            ) : (
+              <MarqueeText
+                align="center"
+                style={styles.title}
+                testID="full-player-title"
+                turnGroup="full-player"
+                turnOrder={0}
+              >
+                {visibleTitle ?? t('media_player.fullscreen_media_player')}
+              </MarqueeText>
+            )}
+            {hasArtistLine && artistLineText.length > 0 ? (
+              <Pressable
+                accessibilityLabel={t('media_player.open_named_screen', {
+                  name: artistLineText,
+                  screen: t(
+                    playerArtists.length > 1 ? 'media.music.artists' : 'media.music.artist'
+                  ),
+                })}
+                accessibilityRole="link"
+                onPress={onArtistLinePress}
+                style={({ pressed }) => [pressed ? { opacity: 0.6 } : null]}
+                testID="full-player-artist-link"
+              >
+                <Text numberOfLines={1} style={styles.artistLine}>
+                  {artistLineText}
+                </Text>
+              </Pressable>
+            ) : null}
+            {visibleChannelTitle !== null && visibleChannelTitle.length > 0 ? (
+              channelLink !== null ? (
                 <Pressable
-                  accessibilityLabel={t('media_player.open_named_screen', {
-                    name: artistLineText,
-                    screen: t(
-                      playerArtists.length > 1 ? 'media.music.artists' : 'media.music.artist'
-                    ),
-                  })}
+                  accessibilityLabel={contentLinkLabel(channelLink)}
                   accessibilityRole="link"
-                  onPress={onArtistLinePress}
+                  onPress={() => {
+                    openLinkedContent(channelLink);
+                  }}
                   style={({ pressed }) => [pressed ? { opacity: 0.6 } : null]}
-                  testID="full-player-artist-link"
+                  testID="full-player-channel-link"
                 >
-                  <Text numberOfLines={1} style={styles.artistLine}>
-                    {artistLineText}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {visibleChannelTitle !== null && visibleChannelTitle.length > 0 ? (
-                channelLink !== null ? (
-                  <Pressable
-                    accessibilityLabel={contentLinkLabel(channelLink)}
-                    accessibilityRole="link"
-                    onPress={() => {
-                      openLinkedContent(channelLink);
-                    }}
-                    style={({ pressed }) => [pressed ? { opacity: 0.6 } : null]}
-                    testID="full-player-channel-link"
-                  >
-                    <Text numberOfLines={1} style={[styles.subtitle, styles.subtitleLink]}>
-                      {visibleChannelTitle}
-                    </Text>
-                  </Pressable>
-                ) : (
-                  <Text numberOfLines={1} style={[styles.subtitle, styles.subtitlePlain]}>
+                  <Text numberOfLines={1} style={[styles.subtitle, styles.subtitleLink]}>
                     {visibleChannelTitle}
                   </Text>
-                )
-              ) : null}
-            </FullPlayerTitleDismiss>
+                </Pressable>
+              ) : (
+                <Text numberOfLines={1} style={[styles.subtitle, styles.subtitlePlain]}>
+                  {visibleChannelTitle}
+                </Text>
+              )
+            ) : null}
+          </FullPlayerTitleDismiss>
 
+          <View style={styles.playerRegionUpperBands}>
             <View pointerEvents="box-none" style={styles.playerRegionArtworkBand}>
               <FullPlayerArtwork
                 accessibilityLabel={t('media_player.media_player_image')}

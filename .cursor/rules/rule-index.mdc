@@ -45,6 +45,7 @@ file of theirs is in context.
   or the cross-device "Sending to…" status → `e2e-problematic-assertions`
 - A capitalized function that returns React nodes, or a list that renders `*Nodes` →
   `react-components-as-elements`
+- A swipe-down dismiss, or a drag that closes a slide-up card → `mobile-swipe-down-dismiss`
 - `apps/mcp` fetch, logging, imports, or the release check → `mcp-app-boundaries`
 - An internal model job, person research, or inference for the directory → People, Cast, and
   Appearances come from `podcast:person` credits. Do not infer an appearance from a title,

@@ -1,0 +1,44 @@
+---
+description: A swipe-down dismiss has no strip where the drag is missed
+globs:
+  - apps/mobile/src/navigation/**/*.{ts,tsx}
+  - apps/mobile/src/components/player/**/*.{ts,tsx}
+  - apps/mobile/src/components/screen/**/*.{ts,tsx}
+  - apps/mobile/src/screens/**/*.{ts,tsx}
+  - apps/mobile/App.tsx
+alwaysApply: false
+---
+
+# Swipe-down dismiss has no dead strip
+
+A downward drag that dismisses a card claims every point in its dismiss zone. The zone is one
+continuous hit region. A finger that starts on padding, in the space between the title bar and
+the first line of text, or on any other unpainted part of that zone starts the same drag as a
+finger that starts on the bar or on the text.
+
+The full player's zone is the title bar through the title block. Search, the image viewer,
+notifications, Make Clip, the player queue, login, and sign-up dismiss from the header band
+(status inset plus the title row). A zone that is only the header band stays only that band.
+Lists and the scrubber below it still scroll.
+
+## Do
+
+- Give the gesture a view whose bounds are the whole zone, including the unpainted parts. The
+  touch has to hit that view. `pointerEvents="box-none"` on the gesture view skips empty space,
+  and a `hitSlop` does not take the touch when another view is already the hit target.
+- Keep the taps and upward scrolls the screen already has. A title that opens a screen still
+  opens it. An upward drag that scrolls still scrolls.
+- Leave the painted layout alone. Padding, type position, and band heights stay as they are.
+  Closing the strip is a hit-region change.
+
+## Don't
+
+- Don't leave a strip that neither the header-band drag nor the content drag claims.
+- Don't close the strip by changing padding, a margin that moves content, line height, or
+  alignment.
+- Don't widen the native `gestureResponseDistance` over a region that must still scroll upward.
+
+## Related
+
+- **mobile-player-fixed-region** — where the full-player zone starts and stops
+- **mobile-screen-layout** — which screens dismiss from the header band
