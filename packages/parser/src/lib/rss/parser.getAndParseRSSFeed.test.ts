@@ -37,6 +37,7 @@ describe('getAndParseRSSFeed', () => {
     });
     expect(parseFeed).toHaveBeenCalledWith('<rss></rss>', {
       allowMissingGuid: true,
+      allowInsecureHTTPMetaboost: false,
       maxFeedBodyBytes: 9999,
     });
   });
