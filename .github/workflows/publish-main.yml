@@ -52,15 +52,17 @@ jobs:
         env:
           REPO: ${{ github.repository }}
           GITHUB_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN_PRIMARY: ${{ secrets.GHCR_REGISTRY_TOKEN }}
+          GHCR_TOKEN_FALLBACK: ${{ secrets.GITHUB_TOKEN }}
+          CRANE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -n "${{ secrets.GHCR_REGISTRY_TOKEN }}" ]; then
-            GHCR_TOKEN="${{ secrets.GHCR_REGISTRY_TOKEN }}"
-          else
-            GHCR_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+          GHCR_TOKEN="$GHCR_TOKEN_PRIMARY"
+          if [ -z "$GHCR_TOKEN" ]; then
+            GHCR_TOKEN="$GHCR_TOKEN_FALLBACK"
             echo "Using GITHUB_TOKEN for GHCR (read/write)."
           fi
-          echo "${{ secrets.GITHUB_TOKEN }}" | crane auth login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          printf '%s\n' "$CRANE_PASSWORD" | crane auth login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
 
           BASE="${{ steps.version.outputs.base_version }}"
           PREFIX="${BASE}-staging."
