@@ -26,6 +26,11 @@ export type ItemDetailHeaderProps = {
    * Turn off when a later URL is a different picture, not a larger copy.
    */
   artworkTrySharper?: boolean;
+  /**
+   * How many leading artwork URLs are the same picture. A success walks only inside that
+   * prefix. Omit to sharpen the whole list.
+   */
+  artworkSharpenCount?: number;
   /** Ordered artwork. The first file shows as soon as it loads. Omit to use `artworkUri` alone. */
   artworkUris?: readonly (string | null | undefined)[];
   artworkUri: string | null;
@@ -65,6 +70,7 @@ export function ItemDetailHeader({
   artworkAddByRssFeedUrl,
   artworkHeaders,
   artworkPending = false,
+  artworkSharpenCount,
   artworkTrySharper = true,
   artworkUris,
   artworkUri,
@@ -172,6 +178,7 @@ export function ItemDetailHeader({
           headers={artworkHeaders}
           holdPrevious
           pending={artworkPending}
+          sharpenCount={artworkSharpenCount}
           style={styles.artwork}
           testID={`${testIDPrefix}-artwork`}
           trySharperUrls={artworkTrySharper}

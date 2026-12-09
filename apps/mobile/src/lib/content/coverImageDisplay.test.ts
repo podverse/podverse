@@ -78,4 +78,28 @@ describe('advanceCoverAttempt', () => {
       advanceCoverAttempt({ event: 'load', index: 0, trySharperUrls: true, urlCount: 2 })
     ).toBe(1);
   });
+
+  it('stops a success at the end of the same-picture prefix', () => {
+    expect(
+      advanceCoverAttempt({
+        event: 'load',
+        index: 1,
+        sharpenCount: 2,
+        trySharperUrls: true,
+        urlCount: 3,
+      })
+    ).toBe(3);
+  });
+
+  it('still tries the next URL after an error inside the prefix', () => {
+    expect(
+      advanceCoverAttempt({
+        event: 'error',
+        index: 1,
+        sharpenCount: 2,
+        trySharperUrls: true,
+        urlCount: 3,
+      })
+    ).toBe(2);
+  });
 });

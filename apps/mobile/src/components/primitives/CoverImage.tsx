@@ -82,6 +82,11 @@ export type CoverImageProps = {
    */
   trySharperUrls?: boolean;
   /**
+   * With `trySharperUrls`, a success walks only while the next URL is still inside this leading
+   * prefix. Later URLs load after a failure. Omit to sharpen the whole list.
+   */
+  sharpenCount?: number;
+  /**
    * Largest-original URL for the full-screen viewer. When omitted, the viewer uses the file on
    * screen.
    */
@@ -187,6 +192,7 @@ export const CoverImage = memo(function CoverImage({
   opensViewer = true,
   onLoadError,
   pending = false,
+  sharpenCount,
   style,
   testID,
   trySharperUrls = false,
@@ -213,8 +219,17 @@ export const CoverImage = memo(function CoverImage({
       (holdPrevious || orderedStillHas(orderedUris, uri, attempt.shownUrl));
     const shownUrl = shownStill ? attempt.shownUrl : null;
     const nextUrls = resolvedArtworkUrls(orderedUris, uri);
+    const shownIndex = shownUrl !== null ? nextUrls.indexOf(shownUrl) : -1;
     const nextIndex =
-      shownUrl !== null && nextUrls.includes(shownUrl) ? nextUrls.indexOf(shownUrl) + 1 : 0;
+      shownIndex >= 0
+        ? advanceCoverAttempt({
+            event: 'load',
+            index: shownIndex,
+            sharpenCount,
+            trySharperUrls,
+            urlCount: nextUrls.length,
+          })
+        : 0;
     current = { index: nextIndex, key: urlsKey, shownUrl };
     setAttempt(current);
   }
@@ -241,11 +256,12 @@ export const CoverImage = memo(function CoverImage({
     if (!trySharperUrls) {
       return;
     }
-    const rest = urlsRef.current.slice(1);
-    for (const url of rest) {
+    const urls = urlsRef.current;
+    const limit = sharpenCount ?? urls.length;
+    for (const url of urls.slice(1, limit)) {
       prefetchCoverImage(url);
     }
-  }, [trySharperUrls, urlsKey]);
+  }, [sharpenCount, trySharperUrls, urlsKey]);
 
   useEffect(() => {
     if (thumbnail.status !== 'failed' || inFlightUrl === null || thumbUri !== inFlightUrl) {
@@ -262,12 +278,13 @@ export const CoverImage = memo(function CoverImage({
         index: advanceCoverAttempt({
           event: 'error',
           index: prev.index,
+          sharpenCount,
           trySharperUrls,
           urlCount: live.length,
         }),
       };
     });
-  }, [inFlightUrl, thumbUri, thumbnail.status, trySharperUrls]);
+  }, [inFlightUrl, sharpenCount, thumbUri, thumbnail.status, trySharperUrls]);
 
   useEffect(() => {
     if (rejected === null || inFlightUrl === null || rejected.url !== inFlightUrl) {
@@ -289,12 +306,13 @@ export const CoverImage = memo(function CoverImage({
         index: advanceCoverAttempt({
           event: 'error',
           index: prev.index,
+          sharpenCount,
           trySharperUrls,
           urlCount: live.length,
         }),
       };
     });
-  }, [authMode, inFlightUrl, rejected, trySharperUrls]);
+  }, [authMode, inFlightUrl, rejected, sharpenCount, trySharperUrls]);
 
   const pointFromEvent = (event: GestureResponderEvent): CoverImageTapPoint => {
     return { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
@@ -408,6 +426,7 @@ export const CoverImage = memo(function CoverImage({
             ? advanceCoverAttempt({
                 event: 'load',
                 index: prev.index,
+                sharpenCount,
                 trySharperUrls,
                 urlCount: live.length,
               })

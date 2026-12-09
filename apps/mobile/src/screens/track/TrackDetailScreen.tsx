@@ -57,7 +57,7 @@ import { bindTranslate } from '../../i18n/bindTranslate';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
-import { itemDetailArtworkUrls } from '../../lib/content/itemDetailArtworkUri';
+import { itemDetailArtwork } from '../../lib/content/itemDetailArtworkUri';
 import {
   descriptionViewHasProse,
   summaryChipVisibility,
@@ -187,12 +187,13 @@ function TrackPlayChrome({
 
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const listArtworkUri = getItemPrimaryImageUrl(item);
-  const artworkUris = itemDetailArtworkUrls(
+  const artwork = itemDetailArtwork(
     item.item_images,
     item.channel?.channel_images ?? channel?.channel_images,
     artworkEdge,
     listArtworkUri
   );
+  const artworkUris = artwork.urls;
   const viewerUri =
     itemHeaderLightboxArtworkCandidates(item.item_images)[0] ?? artworkUris[0] ?? null;
   const trackTitle = item.title ?? item.id_text;
@@ -258,6 +259,7 @@ function TrackPlayChrome({
     <TrackDetailHeader
       albumTitle={channel !== null ? (channel.title ?? channel.id_text) : (itemRow.subtitle ?? '')}
       artworkPending={artworkPending}
+      artworkSharpenCount={artwork.sharpenCount}
       artworkUri={artworkUris[0] ?? null}
       artworkUris={artworkUris}
       dateLabel={dateLabel}
