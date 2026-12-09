@@ -189,6 +189,15 @@ function rememberFollow(state, slug, podcastIndexId) {
   }
 }
 
+function forgetFollow(state, slug, podcastIndexId) {
+  const current = Array.isArray(state.followedShowIds[slug]) ? state.followedShowIds[slug] : [];
+  state.followedShowIds[slug] = current.filter((id) => id !== podcastIndexId);
+}
+
+function showQueueMedium(show) {
+  return show.kind === 'album' || show.kind === 'artist' ? 'music' : 'av';
+}
+
 async function followChannel(session, channelIdText) {
   await request(session, 'POST', '/account/follow/channel', { channel_id_text: channelIdText });
 }
@@ -280,6 +289,31 @@ async function runAction(action, session, state, account, context, memory) {
     const result = missed.length > 0 ? 'miss' : waiting.length > 0 ? 'waiting' : 'ok';
     return { type: 'follow-shows', result, followed, missed, waiting };
   }
+  if (action.type === 'unfollow-shows') {
+    const missed = [];
+    let unfollowed = 0;
+    for (const show of action.shows) {
+      const channel = await storedChannel(session, show.podcastIndexId);
+      const channelIdText = textOf(channel, 'id_text');
+      if (channelIdText === null) {
+        forgetFollow(state, account.slug, show.podcastIndexId);
+        missed.push(show.title);
+        continue;
+      }
+      await request(session, 'POST', '/account/unfollow/channel', {
+        channel_id_text: channelIdText,
+      });
+      forgetFollow(state, account.slug, show.podcastIndexId);
+      unfollowed += 1;
+    }
+    context.save();
+    return {
+      type: 'unfollow-shows',
+      result: missed.length > 0 ? 'miss' : 'ok',
+      unfollowed,
+      missed,
+    };
+  }
   if (action.type === 'follow-person') {
     const body = await request(
       session,
@@ -346,15 +380,21 @@ async function runAction(action, session, state, account, context, memory) {
       memory.item = item;
       state.listenCounts[key] = index + 1;
       context.save();
-      const queueIdText = await queueIdFor(session, account.medium);
-      if (action.queue && queueIdText !== null) {
+      const queueOnAccount = showQueueMedium(show) === account.medium;
+      const queueIdText = queueOnAccount ? await queueIdFor(session, account.medium) : null;
+      if (action.queue && queueOnAccount && queueIdText !== null) {
         await addToQueue(session, queueIdText, posted.itemIdText);
       }
       const playlistIdText = state.playlistIds[account.slug];
-      if (action.playlist && typeof playlistIdText === 'string' && playlistIdText !== '') {
+      if (
+        action.playlist &&
+        queueOnAccount &&
+        typeof playlistIdText === 'string' &&
+        playlistIdText !== ''
+      ) {
         await addToPlaylist(session, playlistIdText, posted.itemIdText);
       }
-      if (action.queueExtra && queueIdText !== null && items[1] !== undefined) {
+      if (action.queueExtra && queueOnAccount && queueIdText !== null && items[1] !== undefined) {
         const extraId = textOf(items[1], 'id_text');
         if (extraId !== null) {
           await addToQueue(session, queueIdText, extraId);

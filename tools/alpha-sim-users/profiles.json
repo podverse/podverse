@@ -1,21 +1,679 @@
 {
-  "sharedShows": [
-    {
-      "title": "No Agenda Show",
-      "podcastIndexId": 5926064,
-      "url": "https://feeds.noagendaassets.com/noagenda.xml"
+  "epochDate": "2026-11-23",
+  "groups": {
+    "podcasting": {
+      "shows": [
+        {
+          "title": "Microphone Money",
+          "podcastIndexId": 85580,
+          "url": "https://custompodcasting.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "School of Podcasting",
+          "podcastIndexId": 505901,
+          "url": "https://feeds.captivate.fm/school-of-podcasting/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Pro Podcaster Stories",
+          "podcastIndexId": 91265,
+          "url": "https://propodcasterstories.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "Hello Podcasters",
+          "podcastIndexId": 189881,
+          "url": "https://feed.podbean.com/hellopodcasters/feed.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "She Podcasts",
+          "podcastIndexId": 739958,
+          "url": "https://feeds.megaphone.fm/HCASS4649317572",
+          "kind": "podcast"
+        },
+        {
+          "title": "No Agenda Show",
+          "podcastIndexId": 5926064,
+          "url": "https://feeds.noagendaassets.com/noagenda.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Podcasting 2.0",
+          "podcastIndexId": 920666,
+          "url": "https://feeds.podcastindex.org/pc20.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Podnews Daily",
+          "podcastIndexId": 227573,
+          "url": "https://podnews.net/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Audacity to Podcast",
+          "podcastIndexId": 6314281,
+          "url": "https://feeds.feedburner.com/TheAudacityToPodcast",
+          "kind": "podcast"
+        },
+        {
+          "title": "Podcasters' Roundtable",
+          "podcastIndexId": 448167,
+          "url": "https://podcastersroundtable.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "podCast411",
+          "podcastIndexId": 1065407,
+          "url": "https://feeds.captivate.fm/podcast411/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Radioland, with James Cridland",
+          "podcastIndexId": 220972,
+          "url": "https://media.rss.com/james-cridland/feed.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Podcast Engineering Encyclopedia",
+          "podcastIndexId": 7156815,
+          "url": "https://media.rss.com/podcast-engineering-encyclopedia/feed.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Moe Factz with Adam Curry",
+          "podcastIndexId": 207356,
+          "url": "https://feed.nashownotes.com/mfrss.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Boostagram Ball",
+          "podcastIndexId": 6524027,
+          "url": "https://mp3s.nashownotes.com/bballrss.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "New Media Show",
+          "podcastIndexId": 540927,
+          "url": "https://newmediashow.com/feed/audio/",
+          "kind": "podcast"
+        },
+        {
+          "title": "With Adam Curry",
+          "podcastIndexId": 1332230,
+          "url": "https://feed.nashownotes.com/wacrss.xml",
+          "kind": "podcast"
+        }
+      ]
     },
-    {
-      "title": "Podcasting 2.0",
-      "podcastIndexId": 920666,
-      "url": "https://feeds.podcastindex.org/pc20.xml"
+    "comedy": {
+      "shows": [
+        {
+          "title": "Conan O'Brien Needs a Friend",
+          "podcastIndexId": 503644,
+          "url": "https://feeds.simplecast.com/dHoohVNH",
+          "kind": "podcast"
+        },
+        {
+          "title": "SmartLess",
+          "podcastIndexId": 150970,
+          "url": "https://feeds.simplecast.com/hNaFxXpO",
+          "kind": "podcast"
+        },
+        {
+          "title": "Your Mom's House",
+          "podcastIndexId": 2560005,
+          "url": "https://feeds.feedburner.com/YourMomsHouseWithChristinaPazsitzkyAndTomSegura",
+          "kind": "podcast"
+        },
+        {
+          "title": "Stop Podcasting Yourself",
+          "podcastIndexId": 726430,
+          "url": "https://stoppodcastingyourself.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "You Made It Weird",
+          "podcastIndexId": 403559,
+          "url": "https://feeds.feedburner.com/YouMadeItWeird",
+          "kind": "podcast"
+        },
+        {
+          "title": "Bad Friends",
+          "podcastIndexId": 1323715,
+          "url": "https://media.rss.com/badfriends/feed.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "This Past Weekend",
+          "podcastIndexId": 444331,
+          "url": "https://feeds.megaphone.fm/thispastweekend",
+          "kind": "podcast"
+        },
+        {
+          "title": "Doughboys",
+          "podcastIndexId": 742903,
+          "url": "https://rss.art19.com/doughboys",
+          "kind": "podcast"
+        },
+        {
+          "title": "Improv4humans",
+          "podcastIndexId": 431200,
+          "url": "https://rss.art19.com/improv4humans-with-matt-besser",
+          "kind": "podcast"
+        },
+        {
+          "title": "TigerBelly",
+          "podcastIndexId": 216244,
+          "url": "https://feeds.megaphone.fm/tigerbelly",
+          "kind": "podcast"
+        },
+        {
+          "title": "Bertcast",
+          "podcastIndexId": 735939,
+          "url": "https://bertcast.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Flop House",
+          "podcastIndexId": 1624743,
+          "url": "https://www.flophousepodcast.com/feed/",
+          "kind": "podcast"
+        },
+        {
+          "title": "H3 Podcast",
+          "podcastIndexId": 401016,
+          "url": "https://feeds.megaphone.fm/h3podcast",
+          "kind": "podcast"
+        },
+        {
+          "title": "Wait Wait... Don't Tell Me!",
+          "podcastIndexId": 55813,
+          "url": "https://feeds.npr.org/344098539/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Flagrant",
+          "podcastIndexId": 59815,
+          "url": "https://feeds.megaphone.fm/APPI6857213837",
+          "kind": "podcast"
+        },
+        {
+          "title": "Comedy Bang Bang: The Podcast",
+          "podcastIndexId": 311287,
+          "url": "https://feeds.simplecast.com/byb4nhvN",
+          "kind": "podcast"
+        },
+        {
+          "title": "How Did This Get Made?",
+          "podcastIndexId": 312927,
+          "url": "https://feeds.simplecast.com/Ao0C24M8",
+          "kind": "podcast"
+        },
+        {
+          "title": "Last Podcast On The Left",
+          "podcastIndexId": 1372389,
+          "url": "https://feeds.simplecast.com/dCXMIpJz",
+          "kind": "podcast"
+        },
+        {
+          "title": "2 Bears, 1 Cave with Tom Segura and Bert Kreischer",
+          "podcastIndexId": 505974,
+          "url": "https://feeds.megaphone.fm/YMH8516456556",
+          "kind": "podcast"
+        }
+      ]
     },
-    {
-      "title": "Podnews Daily",
-      "podcastIndexId": 227573,
-      "url": "https://podnews.net/rss"
+    "interviews": {
+      "shows": [
+        {
+          "title": "WTF with Marc Maron Podcast",
+          "podcastIndexId": 568171,
+          "url": "https://feeds.acast.com/public/shows/62a222737c02140013aa4c03",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Ezra Klein Show",
+          "podcastIndexId": 548874,
+          "url": "https://feeds.megaphone.fm/theezrakleinshow",
+          "kind": "podcast"
+        },
+        {
+          "title": "Design Matters",
+          "podcastIndexId": 415306,
+          "url": "https://feeds.feedburner.com/DesignMattersWithDebbieMillman",
+          "kind": "podcast"
+        },
+        {
+          "title": "On Being with Krista Tippett",
+          "podcastIndexId": 1604453,
+          "url": "https://onbeing.org/podcasts/podcast.xml/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Lex Fridman Podcast",
+          "podcastIndexId": 745287,
+          "url": "https://lexfridman.com/feed/podcast/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Armchair Expert with Dax Shepard",
+          "podcastIndexId": 229033,
+          "url": "https://rss.art19.com/armchair-expert",
+          "kind": "podcast"
+        },
+        {
+          "title": "How I Built This with Guy Raz",
+          "podcastIndexId": 714258,
+          "url": "https://rss.art19.com/how-i-built-this",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Tim Ferriss Show",
+          "podcastIndexId": 739525,
+          "url": "https://rss.art19.com/tim-ferriss-show",
+          "kind": "podcast"
+        },
+        {
+          "title": "This American Life",
+          "podcastIndexId": 522613,
+          "url": "https://www.thisamericanlife.org/podcast/rss.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Planet Money",
+          "podcastIndexId": 551334,
+          "url": "https://feeds.npr.org/510289/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Up First from NPR",
+          "podcastIndexId": 946759,
+          "url": "https://feeds.npr.org/510318/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "TED Radio Hour",
+          "podcastIndexId": 803570,
+          "url": "https://feeds.npr.org/510298/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "The NPR Politics Podcast",
+          "podcastIndexId": 466575,
+          "url": "https://feeds.npr.org/510310/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Getting Curious with Jonathan Van Ness",
+          "podcastIndexId": 6594372,
+          "url": "https://maximumfun.org/feeds/gettingcurious.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Fresh Air",
+          "podcastIndexId": 214340,
+          "url": "https://feeds.npr.org/381444908/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Pop Culture Happy Hour",
+          "podcastIndexId": 755082,
+          "url": "https://feeds.npr.org/510282/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Indicator from Planet Money",
+          "podcastIndexId": 743404,
+          "url": "https://feeds.npr.org/510325/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Reply All",
+          "podcastIndexId": 320115,
+          "url": "https://feeds.megaphone.fm/replyall",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Bill Simmons Podcast",
+          "podcastIndexId": 743065,
+          "url": "https://feeds.megaphone.fm/the-bill-simmons-podcast",
+          "kind": "podcast"
+        }
+      ]
+    },
+    "tech": {
+      "shows": [
+        {
+          "title": "Accidental Tech Podcast",
+          "podcastIndexId": 44367,
+          "url": "https://atp.fm/episodes?format=rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Vergecast",
+          "podcastIndexId": 415434,
+          "url": "https://feeds.megaphone.fm/vergecast",
+          "kind": "podcast"
+        },
+        {
+          "title": "Darknet Diaries",
+          "podcastIndexId": 577105,
+          "url": "https://podcast.darknetdiaries.com",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Changelog",
+          "podcastIndexId": 542376,
+          "url": "https://changelog.com/podcast/feed",
+          "kind": "podcast"
+        },
+        {
+          "title": "Syntax",
+          "podcastIndexId": 522889,
+          "url": "https://feed.syntax.fm/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "ShopTalk",
+          "podcastIndexId": 165630,
+          "url": "https://shoptalkshow.com/feed/podcast/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Security Now",
+          "podcastIndexId": 43576,
+          "url": "https://feeds.twit.tv/snw.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Cortex",
+          "podcastIndexId": 414,
+          "url": "https://www.relay.fm/cortex/feed",
+          "kind": "podcast"
+        },
+        {
+          "title": "Rocket",
+          "podcastIndexId": 1042158,
+          "url": "https://www.relay.fm/rocket/feed",
+          "kind": "podcast"
+        },
+        {
+          "title": "Software Engineering Daily",
+          "podcastIndexId": 3878,
+          "url": "https://softwareengineeringdaily.com/feed/podcast/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Talk Python to Me",
+          "podcastIndexId": 742305,
+          "url": "https://talkpython.fm/episodes/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Talk Show",
+          "podcastIndexId": 388809,
+          "url": "https://daringfireball.net/thetalkshow/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "MacBreak Weekly",
+          "podcastIndexId": 895881,
+          "url": "https://feeds.twit.tv/mbw.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Clockwise",
+          "podcastIndexId": 44712,
+          "url": "https://www.relay.fm/clockwise/feed",
+          "kind": "podcast"
+        },
+        {
+          "title": "Upgrade",
+          "podcastIndexId": 745393,
+          "url": "https://www.relay.fm/upgrade/feed",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Stack Overflow Podcast",
+          "podcastIndexId": 450923,
+          "url": "https://rss.art19.com/the-stack-overflow-podcast",
+          "kind": "podcast"
+        },
+        {
+          "title": "Connected",
+          "podcastIndexId": 909338,
+          "url": "https://www.relay.fm/connected/feed",
+          "kind": "podcast"
+        }
+      ]
+    },
+    "history": {
+      "shows": [
+        {
+          "title": "Radiolab",
+          "podcastIndexId": 197123,
+          "url": "https://feeds.feedburner.com/radiolab",
+          "kind": "podcast"
+        },
+        {
+          "title": "Dan Carlin's Hardcore History",
+          "podcastIndexId": 767934,
+          "url": "https://feeds.feedburner.com/dancarlin/history?format=xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Common Sense with Dan Carlin",
+          "podcastIndexId": 214297,
+          "url": "https://feeds.feedburner.com/dancarlin/commonsense?format=xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "Science Vs",
+          "podcastIndexId": 656979,
+          "url": "https://feeds.megaphone.fm/sciencevs",
+          "kind": "podcast"
+        },
+        {
+          "title": "Science Friday",
+          "podcastIndexId": 1619315,
+          "url": "https://www.sciencefriday.com/feed/podcast/",
+          "kind": "podcast"
+        },
+        {
+          "title": "Revolutions",
+          "podcastIndexId": 169355,
+          "url": "https://revolutionspodcast.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "Throughline",
+          "podcastIndexId": 5463471,
+          "url": "https://feeds.megaphone.fm/throughline",
+          "kind": "podcast"
+        },
+        {
+          "title": "The History of Rome",
+          "podcastIndexId": 467905,
+          "url": "https://historyofrome.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "Short Wave",
+          "podcastIndexId": 255636,
+          "url": "https://feeds.npr.org/510351/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "In Our Time",
+          "podcastIndexId": 318133,
+          "url": "https://podcasts.files.bbci.co.uk/b006qykl.rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "You're Dead to Me",
+          "podcastIndexId": 646788,
+          "url": "https://podcasts.files.bbci.co.uk/p07mdbhg.rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "99% Invisible",
+          "podcastIndexId": 387129,
+          "url": "https://feeds.simplecast.com/BqbsxVfO",
+          "kind": "podcast"
+        },
+        {
+          "title": "Hidden Brain",
+          "podcastIndexId": 215799,
+          "url": "https://feeds.simplecast.com/kwWc0lhf",
+          "kind": "podcast"
+        },
+        {
+          "title": "Invisibilia",
+          "podcastIndexId": 46299,
+          "url": "https://feeds.npr.org/510307/podcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Infinite Monkey Cage",
+          "podcastIndexId": 491578,
+          "url": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "More Perfect",
+          "podcastIndexId": 6215,
+          "url": "https://feeds.feedburner.com/moreperfect",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Habitat",
+          "podcastIndexId": 457440,
+          "url": "https://feeds.megaphone.fm/thehabitat",
+          "kind": "podcast"
+        },
+        {
+          "title": "Dan Carlin's Hardcore History: Addendum",
+          "podcastIndexId": 1044589,
+          "url": "https://dchhaddendum.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "History and Folklore Podcast",
+          "podcastIndexId": 786710,
+          "url": "https://historyandfolklorepodcast.libsyn.com/rss",
+          "kind": "podcast"
+        },
+        {
+          "title": "The Folklore Podcast",
+          "podcastIndexId": 1109090,
+          "url": "https://feeds.blubrry.com/feeds/thefolklorepodcast.xml",
+          "kind": "podcast"
+        },
+        {
+          "title": "StarTalk with Neil deGrasse Tyson",
+          "podcastIndexId": 771813,
+          "url": "https://feeds.simplecast.com/4T39_jAj",
+          "kind": "podcast"
+        }
+      ]
+    },
+    "music": {
+      "shows": [
+        {
+          "title": "Middle Season — Let Go",
+          "podcastIndexId": 6651863,
+          "url": "https://www.doerfelverse.com/feeds/middle-season-let-go.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Bloodshot Lies",
+          "podcastIndexId": 7365153,
+          "url": "https://www.doerfelverse.com/feeds/bloodshot-lies-album.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Middle Season",
+          "podcastIndexId": 7458805,
+          "url": "https://www.doerfelverse.com/artists/middleseason/mspubfeed.xml",
+          "kind": "artist"
+        },
+        {
+          "title": "Into the Doerfelverse",
+          "podcastIndexId": 6590182,
+          "url": "https://www.doerfelverse.com/feeds/intothedoerfelverse.xml",
+          "kind": "album"
+        },
+        {
+          "title": "They Don't Know",
+          "podcastIndexId": 6614154,
+          "url": "https://www.doerfelverse.com/feeds/they-dont-know.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Mans1",
+          "podcastIndexId": 7674616,
+          "url": "https://pc2.basspistol.com/mans1/mans1-pubfeed.xml",
+          "kind": "artist"
+        },
+        {
+          "title": "Heartbreak",
+          "podcastIndexId": 6619466,
+          "url": "https://www.doerfelverse.com/feeds/heartbreak.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Come Back to Me",
+          "podcastIndexId": 6633198,
+          "url": "https://doerfelverse.com/feeds/come-back-to-me.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Doerfels",
+          "podcastIndexId": 7434331,
+          "url": "https://www.doerfelverse.com/feeds/doerfels-pubfeed.xml",
+          "kind": "artist"
+        },
+        {
+          "title": "Music from the Doerfelverse",
+          "podcastIndexId": 6642704,
+          "url": "https://www.doerfelverse.com/feeds/music-from-the-doerfelverse.xml",
+          "kind": "album"
+        },
+        {
+          "title": "You Feel Like Home",
+          "podcastIndexId": 6680688,
+          "url": "https://www.doerfelverse.com/feeds/you-feel-like-home.xml",
+          "kind": "album"
+        },
+        {
+          "title": "City Beach",
+          "podcastIndexId": 7453081,
+          "url": "https://www.doerfelverse.com/feeds/citybeach-pubfeed.xml",
+          "kind": "artist"
+        },
+        {
+          "title": "Autumn",
+          "podcastIndexId": 6852907,
+          "url": "https://www.doerfelverse.com/feeds/autumn.xml",
+          "kind": "album"
+        },
+        {
+          "title": "18 Sundays",
+          "podcastIndexId": 6881545,
+          "url": "https://www.doerfelverse.com/feeds/18sundays.xml",
+          "kind": "album"
+        },
+        {
+          "title": "Sakrecoer",
+          "podcastIndexId": 7674607,
+          "url": "https://pc2.basspistol.com/sakrecoer/sakrecoer-pubfeed.xml",
+          "kind": "artist"
+        }
+      ]
     }
-  ],
+  },
   "accounts": [
     {
       "slug": "podfather-daily",
@@ -27,40 +685,55 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
       "personName": "Adam Curry",
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "podcasting",
+          "arcStart": 0,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "no-agenda-regular",
       "displayName": "No Agenda Regular",
       "active": true,
       "weekdays": [0, 1, 2, 3, 4, 5, 6],
-      "medium": "av",
+      "medium": "music",
       "listenCount": 2,
-      "secondsCap": 300,
+      "secondsCap": 60,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "music",
+          "arcStart": 3,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "podcasting-regular",
       "displayName": "Podcasting Regular",
       "active": true,
       "weekdays": [1, 2, 3, 4, 5],
-      "medium": "av",
+      "medium": "music",
       "listenCount": 2,
-      "secondsCap": 300,
+      "secondsCap": 60,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "music",
+          "arcStart": 6,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "feed-spec-nerd",
@@ -72,14 +745,24 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
+      "personName": null,
       "directoryAdd": {
         "url": "",
         "podcastIndexId": null,
-        "relatedShowTitle": "Podcasting 2.0"
-      }
+        "relatedShowTitle": "Microphone Money"
+      },
+      "memberships": [
+        {
+          "id": "podcasting",
+          "arcStart": 5,
+          "miss": 3
+        },
+        {
+          "id": "interviews",
+          "arcStart": 5,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "namespace-fan",
@@ -91,14 +774,24 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
+      "personName": null,
       "directoryAdd": {
         "url": "",
         "podcastIndexId": null,
-        "relatedShowTitle": "Podcasting 2.0"
-      }
+        "relatedShowTitle": "WTF with Marc Maron Podcast"
+      },
+      "memberships": [
+        {
+          "id": "interviews",
+          "arcStart": 14,
+          "miss": 5
+        },
+        {
+          "id": "music",
+          "arcStart": 12,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "guest-hopper",
@@ -110,14 +803,24 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
+      "personName": null,
       "directoryAdd": {
         "url": "",
         "podcastIndexId": null,
-        "relatedShowTitle": "Podcasting 2.0"
-      }
+        "relatedShowTitle": "No Agenda Show"
+      },
+      "memberships": [
+        {
+          "id": "podcasting",
+          "arcStart": 8,
+          "miss": 3
+        },
+        {
+          "id": "comedy",
+          "arcStart": 10,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "playlist-maker",
@@ -129,10 +832,20 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": true,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "podcasting",
+          "arcStart": 11,
+          "miss": 3
+        },
+        {
+          "id": "tech",
+          "arcStart": 5,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "clip-saver",
@@ -144,10 +857,20 @@
       "secondsCap": 300,
       "clip": true,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "podcasting",
+          "arcStart": 14,
+          "miss": 3
+        },
+        {
+          "id": "history",
+          "arcStart": 10,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "weekend-recap",
@@ -159,10 +882,20 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "comedy",
+          "arcStart": 16,
+          "miss": 3
+        },
+        {
+          "id": "tech",
+          "arcStart": 8,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "light-member",
@@ -174,25 +907,40 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": true,
-      "shows": [],
-      "personName": "Adam Curry",
-      "directoryAdd": null
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "history",
+          "arcStart": 13,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "commute-brief",
       "displayName": "Commute Brief",
-      "active": false,
+      "active": true,
       "weekdays": [1, 2, 3, 4, 5],
       "medium": "av",
       "listenCount": 2,
       "secondsCap": 300,
       "clip": false,
       "queueExtra": true,
-      "useSharedShows": false,
-      "shows": [],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "interviews",
+          "arcStart": 11,
+          "miss": 3
+        },
+        {
+          "id": "tech",
+          "arcStart": 11,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "evening-comedy",
@@ -204,21 +952,15 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "Conan O'Brien Needs a Friend",
-          "podcastIndexId": 503644,
-          "url": "https://feeds.simplecast.com/dHoohVNH"
-        },
-        {
-          "title": "SmartLess",
-          "podcastIndexId": 150970,
-          "url": "https://feeds.simplecast.com/hNaFxXpO"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "comedy",
+          "arcStart": 0,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "comedy-regular",
@@ -230,21 +972,15 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "Conan O'Brien Needs a Friend",
-          "podcastIndexId": 503644,
-          "url": "https://feeds.simplecast.com/dHoohVNH"
-        },
-        {
-          "title": "SmartLess",
-          "podcastIndexId": 150970,
-          "url": "https://feeds.simplecast.com/hNaFxXpO"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "comedy",
+          "arcStart": 5,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "comedy-wind-down",
@@ -256,21 +992,20 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
+      "personName": null,
+      "directoryAdd": null,
+      "memberships": [
         {
-          "title": "Conan O'Brien Needs a Friend",
-          "podcastIndexId": 503644,
-          "url": "https://feeds.simplecast.com/dHoohVNH"
+          "id": "comedy",
+          "arcStart": 13,
+          "miss": 3
         },
         {
-          "title": "SmartLess",
-          "podcastIndexId": 150970,
-          "url": "https://feeds.simplecast.com/hNaFxXpO"
+          "id": "interviews",
+          "arcStart": 8,
+          "miss": 3
         }
-      ],
-      "personName": null,
-      "directoryAdd": null
+      ]
     },
     {
       "slug": "science-hour",
@@ -282,16 +1017,15 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "Radiolab",
-          "podcastIndexId": 197123,
-          "url": "https://feeds.feedburner.com/radiolab"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "history",
+          "arcStart": 0,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "history-hour",
@@ -303,16 +1037,20 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "Dan Carlin's Hardcore History",
-          "podcastIndexId": 767934,
-          "url": "https://feeds.feedburner.com/dancarlin/history?format=xml"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "history",
+          "arcStart": 5,
+          "miss": 5
+        },
+        {
+          "id": "music",
+          "arcStart": 9,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "interview-fan",
@@ -324,16 +1062,15 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "WTF with Marc Maron Podcast",
-          "podcastIndexId": 568171,
-          "url": "https://feeds.acast.com/public/shows/62a222737c02140013aa4c03"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "interviews",
+          "arcStart": 0,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "sports-recap",
@@ -345,16 +1082,20 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "The Bill Simmons Podcast",
-          "podcastIndexId": 743065,
-          "url": "https://feeds.megaphone.fm/the-bill-simmons-podcast"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "tech",
+          "arcStart": 14,
+          "miss": 3
+        },
+        {
+          "id": "history",
+          "arcStart": 18,
+          "miss": 3
+        }
+      ]
     },
     {
       "slug": "tech-brief",
@@ -366,37 +1107,35 @@
       "secondsCap": 300,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "Accidental Tech Podcast",
-          "podcastIndexId": 44367,
-          "url": "https://cdn.atp.fm/rss/public?wtvryzdm"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "tech",
+          "arcStart": 0,
+          "miss": 5
+        }
+      ]
     },
     {
       "slug": "album-skimmer",
       "displayName": "Album Skimmer",
       "active": true,
       "weekdays": [1, 3, 5],
-      "medium": "av",
+      "medium": "music",
       "listenCount": 1,
-      "secondsCap": 300,
+      "secondsCap": 60,
       "clip": false,
       "queueExtra": false,
-      "useSharedShows": false,
-      "shows": [
-        {
-          "title": "All Songs Considered",
-          "podcastIndexId": 7725725,
-          "url": "https://feeds.npr.org/g-s1-111189/podcast.xml"
-        }
-      ],
       "personName": null,
-      "directoryAdd": null
+      "directoryAdd": null,
+      "memberships": [
+        {
+          "id": "music",
+          "arcStart": 0,
+          "miss": 3
+        }
+      ]
     }
   ]
 }
