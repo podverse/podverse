@@ -96,6 +96,11 @@ publisher, one account event subscriber on `podverse:account-events`, and one co
   exponential backoff between Podcast Index API retries. Default is `5000`.
 - **`PODCAST_INDEX_SEARCH_MAX`** (Optional) - Maximum results per Podcast Index search request.
   Default is `50`.
+- **`OUTBOUND_ALLOW_LOOPBACK`** (Optional, local development only) - `"true"` lets the API's
+  outbound fetches of feed-supplied URLs (item transcripts, Add by RSS chapters and transcripts)
+  reach loopback addresses (`localhost`, `127.0.0.0/8`, `::1`). Private and link-local ranges stay
+  blocked. Ignored when `NODE_ENV` is `production`. Default: unset (loopback blocked). Set through
+  the `dev-env.env` override.
 
 ### API Rate Limits (Optional)
 

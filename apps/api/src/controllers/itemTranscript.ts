@@ -35,11 +35,8 @@ export class ItemTranscriptController {
         const transcriptResponse = await _request(item_transcript.url);
         const data = normalizeTranscriptResponseData(transcriptResponse.data);
         res.json({ data });
-      } catch (error) {
-        res.status(500).json({
-          message: 'Failed to fetch transcript data',
-          error: error instanceof Error ? error.message : String(error),
-        });
+      } catch {
+        res.status(500).json({ message: 'Failed to fetch transcript data' });
       }
     });
   }
