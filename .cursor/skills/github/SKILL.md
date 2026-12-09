@@ -113,8 +113,8 @@ fix. The PR labeler adds the workspace labels:
 ### Dependency Dashboard
 
 The Dependency Dashboard issue lists pending updates. A major update, and every update in
-`apps/mobile`, opens a PR only after someone checks its box there. CI runs on a PR when a
-maintainer comments `/test`.
+`apps/mobile`, opens a PR only after someone checks its box there. CI runs on a PR when
+someone with write access comments a message that is exactly `/test`.
 
 ### Finding Affected Files
 
