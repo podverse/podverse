@@ -1,5 +1,6 @@
 export const ACTION_TYPES = [
   'browse',
+  'unfollow-shows',
   'follow-shows',
   'follow-person',
   'ensure-playlist',
@@ -10,9 +11,9 @@ export const ACTION_TYPES = [
   'directory-follow-up',
 ];
 
-const SHOW_CAP = 6;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const KINDS = new Set(['podcast', 'album', 'artist']);
 
 export function utcDateKey(date) {
   return date.toISOString().slice(0, 10);
@@ -74,6 +75,7 @@ function parseShow(value, label) {
   const title = typeof value.title === 'string' ? value.title.trim() : '';
   const url = typeof value.url === 'string' ? value.url.trim() : '';
   const podcastIndexId = value.podcastIndexId;
+  const kind = value.kind;
   if (title === '') {
     fail(`${label} needs a title`);
   }
@@ -83,7 +85,10 @@ function parseShow(value, label) {
   if (!Number.isInteger(podcastIndexId) || podcastIndexId < 1) {
     fail(`${label} needs a Podcast Index id`);
   }
-  return { title, podcastIndexId, url };
+  if (!KINDS.has(kind)) {
+    fail(`${label} kind must be podcast, album, or artist`);
+  }
+  return { title, podcastIndexId, url, kind };
 }
 
 function showList(value, label) {
@@ -111,15 +116,73 @@ function readyDirectoryAdd(add) {
   return { url, podcastIndexId: ready ? podcastIndexId : null, relatedShowTitle, ready };
 }
 
+function parseEpoch(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    fail('epochDate must be YYYY-MM-DD');
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || utcDateKey(date) !== value) {
+    fail('epochDate must be YYYY-MM-DD');
+  }
+  return date;
+}
+
+function parseMembership(value, slug, index) {
+  if (typeof value !== 'object' || value === null) {
+    fail(`${slug} membership ${index + 1} must be an object`);
+  }
+  const id = typeof value.id === 'string' ? value.id : '';
+  if (id === '') {
+    fail(`${slug} membership ${index + 1} needs a group id`);
+  }
+  if (!Number.isInteger(value.arcStart) || value.arcStart < 0) {
+    fail(`${slug} ${id} arcStart must be a non-negative integer`);
+  }
+  if (!Number.isInteger(value.miss) || value.miss < 1) {
+    fail(`${slug} ${id} miss must be a positive integer`);
+  }
+  return { id, arcStart: value.arcStart, miss: value.miss };
+}
+
+function parseGroups(raw) {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    fail('Profiles need a groups object');
+  }
+  const groups = {};
+  const seenIds = new Set();
+  for (const [id, group] of Object.entries(raw)) {
+    if (typeof group !== 'object' || group === null) {
+      fail(`Group ${id} must be an object`);
+    }
+    const shows = showList(group.shows, `${id} shows`);
+    if (shows.length < 5) {
+      fail(`Group ${id} needs at least five shows`);
+    }
+    for (const show of shows) {
+      if (seenIds.has(show.podcastIndexId)) {
+        fail(`Duplicate Podcast Index id ${show.podcastIndexId}`);
+      }
+      seenIds.add(show.podcastIndexId);
+    }
+    groups[id] = shows;
+  }
+  if (Object.keys(groups).length === 0) {
+    fail('Profiles need at least one group');
+  }
+  return groups;
+}
+
 export function parseProfiles(raw) {
   if (typeof raw !== 'object' || raw === null) {
     fail('Profiles must be an object');
   }
-  const sharedShows = showList(raw.sharedShows, 'sharedShows');
+  const epochDate = parseEpoch(raw.epochDate);
+  const groups = parseGroups(raw.groups);
   if (!Array.isArray(raw.accounts)) {
     fail('Profiles need an accounts array');
   }
   const seen = new Set();
+  const membersByGroup = new Map(Object.keys(groups).map((id) => [id, []]));
   const accounts = raw.accounts.map((row) => {
     if (typeof row !== 'object' || row === null) {
       fail('Each account must be an object');
@@ -158,6 +221,27 @@ export function parseProfiles(raw) {
         : typeof row.personName === 'string' && row.personName.trim() !== ''
           ? row.personName.trim()
           : fail(`${slug} personName must be a name or null`);
+    if (!Array.isArray(row.memberships) || row.memberships.length === 0) {
+      fail(`${slug} needs memberships`);
+    }
+    const memberships = row.memberships.map((membership, index) =>
+      parseMembership(membership, slug, index)
+    );
+    const memberIds = new Set();
+    for (const membership of memberships) {
+      if (!Object.hasOwn(groups, membership.id)) {
+        fail(`${slug} membership ${membership.id} is not a group`);
+      }
+      if (memberIds.has(membership.id)) {
+        fail(`${slug} repeats group ${membership.id}`);
+      }
+      memberIds.add(membership.id);
+      const shows = groups[membership.id];
+      if (membership.arcStart >= shows.length || membership.miss >= shows.length) {
+        fail(`${slug} ${membership.id} arc does not fit the group`);
+      }
+      membersByGroup.get(membership.id).push(membership);
+    }
     return {
       slug,
       displayName,
@@ -168,8 +252,7 @@ export function parseProfiles(raw) {
       secondsCap: row.secondsCap,
       clip: row.clip === true,
       queueExtra: row.queueExtra === true,
-      useSharedShows: row.useSharedShows === true,
-      shows: showList(row.shows, `${slug} shows`),
+      memberships,
       personName,
       directoryAdd: readyDirectoryAdd(row.directoryAdd),
     };
@@ -177,7 +260,18 @@ export function parseProfiles(raw) {
   if (accounts.length === 0) {
     fail('Profiles have no accounts');
   }
-  return { sharedShows, accounts };
+  for (const [id, memberships] of membersByGroup) {
+    const covered = new Array(groups[id].length).fill(0);
+    for (const membership of memberships) {
+      for (let offset = 0; offset < membership.miss; offset += 1) {
+        covered[(membership.arcStart + offset) % groups[id].length] += 1;
+      }
+    }
+    if (covered.some((count) => count !== 1)) {
+      fail(`Group ${id} miss arcs must partition the circle`);
+    }
+  }
+  return { epochDate, groups, accounts };
 }
 
 export function emptyState() {
@@ -231,21 +325,96 @@ function normalizeState(raw) {
   };
 }
 
-function showsFor(profile, sharedShows) {
-  const combined = profile.useSharedShows ? [...sharedShows, ...profile.shows] : [...profile.shows];
-  const shows = [];
-  const seen = new Set();
-  for (const show of combined) {
-    if (seen.has(show.podcastIndexId)) {
-      continue;
-    }
-    seen.add(show.podcastIndexId);
-    shows.push(show);
-    if (shows.length === SHOW_CAP) {
-      break;
-    }
+function isoWeekThursday(date) {
+  const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const day = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - day);
+  return utc;
+}
+
+export function isoWeekSerial(date) {
+  return Math.floor(isoWeekThursday(date).getTime() / (7 * DAY_MS));
+}
+
+export function weekShift(date, epochDate, length) {
+  const delta = isoWeekSerial(date) - isoWeekSerial(epochDate);
+  return ((delta % length) + length) % length;
+}
+
+function missedIndexes(count, arcStart, miss, shift) {
+  const start = (arcStart + shift) % count;
+  const missed = new Set();
+  for (let offset = 0; offset < miss; offset += 1) {
+    missed.add((start + offset) % count);
   }
-  return shows;
+  return missed;
+}
+
+function membershipSlice(shows, membership, shift) {
+  const missed = missedIndexes(shows.length, membership.arcStart, membership.miss, shift);
+  const followed = [];
+  const missing = [];
+  shows.forEach((show, index) => {
+    if (missed.has(index)) {
+      missing.push(show);
+    } else {
+      followed.push(show);
+    }
+  });
+  return { id: membership.id, followed, missing };
+}
+
+function takeCycled(shows, count, shift) {
+  if (shows.length === 0 || count < 1) {
+    return [];
+  }
+  const start = shift % shows.length;
+  const picked = [];
+  for (let index = 0; index < count; index += 1) {
+    picked.push(shows[(start + index) % shows.length]);
+  }
+  return picked;
+}
+
+function listenShows(followed, profile, albumShift) {
+  const albums = followed.filter((show) => show.kind === 'album');
+  const podcasts = followed.filter((show) => show.kind === 'podcast');
+  if (profile.medium === 'music') {
+    const source = albums.length > 0 ? albums : followed.filter((show) => show.kind !== 'artist');
+    return takeCycled(source, profile.listenCount, albumShift);
+  }
+  const picked = takeCycled(podcasts, profile.listenCount, 0);
+  if (albums.length > 0) {
+    picked.push(albums[albumShift % albums.length]);
+  }
+  return picked;
+}
+
+export function assignmentsAt(raw, date) {
+  const parsed = parseProfiles(raw);
+  const bySlug = {};
+  for (const account of parsed.accounts) {
+    let albumShift = 0;
+    const memberships = account.memberships.map((membership) => {
+      const shows = parsed.groups[membership.id];
+      const shift = weekShift(date, parsed.epochDate, shows.length);
+      if (membership.id === 'music') {
+        albumShift = shift;
+      }
+      return { ...membershipSlice(shows, membership, shift), shift };
+    });
+    const followed = memberships.flatMap((membership) => membership.followed);
+    bySlug[account.slug] = {
+      shows: followed,
+      listen: listenShows(followed, account, albumShift),
+      memberships,
+    };
+  }
+  return parsed.accounts.map((account) => ({
+    slug: account.slug,
+    medium: account.medium,
+    ...bySlug[account.slug],
+  }));
 }
 
 function followedIdsFor(state, slug) {
@@ -260,7 +429,17 @@ function includesSlug(list, slug) {
   return list.includes(slug);
 }
 
-function planAccount(profile, sharedShows, context) {
+function poolById(groups) {
+  const pool = new Map();
+  for (const shows of Object.values(groups)) {
+    for (const show of shows) {
+      pool.set(show.podcastIndexId, show);
+    }
+  }
+  return pool;
+}
+
+function planAccount(profile, parsed, context) {
   const base = {
     slug: profile.slug,
     displayName: profile.displayName,
@@ -280,10 +459,25 @@ function planAccount(profile, sharedShows, context) {
     return { account: { ...base, status: 'done', reason: 'already-ran' }, consumedWeek: false };
   }
 
-  const shows = showsFor(profile, sharedShows);
+  let albumShift = 0;
+  const slices = profile.memberships.map((membership) => {
+    const groupShows = parsed.groups[membership.id];
+    const shift = weekShift(context.date, parsed.epochDate, groupShows.length);
+    if (membership.id === 'music') {
+      albumShift = shift;
+    }
+    return membershipSlice(groupShows, membership, shift);
+  });
+  const shows = slices.flatMap((slice) => slice.followed);
   if (shows.length === 0) {
     fail(`${profile.slug} needs at least one show`);
   }
+  const targetIds = new Set(shows.map((show) => show.podcastIndexId));
+  const pool = poolById(parsed.groups);
+  const followedIds = followedIdsFor(context.state, profile.slug);
+  const rotateOut = followedIds
+    .filter((id) => pool.has(id) && !targetIds.has(id))
+    .map((id) => pool.get(id));
   const actions = [
     {
       type: 'browse',
@@ -296,9 +490,10 @@ function planAccount(profile, sharedShows, context) {
       ],
     },
   ];
-  const unfollowed = shows.filter(
-    (show) => !followedIdsFor(context.state, profile.slug).includes(show.podcastIndexId)
-  );
+  if (rotateOut.length > 0) {
+    actions.push({ type: 'unfollow-shows', shows: rotateOut });
+  }
+  const unfollowed = shows.filter((show) => !followedIds.includes(show.podcastIndexId));
   if (unfollowed.length > 0) {
     actions.push({ type: 'follow-shows', shows: unfollowed });
   }
@@ -325,10 +520,11 @@ function planAccount(profile, sharedShows, context) {
       secondsCap: profile.secondsCap,
     });
   }
+  const todaysListens = listenShows(shows, profile, albumShift);
   actions.push({
     type: 'listen',
-    shows,
-    count: profile.listenCount,
+    shows: todaysListens,
+    count: todaysListens.length,
     secondsCap: profile.secondsCap,
     queue: true,
     playlist: true,
@@ -369,7 +565,8 @@ export function planDay(profiles, date, state) {
   let weekUsed = normalized.directoryAdds.some((row) => row.week === weekKey);
   const accounts = [];
   for (const profile of parsed.accounts) {
-    const planned = planAccount(profile, parsed.sharedShows, {
+    const planned = planAccount(profile, parsed, {
+      date,
       dateKey,
       weekday: date.getUTCDay(),
       state: normalized,

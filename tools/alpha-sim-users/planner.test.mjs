@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ACTION_TYPES,
+  assignmentsAt,
   catalogShowAction,
   countedListenSeconds,
   isoWeekKey,
@@ -30,10 +31,21 @@ function actionNamed(account, type) {
   return account.actions.find((action) => action.type === type);
 }
 
+function idsOf(shows) {
+  return shows.map((show) => show.podcastIndexId);
+}
+
+function assignmentNamed(rows, slug) {
+  const row = rows.find((item) => item.slug === slug);
+  assert.ok(row, slug);
+  return row;
+}
+
 describe('alpha sim day plan', () => {
   it('uses the ISO week of the Thursday in that week', () => {
     assert.equal(isoWeekKey(new Date('2026-01-01T00:00:00.000Z')), '2026-W01');
     assert.equal(isoWeekKey(sunday), '2026-W48');
+    assert.equal(isoWeekKey(monday), '2026-W49');
   });
 
   it('keeps Sunday activity on the daily accounts and rests the weekday ones', () => {
@@ -42,9 +54,11 @@ describe('alpha sim day plan', () => {
     assert.equal(accountNamed(plan, 'podfather-daily').status, 'active');
     assert.equal(accountNamed(plan, 'no-agenda-regular').status, 'active');
     assert.equal(accountNamed(plan, 'commute-brief').status, 'rest');
-    assert.equal(accountNamed(plan, 'commute-brief').reason, 'inactive');
+    assert.equal(accountNamed(plan, 'commute-brief').reason, 'weekday');
     assert.equal(accountNamed(plan, 'light-member').status, 'rest');
+    assert.equal(accountNamed(plan, 'light-member').reason, 'weekday');
     assert.equal(accountNamed(plan, 'album-skimmer').status, 'rest');
+    assert.equal(accountNamed(plan, 'album-skimmer').reason, 'weekday');
   });
 
   it('skips an account that already finished that UTC date', () => {
@@ -57,28 +71,22 @@ describe('alpha sim day plan', () => {
     assert.deepEqual(account.actions, []);
   });
 
-  it('puts queue and playlist on every listen, and both comedy shows on the trio', () => {
-    const plan = planDay(profiles, monday, {});
-    for (const slug of ['evening-comedy', 'comedy-regular', 'comedy-wind-down']) {
-      const follow = actionNamed(accountNamed(plan, slug), 'follow-shows');
-      assert.deepEqual(
-        follow.shows.map((show) => show.title),
-        ["Conan O'Brien Needs a Friend", 'SmartLess']
-      );
-      assert.deepEqual(
-        follow.shows.map((show) => show.podcastIndexId),
-        [503644, 150970]
-      );
-    }
+  it('follows the whole assignment on the first active day', () => {
+    const plan = planDay(profiles, sunday, {});
+    const assigned = assignmentNamed(assignmentsAt(profiles, sunday), 'podfather-daily');
+    const follow = actionNamed(accountNamed(plan, 'podfather-daily'), 'follow-shows');
+    assert.deepEqual(idsOf(follow.shows), idsOf(assigned.shows));
+    assert.equal(actionNamed(accountNamed(plan, 'podfather-daily'), 'unfollow-shows'), undefined);
     const listen = actionNamed(accountNamed(plan, 'podfather-daily'), 'listen');
     assert.equal(listen.queue, true);
     assert.equal(listen.playlist, true);
     assert.ok(listen.shows.some((show) => show.title === 'No Agenda Show'));
     assert.ok(listen.shows.some((show) => show.podcastIndexId === 920666));
-    assert.ok(actionNamed(accountNamed(plan, 'clip-saver'), 'clip'));
-    assert.equal(actionNamed(accountNamed(plan, 'podfather-daily'), 'clip'), undefined);
+    const mondayPlan = planDay(profiles, monday, {});
+    assert.ok(actionNamed(accountNamed(mondayPlan, 'clip-saver'), 'clip'));
+    assert.equal(actionNamed(accountNamed(mondayPlan, 'podfather-daily'), 'clip'), undefined);
     const types = new Set(
-      plan.accounts.flatMap((account) => account.actions.map((action) => action.type))
+      mondayPlan.accounts.flatMap((account) => account.actions.map((action) => action.type))
     );
     for (const type of types) {
       assert.ok(ACTION_TYPES.includes(type), type);
@@ -88,23 +96,32 @@ describe('alpha sim day plan', () => {
     }
   });
 
-  it('retries shows that were not followed and ignores a slug-wide follow flag', () => {
+  it('retries shows that were not followed and rotates one show per group', () => {
+    const start = assignmentNamed(assignmentsAt(profiles, sunday), 'evening-comedy');
+    const next = assignmentNamed(assignmentsAt(profiles, monday), 'evening-comedy');
+    const startIds = idsOf(start.shows);
+    const nextIds = idsOf(next.shows);
+    const dropped = startIds.filter((id) => !nextIds.includes(id));
+    const added = nextIds.filter((id) => !startIds.includes(id));
+    assert.equal(dropped.length, 1);
+    assert.equal(added.length, 1);
     const partial = planDay(profiles, monday, {
-      followedShowIds: { 'evening-comedy': [503644] },
-      bootstrapped: ['evening-comedy'],
+      followedShowIds: { 'evening-comedy': startIds.slice(0, startIds.length - 1) },
     });
     const follow = actionNamed(accountNamed(partial, 'evening-comedy'), 'follow-shows');
-    assert.deepEqual(
-      follow.shows.map((show) => show.podcastIndexId),
-      [150970]
-    );
-    const finished = planDay(profiles, monday, {
-      followedShowIds: { 'evening-comedy': [503644, 150970] },
-      bootstrapped: ['evening-comedy'],
+    assert.ok(idsOf(follow.shows).includes(startIds[startIds.length - 1]));
+    assert.ok(idsOf(follow.shows).includes(added[0]));
+    const held = planDay(profiles, sunday, {
+      followedShowIds: { 'evening-comedy': startIds },
     });
-    assert.equal(actionNamed(accountNamed(finished, 'evening-comedy'), 'follow-shows'), undefined);
-    const listen = actionNamed(accountNamed(finished, 'evening-comedy'), 'listen');
-    assert.equal(listen.shows.length, 2);
+    assert.equal(actionNamed(accountNamed(held, 'evening-comedy'), 'follow-shows'), undefined);
+    const rotated = planDay(profiles, monday, {
+      followedShowIds: { 'evening-comedy': [...startIds, 999999] },
+    });
+    const unfollow = actionNamed(accountNamed(rotated, 'evening-comedy'), 'unfollow-shows');
+    assert.deepEqual(idsOf(unfollow.shows), dropped);
+    const followRotated = actionNamed(accountNamed(rotated, 'evening-comedy'), 'follow-shows');
+    assert.deepEqual(idsOf(followRotated.shows), added);
   });
 
   it('asks for an add until that Podcast Index id is already queued', () => {
@@ -119,67 +136,45 @@ describe('alpha sim day plan', () => {
   });
 
   it('allows one ready directory add per week and skips an empty candidate', () => {
-    const sharedShow = {
-      title: 'No Agenda Show',
-      podcastIndexId: 5926064,
-      url: 'https://feeds.noagendaassets.com/noagenda.xml',
-    };
+    const shows = [1, 2, 3, 4, 5].map((podcastIndexId) => ({
+      title: `Show ${podcastIndexId}`,
+      podcastIndexId,
+      url: `https://feeds.example.com/${podcastIndexId}.xml`,
+      kind: 'podcast',
+    }));
+    const member = (slug, displayName, arcStart, miss, directoryAdd) => ({
+      slug,
+      displayName,
+      active: true,
+      weekdays: [1],
+      medium: 'av',
+      listenCount: 1,
+      secondsCap: 300,
+      clip: false,
+      queueExtra: false,
+      personName: null,
+      directoryAdd,
+      memberships: [{ id: 'sample', arcStart, miss }],
+    });
     const synthetic = {
-      sharedShows: [sharedShow],
+      epochDate: '2026-11-23',
+      groups: { sample: { shows } },
       accounts: [
-        {
-          slug: 'first-add',
-          displayName: 'First Add',
-          active: true,
-          weekdays: [1],
-          medium: 'av',
-          listenCount: 1,
-          secondsCap: 300,
-          clip: false,
-          queueExtra: false,
-          useSharedShows: true,
-          shows: [],
-          personName: null,
-          directoryAdd: {
-            url: 'https://feeds.example.com/first.xml',
-            podcastIndexId: 11,
-            relatedShowTitle: 'No Agenda',
-          },
-        },
-        {
-          slug: 'second-add',
-          displayName: 'Second Add',
-          active: true,
-          weekdays: [1],
-          medium: 'av',
-          listenCount: 1,
-          secondsCap: 300,
-          clip: false,
-          queueExtra: false,
-          useSharedShows: true,
-          shows: [],
-          personName: null,
-          directoryAdd: {
-            url: 'https://feeds.example.com/second.xml',
-            podcastIndexId: 22,
-            relatedShowTitle: 'No Agenda',
-          },
-        },
-        {
-          slug: 'empty-add',
-          displayName: 'Empty Add',
-          active: true,
-          weekdays: [1],
-          medium: 'av',
-          listenCount: 1,
-          secondsCap: 300,
-          clip: false,
-          queueExtra: false,
-          useSharedShows: true,
-          shows: [],
-          personName: null,
-          directoryAdd: { url: '', podcastIndexId: null, relatedShowTitle: 'No Agenda Show' },
-        },
+        member('first-add', 'First Add', 0, 3, {
+          url: 'https://feeds.example.com/first.xml',
+          podcastIndexId: 11,
+          relatedShowTitle: 'Show 4',
+        }),
+        member('second-add', 'Second Add', 3, 1, {
+          url: 'https://feeds.example.com/second.xml',
+          podcastIndexId: 22,
+          relatedShowTitle: 'Show 1',
+        }),
+        member('empty-add', 'Empty Add', 4, 1, {
+          url: '',
+          podcastIndexId: null,
+          relatedShowTitle: 'Show 1',
+        }),
       ],
     };
     const plan = planDay(synthetic, monday, {});
@@ -196,19 +191,9 @@ describe('alpha sim day plan', () => {
   });
 
   it('rests an inactive account', () => {
-    const plan = planDay(
-      {
-        sharedShows: [],
-        accounts: [
-          {
-            ...profiles.accounts[0],
-            active: false,
-          },
-        ],
-      },
-      monday,
-      {}
-    );
+    const raw = structuredClone(profiles);
+    raw.accounts[0].active = false;
+    const plan = planDay(raw, monday, {});
     assert.equal(plan.accounts[0].status, 'rest');
     assert.equal(plan.accounts[0].reason, 'inactive');
   });
@@ -221,5 +206,80 @@ describe('alpha sim day plan', () => {
     assert.equal(parseMediaDurationSeconds('1:02:03'), 3723);
     assert.equal(parseMediaDurationSeconds('5:00'), 300);
     assert.equal(parseMediaDurationSeconds('0'), null);
+  });
+
+  it('keeps every pair co-held and leaves each account missing neighbors', () => {
+    const later = new Date(sunday.getTime() + 49 * 24 * 60 * 60 * 1000);
+    for (const date of [sunday, monday, later]) {
+      const rows = assignmentsAt(profiles, date);
+      for (const [groupId, group] of Object.entries(profiles.groups)) {
+        const members = rows.filter((row) => row.memberships.some((item) => item.id === groupId));
+        assert.ok(members.length >= 5, groupId);
+        for (let left = 0; left < group.shows.length; left += 1) {
+          for (let right = left + 1; right < group.shows.length; right += 1) {
+            const idA = group.shows[left].podcastIndexId;
+            const idB = group.shows[right].podcastIndexId;
+            const holders = members.filter((row) => {
+              const slice = row.memberships.find((item) => item.id === groupId);
+              const followed = new Set(idsOf(slice.followed));
+              return followed.has(idA) && followed.has(idB);
+            });
+            assert.ok(holders.length >= 3, `${groupId} ${idA} ${idB}`);
+          }
+        }
+      }
+      for (const row of rows) {
+        for (const membership of row.memberships) {
+          assert.ok(membership.missing.length >= 3, row.slug);
+        }
+        const missingPodcasts = row.memberships
+          .filter((membership) => membership.id !== 'music')
+          .flatMap((membership) => membership.missing)
+          .filter((show) => show.kind === 'podcast');
+        if (row.medium === 'av') {
+          assert.ok(missingPodcasts.length >= 5, row.slug);
+        }
+        if (row.memberships.some((membership) => membership.id === 'music')) {
+          const missingAlbums = row.memberships
+            .find((membership) => membership.id === 'music')
+            .missing.filter((show) => show.kind === 'album');
+          assert.ok(missingAlbums.length >= 1, row.slug);
+        }
+      }
+    }
+    const start = assignmentsAt(profiles, sunday);
+    assert.equal(start.length, 20);
+    assert.equal(start.filter((row) => row.memberships.length === 2).length, 10);
+    assert.equal(
+      start.filter(
+        (row) =>
+          row.medium === 'music' &&
+          row.memberships.length === 1 &&
+          row.memberships[0].id === 'music'
+      ).length,
+      3
+    );
+    const pool = Object.values(profiles.groups).reduce((sum, group) => sum + group.shows.length, 0);
+    assert.equal(pool, 108);
+    const music = profiles.groups.music.shows;
+    for (let index = 0; index < music.length; index += 1) {
+      const window = [0, 1, 2].map((offset) => music[(index + offset) % music.length]);
+      assert.ok(window.some((show) => show.kind === 'album'));
+      assert.ok(window.some((show) => show.kind === 'artist'));
+    }
+    const next = assignmentsAt(profiles, monday);
+    for (const row of start) {
+      const after = assignmentNamed(next, row.slug);
+      for (const membership of row.memberships) {
+        const laterMembership = after.memberships.find((item) => item.id === membership.id);
+        const beforeIds = new Set(idsOf(membership.followed));
+        const afterIds = new Set(idsOf(laterMembership.followed));
+        const changed = [
+          ...[...beforeIds].filter((id) => !afterIds.has(id)),
+          ...[...afterIds].filter((id) => !beforeIds.has(id)),
+        ];
+        assert.equal(changed.length, 2, `${row.slug} ${membership.id}`);
+      }
+    }
   });
 });

@@ -14,33 +14,61 @@ Profiles live in [tools/alpha-sim-users/profiles.json](/tools/alpha-sim-users/pr
 The slug is the username. The email is `alpha-sim-<slug>@example.com`. `example.com`
 does not deliver mail. The seed marks the address verified.
 
-About half the accounts follow the same podcasting shows (No Agenda Show, Podcasting 2.0,
-and Podnews Daily) and the person Adam Curry. Three comedy accounts share Conan O'Brien
-Needs a Friend and SmartLess. The rest have their own shows. There is no music account
-in this set, so album recommendations will not form. Commute Brief is inactive until
-The Daily has a chosen feed. A show pair needs at least three listeners who both have
-that pair in Taste Profile.
+The 20 accounts follow partial, overlapping groups from one reviewed pool of 108
+shows. The daily run does not choose new shows. The pool is the `groups` lists in
+the profiles file. Each show has a title, a Podcast Index id, an https feed URL,
+and a kind: `podcast`, `album`, or `artist`.
 
-Each show has a title, a Podcast Index id, and an https feed URL. The runner loads the
-stored channel with `GET /channel/podcast-index/:id`. When that channel is not stored,
-it requests the feed once with `POST /mq/rss/add/on-demand` and reports the show as
-waiting. A later day follows and listens after the parser stores the channel. One
-successful follow does not skip the shows that were missed. A failed add is not
-recorded, so a later day can try again.
+| Group               | Shows | Who follows it |
+| ------------------- | ----- | -------------- |
+| Podcasting          | 17    | five accounts  |
+| Comedy              | 19    | five accounts  |
+| Interviews          | 19    | five accounts  |
+| Tech                | 17    | five accounts  |
+| History and science | 21    | five accounts  |
+| Music               | 15    | five accounts  |
+
+Music is ten album feeds and five artist feeds. The circle alternates so every
+stretch of three shows includes an album and an artist. Three accounts follow only
+that group, with a 60 second listen cap, so album and artist recommendations have
+listeners too. The other 17 accounts use the podcast queue. Ten of those sit in
+two groups. A group needs five members before every pair of its shows can be held
+by at least three accounts while every member is still missing shows. Six bridges
+cannot fill six groups, so this assignment uses ten.
+
+Each account follows every show in its group except a short arc. The arcs in a
+group partition the circle. Every pair of shows is held by at least three
+accounts, and each account is missing at least three shows its neighbors hold. A
+podcast account is missing at least five podcast shows. `epochDate` is
+`2026-11-23`. That ISO week follows the whole assignment. Each later ISO week
+slides every arc in a group forward by one show, in that fixed order: one show
+rotates out and one rotates in. An account in two groups changes one show in each
+group. The runner unfollows the pool show that left the assignment and follows the
+show that entered it. A channel added through directory add is outside the pool,
+so that follow stays.
+
+Podfather Daily also follows the person Adam Curry. The runner loads a stored
+channel with `GET /channel/podcast-index/:id`. When that channel is not stored,
+it requests the feed once with `POST /mq/rss/add/on-demand` and reports the show
+as waiting. A later day follows and listens after the parser stores the channel.
+One successful follow does not skip the shows that were missed. A failed add is
+not recorded, so a later day can try again.
 
 `weekdays` is a list of UTC days, Sunday = 0. An account with `"active": false` is
-seeded and then rests every day. `listenCount` is 1, 2, or 3 short counted listens.
-Podcast listens are capped at 300 seconds, or half the episode when that is shorter.
-Music is capped at 60 seconds. The runner does not download the episode file. Its
-`User-Agent` is `PodverseAlphaSim/1.0 (bot)` and the mobile device label is
-`Podverse Alpha Sim`.
+seeded and then rests every day. Commute Brief is active on weekdays. `listenCount`
+is 1, 2, or 3 short counted listens. Podcast listens are capped at 300 seconds, or
+half the episode when that is shorter. Music is capped at 60 seconds. The runner
+does not download the episode file. Its `User-Agent` is `PodverseAlphaSim/1.0 (bot)`
+and the mobile device label is `Podverse Alpha Sim`.
 
-On an active day the runner browses, follows the profile's shows (once), follows
-Adam Curry when the profile names him (once), keeps one private playlist, adds each
-listened item to the queue and that playlist, posts the listens, and records Taste
-Profile as already accepted at seed time. Clip Saver also saves one private clip on
-Monday and Thursday. Nothing in the runner calls notification, billing, boost,
-purchase, or personal Add by RSS routes.
+On an active day the runner browses, drops a rotated-out pool show when the state
+still has it, follows assignment shows that are not followed yet, follows Adam
+Curry when the profile names him (once), and keeps one private playlist. It posts
+the day's listens, including one album listen when an account follows albums. It
+adds the item to the queue and the playlist only when the show kind matches the
+account medium. Taste Profile is already accepted at seed time. Clip Saver also
+saves one private clip on Monday and Thursday. Nothing in the runner calls
+notification, billing, boost, purchase, or personal Add by RSS routes.
 
 ## When recommendations show up
 
@@ -189,10 +217,11 @@ a checkout.
 
 ## Directory adds
 
-Three podcasting accounts have a `directoryAdd` object with an empty URL. The
-planner skips those until you set `url` to an RSS feed and `podcastIndexId` to that
-feed's Podcast Index id (an integer of 1 or more). `relatedShowTitle` should be a
-show that account already follows. The runner then calls
+Feed Spec Nerd, Guest Hopper, and Namespace Fan each have a `directoryAdd` object
+with an empty URL. The planner skips those until you set `url` to an RSS feed and
+`podcastIndexId` to that feed's Podcast Index id (an integer of 1 or more).
+`relatedShowTitle` should be a show that account follows in the starting week. The
+runner then calls
 `POST /mq/rss/add/on-demand` once. The whole set adds at most one feed per ISO
 week, and each account adds at most one feed ever. On a later day, if that Podcast
 Index id is a channel, the same account follows it and records one listen.

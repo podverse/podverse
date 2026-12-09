@@ -35,10 +35,10 @@ Reply with a short summary. One line per account, including accounts that rested
 
 ## Run once after the file replace
 
-This enqueues feeds that are not stored yet, and it follows and listens to shows that
-already are. Stored shows today are No Agenda Show and Podcasting 2.0. The other
-profile shows should say waiting on this run, then follow and listen on a later run
-after the parser stores them. Commute Brief stays inactive.
+This enqueues feeds that are not stored yet, and it follows and listens to that
+week's assignment. A show that is not stored yet says waiting, then follows and
+listens on a later run after the parser stores it. Commute Brief is active on
+weekdays.
 
 ```text
 Run node /workspace/alpha-sim/run-day.mjs
@@ -59,10 +59,9 @@ the one-time run out and let the next 16:00 UTC routine do it.
 until that job has run after real listens. The morning after a day of listens is the
 first useful check. A same-evening look is too early.
 
-## Choose a feed for Commute Brief
+## Directory-add candidates
 
-Commute Brief does nothing until its show is a real feed. Podcast Index search does
-not return The Daily from The New York Times for the titles that were tried. When
-you have a feed URL and its Podcast Index id, put that show on the account, set
-`"active": true`, and send the file-replace prompt again. Leave the state file in
-place.
+Feed Spec Nerd, Guest Hopper, and Namespace Fan keep an empty `directoryAdd` until
+you set a feed URL and Podcast Index id. That edit is on the bot's `profiles.json`,
+and in git when it should outlive the bot's copy. Leave the state file in place.
+Commute Brief already follows its interviews and tech shows.
