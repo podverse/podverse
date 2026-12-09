@@ -452,6 +452,21 @@ describe('account CRUD and email routes', () => {
       expect(res.body.code).toBeUndefined();
     });
 
+    it('returns the same 200 when no account has that email', async () => {
+      getByEmailMock.mockResolvedValueOnce(null);
+      sendVerificationEmailMock.mockClear();
+      verificationUpdateMock.mockClear();
+
+      const res = await request(app)
+        .post(`${accountBase}/send-verification-email`)
+        .send({ email: 'missing@example.com' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.message).toBe('Verification email sent');
+      expect(sendVerificationEmailMock).not.toHaveBeenCalled();
+      expect(verificationUpdateMock).not.toHaveBeenCalled();
+    });
+
     it('returns 503 when the verification email is not sent', async () => {
       getByEmailMock.mockResolvedValueOnce({
         id: TEST_USER_ID,
@@ -593,6 +608,21 @@ describe('account CRUD and email routes', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.message).toBe('Reset password email sent');
+    });
+
+    it('returns the same 200 when no account has that email', async () => {
+      getByEmailMock.mockResolvedValueOnce(null);
+      sendResetPasswordEmailMock.mockClear();
+      resetPasswordUpdateMock.mockClear();
+
+      const res = await request(app)
+        .post(`${accountBase}/send-reset-password-email`)
+        .send({ email: 'missing@example.com' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.message).toBe('Reset password email sent');
+      expect(sendResetPasswordEmailMock).not.toHaveBeenCalled();
+      expect(resetPasswordUpdateMock).not.toHaveBeenCalled();
     });
   });
 

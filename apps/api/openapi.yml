@@ -12159,7 +12159,9 @@ paths:
       tags:
         - account
       summary: POST /account/send-reset-password-email
-      description: Public endpoint to request a password reset email.
+      description: >
+        Public endpoint to request a password reset email. The 200 body is the same when no
+        account has that email, and no message is sent in that case.
       security: []
       requestBody:
         required: true
@@ -12210,7 +12212,10 @@ paths:
       tags:
         - account
       summary: POST /account/send-verification-email
-      description: Public endpoint to request a verification email.
+      description: >
+        Public endpoint to request a verification email. The 200 body is the same when no account
+        has that email, and no message is sent in that case. A 503 means the account exists and
+        the message was not sent.
       security: []
       requestBody:
         required: true

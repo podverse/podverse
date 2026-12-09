@@ -787,12 +787,15 @@ export class AccountController {
     });
   }
 
+  /**
+   * A missing address returns skipped and sends nothing. The handler uses the same 200 body as a
+   * sent message so the response does not say whether the address is registered.
+   */
   private static async sendVerificationEmailHelper(email: string): Promise<MailerSendResult> {
     const account = await AccountController.accountService.getByEmail(email);
 
     if (!account) {
-      console.warn('[AccountController.sendVerificationEmailHelper] account not found', { email });
-      throw new Error('Account not found.');
+      return 'skipped';
     }
 
     const verificationToken = uuidv4();
@@ -965,11 +968,15 @@ export class AccountController {
     });
   }
 
+  /**
+   * A missing address returns without sending. The handler still answers 200 so the response
+   * does not say whether the address is registered.
+   */
   private static async sendResetPasswordEmailHelper(email: string): Promise<void> {
     const account = await AccountController.accountService.getByEmail(email);
 
     if (!account) {
-      throw new Error('Account not found.');
+      return;
     }
 
     const resetToken = uuidv4();
