@@ -5,21 +5,66 @@ on:
     types: [created]
 
 jobs:
-  validate:
-    # Run when a maintainer comments /test on a PR (manual trigger for external contributors).
-    # Lint includes apps/mobile via scripts/ci/lint-with-summary.mjs. Mobile is a standalone
-    # install, so its node_modules are installed after package build and before lint; pure mobile
-    # unit tests run next. Maestro / device E2E stay local (same policy as web Playwright).
-    # Dependabot: comment /test or add ci-dependabot.
+  allow:
+    # /test runs only when the trimmed comment is exactly /test and the commenter
+    # has admin, maintain, or write on this repo.
     if: |
       github.event_name == 'issue_comment' &&
       github.event.issue.pull_request &&
-      contains(github.event.comment.body, '/test') &&
-      (
-        github.event.comment.author_association == 'OWNER' ||
-        github.event.comment.author_association == 'MEMBER' ||
-        github.event.comment.author_association == 'COLLABORATOR'
-      )
+      contains(github.event.comment.body, '/test')
+    runs-on: ubuntu-latest
+    outputs:
+      head_sha: ${{ steps.pr.outputs.head_sha }}
+      pr_number: ${{ steps.pr.outputs.pr_number }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Allow this run
+        id: gate
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const body = `${context.payload.comment.body ?? ''}`.trim();
+            if (body !== '/test') {
+              core.setOutput('run', 'false');
+              core.notice('Comment is not exactly /test.');
+              return;
+            }
+            const login = context.payload.comment.user.login;
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              username: login,
+            });
+            const allowed = new Set(['admin', 'maintain', 'write']);
+            if (!allowed.has(data.permission)) {
+              core.setFailed(`${login} has ${data.permission} on this repo. /test requires write access.`);
+              return;
+            }
+            core.setOutput('run', 'true');
+
+      - name: Resolve the pull request head
+        id: pr
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+            core.setOutput('head_sha', pr.data.head.sha);
+            core.setOutput('pr_number', String(pr.data.number));
+
+  validate:
+    needs: allow
+    if: needs.allow.result == 'success' && needs.allow.outputs.head_sha != ''
+    # Lint includes apps/mobile via scripts/ci/lint-with-summary.mjs. Mobile is a standalone
+    # install, so its node_modules are installed after package build and before lint; pure mobile
+    # unit tests run next. Maestro / device E2E stay local (same policy as web Playwright).
+    # Dependabot: a writer comments /test.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,23 +83,9 @@ jobs:
               content: 'rocket'
             });
 
-      - name: Get PR details
-        id: pr-comment
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        with:
-          script: |
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.issue.number
-            });
-            core.setOutput('head_ref', pr.data.head.ref);
-            core.setOutput('head_sha', pr.data.head.sha);
-            core.setOutput('pr_number', context.issue.number);
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ steps.pr-comment.outputs.head_sha }}
+          ref: ${{ needs.allow.outputs.head_sha }}
 
       - name: Pull DB test images
         run: |
@@ -163,7 +194,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          PR_NUMBER: ${{ steps.pr-comment.outputs.pr_number }}
+          PR_NUMBER: ${{ needs.allow.outputs.pr_number }}
         with:
           script: |
             const body = [
@@ -237,7 +268,7 @@ jobs:
         if: success()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
-          HEAD_SHA: ${{ steps.pr-comment.outputs.head_sha }}
+          HEAD_SHA: ${{ needs.allow.outputs.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
@@ -256,7 +287,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          PR_NUMBER: ${{ steps.pr-comment.outputs.pr_number }}
+          PR_NUMBER: ${{ needs.allow.outputs.pr_number }}
           DB_VERIFY: ${{ steps.db-verify.outcome }}
           DB_LINEAR_BASELINES: ${{ steps.db-linear-baselines.outcome }}
           DB_BOOTSTRAP_CONTRACT: ${{ steps.db-bootstrap-contract.outcome }}
@@ -328,7 +359,7 @@ jobs:
         if: failure()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
-          HEAD_SHA: ${{ steps.pr-comment.outputs.head_sha }}
+          HEAD_SHA: ${{ needs.allow.outputs.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
