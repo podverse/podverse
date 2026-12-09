@@ -17640,10 +17640,8 @@ paths:
       tags:
         - item-transcript
       summary: GET /item-transcript/{item_id_text}
-      description: Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
-      security:
-        - bearerAuth: []
-        - cookieAuth: []
+      description: Public read of one item's transcript.
+      security: []
       parameters:
         - in: path
           name: item_id_text
