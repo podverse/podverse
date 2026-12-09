@@ -48,6 +48,7 @@ tags:
   - name: podroll
   - name: product
   - name: profile
+  - name: recommendations
   - name: publisher-feed
   - name: remote-item
   - name: queue
