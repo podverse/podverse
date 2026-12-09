@@ -7,6 +7,10 @@ import { fetchForOutbound } from '@podverse/helpers-requests/outbound-requests';
 
 import { getConfig } from '../../../config';
 import { PROXY } from '../../../utils/proxy/constants';
+import {
+  isAcceptedProxyImageDeclaredType,
+  proxyImageContentType,
+} from '../../../utils/proxy/imageContentType';
 import { checkRateLimit } from '../../../utils/proxy/rateLimiter';
 import { validateProxyUrl } from '../../../utils/proxy/urlValidator';
 
@@ -117,7 +121,6 @@ export async function GET(req: NextRequest) {
       return new Response('Missing Content-Type header', { status: 400 });
     }
 
-    // Check if Content-Type is an allowed image type
     const contentTypeParts = contentType.toLowerCase().split(';');
     const contentTypeLower = contentTypeParts[0];
     if (!contentTypeLower) {
@@ -126,16 +129,7 @@ export async function GET(req: NextRequest) {
       });
       return new Response('Invalid Content-Type header', { status: 400 });
     }
-    const isAllowedType = PROXY.ALLOWED_CONTENT_TYPES.some((allowedType) => {
-      const allowed = allowedType.toLowerCase();
-      const actual = contentTypeLower.trim();
-      if (allowed.endsWith('/*')) {
-        return actual.startsWith(allowed.slice(0, -1)); // e.g. 'image/' prefix matches 'image/*'
-      }
-      return actual === allowed;
-    });
-
-    if (!isAllowedType) {
+    if (!isAcceptedProxyImageDeclaredType(contentTypeLower)) {
       logProxyFailureDiagnostics('content-type not allowed', {
         url: truncateForLog(url, 512),
         contentType,
@@ -195,11 +189,21 @@ export async function GET(req: NextRequest) {
       offset += chunk.length;
     }
 
+    const responseContentType = proxyImageContentType(contentType, combined);
+    if (responseContentType === null) {
+      logProxyFailureDiagnostics('body is not an allowed raster image', {
+        url: truncateForLog(url, 512),
+        contentType,
+      });
+      return new Response('Content-Type not allowed', { status: 403 });
+    }
+
     // Return response with rate limit headers
     return new Response(Buffer.from(combined), {
       headers: {
         'Cache-Control': `public, max-age=${config.proxy.responseCacheMaxAgeSeconds}, s-maxage=${config.proxy.responseCacheMaxAgeSeconds}`,
-        'Content-Type': contentType,
+        'Content-Type': responseContentType,
+        'X-Content-Type-Options': 'nosniff',
         'X-RateLimit-Limit': '1000',
         'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
         'X-RateLimit-Reset': new Date(rateLimitResult.resetTime).toISOString(),
