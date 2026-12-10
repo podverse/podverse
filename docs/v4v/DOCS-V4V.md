@@ -18,8 +18,8 @@ implementation.
 ## Boostagram support status
 
 A boostagram is a manual Value-for-Value payment. The previous app sent Lightning keysend only.
-This app stores lightning recipients from the feed, sends manual boosts on the web, and collects
-a boost on mobile without sending a payment. Streaming sats are not part of this app.
+This app stores lightning recipients from the feed and sends manual boosts on the web and on
+mobile. Streaming sats are not part of this app.
 
 ### Previous app
 
@@ -68,6 +68,14 @@ payments still send, without message metadata. See
 After the largest split succeeds, one mbrss-v1 boost is posted when the channel has that
 MetaBoost URL.
 
+A local switch can skip the wallet and still post that message. Set
+`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `metaboost.env` override. `make local_env_setup`
+writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website. When that value is `true` and
+`NODE_ENV` is not `production`, and a MetaBoost post would have followed a successful largest
+split, Submit does not open WebLN and posts the message with the sats typed in the form. Donate
+uses the same path and posts mb-v1. A boost with no MetaBoost URL still uses the wallet. A
+production build ignores the switch.
+
 The public message list is on the web channel and item pages that render `BoostMessagesSection`.
 
 The form keeps tabs for PayPal, Patreon, and Buy Me a Coffee. Those value types are not sent as
@@ -76,7 +84,15 @@ lightning.
 ### Mobile
 
 `BoostSheet` (`apps/mobile/src/components/boost/BoostSheet.tsx`) collects amount, name, and
-message. Submit does not send a payment.
+message. Submit sends the boost through the connected Alby wallet, then posts the MetaBoost
+message when the largest split succeeded.
+
+The same home switch skips that wallet step on mobile. `make local_env_setup` writes
+`EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` from `LOCAL_BOOST_SKIP_PAYMENT`. When that value is
+`true` and the build is not production, and the sheet would post an mbrss-v1 message after a
+successful largest split, Submit does not open Alby and posts the message with the sats typed
+in the sheet. The person must be signed in and the MetaBoost capability check must already have
+succeeded. A channel with no MetaBoost URL still uses the wallet.
 
 Boost buttons call `useBoostSheet` from the full player, podcast detail, artist detail, album
 detail, and Add by RSS home detail. Episode, track, and the other Add by RSS item screens do not
@@ -95,9 +111,8 @@ recipient rule. The button gate is updated with the shared boost send work.
 `showV4v` on the full player is a separate control. It is on only when
 `EXPO_PUBLIC_MOBILE_V4V_ENABLED` is `1` and the item has `item_values`.
 
-Mobile depends on `@podverse/v4v-metaboost`. It does not depend on `@podverse/v4v-btc-ln` or
-`@podverse/v4v-helpers`. There is no in-app Alby login. `V4vInfoScreen` has no wallet or payment
-call.
+Mobile depends on `@podverse/v4v-metaboost` and `@podverse/v4v-btc-ln`. Connect lives on the
+value screen and uses the public Alby OAuth client id.
 
 ### Left unchanged
 

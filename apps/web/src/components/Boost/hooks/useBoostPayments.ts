@@ -14,11 +14,13 @@ import { sendManualBoost } from '@podverse/v4v-btc-ln';
 import { PROVIDER_FAILURE_PROP } from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
+  localBoostSkipTotalMsat,
   METABOOST_OWNER_TERMS_NOT_ACCEPTED_CURRENT_CODE,
   MetaboostCapabilityPreflightError,
   MetaboostOwnerTermsNotAcceptedPostError,
   MetaboostSenderBlockedPostError,
   resolveBoostExecutionStrategy,
+  shouldSkipLightningForMetaboostPost,
 } from '@podverse/v4v-metaboost';
 
 import { useModals } from '../../../contexts/Modals';
@@ -40,6 +42,7 @@ type BoostPaymentAppConfig = {
     brand: {
       name: string;
     };
+    localBoostSkipPayment: boolean;
   };
 };
 
@@ -112,6 +115,117 @@ export const useBoostPayments = ({
     useMbV1Post: boolean
   ) => {
     try {
+      const postStandardMessage = async (totalMsat: number): Promise<boolean> => {
+        if (metaBoost === null || mbrssV1SenderGuid === null || mbrssV1SenderGuid === '') {
+          return false;
+        }
+        try {
+          if (useMbV1Post) {
+            await postMbV1BoostMessage({
+              appName: config.public.brand.name,
+              message: effectiveMessage,
+              yourName,
+              metaBoost,
+              metaboostTotalMsat: totalMsat,
+              senderGuid: mbrssV1SenderGuid,
+              onMetaboostUnreachable: promptMetaboostUnreachable,
+            });
+          } else if (boostPaymentScope !== 'app_only') {
+            await postMbrssV1BoostMessage({
+              channel,
+              item,
+              appName: config.public.brand.name,
+              message: effectiveMessage,
+              yourName,
+              metaBoost,
+              metaboostTotalMsat: totalMsat,
+              senderGuid: mbrssV1SenderGuid,
+              largestSplitSucceeded: true,
+              onMetaboostUnreachable: promptMetaboostUnreachable,
+            });
+          }
+          return false;
+        } catch (error: unknown) {
+          if (error instanceof MetaboostCapabilityPreflightError) {
+            // Offline prompt has already been shown by request metadata helper.
+          } else if (error instanceof MetaboostSenderBlockedPostError) {
+            setModalBoostMessageError({
+              title: tValue('boost_messages.sender_blocked_modal_title'),
+              message:
+                error.detailMessage.trim() !== ''
+                  ? error.detailMessage
+                  : tValue('boost_messages.sender_blocked_post_fallback'),
+              primaryActionI18nKey: 'boost_messages.sender_blocked_modal_primary',
+              onSendAnyway: () => {},
+              onCancel: () => {},
+            });
+          } else if (error instanceof MetaboostOwnerTermsNotAcceptedPostError) {
+            setModalBoostMessageError({
+              title: tValue('boost_messages.owner_terms_not_accepted_modal_title'),
+              message:
+                error.detailMessage.trim() !== ''
+                  ? error.detailMessage
+                  : tValue('boost_messages.owner_terms_not_accepted_post_fallback'),
+              primaryActionI18nKey: 'boost_messages.owner_terms_not_accepted_modal_primary',
+              onSendAnyway: () => {},
+              onCancel: () => {},
+            });
+          } else {
+            const responseCode = getErrorResponseBodyCode(error);
+            const responseMessage = getErrorResponseBodyMessage(error);
+            const trimmedMessage =
+              typeof responseMessage === 'string' && responseMessage.trim() !== ''
+                ? responseMessage.trim()
+                : null;
+            const message =
+              trimmedMessage !== null
+                ? trimmedMessage
+                : responseCode === METABOOST_OWNER_TERMS_NOT_ACCEPTED_CURRENT_CODE
+                  ? tValue('boost_messages.owner_terms_not_accepted_post_fallback')
+                  : tValue('boost_messages.metaboost_post_failed_fallback');
+            setModalBoostMessageError({
+              title: tValue('boost_messages.metaboost_post_failed_modal_title'),
+              message,
+              primaryActionI18nKey: 'boost_messages.metaboost_post_failed_modal_primary',
+              onSendAnyway: () => {},
+              onCancel: () => {},
+            });
+            if (process.env.NODE_ENV === 'development') {
+              console.warn('MetaBoost standard post failed', error);
+            }
+          }
+          return true;
+        }
+      };
+
+      const skipLightning = shouldSkipLightningForMetaboostPost({
+        paymentSkipped: config.public.localBoostSkipPayment,
+        shouldPost: shouldPostMetaboostStandard,
+        hasMetaBoostTarget: metaBoost !== null,
+        senderGuid: mbrssV1SenderGuid,
+      });
+      if (skipLightning) {
+        const totalSats = paymentRecipients.reduce(
+          (sum, recipient) => sum + recipient.final_amount,
+          0
+        );
+        const totalMsat = localBoostSkipTotalMsat(totalSats);
+        if (totalMsat === null) {
+          return;
+        }
+        setRecipientStatuses(
+          toRecipientStatuses(paymentRecipients).map((recipient) => ({
+            ...recipient,
+            status: 'success',
+          }))
+        );
+        const anyMetaboostPostFailed = await postStandardMessage(totalMsat);
+        if (!anyMetaboostPostFailed) {
+          onBoostSuccess?.();
+        }
+        return;
+      }
+
       const webln = await ensureWeblnEnabled();
       let finalRecipientStatuses = toRecipientStatuses(paymentRecipients);
       if (!webln) {
@@ -277,82 +391,7 @@ export const useBoostPayments = ({
         mbrssV1SenderGuid !== null &&
         mbrssV1SenderGuid !== ''
       ) {
-        try {
-          if (useMbV1Post) {
-            await postMbV1BoostMessage({
-              appName: config.public.brand.name,
-              message: effectiveMessage,
-              yourName,
-              metaBoost,
-              metaboostTotalMsat: result.totalMsat,
-              senderGuid: mbrssV1SenderGuid,
-              onMetaboostUnreachable: promptMetaboostUnreachable,
-            });
-          } else if (boostPaymentScope !== 'app_only') {
-            await postMbrssV1BoostMessage({
-              channel,
-              item,
-              appName: config.public.brand.name,
-              message: effectiveMessage,
-              yourName,
-              metaBoost,
-              metaboostTotalMsat: result.totalMsat,
-              senderGuid: mbrssV1SenderGuid,
-              largestSplitSucceeded: result.largestSplitSucceeded,
-              onMetaboostUnreachable: promptMetaboostUnreachable,
-            });
-          }
-        } catch (error: unknown) {
-          anyMetaboostPostFailed = true;
-          if (error instanceof MetaboostCapabilityPreflightError) {
-            // Offline prompt has already been shown by request metadata helper.
-          } else if (error instanceof MetaboostSenderBlockedPostError) {
-            setModalBoostMessageError({
-              title: tValue('boost_messages.sender_blocked_modal_title'),
-              message:
-                error.detailMessage.trim() !== ''
-                  ? error.detailMessage
-                  : tValue('boost_messages.sender_blocked_post_fallback'),
-              primaryActionI18nKey: 'boost_messages.sender_blocked_modal_primary',
-              onSendAnyway: () => {},
-              onCancel: () => {},
-            });
-          } else if (error instanceof MetaboostOwnerTermsNotAcceptedPostError) {
-            setModalBoostMessageError({
-              title: tValue('boost_messages.owner_terms_not_accepted_modal_title'),
-              message:
-                error.detailMessage.trim() !== ''
-                  ? error.detailMessage
-                  : tValue('boost_messages.owner_terms_not_accepted_post_fallback'),
-              primaryActionI18nKey: 'boost_messages.owner_terms_not_accepted_modal_primary',
-              onSendAnyway: () => {},
-              onCancel: () => {},
-            });
-          } else {
-            const responseCode = getErrorResponseBodyCode(error);
-            const responseMessage = getErrorResponseBodyMessage(error);
-            const trimmedMessage =
-              typeof responseMessage === 'string' && responseMessage.trim() !== ''
-                ? responseMessage.trim()
-                : null;
-            const message =
-              trimmedMessage !== null
-                ? trimmedMessage
-                : responseCode === METABOOST_OWNER_TERMS_NOT_ACCEPTED_CURRENT_CODE
-                  ? tValue('boost_messages.owner_terms_not_accepted_post_fallback')
-                  : tValue('boost_messages.metaboost_post_failed_fallback');
-            setModalBoostMessageError({
-              title: tValue('boost_messages.metaboost_post_failed_modal_title'),
-              message,
-              primaryActionI18nKey: 'boost_messages.metaboost_post_failed_modal_primary',
-              onSendAnyway: () => {},
-              onCancel: () => {},
-            });
-            if (process.env.NODE_ENV === 'development') {
-              console.warn('MetaBoost standard post failed', error);
-            }
-          }
-        }
+        anyMetaboostPostFailed = await postStandardMessage(result.totalMsat);
       }
 
       if (!anyFailed && !anyMetaboostPostFailed) {
