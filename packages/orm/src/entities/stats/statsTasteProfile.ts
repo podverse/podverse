@@ -43,6 +43,17 @@ export class StatsTasteProfile {
   @Column({ type: 'timestamptz', nullable: true })
   weight_override_at!: Date | null;
 
+  /**
+   * True when this listener is a current Premium member with stats tracking on.
+   * Show similarity uses only these rows. A listener's own recommendations still use every row.
+   */
+  @Column({ type: 'boolean', default: false })
+  influences_shared_taste!: boolean;
+
+  /** When `influences_shared_taste` last changed. Score fade uses `scores_updated_at`. */
+  @Column({ type: 'timestamptz', nullable: true })
+  influence_updated_at!: Date | null;
+
   @ManyToOne('Channel', (channel: Channel) => channel.id, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'channel_id' })
   channel!: Relation<Channel>;

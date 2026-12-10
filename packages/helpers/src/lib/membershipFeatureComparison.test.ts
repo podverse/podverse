@@ -90,6 +90,7 @@ const comparisonNames = {
   subscribe: 'Subscribe to Podcasts',
   support_foss: 'support_foss',
   sync: 'sync',
+  taste_profile: 'taste_profile',
   transcripts: 'transcripts',
   video: 'video',
 } satisfies Record<MembershipComparisonNameKey, string>;
@@ -151,6 +152,15 @@ describe('membership comparison document', () => {
     expect(addRss?.name).toBe('add_rss *');
     expect(addRss?.free).toBe(true);
     expect(boostagramsIndex).toBe(transcriptsIndex + 1);
+    const notificationsIndex = document.features.findIndex((row) => row.id === 'notifications');
+    const tasteProfileIndex = document.features.findIndex((row) => row.id === 'taste_profile');
+    const clipsIndex = document.features.findIndex((row) => row.id === 'clips');
+    expect(tasteProfileIndex).toBe(notificationsIndex + 1);
+    expect(clipsIndex).toBe(tasteProfileIndex + 1);
+    const tasteProfile = document.features.find((row) => row.id === 'taste_profile');
+    expect(tasteProfile?.name).toBe('taste_profile');
+    expect(tasteProfile?.free).toBe(true);
+    expect(tasteProfile?.premium).toBe(true);
     expect(document.trialLimitations.items).toEqual([
       'Directory blocked.',
       'Refresh 5 and 20.',

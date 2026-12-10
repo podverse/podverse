@@ -635,14 +635,24 @@ The 1–5 weight a show has in recommendations is separate from `recent_score` a
 
 ### Recommendations Job
 
-`refreshRecommendations` in `@podverse/orm` builds show similarity, then each listener's
-discoveries. It never reads the account-to-listener mapping. It works from the listener ids
-already on taste rows.
+`refreshRecommendations` in `@podverse/orm` first marks which taste rows influence shared taste,
+then builds show similarity, then each listener's discoveries. The mark is
+`syncSharedTasteInfluence` in the listener identity zone. It reads the account-to-listener
+mapping and writes `influences_shared_taste` on the public taste table. It does not return
+listener ids. Similarity and discoveries then work from the listener ids already on taste rows.
 
-- **Similarity:** cosine of the 1–5 weights. A missing show for a listener counts as 0. The dot
-  product uses listeners who have both shows. A pair needs at least 3 shared listeners. Each
-  show keeps its top 50 neighbors. The score is clamped at 1. Similarity stays on the nightly
-  (and weekly full) job.
+- **Who influences similarity:** a current Premium membership with `trackStats` on, the same
+  rule as popularity plus a non-expired `membership_expires_at`. Trial never influences, even
+  when `trackStats` is forced on. A missing membership status does not influence. The flag is
+  refreshed at the start of every recommendations run, so a lapse or a `trackStats` change
+  drops out of the graph on the next run. Paying does not rewrite old `popularity_counted`
+  sessions. It starts influencing similarity on that next run.
+- **Similarity:** cosine of the 1–5 weights on rows where `influences_shared_taste` is true.
+  A missing show for a listener counts as 0. The dot product uses listeners who have both
+  shows. A pair needs at least 3 shared listeners. Each show keeps its top 50 neighbors. The
+  score is clamped at 1. Similarity stays on the nightly (and weekly full) job. A listener's
+  own recommendation seeds are not filtered, so a Trial listener still receives discoveries
+  from the paid graph.
 - **Discoveries:** four sources, in this order, with no show repeated. Listeners: for each other
   show, sum the seed show's 1–5 weight times that neighbor's similarity. Creators: shows named in
   the podroll of a show this listener follows. People: other shows that share a credited person
@@ -659,10 +669,13 @@ already on taste rows.
   than 3 shared listeners with anything else) stays empty in the listeners section until the
   nightly similarity job catches up. The other sections do not wait on that graph.
 - **Incremental:** daily CronJob `worker-stats-recommendations-refresh` at 02:15 UTC. A show is
-  dirty when `GREATEST(scores_updated_at, weight_override_at)` is newer than its similarity
-  stamp. A listener is dirty when a taste row changed after their recommendation stamp.
-  Incremental refreshes a dirty show's outgoing neighbors only. Reverse edges, and shows that
-  only lost listeners, wait for the weekly run.
+  dirty when `GREATEST(scores_updated_at, weight_override_at, influence_updated_at)` is newer
+  than its similarity stamp. `influence_updated_at` moves only when `influences_shared_taste`
+  changes, and that change does not move `scores_updated_at`. A listener is dirty when one of
+  their taste rows is newer than their recommendation stamp, or when they have a taste row on a
+  show whose influence flag changed after that stamp. Incremental refreshes a dirty show's
+  outgoing neighbors only. Reverse edges, and shows that only lost listeners, wait for the
+  weekly run.
 - **Full:** weekly CronJob `worker-stats-recommendations-refresh-full` on Sunday at 03:15 UTC
   (`-full`). It also deletes similarity, recommendations, and their stamps for shows or listeners
   that no longer have taste rows.
@@ -891,8 +904,11 @@ carry. After an opt-out the `listening_data` section is empty.
 
 - A valid trial with a current Yes stores listens. Each is stored with `popularity_counted`
   false, updates taste rows, and adds nothing to daily or range totals. The answer is `counted`.
+  Those taste rows stay out of show similarity (`influences_shared_taste` false), so they do
+  not shape another listener's recommendations. The trial listener still receives their own.
 - A session keeps the flag it was stored with. Paying for premium does not move that session into
-  rankings. A later session can count.
+  rankings. A later session can count. Similarity starts including that listener on the next
+  recommendations run, once the membership is Premium and unexpired and `trackStats` is on.
 - Opens stay unavailable until the membership is premium and `trackStats` is on, including when a
   trial's `trackStats` override is on.
 - A premium account with `trackStats` off still stores nothing.

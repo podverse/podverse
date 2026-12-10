@@ -20,8 +20,12 @@ The mapping table and `StatsListenerService` are read only inside
 `packages/orm/src/db/entities.ts` name the table for TypeORM. Zone services exported from
 `@podverse/orm` take an `account_id` and never return a `listener_id`.
 
-Workers, management API and web, popularity readers, the range-totals refresh, and recommendation
-jobs work from `listener_id` values already stored in event and taste rows.
+Workers, management API and web, popularity readers, and the range-totals refresh work from
+`listener_id` values already stored in event and taste rows. The recommendations job calls
+`syncSharedTasteInfluence` inside this zone before it builds similarity. That function reads
+the mapping, writes `influences_shared_taste` on taste rows, and does not return a listener id.
+Similarity and discoveries then use the listener ids already on those rows. See
+`taste-profile-shared-influence`.
 
 Flagged listeners (`stats_flagged_listener`) and their too-soon signal (`stats_flag_signal`) are
 keyed by `listener_id`. Management lists and clears flags by row id and `listener_id` and never

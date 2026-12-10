@@ -62,6 +62,7 @@ test.describe('Web membership page trial limitations and renew route', () => {
     await expect(page.getByText('Streaming (Value for Value)', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Sleep Timer', { exact: true })).toBeVisible();
     await expect(page.getByText('Notifications', { exact: true })).toBeVisible();
+    await expect(page.getByText('Taste Profile', { exact: true })).toBeVisible();
     await expect(page.getByText('Playback Handoff', { exact: true })).toBeVisible();
     await expect(page.getByText('Queue and History', { exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Recommendations', exact: true })).toBeVisible();

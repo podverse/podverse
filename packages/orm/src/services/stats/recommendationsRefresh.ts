@@ -3,6 +3,7 @@ import type { EntityManager } from 'typeorm';
 
 import { MediumEnum } from '@podverse/helpers';
 
+import { syncSharedTasteInfluence } from './listenerIdentity/syncSharedTasteInfluence.js';
 import {
   STORED_CATEGORY_RECOMMENDATION_SQL,
   STORED_CREATOR_RECOMMENDATION_SQL,
@@ -11,9 +12,13 @@ import {
 
 /*
  * Rebuilds show similarity and per-listener recommendations from the 1–5 Taste Profile
- * weight. Incremental mode refreshes shows and listeners whose taste or override is newer
- * than their last stamp. Full mode rebuilds every show that still has a taste row and
- * drops similarity and recommendations for shows and listeners that no longer do.
+ * weight. Before that, the listener identity zone marks which taste rows influence shared
+ * taste. Similarity uses only those rows. A listener's own recommendation seeds still use
+ * every taste row, so a Trial listener still receives discoveries from the paid graph.
+ * Incremental mode refreshes shows whose taste, override, or influence flag is newer than
+ * their last stamp, and listeners who share a show whose influence flag changed. Full mode
+ * rebuilds every show that still has a taste row and drops similarity and recommendations
+ * for shows and listeners that no longer do.
  * Subscriptions are not applied here. Contracts: docs/features/POPULARITY-AND-TASTE-PROFILE.md.
  */
 
@@ -41,7 +46,7 @@ const PODCAST_MEDIUM_IDS = `${MediumEnum.Podcast}, ${MediumEnum.PodcastL}`;
 const ALBUM_MEDIUM_IDS = `${MediumEnum.Music}, ${MediumEnum.MusicL}`;
 const ARTIST_MEDIUM_ID = `${MediumEnum.PublisherMusic}`;
 
-const TASTE_TOUCHED_AT = `GREATEST(tp.scores_updated_at, COALESCE(tp.weight_override_at, tp.scores_updated_at))`;
+const TASTE_TOUCHED_AT = `GREATEST(tp.scores_updated_at, COALESCE(tp.weight_override_at, tp.scores_updated_at), COALESCE(tp.influence_updated_at, '-infinity'::timestamptz))`;
 
 const EFFECTIVE_WEIGHT = `COALESCE(weight_override, LEAST(5, 1 + listen_count / 5))::double precision`;
 
@@ -59,6 +64,12 @@ const DIRTY_LISTENERS_SQL = `SELECT DISTINCT tp.listener_id::text AS listener_id
   FROM stats_taste_profile tp
   LEFT JOIN stats_recommendation_state state ON state.listener_id = tp.listener_id
   WHERE ${TASTE_TOUCHED_AT} > COALESCE(state.computed_at, '-infinity'::timestamptz)
+     OR EXISTS (
+       SELECT 1
+       FROM stats_taste_profile changed
+       WHERE changed.channel_id = tp.channel_id
+         AND changed.influence_updated_at > COALESCE(state.computed_at, '-infinity'::timestamptz)
+     )
   ORDER BY listener_id`;
 
 const ALL_LISTENERS_SQL = `SELECT DISTINCT listener_id::text AS listener_id
@@ -93,6 +104,7 @@ const DROP_STALE_RECOMMENDATION_STATE_SQL = `DELETE FROM stats_recommendation_st
 const SIMILARITY_INSERT_SQL = `WITH weights AS (
     SELECT listener_id, channel_id, ${EFFECTIVE_WEIGHT} AS weight
     FROM stats_taste_profile
+    WHERE influences_shared_taste
   ),
   norms AS (
     SELECT channel_id, sqrt(sum(weight * weight)) AS norm
@@ -361,6 +373,7 @@ export async function refreshRecommendations(options: {
   }
 
   try {
+    await syncSharedTasteInfluence(dataSource.manager);
     if (options.mode === 'full') {
       await dataSource.transaction(async (manager) => {
         await manager.query(DROP_STALE_SIMILARITY_SQL);
