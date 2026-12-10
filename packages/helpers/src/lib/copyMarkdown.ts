@@ -4,8 +4,6 @@ export type CopyMarkdownSurface = 'web' | 'mobile';
 
 export type CopyMarkdownImageKey = 'app_store' | 'google_play' | 'f_droid';
 
-export type CopyMarkdownComponentKey = 'feature_comparison';
-
 export type CopyMarkdownHeadingLevel = 1 | 2 | 3;
 
 export type CopyMarkdownBlock =
@@ -13,7 +11,6 @@ export type CopyMarkdownBlock =
   | { type: 'paragraph'; spans: CopyMarkdownInlineSpan[] }
   | { type: 'list'; items: CopyMarkdownInlineSpan[][] }
   | { type: 'image'; key: CopyMarkdownImageKey; href: string }
-  | { type: 'component'; key: CopyMarkdownComponentKey }
   | {
       type: 'described_link';
       key: CopyMarkdownAppLinkKey;
@@ -53,7 +50,6 @@ const IMAGE_DIRECTIVE_PATTERN =
 
 const SURFACE_OPEN_PATTERN = /^\{\{(web|mobile)\}\}$/;
 const SURFACE_CLOSE_PATTERN = /^\{\{\/(web|mobile)\}\}$/;
-const FEATURE_COMPARISON_DIRECTIVE = '{{feature_comparison}}';
 const DIRECTIVE_LINE_PATTERN = /^\{\{[^}]+\}\}(?:\([^)]*\))?$/;
 const DESCRIBED_LINK_OPEN_PATTERN = /^\{\{described_link:([a-z0-9_]+)\}\}$/;
 const DESCRIBED_LINK_CLOSE = '{{/described_link}}';
@@ -302,13 +298,6 @@ export function parseCopyMarkdown(
     if (line === '') {
       flushParagraph();
       flushList();
-      continue;
-    }
-
-    if (line === FEATURE_COMPARISON_DIRECTIVE) {
-      flushParagraph();
-      flushList();
-      blocks.push({ type: 'component', key: 'feature_comparison' });
       continue;
     }
 

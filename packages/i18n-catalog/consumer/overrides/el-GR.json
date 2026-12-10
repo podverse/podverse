@@ -1636,7 +1636,10 @@
     "report_content_issue": "",
     "general": "",
     "join_matrix_space": "",
-    "chat_discord": ""
+    "chat_discord": "",
+    "reach_us": "",
+    "discord_description": "",
+    "matrix_description": ""
   },
   "cookie_consent": {
     "banner_message": "",
@@ -1655,7 +1658,8 @@
     "mastodon": "",
     "x": "",
     "matrix": "",
-    "github": ""
+    "github": "",
+    "find_us": ""
   },
   "disclaimers": {
     "environment_warning": {

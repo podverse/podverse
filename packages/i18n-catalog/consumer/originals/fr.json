@@ -1636,7 +1636,10 @@
     "report_content_issue": "Signaler un problème de contenu",
     "general": "Général",
     "join_matrix_space": "Rejoignez notre espace Matrix",
-    "chat_discord": "Discutez avec nous sur Discord"
+    "chat_discord": "Discutez avec nous sur Discord",
+    "reach_us": "Vous pouvez nous écrire à {email}.",
+    "discord_description": "Posez une question ou discutez avec d'autres auditeurs.",
+    "matrix_description": "Un salon ouvert pour la même conversation, sans compte Discord."
   },
   "cookie_consent": {
     "banner_message": "Nous utilisons des cookies pour les fonctionnalités et l'analytique optionnelle. Consultez nos <termsLink>Conditions d'utilisation</termsLink> pour plus de détails.",
@@ -1655,7 +1658,8 @@
     "mastodon": "Mastodon",
     "x": "X",
     "matrix": "Matrix",
-    "github": "GitHub"
+    "github": "GitHub",
+    "find_us": "Nous trouver"
   },
   "disclaimers": {
     "environment_warning": {
