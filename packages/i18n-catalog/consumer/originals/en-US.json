@@ -589,7 +589,6 @@
     "share": "Share",
     "value_for_value": "Value for Value",
     "coming_soon": "Coming Soon",
-    "value_for_value_body": "Value-for-value boosts are coming soon. You'll be able to send sats to the podcasts you love, right from the player.",
     "sleep_timer": {
       "sleep_timer": "Sleep Timer",
       "off": "Off",
@@ -1637,7 +1636,10 @@
     "report_content_issue": "Report a Content Issue",
     "general": "General",
     "join_matrix_space": "Join Our Matrix Space",
-    "chat_discord": "Chat with Us on Discord"
+    "chat_discord": "Chat with Us on Discord",
+    "reach_us": "You can reach us at {email}.",
+    "discord_description": "Ask a question or talk with other listeners.",
+    "matrix_description": "An open room for the same conversation, without a Discord account."
   },
   "cookie_consent": {
     "banner_message": "We use cookies for features and optional analytics. See our <termsLink>Terms of Service</termsLink> for details.",
@@ -1656,7 +1658,8 @@
     "mastodon": "Mastodon",
     "x": "X",
     "matrix": "Matrix",
-    "github": "GitHub"
+    "github": "GitHub",
+    "find_us": "Find Us"
   },
   "disclaimers": {
     "environment_warning": {

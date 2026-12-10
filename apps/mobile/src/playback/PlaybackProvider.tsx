@@ -557,6 +557,8 @@ export type PlaybackContextValue = {
   transportState: PlaybackTransportState;
   /** Last engine or load failure. `null` once a later load succeeds. */
   lastPlaybackError: PlaybackErrorEvent | null;
+  /** Error-log row for `lastPlaybackError`. Null until that write lands, or when it did not. */
+  lastPlaybackErrorLogId: number | null;
   positionSeconds: number;
   durationSeconds: number;
   playbackRate: number;
@@ -707,6 +709,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [transportState, setTransportState] = useState<PlaybackTransportState>('paused');
   const [lastPlaybackError, setLastPlaybackError] = useState<PlaybackErrorEvent | null>(null);
+  const [lastPlaybackErrorLogId, setLastPlaybackErrorLogId] = useState<number | null>(null);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
   const [itemLabeledEnclosures, setItemLabeledEnclosures] = useState<LabeledItemEnclosure[]>([]);
@@ -822,7 +825,13 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         return;
       }
       lastLoggedPlaybackErrorRef.current = signature;
-      void syncEventLogRepository.append(entry);
+      setLastPlaybackErrorLogId(null);
+      void syncEventLogRepository.append(entry).then((id) => {
+        if (lastLoggedPlaybackErrorRef.current !== signature) {
+          return;
+        }
+        setLastPlaybackErrorLogId(id);
+      });
     },
     []
   );
@@ -5062,6 +5071,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       resume: routedResume,
       retryPlayback,
       lastPlaybackError,
+      lastPlaybackErrorLogId,
       completeNowPlaying,
       jumpBy: routedJumpBy,
       goToLive: routedGoToLive,
@@ -5097,6 +5107,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       previewWindow,
       retryPlayback,
       lastPlaybackError,
+      lastPlaybackErrorLogId,
       routedGoToLive,
       routedJumpBy,
       clearNowPlaying,

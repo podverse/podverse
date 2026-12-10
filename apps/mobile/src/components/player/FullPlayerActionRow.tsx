@@ -15,12 +15,10 @@ type FullPlayerActionRowProps = {
   onCreateClip: () => void;
   onOpenBoost: () => void;
   onOpenQueue: () => void;
-  onOpenV4v: () => void;
   onShare: () => void;
   showBoost: boolean;
   /** Music cannot be clipped. */
   showCreateClip: boolean;
-  showV4v: boolean;
 };
 
 export function FullPlayerActionRow({
@@ -31,11 +29,9 @@ export function FullPlayerActionRow({
   onCreateClip,
   onOpenBoost,
   onOpenQueue,
-  onOpenV4v,
   onShare,
   showBoost,
   showCreateClip,
-  showV4v,
 }: FullPlayerActionRowProps) {
   const { t } = useTranslation();
 
@@ -81,14 +77,6 @@ export function FullPlayerActionRow({
             onPress={onOpenQueue}
             testID="full-player-queue"
           />
-          {showV4v ? (
-            <HeaderBarAction
-              accessibilityLabel={t('media_player.value_for_value')}
-              icon="flash-outline"
-              onPress={onOpenV4v}
-              testID="full-player-v4v"
-            />
-          ) : null}
         </HeaderBarActions>
       }
       testID="full-player-action-row"

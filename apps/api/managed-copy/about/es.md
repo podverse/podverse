@@ -10,8 +10,6 @@ Todo el software de {brand_name} se proporciona bajo una licencia de código abi
 Las funciones que requieren actualizar nuestros servidores están disponibles solo con una membresía.
 Regístrate hoy y empieza con el estado Trial. 🥳
 
-{{feature_comparison}}
-
 # Equipo
 
 - [Mitch Downey](https://github.com/mitchdowney)

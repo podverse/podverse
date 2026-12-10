@@ -26,12 +26,28 @@ name: More About
     timeout: ${TIMEOUT_SLOWER}
 - assertVisible:
     text: ".*FOSS podcast manager.*"
-- assertVisible:
+- assertNotVisible:
     id: more-membership-feature-table
+- assertNotVisible:
+    text: "Trial Limitations"
 - assertNotVisible:
     text: "Download on the App Store"
 - assertNotVisible:
     text: "GET IT ON Google Play"
 - assertNotVisible:
     text: "GET IT ON F-Droid"
+- scrollUntilVisible:
+    element:
+      id: more-about-social-github
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- assertVisible:
+    id: more-about-social-discord
+- assertVisible:
+    id: more-about-social-mastodon
+- assertVisible:
+    id: more-about-social-x
+- assertVisible:
+    id: more-about-social-matrix
 - takeScreenshot: more-about-screen
