@@ -23,7 +23,6 @@ import {
   recommendationShowSourcesForChip,
 } from '@podverse/helpers';
 
-import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
 import {
@@ -51,7 +50,11 @@ import {
   readHiddenRecommendationChannels,
 } from '../../prefs/recommendationHiddenChannels';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
-import { screenBodyInsets } from '../../theme/screenLayout';
+import {
+  screenBodyInsets,
+  settingsCardGap,
+  settingsCardInnerGap,
+} from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -134,7 +137,6 @@ export function RecommendationsScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>>();
-  const { onRequestLogin } = useAuthPrompt();
   const auth = useAuth();
   const [chip, setChip] = useState<RecommendationChip>('podcasts');
   const chipRef = useRef<RecommendationChip>('podcasts');
@@ -349,6 +351,7 @@ export function RecommendationsScreen() {
     return StyleSheet.create({
       content: {
         flexGrow: 1,
+        gap: settingsCardGap(tokens.spacing),
         paddingBottom: tokens.spacing.lg,
         paddingHorizontal: bodyInsets.paddingHorizontal,
       },
@@ -356,17 +359,20 @@ export function RecommendationsScreen() {
         gap: tokens.spacing.md,
         paddingBottom: tokens.spacing.lg,
       },
-      sectionTitle: {
-        color: themeStyles.textPrimary.color,
-        paddingBottom: tokens.spacing.sm,
-        paddingTop: tokens.spacing.lg,
-      },
-      sectionEmpty: {
-        color: themeStyles.textSecondary.color,
-      },
       noteText: {
         ...typography.body,
         color: themeStyles.textSecondary.color,
+      },
+      section: {
+        gap: settingsCardInnerGap(tokens.spacing),
+      },
+      sectionEmpty: {
+        ...typography.prose,
+        color: themeStyles.textSecondary.color,
+      },
+      sectionTitle: {
+        ...typography.heading,
+        color: themeStyles.textPrimary.color,
       },
       screen: {
         backgroundColor: themeStyles.screen.backgroundColor,
@@ -421,17 +427,28 @@ export function RecommendationsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: HomeFeedRowData }) => {
-      return chip === 'people' ? (
-        <PersonListRow
-          channels={item.subtitle ?? undefined}
-          imageUrl={item.imageUrl}
-          name={item.title}
-          onPress={() => {
-            openRow(item);
-          }}
-          testID={`recommendations-row-${item.id}`}
-        />
-      ) : (
+      if (chip === 'people' || !isAuthenticated) {
+        return chip === 'people' ? (
+          <PersonListRow
+            channels={item.subtitle ?? undefined}
+            imageUrl={item.imageUrl}
+            name={item.title}
+            onPress={() => {
+              openRow(item);
+            }}
+            testID={`recommendations-row-${item.id}`}
+          />
+        ) : (
+          <HomeFeedRow
+            mediaType={chip}
+            onPlayPress={openRow}
+            onPress={openRow}
+            row={item}
+            testID={`recommendations-row-${item.id}`}
+          />
+        );
+      }
+      return (
         <SwipeActionRow
           actionTestID={`recommendations-hide-${item.id}`}
           onRemove={() => {
@@ -450,7 +467,7 @@ export function RecommendationsScreen() {
         </SwipeActionRow>
       );
     },
-    [chip, hideLabel, hideChannelFromLists, openRow]
+    [chip, hideLabel, hideChannelFromLists, isAuthenticated, openRow]
   );
 
   const header =
@@ -483,20 +500,7 @@ export function RecommendationsScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
         {header}
-        {!isAuthenticated && ready !== null ? (
-          <CallToActionSection
-            actionLabelKey="authentication.login"
-            messageKey="authentication.login_required"
-            onAction={onRequestLogin}
-            testID="recommendations-auth-required"
-          />
-        ) : null}
-        {ready?.notice === 'create_account' ? (
-          <Text style={styles.noteText} testID="recommendations-notice-create-account">
-            {t('features.recommendations.notice_create_account')}
-          </Text>
-        ) : null}
-        {ready?.notice === 'taste_profile_off' ? (
+        {isAuthenticated && ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
             messageKey="features.recommendations.need_taste_profile"
@@ -521,8 +525,12 @@ export function RecommendationsScreen() {
           />
         ) : null}
         {showSections.map((section) => (
-          <View key={section.source} testID={`recommendations-section-${section.source}`}>
-            <Text style={styles.sectionTitle}>
+          <View
+            key={section.source}
+            style={styles.section}
+            testID={`recommendations-section-${section.source}`}
+          >
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               {section.source === 'listeners'
                 ? t('features.recommendations.section_listeners')
                 : section.source === 'creators'
@@ -534,7 +542,11 @@ export function RecommendationsScreen() {
             {section.items.length === 0 ? (
               <Text style={styles.sectionEmpty}>
                 {section.source === 'listeners'
-                  ? t('features.recommendations.empty_listeners')
+                  ? t(
+                      isAuthenticated
+                        ? 'features.recommendations.empty_listeners'
+                        : 'features.recommendations.empty_listeners_signed_out'
+                    )
                   : section.source === 'creators'
                     ? t('features.recommendations.empty_creators')
                     : section.source === 'people'
@@ -550,8 +562,12 @@ export function RecommendationsScreen() {
           </View>
         ))}
         {personSections.map((section) => (
-          <View key={section.source} testID={`recommendations-section-${section.source}`}>
-            <Text style={styles.sectionTitle}>
+          <View
+            key={section.source}
+            style={styles.section}
+            testID={`recommendations-section-${section.source}`}
+          >
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t(
                 section.source === 'followed_shows'
                   ? 'features.recommendations.section_people_followed'

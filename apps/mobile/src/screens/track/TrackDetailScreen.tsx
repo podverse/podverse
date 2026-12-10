@@ -67,6 +67,7 @@ import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { directoryLineArtist } from '../../lib/playback/lineArtist';
 import { resolveVerifiedArtists } from '../../lib/playback/verifiedArtists';
 import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
+import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import {
@@ -636,7 +637,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
-            icon="share-outline"
+            icon={SHARE_HEADER_ICON}
             onPress={handleShare}
             testID="track-detail-share"
           />

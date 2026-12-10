@@ -70,15 +70,19 @@ export function SignUpScreen({ onDismiss, onDragDismiss, onSwitchToLogin }: Sign
     },
     link: {
       color: tokens.text.link,
+      fontSize: typography.subheading.fontSize,
       fontWeight: '600',
+      lineHeight: typography.subheading.lineHeight,
     },
     prompt: {
       color: themeStyles.textPrimary.color,
+      fontSize: typography.subheading.fontSize,
+      lineHeight: typography.subheading.lineHeight,
     },
     promptBlock: {
       alignItems: 'flex-start',
       gap: tokens.spacing.sm,
-      marginTop: tokens.spacing.lg,
+      marginTop: tokens.spacing['2xl'],
     },
     root: {
       backgroundColor: themeStyles.screen.backgroundColor,

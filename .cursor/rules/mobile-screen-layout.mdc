@@ -35,7 +35,9 @@ per-screen inset under the title bar.
   them in **`HeaderBarActions`**, which spaces siblings by `spacing.md`.
   **Share**, and **Boost** on screens that offer it, on podcast, album, artist, episode, and
   track detail, belong in the stack title-bar slot (`HeaderBarAction` in `headerRight`, wrapped
-  in `HeaderBarActions` when there is more than one). **Checking all notifications** is the Home
+  in `HeaderBarActions` when there is more than one). The Share glyph is
+  **`SHARE_HEADER_ICON`** (`share-social-outline`), including on a public profile.
+  **Checking all notifications** is the Home
   tab root only (`HomeRoot` with `headerBackChoice` `none`). `ThemedStackHeader` puts
   `HomeNotificationsBell` first in `headerRight` (`HeaderBarActions`), to the left of Home's
   overflow menu. testIDs `home-notifications-bell` and `home-notifications-bell-badge`. Browse,

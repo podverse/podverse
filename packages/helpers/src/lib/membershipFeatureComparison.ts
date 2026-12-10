@@ -67,6 +67,7 @@ export const MEMBERSHIP_COMPARISON_FEATURES: readonly MembershipComparisonFeatur
   { nameKey: 'livestreams', free: true, premium: true },
   { nameKey: 'carplay', free: true, premium: true },
   { nameKey: 'android_auto', free: true, premium: true },
+  { nameKey: 'recommendations', free: true, premium: true },
   { nameKey: 'chapters', free: true, premium: true },
   { nameKey: 'transcripts', free: true, premium: true },
   { nameKey: 'boostagrams', free: true, premium: true },
@@ -82,7 +83,6 @@ export const MEMBERSHIP_COMPARISON_FEATURES: readonly MembershipComparisonFeatur
   { nameKey: 'playlists', free: false, premium: true },
   { nameKey: 'mark_played', free: false, premium: true },
   { nameKey: 'profiles', free: false, premium: true },
-  { nameKey: 'recommendations', free: false, premium: true },
   { nameKey: 'api_keys', free: false, premium: true },
   { nameKey: 'support_foss', free: true, premium: true },
 ];
