@@ -156,13 +156,13 @@ import type { PodcastDetailRouteParams } from './podcastDetailParams';
 import { buildPodcastDetailParams } from './podcastDetailParams';
 import type { SearchResultDetailParams } from './searchResultDetailParams';
 import { buildSearchResultDetailParams } from './searchResultDetailParams';
-import { SlideUpDismissGesture } from './SlideUpDismissGesture';
+import { SlideUpDismissGesture, useResetSlideUpDismissPop } from './SlideUpDismissGesture';
 import {
+  beginSlideUpDismissPop,
   buildRootSlideUpDismissOptions,
-  fullPlayerSlideUpDismissOptions,
-  markFullPlayerTitlePop,
   ROOT_SEARCH_ROUTE_NAME,
   ROOT_SLIDE_UP_SCREEN_OPTIONS,
+  withSlideUpDismissPop,
 } from './slideUpScreen';
 import { tabBarIcon } from './tabBarIcon';
 import { useTabLayout } from './TabLayoutProvider';
@@ -1374,6 +1374,7 @@ function HomeStackNavigator() {
 function SearchStackNavigator() {
   const { t } = useTranslation();
   const screenOptions = useThemedNativeStackScreenOptions();
+  useResetSlideUpDismissPop(ROOT_STACK_ROUTES.Search);
   // Outside the inner navigator this is the root Search card.
   const rootNavigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [dismissFromRoot, setDismissFromRoot] = useState(true);
@@ -1404,6 +1405,7 @@ function SearchStackNavigator() {
   }, [bannerVisible, dismissFromRoot, rootNavigation]);
 
   const dismissSearchCard = useCallback(() => {
+    beginSlideUpDismissPop(ROOT_STACK_ROUTES.Search, rootNavigation.setOptions);
     if (rootNavigation.canGoBack()) {
       rootNavigation.goBack();
       return;
@@ -1413,6 +1415,7 @@ function SearchStackNavigator() {
 
   return (
     <SlideUpDismissGesture
+      active={dismissFromRoot && !bannerVisible}
       enabled={Platform.OS === 'android' && dismissFromRoot && !bannerVisible}
       onDismiss={dismissSearchCard}
     >
@@ -2641,7 +2644,9 @@ export function MobileTabNavigator({
           </RootStack.Screen>
           <RootStack.Screen
             name={ROOT_STACK_ROUTES.FullPlayer}
-            options={() => fullPlayerSlideUpDismissOptions(slideUpDismissOptions)}
+            options={() =>
+              withSlideUpDismissPop(ROOT_STACK_ROUTES.FullPlayer, slideUpDismissOptions)
+            }
           >
             {(props) => {
               const closeFullPlayer = () => {
@@ -2652,19 +2657,12 @@ export function MobileTabNavigator({
                 props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
               };
               const dismissFromDrag = () => {
-                if (Platform.OS === 'ios') {
-                  markFullPlayerTitlePop();
-                  props.navigation.setOptions({
-                    animation: 'none',
-                    animationDuration: 0,
-                  });
-                }
+                beginSlideUpDismissPop(ROOT_STACK_ROUTES.FullPlayer, props.navigation.setOptions);
                 closeFullPlayer();
               };
               return (
                 <SlideUpDismissGesture
-                  childDriver
-                  childDriverActive={!bannerVisible}
+                  active={!bannerVisible}
                   enabled={Platform.OS === 'android' && !bannerVisible}
                   onDismiss={dismissFromDrag}
                 >
@@ -2693,12 +2691,14 @@ export function MobileTabNavigator({
           <RootStack.Screen
             component={MakeClipScreen}
             name={ROOT_STACK_ROUTES.MakeClip}
-            options={slideUpDismissOptions}
+            options={() => withSlideUpDismissPop(ROOT_STACK_ROUTES.MakeClip, slideUpDismissOptions)}
           />
           <RootStack.Screen
             component={PlayerQueueScreen}
             name={ROOT_STACK_ROUTES.PlayerQueue}
-            options={slideUpDismissOptions}
+            options={() =>
+              withSlideUpDismissPop(ROOT_STACK_ROUTES.PlayerQueue, slideUpDismissOptions)
+            }
           />
           <RootStack.Screen
             component={V4vInfoScreen}
@@ -2717,17 +2717,21 @@ export function MobileTabNavigator({
           <RootStack.Screen
             component={ImageViewerScreen}
             name={ROOT_STACK_ROUTES.ImageViewer}
-            options={slideUpDismissOptions}
+            options={() =>
+              withSlideUpDismissPop(ROOT_STACK_ROUTES.ImageViewer, slideUpDismissOptions)
+            }
           />
           <RootStack.Screen
             component={NotificationsInboxScreen}
             name={ROOT_STACK_ROUTES.NotificationsInbox}
-            options={slideUpDismissOptions}
+            options={() =>
+              withSlideUpDismissPop(ROOT_STACK_ROUTES.NotificationsInbox, slideUpDismissOptions)
+            }
           />
           <RootStack.Screen
             component={SearchStackNavigator}
             name={ROOT_STACK_ROUTES.Search}
-            options={slideUpDismissOptions}
+            options={() => withSlideUpDismissPop(ROOT_STACK_ROUTES.Search, slideUpDismissOptions)}
           />
         </RootStack.Navigator>
         <PlaybackE2eStatus />

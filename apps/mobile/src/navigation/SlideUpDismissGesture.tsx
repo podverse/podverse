@@ -1,12 +1,26 @@
 import type { PropsWithChildren } from 'react';
-import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Animated, Dimensions, StyleSheet } from 'react-native';
+import type { GestureType } from 'react-native-gesture-handler';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReduceMotion } from '../hooks/useReduceMotion';
-import { shouldDismissSlideUpSwipe, slideUpDismissDragOffset } from './slideUpDismissSwipe';
-import { slideUpDismissHeaderBandHeight } from './slideUpScreen';
+import {
+  isSlideUpDismissStripArmed,
+  shouldDismissSlideUpSwipe,
+  slideUpDismissDragOffset,
+} from './slideUpDismissSwipe';
+import { clearSlideUpDismissPop, slideUpDismissHeaderBandHeight } from './slideUpScreen';
 
 const SLIDE_UP_DISMISS_LEAVE_MS = 200;
 const SLIDE_UP_DISMISS_SPRING_BACK = {
@@ -17,11 +31,13 @@ const SLIDE_UP_DISMISS_SPRING_BACK = {
 
 /** Downward travel before a dismiss pan claims the touch. */
 export const SLIDE_UP_DISMISS_ACTIVATE_OFFSET_Y = 10;
+/** Upward travel that releases a strip drag so the body can scroll. */
+export const SLIDE_UP_DISMISS_FAIL_OFFSET_Y = -12;
 /** Sideways travel that lets the touch fall through to a horizontal control. */
 export const SLIDE_UP_DISMISS_FAIL_OFFSET_X = 24;
 
 export type SlideUpDismissDriver = {
-  /** When false, a descendant pan must not claim the touch. */
+  /** When false, a strip pan must not claim the touch. */
   active: boolean;
   drag: (translationY: number) => void;
   release: (translationY: number, velocityY: number) => void;
@@ -29,35 +45,75 @@ export type SlideUpDismissDriver = {
 
 const SlideUpDismissDriverContext = createContext<SlideUpDismissDriver | null>(null);
 
-/** Card translation for a descendant pan. Null when this card does not expose one. */
+/** Card translation for a strip pan. Null when this card does not expose one. */
 export function useSlideUpDismissDriver(): SlideUpDismissDriver | null {
   return useContext(SlideUpDismissDriverContext);
 }
 
+export type SlideUpDismissScroll = {
+  /** False once the body has scrolled away from the top. The strip reads this. */
+  armed: boolean;
+  gesture: GestureType;
+  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+};
+
+const SlideUpDismissScrollContext = createContext<SlideUpDismissScroll | null>(null);
+
+/** Scroll binding for the strip. Null when the card is not a dismiss host. */
+export function useSlideUpDismissScrollState(): SlideUpDismissScroll | null {
+  return useContext(SlideUpDismissScrollContext);
+}
+
+/**
+ * Gesture and scroll handler for the body under a dismiss card. Outside a card, the gesture is a
+ * plain native scroll and the handler does nothing.
+ */
+export function useSlideUpDismissScroll(): SlideUpDismissScroll {
+  const bound = useSlideUpDismissScrollState();
+  const fallbackGesture = useMemo(() => Gesture.Native(), []);
+  const onScroll = useCallback(() => {}, []);
+  if (bound === null) {
+    return { armed: true, gesture: fallbackGesture, onScroll };
+  }
+  return bound;
+}
+
+/** Clears a strip pop's skipped stack animation when the card unmounts. */
+export function useResetSlideUpDismissPop(routeName: string): void {
+  useEffect(() => {
+    return () => {
+      clearSlideUpDismissPop(routeName);
+    };
+  }, [routeName]);
+}
+
 export type SlideUpDismissGestureProps = PropsWithChildren<{
-  /** Header-band pan. When false, that pan is absent. */
+  /** Header-band pan. When false, that pan is absent. The strip still uses `active`. */
   enabled: boolean;
   /**
-   * Keep the translating wrapper mounted and let a descendant pan drive it. The header pan
-   * stays on `enabled`.
+   * When false, the strip stays inactive. The header pan stays on `enabled`.
+   * Defaults to on.
    */
-  childDriver?: boolean;
-  /** When false, the descendant pan stays inactive. The wrapper stays mounted. */
-  childDriverActive?: boolean;
+  active?: boolean;
+  /**
+   * Leave the card at its dragged offset after dismiss. Overlay sheets fade out on their own,
+   * and resetting the offset would snap the sheet back first.
+   */
+  holdOffsetOnDismiss?: boolean;
   onDismiss: () => void;
 }>;
 
 /**
  * Downward drag from the header band that follows the finger and dismisses past a distance or
  * velocity threshold. Used on Android for root slide-up cards (native-stack vertical pop is
- * iOS-only) and on both platforms for the auth Modal sheet. `childDriver` is the same card
- * translation for a pan that starts lower on the card, such as the full player's title block.
+ * iOS-only) and on both platforms for the auth Modal sheet and overlay sheets. The driver is
+ * the same translation for the strip under the header.
  */
 export function SlideUpDismissGesture({
+  active = true,
   children,
-  childDriver = false,
-  childDriverActive = true,
   enabled,
+  holdOffsetOnDismiss = false,
   onDismiss,
 }: SlideUpDismissGestureProps) {
   const insets = useSafeAreaInsets();
@@ -68,9 +124,27 @@ export function SlideUpDismissGesture({
   reduceMotionRef.current = reduceMotion;
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
+  const holdOffsetRef = useRef(holdOffsetOnDismiss);
+  holdOffsetRef.current = holdOffsetOnDismiss;
   const dismissingRef = useRef(false);
-  const childDriverActiveRef = useRef(childDriverActive);
-  childDriverActiveRef.current = childDriverActive;
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const [armed, setArmed] = useState(true);
+  const scrollGesture = useMemo(() => Gesture.Native(), []);
+
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = isSlideUpDismissStripArmed(event.nativeEvent.contentOffset.y);
+    setArmed((current) => (current === next ? current : next));
+  }, []);
+
+  const scroll = useMemo<SlideUpDismissScroll>(
+    () => ({
+      armed,
+      gesture: scrollGesture,
+      onScroll,
+    }),
+    [armed, onScroll, scrollGesture]
+  );
 
   const finishDismiss = useCallback(() => {
     if (dismissingRef.current) {
@@ -78,8 +152,9 @@ export function SlideUpDismissGesture({
     }
     dismissingRef.current = true;
     onDismissRef.current();
-    // Auth Modal keeps this tree mounted under `visible={false}`; reset for the next open.
-    translateY.setValue(0);
+    if (!holdOffsetRef.current) {
+      translateY.setValue(0);
+    }
     dismissingRef.current = false;
   }, [translateY]);
 
@@ -133,9 +208,9 @@ export function SlideUpDismissGesture({
     [finishDismiss, slideOffThenDismiss, springBack]
   );
 
-  const dragFromChild = useCallback(
+  const dragFromStrip = useCallback(
     (translationY: number) => {
-      if (!childDriverActiveRef.current) {
+      if (!activeRef.current) {
         return;
       }
       applyDrag(translationY);
@@ -143,9 +218,9 @@ export function SlideUpDismissGesture({
     [applyDrag]
   );
 
-  const releaseFromChild = useCallback(
+  const releaseFromStrip = useCallback(
     (translationY: number, velocityY: number) => {
-      if (!childDriverActiveRef.current) {
+      if (!activeRef.current) {
         return;
       }
       releaseDrag(translationY, velocityY);
@@ -174,16 +249,12 @@ export function SlideUpDismissGesture({
 
   const driver = useMemo<SlideUpDismissDriver>(
     () => ({
-      active: childDriverActive,
-      drag: dragFromChild,
-      release: releaseFromChild,
+      active,
+      drag: dragFromStrip,
+      release: releaseFromStrip,
     }),
-    [childDriverActive, dragFromChild, releaseFromChild]
+    [active, dragFromStrip, releaseFromStrip]
   );
-
-  if (!enabled && !childDriver) {
-    return children;
-  }
 
   const card = (
     <Animated.View collapsable={false} style={[styles.root, { transform: [{ translateY }] }]}>
@@ -193,13 +264,11 @@ export function SlideUpDismissGesture({
 
   const hosted = enabled ? <GestureDetector gesture={pan}>{card}</GestureDetector> : card;
 
-  if (!childDriver) {
-    return hosted;
-  }
-
   return (
     <SlideUpDismissDriverContext.Provider value={driver}>
-      {hosted}
+      <SlideUpDismissScrollContext.Provider value={scroll}>
+        {hosted}
+      </SlideUpDismissScrollContext.Provider>
     </SlideUpDismissDriverContext.Provider>
   );
 }

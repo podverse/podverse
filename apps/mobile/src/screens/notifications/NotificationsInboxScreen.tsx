@@ -3,6 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DTOAccountNotification } from '@podverse/helpers';
@@ -38,7 +39,12 @@ import {
 } from '../../lib/pagination/pagedList';
 import type { RootStackParamList } from '../../navigation';
 import { ROOT_STACK_ROUTES } from '../../navigation';
-import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
+import {
+  SlideUpDismissGesture,
+  useResetSlideUpDismissPop,
+} from '../../navigation/SlideUpDismissGesture';
+import { beginSlideUpDismissPop } from '../../navigation/slideUpScreen';
 import { accountNotificationLineLabels } from '../../notifications/accountNotificationLineLabels';
 import {
   isBannerNotificationVisible,
@@ -183,6 +189,7 @@ function InboxNotificationRow({
 }
 
 export function NotificationsInboxScreen({ navigation }: NotificationsInboxScreenProps) {
+  useResetSlideUpDismissPop(ROOT_STACK_ROUTES.NotificationsInbox);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { onRequestLogin } = useAuthPrompt();
@@ -246,6 +253,10 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
     }
     navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
   }, [navigation]);
+  const dismissFromDrag = useCallback(() => {
+    beginSlideUpDismissPop(ROOT_STACK_ROUTES.NotificationsInbox, navigation.setOptions);
+    handleDismiss();
+  }, [handleDismiss, navigation]);
 
   const loadPage = useCallback(
     async (nextPage: number, mode: 'replace' | 'append') => {
@@ -569,8 +580,9 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
 
   return (
     <SlideUpDismissGesture
+      active={!bannerVisible}
       enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={handleDismiss}
+      onDismiss={dismissFromDrag}
     >
       <View style={styles.container} testID="notifications-inbox-screen">
         <HeaderBarChrome
@@ -580,17 +592,25 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
           onBack={handleDismiss}
           title={t('nav.tab.notifications')}
         />
-        <FillList
-          ItemSeparatorComponent={InboxNotificationSeparator}
-          ListEmptyComponent={listEmpty}
-          ListFooterComponent={listFooter}
-          contentContainerStyle={styles.content}
-          data={notifications}
-          keyExtractor={inboxRowKeyExtractor}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-          renderItem={renderItem}
-        />
+        <SlideUpDismissFrame>
+          {(dismissScroll) => (
+            <GestureDetector gesture={dismissScroll.gesture}>
+              <FillList
+                ItemSeparatorComponent={InboxNotificationSeparator}
+                ListEmptyComponent={listEmpty}
+                ListFooterComponent={listFooter}
+                contentContainerStyle={styles.content}
+                data={notifications}
+                keyExtractor={inboxRowKeyExtractor}
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+                onScroll={dismissScroll.onScroll}
+                renderItem={renderItem}
+                scrollEventThrottle={16}
+              />
+            </GestureDetector>
+          )}
+        </SlideUpDismissFrame>
       </View>
     </SlideUpDismissGesture>
   );

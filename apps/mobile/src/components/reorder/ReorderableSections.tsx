@@ -19,6 +19,7 @@ import {
   isSameHoverTarget,
   resolveHover,
 } from '../../lib/reorder/resolveHover';
+import { useSlideUpDismissStripGesture } from '../../navigation/SlideUpDismissContent';
 import { useTheme } from '../../theme/useTheme';
 import { ReorderHandle } from '../primitives/ReorderHandle';
 
@@ -105,6 +106,7 @@ function ReorderableRow<T>({
   translationY,
 }: ReorderableRowProps<T>) {
   const { styles: themeStyles, tokens } = useTheme();
+  const stripGesture = useSlideUpDismissStripGesture();
   const { isE2e } = getMobileConfig();
   const shift = useSharedValue(0);
 
@@ -155,8 +157,21 @@ function ReorderableRow<T>({
       gesture.activateAfterLongPress(220).failOffsetX([-20, 20]);
     }
 
+    if (stripGesture !== null) {
+      gesture.blocksExternalGesture(stripGesture);
+    }
+
     return gesture;
-  }, [activeKey, beginDrag, itemKey, onDragEnd, onDragMove, translationY, usesBodyGesture]);
+  }, [
+    activeKey,
+    beginDrag,
+    itemKey,
+    onDragEnd,
+    onDragMove,
+    stripGesture,
+    translationY,
+    usesBodyGesture,
+  ]);
 
   const styles = useMemo(
     () =>

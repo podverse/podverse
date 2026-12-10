@@ -147,16 +147,16 @@ Settings density (2–3 chips vs option-list screen) is **mobile-settings-option
 
 Standalone cover art uses **`CoverImage`** (`expo-image`, memory+disk cache). A stationary tap
 opens the **`ImageViewer`** root screen (`buildRootSlideUpDismissOptions`): it slides up and
-dismisses from a down chevron or a downward drag that starts in the header band (status inset +
-44pt title row), on iOS and Android. The header control is a down chevron
-(`HeaderBarChrome` `backIcon="chevron-down"`, `misc.dismiss`). `NotificationsInbox` is a root
-screen on the same dismiss options, with the same down-chevron and header-band drag
-(`notifications-inbox-dismiss`). Search root uses that header-band drag. Search pages after the
-first route keep a back chevron and do not dismiss the card by drag. The full player dismisses
-from that header band and also from a downward drag on the title block under the bar (item title,
-artist line when that block includes one, and channel title). A tap on those titles still opens
-the linked screen, and an upward drag there still scrolls the outer column. The artwork, scrubber,
-and pane stay outside that zone. Pass
+dismisses from a down chevron or a downward drag in the shared top region (the header band, then
+the 94pt strip under it), on iOS and Android. The header control is a down chevron
+(`HeaderBarChrome` `backIcon="chevron-down"`, `misc.dismiss`). `NotificationsInbox`, Make Clip,
+and the player queue use that same region (`notifications-inbox-dismiss`). Search root uses it.
+Search pages after the first route keep a back chevron and do not dismiss the card by drag. The
+full player uses the same region: the strip covers the gap under the bar and the titles, and the
+painted title layout stays as it is. A tap on those titles still opens the linked screen. The
+strip fails upward, so an upward drag still scrolls, and a drag after the column has scrolled
+scrolls. The artwork, scrubber, and pane stay outside the strip. See
+**mobile-swipe-down-dismiss**. Pass
 **`viewerUri`** from **`primaryLightboxArtworkUrl`** (or the channel variant) so the screen loads
 the largest original, not the list thumb. Pass **`addByRssFeedUrl`** when the artwork belongs to
 an Add by RSS feed. The route never carries an `Authorization` value; the screen resolves those
@@ -498,9 +498,10 @@ with no checkbox uses that same seam from the accordion to the action column.
 
 Login and Sign up slide up as a full-screen `Modal` over the tab shell — they must not replace
 the navigator. Dismiss with a down chevron (`HeaderBarChrome` `backIcon="chevron-down"`,
-`testID="auth-dismiss"`) or a downward drag that starts in the header band, on iOS and Android.
-A drag close skips the Modal's slide so the finger motion is the only exit. Forgot Password keeps
-a back chevron and does not dismiss by drag. Do not add a Cancel button. The account switch is
+`testID="auth-dismiss"`) or a downward drag in the shared top region (the header band, then the
+94pt strip under it), on iOS and Android. A drag close skips the Modal's slide so the finger
+motion is the only exit. Forgot Password keeps a back chevron and does not dismiss by drag. See
+**mobile-swipe-down-dismiss**. Do not add a Cancel button. The account switch is
 body text plus a link-style `Pressable` under Submit (`auth-switch-signup` /
 `auth-switch-login`). Fields use **`TextField`** with an inset **`eyebrow`** and a **distinct**
 **`placeholder`** (example or hint — never the same string as the eyebrow; see

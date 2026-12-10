@@ -9,7 +9,6 @@ import { isMusicMediumId } from '@podverse/helpers/medium';
 
 import { FullPlayerRemoteScrubber } from '../../components/player/FullPlayerScrubber';
 import { FullPlayerRemoteSegmentBand } from '../../components/player/FullPlayerSegmentBand';
-import { FullPlayerTitleDismiss } from '../../components/player/FullPlayerTitleDismiss';
 import { FullPlayerTransportRow } from '../../components/player/FullPlayerTransportRow';
 import { FullPlayerUtilityRow } from '../../components/player/FullPlayerUtilityRow';
 import { CoverImage } from '../../components/primitives/CoverImage';
@@ -137,7 +136,7 @@ export function FullPlayerRemoteRegion({
     <View style={regionStyles.region} testID="full-player-remote-region">
       <View style={regionStyles.content}>
         <View style={regionStyles.upperBands}>
-          <FullPlayerTitleDismiss style={[regionStyles.titleBlock, styles.titleBlock]}>
+          <View style={[regionStyles.titleBlock, styles.titleBlock]}>
             {titleLink !== null ? (
               <Pressable
                 accessibilityLabel={contentLinkLabel(titleLink)}
@@ -190,7 +189,7 @@ export function FullPlayerRemoteRegion({
                 </Text>
               )
             ) : null}
-          </FullPlayerTitleDismiss>
+          </View>
 
           <View pointerEvents="box-none" style={regionStyles.artworkBand}>
             <View style={styles.viewerBand}>

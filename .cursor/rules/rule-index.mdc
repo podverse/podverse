@@ -19,6 +19,7 @@ file of theirs is in context.
 - A feature needs a `podcast:*` tag the namespace lacks, or a namespace change draft →
   `podcast-namespace-proposals`
 - Mobile run, install, or device commands → `mobile-ios-simulator`
+- A down-caret card, swipe-down dismiss, or the top dismiss region → `mobile-swipe-down-dismiss`
 - Mobile terminal tabs, CarPlay logs, or Expo CLI → `vscode-terminals-mobile`
 - Any ship step (tag, release, publish, store, promotion) → `release-notes-suggest`
 - Comments in source, tests, SQL, or styles → `comments-future-forward`

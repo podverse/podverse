@@ -1,0 +1,73 @@
+---
+description: Down-caret cards dismiss from one shared top region, the header band plus a 94pt strip
+globs:
+  - "apps/mobile/src/navigation/slideUp*.ts"
+  - "apps/mobile/src/navigation/SlideUpDismiss*.tsx"
+  - "apps/mobile/src/screens/**/*Screen.tsx"
+  - "apps/mobile/src/components/boost/BoostSheet.tsx"
+  - "apps/mobile/src/screens/library/useAddToPlaylist.tsx"
+  - "apps/mobile/src/components/reorder/ReorderableSections.tsx"
+alwaysApply: false
+---
+
+# Swipe down to dismiss
+
+A card that slides up and closes with a down caret dismisses from one screen region. The region
+is the header band, then a strip of the same height on every card. It is not tied to titles,
+artwork, or other elements. The painted layout stays as it is.
+
+## The region
+
+The header band is the status inset plus `HEADER_BAR_HEIGHT` (44). On iOS a drag that starts
+there is the native stack pop. `gestureResponseDistance.bottom` stays that band.
+
+`SLIDE_UP_DISMISS_STRIP_HEIGHT` is 94. That covers the player gap under the bar and the title
+block, including an artist line. On a card with less content there, the extra reaches a little
+farther down. That is the same height everywhere.
+
+The strip is the top 94pt of `SlideUpDismissContent`. Its pan uses `hitSlop` inside that view.
+It starts after 10pt down, fails after 12pt up, and fails after 24pt sideways. Do not extend
+`hitSlop` past the view.
+
+The strip is armed only while the card's scroll offset is at the top (`offsetY <= 0`). A body
+with no scroller stays armed. After the list leaves the top, a drag in that same screen area
+scrolls.
+
+## How a card uses it
+
+`SlideUpDismissGesture` owns the card translation. Put the header and `SlideUpDismissContent`
+in a child of that gesture. A hook called in the same component that renders the gesture does
+not see it.
+
+On iOS the header band stays the native pop. The strip is the JS pan on both platforms. A drag
+that dismisses from the strip calls `beginSlideUpDismissPop` so the stack does not slide the
+card a second time. The chevron calls go-back without that skip, so the stack slide stays.
+
+A queue row calls `blocksExternalGesture` on the strip pan. Long-press reorder and
+swipe-to-remove keep the touch. A downward drag in the strip at scroll-top still dismisses.
+
+Boost and Add to Playlist use the same gesture with `holdOffsetOnDismiss`, so the sheet does
+not jump back while the overlay fades.
+
+## Cards
+
+These cards use the band and the strip:
+
+- Full player, Search root, image viewer, notifications, Make Clip, player queue
+- Login, Sign up, and Sign up Add by RSS limit
+- Boost and Add to Playlist
+
+These stay out:
+
+- V4V keeps the header band only
+- V4 continue migration keeps its gesture off
+- Search pages after the first
+- Showing the screen underneath while the card moves
+
+## Do not
+
+- Do not widen native `gestureResponseDistance` over the strip. That pan has no fail-up and
+  would take upward scrolls.
+- Do not close a gap by moving padding, type size, or band height.
+- Do not attach the strip to a title, a chip, or a row. It is the top of the card body.
+- Do not call `beginSlideUpDismissPop` from the chevron.

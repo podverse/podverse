@@ -1,4 +1,5 @@
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
+import { Platform } from 'react-native';
 
 import { HEADER_BAR_HEIGHT } from '../components/screen/HeaderBar';
 
@@ -18,8 +19,8 @@ export const ROOT_SEARCH_ROUTE_NAME = 'Search';
  * screen. `presentation: 'modal'` is the iOS page sheet and leaves the previous screen peeking
  * above a detached card — do not use it here.
  *
- * V4V uses this base. Screens with a down-caret dismiss (full player, Search, image viewer,
- * notifications, Make Clip, and the player queue) use {@link buildRootSlideUpDismissOptions}.
+ * V4V uses this base. Screens with a down-caret dismiss use
+ * {@link buildRootSlideUpDismissOptions}.
  */
 export const ROOT_SLIDE_UP_SCREEN_OPTIONS: NativeStackNavigationOptions = {
   animation: 'slide_from_bottom',
@@ -38,22 +39,49 @@ export function slideUpDismissHeaderBandHeight(statusBarInset: number): number {
   return statusBarInset + HEADER_BAR_HEIGHT;
 }
 
-let fullPlayerTitlePopSkipsSlide = false;
+/**
+ * Points directly under the header band that share its dismiss drag. The same height on every
+ * down-caret card. On the full player this covers the space under the bar and the title block,
+ * including an artist line.
+ */
+export const SLIDE_UP_DISMISS_STRIP_HEIGHT = 94;
 
-/** The in-flight full-player pop skips the stack slide. A title drag translates the card itself. */
-export function markFullPlayerTitlePop(): void {
-  fullPlayerTitlePopSkipsSlide = true;
+const slideUpDismissPopRoutes = new Set<string>();
+
+/** The next pop of this route skips the stack slide. A strip drag has already moved the card. */
+export function markSlideUpDismissPop(routeName: string): void {
+  slideUpDismissPopRoutes.add(routeName);
 }
 
-/** The next full-player open uses the slide-up animation. */
-export function resetFullPlayerTitlePop(): void {
-  fullPlayerTitlePopSkipsSlide = false;
+/** The next open of this route uses the slide-up animation. */
+export function clearSlideUpDismissPop(routeName: string): void {
+  slideUpDismissPopRoutes.delete(routeName);
 }
 
-export function fullPlayerSlideUpDismissOptions(
+/**
+ * On iOS, mark the route and clear the stack animation before `goBack`. Android keeps the stack
+ * animation. The chevron dismiss does not call this.
+ */
+export function beginSlideUpDismissPop(
+  routeName: string,
+  setOptions: (options: NativeStackNavigationOptions) => void
+): void {
+  if (Platform.OS !== 'ios') {
+    return;
+  }
+  markSlideUpDismissPop(routeName);
+  setOptions({
+    animation: 'none',
+    animationDuration: 0,
+  });
+}
+
+/** Options for one down-caret route, with the stack slide removed while a strip pop is in flight. */
+export function withSlideUpDismissPop(
+  routeName: string,
   base: NativeStackNavigationOptions
 ): NativeStackNavigationOptions {
-  if (!fullPlayerTitlePopSkipsSlide) {
+  if (!slideUpDismissPopRoutes.has(routeName)) {
     return base;
   }
   return {
@@ -65,10 +93,9 @@ export function fullPlayerSlideUpDismissOptions(
 
 /**
  * Down-caret slide-up screens. iOS needs `fullScreenGestureEnabled` for a vertical pop; the
- * response distance keeps recognition in the header band so lists and the scrubber stay free.
- * The full player's title block sits below this distance and uses its own pan, so an upward drag
- * there can still scroll. Android ignores these native options — those screens use
- * {@link SlideUpDismissGesture}.
+ * response distance keeps recognition in the header band. The strip under that band is a
+ * separate pan that fails when the finger moves up, so a scroll can still start there. Android
+ * ignores these native options — those screens use {@link SlideUpDismissGesture}.
  */
 export function buildRootSlideUpDismissOptions(
   statusBarInset: number
