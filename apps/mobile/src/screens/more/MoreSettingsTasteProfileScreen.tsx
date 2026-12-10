@@ -18,6 +18,7 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
 import { mobileBrandName } from '../../lib/mobileBrandName';
+import { useAccountGate } from '../../membership/useFeatureGate';
 import { TasteProfileAgreementBody } from '../../tasteProfileConsent/TasteProfileAgreementBody';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
 import { settingsCardInnerGap } from '../../theme/screenLayout';
@@ -28,7 +29,9 @@ import { TasteProfileSections } from './TasteProfileSections';
 export function MoreSettingsTasteProfileScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
-  const { accessToken, account, clearSession, refreshToken, setAccount, setTokens } = useAuth();
+  const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
+    useAuth();
+  const blockIfSignedOut = useAccountGate();
   const [agreement, setAgreement] = useState<DTOTasteProfileAgreement | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -70,9 +73,14 @@ export function MoreSettingsTasteProfileScreen() {
   }, [accessToken, clearSession, refreshToken, setTokens]);
 
   useEffect(() => {
-    const cleanup = loadAgreement();
-    return cleanup;
-  }, [loadAgreement]);
+    if (status !== 'authenticated') {
+      setAgreement(null);
+      setIsLoading(false);
+      setErrorKey(null);
+      return;
+    }
+    return loadAgreement();
+  }, [loadAgreement, status]);
 
   const handleDecision = useCallback(
     async (accepted: boolean) => {
@@ -114,6 +122,9 @@ export function MoreSettingsTasteProfileScreen() {
       <SettingsSwitchRow
         inset={false}
         onValueChange={(next) => {
+          if (next && blockIfSignedOut()) {
+            return;
+          }
           if (!next) {
             setReviewing(false);
             if (optOutDestructive) {
@@ -138,6 +149,9 @@ export function MoreSettingsTasteProfileScreen() {
         accessibilityRole="button"
         accessibilityState={{ expanded: infoOpen }}
         onPress={() => {
+          if (blockIfSignedOut()) {
+            return;
+          }
           setInfoOpen((open) => !open);
         }}
         style={styles.moreInfo}

@@ -21,6 +21,7 @@ import {
   buildPodcastPath,
   commaSeparatedLine,
   isRecommendationShowChip,
+  isTasteProfileTrackingAllowed,
   RECOMMENDATION_PERSON_SOURCES,
   recommendationShowSourcesForChip,
   recommendationsListViewModeScope,
@@ -37,7 +38,7 @@ import { ViewSelector } from '../../components/ViewSelector/ViewSelector';
 import { IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
-import { useModals } from '../../contexts/Modals';
+import { useConfig } from '../../contexts/Config';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { useListViewMode } from '../../hooks/useListViewMode';
 
@@ -168,11 +169,14 @@ export function RecommendationsPageClient({
   chips,
 }: RecommendationsPageClientProps) {
   const t = useTranslations('features.recommendations');
-  const tAuth = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const { loggedInAccount } = useAccount();
-  const { setModalAuthLogin } = useModals();
+  const config = useConfig();
+  const trackingAllowed = isTasteProfileTrackingAllowed(
+    loggedInAccount?.account_settings,
+    config.public.legal.tasteProfileAgreement.version
+  );
   const { setViewSelected, viewSelected } = useListViewMode(
     chip === 'people'
       ? { kind: 'list', name: 'recommendations-people' }
@@ -295,9 +299,8 @@ export function RecommendationsPageClient({
       ? { status: 'loading', chip }
       : state;
   const readyPage = shown.status === 'ready' ? shown.page : null;
-  const notice = !signedIn
-    ? 'create_account'
-    : readyPage !== null && readyPage.notice === 'taste_profile_off'
+  const notice =
+    signedIn && readyPage !== null && readyPage.notice === 'taste_profile_off'
       ? 'taste_profile_off'
       : null;
   const openSettings = () => {
@@ -353,18 +356,6 @@ export function RecommendationsPageClient({
           }
           constrain={viewSelected !== 'grid'}
         >
-          {notice === 'create_account' ? (
-            <>
-              <p className={styles.note}>{t('notice_create_account')}</p>
-              <CallToActionMessage
-                buttonLabel={tAuth('login')}
-                message={tAuth('login_required')}
-                onButtonClick={() => {
-                  setModalAuthLogin({ isOpen: true });
-                }}
-              />
-            </>
-          ) : null}
           {notice === 'taste_profile_off' ? (
             <CallToActionMessage
               buttonLabel={t('enable')}
@@ -385,7 +376,13 @@ export function RecommendationsPageClient({
                 <section className={styles.section} key={section.source}>
                   <h2 className={styles.sectionTitle}>{t(SHOW_SECTION_TITLE[section.source])}</h2>
                   {section.items.length === 0 ? (
-                    <p className={styles.sectionEmpty}>{t(SHOW_SECTION_EMPTY[section.source])}</p>
+                    <p className={styles.sectionEmpty}>
+                      {t(
+                        section.source === 'listeners' && !trackingAllowed
+                          ? 'listeners_taste_profile_off'
+                          : SHOW_SECTION_EMPTY[section.source]
+                      )}
+                    </p>
                   ) : (
                     <RecommendationNodes
                       chip={showChip}

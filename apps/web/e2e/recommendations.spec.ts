@@ -20,7 +20,7 @@ async function loginViaApi(page: Page): Promise<void> {
 }
 
 test.describe('Recommendations page', () => {
-  test('A signed-out sidebar lists Browse and Premium, and a signed-out visit asks for login.', async ({
+  test('A signed-out sidebar lists Browse and Premium, and Listeners Like You explains Taste Profile.', async ({
     page,
   }, testInfo) => {
     await page.goto('/browse');
@@ -39,13 +39,16 @@ test.describe('Recommendations page', () => {
     await expect(page.getByRole('menuitemradio', { name: 'List View' })).toBeVisible();
     await expect(page.getByRole('menuitemradio', { name: 'Grid View' })).toBeVisible();
     await page.keyboard.press('Escape');
-    const loginPrompt = page.getByText('Log in to use this feature.');
-    await expect(loginPrompt).toBeVisible();
+    const listenersNote = page.getByText(
+      'Turn on Taste Profile in Settings to get recommendations from people with similar listening habits.'
+    );
+    await expect(listenersNote).toBeVisible();
+    await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
     await capturePageLoad(
       page,
       testInfo,
-      'A signed-out Recommendations visit asks the listener to log in.',
-      loginPrompt
+      'A signed-out Recommendations visit tells the listener to turn Taste Profile on in Settings.',
+      listenersNote
     );
   });
 

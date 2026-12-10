@@ -23,7 +23,6 @@ import {
   recommendationShowSourcesForChip,
 } from '@podverse/helpers';
 
-import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
 import {
@@ -52,11 +51,7 @@ import {
   readHiddenRecommendationChannels,
 } from '../../prefs/recommendationHiddenChannels';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
-import {
-  screenBodyInsets,
-  settingsCardGap,
-  settingsCardInnerGap,
-} from '../../theme/screenLayout';
+import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
@@ -148,7 +143,6 @@ export function RecommendationsScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>>();
-  const { onRequestLogin } = useAuthPrompt();
   const auth = useAuth();
   const [chip, setChip] = useState<RecommendationChip>('podcasts');
   const chipRef = useRef<RecommendationChip>('podcasts');
@@ -157,8 +151,8 @@ export function RecommendationsScreen() {
   const [retryCount, setRetryCount] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [people, setPeople] = useState<DTOPersonRecommendation[]>([]);
-  // Tokens make the session; the account snapshot arrives behind sync. Do not treat a missing
-  // snapshot as signed-out — that shows a Login button that cannot open the auth sheet.
+  // Tokens make the session. The account snapshot arrives behind sync, so a missing snapshot
+  // waits for that account before the list reads recommendations.
   const isAuthenticated = auth.status === 'authenticated';
   const hasAccount = auth.account !== null;
   const trackingAllowed = isTasteProfileTrackingAllowed(
@@ -600,14 +594,6 @@ export function RecommendationsScreen() {
         testID="recommendations-scroll"
       >
         {header}
-        {!isAuthenticated && ready !== null ? (
-          <CallToActionSection
-            actionLabelKey="authentication.login"
-            messageKey="authentication.login_required"
-            onAction={onRequestLogin}
-            testID="recommendations-auth-required"
-          />
-        ) : null}
         {ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
@@ -649,13 +635,15 @@ export function RecommendationsScreen() {
             </Text>
             {section.items.length === 0 ? (
               <Text style={styles.sectionEmpty}>
-                {section.source === 'listeners'
-                  ? t('features.recommendations.empty_listeners')
-                  : section.source === 'creators'
-                    ? t('features.recommendations.empty_creators')
-                    : section.source === 'people'
-                      ? t('features.recommendations.empty_shared_people')
-                      : t('features.recommendations.empty_categories')}
+                {section.source === 'listeners' && !trackingAllowed
+                  ? t('features.recommendations.listeners_taste_profile_off')
+                  : section.source === 'listeners'
+                    ? t('features.recommendations.empty_listeners')
+                    : section.source === 'creators'
+                      ? t('features.recommendations.empty_creators')
+                      : section.source === 'people'
+                        ? t('features.recommendations.empty_shared_people')
+                        : t('features.recommendations.empty_categories')}
               </Text>
             ) : (
               <View style={isGridView ? styles.columnWrapper : undefined}>
