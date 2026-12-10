@@ -7,7 +7,6 @@ import {
   HOME_LIST_VIEW_MODE_SCOPE_ARTISTS,
   HOME_LIST_VIEW_MODE_SCOPE_PODCASTS,
   pickSortPrefToken,
-  recommendationsListViewModeScope,
 } from '@podverse/helpers';
 
 import { ROUTES } from '../constants/routes';
@@ -236,14 +235,7 @@ export function mediaListChipChrome(
   chip: MediaListChip
 ): MediaListChipChrome {
   if (page === 'recommendations') {
-    if (chip !== 'podcasts' && chip !== 'albums' && chip !== 'artists') {
-      return emptyChrome();
-    }
-    return {
-      ...emptyChrome(),
-      showViewSelector: true,
-      viewModeScope: recommendationsListViewModeScope(chip),
-    };
+    return emptyChrome();
   }
 
   if (page === 'add-by-rss') {
