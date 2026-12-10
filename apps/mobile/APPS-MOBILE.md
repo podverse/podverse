@@ -318,8 +318,9 @@ Mobile now participates in the same local env pipeline as other apps:
 - `ACCOUNT_SIGNUP_MODE` from `app.env` is written as `EXPO_PUBLIC_ACCOUNT_SIGNUP_MODE`.
   An unset build uses `user_signup_email`, which shows email flows such as change email. That
   copy is the fallback when `GET /config` fails.
-- `BRAND_DOMAIN` from `brand.env` is written as `EXPO_PUBLIC_MOBILE_WEB_BASE_URL`
-  (`https://<BRAND_DOMAIN>`) for share links and universal-link host registration.
+- `WEB_PROTOCOL` and `WEB_DOMAIN` from the API env are written as
+  `EXPO_PUBLIC_MOBILE_WEB_BASE_URL` (local default `http://localhost:3002`) for share links
+  and universal-link host registration. `BRAND_DOMAIN` does not replace that URL.
 - At runtime, the app reads those vars only via `getMobileConfig()` in
   [`apps/mobile/src/config/`](src/config/) (same single-config idea as web/API `config/index.ts`).
 - Android URL derives emulator host `10.0.2.2` automatically when local host is
