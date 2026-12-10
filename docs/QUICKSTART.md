@@ -420,7 +420,13 @@ loopback, and keeps
 `http://localhost` MetaBoost tags (`OUTBOUND_ALLOW_LOOPBACK`, `PARSER_ALLOW_INSECURE_HTTP_METABOOST`).
 Its `make seed` runs the parse and seed commands above against that corpus. Shows that
 `workers:seed_local_user_content` names by Podcast Index id are not in the corpus, so that command
-warns and skips them. `make unlink`, then `make local_env_setup`, restores the public directory.
+warns and skips them. Browse a corpus show that has both a lightning value block and a MetaBoost
+URL to send a boost. Those value blocks use stand-in keysend addresses, so a wallet payment does
+not settle. Set `LOCAL_BOOST_SKIP_PAYMENT=true` in the home `metaboost.env` override, then run
+`make local_env_setup`, to post the MetaBoost message without opening a wallet. Set
+`EXPO_PUBLIC_MOBILE_V4V_ENABLED=1` in that same file when the full-player boost row should show.
+`make unlink`, then `make local_env_setup`, restores the public directory. The skip flag stays as
+it is in `metaboost.env`.
 
 ## 7. Mobile Metro (leave running)
 

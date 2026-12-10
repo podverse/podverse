@@ -145,10 +145,7 @@ import {
 } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
-import {
-  resetFullPlayerTitlePop,
-  ROOT_SLIDE_UP_ANIMATION_MS,
-} from '../../navigation/slideUpScreen';
+import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
 import { isLivePlaybackTarget } from '../../playback/crossDevice/crossDevicePlaybackPolicy';
 import {
   useCrossDevicePlayerDisplay,
@@ -1236,12 +1233,6 @@ export function FullPlayerScreen({
         return;
       }
       nativePlaybackBridge.animateVideoSurface('mini', ROOT_SLIDE_UP_ANIMATION_MS);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      resetFullPlayerTitlePop();
     };
   }, []);
 

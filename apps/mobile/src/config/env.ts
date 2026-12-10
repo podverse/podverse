@@ -63,6 +63,12 @@ export const selectMobileApiBaseUrl = (): SelectedMobileApiBaseUrl => {
 export const isMobileV4vEnabledFromEnv = (): boolean =>
   process.env.EXPO_PUBLIC_MOBILE_V4V_ENABLED === '1';
 
+/** Raw local skip flag. `getMobileConfig` applies the production guard. */
+export const getLocalBoostSkipPaymentFlagFromEnv = (): string | null =>
+  trimToNull(process.env.EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT);
+
+export const getMobileNodeEnvFromEnv = (): string | undefined => process.env.NODE_ENV;
+
 export const getMobilePushProviderFromEnv = (): MobilePushProvider => {
   const rawProvider = trimToNull(process.env.EXPO_PUBLIC_MOBILE_PUSH_PROVIDER);
   if (rawProvider === 'unifiedpush') {

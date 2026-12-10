@@ -440,12 +440,14 @@ function AppBody({ onConsumePendingDeepLink, pendingDeepLinkUrl }: AppBodyProps)
       )}
       {/*
         Stays mounted so a successful login closes it through `visible`. Unmounting a presented
-        full-screen modal skips the iOS dismissal and leaves an empty window over the tab shell.
+        modal skips the iOS dismissal and leaves an empty window over the tab shell.
+        `overFullScreen` keeps the tab shell in the hierarchy so a drag shows it.
       */}
       <Modal
         animationType={authModalAnimation}
         onRequestClose={dismissAuthSheet}
-        presentationStyle="fullScreen"
+        presentationStyle="overFullScreen"
+        transparent
         visible={showAuthSheet}
       >
         <View accessibilityViewIsModal style={styles.authSheet}>

@@ -310,4 +310,53 @@ describe('runMobileManualBoost', () => {
     expect(params.allowBlipFallback).toBe(false);
     expect(postBoost).toHaveBeenCalledWith({ totalMsat: 1000 });
   });
+
+  it('posts the typed amount without calling the wallet when skip is set', async () => {
+    const { deps, postBoost, rateLimitStatus } = buildDeps();
+    const onRecipientEvent = vi.fn();
+    const result = await runMobileManualBoost(
+      deps,
+      buildInput({
+        httpMessagingEnabled: true,
+        message: 'hello',
+        metaBoost: mbrss,
+        onRecipientEvent,
+        recipients: [
+          {
+            address: 'pubkey',
+            customKey: null,
+            customValue: null,
+            finalAmountSats: 50,
+            id: 'split-a',
+            name: 'Host',
+            normalizedSplit: 100,
+            recipientType: 'node',
+            split: 100,
+            valueType: 'lightning',
+          },
+        ],
+        senderGuid: 'abc',
+        skipLightningPayment: true,
+        skipTotalMsat: 50_000,
+      })
+    );
+    expect(sendManualBoost).not.toHaveBeenCalled();
+    expect(rateLimitStatus).toHaveBeenCalledTimes(1);
+    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 50_000 });
+    expect(onRecipientEvent).toHaveBeenCalledWith({ id: 'split-a', type: 'success' });
+    expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
+  });
+
+  it('still pays when skip is set and this send would not post MetaBoost', async () => {
+    const { deps, postBoost } = buildDeps();
+    await runMobileManualBoost(
+      deps,
+      buildInput({
+        skipLightningPayment: true,
+        skipTotalMsat: 50_000,
+      })
+    );
+    expect(sendManualBoost).toHaveBeenCalledTimes(1);
+    expect(postBoost).not.toHaveBeenCalled();
+  });
 });

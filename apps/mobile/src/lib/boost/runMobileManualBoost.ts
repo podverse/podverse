@@ -30,6 +30,9 @@ export type RunMobileManualBoostInput = {
   recipients: ManualBoostRecipientInput[];
   senderGuid: string | null;
   senderName: string;
+  /** When true and this send would post MetaBoost, skip the wallet and post `skipTotalMsat`. */
+  skipLightningPayment?: boolean;
+  skipTotalMsat?: number;
 };
 
 export type RunMobileManualBoostResult =
@@ -79,6 +82,22 @@ export async function runMobileManualBoost(
     if (!rateLimit.allowed) {
       return { outcome: 'rate_limited', retryAfterMs: rateLimit.retryAfterMs };
     }
+  }
+
+  if (input.skipLightningPayment === true && shouldPost) {
+    const totalMsat = input.skipTotalMsat;
+    if (totalMsat === undefined || !(totalMsat > 0)) {
+      return sentResult(true, null);
+    }
+    for (const recipient of input.recipients) {
+      input.onRecipientEvent({ type: 'success', id: recipient.id });
+    }
+    try {
+      await deps.postBoost({ totalMsat });
+    } catch (error: unknown) {
+      return sentResult(false, error);
+    }
+    return sentResult(false, null);
   }
 
   const paymentDescription = inMetaboostBranch
