@@ -16,6 +16,30 @@ describe('normalizeProgressEvent', () => {
     });
   });
 
+  it('keeps a finite buffered end and drops one that is not', () => {
+    expect(
+      normalizeProgressEvent({ positionSeconds: 1, durationSeconds: 50, bufferedSeconds: 4 })
+    ).toEqual({
+      positionSeconds: 1,
+      durationSeconds: 50,
+      bufferedSeconds: 4,
+      isLive: false,
+      liveWindow: null,
+    });
+    expect(
+      normalizeProgressEvent({
+        positionSeconds: 1,
+        durationSeconds: 50,
+        bufferedSeconds: Number.NaN,
+      })
+    ).toEqual({
+      positionSeconds: 1,
+      durationSeconds: 50,
+      isLive: false,
+      liveWindow: null,
+    });
+  });
+
   it('forces a live progress event duration to 0 and keeps a valid window', () => {
     expect(
       normalizeProgressEvent({

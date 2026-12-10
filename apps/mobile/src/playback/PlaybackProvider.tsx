@@ -70,9 +70,11 @@ import {
   clampLiveSeekSeconds,
   isRewindableLiveWindow,
   PLAY_START_SPINNER_GRACE_MS,
+  PLAYBACK_START_QUIET_MS,
   resolveGoToLive,
   resolveLiveResume,
   resolvePlayStartFeedback,
+  resolveUnheardPlaybackStart,
 } from '@podverse/playback-core/livePlayback';
 import { resolvePlaybackLoadDecision } from '@podverse/playback-core/resolvePlaybackLoadDecision';
 import { resolveQueueAdvance } from '@podverse/playback-core/resolveQueueAdvance';
@@ -82,6 +84,7 @@ import type {
   PlaybackErrorEvent,
   PlaybackStateValue,
 } from '../../modules/podverse-media-engine';
+import { normalizePlaybackError } from '../../modules/podverse-media-engine';
 import { useAuth } from '../auth/AuthProvider';
 import { nativePlaybackBridge } from '../bridge/nativePlaybackBridge';
 import { useNativePlaybackBridge } from '../bridge/useNativePlaybackBridge';
@@ -767,6 +770,11 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   // A start that might already be buffered sets it only after the grace.
   const awaitingAudibleRef = useRef<boolean>(false);
   const playStartGraceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unheardQuietTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unheardBaselineBufferedRef = useRef<number | null>(null);
+  const noteUnheardPlaybackBufferRef = useRef<(bufferedSeconds: number | undefined) => void>(
+    () => {}
+  );
   const latestEngineStateRef = useRef<PlaybackStateValue | null>(null);
   const pendingStartSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPlaybackSnapshotWriteRef = useRef<number>(0);
@@ -922,6 +930,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         clearTimeout(pendingStartSettleTimerRef.current);
         pendingStartSettleTimerRef.current = null;
       }
+      if (unheardQuietTimerRef.current !== null) {
+        clearTimeout(unheardQuietTimerRef.current);
+        unheardQuietTimerRef.current = null;
+      }
       if (pendingSeekTimeoutRef.current !== null) {
         clearTimeout(pendingSeekTimeoutRef.current);
         pendingSeekTimeoutRef.current = null;
@@ -1003,6 +1015,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       clearTimeout(pendingStartSettleTimerRef.current);
       pendingStartSettleTimerRef.current = null;
     }
+    if (unheardQuietTimerRef.current !== null) {
+      clearTimeout(unheardQuietTimerRef.current);
+      unheardQuietTimerRef.current = null;
+    }
   }, [clearPlayStartGrace]);
 
   const schedulePendingStartRelease = useCallback(
@@ -1036,9 +1052,74 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     schedulePendingStartRelease(PENDING_START_MAX_MS);
   }, [schedulePendingStartRelease]);
 
+  const failUnheardPlaybackStart = useCallback((): void => {
+    if (unheardQuietTimerRef.current !== null) {
+      clearTimeout(unheardQuietTimerRef.current);
+      unheardQuietTimerRef.current = null;
+    }
+    releasePendingStart();
+    setPlaybackPlaying(false);
+    const error = normalizePlaybackError({
+      code: 'playback_did_not_start',
+      message: 'Playback did not start',
+    });
+    recordPlaybackError(error, activeTargetRef.current, lastSourceUrlRef.current);
+    setLastPlaybackError(error);
+    setTransportState('error');
+  }, [recordPlaybackError, releasePendingStart, setPlaybackPlaying]);
+
+  const armUnheardQuietWatch = useCallback(
+    (baselineBufferedSeconds: number | null): void => {
+      if (unheardQuietTimerRef.current !== null) {
+        clearTimeout(unheardQuietTimerRef.current);
+        unheardQuietTimerRef.current = null;
+      }
+      unheardBaselineBufferedRef.current = baselineBufferedSeconds;
+      unheardQuietTimerRef.current = setTimeout(() => {
+        unheardQuietTimerRef.current = null;
+        const waiting =
+          !startHasPlayedRef.current && (awaitingAudibleRef.current || pendingStartRef.current);
+        const decision = resolveUnheardPlaybackStart({
+          awaitingAudible: waiting,
+          hasPlayed: startHasPlayedRef.current,
+          quietMs: PLAYBACK_START_QUIET_MS,
+          bufferedSeconds: unheardBaselineBufferedRef.current,
+          baselineBufferedSeconds: unheardBaselineBufferedRef.current,
+        });
+        if (decision === 'fail') {
+          failUnheardPlaybackStart();
+        }
+      }, PLAYBACK_START_QUIET_MS);
+    },
+    [failUnheardPlaybackStart]
+  );
+
+  const noteUnheardPlaybackBuffer = useCallback(
+    (bufferedSeconds: number | undefined): void => {
+      if (bufferedSeconds === undefined || !Number.isFinite(bufferedSeconds)) {
+        return;
+      }
+      const waiting =
+        !startHasPlayedRef.current && (awaitingAudibleRef.current || pendingStartRef.current);
+      const decision = resolveUnheardPlaybackStart({
+        awaitingAudible: waiting,
+        hasPlayed: startHasPlayedRef.current,
+        quietMs: 0,
+        bufferedSeconds,
+        baselineBufferedSeconds: unheardBaselineBufferedRef.current,
+      });
+      if (decision === 'reset-quiet') {
+        armUnheardQuietWatch(bufferedSeconds);
+      }
+    },
+    [armUnheardQuietWatch]
+  );
+  noteUnheardPlaybackBufferRef.current = noteUnheardPlaybackBuffer;
+
   const armPlayStartFeedback = useCallback(
     (feedback: PlayStartFeedback): void => {
       armPendingStart();
+      armUnheardQuietWatch(null);
       clearPlayStartGrace();
       if (feedback === 'immediate') {
         awaitingAudibleRef.current = true;
@@ -1056,7 +1137,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         setTransportState('loading');
       }, PLAY_START_SPINNER_GRACE_MS);
     },
-    [armPendingStart, clearPlayStartGrace]
+    [armPendingStart, armUnheardQuietWatch, clearPlayStartGrace]
   );
 
   const setEnclosureSelectedParams = useCallback((params: EnclosureSelectedParams): void => {
@@ -1492,11 +1573,11 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         positionSeconds: decision.initialSeekSeconds,
       });
       if (shouldAutoPlay) {
-        // The load was issued. The glyph stays where armPlayStartFeedback put it until audio
-        // is heard. An error that already arrived released the latch, so this does not overwrite it.
+        // The load was issued. The playhead stays at the load position until the engine
+        // reports playing. An error that already arrived released the latch, so this does not
+        // overwrite it.
         if (pendingStartRef.current) {
           setLastPlaybackError(null);
-          setPlaybackPlaying(true);
         }
       } else {
         releasePendingStart();
@@ -2577,7 +2658,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       if (wasPlaying) {
         suppressEnginePauseSideEffectsRef.current = true;
         armPendingStart();
-        setPlaybackPlaying(true);
+        setPlaybackPlaying(false);
       }
       void nativePlaybackBridge.pause();
       setNowPlaying((current) => ({
@@ -3767,6 +3848,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         startHasPlayedRef.current = true;
         awaitingAudibleRef.current = false;
         clearPlayStartGrace();
+        if (unheardQuietTimerRef.current !== null) {
+          clearTimeout(unheardQuietTimerRef.current);
+          unheardQuietTimerRef.current = null;
+        }
         schedulePendingStartRelease(START_PLAY_SETTLE_MS);
       }
       if (nextTransport !== null) {
@@ -3815,6 +3900,21 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         setLivePlaybackSample({ engineWindow: event.liveWindow, isPlaying: isPlayingRef.current });
       }
       if (isPositionHeldBySeek(event.positionSeconds)) {
+        return;
+      }
+      noteUnheardPlaybackBufferRef.current(event.bufferedSeconds);
+      const waitingForFirstAudio =
+        !startHasPlayedRef.current && (awaitingAudibleRef.current || pendingStartRef.current);
+      if (waitingForFirstAudio) {
+        const waitingTarget = activeTargetRef.current;
+        const waitingDurationSeconds = resolveSampleDurationSeconds({
+          isLive: waitingTarget !== null && isLivePlaybackTarget(waitingTarget),
+          sampleSeconds: event.durationSeconds,
+        });
+        if (waitingDurationSeconds !== null) {
+          durationRef.current = waitingDurationSeconds;
+          setPlaybackDurationSeconds(waitingDurationSeconds);
+        }
         return;
       }
       positionRef.current = event.positionSeconds;
@@ -4037,7 +4137,6 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       nativePlaybackBridge.setRate(playbackRateRef.current);
       if (pendingStartRef.current) {
         setLastPlaybackError(null);
-        setPlaybackPlaying(true);
       }
     } catch (error) {
       releasePendingStart();
@@ -4065,7 +4164,6 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       })
     );
     await nativePlaybackBridge.play();
-    setPlaybackPlaying(true);
 
     await writePlaybackEvent({
       eventKind: playbackEventFromDiscreteSignal('play'),
@@ -4074,7 +4172,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       mediaFileDurationSeconds: durationRef.current > 0 ? durationRef.current : undefined,
       playbackPositionSeconds: positionRef.current,
     });
-  }, [armPlayStartFeedback, setPlaybackPlaying, writePlaybackEvent]);
+  }, [armPlayStartFeedback, writePlaybackEvent]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -4160,7 +4258,6 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       })
     );
     await nativePlaybackBridge.goToLive();
-    setPlaybackPlaying(true);
     if (!wasPlaying) {
       await writePlaybackEvent({
         eventKind: playbackEventFromDiscreteSignal('play'),
@@ -4169,13 +4266,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         playbackPositionSeconds: positionRef.current,
       });
     }
-  }, [
-    armPlayStartFeedback,
-    clearSeekHold,
-    getListenSession,
-    setPlaybackPlaying,
-    writePlaybackEvent,
-  ]);
+  }, [armPlayStartFeedback, clearSeekHold, getListenSession, writePlaybackEvent]);
 
   /**
    * A seek another device asked for. At or past this phone's own file end it lands 5 seconds before
