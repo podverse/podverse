@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { BoostHeaderAction } from '../boost/BoostHeaderAction';
 import { GatedHeaderBarAction } from '../screen/GatedHeaderBarAction';
 import { HeaderBarAction } from '../screen/HeaderBarAction';
@@ -69,7 +70,7 @@ export function FullPlayerActionRow({
           <HeaderBarAction
             accessibilityLabel={t('media_player.share')}
             disabled={disableShare}
-            icon="share-social-outline"
+            icon={SHARE_HEADER_ICON}
             onPress={onShare}
             testID="full-player-share"
           />
