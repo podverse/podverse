@@ -20,7 +20,7 @@ async function loginViaApi(page: Page): Promise<void> {
 }
 
 test.describe('Recommendations page', () => {
-  test('A signed-out sidebar lists Browse and Premium, and a signed-out visit asks for login.', async ({
+  test('A signed-out sidebar lists Browse and Premium, and signed-out recommendations stay on the page.', async ({
     page,
   }, testInfo) => {
     await page.goto('/browse');
@@ -39,13 +39,19 @@ test.describe('Recommendations page', () => {
     await expect(page.getByRole('menuitemradio', { name: 'List View' })).toBeVisible();
     await expect(page.getByRole('menuitemradio', { name: 'Grid View' })).toBeVisible();
     await page.keyboard.press('Escape');
-    const loginPrompt = page.getByText('Log in to use this feature.');
-    await expect(loginPrompt).toBeVisible();
+    const listenersEmpty = page.getByText(
+      'Shows appear here when other listeners who follow what you follow enjoy something new. (Log in required.)'
+    );
+    await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
+    await expect(
+      page.getByText('Create an account so listeners like you can recommend shows.')
+    ).toHaveCount(0);
+    await expect(listenersEmpty).toBeVisible();
     await capturePageLoad(
       page,
       testInfo,
-      'A signed-out Recommendations visit asks the listener to log in.',
-      loginPrompt
+      'A signed-out Recommendations visit lists sections without a login wall.',
+      listenersEmpty
     );
   });
 

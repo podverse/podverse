@@ -288,6 +288,14 @@ require it. The value is the operator's v4 connection string and is not committe
 `--dry-run` writes nothing. An existing email is left unchanged. The log line is the
 id and the action.
 
+### Local user content (`devSeedLocalUserContent`)
+
+Base + ORM, plus `TASTE_PROFILE_AGREEMENT_VERSION`, which this command reads itself. The string
+must match the API. `make local_env_setup` copies it from `legal.env` onto the workers env.
+Kubernetes workers do not ship the key. The command follows podcasts, albums, and artist
+channels for the local accounts, records Taste Profile Yes for that version, and writes taste
+rows from those follows when the account stores listens.
+
 ### Alpha simulated listeners (`alphaSimUsersSeed`)
 
 Base + ORM, plus three values this command reads itself. `ALPHA_SIM_PASSWORD` is the

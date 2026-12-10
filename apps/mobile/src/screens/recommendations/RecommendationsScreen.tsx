@@ -23,7 +23,6 @@ import {
   recommendationShowSourcesForChip,
 } from '@podverse/helpers';
 
-import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
 import {
@@ -144,7 +143,6 @@ export function RecommendationsScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>>();
-  const { onRequestLogin } = useAuthPrompt();
   const auth = useAuth();
   const [chip, setChip] = useState<RecommendationChip>('podcasts');
   const chipRef = useRef<RecommendationChip>('podcasts');
@@ -509,7 +507,7 @@ export function RecommendationsScreen() {
               imageContentFit={chip === 'people' ? 'contain' : undefined}
               imageFrameBorder={chip === 'people' ? false : undefined}
               onPress={openRow}
-              removeAction={chip === 'people' ? undefined : gridRemoveAction}
+              removeAction={chip === 'people' || !isAuthenticated ? undefined : gridRemoveAction}
               row={item}
               testID={`recommendations-row-${item.id}`}
             />
@@ -517,17 +515,28 @@ export function RecommendationsScreen() {
         );
       }
 
-      return chip === 'people' ? (
-        <PersonListRow
-          channels={item.subtitle ?? undefined}
-          imageUrl={item.imageUrl}
-          name={item.title}
-          onPress={() => {
-            openRow(item);
-          }}
-          testID={`recommendations-row-${item.id}`}
-        />
-      ) : (
+      if (chip === 'people' || !isAuthenticated) {
+        return chip === 'people' ? (
+          <PersonListRow
+            channels={item.subtitle ?? undefined}
+            imageUrl={item.imageUrl}
+            name={item.title}
+            onPress={() => {
+              openRow(item);
+            }}
+            testID={`recommendations-row-${item.id}`}
+          />
+        ) : (
+          <HomeFeedRow
+            mediaType={chip}
+            onPlayPress={openRow}
+            onPress={openRow}
+            row={item}
+            testID={`recommendations-row-${item.id}`}
+          />
+        );
+      }
+      return (
         <SwipeActionRow
           actionTestID={`recommendations-hide-${item.id}`}
           onRemove={() => {
@@ -552,6 +561,7 @@ export function RecommendationsScreen() {
       gridRemoveAction,
       hideLabel,
       hideChannelFromLists,
+      isAuthenticated,
       isGridView,
       openRow,
       styles.columnCell,
@@ -592,20 +602,7 @@ export function RecommendationsScreen() {
         testID="recommendations-scroll"
       >
         {header}
-        {!isAuthenticated && ready !== null ? (
-          <CallToActionSection
-            actionLabelKey="authentication.login"
-            messageKey="authentication.login_required"
-            onAction={onRequestLogin}
-            testID="recommendations-auth-required"
-          />
-        ) : null}
-        {ready?.notice === 'create_account' ? (
-          <Text style={styles.noteText} testID="recommendations-notice-create-account">
-            {t('features.recommendations.notice_create_account')}
-          </Text>
-        ) : null}
-        {ready?.notice === 'taste_profile_off' ? (
+        {isAuthenticated && ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
             messageKey="features.recommendations.need_taste_profile"
@@ -643,7 +640,11 @@ export function RecommendationsScreen() {
             {section.items.length === 0 ? (
               <Text style={styles.sectionEmpty}>
                 {section.source === 'listeners'
-                  ? t('features.recommendations.empty_listeners')
+                  ? t(
+                      isAuthenticated
+                        ? 'features.recommendations.empty_listeners'
+                        : 'features.recommendations.empty_listeners_signed_out'
+                    )
                   : section.source === 'creators'
                     ? t('features.recommendations.empty_creators')
                     : section.source === 'people'

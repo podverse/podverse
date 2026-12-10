@@ -37,7 +37,6 @@ import { ViewSelector } from '../../components/ViewSelector/ViewSelector';
 import { IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
-import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { useListViewMode } from '../../hooks/useListViewMode';
 
@@ -144,7 +143,7 @@ function RecommendationNodes({
 }: {
   chip: 'podcasts' | 'albums' | 'artists';
   items: DTOAccountRecommendation[];
-  onHide: (channelIdText: string) => void;
+  onHide?: (channelIdText: string) => void;
   untitled: string;
   viewSelected: ViewSelectedOption;
 }) {
@@ -168,11 +167,9 @@ export function RecommendationsPageClient({
   chips,
 }: RecommendationsPageClientProps) {
   const t = useTranslations('features.recommendations');
-  const tAuth = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const { loggedInAccount } = useAccount();
-  const { setModalAuthLogin } = useModals();
   const { setViewSelected, viewSelected } = useListViewMode(
     chip === 'people'
       ? { kind: 'list', name: 'recommendations-people' }
@@ -196,15 +193,37 @@ export function RecommendationsPageClient({
   }, []);
 
   useEffect(() => {
-    if (!signedIn) {
-      setState({ status: 'idle' });
-      return;
-    }
     let cancelled = false;
     setState({ status: 'loading', chip });
     const finish = () => {
       cancelled = true;
     };
+    if (!signedIn) {
+      void getApiRequestService()
+        .reqRecommendationsPreview({
+          chip,
+          channel_id_texts: [],
+          hidden_channel_id_texts: [],
+        })
+        .then((page) => {
+          if (cancelled) {
+            return;
+          }
+          if (chip === 'people' && isPersonRecommendationList(page)) {
+            setState({ status: 'ready', chip: 'people', page });
+            return;
+          }
+          if (chip !== 'people' && !isPersonRecommendationList(page)) {
+            setState({ status: 'ready', chip, page });
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setState({ status: 'error', chip });
+          }
+        });
+      return finish;
+    }
     if (chip === 'people') {
       void getApiRequestService()
         .reqAccountPersonRecommendations()
@@ -291,13 +310,10 @@ export function RecommendationsPageClient({
   }, [chip, refreshing, signedIn]);
 
   const shown: LoadState =
-    signedIn && (state.status === 'idle' || state.chip !== chip)
-      ? { status: 'loading', chip }
-      : state;
+    state.status === 'idle' || state.chip !== chip ? { status: 'loading', chip } : state;
   const readyPage = shown.status === 'ready' ? shown.page : null;
-  const notice = !signedIn
-    ? 'create_account'
-    : readyPage !== null && readyPage.notice === 'taste_profile_off'
+  const notice =
+    signedIn && readyPage !== null && readyPage.notice === 'taste_profile_off'
       ? 'taste_profile_off'
       : null;
   const openSettings = () => {
@@ -353,18 +369,6 @@ export function RecommendationsPageClient({
           }
           constrain={viewSelected !== 'grid'}
         >
-          {notice === 'create_account' ? (
-            <>
-              <p className={styles.note}>{t('notice_create_account')}</p>
-              <CallToActionMessage
-                buttonLabel={tAuth('login')}
-                message={tAuth('login_required')}
-                onButtonClick={() => {
-                  setModalAuthLogin({ isOpen: true });
-                }}
-              />
-            </>
-          ) : null}
           {notice === 'taste_profile_off' ? (
             <CallToActionMessage
               buttonLabel={t('enable')}
@@ -372,25 +376,29 @@ export function RecommendationsPageClient({
               onButtonClick={openSettings}
             />
           ) : null}
-          {signedIn && shown.status === 'error' ? (
+          {shown.status === 'error' ? (
             <p className={styles.status} role="alert">
               {t('load_error')}
             </p>
           ) : null}
-          <WebLoadingSpinnerOverlay isLoading={signedIn && shown.status === 'loading'} />
-          {showChip !== null &&
-          shown.status !== 'error' &&
-          (signedIn ? shown.status === 'ready' : true)
+          <WebLoadingSpinnerOverlay isLoading={shown.status === 'loading'} />
+          {showChip !== null && shown.status === 'ready' && shown.chip === showChip
             ? showSections.map((section) => (
                 <section className={styles.section} key={section.source}>
                   <h2 className={styles.sectionTitle}>{t(SHOW_SECTION_TITLE[section.source])}</h2>
                   {section.items.length === 0 ? (
-                    <p className={styles.sectionEmpty}>{t(SHOW_SECTION_EMPTY[section.source])}</p>
+                    <p className={styles.sectionEmpty}>
+                      {t(
+                        !signedIn && section.source === 'listeners'
+                          ? 'empty_listeners_signed_out'
+                          : SHOW_SECTION_EMPTY[section.source]
+                      )}
+                    </p>
                   ) : (
                     <RecommendationNodes
                       chip={showChip}
                       items={section.items}
-                      onHide={hideChannelFromLists}
+                      onHide={signedIn ? hideChannelFromLists : undefined}
                       untitled={tMisc('untitled')}
                       viewSelected={viewSelected}
                     />
@@ -398,7 +406,7 @@ export function RecommendationsPageClient({
                 </section>
               ))
             : null}
-          {chip === 'people' && shown.status !== 'error' && (!signedIn || shown.status === 'ready')
+          {chip === 'people' && shown.status === 'ready' && shown.chip === 'people'
             ? personSections.map((section) => (
                 <section className={styles.section} key={section.source}>
                   <h2 className={styles.sectionTitle}>{t(PERSON_SECTION_TITLE[section.source])}</h2>
