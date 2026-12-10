@@ -44,12 +44,22 @@ export function normalizeLiveWindow(value: unknown): MediaEngineLiveWindow | nul
  * `durationSeconds` of `0` and a normalized window; any other source keeps its duration and has
  * no window.
  */
+function finiteBufferedSeconds(value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value) || value < 0) {
+    return undefined;
+  }
+  return value;
+}
+
 export function normalizeProgressEvent(raw: NativeRawProgressEvent): ProgressEvent {
   const isLive = raw.isLive === true;
+  const bufferedSeconds = finiteBufferedSeconds(raw.bufferedSeconds);
+  const buffered = bufferedSeconds === undefined ? {} : { bufferedSeconds };
   if (!isLive) {
     return {
       positionSeconds: raw.positionSeconds,
       durationSeconds: raw.durationSeconds,
+      ...buffered,
       isLive: false,
       liveWindow: null,
     };
@@ -57,6 +67,7 @@ export function normalizeProgressEvent(raw: NativeRawProgressEvent): ProgressEve
   return {
     positionSeconds: raw.positionSeconds,
     durationSeconds: 0,
+    ...buffered,
     isLive: true,
     liveWindow: normalizeLiveWindow(raw.liveWindow),
   };

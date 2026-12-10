@@ -200,6 +200,9 @@ public final class PodverseAudioEngine: NSObject {
   private var timeObserverToken: Any?
   private var statusObservation: NSKeyValueObservation?
   private var timeControlObservation: NSKeyValueObservation?
+  /// Samples the buffered end while the player is still waiting to start. Invalidated once playback
+  /// leaves loading or stalled.
+  private var bufferWatchTimer: Timer?
 
   private var remoteCommandsRegistered = false
   private var lastPublishedState: PodversePlaybackState = .idle
@@ -790,7 +793,45 @@ public final class PodverseAudioEngine: NSObject {
 
   private func publish(state: PodversePlaybackState) {
     lastPublishedState = state
+    if state == .loading || state == .stalled {
+      startBufferWatch()
+    } else {
+      stopBufferWatch()
+    }
     emit(.playbackState, ["state": state.rawValue])
+  }
+
+  /// One progress sample per second while the item is loading or stalled, so JS can see the
+  /// buffered end move before the periodic observer starts (that observer runs only while playing).
+  private func startBufferWatch() {
+    onMain { [weak self] in
+      guard let self = self, self.bufferWatchTimer == nil else { return }
+      let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+        self?.emitProgress()
+      }
+      self.bufferWatchTimer = timer
+      RunLoop.main.add(timer, forMode: .common)
+    }
+  }
+
+  private func stopBufferWatch() {
+    onMain { [weak self] in
+      self?.bufferWatchTimer?.invalidate()
+      self?.bufferWatchTimer = nil
+    }
+  }
+
+  /// End of the furthest loaded range, in seconds. `0` when nothing is buffered yet.
+  private func getBufferedSeconds() -> Double {
+    guard let item = player.currentItem else { return 0 }
+    var end = 0.0
+    for value in item.loadedTimeRanges {
+      let rangeEnd = CMTimeGetSeconds(value.timeRangeValue.end)
+      if rangeEnd.isFinite && rangeEnd > end {
+        end = rangeEnd
+      }
+    }
+    return end
   }
 
   /// Push the current video capability to the surface host. Hopped to main; safe no-op when
@@ -1211,6 +1252,7 @@ public final class PodverseAudioEngine: NSObject {
         [
           "positionSeconds": self.getPosition(),
           "durationSeconds": self.getDuration(),
+          "bufferedSeconds": self.getBufferedSeconds(),
           "isLive": self.isLiveSourceLoaded,
           "liveWindow": self.liveWindowPayload(window),
         ])
