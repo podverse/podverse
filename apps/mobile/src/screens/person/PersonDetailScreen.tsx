@@ -508,17 +508,13 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
 
   const addItemToPlaylist = useCallback(
     (row: HomeFeedRowData) => {
-      if (status !== 'authenticated') {
-        openGate('needs_account');
-        return;
-      }
       requestAddToPlaylist({
         idText: row.id,
         kind: 'item',
         medium: chip === 'tracks' ? 'music' : 'av',
       });
     },
-    [chip, openGate, requestAddToPlaylist, status]
+    [chip, requestAddToPlaylist]
   );
 
   const sectionChips = useMemo((): SectionChipItem<PersonContentChip>[] => {
