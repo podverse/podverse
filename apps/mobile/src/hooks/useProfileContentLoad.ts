@@ -32,6 +32,7 @@ export function usePublicProfileContentLoad(accountIdText: string) {
   const { accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const [bio, setBio] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [sharableStatusId, setSharableStatusId] = useState<number | null>(null);
   const [state, setState] = useState<ProfileContentLoadState>({
     content: EMPTY_CONTENT,
     errorKey: null,
@@ -40,6 +41,7 @@ export function usePublicProfileContentLoad(accountIdText: string) {
 
   const reload = useCallback(async () => {
     setBio(null);
+    setSharableStatusId(null);
     setState((prev) => ({ ...prev, errorKey: null, isLoading: true }));
     try {
       const account = await requestWithMobileAuthRefresh(
@@ -53,6 +55,7 @@ export function usePublicProfileContentLoad(accountIdText: string) {
       );
       setBio(profileBio(account));
       setDisplayName(account.account_profile?.display_name ?? null);
+      setSharableStatusId(account.sharable_status_id ?? null);
 
       const [podcastsResponse, albumsResponse, playlistsResponse, clipsResponse] =
         await Promise.all([
@@ -123,6 +126,7 @@ export function usePublicProfileContentLoad(accountIdText: string) {
     } catch {
       setBio(null);
       setDisplayName(accountIdText);
+      setSharableStatusId(null);
       setState({
         content: EMPTY_CONTENT,
         errorKey: 'errors.generic',
@@ -140,6 +144,7 @@ export function usePublicProfileContentLoad(accountIdText: string) {
     content: state.content,
     displayName,
     errorKey: state.errorKey,
+    sharableStatusId,
     isLoading: state.isLoading,
     reload,
   };

@@ -6,6 +6,7 @@ import React from 'react';
 import type { DTOAccount } from '@podverse/helpers';
 
 import { ProfileHeaderButtons } from './ProfileHeaderButtons';
+import { ProfileVisibility } from './ProfileVisibility';
 
 import styles from '../../../styles/components/Media/Profile/ProfileHeaderViewDesktop.module.scss';
 
@@ -26,8 +27,11 @@ export const ProfileHeaderViewDesktop: React.FC<ProfileHeaderViewDesktopProps> =
   return (
     <div className={styles.contentDesktop}>
       <div className={styles.textSection}>
-        <h1 className={styles.title}>{displayName}</h1>
-        {bio && <p className={styles.bio}>{bio}</p>}
+        <div className={styles.identity}>
+          <h1 className={styles.title}>{displayName}</h1>
+          <ProfileVisibility sharableStatusId={account.sharable_status_id} />
+          {bio && <p className={styles.bio}>{bio}</p>}
+        </div>
         <div className={styles.bottomSection}>
           <ProfileHeaderButtons account={account} isOwnProfile={isOwnProfile} />
         </div>

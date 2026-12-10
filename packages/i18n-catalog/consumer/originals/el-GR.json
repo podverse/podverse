@@ -589,7 +589,6 @@
     "share": "Κοινή χρήση",
     "value_for_value": "Αξία για αξία",
     "coming_soon": "Έρχεται σύντομα",
-    "value_for_value_body": "Τα boosts value-for-value έρχονται σύντομα. Θα μπορείτε να στέλνετε sats στα podcast που αγαπάτε, απευθείας από το πρόγραμμα αναπαραγωγής.",
     "sleep_timer": {
       "sleep_timer": "Χρονόμετρο ύπνου",
       "off": "Απενεργοποιημένο",
@@ -1638,7 +1637,10 @@
     "report_content_issue": "Αναφορά προβλήματος περιεχομένου",
     "general": "Γενικά",
     "join_matrix_space": "Συμμετοχή στον χώρο Matrix μας",
-    "chat_discord": "Συνομιλήστε μαζί μας στο Discord"
+    "chat_discord": "Συνομιλήστε μαζί μας στο Discord",
+    "reach_us": "Μπορείτε να επικοινωνήσετε μαζί μας στο {email}.",
+    "discord_description": "Κάντε μια ερώτηση ή μιλήστε με άλλους ακροατές.",
+    "matrix_description": "Ένας ανοιχτός χώρος για την ίδια συζήτηση, χωρίς λογαριασμό Discord."
   },
   "cookie_consent": {
     "banner_message": "Χρησιμοποιούμε cookies για λειτουργίες και προαιρετική ανάλυση. Δείτε τους <termsLink>Όρους χρήσης</termsLink> για λεπτομέρειες.",
@@ -1657,7 +1659,8 @@
     "mastodon": "Mastodon",
     "x": "X",
     "matrix": "Matrix",
-    "github": "GitHub"
+    "github": "GitHub",
+    "find_us": "Βρείτε μας"
   },
   "disclaimers": {
     "environment_warning": {

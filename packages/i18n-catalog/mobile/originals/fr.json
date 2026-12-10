@@ -328,6 +328,7 @@
     "v4_download_carryover_done": "Téléchargements déplacés depuis l'application précédente",
     "row_a11y_hint": "Ouvre les détails complets",
     "saved_footnote": "Les détails complets sont enregistrés dans Plus › Avancé › Journal d'erreurs.",
+    "view_in_log": "Voir le journal des erreurs",
     "kind": {
       "playback": "Lecture"
     },

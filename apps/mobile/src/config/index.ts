@@ -24,6 +24,8 @@ import {
 import type { MobileApiConnection } from './parseApiConnection';
 import { parseMobileApiConnection } from './parseApiConnection';
 import { getPublicClientConfigSnapshot } from './publicClientConfig';
+import type { MobileSocialLink } from './socialLinks';
+import { getMobileSocialLinksFromEnv } from './socialLinks';
 import { assertMobileApiEnvOrWarn } from './validateMobileEnv';
 
 export type { MobileApiConnection } from './parseApiConnection';
@@ -61,6 +63,8 @@ export type MobileConfig = {
   localBoostSkipPayment: boolean;
   /** Opening chip, sort, and view. Null fields keep that screen's own opening choice. */
   listScreens: ListScreenDefaults;
+  /** GitHub and the social links shown on About. Each entry has an address. */
+  socialLinks: MobileSocialLink[];
   /**
    * Public web origin baked into this build, or null when it has no web host.
    * Universal links use this field. Share links and in-app browser pages use
@@ -115,6 +119,7 @@ export const getMobileConfig = (): MobileConfig => {
       ? getMobileAccountSignupModeFromEnv()
       : publicClientConfig.signupMode;
   const alby = getMobileAlbyConfigFromEnv();
+  const socialLinks = getMobileSocialLinksFromEnv();
 
   const shared = {
     accountSignupMode,
@@ -129,6 +134,7 @@ export const getMobileConfig = (): MobileConfig => {
     listScreens,
     localBoostSkipPayment,
     pushProvider,
+    socialLinks,
     unifiedPushAuthKey,
     unifiedPushEndpoint,
     webBaseUrl,

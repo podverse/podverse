@@ -10,8 +10,6 @@ Tous les logiciels {brand_name} sont fournis sous une licence libre et open sour
 fonctionnalités nécessitant la mise à jour de nos serveurs ne sont disponibles qu'avec une
 adhésion. Inscrivez-vous aujourd'hui et commencez avec le statut Trial. 🥳
 
-{{feature_comparison}}
-
 # Équipe
 
 - [Mitch Downey](https://github.com/mitchdowney)

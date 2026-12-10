@@ -69,8 +69,16 @@ export function MyProfileScreen({ navigation }: MyProfileScreenProps) {
   }, [reload]);
 
   const listHeader = useMemo(
-    () => <ProfileIdentity bio={bio} name={profileHeading} testID="my-profile-bio" />,
-    [bio, profileHeading]
+    () => (
+      <ProfileIdentity
+        bio={bio}
+        name={profileHeading}
+        sharableStatusId={account?.sharable_status_id}
+        testID="my-profile-bio"
+        visibilityTestID="my-profile-visibility"
+      />
+    ),
+    [account?.sharable_status_id, bio, profileHeading]
   );
 
   if (offlineModeEnabled) {

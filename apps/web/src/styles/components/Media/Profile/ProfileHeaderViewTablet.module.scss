@@ -14,6 +14,17 @@
   width: 100%;
 }
 
+.titleColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.visibilityIndent {
+  margin-left: var(--spacing-2xl);
+}
+
 .textSection {
   display: flex;
   flex: 1;

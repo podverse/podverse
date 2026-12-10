@@ -34,3 +34,32 @@
   the image viewer's Download Image are unchanged.
 - Who notices: anyone using Share from those title bars
 - Operator steps: none
+
+## About omits the feature comparison
+
+- Surfaces: web, mobile, api
+- Change: About on web and mobile no longer shows the Free versus Premium feature table or
+  the trial-limitations block that was inserted with it. Membership on web and Premium on
+  mobile still show that table. The About copy no longer includes the comparison directive.
+- Who notices: anyone opening About
+- Operator steps: none
+
+## About lists social links, and Contact gives the email
+
+- Surfaces: mobile
+- Change: About on mobile lists GitHub, then Discord, Mastodon, X, and Matrix, under Find Us.
+  Each row opens that site. An unset or invalid address uses the built-in Podverse link. More
+  has a Contact screen with one sentence and a mailto link to the contact email. The website
+  footer already has those social links, and the website already has a Contact page.
+- Who notices: anyone opening About or Contact on mobile
+- Operator steps: `make local_env_setup` copies the social URLs from socials.env into the
+  mobile env. Until that runs, About uses the built-in Podverse links.
+
+## Contact describes Discord and Matrix
+
+- Surfaces: web, mobile
+- Change: Contact on web and mobile shows Discord and Matrix as a labeled link with a short
+  description. Discord is for questions and conversation with other listeners. Matrix is an
+  open room for the same conversation. The email section stays.
+- Who notices: anyone opening Contact
+- Operator steps: none
