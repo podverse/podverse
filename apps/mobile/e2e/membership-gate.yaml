@@ -89,6 +89,30 @@ name: Membership Gate
       id: premium-gate-modal
     timeout: ${TIMEOUT_FAST}
 - tapOn:
+    id: full-player-add-to-playlist
+- assertVisible:
+    id: premium-gate-modal
+- takeScreenshot: membership-gate-anonymous-add-to-playlist
+- tapOn:
+    id: premium-gate-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: premium-gate-modal
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: full-player-queue
+- assertVisible:
+    id: premium-gate-modal
+- assertNotVisible:
+    id: player-queue-screen
+- takeScreenshot: membership-gate-anonymous-queue
+- tapOn:
+    id: premium-gate-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: premium-gate-modal
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
     id: full-player-close
 - extendedWaitUntil:
     notVisible:

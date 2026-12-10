@@ -18,7 +18,6 @@ import { formatHHMMSS } from '@podverse/helpers/time';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { requestWithoutMobileAuth } from '../../auth';
-import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import {
   directoryBoostItemRoute,
@@ -71,7 +70,6 @@ import { clipToHomeRow } from '../../lib/rows/homeRowMappers';
 import type { ItemSectionChromeFlags } from '../../lib/sectionChromeFlags';
 import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
-import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import { buildPodcastDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -202,9 +200,7 @@ function EpisodeClipRow({
 export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
-  const { status } = useAuth();
   const { enabled: offlineModeEnabled } = useOfflineMode();
-  const { openGate } = useMembershipGate();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
   const { boostSheet, openBoost } = useBoostSheet();
   const { episodeId } = route.params;
@@ -642,13 +638,9 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
 
   const handleAddToPlaylist = useCallback(
     (row: HomeFeedRowData) => {
-      if (status !== 'authenticated') {
-        openGate('needs_account');
-        return;
-      }
       requestAddToPlaylist({ idText: row.id, kind: 'item', medium: 'av' });
     },
-    [openGate, requestAddToPlaylist, status]
+    [requestAddToPlaylist]
   );
 
   const handleMarkAsPlayed = useCallback(
