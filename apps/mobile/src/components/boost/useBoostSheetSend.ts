@@ -8,11 +8,15 @@ import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   fetchMbrssV1BoostCapability,
   fetchMbV1BoostCapability,
+  localBoostSkipTotalMsat,
   postMbrssV1BoostAfterLargestSplit,
+  resolveBoostExecutionStrategy,
   resolveMetaBoostFromApiValueMetadata,
+  shouldSkipLightningForMetaboostPost,
 } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
+import { getMobileConfig } from '../../config';
 import { createAlbyBoostPaymentProvider } from '../../lib/boost/albyBoostPaymentProvider';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
@@ -278,6 +282,15 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     capabilityStatus !== 'unavailable' &&
     capabilityStatus !== 'sender_blocked';
   const hasMetaBoost = metaBoost !== null;
+  const skipsLightningPayment = shouldSkipLightningForMetaboostPost({
+    paymentSkipped: getMobileConfig().localBoostSkipPayment,
+    shouldPost:
+      capabilityStatus === 'ready' &&
+      metaBoost !== null &&
+      resolveBoostExecutionStrategy(metaBoost).shouldUseMbrssV1,
+    hasMetaBoostTarget: metaBoost !== null,
+    senderGuid,
+  });
 
   const setSheetNotice = (next: BoostSheetNotice | null): void => {
     noticeRef.current = next;
@@ -494,7 +507,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
       setSheetNotice({ kind: 'offline' });
       return;
     }
-    if (albyPhase !== 'connected') {
+    if (!skipsLightningPayment && albyPhase !== 'connected') {
       return;
     }
     if (parseBoostSatsAmount(amount) === null) {
@@ -667,6 +680,8 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
             recipients,
             senderGuid: capturedSenderGuid,
             senderName: paymentFields.yourName,
+            skipLightningPayment: skipsLightningPayment,
+            skipTotalMsat: localBoostSkipTotalMsat(parseBoostSatsAmount(amount) ?? 0) ?? undefined,
           }
         );
 
@@ -737,6 +752,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setMessage,
     setSenderName,
     showBack,
+    skipsLightningPayment,
     statuses,
     submit,
     submitBusy,
