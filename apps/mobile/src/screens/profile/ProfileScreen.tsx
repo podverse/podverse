@@ -28,7 +28,7 @@ export function ProfileScreen({ navigation, route }: ProfileScreenProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const { accountIdText } = route.params;
   const { enabled: offlineModeEnabled } = useOfflineMode();
-  const { bio, content, displayName, errorKey, isLoading, reload } =
+  const { bio, content, displayName, errorKey, isLoading, reload, sharableStatusId } =
     usePublicProfileContentLoad(accountIdText);
 
   const styles = useMemo(
@@ -70,12 +70,17 @@ export function ProfileScreen({ navigation, route }: ProfileScreenProps) {
     void reload();
   }, [reload]);
 
-  const listHeader = useMemo(() => {
-    if (bio === null) {
-      return undefined;
-    }
-    return <ProfileIdentity bio={bio} testID="profile-bio" />;
-  }, [bio]);
+  const listHeader = useMemo(
+    () => (
+      <ProfileIdentity
+        bio={bio}
+        sharableStatusId={sharableStatusId}
+        testID="profile-bio"
+        visibilityTestID="profile-visibility"
+      />
+    ),
+    [bio, sharableStatusId]
+  );
 
   if (offlineModeEnabled) {
     return (

@@ -6,6 +6,7 @@ import React from 'react';
 import type { DTOAccount } from '@podverse/helpers';
 
 import { ProfileHeaderButtons } from './ProfileHeaderButtons';
+import { ProfileVisibility } from './ProfileVisibility';
 
 import styles from '../../../styles/components/Media/Profile/ProfileHeaderViewTablet.module.scss';
 
@@ -26,7 +27,13 @@ export const ProfileHeaderViewTablet: React.FC<ProfileHeaderViewTabletProps> = (
   return (
     <div className={styles.contentTablet}>
       <div className={styles.topSection}>
-        <h1 className={styles.title}>{displayName}</h1>
+        <div className={styles.titleColumn}>
+          <h1 className={styles.title}>{displayName}</h1>
+          <ProfileVisibility
+            className={styles.visibilityIndent}
+            sharableStatusId={account.sharable_status_id}
+          />
+        </div>
       </div>
       <div className={styles.bottomSection}>
         <div className={styles.textSection}>

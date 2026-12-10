@@ -1,0 +1,15 @@
+.visibility {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-light);
+  color: var(--text-color-secondary);
+}
+
+.visibility svg {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}

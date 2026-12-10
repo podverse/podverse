@@ -593,6 +593,9 @@ name: Browse Tab And Tab Bar Pref
     visible:
       id: my-profile-screen
     timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: my-profile-visibility
+- assertVisible: "Public"
 - tapOn:
     id: my-profile-chip-playlists
 - extendedWaitUntil:
