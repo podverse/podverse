@@ -4,18 +4,15 @@ import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
 import { checkSignUpAddByRssLimit } from '../../auth/signUpAddByRssLimitCheck';
 import type { SignUpAddByRssLimitGate } from '../../auth/signUpAddByRssLimitGate';
+import { AuthFormActions, AuthSlideUpSheet } from '../../components/auth';
 import { ContactEmailText } from '../../components/content/ContactEmailText';
-import { FormActions } from '../../components/form';
 import { Accordion, Button, CheckboxRow } from '../../components/primitives';
-import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { useOpmlExport } from '../../hooks/useOpmlExport';
 import { bindTranslate } from '../../i18n/bindTranslate';
-import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
-import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
@@ -53,9 +50,6 @@ export function SignUpAddByRssLimitScreen({
         accept: {
           marginTop: formActionsTopGap(tokens.spacing),
         },
-        actions: {
-          marginTop: formActionsTopGap(tokens.spacing),
-        },
         contact: {
           ...typography.body,
           color: themeStyles.textSecondary.color,
@@ -77,10 +71,6 @@ export function SignUpAddByRssLimitScreen({
         prose: {
           ...typography.prose,
           color: themeStyles.textPrimary.color,
-        },
-        root: {
-          backgroundColor: themeStyles.screen.backgroundColor,
-          flex: 1,
         },
         status: {
           ...typography.body,
@@ -138,129 +128,120 @@ export function SignUpAddByRssLimitScreen({
   const contactEmail = getMobileConfig().contactEmail;
 
   return (
-    <SlideUpDismissGesture enabled onDismiss={onDragDismiss}>
-      <View style={styles.root} testID="signup-add-by-rss-limit-screen">
-        <HeaderBarChrome
-          backAccessibilityLabel={t('misc.dismiss')}
-          backIcon="chevron-down"
-          backTestID="auth-dismiss"
-          onBack={onDismiss}
-          title={gate.kind === 'checking' ? t('authentication.sign_up') : t(limitCopy('title'))}
-        />
-        <SlideUpDismissFrame>
-          {() =>
-            gate.kind === 'checking' ? (
-              <LoadingSection testID="signup-add-by-rss-limit-checking" />
-            ) : gate.kind === 'limit_unavailable' ? (
-              <MobileScreenContainer testID="signup-add-by-rss-limit-body">
-                <RetryableError
-                  errorKey={limitCopy('limit_unavailable')}
-                  onRetry={runCheck}
-                  testID="signup-add-by-rss-limit-unavailable"
-                />
-              </MobileScreenContainer>
-            ) : (
-              <MobileScreenContainer testID="signup-add-by-rss-limit-body">
-                <View style={styles.copyStack}>
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    style={styles.prose}
-                    testID="signup-add-by-rss-limit-summary"
-                  >
-                    {summaryText}
-                  </Text>
-                  <Text style={styles.prose}>{t(limitCopy('export_recommendation'))}</Text>
-                </View>
-                <View style={styles.exportButton}>
-                  <Button
-                    disabled={opmlExport.isExporting}
-                    fullWidth
-                    label={t('settings.opml.export_button')}
-                    loading={opmlExport.isExporting}
-                    onPress={() => {
-                      void opmlExport.exportOpml();
-                    }}
-                    size="form"
-                    testID="signup-add-by-rss-limit-export"
-                    variant="secondary"
-                  />
-                </View>
-                {opmlExport.notice !== null ? (
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    style={styles.status}
-                    testID="signup-add-by-rss-limit-export-notice"
-                  >
-                    {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
-                  </Text>
-                ) : null}
-                {opmlExport.errorKey !== null ? (
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    style={styles.status}
-                    testID="signup-add-by-rss-limit-export-error"
-                  >
-                    {t(opmlExport.errorKey)}
-                  </Text>
-                ) : null}
-                <View style={styles.details}>
-                  <Accordion
-                    testID="signup-add-by-rss-limit-details"
-                    title={t(limitCopy('details_title'))}
-                  >
-                    <View style={styles.copyStack}>
-                      <Text style={styles.prose}>
-                        {t(limitCopy('details_kept'), { limit: gate.limit })}
-                      </Text>
-                      <Text style={styles.prose} testID="signup-add-by-rss-limit-details-removed">
-                        {t(limitCopy('details_removed'))}
-                      </Text>
-                      <Text style={styles.prose}>{t(limitCopy('details_server'))}</Text>
-                      <Text style={styles.prose}>{t(limitCopy('details_subscriptions'))}</Text>
-                      <Text style={styles.prose}>
-                        {t(limitCopy('details_restore'), { limit: gate.limit })}
-                      </Text>
-                      <Text style={styles.prose}>{t(limitCopy('details_alternatives'))}</Text>
-                    </View>
-                  </Accordion>
-                </View>
-                {contactEmail !== '' ? (
-                  <ContactEmailText
-                    email={contactEmail}
-                    linkStyle={styles.emailLink}
-                    linkTestID="signup-add-by-rss-limit-contact-email"
-                    style={styles.contact}
-                    testID="signup-add-by-rss-limit-contact"
-                    text={t(limitCopy('contact'), { email: contactEmail })}
-                  />
-                ) : null}
-                <CheckboxRow
-                  checked={accepted}
-                  label={t(limitCopy('accept_label'))}
-                  onPress={() => {
-                    setAccepted((current) => !current);
-                  }}
-                  style={styles.accept}
-                  testID="signup-add-by-rss-limit-accept"
-                />
-                <FormActions
-                  actions={[
-                    {
-                      disabled: !accepted || opmlExport.isExporting,
-                      label: t('misc.continue'),
-                      onPress: () => {
-                        onProceed('accepted');
-                      },
-                      testID: 'signup-add-by-rss-limit-continue',
-                    },
-                  ]}
-                  style={styles.actions}
-                />
-              </MobileScreenContainer>
-            )
-          }
-        </SlideUpDismissFrame>
-      </View>
-    </SlideUpDismissGesture>
+    <AuthSlideUpSheet
+      onDismiss={onDismiss}
+      onDragDismiss={onDragDismiss}
+      screenTestID="signup-add-by-rss-limit-screen"
+      title={gate.kind === 'checking' ? t('authentication.sign_up') : t(limitCopy('title'))}
+    >
+      {gate.kind === 'checking' ? (
+        <LoadingSection testID="signup-add-by-rss-limit-checking" />
+      ) : gate.kind === 'limit_unavailable' ? (
+        <MobileScreenContainer testID="signup-add-by-rss-limit-body">
+          <RetryableError
+            errorKey={limitCopy('limit_unavailable')}
+            onRetry={runCheck}
+            testID="signup-add-by-rss-limit-unavailable"
+          />
+        </MobileScreenContainer>
+      ) : (
+        <MobileScreenContainer testID="signup-add-by-rss-limit-body">
+          <View style={styles.copyStack}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.prose}
+              testID="signup-add-by-rss-limit-summary"
+            >
+              {summaryText}
+            </Text>
+            <Text style={styles.prose}>{t(limitCopy('export_recommendation'))}</Text>
+          </View>
+          <View style={styles.exportButton}>
+            <Button
+              disabled={opmlExport.isExporting}
+              fullWidth
+              label={t('settings.opml.export_button')}
+              loading={opmlExport.isExporting}
+              onPress={() => {
+                void opmlExport.exportOpml();
+              }}
+              size="form"
+              testID="signup-add-by-rss-limit-export"
+              variant="secondary"
+            />
+          </View>
+          {opmlExport.notice !== null ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.status}
+              testID="signup-add-by-rss-limit-export-notice"
+            >
+              {bindTranslate(t)(opmlExport.notice.key, opmlExport.notice.params)}
+            </Text>
+          ) : null}
+          {opmlExport.errorKey !== null ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.status}
+              testID="signup-add-by-rss-limit-export-error"
+            >
+              {t(opmlExport.errorKey)}
+            </Text>
+          ) : null}
+          <View style={styles.details}>
+            <Accordion
+              testID="signup-add-by-rss-limit-details"
+              title={t(limitCopy('details_title'))}
+            >
+              <View style={styles.copyStack}>
+                <Text style={styles.prose}>
+                  {t(limitCopy('details_kept'), { limit: gate.limit })}
+                </Text>
+                <Text style={styles.prose} testID="signup-add-by-rss-limit-details-removed">
+                  {t(limitCopy('details_removed'))}
+                </Text>
+                <Text style={styles.prose}>{t(limitCopy('details_server'))}</Text>
+                <Text style={styles.prose}>{t(limitCopy('details_subscriptions'))}</Text>
+                <Text style={styles.prose}>
+                  {t(limitCopy('details_restore'), { limit: gate.limit })}
+                </Text>
+                <Text style={styles.prose}>{t(limitCopy('details_alternatives'))}</Text>
+              </View>
+            </Accordion>
+          </View>
+          {contactEmail !== '' ? (
+            <ContactEmailText
+              email={contactEmail}
+              linkStyle={styles.emailLink}
+              linkTestID="signup-add-by-rss-limit-contact-email"
+              style={styles.contact}
+              testID="signup-add-by-rss-limit-contact"
+              text={t(limitCopy('contact'), { email: contactEmail })}
+            />
+          ) : null}
+          <CheckboxRow
+            checked={accepted}
+            label={t(limitCopy('accept_label'))}
+            onPress={() => {
+              setAccepted((current) => !current);
+            }}
+            style={styles.accept}
+            testID="signup-add-by-rss-limit-accept"
+          />
+          <AuthFormActions
+            actions={[
+              {
+                disabled: !accepted || opmlExport.isExporting,
+                label: t('misc.continue'),
+                onPress: () => {
+                  onProceed('accepted');
+                },
+                testID: 'signup-add-by-rss-limit-continue',
+              },
+            ]}
+          />
+        </MobileScreenContainer>
+      )}
+    </AuthSlideUpSheet>
   );
 }
