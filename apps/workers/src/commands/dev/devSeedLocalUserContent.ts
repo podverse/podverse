@@ -12,6 +12,7 @@ import {
   DUMMY_MUSIC_PLAYLIST_TITLE,
   dummyClipTitle,
   dummyClipWindow,
+  FOLLOWS_ARTIST_COUNT,
   FOLLOWS_AV_COUNT,
   FOLLOWS_MUSIC_COUNT,
   ITEMS_PER_CHANNEL,
@@ -32,18 +33,30 @@ import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
 import { podcastIndexFeedId } from '@workers/lib/podcastIndex/podcastIndexFeedId.js';
 
-import { MediumEnum, SharableStatusEnum, toNonEmptyTrimmedString } from '@podverse/helpers';
+import type { ProductMembershipCapDefaults } from '@podverse/helpers';
+import {
+  AccountMembershipEnum,
+  hasValidMembership,
+  MediumEnum,
+  membershipStoresListens,
+  resolveAccountEntitlements,
+  SharableStatusEnum,
+  toNonEmptyTrimmedString,
+} from '@podverse/helpers';
 import type { Channel, ChannelImage, Item, ItemImage } from '@podverse/orm';
 import {
   AccountFollowingChannelService,
   AccountNotificationService,
   AccountService,
+  AccountSettingsListenStatsService,
+  BillingPriceCatalogService,
   ChannelService,
   ClipService,
   FeedService,
   ItemService,
   PlaylistResourceService,
   PlaylistService,
+  TasteProfileAccountService,
 } from '@podverse/orm';
 
 function channelIdTexts(channels: Channel[]): string[] {
@@ -94,9 +107,75 @@ function playlistHasItem(existingItemKeys: Set<string>, item: Item): boolean {
 
 const CHANNEL_LIST_TAKE = 500;
 
+function tasteAgreementVersion(): string {
+  const value = process.env.TASTE_PROFILE_AGREEMENT_VERSION?.trim() ?? '';
+  if (value === '') {
+    throw new Error(
+      'Set TASTE_PROFILE_AGREEMENT_VERSION before devSeedLocalUserContent. It must match the API.'
+    );
+  }
+  return value;
+}
+
+function entitlementDefaults(
+  membershipId: AccountMembershipEnum,
+  capDefaults: ProductMembershipCapDefaults
+) {
+  if (membershipId === AccountMembershipEnum.Premium) {
+    return {
+      allowDirectoryAddByRSS: capDefaults.premiumAllowDirectoryAddByRSS,
+      maxAddByRSSFeeds: capDefaults.maxAddByRSSFeeds,
+      maxManualRefreshesPerHour: capDefaults.premiumMaxManualRefreshesPerHour,
+      trackStats: capDefaults.premiumTrackStats,
+      allowNotifications: capDefaults.premiumAllowNotifications,
+    };
+  }
+  return {
+    allowDirectoryAddByRSS: capDefaults.trialAllowDirectoryAddByRSS,
+    maxAddByRSSFeeds: capDefaults.maxAddByRSSFeeds,
+    maxManualRefreshesPerHour: capDefaults.trialMaxManualRefreshesPerHour,
+    trackStats: capDefaults.trialTrackStats,
+    allowNotifications: capDefaults.trialAllowNotifications,
+  };
+}
+
+async function accountStoresListens(accountId: number): Promise<boolean> {
+  const account = await new AccountService().get(accountId, {
+    relations: { account_membership_status: { account_membership: true } },
+  });
+  const status = account?.account_membership_status;
+  if (status === undefined || status === null || !hasValidMembership(status)) {
+    return false;
+  }
+  const membershipRawId = status.account_membership?.id;
+  const membershipId =
+    membershipRawId === AccountMembershipEnum.Premium
+      ? AccountMembershipEnum.Premium
+      : membershipRawId === AccountMembershipEnum.Trial
+        ? AccountMembershipEnum.Trial
+        : undefined;
+  if (membershipId === undefined) {
+    return false;
+  }
+  const capDefaults = await new BillingPriceCatalogService().resolveProductMembershipCapDefaults();
+  const entitlements = resolveAccountEntitlements(
+    membershipId,
+    {
+      allow_directory_add_by_rss: status.allow_directory_add_by_rss,
+      max_add_by_rss_feeds: status.max_add_by_rss_feeds,
+      max_manual_refreshes_per_hour: status.max_manual_refreshes_per_hour,
+      track_stats: status.track_stats,
+      allow_notifications: status.allow_notifications,
+    },
+    entitlementDefaults(membershipId, capDefaults)
+  );
+  return membershipStoresListens(membershipId, entitlements.trackStats);
+}
+
 export async function devSeedLocalUserContent(_args: CommandLineArgs) {
   const logger = getLoggerService();
   const accountService = new AccountService();
+  const agreementVersion = tasteAgreementVersion();
   const channelService = new ChannelService();
   const itemService = new ItemService();
   const followingService = new AccountFollowingChannelService();
@@ -114,7 +193,13 @@ export async function devSeedLocalUserContent(_args: CommandLineArgs) {
     'music',
     null
   );
-  const seedLibrary = avChannels.length > 0 || musicChannels.length > 0;
+  const artistChannels = await channelService.getMany(
+    { order: { id: 'ASC' }, take: 5000 },
+    'publisher-music',
+    null
+  );
+  const seedLibrary =
+    avChannels.length > 0 || musicChannels.length > 0 || artistChannels.length > 0;
   if (!seedLibrary) {
     logger.warn(
       '[devSeedLocalUserContent] No public parsed channels. ' +
@@ -149,9 +234,11 @@ export async function devSeedLocalUserContent(_args: CommandLineArgs) {
     if (seedLibrary) {
       const avFollows = pickRotated(avChannels, account.id, FOLLOWS_AV_COUNT);
       const musicFollows = pickRotated(musicChannels, account.id + 3, FOLLOWS_MUSIC_COUNT);
+      const artistFollows = pickRotated(artistChannels, account.id + 5, FOLLOWS_ARTIST_COUNT);
       const followIdTexts = uniqueIdTexts([
         ...channelIdTexts(avFollows),
         ...channelIdTexts(musicFollows),
+        ...channelIdTexts(artistFollows),
         ...publisherFollowIdTexts(notificationCatalog),
       ]);
       if (followIdTexts.length > 0) {
@@ -210,6 +297,17 @@ export async function devSeedLocalUserContent(_args: CommandLineArgs) {
           title: DUMMY_MUSIC_PLAYLIST_TITLE,
         });
       }
+
+      await new AccountSettingsListenStatsService().update({
+        account_id: account.id,
+        accepted: true,
+        agreement_version: agreementVersion,
+      });
+      await new TasteProfileAccountService().seedSubscribedShows(
+        account.id,
+        agreementVersion,
+        await accountStoresListens(account.id)
+      );
     }
 
     notificationCount += await replaceLocalSeedNotifications(

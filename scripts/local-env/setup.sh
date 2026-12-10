@@ -883,6 +883,9 @@ for v in LEGAL_NAME LEGAL_ADDRESS TERMS_OF_SERVICE_VERSION TERMS_OF_SERVICE_CONT
 	apply_override "$v" "${API_ENV_FILES[@]}"
 done
 
+# The local user-content seed accepts this version. It must match the API.
+apply_override "TASTE_PROFILE_AGREEMENT_VERSION" "${WORKERS_ENV_FILES[@]}"
+
 # Website copies of the legal name, the terms version, and the taste-profile version are the fallback when GET /config fails.
 if [ -n "${LEGAL_NAME:-}" ]; then
 	for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do

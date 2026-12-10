@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { FaGear } from 'react-icons/fa6';
 
 import type {
   DTOAccountRecommendation,
@@ -24,23 +25,20 @@ import {
   isTasteProfileTrackingAllowed,
   RECOMMENDATION_PERSON_SOURCES,
   recommendationShowSourcesForChip,
-  recommendationsListViewModeScope,
 } from '@podverse/helpers';
-import { Button, CallToActionMessage, MainHeader } from '@podverse/ui';
+import { CallToActionMessage, IconButton, MainHeader } from '@podverse/ui';
 
 import { WebLoadingSpinnerOverlay } from '../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { MediaListChips } from '../../components/MediaListChips/MediaListChips';
 import { RecommendationChannelNodes } from '../../components/Recommendations/RecommendationChannelNodes';
-import type { ViewSelectedOption } from '../../components/ViewSelector/ViewSelector';
-import { ViewSelector } from '../../components/ViewSelector/ViewSelector';
 import { IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
+import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
-import { useListViewMode } from '../../hooks/useListViewMode';
 
 import styles from './RecommendationsPage.module.scss';
 
@@ -141,13 +139,11 @@ function RecommendationNodes({
   items,
   onHide,
   untitled,
-  viewSelected,
 }: {
   chip: 'podcasts' | 'albums' | 'artists';
   items: DTOAccountRecommendation[];
-  onHide: (channelIdText: string) => void;
+  onHide?: (channelIdText: string) => void;
   untitled: string;
-  viewSelected: ViewSelectedOption;
 }) {
   return (
     <RecommendationChannelNodes
@@ -158,7 +154,6 @@ function RecommendationNodes({
         title: item.channel.title?.trim() || untitled,
       }))}
       onHide={onHide}
-      viewSelected={viewSelected}
     />
   );
 }
@@ -170,6 +165,7 @@ export function RecommendationsPageClient({
 }: RecommendationsPageClientProps) {
   const t = useTranslations('features.recommendations');
   const tMisc = useTranslations('misc');
+  const tSettings = useTranslations('settings');
   const router = useRouter();
   const { loggedInAccount } = useAccount();
   const config = useConfig();
@@ -177,14 +173,9 @@ export function RecommendationsPageClient({
     loggedInAccount?.account_settings,
     config.public.legal.tasteProfileAgreement.version
   );
-  const { setViewSelected, viewSelected } = useListViewMode(
-    chip === 'people'
-      ? { kind: 'list', name: 'recommendations-people' }
-      : recommendationsListViewModeScope(chip)
-  );
+  const { setModalAuthLogin } = useModals();
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [refreshKey, setRefreshKey] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
   const signedIn = loggedInAccount !== null && loggedInAccount !== undefined;
 
   useEffect(() => {
@@ -200,15 +191,37 @@ export function RecommendationsPageClient({
   }, []);
 
   useEffect(() => {
-    if (!signedIn) {
-      setState({ status: 'idle' });
-      return;
-    }
     let cancelled = false;
     setState({ status: 'loading', chip });
     const finish = () => {
       cancelled = true;
     };
+    if (!signedIn) {
+      void getApiRequestService()
+        .reqRecommendationsPreview({
+          chip,
+          channel_id_texts: [],
+          hidden_channel_id_texts: [],
+        })
+        .then((page) => {
+          if (cancelled) {
+            return;
+          }
+          if (chip === 'people' && isPersonRecommendationList(page)) {
+            setState({ status: 'ready', chip: 'people', page });
+            return;
+          }
+          if (chip !== 'people' && !isPersonRecommendationList(page)) {
+            setState({ status: 'ready', chip, page });
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setState({ status: 'error', chip });
+          }
+        });
+      return finish;
+    }
     if (chip === 'people') {
       void getApiRequestService()
         .reqAccountPersonRecommendations()
@@ -269,41 +282,18 @@ export function RecommendationsPageClient({
       });
   }, []);
 
-  const refreshRecommendations = useCallback(() => {
-    if (!signedIn || refreshing) {
-      return;
-    }
-    setRefreshing(true);
-    void getApiRequestService()
-      .reqAccountRecommendationsRefresh({ chip })
-      .then((page) => {
-        if (chip === 'people' && isPersonRecommendationList(page)) {
-          setState({ status: 'ready', chip: 'people', page });
-          return;
-        }
-        if (chip !== 'people' && !isPersonRecommendationList(page)) {
-          setState({ status: 'ready', chip, page });
-        }
-      })
-      .catch((error) => {
-        console.error('[RecommendationsPageClient] refresh failed', error);
-        setRefreshKey((key) => key + 1);
-      })
-      .finally(() => {
-        setRefreshing(false);
-      });
-  }, [chip, refreshing, signedIn]);
-
   const shown: LoadState =
-    signedIn && (state.status === 'idle' || state.chip !== chip)
-      ? { status: 'loading', chip }
-      : state;
+    state.status === 'idle' || state.chip !== chip ? { status: 'loading', chip } : state;
   const readyPage = shown.status === 'ready' ? shown.page : null;
   const notice =
     signedIn && readyPage !== null && readyPage.notice === 'taste_profile_off'
       ? 'taste_profile_off'
       : null;
   const openSettings = () => {
+    if (!signedIn) {
+      setModalAuthLogin({ isOpen: true });
+      return;
+    }
     router.push(`${ROUTES.SETTINGS}?tab=recommendations`);
   };
   const showChip = isRecommendationShowChip(chip) ? chip : null;
@@ -322,39 +312,29 @@ export function RecommendationsPageClient({
 
   return (
     <>
-      <MainHeader title={t('title')} />
+      <MainHeader
+        buttonsNode={
+          <IconButton
+            appearance="ghost"
+            aria-label={tSettings('settings')}
+            onClick={openSettings}
+            testId="recommendations-settings"
+          >
+            <FaGear />
+          </IconButton>
+        }
+        title={t('title')}
+      />
       <MainWrapper>
         <MainChipColumn
           chips={
             <MediaListChips
-              actions={
-                signedIn ? (
-                  <>
-                    <Button
-                      disabled={refreshing}
-                      onClick={refreshRecommendations}
-                      type="button"
-                      variant="mini"
-                    >
-                      {t('refresh')}
-                    </Button>
-                    <Button onClick={openSettings} type="button" variant="mini">
-                      {tMisc('edit')}
-                    </Button>
-                  </>
-                ) : undefined
-              }
-              actionsTestId="recommendations-list-actions"
               chips={chips}
               page="recommendations"
               selected={chip}
-              trailing={
-                <ViewSelector setViewSelected={setViewSelected} viewSelected={viewSelected} />
-              }
               urlChip={urlChip}
             />
           }
-          constrain={viewSelected !== 'grid'}
         >
           {notice === 'taste_profile_off' ? (
             <CallToActionMessage
@@ -363,15 +343,13 @@ export function RecommendationsPageClient({
               onButtonClick={openSettings}
             />
           ) : null}
-          {signedIn && shown.status === 'error' ? (
+          {shown.status === 'error' ? (
             <p className={styles.status} role="alert">
               {t('load_error')}
             </p>
           ) : null}
-          <WebLoadingSpinnerOverlay isLoading={signedIn && shown.status === 'loading'} />
-          {showChip !== null &&
-          shown.status !== 'error' &&
-          (signedIn ? shown.status === 'ready' : true)
+          <WebLoadingSpinnerOverlay isLoading={shown.status === 'loading'} />
+          {showChip !== null && shown.status === 'ready' && shown.chip === showChip
             ? showSections.map((section) => (
                 <section className={styles.section} key={section.source}>
                   <h2 className={styles.sectionTitle}>{t(SHOW_SECTION_TITLE[section.source])}</h2>
@@ -387,15 +365,14 @@ export function RecommendationsPageClient({
                     <RecommendationNodes
                       chip={showChip}
                       items={section.items}
-                      onHide={hideChannelFromLists}
+                      onHide={signedIn ? hideChannelFromLists : undefined}
                       untitled={tMisc('untitled')}
-                      viewSelected={viewSelected}
                     />
                   )}
                 </section>
               ))
             : null}
-          {chip === 'people' && shown.status !== 'error' && (!signedIn || shown.status === 'ready')
+          {chip === 'people' && shown.status === 'ready' && shown.chip === 'people'
             ? personSections.map((section) => (
                 <section className={styles.section} key={section.source}>
                   <h2 className={styles.sectionTitle}>{t(PERSON_SECTION_TITLE[section.source])}</h2>
@@ -413,7 +390,6 @@ export function RecommendationsPageClient({
                         subtitle: commaSeparatedLine(item.person.top_channel_titles),
                         title: item.person.display_name,
                       }))}
-                      viewSelected={viewSelected}
                     />
                   )}
                 </section>

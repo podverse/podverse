@@ -38,6 +38,7 @@ export type IconButtonProps = {
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   rel?: string;
   target?: '_blank';
+  testId?: string;
   title?: string;
   variant?: IconButtonVariant;
 };
@@ -97,6 +98,7 @@ export const IconButton = forwardRef(function IconButton(
     onClick,
     rel,
     target,
+    testId,
     title,
     variant = 'default',
   }: IconButtonProps,
@@ -148,6 +150,7 @@ export const IconButton = forwardRef(function IconButton(
       type="button"
       className={rootClass}
       aria-label={ariaLabel}
+      data-testid={testId}
       title={title}
       disabled={disabled || isLoading}
       onClick={onClick}

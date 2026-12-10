@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_HOME_VIEW_MODE } from '../../prefs/homeListPrefs';
-import { readBrowseListPrefs } from '../browse/browseListPrefs';
-import {
-  readRecommendationViewMode,
-  writeRecommendationViewMode,
-} from './recommendationsListPrefs';
+import { readRecommendationChip, writeRecommendationChip } from './recommendationsListPrefs';
 
 const inMemoryStore = new Map<string, string>();
 
@@ -30,15 +25,15 @@ describe('recommendationsListPrefs', () => {
     inMemoryStore.clear();
   });
 
-  it('opens on the list when nothing has been chosen', async () => {
-    await expect(readRecommendationViewMode('podcasts')).resolves.toBe(DEFAULT_HOME_VIEW_MODE);
+  it('opens on podcasts when nothing has been chosen', async () => {
+    await expect(readRecommendationChip()).resolves.toBe('podcasts');
   });
 
-  it('keeps a Recommendations podcasts grid off albums and off Browse podcasts', async () => {
-    await writeRecommendationViewMode('podcasts', 'grid');
+  it('remembers a chip other than podcasts, and drops the token when podcasts is chosen', async () => {
+    await writeRecommendationChip('albums');
+    await expect(readRecommendationChip()).resolves.toBe('albums');
 
-    await expect(readRecommendationViewMode('podcasts')).resolves.toBe('grid');
-    await expect(readRecommendationViewMode('albums')).resolves.toBe('list');
-    await expect(readBrowseListPrefs()).resolves.toMatchObject({ viewMode: 'list' });
+    await writeRecommendationChip('podcasts');
+    await expect(readRecommendationChip()).resolves.toBe('podcasts');
   });
 });

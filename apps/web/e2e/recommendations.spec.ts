@@ -32,18 +32,23 @@ test.describe('Recommendations page', () => {
     await page.goto('/recommendations');
     const chrome = page.locator('[data-appearance="web"]');
     await expect(chrome.getByRole('heading', { level: 1, name: 'Recommendations' })).toBeVisible();
-    const layoutButton = page.getByTestId('view-selector-button');
-    await expect(layoutButton).toBeVisible();
+    await expect(page.getByTestId('view-selector-button')).toHaveCount(0);
     await expect(page.getByTestId('media-list-sort-button')).toHaveCount(0);
-    await layoutButton.click();
-    await expect(page.getByRole('menuitemradio', { name: 'List View' })).toBeVisible();
-    await expect(page.getByRole('menuitemradio', { name: 'Grid View' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    const settingsButton = page.getByTestId('recommendations-settings');
+    await expect(settingsButton).toBeVisible();
+    await settingsButton.click();
+    const loginDialog = page.getByRole('dialog', { name: 'Login' });
+    await expect(loginDialog).toBeVisible();
+    await loginDialog.getByRole('button', { name: 'Close Modal' }).click();
+    await expect(loginDialog).toHaveCount(0);
     const listenersNote = page.getByText(
       'Turn on Taste Profile in Settings to get recommendations from people with similar listening habits.'
     );
     await expect(listenersNote).toBeVisible();
     await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
+    await expect(
+      page.getByText('Create an account so listeners like you can recommend shows.')
+    ).toHaveCount(0);
     await capturePageLoad(
       page,
       testInfo,
@@ -52,53 +57,20 @@ test.describe('Recommendations page', () => {
     );
   });
 
-  test('Edit opens Settings, Hide removes a mocked suggestion, and Unhide clears Hidden Channels.', async ({
+  test('Settings opens Taste Profile, Hide removes a mocked suggestion, and Unhide clears Hidden Channels.', async ({
     page,
   }, testInfo) => {
     await loginViaApi(page);
     await page.goto('/recommendations');
 
-    const editButton = page.getByRole('button', { name: 'Edit', exact: true });
-    await expect(editButton).toBeVisible();
-    const actions = page.getByTestId('recommendations-list-actions');
-    const chips = page.getByTestId('media-list-chips');
+    const settingsButton = page.getByTestId('recommendations-settings');
+    await expect(settingsButton).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('view-selector-button')).toHaveCount(0);
 
-    await page.setViewportSize({ width: 1600, height: 900 });
-    const wideActionsBox = await actions.boundingBox();
-    const wideChipsBox = await chips.boundingBox();
-    const wideEditBox = await editButton.boundingBox();
-    expect(wideActionsBox, 'actions row is in the layout').not.toBeNull();
-    expect(wideChipsBox, 'chip row is in the layout').not.toBeNull();
-    expect(wideEditBox, 'Edit is in the layout').not.toBeNull();
-    if (wideActionsBox !== null && wideChipsBox !== null && wideEditBox !== null) {
-      expect(wideActionsBox.x).toBeGreaterThanOrEqual(wideChipsBox.x + wideChipsBox.width - 1);
-      expect(wideActionsBox.y).toBeLessThan(wideChipsBox.y + wideChipsBox.height);
-      expect(wideChipsBox.y).toBeLessThan(wideActionsBox.y + wideActionsBox.height);
-      const wideChipFace = await chips
-        .getByRole('button', { name: 'Podcasts', exact: true })
-        .boundingBox();
-      expect(wideChipFace, 'Podcasts chip is in the layout').not.toBeNull();
-      if (wideChipFace !== null) {
-        const editMid = wideEditBox.y + wideEditBox.height / 2;
-        const chipMid = wideChipFace.y + wideChipFace.height / 2;
-        expect(Math.abs(editMid - chipMid)).toBeLessThanOrEqual(1);
-      }
-    }
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    const narrowActionsBox = await actions.boundingBox();
-    const narrowChipsBox = await chips.boundingBox();
-    expect(narrowActionsBox, 'actions row is in the layout').not.toBeNull();
-    expect(narrowChipsBox, 'chip row is in the layout').not.toBeNull();
-    if (narrowActionsBox !== null && narrowChipsBox !== null) {
-      expect(narrowActionsBox.y + narrowActionsBox.height).toBeLessThanOrEqual(narrowChipsBox.y);
-      expect(Math.abs(narrowActionsBox.x - narrowChipsBox.x)).toBeLessThanOrEqual(4);
-    }
-
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    await actionAndCapture(page, testInfo, 'Edit opens Taste Profile settings.', async () => {
-      await editButton.click();
+    await actionAndCapture(page, testInfo, 'Settings opens Taste Profile settings.', async () => {
+      await settingsButton.click();
       await expect(page).toHaveURL(/\/settings\?tab=recommendations/);
     });
 

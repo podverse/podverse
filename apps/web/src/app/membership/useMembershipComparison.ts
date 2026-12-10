@@ -22,6 +22,7 @@ const COMPARISON_NAME_KEYS = [
   'livestreams',
   'carplay',
   'android_auto',
+  'recommendations',
   'boostagrams',
   'chapters',
   'comments',
@@ -38,7 +39,6 @@ const COMPARISON_NAME_KEYS = [
   'playlists',
   'mark_played',
   'profiles',
-  'recommendations',
   'api_keys',
   'support_foss',
 ] as const satisfies readonly MembershipComparisonNameKey[];
