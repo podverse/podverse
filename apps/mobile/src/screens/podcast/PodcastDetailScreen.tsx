@@ -45,6 +45,7 @@ import {
   resolvePodcastSectionForOfflineMode,
 } from '../../lib/offlineModeViews';
 import { getCachedChannelSectionFlags } from '../../lib/sectionChromeFlags';
+import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
@@ -535,7 +536,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
-            icon="share-outline"
+            icon={SHARE_HEADER_ICON}
             onPress={handleShare}
             testID="podcast-detail-share"
           />

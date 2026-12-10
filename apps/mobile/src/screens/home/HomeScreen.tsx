@@ -1535,17 +1535,8 @@ export function HomeScreen() {
         flexWrap: 'wrap',
         gap: tokens.spacing.md,
       },
-      unsubscribedDivider: {
-        backgroundColor: themeStyles.border.borderColor,
-        height: StyleSheet.hairlineWidth,
-        marginBottom: tokens.spacing.lg,
-        marginTop: tokens.spacing.lg,
-      },
       unsubscribedSection: {
         marginTop: tokens.spacing.xl,
-      },
-      unsubscribedSectionAfterList: {
-        marginTop: 0,
       },
       unsubscribedSectionTitle: {
         ...typography.heading,
@@ -1746,19 +1737,7 @@ export function HomeScreen() {
           />
         ) : null}
         {showFeedRows && selectedMediaType === 'podcasts' && unsubscribedDownloadCount > 0 ? (
-          <View
-            style={[
-              styles.unsubscribedSection,
-              feedRows.length > 0 ? styles.unsubscribedSectionAfterList : null,
-            ]}
-            testID="home-unsubscribed-downloads"
-          >
-            {feedRows.length > 0 ? (
-              <View
-                style={styles.unsubscribedDivider}
-                testID="home-unsubscribed-downloads-divider"
-              />
-            ) : null}
+          <View style={styles.unsubscribedSection} testID="home-unsubscribed-downloads">
             <Text
               accessibilityRole="header"
               style={styles.unsubscribedSectionTitle}
@@ -1800,7 +1779,6 @@ export function HomeScreen() {
     [
       deleteAllAction,
       feedExtendErrorKey,
-      feedRows.length,
       handleDeleteUnsubscribedDownloads,
       handlePodcastPlayPress,
       handlePodcastQueuePress,
@@ -1813,10 +1791,8 @@ export function HomeScreen() {
       showFeedRows,
       styles.columnCell,
       styles.feedNotice,
-      styles.unsubscribedDivider,
       styles.unsubscribedGrid,
       styles.unsubscribedSection,
-      styles.unsubscribedSectionAfterList,
       styles.unsubscribedSectionTitle,
       t,
       unsubscribedDownloadCount,

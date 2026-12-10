@@ -69,6 +69,7 @@ import { canLoadNextPage, LIST_END_REACHED_THRESHOLD } from '../../lib/paginatio
 import { clipToHomeRow } from '../../lib/rows/homeRowMappers';
 import type { ItemSectionChromeFlags } from '../../lib/sectionChromeFlags';
 import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
+import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import { buildPodcastDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
@@ -470,7 +471,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
-            icon="share-outline"
+            icon={SHARE_HEADER_ICON}
             onPress={handleShare}
             testID="episode-detail-share"
           />
