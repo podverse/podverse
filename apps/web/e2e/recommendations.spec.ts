@@ -20,7 +20,7 @@ async function loginViaApi(page: Page): Promise<void> {
 }
 
 test.describe('Recommendations page', () => {
-  test('A signed-out sidebar lists Browse and Premium, and signed-out recommendations stay on the page.', async ({
+  test('A signed-out sidebar lists Browse and Premium, and Listeners Like You explains Taste Profile.', async ({
     page,
   }, testInfo) => {
     await page.goto('/browse');
@@ -41,19 +41,19 @@ test.describe('Recommendations page', () => {
     await expect(loginDialog).toBeVisible();
     await loginDialog.getByRole('button', { name: 'Close Modal' }).click();
     await expect(loginDialog).toHaveCount(0);
-    const listenersEmpty = page.getByText(
-      'Shows appear here when other listeners who follow what you follow enjoy something new. (Log in required.)'
+    const listenersNote = page.getByText(
+      'Turn on Taste Profile in Settings to get recommendations from people with similar listening habits.'
     );
+    await expect(listenersNote).toBeVisible();
     await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
     await expect(
       page.getByText('Create an account so listeners like you can recommend shows.')
     ).toHaveCount(0);
-    await expect(listenersEmpty).toBeVisible();
     await capturePageLoad(
       page,
       testInfo,
-      'A signed-out Recommendations visit lists sections without a login wall.',
-      listenersEmpty
+      'A signed-out Recommendations visit tells the listener to turn Taste Profile on in Settings.',
+      listenersNote
     );
   });
 

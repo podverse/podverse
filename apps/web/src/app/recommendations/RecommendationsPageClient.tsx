@@ -22,6 +22,7 @@ import {
   buildPodcastPath,
   commaSeparatedLine,
   isRecommendationShowChip,
+  isTasteProfileTrackingAllowed,
   RECOMMENDATION_PERSON_SOURCES,
   recommendationShowSourcesForChip,
 } from '@podverse/helpers';
@@ -35,6 +36,7 @@ import { RecommendationChannelNodes } from '../../components/Recommendations/Rec
 import { IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
+import { useConfig } from '../../contexts/Config';
 import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
 
@@ -166,6 +168,11 @@ export function RecommendationsPageClient({
   const tSettings = useTranslations('settings');
   const router = useRouter();
   const { loggedInAccount } = useAccount();
+  const config = useConfig();
+  const trackingAllowed = isTasteProfileTrackingAllowed(
+    loggedInAccount?.account_settings,
+    config.public.legal.tasteProfileAgreement.version
+  );
   const { setModalAuthLogin } = useModals();
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [refreshKey, setRefreshKey] = useState(0);
@@ -349,8 +356,8 @@ export function RecommendationsPageClient({
                   {section.items.length === 0 ? (
                     <p className={styles.sectionEmpty}>
                       {t(
-                        !signedIn && section.source === 'listeners'
-                          ? 'empty_listeners_signed_out'
+                        section.source === 'listeners' && !trackingAllowed
+                          ? 'listeners_taste_profile_off'
                           : SHOW_SECTION_EMPTY[section.source]
                       )}
                     </p>

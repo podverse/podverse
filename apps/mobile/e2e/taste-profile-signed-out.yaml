@@ -1,0 +1,47 @@
+appId: com.podverse.app.next
+name: Taste Profile Signed Out
+---
+# Signed out, Taste Profile settings ask for an account and do not open the agreement.
+- runFlow: shared/launch-and-connect.yaml
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- tapOn:
+    id: more-settings
+- scrollUntilVisible:
+    element:
+      id: more-settings-taste-profile
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: more-settings-taste-profile
+- extendedWaitUntil:
+    visible:
+      id: more-settings-taste-profile-screen
+    timeout: ${TIMEOUT_FASTER}
+- tapOn:
+    id: more-settings-taste-profile-consent-switch
+- extendedWaitUntil:
+    visible:
+      id: premium-gate-modal
+    timeout: ${TIMEOUT_FASTER}
+- assertVisible:
+    id: premium-gate-login
+- takeScreenshot: taste-profile-signed-out-account-required
+- tapOn:
+    id: premium-gate-cancel
+- assertNotVisible:
+    id: premium-gate-modal
+- assertNotVisible:
+    id: taste-profile-consent-settings-full-agreement
+- tapOn:
+    id: more-settings-taste-profile-consent-more-info
+- extendedWaitUntil:
+    visible:
+      id: premium-gate-modal
+    timeout: ${TIMEOUT_FASTER}
+- tapOn:
+    id: premium-gate-cancel
+- assertNotVisible:
+    id: taste-profile-consent-settings-full-agreement

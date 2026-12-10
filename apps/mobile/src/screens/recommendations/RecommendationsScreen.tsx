@@ -50,11 +50,7 @@ import {
   readHiddenRecommendationChannels,
 } from '../../prefs/recommendationHiddenChannels';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
-import {
-  screenBodyInsets,
-  settingsCardGap,
-  settingsCardInnerGap,
-} from '../../theme/screenLayout';
+import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -144,8 +140,8 @@ export function RecommendationsScreen() {
   const [retryCount, setRetryCount] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [people, setPeople] = useState<DTOPersonRecommendation[]>([]);
-  // Tokens make the session; the account snapshot arrives behind sync. Do not treat a missing
-  // snapshot as signed-out — that shows a Login button that cannot open the auth sheet.
+  // Tokens make the session. The account snapshot arrives behind sync, so a missing snapshot
+  // waits for that account before the list reads recommendations.
   const isAuthenticated = auth.status === 'authenticated';
   const hasAccount = auth.account !== null;
   const trackingAllowed = isTasteProfileTrackingAllowed(
@@ -500,7 +496,7 @@ export function RecommendationsScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
         {header}
-        {isAuthenticated && ready?.notice === 'taste_profile_off' ? (
+        {ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
             messageKey="features.recommendations.need_taste_profile"
@@ -541,17 +537,15 @@ export function RecommendationsScreen() {
             </Text>
             {section.items.length === 0 ? (
               <Text style={styles.sectionEmpty}>
-                {section.source === 'listeners'
-                  ? t(
-                      isAuthenticated
-                        ? 'features.recommendations.empty_listeners'
-                        : 'features.recommendations.empty_listeners_signed_out'
-                    )
-                  : section.source === 'creators'
-                    ? t('features.recommendations.empty_creators')
-                    : section.source === 'people'
-                      ? t('features.recommendations.empty_shared_people')
-                      : t('features.recommendations.empty_categories')}
+                {section.source === 'listeners' && !trackingAllowed
+                  ? t('features.recommendations.listeners_taste_profile_off')
+                  : section.source === 'listeners'
+                    ? t('features.recommendations.empty_listeners')
+                    : section.source === 'creators'
+                      ? t('features.recommendations.empty_creators')
+                      : section.source === 'people'
+                        ? t('features.recommendations.empty_shared_people')
+                        : t('features.recommendations.empty_categories')}
               </Text>
             ) : (
               section.items.map((item) => {
