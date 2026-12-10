@@ -10,12 +10,14 @@ import {
   useState,
 } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Animated, Dimensions, StyleSheet } from 'react-native';
+import { Animated, Dimensions } from 'react-native';
 import type { GestureType } from 'react-native-gesture-handler';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReduceMotion } from '../hooks/useReduceMotion';
+import type { ThemedStylesTheme } from '../theme/useThemedStyles';
+import { useThemedStyles } from '../theme/useThemedStyles';
 import {
   isSlideUpDismissStripArmed,
   shouldDismissSlideUpSwipe,
@@ -126,7 +128,8 @@ export type SlideUpDismissGestureProps = PropsWithChildren<{
 
 /**
  * Moves a slide-up card on the Y axis. The header-band pan and the strip under it share one
- * translation, so the screen underneath shows through while the card moves. `animateIn` is the
+ * translation. This view paints the screen background, so a wrapper outside it stays transparent
+ * and the screen this card opened over shows through while the card moves. `animateIn` is the
  * stack card's enter and the leave for a back or caret pop. The auth Modal drives its own enter
  * and uses this only for the drag.
  */
@@ -140,6 +143,7 @@ export function SlideUpDismissGesture({
 }: SlideUpDismissGestureProps) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
+  const styles = useThemedStyles(createStyles);
   const navigation = useContext(NavigationContext);
   const headerBandHeight = slideUpDismissHeaderBandHeight(insets.top);
   const translateY = useRef(
@@ -363,8 +367,9 @@ export function SlideUpDismissGesture({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ styles: themeStyles }: ThemedStylesTheme) => ({
   root: {
+    backgroundColor: themeStyles.screen.backgroundColor,
     flex: 1,
   },
 });

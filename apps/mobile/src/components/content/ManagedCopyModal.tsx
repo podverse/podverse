@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
+import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { useTheme } from '../../theme/useTheme';
 import { AppOverlay, OverlayPanel } from '../overlay';
 import { HeaderBarChrome } from '../screen/HeaderBarChrome';
@@ -22,6 +25,10 @@ type ManagedCopyModalProps = {
   visible: boolean;
 };
 
+/**
+ * Full-screen reader for managed copy, dismissed by the down caret or a pull-down. The panel
+ * stays transparent so the drag reveals the screen this reader opened over.
+ */
 export function ManagedCopyModal({
   backAccessibilityLabel,
   backTestID,
@@ -34,7 +41,7 @@ export function ManagedCopyModal({
   title,
   visible,
 }: ManagedCopyModalProps) {
-  const { styles: themeStyles, tokens } = useTheme();
+  const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
   const styles = useMemo(
@@ -44,43 +51,65 @@ export function ManagedCopyModal({
           paddingHorizontal: tokens.spacing.lg,
           paddingTop: tokens.spacing.md,
         },
-        root: {
-          backgroundColor: themeStyles.screen.backgroundColor,
+        inset: {
           flex: 1,
           paddingBottom: insets.bottom,
         },
+        panel: {
+          flex: 1,
+        },
+        scroll: {
+          flex: 1,
+        },
       }),
-    [insets.bottom, themeStyles, tokens.spacing.lg, tokens.spacing.md]
+    [insets.bottom, tokens.spacing.lg, tokens.spacing.md]
   );
+
+  const markdownBody = !isLoading && errorKey === null ? markdown : null;
 
   return (
     <AppOverlay animation="slide" onRequestClose={onClose} visible={visible}>
-      <OverlayPanel style={styles.root} testID={testID}>
-        <HeaderBarChrome
-          backAccessibilityLabel={backAccessibilityLabel}
-          backTestID={backTestID}
-          onBack={onClose}
-          title={title}
-        />
-        {isLoading ? <LoadingSection testID={`${testID}-loading`} /> : null}
-        {!isLoading && (errorKey !== null || markdown === null) ? (
-          <View style={styles.body}>
-            <RetryableError
-              errorKey={errorKey ?? 'errors.generic'}
-              onRetry={onRetry}
-              testID={`${testID}-error`}
+      <OverlayPanel style={styles.panel} testID={testID}>
+        <SlideUpDismissGesture enabled holdOffsetOnDismiss onDismiss={onClose}>
+          <View style={styles.inset}>
+            <HeaderBarChrome
+              backAccessibilityLabel={backAccessibilityLabel}
+              backIcon="chevron-down"
+              backTestID={backTestID}
+              onBack={onClose}
+              title={title}
             />
+            <SlideUpDismissFrame>
+              {(dismissScroll) => (
+                <>
+                  {isLoading ? <LoadingSection testID={`${testID}-loading`} /> : null}
+                  {!isLoading && markdownBody === null ? (
+                    <View style={styles.body}>
+                      <RetryableError
+                        errorKey={errorKey ?? 'errors.generic'}
+                        onRetry={onRetry}
+                        testID={`${testID}-error`}
+                      />
+                    </View>
+                  ) : null}
+                  {markdownBody !== null ? (
+                    <GestureDetector gesture={dismissScroll.gesture}>
+                      <ScrollView
+                        contentContainerStyle={styles.body}
+                        keyboardShouldPersistTaps="handled"
+                        onScroll={dismissScroll.onScroll}
+                        scrollEventThrottle={16}
+                        style={styles.scroll}
+                      >
+                        <CopyMarkdown markdown={markdownBody} />
+                      </ScrollView>
+                    </GestureDetector>
+                  ) : null}
+                </>
+              )}
+            </SlideUpDismissFrame>
           </View>
-        ) : null}
-        {!isLoading && errorKey === null && markdown !== null ? (
-          <ScrollView
-            contentContainerStyle={styles.body}
-            keyboardShouldPersistTaps="handled"
-            style={{ flex: 1 }}
-          >
-            <CopyMarkdown markdown={markdown} />
-          </ScrollView>
-        ) : null}
+        </SlideUpDismissGesture>
       </OverlayPanel>
     </AppOverlay>
   );
