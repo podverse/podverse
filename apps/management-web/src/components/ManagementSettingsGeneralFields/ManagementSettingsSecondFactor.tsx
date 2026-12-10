@@ -32,11 +32,18 @@ export function ManagementSettingsSecondFactor() {
       });
   }, []);
 
+  const explanation =
+    manualKey !== null
+      ? t('secondFactorSetupHelp')
+      : enrolled
+        ? t('secondFactorOn')
+        : t('secondFactorIntro');
+
   return (
     <>
       <Divider withSpacing />
       <h2>{t('secondFactorSettings')}</h2>
-      <p>{t('secondFactorSetupHelp')}</p>
+      <p id="second-factor-explanation">{explanation}</p>
       {backupCodes !== null ? (
         <pre data-testid="second-factor-backup-codes">{backupCodes.join('\n')}</pre>
       ) : null}

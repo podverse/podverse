@@ -10,17 +10,20 @@ async function openAccountSettings(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/settings\?tab=account/);
 }
 
-test.describe('Authenticator Settings', () => {
-  test('shows the authenticator setup control on the account settings page', async ({
+test.describe('Two-Factor Authentication Settings', () => {
+  test('shows the two-factor setup control on the account settings page', async ({
     page,
   }, testInfo) => {
     await openAccountSettings(page);
-    const setup = page.getByRole('button', { name: 'Set Up Authenticator' });
+    const setup = page.getByRole('button', { name: 'Set Up Two-Factor Authentication' });
     await expect(setup).toBeVisible();
+    await expect(page.locator('#second-factor-explanation')).toContainText(
+      'After your password, sign-in asks for a short code from another app.'
+    );
     await capturePageLoad(
       page,
       testInfo,
-      'Account settings shows the authenticator setup control',
+      'Account settings shows the two-factor authentication setup control',
       setup
     );
   });
