@@ -421,17 +421,18 @@ touch target because it is the one a listener reaches for without looking.
   color, never a tinted band, and a selected chip is the label for the pane below it — panes do not
   repeat it as a heading.
 - **Flush slide-up.** V4V uses `ROOT_SLIDE_UP_SCREEN_OPTIONS` from
-  `apps/mobile/src/navigation/slideUpScreen.ts` (`card` + `slide_from_bottom`). Down-caret roots
-  use `buildRootSlideUpDismissOptions`: iOS vertical pop with `fullScreenGestureEnabled: true`
-  limited by `gestureResponseDistance` to the header band (status inset + 44pt); Android uses
-  `SlideUpDismissGesture` for the same band. The full player also dismisses from a downward drag
-  on the title block (item title, artist line when that block includes one, and channel title).
-  That drag is its own pan: it does not widen `gestureResponseDistance`, a tap on a title still
-  opens its screen, and an upward drag there still scrolls. Duration is
-  `ROOT_SLIDE_UP_ANIMATION_MS` — the same number the mini↔full video surface reparent uses. Do
-  not use `presentation: 'modal'` (iOS page sheet) and do not invent a second duration. Do not
-  open a full-screen vertical swipe — that fights the player's scroll. See
-  **mobile-screen-layout** for the caret-plus-drag dismiss contract.
+  `apps/mobile/src/navigation/slideUpScreen.ts` (`containedTransparentModal`, native animation
+  `none`). The card moves in `SlideUpDismissGesture` over `ROOT_SLIDE_UP_ANIMATION_MS`, the same
+  number the mini↔full video surface reparent uses, so the screen underneath stays mounted and
+  shows through while the card moves. A fully open card stays flush: the screen paints an opaque
+  root. Down-caret roots use `buildRootSlideUpDismissOptions`. The header-band pan (status inset
+  - 44pt) is that JS gesture on iOS and Android. The native stack gesture stays off. The full
+    player also dismisses from a downward drag on the title block (item title, artist line when
+    that block includes one, and channel title). That drag shares the card translation: it does
+    not widen the header band, a tap on a title still opens its screen, and an upward drag there
+    still scrolls. Do not use `presentation: 'modal'` (iOS page sheet) and do not invent a second
+    duration. Do not open a full-screen vertical swipe — that fights the player's scroll. See
+    **mobile-screen-layout** for the caret-plus-drag dismiss contract.
 - **No list bounce.** The full player's `FlatList` keeps `bounces` / `alwaysBounceVertical` off
   and `overScrollMode="never"`. There is no pull-to-refresh on that screen, so rubber-banding at
   the top must not steal the dismiss gesture.

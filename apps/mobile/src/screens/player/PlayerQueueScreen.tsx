@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
@@ -42,7 +42,8 @@ export function PlayerQueueScreen({ navigation }: PlayerQueueScreenProps) {
 
   return (
     <SlideUpDismissGesture
-      enabled={Platform.OS === 'android' && !bannerVisible}
+      animateIn
+      enabled={!bannerVisible}
       onDismiss={() => {
         navigation.goBack();
       }}
