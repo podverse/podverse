@@ -67,6 +67,7 @@ export function MoreSettingsScreen() {
         onPress: () => {
           navigation.navigate(MORE_STACK_ROUTES.MoreSettingsSecondFactor);
         },
+        subtitle: t('authentication.second_factor_settings_subtitle'),
         testID: 'more-settings-second-factor',
         title: t('authentication.second_factor_settings'),
       },
