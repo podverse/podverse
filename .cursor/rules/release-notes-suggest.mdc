@@ -21,6 +21,10 @@ operator in the order they run (**operator-only-git-operations**). The notes tra
 promote `main`, or run store steps. If the notes file or the scratchpad would make the sync
 refuse, it stops. See **abcdeployrun**.
 
+**abcpodversemetaboostalphadeploy** writes the notes that sync needs, commits them on
+`develop`, fast-forward pushes `develop`, and runs the same staging sync for Podverse and for
+MetaBoost. It does not promote `main` or run store steps. See that skill.
+
 ## Where the notes come from
 
 Agents log each shipped change to `release-notes/scratchpad/<type>-<slug>.md` during normal
