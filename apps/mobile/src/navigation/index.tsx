@@ -135,7 +135,6 @@ import { PodcastIndexFeedPreviewScreen } from '../screens/search/PodcastIndexFee
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { TrackDetailScreen } from '../screens/track/TrackDetailScreen';
 import { AlbyProviderScreen } from '../screens/v4v/AlbyProviderScreen';
-import { V4vInfoScreen } from '../screens/v4v/V4vInfoScreen';
 import { ValueProvidersScreen } from '../screens/v4v/ValueProvidersScreen';
 import { BottomChromeOverlayHeightProvider } from '../theme/bottomChromeOverlayInset';
 import { useNavigationTheme } from '../theme/useNavigationTheme';
@@ -331,7 +330,6 @@ export const ROOT_STACK_ROUTES = {
   V4ContinueMigration: 'V4ContinueMigration',
   NotificationsInbox: 'NotificationsInbox',
   Search: ROOT_SEARCH_ROUTE_NAME,
-  V4vInfo: 'V4vInfo',
 } as const;
 
 // Tablet breakpoint for adaptive tab rail — same `lg` token as useResponsive.
@@ -490,7 +488,6 @@ const mobileNavigationScreens = {
   Search: {
     screens: searchTabLinkScreens,
   },
-  V4vInfo: 'v4v',
   MainTabs: {
     screens: {
       Home: {
@@ -714,7 +711,6 @@ export type RootStackParamList = {
   NotificationsInbox: undefined;
   Search: NavigatorScreenParams<SearchStackParamList> | undefined;
   V4ContinueMigration: undefined;
-  V4vInfo: undefined;
 };
 
 /** Bottom-tab route names, used for type-safe cross-tab navigation (e.g. Home → My Library). */
@@ -1221,6 +1217,33 @@ export function navigateToAlbyProvider(): void {
   rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
     screen: 'More',
     params: { initial: false, screen: MORE_STACK_ROUTES.MoreValueProviderAlby },
+  });
+}
+
+/**
+ * Dismiss root cards (the full player, make clip, the queue) and open the error log.
+ * With an id, the detail screen is on top so Back returns to the list.
+ */
+export function navigateToErrorLogEntry(entryId: number | null): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  const listRoutes = [
+    { name: MORE_STACK_ROUTES.MoreRoot },
+    { name: MORE_STACK_ROUTES.MoreErrorLog },
+  ];
+  const routes =
+    entryId === null
+      ? listRoutes
+      : [...listRoutes, { name: MORE_STACK_ROUTES.MoreErrorLogDetail, params: { entryId } }];
+  returnToMainTabs(rootNavigationRef, {
+    screen: 'More',
+    params: {
+      state: {
+        index: routes.length - 1,
+        routes,
+      },
+    },
   });
 }
 
@@ -2652,9 +2675,6 @@ export function MobileTabNavigator({
                     onOpenQueue={() => {
                       props.navigation.navigate(ROOT_STACK_ROUTES.PlayerQueue);
                     }}
-                    onOpenV4v={() => {
-                      props.navigation.navigate(ROOT_STACK_ROUTES.V4vInfo);
-                    }}
                   />
                 </SlideUpDismissGesture>
               );
@@ -2670,23 +2690,6 @@ export function MobileTabNavigator({
             name={ROOT_STACK_ROUTES.PlayerQueue}
             options={slideUpDismissOptions}
           />
-          <RootStack.Screen name={ROOT_STACK_ROUTES.V4vInfo} options={ROOT_SLIDE_UP_SCREEN_OPTIONS}>
-            {(props) => (
-              <SlideUpDismissGesture
-                animateIn
-                enabled={false}
-                onDismiss={() => {
-                  if (props.navigation.canGoBack()) {
-                    props.navigation.goBack();
-                    return;
-                  }
-                  props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
-                }}
-              >
-                <V4vInfoScreen />
-              </SlideUpDismissGesture>
-            )}
-          </RootStack.Screen>
           <RootStack.Screen
             name={ROOT_STACK_ROUTES.V4ContinueMigration}
             options={ROOT_SLIDE_UP_SCREEN_OPTIONS}

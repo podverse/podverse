@@ -1,7 +1,6 @@
 import type { AddByRSSResourceData } from '@podverse/helpers';
 import { MEDIA_JUMP_BACK_SECONDS, MEDIA_JUMP_FORWARD_SECONDS, MediumEnum } from '@podverse/helpers';
 import type { DTOPlaybackResourceSummary } from '@podverse/helpers/accountPlaybackStream';
-import type { DTOItem } from '@podverse/helpers/dto';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
 import type { QueueMutationKind, QueueMutationMediaType } from '../../hooks/useQueueMutations';
@@ -29,25 +28,6 @@ const addToPlaylistMediumFromChannel = (target: PlaybackTarget): 'av' | 'music' 
     return target.resourceData.medium_id === MediumEnum.Music ? 'music' : 'av';
   }
   return target.channel.medium_id === MediumEnum.Music ? 'music' : 'av';
-};
-
-const itemFromTarget = (target: PlaybackTarget | null): DTOItem | null => {
-  if (target === null) {
-    return null;
-  }
-  switch (target.kind) {
-    case 'clip':
-    case 'soundbite':
-    case 'chapter':
-    case 'item-podcast':
-    case 'item-video':
-    case 'item-music':
-      return target.item;
-    case 'livestream':
-      return target.item;
-    case 'add-by-rss':
-      return null;
-  }
 };
 
 export const hasNextQueueItem = (
@@ -99,21 +79,6 @@ export const shouldDismissFullPlayerOnEmptySession = ({
   isFocused: boolean;
 }): boolean => {
   return isFocused && !isAuthoringHold && !hasPlaybackSession;
-};
-
-export const shouldShowV4vAction = (
-  target: PlaybackTarget | null,
-  isV4vEnabled: boolean
-): boolean => {
-  if (!isV4vEnabled) {
-    return false;
-  }
-  const item = itemFromTarget(target);
-  if (item === null) {
-    return false;
-  }
-  // Queue and detail payloads can omit item_values even though DTOItem lists it.
-  return Array.isArray(item.item_values) && item.item_values.length > 0;
 };
 
 export const resolveAddToPlaylistTarget = (

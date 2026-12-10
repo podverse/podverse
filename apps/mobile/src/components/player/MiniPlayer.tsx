@@ -43,6 +43,7 @@ export function MiniPlayer({ onExpand }: MiniPlayerProps) {
   const {
     activeTarget,
     lastPlaybackError,
+    lastPlaybackErrorLogId,
     nowPlaying,
     pause,
     resume,
@@ -131,9 +132,13 @@ export function MiniPlayer({ onExpand }: MiniPlayerProps) {
 
   const handleErrorPress = (event: GestureResponderEvent) => {
     stopPropagation(event);
-    openPlaybackError(lastPlaybackError, () => {
-      void retryPlayback();
-    });
+    openPlaybackError(
+      lastPlaybackError,
+      () => {
+        void retryPlayback();
+      },
+      lastPlaybackErrorLogId
+    );
   };
 
   return (

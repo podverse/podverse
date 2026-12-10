@@ -6,6 +6,7 @@ import { actionErrorDetailLine } from '@podverse/helpers';
 
 import type { PlaybackErrorEvent } from '../../modules/podverse-media-engine';
 import { ConfirmDialog } from '../components/feedback/ConfirmDialog';
+import { navigateToErrorLogEntry } from '../navigation';
 import { addByRssCredentialsStateForLastLoad } from '../playback/addByRssMediaAuth';
 import {
   downloadErrorMessageKeys,
@@ -16,13 +17,19 @@ import {
 type ActionErrorPresentation = {
   body: string;
   confirmLabel: string;
+  logEntryId: number | null;
+  showViewLog: boolean;
   title: string;
   visible: boolean;
 };
 
 export type ActionErrorContextValue = {
   openDownloadError: (reason: string | null, onConfirm: () => void) => void;
-  openPlaybackError: (event: PlaybackErrorEvent | null, onConfirm: () => void) => void;
+  openPlaybackError: (
+    event: PlaybackErrorEvent | null,
+    onConfirm: () => void,
+    logEntryId: number | null
+  ) => void;
 };
 
 const ActionErrorContext = createContext<ActionErrorContextValue | undefined>(undefined);
@@ -30,6 +37,8 @@ const ActionErrorContext = createContext<ActionErrorContextValue | undefined>(un
 const hiddenPresentation = (): ActionErrorPresentation => ({
   body: '',
   confirmLabel: '',
+  logEntryId: null,
+  showViewLog: false,
   title: '',
   visible: false,
 });
@@ -48,7 +57,8 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
       keys: { bodyKey: string; confirmLabelKey: string; titleKey: string },
       detail: string,
       onConfirm: () => void,
-      footnoteKey?: string
+      footnoteKey?: string,
+      viewLog?: { logEntryId: number | null }
     ) => {
       onConfirmRef.current = onConfirm;
       const paragraphs = [t(keys.bodyKey)];
@@ -62,6 +72,8 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
       setPresentation({
         body,
         confirmLabel: t(keys.confirmLabelKey),
+        logEntryId: viewLog?.logEntryId ?? null,
+        showViewLog: viewLog !== undefined,
         title: t(keys.titleKey),
         visible: true,
       });
@@ -70,7 +82,7 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
   );
 
   const openPlaybackError = useCallback(
-    (event: PlaybackErrorEvent | null, onConfirm: () => void) => {
+    (event: PlaybackErrorEvent | null, onConfirm: () => void, logEntryId: number | null) => {
       const kind = event?.kind ?? 'unknown';
       openWithKeys(
         playbackCredentialsMessageKeys(addByRssCredentialsStateForLastLoad(), event?.httpStatus) ??
@@ -84,7 +96,8 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
         onConfirm,
         // Every playback failure is written to the error log, which keeps the media URL and ids
         // this dialog has no room for.
-        'error_log.saved_footnote'
+        'error_log.saved_footnote',
+        { logEntryId }
       );
     },
     [openWithKeys]
@@ -115,6 +128,12 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
     action();
   }, []);
 
+  const viewLog = useCallback(() => {
+    const entryId = presentation.logEntryId;
+    setPresentation((current) => ({ ...current, visible: false }));
+    navigateToErrorLogEntry(entryId);
+  }, [presentation.logEntryId]);
+
   const value = useMemo<ActionErrorContextValue>(
     () => ({ openDownloadError, openPlaybackError }),
     [openDownloadError, openPlaybackError]
@@ -131,6 +150,9 @@ export function ActionErrorProvider({ children }: PropsWithChildren) {
         confirmTestID="action-error-retry"
         onCancel={close}
         onConfirm={confirm}
+        onSecondaryConfirm={presentation.showViewLog ? viewLog : undefined}
+        secondaryConfirmLabel={presentation.showViewLog ? t('error_log.view_in_log') : undefined}
+        secondaryConfirmTestID={presentation.showViewLog ? 'action-error-view-log' : undefined}
         testID="action-error-dialog"
         title={presentation.title}
         visible={presentation.visible}

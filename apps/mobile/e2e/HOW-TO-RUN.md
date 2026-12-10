@@ -332,7 +332,6 @@ npm run mobile:e2e:test -- --platform ios terms-taste-profile-consent
 npm run mobile:e2e:test -- --platform ios track
 npm run mobile:e2e:test -- --platform ios v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform ios v4-download-carryover
-npm run mobile:e2e:test -- --platform ios v4v
 npm run mobile:e2e:test -- --platform ios v4v-providers
 npm run mobile:e2e:test -- --platform ios video-transition
 ```
@@ -430,7 +429,6 @@ npm run mobile:e2e:test -- --platform android terms-taste-profile-consent
 npm run mobile:e2e:test -- --platform android track
 npm run mobile:e2e:test -- --platform android v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform android v4-download-carryover
-npm run mobile:e2e:test -- --platform android v4v
 npm run mobile:e2e:test -- --platform android v4v-providers
 npm run mobile:e2e:test -- --platform android video-transition
 ```
@@ -616,10 +614,6 @@ set `PODVERSE_E2E_PERF_VOLUME` by itself.
 `membership.feature_not_available_for_account_type` **403** gate path, and also covers the
 anonymous full-player scissors gate for Make Clip.
 
-The **`v4v`** flow plays a seeded episode to reach the full player, then taps
-Value-for-Value. That button is hidden by default; `mobile:dev:e2e` sets
-`EXPO_PUBLIC_MOBILE_V4V_ENABLED=1` so it renders.
-
 `video-transition` uses **Play E2E video** on More → E2E → Playback
 (`testID=e2e-play-video-item`). That Playback row is hidden unless
 `EXPO_PUBLIC_MOBILE_E2E=1`. Maestro asserts RN placeholder `testID`s and screenshots; it
@@ -680,7 +674,6 @@ show-notes
 signup-add-by-rss-limit
 tab-switch-playback
 v4-download-carryover
-v4v
 video-transition
 ```
 

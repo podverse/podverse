@@ -108,9 +108,6 @@ no MetaBoost URL. PayPal-only channels with no supported MetaBoost standard stay
 public message list still needs `mbrss-v1`. `getBoostEligibilityForContent` does not apply that
 recipient rule. The button gate is updated with the shared boost send work.
 
-`showV4v` on the full player is a separate control. It is on only when
-`EXPO_PUBLIC_MOBILE_V4V_ENABLED` is `1` and the item has `item_values`.
-
 Mobile depends on `@podverse/v4v-metaboost` and `@podverse/v4v-btc-ln`. Connect lives on the
 value screen and uses the public Alby OAuth client id.
 

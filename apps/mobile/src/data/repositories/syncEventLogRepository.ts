@@ -79,10 +79,10 @@ export const syncEventLogRepository = {
    * player reporting an error, so this never throws: a log that cannot be written is a worse
    * problem to surface than the failure it was trying to describe.
    */
-  append: async (event: SyncEventLogAppend): Promise<void> => {
+  append: async (event: SyncEventLogAppend): Promise<number | null> => {
     try {
       await initializeDatabase();
-      await getDb()
+      const inserted = await getDb()
         .insert(schema.syncEventLog)
         .values({
           detailsJson: serializeSyncEventLogDetails(event.details),
@@ -91,10 +91,14 @@ export const syncEventLogRepository = {
           message: event.message,
           occurredAt: event.occurredAt,
           outcome: event.outcome,
-        });
+        })
+        .returning({ id: schema.syncEventLog.id });
       await evictOverflow();
+      const id = inserted[0]?.id;
+      return typeof id === 'number' ? id : null;
     } catch {
       // Nothing to escalate to: the user already sees no error for the sync failure itself.
+      return null;
     }
   },
 
