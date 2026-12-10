@@ -26,8 +26,8 @@ export const ROOT_SEARCH_ROUTE_NAME = 'Search';
  * `presentation: 'modal'` is the iOS page sheet and leaves the previous screen peeking above a
  * detached card — do not use it here.
  *
- * Screens with a down-caret dismiss (full player, Search, image viewer, notifications, Make
- * Clip, and the player queue) use {@link buildRootSlideUpDismissOptions}.
+ * V4V uses this base. Screens with a down-caret dismiss use
+ * {@link buildRootSlideUpDismissOptions}.
  */
 export const ROOT_SLIDE_UP_SCREEN_OPTIONS: NativeStackNavigationOptions = {
   animation: 'none',
@@ -46,11 +46,17 @@ export function slideUpDismissHeaderBandHeight(statusBarInset: number): number {
 }
 
 /**
+ * Points directly under the header band that share its dismiss drag. The same height on every
+ * down-caret card. On the full player this covers the space under the bar and the title block,
+ * including an artist line.
+ */
+export const SLIDE_UP_DISMISS_STRIP_HEIGHT = 94;
+
+/**
  * Down-caret slide-up screens. The native gesture stays off. `SlideUpDismissGesture` owns the
- * header band (status inset plus the 44pt title row) on iOS and Android. The distance is kept
- * here so a native gesture, if one is turned on, cannot start below that band. The full player's
- * title block sits below the band and uses its own pan on the same card translation, so an
- * upward drag there can still scroll.
+ * header band on iOS and Android, and the strip under that band. The distance is kept here so a
+ * native gesture, if one is turned on, cannot start below the header band. The strip fails when
+ * the finger moves up, so a scroll can still start there.
  */
 export function buildRootSlideUpDismissOptions(
   statusBarInset: number

@@ -3,6 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DTOAccountNotification } from '@podverse/helpers';
@@ -38,6 +39,7 @@ import {
 } from '../../lib/pagination/pagedList';
 import type { RootStackParamList } from '../../navigation';
 import { ROOT_STACK_ROUTES } from '../../navigation';
+import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import {
   BindSlideUpCardDismiss,
   SlideUpDismissGesture,
@@ -580,7 +582,12 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
   );
 
   return (
-    <SlideUpDismissGesture animateIn enabled={!bannerVisible} onDismiss={handleDismiss}>
+    <SlideUpDismissGesture
+      active={!bannerVisible}
+      animateIn
+      enabled={!bannerVisible}
+      onDismiss={handleDismiss}
+    >
       <BindSlideUpCardDismiss target={dismissTarget} />
       <View style={styles.container} testID="notifications-inbox-screen">
         <HeaderBarChrome
@@ -590,17 +597,25 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
           onBack={requestDismiss}
           title={t('nav.tab.notifications')}
         />
-        <FillList
-          ItemSeparatorComponent={InboxNotificationSeparator}
-          ListEmptyComponent={listEmpty}
-          ListFooterComponent={listFooter}
-          contentContainerStyle={styles.content}
-          data={notifications}
-          keyExtractor={inboxRowKeyExtractor}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-          renderItem={renderItem}
-        />
+        <SlideUpDismissFrame>
+          {(dismissScroll) => (
+            <GestureDetector gesture={dismissScroll.gesture}>
+              <FillList
+                ItemSeparatorComponent={InboxNotificationSeparator}
+                ListEmptyComponent={listEmpty}
+                ListFooterComponent={listFooter}
+                contentContainerStyle={styles.content}
+                data={notifications}
+                keyExtractor={inboxRowKeyExtractor}
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+                onScroll={dismissScroll.onScroll}
+                renderItem={renderItem}
+                scrollEventThrottle={16}
+              />
+            </GestureDetector>
+          )}
+        </SlideUpDismissFrame>
       </View>
     </SlideUpDismissGesture>
   );

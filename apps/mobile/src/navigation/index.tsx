@@ -1394,6 +1394,7 @@ function SearchStackNavigator() {
 
   return (
     <SlideUpDismissGesture
+      active={dismissFromRoot && !bannerVisible}
       animateIn
       enabled={dismissFromRoot && !bannerVisible}
       onDismiss={dismissSearchCard}
@@ -2632,9 +2633,8 @@ export function MobileTabNavigator({
               };
               return (
                 <SlideUpDismissGesture
+                  active={!bannerVisible}
                   animateIn
-                  childDriver
-                  childDriverActive={!bannerVisible}
                   enabled={!bannerVisible}
                   onDismiss={closeFullPlayer}
                 >

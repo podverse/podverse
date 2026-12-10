@@ -3,6 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import type { DTOQueueResource } from '@podverse/helpers/dto';
 import type { QueueListMedium } from '@podverse/helpers/medium';
@@ -37,6 +38,8 @@ import type { QueueResourceHomeRow } from '../../lib/rows/homeRowMappers';
 import { queueResourceToHomeRow } from '../../lib/rows/homeRowMappers';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import type { LibraryStackParamList } from '../../navigation';
+import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
+import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
 import { usePlaybackRowDisplay } from '../../playback/crossDevice/useCrossDevicePlayerDisplay';
 import { usePlaybackRow, usePlaybackSession } from '../../playback/PlaybackProvider';
 import { listChipRowBottomGap, screenBodyInsets } from '../../theme/screenLayout';
@@ -151,6 +154,7 @@ function LibraryNowPlayingQueueRow({
 
 export function QueueScreenBody() {
   const { t } = useTranslation();
+  const dismissScroll = useSlideUpDismissScroll();
   const { styles: themeStyles, tokens } = useTheme();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { activeQueue, activeQueueUpcomingResources } = useQueues();
@@ -890,29 +894,35 @@ export function QueueScreenBody() {
   const showQueueRows = queueFill === 'ready';
 
   return (
-    <View style={styles.container} testID="library-queue-screen">
-      <AuthAwareLoadState
-        emptyTestID="library-queue-auth-required"
-        errorKey={null}
-        isLoading={!isMediumReady}
-        loadingTestID="library-queue-loading"
-        onRetry={handleRetry}
-        showAuthRequired={status !== 'authenticated'}
-      >
-        <FillList
-          ListEmptyComponent={listEmpty}
-          ListFooterComponent={listFooter}
-          contentContainerStyle={styles.listContent}
-          data={showQueueRows ? reorderData : []}
-          keyExtractor={queueListKeyExtractor}
-          ListHeaderComponent={listHeader}
-          onRefresh={handleRefresh}
-          refreshing={isRefreshing}
-          renderItem={renderReorderableQueue}
-          testID="library-queue-list"
-        />
-      </AuthAwareLoadState>
-    </View>
+    <SlideUpDismissContent>
+      <View style={styles.container} testID="library-queue-screen">
+        <AuthAwareLoadState
+          emptyTestID="library-queue-auth-required"
+          errorKey={null}
+          isLoading={!isMediumReady}
+          loadingTestID="library-queue-loading"
+          onRetry={handleRetry}
+          showAuthRequired={status !== 'authenticated'}
+        >
+          <GestureDetector gesture={dismissScroll.gesture}>
+            <FillList
+              ListEmptyComponent={listEmpty}
+              ListFooterComponent={listFooter}
+              ListHeaderComponent={listHeader}
+              contentContainerStyle={styles.listContent}
+              data={showQueueRows ? reorderData : []}
+              keyExtractor={queueListKeyExtractor}
+              onRefresh={handleRefresh}
+              onScroll={dismissScroll.onScroll}
+              refreshing={isRefreshing}
+              renderItem={renderReorderableQueue}
+              scrollEventThrottle={16}
+              testID="library-queue-list"
+            />
+          </GestureDetector>
+        </AuthAwareLoadState>
+      </View>
+    </SlideUpDismissContent>
   );
 }
 

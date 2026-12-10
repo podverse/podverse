@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isSlideUpDismissStripArmed,
   shouldDismissSlideUpSwipe,
   SLIDE_UP_DISMISS_DISTANCE,
   SLIDE_UP_DISMISS_VELOCITY,
@@ -74,5 +75,22 @@ describe('slideUpDismissDragOffset', () => {
 
   it('returns rest for non-finite input', () => {
     expect(slideUpDismissDragOffset(Number.NaN)).toBe(0);
+  });
+});
+
+describe('isSlideUpDismissStripArmed', () => {
+  it('arms the strip at the top and while the top edge bounces', () => {
+    expect(isSlideUpDismissStripArmed(0)).toBe(true);
+    expect(isSlideUpDismissStripArmed(-4)).toBe(true);
+  });
+
+  it('disarms the strip once the body has scrolled', () => {
+    expect(isSlideUpDismissStripArmed(1)).toBe(false);
+    expect(isSlideUpDismissStripArmed(80)).toBe(false);
+  });
+
+  it('disarms the strip for a non-finite offset', () => {
+    expect(isSlideUpDismissStripArmed(Number.NaN)).toBe(false);
+    expect(isSlideUpDismissStripArmed(Number.POSITIVE_INFINITY)).toBe(false);
   });
 });

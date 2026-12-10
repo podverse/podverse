@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import type { QueryParamsPodcastIndexSearchMedium, SearchPodcastsFeed } from '@podverse/helpers';
 import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
@@ -20,6 +21,8 @@ import { subscriptionsRepository } from '../../data/repositories';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import type { SearchStackParamList } from '../../navigation';
 import { openParsedSearchChannel, SEARCH_STACK_ROUTES } from '../../navigation';
+import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
+import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
 import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
 import { useTabLayout } from '../../navigation/TabLayoutProvider';
 import { useOfflineMode } from '../../prefs/offlineMode';
@@ -83,6 +86,7 @@ function SearchResultRow({ feed, onPress, testID }: SearchResultRowProps) {
  * Podcast Index feeds in the order that API returns them.
  */
 export function SearchScreen({ navigation, route }: SearchScreenProps) {
+  const dismissScroll = useSlideUpDismissScroll();
   const { t } = useTranslation();
   const { accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const { visibleTabIds } = useTabLayout();
@@ -523,44 +527,52 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
   if (offlineModeEnabled) {
     return (
       <View style={styles.container} testID="search-screen">
-        <ListEmpty
-          messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}
-          testID="search-offline-unavailable"
-        />
+        <SlideUpDismissContent>
+          <ListEmpty
+            messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}
+            testID="search-offline-unavailable"
+          />
+        </SlideUpDismissContent>
       </View>
     );
   }
 
   return (
     <View style={styles.container} testID="search-screen">
-      <View style={styles.headerSection}>
-        <OptionChipGroup
-          onChange={handleMediumChange}
-          options={mediumOptions}
-          testID="search-medium-chips"
-          value={medium}
-        />
-        <SearchField
-          accessibilityLabel={t('features.search.search_by_title')}
-          inputRef={inputRef}
-          onChangeText={setQuery}
-          onSubmit={handleSubmitSearch}
-          placeholder={t('features.search.search_by_title')}
-          testID="search-input"
-          value={query}
-        />
-      </View>
-      <FillList
-        ListEmptyComponent={listEmpty}
-        ListFooterComponent={listFooter}
-        contentContainerStyle={styles.resultsContent}
-        data={showResultRows ? feeds : []}
-        keyboardShouldPersistTaps="handled"
-        keyExtractor={searchResultKeyExtractor}
-        renderItem={renderItem}
-        style={styles.resultsList}
-        testID="search-results"
-      />
+      <SlideUpDismissContent>
+        <View style={styles.headerSection}>
+          <OptionChipGroup
+            onChange={handleMediumChange}
+            options={mediumOptions}
+            testID="search-medium-chips"
+            value={medium}
+          />
+          <SearchField
+            accessibilityLabel={t('features.search.search_by_title')}
+            inputRef={inputRef}
+            onChangeText={setQuery}
+            onSubmit={handleSubmitSearch}
+            placeholder={t('features.search.search_by_title')}
+            testID="search-input"
+            value={query}
+          />
+        </View>
+        <GestureDetector gesture={dismissScroll.gesture}>
+          <FillList
+            ListEmptyComponent={listEmpty}
+            ListFooterComponent={listFooter}
+            contentContainerStyle={styles.resultsContent}
+            data={showResultRows ? feeds : []}
+            keyboardShouldPersistTaps="handled"
+            keyExtractor={searchResultKeyExtractor}
+            onScroll={dismissScroll.onScroll}
+            renderItem={renderItem}
+            scrollEventThrottle={16}
+            style={styles.resultsList}
+            testID="search-results"
+          />
+        </GestureDetector>
+      </SlideUpDismissContent>
     </View>
   );
 }

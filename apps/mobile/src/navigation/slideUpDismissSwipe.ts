@@ -30,3 +30,11 @@ export function slideUpDismissDragOffset(translationY: number): number {
   }
   return translationY;
 }
+
+/**
+ * The strip under the header dismisses only while its scroll view is at the top. A negative
+ * offset is that edge bouncing, which is still the top. A non-finite offset is not the top.
+ */
+export function isSlideUpDismissStripArmed(offsetY: number): boolean {
+  return Number.isFinite(offsetY) && offsetY <= 0;
+}

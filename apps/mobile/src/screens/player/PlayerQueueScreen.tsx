@@ -39,9 +39,9 @@ export function PlayerQueueScreen({ navigation }: PlayerQueueScreenProps) {
       }),
     [themeStyles]
   );
-
   return (
     <SlideUpDismissGesture
+      active={!bannerVisible}
       animateIn
       enabled={!bannerVisible}
       onDismiss={() => {

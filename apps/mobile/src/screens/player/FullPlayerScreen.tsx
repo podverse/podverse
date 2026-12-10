@@ -14,7 +14,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -77,10 +77,6 @@ import {
   FullPlayerScrubber,
 } from '../../components/player/FullPlayerScrubber';
 import { FullPlayerSegmentBand } from '../../components/player/FullPlayerSegmentBand';
-import {
-  FullPlayerOuterScrollGestureProvider,
-  FullPlayerTitleDismiss,
-} from '../../components/player/FullPlayerTitleDismiss';
 import { FullPlayerTransportRow } from '../../components/player/FullPlayerTransportRow';
 import { FullPlayerUtilityRow } from '../../components/player/FullPlayerUtilityRow';
 import {
@@ -145,6 +141,8 @@ import {
 } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
+import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
 import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
 import { isLivePlaybackTarget } from '../../playback/crossDevice/crossDevicePlaybackPolicy';
 import {
@@ -461,7 +459,7 @@ export function FullPlayerScreen({
   const { chapters } = useNowPlayingChapters();
   const { playbackNoticeKey, runPlayAction, runQueueAction } = useHomeRowPlayback();
   const outerScrollRef = useRef<ScrollViewInstance>(null);
-  const outerScrollGesture = useMemo(() => Gesture.Native(), []);
+  const dismissScroll = useSlideUpDismissScroll();
   const paneListRef = useRef<FlatList<FullPlayerPaneRow>>(null);
 
   const seededViewport = resolveFullPlayerViewport({
@@ -1886,7 +1884,7 @@ export function FullPlayerScreen({
       >
         <View style={[styles.column, styles.playerRegionContent, styles.playerRegionFull]}>
           <View style={styles.playerRegionUpperBands}>
-            <FullPlayerTitleDismiss
+            <View
               style={[
                 styles.titleBlock,
                 { height: resolveFullPlayerTitleBlockHeight(hasArtistLine) },
@@ -1960,7 +1958,7 @@ export function FullPlayerScreen({
                   </Text>
                 )
               ) : null}
-            </FullPlayerTitleDismiss>
+            </View>
 
             <View pointerEvents="box-none" style={styles.playerRegionArtworkBand}>
               <FullPlayerArtwork
@@ -2040,57 +2038,59 @@ export function FullPlayerScreen({
   const canOuterScroll = showSections && isPrefsHydrated;
 
   return (
-    <FullPlayerOuterScrollGestureProvider gesture={outerScrollGesture}>
-      <View style={styles.container} testID="full-player-screen">
-        <FullPlayerActionRow
-          disableAddToPlaylist={addToPlaylistTarget === null}
-          disableShare={shareUrl === null}
-          onAddToPlaylist={handleAddToPlaylist}
-          onClose={onClose}
-          onCreateClip={() => {
-            if (isTierKnown) {
-              const access = evaluateFeature('clip_authoring');
-              if (!access.allowed) {
-                openGate(access.reason);
-                return;
-              }
-            }
-            onOpenMakeClip({ mode: 'create' });
-          }}
-          onOpenBoost={() => {
-            if (activeTarget?.kind === 'add-by-rss') {
-              if (addByRssBoostTarget === null) {
-                return;
-              }
-              openBoost(addByRssBoostTarget);
+    <View style={styles.container} testID="full-player-screen">
+      <FullPlayerActionRow
+        disableAddToPlaylist={addToPlaylistTarget === null}
+        disableShare={shareUrl === null}
+        onAddToPlaylist={handleAddToPlaylist}
+        onClose={onClose}
+        onCreateClip={() => {
+          if (isTierKnown) {
+            const access = evaluateFeature('clip_authoring');
+            if (!access.allowed) {
+              openGate(access.reason);
               return;
             }
-            if (directoryBoost.channel === null) {
+          }
+          onOpenMakeClip({ mode: 'create' });
+        }}
+        onOpenBoost={() => {
+          if (activeTarget?.kind === 'add-by-rss') {
+            if (addByRssBoostTarget === null) {
               return;
             }
-            openBoost({
-              addByRss: null,
-              channel: directoryBoost.channel,
-              item: directoryBoost.item,
-            });
-          }}
-          onOpenQueue={onOpenQueue}
-          onOpenV4v={onOpenV4v}
-          onShare={handleShare}
-          showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
-          showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
-          showV4v={!isRemoteDisplay && showV4v}
-        />
+            openBoost(addByRssBoostTarget);
+            return;
+          }
+          if (directoryBoost.channel === null) {
+            return;
+          }
+          openBoost({
+            addByRss: null,
+            channel: directoryBoost.channel,
+            item: directoryBoost.item,
+          });
+        }}
+        onOpenQueue={onOpenQueue}
+        onOpenV4v={onOpenV4v}
+        onShare={handleShare}
+        showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
+        showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
+        showV4v={!isRemoteDisplay && showV4v}
+      />
 
+      <SlideUpDismissContent>
         <View onLayout={handleViewportLayout} style={styles.viewport}>
-          <GestureDetector gesture={outerScrollGesture}>
+          <GestureDetector gesture={dismissScroll.gesture}>
             <ScrollView
               alwaysBounceVertical={false}
               bounces={false}
               nestedScrollEnabled
+              onScroll={dismissScroll.onScroll}
               overScrollMode="never"
               ref={outerScrollRef}
               scrollEnabled={canOuterScroll}
+              scrollEventThrottle={16}
               scrollsToTop
               showsVerticalScrollIndicator={false}
               style={styles.outerScroll}
@@ -2245,39 +2245,39 @@ export function FullPlayerScreen({
             </ScrollView>
           </GestureDetector>
         </View>
+      </SlideUpDismissContent>
 
-        <FullPlayerSleepTimer onCancel={handleCloseSheet} visible={openSheet === 'sleep'} />
-        <FullPlayerSpeedControl onCancel={handleCloseSheet} visible={openSheet === 'speed'} />
-        <FullPlayerMoreSheet
-          canTogglePlayed={queueMutationTarget !== null}
-          canToggleSubscription={canToggleSubscription}
-          enclosureSelectedParams={enclosureSelectedParams}
-          itemLabeledEnclosures={itemLabeledEnclosures}
-          isMarkedPlayed={isMarkedPlayed}
-          isMarkingPlayed={isMarkingPlayed}
-          isSubscribed={isSubscribed}
-          onCancel={handleCloseSheet}
-          onSelectEnclosureParams={switchEnclosureSelectedParams}
-          onTogglePlayed={handleMarkAsPlayed}
-          onToggleSubscription={handleToggleSubscription}
-          visible={openSheet === 'more'}
-        />
-        <ArtistChooserSheet
-          artists={playerArtists}
-          onCancel={() => {
-            setIsArtistChooserOpen(false);
-          }}
-          onSelect={(artist) => {
-            setIsArtistChooserOpen(false);
-            openArtist(artist);
-          }}
-          testID="full-player-artist-chooser"
-          visible={isArtistChooserOpen}
-        />
-        {addToPlaylistSheet}
-        {boostSheet}
-        {firstSubscribePushDialog}
-      </View>
-    </FullPlayerOuterScrollGestureProvider>
+      <FullPlayerSleepTimer onCancel={handleCloseSheet} visible={openSheet === 'sleep'} />
+      <FullPlayerSpeedControl onCancel={handleCloseSheet} visible={openSheet === 'speed'} />
+      <FullPlayerMoreSheet
+        canTogglePlayed={queueMutationTarget !== null}
+        canToggleSubscription={canToggleSubscription}
+        enclosureSelectedParams={enclosureSelectedParams}
+        itemLabeledEnclosures={itemLabeledEnclosures}
+        isMarkedPlayed={isMarkedPlayed}
+        isMarkingPlayed={isMarkingPlayed}
+        isSubscribed={isSubscribed}
+        onCancel={handleCloseSheet}
+        onSelectEnclosureParams={switchEnclosureSelectedParams}
+        onTogglePlayed={handleMarkAsPlayed}
+        onToggleSubscription={handleToggleSubscription}
+        visible={openSheet === 'more'}
+      />
+      <ArtistChooserSheet
+        artists={playerArtists}
+        onCancel={() => {
+          setIsArtistChooserOpen(false);
+        }}
+        onSelect={(artist) => {
+          setIsArtistChooserOpen(false);
+          openArtist(artist);
+        }}
+        testID="full-player-artist-chooser"
+        visible={isArtistChooserOpen}
+      />
+      {addToPlaylistSheet}
+      {boostSheet}
+      {firstSubscribePushDialog}
+    </View>
   );
 }

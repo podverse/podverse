@@ -10,6 +10,7 @@ import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
 import { shareRemoteFile } from '../../lib/share/shareRemoteFile';
+import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import {
   isBannerNotificationVisible,
@@ -95,7 +96,12 @@ export function ImageViewerScreen({ navigation, route }: ImageViewerScreenProps)
   }, [navigation]);
 
   return (
-    <SlideUpDismissGesture animateIn enabled={!bannerVisible} onDismiss={dismiss}>
+    <SlideUpDismissGesture
+      active={!bannerVisible}
+      animateIn
+      enabled={!bannerVisible}
+      onDismiss={dismiss}
+    >
       <View style={styles.root} testID="image-viewer">
         <HeaderBarChrome
           backAccessibilityLabel={t('misc.dismiss')}
@@ -114,25 +120,29 @@ export function ImageViewerScreen({ navigation, route }: ImageViewerScreenProps)
           }
           title={t('media.image')}
         />
-        <View style={styles.body}>
-          <View
-            accessibilityLabel={accessibilityLabel}
-            accessibilityRole="image"
-            accessible
-            style={styles.image}
-          >
-            <CoverImage
-              accessibilityLabel={accessibilityLabel}
-              addByRssFeedUrl={addByRssFeedUrl ?? null}
-              contentFit="contain"
-              headers={artworkHeaders}
-              opensViewer={false}
-              style={StyleSheet.absoluteFill}
-              testID="image-viewer-image"
-              uri={uri}
-            />
-          </View>
-        </View>
+        <SlideUpDismissFrame>
+          {() => (
+            <View style={styles.body}>
+              <View
+                accessibilityLabel={accessibilityLabel}
+                accessibilityRole="image"
+                accessible
+                style={styles.image}
+              >
+                <CoverImage
+                  accessibilityLabel={accessibilityLabel}
+                  addByRssFeedUrl={addByRssFeedUrl ?? null}
+                  contentFit="contain"
+                  headers={artworkHeaders}
+                  opensViewer={false}
+                  style={StyleSheet.absoluteFill}
+                  testID="image-viewer-image"
+                  uri={uri}
+                />
+              </View>
+            </View>
+          )}
+        </SlideUpDismissFrame>
         <MoreMenu
           cancelLabel={t('misc.cancel')}
           onCancel={() => {
