@@ -22,6 +22,7 @@ export const DUMMY_MUSIC_PLAYLIST_TITLE = 'Dummy music mix';
 
 export const FOLLOWS_AV_COUNT = 12;
 export const FOLLOWS_MUSIC_COUNT = 3;
+export const FOLLOWS_ARTIST_COUNT = 2;
 export const CLIPS_PER_ACCOUNT = 6;
 export const PLAYLIST_ITEM_COUNT = 5;
 export const ITEMS_PER_CHANNEL = 3;

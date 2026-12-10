@@ -23,7 +23,6 @@ import {
   recommendationShowSourcesForChip,
 } from '@podverse/helpers';
 
-import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthRequestDeps } from '../../auth/authRequestWithRefresh';
 import {
@@ -32,6 +31,7 @@ import {
 } from '../../auth/authRequestWithRefresh';
 import { PersonListRow } from '../../components/person/PersonListRow';
 import { Button, SwipeActionRow } from '../../components/primitives';
+import { GatedHeaderBarAction } from '../../components/screen/GatedHeaderBarAction';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
@@ -45,8 +45,6 @@ import {
   getEnclosingTabNavigation,
   MORE_STACK_ROUTES,
 } from '../../navigation';
-import type { HomeViewMode } from '../../prefs/homeListPrefs';
-import { DEFAULT_HOME_VIEW_MODE } from '../../prefs/homeListPrefs';
 import {
   hideRecommendationChannel,
   readHiddenRecommendationChannels,
@@ -58,20 +56,11 @@ import {
   settingsCardInnerGap,
 } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
-import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
-import type { HomeFeedGridCellRemoveAction } from '../home/HomeFeedGridCell';
-import { HomeFeedGridCell } from '../home/HomeFeedGridCell';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import { MediaTypeSelector } from '../home/MediaTypeSelector';
-import {
-  readRecommendationChip,
-  readRecommendationViewMode,
-  writeRecommendationChip,
-  writeRecommendationViewMode,
-} from './recommendationsListPrefs';
-import { RecommendationsOverflowMenu } from './RecommendationsOverflowMenu';
+import { readRecommendationChip, writeRecommendationChip } from './recommendationsListPrefs';
 
 const CHIPS = [
   'podcasts',
@@ -148,12 +137,10 @@ export function RecommendationsScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>>();
-  const { onRequestLogin } = useAuthPrompt();
   const auth = useAuth();
   const [chip, setChip] = useState<RecommendationChip>('podcasts');
   const chipRef = useRef<RecommendationChip>('podcasts');
   const [chipReady, setChipReady] = useState(false);
-  const [viewMode, setViewMode] = useState<HomeViewMode>(DEFAULT_HOME_VIEW_MODE);
   const [retryCount, setRetryCount] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [people, setPeople] = useState<DTOPersonRecommendation[]>([]);
@@ -175,14 +162,12 @@ export function RecommendationsScreen() {
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      void readRecommendationChip().then(async (stored) => {
-        const mode = await readRecommendationViewMode(stored);
+      void readRecommendationChip().then((stored) => {
         if (cancelled) {
           return;
         }
         chipRef.current = stored;
         setChip(stored);
-        setViewMode(mode);
         setChipReady(true);
       });
       return () => {
@@ -359,23 +344,11 @@ export function RecommendationsScreen() {
 
   const items = state.status === 'ready' ? state.items : [];
   const visibleCount = chip === 'people' ? people.length : items.length;
-  const isGridView = viewMode === 'grid' && visibleCount > 0;
-  const { cellWidth, onListLayout } = useFeedListColumns({
-    gap: tokens.spacing.md,
-    horizontalInset: tokens.spacing.lg,
-    isGridView,
-  });
 
   const styles = useMemo(() => {
     const bodyInsets = screenBodyInsets(tokens.spacing);
 
     return StyleSheet.create({
-      columnCell: {
-        width: cellWidth,
-      },
-      columnWrapper: {
-        gap: tokens.spacing.md,
-      },
       content: {
         flexGrow: 1,
         gap: settingsCardGap(tokens.spacing),
@@ -409,72 +382,27 @@ export function RecommendationsScreen() {
         ...bodyInsets,
       },
     });
-  }, [cellWidth, themeStyles, tokens]);
+  }, [themeStyles, tokens]);
 
   const selectChip = useCallback((next: RecommendationChip) => {
     chipRef.current = next;
     setChip(next);
     void writeRecommendationChip(next);
-    void readRecommendationViewMode(next).then((mode) => {
-      if (chipRef.current === next) {
-        setViewMode(mode);
-      }
-    });
   }, []);
-
-  const handleViewModeChange = useCallback((nextViewMode: HomeViewMode) => {
-    setViewMode(nextViewMode);
-    void writeRecommendationViewMode(chipRef.current, nextViewMode);
-  }, []);
-
-  const refreshRecommendations = useCallback(() => {
-    if (!isAuthenticated || !hasAccount) {
-      setRetryCount((count) => count + 1);
-      return;
-    }
-    const deps: AuthRequestDeps = {
-      accessToken: auth.accessToken,
-      clearSession: auth.clearSession,
-      refreshToken: auth.refreshToken,
-      setTokens: auth.setTokens,
-    };
-    void requestWithMobileAuthRefresh(deps, (api) =>
-      api.reqAccountRecommendationsRefresh({ chip: chipRef.current })
-    )
-      .then(() => {
-        setRetryCount((count) => count + 1);
-      })
-      .catch(() => {
-        setRetryCount((count) => count + 1);
-      });
-  }, [
-    auth.accessToken,
-    auth.clearSession,
-    auth.refreshToken,
-    auth.setTokens,
-    hasAccount,
-    isAuthenticated,
-  ]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <RecommendationsOverflowMenu
-          onEdit={isAuthenticated ? openSettings : undefined}
-          onRefresh={isAuthenticated ? refreshRecommendations : undefined}
-          onViewModeChange={handleViewModeChange}
-          viewMode={viewMode}
+        <GatedHeaderBarAction
+          accessibilityLabel={t('settings.settings')}
+          gate="signed-in"
+          icon="settings-outline"
+          onPress={openSettings}
+          testID="recommendations-settings"
         />
       ),
     });
-  }, [
-    handleViewModeChange,
-    isAuthenticated,
-    navigation,
-    openSettings,
-    refreshRecommendations,
-    viewMode,
-  ]);
+  }, [navigation, openSettings, t]);
 
   const openRow = useCallback(
     (row: HomeFeedRowData) => {
@@ -497,45 +425,30 @@ export function RecommendationsScreen() {
 
   const hideLabel = t('features.recommendations.hide');
 
-  const gridRemoveAction = useMemo<HomeFeedGridCellRemoveAction>(
-    () => ({
-      label: hideLabel,
-      onRemove: (row) => {
-        hideChannelFromLists(row.id);
-      },
-    }),
-    [hideLabel, hideChannelFromLists]
-  );
-
   const renderItem = useCallback(
     ({ item }: { item: HomeFeedRowData }) => {
-      if (isGridView) {
-        return (
-          <View style={styles.columnCell}>
-            <HomeFeedGridCell
-              artworkEdge={cellWidth}
-              imageContentFit={chip === 'people' ? 'contain' : undefined}
-              imageFrameBorder={chip === 'people' ? false : undefined}
-              onPress={openRow}
-              removeAction={chip === 'people' ? undefined : gridRemoveAction}
-              row={item}
-              testID={`recommendations-row-${item.id}`}
-            />
-          </View>
+      if (chip === 'people' || !isAuthenticated) {
+        return chip === 'people' ? (
+          <PersonListRow
+            channels={item.subtitle ?? undefined}
+            imageUrl={item.imageUrl}
+            name={item.title}
+            onPress={() => {
+              openRow(item);
+            }}
+            testID={`recommendations-row-${item.id}`}
+          />
+        ) : (
+          <HomeFeedRow
+            mediaType={chip}
+            onPlayPress={openRow}
+            onPress={openRow}
+            row={item}
+            testID={`recommendations-row-${item.id}`}
+          />
         );
       }
-
-      return chip === 'people' ? (
-        <PersonListRow
-          channels={item.subtitle ?? undefined}
-          imageUrl={item.imageUrl}
-          name={item.title}
-          onPress={() => {
-            openRow(item);
-          }}
-          testID={`recommendations-row-${item.id}`}
-        />
-      ) : (
+      return (
         <SwipeActionRow
           actionTestID={`recommendations-hide-${item.id}`}
           onRemove={() => {
@@ -554,16 +467,7 @@ export function RecommendationsScreen() {
         </SwipeActionRow>
       );
     },
-    [
-      cellWidth,
-      chip,
-      gridRemoveAction,
-      hideLabel,
-      hideChannelFromLists,
-      isGridView,
-      openRow,
-      styles.columnCell,
-    ]
+    [chip, hideLabel, hideChannelFromLists, isAuthenticated, openRow]
   );
 
   const header =
@@ -594,21 +498,9 @@ export function RecommendationsScreen() {
           types={CHIPS}
         />
       </View>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        onLayout={onListLayout}
-        testID="recommendations-scroll"
-      >
+      <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
         {header}
-        {!isAuthenticated && ready !== null ? (
-          <CallToActionSection
-            actionLabelKey="authentication.login"
-            messageKey="authentication.login_required"
-            onAction={onRequestLogin}
-            testID="recommendations-auth-required"
-          />
-        ) : null}
-        {ready?.notice === 'taste_profile_off' ? (
+        {isAuthenticated && ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
             messageKey="features.recommendations.need_taste_profile"
@@ -650,7 +542,11 @@ export function RecommendationsScreen() {
             {section.items.length === 0 ? (
               <Text style={styles.sectionEmpty}>
                 {section.source === 'listeners'
-                  ? t('features.recommendations.empty_listeners')
+                  ? t(
+                      isAuthenticated
+                        ? 'features.recommendations.empty_listeners'
+                        : 'features.recommendations.empty_listeners_signed_out'
+                    )
                   : section.source === 'creators'
                     ? t('features.recommendations.empty_creators')
                     : section.source === 'people'
@@ -658,12 +554,10 @@ export function RecommendationsScreen() {
                       : t('features.recommendations.empty_categories')}
               </Text>
             ) : (
-              <View style={isGridView ? styles.columnWrapper : undefined}>
-                {section.items.map((item) => {
-                  const row = recommendationRow(item, t('misc.untitled'));
-                  return <View key={row.id}>{renderItem({ item: row })}</View>;
-                })}
-              </View>
+              section.items.map((item) => {
+                const row = recommendationRow(item, t('misc.untitled'));
+                return <View key={row.id}>{renderItem({ item: row })}</View>;
+              })
             )}
           </View>
         ))}

@@ -674,10 +674,13 @@ already on taste rows.
   after `npm run build -w apps/workers`. Nothing is scheduled locally.
 - **Reading the list:** `GET /account/recommendations?chip=podcasts|albums|artists|people`
   returns sections in source order and a flat `items` list of those same rows. A notice tells a
-  signed-out preview to create an account, or a signed-in listener whose Taste Profile is off
-  that listener recommendations are paused. `POST /account/recommendations/refresh` rebuilds that
+  signed-in listener whose Taste Profile is off that listener recommendations are paused.
+  `POST /account/recommendations/refresh` rebuilds that
   account's list and is rate limited. `POST /recommendations/preview` takes channel id texts and
-  returns the same shape without an account; its listeners section stays empty. Hide works for a
+  returns the same shape without an account. When that list is empty, the preview is seeded from
+  public channels with the highest month popularity for the chip (every show medium for people).
+  Those channels are seeds, not the rows themselves. A visitor who already sent follows still uses
+  those follows. The listeners section stays empty. Hide works for a
   signed-in account that does not yet have a listener id. Hide and unhide use
   `POST /account/channel-hidden/hide`, `GET /account/channel-hidden`, and
   `POST /account/channel-hidden/unhide`. People have no hide. Browse directory lists

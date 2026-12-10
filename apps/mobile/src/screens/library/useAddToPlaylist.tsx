@@ -281,10 +281,12 @@ export function useAddToPlaylist(): UseAddToPlaylist {
         optionsScroll: {
           flex: 1,
         },
-        root: {
-          backgroundColor: themeStyles.screen.backgroundColor,
+        inset: {
           flex: 1,
           paddingBottom: insets.bottom,
+        },
+        panel: {
+          flex: 1,
         },
       }),
     [insets.bottom, themeStyles, tokens]
@@ -322,70 +324,72 @@ export function useAddToPlaylist(): UseAddToPlaylist {
 
   const addToPlaylistSheet = (
     <AppOverlay animation="slide" onRequestClose={closeSheet} visible={target !== null}>
-      <OverlayPanel style={styles.root} testID="add-to-playlist-sheet">
+      <OverlayPanel style={styles.panel} testID="add-to-playlist-sheet">
         <SlideUpDismissGesture enabled holdOffsetOnDismiss onDismiss={closeSheet}>
-          <HeaderBarChrome
-            backAccessibilityLabel={t('misc.dismiss')}
-            backIcon="chevron-down"
-            backTestID="add-to-playlist-close"
-            onBack={closeSheet}
-            title={t('features.playlist.add_to_playlist')}
-          />
-          <SlideUpDismissFrame>
-            {(dismissScroll) => (
-              <>
-                <View style={styles.body}>
-                  {isLoading ? (
-                    <Text style={styles.notice} testID="add-to-playlist-loading">
-                      {t('misc.loading_your_content')}
-                    </Text>
+          <View style={styles.inset}>
+            <HeaderBarChrome
+              backAccessibilityLabel={t('misc.dismiss')}
+              backIcon="chevron-down"
+              backTestID="add-to-playlist-close"
+              onBack={closeSheet}
+              title={t('features.playlist.add_to_playlist')}
+            />
+            <SlideUpDismissFrame>
+              {(dismissScroll) => (
+                <>
+                  <View style={styles.body}>
+                    {isLoading ? (
+                      <Text style={styles.notice} testID="add-to-playlist-loading">
+                        {t('misc.loading_your_content')}
+                      </Text>
+                    ) : null}
+                    {showEmpty ? (
+                      <Text style={styles.notice} testID="add-to-playlist-empty">
+                        {t('features.playlist.my_playlists')}
+                      </Text>
+                    ) : null}
+                    {!isLoading && playlists.length > 0 ? (
+                      <GestureDetector gesture={dismissScroll.gesture}>
+                        <FlatList
+                          ListFooterComponent={playlistListFooter}
+                          data={playlists}
+                          keyExtractor={(playlist) => playlist.id_text}
+                          onEndReached={handleEndReached}
+                          onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+                          onScroll={dismissScroll.onScroll}
+                          renderItem={({ item: playlist }) => (
+                            <Pressable
+                              accessibilityRole="button"
+                              disabled={isSaving}
+                              onPress={() => {
+                                void addToPlaylist(playlist);
+                              }}
+                              style={styles.optionRow}
+                              testID={`add-to-playlist-option-${playlist.id_text}`}
+                            >
+                              <Text style={styles.optionText}>
+                                {playlist.title ?? playlist.id_text}
+                              </Text>
+                            </Pressable>
+                          )}
+                          scrollEventThrottle={16}
+                          style={styles.optionsScroll}
+                        />
+                      </GestureDetector>
+                    ) : null}
+                    {noticeKey !== null ? (
+                      <Text style={styles.notice} testID="add-to-playlist-notice">
+                        {t(noticeKey)}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {playlistSheetActions.length > 0 ? (
+                    <FormActions actions={playlistSheetActions} style={styles.actions} />
                   ) : null}
-                  {showEmpty ? (
-                    <Text style={styles.notice} testID="add-to-playlist-empty">
-                      {t('features.playlist.my_playlists')}
-                    </Text>
-                  ) : null}
-                  {!isLoading && playlists.length > 0 ? (
-                    <GestureDetector gesture={dismissScroll.gesture}>
-                      <FlatList
-                        ListFooterComponent={playlistListFooter}
-                        data={playlists}
-                        keyExtractor={(playlist) => playlist.id_text}
-                        onEndReached={handleEndReached}
-                        onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-                        onScroll={dismissScroll.onScroll}
-                        renderItem={({ item: playlist }) => (
-                          <Pressable
-                            accessibilityRole="button"
-                            disabled={isSaving}
-                            onPress={() => {
-                              void addToPlaylist(playlist);
-                            }}
-                            style={styles.optionRow}
-                            testID={`add-to-playlist-option-${playlist.id_text}`}
-                          >
-                            <Text style={styles.optionText}>
-                              {playlist.title ?? playlist.id_text}
-                            </Text>
-                          </Pressable>
-                        )}
-                        scrollEventThrottle={16}
-                        style={styles.optionsScroll}
-                      />
-                    </GestureDetector>
-                  ) : null}
-                  {noticeKey !== null ? (
-                    <Text style={styles.notice} testID="add-to-playlist-notice">
-                      {t(noticeKey)}
-                    </Text>
-                  ) : null}
-                </View>
-                {playlistSheetActions.length > 0 ? (
-                  <FormActions actions={playlistSheetActions} style={styles.actions} />
-                ) : null}
-              </>
-            )}
-          </SlideUpDismissFrame>
+                </>
+              )}
+            </SlideUpDismissFrame>
+          </View>
         </SlideUpDismissGesture>
       </OverlayPanel>
     </AppOverlay>

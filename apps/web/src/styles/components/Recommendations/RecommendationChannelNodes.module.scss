@@ -8,14 +8,3 @@
   flex: 1;
   min-width: 0;
 }
-
-.gridNode {
-  position: relative;
-}
-
-.gridMore {
-  position: absolute;
-  top: var(--spacing-sm);
-  right: var(--spacing-sm);
-  z-index: 1;
-}

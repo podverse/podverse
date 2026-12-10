@@ -579,14 +579,54 @@ export async function channelIdsForIdTexts(
   });
 }
 
+const PREVIEW_POPULAR_SEED_LIMIT = 8;
+
+/**
+ * Seeds a signed-out preview that followed nothing, from public channels with the highest
+ * month popularity for that chip. People use every show medium. These ids are seeds, not rows.
+ */
+async function popularPreviewSeedChannelIds(
+  manager: EntityManager,
+  chip: RecommendationShowChip | 'people',
+  excludeChannelIds: number[]
+): Promise<number[]> {
+  const mediumIds =
+    chip === 'people'
+      ? [
+          ...RECOMMENDATION_MEDIUM_IDS.podcasts,
+          ...RECOMMENDATION_MEDIUM_IDS.albums,
+          ...RECOMMENDATION_MEDIUM_IDS.artists,
+        ]
+      : [...RECOMMENDATION_MEDIUM_IDS[chip]];
+  const queried: unknown = await manager.query(
+    `SELECT channel.id AS channel_id
+     FROM channel
+     JOIN stats_popularity_channel popularity ON popularity.channel_id = channel.id
+     WHERE channel.medium_id = ANY($1::int[])
+       AND channel.archived_slimmed_at IS NULL
+       AND popularity.month_count > 0
+       AND NOT (channel.id = ANY($2::int[]))
+     ORDER BY popularity.month_count DESC, channel.id ASC
+     LIMIT $3`,
+    [mediumIds, excludeChannelIds, PREVIEW_POPULAR_SEED_LIMIT]
+  );
+  return rowsOf(queried).flatMap((row) => {
+    const id = asNumber(row.channel_id);
+    return id === null ? [] : [id];
+  });
+}
+
 export async function previewRecommendations(input: {
   chip: RecommendationShowChip | 'people';
   channelIdTexts: string[];
   hiddenChannelIdTexts: string[];
 }): Promise<DTOAccountRecommendationList | DTOPersonRecommendationList> {
   const manager = AppDataSourceReadWrite.manager;
-  const seedChannelIds = await channelIdsForIdTexts(manager, input.channelIdTexts);
   const hiddenChannelIds = await channelIdsForIdTexts(manager, input.hiddenChannelIdTexts);
+  const seedChannelIds =
+    input.channelIdTexts.length === 0
+      ? await popularPreviewSeedChannelIds(manager, input.chip, hiddenChannelIds)
+      : await channelIdsForIdTexts(manager, input.channelIdTexts);
   if (input.chip === 'people') {
     const followed = await peopleOnChannels(manager, {
       channelIds: seedChannelIds,

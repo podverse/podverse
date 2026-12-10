@@ -90,9 +90,9 @@ per-screen inset under the title bar.
   fade, do not use a translucent Cancel fill, do not use a centered card, and do not style Cancel
   as a pill.
 - Tab roots use the same title slot (Home, For Me, …). For Me is the Recommendations tab: the
-  bar says For Me and the screen title says Recommendations. Signed in, Edit is a row in that
-  screen's overflow menu, under List and Grid (testID `recommendations-edit`). It opens Taste
-  Profile settings. Signed out, the row is omitted. A long title ellipsizes in the
+  bar says For Me and the screen title says Recommendations. The screen is one list. A settings
+  icon in the title bar (testID `recommendations-settings`) stays visible. Signed in, it opens
+  Taste Profile settings. Signed out, it opens the login gate. A long title ellipsizes in the
   center column, with padding on both sides, so it does not cover the leading or trailing icons.
   Search is not a tab. Its field and chips sit in the body under the Search title, opened from
   the Home title bar's leading control.
@@ -297,7 +297,7 @@ applies it as the row `gap`.
 A page action that shares a chip row (`ChipAction` inside **`ChipRowWithActions`**) is always a
 band above the chips on mobile — Add Feed and Check for Updates on Add by RSS. The action group
 wraps on its own line (`chipRowGap()`), start-aligned. Web keeps the wrap-to-the-right behavior
-in `@podverse/ui` `ChipRowWithActions`. Recommendations Edit is an overflow-menu row, not a
+in `@podverse/ui` `ChipRowWithActions`. Recommendations settings is the title-bar icon, not a
 chip-row action.
 
 Space **below** chips that sit above a list is **`listChipRowBottomGap(tokens.spacing)`**

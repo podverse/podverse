@@ -163,6 +163,7 @@
       "section_people_followed": "Personas en programas que sigues",
       "section_people_recommended": "Personas en programas recomendados",
       "empty_listeners": "Los programas aparecen aquí cuando otros oyentes que siguen lo que tú sigues disfrutan algo nuevo.",
+      "empty_listeners_signed_out": "Los programas aparecen aquí cuando otros oyentes que siguen lo que tú sigues disfrutan algo nuevo. (Inicio de sesión necesario.)",
       "empty_creators": "Los programas aparecen aquí cuando los creadores que sigues recomiendan otros programas en sus feeds.",
       "empty_shared_people": "Los programas aparecen aquí cuando comparten una persona acreditada con programas que sigues.",
       "empty_categories": "Los programas aparecen aquí cuando son populares en las mismas categorías que los programas que sigues.",

@@ -10,14 +10,24 @@ import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { CountBadge } from './CountBadge';
 
+/** A missing or blank line renders nothing, so an empty string does not reserve height. */
+const visibleLine = (value: string | undefined): string | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
 export type ListRowProps = {
   title: string;
+  /** Optional second line. A blank string renders nothing. */
   subtitle?: string;
   /** Clamp the subtitle. Omit to leave it unbounded. */
   subtitleNumberOfLines?: number;
-  /** Optional third line under the subtitle (playlist creator). */
+  /** Optional third line under the subtitle (playlist creator). A blank string renders nothing. */
   meta?: string;
-  /** Optional last line in the content column. Omitted or blank renders nothing. */
+  /** Optional last line in the content column. A blank string renders nothing. */
   footer?: string;
   footerTestID?: string;
   leading?: ReactNode;
@@ -126,6 +136,9 @@ export const ListRow = memo(function ListRow({
 }: ListRowProps) {
   const { tokens } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const subtitleLine = visibleLine(subtitle);
+  const metaLine = visibleLine(meta);
+  const footerLine = visibleLine(footer);
   const paddingTop = paddingVertical ?? tokens.spacing.base;
   const containerPadding = useMemo(() => listRowVerticalPadding(paddingTop), [paddingTop]);
   const accessibilityState = rowAccessibilityState(isHighlighted, busy);
@@ -154,23 +167,23 @@ export const ListRow = memo(function ListRow({
         >
           {title}
         </Text>
-        {subtitle !== undefined ? (
+        {subtitleLine !== undefined ? (
           <Text
             numberOfLines={subtitleNumberOfLines}
             style={styles.subtitle}
             testID={subtitleTestID}
           >
-            {subtitle}
+            {subtitleLine}
           </Text>
         ) : null}
-        {meta !== undefined ? (
+        {metaLine !== undefined ? (
           <Text numberOfLines={1} style={styles.meta} testID={metaTestID}>
-            {meta}
+            {metaLine}
           </Text>
         ) : null}
-        {footer !== undefined && footer.length > 0 ? (
+        {footerLine !== undefined ? (
           <Text numberOfLines={1} style={styles.footer} testID={footerTestID}>
-            {footer}
+            {footerLine}
           </Text>
         ) : null}
       </View>
@@ -195,14 +208,14 @@ export const ListRow = memo(function ListRow({
   // The explicit label replaces the children, so fold the subtitle, meta, footer, and badge in
   // or a screen reader loses them.
   const spokenParts = [title];
-  if (subtitle !== undefined) {
-    spokenParts.push(subtitle);
+  if (subtitleLine !== undefined) {
+    spokenParts.push(subtitleLine);
   }
-  if (meta !== undefined) {
-    spokenParts.push(meta);
+  if (metaLine !== undefined) {
+    spokenParts.push(metaLine);
   }
-  if (footer !== undefined && footer.length > 0) {
-    spokenParts.push(footer);
+  if (footerLine !== undefined) {
+    spokenParts.push(footerLine);
   }
   const defaultLabel = spokenParts.join('. ');
   const labelWithBadge =

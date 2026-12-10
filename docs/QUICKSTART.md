@@ -380,8 +380,12 @@ crawl). Refresh that list with the maintainer-only
 file. Trending and the Podcasting 2.0 helper set are spoken-word only.
 
 `workers:seed_local_user_content` gives the operator login accounts and
-`dummy01`–`dummy06` overlapping follows, public AV clips (15–30s in the first
-90s), public playlists, and inbox notifications. Content notifications use
+`dummy01`–`dummy06` overlapping follows (podcasts, albums, and artist channels),
+public AV clips (15–30s in the first
+90s), public playlists, and inbox notifications. It records Taste Profile Yes
+for `TASTE_PROFILE_AGREEMENT_VERSION` (the same string as the API; `make
+local_env_setup` copies it onto the workers env) and writes taste rows from
+those follows. Content notifications use
 titles and links from parsed shows. New content and New episode use different
 episodes. New album comes from the Middle Season publisher feed and one album
 it lists (Podcast Index 8039141). The Podcast Index preview row is another
@@ -418,7 +422,10 @@ writes `dev-env.env` into the home overrides directory (`ORG_DEV_ENV_DIRECTORY_U
 `local_env_setup` then points the host API and workers at the stand-in, allows outbound fetches to
 loopback, and keeps
 `http://localhost` MetaBoost tags (`OUTBOUND_ALLOW_LOOPBACK`, `PARSER_ALLOW_INSECURE_HTTP_METABOOST`).
-Its `make seed` runs the parse and seed commands above against that corpus. Shows that
+Its `make seed` runs the parse and seed commands above against that corpus, then a full
+recommendations refresh so signed-in Listeners Like You, creators, shared people, categories, and
+people have stored rows. Podcast, album, and artist feeds podroll other feeds of the same kind,
+albums and artists credit people, and podcast categories repeat. Shows that
 `workers:seed_local_user_content` names by Podcast Index id are not in the corpus, so that command
 warns and skips them. Browse a corpus show that has both a lightning value block and a MetaBoost
 URL to send a boost. Those value blocks use stand-in keysend addresses, so a wallet payment does
