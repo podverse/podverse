@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 
-import { useAuth } from '../../../auth/AuthProvider';
 import { resolveAddToPlaylistTarget } from '../../../components/player/fullPlayerRows';
 import { useQueueMutations } from '../../../hooks/useQueueMutations';
 import { toAddByRssItemPlaybackResourceData } from '../../../lib/addByRss/domain';
@@ -53,10 +52,9 @@ export function useAddByRssItemActions(): {
   queue: (target: AddByRssItemActionTarget, position: QueueActionPosition) => void;
 } {
   const [actionNoticeKey, setActionNoticeKey] = useState<AddByRssItemActionNoticeKey | null>(null);
-  const { status } = useAuth();
   const { addAddByRssToQueueLast, addAddByRssToQueueNext, markAddByRssAsPlayed } =
     useQueueMutations();
-  const { handleGateError, openGate } = useMembershipGate();
+  const { handleGateError } = useMembershipGate();
   const didOpenQueueHistoryGate = useQueueHistoryGate();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
 
@@ -123,13 +121,9 @@ export function useAddByRssItemActions(): {
       if (resolved === null) {
         return;
       }
-      if (status !== 'authenticated') {
-        openGate('needs_account');
-        return;
-      }
       requestAddToPlaylist(resolved.playlistTarget);
     },
-    [openGate, requestAddToPlaylist, status]
+    [requestAddToPlaylist]
   );
 
   return {

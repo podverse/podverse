@@ -2045,13 +2045,6 @@ export function FullPlayerScreen({
         onAddToPlaylist={handleAddToPlaylist}
         onClose={onClose}
         onCreateClip={() => {
-          if (isTierKnown) {
-            const access = evaluateFeature('clip_authoring');
-            if (!access.allowed) {
-              openGate(access.reason);
-              return;
-            }
-          }
           onOpenMakeClip({ mode: 'create' });
         }}
         onOpenBoost={() => {
