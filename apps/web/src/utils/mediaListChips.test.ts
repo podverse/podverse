@@ -239,15 +239,16 @@ describe('mediaListChipChrome', () => {
     expect(chrome.viewModeScope).toEqual({ kind: 'list', name: 'browse-podcasts' });
   });
 
-  it('gives Recommendations only the gear, scoped per chip', () => {
+  it('gives Recommendations no trailing controls', () => {
     expect(mediaListChipChrome('recommendations', 'albums')).toEqual({
       showCategory: false,
       showSort: false,
-      showViewSelector: true,
+      showViewSelector: false,
       showPlaylistsMedium: false,
       filterDefaultsPage: null,
-      viewModeScope: { kind: 'list', name: 'recommendations-albums' },
+      viewModeScope: null,
     });
+    expect(mediaListChipChrome('recommendations', 'people').showViewSelector).toBe(false);
   });
 
   it('gives Browse Playlists the medium chip and Sort, and Browse Users Sort only', () => {

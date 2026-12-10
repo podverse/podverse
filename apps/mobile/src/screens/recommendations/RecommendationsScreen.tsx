@@ -32,6 +32,7 @@ import {
 } from '../../auth/authRequestWithRefresh';
 import { PersonListRow } from '../../components/person/PersonListRow';
 import { Button, SwipeActionRow } from '../../components/primitives';
+import { GatedHeaderBarAction } from '../../components/screen/GatedHeaderBarAction';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
@@ -45,8 +46,6 @@ import {
   getEnclosingTabNavigation,
   MORE_STACK_ROUTES,
 } from '../../navigation';
-import type { HomeViewMode } from '../../prefs/homeListPrefs';
-import { DEFAULT_HOME_VIEW_MODE } from '../../prefs/homeListPrefs';
 import {
   hideRecommendationChannel,
   readHiddenRecommendationChannels,
@@ -54,20 +53,11 @@ import {
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
-import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
-import type { HomeFeedGridCellRemoveAction } from '../home/HomeFeedGridCell';
-import { HomeFeedGridCell } from '../home/HomeFeedGridCell';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import { MediaTypeSelector } from '../home/MediaTypeSelector';
-import {
-  readRecommendationChip,
-  readRecommendationViewMode,
-  writeRecommendationChip,
-  writeRecommendationViewMode,
-} from './recommendationsListPrefs';
-import { RecommendationsOverflowMenu } from './RecommendationsOverflowMenu';
+import { readRecommendationChip, writeRecommendationChip } from './recommendationsListPrefs';
 
 const CHIPS = [
   'podcasts',
@@ -149,7 +139,6 @@ export function RecommendationsScreen() {
   const [chip, setChip] = useState<RecommendationChip>('podcasts');
   const chipRef = useRef<RecommendationChip>('podcasts');
   const [chipReady, setChipReady] = useState(false);
-  const [viewMode, setViewMode] = useState<HomeViewMode>(DEFAULT_HOME_VIEW_MODE);
   const [retryCount, setRetryCount] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'idle' });
   const [people, setPeople] = useState<DTOPersonRecommendation[]>([]);
@@ -171,14 +160,12 @@ export function RecommendationsScreen() {
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      void readRecommendationChip().then(async (stored) => {
-        const mode = await readRecommendationViewMode(stored);
+      void readRecommendationChip().then((stored) => {
         if (cancelled) {
           return;
         }
         chipRef.current = stored;
         setChip(stored);
-        setViewMode(mode);
         setChipReady(true);
       });
       return () => {
@@ -355,23 +342,11 @@ export function RecommendationsScreen() {
 
   const items = state.status === 'ready' ? state.items : [];
   const visibleCount = chip === 'people' ? people.length : items.length;
-  const isGridView = viewMode === 'grid' && visibleCount > 0;
-  const { cellWidth, onListLayout } = useFeedListColumns({
-    gap: tokens.spacing.md,
-    horizontalInset: tokens.spacing.lg,
-    isGridView,
-  });
 
   const styles = useMemo(() => {
     const bodyInsets = screenBodyInsets(tokens.spacing);
 
     return StyleSheet.create({
-      columnCell: {
-        width: cellWidth,
-      },
-      columnWrapper: {
-        gap: tokens.spacing.md,
-      },
       content: {
         flexGrow: 1,
         paddingBottom: tokens.spacing.lg,
@@ -401,72 +376,27 @@ export function RecommendationsScreen() {
         ...bodyInsets,
       },
     });
-  }, [cellWidth, themeStyles, tokens]);
+  }, [themeStyles, tokens]);
 
   const selectChip = useCallback((next: RecommendationChip) => {
     chipRef.current = next;
     setChip(next);
     void writeRecommendationChip(next);
-    void readRecommendationViewMode(next).then((mode) => {
-      if (chipRef.current === next) {
-        setViewMode(mode);
-      }
-    });
   }, []);
-
-  const handleViewModeChange = useCallback((nextViewMode: HomeViewMode) => {
-    setViewMode(nextViewMode);
-    void writeRecommendationViewMode(chipRef.current, nextViewMode);
-  }, []);
-
-  const refreshRecommendations = useCallback(() => {
-    if (!isAuthenticated || !hasAccount) {
-      setRetryCount((count) => count + 1);
-      return;
-    }
-    const deps: AuthRequestDeps = {
-      accessToken: auth.accessToken,
-      clearSession: auth.clearSession,
-      refreshToken: auth.refreshToken,
-      setTokens: auth.setTokens,
-    };
-    void requestWithMobileAuthRefresh(deps, (api) =>
-      api.reqAccountRecommendationsRefresh({ chip: chipRef.current })
-    )
-      .then(() => {
-        setRetryCount((count) => count + 1);
-      })
-      .catch(() => {
-        setRetryCount((count) => count + 1);
-      });
-  }, [
-    auth.accessToken,
-    auth.clearSession,
-    auth.refreshToken,
-    auth.setTokens,
-    hasAccount,
-    isAuthenticated,
-  ]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <RecommendationsOverflowMenu
-          onEdit={isAuthenticated ? openSettings : undefined}
-          onRefresh={isAuthenticated ? refreshRecommendations : undefined}
-          onViewModeChange={handleViewModeChange}
-          viewMode={viewMode}
+        <GatedHeaderBarAction
+          accessibilityLabel={t('settings.settings')}
+          gate="signed-in"
+          icon="settings-outline"
+          onPress={openSettings}
+          testID="recommendations-settings"
         />
       ),
     });
-  }, [
-    handleViewModeChange,
-    isAuthenticated,
-    navigation,
-    openSettings,
-    refreshRecommendations,
-    viewMode,
-  ]);
+  }, [navigation, openSettings, t]);
 
   const openRow = useCallback(
     (row: HomeFeedRowData) => {
@@ -489,34 +419,8 @@ export function RecommendationsScreen() {
 
   const hideLabel = t('features.recommendations.hide');
 
-  const gridRemoveAction = useMemo<HomeFeedGridCellRemoveAction>(
-    () => ({
-      label: hideLabel,
-      onRemove: (row) => {
-        hideChannelFromLists(row.id);
-      },
-    }),
-    [hideLabel, hideChannelFromLists]
-  );
-
   const renderItem = useCallback(
     ({ item }: { item: HomeFeedRowData }) => {
-      if (isGridView) {
-        return (
-          <View style={styles.columnCell}>
-            <HomeFeedGridCell
-              artworkEdge={cellWidth}
-              imageContentFit={chip === 'people' ? 'contain' : undefined}
-              imageFrameBorder={chip === 'people' ? false : undefined}
-              onPress={openRow}
-              removeAction={chip === 'people' ? undefined : gridRemoveAction}
-              row={item}
-              testID={`recommendations-row-${item.id}`}
-            />
-          </View>
-        );
-      }
-
       return chip === 'people' ? (
         <PersonListRow
           channels={item.subtitle ?? undefined}
@@ -546,16 +450,7 @@ export function RecommendationsScreen() {
         </SwipeActionRow>
       );
     },
-    [
-      cellWidth,
-      chip,
-      gridRemoveAction,
-      hideLabel,
-      hideChannelFromLists,
-      isGridView,
-      openRow,
-      styles.columnCell,
-    ]
+    [chip, hideLabel, hideChannelFromLists, openRow]
   );
 
   const header =
@@ -586,11 +481,7 @@ export function RecommendationsScreen() {
           types={CHIPS}
         />
       </View>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        onLayout={onListLayout}
-        testID="recommendations-scroll"
-      >
+      <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
         {header}
         {!isAuthenticated && ready !== null ? (
           <CallToActionSection
@@ -651,12 +542,10 @@ export function RecommendationsScreen() {
                       : t('features.recommendations.empty_categories')}
               </Text>
             ) : (
-              <View style={isGridView ? styles.columnWrapper : undefined}>
-                {section.items.map((item) => {
-                  const row = recommendationRow(item, t('misc.untitled'));
-                  return <View key={row.id}>{renderItem({ item: row })}</View>;
-                })}
-              </View>
+              section.items.map((item) => {
+                const row = recommendationRow(item, t('misc.untitled'));
+                return <View key={row.id}>{renderItem({ item: row })}</View>;
+              })
             )}
           </View>
         ))}

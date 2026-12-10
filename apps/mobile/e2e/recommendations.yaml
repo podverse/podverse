@@ -40,36 +40,16 @@ name: Recommendations
       id: recommendations-section-listeners
     timeout: ${TIMEOUT_SLOW}
 - assertNotVisible:
-    id: recommendations-edit
-- assertNotVisible:
     id: browse-sort-button
-- assertVisible:
+- assertNotVisible:
     id: recommendations-overflow-trigger
-- tapOn:
-    id: recommendations-overflow-trigger
-- extendedWaitUntil:
-    visible:
-      id: recommendations-overflow-view-list
-    timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    id: recommendations-overflow-view-grid
-- assertVisible:
-    id: recommendations-edit
-- assertVisible:
-    id: recommendations-refresh
-- tapOn:
-    id: recommendations-overflow-menu-cancel
+    id: recommendations-settings
 - assertVisible: "E2E HLS VOD Channel"
 - takeScreenshot: recommendations-seeded-row
 
 - tapOn:
-    id: recommendations-overflow-trigger
-- extendedWaitUntil:
-    visible:
-      id: recommendations-edit
-    timeout: ${TIMEOUT_FAST}
-- tapOn:
-    id: recommendations-edit
+    id: recommendations-settings
 - assertVisible:
     id: more-settings-taste-profile-screen
 - takeScreenshot: recommendations-edit-settings
@@ -95,13 +75,7 @@ name: Recommendations
 - takeScreenshot: recommendations-after-hide
 
 - tapOn:
-    id: recommendations-overflow-trigger
-- extendedWaitUntil:
-    visible:
-      id: recommendations-edit
-    timeout: ${TIMEOUT_FAST}
-- tapOn:
-    id: recommendations-edit
+    id: recommendations-settings
 - assertVisible:
     id: more-settings-taste-profile-screen
 - scrollUntilVisible:
