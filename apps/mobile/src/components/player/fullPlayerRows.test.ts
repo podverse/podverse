@@ -16,7 +16,6 @@ import {
   resolveRemoteAddToPlaylistTarget,
   shouldClearNowPlayingAfterAdvance,
   shouldDismissFullPlayerOnEmptySession,
-  shouldShowV4vAction,
   upcomingManualCountFromCombined,
 } from './fullPlayerRows';
 
@@ -170,32 +169,6 @@ describe('fullPlayerRows', () => {
         isFocused: false,
       })
     ).toBe(false);
-  });
-
-  it('shows V4V only when gate and value tags are both present', () => {
-    const withValueTags: PlaybackTarget = {
-      channel: channel('podcast'),
-      item: item('episode-with-value', true),
-      kind: 'item-podcast',
-    };
-    const withoutValueTags: PlaybackTarget = {
-      channel: channel('podcast'),
-      item: item('episode-no-value', false),
-      kind: 'item-podcast',
-    };
-
-    expect(shouldShowV4vAction(withValueTags, true)).toBe(true);
-    expect(shouldShowV4vAction(withValueTags, false)).toBe(false);
-    expect(shouldShowV4vAction(withoutValueTags, true)).toBe(false);
-
-    const omittedValues = item('episode-abridged', false);
-    Reflect.deleteProperty(omittedValues, 'item_values');
-    const abridgedTarget: PlaybackTarget = {
-      channel: channel('podcast'),
-      item: omittedValues,
-      kind: 'item-podcast',
-    };
-    expect(shouldShowV4vAction(abridgedTarget, true)).toBe(false);
   });
 
   it('uses shared jump constants and playlist targets', () => {

@@ -118,6 +118,7 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
     endAuthoringHold,
     jumpBy,
     lastPlaybackError,
+    lastPlaybackErrorLogId,
     nowPlaying,
     pause,
     previewWindow,
@@ -457,9 +458,13 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                         void resume();
                       }}
                       onErrorPress={() => {
-                        openPlaybackError(lastPlaybackError, () => {
-                          void retryPlayback();
-                        });
+                        openPlaybackError(
+                          lastPlaybackError,
+                          () => {
+                            void retryPlayback();
+                          },
+                          lastPlaybackErrorLogId
+                        );
                       }}
                       state={transportState}
                     />

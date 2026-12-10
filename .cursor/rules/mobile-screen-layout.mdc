@@ -510,12 +510,15 @@ it. Dismiss with a down chevron (`HeaderBarChrome` `backIcon="chevron-down"`,
 `testID="auth-dismiss"`) or a downward drag in the shared top region (the header band, then the
 94pt strip under it), on iOS and Android. A drag close skips the Modal's slide so the finger
 motion is the only exit. Forgot Password keeps a back chevron and does not dismiss by drag. See
-**mobile-swipe-down-dismiss**. Do not add a Cancel button. The account switch is
-body text plus a link-style `Pressable` under Submit (`auth-switch-signup` /
-`auth-switch-login`). Fields use **`TextField`** with an inset **`eyebrow`** and a **distinct**
-**`placeholder`** (example or hint — never the same string as the eyebrow; see
+**mobile-swipe-down-dismiss**. Do not add a Cancel button. Login, sign-up, and the sign-up
+Add by RSS limit sheet use **`AuthSlideUpSheet`**. The account switch is
+**`AuthAccountSwitch`** (`auth-switch-signup` / `auth-switch-login`): subheading type,
+`spacing['2xl']` above the block, and `spacing.sm` between the sentence and the link.
+Sign-up is that block's source. Fields use **`TextField`** with an inset **`eyebrow`** and a
+**distinct** **`placeholder`** (example or hint — never the same string as the eyebrow; see
 **form-eyebrow-placeholder**). Confirm-password keeps a password-hint placeholder while its
-eyebrow stays `Confirm password`. Submit uses **`FormActions`**.
+eyebrow stays `Confirm password`. Submit uses **`AuthFormActions`**, which applies
+`formActionsTopGap`.
 
 A successful sign-up replaces the form with its own screen: header title, one sentence to check
 email (`signup-success-message`), and a Login button (`signup-success-login`) so someone who

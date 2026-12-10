@@ -313,8 +313,12 @@ Mobile now participates in the same local env pipeline as other apps:
   linked by `make local_env_link`) and are applied to both web sidecar `NEXT_PUBLIC_API_*`
   vars and mobile `EXPO_PUBLIC_MOBILE_API_BASE_URL_{IOS,ANDROID}` (must include `/api/v2`).
 - `NEXT_PUBLIC_CONTACT_EMAIL` from `socials.env` is copied to mobile
-  `EXPO_PUBLIC_CONTACT_EMAIL` for the error-log email action. That copy is the fallback when
-  `GET /config` fails.
+  `EXPO_PUBLIC_CONTACT_EMAIL` for the error-log email action and the Contact screen. That copy
+  is the fallback when `GET /config` fails.
+- `NEXT_PUBLIC_SOCIAL_GITHUB`, `NEXT_PUBLIC_SOCIAL_DISCORD`, `NEXT_PUBLIC_SOCIAL_ACTIVITY_PUB`,
+  `NEXT_PUBLIC_SOCIAL_MATRIX`, and `NEXT_PUBLIC_SOCIAL_X` are copied to the matching
+  `EXPO_PUBLIC_SOCIAL_*` keys. About uses each one, and uses the built-in Podverse link when a
+  key is unset or not an http address.
 - `ACCOUNT_SIGNUP_MODE` from `app.env` is written as `EXPO_PUBLIC_ACCOUNT_SIGNUP_MODE`.
   An unset build uses `user_signup_email`, which shows email flows such as change email. That
   copy is the fallback when `GET /config` fails.

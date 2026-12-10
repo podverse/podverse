@@ -397,6 +397,7 @@
     "v4_download_carryover_done": "Downloads Moved from the Previous App",
     "row_a11y_hint": "Opens Full Details",
     "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
+    "view_in_log": "View Error Log",
     "kind": {
       "playback": "Playback"
     },

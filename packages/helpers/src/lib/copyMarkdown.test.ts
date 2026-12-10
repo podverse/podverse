@@ -130,14 +130,12 @@ describe('parseCopyMarkdown', () => {
     ]);
   });
 
-  it('parses image directives and a feature comparison component', () => {
+  it('parses image directives', () => {
     const blocks = parseCopyMarkdown(
       [
         '{{image:app_store}}(https://apps.apple.com/us/app/podverse/id1390888454?mt=8)',
         '{{image:google_play}}(https://play.google.com/store/apps/details?id=com.podverse)',
         '{{image:f_droid}}(https://f-droid.org/en/packages/com.podverse.fdroid/)',
-        '',
-        '{{feature_comparison}}',
       ].join('\n'),
       { surface: 'web' }
     );
@@ -158,7 +156,6 @@ describe('parseCopyMarkdown', () => {
         key: 'f_droid',
         href: 'https://f-droid.org/en/packages/com.podverse.fdroid/',
       },
-      { type: 'component', key: 'feature_comparison' },
     ]);
   });
 

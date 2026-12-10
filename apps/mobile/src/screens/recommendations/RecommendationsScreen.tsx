@@ -78,11 +78,16 @@ type LoadState =
   | { status: 'error' }
   | {
       status: 'ready';
+      chip: RecommendationChip;
       items: DTOAccountRecommendation[];
       notice: RecommendationNotice | null;
       personSections: DTORecommendationPersonSection[];
       sections: DTORecommendationShowSection[];
     };
+
+function isShowingChip(current: LoadState, chip: RecommendationChip): boolean {
+  return current.status === 'ready' && current.chip === chip;
+}
 
 function openShow(
   navigation: NativeStackNavigationProp<BrowseStackParamList, 'BrowseRoot'>,
@@ -139,6 +144,8 @@ export function RecommendationsScreen() {
   const [chipReady, setChipReady] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'idle' });
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const [people, setPeople] = useState<DTOPersonRecommendation[]>([]);
   // Tokens make the session. The account snapshot arrives behind sync, so a missing snapshot
   // waits for that account before the list reads recommendations.
@@ -178,7 +185,16 @@ export function RecommendationsScreen() {
         return;
       }
       let cancelled = false;
-      setState({ status: 'loading' });
+      // A return to this chip keeps the list already on screen. The refetch replaces it when
+      // the response arrives. A different chip still shows the spinner.
+      setState((current) => (isShowingChip(current, chip) ? current : { status: 'loading' }));
+      const failLoad = () => {
+        if (isShowingChip(stateRef.current, chip)) {
+          return;
+        }
+        setPeople([]);
+        setState({ status: 'error' });
+      };
       const applyShow = (page: DTOAccountRecommendationList) => {
         if (cancelled) {
           return;
@@ -196,6 +212,7 @@ export function RecommendationsScreen() {
         setPeople([]);
         setState({
           status: 'ready',
+          chip,
           items: sections.flatMap((section) => section.items),
           notice: page.notice,
           personSections: [],
@@ -217,6 +234,7 @@ export function RecommendationsScreen() {
         setPeople(personSections.flatMap((section) => section.items));
         setState({
           status: 'ready',
+          chip,
           items: [],
           notice: page.notice,
           personSections,
@@ -249,7 +267,7 @@ export function RecommendationsScreen() {
             }
           } catch {
             if (!cancelled) {
-              setState({ status: 'error' });
+              failLoad();
             }
           }
         })();
@@ -278,8 +296,7 @@ export function RecommendationsScreen() {
             ).then(applyShow);
       void load.catch(() => {
         if (!cancelled) {
-          setPeople([]);
-          setState({ status: 'error' });
+          failLoad();
         }
       });
       return () => {

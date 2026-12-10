@@ -1,0 +1,33 @@
+appId: com.podverse.app.next
+name: More Contact
+---
+# Contact is a short mailto sentence. The address comes from public client config or the build.
+
+- runFlow: shared/launch-and-connect.yaml
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- scrollUntilVisible:
+    element:
+      id: more-nav-contact
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- tapOn:
+    id: more-nav-contact
+- assertVisible:
+    id: more-contact-screen
+- assertVisible:
+    id: more-contact-message
+- assertVisible:
+    id: more-contact-email
+- assertVisible:
+    id: more-contact-discord
+- assertVisible:
+    text: "Ask a question or talk with other listeners."
+- assertVisible:
+    id: more-contact-matrix
+- assertVisible:
+    text: "An open room for the same conversation, without a Discord account."
+- takeScreenshot: more-contact-screen

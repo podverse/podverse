@@ -1,32 +1,16 @@
-import type { ReactNode } from 'react';
 import { useCallback } from 'react';
 import { Linking, Text, View } from 'react-native';
 
-import type { CopyMarkdownComponentKey, CopyMarkdownInlineSpan } from '@podverse/helpers';
+import type { CopyMarkdownInlineSpan } from '@podverse/helpers';
 import { getSafeLinkHref, parseCopyMarkdown } from '@podverse/helpers';
 
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
-import { MembershipFeatureTable } from '../membership/MembershipFeatureTable';
-import { TrialLimitationsAccordion } from '../membership/TrialLimitationsAccordion';
 
 type CopyMarkdownProps = {
   markdown: string;
   surface?: 'web' | 'mobile';
-  renderComponent?: (key: CopyMarkdownComponentKey) => ReactNode;
 };
-
-function defaultRenderComponent(key: CopyMarkdownComponentKey): ReactNode {
-  if (key === 'feature_comparison') {
-    return (
-      <View>
-        <MembershipFeatureTable />
-        <TrialLimitationsAccordion testID="more-about-trial-limitations" />
-      </View>
-    );
-  }
-  return null;
-}
 
 function InlineSpans({
   spans,
@@ -79,11 +63,7 @@ function InlineSpans({
   );
 }
 
-export function CopyMarkdown({
-  markdown,
-  surface,
-  renderComponent = defaultRenderComponent,
-}: CopyMarkdownProps) {
+export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const blocks = parseCopyMarkdown(markdown, surface !== undefined ? { surface } : {});
   const textColor = themeStyles.textPrimary.color;
@@ -137,16 +117,6 @@ export function CopyMarkdown({
         }
         if (block.type === 'image') {
           return null;
-        }
-        if (block.type === 'component') {
-          return (
-            <View
-              key={`component-${block.key}-${blockIndex}`}
-              style={{ marginBottom: tokens.spacing.lg }}
-            >
-              {renderComponent(block.key)}
-            </View>
-          );
         }
         if (block.type === 'described_link') {
           return (
