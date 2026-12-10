@@ -80,6 +80,7 @@ import { PlaylistFormScreen } from '../screens/library/PlaylistFormScreen';
 import { V4ContinueMigrationScreen } from '../screens/migration/V4ContinueMigrationScreen';
 import type { ApiKeyExpirationChoice } from '../screens/more/accountApiKeyRows';
 import { MoreAboutScreen } from '../screens/more/MoreAboutScreen';
+import { MoreContactScreen } from '../screens/more/MoreContactScreen';
 import { MoreAdvancedScreen } from '../screens/more/MoreAdvancedScreen';
 import { MoreCustomApiClearScreen } from '../screens/more/MoreCustomApiClearScreen';
 import { MoreCustomApiScreen } from '../screens/more/MoreCustomApiScreen';
@@ -273,6 +274,7 @@ export const BROWSE_STACK_ROUTES = {
 
 export const MORE_STACK_ROUTES = {
   MoreAbout: 'MoreAbout',
+  MoreContact: 'MoreContact',
   MoreE2ePlayback: 'MoreE2ePlayback',
   MoreIdentityRemap: 'MoreIdentityRemap',
   MoreFaq: 'MoreFaq',
@@ -372,6 +374,7 @@ const homeTabLinkScreens = {
 
 const moreTabLinkScreens = {
   MoreAbout: 'more/about',
+  MoreContact: 'more/contact',
   MoreAdvanced: 'more/advanced',
   MoreCustomApi: 'more/advanced/custom-api',
   MoreE2ePlayback: 'more/e2e/playback',
@@ -647,6 +650,7 @@ export type BrowseStackParamList = ChannelBrowseStackParamList &
 
 export type MoreStackParamList = {
   MoreAbout: undefined;
+  MoreContact: undefined;
   MoreE2ePlayback: undefined;
   MoreIdentityRemap: undefined;
   MoreFaq: undefined;
@@ -1900,6 +1904,11 @@ function MoreStackNavigator({
         options={{ title: t('info.about') }}
       />
       <MoreStack.Screen
+        component={MoreContactScreen}
+        name={MORE_STACK_ROUTES.MoreContact}
+        options={{ title: t('contact.contact') }}
+      />
+      <MoreStack.Screen
         component={MyProfileScreen}
         name={MORE_STACK_ROUTES.MoreProfile}
         options={{ title: t('features.profile') }}
@@ -2244,6 +2253,13 @@ function MoreRootScreen({
           },
           testID: 'more-nav-about',
           title: t('info.about'),
+        },
+        {
+          onPress: () => {
+            navigation.navigate(MORE_STACK_ROUTES.MoreContact);
+          },
+          testID: 'more-nav-contact',
+          title: t('contact.contact'),
         },
         {
           onPress: () => {

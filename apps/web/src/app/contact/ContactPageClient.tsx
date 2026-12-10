@@ -2,7 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Divider, MainColumnStack, MainHeader, MainSidebarLayout } from '@podverse/ui';
+import { getSafeLinkHref } from '@podverse/helpers';
+import {
+  DescribedLink,
+  Divider,
+  FormStack,
+  MainColumnStack,
+  MainHeader,
+  MainSidebarLayout,
+} from '@podverse/ui';
 
 import { Link } from '../../components/Link/Link';
 import { MainWrapper } from '../../components/Main/MainWrapper';
@@ -12,10 +20,21 @@ import { useConfig } from '../../contexts/Config';
 
 import styles from '../../styles/app/contact/Contact.module.scss';
 
+function httpSocialHref(raw: string): string | null {
+  const safe = getSafeLinkHref(raw);
+  if (safe === undefined || (!safe.startsWith('http://') && !safe.startsWith('https://'))) {
+    return null;
+  }
+  return safe;
+}
+
 export const ContactPageClient = () => {
   const tContact = useTranslations('contact');
+  const tSocials = useTranslations('socials');
   const config = useConfig();
   const emailLinks = contactEmailLinks(config.public.contact.email, config.public.brand.name);
+  const discordHref = httpSocialHref(SOCIALS.DISCORD);
+  const matrixHref = httpSocialHref(SOCIALS.MATRIX);
 
   return (
     <>
@@ -23,7 +42,7 @@ export const ContactPageClient = () => {
       <MainWrapper>
         <MainSidebarLayout>
           <MainColumnStack>
-            <section className={styles.section}>
+            <section className={`${styles.section} ${styles.email}`}>
               <h2>{tContact('email')}</h2>
               <ul>
                 <li>
@@ -53,32 +72,34 @@ export const ContactPageClient = () => {
                 </li>
               </ul>
             </section>
-            <Divider className={styles.divider} />
-            <section className={styles.section}>
-              <h2>{tContact('live_chat')}</h2>
-              <ul>
-                <li>
-                  <Link
-                    href={SOCIALS.MATRIX}
-                    fullPageLoad
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {tContact('join_matrix_space')}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={SOCIALS.DISCORD}
-                    fullPageLoad
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {tContact('chat_discord')}
-                  </Link>
-                </li>
-              </ul>
-            </section>
+            {discordHref !== null || matrixHref !== null ? (
+              <>
+                <Divider className={styles.divider} />
+                <section className={`${styles.section} ${styles.chat}`}>
+                  <FormStack>
+                    <h2>{tContact('live_chat')}</h2>
+                    {discordHref !== null ? (
+                      <DescribedLink
+                        description={tContact('discord_description')}
+                        href={discordHref}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title={tSocials('discord')}
+                      />
+                    ) : null}
+                    {matrixHref !== null ? (
+                      <DescribedLink
+                        description={tContact('matrix_description')}
+                        href={matrixHref}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title={tSocials('matrix')}
+                      />
+                    ) : null}
+                  </FormStack>
+                </section>
+              </>
+            ) : null}
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>

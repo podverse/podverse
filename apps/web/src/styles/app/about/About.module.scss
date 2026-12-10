@@ -45,10 +45,6 @@
   object-fit: contain;
 }
 
-.featuresSection {
-  margin-bottom: var(--spacing-4xl);
-}
-
 @include mobile('xs-max') {
   .downloadButtons {
     flex-direction: column;

@@ -53,7 +53,7 @@ describe('GET /managed-copy/:slug', () => {
     expect(res.status).toBe(200);
     expect(res.body.slug).toBe('about');
     expect(res.body.updated_at).toBe(MANAGED_COPY_UPDATED_AT.about);
-    expect(res.body.markdown).toContain('{{feature_comparison}}');
+    expect(res.body.markdown).not.toContain('{{feature_comparison}}');
     expect(res.body.markdown).toContain('{{image:app_store}}');
     expect(res.body.markdown).toContain('{{web}}');
     expect(res.body.markdown).toContain('start with Trial status');
