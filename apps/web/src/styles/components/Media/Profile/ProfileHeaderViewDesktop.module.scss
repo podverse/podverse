@@ -15,6 +15,13 @@
   margin: var(--spacing-none) var(--spacing-none) var(--spacing-sm) var(--spacing-none);
 }
 
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
 .title {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-light);

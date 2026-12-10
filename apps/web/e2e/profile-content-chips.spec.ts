@@ -10,6 +10,7 @@ test.describe('Profile content chips', () => {
     await test.step('Podcasts, Albums, Playlists, and Clips are followed by Sort: A-Z with no menu', async () => {
       await page.goto(`/profile/${E2E_SEO_PUBLIC_PROFILE_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/profile/${E2E_SEO_PUBLIC_PROFILE_ID_TEXT}$`));
+      await expect(page.getByTestId('profile-visibility')).toHaveText('Public');
 
       const typeItems = page.getByTestId('profile-content-chips-items');
       await expect(typeItems.getByRole('button')).toHaveText([
