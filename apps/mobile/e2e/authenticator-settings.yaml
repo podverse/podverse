@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Authenticator Settings
 ---
-# Opens More settings and shows the authenticator setup control.
+# Opens More settings and shows the two-factor authentication explanation.
 # Enrollment itself stays in the API tests; this checks the screen is reachable.
 
 - runFlow: shared/launch-and-connect.yaml
@@ -20,6 +20,10 @@ name: Authenticator Settings
     id: more-settings-second-factor
 - assertVisible:
     id: second-factor-settings
+- extendedWaitUntil:
+    visible:
+      id: second-factor-explanation
+    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: second-factor-enable
 - takeScreenshot: authenticator-settings

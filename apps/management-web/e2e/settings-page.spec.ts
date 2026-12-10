@@ -26,7 +26,10 @@ test.describe('Management-web settings page', () => {
 
     await expect(page.getByLabel('Theme')).toBeVisible();
     await expect(page.getByLabel('Language')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Authenticator App' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Two-Factor Authentication' })).toBeVisible();
+    await expect(page.locator('#second-factor-explanation')).toContainText(
+      'After your password, sign-in asks for a short code from another app.'
+    );
     await expect(page.locator('#second-factor-enable')).toBeVisible();
 
     await capturePageLoad(

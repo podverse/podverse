@@ -8,6 +8,8 @@ import { Button, FormInfoMessageText, StackForm, TextInput } from '@podverse/ui'
 import { getApiRequestService } from '../../../../factories/apiRequestService';
 import { SettingsSection } from '../../SettingsSection';
 
+import styles from '../../../../styles/components/Settings/SettingsSection.module.scss';
+
 export function SettingsSecondFactor() {
   const tAuthentication = useTranslations('authentication');
   const [mode, setMode] = useState<'optional' | 'required' | null>(null);
@@ -36,7 +38,7 @@ export function SettingsSecondFactor() {
     setQrDataUrl(typeof started.qrDataUrl === 'string' ? started.qrDataUrl : null);
     setManualKey(typeof started.manualKey === 'string' ? started.manualKey : null);
     setBackupCodes(null);
-    setNotice(tAuthentication('second_factor_setup_help'));
+    setNotice(null);
   };
 
   const confirm = async () => {
@@ -59,9 +61,19 @@ export function SettingsSecondFactor() {
     return null;
   }
 
+  const explanation =
+    manualKey !== null
+      ? tAuthentication('second_factor_setup_help')
+      : enrolled
+        ? tAuthentication('second_factor_on')
+        : tAuthentication('second_factor_intro');
+
   return (
     <SettingsSection>
       <h2>{tAuthentication('second_factor_settings')}</h2>
+      <p className={styles.description} id="second-factor-explanation">
+        {explanation}
+      </p>
       {notice !== null ? <FormInfoMessageText message={notice} /> : null}
       {qrDataUrl !== null ? <img alt="" src={qrDataUrl} /> : null}
       {manualKey !== null ? <p id="second-factor-manual-key">{manualKey}</p> : null}
