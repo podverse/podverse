@@ -5,6 +5,13 @@
 - Who notices: anyone opening Recommendations without an account
 - Operator steps: none
 
+## Recommendations is free and premium on the comparison table
+
+- Surfaces: web, mobile, api
+- Change: The Free and Premium comparison lists Recommendations under Android Auto and above Chapters. Both columns have a check.
+- Who notices: anyone reading Membership or About
+- Operator steps: none
+
 ## Local seed fills recommendation sections
 
 - Surfaces: workers

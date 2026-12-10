@@ -57,7 +57,8 @@ describe('membership comparison marks', () => {
     expect(featureNamed('playback_handoff').premium).toBe(true);
     expect(featureNamed('playback_handoff').free).toBe(false);
     expect(featureNamed('queue').free).toBe(false);
-    expect(featureNamed('recommendations').free).toBe(false);
+    expect(featureNamed('recommendations').free).toBe(true);
+    expect(featureNamed('recommendations').premium).toBe(true);
     expect(featureNamed('api_keys').free).toBe(false);
     expect(featureNamed('notifications').premium).toBe(true);
     expect(featureNamed('sleep_timer').free).toBe(true);
@@ -133,6 +134,14 @@ describe('membership comparison document', () => {
       'video',
     ]);
     expect(document.features.map((row) => row.id).at(-1)).toBe('support_foss');
+    const androidAutoIndex = document.features.findIndex((row) => row.id === 'android_auto');
+    const recommendationsIndex = document.features.findIndex((row) => row.id === 'recommendations');
+    const chaptersIndex = document.features.findIndex((row) => row.id === 'chapters');
+    expect(recommendationsIndex).toBe(androidAutoIndex + 1);
+    expect(chaptersIndex).toBe(recommendationsIndex + 1);
+    const recommendations = document.features.find((row) => row.id === 'recommendations');
+    expect(recommendations?.free).toBe(true);
+    expect(recommendations?.premium).toBe(true);
     const screenReaderIndex = document.features.findIndex((row) => row.id === 'screen_reader');
     const addRssIndex = document.features.findIndex((row) => row.id === 'add_rss');
     const transcriptsIndex = document.features.findIndex((row) => row.id === 'transcripts');
