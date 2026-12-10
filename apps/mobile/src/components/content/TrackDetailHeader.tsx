@@ -21,6 +21,11 @@ export type TrackDetailHeaderProps = {
   artworkHeaders?: Record<string, string>;
   /** True while a later load may still learn a URL. An empty slot stays blank. */
   artworkPending?: boolean;
+  /**
+   * How many leading artwork URLs are the same picture. A success walks only inside that
+   * prefix. Omit to sharpen the whole list.
+   */
+  artworkSharpenCount?: number;
   /** Ordered artwork. The first file shows as soon as it loads. Omit to use `artworkUri` alone. */
   artworkUris?: readonly (string | null | undefined)[];
   artworkUri: string | null;
@@ -49,6 +54,7 @@ export function TrackDetailHeader({
   artworkAddByRssFeedUrl,
   artworkHeaders,
   artworkPending = false,
+  artworkSharpenCount,
   artworkUris,
   artworkUri,
   dateLabel,
@@ -130,6 +136,7 @@ export function TrackDetailHeader({
           headers={artworkHeaders}
           holdPrevious
           pending={artworkPending}
+          sharpenCount={artworkSharpenCount}
           style={styles.artwork}
           testID={`${testIDPrefix}-artwork`}
           trySharperUrls

@@ -3,10 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { itemDetailDateLabel, TrackDetailHeader } from '../../../components/content';
 import { useAddByRssArtworkHeaders } from '../../../hooks/useAddByRssArtworkHeaders';
-import {
-  itemDetailArtworkUri,
-  itemDetailArtworkUrls,
-} from '../../../lib/content/itemDetailArtworkUri';
+import { itemDetailArtwork, itemDetailArtworkUri } from '../../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../../lib/formatPlaybackDurationLabel';
 import { itemDetailArtworkEdge } from '../../../theme/screenLayout';
 import { useResponsive } from '../../../theme/useResponsive';
@@ -45,12 +42,8 @@ export function AddByRssTrackHeader({
   const { t, i18n } = useTranslation();
   const { isTablet, width } = useResponsive();
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
-  const artworkUris = itemDetailArtworkUrls(
-    track.itemBundle.images,
-    null,
-    artworkEdge,
-    track.imageUrl
-  );
+  const artwork = itemDetailArtwork(track.itemBundle.images, null, artworkEdge, track.imageUrl);
+  const artworkUris = artwork.urls;
   const artworkUri = itemDetailArtworkUri(
     track.itemBundle.images,
     null,
@@ -79,6 +72,7 @@ export function AddByRssTrackHeader({
       albumTitle={albumTitle}
       artworkAddByRssFeedUrl={feedUrl}
       artworkHeaders={artworkHeaders}
+      artworkSharpenCount={artwork.sharpenCount}
       artworkUri={artworkUris[0] ?? null}
       artworkUris={artworkUris}
       dateLabel={dateLabel}
