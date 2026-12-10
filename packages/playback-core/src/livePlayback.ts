@@ -178,3 +178,46 @@ export function resolvePlayStartFeedback(params: {
   }
   return 'immediate';
 }
+
+/**
+ * How long a play request may wait with no new media before it becomes a playback
+ * failure. A buffer that is still growing restarts this wait.
+ */
+export const PLAYBACK_START_QUIET_MS = 30_000;
+
+/** Growth below this is treated as the same buffer, so a tiny sample does not restart the wait. */
+const PLAYBACK_START_BUFFER_GROWTH_SECONDS = 0.25;
+
+/** What to do with a play request that has not produced audio yet. */
+export type UnheardPlaybackStart = 'continue' | 'reset-quiet' | 'fail';
+
+/**
+ * `continue` while the wait is still open, or once audio has started.
+ * `reset-quiet` when the buffered end has grown, so a slow download keeps waiting.
+ * `fail` when the quiet period has elapsed and no new media arrived.
+ */
+export function resolveUnheardPlaybackStart(input: {
+  awaitingAudible: boolean;
+  hasPlayed: boolean;
+  quietMs: number;
+  bufferedSeconds: number | null;
+  baselineBufferedSeconds: number | null;
+}): UnheardPlaybackStart {
+  if (!input.awaitingAudible || input.hasPlayed) {
+    return 'continue';
+  }
+  const buffered = input.bufferedSeconds;
+  const baseline = input.baselineBufferedSeconds;
+  const floor = baseline === null ? 0 : baseline;
+  if (
+    buffered !== null &&
+    Number.isFinite(buffered) &&
+    buffered > floor + PLAYBACK_START_BUFFER_GROWTH_SECONDS
+  ) {
+    return 'reset-quiet';
+  }
+  if (input.quietMs >= PLAYBACK_START_QUIET_MS) {
+    return 'fail';
+  }
+  return 'continue';
+}

@@ -33,7 +33,7 @@ Consistency and DRYness across tabs/screens matter as much as on web. Rebuilding
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Low-level controls                          | `components/primitives/` (`Button`, `Card`, `CountBadge`, `UnseenIndicator`, `CoverImage`, `MoreMenu`, `FillList`, `ListRow`, `ReorderHandle`, `ScreenHeader`, `ToggleSwitch`, `VerticalCenter`)             |
 | Reorder / drag                              | `components/reorder/` (`ReorderableSections`, `ReorderableList`)                                                                                                                                             |
-| Screen scaffold                             | `components/screen/` (`HeaderBar`, `HeaderBarChrome`, `HeaderBarAction`, `HeaderBarActions`, `OfflineModeBanner`, `MobileScreenContainer`, `ModalSafeArea`, `ThemedStackHeader`)                             |
+| Screen scaffold                             | `components/screen/` (`HeaderBar`, `HeaderBarChrome`, `HeaderBarAction`, `GatedHeaderBarAction`, `HeaderBarActions`, `OfflineModeBanner`, `MobileScreenContainer`, `ModalSafeArea`, `ThemedStackHeader`)     |
 | Section / list grouping                     | `components/section/` (`SectionHeading`, `SectionCard`)                                                                                                                                                      |
 | Loading / empty / error / auth-gated chrome | `components/state/` (`ListLoading`, `EmptyStateText`, `ListEmpty`, `ListError`, `CallToActionSection`, `LoadingSection`, `AuthAwareLoadState`, `RetryableError`)                                             |
 | Playback row actions / mini player          | `components/player/`                                                                                                                                                                                         |
@@ -185,7 +185,11 @@ is the **sum** of the in-progress row counts on that tab (`sumBadgeCounts`). Do 
 `UnseenIndicator`.
 
 **Action gates:** keep the gated control; on press `openGate(reason)` (`ConfirmDialog`). Do not
-inline `GatedFeatureNotice` next to an untapped button. Full-screen empties still use
+inline `GatedFeatureNotice` next to an untapped button. A title-bar action that needs an account
+or a `GatedFeature` is **`GatedHeaderBarAction`**. It stays visible. A denied press opens
+`premium-gate-modal` and does not navigate or open a sheet. Share, Boost, Search, view-mode
+overflow, and image More stay **`HeaderBarAction`**. A screen whose body is the login fill
+keeps that fill and does not grow a header button for the gate. Full-screen empties still use
 `CallToActionSection`. Buttons in that centered fill are full width of the column. In-page
 explainers that are not the content use **`HelperNote`**. Gate
 title/body/confirm keys come from **`membershipGateMessageKeys`** / confirm helpers — exhaustive

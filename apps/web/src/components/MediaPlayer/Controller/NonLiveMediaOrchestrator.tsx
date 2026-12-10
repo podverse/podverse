@@ -58,6 +58,7 @@ import {
   beginPlayStartForMedia,
   bindNonLivePlayMedia,
   clearPlayStartSpinner,
+  subscribeUnheardPlaybackStart,
 } from '../../../lib/playback/playStartSpinner';
 import { tryOptimisticQueueNext } from '../../../lib/queue/optimisticQueueLeave';
 import {
@@ -249,6 +250,12 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
   const allowVideoOnAudioOrchestrator = embedPlayerSize === 'compact';
 
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const reportUnheardStartRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    return subscribeUnheardPlaybackStart(() => {
+      reportUnheardStartRef.current();
+    });
+  }, []);
   useLayoutEffect(() => {
     bindNonLivePlayMedia(mediaRef.current);
     return () => {
@@ -459,6 +466,22 @@ export const NonLiveMediaOrchestrator: React.FC<NonLiveMediaOrchestratorProps> =
       }
       reportPlaybackErrorRef.current?.(fallback);
     })();
+  };
+
+  reportUnheardStartRef.current = () => {
+    const playbackError = playbackErrorForLoadedItem({
+      kind: 'unknown',
+      code: 'playback_did_not_start',
+      message: 'Playback did not start',
+      mediaUrl: mediaRef.current?.currentSrc || mediaRef.current?.src || null,
+      addByRss: mpAddByRSSRef.current,
+      item: mpItemRef.current,
+      clip: mpClipRef.current,
+      soundbite: mpItemSoundbiteRef.current,
+    });
+    if (playbackError !== null) {
+      settlePlaybackFailure(playbackError, null);
+    }
   };
 
   const loadListenSession = (directive: ListenSessionDirective, newDuration: number): void => {

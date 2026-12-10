@@ -53,15 +53,18 @@ export {
   getBehindLiveSeconds,
   isRewindableLiveWindow,
   liveSeekSecondsAtFraction,
+  PLAYBACK_START_QUIET_MS,
   PLAY_START_SPINNER_GRACE_MS,
   resolveGoToLive,
   resolveLivePlaybackDisplay,
   resolveLiveResume,
   resolvePlayStartFeedback,
+  resolveUnheardPlaybackStart,
   type LivePlaybackDisplay,
   type LivePositionAction,
   type LiveSeekWindow,
   type PlayStartFeedback,
+  type UnheardPlaybackStart,
 } from './livePlayback.js';
 export {
   createListenSessionTracker,

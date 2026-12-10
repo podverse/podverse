@@ -16,7 +16,6 @@ import {
 import { shouldReplaceCachedValue } from '../../../lib/cachedValue';
 import { toChannelLiveRow } from '../../../lib/rows/liveItemRows';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../../lib/share/shareNowPlaying';
-import { useMembershipGate } from '../../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../../navigation';
 import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
 import type { HomeFeedRowData } from '../../home/homeFeedData';
@@ -129,7 +128,7 @@ export function PodcastEpisodesSection({
   sort,
   visitLastSeenAtMs,
 }: PodcastSectionPaneProps) {
-  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const [storedItems, setStoredItems] = useState<DTOItem[]>([]);
   const [liveItems, setLiveItems] = useState<DTOItem[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
@@ -142,7 +141,6 @@ export function PodcastEpisodesSection({
   const { playbackNoticeKey, runMarkAsPlayedAction, runPlayAction, runQueueAction } =
     useHomeRowPlayback();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
-  const { openGate } = useMembershipGate();
   const navigation =
     useNavigation<NativeStackNavigationProp<ChannelBrowseStackParamList, 'PodcastDetail'>>();
 
@@ -392,20 +390,11 @@ export function PodcastEpisodesSection({
     shareResolvedUrl(buildPublicShareUrl('episode', row.id));
   }, []);
 
-  /**
-   * Playlists live on the account, so signed out this explains itself through the gate instead of
-   * failing quietly. Queue and play history are gated inside `useHomeRowPlayback` against
-   * `queue_history_sync`; download stays local and is offered to everyone.
-   */
   const handleAddToPlaylist = useCallback(
     (row: HomeFeedRowData) => {
-      if (status !== 'authenticated') {
-        openGate('needs_account');
-        return;
-      }
       requestAddToPlaylist({ idText: row.id, kind: 'item', medium: 'av' });
     },
-    [openGate, requestAddToPlaylist, status]
+    [requestAddToPlaylist]
   );
 
   const handleMarkAsPlayed = useCallback(

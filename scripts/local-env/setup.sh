@@ -834,13 +834,20 @@ if [ -n "${MANAGEMENT_BRAND_NAME:-}" ]; then
 	done
 fi
 
-# From brand.env: BRAND_DOMAIN -> NEXT_PUBLIC_BRAND_DOMAIN for web and management-web sidecars,
-# and EXPO_PUBLIC_MOBILE_WEB_BASE_URL for mobile (public site for share links / universal links).
+# From brand.env: BRAND_DOMAIN -> NEXT_PUBLIC_BRAND_DOMAIN for web and management-web sidecars.
+# The mobile share host is the website this environment serves, not the public brand host.
 if [ -n "${BRAND_DOMAIN:-}" ]; then
 	for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}" "${MANAGEMENT_WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
 		upsert_var "$file" "NEXT_PUBLIC_BRAND_DOMAIN" "$BRAND_DOMAIN"
 	done
-	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_WEB_BASE_URL" "https://${BRAND_DOMAIN}"
+fi
+
+web_protocol="$(get_var "$API_APP_ENV" "WEB_PROTOCOL")"
+web_domain="$(get_var "$API_APP_ENV" "WEB_DOMAIN")"
+web_protocol="${web_protocol%:}"
+web_domain="${web_domain%/}"
+if [ -n "$web_protocol" ] && [ -n "$web_domain" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_WEB_BASE_URL" "${web_protocol}://${web_domain}"
 fi
 
 # From brand.env: BRAND_LOGO_DARK/LIGHT -> NEXT_PUBLIC_BRAND_LOGO_DARK/LIGHT for web sidecars.

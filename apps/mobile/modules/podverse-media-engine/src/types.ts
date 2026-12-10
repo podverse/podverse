@@ -146,6 +146,8 @@ export type PlaybackStateEvent = {
 export type NativeRawProgressEvent = {
   positionSeconds: number;
   durationSeconds: number;
+  /** Buffered end in seconds. Absent when native did not report it. */
+  bufferedSeconds?: number;
   isLive?: boolean;
   liveWindow?: MediaEngineLiveWindow | null;
 };
@@ -155,6 +157,8 @@ export type ProgressEvent = {
   positionSeconds: number;
   /** Seconds; `0` when unknown, and always `0` while a live source is loaded. */
   durationSeconds: number;
+  /** Buffered end in seconds, when native reported one. */
+  bufferedSeconds?: number;
   /** The loaded source's meta marked it live. */
   isLive: boolean;
   /** Seekable span of a live source; `null` when not live or the stream holds no history. */

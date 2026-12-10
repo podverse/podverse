@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { BoostHeaderAction } from '../boost/BoostHeaderAction';
+import { GatedHeaderBarAction } from '../screen/GatedHeaderBarAction';
 import { HeaderBarAction } from '../screen/HeaderBarAction';
 import { HeaderBarActions } from '../screen/HeaderBarActions';
 import { HeaderBarChrome } from '../screen/HeaderBarChrome';
@@ -49,16 +51,18 @@ export function FullPlayerActionRow({
             <BoostHeaderAction onPress={onOpenBoost} testID="full-player-boost" />
           ) : null}
           {showCreateClip ? (
-            <HeaderBarAction
+            <GatedHeaderBarAction
               accessibilityLabel={t('features.clip.create_clip')}
+              gate="clip_authoring"
               icon="cut-outline"
               onPress={onCreateClip}
               testID="full-player-create-clip"
             />
           ) : null}
-          <HeaderBarAction
+          <GatedHeaderBarAction
             accessibilityLabel={t('features.playlist.add_to_playlist')}
             disabled={disableAddToPlaylist}
+            gate="signed-in"
             icon="add-circle-outline"
             onPress={onAddToPlaylist}
             testID="full-player-add-to-playlist"
@@ -66,12 +70,13 @@ export function FullPlayerActionRow({
           <HeaderBarAction
             accessibilityLabel={t('media_player.share')}
             disabled={disableShare}
-            icon="share-social-outline"
+            icon={SHARE_HEADER_ICON}
             onPress={onShare}
             testID="full-player-share"
           />
-          <HeaderBarAction
+          <GatedHeaderBarAction
             accessibilityLabel={t('features.queue.queue')}
+            gate="queue_history_sync"
             icon="list-outline"
             onPress={onOpenQueue}
             testID="full-player-queue"
