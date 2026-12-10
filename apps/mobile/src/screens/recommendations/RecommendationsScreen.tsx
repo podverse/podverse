@@ -52,7 +52,11 @@ import {
   readHiddenRecommendationChannels,
 } from '../../prefs/recommendationHiddenChannels';
 import { getTasteProfileAgreementCurrentVersion } from '../../tasteProfileConsent/tasteProfileConsentGate';
-import { screenBodyInsets } from '../../theme/screenLayout';
+import {
+  screenBodyInsets,
+  settingsCardGap,
+  settingsCardInnerGap,
+} from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
@@ -374,6 +378,7 @@ export function RecommendationsScreen() {
       },
       content: {
         flexGrow: 1,
+        gap: settingsCardGap(tokens.spacing),
         paddingBottom: tokens.spacing.lg,
         paddingHorizontal: bodyInsets.paddingHorizontal,
       },
@@ -381,17 +386,20 @@ export function RecommendationsScreen() {
         gap: tokens.spacing.md,
         paddingBottom: tokens.spacing.lg,
       },
-      sectionTitle: {
-        color: themeStyles.textPrimary.color,
-        paddingBottom: tokens.spacing.sm,
-        paddingTop: tokens.spacing.lg,
-      },
-      sectionEmpty: {
-        color: themeStyles.textSecondary.color,
-      },
       noteText: {
         ...typography.body,
         color: themeStyles.textSecondary.color,
+      },
+      section: {
+        gap: settingsCardInnerGap(tokens.spacing),
+      },
+      sectionEmpty: {
+        ...typography.prose,
+        color: themeStyles.textSecondary.color,
+      },
+      sectionTitle: {
+        ...typography.heading,
+        color: themeStyles.textPrimary.color,
       },
       screen: {
         backgroundColor: themeStyles.screen.backgroundColor,
@@ -600,11 +608,6 @@ export function RecommendationsScreen() {
             testID="recommendations-auth-required"
           />
         ) : null}
-        {ready?.notice === 'create_account' ? (
-          <Text style={styles.noteText} testID="recommendations-notice-create-account">
-            {t('features.recommendations.notice_create_account')}
-          </Text>
-        ) : null}
         {ready?.notice === 'taste_profile_off' ? (
           <CallToActionSection
             actionLabelKey="features.recommendations.enable"
@@ -630,8 +633,12 @@ export function RecommendationsScreen() {
           />
         ) : null}
         {showSections.map((section) => (
-          <View key={section.source} testID={`recommendations-section-${section.source}`}>
-            <Text style={styles.sectionTitle}>
+          <View
+            key={section.source}
+            style={styles.section}
+            testID={`recommendations-section-${section.source}`}
+          >
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               {section.source === 'listeners'
                 ? t('features.recommendations.section_listeners')
                 : section.source === 'creators'
@@ -661,8 +668,12 @@ export function RecommendationsScreen() {
           </View>
         ))}
         {personSections.map((section) => (
-          <View key={section.source} testID={`recommendations-section-${section.source}`}>
-            <Text style={styles.sectionTitle}>
+          <View
+            key={section.source}
+            style={styles.section}
+            testID={`recommendations-section-${section.source}`}
+          >
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t(
                 section.source === 'followed_shows'
                   ? 'features.recommendations.section_people_followed'

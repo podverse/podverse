@@ -5,6 +5,7 @@ globs:
   - "apps/mobile/src/navigation/SlideUpDismiss*.tsx"
   - "apps/mobile/src/screens/**/*Screen.tsx"
   - "apps/mobile/src/components/boost/BoostSheet.tsx"
+  - "apps/mobile/src/components/content/ManagedCopyModal.tsx"
   - "apps/mobile/src/screens/library/useAddToPlaylist.tsx"
   - "apps/mobile/src/components/reorder/ReorderableSections.tsx"
 alwaysApply: false
@@ -36,9 +37,11 @@ scrolls.
 
 ## How a card uses it
 
-`SlideUpDismissGesture` owns the card translation. Put the header and `SlideUpDismissContent`
-in a child of that gesture. A hook called in the same component that renders the gesture does
-not see it.
+`SlideUpDismissGesture` owns the card translation and paints the screen background. Put the
+header and `SlideUpDismissContent` in a child of that gesture. A hook called in the same
+component that renders the gesture does not see it. An `OverlayPanel` or other wrapper outside
+the card stays transparent, with no background of its own, so the screen this card opened over
+shows through while the card moves. Bottom inset padding sits inside the card.
 
 `animateIn` slides a stack card up on mount and off before a back or caret pop. The chevron and
 a drag share that leave. Auth sheets leave `animateIn` off because their Modal already slides.
@@ -46,8 +49,8 @@ a drag share that leave. Auth sheets leave `animateIn` off because their Modal a
 A queue row calls `blocksExternalGesture` on the strip pan. Long-press reorder and
 swipe-to-remove keep the touch. A downward drag in the strip at scroll-top still dismisses.
 
-Boost and Add to Playlist use the same gesture with `holdOffsetOnDismiss`, so the sheet does
-not jump back while the overlay fades.
+Boost, Add to Playlist, and the Make Clip FAQ reader use the same gesture with
+`holdOffsetOnDismiss`, so the sheet does not jump back while the overlay fades.
 
 ## Cards
 
@@ -55,12 +58,14 @@ These cards use the band and the strip:
 
 - Full player, Search root, image viewer, notifications, Make Clip, player queue
 - Login, Sign up, and Sign up Add by RSS limit
-- Boost and Add to Playlist
+- Boost, Add to Playlist, and the Make Clip FAQ reader
 
 These stay out:
 
 - V4V and the v4 continue-migration card slide with the card and do not dismiss by drag
 - Search pages after the first
+- A surface the listener must finish before the app is usable, such as the Taste Profile
+  consent prompt. It offers Cancel or Decline and does not dismiss by a drag.
 
 ## Do not
 
@@ -69,3 +74,5 @@ These stay out:
 - Do not turn the native stack gesture back on. The card already moves in JS.
 - Do not close a gap by moving padding, type size, or band height.
 - Do not attach the strip to a title, a chip, or a row. It is the top of the card body.
+- Do not paint the screen background on a wrapper outside the moving card.
+- Do not add a drag dismiss to a surface the listener must finish.
