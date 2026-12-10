@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { NativeSyntheticEvent, TextLayoutEventData } from 'react-native';
+import type { TextLayoutEvent } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { settingsCardInnerGap } from '../../theme/screenLayout';
@@ -37,7 +37,7 @@ const withSoftBreaks = (value: string): string =>
     return next;
   });
 
-const inkWidth = (event: NativeSyntheticEvent<TextLayoutEventData>): number => {
+const inkWidth = (event: TextLayoutEvent): number => {
   const ink = event.nativeEvent.lines.reduce((sum, line) => sum + line.width, 0);
   return Math.ceil(ink + 1);
 };
@@ -113,11 +113,11 @@ export function BoostRecipientTable({ denomination, rows }: BoostRecipientTableP
     return null;
   }
 
-  const reportPercent = (event: NativeSyntheticEvent<TextLayoutEventData>) => {
+  const reportPercent = (event: TextLayoutEvent) => {
     const next = inkWidth(event);
     setPercentWidth((current) => (next > current ? next : current));
   };
-  const reportAmount = (event: NativeSyntheticEvent<TextLayoutEventData>) => {
+  const reportAmount = (event: TextLayoutEvent) => {
     const next = inkWidth(event);
     setAmountWidth((current) => (next > current ? next : current));
   };

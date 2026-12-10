@@ -70,7 +70,6 @@ import {
   resolveQueueMutationTarget,
   resolveRemoteAddToPlaylistTarget,
   shouldDismissFullPlayerOnEmptySession,
-  shouldShowV4vAction,
 } from '../../components/player/fullPlayerRows';
 import {
   FullPlayerLiveProgress,
@@ -90,7 +89,6 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { getMobileConfig } from '../../config';
 import { useAutoQueue } from '../../contexts/AutoQueueProvider';
 import { addByRssRepository } from '../../data/repositories/addByRssRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
@@ -234,8 +232,6 @@ type FullPlayerScreenProps = {
   onOpenMakeClip: (params: { mode: 'create' } | { mode: 'edit'; clipId: string }) => void;
   /** Navigate to the Library queue screen. */
   onOpenQueue: () => void;
-  /** Navigate to the V4V information screen. */
-  onOpenV4v: () => void;
 };
 
 type FullPlayerSheet = 'more' | 'sleep' | 'speed' | null;
@@ -397,7 +393,6 @@ export function FullPlayerScreen({
   onOpenItem,
   onOpenMakeClip,
   onOpenQueue,
-  onOpenV4v,
 }: FullPlayerScreenProps) {
   const { t, i18n } = useTranslation();
   const { height: windowHeight, isTablet, width: windowWidth } = useResponsive();
@@ -427,6 +422,7 @@ export function FullPlayerScreen({
     itemLabeledEnclosures,
     jumpBy,
     lastPlaybackError,
+    lastPlaybackErrorLogId,
     nowPlaying,
     pause,
     playbackRate,
@@ -482,7 +478,6 @@ export function FullPlayerScreen({
   const [addByRssItemKey, setAddByRssItemKey] = useState<string | null>(null);
   const [addByRssBoostTarget, setAddByRssBoostTarget] = useState<BoostSheetTarget | null>(null);
 
-  const isV4vEnabled = getMobileConfig().isV4vEnabled;
   const authContext = useMemo(
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
     [accessToken, clearSession, refreshToken, setTokens]
@@ -535,7 +530,6 @@ export function FullPlayerScreen({
     () => resolveQueueMutationTarget(activeTarget),
     [activeTarget]
   );
-  const showV4v = shouldShowV4vAction(activeTarget, isV4vEnabled);
   const addByRssPlayback = activeTarget?.kind === 'add-by-rss';
   const addByRssCanShow =
     addByRssBoostTarget !== null &&
@@ -1380,9 +1374,13 @@ export function FullPlayerScreen({
   };
 
   const handleErrorPress = () => {
-    openPlaybackError(lastPlaybackError, () => {
-      void retryPlayback();
-    });
+    openPlaybackError(
+      lastPlaybackError,
+      () => {
+        void retryPlayback();
+      },
+      lastPlaybackErrorLogId
+    );
   };
 
   const handleAddToPlaylist = useCallback(() => {
@@ -2065,11 +2063,9 @@ export function FullPlayerScreen({
           });
         }}
         onOpenQueue={onOpenQueue}
-        onOpenV4v={onOpenV4v}
         onShare={handleShare}
         showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
         showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
-        showV4v={!isRemoteDisplay && showV4v}
       />
 
       <SlideUpDismissContent>
