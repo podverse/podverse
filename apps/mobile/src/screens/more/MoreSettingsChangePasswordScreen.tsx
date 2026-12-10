@@ -14,7 +14,8 @@ import {
 
 import { useAuth } from '../../auth/AuthProvider';
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
-import { FormActions, TextField } from '../../components/form';
+import { AuthFormActions } from '../../components/auth';
+import { TextField } from '../../components/form';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
@@ -23,7 +24,6 @@ import { bindTranslate } from '../../i18n/bindTranslate';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useOfflineMode } from '../../prefs/offlineMode';
-import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
@@ -45,9 +45,6 @@ export function MoreSettingsChangePasswordScreen() {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        actions: {
-          marginTop: formActionsTopGap(tokens.spacing),
-        },
         body: {
           gap: tokens.spacing.md,
         },
@@ -260,7 +257,7 @@ export function MoreSettingsChangePasswordScreen() {
           </Text>
         ) : null}
       </View>
-      <FormActions
+      <AuthFormActions
         actions={[
           {
             disabled: isSubmitDisabled,
@@ -273,7 +270,6 @@ export function MoreSettingsChangePasswordScreen() {
             variant: 'primary',
           },
         ]}
-        style={styles.actions}
       />
     </MobileScreenContainer>
   );
