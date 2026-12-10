@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import type { QueueMutationKind, QueueMutationMediaType } from '../../hooks/useQueueMutations';
 import { useQueueMutations } from '../../hooks/useQueueMutations';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
-import { useAccessTier } from '../../membership/useAccessTier';
+import { useFeatureGate } from '../../membership/useFeatureGate';
 import { usePlaybackRowDisplay } from '../../playback/crossDevice/useCrossDevicePlayerDisplay';
 import { usePlaybackRow } from '../../playback/PlaybackProvider';
 import type { HomeMediaType } from '../../prefs/preferredMediaType';
@@ -55,20 +55,7 @@ export type QueueActionPosition = 'next' | 'last';
  * tier is unknown the request runs and the server decides.
  */
 export function useQueueHistoryGate(): () => boolean {
-  const { openGate } = useMembershipGate();
-  const { evaluateFeature, isTierKnown } = useAccessTier();
-
-  return useCallback((): boolean => {
-    if (!isTierKnown) {
-      return false;
-    }
-    const access = evaluateFeature('queue_history_sync');
-    if (access.allowed) {
-      return false;
-    }
-    openGate(access.reason);
-    return true;
-  }, [evaluateFeature, isTierKnown, openGate]);
+  return useFeatureGate('queue_history_sync');
 }
 
 /**

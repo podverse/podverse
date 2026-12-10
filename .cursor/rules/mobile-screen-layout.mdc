@@ -420,6 +420,12 @@ confirms to Login; membership reasons confirm to the Membership screen. Copy com
 `membershipGateCopy` (exhaustive on `AccessDenialReason`). Do not park an inline
 "Account required" card (`GatedFeatureNotice`) above a button the user has not tapped.
 
+A title-bar action that needs an account or a `GatedFeature` is **`GatedHeaderBarAction`**.
+The control stays visible. A denied press opens `premium-gate-modal` and does not navigate or
+open a sheet. Share, Boost, Search, view-mode overflow, and image More stay
+**`HeaderBarAction`**. A screen whose body is the login fill keeps that fill and does not grow
+a header button for the gate.
+
 The exception is a **fill empty**: the whole body is missing because the feature requires an
 account (Library history, playlists). That still uses **`CallToActionSection`** below.
 

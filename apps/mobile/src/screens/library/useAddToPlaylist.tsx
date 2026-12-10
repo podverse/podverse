@@ -26,6 +26,7 @@ import {
 } from '../../lib/pagination/pagedList';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { useAccountGate } from '../../membership/useFeatureGate';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
@@ -41,7 +42,7 @@ export type AddToPlaylistTarget =
 const FIRST_PAGE = 1;
 
 type UseAddToPlaylist = {
-  /** Opens the picker for a resource. No-op when unauthenticated. */
+  /** Opens the picker for a resource. Signed out, opens the login dialog. */
   requestAddToPlaylist: (target: AddToPlaylistTarget) => void;
   /** Render once in the host screen tree; drives the picker overlay + notices. */
   addToPlaylistSheet: ReactNode;
@@ -60,6 +61,7 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   const { evaluateFeature, isTierKnown } = useAccessTier();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { handleGateError, openGate } = useMembershipGate();
+  const blockIfSignedOut = useAccountGate();
 
   const [target, setTarget] = useState<AddToPlaylistTarget | null>(null);
   const [playlists, setPlaylists] = useState<DTOPlaylist[]>([]);
@@ -155,7 +157,7 @@ export function useAddToPlaylist(): UseAddToPlaylist {
 
   const requestAddToPlaylist = useCallback(
     (next: AddToPlaylistTarget) => {
-      if (status !== 'authenticated') {
+      if (blockIfSignedOut()) {
         return;
       }
       generationRef.current += 1;
@@ -169,7 +171,7 @@ export function useAddToPlaylist(): UseAddToPlaylist {
       setIsLoading(true);
       void loadPlaylists(next);
     },
-    [loadPlaylists, status]
+    [blockIfSignedOut, loadPlaylists]
   );
 
   const closeSheet = useCallback(() => {

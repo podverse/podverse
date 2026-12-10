@@ -6,10 +6,12 @@ import {
   getBehindLiveSeconds,
   isRewindableLiveWindow,
   liveSeekSecondsAtFraction,
+  PLAYBACK_START_QUIET_MS,
   resolveGoToLive,
   resolveLivePlaybackDisplay,
   resolveLiveResume,
   resolvePlayStartFeedback,
+  resolveUnheardPlaybackStart,
 } from '../livePlayback.js';
 
 const window = { startSeconds: 100, liveEdgeSeconds: 400 };
@@ -265,5 +267,63 @@ describe('resolvePlayStartFeedback', () => {
         isLocalFile: false,
       })
     ).toBe('immediate');
+  });
+});
+
+describe('resolveUnheardPlaybackStart', () => {
+  const waiting = {
+    awaitingAudible: true,
+    hasPlayed: false,
+    quietMs: 0,
+    bufferedSeconds: null as number | null,
+    baselineBufferedSeconds: null as number | null,
+  };
+
+  it('keeps waiting until the quiet period ends', () => {
+    expect(resolveUnheardPlaybackStart(waiting)).toBe('continue');
+    expect(resolveUnheardPlaybackStart({ ...waiting, quietMs: PLAYBACK_START_QUIET_MS - 1 })).toBe(
+      'continue'
+    );
+  });
+
+  it('fails when the quiet period ends and the buffer has not grown', () => {
+    expect(resolveUnheardPlaybackStart({ ...waiting, quietMs: PLAYBACK_START_QUIET_MS })).toBe(
+      'fail'
+    );
+    expect(
+      resolveUnheardPlaybackStart({
+        ...waiting,
+        quietMs: PLAYBACK_START_QUIET_MS,
+        bufferedSeconds: 1,
+        baselineBufferedSeconds: 1,
+      })
+    ).toBe('fail');
+  });
+
+  it('restarts the wait when the buffered end grows', () => {
+    expect(
+      resolveUnheardPlaybackStart({
+        ...waiting,
+        quietMs: PLAYBACK_START_QUIET_MS,
+        bufferedSeconds: 2,
+        baselineBufferedSeconds: 1,
+      })
+    ).toBe('reset-quiet');
+    expect(
+      resolveUnheardPlaybackStart({
+        ...waiting,
+        bufferedSeconds: 1,
+        baselineBufferedSeconds: null,
+      })
+    ).toBe('reset-quiet');
+  });
+
+  it('leaves a start alone once audio has played or the request is gone', () => {
+    expect(resolveUnheardPlaybackStart({ ...waiting, hasPlayed: true, quietMs: 60_000 })).toBe(
+      'continue'
+    );
+    expect(
+      resolveUnheardPlaybackStart({ ...waiting, awaitingAudible: false, quietMs: 60_000 })
+    ).toBe('continue');
   });
 });

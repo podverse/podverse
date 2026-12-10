@@ -13,7 +13,6 @@ import {
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { requestWithoutMobileAuth } from '../../auth';
-import { useAuth } from '../../auth/AuthProvider';
 import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import {
   directoryBoostItemRoute,
@@ -69,7 +68,6 @@ import { directoryLineArtist } from '../../lib/playback/lineArtist';
 import { resolveVerifiedArtists } from '../../lib/playback/verifiedArtists';
 import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
-import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import {
   buildAlbumDetailParams,
@@ -279,9 +277,7 @@ function TrackPlayChrome({
 export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
-  const { status } = useAuth();
   const { enabled: offlineModeEnabled } = useOfflineMode();
-  const { openGate } = useMembershipGate();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
   const { boostSheet, openBoost } = useBoostSheet();
   const { previewImageUrl, previewTitle, trackId } = route.params;
@@ -650,12 +646,11 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   }, [canShowBoost, channel, handleShare, navigation, openBoost, t, track]);
 
   const handleAddToPlaylist = useCallback(() => {
-    if (trackRow === null || status !== 'authenticated') {
-      openGate('needs_account');
+    if (trackRow === null) {
       return;
     }
     requestAddToPlaylist({ idText: trackRow.id, kind: 'item', medium: 'music' });
-  }, [openGate, requestAddToPlaylist, status, trackRow]);
+  }, [requestAddToPlaylist, trackRow]);
 
   const handleMarkAsPlayed = useCallback(() => {
     if (trackRow === null) {

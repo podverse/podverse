@@ -89,6 +89,7 @@ object PodverseAudioEngine {
   private var authBaseHttpClient: OkHttpClient? = null
   private val mainHandler = Handler(Looper.getMainLooper())
   private var progressPosting = false
+  private var bufferWatchPosting = false
   private var lastState: String = PlaybackState.IDLE
   /** Bumped on every load so a ready callback from a replaced item cannot start playback. */
   private var loadGeneration: Int = 0
@@ -672,6 +673,7 @@ object PodverseAudioEngine {
   fun release() {
     onMain {
       stopProgressUpdates()
+      stopBufferWatch()
       appContext?.let {
         it.stopService(Intent(it, PodverseMediaLibraryService::class.java))
       }
@@ -815,6 +817,11 @@ object PodverseAudioEngine {
 
   private fun publish(state: String) {
     lastState = state
+    if (state == PlaybackState.LOADING || state == PlaybackState.STALLED) {
+      startBufferWatch()
+    } else {
+      stopBufferWatch()
+    }
     emit("playbackState", mapOf("state" to state))
   }
 
@@ -862,6 +869,29 @@ object PodverseAudioEngine {
     mainHandler.removeCallbacks(progressRunnable)
   }
 
+  /**
+   * Progress samples while the player is loading or stalled. The playing ticker does not run yet,
+   * and JS uses `bufferedSeconds` to tell a slow download from a start that never receives media.
+   */
+  private val bufferWatchRunnable = object : Runnable {
+    override fun run() {
+      if (!bufferWatchPosting) return
+      emit("progress", progressPayloadUnsafe())
+      mainHandler.postDelayed(this, 1000)
+    }
+  }
+
+  private fun startBufferWatch() {
+    if (bufferWatchPosting) return
+    bufferWatchPosting = true
+    mainHandler.post(bufferWatchRunnable)
+  }
+
+  private fun stopBufferWatch() {
+    bufferWatchPosting = false
+    mainHandler.removeCallbacks(bufferWatchRunnable)
+  }
+
   // MARK: - Helpers
 
   /**
@@ -907,12 +937,23 @@ object PodverseAudioEngine {
     return mapOf(
       "positionSeconds" to (p?.let { positionSecondsUnsafe(it, window) } ?: 0.0),
       "durationSeconds" to getDurationUnsafe(),
+      "bufferedSeconds" to bufferedSecondsUnsafe(),
       "isLive" to isLiveSourceLoaded(),
       "liveWindow" to
         window?.let {
           mapOf("startSeconds" to it.startMs / 1000.0, "liveEdgeSeconds" to it.liveEdgeMs / 1000.0)
         },
     )
+  }
+
+  /** Buffered end in seconds. Main-thread only. `0` when the player has nothing buffered. */
+  private fun bufferedSecondsUnsafe(): Double {
+    val p = player ?: return 0.0
+    val buffered = p.bufferedPosition
+    if (buffered < 0) return 0.0
+    val window = currentLiveWindowUnsafe(p)
+    val endMs = buffered + (window?.startMs ?: 0L)
+    return if (endMs < 0) 0.0 else endMs / 1000.0
   }
 
   /** Position read assuming we are already on the main thread (used inside player callbacks). */
