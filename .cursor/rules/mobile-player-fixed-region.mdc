@@ -112,8 +112,8 @@ with scroll. The mini player on other screens is a separate surface.
   gap between the bar and the titles. The drag follows the finger and uses the same distance and
   speed as the header-band drag. A tap on those titles still opens the linked screen. An upward
   drag on the title block still scrolls the outer column. Artwork, the scrubber, and the pane are
-  outside this zone. iOS uses the native stack pop for a drag that starts on the top bar. A drag
-  that starts on the title block translates the card in JS, then dismisses.
+  outside this zone. Both drags translate the card, so the screen underneath stays visible while
+  the card moves.
 - Neither scroller bounces or over-scrolls, and this screen has no pull-to-refresh.
 - The outer column hides its vertical scroll indicator (`showsVerticalScrollIndicator={false}`).
 - The pane list draws a vertical scroll indicator (`showsVerticalScrollIndicator`, and
@@ -144,5 +144,5 @@ with scroll. The mini player on other screens is a separate surface.
 - Do not resize the artwork square from a band `onLayout` after the first commit.
 - Do not subscribe the shell to progress ticks (`usePlayback()` / `usePlaybackProgress()`).
 - Do not enable a full-screen vertical dismiss gesture or list bounce on the full player. The
-  dismiss drag stays in the top bar and the title block. Do not widen the native
-  `gestureResponseDistance` to cover the titles; that pan would also take upward scrolls.
+  dismiss drag stays in the top bar and the title block. Do not extend that pan onto the artwork,
+  the scrubber, or the pane; that pan would also take upward scrolls.

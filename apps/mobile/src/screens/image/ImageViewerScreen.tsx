@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CoverImage } from '../../components/primitives/CoverImage';
 import type { MoreMenuSection } from '../../components/primitives/MoreMenu';
@@ -95,10 +95,7 @@ export function ImageViewerScreen({ navigation, route }: ImageViewerScreenProps)
   }, [navigation]);
 
   return (
-    <SlideUpDismissGesture
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={dismiss}
-    >
+    <SlideUpDismissGesture animateIn enabled={!bannerVisible} onDismiss={dismiss}>
       <View style={styles.root} testID="image-viewer">
         <HeaderBarChrome
           backAccessibilityLabel={t('misc.dismiss')}

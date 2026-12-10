@@ -22,7 +22,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { APP_ROUTES, MOBILE_HOME_TAB_SEGMENT } from '@podverse/helpers';
@@ -159,8 +159,6 @@ import { buildSearchResultDetailParams } from './searchResultDetailParams';
 import { SlideUpDismissGesture } from './SlideUpDismissGesture';
 import {
   buildRootSlideUpDismissOptions,
-  fullPlayerSlideUpDismissOptions,
-  markFullPlayerTitlePop,
   ROOT_SEARCH_ROUTE_NAME,
   ROOT_SLIDE_UP_SCREEN_OPTIONS,
 } from './slideUpScreen';
@@ -1382,26 +1380,9 @@ function SearchStackNavigator() {
     isBannerNotificationVisible
   );
 
-  const syncRootDismissGesture = useCallback(
-    (isRootRoute: boolean) => {
-      setDismissFromRoot(isRootRoute);
-      rootNavigation.setOptions({
-        fullScreenGestureEnabled: isRootRoute && !isBannerNotificationVisible(),
-        gestureEnabled: isRootRoute && !isBannerNotificationVisible(),
-      });
-    },
-    [rootNavigation]
-  );
-
-  useEffect(() => {
-    if (!dismissFromRoot) {
-      return;
-    }
-    rootNavigation.setOptions({
-      fullScreenGestureEnabled: !bannerVisible,
-      gestureEnabled: !bannerVisible,
-    });
-  }, [bannerVisible, dismissFromRoot, rootNavigation]);
+  const syncRootDismissGesture = useCallback((isRootRoute: boolean) => {
+    setDismissFromRoot(isRootRoute);
+  }, []);
 
   const dismissSearchCard = useCallback(() => {
     if (rootNavigation.canGoBack()) {
@@ -1413,7 +1394,8 @@ function SearchStackNavigator() {
 
   return (
     <SlideUpDismissGesture
-      enabled={Platform.OS === 'android' && dismissFromRoot && !bannerVisible}
+      animateIn
+      enabled={dismissFromRoot && !bannerVisible}
       onDismiss={dismissSearchCard}
     >
       <SearchStack.Navigator
@@ -2639,10 +2621,7 @@ export function MobileTabNavigator({
               />
             )}
           </RootStack.Screen>
-          <RootStack.Screen
-            name={ROOT_STACK_ROUTES.FullPlayer}
-            options={() => fullPlayerSlideUpDismissOptions(slideUpDismissOptions)}
-          >
+          <RootStack.Screen name={ROOT_STACK_ROUTES.FullPlayer} options={slideUpDismissOptions}>
             {(props) => {
               const closeFullPlayer = () => {
                 if (props.navigation.canGoBack()) {
@@ -2651,22 +2630,13 @@ export function MobileTabNavigator({
                 }
                 props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
               };
-              const dismissFromDrag = () => {
-                if (Platform.OS === 'ios') {
-                  markFullPlayerTitlePop();
-                  props.navigation.setOptions({
-                    animation: 'none',
-                    animationDuration: 0,
-                  });
-                }
-                closeFullPlayer();
-              };
               return (
                 <SlideUpDismissGesture
+                  animateIn
                   childDriver
                   childDriverActive={!bannerVisible}
-                  enabled={Platform.OS === 'android' && !bannerVisible}
-                  onDismiss={dismissFromDrag}
+                  enabled={!bannerVisible}
+                  onDismiss={closeFullPlayer}
                 >
                   <FullPlayerScreen
                     onOpenContent={(request) => {
@@ -2700,20 +2670,43 @@ export function MobileTabNavigator({
             name={ROOT_STACK_ROUTES.PlayerQueue}
             options={slideUpDismissOptions}
           />
+          <RootStack.Screen name={ROOT_STACK_ROUTES.V4vInfo} options={ROOT_SLIDE_UP_SCREEN_OPTIONS}>
+            {(props) => (
+              <SlideUpDismissGesture
+                animateIn
+                enabled={false}
+                onDismiss={() => {
+                  if (props.navigation.canGoBack()) {
+                    props.navigation.goBack();
+                    return;
+                  }
+                  props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
+                }}
+              >
+                <V4vInfoScreen />
+              </SlideUpDismissGesture>
+            )}
+          </RootStack.Screen>
           <RootStack.Screen
-            component={V4vInfoScreen}
-            name={ROOT_STACK_ROUTES.V4vInfo}
-            options={ROOT_SLIDE_UP_SCREEN_OPTIONS}
-          />
-          <RootStack.Screen
-            component={V4ContinueMigrationScreen}
             name={ROOT_STACK_ROUTES.V4ContinueMigration}
-            options={{
-              ...ROOT_SLIDE_UP_SCREEN_OPTIONS,
-              fullScreenGestureEnabled: false,
-              gestureEnabled: false,
-            }}
-          />
+            options={ROOT_SLIDE_UP_SCREEN_OPTIONS}
+          >
+            {(props) => (
+              <SlideUpDismissGesture
+                animateIn
+                enabled={false}
+                onDismiss={() => {
+                  if (props.navigation.canGoBack()) {
+                    props.navigation.goBack();
+                    return;
+                  }
+                  props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
+                }}
+              >
+                <V4ContinueMigrationScreen />
+              </SlideUpDismissGesture>
+            )}
+          </RootStack.Screen>
           <RootStack.Screen
             component={ImageViewerScreen}
             name={ROOT_STACK_ROUTES.ImageViewer}
