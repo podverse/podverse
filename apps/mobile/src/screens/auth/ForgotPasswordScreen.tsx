@@ -5,12 +5,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { getEmailErrorKey } from '@podverse/helpers-validation/client';
 
 import { createMobileApiRequestService } from '../../auth';
-import { FormActions, TextField } from '../../components/form';
+import { AuthFieldStack, AuthFormActions, AuthFormError } from '../../components/auth';
+import { TextField } from '../../components/form';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
-import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
@@ -24,14 +24,9 @@ export function ForgotPasswordScreen({ onBackToLogin }: ForgotPasswordScreenProp
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailSent, setEmailSent] = useState(false);
-  const { styles: themeStyles, tokens } = useTheme();
+  const { styles: themeStyles } = useTheme();
 
   const styles = StyleSheet.create({
-    error: {
-      color: tokens.text.danger,
-      fontWeight: '700',
-      marginTop: tokens.spacing.md,
-    },
     root: {
       backgroundColor: themeStyles.screen.backgroundColor,
       flex: 1,
@@ -39,9 +34,6 @@ export function ForgotPasswordScreen({ onBackToLogin }: ForgotPasswordScreenProp
     sent: {
       ...typography.prose,
       color: themeStyles.textPrimary.color,
-    },
-    submit: {
-      marginTop: formActionsTopGap(tokens.spacing),
     },
   });
 
@@ -87,27 +79,29 @@ export function ForgotPasswordScreen({ onBackToLogin }: ForgotPasswordScreenProp
           </Text>
         ) : (
           <>
-            <TextField
-              accessibilityLabel={t('authentication.email')}
-              autoCapitalize="none"
-              autoComplete="email"
-              autoCorrect={false}
-              eyebrow={t('authentication.email')}
-              keyboardType="email-address"
-              onChangeText={(value) => {
-                setEmail(value);
-                setError(null);
-              }}
-              onSubmitEditing={() => {
-                void handleSubmit();
-              }}
-              placeholder={t('authentication.email_example')}
-              returnKeyType="done"
-              testID="forgot-password-email"
-              textContentType="emailAddress"
-              value={email}
-            />
-            <FormActions
+            <AuthFieldStack>
+              <TextField
+                accessibilityLabel={t('authentication.email')}
+                autoCapitalize="none"
+                autoComplete="email"
+                autoCorrect={false}
+                eyebrow={t('authentication.email')}
+                keyboardType="email-address"
+                onChangeText={(value) => {
+                  setEmail(value);
+                  setError(null);
+                }}
+                onSubmitEditing={() => {
+                  void handleSubmit();
+                }}
+                placeholder={t('authentication.email_example')}
+                returnKeyType="done"
+                testID="forgot-password-email"
+                textContentType="emailAddress"
+                value={email}
+              />
+            </AuthFieldStack>
+            <AuthFormActions
               actions={[
                 {
                   disabled: isLoading,
@@ -119,16 +113,9 @@ export function ForgotPasswordScreen({ onBackToLogin }: ForgotPasswordScreenProp
                   testID: 'forgot-password-submit',
                 },
               ]}
-              style={styles.submit}
             />
             {error !== null ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={styles.error}
-                testID="forgot-password-error"
-              >
-                {error}
-              </Text>
+              <AuthFormError message={error} testID="forgot-password-error" />
             ) : null}
           </>
         )}

@@ -5,14 +5,12 @@ import type { ReactNode } from 'react';
 
 import type {
   CopyMarkdownAppLinkKey,
-  CopyMarkdownComponentKey,
   CopyMarkdownImageKey,
   CopyMarkdownInlineSpan,
 } from '@podverse/helpers';
 import { copyMarkdownAppLinkTarget, getSafeLinkHref, parseCopyMarkdown } from '@podverse/helpers';
 import { DescribedLink, Image } from '@podverse/ui';
 
-import { MembershipComparison } from '../../app/membership/MembershipComparison';
 import { IMAGES } from '../../constants/images';
 import { getClientApiBaseUrl } from '../../factories/apiRequestService';
 import { Link } from '../Link/Link';
@@ -23,7 +21,6 @@ import styles from './CopyMarkdown.module.scss';
 type CopyMarkdownProps = {
   markdown: string;
   surface?: 'web' | 'mobile';
-  renderComponent?: (key: CopyMarkdownComponentKey) => ReactNode;
 };
 
 const STORE_BADGE_SRC: Record<
@@ -50,17 +47,6 @@ const STORE_BADGE_SRC: Record<
     labelKey: 'download_f_droid',
   },
 };
-
-function defaultRenderComponent(key: CopyMarkdownComponentKey): ReactNode {
-  if (key === 'feature_comparison') {
-    return (
-      <section className={aboutStyles.featuresSection}>
-        <MembershipComparison initial={null} />
-      </section>
-    );
-  }
-  return null;
-}
 
 function AppLinkSpan({
   apiBaseUrl,
@@ -125,11 +111,7 @@ function InlineSpans({
   );
 }
 
-export function CopyMarkdown({
-  markdown,
-  surface,
-  renderComponent = defaultRenderComponent,
-}: CopyMarkdownProps) {
+export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
   const tAbout = useTranslations('about');
   const apiBaseUrl = getClientApiBaseUrl();
   const blocks = parseCopyMarkdown(markdown, surface !== undefined ? { surface } : {});
@@ -210,13 +192,6 @@ export function CopyMarkdown({
             </li>
           ))}
         </ul>
-      );
-      return;
-    }
-
-    if (block.type === 'component') {
-      nodes.push(
-        <div key={`component-${block.key}-${blockIndex}`}>{renderComponent(block.key)}</div>
       );
       return;
     }

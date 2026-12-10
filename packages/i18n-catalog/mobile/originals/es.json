@@ -328,6 +328,7 @@
     "v4_download_carryover_done": "Descargas movidas desde la aplicación anterior",
     "row_a11y_hint": "Abre los detalles completos",
     "saved_footnote": "Los detalles completos se guardan en Más › Avanzado › Registro de errores.",
+    "view_in_log": "Ver registro de errores",
     "kind": {
       "playback": "Reproducción"
     },

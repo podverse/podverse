@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { DTOTermsAgreement } from '@podverse/helpers';
 import { DEFAULT_LOCALE } from '@podverse/helpers/locales';
@@ -9,17 +9,20 @@ import { getEmailErrorKey, getPasswordErrorKey } from '@podverse/helpers-validat
 import { createMobileApiRequestService } from '../../auth';
 import { signupCompletionKind } from '../../auth/signupVerificationEmailNotice';
 import { VerificationEmailNotSentMessage } from '../../auth/VerificationEmailNotSentMessage';
+import {
+  AuthAccountSwitch,
+  AuthFieldStack,
+  AuthFormActions,
+  AuthFormError,
+  AuthSlideUpSheet,
+} from '../../components/auth';
 import { CopyMarkdown } from '../../components/content/CopyMarkdown';
 import { CustomApiNotice } from '../../components/feedback/CustomApiNotice';
-import { FormActions, TextField } from '../../components/form';
+import { TextField } from '../../components/form';
 import { Accordion, CheckboxRow } from '../../components/primitives';
-import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
-import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { writeSignupMergeEmail } from '../../data/repositories/subscriptionsSignupMarker';
-import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
-import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { formActionsTopGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
@@ -58,37 +61,6 @@ export function SignUpScreen({ onDismiss, onDragDismiss, onSwitchToLogin }: Sign
 
   const styles = StyleSheet.create({
     agreeRow: {
-      marginTop: formActionsTopGap(tokens.spacing),
-    },
-    error: {
-      color: tokens.text.danger,
-      fontWeight: '700',
-      marginTop: tokens.spacing.md,
-    },
-    fields: {
-      gap: tokens.spacing.md,
-    },
-    link: {
-      color: tokens.text.link,
-      fontSize: typography.subheading.fontSize,
-      fontWeight: '600',
-      lineHeight: typography.subheading.lineHeight,
-    },
-    prompt: {
-      color: themeStyles.textPrimary.color,
-      fontSize: typography.subheading.fontSize,
-      lineHeight: typography.subheading.lineHeight,
-    },
-    promptBlock: {
-      alignItems: 'flex-start',
-      gap: tokens.spacing.sm,
-      marginTop: tokens.spacing['2xl'],
-    },
-    root: {
-      backgroundColor: themeStyles.screen.backgroundColor,
-      flex: 1,
-    },
-    submit: {
       marginTop: formActionsTopGap(tokens.spacing),
     },
     successBody: {
@@ -192,154 +164,126 @@ export function SignUpScreen({ onDismiss, onDragDismiss, onSwitchToLogin }: Sign
       ? t('authentication.verification_email_not_sent_title')
       : t('authentication.account_created_title');
     return (
-      <SlideUpDismissGesture enabled onDismiss={onDragDismiss}>
-        <View style={styles.root} testID="signup-screen">
-          <HeaderBarChrome
-            backAccessibilityLabel={t('misc.dismiss')}
-            backIcon="chevron-down"
-            backTestID="auth-dismiss"
-            onBack={onDismiss}
-            title={title}
+      <AuthSlideUpSheet
+        containerTestID="signup-success"
+        onDismiss={onDismiss}
+        onDragDismiss={onDragDismiss}
+        screenTestID="signup-screen"
+        title={title}
+      >
+        {verificationEmailNotSent ? (
+          <VerificationEmailNotSentMessage
+            contactTestID="signup-verification-email-not-sent-contact"
+            testID="signup-verification-email-not-sent"
           />
-          <SlideUpDismissFrame>
-            {() => (
-              <MobileScreenContainer testID="signup-success">
-                {verificationEmailNotSent ? (
-                  <VerificationEmailNotSentMessage
-                    contactTestID="signup-verification-email-not-sent-contact"
-                    testID="signup-verification-email-not-sent"
-                  />
-                ) : (
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    style={styles.successBody}
-                    testID="signup-success-message"
-                  >
-                    {t('authentication.account_created_body')}
-                  </Text>
-                )}
-                <FormActions
-                  actions={[
-                    {
-                      label: t('authentication.login'),
-                      onPress: onSwitchToLogin,
-                      testID: 'signup-success-login',
-                    },
-                  ]}
-                  style={styles.submit}
-                />
-              </MobileScreenContainer>
-            )}
-          </SlideUpDismissFrame>
-        </View>
-      </SlideUpDismissGesture>
+        ) : (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={styles.successBody}
+            testID="signup-success-message"
+          >
+            {t('authentication.account_created_body')}
+          </Text>
+        )}
+        <AuthFormActions
+          actions={[
+            {
+              label: t('authentication.login'),
+              onPress: onSwitchToLogin,
+              testID: 'signup-success-login',
+            },
+          ]}
+        />
+      </AuthSlideUpSheet>
     );
   }
 
   return (
-    <SlideUpDismissGesture enabled onDismiss={onDragDismiss}>
-      <View style={styles.root} testID="signup-screen">
-        <HeaderBarChrome
-          backAccessibilityLabel={t('misc.dismiss')}
-          backIcon="chevron-down"
-          backTestID="auth-dismiss"
-          onBack={onDismiss}
-          title={t('authentication.sign_up')}
+    <AuthSlideUpSheet
+      containerTestID="signup-form"
+      onDismiss={onDismiss}
+      onDragDismiss={onDragDismiss}
+      screenTestID="signup-screen"
+      title={t('authentication.sign_up')}
+    >
+      <CustomApiNotice />
+      <AuthFieldStack>
+        <TextField
+          accessibilityLabel={t('authentication.email')}
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          eyebrow={t('authentication.email')}
+          keyboardType="email-address"
+          onChangeText={setEmail}
+          placeholder={t('authentication.email_example')}
+          testID="signup-email"
+          textContentType="emailAddress"
+          value={email}
         />
-        <SlideUpDismissFrame>
-          {() => (
-            <MobileScreenContainer testID="signup-form">
-              <CustomApiNotice />
-              <View style={styles.fields}>
-                <TextField
-                  accessibilityLabel={t('authentication.email')}
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  autoCorrect={false}
-                  eyebrow={t('authentication.email')}
-                  keyboardType="email-address"
-                  onChangeText={setEmail}
-                  placeholder={t('authentication.email_example')}
-                  testID="signup-email"
-                  textContentType="emailAddress"
-                  value={email}
-                />
-                <TextField
-                  accessibilityLabel={t('authentication.password')}
-                  autoCapitalize="none"
-                  autoComplete={isE2e ? 'off' : 'new-password'}
-                  autoCorrect={false}
-                  eyebrow={t('authentication.password')}
-                  onChangeText={setPassword}
-                  placeholder={t('authentication.password_hint')}
-                  secureTextEntry={!isE2e}
-                  testID="signup-password"
-                  textContentType={isE2e ? 'none' : 'newPassword'}
-                  value={password}
-                />
-              </View>
-              {termsError ? (
-                <RetryableError
-                  errorKey="terms_acceptance.load_error"
-                  onRetry={loadTerms}
-                  testID="signup-terms-error"
-                />
-              ) : null}
-              {agreement !== null ? (
-                <View style={styles.termsAccordion}>
-                  <Accordion
-                    subtitle={t('terms_acceptance.agreement_date', {
-                      agreement_date: agreement.version,
-                    })}
-                    testID="signup-terms-full"
-                    title={t('terms_acceptance.full_agreement')}
-                  >
-                    <CopyMarkdown markdown={agreement.markdown} />
-                  </Accordion>
-                </View>
-              ) : null}
-              <CheckboxRow
-                checked={agreed}
-                label={t('terms_acceptance.checkbox_label')}
-                onPress={() => {
-                  setAgreed((current) => !current);
-                }}
-                style={styles.agreeRow}
-                testID="signup-agree-terms"
-              />
-              <FormActions
-                actions={[
-                  {
-                    disabled: isLoading || !agreed || agreement === null,
-                    label: t('authentication.create_account'),
-                    loading: isLoading,
-                    onPress: () => {
-                      void handleSubmit();
-                    },
-                    testID: 'signup-submit',
-                  },
-                ]}
-                style={styles.submit}
-              />
-              {error !== null ? (
-                <Text style={styles.error} testID="signup-error">
-                  {error}
-                </Text>
-              ) : null}
-              <View style={styles.promptBlock}>
-                <Text style={styles.prompt}>{t('authentication.already_have_an_account')}</Text>
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={onSwitchToLogin}
-                  testID="auth-switch-login"
-                >
-                  <Text style={styles.link}>{t('authentication.login')}</Text>
-                </Pressable>
-              </View>
-            </MobileScreenContainer>
-          )}
-        </SlideUpDismissFrame>
-      </View>
-    </SlideUpDismissGesture>
+        <TextField
+          accessibilityLabel={t('authentication.password')}
+          autoCapitalize="none"
+          autoComplete={isE2e ? 'off' : 'new-password'}
+          autoCorrect={false}
+          eyebrow={t('authentication.password')}
+          onChangeText={setPassword}
+          placeholder={t('authentication.password_hint')}
+          secureTextEntry={!isE2e}
+          testID="signup-password"
+          textContentType={isE2e ? 'none' : 'newPassword'}
+          value={password}
+        />
+      </AuthFieldStack>
+      {termsError ? (
+        <RetryableError
+          errorKey="terms_acceptance.load_error"
+          onRetry={loadTerms}
+          testID="signup-terms-error"
+        />
+      ) : null}
+      {agreement !== null ? (
+        <View style={styles.termsAccordion}>
+          <Accordion
+            subtitle={t('terms_acceptance.agreement_date', {
+              agreement_date: agreement.version,
+            })}
+            testID="signup-terms-full"
+            title={t('terms_acceptance.full_agreement')}
+          >
+            <CopyMarkdown markdown={agreement.markdown} />
+          </Accordion>
+        </View>
+      ) : null}
+      <CheckboxRow
+        checked={agreed}
+        label={t('terms_acceptance.checkbox_label')}
+        onPress={() => {
+          setAgreed((current) => !current);
+        }}
+        style={styles.agreeRow}
+        testID="signup-agree-terms"
+      />
+      <AuthFormActions
+        actions={[
+          {
+            disabled: isLoading || !agreed || agreement === null,
+            label: t('authentication.create_account'),
+            loading: isLoading,
+            onPress: () => {
+              void handleSubmit();
+            },
+            testID: 'signup-submit',
+          },
+        ]}
+      />
+      {error !== null ? <AuthFormError message={error} testID="signup-error" /> : null}
+      <AuthAccountSwitch
+        linkLabel={t('authentication.login')}
+        onPress={onSwitchToLogin}
+        prompt={t('authentication.already_have_an_account')}
+        testID="auth-switch-login"
+      />
+    </AuthSlideUpSheet>
   );
 }

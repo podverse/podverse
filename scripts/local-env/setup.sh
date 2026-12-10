@@ -791,6 +791,23 @@ done
 if [ -n "${NEXT_PUBLIC_CONTACT_EMAIL:-}" ]; then
 	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_CONTACT_EMAIL" "$NEXT_PUBLIC_CONTACT_EMAIL"
 fi
+# Same social links the website footer uses. About on mobile reads these.
+# An unset or invalid value keeps that link's built-in Podverse address.
+if [ -n "${NEXT_PUBLIC_SOCIAL_GITHUB+set}" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_SOCIAL_GITHUB" "$NEXT_PUBLIC_SOCIAL_GITHUB"
+fi
+if [ -n "${NEXT_PUBLIC_SOCIAL_DISCORD+set}" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_SOCIAL_DISCORD" "$NEXT_PUBLIC_SOCIAL_DISCORD"
+fi
+if [ -n "${NEXT_PUBLIC_SOCIAL_ACTIVITY_PUB+set}" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_SOCIAL_ACTIVITY_PUB" "$NEXT_PUBLIC_SOCIAL_ACTIVITY_PUB"
+fi
+if [ -n "${NEXT_PUBLIC_SOCIAL_MATRIX+set}" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_SOCIAL_MATRIX" "$NEXT_PUBLIC_SOCIAL_MATRIX"
+fi
+if [ -n "${NEXT_PUBLIC_SOCIAL_X+set}" ]; then
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_SOCIAL_X" "$NEXT_PUBLIC_SOCIAL_X"
+fi
 
 # From web-image.env (optional image proxy + Next.js image optimizer toggles for web sidecars)
 for v in NEXT_PUBLIC_IMAGE_PROXY_ENABLED NEXT_PUBLIC_NEXT_IMAGE_OPTIMIZATION_ENABLED; do
