@@ -20,11 +20,6 @@ export function MoreSettingsScreen() {
     account?.account_settings,
     getTasteProfileAgreementCurrentVersion()
   );
-  const agreedVersion = account?.account_terms_acceptance?.terms_version;
-  const termsSubtitle =
-    agreedVersion !== undefined && agreedVersion !== ''
-      ? t('terms_acceptance.agreement_date', { agreement_date: agreedVersion })
-      : '';
 
   const items = useMemo<MenuListItem[]>(
     () => [
@@ -102,7 +97,6 @@ export function MoreSettingsScreen() {
         onPress: () => {
           navigation.navigate(MORE_STACK_ROUTES.MoreTermsOfService);
         },
-        subtitle: termsSubtitle,
         testID: 'more-settings-terms',
         title: t('terms_acceptance.header'),
       },
@@ -115,7 +109,7 @@ export function MoreSettingsScreen() {
         title: t('settings.recommendations.recommendations'),
       },
     ],
-    [navigation, tasteProfileAllowed, t, termsSubtitle]
+    [navigation, tasteProfileAllowed, t]
   );
 
   return (

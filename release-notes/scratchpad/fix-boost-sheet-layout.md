@@ -11,3 +11,12 @@
   disabled until Alby is connected.
 - Who notices: anyone opening Boost on mobile
 - Operator steps: none
+
+## Settings Terms of Service row is a single line
+
+- Surfaces: mobile
+- Change: The Settings Terms of Service row is title and chevron only, the same height as
+  Authenticator App and Signed-In Devices. The agreement date stays on the Terms of Service
+  screen. A blank subtitle, meta line, or footer on the shared list row no longer reserves a line.
+- Who notices: anyone opening Settings
+- Operator steps: none
