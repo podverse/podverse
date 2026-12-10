@@ -52,7 +52,9 @@ via **mobile-theme-parity**.
 `FormField` (the label names the field and does not repeat an option). `FormActions` is a column:
 every action is full width, and array order is top to bottom. Page and sheet forms pass dismiss
 or secondary first and confirm last, so the way out sits above the action that continues
-(Reject above Accept, Cancel above Save). `ConfirmDialog` passes confirm then cancel, so a
+(Reject above Accept, Cancel above Save). The boost sheet passes `layout="row"`: Cancel is on
+the left and Submit, or Go Back after every recipient fails, is on the right. Each button takes
+half the row. `ConfirmDialog` passes confirm then cancel, so a
 slip toward the bottom does not commit. Text a person reads on a page, sheet, or form is
 `typography.prose`. A `Text` with no size is the platform 14 and is not a reading size. A checkbox
 label beside that copy is `body`, one step smaller. `caption`

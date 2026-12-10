@@ -652,7 +652,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
                         ) : null}
                         <BoostRecipientTable denomination={denomination} rows={recipientRows} />
                       </View>
-                      <FormActions actions={actions} style={styles.actions} />
+                      <FormActions actions={actions} layout="row" style={styles.actions} />
                     </ScrollView>
                   </GestureDetector>
                 )}
