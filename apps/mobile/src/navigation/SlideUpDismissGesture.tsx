@@ -1,3 +1,4 @@
+import { NavigationContext } from '@react-navigation/native';
 import type { PropsWithChildren } from 'react';
 import {
   createContext,
@@ -20,9 +21,8 @@ import {
   shouldDismissSlideUpSwipe,
   slideUpDismissDragOffset,
 } from './slideUpDismissSwipe';
-import { clearSlideUpDismissPop, slideUpDismissHeaderBandHeight } from './slideUpScreen';
+import { ROOT_SLIDE_UP_ANIMATION_MS, slideUpDismissHeaderBandHeight } from './slideUpScreen';
 
-const SLIDE_UP_DISMISS_LEAVE_MS = 200;
 const SLIDE_UP_DISMISS_SPRING_BACK = {
   friction: 8,
   tension: 80,
@@ -44,6 +44,7 @@ export type SlideUpDismissDriver = {
 };
 
 const SlideUpDismissDriverContext = createContext<SlideUpDismissDriver | null>(null);
+const SlideUpCardDismissContext = createContext<(() => void) | null>(null);
 
 /** Card translation for a strip pan. Null when this card does not expose one. */
 export function useSlideUpDismissDriver(): SlideUpDismissDriver | null {
@@ -78,16 +79,36 @@ export function useSlideUpDismissScroll(): SlideUpDismissScroll {
   return bound;
 }
 
-/** Clears a strip pop's skipped stack animation when the card unmounts. */
-export function useResetSlideUpDismissPop(routeName: string): void {
+/**
+ * Slides this card off, then runs `onDismiss`. Null outside {@link SlideUpDismissGesture}.
+ * A drag that already translated the card uses the same function, so the caret and the drag
+ * share one leave.
+ */
+export function useSlideUpCardDismiss(): (() => void) | null {
+  return useContext(SlideUpCardDismissContext);
+}
+
+/**
+ * Writes {@link useSlideUpCardDismiss} into `target` for a screen that renders the gesture
+ * itself. The hook only sees the card inside this component.
+ */
+export function BindSlideUpCardDismiss({ target }: { target: { current: (() => void) | null } }) {
+  const playDismiss = useSlideUpCardDismiss();
   useEffect(() => {
+    target.current = playDismiss;
     return () => {
-      clearSlideUpDismissPop(routeName);
+      target.current = null;
     };
-  }, [routeName]);
+  }, [playDismiss, target]);
+  return null;
 }
 
 export type SlideUpDismissGestureProps = PropsWithChildren<{
+  /**
+   * Slide the card up from the bottom when it mounts, and slide it off before a stack pop.
+   * Auth sheets leave this off: their Modal already slides, and this wrapper only tracks a drag.
+   */
+  animateIn?: boolean;
   /** Header-band pan. When false, that pan is absent. The strip still uses `active`. */
   enabled: boolean;
   /**
@@ -104,13 +125,14 @@ export type SlideUpDismissGestureProps = PropsWithChildren<{
 }>;
 
 /**
- * Downward drag from the header band that follows the finger and dismisses past a distance or
- * velocity threshold. Used on Android for root slide-up cards (native-stack vertical pop is
- * iOS-only) and on both platforms for the auth Modal sheet and overlay sheets. The driver is
- * the same translation for the strip under the header.
+ * Moves a slide-up card on the Y axis. The header-band pan and the strip under it share one
+ * translation, so the screen underneath shows through while the card moves. `animateIn` is the
+ * stack card's enter and the leave for a back or caret pop. The auth Modal drives its own enter
+ * and uses this only for the drag.
  */
 export function SlideUpDismissGesture({
   active = true,
+  animateIn = false,
   children,
   enabled,
   holdOffsetOnDismiss = false,
@@ -118,15 +140,21 @@ export function SlideUpDismissGesture({
 }: SlideUpDismissGestureProps) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
+  const navigation = useContext(NavigationContext);
   const headerBandHeight = slideUpDismissHeaderBandHeight(insets.top);
-  const translateY = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(
+    new Animated.Value(animateIn ? Dimensions.get('window').height : 0)
+  ).current;
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
+  const animateInRef = useRef(animateIn);
+  animateInRef.current = animateIn;
   const holdOffsetRef = useRef(holdOffsetOnDismiss);
   holdOffsetRef.current = holdOffsetOnDismiss;
   const dismissingRef = useRef(false);
+  const leavingRef = useRef(false);
   const activeRef = useRef(active);
   activeRef.current = active;
   const [armed, setArmed] = useState(true);
@@ -152,10 +180,16 @@ export function SlideUpDismissGesture({
     }
     dismissingRef.current = true;
     onDismissRef.current();
-    if (!holdOffsetRef.current) {
-      translateY.setValue(0);
+    if (holdOffsetRef.current) {
+      return;
     }
-    dismissingRef.current = false;
+    // Auth Modal keeps this tree mounted under `visible={false}`; reset for the next open.
+    // A stack card stays translated off until it unmounts, so the leave is not undone.
+    if (!animateInRef.current) {
+      translateY.setValue(0);
+      dismissingRef.current = false;
+      leavingRef.current = false;
+    }
   }, [translateY]);
 
   const springBack = useCallback(() => {
@@ -165,24 +199,78 @@ export function SlideUpDismissGesture({
     }).start();
   }, [translateY]);
 
-  const slideOffThenDismiss = useCallback(() => {
+  const playDismiss = useCallback(() => {
+    if (leavingRef.current) {
+      return;
+    }
+    leavingRef.current = true;
+    translateY.stopAnimation();
+    if (reduceMotionRef.current) {
+      finishDismiss();
+      return;
+    }
     const height = Dimensions.get('window').height;
     Animated.timing(translateY, {
-      duration: SLIDE_UP_DISMISS_LEAVE_MS,
+      duration: ROOT_SLIDE_UP_ANIMATION_MS,
       toValue: height,
       useNativeDriver: true,
     }).start(({ finished }) => {
       if (finished) {
         finishDismiss();
+        return;
+      }
+      if (!dismissingRef.current) {
+        leavingRef.current = false;
       }
     });
   }, [finishDismiss, translateY]);
 
-  const applyDrag = useCallback(
-    (translationY: number) => {
-      if (dismissingRef.current || reduceMotionRef.current) {
+  useEffect(() => {
+    if (!animateIn || leavingRef.current) {
+      return;
+    }
+    if (reduceMotion) {
+      translateY.setValue(0);
+      return;
+    }
+    const height = Dimensions.get('window').height;
+    translateY.setValue(height);
+    const animation = Animated.timing(translateY, {
+      duration: ROOT_SLIDE_UP_ANIMATION_MS,
+      toValue: 0,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => {
+      if (!leavingRef.current) {
+        animation.stop();
+      }
+    };
+  }, [animateIn, reduceMotion, translateY]);
+
+  useEffect(() => {
+    if (!animateIn || navigation === undefined) {
+      return;
+    }
+    return navigation.addListener('beforeRemove', (event) => {
+      if (leavingRef.current) {
         return;
       }
+      const actionType = event.data.action.type;
+      if (actionType !== 'GO_BACK' && actionType !== 'POP') {
+        return;
+      }
+      event.preventDefault();
+      playDismiss();
+    });
+  }, [animateIn, navigation, playDismiss]);
+
+  const applyDrag = useCallback(
+    (translationY: number) => {
+      if (dismissingRef.current || leavingRef.current || reduceMotionRef.current) {
+        return;
+      }
+      translateY.stopAnimation();
       translateY.setValue(slideUpDismissDragOffset(translationY));
     },
     [translateY]
@@ -190,7 +278,7 @@ export function SlideUpDismissGesture({
 
   const releaseDrag = useCallback(
     (translationY: number, velocityY: number) => {
-      if (dismissingRef.current) {
+      if (dismissingRef.current || leavingRef.current) {
         return;
       }
       if (!shouldDismissSlideUpSwipe({ translationY, velocityY })) {
@@ -199,13 +287,9 @@ export function SlideUpDismissGesture({
         }
         return;
       }
-      if (reduceMotionRef.current) {
-        finishDismiss();
-        return;
-      }
-      slideOffThenDismiss();
+      playDismiss();
     },
-    [finishDismiss, slideOffThenDismiss, springBack]
+    [playDismiss, springBack]
   );
 
   const dragFromStrip = useCallback(
@@ -256,6 +340,10 @@ export function SlideUpDismissGesture({
     [active, dragFromStrip, releaseFromStrip]
   );
 
+  if (!enabled && !animateIn && !active) {
+    return children;
+  }
+
   const card = (
     <Animated.View collapsable={false} style={[styles.root, { transform: [{ translateY }] }]}>
       {children}
@@ -267,7 +355,9 @@ export function SlideUpDismissGesture({
   return (
     <SlideUpDismissDriverContext.Provider value={driver}>
       <SlideUpDismissScrollContext.Provider value={scroll}>
-        {hosted}
+        <SlideUpCardDismissContext.Provider value={playDismiss}>
+          {hosted}
+        </SlideUpCardDismissContext.Provider>
       </SlideUpDismissScrollContext.Provider>
     </SlideUpDismissDriverContext.Provider>
   );

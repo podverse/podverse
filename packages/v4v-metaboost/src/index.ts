@@ -1,4 +1,5 @@
 export * from './boostEligibility.js';
+export * from './localBoostSkipPayment.js';
 export * from './metaBoost.js';
 export * from './metaBoostStandard.js';
 export * from './metaBoostCapabilityFetchResult.js';

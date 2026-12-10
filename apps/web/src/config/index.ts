@@ -9,6 +9,7 @@ import {
 } from '@podverse/helpers';
 import { buildCatalogConfigFromEnv, optionalEnvString } from '@podverse/helpers-config';
 import { buildObservabilityConfigFromEnv } from '@podverse/observability/config';
+import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
 
 import { ASSETS } from '../constants/assets';
 import { parseDelimitedList } from '../lib/mobileAppLinks';
@@ -81,6 +82,10 @@ const buildConfig = () => {
           node: optionalEnvString(env.NEXT_PUBLIC_APP_VALUE_METABOOST_NODE),
         },
       },
+      localBoostSkipPayment: isLocalBoostPaymentSkipped(
+        process.env.NODE_ENV,
+        optionalEnvString(env.NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT)
+      ),
       polling: {
         interval_ms: Number(env.NEXT_PUBLIC_POLLING_INTERVAL_MS!),
       },

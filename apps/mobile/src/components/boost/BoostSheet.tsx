@@ -343,7 +343,10 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
     lightningRows === null ? boostRecipientsForTab(activeTab, totalAmount) : [];
   const parsedSats = parseBoostSatsAmount(send.amount);
   const submitDisabled =
-    lightningTab && (send.submitBusy || send.albyPhase !== 'connected' || parsedSats === null);
+    lightningTab &&
+    (send.submitBusy ||
+      parsedSats === null ||
+      (!send.skipsLightningPayment && send.albyPhase !== 'connected'));
   const actions: FormAction[] = [
     {
       label: t('misc.cancel'),

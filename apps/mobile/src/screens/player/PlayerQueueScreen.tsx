@@ -1,14 +1,10 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
-import {
-  SlideUpDismissGesture,
-  useResetSlideUpDismissPop,
-} from '../../navigation/SlideUpDismissGesture';
-import { beginSlideUpDismissPop } from '../../navigation/slideUpScreen';
+import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import {
   isBannerNotificationVisible,
   subscribeBannerNotificationQueue,
@@ -43,17 +39,14 @@ export function PlayerQueueScreen({ navigation }: PlayerQueueScreenProps) {
       }),
     [themeStyles]
   );
-  const dismissFromDrag = useCallback(() => {
-    beginSlideUpDismissPop('PlayerQueue', navigation.setOptions);
-    navigation.goBack();
-  }, [navigation]);
-  useResetSlideUpDismissPop('PlayerQueue');
-
   return (
     <SlideUpDismissGesture
       active={!bannerVisible}
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={dismissFromDrag}
+      animateIn
+      enabled={!bannerVisible}
+      onDismiss={() => {
+        navigation.goBack();
+      }}
     >
       <View style={styles.screen} testID="player-queue-screen">
         <HeaderBarChrome

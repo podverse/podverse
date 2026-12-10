@@ -1,15 +1,18 @@
 import type { AccountSignupMode, ListScreenDefaults } from '@podverse/helpers';
 import { parseListScreenDefaults } from '@podverse/helpers/listScreenDefaults';
+import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
 
 import { getMobileAccountSignupModeFromEnv } from './accountSignupModeEnv';
 import { readCustomApiBaseUrlOverride, readCustomApiWebOrigin } from './customApiEndpoint';
 import type { MobileAlbyConfig } from './env';
 import {
+  getLocalBoostSkipPaymentFlagFromEnv,
   getMobileAlbyConfigFromEnv,
   getMobileBillingModeFromEnv,
   getMobileContactEmailFromEnv,
   getMobileDeepLinkSchemesFromEnv,
   getMobileListScreenEnv,
+  getMobileNodeEnvFromEnv,
   getMobilePublicWebBaseUrlFromEnv,
   getMobilePushProviderFromEnv,
   getMobileUnifiedPushAuthKeyFromEnv,
@@ -51,6 +54,11 @@ export type MobileConfig = {
   unifiedPushEndpoint: string | null;
   /** Value-for-value boost entry enabled; hidden by default. */
   isV4vEnabled: boolean;
+  /**
+   * Local builds can record a MetaBoost boost without opening a wallet.
+   * Production builds keep this false.
+   */
+  localBoostSkipPayment: boolean;
   /** Opening chip, sort, and view. Null fields keep that screen's own opening choice. */
   listScreens: ListScreenDefaults;
   /**
@@ -92,6 +100,10 @@ export const getMobileConfig = (): MobileConfig => {
   const unifiedPushEndpoint = getMobileUnifiedPushEndpointFromEnv();
   const unifiedPushAuthKey = getMobileUnifiedPushAuthKeyFromEnv();
   const isV4vEnabled = isMobileV4vEnabledFromEnv();
+  const localBoostSkipPayment = isLocalBoostPaymentSkipped(
+    getMobileNodeEnvFromEnv(),
+    getLocalBoostSkipPaymentFlagFromEnv()
+  );
   const webBaseUrl = getMobilePublicWebBaseUrlFromEnv();
   const customApiBaseUrl = readCustomApiBaseUrlOverride();
   const customApiWebOrigin = readCustomApiWebOrigin();
@@ -115,6 +127,7 @@ export const getMobileConfig = (): MobileConfig => {
     isE2e,
     isV4vEnabled,
     listScreens,
+    localBoostSkipPayment,
     pushProvider,
     unifiedPushAuthKey,
     unifiedPushEndpoint,

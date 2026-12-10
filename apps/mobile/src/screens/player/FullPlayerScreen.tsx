@@ -142,10 +142,7 @@ import {
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
-import {
-  useResetSlideUpDismissPop,
-  useSlideUpDismissScroll,
-} from '../../navigation/SlideUpDismissGesture';
+import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
 import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
 import { isLivePlaybackTarget } from '../../playback/crossDevice/crossDevicePlaybackPolicy';
 import {
@@ -463,7 +460,6 @@ export function FullPlayerScreen({
   const { playbackNoticeKey, runPlayAction, runQueueAction } = useHomeRowPlayback();
   const outerScrollRef = useRef<ScrollViewInstance>(null);
   const dismissScroll = useSlideUpDismissScroll();
-  useResetSlideUpDismissPop('FullPlayer');
   const paneListRef = useRef<FlatList<FullPlayerPaneRow>>(null);
 
   const seededViewport = resolveFullPlayerViewport({

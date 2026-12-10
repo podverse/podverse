@@ -69,18 +69,24 @@ const urlAt = (urls: readonly string[], index: number): string | null => {
 /**
  * Move past the URL that just settled.
  * `trySharperUrls` requests the next file after a success so a larger copy can replace it.
- * Without that, a success is the picture to keep and later URLs are only fallbacks.
+ * `sharpenCount` limits that walk to a leading prefix of the same picture. Later URLs stay
+ * fallbacks. Without `trySharperUrls`, a success is the picture to keep.
  */
 export function advanceCoverAttempt(input: {
   event: 'error' | 'load';
   index: number;
+  sharpenCount?: number;
   trySharperUrls: boolean;
   urlCount: number;
 }): number {
   if (input.index >= input.urlCount) {
     return input.index;
   }
-  if (input.event === 'error' || input.trySharperUrls) {
+  if (input.event === 'error') {
+    return input.index + 1;
+  }
+  const limit = input.sharpenCount ?? input.urlCount;
+  if (input.trySharperUrls && input.index + 1 < limit) {
     return input.index + 1;
   }
   return input.urlCount;

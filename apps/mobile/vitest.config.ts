@@ -186,7 +186,9 @@ import { defineConfig } from 'vitest/config';
  * `expo-sqlite`, so neither is tested here. `apps/mobile` is a standalone install; run with
  * `npm --prefix apps/mobile run test`.
  * The boost send helpers under `src/lib/boost/` map recipients, adapt Alby, and decide when a
- * manual boost posts.
+ * manual boost posts. Item detail artwork (`src/lib/content/itemDetailArtworkUri.ts`) and the
+ * cover walk (`src/lib/content/coverImageDisplay.ts`) are pure: a success stays inside one
+ * picture, and a later URL loads only after a failure.
  */
 const reactNativeStub = fileURLToPath(new URL('./vitest/reactNativeStub.ts', import.meta.url));
 
@@ -222,6 +224,8 @@ export default defineConfig({
       'src/auth/mobileSessionDeviceLabel.test.ts',
       'src/billing/**/*.test.ts',
       'src/components/content/itemDetailDateLabel.test.ts',
+      'src/lib/content/coverImageDisplay.test.ts',
+      'src/lib/content/itemDetailArtworkUri.test.ts',
       'src/components/overlay/overlayStore.test.ts',
       'src/components/overlay/overlayTransitions.test.ts',
       'src/components/player/MediaRowActions.test.ts',

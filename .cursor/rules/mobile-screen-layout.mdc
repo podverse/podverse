@@ -496,8 +496,9 @@ with no checkbox uses that same seam from the accordion to the action column.
 
 ## Login / Sign up overlay
 
-Login and Sign up slide up as a full-screen `Modal` over the tab shell — they must not replace
-the navigator. Dismiss with a down chevron (`HeaderBarChrome` `backIcon="chevron-down"`,
+Login and Sign up slide up as a transparent `Modal` (`presentationStyle="overFullScreen"`) over
+the tab shell — they must not replace the navigator, and the shell stays mounted so a drag shows
+it. Dismiss with a down chevron (`HeaderBarChrome` `backIcon="chevron-down"`,
 `testID="auth-dismiss"`) or a downward drag in the shared top region (the header band, then the
 94pt strip under it), on iOS and Android. A drag close skips the Modal's slide so the finger
 motion is the only exit. Forgot Password keeps a back chevron and does not dismiss by drag. See

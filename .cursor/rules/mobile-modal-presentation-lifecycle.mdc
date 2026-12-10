@@ -13,6 +13,10 @@ transition at a time. Two habits that read as harmless JSX break it, and both fa
 empty black window sits over the app, with no redbox and no crash, and every `testID` beneath it is
 unreachable for the rest of the session.
 
+The auth sheet uses `presentationStyle="overFullScreen"` and `transparent` so the tab shell stays
+in the hierarchy while the sheet moves. It is still a presented controller: keep it mounted and
+drive it with `visible`.
+
 The symptom is deceptive. A full-screen modal hides everything behind it from accessibility, so a
 wedged one that renders nothing leaves screen readers and Maestro seeing an empty screen. The app is
 running fine underneath.

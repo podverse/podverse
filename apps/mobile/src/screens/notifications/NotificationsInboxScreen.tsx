@@ -2,7 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,10 +41,9 @@ import type { RootStackParamList } from '../../navigation';
 import { ROOT_STACK_ROUTES } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import {
+  BindSlideUpCardDismiss,
   SlideUpDismissGesture,
-  useResetSlideUpDismissPop,
 } from '../../navigation/SlideUpDismissGesture';
-import { beginSlideUpDismissPop } from '../../navigation/slideUpScreen';
 import { accountNotificationLineLabels } from '../../notifications/accountNotificationLineLabels';
 import {
   isBannerNotificationVisible,
@@ -189,7 +188,6 @@ function InboxNotificationRow({
 }
 
 export function NotificationsInboxScreen({ navigation }: NotificationsInboxScreenProps) {
-  useResetSlideUpDismissPop(ROOT_STACK_ROUTES.NotificationsInbox);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { onRequestLogin } = useAuthPrompt();
@@ -246,6 +244,7 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
     [insets.bottom, themeStyles, tokens]
   );
 
+  const dismissTarget = useRef<(() => void) | null>(null);
   const handleDismiss = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -253,10 +252,14 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
     }
     navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
   }, [navigation]);
-  const dismissFromDrag = useCallback(() => {
-    beginSlideUpDismissPop(ROOT_STACK_ROUTES.NotificationsInbox, navigation.setOptions);
+  const requestDismiss = useCallback(() => {
+    const playDismiss = dismissTarget.current;
+    if (playDismiss !== null) {
+      playDismiss();
+      return;
+    }
     handleDismiss();
-  }, [handleDismiss, navigation]);
+  }, [handleDismiss]);
 
   const loadPage = useCallback(
     async (nextPage: number, mode: 'replace' | 'append') => {
@@ -581,15 +584,17 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
   return (
     <SlideUpDismissGesture
       active={!bannerVisible}
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={dismissFromDrag}
+      animateIn
+      enabled={!bannerVisible}
+      onDismiss={handleDismiss}
     >
+      <BindSlideUpCardDismiss target={dismissTarget} />
       <View style={styles.container} testID="notifications-inbox-screen">
         <HeaderBarChrome
           backAccessibilityLabel={t('misc.dismiss')}
           backIcon="chevron-down"
           backTestID="notifications-inbox-dismiss"
-          onBack={handleDismiss}
+          onBack={requestDismiss}
           title={t('nav.tab.notifications')}
         />
         <SlideUpDismissFrame>

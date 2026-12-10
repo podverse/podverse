@@ -14,7 +14,7 @@ import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downl
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { bindTranslate } from '../../i18n/bindTranslate';
-import { itemDetailArtworkUrls } from '../../lib/content/itemDetailArtworkUri';
+import { itemDetailArtwork } from '../../lib/content/itemDetailArtworkUri';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -113,12 +113,13 @@ export function EpisodePlayChrome({
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const listArtworkUri =
     getItemPrimaryImageUrl(episode) ?? toNonEmptyTrimmedString(fallbackArtworkUri);
-  const artworkUris = itemDetailArtworkUrls(
+  const artwork = itemDetailArtwork(
     episode.item_images,
     episode.channel?.channel_images,
     artworkEdge,
     listArtworkUri
   );
+  const artworkUris = artwork.urls;
   const viewerUri =
     itemHeaderLightboxArtworkCandidates(episode.item_images)[0] ?? artworkUris[0] ?? null;
   const episodeTitle = episode.title ?? episode.id_text;
@@ -194,6 +195,7 @@ export function EpisodePlayChrome({
   return (
     <ItemDetailHeader
       artworkPending={artworkPending}
+      artworkSharpenCount={artwork.sharpenCount}
       artworkUri={artworkUris[0] ?? null}
       artworkUris={artworkUris}
       channelTitle={podcastTitle}

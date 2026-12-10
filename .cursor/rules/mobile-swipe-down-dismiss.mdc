@@ -18,8 +18,9 @@ artwork, or other elements. The painted layout stays as it is.
 
 ## The region
 
-The header band is the status inset plus `HEADER_BAR_HEIGHT` (44). On iOS a drag that starts
-there is the native stack pop. `gestureResponseDistance.bottom` stays that band.
+The header band is the status inset plus `HEADER_BAR_HEIGHT` (44). The native gesture stays off.
+`SlideUpDismissGesture` pans that band on iOS and Android, and the card translation is what moves,
+so the screen underneath stays visible. `gestureResponseDistance.bottom` stays that band.
 
 `SLIDE_UP_DISMISS_STRIP_HEIGHT` is 94. That covers the player gap under the bar and the title
 block, including an artist line. On a card with less content there, the extra reaches a little
@@ -39,9 +40,8 @@ scrolls.
 in a child of that gesture. A hook called in the same component that renders the gesture does
 not see it.
 
-On iOS the header band stays the native pop. The strip is the JS pan on both platforms. A drag
-that dismisses from the strip calls `beginSlideUpDismissPop` so the stack does not slide the
-card a second time. The chevron calls go-back without that skip, so the stack slide stays.
+`animateIn` slides a stack card up on mount and off before a back or caret pop. The chevron and
+a drag share that leave. Auth sheets leave `animateIn` off because their Modal already slides.
 
 A queue row calls `blocksExternalGesture` on the strip pan. Long-press reorder and
 swipe-to-remove keep the touch. A downward drag in the strip at scroll-top still dismisses.
@@ -59,15 +59,13 @@ These cards use the band and the strip:
 
 These stay out:
 
-- V4V keeps the header band only
-- V4 continue migration keeps its gesture off
+- V4V and the v4 continue-migration card slide with the card and do not dismiss by drag
 - Search pages after the first
-- Showing the screen underneath while the card moves
 
 ## Do not
 
 - Do not widen native `gestureResponseDistance` over the strip. That pan has no fail-up and
   would take upward scrolls.
+- Do not turn the native stack gesture back on. The card already moves in JS.
 - Do not close a gap by moving padding, type size, or band height.
 - Do not attach the strip to a title, a chip, or a row. It is the top of the card body.
-- Do not call `beginSlideUpDismissPop` from the chevron.

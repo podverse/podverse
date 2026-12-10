@@ -1,13 +1,12 @@
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { Platform } from 'react-native';
 
 import { HEADER_BAR_HEIGHT } from '../components/screen/HeaderBar';
 
 /**
  * Duration for every root slide-up / slide-down (full player, image viewer, V4V, Search,
  * notifications, and the mini↔full video surface reparent). One number so those motions cannot
- * drift apart. Faster than the native-stack default (~350ms) so the cover feels immediate
- * without snapping.
+ * drift apart. The card itself moves in `SlideUpDismissGesture` over this duration. Faster than
+ * a UIKit cover (~350ms) so the cover feels immediate without snapping.
  */
 export const ROOT_SLIDE_UP_ANIMATION_MS = 250;
 
@@ -15,25 +14,32 @@ export const ROOT_SLIDE_UP_ANIMATION_MS = 250;
 export const ROOT_SEARCH_ROUTE_NAME = 'Search';
 
 /**
- * Slide-up root screens. A card that enters from the bottom covers the window flush like a tab
- * screen. `presentation: 'modal'` is the iOS page sheet and leaves the previous screen peeking
- * above a detached card — do not use it here.
+ * Slide-up root screens, including V4V and the v4 continue-migration screen. Every one of them
+ * uses this presentation so a card opened above another stays in stack order.
+ *
+ * `containedTransparentModal` keeps the screen underneath mounted. The card moves in
+ * `SlideUpDismissGesture`, and a fully open card is flush with the window because the screen
+ * paints an opaque root. Native animation stays `none` so UIKit does not also run a cover at
+ * its own duration. The native gesture stays off: a stack pop does not dismiss this modal, and
+ * the header-band pan is the JS gesture.
+ *
+ * `presentation: 'modal'` is the iOS page sheet and leaves the previous screen peeking above a
+ * detached card — do not use it here.
  *
  * V4V uses this base. Screens with a down-caret dismiss use
  * {@link buildRootSlideUpDismissOptions}.
  */
 export const ROOT_SLIDE_UP_SCREEN_OPTIONS: NativeStackNavigationOptions = {
-  animation: 'slide_from_bottom',
-  animationDuration: ROOT_SLIDE_UP_ANIMATION_MS,
+  animation: 'none',
   fullScreenGestureEnabled: false,
   gestureDirection: 'vertical',
-  gestureEnabled: true,
-  presentation: 'card',
+  gestureEnabled: false,
+  presentation: 'containedTransparentModal',
 };
 
 /**
  * Height of the band where a downward dismiss drag may begin: status inset plus the 44pt title
- * row. Shared by the iOS `gestureResponseDistance` and the Android / auth pan helper.
+ * row. The header-band pan in `SlideUpDismissGesture` uses this on iOS and Android.
  */
 export function slideUpDismissHeaderBandHeight(statusBarInset: number): number {
   return statusBarInset + HEADER_BAR_HEIGHT;
@@ -46,64 +52,19 @@ export function slideUpDismissHeaderBandHeight(statusBarInset: number): number {
  */
 export const SLIDE_UP_DISMISS_STRIP_HEIGHT = 94;
 
-const slideUpDismissPopRoutes = new Set<string>();
-
-/** The next pop of this route skips the stack slide. A strip drag has already moved the card. */
-export function markSlideUpDismissPop(routeName: string): void {
-  slideUpDismissPopRoutes.add(routeName);
-}
-
-/** The next open of this route uses the slide-up animation. */
-export function clearSlideUpDismissPop(routeName: string): void {
-  slideUpDismissPopRoutes.delete(routeName);
-}
-
 /**
- * On iOS, mark the route and clear the stack animation before `goBack`. Android keeps the stack
- * animation. The chevron dismiss does not call this.
- */
-export function beginSlideUpDismissPop(
-  routeName: string,
-  setOptions: (options: NativeStackNavigationOptions) => void
-): void {
-  if (Platform.OS !== 'ios') {
-    return;
-  }
-  markSlideUpDismissPop(routeName);
-  setOptions({
-    animation: 'none',
-    animationDuration: 0,
-  });
-}
-
-/** Options for one down-caret route, with the stack slide removed while a strip pop is in flight. */
-export function withSlideUpDismissPop(
-  routeName: string,
-  base: NativeStackNavigationOptions
-): NativeStackNavigationOptions {
-  if (!slideUpDismissPopRoutes.has(routeName)) {
-    return base;
-  }
-  return {
-    ...base,
-    animation: 'none',
-    animationDuration: 0,
-  };
-}
-
-/**
- * Down-caret slide-up screens. iOS needs `fullScreenGestureEnabled` for a vertical pop; the
- * response distance keeps recognition in the header band. The strip under that band is a
- * separate pan that fails when the finger moves up, so a scroll can still start there. Android
- * ignores these native options — those screens use {@link SlideUpDismissGesture}.
+ * Down-caret slide-up screens. The native gesture stays off. `SlideUpDismissGesture` owns the
+ * header band on iOS and Android, and the strip under that band. The distance is kept here so a
+ * native gesture, if one is turned on, cannot start below the header band. The strip fails when
+ * the finger moves up, so a scroll can still start there.
  */
 export function buildRootSlideUpDismissOptions(
   statusBarInset: number
 ): NativeStackNavigationOptions {
   return {
     ...ROOT_SLIDE_UP_SCREEN_OPTIONS,
-    animationMatchesGesture: true,
-    fullScreenGestureEnabled: true,
+    fullScreenGestureEnabled: false,
+    gestureEnabled: false,
     gestureResponseDistance: {
       bottom: slideUpDismissHeaderBandHeight(statusBarInset),
     },

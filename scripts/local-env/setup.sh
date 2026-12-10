@@ -965,6 +965,14 @@ done
 for v in METABOOST_SIGNING_KEY_PEM METABOOST_APP_ASSERTION_ISS; do
 	apply_override "$v" "${API_ENV_FILES[@]}"
 done
+# LOCAL_BOOST_SKIP_PAYMENT=true records a MetaBoost boost without Lightning.
+# Empty clears the generated flags. Production builds ignore the value.
+# EXPO_PUBLIC_MOBILE_V4V_ENABLED=1 shows the player boost row. Empty hides it.
+for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
+	upsert_var "$file" "NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT" "${LOCAL_BOOST_SKIP_PAYMENT:-}"
+done
+upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT" "${LOCAL_BOOST_SKIP_PAYMENT:-}"
+upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_V4V_ENABLED" "${EXPO_PUBLIC_MOBILE_V4V_ENABLED:-}"
 
 # Docker-only: infra env used by Compose gets production NODE_ENV and service-name URLs.
 # Run after all overrides so infra files always get these values when used by Compose.

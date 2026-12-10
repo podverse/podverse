@@ -113,9 +113,8 @@ with scroll. The mini player on other screens is a separate surface.
   title layout stays as it is. A tap on those titles still opens the linked screen. The strip
   fails when the finger moves up, so an upward drag still scrolls the outer column. Once that
   column has scrolled, a drag in the same viewport area scrolls. Artwork, the scrubber, and the
-  pane stay outside the strip. iOS uses the native stack pop for a drag that starts in the header
-  band. A drag that starts in the strip translates the card in JS, then dismisses. See
-  **mobile-swipe-down-dismiss**.
+  pane stay outside the strip. The drag translates the card, so the screen underneath stays
+  visible while the card moves. See **mobile-swipe-down-dismiss**.
 - Neither scroller bounces or over-scrolls, and this screen has no pull-to-refresh.
 - The outer column hides its vertical scroll indicator (`showsVerticalScrollIndicator={false}`).
 - The pane list draws a vertical scroll indicator (`showsVerticalScrollIndicator`, and
@@ -146,6 +145,6 @@ with scroll. The mini player on other screens is a separate surface.
 - Do not resize the artwork square from a band `onLayout` after the first commit.
 - Do not subscribe the shell to progress ticks (`usePlayback()` / `usePlaybackProgress()`).
 - Do not enable a full-screen vertical dismiss gesture or list bounce on the full player. The
-  dismiss drag stays in the header band and the 94pt strip under it. Do not widen the native
-  `gestureResponseDistance` past the header band; that pan would also take upward scrolls. Do
-  not close a gap in that region by moving padding, type size, or band height.
+  dismiss drag stays in the header band and the 94pt strip under it. Do not extend that pan onto
+  the artwork, the scrubber, or the pane. Do not widen the native `gestureResponseDistance` past
+  the header band. Do not close a gap in that region by moving padding, type size, or band height.

@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CoverImage } from '../../components/primitives/CoverImage';
 import type { MoreMenuSection } from '../../components/primitives/MoreMenu';
@@ -11,11 +11,7 @@ import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
 import { shareRemoteFile } from '../../lib/share/shareRemoteFile';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
-import {
-  SlideUpDismissGesture,
-  useResetSlideUpDismissPop,
-} from '../../navigation/SlideUpDismissGesture';
-import { beginSlideUpDismissPop } from '../../navigation/slideUpScreen';
+import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import {
   isBannerNotificationVisible,
   subscribeBannerNotificationQueue,
@@ -98,17 +94,13 @@ export function ImageViewerScreen({ navigation, route }: ImageViewerScreenProps)
   const dismiss = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
-  const dismissFromDrag = useCallback(() => {
-    beginSlideUpDismissPop('ImageViewer', navigation.setOptions);
-    dismiss();
-  }, [dismiss, navigation]);
-  useResetSlideUpDismissPop('ImageViewer');
 
   return (
     <SlideUpDismissGesture
       active={!bannerVisible}
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={dismissFromDrag}
+      animateIn
+      enabled={!bannerVisible}
+      onDismiss={dismiss}
     >
       <View style={styles.root} testID="image-viewer">
         <HeaderBarChrome
