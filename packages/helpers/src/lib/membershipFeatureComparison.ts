@@ -28,6 +28,7 @@ export type MembershipComparisonNameKey =
   | 'playback_handoff'
   | 'queue'
   | 'notifications'
+  | 'taste_profile'
   | 'clips'
   | 'playlists'
   | 'mark_played'
@@ -79,6 +80,7 @@ export const MEMBERSHIP_COMPARISON_FEATURES: readonly MembershipComparisonFeatur
   { nameKey: 'playback_handoff', free: false, premium: true },
   { nameKey: 'queue', free: false, premium: true },
   { nameKey: 'notifications', free: false, premium: true },
+  { nameKey: 'taste_profile', free: true, premium: true },
   { nameKey: 'clips', free: false, premium: true },
   { nameKey: 'playlists', free: false, premium: true },
   { nameKey: 'mark_played', free: false, premium: true },

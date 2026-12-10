@@ -177,6 +177,7 @@ function requireComparisonNames(
     result.subscribe === undefined ||
     result.support_foss === undefined ||
     result.sync === undefined ||
+    result.taste_profile === undefined ||
     result.transcripts === undefined ||
     result.video === undefined
   ) {
@@ -206,6 +207,7 @@ function requireComparisonNames(
     subscribe: result.subscribe,
     support_foss: result.support_foss,
     sync: result.sync,
+    taste_profile: result.taste_profile,
     transcripts: result.transcripts,
     video: result.video,
   };

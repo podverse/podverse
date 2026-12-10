@@ -35,6 +35,7 @@ file of theirs is in context.
  § Operator-run stage
 - Popularity tracking, Taste Profile consent, listener ids, stats or taste tables →
   `popularity-listener-id-separation`
+- Trial vs paid popularity and shared taste similarity → `taste-profile-shared-influence`
 - Adding or changing an authenticated API route, or a rate-limit wrapper that authenticates →
   `api-key-route-access`
 - Stacked headings, paragraphs, buttons, dividers, or other block copy → `even-content-spacing`

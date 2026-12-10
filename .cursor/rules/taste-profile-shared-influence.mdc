@@ -1,0 +1,36 @@
+---
+description: Trial listens stay out of popularity and out of shared taste similarity. Trial still receives its own recommendations.
+globs:
+  - "packages/orm/src/services/stats/**"
+  - "packages/helpers/src/lib/accountTrust.ts"
+  - "packages/helpers/src/lib/membershipFeatureComparison.ts"
+  - "docs/features/POPULARITY-AND-TASTE-PROFILE.md"
+alwaysApply: false
+---
+
+# Taste Profile shared influence
+
+Popularity and shared taste count only a current paid membership. Trial still stores listens
+for that listener's own Taste Profile and still receives recommendations.
+
+## Who counts
+
+`membershipCountsTowardPopularity` is Premium and `trackStats` on. A Trial `trackStats` override
+does not count. Expired memberships never reach the listen writer.
+
+Show similarity uses `stats_taste_profile.influences_shared_taste`. That flag is the same rule
+plus a non-expired membership. `syncSharedTasteInfluence` in
+`packages/orm/src/services/stats/listenerIdentity/` writes it. The recommendations job calls that
+function before it builds similarity. The function reads the account-to-listener mapping and
+does not return listener ids. Similarity then filters `WHERE influences_shared_taste`.
+
+A listener's own recommendation seeds stay unfiltered, so Trial still gets discoveries from the
+paid graph.
+
+When the flag changes, set `influence_updated_at` and leave `scores_updated_at` alone. Score
+fade uses `scores_updated_at`.
+
+## What not to add
+
+Do not add Taste Profile settings copy that says Trial stats are not tracked. The membership
+page already says Trial listens are saved for recommendations and do not count toward trending.
