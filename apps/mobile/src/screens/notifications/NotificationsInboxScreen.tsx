@@ -2,7 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DTOAccountNotification } from '@podverse/helpers';
@@ -38,7 +38,10 @@ import {
 } from '../../lib/pagination/pagedList';
 import type { RootStackParamList } from '../../navigation';
 import { ROOT_STACK_ROUTES } from '../../navigation';
-import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import {
+  BindSlideUpCardDismiss,
+  SlideUpDismissGesture,
+} from '../../navigation/SlideUpDismissGesture';
 import { accountNotificationLineLabels } from '../../notifications/accountNotificationLineLabels';
 import {
   isBannerNotificationVisible,
@@ -239,6 +242,7 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
     [insets.bottom, themeStyles, tokens]
   );
 
+  const dismissTarget = useRef<(() => void) | null>(null);
   const handleDismiss = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -246,6 +250,14 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
     }
     navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
   }, [navigation]);
+  const requestDismiss = useCallback(() => {
+    const playDismiss = dismissTarget.current;
+    if (playDismiss !== null) {
+      playDismiss();
+      return;
+    }
+    handleDismiss();
+  }, [handleDismiss]);
 
   const loadPage = useCallback(
     async (nextPage: number, mode: 'replace' | 'append') => {
@@ -568,16 +580,14 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
   );
 
   return (
-    <SlideUpDismissGesture
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={handleDismiss}
-    >
+    <SlideUpDismissGesture animateIn enabled={!bannerVisible} onDismiss={handleDismiss}>
+      <BindSlideUpCardDismiss target={dismissTarget} />
       <View style={styles.container} testID="notifications-inbox-screen">
         <HeaderBarChrome
           backAccessibilityLabel={t('misc.dismiss')}
           backIcon="chevron-down"
           backTestID="notifications-inbox-dismiss"
-          onBack={handleDismiss}
+          onBack={requestDismiss}
           title={t('nav.tab.notifications')}
         />
         <FillList

@@ -90,17 +90,19 @@ Dismiss the overlay explicitly, then interact with the screen:
 
 ## The one boundary
 
-`App.tsx`'s auth sheet and the Taste Profile consent prompt (`TasteProfileAgreementBody` inside
-`TermsAcceptanceProvider`) stay RN `Modal`s with `presentationStyle="fullScreen"`. They are
-top-level app modes that replace the whole screen, they only ever appear over the tab navigator,
-and a presented view controller is the platform-correct presentation for them.
+`App.tsx`'s auth sheet stays an RN `Modal` with `transparent` and
+`presentationStyle="overFullScreen"`. The Taste Profile consent prompt
+(`TasteProfileAgreementBody` inside `TermsAcceptanceProvider`) stays an RN `Modal` with
+`presentationStyle="fullScreen"`. They are top-level app modes, they only ever appear over the
+tab navigator, and a presented view controller is the platform-correct presentation for them.
+The auth sheet keeps the tab shell mounted so the shell shows while the sheet moves.
 
 That boundary is narrow: a full-screen mode at the root, never over a root-stack card. Anything that
 can open while the full player or make clip is up belongs in `AppOverlay`, and new overlays start
 there.
 
 `OverlayOutlet` mounts inside `AppBody`. The login and signup sheet in `App.tsx` is a native `Modal`
-with `presentationStyle="fullScreen"` and a **sibling** of the outlet. Any `ConfirmDialog`,
+with `presentationStyle="overFullScreen"` and a **sibling** of the outlet. Any `ConfirmDialog`,
 `MoreMenu`, or managed-copy sheet raised from login or signup therefore renders underneath the auth
 window: present in the tree, reachable by tests, invisible to the user. Keep auth-screen messaging
 inline, or move the auth sheet into the overlay host first. Do not raise an `AppOverlay` from a

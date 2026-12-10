@@ -2,7 +2,7 @@ import { CommonActions } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CLIP_END_PREVIEW_LEAD_SECONDS } from '@podverse/helpers';
 import {
@@ -27,7 +27,10 @@ import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useManagedCopy } from '../../hooks/useManagedCopy';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
-import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import {
+  BindSlideUpCardDismiss,
+  SlideUpDismissGesture,
+} from '../../navigation/SlideUpDismissGesture';
 import {
   isBannerNotificationVisible,
   subscribeBannerNotificationQueue,
@@ -124,23 +127,18 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   const { handleGateError } = useMembershipGate();
   const { openPlaybackError } = useActionError();
   const form = useMakeClipForm(route.params);
-  const isClosingRef = useRef(false);
-  const handleClose = useCallback(() => {
-    if (isClosingRef.current) {
-      return;
-    }
-    isClosingRef.current = true;
+  const dismissTarget = useRef<(() => void) | null>(null);
+  const commitClose = useCallback(() => {
     closeMakeClipToFullPlayer(navigation);
   }, [navigation]);
-  useEffect(() => {
-    return navigation.addListener('beforeRemove', (event) => {
-      if (isClosingRef.current) {
-        return;
-      }
-      event.preventDefault();
-      handleClose();
-    });
-  }, [handleClose, navigation]);
+  const handleClose = useCallback(() => {
+    const playDismiss = dismissTarget.current;
+    if (playDismiss !== null) {
+      playDismiss();
+      return;
+    }
+    commitClose();
+  }, [commitClose]);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [createdClipUrl, setCreatedClipUrl] = useState<string | null>(null);
   const [isFaqOpen, setIsFaqOpen] = useState<boolean>(false);
@@ -338,10 +336,8 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   }, [form.endSeconds, previewWindow]);
 
   return (
-    <SlideUpDismissGesture
-      enabled={Platform.OS === 'android' && !bannerVisible}
-      onDismiss={handleClose}
-    >
+    <SlideUpDismissGesture animateIn enabled={!bannerVisible} onDismiss={commitClose}>
+      <BindSlideUpCardDismiss target={dismissTarget} />
       <View style={styles.root} testID="make-clip-screen">
         <HeaderBarChrome
           backAccessibilityLabel={t('misc.dismiss')}
