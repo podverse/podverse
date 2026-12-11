@@ -50,6 +50,13 @@
   margin-top: var(--spacing-sm);
 }
 
+.check {
+  flex: 0 0 auto;
+  margin-left: var(--spacing-md);
+  color: var(--text-color-primary);
+  font-size: var(--font-size-lg);
+}
+
 .tags {
   @include ellipsisSingleLineChild;
   width: 100%;

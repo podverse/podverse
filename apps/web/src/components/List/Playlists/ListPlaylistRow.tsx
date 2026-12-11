@@ -15,9 +15,18 @@ interface Props {
   playlist: DTOPlaylist;
   showCreator?: boolean;
   onClick?: () => void;
+  /** When set, the row is a toggle for whether the resource is already in the playlist. */
+  contained?: boolean;
+  busy?: boolean;
 }
 
-export const ListPlaylistRow: React.FC<Props> = ({ playlist, showCreator, onClick }) => {
+export const ListPlaylistRow: React.FC<Props> = ({
+  playlist,
+  showCreator,
+  onClick,
+  contained,
+  busy,
+}) => {
   const tMisc = useTranslations('misc');
   const tFeatures = useTranslations('features');
   const url = `${ROUTES.PLAYLIST}/${playlist.id_text}`;
@@ -25,7 +34,13 @@ export const ListPlaylistRow: React.FC<Props> = ({ playlist, showCreator, onClic
   const tagLine = formatPlaylistTagLine(playlist.tags);
 
   return (
-    <Link href={!onClick ? url : undefined} className={styles.link} onClick={onClick}>
+    <Link
+      href={!onClick ? url : undefined}
+      className={styles.link}
+      onClick={onClick}
+      aria-pressed={contained}
+      disabled={busy}
+    >
       <div className={styles.listItem}>
         <div className={styles.content}>
           <div className={styles.title}>{playlist.title}</div>
@@ -45,6 +60,15 @@ export const ListPlaylistRow: React.FC<Props> = ({ playlist, showCreator, onClic
             </div>
           ) : null}
         </div>
+        {contained === true ? (
+          <span
+            aria-hidden="true"
+            className={styles.check}
+            data-testid={`playlist-row-check-${playlist.id_text}`}
+          >
+            ✓
+          </span>
+        ) : null}
       </div>
     </Link>
   );

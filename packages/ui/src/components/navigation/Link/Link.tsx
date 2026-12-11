@@ -34,6 +34,7 @@ export type LinkProps = {
   tabIndex?: number;
   'aria-label'?: string;
   'aria-current'?: 'page';
+  'aria-pressed'?: boolean;
   disabled?: boolean;
   style?: CSSProperties;
   color?: 'primary' | 'secondary';
@@ -85,6 +86,7 @@ export function Link({
   tabIndex,
   'aria-label': ariaLabel,
   'aria-current': ariaCurrent,
+  'aria-pressed': ariaPressed,
   disabled = false,
   style,
   color = 'primary',
@@ -139,6 +141,7 @@ export function Link({
   return (
     <button
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
       className={mergedLinkClasses}
       disabled={disabled}
       onClick={onClick}

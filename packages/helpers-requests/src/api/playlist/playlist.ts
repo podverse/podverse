@@ -1,5 +1,10 @@
 import type { QueryParamsQueueMedium } from '@podverse/helpers';
-import type { DTOPlaylist, DTOPlaylistLikes } from '@podverse/helpers';
+import type {
+  AddByRSSResourceData,
+  DTOPlaylist,
+  DTOPlaylistContains,
+  DTOPlaylistLikes,
+} from '@podverse/helpers';
 
 import type { ApiListResponse } from '../../index.js';
 import { emptyApiListResponse } from '../../index.js';
@@ -278,6 +283,26 @@ export type ReqPlaylistLikesMembershipParams = {
   clip_id_texts?: string[];
   add_by_rss_hash_ids?: string[];
 };
+
+export type ReqPlaylistPrivateContainsParams =
+  | { item_id_text: string }
+  | { clip_id_text: string }
+  | { item_soundbite_id_text: string }
+  | { add_by_rss_resource_data: AddByRSSResourceData };
+
+export async function reqPlaylistPrivateContains(
+  api: ApiRequestService,
+  params: ReqPlaylistPrivateContainsParams
+) {
+  return api.apiRequest<DTOPlaylistContains>({
+    path: '/playlist/private/contains',
+    method: 'POST',
+    config: {
+      withCredentials: true,
+    },
+    data: params,
+  });
+}
 
 export async function reqPlaylistLikesMembership(
   api: ApiRequestService,

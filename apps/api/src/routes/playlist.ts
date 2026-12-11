@@ -12,6 +12,7 @@ const router = Router();
 router.use(`${config.api.prefix}${config.api.version}/playlist`, router);
 
 router.get('/private/likes', asyncHandler(PlaylistController.getAllLikesPrivate));
+router.post('/private/contains', asyncHandler(PlaylistController.getPrivateContains));
 router.post('/private/likes/membership', asyncHandler(PlaylistController.getLikesMembership));
 router.post('/private/likes/toggle', asyncHandler(PlaylistController.toggleLike));
 

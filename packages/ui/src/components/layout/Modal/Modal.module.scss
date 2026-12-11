@@ -2,6 +2,7 @@
 @use '../../../styles/mixins/flexShrink' as *;
 @use '../../../styles/mixins/form' as *;
 @use '../../../styles/mixins/layout' as *;
+@use '../../../styles/mixins/media-queries' as *;
 
 .modalRoot {
   position: fixed;
@@ -104,6 +105,28 @@
 
 .modalActionsStack > * {
   width: 100%;
+}
+
+.modalActionsInline {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+
+  > * {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  @include mobile {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+
+    > * {
+      width: auto;
+    }
+  }
 }
 
 .modalContent {

@@ -144,6 +144,7 @@ function queueResourceMutations(
 
 const playlistRoutes: RouteCase[] = [
   { method: 'get', path: '/playlist/private/likes', requirement: playlistsRead },
+  { method: 'post', path: '/playlist/private/contains', requirement: playlistsRead },
   { method: 'post', path: '/playlist/private/likes/membership', requirement: playlistsRead },
   { method: 'post', path: '/playlist/private/likes/toggle', requirement: playlistsUpdate },
   { method: 'get', path: '/playlist/private/top', requirement: playlistsRead },

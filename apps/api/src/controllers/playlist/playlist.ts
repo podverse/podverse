@@ -59,6 +59,7 @@ import type {
   FindManyOptions,
   FindOptionsRelations,
   Playlist,
+  PlaylistContainsTarget,
   PlaylistResource,
   StatsPopularityPlaylist,
 } from '@podverse/orm';
@@ -990,6 +991,44 @@ class PlaylistController {
     );
   }
 
+  static async getPrivateContains(req: Request, res: Response): Promise<void> {
+    ensureAuthenticated(
+      req,
+      res,
+      async () => {
+        validateBodyObject(
+          Joi.object({
+            item_id_text: Joi.string().trim().min(1),
+            clip_id_text: Joi.string().trim().min(1),
+            item_soundbite_id_text: Joi.string().trim().min(1),
+            add_by_rss_resource_data: Joi.object().unknown(true),
+          }).xor(
+            'item_id_text',
+            'clip_id_text',
+            'item_soundbite_id_text',
+            'add_by_rss_resource_data'
+          ),
+          req,
+          res,
+          async () => {
+            try {
+              const account = getAuthenticatedUser(req);
+              const target = playlistContainsTarget(req.body);
+              const playlistIdTexts = await playlistService.getPrivateContainingIdTexts(
+                account.id,
+                target
+              );
+              res.status(200).json({ playlist_id_texts: playlistIdTexts });
+            } catch (err) {
+              handleGenericErrorResponse(res, err);
+            }
+          }
+        );
+      },
+      { skipMembershipStatus: true, apiKeyAccess: { resource: 'playlists', action: 'read' } }
+    );
+  }
+
   static async getLikesMembership(req: Request, res: Response): Promise<void> {
     ensureAuthenticated(
       req,
@@ -1217,6 +1256,36 @@ class PlaylistController {
       );
     });
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function playlistContainsTarget(body: unknown): PlaylistContainsTarget {
+  if (!isRecord(body)) {
+    throw new Error('Playlist contains body is missing');
+  }
+  const itemIdText = body.item_id_text;
+  if (typeof itemIdText === 'string') {
+    return { kind: 'item', idText: itemIdText };
+  }
+  const clipIdText = body.clip_id_text;
+  if (typeof clipIdText === 'string') {
+    return { kind: 'clip', idText: clipIdText };
+  }
+  const soundbiteIdText = body.item_soundbite_id_text;
+  if (typeof soundbiteIdText === 'string') {
+    return { kind: 'soundbite', idText: soundbiteIdText };
+  }
+  const resourceData = body.add_by_rss_resource_data;
+  if (isRecord(resourceData)) {
+    return {
+      kind: 'add-by-rss',
+      hashIds: getAddByRSSHashIdsForResourceData(normalizeAddByRSSResourceData(resourceData)),
+    };
+  }
+  throw new Error('Playlist contains body is missing a resource');
 }
 
 export { PlaylistController };

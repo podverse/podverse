@@ -25,6 +25,8 @@ type Props = {
   type?: QueryParamsPlaylistsType;
   showCreator?: boolean;
   onClick?: (playlist: DTOPlaylist) => void;
+  containedPlaylistIdTexts?: ReadonlySet<string>;
+  busyPlaylistIdTexts?: ReadonlySet<string>;
 };
 
 export const ListPlaylists: React.FC<Props> = ({
@@ -35,6 +37,8 @@ export const ListPlaylists: React.FC<Props> = ({
   showLoginMessage,
   showCreator,
   onClick,
+  containedPlaylistIdTexts,
+  busyPlaylistIdTexts,
 }) => {
   const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
@@ -78,6 +82,8 @@ export const ListPlaylists: React.FC<Props> = ({
                 playlist={playlist}
                 showCreator={showCreator}
                 onClick={onClick ? () => onClick(playlist) : undefined}
+                contained={containedPlaylistIdTexts?.has(playlist.id_text)}
+                busy={busyPlaylistIdTexts?.has(playlist.id_text)}
               />
             ))}
           </Pagination>

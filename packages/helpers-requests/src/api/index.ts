@@ -8,6 +8,7 @@ export * from './parseAuthSessionEndedError.js';
 export * from './queryParams.js';
 export type { OpmlImportStatusResponse, ReqAccountOpmlImportResponse } from './account/account.js';
 export type { QueryParamsLiveItemUpcoming } from './liveItem/liveItem.js';
+export type { ReqPlaylistPrivateContainsParams } from './playlist/playlist.js';
 export type {
   IdentityResolvePodcastIndexMove,
   IdentityResolveRequest,

@@ -50,14 +50,22 @@ export type ModalActionsProps = {
   className?: string;
   /** Full-width column. Omit for the right-aligned wrapping row. */
   stack?: boolean;
+  /** One row at every width, first action on the left and the last on the right. */
+  inline?: boolean;
 };
 
-export function ModalActions({ children, className, stack = false }: ModalActionsProps) {
+export function ModalActions({
+  children,
+  className,
+  inline = false,
+  stack = false,
+}: ModalActionsProps) {
   return (
     <div
       className={classNames(
         styles.modalActions,
         stack ? styles.modalActionsStack : undefined,
+        inline ? styles.modalActionsInline : undefined,
         className
       )}
     >

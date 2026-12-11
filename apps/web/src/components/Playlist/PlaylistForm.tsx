@@ -112,15 +112,14 @@ export const PlaylistForm: React.FC<PlaylistFormProps> = ({
 
   return (
     <StackForm className={styles.form} onSubmit={onSubmit}>
-      {edit_playlist_id_text && (
-        <TextInput
-          type="text"
-          name="id_text"
-          value={edit_playlist_id_text}
-          disabled
-          eyebrow={tMisc('id')}
-        />
-      )}
+      <FormDropdown
+        key="sharable_status"
+        id="sharable_status"
+        eyebrow={tMisc('sharable_status.sharable_status')}
+        options={sharableStatusDropdownMenuItems}
+        value={`${sharableStatus}`}
+        onChange={setSharableStatus}
+      />
       {edit_playlist_id_text ? (
         <TextInput
           type="text"
@@ -139,14 +138,15 @@ export const PlaylistForm: React.FC<PlaylistFormProps> = ({
           onChange={setMedium}
         />
       )}
-      <FormDropdown
-        key="sharable_status"
-        id="sharable_status"
-        eyebrow={tMisc('sharable_status.sharable_status')}
-        options={sharableStatusDropdownMenuItems}
-        value={`${sharableStatus}`}
-        onChange={setSharableStatus}
-      />
+      {edit_playlist_id_text && (
+        <TextInput
+          type="text"
+          name="id_text"
+          value={edit_playlist_id_text}
+          disabled
+          eyebrow={tMisc('id')}
+        />
+      )}
       <TextInput
         type="text"
         name="title"

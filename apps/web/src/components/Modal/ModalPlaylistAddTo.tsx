@@ -5,13 +5,16 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { QueryParamsQueueMedium } from '@podverse/helpers';
-import type { DTOPlaylist } from '@podverse/helpers';
+import type { AddByRSSResourceData, DTOPlaylist } from '@podverse/helpers';
 import {
+  getAddByRSSHashIdsForResourceData,
   getQueryParamFromQueueMediumId,
   getQueueMediumIdForChannelMediumId,
+  isPlaylistResourceAlreadyPresent,
   MediumEnum,
 } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
+import type { ReqPlaylistPrivateContainsParams } from '@podverse/helpers-requests';
 import { ButtonTabs, CallToActionMessage, FormStack, Modal } from '@podverse/ui';
 
 import { MEDIUM } from '../../constants/medium';
@@ -32,6 +35,112 @@ type FilterParams = {
   medium: QueryParamsQueueMedium | null;
   page: number;
 };
+
+function containsParams(modal: ModalPlaylistAddToState): ReqPlaylistPrivateContainsParams | null {
+  if (modal.addByRSSResourceData) {
+    return { add_by_rss_resource_data: modal.addByRSSResourceData };
+  }
+  if (modal.clip) {
+    return { clip_id_text: modal.clip.id_text };
+  }
+  if (modal.item_soundbite) {
+    return { item_soundbite_id_text: modal.item_soundbite.id_text };
+  }
+  if (modal.item) {
+    return { item_id_text: modal.item.id_text };
+  }
+  return null;
+}
+
+function withMembership(
+  playlists: DTOPlaylist[],
+  playlistIdText: string,
+  itemCount: number
+): DTOPlaylist[] {
+  return playlists.map((playlist) =>
+    playlist.id_text === playlistIdText ? { ...playlist, item_count: itemCount } : playlist
+  );
+}
+
+function isNotFound(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('response' in error)) {
+    return false;
+  }
+  const response = error.response;
+  return typeof response === 'object' && response !== null && 'status' in response
+    ? response.status === 404
+    : false;
+}
+
+async function addResource(
+  api: ReturnType<typeof getApiRequestService>,
+  playlistIdText: string,
+  modal: ModalPlaylistAddToState
+): Promise<void> {
+  if (modal.addByRSSResourceData) {
+    await api.reqPlaylistResourceItemAddByRSSAddFirst(playlistIdText, {
+      add_by_rss_resource_data: modal.addByRSSResourceData,
+    });
+    return;
+  }
+  if (modal.clip) {
+    await api.reqPlaylistResourceClipAddFirst(playlistIdText, modal.clip.id_text);
+    return;
+  }
+  if (modal.item_soundbite) {
+    await api.reqPlaylistResourceItemSoundbiteAddFirst(
+      playlistIdText,
+      modal.item_soundbite.id_text
+    );
+    return;
+  }
+  if (modal.item) {
+    await api.reqPlaylistResourceItemAddFirst(playlistIdText, modal.item.id_text);
+  }
+}
+
+async function removeAddByRss(
+  api: ReturnType<typeof getApiRequestService>,
+  playlistIdText: string,
+  resourceData: AddByRSSResourceData
+): Promise<void> {
+  const hashes = getAddByRSSHashIdsForResourceData(resourceData);
+  let lastError: unknown;
+  for (const hash of hashes) {
+    try {
+      await api.reqPlaylistResourceItemAddByRSSDelete(playlistIdText, hash);
+      return;
+    } catch (error) {
+      if (!isNotFound(error)) {
+        throw error;
+      }
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Playlist remove failed');
+}
+
+async function removeResource(
+  api: ReturnType<typeof getApiRequestService>,
+  playlistIdText: string,
+  modal: ModalPlaylistAddToState
+): Promise<void> {
+  if (modal.addByRSSResourceData) {
+    await removeAddByRss(api, playlistIdText, modal.addByRSSResourceData);
+    return;
+  }
+  if (modal.clip) {
+    await api.reqPlaylistResourceClipDelete(playlistIdText, modal.clip.id_text);
+    return;
+  }
+  if (modal.item_soundbite) {
+    await api.reqPlaylistResourceItemSoundbiteDelete(playlistIdText, modal.item_soundbite.id_text);
+    return;
+  }
+  if (modal.item) {
+    await api.reqPlaylistResourceItemDelete(playlistIdText, modal.item.id_text);
+  }
+}
 
 const getCurrentMediumId = (
   filterParams: FilterParams,
@@ -57,6 +166,9 @@ export const ModalPlaylistAddTo: React.FC = () => {
   const { modalPlaylistAddTo, setModalPlaylistAddTo, setModalAuthLogin } = useModals();
   const router = useRouter();
   const [playlists, setPlaylists] = React.useState<DTOPlaylist[]>([]);
+  const [containedIds, setContainedIds] = React.useState<ReadonlySet<string>>(new Set());
+  const [busyIds, setBusyIds] = React.useState<ReadonlySet<string>>(new Set());
+  const busyRef = React.useRef<Set<string>>(new Set());
   const [totalPages, setTotalPages] = React.useState(0);
   const { loggedInAccount } = useAccount();
   const { tryHandleMembershipGateError } = useMembershipGate();
@@ -87,11 +199,19 @@ export const ModalPlaylistAddTo: React.FC = () => {
 
   useSkipInitialEffect(() => {
     const handleFetch = async () => {
-      const { playlists, totalPages } = await fetchPlaylists(
-        1,
-        getCurrentMediumId(filterParams, modalPlaylistAddTo)
-      );
+      const params = containsParams(modalPlaylistAddTo);
+      const medium = getCurrentMediumId(filterParams, modalPlaylistAddTo);
+      const listPromise = fetchPlaylists(1, medium);
+      const containsPromise =
+        params === null
+          ? Promise.resolve({ playlist_id_texts: [] as string[] })
+          : apiRequestService.reqPlaylistPrivateContains(params);
+      const [{ playlists, totalPages }, contains] = await Promise.all([
+        listPromise,
+        containsPromise,
+      ]);
       setPlaylists(playlists);
+      setContainedIds(new Set(contains.playlist_id_texts));
       setTotalPages(totalPages);
     };
 
@@ -131,6 +251,9 @@ export const ModalPlaylistAddTo: React.FC = () => {
       addByRSSHashId: null,
     });
     setFilterParams({ medium: null, page: 1 });
+    setContainedIds(new Set());
+    setBusyIds(new Set());
+    setPlaylists([]);
   };
 
   const mediumIdForTabs =
@@ -145,37 +268,63 @@ export const ModalPlaylistAddTo: React.FC = () => {
   );
 
   const onClick = async (playlist: DTOPlaylist) => {
-    const { item, clip, item_soundbite, addByRSSResourceData } = modalPlaylistAddTo;
-    const request = addByRSSResourceData
-      ? apiRequestService.reqPlaylistResourceItemAddByRSSAddFirst(playlist.id_text, {
-          add_by_rss_resource_data: addByRSSResourceData,
-        })
-      : clip
-        ? apiRequestService.reqPlaylistResourceClipAddFirst(playlist.id_text, clip.id_text)
-        : item_soundbite
-          ? apiRequestService.reqPlaylistResourceItemSoundbiteAddFirst(
-              playlist.id_text,
-              item_soundbite.id_text
-            )
-          : item
-            ? apiRequestService.reqPlaylistResourceItemAddFirst(playlist.id_text, item.id_text)
-            : null;
-
-    // Close the modal immediately (unchanged UX), then resolve the add. A membership 403 shows the
-    // gate modal via `tryHandleMembershipGateError` instead of the generic error toast (no double-show).
-    clearModalPlaylistAddTo();
-
-    if (request === null) {
+    if (busyRef.current.has(playlist.id_text) || containsParams(modalPlaylistAddTo) === null) {
       return;
     }
+    busyRef.current.add(playlist.id_text);
+    const contained = containedIds.has(playlist.id_text);
+    const nextCount = Math.max(0, playlist.item_count + (contained ? -1 : 1));
+    const previousCount = playlist.item_count;
+    setBusyIds((current) => new Set(current).add(playlist.id_text));
+    setPlaylists((current) => withMembership(current, playlist.id_text, nextCount));
+    setContainedIds((current) => {
+      const updated = new Set(current);
+      if (contained) {
+        updated.delete(playlist.id_text);
+      } else {
+        updated.add(playlist.id_text);
+      }
+      return updated;
+    });
 
     try {
-      await request;
-      showToast(tFeatures('playlist.added_to_playlist'), 'success');
-    } catch (error) {
-      if (!tryHandleMembershipGateError(error)) {
-        showToast(tFeatures('playlist.add_error'), 'error');
+      if (contained) {
+        await removeResource(apiRequestService, playlist.id_text, modalPlaylistAddTo);
+        showToast(tFeatures('playlist.removed_from_playlist'), 'success');
+      } else {
+        await addResource(apiRequestService, playlist.id_text, modalPlaylistAddTo);
+        showToast(tFeatures('playlist.added_to_playlist'), 'success');
       }
+    } catch (error) {
+      if (!contained && isPlaylistResourceAlreadyPresent(error)) {
+        showToast(tFeatures('playlist.added_to_playlist'), 'success');
+        return;
+      }
+      setPlaylists((current) => withMembership(current, playlist.id_text, previousCount));
+      setContainedIds((current) => {
+        const updated = new Set(current);
+        if (contained) {
+          updated.add(playlist.id_text);
+        } else {
+          updated.delete(playlist.id_text);
+        }
+        return updated;
+      });
+      if (tryHandleMembershipGateError(error)) {
+        clearModalPlaylistAddTo();
+      } else {
+        showToast(
+          contained ? tFeatures('playlist.remove_error') : tFeatures('playlist.add_error'),
+          'error'
+        );
+      }
+    } finally {
+      busyRef.current.delete(playlist.id_text);
+      setBusyIds((current) => {
+        const updated = new Set(current);
+        updated.delete(playlist.id_text);
+        return updated;
+      });
     }
   };
 
@@ -257,6 +406,8 @@ export const ModalPlaylistAddTo: React.FC = () => {
               totalPages={totalPages}
               showLoginMessage={false}
               onClick={onClick}
+              containedPlaylistIdTexts={containedIds}
+              busyPlaylistIdTexts={busyIds}
             />
           )}
         </FormStack>
