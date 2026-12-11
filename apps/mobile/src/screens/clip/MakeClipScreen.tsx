@@ -366,14 +366,6 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                       </View>
                     </View>
                   ) : null}
-                  <TextField
-                    accessibilityLabel={t('misc.title')}
-                    eyebrow={t('misc.title')}
-                    onChangeText={form.setTitle}
-                    placeholder={t('misc.optional')}
-                    testID="make-clip-title"
-                    value={form.title}
-                  />
                   <FormField label={t('misc.sharable_status.sharable_status')}>
                     <OptionChipGroup
                       options={visibilityOptions}
@@ -382,6 +374,14 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                       value={form.visibility}
                     />
                   </FormField>
+                  <TextField
+                    accessibilityLabel={t('misc.title')}
+                    eyebrow={t('misc.title')}
+                    onChangeText={form.setTitle}
+                    placeholder={t('misc.optional')}
+                    testID="make-clip-title"
+                    value={form.title}
+                  />
                   <View style={styles.timeRow}>
                     <View style={styles.timeSlot}>
                       <ClipTimeCard
