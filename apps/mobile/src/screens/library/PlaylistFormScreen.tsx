@@ -366,6 +366,30 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
   return (
     <MobileScreenContainer testID="playlist-form-screen">
       <View style={styles.fields}>
+        <FormField label={t('misc.sharable_status.sharable_status')}>
+          <OptionChipGroup
+            onChange={setSharableStatusId}
+            options={sharableOptions}
+            testID="playlist-form-sharable-chips"
+            value={sharableStatusId}
+          />
+        </FormField>
+
+        <FormField label={t('features.playlist.playlist_type')}>
+          {!isEdit ? (
+            <OptionChipGroup
+              onChange={setMedium}
+              options={mediumOptions}
+              testID="playlist-form-medium-chips"
+              value={medium}
+            />
+          ) : (
+            <Text style={styles.readOnlyValue} testID="playlist-form-medium-readonly">
+              {t(medium === MUSIC_MEDIUM ? 'media.music.music' : 'media.podcast.podcasts')}
+            </Text>
+          )}
+        </FormField>
+
         <TextField
           accessibilityLabel={t('misc.title')}
           eyebrow={t('misc.title')}
@@ -384,30 +408,6 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
           testID="playlist-form-description"
           value={description}
         />
-
-        <FormField label={t('features.playlist.playlist_type')}>
-          {!isEdit ? (
-            <OptionChipGroup
-              onChange={setMedium}
-              options={mediumOptions}
-              testID="playlist-form-medium-chips"
-              value={medium}
-            />
-          ) : (
-            <Text style={styles.readOnlyValue} testID="playlist-form-medium-readonly">
-              {t(medium === MUSIC_MEDIUM ? 'media.music.music' : 'media.podcast.podcasts')}
-            </Text>
-          )}
-        </FormField>
-
-        <FormField label={t('misc.sharable_status.sharable_status')}>
-          <OptionChipGroup
-            onChange={setSharableStatusId}
-            options={sharableOptions}
-            testID="playlist-form-sharable-chips"
-            value={sharableStatusId}
-          />
-        </FormField>
 
         <FormField label={t('features.playlist.tags')}>
           <PlaylistTagField
@@ -460,6 +460,7 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
             testID: 'playlist-form-submit',
           },
         ]}
+        layout="row"
         style={styles.actions}
       />
       {isEdit ? (

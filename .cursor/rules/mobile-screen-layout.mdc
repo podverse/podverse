@@ -461,7 +461,10 @@ first CTA look like another paragraph.
   Array order is top to bottom. On a page, sheet, or consent prompt the way out sits above the
   action that continues: Reject above Accept, Cancel above Save. The continuing button is the
   last one, where the thumb rests after reading. `ConfirmDialog` is the exception: confirm then
-  cancel, so a slip toward the bottom does not commit. A destructive action stays its own
+  cancel, so a slip toward the bottom does not commit. Playlist create and playlist edit are the
+  exception that keeps Cancel and Save on one row: Cancel on the left, Save on the right
+  (`FormActions` `layout="row"`). Delete stays a full-width control under that row. Every other
+  form stays a column with Cancel above Save. A destructive action stays its own
   `FormActions` under the column, with `formActionsGap` above it. Do not share the body's `gap`
   with the action block.
 - Text a person reads on a page, sheet, or form is **`typography.prose`** (17 / 24). That

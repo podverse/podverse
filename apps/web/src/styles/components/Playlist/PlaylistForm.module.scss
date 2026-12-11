@@ -4,8 +4,15 @@
 
 .buttons {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
   gap: var(--spacing-lg);
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 .bottomSection {

@@ -5079,6 +5079,12 @@ components:
     ApiGetPlaylistPrivateLikesResponse200:
       allOf:
         - $ref: "#/components/schemas/PlaylistLikesResponse"
+    ApiPostPlaylistPrivateContainsRequest:
+      allOf:
+        - $ref: "#/components/schemas/PlaylistContainsRequest"
+    ApiPostPlaylistPrivateContainsResponse200:
+      allOf:
+        - $ref: "#/components/schemas/PlaylistContainsResponse"
     ApiPostPlaylistPrivateLikesMembershipRequest:
       allOf:
         - $ref: "#/components/schemas/PlaylistLikesMembershipRequest"
@@ -6199,6 +6205,27 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PlaylistResource"
+    PlaylistContainsRequest:
+      type: object
+      properties:
+        item_id_text:
+          type: string
+        clip_id_text:
+          type: string
+        item_soundbite_id_text:
+          type: string
+        add_by_rss_resource_data:
+          type: object
+          additionalProperties: true
+    PlaylistContainsResponse:
+      type: object
+      required:
+        - playlist_id_texts
+      properties:
+        playlist_id_texts:
+          type: array
+          items:
+            type: string
     PlaylistLikesMembershipRequest:
       type: object
       properties:
@@ -21768,6 +21795,63 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiGetPlaylistPrivateLikesResponse200"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /playlist/private/contains:
+    post:
+      operationId: apiPostPlaylistPrivateContains
+      tags:
+        - playlist
+      summary: POST /playlist/private/contains
+      description: Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth). An API key needs playlists read.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+        - apiKeyAuth: []
+      x-api-key-permission:
+        resource: playlists
+        action: read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiPostPlaylistPrivateContainsRequest"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiPostPlaylistPrivateContainsResponse200"
         "400":
           description: Bad request
           content:

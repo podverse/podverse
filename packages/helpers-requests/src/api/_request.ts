@@ -292,6 +292,7 @@ import type {
   ReqPlaylistEditParams,
   ReqPlaylistGetAllLikesPrivateParams,
   ReqPlaylistLikesMembershipParams,
+  ReqPlaylistPrivateContainsParams,
   ReqPlaylistToggleLikeParams,
 } from './playlist/playlist.js';
 import {
@@ -302,6 +303,7 @@ import {
   reqPlaylistGetAllLikesPrivate,
   reqPlaylistGetMany,
   reqPlaylistLikesMembership,
+  reqPlaylistPrivateContains,
   reqPlaylistTagSearch,
   reqPlaylistToggleLike,
 } from './playlist/playlist.js';
@@ -1673,6 +1675,10 @@ export class ApiRequestService {
 
   reqPlaylistLikesMembership(params: ReqPlaylistLikesMembershipParams) {
     return reqPlaylistLikesMembership(this, params);
+  }
+
+  reqPlaylistPrivateContains(params: ReqPlaylistPrivateContainsParams) {
+    return reqPlaylistPrivateContains(this, params);
   }
 
   reqPlaylistToggleLike(params: ReqPlaylistToggleLikeParams) {

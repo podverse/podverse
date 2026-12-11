@@ -30,7 +30,7 @@ const sectionCounts: Record<ApiKeyResource, number> = {
   settings: 6,
   subscriptions: 37,
   add_by_rss: 12,
-  playlists: 31,
+  playlists: 32,
   queue: 32,
   history: 11,
   clips: 5,
@@ -139,6 +139,7 @@ const operationTemplates: Record<
   ],
   playlists: [
     ['get', '/playlist/private/likes', 'read'],
+    ['post', '/playlist/private/contains', 'read'],
     ['post', '/playlist/private/likes/membership', 'read'],
     ['post', '/playlist/private/likes/toggle', 'update'],
     ['get', '/playlist/private/{top|recent|oldest|az}', 'read'],
@@ -435,9 +436,9 @@ function hasEmptyRequirement(operation: string): boolean {
 describe('OpenAPI API key permissions', () => {
   const rows = operationRows();
 
-  it('expands to 179 operations with the section counts', () => {
-    expect(rows).toHaveLength(179);
-    expect(new Set(rows.map((row) => `${row.method} ${row.path}`)).size).toBe(179);
+  it('expands to 180 operations with the section counts', () => {
+    expect(rows).toHaveLength(180);
+    expect(new Set(rows.map((row) => `${row.method} ${row.path}`)).size).toBe(180);
     for (const resource of API_KEY_RESOURCES) {
       expect(rows.filter((row) => row.resource === resource)).toHaveLength(sectionCounts[resource]);
     }
@@ -505,7 +506,7 @@ describe('OpenAPI API key permissions', () => {
         failures.push(`closed operation accepts a key: ${key}`);
       }
     }
-    if (permissionCount !== 179) {
+    if (permissionCount !== 180) {
       failures.push(`x-api-key-permission count ${permissionCount}`);
     }
 

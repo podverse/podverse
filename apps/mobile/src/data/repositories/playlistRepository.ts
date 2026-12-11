@@ -11,6 +11,7 @@ import { articleStrippedTitle, MediumEnum } from '@podverse/helpers';
 import type {
   QueryParamsStatsRange,
   QueryParamsSubscribedFullSort,
+  ReqPlaylistPrivateContainsParams,
 } from '@podverse/helpers-requests';
 import type { ApiListResponse } from '@podverse/helpers-requests';
 
@@ -1020,6 +1021,41 @@ export const playlistRepository = {
       })
     );
     return fetchAndReplaceResourcesPrivateAll(context, playlistIdText, generation);
+  },
+
+  containingIdTexts: async (
+    context: MobileAuthRequestContext,
+    params: ReqPlaylistPrivateContainsParams
+  ): Promise<string[]> => {
+    const response = await requestWithMobileAuthRefresh(context, async (api) =>
+      api.reqPlaylistPrivateContains(params)
+    );
+    return response.playlist_id_texts;
+  },
+
+  setOwnedItemCount: async (playlistIdText: string, itemCount: number): Promise<void> => {
+    await initializeDatabase();
+    const rows = await getDb()
+      .select()
+      .from(schema.playlist)
+      .where(eq(schema.playlist.idText, playlistIdText))
+      .limit(1);
+    const row = rows[0];
+    if (row === undefined) {
+      return;
+    }
+    const payload = safeJsonParse<DTOPlaylist>(row.payloadJson);
+    const payloadJson =
+      payload === null ? row.payloadJson : JSON.stringify({ ...payload, item_count: itemCount });
+    await getDb()
+      .update(schema.playlist)
+      .set({
+        itemCount,
+        payloadJson,
+        updatedAt: Date.now(),
+      })
+      .where(eq(schema.playlist.idText, playlistIdText));
+    await projectLibraryBrowseFromCache();
   },
 
   deleteAddByRss: async (

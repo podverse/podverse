@@ -3,13 +3,19 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AddByRSSResourceData, DTOPlaylist } from '@podverse/helpers';
+import {
+  getAddByRSSHashIdsForResourceData,
+  isPlaylistResourceAlreadyPresent,
+} from '@podverse/helpers';
+import type { ReqPlaylistPrivateContainsParams } from '@podverse/helpers-requests';
 
 import { useAuth } from '../../auth/AuthProvider';
+import { PlaylistListRow } from '../../components/content/PlaylistListRow';
 import type { FormAction } from '../../components/form';
 import { FormActions } from '../../components/form';
 import { AppOverlay, OverlayPanel } from '../../components/overlay';
@@ -18,12 +24,14 @@ import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { playlistRepository } from '../../data';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
+import { isApiNotFoundError } from '../../lib/apiErrorStatus';
 import {
   appendUniqueBy,
   canLoadNextPage,
   LIST_END_REACHED_THRESHOLD,
   listResponseHasMore,
 } from '../../lib/pagination/pagedList';
+import { nextPlaylistMembership } from '../../lib/playlist/playlistMembership';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useAccountGate } from '../../membership/useFeatureGate';
@@ -41,6 +49,83 @@ export type AddToPlaylistTarget =
 
 const FIRST_PAGE = 1;
 
+function containsParams(target: AddToPlaylistTarget): ReqPlaylistPrivateContainsParams {
+  if (target.kind === 'clip') {
+    return { clip_id_text: target.idText };
+  }
+  if (target.kind === 'soundbite') {
+    return { item_soundbite_id_text: target.idText };
+  }
+  if (target.kind === 'add-by-rss') {
+    return { add_by_rss_resource_data: target.resourceData };
+  }
+  return { item_id_text: target.idText };
+}
+
+function withMembership(
+  playlists: DTOPlaylist[],
+  playlistIdText: string,
+  itemCount: number
+): DTOPlaylist[] {
+  return playlists.map((playlist) =>
+    playlist.id_text === playlistIdText ? { ...playlist, item_count: itemCount } : playlist
+  );
+}
+
+type PlaylistAuth = Parameters<typeof playlistRepository.addItemFirst>[0];
+
+async function addResourceToPlaylist(
+  auth: PlaylistAuth,
+  playlistIdText: string,
+  target: AddToPlaylistTarget
+): Promise<void> {
+  if (target.kind === 'clip') {
+    await playlistRepository.addClipFirst(auth, playlistIdText, target.idText);
+    return;
+  }
+  if (target.kind === 'soundbite') {
+    await playlistRepository.addSoundbiteFirst(auth, playlistIdText, target.idText);
+    return;
+  }
+  if (target.kind === 'add-by-rss') {
+    await playlistRepository.addAddByRssFirst(auth, playlistIdText, target.resourceData);
+    return;
+  }
+  await playlistRepository.addItemFirst(auth, playlistIdText, target.idText);
+}
+
+async function removeResourceFromPlaylist(
+  auth: PlaylistAuth,
+  playlistIdText: string,
+  target: AddToPlaylistTarget
+): Promise<void> {
+  if (target.kind === 'clip') {
+    await playlistRepository.deleteClip(auth, playlistIdText, target.idText);
+    return;
+  }
+  if (target.kind === 'soundbite') {
+    await playlistRepository.deleteSoundbite(auth, playlistIdText, target.idText);
+    return;
+  }
+  if (target.kind === 'add-by-rss') {
+    const hashes = getAddByRSSHashIdsForResourceData(target.resourceData);
+    let lastError: unknown;
+    for (const hash of hashes) {
+      try {
+        await playlistRepository.deleteAddByRss(auth, playlistIdText, hash);
+        return;
+      } catch (error) {
+        if (!isApiNotFoundError(error)) {
+          throw error;
+        }
+        lastError = error;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Playlist remove failed');
+  }
+  await playlistRepository.deleteItem(auth, playlistIdText, target.idText);
+}
+
 type UseAddToPlaylist = {
   /** Opens the picker for a resource. Signed out, opens the login dialog. */
   requestAddToPlaylist: (target: AddToPlaylistTarget) => void;
@@ -50,8 +135,8 @@ type UseAddToPlaylist = {
 
 /**
  * Shared "Add to playlist" affordance. Returns an imperative opener plus a full-screen overlay
- * the caller renders once. The overlay lists owned playlists for the target medium and adds
- * the resource to the top of the selected playlist.
+ * the caller renders once. The overlay lists owned playlists for the target medium. A check marks
+ * playlists that already hold the resource. A tap adds it at the top or removes it.
  */
 export function useAddToPlaylist(): UseAddToPlaylist {
   const { t } = useTranslation();
@@ -71,7 +156,9 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   const pageRef = useRef<number>(FIRST_PAGE);
   const generationRef = useRef<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [containedIds, setContainedIds] = useState<ReadonlySet<string>>(new Set());
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
+  const busyRef = useRef<Set<string>>(new Set());
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
 
   const authArgs = useMemo(
@@ -85,20 +172,24 @@ export function useAddToPlaylist(): UseAddToPlaylist {
       setIsLoading(true);
       setNoticeKey(null);
       try {
-        const response = await playlistRepository.listOwned(
-          authArgs,
-          {
-            medium: nextTarget.medium,
-            page: FIRST_PAGE,
-            range: null,
-            sort: 'a_z',
-          },
-          { refresh: true }
-        );
+        const [response, containing] = await Promise.all([
+          playlistRepository.listOwned(
+            authArgs,
+            {
+              medium: nextTarget.medium,
+              page: FIRST_PAGE,
+              range: null,
+              sort: 'a_z',
+            },
+            { refresh: true }
+          ),
+          playlistRepository.containingIdTexts(authArgs, containsParams(nextTarget)),
+        ]);
         if (generation !== generationRef.current) {
           return;
         }
         setPlaylists(response.data);
+        setContainedIds(new Set(containing));
         setHasMore(listResponseHasMore(response.meta, response.data.length));
       } catch {
         if (generation !== generationRef.current) {
@@ -168,6 +259,8 @@ export function useAddToPlaylist(): UseAddToPlaylist {
       setTarget(next);
       setNoticeKey(null);
       setPlaylists([]);
+      setContainedIds(new Set());
+      setBusyIds(new Set());
       setIsLoading(true);
       void loadPlaylists(next);
     },
@@ -182,6 +275,8 @@ export function useAddToPlaylist(): UseAddToPlaylist {
     pageRef.current = FIRST_PAGE;
     setTarget(null);
     setNoticeKey(null);
+    setContainedIds(new Set());
+    setBusyIds(new Set());
   }, []);
 
   const handleEndReached = useLoadMoreOnEndReached({
@@ -196,39 +291,70 @@ export function useAddToPlaylist(): UseAddToPlaylist {
     loadMore: loadNextPlaylistsPage,
   });
 
-  const addToPlaylist = useCallback(
+  const togglePlaylist = useCallback(
     async (playlist: DTOPlaylist) => {
-      if (target === null || isSaving) {
+      if (target === null || busyRef.current.has(playlist.id_text)) {
         return;
       }
-      setIsSaving(true);
+      busyRef.current.add(playlist.id_text);
+      const contained = containedIds.has(playlist.id_text);
+      const next = nextPlaylistMembership(playlist.item_count, contained);
+      const previousCount = playlist.item_count;
+      setBusyIds((current) => new Set(current).add(playlist.id_text));
       setNoticeKey(null);
-      try {
-        if (target.kind === 'clip') {
-          await playlistRepository.addClipFirst(authArgs, playlist.id_text, target.idText);
-        } else if (target.kind === 'soundbite') {
-          await playlistRepository.addSoundbiteFirst(authArgs, playlist.id_text, target.idText);
-        } else if (target.kind === 'add-by-rss') {
-          await playlistRepository.addAddByRssFirst(
-            authArgs,
-            playlist.id_text,
-            target.resourceData
-          );
+      setPlaylists((current) => withMembership(current, playlist.id_text, next.itemCount));
+      setContainedIds((current) => {
+        const updated = new Set(current);
+        if (next.contained) {
+          updated.add(playlist.id_text);
         } else {
-          await playlistRepository.addItemFirst(authArgs, playlist.id_text, target.idText);
+          updated.delete(playlist.id_text);
         }
-        setNoticeKey('features.playlist.added_to_playlist');
+        return updated;
+      });
+      try {
+        if (contained) {
+          await removeResourceFromPlaylist(authArgs, playlist.id_text, target);
+        } else {
+          await addResourceToPlaylist(authArgs, playlist.id_text, target);
+        }
+        await playlistRepository.setOwnedItemCount(playlist.id_text, next.itemCount);
+        setNoticeKey(
+          contained
+            ? 'features.playlist.removed_from_playlist'
+            : 'features.playlist.added_to_playlist'
+        );
       } catch (error) {
+        if (!contained && isPlaylistResourceAlreadyPresent(error)) {
+          await playlistRepository.setOwnedItemCount(playlist.id_text, next.itemCount);
+          setNoticeKey('features.playlist.added_to_playlist');
+          return;
+        }
         if (handleGateError(error)) {
           closeSheet();
           return;
         }
-        setNoticeKey('features.playlist.add_error');
+        setPlaylists((current) => withMembership(current, playlist.id_text, previousCount));
+        setContainedIds((current) => {
+          const updated = new Set(current);
+          if (contained) {
+            updated.add(playlist.id_text);
+          } else {
+            updated.delete(playlist.id_text);
+          }
+          return updated;
+        });
+        setNoticeKey(contained ? 'features.playlist.remove_error' : 'features.playlist.add_error');
       } finally {
-        setIsSaving(false);
+        busyRef.current.delete(playlist.id_text);
+        setBusyIds((current) => {
+          const updated = new Set(current);
+          updated.delete(playlist.id_text);
+          return updated;
+        });
       }
     },
-    [authArgs, closeSheet, handleGateError, isSaving, target]
+    [authArgs, closeSheet, containedIds, handleGateError, target]
   );
 
   const canOpenPlaylistCreate = useMemo(() => {
@@ -267,16 +393,6 @@ export function useAddToPlaylist(): UseAddToPlaylist {
           fontSize: 13,
           paddingHorizontal: tokens.spacing.lg,
           paddingVertical: tokens.spacing.md,
-        },
-        optionRow: {
-          borderTopColor: themeStyles.border.borderColor,
-          borderTopWidth: 1,
-          paddingHorizontal: tokens.spacing.lg,
-          paddingVertical: tokens.spacing.md,
-        },
-        optionText: {
-          color: themeStyles.textPrimary.color,
-          fontSize: 16,
         },
         optionsScroll: {
           flex: 1,
@@ -358,19 +474,16 @@ export function useAddToPlaylist(): UseAddToPlaylist {
                           onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
                           onScroll={dismissScroll.onScroll}
                           renderItem={({ item: playlist }) => (
-                            <Pressable
-                              accessibilityRole="button"
-                              disabled={isSaving}
+                            <PlaylistListRow
+                              busy={busyIds.has(playlist.id_text)}
+                              checked={containedIds.has(playlist.id_text)}
                               onPress={() => {
-                                void addToPlaylist(playlist);
+                                void togglePlaylist(playlist);
                               }}
-                              style={styles.optionRow}
+                              playlist={playlist}
+                              showCreator={false}
                               testID={`add-to-playlist-option-${playlist.id_text}`}
-                            >
-                              <Text style={styles.optionText}>
-                                {playlist.title ?? playlist.id_text}
-                              </Text>
-                            </Pressable>
+                            />
                           )}
                           scrollEventThrottle={16}
                           style={styles.optionsScroll}

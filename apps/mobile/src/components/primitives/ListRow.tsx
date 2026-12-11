@@ -42,6 +42,8 @@ export type ListRowProps = {
   isHighlighted?: boolean;
   /** A tap is in flight. The row keeps its name and ignores further presses. */
   busy?: boolean;
+  /** Toggle rows report whether the resource is already in this playlist. */
+  checked?: boolean;
   accessibilityLabel?: string;
   /**
    * Vertical padding for the row. Top and bottom use this same value. Defaults to
@@ -55,7 +57,8 @@ export type ListRowProps = {
 
 const rowAccessibilityState = (
   isHighlighted: boolean | undefined,
-  busy: boolean | undefined
+  busy: boolean | undefined,
+  checked: boolean | undefined
 ): AccessibilityState | undefined => {
   const state: AccessibilityState = {};
   if (isHighlighted === true) {
@@ -64,7 +67,13 @@ const rowAccessibilityState = (
   if (busy === true) {
     state.busy = true;
   }
-  return state.selected === true || state.busy === true ? state : undefined;
+  if (checked === true || checked === false) {
+    state.checked = checked;
+  }
+  if (state.selected === true || state.busy === true || state.checked !== undefined) {
+    return state;
+  }
+  return undefined;
 };
 
 const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
@@ -128,6 +137,7 @@ export const ListRow = memo(function ListRow({
   onPress,
   isHighlighted,
   busy,
+  checked,
   accessibilityLabel,
   paddingVertical,
   testID,
@@ -141,7 +151,7 @@ export const ListRow = memo(function ListRow({
   const footerLine = visibleLine(footer);
   const paddingTop = paddingVertical ?? tokens.spacing.base;
   const containerPadding = useMemo(() => listRowVerticalPadding(paddingTop), [paddingTop]);
-  const accessibilityState = rowAccessibilityState(isHighlighted, busy);
+  const accessibilityState = rowAccessibilityState(isHighlighted, busy, checked);
 
   const badge =
     badgeCount !== undefined && badgeCount > 0 ? (

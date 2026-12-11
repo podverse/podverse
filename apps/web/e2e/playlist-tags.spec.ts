@@ -97,6 +97,26 @@ async function openEditForm(page: Page, testInfo: TestInfo, idText: string): Pro
 }
 
 test.describe('Playlist tags', () => {
+  test('Sharable Status is above Playlist Type, and Cancel sits left of Submit on one row.', async ({
+    page,
+  }, testInfo) => {
+    await openCreateForm(page, testInfo);
+    const sharable = page.getByText('Sharable Status', { exact: true });
+    const playlistType = page.getByText('Playlist Type', { exact: true });
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+    const submit = submitButton(page);
+    const sharableBox = await sharable.boundingBox();
+    const typeBox = await playlistType.boundingBox();
+    const cancelBox = await cancel.boundingBox();
+    const submitBox = await submit.boundingBox();
+    if (sharableBox === null || typeBox === null || cancelBox === null || submitBox === null) {
+      throw new Error('playlist form controls were not laid out');
+    }
+    expect(sharableBox.y).toBeLessThan(typeBox.y);
+    expect(cancelBox.x).toBeLessThan(submitBox.x);
+    expect(Math.abs(cancelBox.y - submitBox.y)).toBeLessThan(8);
+  });
+
   test('When the title is empty, Submit stays disabled, and adding a tag does not enable it until the title is filled.', async ({
     page,
   }, testInfo) => {

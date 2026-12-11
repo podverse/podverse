@@ -20,6 +20,11 @@ export interface DTOPlaylist {
   tags?: string[];
 }
 
+/** Playlist id texts owned by the caller that currently hold one resource. */
+export interface DTOPlaylistContains {
+  playlist_id_texts: string[];
+}
+
 export interface DTOPlaylistLikes {
   id: number;
   id_text: number;

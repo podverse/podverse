@@ -732,4 +732,92 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
       },
     });
   }
+
+  /**
+   * Playlist id texts this account owns that currently hold one resource.
+   * Directory resources must share the playlist medium. Add by RSS matches either stored hash.
+   */
+  async getPrivateContainingIdTexts(
+    accountId: number,
+    target: PlaylistContainsTarget
+  ): Promise<string[]> {
+    if (target.kind === 'add-by-rss') {
+      if (target.hashIds.length === 0) {
+        return [];
+      }
+      const hashPlaceholders = target.hashIds.map((_, index) => `$${index + 2}`).join(', ');
+      const rows: unknown = await this.repositoryRead.manager.query(
+        `SELECT DISTINCT playlist.id_text AS id_text
+         FROM playlist
+         INNER JOIN playlist_resource pr ON pr.playlist_id = playlist.id
+         WHERE playlist.account_id = $1
+           AND pr.source_removed_at IS NULL
+           AND pr.add_by_rss_hash_id IN (${hashPlaceholders})`,
+        [accountId, ...target.hashIds]
+      );
+      return idTextsFromRows(rows);
+    }
+
+    const resourceJoin = playlistContainsResourceJoin(target.kind);
+    const rows: unknown = await this.repositoryRead.manager.query(
+      `SELECT DISTINCT playlist.id_text AS id_text
+       FROM playlist
+       INNER JOIN playlist_resource pr ON pr.playlist_id = playlist.id
+       ${resourceJoin.sql}
+       WHERE playlist.account_id = $1
+         AND pr.source_removed_at IS NULL
+         AND ${resourceJoin.idColumn} = $2
+         AND playlist.medium_id = channel.medium_id`,
+      [accountId, target.idText]
+    );
+    return idTextsFromRows(rows);
+  }
+}
+
+export type PlaylistContainsTarget =
+  | { kind: 'item' | 'clip' | 'soundbite'; idText: string }
+  | { kind: 'add-by-rss'; hashIds: readonly string[] };
+
+function playlistContainsResourceJoin(kind: 'item' | 'clip' | 'soundbite'): {
+  idColumn: string;
+  sql: string;
+} {
+  if (kind === 'item') {
+    return {
+      idColumn: 'item.id_text',
+      sql: `INNER JOIN item ON item.id = pr.item_id
+       INNER JOIN channel ON channel.id = item.channel_id`,
+    };
+  }
+  if (kind === 'clip') {
+    return {
+      idColumn: 'clip.id_text',
+      sql: `INNER JOIN clip ON clip.id = pr.clip_id
+       INNER JOIN item ON item.id = clip.item_id
+       INNER JOIN channel ON channel.id = item.channel_id`,
+    };
+  }
+  return {
+    idColumn: 'item_soundbite.id_text',
+    sql: `INNER JOIN item_soundbite ON item_soundbite.id = pr.item_soundbite_id
+       INNER JOIN item ON item.id = item_soundbite.item_id
+       INNER JOIN channel ON channel.id = item.channel_id`,
+  };
+}
+
+function idTextsFromRows(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const ids: string[] = [];
+  for (const row of value) {
+    if (typeof row !== 'object' || row === null || !('id_text' in row)) {
+      continue;
+    }
+    const idText = row.id_text;
+    if (typeof idText === 'string' && idText.length > 0) {
+      ids.push(idText);
+    }
+  }
+  return ids;
 }

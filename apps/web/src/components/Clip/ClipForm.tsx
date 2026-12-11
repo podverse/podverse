@@ -191,7 +191,7 @@ export const ClipForm: React.FC<ClipFormProps> = ({
               endTime={endTimeString ? hhmmssToSecondsNumber(endTimeString) : null}
             />
           </div>
-          <ModalActions>
+          <ModalActions inline>
             <Button variant="secondary" type="button" onClick={onCancel}>
               {tMisc('cancel')}
             </Button>

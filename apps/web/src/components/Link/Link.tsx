@@ -45,6 +45,7 @@ type LinkProps = {
   tabIndex?: number;
   'aria-label'?: string;
   'aria-current'?: 'page';
+  'aria-pressed'?: boolean;
   disabled?: boolean;
   style?: React.CSSProperties;
   color?: 'primary' | 'secondary';
