@@ -7,6 +7,8 @@ import { formatHHMMSS } from '@podverse/helpers/time';
 
 import { useTheme } from '../../theme/useTheme';
 
+const CLEAR_LINE_HEIGHT = 18;
+
 type ClipTimeCardProps = {
   emptyHintKey: string;
   label: string;
@@ -36,20 +38,29 @@ export function ClipTimeCard({
     () =>
       StyleSheet.create({
         clear: {
-          alignSelf: 'flex-start',
-          marginTop: tokens.spacing.sm,
           paddingVertical: tokens.spacing.xs,
+        },
+        clearSlot: {
+          alignItems: 'flex-end',
+          justifyContent: 'center',
+          marginTop: tokens.spacing.sm,
+          minHeight: CLEAR_LINE_HEIGHT + tokens.spacing.xs * 2,
         },
         clearText: {
           color: tokens.text.link,
           fontSize: 14,
           fontWeight: '700',
+          lineHeight: CLEAR_LINE_HEIGHT,
+        },
+        capture: {
+          flex: 1,
         },
         field: {
+          alignItems: 'center',
           backgroundColor: tokens.background.tertiary,
           borderRadius: tokens.radii.md,
-          flex: 1,
-          paddingHorizontal: tokens.spacing.md,
+          flexDirection: 'row',
+          paddingLeft: tokens.spacing.md,
           paddingVertical: tokens.spacing.md,
         },
         heading: {
@@ -64,19 +75,13 @@ export function ClipTimeCard({
           justifyContent: 'center',
           width: 44,
         },
-        row: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: tokens.spacing.xs,
-        },
-        time: {
+        value: {
           color: themeStyles.textPrimary.color,
-          fontSize: 22,
-          fontWeight: '700',
-        },
-        valueHint: {
-          color: themeStyles.textPlaceholder.color,
           fontSize: 16,
+          lineHeight: 22,
+        },
+        valueEmpty: {
+          color: themeStyles.textPlaceholder.color,
         },
       }),
     [themeStyles, tokens]
@@ -88,26 +93,23 @@ export function ClipTimeCard({
 
   return (
     <View>
-      <View style={styles.row}>
+      <View style={styles.field}>
         <Pressable
           accessibilityLabel={cardAccessibilityLabel}
           accessibilityRole="button"
           onPress={onCapture}
-          style={styles.field}
+          style={styles.capture}
           testID={testID}
         >
           <Text style={styles.heading}>{label}</Text>
-          {hasTime ? (
-            <Text style={styles.time} testID={`${testID}-value`}>
-              {valueLabel}
-            </Text>
-          ) : (
-            <Text style={styles.valueHint} testID={`${testID}-hint`}>
-              {valueLabel}
-            </Text>
-          )}
+          <Text
+            style={hasTime ? styles.value : [styles.value, styles.valueEmpty]}
+            testID={hasTime ? `${testID}-value` : `${testID}-hint`}
+          >
+            {valueLabel}
+          </Text>
         </Pressable>
-        {hasTime && onPreview !== undefined ? (
+        {onPreview !== undefined ? (
           <Pressable
             accessibilityLabel={previewAccessibilityLabel}
             accessibilityRole="button"
@@ -120,16 +122,20 @@ export function ClipTimeCard({
           </Pressable>
         ) : null}
       </View>
-      {hasTime && onClear !== undefined ? (
-        <Pressable
-          accessibilityLabel={t('features.clip.remove_end_time')}
-          accessibilityRole="button"
-          onPress={onClear}
-          style={styles.clear}
-          testID="make-clip-clear-end-time"
-        >
-          <Text style={styles.clearText}>{t('features.clip.remove_end_time')}</Text>
-        </Pressable>
+      {onClear !== undefined ? (
+        <View style={styles.clearSlot}>
+          {hasTime ? (
+            <Pressable
+              accessibilityLabel={t('misc.clear')}
+              accessibilityRole="button"
+              onPress={onClear}
+              style={styles.clear}
+              testID="make-clip-clear-end-time"
+            >
+              <Text style={styles.clearText}>{t('misc.clear')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
