@@ -55,6 +55,14 @@ test.describe('Clip editor progress bar', () => {
 
     const createClipDialog = page.getByRole('dialog', { name: 'Create Clip' });
     await expect(createClipDialog).toBeVisible();
+    await expect(createClipDialog.locator('input[name="start_time"]')).not.toHaveValue('');
+    await expect(
+      createClipDialog.getByRole('button', { name: 'Play from Clip Start Time' })
+    ).toBeVisible();
+    await expect(
+      createClipDialog.getByRole('button', { name: 'Play from Clip End Time' })
+    ).toHaveCount(0);
+    await expect(createClipDialog.getByTestId('clip-remove-end-time')).toHaveCount(0);
 
     const clipEditorSection = clipEditorSectionLocator(createClipDialog);
     await expect(clipEditorSection).toBeVisible();

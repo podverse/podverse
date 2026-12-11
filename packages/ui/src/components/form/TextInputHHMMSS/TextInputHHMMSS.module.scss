@@ -10,6 +10,10 @@
   position: relative;
 }
 
+.flushBottom {
+  margin-bottom: 0;
+}
+
 .hhmmssInputWrapper {
   @include formInputWrapper;
   flex: 1;
@@ -41,8 +45,12 @@
 }
 
 .buttonWrapper {
+  background: none;
+  border: 0;
   border-radius: var(--border-radius-round);
+  cursor: pointer;
   height: 2rem;
+  padding: 0;
   width: 2rem;
   @include flexCenter;
 }

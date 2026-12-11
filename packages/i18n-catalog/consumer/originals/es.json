@@ -255,6 +255,7 @@
       "end_time": "Hora de fin",
       "end_time_aria": "Hora de fin en horas, minutos y segundos (hh:mm:ss)",
       "end_time_play_aria": "Reproducir desde la hora de fin del clip",
+      "remove_end_time": "Quitar la hora de fin",
       "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
       "login_prompt": "Inicia sesión para usar esta función."
     },

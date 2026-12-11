@@ -119,8 +119,8 @@ name: Make clip
 - assertVisible:
     id: full-player-screen
 
-# A second Create covers the once-only how-to staying closed and the FAQ. It opens an empty form —
-# create never restores the clip just saved, and never restores a draft — so it leaves without saving.
+# A second Create covers the once-only how-to staying closed and the FAQ. It does not restore the
+# clip just saved. Start time is the playback position from the moment Create was pressed.
 - tapOn:
     id: full-player-create-clip
 - assertVisible:
@@ -144,7 +144,7 @@ name: Make clip
     id: make-clip-faq-modal
 
 - assertVisible:
-    id: make-clip-start-time-hint
+    id: make-clip-start-time-value
 
 - tapOn:
     id: make-clip-close

@@ -418,7 +418,7 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                         label={t('features.clip.start_time')}
                         onCapture={form.captureStartTime}
                         onPreview={onStartPreview}
-                        previewDisabled={form.startSeconds === null}
+                        previewAccessibilityLabel={t('features.clip.start_time_play_aria')}
                         previewTestID="make-clip-start-preview"
                         seconds={form.startSeconds}
                         testID="make-clip-start-time"
@@ -431,7 +431,7 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                         onCapture={form.captureEndTime}
                         onClear={form.clearEndTime}
                         onPreview={onEndPreview}
-                        previewDisabled={form.endSeconds === null}
+                        previewAccessibilityLabel={t('features.clip.end_time_play_aria')}
                         previewTestID="make-clip-end-preview"
                         seconds={form.endSeconds}
                         testID="make-clip-end-time"

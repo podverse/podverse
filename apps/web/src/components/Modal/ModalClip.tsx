@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { hhmmssToSecondsNumeric, SharableStatusEnum } from '@podverse/helpers';
+import { formatHHMMSS, hhmmssToSecondsNumeric, SharableStatusEnum } from '@podverse/helpers';
 import { Modal } from '@podverse/ui';
 
+import { useMediaPlayerCurrentTime } from '../../contexts/MediaPlayerCurrentTime';
 import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { useMembershipGate } from '../../hooks/useMembershipGate';
@@ -16,13 +17,18 @@ export const ModalClip: React.FC = () => {
   const tMisc = useTranslations('misc');
   const header = tFeatures('clip.create_clip');
   const { modalClip, setModalClip, setModalClipCreated } = useModals();
+  const { mpCurrentTime } = useMediaPlayerCurrentTime();
   const { tryHandleMembershipGateError } = useMembershipGate();
 
   const [sharableStatus, setSharableStatus] = React.useState<string>(
     `${SharableStatusEnum.Private}`
   );
   const [title, setTitle] = React.useState<string>('');
-  const [startTimeString, setStartTimeString] = React.useState<string>('');
+  const [startTimeString, setStartTimeString] = React.useState<string>(() => {
+    const seconds =
+      Number.isFinite(mpCurrentTime) && mpCurrentTime >= 0 ? Math.floor(mpCurrentTime) : 0;
+    return formatHHMMSS(seconds);
+  });
   const [endTimeString, setEndTimeString] = React.useState<string>('');
   const [isUpdating, setIsUpdating] = React.useState<boolean>(false);
 

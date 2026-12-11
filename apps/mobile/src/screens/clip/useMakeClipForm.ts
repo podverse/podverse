@@ -48,6 +48,13 @@ type UseMakeClipFormResult = {
   visibility: ClipVisibility;
 };
 
+const playbackMarkSeconds = (seconds: number): number => {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return 0;
+  }
+  return Math.floor(seconds);
+};
+
 const parseMaybeSeconds = (value: string | null | undefined): number | null => {
   if (typeof value !== 'string' || value.length === 0) {
     return null;
@@ -75,7 +82,9 @@ export const useMakeClipForm = (params: MakeClipRouteParams): UseMakeClipFormRes
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { activeTarget, durationSeconds, positionSeconds } = usePlayback();
   const [title, setTitle] = useState<string>('');
-  const [startSeconds, setStartSeconds] = useState<number | null>(null);
+  const [startSeconds, setStartSeconds] = useState<number | null>(() =>
+    params.mode === 'create' ? playbackMarkSeconds(positionSeconds) : null
+  );
   const [endSeconds, setEndSeconds] = useState<number | null>(null);
   const [visibility, setVisibilityState] = useState<ClipVisibility>(SharableStatusEnum.Private);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -140,11 +149,11 @@ export const useMakeClipForm = (params: MakeClipRouteParams): UseMakeClipFormRes
   }, []);
 
   const captureStartTime = useCallback(() => {
-    setStartSeconds(Math.max(0, Math.floor(positionSeconds)));
+    setStartSeconds(playbackMarkSeconds(positionSeconds));
   }, [positionSeconds]);
 
   const captureEndTime = useCallback(() => {
-    setEndSeconds(Math.max(0, Math.floor(positionSeconds)));
+    setEndSeconds(playbackMarkSeconds(positionSeconds));
   }, [positionSeconds]);
 
   const clearEndTime = useCallback(() => {

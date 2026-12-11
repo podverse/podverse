@@ -13,6 +13,25 @@
   gap: var(--spacing-2xl);
 }
 
+.endTimeColumn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.removeEndTime {
+  background: none;
+  border: 0;
+  color: var(--text-color-link);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  padding: 0;
+  text-align: start;
+}
+
 .bottomSection {
   /* Vertical spacing from Form gap */
 }
