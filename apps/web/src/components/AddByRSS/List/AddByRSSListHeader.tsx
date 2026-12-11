@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { FaPlus, FaRotate } from 'react-icons/fa6';
 
 import { Button, MainHeader } from '@podverse/ui';
 
@@ -74,11 +75,20 @@ export function AddByRSSListToolbar({
       {...chipsConfig}
       actions={
         <>
-          <Button onClick={() => router.push(ROUTES.ADD_BY_RSS_ADD)} variant="mini">
+          <Button
+            icon={<FaPlus />}
+            onClick={() => router.push(ROUTES.ADD_BY_RSS_ADD)}
+            variant="mini"
+          >
             {tFeatures('add_feed.add_feed')}
           </Button>
-          <Button isLoading={isUpdating} onClick={onCheckUpdates} variant="mini">
-            {tFeatures('add_by_rss.check_updates')}
+          <Button
+            icon={<FaRotate />}
+            isLoading={isUpdating}
+            onClick={onCheckUpdates}
+            variant="mini"
+          >
+            {tFeatures('add_by_rss.refresh_feeds')}
           </Button>
         </>
       }

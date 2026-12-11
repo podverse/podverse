@@ -81,8 +81,7 @@
     "add_by_rss": {
       "credentials_mobile_media_note": "",
       "credentials_page_host_note": "",
-      "credentials_remove_feed_confirm": "",
-      "feed_limit_help": ""
+      "credentials_remove_feed_confirm": ""
     }
   },
   "settings": {

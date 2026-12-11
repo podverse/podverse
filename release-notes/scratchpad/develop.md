@@ -72,3 +72,31 @@
   closes the dialog without saving again.
 - Who notices: someone saving a clip that the form rejects
 - Operator steps: none
+
+## Add by RSS library omits the feed-limit line
+
+- Surfaces: mobile
+- Change: The Add by RSS library no longer shows "Add by RSS holds up to N feeds" under Add
+  Feed. The account limit is unchanged. A signed-in add past the limit is still refused, and
+  that refusal still names the limit.
+- Who notices: a signed-in listener on the Add by RSS library
+- Operator steps: none
+
+## Add by RSS empty library does not repeat Add Feed
+
+- Surfaces: mobile
+- Change: An empty Add by RSS library shows only the empty message. The Add Feed button
+  under that message is gone. Add Feed in the action band above the chips still opens the
+  add form.
+- Who notices: someone opening Add by RSS with nothing in the current list
+- Operator steps: none
+
+## Add by RSS actions say Refresh Feeds and show icons
+
+- Surfaces: web, mobile
+- Change: The Add by RSS library action that said Check for Updates now says Refresh Feeds
+  (Actualizar feeds, Actualiser les flux, Ανανέωση ροών). Add Feed shows a plus to the left
+  of the label. Refresh Feeds shows a circular refresh icon to the left of the label. Both
+  are on the website and in the app. The accessible name stays the label.
+- Who notices: someone on the Add by RSS library
+- Operator steps: none

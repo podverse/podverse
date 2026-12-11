@@ -87,7 +87,7 @@
       "label": "Agregar por RSS",
       "private_item_placeholder": "Elemento privado añadido por RSS",
       "add_feed_instructions": "Agrega una URL de feed RSS para seguir podcasts o música que no están en nuestro directorio. La analizaremos y la guardaremos en tu biblioteca de agregar por RSS",
-      "check_updates": "Buscar actualizaciones",
+      "refresh_feeds": "Actualizar feeds",
       "feed_url": "URL del feed RSS",
       "feed_url_example": "https://ejemplo.com/feed.xml",
       "invalid_url": "Ingrese una URL de feed RSS válida.",

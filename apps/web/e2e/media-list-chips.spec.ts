@@ -1195,11 +1195,11 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
         );
       });
 
-      await test.step('Add Feed and Check for Updates share the chip row when it fits, stack above it when it does not, and choosing Oldest updates the Sort chip', async () => {
+      await test.step('Add Feed and Refresh Feeds share the chip row when it fits, stack above it when it does not, and choosing Oldest updates the Sort chip', async () => {
         const actions = page.locator('#mainOuterWrapper').getByTestId('add-by-rss-list-actions');
         const addFeed = actions.getByRole('button', { name: 'Add Feed', exact: true });
         const checkUpdates = actions.getByRole('button', {
-          name: 'Check for Updates',
+          name: 'Refresh Feeds',
           exact: true,
         });
         await expect(addFeed).toBeVisible();
@@ -1208,7 +1208,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
         const header = page.locator('header');
         await expect(header.getByRole('button', { name: 'Add Feed', exact: true })).toHaveCount(0);
         await expect(
-          header.getByRole('button', { name: 'Check for Updates', exact: true })
+          header.getByRole('button', { name: 'Refresh Feeds', exact: true })
         ).toHaveCount(0);
 
         const chips = page.getByTestId('media-list-chips');
@@ -1220,7 +1220,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
         expect(wideActionsBox, 'actions row is in the layout').not.toBeNull();
         expect(wideChipsBox, 'chip row is in the layout').not.toBeNull();
         expect(wideAddFeedBox, 'Add Feed is in the layout').not.toBeNull();
-        expect(wideCheckUpdatesBox, 'Check for Updates is in the layout').not.toBeNull();
+        expect(wideCheckUpdatesBox, 'Refresh Feeds is in the layout').not.toBeNull();
         if (
           wideActionsBox !== null &&
           wideChipsBox !== null &&
@@ -1251,7 +1251,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
         expect(narrowActionsBox, 'actions row is in the layout').not.toBeNull();
         expect(narrowChipsBox, 'chip row is in the layout').not.toBeNull();
         expect(narrowAddFeedBox, 'Add Feed is in the layout').not.toBeNull();
-        expect(narrowCheckUpdatesBox, 'Check for Updates is in the layout').not.toBeNull();
+        expect(narrowCheckUpdatesBox, 'Refresh Feeds is in the layout').not.toBeNull();
         if (
           narrowActionsBox !== null &&
           narrowChipsBox !== null &&
@@ -1331,12 +1331,12 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
         await expect(liveRow.getByText('Live', { exact: true })).toBeVisible();
         const actions = page.getByTestId('add-by-rss-list-actions');
         await expect(
-          actions.getByRole('button', { name: 'Check for Updates', exact: true })
+          actions.getByRole('button', { name: 'Refresh Feeds', exact: true })
         ).toBeVisible();
         await expect(actions.getByRole('button', { name: 'Add Feed', exact: true })).toBeVisible();
         const header = page.locator('header');
         await expect(
-          header.getByRole('button', { name: 'Check for Updates', exact: true })
+          header.getByRole('button', { name: 'Refresh Feeds', exact: true })
         ).toHaveCount(0);
         await expect(header.getByRole('button', { name: 'Add Feed', exact: true })).toHaveCount(0);
         await expect(page.getByTestId('media-list-chips-trailing')).toHaveCount(0);

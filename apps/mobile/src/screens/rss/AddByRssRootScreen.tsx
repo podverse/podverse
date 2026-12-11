@@ -9,7 +9,6 @@ import type { DTOItem } from '@podverse/helpers/dto';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { AddByRssNeedsCredentialsSection } from '../../components/content/AddByRssNeedsCredentialsSection';
-import { HelperNote } from '../../components/feedback/HelperNote';
 import type { MenuSelectChipOption } from '../../components/form';
 import {
   ChipAction,
@@ -25,7 +24,6 @@ import { LoadingSection } from '../../components/state/LoadingSection';
 import { subscriptionsRepository } from '../../data/repositories';
 import { useAddByRssParsePath } from '../../hooks/useAddByRssParsePath';
 import { useAddByRssPlayback } from '../../hooks/useAddByRssPlayback';
-import { fetchAccountAddByRssFeedLimit } from '../../lib/addByRss/feedLimit';
 import { addByRssLiveItemKey } from '../../lib/addByRss/liveItemDetail';
 import type { AddByRssLiveTarget } from '../../lib/addByRss/liveRows';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
@@ -175,7 +173,7 @@ function LibraryFeedListItem({
 }
 
 /**
- * Add by RSS library: Home-style chips for followed feeds only. Add Feed and Check for Updates
+ * Add by RSS library: Home-style chips for followed feeds only. Add Feed and Refresh Feeds
  * sit with those chips. Pull-to-refresh refreshes these feeds alone; Home pull still refreshes
  * everything.
  */
@@ -211,9 +209,7 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
   const [isFeedRefreshing, setIsFeedRefreshing] = useState<boolean>(false);
   const [playbackNoticeKey, setPlaybackNoticeKey] = useState<string | null>(null);
   const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
-  const [feedLimit, setFeedLimit] = useState<number | null>(null);
   const feedRequestIdRef = useRef(0);
-  const feedLimitRequestIdRef = useRef(0);
   const isFeedRefreshingRef = useRef(false);
   const unsubscribingIdsRef = useRef<Set<string>>(new Set());
 
@@ -312,31 +308,6 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
     setNeedsCredentials([]);
     void loadFeed('initial');
   }, [arePrefsHydrated, loadFeed, selectedMediaType]);
-
-  const loadFeedLimit = useCallback(async () => {
-    feedLimitRequestIdRef.current += 1;
-    const requestId = feedLimitRequestIdRef.current;
-    if (status !== 'authenticated') {
-      setFeedLimit(null);
-      return;
-    }
-    const limit = await fetchAccountAddByRssFeedLimit({
-      accessToken,
-      clearSession,
-      refreshToken,
-      setTokens,
-    });
-    if (requestId === feedLimitRequestIdRef.current) {
-      setFeedLimit(limit);
-    }
-  }, [accessToken, clearSession, refreshToken, setTokens, status]);
-
-  useEffect(() => {
-    void loadFeedLimit();
-    return navigation.addListener('focus', () => {
-      void loadFeedLimit();
-    });
-  }, [loadFeedLimit, navigation]);
 
   // After sync finishes a refresh, reread the local list so new titles appear.
   const previousSyncStatusRef = useRef(syncState.status);
@@ -822,25 +793,19 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
           actions={
             <>
               <ChipAction
+                icon="add"
                 label={t('features.add_feed.add_feed')}
                 onPress={handleAddPress}
                 testID="rss-add-button"
               />
               <ChipAction
-                label={t('features.add_by_rss.check_updates')}
+                icon="refresh"
+                label={t('features.add_by_rss.refresh_feeds')}
                 loading={isFeedRefreshing}
                 onPress={handleCheckUpdates}
                 testID="rss-check-updates"
               />
             </>
-          }
-          actionsNote={
-            status === 'authenticated' && feedLimit !== null ? (
-              <HelperNote
-                message={t('features.add_by_rss.feed_limit_help', { max_feeds: feedLimit })}
-                testID="rss-feed-limit-help"
-              />
-            ) : undefined
           }
           actionsTestID="rss-list-actions"
         >
@@ -876,11 +841,7 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
             />
           ) : showEmpty ? (
             <ListEmpty
-              actionLabelKey={
-                selectedMediaType === 'livestreams' ? undefined : 'features.add_feed.add_feed'
-              }
               messageKey={addByRssLibraryEmptyMessageKey(selectedMediaType)}
-              onAction={selectedMediaType === 'livestreams' ? undefined : handleAddPress}
               testID={
                 selectedMediaType === 'livestreams' ? 'rss-livestreams-empty' : 'rss-feeds-empty'
               }
