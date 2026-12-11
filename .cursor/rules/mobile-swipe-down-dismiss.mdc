@@ -43,8 +43,26 @@ component that renders the gesture does not see it. An `OverlayPanel` or other w
 the card stays transparent, with no background of its own, so the screen this card opened over
 shows through while the card moves. Bottom inset padding sits inside the card.
 
-`animateIn` slides a stack card up on mount and off before a back or caret pop. The chevron and
+`animateIn` plays the enter on mount and the leave before a back or caret pop. The chevron and
 a drag share that leave. Auth sheets leave `animateIn` off because their Modal already slides.
+
+## Enter
+
+Two enters. The route under the card chooses which one.
+
+A card that opens over the tab shell slides the full window and stays opaque. That is the full
+player, and Search, notifications, the image viewer, and Make Clip when they open over that
+shell. `ROOT_SLIDE_UP_ANIMATION_MS` is that duration.
+
+A card that opens over a card that already slid up fades in and rises `OVERLAY_SHEET_TRAVEL`.
+That is the enter Boost already uses (`AppOverlay` `animation="slide"`): the card is see-through
+while it appears, then opaque. Make Clip, the player queue, and the image viewer use it when the
+full player is the card underneath. A drag follows the finger. The leave keeps moving the
+card off the screen, on the same timing as the full player, and the fade plays during that
+leave.
+
+Overlay sheets opened from the player already use that fade. Speed, sleep, and the player
+More menu stay instant. They are menus, not these cards.
 
 A queue row calls `blocksExternalGesture` on the strip pan. Long-press reorder and
 swipe-to-remove keep the touch. A downward drag in the strip at scroll-top still dismisses.
@@ -76,3 +94,5 @@ These stay out:
 - Do not attach the strip to a title, a chip, or a row. It is the top of the card body.
 - Do not paint the screen background on a wrapper outside the moving card.
 - Do not add a drag dismiss to a surface the listener must finish.
+- Do not fade the full player, or any other card that opens over the tab shell.
+- Do not give a card that opens over another slide-up card the full-window cover.

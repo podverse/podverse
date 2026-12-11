@@ -18,3 +18,13 @@
   drag, save, delete, and the clip-created dialog all take that path.
 - Who notices: someone closing Make Clip
 - Operator steps: none
+
+## Second card over the player fades in
+
+- Surfaces: mobile
+- Change: The full player still slides up opaque over the tab shell. Make Clip, the player
+  queue, and the image viewer fade in and rise a short distance when they open over that
+  player, the same way Boost does. A drag follows the finger, and the card keeps moving off
+  the screen while it fades. Opened over the tab shell, those cards still slide up opaque.
+- Who notices: someone opening Make Clip, the queue, or an image from the full player
+- Operator steps: none

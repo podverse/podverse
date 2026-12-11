@@ -15,6 +15,10 @@ import type { GestureType } from 'react-native-gesture-handler';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  OVERLAY_SHEET_TRAVEL,
+  OVERLAY_TRANSITION_ENTER_MS,
+} from '../components/overlay/overlayTransitions';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import type { ThemedStylesTheme } from '../theme/useThemedStyles';
 import { useThemedStyles } from '../theme/useThemedStyles';
@@ -23,7 +27,12 @@ import {
   shouldDismissSlideUpSwipe,
   slideUpDismissDragOffset,
 } from './slideUpDismissSwipe';
-import { ROOT_SLIDE_UP_ANIMATION_MS, slideUpDismissHeaderBandHeight } from './slideUpScreen';
+import {
+  ROOT_SLIDE_UP_ANIMATION_MS,
+  routeNameUnderSlideUpCard,
+  slideUpDismissHeaderBandHeight,
+  slideUpEnterMotion,
+} from './slideUpScreen';
 
 const SLIDE_UP_DISMISS_SPRING_BACK = {
   friction: 8,
@@ -107,8 +116,10 @@ export function BindSlideUpCardDismiss({ target }: { target: { current: (() => v
 
 export type SlideUpDismissGestureProps = PropsWithChildren<{
   /**
-   * Slide the card up from the bottom when it mounts, and slide it off before a stack pop.
-   * Auth sheets leave this off: their Modal already slides, and this wrapper only tracks a drag.
+   * Play this card's enter when it mounts, and its leave before a stack pop. Over the tab shell
+   * the card slides the full window, opaque. Over another slide-up card it fades and rises a
+   * short distance. Auth sheets leave this off: their Modal already slides, and this wrapper
+   * only tracks a drag.
    */
   animateIn?: boolean;
   /** Header-band pan. When false, that pan is absent. The strip still uses `active`. */
@@ -130,8 +141,11 @@ export type SlideUpDismissGestureProps = PropsWithChildren<{
  * Moves a slide-up card on the Y axis. The header-band pan and the strip under it share one
  * translation. This view paints the screen background, so a wrapper outside it stays transparent
  * and the screen this card opened over shows through while the card moves. `animateIn` is the
- * stack card's enter and the leave for a back or caret pop. The auth Modal drives its own enter
- * and uses this only for the drag.
+ * stack card's enter and the leave for a back or caret pop. A card over the tab shell covers
+ * with a full-window slide. A card over another slide-up card fades in and rises a short
+ * distance. A drag follows the finger, and the leave keeps moving the card off the screen
+ * while that fade plays. The auth Modal drives its own enter and uses this
+ * only for the drag.
  */
 export function SlideUpDismissGesture({
   active = true,
@@ -146,19 +160,27 @@ export function SlideUpDismissGesture({
   const styles = useThemedStyles(createStyles);
   const navigation = useContext(NavigationContext);
   const headerBandHeight = slideUpDismissHeaderBandHeight(insets.top);
+  const overlayMotion =
+    animateIn && slideUpEnterMotion(routeNameUnderSlideUpCard(navigation)) === 'overlay';
   const translateY = useRef(
-    new Animated.Value(animateIn ? Dimensions.get('window').height : 0)
+    new Animated.Value(
+      animateIn ? (overlayMotion ? OVERLAY_SHEET_TRAVEL : Dimensions.get('window').height) : 0
+    )
   ).current;
+  const opacity = useRef(new Animated.Value(overlayMotion ? 0 : 1)).current;
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
   const animateInRef = useRef(animateIn);
   animateInRef.current = animateIn;
+  const overlayMotionRef = useRef(overlayMotion);
+  overlayMotionRef.current = overlayMotion;
   const holdOffsetRef = useRef(holdOffsetOnDismiss);
   holdOffsetRef.current = holdOffsetOnDismiss;
   const dismissingRef = useRef(false);
   const leavingRef = useRef(false);
+  const enterAnimationRef = useRef<Animated.CompositeAnimation | null>(null);
   const activeRef = useRef(active);
   activeRef.current = active;
   const [armed, setArmed] = useState(true);
@@ -197,10 +219,16 @@ export function SlideUpDismissGesture({
   }, [translateY]);
 
   const springBack = useCallback(() => {
-    Animated.spring(translateY, {
+    const animation = Animated.spring(translateY, {
       toValue: 0,
       ...SLIDE_UP_DISMISS_SPRING_BACK,
-    }).start();
+    });
+    enterAnimationRef.current = animation;
+    animation.start(() => {
+      if (enterAnimationRef.current === animation) {
+        enterAnimationRef.current = null;
+      }
+    });
   }, [translateY]);
 
   const playDismiss = useCallback(() => {
@@ -208,6 +236,42 @@ export function SlideUpDismissGesture({
       return;
     }
     leavingRef.current = true;
+    const settle = (finished: boolean) => {
+      if (finished) {
+        finishDismiss();
+        return;
+      }
+      if (!dismissingRef.current) {
+        leavingRef.current = false;
+      }
+    };
+    enterAnimationRef.current?.stop();
+    enterAnimationRef.current = null;
+    if (overlayMotionRef.current) {
+      // Travel the full window with the fade so a drag keeps moving off the screen.
+      translateY.stopAnimation();
+      opacity.stopAnimation();
+      if (reduceMotionRef.current) {
+        finishDismiss();
+        return;
+      }
+      const height = Dimensions.get('window').height;
+      Animated.parallel([
+        Animated.timing(opacity, {
+          duration: ROOT_SLIDE_UP_ANIMATION_MS,
+          toValue: 0,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          duration: ROOT_SLIDE_UP_ANIMATION_MS,
+          toValue: height,
+          useNativeDriver: true,
+        }),
+      ]).start(({ finished }) => {
+        settle(finished);
+      });
+      return;
+    }
     translateY.stopAnimation();
     if (reduceMotionRef.current) {
       finishDismiss();
@@ -219,15 +283,9 @@ export function SlideUpDismissGesture({
       toValue: height,
       useNativeDriver: true,
     }).start(({ finished }) => {
-      if (finished) {
-        finishDismiss();
-        return;
-      }
-      if (!dismissingRef.current) {
-        leavingRef.current = false;
-      }
+      settle(finished);
     });
-  }, [finishDismiss, translateY]);
+  }, [finishDismiss, opacity, translateY]);
 
   useEffect(() => {
     if (!animateIn || leavingRef.current) {
@@ -235,22 +293,62 @@ export function SlideUpDismissGesture({
     }
     if (reduceMotion) {
       translateY.setValue(0);
+      opacity.setValue(1);
       return;
+    }
+    if (overlayMotion) {
+      translateY.setValue(OVERLAY_SHEET_TRAVEL);
+      opacity.setValue(0);
+      const animation = Animated.parallel([
+        Animated.timing(opacity, {
+          duration: OVERLAY_TRANSITION_ENTER_MS,
+          toValue: 1,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          duration: OVERLAY_TRANSITION_ENTER_MS,
+          toValue: 0,
+          useNativeDriver: true,
+        }),
+      ]);
+      enterAnimationRef.current = animation;
+      animation.start(() => {
+        if (enterAnimationRef.current === animation) {
+          enterAnimationRef.current = null;
+        }
+      });
+      return () => {
+        if (enterAnimationRef.current === animation) {
+          enterAnimationRef.current = null;
+        }
+        if (!leavingRef.current) {
+          animation.stop();
+        }
+      };
     }
     const height = Dimensions.get('window').height;
     translateY.setValue(height);
+    opacity.setValue(1);
     const animation = Animated.timing(translateY, {
       duration: ROOT_SLIDE_UP_ANIMATION_MS,
       toValue: 0,
       useNativeDriver: true,
     });
-    animation.start();
+    enterAnimationRef.current = animation;
+    animation.start(() => {
+      if (enterAnimationRef.current === animation) {
+        enterAnimationRef.current = null;
+      }
+    });
     return () => {
+      if (enterAnimationRef.current === animation) {
+        enterAnimationRef.current = null;
+      }
       if (!leavingRef.current) {
         animation.stop();
       }
     };
-  }, [animateIn, reduceMotion, translateY]);
+  }, [animateIn, opacity, overlayMotion, reduceMotion, translateY]);
 
   useEffect(() => {
     if (!animateIn || navigation === undefined) {
@@ -274,10 +372,15 @@ export function SlideUpDismissGesture({
       if (dismissingRef.current || leavingRef.current || reduceMotionRef.current) {
         return;
       }
+      if (enterAnimationRef.current !== null) {
+        enterAnimationRef.current.stop();
+        enterAnimationRef.current = null;
+        opacity.setValue(1);
+      }
       translateY.stopAnimation();
       translateY.setValue(slideUpDismissDragOffset(translationY));
     },
-    [translateY]
+    [opacity, translateY]
   );
 
   const releaseDrag = useCallback(
@@ -349,7 +452,10 @@ export function SlideUpDismissGesture({
   }
 
   const card = (
-    <Animated.View collapsable={false} style={[styles.root, { transform: [{ translateY }] }]}>
+    <Animated.View
+      collapsable={false}
+      style={[styles.root, { opacity, transform: [{ translateY }] }]}
+    >
       {children}
     </Animated.View>
   );

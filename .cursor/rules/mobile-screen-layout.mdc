@@ -148,8 +148,9 @@ Two or three filters under a field use **`OptionChipGroup`**. Selected chip = `b
 Settings density (2–3 chips vs option-list screen) is **mobile-settings-option-density**.
 
 Standalone cover art uses **`CoverImage`** (`expo-image`, memory+disk cache). A stationary tap
-opens the **`ImageViewer`** root screen (`buildRootSlideUpDismissOptions`): it slides up and
-dismisses from a down chevron or a downward drag in the shared top region (the header band, then
+opens the **`ImageViewer`** root screen (`buildRootSlideUpDismissOptions`). Its enter follows
+**mobile-swipe-down-dismiss**. It dismisses from a down chevron or a downward drag in the shared
+top region (the header band, then
 the 94pt strip under it), on iOS and Android. The header control is a down chevron
 (`HeaderBarChrome` `backIcon="chevron-down"`, `misc.dismiss`). `NotificationsInbox`, Make Clip,
 and the player queue use that same region (`notifications-inbox-dismiss`). Search root uses it.
