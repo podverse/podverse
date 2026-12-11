@@ -255,6 +255,7 @@
       "end_time": "Ώρα λήξης",
       "end_time_aria": "Ώρα λήξης σε ώρες, λεπτά και δευτερόλεπτα (hh:mm:ss)",
       "end_time_play_aria": "Αναπαραγωγή από την ώρα λήξης του αποσπάσματος",
+      "remove_end_time": "Αφαίρεση ώρας λήξης",
       "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
       "login_prompt": "Συνδεθείτε για να χρησιμοποιήσετε αυτή τη λειτουργία."
     },

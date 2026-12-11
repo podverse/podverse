@@ -13,6 +13,7 @@ export type TextInputHHMMSSProps = {
   buttonAriaLabel: string;
   className?: string;
   eyebrow?: string;
+  flushBottom?: boolean;
   name: string;
   onButtonClick: () => void;
   onChange: (val: string) => void;
@@ -25,6 +26,7 @@ export function TextInputHHMMSS({
   onChange,
   eyebrow,
   className,
+  flushBottom = false,
   name,
   placeholder,
   onButtonClick,
@@ -37,7 +39,7 @@ export function TextInputHHMMSS({
   const inputId = name || undefined;
 
   return (
-    <div className={`${styles.hhmmss} ${className ?? ''}`}>
+    <div className={`${styles.hhmmss} ${flushBottom ? styles.flushBottom : ''} ${className ?? ''}`}>
       <div className={styles.hhmmssInputWrapper}>
         <div className={styles.hhmmssInnerInputWrapper}>
           {eyebrow ? (
@@ -61,14 +63,16 @@ export function TextInputHHMMSS({
             }}
           />
         </div>
-        <button
-          aria-label={buttonAriaLabel}
-          className={styles.buttonWrapper}
-          type="button"
-          onClick={onButtonClick}
-        >
-          <FaPlay className={styles.playIcon} />
-        </button>
+        {value.trim().length > 0 ? (
+          <button
+            aria-label={buttonAriaLabel}
+            className={styles.buttonWrapper}
+            type="button"
+            onClick={onButtonClick}
+          >
+            <FaPlay aria-hidden className={styles.playIcon} />
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -255,6 +255,7 @@
       "end_time": "Heure de fin",
       "end_time_aria": "Heure de fin en heures, minutes et secondes (hh:mm:ss)",
       "end_time_play_aria": "Jouer depuis l'heure de fin du clip",
+      "remove_end_time": "Retirer l'heure de fin",
       "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
       "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
     },

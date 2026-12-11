@@ -160,16 +160,31 @@ export const ClipForm: React.FC<ClipFormProps> = ({
                 onButtonClick={startTimeOnButtonClick}
                 buttonAriaLabel={tFeatures('clip.start_time_play_aria')}
               />
-              <TextInputHHMMSS
-                value={endTimeString || ''}
-                onChange={(val) => setEndTimeString(val)}
-                eyebrow={tFeatures('clip.end_time')}
-                name="end_time"
-                placeholder={tMisc('optional')}
-                aria-label={tFeatures('clip.end_time_aria')}
-                onButtonClick={endTimeOnButtonClick}
-                buttonAriaLabel={tFeatures('clip.end_time_play_aria')}
-              />
+              <div className={styles.endTimeColumn}>
+                <TextInputHHMMSS
+                  flushBottom
+                  value={endTimeString || ''}
+                  onChange={(val) => setEndTimeString(val)}
+                  eyebrow={tFeatures('clip.end_time')}
+                  name="end_time"
+                  placeholder={tMisc('optional')}
+                  aria-label={tFeatures('clip.end_time_aria')}
+                  onButtonClick={endTimeOnButtonClick}
+                  buttonAriaLabel={tFeatures('clip.end_time_play_aria')}
+                />
+                {endTimeString ? (
+                  <button
+                    className={styles.removeEndTime}
+                    data-testid="clip-remove-end-time"
+                    type="button"
+                    onClick={() => {
+                      setEndTimeString('');
+                    }}
+                  >
+                    {tFeatures('clip.remove_end_time')}
+                  </button>
+                ) : null}
+              </div>
             </div>
             <ClipEditorPlayer
               startTime={startTimeString ? hhmmssToSecondsNumber(startTimeString) : null}

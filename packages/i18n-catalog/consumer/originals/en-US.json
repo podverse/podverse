@@ -255,6 +255,7 @@
       "end_time": "End Time",
       "end_time_aria": "End Time in Hours, Minutes, and Seconds (hh:mm:ss)",
       "end_time_play_aria": "Play from Clip End Time",
+      "remove_end_time": "Remove End Time",
       "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
       "login_prompt": "Log in to use this feature."
     },
