@@ -34,10 +34,13 @@ store commands, or any other branch. See
 [.cursor/skills/abcdeployrun/SKILL.md](/.cursor/skills/abcdeployrun/SKILL.md).
 
 **abcpodversemetaboostalphadeploy** is the explicit request to deploy this repo and MetaBoost
-to alpha. In this repo it may commit release notes on `develop`, fast-forward push `develop`,
-run `./scripts/publish/sync-develop-to-staging.sh`, and merge the alpha-pin pull request into
-`k.podcastdj.com` `main`. It does not authorize `sync-staging-to-main.sh`, a version bump, a
-force push, or mobile store commands. See that skill.
+to alpha. In this repo it may commit release notes and a mechanical lint autofix on `develop`,
+fast-forward push `develop` with `--no-verify` because the local pre-push hook rejects that
+branch, run `./scripts/publish/sync-develop-to-staging.sh`, and merge the alpha-pin pull
+request into `k.podcastdj.com` `main`. The lint step is `npm run lint:build:fix` before the
+sync. A type error or a change that is not an autofix stops before the sync. It does not
+authorize `sync-staging-to-main.sh`, a version bump, a force push, or mobile store commands.
+See that skill.
 
 **v4-to-v5 migration inventory overnight** is finished. That pass no longer authorizes
 `git commit` or `git push`. Later work follows
