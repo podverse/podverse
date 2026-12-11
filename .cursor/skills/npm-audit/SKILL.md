@@ -164,7 +164,7 @@ Then pass the same comma-separated IDs from **each** publish script that invokes
 for example:
 
 ```bash
-"$SCRIPT_DIR/../lib/check-audit-gate.sh" "" "release"
+"$SCRIPT_DIR/../lib/check-audit-gate.sh" "1252497,1252498,1252499" "release"
 ```
 
 ### Step 6: Track revisit criteria

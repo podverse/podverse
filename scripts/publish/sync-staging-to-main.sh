@@ -79,11 +79,11 @@ temp_worktree_prune_stale
 temp_worktree_create "$SHA"
 
 # apps/mobile is outside the root workspace lockfile (standalone install).
-# Moderate+ audit; no allowlist (see NPM-AUDIT-ALLOWLIST.md).
+# Moderate+ audit. Allowlist is css-what via transcriptator (see NPM-AUDIT-ALLOWLIST.md).
 if ! (
   cd "$TEMP_WORKTREE"
   npm ci
-  "$REPO_ROOT/scripts/lib/check-audit-gate.sh" "" "promote to main (staging to main)"
+  "$REPO_ROOT/scripts/lib/check-audit-gate.sh" "1252497,1252498,1252499" "promote to main (staging to main)"
 ); then
   echo -e "${RED}Error: npm audit found disallowed moderate or higher vulnerabilities. Fix them before promoting to main.${NC}"
   exit 1

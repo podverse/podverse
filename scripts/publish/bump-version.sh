@@ -17,8 +17,9 @@ cd "$REPO_ROOT"
 
 echo -e "${YELLOW}Running security audit (moderate and above; low permitted)...${NC}"
 
-# Strict moderate+: no allowlist. apps/mobile is outside the root workspace lockfile.
-if ! "$SCRIPT_DIR/../lib/check-audit-gate.sh" "" "release"; then
+# Moderate+: allowlist is css-what via transcriptator. See NPM-AUDIT-ALLOWLIST.md.
+# apps/mobile is outside the root workspace lockfile.
+if ! "$SCRIPT_DIR/../lib/check-audit-gate.sh" "1252497,1252498,1252499" "release"; then
   echo -e "${RED}Error: npm audit found disallowed moderate or higher vulnerabilities. Fix them before bumping version.${NC}"
   exit 1
 fi

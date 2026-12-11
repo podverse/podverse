@@ -160,7 +160,7 @@ flowchart LR
 | [09](09-beta-environment.md)                   | Beta and prod share the production database               |
 | [10](10-user-communication.md)                 | Email, store listing, and min-version overlay             |
 | [11](11-web-api-and-url-cutover.md)            | Web host, API host, and URL redirects                     |
-| [12](12-production-launch-and-grace-period.md) | Store rollout and the rolling upgrade window              |
+| [12](12-production-launch-and-grace-period.md) | Store rollout and the rolling upgrade window. The npm audit allowlist is empty before launch |
 | [13](13-forced-migration-and-v4-shutdown.md)   | Batch remaining users and retire v4                       |
 | [14](14-fdroid.md)                             | F-Droid in-place update, signing, and beta                |
 | [15](15-near-term-rehearsal-checklist.md)      | Ordered rehearsal steps before migration code             |

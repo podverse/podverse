@@ -56,8 +56,8 @@ jobs:
 
       - name: Security audit
         # Root lockfile is server-only (apps/mobile is a standalone install).
-        # Strict moderate+: no allowlist — see NPM-AUDIT-ALLOWLIST.md.
-        run: bash scripts/lib/check-audit-gate.sh "" "publish staging validate"
+        # Moderate+: allowlist is css-what via transcriptator. See NPM-AUDIT-ALLOWLIST.md.
+        run: bash scripts/lib/check-audit-gate.sh "1252497,1252498,1252499" "publish staging validate"
 
       - name: Build all packages
         run: npm run build:packages

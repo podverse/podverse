@@ -47,21 +47,27 @@ stay unknown.
    already parsed is left alone.
 5. Confirm v5 API/web health, billing sandbox flags off for real money, AASA /
    assetlinks live.
-6. Submit v5 mobile under v4 store ids ([03](03-store-identity-and-signing.md))
+6. Confirm the npm audit allowlist is empty before this launch. The active list
+   in [NPM-AUDIT-ALLOWLIST.md](/docs/development/security/NPM-AUDIT-ALLOWLIST.md)
+   has no advisory IDs, and the publish scripts call `check-audit-gate.sh`
+   with an empty allowlist. A finding that is still allowed is fixed first.
+   The Transcriptator `css-what` hold is
+   [.llm/plans/active/transcriptator-css-what.md](/.llm/plans/active/transcriptator-css-what.md).
+7. Submit v5 mobile under v4 store ids ([03](03-store-identity-and-signing.md))
    with staged rollout (Play) / phased release (iOS) as available.
-7. On approval: announce grace start; enable lazy migration at full rate.
+8. On approval: announce grace start; enable lazy migration at full rate.
    Before that, the open cap decision in
    [07](07-account-and-data-migration-model.md#account-caps-v4-did-not-have)
    is made, and the copy writes any per-account override before the rows that
    would pass a v5 default v4 did not have.
-8. Once v5 is live in at least one place, disable the v4 subscription products
+9. Once v5 is live in at least one place, disable the v4 subscription products
    in Apple, Google Play, and PayPal. A new v4 purchase fails. The old app may
    not explain the failure. Support tells the person to upgrade to v5. Someone
    who has not been copied can still use v4 until their copy or the end of the
    grace period.
-9. After enough accounts exist, run membership expiry import (corrected SQL;
+10. After enough accounts exist, run membership expiry import (corrected SQL;
    [v4 membership carryover](/docs/billing/BILLING-OPERATIONS.md#v4-membership-carryover)).
-10. Monitor: migration success/fail counts, API latency, crash-free sessions,
+11. Monitor: migration success/fail counts, API latency, crash-free sessions,
     support volume. The directory head start reports created feeds, queued
     parses, settled parses, and failed parses by reason.
 

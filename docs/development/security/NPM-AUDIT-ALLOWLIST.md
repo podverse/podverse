@@ -54,15 +54,47 @@ those fixes and the later `maxLength` caps.
 
 ### Remaining root audit finding
 
-`npm audit --omit=dev` is clean, so the publish gate passes with an empty allowlist. A full
-`npm audit` (devDependencies included) still reports `cross-spawn` `7.0.0` to `7.0.6`
-([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), advisory **1250823**)
-through `eslint` and `execa`. That advisory is command injection when spawning batch files on
-Windows. The publish gate omits devDependencies, so this does not block staging or main promotion.
+`npm audit --omit=dev` reports `css-what` 6.2.2. Those three advisories are the active allowlist
+below. A full `npm audit` (devDependencies included) still reports `cross-spawn` `7.0.0` to
+`7.0.6` ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), advisory
+**1250823**) through `eslint` and `execa`. That advisory is command injection when spawning
+batch files on Windows. The publish gate omits devDependencies, so this does not block staging
+or main promotion.
 
 ## Active allowlist
 
-None. Call sites pass an empty string to `check-audit-gate.sh`.
+`1252497,1252498,1252499`
+
+Call sites pass that list to `check-audit-gate.sh`. Remove it before production launch
+([v4-to-v5 production launch](/docs/proposals/v4-to-v5-migration/12-production-launch-and-grace-period.md)).
+The later choice is in
+[.llm/plans/active/transcriptator-css-what.md](/.llm/plans/active/transcriptator-css-what.md).
+
+### Advisories 1252497, 1252498, 1252499: `css-what` before 8.1.0
+
+**Affected chain:** `transcriptator@1.1.4` → `node-html-parser@6.1.13` → `css-select@5.2.2` →
+`css-what@6.2.2`
+
+| npm source | GitHub advisory | What it is |
+| --- | --- | --- |
+| **1252497** | [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) | Serializing a deeply nested selector tree exhausts the call stack |
+| **1252498** | [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) | Parsing a deeply nested selector overflows the call stack |
+| **1252499** | [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) | A selector can escape its scope and be written back out |
+
+npm rates each one moderate (CVSS 5.3). The fixed release is `css-what` 8.1.0. `css-select` 5,
+which `node-html-parser` still depends on, accepts `css-what` `^6.1.0` only.
+
+**Why it's allowlisted:** Transcript HTML is read by tag name (`cite`, `time`, `p`). That path
+does not pass transcript text as a CSS selector. No in-range lockfile bump reaches 8.1.0.
+Forcing `css-what` 8 under `css-select` 5 is an override this hold does not add.
+
+**Risk level:** The selector parser is installed because it is a dependency. Podverse transcript
+parsing does not call it with listener-supplied selectors.
+
+**When to revisit:** Before production launch, the allowlist is empty. Sooner, when
+Transcriptator publishes a release that drops this chain, or when Podverse forks that library
+and publishes its own. Either way, delete these three IDs from every call site and from this
+section. `apps/mobile` has its own lockfile; check that tree in the same change.
 
 ## When to Add an Allowlist Entry
 
