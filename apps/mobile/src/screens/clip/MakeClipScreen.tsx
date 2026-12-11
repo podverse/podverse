@@ -22,7 +22,6 @@ import { CoverImage } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { RetryableError } from '../../components/state/RetryableError';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useManagedCopy } from '../../hooks/useManagedCopy';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
@@ -288,6 +287,10 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
     navigation.goBack();
   }, [navigation]);
 
+  const dismissError = useCallback(() => {
+    setErrorKey(null);
+  }, []);
+
   const onStartPreview = useCallback(() => {
     if (form.startSeconds === null) {
       return;
@@ -439,13 +442,6 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                       }}
                       state={transportState}
                     />
-                    {errorKey !== null ? (
-                      <RetryableError
-                        errorKey={errorKey}
-                        onRetry={handleSave}
-                        testID="make-clip-error"
-                      />
-                    ) : null}
                   </View>
                   <View style={styles.footer}>
                     {isEdit ? (
@@ -488,6 +484,19 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
             )
           }
         </SlideUpDismissFrame>
+        <ConfirmDialog
+          body={errorKey === null ? '' : t(errorKey)}
+          cancelLabel=""
+          cancelTestID="make-clip-error-dismiss"
+          confirmLabel={t('misc.ok')}
+          confirmOnly
+          confirmTestID="make-clip-error-ok"
+          onCancel={dismissError}
+          onConfirm={dismissError}
+          testID="make-clip-error"
+          title={heading}
+          visible={errorKey !== null}
+        />
         <ConfirmDialog
           body={t('features.clip.delete_clip_confirm')}
           cancelLabel={t('misc.cancel')}
