@@ -9,3 +9,12 @@
   clip-how-to updated date is 2026-12-10.
 - Who notices: someone opening the Make Clip how-to
 - Operator steps: none
+
+## Dismissing Make Clip leaves the player in place
+
+- Surfaces: mobile
+- Change: Closing Make Clip pops that screen. The full player underneath stays the same
+  screen, so it does not slide up again over the podcast home. The down caret, a downward
+  drag, save, delete, and the clip-created dialog all take that path.
+- Who notices: someone closing Make Clip
+- Operator steps: none

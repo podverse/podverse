@@ -175,8 +175,7 @@ name: Player screen flow
 - takeScreenshot: player-screen-create-clip-screen
 - tapOn:
     id: make-clip-close
-# Popping back to the player plays a stack transition, so wait for it rather than asserting into the
-# animation.
+# Make Clip slides off the player that was already open. Wait for that card to leave.
 - extendedWaitUntil:
     visible:
       id: full-player-screen
