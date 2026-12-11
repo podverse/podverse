@@ -24,13 +24,7 @@ export type ChipActionProps = {
  * in the layout while loading so the face does not change size. Mount inside
  * `ChipRowWithActions`.
  */
-export function ChipAction({
-  icon,
-  label,
-  loading = false,
-  onPress,
-  testID,
-}: ChipActionProps) {
+export function ChipAction({ icon, label, loading = false, onPress, testID }: ChipActionProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const lineHeight =
     typeof chipLabelTypography.lineHeight === 'number' ? chipLabelTypography.lineHeight : 21;

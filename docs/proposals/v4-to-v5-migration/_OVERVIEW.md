@@ -147,27 +147,27 @@ flowchart LR
 
 ## Step summaries
 
-| Doc                                            | Summary                                                   |
-| ---------------------------------------------- | --------------------------------------------------------- |
-| [01](01-legacy-repos-and-reference-setup.md)   | Where v4 code lives, worktrees, and the prod-copy test DB |
-| [02](02-capabilities-and-limits.md)            | What can and cannot be done without a v4 app release      |
-| [03](03-store-identity-and-signing.md)         | Ship v5 under `com.podverse.fm` / `com.podverse`          |
-| [04](04-v4-data-inventory-and-scope.md)        | Per-table migrate / map / drop decisions                  |
-| [05](05-id-mapping-and-catalog-seeding.md)     | Map v4 shortids to v5 feeds and channels                  |
-| [06](06-database-migration-rehearsal.md)       | Near-term: measure and dry-run against the prod copy      |
-| [07](07-account-and-data-migration-model.md)   | Lazy login migration plus end-of-grace batch              |
-| [08](08-mobile-first-launch-migration.md)      | Best-effort local storage and download carryover          |
-| [09](09-beta-environment.md)                   | Beta and prod share the production database               |
-| [10](10-user-communication.md)                 | Email, store listing, and min-version overlay             |
-| [11](11-web-api-and-url-cutover.md)            | Web host, API host, and URL redirects                     |
+| Doc                                            | Summary                                                                                      |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [01](01-legacy-repos-and-reference-setup.md)   | Where v4 code lives, worktrees, and the prod-copy test DB                                    |
+| [02](02-capabilities-and-limits.md)            | What can and cannot be done without a v4 app release                                         |
+| [03](03-store-identity-and-signing.md)         | Ship v5 under `com.podverse.fm` / `com.podverse`                                             |
+| [04](04-v4-data-inventory-and-scope.md)        | Per-table migrate / map / drop decisions                                                     |
+| [05](05-id-mapping-and-catalog-seeding.md)     | Map v4 shortids to v5 feeds and channels                                                     |
+| [06](06-database-migration-rehearsal.md)       | Near-term: measure and dry-run against the prod copy                                         |
+| [07](07-account-and-data-migration-model.md)   | Lazy login migration plus end-of-grace batch                                                 |
+| [08](08-mobile-first-launch-migration.md)      | Best-effort local storage and download carryover                                             |
+| [09](09-beta-environment.md)                   | Beta and prod share the production database                                                  |
+| [10](10-user-communication.md)                 | Email, store listing, and min-version overlay                                                |
+| [11](11-web-api-and-url-cutover.md)            | Web host, API host, and URL redirects                                                        |
 | [12](12-production-launch-and-grace-period.md) | Store rollout and the rolling upgrade window. The npm audit allowlist is empty before launch |
-| [13](13-forced-migration-and-v4-shutdown.md)   | Batch remaining users and retire v4                       |
-| [14](14-fdroid.md)                             | F-Droid in-place update, signing, and beta                |
-| [15](15-near-term-rehearsal-checklist.md)      | Ordered rehearsal steps before migration code             |
-| [16](16-full-local-migration-rehearsal.md)     | Pilot is the last local account-copy test                 |
-| [17](17-storage-v4-vs-v5.md)                   | Storage per episode, full-database estimate, savings      |
-| [18](18-v5-table-storage.md)                   | Where the v5 catalog bytes sit, table by table            |
-| [19](19-unused-large-indexes.md)               | One unused index; keep the global `pub_date` index        |
+| [13](13-forced-migration-and-v4-shutdown.md)   | Batch remaining users and retire v4                                                          |
+| [14](14-fdroid.md)                             | F-Droid in-place update, signing, and beta                                                   |
+| [15](15-near-term-rehearsal-checklist.md)      | Ordered rehearsal steps before migration code                                                |
+| [16](16-full-local-migration-rehearsal.md)     | Pilot is the last local account-copy test                                                    |
+| [17](17-storage-v4-vs-v5.md)                   | Storage per episode, full-database estimate, savings                                         |
+| [18](18-v5-table-storage.md)                   | Where the v5 catalog bytes sit, table by table                                               |
+| [19](19-unused-large-indexes.md)               | One unused index; keep the global `pub_date` index                                           |
 
 ## Can and cannot (honest summary)
 

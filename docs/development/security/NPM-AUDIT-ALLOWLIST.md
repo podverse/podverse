@@ -75,11 +75,11 @@ The later choice is in
 **Affected chain:** `transcriptator@1.1.4` → `node-html-parser@6.1.13` → `css-select@5.2.2` →
 `css-what@6.2.2`
 
-| npm source | GitHub advisory | What it is |
-| --- | --- | --- |
+| npm source  | GitHub advisory                                                          | What it is                                                        |
+| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | **1252497** | [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) | Serializing a deeply nested selector tree exhausts the call stack |
-| **1252498** | [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) | Parsing a deeply nested selector overflows the call stack |
-| **1252499** | [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) | A selector can escape its scope and be written back out |
+| **1252498** | [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) | Parsing a deeply nested selector overflows the call stack         |
+| **1252499** | [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) | A selector can escape its scope and be written back out           |
 
 npm rates each one moderate (CVSS 5.3). The fixed release is `css-what` 8.1.0. `css-select` 5,
 which `node-html-parser` still depends on, accepts `css-what` `^6.1.0` only.

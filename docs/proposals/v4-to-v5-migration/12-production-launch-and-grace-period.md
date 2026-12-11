@@ -66,7 +66,7 @@ stay unknown.
    who has not been copied can still use v4 until their copy or the end of the
    grace period.
 10. After enough accounts exist, run membership expiry import (corrected SQL;
-   [v4 membership carryover](/docs/billing/BILLING-OPERATIONS.md#v4-membership-carryover)).
+    [v4 membership carryover](/docs/billing/BILLING-OPERATIONS.md#v4-membership-carryover)).
 11. Monitor: migration success/fail counts, API latency, crash-free sessions,
     support volume. The directory head start reports created feeds, queued
     parses, settled parses, and failed parses by reason.
