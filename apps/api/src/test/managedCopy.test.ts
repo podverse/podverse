@@ -76,7 +76,10 @@ describe('GET /managed-copy/:slug', () => {
     expect(res.status).toBe(200);
     expect(res.body.slug).toBe('clip-how-to');
     expect(res.body.updated_at).toBe(MANAGED_COPY_UPDATED_AT['clip-how-to']);
-    expect(res.body.markdown).toContain('# Making a clip');
+    expect(res.body.markdown).toContain(
+      'Tap "Start time" and "End time" to set them to the current playback time.'
+    );
+    expect(res.body.markdown).not.toContain('# Making a clip');
   });
 
   it('returns 404 for an unsupported slug', async () => {
@@ -92,7 +95,10 @@ describe('GET /managed-copy/:slug', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.locale).toBe('fr');
-    expect(res.body.markdown).toContain('# Créer un clip');
+    expect(res.body.markdown).toContain(
+      'Appuyez sur "Heure de début" et "Heure de fin" pour les régler sur le temps de lecture actuel.'
+    );
+    expect(res.body.markdown).not.toContain('# Créer un clip');
   });
 
   it('falls back to the default locale when Accept-Language is unsupported', async () => {

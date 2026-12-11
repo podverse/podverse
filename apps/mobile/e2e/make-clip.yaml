@@ -35,7 +35,7 @@ name: Make clip
       id: make-clip-how-to-modal-loading
     timeout: ${TIMEOUT_SLOWER}
 - assertVisible:
-    text: "Making a clip"
+    text: 'Tap "Start time" and "End time" to set them to the current playback time.'
 - tapOn:
     id: make-clip-how-to-close
 - assertNotVisible:
