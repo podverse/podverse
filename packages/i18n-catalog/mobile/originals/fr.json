@@ -81,8 +81,7 @@
     "add_by_rss": {
       "credentials_mobile_media_note": "Cette app les envoie avec l'audio, la vidéo et les visuels seulement lorsque ces fichiers sont sur le même site que le flux.",
       "credentials_page_host_note": "L'identifiant et le mot de passe restent sur cet appareil : vous devez les saisir à nouveau sur chaque appareil. Cette app les envoie uniquement au site du flux.",
-      "credentials_remove_feed_confirm": "Retirer ce flux ? L'identifiant et le mot de passe sont aussi effacés de cet appareil.",
-      "feed_limit_help": "Ajouter par RSS accepte jusqu'à {max_feeds} flux."
+      "credentials_remove_feed_confirm": "Retirer ce flux ? L'identifiant et le mot de passe sont aussi effacés de cet appareil."
     }
   },
   "settings": {

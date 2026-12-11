@@ -81,8 +81,7 @@
     "add_by_rss": {
       "credentials_mobile_media_note": "Esta app los envía con el audio, el vídeo y las portadas solo cuando esos archivos están en el mismo sitio que el feed.",
       "credentials_page_host_note": "El usuario y la contraseña se quedan en este dispositivo, así que debes introducirlos de nuevo en cada dispositivo que uses. Esta app los envía solo al sitio del feed.",
-      "credentials_remove_feed_confirm": "¿Quitar este feed? También se borran de este dispositivo el usuario y la contraseña.",
-      "feed_limit_help": "Añadir por RSS admite hasta {max_feeds} feeds."
+      "credentials_remove_feed_confirm": "¿Quitar este feed? También se borran de este dispositivo el usuario y la contraseña."
     }
   },
   "settings": {

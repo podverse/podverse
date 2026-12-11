@@ -18,6 +18,9 @@ name: Add By RSS Anonymous
     id: rss-root-screen
 - assertVisible:
     id: rss-feeds-empty
+# Add Feed is the action above the chips. The empty message does not repeat it.
+- assertNotVisible:
+    id: rss-feeds-empty-action
 - takeScreenshot: add-by-rss-anonymous-empty
 
 - tapOn:
@@ -46,11 +49,14 @@ name: Add By RSS Anonymous
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: add-by-rss-anonymous-feed-listed
 
-# Signed out there is no Add by RSS limit, so the limit line is absent.
+# The library does not state an Add by RSS limit.
 - assertNotVisible:
     id: rss-feed-limit-help
 
-# Check for Updates refreshes on this device instead of asking a signed-out user to sign in.
+# Refresh Feeds refreshes on this device instead of asking a signed-out user to sign in.
+- assertVisible:
+    id: rss-check-updates
+    text: Refresh Feeds
 - tapOn:
     id: rss-check-updates
 - assertVisible:

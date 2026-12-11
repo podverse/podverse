@@ -30,8 +30,7 @@
     "add_by_rss": {
       "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
       "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "feed_limit_help": "Add by RSS holds up to {max_feeds} feeds."
+      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too."
     },
     "channel": {
       "section_requires_connection": "This section needs a connection. Try again once you are back online."

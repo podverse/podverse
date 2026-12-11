@@ -87,7 +87,7 @@
       "label": "Προσθήκη μέσω RSS",
       "private_item_placeholder": "Ιδιωτικό αντικείμενο προσθήκης μέσω RSS",
       "add_feed_instructions": "Προσθέστε μια διεύθυνση URL RSS για να παρακολουθήσετε podcasts ή μουσική που δεν είναι στη βιβλιοθήκη μας. Θα το αναλύσουμε και θα το αποθηκεύσουμε στη βιβλιοθήκη σας προσθήκη μέσω RSS.",
-      "check_updates": "Έλεγχος για ενημερώσεις",
+      "refresh_feeds": "Ανανέωση ροών",
       "feed_url": "URL ροής RSS",
       "feed_url_example": "https://example.com/feed.xml",
       "invalid_url": "Εισάγετε έγκυρο URL ροής RSS.",

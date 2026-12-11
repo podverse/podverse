@@ -79,16 +79,11 @@ The default is `membership.maxAddByRSSFeeds` on `GET /config`. Authenticated
 default when the stored value is unlimited. The phone reads both, so a limit change needs no app
 release.
 
-The limit is not a Trial limitations sentence. The key
-`membership.trial_limitations_add_by_rss_feed_limit` is removed. The web membership page, the
-mobile membership screen, and `GET /product/membership/comparison` do not state the limit.
+The limit is not a Trial limitations sentence. The web membership page, the mobile membership
+screen, and `GET /product/membership/comparison` do not state the limit.
 
-On mobile the limit is help text on the Add by RSS library screen (`AddByRssRootScreen`), under
-the Add Feed action band, catalog key `features.add_by_rss.feed_limit_help`. It shows only while
-signed in, and only when the account's own limit is known. Signed out, the line is hidden, because
-signed-out adds have no limit. A free or lapsed account does not see it. Web's Add by RSS pages do
-not show this line. A web user learns the number from the at-limit refusal. That difference is
-intentional.
+The Add by RSS library screen does not state the limit, on web or on mobile. Signed-out adds have
+no limit. A signed-in user learns the number from the at-limit refusal.
 
 A signed-in save past the limit is refused. The refusal names the limit and points at the support
 email. It has no renew path. The manual-refresh hourly limit is unchanged.

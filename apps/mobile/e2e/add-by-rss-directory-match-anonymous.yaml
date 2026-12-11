@@ -17,6 +17,8 @@ name: Add By RSS Directory Match Anonymous
     id: rss-root-screen
 - assertVisible:
     id: rss-feeds-empty
+- assertNotVisible:
+    id: rss-feeds-empty-action
 - takeScreenshot: add-by-rss-directory-match-anonymous-empty
 
 - tapOn:

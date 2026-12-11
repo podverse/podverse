@@ -56,8 +56,8 @@ working, now derived from one tier model instead of two independent checks.
 `membership` tier. The server draws a further line the client model does not: Trial accounts are
 blocked from some Premium capabilities (directory add-by-RSS, and tighter refresh caps). Trial and
 Premium share one Add by RSS feed limit. Refresh caps stay per tier. The Trial limitations list
-does not state the Add by RSS limit. On mobile that limit is help text on the Add by RSS screen
-for a signed-in user whose limit is known.
+does not state the Add by RSS limit. The Add by RSS library screen does not state it either. A
+signed-in user learns the number from the at-limit refusal.
 
 That is intentional. The tier model answers "is this capability plausibly available to this user",
 and Trial-vs-Premium capability differences stay **server-authoritative** — a Trial user's request

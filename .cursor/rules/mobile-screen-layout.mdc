@@ -296,7 +296,7 @@ Space **between** chips in a row is **`chipRowGap()`** (6).
 applies it as the row `gap`.
 
 A page action that shares a chip row (`ChipAction` inside **`ChipRowWithActions`**) is always a
-band above the chips on mobile — Add Feed and Check for Updates on Add by RSS. The action group
+band above the chips on mobile — Add Feed and Refresh Feeds on Add by RSS. The action group
 wraps on its own line (`chipRowGap()`), start-aligned. Web keeps the wrap-to-the-right behavior
 in `@podverse/ui` `ChipRowWithActions`. Recommendations settings is the title-bar icon, not a
 chip-row action.

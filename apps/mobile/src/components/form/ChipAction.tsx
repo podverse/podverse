@@ -1,3 +1,5 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -5,8 +7,11 @@ import { useTheme } from '../../theme/useTheme';
 import { chipFacePadding, chipLabelTypography } from './chipChrome';
 
 const ACTIVITY_INDICATOR_SMALL_SIZE = 20;
+const CHIP_ACTION_ICON_SIZE = 16;
 
 export type ChipActionProps = {
+  /** Glyph to the left of the label. Decorative; the label is the accessible name. */
+  icon?: ComponentProps<typeof Ionicons>['name'];
   label: string;
   loading?: boolean;
   onPress: () => void;
@@ -15,10 +20,17 @@ export type ChipActionProps = {
 
 /**
  * Page action for a chip-row action band. Same face as an idle section chip, with the primary
- * border so it reads as an action rather than a media-type tab. The label stays in the layout
- * while loading so the face does not change size. Mount inside `ChipRowWithActions`.
+ * border so it reads as an action rather than a media-type tab. The label and its icon stay
+ * in the layout while loading so the face does not change size. Mount inside
+ * `ChipRowWithActions`.
  */
-export function ChipAction({ label, loading = false, onPress, testID }: ChipActionProps) {
+export function ChipAction({
+  icon,
+  label,
+  loading = false,
+  onPress,
+  testID,
+}: ChipActionProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const lineHeight =
     typeof chipLabelTypography.lineHeight === 'number' ? chipLabelTypography.lineHeight : 21;
@@ -35,6 +47,11 @@ export function ChipAction({ label, loading = false, onPress, testID }: ChipActi
           borderWidth: 1,
           justifyContent: 'center',
           ...chipFacePadding(tokens.spacing),
+        },
+        content: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: tokens.spacing.sm,
         },
         hiddenLabel: {
           opacity: 0,
@@ -73,7 +90,18 @@ export function ChipAction({ label, loading = false, onPress, testID }: ChipActi
       style={({ pressed }) => [styles.face, pressed && !loading ? styles.pressed : null]}
       testID={testID}
     >
-      <Text style={[styles.label, loading ? styles.hiddenLabel : null]}>{label}</Text>
+      <View style={[styles.content, loading ? styles.hiddenLabel : null]}>
+        {icon !== undefined ? (
+          <Ionicons
+            accessibilityElementsHidden
+            color={themeStyles.textPrimary.color}
+            importantForAccessibility="no"
+            name={icon}
+            size={CHIP_ACTION_ICON_SIZE}
+          />
+        ) : null}
+        <Text style={styles.label}>{label}</Text>
+      </View>
       {loading ? (
         <View
           accessibilityElementsHidden

@@ -53,8 +53,8 @@ Current lapsed behavior for add-by-RSS: existing feeds stay visible and playable
 refreshing** until renewal; adding new feeds is blocked behind the renewal prompt. That remains
 true for a signed-in lapsed membership. A signed-out user parses and refreshes on the phone with
 no feed limit, and those feeds are hidden and not refreshed while someone is signed in. The shared
-limit is help text on the mobile Add by RSS screen for a signed-in user whose limit is known. The
-Trial limitations list does not state it.
+limit is not stated on the Add by RSS library screen. A signed-in user learns the number from the
+at-limit refusal. The Trial limitations list does not state it.
 
 Expiry is surfaced **in-app only**, derived on demand — never push, email, or a scheduled job. See
 [`no-membership-expiry-notifications`](/.cursor/rules/no-membership-expiry-notifications.mdc).
