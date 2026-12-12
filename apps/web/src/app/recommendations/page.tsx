@@ -29,5 +29,12 @@ export default async function RecommendationsPage({ searchParams }: Recommendati
     urlValue: params[MEDIA_LIST_CHIP_QUERY_PARAM],
   });
 
-  return <RecommendationsPageClient chip={chip} urlChip={urlChip} chips={chips} />;
+  return (
+    <RecommendationsPageClient
+      chip={chip}
+      chips={chips}
+      collapsedSections={ssr.localSettings.rsc ?? []}
+      urlChip={urlChip}
+    />
+  );
 }

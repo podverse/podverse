@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 import {
   EMBED_FIXTURE_PODCAST_EPISODE_AUDIO_ID_TEXT,
+  EMBED_FIXTURE_PODCAST_EPISODE_VIDEO_ONLY_ID_TEXT,
   EMBED_SAMPLE_EPISODE_AUDIO_TITLE,
+  EMBED_SAMPLE_EPISODE_VIDEO_ONLY_TITLE,
 } from './helpers/seedConstants';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
@@ -55,7 +57,11 @@ test.describe('Media player alternate enclosure control', () => {
       const alternateEnclosureButton = mediaPlayer
         .getByTestId('media-player-alternate-enclosure-button')
         .first();
+      await expect(mediaPlayer.getByTestId('media-player-alternate-enclosure-button')).toHaveCount(
+        1
+      );
       await expect(alternateEnclosureButton).toBeVisible();
+      await expect(alternateEnclosureButton).toHaveAttribute('data-glyph', 'wave');
 
       await actionAndCapture(
         page,
@@ -107,5 +113,18 @@ test.describe('Media player alternate enclosure control', () => {
     await expect
       .poll(async () => Number(await slider.getAttribute('aria-valuenow')))
       .toBeGreaterThanOrEqual(positionBeforeSwitch - 2);
+  });
+
+  test('hides the player source button for a video-only episode with one enclosure', async ({
+    page,
+  }) => {
+    await page.goto(`/episode/${EMBED_FIXTURE_PODCAST_EPISODE_VIDEO_ONLY_ID_TEXT}`);
+    await expect(
+      page.getByRole('heading', { name: EMBED_SAMPLE_EPISODE_VIDEO_ONLY_TITLE })
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Play' }).first().click();
+    const mediaPlayer = page.locator('aside#media-player');
+    await expect(mediaPlayer).toBeVisible();
+    await expect(mediaPlayer.getByTestId('media-player-alternate-enclosure-button')).toHaveCount(0);
   });
 });

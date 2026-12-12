@@ -5,8 +5,9 @@
  */
 
 import type { AddByRSSResourceData, AddByRSSResourceDataImageEntry } from '@podverse/helpers';
-import { getItemItunesEpisodeTypeEnumValue } from '@podverse/helpers';
+import { DATABASE_CONSTANTS, getItemItunesEpisodeTypeEnumValue } from '@podverse/helpers';
 
+import { addByRssPlaybackDurationSeconds } from './queuePlaylistHelpers.js';
 import type {
   AddByRSSItemIndexItem,
   AddByRSSLivestreamIndexItem,
@@ -110,7 +111,7 @@ export function buildMinimalAddByRSSItemFromResourceData(
   const itemGuid = trimmedString(resourceData.guid);
   const title = trimmedString(resourceData.title);
   const pubDateMs = msFromIsoString(resourceData.pub_date);
-  const duration = resourceData['duration'];
+  const durationSeconds = addByRssPlaybackDurationSeconds(resourceData);
 
   const bundle: AddByRSSMappedFeed['items'][number] = {
     item: {
@@ -120,7 +121,8 @@ export function buildMinimalAddByRSSItemFromResourceData(
       title: title !== '' ? title : null,
     },
     about: {
-      duration: null,
+      duration:
+        durationSeconds === null ? null : DATABASE_CONSTANTS.mediaPlayerTimeOrNull(durationSeconds),
       explicit: false,
       website_link_url: null,
       item_itunes_episode_type: getItemItunesEpisodeTypeEnumValue('full'),
@@ -132,7 +134,7 @@ export function buildMinimalAddByRSSItemFromResourceData(
       {
         item_enclosure: {
           type: '',
-          length: typeof duration === 'number' && Number.isFinite(duration) ? duration : null,
+          length: null,
           bitrate: null,
           height: null,
           language: null,

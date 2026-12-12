@@ -1,4 +1,5 @@
 import type { RecommendationShowChip } from './recommendationWeight.js';
+import { isRecommendationChip, isRecommendationShowChip } from './recommendationWeight.js';
 
 /** Highest first. A show is stored under the first source that produced it. */
 export const RECOMMENDATION_SHOW_SOURCES = [
@@ -55,4 +56,82 @@ export function recommendationShowSourcesForChip(
     return [...RECOMMENDATION_SHOW_SOURCES];
   }
   return ['listeners', 'creators', 'people'];
+}
+
+const COLLAPSE_KEY_SEPARATOR = ':';
+
+/**
+ * Closed recommendation sections on this device. The key is `chip:source`.
+ * A key that is absent is open. Podcasts and albums keep separate keys.
+ */
+export function recommendationSectionCollapseKey(chip: string, source: string): string | null {
+  if (!isRecommendationChip(chip)) {
+    return null;
+  }
+  if (isRecommendationShowChip(chip)) {
+    if (!recommendationShowSourcesForChip(chip).some((item) => item === source)) {
+      return null;
+    }
+  } else if (!RECOMMENDATION_PERSON_SOURCES.some((item) => item === source)) {
+    return null;
+  }
+  return `${chip}${COLLAPSE_KEY_SEPARATOR}${source}`;
+}
+
+function collapseKeyFromStored(value: string): string | null {
+  const separator = value.indexOf(COLLAPSE_KEY_SEPARATOR);
+  if (separator <= 0) {
+    return null;
+  }
+  return recommendationSectionCollapseKey(
+    value.slice(0, separator),
+    value.slice(separator + COLLAPSE_KEY_SEPARATOR.length)
+  );
+}
+
+/** Drops anything that is not a closed section for a chip that has that section. */
+export function parseCollapsedRecommendationSections(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const keys: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string') {
+      continue;
+    }
+    const key = collapseKeyFromStored(item);
+    if (key !== null && !keys.includes(key)) {
+      keys.push(key);
+    }
+  }
+  return keys;
+}
+
+export function isRecommendationSectionCollapsed(
+  collapsed: readonly string[],
+  key: string | null
+): boolean {
+  if (key === null) {
+    return false;
+  }
+  return parseCollapsedRecommendationSections(collapsed).includes(key);
+}
+
+/** Returns the closed-key list after one section opens or closes. */
+export function withRecommendationSectionOpen(
+  collapsed: readonly string[],
+  key: string,
+  open: boolean
+): string[] {
+  const current = parseCollapsedRecommendationSections(collapsed);
+  if (collapseKeyFromStored(key) !== key) {
+    return current;
+  }
+  if (open) {
+    return current.filter((item) => item !== key);
+  }
+  if (current.includes(key)) {
+    return current;
+  }
+  return [...current, key];
 }

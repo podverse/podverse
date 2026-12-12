@@ -139,6 +139,10 @@ self.addEventListener('notificationclick', (event) => {
         });
       }
       if (existing !== undefined) {
+        existing.postMessage({
+          type: 'NOTIFICATION_OPEN',
+          url: absoluteUrl,
+        });
         return existing.focus();
       }
       return clients.openWindow(absoluteUrl);

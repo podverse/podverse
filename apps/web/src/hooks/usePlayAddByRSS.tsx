@@ -8,7 +8,11 @@ import {
   resolvePreferredMediaTypeEnclosureSelectedParams,
 } from '@podverse/helpers';
 import type { AddByRSSItemIndexItem, AddByRSSLivestreamIndexItem } from '@podverse/parser-mapping';
-import { buildAddByRSSResourceData, getAddByRSSHashIds } from '@podverse/parser-mapping';
+import {
+  addByRssPlaybackDurationSeconds,
+  buildAddByRSSResourceData,
+  getAddByRSSHashIds,
+} from '@podverse/parser-mapping';
 
 import { useAccount } from '../contexts/Account';
 import { useAutoQueue } from '../contexts/AutoQueue';
@@ -163,7 +167,7 @@ export function usePlayAddByRSS() {
       });
     }
 
-    const resourceDuration = typeof resourceData.duration === 'number' ? resourceData.duration : 0;
+    const resourceDuration = addByRssPlaybackDurationSeconds(resourceData) ?? 0;
     const duration = isLive ? 0 : resourceDuration;
     setMPDuration(duration);
 
