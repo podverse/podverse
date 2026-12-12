@@ -62,6 +62,8 @@ export { Alert } from './components/layout/Alert/Alert';
 export type { AlertProps } from './components/layout/Alert/Alert';
 export { Accordion } from './components/layout/Accordion/index';
 export type { AccordionProps } from './components/layout/Accordion/index';
+export { CaretDisclosure } from './components/layout/CaretDisclosure/index';
+export type { CaretDisclosureProps } from './components/layout/CaretDisclosure/index';
 export { AppWrapper } from './components/layout/AppWrapper/AppWrapper';
 export type { AppWrapperProps } from './components/layout/AppWrapper/AppWrapper';
 export { AuthCard, AuthCardHeader } from './components/layout/AuthCard/AuthCard';
