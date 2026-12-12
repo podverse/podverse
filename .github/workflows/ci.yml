@@ -87,6 +87,15 @@ jobs:
         with:
           ref: ${{ needs.allow.outputs.head_sha }}
 
+      - name: Require a release scratchpad fragment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="$(gh pr view "${{ needs.allow.outputs.pr_number }}" --json headRefName --jq .headRefName)"
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ needs.allow.outputs.pr_number }}/files" --jq '.[].filename' \
+            | bash scripts/publish/require-release-scratchpad-fragment.sh --branch "$branch" --files -
+
       - name: Pull DB test images
         run: |
           set -euo pipefail

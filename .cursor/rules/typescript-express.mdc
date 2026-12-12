@@ -1,3 +1,11 @@
+---
+description: Express route handlers return void. Do not return the res.json chain.
+globs:
+  - "apps/api/src/**/*.ts"
+  - "apps/management-api/src/**/*.ts"
+alwaysApply: false
+---
+
 # TypeScript Express Route Handlers
 
 ## Route Handler Return Types

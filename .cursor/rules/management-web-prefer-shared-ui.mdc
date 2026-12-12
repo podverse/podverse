@@ -7,7 +7,7 @@ alwaysApply: false
 
 # Management Web: Prefer Shared UI
 
-Cross-app policy (web + management-web): **`.cursor/rules/prefer-shared-ui-web-management.mdc`**.
+Cross-app policy (web + management-web): the `ui-component-promotion` skill.
 
 When editing `apps/management-web/src/**/*.tsx`:
 

@@ -495,7 +495,7 @@ export default class HtmlStepsReporter implements Reporter {
     .test-user-context-value-admin { color: #c0a8e0; }
     .test-user-context-value-other { color: #e0b070; }
     .nav-wrapper { position: fixed; bottom: var(--report-space-lg); right: var(--report-space-lg); display: flex; flex-direction: column; align-items: flex-end; gap: var(--report-space-sm); z-index: 10; }
-    .nav-end-message { font-size: var(--report-font-sm); color: var(--report-text-muted, #666); display: none; }
+    .nav-end-message { font-size: var(--report-font-sm); color: var(--report-muted); display: none; }
     .nav-end-message.visible { display: block; }
     .nav-buttons { display: flex; flex-direction: column; gap: var(--report-space-sm); }
     .nav-buttons button { padding: var(--report-space-sm) var(--report-space-md); font-size: var(--report-font-sm); cursor: pointer; border: 1px solid var(--report-border); border-radius: var(--report-radius-md); background: var(--report-surface); color: var(--report-text); min-height: 2.25rem; min-width: 82px; box-sizing: border-box; }

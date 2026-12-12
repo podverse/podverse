@@ -88,10 +88,11 @@ The runner parses this page, so keep the shapes it reads exact:
 
 - `## <heading>` per phase; prompts that may run together share one heading.
 
-A phase is **parallel-safe** when its prompts edit disjoint files, counting the shared files in
-**parallel-plan-execution**. When every phase with several prompts is parallel-safe, the runner
-line includes `--parallel`, which runs every pending prompt under the first pending heading at
-once. This applies to every set, not only abcplan.
+Prompts under one heading run one at a time in the launch checkout. To run them at the same
+time, each prompt has a `**Worktree:**` branch and the command includes `--worktrees`. Two
+agents do not share one checkout. A prompt with no model line runs as Cursor Grok 4.7 at
+medium reasoning. Write the line anyway: **low** for a mechanical edit, **high** for judgment,
+and Opus 5.5 only when that prompt needs it.
 - `- [ ] **NN — Title**`, then `**Cursor model:** <model> · **Reasoning:** <level>`, then the
   fence.
 - `**Worktree:** <branch>` on a prompt, `**Setup:** <command>` when that worktree must install

@@ -50,7 +50,7 @@ Skip the dialog when the affected count is **0** (nothing to apply).
 
 Copy goes through i18n. The dialog title is title case; the body is a sentence. Prefer a shared
 shape: title naming the setting, body with `{count}`, confirm = apply to all, cancel = only new /
-keep existing. See [`ui-copy-casing`](/.cursor/rules/ui-copy-casing.mdc).
+keep existing. See **ui-copy-casing**.
 
 ## Don't
 
@@ -62,7 +62,7 @@ keep existing. See [`ui-copy-casing`](/.cursor/rules/ui-copy-casing.mdc).
 
 ## Related
 
-- [`ui-copy-casing`](/.cursor/rules/ui-copy-casing.mdc)
+- **ui-copy-casing**
 - [`mobile-anonymous-vs-account-features`](/.cursor/rules/mobile-anonymous-vs-account-features.mdc) —
   auto download is Membership-tier
 - Detail: [728-defer-channel-auto-download](/docs/proposals/mobile/_master-plan_/phase-2/details/728-defer-channel-auto-download.md)

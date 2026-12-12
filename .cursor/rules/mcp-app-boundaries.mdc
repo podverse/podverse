@@ -73,7 +73,25 @@ monorepo fetch helper, the shared logger, and the Node-app path-alias rule.
   `apps/mcp/package.json`, then `./scripts/development/update-lockfile-linux.sh` from the repo
   root.
 
+## Shape
+
+- The server name in `createMcpServer` (`src/server.ts`) is `podverse-mcp-bridge`.
+- An unset `MCP_TRANSPORT` is stdio. Stdio logs go to stderr.
+- `GET` and `HEAD` `/health` return 200 and `{ status, tools, uptime }`. `HEAD` sends no body.
+  `POST` `/mcp` and `POST` `/mcp/` run the handler. `OPTIONS` returns 204. Any other path returns
+  404. Any other method on `/mcp` returns 405 with `Allow: POST`.
+- `MCP_AUTH_TOKEN` gates `/mcp` with a timing-safe Bearer compare. An empty token leaves `/mcp`
+  open. DNS-rebinding protection follows the configured allowed hosts and origins.
+- Host dev listens on port 3010. The local container publishes host port 3040. `npm run dev:all`,
+  `npm run dev:all:watch`, and `npm run dev:main:all` start the host process.
+- Tool names come from `operationId`, sanitized to `[a-zA-Z0-9_-]`, capped at 64 characters.
+  `ALLOWED_TAGS` and `ALLOWED_METHODS` filter the tool list. An empty list leaves that dimension
+  unfiltered.
+- When `OPENAPI_FILE_PATH` is unset, the stored path is `openapi.yml` in the working directory.
+- `import type` is its own statement. From the repo root, `npm run build -w @podverse/mcp` is
+  `tsc`. `dev` compiles, then runs `node --env-file=.env dist/index.js`. `start` is that node
+  command without a compile. `test` builds, then runs `node --test test/*.test.mjs`.
+
 ## Related
 
-- [apps/mcp/AGENTS.md](/apps/mcp/AGENTS.md)
 - [apps/mcp/APPS-MCP.md](/apps/mcp/APPS-MCP.md)

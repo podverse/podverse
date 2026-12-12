@@ -36,7 +36,9 @@ Bypass: configured teams/integrations in the ruleset (e.g. for automation that m
 
 ## Local enforcement
 
-`scripts/git-hooks/pre-push` blocks a direct push to `main`, `staging`, or `develop`.
+`scripts/git-hooks/pre-push` blocks a push of `main`, `staging`, `develop`, or `master`,
+including a refspec that names one of those branches from another checkout. A push that only
+updates tags is allowed. The refspec check uses `org-shared/llm/hooks/pre-push-protected.sh`.
 
 The same hook accepts a branch whose name starts with `feature/`, `fix/`, `chore/`, `docs/`,
 `hotfix/`, `release/`, or `llm/`. A defect uses `fix/`. `bug/` is not a type. Rename

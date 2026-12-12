@@ -25,7 +25,7 @@ When adding or refactoring **list / directory / storage** pages under **`apps/ma
 
 - [`packages/ui/PACKAGES-UI.md`](/packages/ui/PACKAGES-UI.md) — **Table family** section.
 - Locked contracts for table APIs live in management-api route modules and `@podverse/ui` table helpers (tables convergence plan set completed).
-- [`.cursor/skills/crud-tables-resources/SKILL.md`](/.cursor/skills/crud-tables-resources/SKILL.md)
-- [`.cursor/skills/tables-support-sorting/SKILL.md`](/.cursor/skills/tables-support-sorting/SKILL.md)
-- [`.cursor/skills/table-sort-defaults/SKILL.md`](/.cursor/skills/table-sort-defaults/SKILL.md)
-- [`.cursor/skills/sort-prefs-cookie-by-path/SKILL.md`](/.cursor/skills/sort-prefs-cookie-by-path/SKILL.md)
+- [`.agents/skills/crud-tables-resources/SKILL.md`](/.agents/skills/crud-tables-resources/SKILL.md)
+- [`.agents/skills/tables-support-sorting/SKILL.md`](/.agents/skills/tables-support-sorting/SKILL.md)
+- [`.agents/skills/table-sort-defaults/SKILL.md`](/.agents/skills/table-sort-defaults/SKILL.md)
+- [`.agents/skills/sort-prefs-cookie-by-path/SKILL.md`](/.agents/skills/sort-prefs-cookie-by-path/SKILL.md)

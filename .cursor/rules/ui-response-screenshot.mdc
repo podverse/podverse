@@ -1,6 +1,14 @@
 ---
 description: When a UI change was checked in the browser, include one finished screenshot in the response.
-alwaysApply: true
+globs:
+  - "apps/web/**/*.tsx"
+  - "apps/web/**/*.scss"
+  - "apps/management-web/**/*.tsx"
+  - "apps/management-web/**/*.scss"
+  - "packages/ui/**/*.tsx"
+  - "packages/ui/**/*.scss"
+  - "apps/mobile/**/*.tsx"
+alwaysApply: false
 ---
 
 # One screenshot of the finished screen

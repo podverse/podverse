@@ -1,3 +1,10 @@
+---
+description: Unbounded mobile lists use FlatList or SectionList through FillList, with shared clipping and one render window
+globs:
+  - apps/mobile/src/**/*.tsx
+alwaysApply: false
+---
+
 # Mobile list virtualization baseline
 
 For files under `apps/mobile/src/**/*.tsx`:

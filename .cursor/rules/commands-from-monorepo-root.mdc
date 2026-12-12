@@ -1,65 +1,10 @@
 ---
-description: Give terminal/npm commands relative to monorepo root
-alwaysApply: true
+description: Commands run from the Podverse repo root. The script catalog is the commands-from-monorepo-root skill.
+alwaysApply: false
 ---
 
-# Commands From Monorepo Root
+# Commands from the repo root
 
-**Always give runnable commands relative to the root of the Podverse monorepo.** Do not instruct users to `cd` into `apps/workers`, `apps/api`, or other workspaces first.
-
-**Copy button:** Always put runnable commands inside a **fenced code block** (e.g. ` ```bash ` … ` ``` `) so the IDE shows a copy button next to them. Never give only inline commands when the user might want to run them. The fence stays `bash`; the contents must parse in fish (**fish-operator-commands**).
-
-**Verification commands:** When your response includes steps the user should run (e.g. to verify a change, smoke-test, or apply something), always end the response with a fenced code block containing the exact, copy-pasteable command(s). Do not omit this block or describe commands only in prose.
-
-## Do
-
-- Put every runnable command in a fenced code block so a copy button appears.
-- When you change flake, env, or scripts and the user will want to run something to verify, end with a fenced code block containing the exact command(s) to run.
-- When giving verification or run instructions (smoke test, apply, confirm), always provide a final fenced code block with one command per line so the user can copy-paste.
-- Before suggesting `npm run <script> -w <workspace>`, verify that `<script>` exists in that workspace's `package.json`; root aggregate scripts are not automatically available inside workspaces.
-- Use root `npm run test:unit` for the **full** unit tier (all workspaces with a `test` script, minus API/mobile exclusions). Do **not** scope `test:unit` with `-w`.
-- For **scoped** unit tests from repo root, use the workspace `test` script: `npm run test -w <workspace>` (e.g. `npm run test -w apps/web`, `npm run test -w @podverse/playback-core`).
-- From repo root: `npm run <script> -w apps/workers -- <args>`
-- From repo root: `npm run build:packages` then `npm run build -w apps/workers`
-- From repo root: `node apps/workers/dist/index.js devPiBulkFeedsAddFromFile -startId 1 -endId 10 -q rss-slow` (uses hardcoded path `infra/data/dev/podcast-index-feeds` relative to monorepo root)
-- From repo root: `npm run workers:parse_trending_feeds --` (optionally with `-max N` after `--`; run after `npm run build -w apps/workers`); same as `devParserRSSParseTrendingFeeds`
-
-## Don't
-
-- Don't say: "cd apps/workers" then "npm run dev_pi_bulk_feeds_add_from_file -- ..."
-- Don't give app-specific commands that assume the user is already inside an app directory
-- Don't scope **root-only** orchestration scripts with `-w`. They exist only in root `package.json`.
-- Don't `cd`, `pushd`, or `(cd apps/mobile && eas …)` for EAS, including a one-off `env:create`.
-  `npm exec -- eas` at the repo root fails because `eas` is not installed there.
-
-**Root-only scripts (never use with `-w`):** `test:unit`, `build:packages`, `build:apps`, `build:tools`, `lint`, `test:e2e:api`, `test:e2e:web`, `test`, `test:reports`.
-
-**Known bad examples:**
-
-- `npm run test:unit -w apps/web` — workspaces define `test`, not `test:unit`
-- `npm run test:unit -w @podverse/playback-core` — same failure
-- `npm run build:packages -w packages/helpers` — use root `npm run build:packages` or `npm run build -w packages/helpers`
-
-## Root-only vs workspace scripts
-
-The operator runs commands from **monorepo root**. Two patterns:
-
-| Goal | Command |
-| ---- | ------- |
-| Full unit tier | `npm run test:unit` |
-| One workspace unit tests | `npm run test -w <workspace>` |
-| Several workspaces unit tests | `node scripts/ci/run-workspaces.mjs --script test --workspaces <path> <path>` |
-| Build all packages (ordered) | `npm run build:packages` |
-| Build one package | `npm run build -w packages/<name>` |
-| Lint entire repo | `npm run lint` |
-
-**Mobile (`apps/mobile`):** `-w apps/mobile` **fails** — mobile is a standalone install outside the
-root npm workspaces, so npm answers `No workspaces found`. Reach it with a root composite script
-(`mobile:dev`, `mobile:ios`, `mobile:e2e:test`, `mobile:install`, `type-check:mobile`) or, when no
-composite exists, `npm --prefix apps/mobile run <script>` — mobile unit tests are
-`npm --prefix apps/mobile run test`. Being outside the workspaces is also why root `test:unit` does
-not reach mobile. Mobile device E2E uses Maestro/Detox (not `make e2e_*`). See
-**mobile-expo-monorepo**, **mobile-master-plan-phasing**, and `apps/mobile/APPS-MOBILE.md`.
-
-Worked examples are in the **build-order** skill. EAS command form is in
-**vscode-terminals-mobile**.
+Commands run from the repo root. Do not `cd` into a workspace. Do not pass `-w` to a root-only
+script. Mobile is not an npm workspace. Operator commands go in a fenced `bash` block. Web E2E
+uses `make` targets. The script catalog is the **commands-from-monorepo-root** skill.

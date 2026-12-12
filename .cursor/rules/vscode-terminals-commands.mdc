@@ -1,47 +1,10 @@
 ---
-description: When giving operator commands, name the matching terminals.json tab to run them in.
-alwaysApply: true
+description: Name the terminal tab from terminals.json when a reply has an operator command
+alwaysApply: false
 ---
 
-# Label commands with VS Code terminal tabs
+# Terminal tab
 
-**ALWAYS** tell the operator which terminal to run a command in — no exceptions. Whenever you
-recommend a command (verification, setup, leave-running processes, or a one-off ad-hoc command),
-**name a real tab** from `org-shared/.vscode/terminals.json` using the exact `name` string
-(e.g. **Podverse Mobile Metro**, **Podverse Mobile E2E Metro**, **Podverse Mobile E2E iOS**,
-**Podverse Mobile Maestro**). That file is the only terminals file. The shared workspace is
-`org-shared/org.code-workspace`. Do not add
-a `terminals.json` in this repo. Do not use only numbered “Terminal 1 / T4” labels unless you
-also give the tab name. If no existing tab fits a recurring workflow, add it to
-`org-shared/.vscode/terminals.json` (match its `name`/`description` style).
-
-## How to present
-
-- In prose or a short bullet before each fenced `bash` block (or group of related one-shots).
-- Prefer one block per tab when commands belong in different leave-running shells.
-- Never put leave-running Metro/API commands in the same paste block as one-shot Maestro/report
-  opens (see **mobile-e2e-screenshots**).
-
-Mobile tabs, CarPlay log streaming, and the Expo CLI are in **vscode-terminals-mobile**.
-
-Other common tabs: **Podverse Root** (general/git/make), **Podverse Docker** (compose/infra),
-**Podverse Dev** (`dev:main:all`), **Podverse MCP**, **Podverse Workers**, **Podverse Tools**,
-**Podverse Billing Tunnel** (leave running: `cloudflared tunnel run podverse-local`; local API
-on `:3000` must already be up). Their `cwd` is the Podverse repo.
-
-A shared skill that says **Root**, **Dev**, **Docker**, **MCP**, **Workers**, **Tools**,
-**Mobile**, or **Billing Tunnel** means the **Podverse** tab of that name (**Podverse Root**,
-**Podverse Dev**, and so on).
-
-MetaBoost tabs in that same file: **Metaboost Root**, **Metaboost Dev**, **Metaboost Docker**,
-**Metaboost Tools**. Their `cwd` is the MetaBoost repo. Do not send MetaBoost commands to
-**Podverse Docker** or **Podverse Dev**.
-
-Also in that file: **Org Shared Root**, **Org Shared Dev Env**, **Org Shared Dev Env Serve**,
-**Partytime**, and **Metaboost Registry**. Repo git, packages, and the plan runner run in
-**Org Shared Root**. dev-env one-shots (`make check`, `make up`, `make seed`, `make status`,
-`make down`) run in **Org Shared Dev Env**. Leave `make serve` running in **Org Shared Dev Env
-Serve**.
-
-If `org-shared/.vscode/terminals.json` is updated, match that file’s current `name` /
-`description` values — do not invent tab names that are not listed there.
+When a reply contains an operator command, name the terminal tab from
+`org-shared/.vscode/terminals.json`. Do not put a leave-running server in the same block as a
+one-shot.

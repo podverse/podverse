@@ -62,7 +62,7 @@ duplicating keys. Per the catalog rules, a key may not exist in both `consumer` 
 - `apps/web/src/components/ViewSelector/ViewSelector.tsx`
 - `apps/web/src/components/NavBar/NotificationBellButton.tsx` — existing `CountBadge` precedent
 - `packages/i18n-catalog/consumer/originals/en-US.json`
-- Skills: **i18n**, **e2e-page-tests**, **css-custom-properties-no-var-fallbacks**
+- Skills: **i18n**, **e2e-page-tests**
 
 ## Verification
 

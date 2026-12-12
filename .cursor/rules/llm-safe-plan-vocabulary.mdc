@@ -1,6 +1,8 @@
 ---
 description: Plan and prompt prose must not use words a safety check can read as a person or as harm
-alwaysApply: true
+globs:
+  - ".llm/plans/**"
+alwaysApply: false
 ---
 
 # Plan prose a safety check can misread

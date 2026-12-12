@@ -1,51 +1,7 @@
 ---
-description: Podverse exceptions to operator-only git
-alwaysApply: true
+description: Podverse git exceptions live in the command skill and the root AGENTS.md.
+alwaysApply: false
 ---
 
-These exceptions apply in this repo on top of **operator-only-git-operations**.
-
-## Exception
-
-**plan-github-issue** is the standing request to run `gh issue create` on `podverse/podverse`
-when a bug fix, feature, or other behavior change has no open issue. File it before the first
-product edit. Plan approval is not a gate. It does not authorize `gh issue comment`,
-`gh issue close`, `gh issue edit`, or any other `gh` write. The commit message includes the
-issue number. Comment and close stay with the operator, after the change is on `develop`. See
-[.cursor/rules/plan-github-issue.mdc](/.cursor/rules/plan-github-issue.mdc).
-
-**abcwtpr**, when the plan this chat just wrote is in this repo, is the explicit request to
-implement that plan in a new sibling worktree, commit on that branch, push that branch with no
-force, and open a pull request into `develop`. It does not authorize a merge, or a push to any
-other branch. See
-[.cursor/skills/abcwtpr/SKILL.md](/.cursor/skills/abcwtpr/SKILL.md).
-
-**abcrenovate podverse** finishes open Renovate pull requests via
-`./scripts/abcrenovate/run.sh`. It authorizes a non-force push of each `renovate/*` branch and a
-`gh pr comment` on that pull request. It does not merge, does not comment `/test`, and does not
-edit the Dependency Dashboard. See
-[.cursor/skills/abcrenovate/SKILL.md](/.cursor/skills/abcrenovate/SKILL.md).
-
-**abcdeployrun podverse alpha** is the explicit request to push `develop` when that push is a
-fast-forward, run `./scripts/publish/sync-develop-to-staging.sh` (that script pushes `staging`
-and waits for Publish (staging)), and in `k.podcastdj.com` commit and push `main` with the alpha
-pin only. It does not authorize a force push, `sync-staging-to-main.sh`, a version bump, mobile
-store commands, or any other branch. See
-[.cursor/skills/abcdeployrun/SKILL.md](/.cursor/skills/abcdeployrun/SKILL.md).
-
-**abcpodversemetaboostalphadeploy** is the explicit request to deploy this repo and MetaBoost
-to alpha. In this repo it may commit release notes and a mechanical lint autofix on `develop`,
-fast-forward push `develop` with `--no-verify` because the local pre-push hook rejects that
-branch, run `./scripts/publish/sync-develop-to-staging.sh`, and merge the alpha-pin pull
-request into `k.podcastdj.com` `main`. The lint step is `npm run lint:build:fix` before the
-sync. A type error or a change that is not an autofix stops before the sync. It does not
-authorize `sync-staging-to-main.sh`, a version bump, a force push, or mobile store commands.
-See that skill.
-
-**v4-to-v5 migration inventory overnight** is finished. That pass no longer authorizes
-`git commit` or `git push`. Later work follows
-[.cursor/prompts/v4-to-v5-migration-guided.md](/.cursor/prompts/v4-to-v5-migration-guided.md):
-one chunk, then stop and ask. It stays in the working tree, including a repeat of
-[.cursor/prompts/v4-to-v5-migration-inventory-overnight.md](/.cursor/prompts/v4-to-v5-migration-inventory-overnight.md).
-Commit or push only when the operator's current message explicitly asks for that
-command. No pull requests.
+Git and publish policy is the root `AGENTS.md`. Command permissions are that command's skill.
+`gh issue create` for a behavior change with no open issue is **plan-github-issue**.
