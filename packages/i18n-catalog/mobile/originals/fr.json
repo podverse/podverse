@@ -81,7 +81,8 @@
     "add_by_rss": {
       "credentials_mobile_media_note": "Cette app les envoie avec l'audio, la vidéo et les visuels seulement lorsque ces fichiers sont sur le même site que le flux.",
       "credentials_page_host_note": "L'identifiant et le mot de passe restent sur cet appareil : vous devez les saisir à nouveau sur chaque appareil. Cette app les envoie uniquement au site du flux.",
-      "credentials_remove_feed_confirm": "Retirer ce flux ? L'identifiant et le mot de passe sont aussi effacés de cet appareil."
+      "credentials_remove_feed_confirm": "Retirer ce flux ? L'identifiant et le mot de passe sont aussi effacés de cet appareil.",
+      "last_parse_failed_aria": "Le flux a échoué lors de la dernière lecture."
     }
   },
   "settings": {

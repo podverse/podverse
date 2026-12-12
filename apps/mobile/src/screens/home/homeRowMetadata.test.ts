@@ -30,12 +30,14 @@ describe('buildHomeRowMetadata', () => {
     expect(metadata.get('channel-a')).toEqual({
       downloadedCount: 3,
       isLive: true,
+      lastParseFailure: null,
       latestItemPubDateMs: 1700,
       unseenBadge: { count: 4, isCapped: false },
     });
     expect(metadata.get('https://example.com/feed.xml')).toEqual({
       downloadedCount: 0,
       isLive: false,
+      lastParseFailure: null,
       latestItemPubDateMs: 1600,
       unseenBadge: null,
     });
@@ -50,6 +52,7 @@ describe('buildHomeRowMetadata', () => {
     expect(metadata.get('new-follow')).toEqual({
       downloadedCount: 0,
       isLive: false,
+      lastParseFailure: null,
       latestItemPubDateMs: null,
       unseenBadge: null,
     });
@@ -85,6 +88,23 @@ describe('buildHomeRowMetadata', () => {
 
     expect([...metadata.keys()]).toEqual(['kept']);
   });
+
+  it('keeps an Add by RSS last-parse failure on that subscription', () => {
+    const metadata = buildHomeRowMetadata(
+      [
+        {
+          idText: 'https://example.com/feed.xml',
+          lastParseFailure: 'add_by_rss_parse_failed',
+          latestItemPubDateMs: null,
+        },
+      ],
+      emptySources()
+    );
+
+    expect(metadata.get('https://example.com/feed.xml')?.lastParseFailure).toBe(
+      'add_by_rss_parse_failed'
+    );
+  });
 });
 
 describe('mergeDownloadedCountsIntoHomeRows', () => {
@@ -95,6 +115,7 @@ describe('mergeDownloadedCountsIntoHomeRows', () => {
         metadata: {
           downloadedCount: 3,
           isLive: false,
+          lastParseFailure: 'add_by_rss_parse_failed',
           latestItemPubDateMs: null,
           unseenBadge: null,
         },
@@ -104,6 +125,7 @@ describe('mergeDownloadedCountsIntoHomeRows', () => {
         metadata: {
           downloadedCount: 1,
           isLive: true,
+          lastParseFailure: null,
           latestItemPubDateMs: 100,
           unseenBadge: { count: 2, isCapped: false },
         },
@@ -120,6 +142,7 @@ describe('mergeDownloadedCountsIntoHomeRows', () => {
 
     expect(next).not.toBe(rows);
     expect(next[0]?.metadata?.downloadedCount).toBe(2);
+    expect(next[0]?.metadata?.lastParseFailure).toBe('add_by_rss_parse_failed');
     expect(next[1]).toBe(rows[1]);
     expect(next[1]?.metadata?.isLive).toBe(true);
     expect(next[1]?.metadata?.unseenBadge).toEqual({ count: 2, isCapped: false });
@@ -132,6 +155,7 @@ describe('mergeDownloadedCountsIntoHomeRows', () => {
         metadata: {
           downloadedCount: 2,
           isLive: false,
+          lastParseFailure: null,
           latestItemPubDateMs: null,
           unseenBadge: null,
         },

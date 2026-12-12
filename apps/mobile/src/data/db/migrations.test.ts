@@ -51,8 +51,8 @@ const firstMigrationSql = (): string =>
     .toLowerCase();
 
 describe('mobile SQLite migrations', () => {
-  it('holds versions 1 to 9, and version 9 is the latest', () => {
-    expect(MIGRATIONS).toHaveLength(9);
+  it('holds versions 1 to 10, and version 10 is the latest', () => {
+    expect(MIGRATIONS).toHaveLength(10);
     expect(MIGRATIONS[0]?.version).toBe(1);
     expect(MIGRATIONS[1]?.version).toBe(2);
     expect(MIGRATIONS[2]?.version).toBe(3);
@@ -62,10 +62,11 @@ describe('mobile SQLite migrations', () => {
     expect(MIGRATIONS[6]?.version).toBe(7);
     expect(MIGRATIONS[7]?.version).toBe(8);
     expect(MIGRATIONS[8]?.version).toBe(9);
-    expect(LATEST_MIGRATION_VERSION).toBe(9);
+    expect(MIGRATIONS[9]?.version).toBe(10);
+    expect(LATEST_MIGRATION_VERSION).toBe(10);
   });
 
-  it('runs every pending statement on a new database and records version 9', async () => {
+  it('runs every pending statement on a new database and records version 10', async () => {
     const { database, executed } = createRecordingDatabase(0);
 
     await runMigrations(database);
@@ -79,6 +80,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version1,
       'PRAGMA user_version = 1;',
@@ -98,6 +100,8 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
@@ -143,7 +147,7 @@ describe('mobile SQLite migrations', () => {
     expect(sql.includes('username')).toBe(false);
   });
 
-  it('runs versions 2 through 9 on a database already at version 1', async () => {
+  it('runs versions 2 through 10 on a database already at version 1', async () => {
     const { database, executed } = createRecordingDatabase(1);
 
     await runMigrations(database);
@@ -156,6 +160,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version2,
       'PRAGMA user_version = 2;',
@@ -173,10 +178,12 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 3 through 9 on a database already at version 2', async () => {
+  it('runs versions 3 through 10 on a database already at version 2', async () => {
     const { database, executed } = createRecordingDatabase(2);
 
     await runMigrations(database);
@@ -188,6 +195,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version3,
       'PRAGMA user_version = 3;',
@@ -203,10 +211,12 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 4 through 9 on a database already at version 3', async () => {
+  it('runs versions 4 through 10 on a database already at version 3', async () => {
     const { database, executed } = createRecordingDatabase(3);
 
     await runMigrations(database);
@@ -217,6 +227,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version4,
       'PRAGMA user_version = 4;',
@@ -230,10 +241,12 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 5 through 9 on a database already at version 4', async () => {
+  it('runs versions 5 through 10 on a database already at version 4', async () => {
     const { database, executed } = createRecordingDatabase(4);
 
     await runMigrations(database);
@@ -243,6 +256,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version5,
       'PRAGMA user_version = 5;',
@@ -254,10 +268,12 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 6 through 9 on a database already at version 5', async () => {
+  it('runs versions 6 through 10 on a database already at version 5', async () => {
     const { database, executed } = createRecordingDatabase(5);
 
     await runMigrations(database);
@@ -266,6 +282,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version6,
       'PRAGMA user_version = 6;',
@@ -275,10 +292,12 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 7 through 9 on a database already at version 6', async () => {
+  it('runs versions 7 through 10 on a database already at version 6', async () => {
     const { database, executed } = createRecordingDatabase(6);
 
     await runMigrations(database);
@@ -286,6 +305,7 @@ describe('mobile SQLite migrations', () => {
     const version7 = MIGRATIONS[6]?.statements ?? [];
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version7,
       'PRAGMA user_version = 7;',
@@ -293,35 +313,55 @@ describe('mobile SQLite migrations', () => {
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs versions 8 and 9 on a database already at version 7', async () => {
+  it('runs versions 8 through 10 on a database already at version 7', async () => {
     const { database, executed } = createRecordingDatabase(7);
 
     await runMigrations(database);
 
     const version8 = MIGRATIONS[7]?.statements ?? [];
     const version9 = MIGRATIONS[8]?.statements ?? [];
+    const version10 = MIGRATIONS[9]?.statements ?? [];
     expect(executed).toEqual([
       ...version8,
       'PRAGMA user_version = 8;',
       ...version9,
       'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
     ]);
   });
 
-  it('runs only version 9 on a database already at version 8', async () => {
+  it('runs versions 9 and 10 on a database already at version 8', async () => {
     const { database, executed } = createRecordingDatabase(8);
 
     await runMigrations(database);
 
     const version9 = MIGRATIONS[8]?.statements ?? [];
-    expect(executed).toEqual([...version9, 'PRAGMA user_version = 9;']);
+    const version10 = MIGRATIONS[9]?.statements ?? [];
+    expect(executed).toEqual([
+      ...version9,
+      'PRAGMA user_version = 9;',
+      ...version10,
+      'PRAGMA user_version = 10;',
+    ]);
   });
 
-  it('does nothing on a database already at version 9', async () => {
+  it('runs only version 10 on a database already at version 9', async () => {
     const { database, executed } = createRecordingDatabase(9);
+
+    await runMigrations(database);
+
+    const version10 = MIGRATIONS[9]?.statements ?? [];
+    expect(executed).toEqual([...version10, 'PRAGMA user_version = 10;']);
+  });
+
+  it('does nothing on a database already at version 10', async () => {
+    const { database, executed } = createRecordingDatabase(10);
 
     await runMigrations(database);
 
@@ -435,11 +475,20 @@ describe('mobile SQLite migrations', () => {
     expect(sql).toContain('updated_at integer not null');
   });
 
+  it('adds the last parse failure code in version 10 and stores no feed secret', () => {
+    const statements = MIGRATIONS[9]?.statements ?? [];
+    expect(statements).toEqual([
+      'ALTER TABLE add_by_rss_feed ADD COLUMN last_parse_failure TEXT;',
+    ]);
+    expect(statements.join('\n').toLowerCase().includes('password')).toBe(false);
+    expect(statements.join('\n').toLowerCase().includes('username')).toBe(false);
+  });
+
   it('rejects a database above the latest version without running anything', async () => {
     const { database, executed } = createRecordingDatabase(26);
 
     await expect(runMigrations(database)).rejects.toThrow(
-      "SQLite user_version 26 is newer than this build's latest migration 9"
+      "SQLite user_version 26 is newer than this build's latest migration 10"
     );
     expect(executed).toEqual([]);
   });

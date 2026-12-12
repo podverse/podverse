@@ -58,6 +58,7 @@ import {
   pollAddByRssParseStatus,
 } from '../../lib/addByRss/domain';
 import { addByRssDownloadItem } from '../../lib/addByRss/downloadItem';
+import { lastParseFailurePatch } from '../../lib/addByRss/lastParseFailure';
 import type {
   AddByRssCarriedEpisode,
   AddByRssLocalEpisodeAbsorbAction,
@@ -147,6 +148,10 @@ const rowToRecord = (row: Omit<AddByRssFeedRow, 'mappedFeedJson'>): MobileAddByR
     playbackPosition: row.playbackPosition,
     requiresCredentials: row.requiresCredentials === 1,
     lastAuthFailure: isAddByRssAuthFailure(row.lastAuthFailure) ? row.lastAuthFailure : null,
+    lastParseFailure:
+      row.lastParseFailure !== null && row.lastParseFailure.length > 0
+        ? row.lastParseFailure
+        : null,
     mayHaveLivestreams: row.mayHaveLivestreams === 1,
     followed: row.followed === 1,
   };
@@ -166,6 +171,7 @@ const feedColumnsWithoutBundle = () => ({
   updatedAt: schema.addByRssFeed.updatedAt,
   requiresCredentials: schema.addByRssFeed.requiresCredentials,
   lastAuthFailure: schema.addByRssFeed.lastAuthFailure,
+  lastParseFailure: schema.addByRssFeed.lastParseFailure,
   mayHaveLivestreams: schema.addByRssFeed.mayHaveLivestreams,
   followed: schema.addByRssFeed.followed,
   podcastGuid: schema.addByRssFeed.podcastGuid,
@@ -288,6 +294,23 @@ const credentialColumnValues = (
     : {}),
   ...(record.lastAuthFailure !== undefined ? { lastAuthFailure: record.lastAuthFailure } : {}),
 });
+
+/** A defined code writes it. Undefined leaves the stored code, including across a still-open poll. */
+const lastParseFailureColumnValues = (
+  record: Pick<MobileAddByRSSFeedRecord, 'lastParseFailure'>
+): { lastParseFailure?: string | null } =>
+  record.lastParseFailure !== undefined ? { lastParseFailure: record.lastParseFailure } : {};
+
+const applyLastParseFailure = async (
+  feedUrl: string,
+  result: AddByRssPollResult
+): Promise<void> => {
+  const patch = lastParseFailurePatch(result);
+  if (patch === null) {
+    return;
+  }
+  await addByRssRepository.setLastParseFailure(feedUrl, patch.lastParseFailure);
+};
 
 /**
  * A credential failure the user already sees in the needs-credentials section. The server answers
@@ -727,6 +750,7 @@ const storeListedAlbumResult = async (
           lastAuthFailure: listedAlbumAuthFailure(result),
           requiresCredentials: true,
         });
+        await applyLastParseFailure(existing.feedUrl, result);
         return;
       }
       const previous = await addByRssRepository.getPublisherState(existing.feedUrl);
@@ -740,6 +764,7 @@ const storeListedAlbumResult = async (
         {
           ...buildAddByRssFeedRecord(existing.feedUrl, existing, result.preview),
           ...credentialStatus,
+          ...(lastParseFailurePatch(result) ?? {}),
         },
         result.mappedFeed
       );
@@ -764,6 +789,7 @@ const storeListedAlbumResult = async (
           title: result.preview.title ?? album.title ?? album.feedUrl,
           ...(sentCredentials ? { requiresCredentials: true } : {}),
           ...credentialStatus,
+          ...(lastParseFailurePatch(result) ?? {}),
         },
         result.mappedFeed
       );
@@ -776,6 +802,7 @@ const storeListedAlbumResult = async (
         followed: false,
         lastAuthFailure: listedAlbumAuthFailure(result),
         requiresCredentials: true,
+        ...(lastParseFailurePatch(result) ?? {}),
         resourceType: 'albums',
         title: album.title ?? album.feedUrl,
       });
@@ -786,9 +813,16 @@ const storeListedAlbumResult = async (
         result,
         LISTED_FEEDS_JOB_KIND
       );
+      if (existing !== null) {
+        await applyLastParseFailure(existing.feedUrl, result);
+      }
+      return;
+    case 'unchanged':
+      if (existing !== null) {
+        await applyLastParseFailure(existing.feedUrl, result);
+      }
       return;
     case 'keep-pending':
-    case 'unchanged':
     case 'skip-duplicate':
       return;
   }
@@ -1102,6 +1136,7 @@ const storeInteractiveParseResult = async (
       ...(credentials !== null ? { requiresCredentials: true } : {}),
       ...credentialStatus,
       ...(options?.followed !== undefined ? { followed: options.followed } : {}),
+      ...(lastParseFailurePatch(result) ?? {}),
     },
     existingFeed === null ? result.mappedFeed : (result.mappedFeed ?? undefined)
   );
@@ -1718,6 +1753,7 @@ export const addByRssRepository = {
       playbackPosition: record.playbackPosition,
       updatedAt: record.updatedAt,
       ...credentialColumnValues(record),
+      ...lastParseFailureColumnValues(record),
       ...(record.followed !== undefined ? { followed: record.followed ? 1 : 0 } : {}),
       ...ownershipValues,
     };
@@ -1965,6 +2001,18 @@ export const addByRssRepository = {
     await getDb()
       .update(schema.addByRssFeed)
       .set(credentialColumnValues(status))
+      .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
+  },
+
+  /**
+   * Store or clear the last completed parse's failure code. Null clears it. Callers skip this
+   * when the poll ended while the parse was still queued or processing.
+   */
+  setLastParseFailure: async (feedUrl: string, code: string | null): Promise<void> => {
+    await initializeDatabase();
+    await getDb()
+      .update(schema.addByRssFeed)
+      .set({ lastParseFailure: code })
       .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
   },
 
@@ -2432,6 +2480,9 @@ export const addByRssRepository = {
       if (credentialStatus !== null && existingFeed !== null) {
         await addByRssRepository.setCredentialStatus(ticket.feedUrl, credentialStatus);
       }
+      if (existingFeed !== null) {
+        await applyLastParseFailure(ticket.feedUrl, result);
+      }
       if (!isExpectedMissingCredentials(result)) {
         recordRefreshFailure(ticket, result, 'add-by-rss-parse');
       }
@@ -2441,7 +2492,7 @@ export const addByRssRepository = {
     const previousPublisherState = await addByRssRepository.getPublisherState(ticket.feedUrl);
     const record = buildAddByRssFeedRecord(ticket.feedUrl, existingFeed ?? undefined, preview);
     await addByRssRepository.upsertFeed(
-      { ...record, ...credentialStatus, followed: true },
+      { ...record, ...credentialStatus, followed: true, ...(lastParseFailurePatch(result) ?? {}) },
       mappedFeed
     );
     await storeArtistRelations(context, ticket.feedUrl, result, previousPublisherState);
@@ -2503,6 +2554,7 @@ export const addByRssRepository = {
       if (credentialStatus !== null) {
         await addByRssRepository.setCredentialStatus(feedUrl, credentialStatus);
       }
+      await applyLastParseFailure(feedUrl, result);
       // An unchanged feed has no payload by design; its stored episodes are current.
       if (!isExpectedMissingCredentials(result) && result.status !== 'not_modified') {
         recordRefreshFailure({ feedUrl, requestId: null }, result, 'add-by-rss-device-parse');
@@ -2512,7 +2564,10 @@ export const addByRssRepository = {
 
     const previousPublisherState = await addByRssRepository.getPublisherState(feedUrl);
     const record = buildAddByRssFeedRecord(feedUrl, existingFeed, preview);
-    await addByRssRepository.upsertFeed({ ...record, ...credentialStatus }, mappedFeed);
+    await addByRssRepository.upsertFeed(
+      { ...record, ...credentialStatus, ...(lastParseFailurePatch(result) ?? {}) },
+      mappedFeed
+    );
     await storeArtistRelations(context, feedUrl, result, previousPublisherState);
     return true;
   },

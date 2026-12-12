@@ -9,8 +9,11 @@ import {
   CountBadge,
   CoverImage,
   MoreMenu,
+  ParseFailureIcon,
+  UNSEEN_INDICATOR_SIZE,
   UnseenIndicator,
 } from '../../components/primitives';
+import { showsAddByRssParseFailureIcon } from '../../lib/addByRss/lastParseFailure';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import type { HomeFeedRowData } from './homeFeedData';
@@ -55,6 +58,14 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
       right: tokens.spacing.xs,
       top: tokens.spacing.xs,
     },
+    parseFailureBesideUnseen: {
+      right: tokens.spacing.xs + UNSEEN_INDICATOR_SIZE + tokens.spacing.xs,
+    },
+    parseFailureIcon: {
+      bottom: tokens.spacing.xs,
+      position: 'absolute',
+      right: tokens.spacing.xs,
+    },
     tile: {
       position: 'relative',
       width: '100%',
@@ -69,9 +80,10 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
 /**
  * One artwork tile in the Home grid.
  *
- * Live sits top-right, unseen is a presence dot bottom-right, and the downloaded count sits
- * bottom-left so the three can show together without stacking. Titles stay off the tile — the
- * list view is where full metadata lives — but each marker folds into the accessible name so a
+ * Live sits top-right, unseen is a presence dot bottom-right, and a last-parse failure sits
+ * beside that dot. The downloaded count sits bottom-left so the marks can show together. Titles
+ * stay off the tile — the list view is where full metadata lives — but each marker folds into
+ * the accessible name so a
  * screen reader is not left with blank squares. With `removeAction`, holding the tile opens the
  * bottom sheet with the one action a list row's swipe reveals, plus Cancel.
  */
@@ -90,6 +102,10 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
   const liveLabel = row.metadata?.isLive === true ? t('media.livestream.live') : null;
   const unseenBadge = row.metadata?.unseenBadge ?? null;
   const unseenLabel = unseenBadge === null ? null : t('subscriptions.row.unseen_indicator_aria');
+  const showParseFailure = showsAddByRssParseFailureIcon(row.metadata?.lastParseFailure);
+  const parseFailureLabel = showParseFailure
+    ? t('features.add_by_rss.last_parse_failed_aria')
+    : null;
 
   const downloadedCount = row.metadata?.downloadedCount ?? 0;
   const downloadedLabel =
@@ -97,7 +113,7 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
       ? t('subscriptions.row.downloaded_count', { count: downloadedCount })
       : null;
 
-  const accessibilityLabel = [row.title, liveLabel, unseenLabel, downloadedLabel]
+  const accessibilityLabel = [row.title, liveLabel, parseFailureLabel, unseenLabel, downloadedLabel]
     .filter((part) => part !== null)
     .join(', ');
 
@@ -187,6 +203,15 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
               style={styles.downloadedBadge}
               testID={`home-feed-cell-downloaded-${row.id}`}
               tone="muted"
+            />
+          ) : null}
+          {showParseFailure ? (
+            <ParseFailureIcon
+              style={[
+                styles.parseFailureIcon,
+                unseenBadge !== null ? styles.parseFailureBesideUnseen : null,
+              ]}
+              testID={`home-feed-cell-parse-failure-${row.id}`}
             />
           ) : null}
           {unseenBadge !== null ? (

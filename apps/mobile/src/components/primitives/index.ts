@@ -23,6 +23,8 @@ export { MarqueeText } from './MarqueeText';
 export type { MarqueeTextProps } from './MarqueeText';
 export { MoreMenu } from './MoreMenu';
 export type { MoreMenuItem, MoreMenuProps, MoreMenuSection } from './MoreMenu';
+export { PARSE_FAILURE_ICON_SIZE, ParseFailureIcon } from './ParseFailureIcon';
+export type { ParseFailureIconProps } from './ParseFailureIcon';
 export { ProgressTrack } from './ProgressTrack';
 export type { ProgressTrackProps } from './ProgressTrack';
 export { ReorderHandle } from './ReorderHandle';

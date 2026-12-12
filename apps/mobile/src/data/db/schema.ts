@@ -134,6 +134,11 @@ export const addByRssFeed = sqliteTable('add_by_rss_feed', {
   updatedAt: text('updated_at').notNull(),
   requiresCredentials: integer('requires_credentials').notNull().default(0),
   lastAuthFailure: text('last_auth_failure'),
+  /**
+   * Failure code from the last completed parse of this feed. Null when that parse stored
+   * episodes or came back unchanged. A poll that ended still queued or processing leaves it.
+   */
+  lastParseFailure: text('last_parse_failure'),
   mayHaveLivestreams: integer('may_have_livestreams').notNull().default(0),
   /**
    * 0 when this row is held only because an Add by RSS artist on this device lists it. Such a

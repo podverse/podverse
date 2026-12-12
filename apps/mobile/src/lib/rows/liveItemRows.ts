@@ -12,6 +12,7 @@ import type { HomeRowMetadata } from '../../screens/home/homeRowMetadata';
 export const LIVE_ROW_METADATA: HomeRowMetadata = {
   downloadedCount: 0,
   isLive: true,
+  lastParseFailure: null,
   latestItemPubDateMs: null,
   unseenBadge: null,
 };

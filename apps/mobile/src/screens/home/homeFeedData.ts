@@ -641,6 +641,7 @@ export const fetchUnsubscribedDownloadHomeRows = async (): Promise<HomeFeedRowDa
     metadata: {
       downloadedCount: channel.downloadedCount,
       isLive: false,
+      lastParseFailure: null,
       latestItemPubDateMs: null,
       unseenBadge: null,
     },
