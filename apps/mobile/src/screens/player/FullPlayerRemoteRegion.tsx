@@ -249,10 +249,13 @@ export function FullPlayerRemoteRegion({
             mode={display.controls.canSetRate ? 'remote' : 'remoteLive'}
             onOpenMore={noop}
             onOpenSleepTimer={noop}
+            onOpenSource={noop}
             onOpenSpeed={onOpenSpeed}
             onToggleRepeat={noop}
             onToggleShuffle={noop}
             playbackRate={display.rate}
+            showSource={false}
+            sourceGlyph="wave"
           />
         </View>
       </View>
