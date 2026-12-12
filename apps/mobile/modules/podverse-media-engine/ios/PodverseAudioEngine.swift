@@ -191,6 +191,11 @@ public final class PodverseAudioEngine: NSObject {
   private var playbackRecoveryInFlight = false
   /// When true, JS owns queue advance on `ended`; native must not auto-advance.
   private var jsOwnsAdvance = false
+  /// Podcast lock-screen choice. `resolveLockScreenPodcastControls` is the same split.
+  private var lockScreenMode = "time-jumps"
+  private var lockScreenModeLoaded = false
+  /// True when the loaded podcast episode has chapters the track buttons can use.
+  private var lockScreenHasChapters = false
   private var nowPlaying = PodverseNowPlayingInfo()
   /// `AVAssetResourceLoader` holds its delegate weakly, so the current protected item's delegate is
   /// retained here for as long as that item is loaded. `nil` for items without credentials.
@@ -1123,59 +1128,150 @@ public final class PodverseAudioEngine: NSObject {
       self.seek(seconds: positionEvent.positionTime)
       return .success
     }
-    center.skipForwardCommand.preferredIntervals = [30]
-    center.skipForwardCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.seek(seconds: self.getPosition() + 30)
-      return .success
-    }
-    center.skipBackwardCommand.preferredIntervals = [15]
-    center.skipBackwardCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.seek(seconds: max(0, self.getPosition() - 15))
-      return .success
-    }
-    center.nextTrackCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.handleRemoteTrackCommand("next")
-      return .success
-    }
-    center.previousTrackCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.handleRemoteTrackCommand("previous")
-      return .success
-    }
     applyRemoteCommandAvailability()
   }
 
-  /// Music offers track skips; podcasts and everything else offer the time skips. The car and lock
-  /// screen show one pair or the other, so the pair follows the loaded source. A live source with
-  /// no window cannot seek, so it offers neither time skips nor the scrubber. Main-thread only.
+  /// Lock-screen time jumps, in seconds. Same values as `MEDIA_JUMP_BACK_SECONDS` and
+  /// `MEDIA_JUMP_FORWARD_SECONDS`. `skipIntervals.ios.test.ts` checks them.
+  private static let skipBackwardSeconds: Double = 10
+  private static let skipForwardSeconds: Double = 30
+
+  /// Music offers previous and next. A podcast offers the pair from the listener's lock-screen
+  /// choice: time jumps, episode skip, or chapter skip when the episode has chapters. A live
+  /// source with no seek window offers neither pair and hides the scrubber. The unused pair has
+  /// no target: a disabled target still occupies the lock-screen slot. Main-thread only. Called
+  /// again when the loaded source, the live window, or the lock-screen choice changes.
   private func applyRemoteCommandAvailability() {
     let center = MPRemoteCommandCenter.shared()
-    let isMusic = loadedSource?.meta?.queueMedium == "music"
-    let hasLiveWindow = currentLiveWindow() != nil
-    let isLiveWithoutWindow = isLiveSourceLoaded && !hasLiveWindow
-    lastAppliedLiveWindowPresence = hasLiveWindow
-    center.nextTrackCommand.isEnabled = isMusic
-    center.previousTrackCommand.isEnabled = isMusic
-    center.skipForwardCommand.isEnabled = !isMusic && !isLiveWithoutWindow
-    center.skipBackwardCommand.isEnabled = !isMusic && !isLiveWithoutWindow
-    center.changePlaybackPositionCommand.isEnabled = !isLiveWithoutWindow
+    let side = lockScreenSide()
+    lastAppliedLiveWindowPresence = currentLiveWindow() != nil
+
+    center.nextTrackCommand.removeTarget(nil)
+    center.previousTrackCommand.removeTarget(nil)
+    center.skipForwardCommand.removeTarget(nil)
+    center.skipBackwardCommand.removeTarget(nil)
+
+    center.nextTrackCommand.isEnabled = side.showTrack
+    center.previousTrackCommand.isEnabled = side.showTrack
+    center.skipForwardCommand.isEnabled = side.showTime
+    center.skipBackwardCommand.isEnabled = side.showTime
+    center.changePlaybackPositionCommand.isEnabled = side.scrubber
+
+    if side.showTrack {
+      center.nextTrackCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.handleRemoteTrackCommand("next")
+        return .success
+      }
+      center.previousTrackCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.handleRemoteTrackCommand("previous")
+        return .success
+      }
+    }
+    if side.showTime {
+      center.skipForwardCommand.preferredIntervals = [NSNumber(value: Self.skipForwardSeconds)]
+      center.skipBackwardCommand.preferredIntervals = [NSNumber(value: Self.skipBackwardSeconds)]
+      center.skipForwardCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.seek(seconds: self.getPosition() + Self.skipForwardSeconds)
+        return .success
+      }
+      center.skipBackwardCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.seek(seconds: max(0, self.getPosition() - Self.skipBackwardSeconds))
+        return .success
+      }
+    }
   }
 
-  /// Previous restarts a track that is more than a few seconds in. Otherwise the phone's queue
-  /// decides while JS is running, and the advance window then the projected queue snapshot do
-  /// when it is not.
+  private struct LockScreenSide {
+    var showTrack: Bool
+    var showTime: Bool
+    var chapterPress: Bool
+    var scrubber: Bool
+  }
+
+  /// Same cases as `resolveLockScreenPodcastControls`. Main-thread only.
+  private func lockScreenSide() -> LockScreenSide {
+    ensureLockScreenMode()
+    let isMusic = loadedSource?.meta?.queueMedium == "music"
+    let isLiveWithoutWindow = isLiveSourceLoaded && currentLiveWindow() == nil
+    if isLiveWithoutWindow {
+      return LockScreenSide(showTrack: false, showTime: false, chapterPress: false, scrubber: false)
+    }
+    if isMusic {
+      return LockScreenSide(showTrack: true, showTime: false, chapterPress: false, scrubber: true)
+    }
+    switch lockScreenMode {
+    case "episode-skip":
+      return LockScreenSide(showTrack: true, showTime: false, chapterPress: false, scrubber: true)
+    case "chapter-then-episode":
+      return LockScreenSide(
+        showTrack: true, showTime: false, chapterPress: lockScreenHasChapters, scrubber: true)
+    case "chapter-then-time-jumps":
+      return LockScreenSide(
+        showTrack: lockScreenHasChapters,
+        showTime: !lockScreenHasChapters,
+        chapterPress: lockScreenHasChapters,
+        scrubber: true)
+    default:
+      return LockScreenSide(showTrack: false, showTime: true, chapterPress: false, scrubber: true)
+    }
+  }
+
+  private func ensureLockScreenMode() {
+    if lockScreenModeLoaded { return }
+    lockScreenModeLoaded = true
+    let stored =
+      UserDefaults.standard.string(forKey: "podverse.lockScreenPodcastControls") ?? "time-jumps"
+    lockScreenMode = Self.normalizedLockScreenMode(stored)
+  }
+
+  private static func normalizedLockScreenMode(_ mode: String) -> String {
+    switch mode {
+    case "episode-skip", "chapter-then-episode", "chapter-then-time-jumps", "time-jumps":
+      return mode
+    default:
+      return "time-jumps"
+    }
+  }
+
+  func setLockScreenPodcastMode(_ mode: String) {
+    onMain { [weak self] in
+      guard let self = self else { return }
+      let normalized = Self.normalizedLockScreenMode(mode)
+      UserDefaults.standard.set(normalized, forKey: "podverse.lockScreenPodcastControls")
+      self.lockScreenMode = normalized
+      self.lockScreenModeLoaded = true
+      self.applyRemoteCommandAvailability()
+    }
+  }
+
+  func setLockScreenHasChapters(_ hasChapters: Bool) {
+    onMain { [weak self] in
+      guard let self = self else { return }
+      self.lockScreenHasChapters = hasChapters
+      self.applyRemoteCommandAvailability()
+    }
+  }
+
+  /// Previous restarts a track that is more than a few seconds in, unless this press is a chapter
+  /// move. Otherwise the phone's queue decides while JS is running, and the advance window then
+  /// the projected queue snapshot do when it is not.
   private func handleRemoteTrackCommand(_ command: String) {
     onMain { [weak self] in
       guard let self = self else { return }
+      if self.lockScreenSide().chapterPress, self.jsOwnsAdvance {
+        self.emit(.remoteTrackCommand, ["command": command, "kind": "chapter"])
+        return
+      }
       if command == "previous", self.getPosition() > 3 {
         self.seek(seconds: 0)
         return
       }
       if self.jsOwnsAdvance {
-        self.emit(.remoteTrackCommand, ["command": command])
+        self.emit(.remoteTrackCommand, ["command": command, "kind": "episode"])
         return
       }
       if command == "next" {
@@ -1368,7 +1464,14 @@ public final class PodverseAudioEngine: NSObject {
   }
 
   func setJsOwnsAdvance(_ owns: Bool) {
-    onMain { self.jsOwnsAdvance = owns }
+    onMain { [weak self] in
+      guard let self = self else { return }
+      self.jsOwnsAdvance = owns
+      if !owns {
+        self.lockScreenHasChapters = false
+        self.applyRemoteCommandAvailability()
+      }
+    }
   }
 
   @objc private func handleItemEnded(_ notification: Notification) {

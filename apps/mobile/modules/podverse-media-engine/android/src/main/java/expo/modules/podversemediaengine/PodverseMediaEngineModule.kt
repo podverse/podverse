@@ -240,6 +240,14 @@ class PodverseMediaEngineModule : Module() {
     AsyncFunction("setJsOwnsAdvance") { owns: Boolean ->
       PodverseAudioEngine.setJsOwnsAdvance(owns)
     }
+
+    Function("setLockScreenPodcastMode") { mode: String ->
+      PodverseAudioEngine.setLockScreenPodcastMode(reactContext(), mode)
+    }
+
+    Function("setLockScreenHasChapters") { hasChapters: Boolean ->
+      PodverseAudioEngine.setLockScreenHasChapters(hasChapters)
+    }
   }
 
   private fun reactContext() =

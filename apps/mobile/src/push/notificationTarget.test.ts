@@ -8,7 +8,11 @@ import {
   buildProfilePath,
 } from '@podverse/helpers';
 
-import { extractNotificationReadTarget, extractNotificationTargetPath } from './notificationTarget';
+import {
+  extractNotificationReadTarget,
+  extractNotificationTargetPath,
+  notificationResponseData,
+} from './notificationTarget';
 
 describe('extractNotificationTargetPath', () => {
   it('prefers url when present', () => {
@@ -119,5 +123,102 @@ describe('extractNotificationReadTarget', () => {
       extractNotificationReadTarget({ itemIdText: '', type: 'livestream-started' })
     ).toBeNull();
     expect(extractNotificationReadTarget(null)).toBeNull();
+  });
+});
+
+describe('notificationResponseData', () => {
+  const iosPush = {
+    type: 'push',
+    payload: {
+      aps: { alert: { title: 'Podcasting 2.0', body: 'A new episode' } },
+      'gcm.message_id': 'message-1',
+      type: 'new-episode',
+      itemIdText: 'ep-1',
+      channelIdText: 'ch-1',
+    },
+  };
+
+  it('reads episode ids from an iOS push payload when content data is empty', () => {
+    const data = notificationResponseData({}, iosPush);
+
+    expect(extractNotificationTargetPath(data)).toBe(
+      buildMobileHomePodcastEpisodePath('ch-1', 'ep-1')
+    );
+    expect(extractNotificationReadTarget(data)).toEqual({
+      itemIdText: 'ep-1',
+      type: 'new-episode',
+    });
+    expect(data).not.toHaveProperty('aps');
+    expect(data).not.toHaveProperty('gcm.message_id');
+  });
+
+  it('reads a livestream item from an iOS push payload', () => {
+    const data = notificationResponseData(
+      {},
+      {
+        type: 'push',
+        payload: {
+          type: 'livestream-started',
+          itemIdText: 'live-1',
+          channelIdText: 'ch-live',
+        },
+      }
+    );
+
+    expect(extractNotificationTargetPath(data)).toBe(
+      buildMobileHomePodcastEpisodePath('ch-live', 'live-1')
+    );
+  });
+
+  it('returns no path when neither bag has a destination', () => {
+    const data = notificationResponseData({}, { type: 'push', payload: { aps: { alert: 'Hi' } } });
+
+    expect(extractNotificationTargetPath(data)).toBeNull();
+    expect(extractNotificationReadTarget(data)).toBeNull();
+  });
+
+  it('lets content data win when both bags name a key', () => {
+    const data = notificationResponseData(
+      { type: 'new-episode', itemIdText: 'ep-local', channelIdText: 'ch-local' },
+      iosPush
+    );
+
+    expect(extractNotificationTargetPath(data)).toBe(
+      buildMobileHomePodcastEpisodePath('ch-local', 'ep-local')
+    );
+  });
+
+  it('reads Android message data when content data is empty', () => {
+    const data = notificationResponseData(
+      {},
+      {
+        type: 'push',
+        remoteMessage: {
+          data: {
+            type: 'new-episode',
+            itemIdText: 'ep-1',
+            channelIdText: 'ch-1',
+          },
+        },
+      }
+    );
+
+    expect(extractNotificationTargetPath(data)).toBe(
+      buildMobileHomePodcastEpisodePath('ch-1', 'ep-1')
+    );
+    expect(extractNotificationReadTarget(data)).toEqual({
+      itemIdText: 'ep-1',
+      type: 'new-episode',
+    });
+  });
+
+  it('ignores a payload on a local notification', () => {
+    const data = notificationResponseData(
+      { type: 'new-episode', itemIdText: 'ep-local' },
+      { type: 'timeInterval', payload: { itemIdText: 'ep-remote', channelIdText: 'ch-1' } }
+    );
+
+    expect(data.itemIdText).toBe('ep-local');
+    expect(data).not.toHaveProperty('channelIdText');
   });
 });

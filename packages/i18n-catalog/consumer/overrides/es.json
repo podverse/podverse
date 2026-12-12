@@ -1330,6 +1330,14 @@
       "audio": "",
       "video": ""
     },
+    "lock_screen": {
+      "label": "",
+      "description": "",
+      "time_jumps": "",
+      "episode_skip": "",
+      "chapter_then_episode": "",
+      "chapter_then_time_jumps": ""
+    },
     "feed": {
       "check_feed_for_updates": "",
       "check_feed_added_to_queue": "",

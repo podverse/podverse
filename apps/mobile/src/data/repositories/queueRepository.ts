@@ -335,15 +335,8 @@ const addResourceToHistory = async (
         ? getAddByRSSHashId(withCanonicalAddByRssFeedUrl(target.resourceData))
         : target.idText;
     setQueueCompletionOverride(target.kind, idText, target.completed);
-    if (target.kind === 'item' || target.kind === 'add_by_rss') {
-      const position =
-        target.playbackPosition === undefined ? null : Number(target.playbackPosition);
-      const clearsProgress =
-        target.completed === true ||
-        (position !== null && (!Number.isFinite(position) || position <= 0));
-      if (clearsProgress) {
-        setQueueProgressOverride(target.kind, idText, null);
-      }
+    if ((target.kind === 'item' || target.kind === 'add_by_rss') && target.completed === true) {
+      setQueueProgressOverride(target.kind, idText, null);
     }
   }
 

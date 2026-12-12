@@ -92,7 +92,12 @@ now-playing and remote commands to `PodverseAudioEngine.shared` **without starti
 The Expo module only sets an `eventSink` to forward events to JS while JS is alive.
 
 - **One player, one command center.** Lock screen, Control Center, and CarPlay all drive the
-  same `AVPlayer` via the same command center — never a second registration path.
+  same `AVPlayer` via the same command center — never a second registration path. A podcast
+  shows a 10-second jump back and a 30-second jump forward unless the listener chooses episode
+  skip or chapter skip in Settings. Music shows previous and next. A live source with no seek
+  window shows neither and hides the scrubber. The unused pair has no target, so a disabled
+  control does not stay in that slot. Android uses the same split on the media notification,
+  which is also the lock screen.
 - **`destroy()` keeps** the shared player, session config, and command-center registration so car
   surfaces can rebind; it only tears down the current item/observers.
 - **Interruptions:** pause on `.began` (ignoring `.appWasSuspended`, which reports an interruption

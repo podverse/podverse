@@ -8,7 +8,11 @@ import {
   resolvePreferredMediaTypeEnclosureSelectedParams,
 } from '@podverse/helpers';
 import type { AddByRSSItemIndexItem, AddByRSSLivestreamIndexItem } from '@podverse/parser-mapping';
-import { buildAddByRSSResourceData, getAddByRSSHashIds } from '@podverse/parser-mapping';
+import {
+  addByRssPlaybackDurationSeconds,
+  buildAddByRSSResourceData,
+  getAddByRSSHashIds,
+} from '@podverse/parser-mapping';
 
 import { useAccount } from '../contexts/Account';
 import { useAutoQueue } from '../contexts/AutoQueue';
@@ -16,11 +20,13 @@ import { useLocalSettings } from '../contexts/LocalSettings';
 import { useMediaPlayer } from '../contexts/MediaPlayer';
 import { useMediaPlayerCurrentTime } from '../contexts/MediaPlayerCurrentTime';
 import { useQueues } from '../contexts/Queue';
+import { useQueueResourcesAbridgedIndex } from '../contexts/QueueResourcesAbridgedIndex';
 import { getApiRequestService } from '../factories/apiRequestService';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { isPlayerResourceLive } from '../lib/crossDevicePlayback/playbackResource';
 import { resolveRemotePickCommand } from '../lib/crossDevicePlayback/remotePlaybackRouting';
 import { sendPlaybackCommand } from '../lib/crossDevicePlayback/sendPlaybackCommand';
+import { savedAddByRssPlaybackSeconds } from '../lib/queue/savedQueueProgress';
 import { addByRSSPlaybackIdentity, writePlaybackHandoffLocalState } from './playbackHandoffState';
 import { useQueueResourcesLoadActive } from './useQueueResourcesLoadActive';
 
@@ -53,6 +59,7 @@ export function usePlayAddByRSS() {
   const { queues } = useQueues();
   const queueResourcesLoadActive = useQueueResourcesLoadActive();
   const { loggedInAccount } = useAccount();
+  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
   const { preferredMediaType } = useLocalSettings();
 
   const getDurationSecondsFromBundle = (bundle: unknown): number | null => {
@@ -108,7 +115,11 @@ export function usePlayAddByRSS() {
     const apiRequestService = getApiRequestService();
     const idText = indexItem.idText ?? '';
     const isLive = isPlayerResourceLive({ mpItem: null, mpAddByRSS: { idText, resourceData } });
-    const startPosition = isLive ? 0 : playbackPosition;
+    const savedSeconds =
+      typeof playbackPosition === 'number'
+        ? playbackPosition
+        : savedAddByRssPlaybackSeconds(queueResourcesAbridgedIndex, getAddByRSSHashIds(indexItem));
+    const startPosition = isLive ? 0 : (savedSeconds ?? undefined);
 
     // Feeds without a medium tag are podcasts.
     const mediumId = indexItem.mediumId ?? MediumEnum.Podcast;
@@ -156,7 +167,7 @@ export function usePlayAddByRSS() {
       });
     }
 
-    const resourceDuration = typeof resourceData.duration === 'number' ? resourceData.duration : 0;
+    const resourceDuration = addByRssPlaybackDurationSeconds(resourceData) ?? 0;
     const duration = isLive ? 0 : resourceDuration;
     setMPDuration(duration);
 

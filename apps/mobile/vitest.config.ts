@@ -333,6 +333,7 @@ export default defineConfig({
       'src/playback/addByRssNowPlayingSectionsStore.test.ts',
       'src/playback/autoQueueFillGate.test.ts',
       'src/playback/livePlaybackStore.test.ts',
+      'src/playback/lockScreenControls.test.ts',
       'src/playback/nowPlayingSegment.test.ts',
       'src/playback/playbackErrorLog.test.ts',
       'src/playback/playbackEventSource.test.ts',

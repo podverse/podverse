@@ -223,6 +223,8 @@ export type StalledEvent = {
  */
 export type RemoteTrackCommandEvent = {
   command: 'next' | 'previous';
+  /** `chapter` moves within the episode. Anything else moves between episodes. */
+  kind?: 'chapter' | 'episode';
 };
 
 /**

@@ -4,6 +4,7 @@ import type { ForegroundPushNotification } from './foregroundPush';
 import {
   buildForegroundPushNotificationOptions,
   readForegroundPushMessage,
+  readNotificationOpenMessage,
   shouldShowForegroundPushPopup,
 } from './foregroundPush';
 
@@ -64,6 +65,22 @@ describe('readForegroundPushMessage', () => {
       link: '/',
       markRead: null,
     });
+  });
+});
+
+describe('readNotificationOpenMessage', () => {
+  it('returns the url from a notification open message', () => {
+    expect(
+      readNotificationOpenMessage({
+        type: 'NOTIFICATION_OPEN',
+        url: 'https://podverse.fm/episode/item-1',
+      })
+    ).toBe('https://podverse.fm/episode/item-1');
+  });
+
+  it('returns null when the url is missing or the type is a foreground push', () => {
+    expect(readNotificationOpenMessage({ type: 'NOTIFICATION_OPEN' })).toBeNull();
+    expect(readNotificationOpenMessage(fullMessage)).toBeNull();
   });
 });
 

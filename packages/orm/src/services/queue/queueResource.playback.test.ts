@@ -592,6 +592,58 @@ describe('QueueResourceService playback policy', () => {
     expect(repositoryReadWrite.manager.save).not.toHaveBeenCalled();
   });
 
+  it('keeps a newer now-playing row when an older Add by RSS tick arrives', async () => {
+    const holder = {
+      id: 88,
+      last_played_at: new Date('2026-09-13T11:05:00.000Z'),
+      list_position: '0',
+      playback_position: '12',
+    };
+    const queue = { id: 7, id_text: 'queue-abr' };
+    const resourceData = {
+      enclosure_url: 'https://example.com/ep.mp3',
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-older',
+      title: 'Older episode',
+    };
+
+    managerFindOneMock.mockImplementation(
+      async (_entity: unknown, options: { where?: Record<string, unknown> }) => {
+        const where = options.where;
+        if (where !== undefined && 'id_text' in where) {
+          return queue;
+        }
+        const listPosition = where?.list_position;
+        const operatorType =
+          listPosition !== null &&
+          listPosition !== undefined &&
+          typeof listPosition === 'object' &&
+          '_type' in listPosition &&
+          typeof listPosition._type === 'string'
+            ? listPosition._type
+            : undefined;
+        if (operatorType === 'between') {
+          return holder;
+        }
+        if (operatorType === 'lessThan') {
+          return null;
+        }
+        return { id: queue.id };
+      }
+    );
+
+    const service = new QueueResourceService();
+    const result = await service.addItemAddByRSSToNowPlaying('queue-abr', resourceData, {
+      last_played_at: '2026-09-13T11:00:00.000Z',
+      playback_event_kind: 'progress_tick',
+      playback_position: '400',
+    });
+
+    expect(result.list_position.startsWith('-')).toBe(true);
+    expect(holder.list_position).toBe('0');
+    expect(result.playback_position).toBe('400');
+  });
+
   describe('promoteFirstUpcomingToNowPlaying', () => {
     it('returns the existing now-playing row without changing last_played_at', async () => {
       const lastPlayedAt = new Date('2026-09-13T10:00:00.000Z');
