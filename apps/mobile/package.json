@@ -82,7 +82,7 @@
     "react-native-svg": "15.16.2",
     "react-native-worklets": "0.14.1",
     "tldts": "^7.4.15",
-    "transcriptator": "^1.1.4",
+    "transcriptator": "^1.1.5",
     "uuid": "^14.0.1"
   },
   "devDependencies": {
