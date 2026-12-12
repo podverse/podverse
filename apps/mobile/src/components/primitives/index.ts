@@ -1,5 +1,7 @@
 export { Accordion } from './Accordion';
 export type { AccordionProps } from './Accordion';
+export { CaretDisclosure } from './CaretDisclosure';
+export type { CaretDisclosureProps } from './CaretDisclosure';
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeSize, BadgeTone } from './Badge';
 export { CountBadge } from './CountBadge';
