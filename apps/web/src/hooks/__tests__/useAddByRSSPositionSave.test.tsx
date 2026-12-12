@@ -12,12 +12,28 @@ import { useAddByRSSPositionSave } from '../useAddByRSSPositionSave';
 
 const hoisted = vi.hoisted(() => {
   const api = {
-    reqQueueResourceItemAddByRSSAddNowPlaying: vi.fn(() => Promise.resolve()),
-    reqQueueResourceItemAddByRSSAddHistory: vi.fn(() => Promise.resolve()),
+    reqQueueResourceItemAddByRSSAddNowPlaying: vi.fn(
+      (_queueIdText: string, _body: Record<string, unknown>) => Promise.resolve()
+    ),
+    reqQueueResourceItemAddByRSSAddHistory: vi.fn(
+      (_queueIdText: string, _body: Record<string, unknown>) => Promise.resolve()
+    ),
+  };
+  const resourceData: { medium_id: number; title: string } = {
+    medium_id: 2,
+    title: 'Example feed item',
+  };
+  const player = {
+    mpDuration: 0,
+    mpAddByRSS: {
+      idText: 'feed-1',
+      resourceData,
+    },
   };
 
   return {
     api,
+    player,
   };
 });
 
@@ -44,15 +60,7 @@ vi.mock('../../contexts/Queue', () => ({
 }));
 
 vi.mock('../../contexts/MediaPlayer', () => ({
-  useMediaPlayer: () => ({
-    mpAddByRSS: {
-      idText: 'feed-1',
-      resourceData: {
-        medium_id: MediumEnum.Podcast,
-        title: 'Example feed item',
-      },
-    },
-  }),
+  useMediaPlayer: () => hoisted.player,
 }));
 
 /** Puts this tab in the remote role: checked in as `session-this` while `session-other` plays. */
@@ -94,6 +102,8 @@ describe('useAddByRSSPositionSave', () => {
   });
 
   beforeEach(() => {
+    hoisted.player.mpDuration = 0;
+    hoisted.player.mpAddByRSS.resourceData.medium_id = MediumEnum.Podcast;
     hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying.mockClear();
     hoisted.api.reqQueueResourceItemAddByRSSAddHistory.mockClear();
   });
@@ -125,6 +135,58 @@ describe('useAddByRSSPositionSave', () => {
         last_played_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       })
     );
+    expect(
+      hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying.mock.calls[0]?.[1]
+    ).not.toHaveProperty('media_file_duration');
+  });
+
+  it('sends a measured player duration on now-playing and history writes', async () => {
+    hoisted.player.mpDuration = 95;
+    const { result } = renderHook(() => useAddByRSSPositionSave());
+
+    await act(async () => {
+      result.current.savePosition(42, 'pause');
+      await result.current.handleEnded(10);
+      await result.current.handleClose(10);
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying).toHaveBeenCalledWith(
+      'queue-1',
+      expect.objectContaining({
+        media_file_duration: '95',
+        playback_position: '42',
+      })
+    );
+    expect(hoisted.api.reqQueueResourceItemAddByRSSAddHistory).toHaveBeenNthCalledWith(
+      1,
+      'queue-1',
+      expect.objectContaining({
+        media_file_duration: '95',
+        playback_event_kind: 'complete',
+      })
+    );
+    expect(hoisted.api.reqQueueResourceItemAddByRSSAddHistory).toHaveBeenNthCalledWith(
+      2,
+      'queue-1',
+      expect.objectContaining({
+        media_file_duration: '95',
+        playback_event_kind: 'skip',
+      })
+    );
+  });
+
+  it('omits a non-finite player duration', async () => {
+    hoisted.player.mpDuration = Number.POSITIVE_INFINITY;
+    const { result } = renderHook(() => useAddByRSSPositionSave());
+
+    await act(async () => {
+      result.current.savePosition(42, 'pause');
+      await Promise.resolve();
+    });
+
+    expect(
+      hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying.mock.calls[0]?.[1]
+    ).not.toHaveProperty('media_file_duration');
   });
 
   it('saves no position and adds no history while another device is the active playback device', async () => {

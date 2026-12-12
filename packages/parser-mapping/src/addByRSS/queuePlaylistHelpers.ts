@@ -190,6 +190,21 @@ export function addByRssPlaybackDurationSeconds(resourceData: object): number | 
 }
 
 /**
+ * Length shown on an Add by RSS row. A measured length greater than 0 replaces the feed duration.
+ * Zero and any non-finite value stay unknown, so the feed duration remains.
+ */
+export function addByRssDisplayedDurationSeconds(
+  resourceData: object,
+  measuredSeconds: unknown
+): number | null {
+  const measured = positiveFiniteNumber(measuredSeconds);
+  if (measured !== null) {
+    return measured;
+  }
+  return addByRssPlaybackDurationSeconds(resourceData);
+}
+
+/**
  * Build full add_by_rss_resource_data payload for queue/playlist API.
  * Includes minimal hash keys (same normalization as hash input) plus id_text,
  * medium_id, enclosure and channel info for playback/display.
