@@ -1,6 +1,6 @@
 ---
 description: Stop if the org-shared submodule check fails
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Org-shared check

@@ -1,6 +1,6 @@
 ---
 description: Run the narrow check. The operator block lists only API integration, web E2E, and mobile Maestro.
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Checks and the operator block

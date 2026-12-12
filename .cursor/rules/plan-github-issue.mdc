@@ -1,6 +1,6 @@
 ---
 description: A Podverse behavior change has a GitHub issue before the first product edit
-alwaysApply: true
+alwaysApply: false
 ---
 
 # GitHub issue for a behavior change

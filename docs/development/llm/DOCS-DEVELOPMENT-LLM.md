@@ -4,11 +4,11 @@
 
 Authoritative repo-only AI guidance for this repository lives only in:
 
-- `.cursor/skills/**` — one `SKILL.md` per directory
-- `.cursor/rules/**` — Cursor rules (`.mdc`)
+- `.agents/skills/**` — one `SKILL.md` per directory, shared by Cursor and OpenCode
+- `.cursor/rules/**` — Cursor rules (`.mdc`), path-scoped
 - `.cursor/prompts/**` — reusable agent-facing prompt snippets
 - `.cursor/hooks/**` and `.cursor/hooks.json` — optional Cursor project hooks (when used)
-- `.cursorrules` — root-level rules
+- `AGENTS.md` — root always-on core
 - `.cursorignore` — path-level ignores for Cursor
 
 Cursor reads this repo's own `.cursor` files after `git pull`. Shared rules and skills follow
@@ -16,14 +16,14 @@ the recorded `org-shared` commit, so a pull that changes that commit still needs
 `git submodule update --init --recursive` before those files change. There is no generated
 mirror tree in the repo.
 
-**`.llm/` is not abcmemory.** It is a planning workspace (plans, templates, context). **abcremember** writes to `.cursor/` by default, not `.llm/`, unless you explicitly say otherwise. See [.llm/LLM.md](/.llm/LLM.md).
+**`.llm/` is not abcmemory.** It is a planning workspace (plans, templates, context). **abcremember** writes skills under `.agents/skills/` and rules under `.cursor/rules/`, not `.llm/`, unless you explicitly say otherwise. See [.llm/LLM.md](/.llm/LLM.md).
 
 ## Shared LLM guidance
 
 Shared LLM guidance is the `org-shared` submodule. Author those rules, skills, and prompts in
 that repo, under `llm/`.
 
-This checkout loads them through symlinks in `.cursor/rules`, `.cursor/skills`, and
+This checkout loads them through symlinks in `.cursor/rules`, `.agents/skills`, and
 `.cursor/prompts`. Those symlinks are already committed. After a clone, in each new worktree,
 and after a `git pull` or branch checkout that changes the recorded `org-shared` commit,
 run this from the repo root:
@@ -53,7 +53,7 @@ this checkout unchanged.
 
 When you add or change repo-only skills, rules, prompts, hooks, or root Cursor config:
 
-1. Edit files under `.cursor/`, `.cursorrules`, or `.cursorignore`.
+1. Edit files under `.cursor/`, `.agents/skills/`, `AGENTS.md`, or `.cursorignore`.
 2. Commit and push **only** those source paths in your PR.
 
 A shared-guidance change includes the commit in the org-shared repo and this repo's submodule
@@ -61,7 +61,7 @@ pointer. When the shared file list changed, also commit the new or removed symli
 commit only `.cursor/` for that kind of change.
 
 Do not duplicate guidance under `.github/` or other ad-hoc trees. See the **llm-cursor-source** skill
-(`.cursor/skills/llm-cursor-source/SKILL.md`) and rule (`.cursor/rules/llm-cursor-source.mdc`).
+(`.agents/skills/llm-cursor-source/SKILL.md`) and rule (`.cursor/rules/llm-cursor-source.mdc`).
 
 ## Branch naming
 
@@ -85,7 +85,7 @@ A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` 
 
 `llm/<slug>` is for a change that stays inside these paths:
 
-- `.cursor/**`, `.cursorrules`, `.cursorignore`
+- `.cursor/**`, `.agents/skills/**`, `.cursorignore`, root `AGENTS.md`
 - `docs/development/llm/**`, and the LLM sections of `AGENTS.md`
 - `.llm/**` (plans, templates, context)
 
@@ -110,14 +110,14 @@ The local pre-push hook accepts these types. See
 ## Plans
 
 - **Plans:** active work under `.llm/plans/active/`; completed sets under `.llm/plans/completed/`.
-  Each plan file holds one change one agent can finish (see `.cursorrules` § Plan Management).
+  Each plan file holds one change one agent can finish.
   When you finish a plan, move it per
-  `.cursor/skills/plan-completion/SKILL.md`.
+  `.agents/skills/plan-completion/SKILL.md`.
 - **Layout overview:** [.llm/LLM.md](/.llm/LLM.md).
 
 ## Related
 
 - Cross-tree markdown links use repo-root paths (leading `/`); see
-  [documentation-conventions](/.cursor/skills/documentation-conventions/SKILL.md).
+  [documentation-conventions](/.agents/skills/documentation-conventions/SKILL.md).
 - [AGENTS.md](/AGENTS.md) — AI development guide for the monorepo
 - [.llm/LLM.md](/.llm/LLM.md) — `.llm/` directory layout

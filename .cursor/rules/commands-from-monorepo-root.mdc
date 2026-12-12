@@ -1,6 +1,6 @@
 ---
 description: Commands run from the Podverse repo root. The script catalog is the commands-from-monorepo-root skill.
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Commands from the repo root

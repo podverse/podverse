@@ -1,6 +1,6 @@
 ---
 description: Name the terminal tab from terminals.json when a reply has an operator command
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Terminal tab
