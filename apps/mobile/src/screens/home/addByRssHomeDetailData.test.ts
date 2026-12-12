@@ -57,6 +57,26 @@ const mappedFeed = convertParsedRSSFeedToCompat({
 });
 
 describe('add-by-RSS Home detail data', () => {
+  it('keys each episode row to the add-by-rss played flag', () => {
+    const detail = buildAddByRssHomeDetailData(feed, mappedFeed);
+    const row = detail.episodeRows[0];
+    expect(row).toBeDefined();
+    if (row === undefined) {
+      return;
+    }
+
+    const playbackMediaId = addByRssPlaybackMediaId(
+      toAddByRssItemPlaybackResourceData(feed, mappedFeed, row.itemBundle, row.itemIndex)
+    );
+
+    expect(row.playbackMediaId).toBe(playbackMediaId);
+    expect(row.completion).toEqual({
+      idText: playbackMediaId,
+      kind: 'add_by_rss',
+      numericId: null,
+    });
+  });
+
   it('maps stored feed items into stable Home rows', () => {
     const detail = buildAddByRssHomeDetailData(feed, mappedFeed);
 
