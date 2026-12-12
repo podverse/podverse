@@ -121,6 +121,13 @@ object PodverseAudioEngine {
   }
 
   /**
+   * Notification and lock-screen time jumps. Same seconds as `MEDIA_JUMP_BACK_SECONDS` and
+   * `MEDIA_JUMP_FORWARD_SECONDS`. `skipIntervals.android.test.ts` checks them.
+   */
+  private const val SEEK_BACK_INCREMENT_MS = 10_000L
+  private const val SEEK_FORWARD_INCREMENT_MS = 30_000L
+
+  /**
    * Return the single shared player, creating it on the main thread if needed. The
    * MediaLibraryService and the Expo module both obtain the player through this method so there is
    * exactly one ExoPlayer for the process.
@@ -129,21 +136,25 @@ object PodverseAudioEngine {
     return onMainSync {
       appContext = context.applicationContext
       player
-        ?: ExoPlayer.Builder(context.applicationContext).build().also { exo ->
-          // Route to the media stream and request audio focus. Without USAGE_MEDIA, progress can
-          // advance while the emulator/device produces no audible output (especially vs iOS).
-          // Media3 owns focus: a call or alarm pauses and resumes, another media app pauses for
-          // good, and a navigation prompt ducks or pauses depending on the content type.
-          exo.setAudioAttributes(audioAttributesFor(audioProfile), /* handleAudioFocus= */ true)
-          // Headphones unplugged or Bluetooth (including a car) disconnected: pause rather than
-          // continue out of the phone speaker.
-          exo.setHandleAudioBecomingNoisy(true)
-          // Keep the CPU and Wi-Fi awake while streaming with the screen off. Requires WAKE_LOCK.
-          exo.setWakeMode(C.WAKE_MODE_NETWORK)
-          exo.volume = 1f
-          exo.addListener(playerListener)
-          player = exo
-        }
+        ?: ExoPlayer.Builder(context.applicationContext)
+          .setSeekBackIncrementMs(SEEK_BACK_INCREMENT_MS)
+          .setSeekForwardIncrementMs(SEEK_FORWARD_INCREMENT_MS)
+          .build()
+          .also { exo ->
+            // Route to the media stream and request audio focus. Without USAGE_MEDIA, progress can
+            // advance while the emulator/device produces no audible output (especially vs iOS).
+            // Media3 owns focus: a call or alarm pauses and resumes, another media app pauses for
+            // good, and a navigation prompt ducks or pauses depending on the content type.
+            exo.setAudioAttributes(audioAttributesFor(audioProfile), /* handleAudioFocus= */ true)
+            // Headphones unplugged or Bluetooth (including a car) disconnected: pause rather than
+            // continue out of the phone speaker.
+            exo.setHandleAudioBecomingNoisy(true)
+            // Keep the CPU and Wi-Fi awake while streaming with the screen off. Requires WAKE_LOCK.
+            exo.setWakeMode(C.WAKE_MODE_NETWORK)
+            exo.volume = 1f
+            exo.addListener(playerListener)
+            player = exo
+          }
     }
   }
 
@@ -263,6 +274,16 @@ object PodverseAudioEngine {
 
   /** Main-thread only. True when the loaded source's meta marks it live. */
   fun isLiveSourceLoaded(): Boolean = loadedMeta?.get("isLive") == true
+
+  /**
+   * True when the loaded source is live and holds no seek window. The notification then offers
+   * neither time jumps nor track skips, and no scrubber. Safe to call off the main thread.
+   */
+  fun isLiveWithoutSeekWindow(): Boolean = onMainSync {
+    if (!isLiveSourceLoaded()) return@onMainSync false
+    val p = player ?: return@onMainSync true
+    currentLiveWindowUnsafe(p) == null
+  }
 
   /**
    * Track skip from the car, a headset, or the media notification. Previous restarts a track that

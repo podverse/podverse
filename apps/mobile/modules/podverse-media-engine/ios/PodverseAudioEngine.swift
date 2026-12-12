@@ -1123,45 +1123,64 @@ public final class PodverseAudioEngine: NSObject {
       self.seek(seconds: positionEvent.positionTime)
       return .success
     }
-    center.skipForwardCommand.preferredIntervals = [30]
-    center.skipForwardCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.seek(seconds: self.getPosition() + 30)
-      return .success
-    }
-    center.skipBackwardCommand.preferredIntervals = [15]
-    center.skipBackwardCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.seek(seconds: max(0, self.getPosition() - 15))
-      return .success
-    }
-    center.nextTrackCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.handleRemoteTrackCommand("next")
-      return .success
-    }
-    center.previousTrackCommand.addTarget { [weak self] _ in
-      guard let self = self else { return .commandFailed }
-      self.handleRemoteTrackCommand("previous")
-      return .success
-    }
     applyRemoteCommandAvailability()
   }
 
-  /// Music offers track skips; podcasts and everything else offer the time skips. The car and lock
-  /// screen show one pair or the other, so the pair follows the loaded source. A live source with
-  /// no window cannot seek, so it offers neither time skips nor the scrubber. Main-thread only.
+  /// Lock-screen time jumps, in seconds. Same values as `MEDIA_JUMP_BACK_SECONDS` and
+  /// `MEDIA_JUMP_FORWARD_SECONDS`. `skipIntervals.ios.test.ts` checks them.
+  private static let skipBackwardSeconds: Double = 10
+  private static let skipForwardSeconds: Double = 30
+
+  /// Music offers previous and next. Every other source offers a 10-second jump back and a
+  /// 30-second jump forward. A live source with no seek window offers neither pair and hides the
+  /// scrubber. The unused pair has no target: a disabled target still occupies the lock-screen
+  /// slot. Main-thread only. Called again when the loaded source or the live window changes.
   private func applyRemoteCommandAvailability() {
     let center = MPRemoteCommandCenter.shared()
     let isMusic = loadedSource?.meta?.queueMedium == "music"
     let hasLiveWindow = currentLiveWindow() != nil
     let isLiveWithoutWindow = isLiveSourceLoaded && !hasLiveWindow
     lastAppliedLiveWindowPresence = hasLiveWindow
-    center.nextTrackCommand.isEnabled = isMusic
-    center.previousTrackCommand.isEnabled = isMusic
-    center.skipForwardCommand.isEnabled = !isMusic && !isLiveWithoutWindow
-    center.skipBackwardCommand.isEnabled = !isMusic && !isLiveWithoutWindow
+
+    center.nextTrackCommand.removeTarget(nil)
+    center.previousTrackCommand.removeTarget(nil)
+    center.skipForwardCommand.removeTarget(nil)
+    center.skipBackwardCommand.removeTarget(nil)
+
+    let showTrackSkips = isMusic && !isLiveWithoutWindow
+    let showTimeJumps = !isMusic && !isLiveWithoutWindow
+    center.nextTrackCommand.isEnabled = showTrackSkips
+    center.previousTrackCommand.isEnabled = showTrackSkips
+    center.skipForwardCommand.isEnabled = showTimeJumps
+    center.skipBackwardCommand.isEnabled = showTimeJumps
     center.changePlaybackPositionCommand.isEnabled = !isLiveWithoutWindow
+
+    if showTrackSkips {
+      center.nextTrackCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.handleRemoteTrackCommand("next")
+        return .success
+      }
+      center.previousTrackCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.handleRemoteTrackCommand("previous")
+        return .success
+      }
+    }
+    if showTimeJumps {
+      center.skipForwardCommand.preferredIntervals = [NSNumber(value: Self.skipForwardSeconds)]
+      center.skipBackwardCommand.preferredIntervals = [NSNumber(value: Self.skipBackwardSeconds)]
+      center.skipForwardCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.seek(seconds: self.getPosition() + Self.skipForwardSeconds)
+        return .success
+      }
+      center.skipBackwardCommand.addTarget { [weak self] _ in
+        guard let self = self else { return .commandFailed }
+        self.seek(seconds: max(0, self.getPosition() - Self.skipBackwardSeconds))
+        return .success
+      }
+    }
   }
 
   /// Previous restarts a track that is more than a few seconds in. Otherwise the phone's queue
