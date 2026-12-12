@@ -160,12 +160,6 @@ Recommended breakdown:
 Shall I proceed with just "helpers" first?
 ```
 
-## Module format and imports
-
-- **ESM formatting**: Use ESM-style imports and `.js` extensions in relative paths. Packages and apps use NodeNext (ESM).
-- **import type**: Use `import type` whenever the import is used only as a type (e.g. type annotations, generics). Use value imports when the symbol is used at runtime (e.g. classes for `instanceof`, decorators that need the constructor).
-- **Import order**: Node built-ins → external packages → workspace (`@podverse/*`) → relative → styles last. Enforced by ESLint; fix with `npm run lint:fix`.
-
 ## Code Quality
 
 - **Component props:** Do not pass `undefined` explicitly to components. Allow `null` as a value for optional props so callers can pass `prop={value}` directly; components treat `null` (and `undefined`) as "not set" / default behavior. When checking optional string props (e.g. error messages) for "has value", use a simple falsy check (`Boolean(value)` or `if (value)`) instead of explicit `!== undefined && !== null && !== ''`.

@@ -72,7 +72,6 @@ Enforced by ESLint; fix with `npm run lint:fix`. Styles (CSS/SCSS) go last in co
 - User-facing strings: `.cursor/rules/i18n-user-facing-strings.mdc`. Shared UI copy: `.cursor/rules/shared-ui-i18n.mdc`.
 - Repeated `@podverse/ui` wiring in one app: `.cursor/rules/app-local-ui-wrappers.mdc`.
 - **ESM import specifiers:** `.cursor/rules/import-specifiers-tiered.mdc` and `.cursor/skills/import-specifiers-tiered/SKILL.md`. Tier B includes those apps' `e2e/**`. Prefer `"type": "module"` where applicable.
-- **Type-only imports:** use `import type` for types so the import is not a runtime reference, including across a circular import. Keep a value import when the symbol is used at runtime (classes for `instanceof`, decorators that need the constructor). Separate type and value imports: `.cursor/rules/type-imports-separate-line.mdc`.
 - **Type assertions:** `.cursor/rules/avoid-type-assertions.mdc`.
 
 ## Directory Structure
@@ -191,7 +190,6 @@ Operators and PR authors verify locally:
 - **reuse-beyond-components** (rule) — `.cursor/rules/reuse-beyond-components.mdc`
 - **modal-layout-contract** — `Modal`, `Modal.Body`, `Modal.Actions`; no overflow masking; modal footers match web (right-aligned, wrap)
 - **management-post-save-navigation** — after successful create or primary save on management-web New/Edit (one row), navigate to the list unless an exception applies (invite link, password-only update, detail-first flows)
-- **css-custom-properties-no-var-fallbacks** — never `var(--token, fallback)` in SCSS/CSS or inline styles; fix tokens or set vars at source
 - **unit-test-priority-confident** — prioritize unit tests by risk
 - **unit-test-design-no-overgranularity** — avoid over-testing
 - **unit-test-new-code-gate** — require tests for new critical logic

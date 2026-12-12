@@ -13,7 +13,7 @@ inside modals in **apps/web**, **apps/management-web**, or **`packages/ui`** she
 ## Layout rules
 
 - **`Modal`** sets **`--modal-content-max-width`** on the panel via inline style (default **580px** from **`MODAL_CONTENT_MAX_WIDTH`**).
-  Override only with **`modalContentMaxWidth`** when needed. **Do not** add a **`var(..., 580px)`** fallback in SCSS — see **`css-custom-properties-no-var-fallbacks`**.
+  Override only with **`modalContentMaxWidth`** when needed.
 - **`Modal.Body`** — optional wrapper for stacked modal content: column flex, **`gap: var(--spacing-3xl)`**,
   **`min-width: 0`** so children cannot widen the panel.
 - **`Modal.Actions`** — **the** standard footer for cancel/submit (and similar) inside **`Modal`**:

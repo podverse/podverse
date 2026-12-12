@@ -3,7 +3,7 @@
 ## Quick Reference Checklist
 
 1. **CRITICAL: ALWAYS use translations for ALL user-facing text** - Use `useTranslations()` hook, NEVER hardcode strings
-2. **Always use TypeScript types** - No `any` types
+2. **Always use TypeScript types**
 3. **Server components by default** - Add `"use client"` only when needed
 4. **SCSS Modules for styling** - Never Tailwind or CSS-in-JS
 5. **Proper error handling** - Use `handleRateLimitAlert()` for API errors

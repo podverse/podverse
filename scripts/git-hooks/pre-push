@@ -9,10 +9,25 @@ GREEN='\033[0;32m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-BRANCH=$(git rev-parse --abbrev-ref HEAD)
+# Refuse a protected remote ref even when this checkout is on another branch.
+# A tag-only push is allowed. Without the helper, only the checkout name is checked.
+protected_status=0
+if [[ -f org-shared/llm/hooks/pre-push-protected.sh ]]; then
+  # shellcheck disable=SC1091
+  source org-shared/llm/hooks/pre-push-protected.sh
+  refuse_protected_push || protected_status=$?
+fi
+if [[ "${protected_status}" -eq 10 ]]; then
+  exit 0
+fi
+if [[ "${protected_status}" -eq 11 ]]; then
+  BRANCH="${PROTECTED_PUSH_REF#refs/heads/}"
+else
+  BRANCH=$(git rev-parse --abbrev-ref HEAD)
+fi
 
 # Protected branches - cannot push directly
-PROTECTED="^(main|staging|develop)$"
+PROTECTED="^(main|staging|develop|master)$"
 if [[ "$BRANCH" =~ $PROTECTED ]]; then
   echo "" >&2
   echo -e "${RED}╔════════════════════════════════════════════════════════════╗${NC}" >&2

@@ -8,21 +8,22 @@ version: 1.0.0
 
 ## Agent policy: `gh` is a git operation
 
-For agents, **`gh` counts as git** — same operator-only policy as `git`. Read-only `gh` is
-fine (`gh pr view`, `gh issue list`, `gh run list`). Do **not** run write `gh` commands
-(`gh pr create`, `gh pr merge`, `gh release create`, `gh issue comment`, `gh issue close`,
-mutating `gh api`, and the rest) unless the user explicitly requests that exact command in
-that message.
+`gh` follows the Git and publish section of the root `AGENTS.md`. Agents commit, push the
+working branch, and open the pull request. Read-only `gh` is fine (`gh pr view`,
+`gh issue list`, `gh run list`).
 
-**Exception:** `gh issue create` when **plan-github-issue** says a bug fix, feature, or other
-behavior change has no open issue. File it before the first product edit. Commenting and
-closing stay operator-only, and only after the change is on `develop`. Commit messages for
-that work include the issue number.
+Never merge, publish, or push a protected branch unless the current message or the active
+skill says so. Comment and close stay with the operator.
 
-**abcrenovate** is another exception for Renovate pull requests: it may `gh pr comment` on the
-pull request it is finishing. It does not merge, approve, close, or edit. See **abcrenovate**.
+`gh issue create` when **plan-github-issue** says a bug fix, feature, or other behavior
+change has no open issue. File it before the first product edit. Commit messages for that
+work include the issue number.
 
-After implementation, give the operator fenced `bash` commands (`git` and `gh`) for commit, push, PR, and merge. See **operator-only-git-operations** rule.
+**abcrenovate** may `gh pr comment` on the pull request it is finishing. It does not merge,
+approve, close, or edit. See **abcrenovate**.
+
+Branch types and pull request titles are the `branch-naming` skill. Hand the operator a
+protected step in a fish-safe `bash` block.
 
 ## Repository Information
 
