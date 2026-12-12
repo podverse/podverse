@@ -33,6 +33,53 @@ export const extractNotificationTargetPath = (
   return destination.mobileStackPath ?? destination.webPath;
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+};
+
+const isEnvelopeKey = (key: string): boolean => {
+  return key === 'aps' || key.startsWith('gcm.') || key.startsWith('google.');
+};
+
+const stringFields = (value: unknown): Record<string, string> => {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const fields: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (isEnvelopeKey(key)) {
+      continue;
+    }
+    const text = asNonEmptyString(entry);
+    if (text !== null) {
+      fields[key] = text;
+    }
+  }
+  return fields;
+};
+
+/**
+ * Ids a tap can route on. A remote iOS notification leaves content data empty and puts the
+ * ids on the push trigger payload. Android puts them on content data and on the Firebase
+ * message data. A key already set on the content wins.
+ */
+export const notificationResponseData = (
+  contentData: Record<string, unknown> | null | undefined,
+  trigger: unknown
+): Record<string, string> => {
+  const content = stringFields(contentData);
+  if (!isRecord(trigger) || trigger.type !== 'push') {
+    return content;
+  }
+  const remoteMessage = isRecord(trigger.remoteMessage) ? trigger.remoteMessage : null;
+  const remoteData = remoteMessage === null ? {} : stringFields(remoteMessage.data);
+  return {
+    ...stringFields(trigger.payload),
+    ...remoteData,
+    ...content,
+  };
+};
+
 export type NotificationReadTarget = { itemIdText: string; type: string };
 
 /** The push's item and type, used to mark its inbox row read. Null when either is missing. */
