@@ -12,6 +12,7 @@ import {
   isRemovedSource,
   MediumEnum,
 } from '@podverse/helpers';
+import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
 import type { MoreButtonMenuItem } from '@podverse/ui';
 import { Button, ImagesPerView, MoreButton } from '@podverse/ui';
 
@@ -105,13 +106,10 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
           ? resourceData.pub_date.toISOString()
           : undefined
       : undefined;
-    const duration = !is_add_by_rss_redacted
-      ? typeof resourceData?.duration === 'number'
-        ? resourceData.duration
-        : typeof resourceData?.duration === 'string'
-          ? Number.parseFloat(resourceData.duration)
-          : undefined
-      : undefined;
+    const duration =
+      !is_add_by_rss_redacted && resourceData
+        ? addByRssPlaybackDurationSeconds(resourceData)
+        : null;
 
     const queue =
       loggedInAccount && mediumId !== null && mediumId !== undefined
@@ -341,8 +339,8 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
               <div className={styles.timeSection}>
                 {pubDate && <ReadableDate date={pubDate} />}
                 {pubDate && duration ? ' • ' : null}
-                {duration !== undefined && !Number.isNaN(duration) && duration !== null ? (
-                  <ReadableDuration durationStr={duration.toString()} positionStr={null} />
+                {duration !== null ? (
+                  <ReadableDuration durationStr={String(duration)} positionStr={null} />
                 ) : null}
               </div>
             </div>

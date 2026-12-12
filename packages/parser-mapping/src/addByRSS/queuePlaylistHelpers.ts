@@ -107,10 +107,93 @@ export type AddByRSSResourceDataPayload = {
   [key: string]: unknown;
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const finiteNumber = (value: unknown): number | null => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed.length === 0) {
+      return null;
+    }
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
+const positiveFiniteNumber = (value: unknown): number | null => {
+  const parsed = finiteNumber(value);
+  return parsed !== null && parsed > 0 ? parsed : null;
+};
+
+const firstEnclosureByteLength = (bundle: Record<string, unknown>): number | null => {
+  const enclosures = bundle.enclosures;
+  if (!Array.isArray(enclosures) || enclosures.length === 0) {
+    return null;
+  }
+  const first = enclosures[0];
+  if (!isRecord(first)) {
+    return null;
+  }
+  const itemEnclosure = first.item_enclosure;
+  if (!isRecord(itemEnclosure)) {
+    return null;
+  }
+  return finiteNumber(itemEnclosure.length);
+};
+
+/**
+ * Episode length in seconds for an Add by RSS queue or playlist payload.
+ * Prefers the feed duration. Skips a value that is the enclosure file size.
+ */
+export function addByRssPlaybackDurationSeconds(resourceData: object): number | null {
+  if (!isRecord(resourceData)) {
+    return null;
+  }
+
+  const bundle = resourceData.bundle;
+  if (isRecord(bundle)) {
+    const about = bundle.about;
+    if (isRecord(about)) {
+      const aboutSeconds = positiveFiniteNumber(about.duration);
+      if (aboutSeconds !== null) {
+        return aboutSeconds;
+      }
+    }
+  }
+
+  const livestreamItem = resourceData.livestream_item;
+  if (isRecord(livestreamItem)) {
+    const liveSeconds = positiveFiniteNumber(livestreamItem.duration);
+    const enclosure = livestreamItem.enclosure;
+    const enclosureLength = isRecord(enclosure) ? finiteNumber(enclosure.length) : null;
+    if (liveSeconds !== null && liveSeconds !== enclosureLength) {
+      return liveSeconds;
+    }
+  }
+
+  const topLevel = positiveFiniteNumber(resourceData.duration);
+  if (topLevel === null) {
+    return null;
+  }
+  if (isRecord(bundle)) {
+    const byteLength = firstEnclosureByteLength(bundle);
+    if (byteLength !== null && topLevel === byteLength) {
+      return null;
+    }
+  }
+  return topLevel;
+}
+
 /**
  * Build full add_by_rss_resource_data payload for queue/playlist API.
  * Includes minimal hash keys (same normalization as hash input) plus id_text,
  * medium_id, enclosure and channel info for playback/display.
+ * `duration` is the episode length in seconds.
  */
 export function buildAddByRSSResourceData(
   item: AddByRSSItemIndexItem | AddByRSSLivestreamIndexItem
@@ -157,12 +240,12 @@ export function buildAddByRSSResourceData(
   if ('bundle' in item && item.bundle?.enclosures?.length) {
     const enc = item.bundle.enclosures[0];
     payload.enclosure_url = enc?.item_enclosure_sources?.[0]?.uri ?? null;
-    payload.duration = enc?.item_enclosure?.length ?? null;
+    payload.duration = positiveFiniteNumber(item.bundle.about?.duration);
   }
   if ('item' in item && item.item?.enclosure) {
     const enc = item.item.enclosure;
     payload.enclosure_url = enc.url ?? null;
-    payload.duration = enc.length ?? null;
+    payload.duration = positiveFiniteNumber(item.item.duration);
   }
 
   if ('bundle' in item && item.bundle) {
