@@ -15,6 +15,7 @@ import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { noteQueueCompletionFromPlayback } from '../queueCompletionStore';
 import { setQueueProgressOverride } from '../queueProgressStore';
 import { readPlaybackClockOffsetMs, writePlaybackClockOffsetMs } from '../sync';
+import { dropHistoryPagesAfterMeaningfulPlay } from './historyPagesAfterPlay';
 import type {
   PlaybackLocalStateValue,
   PlaybackOutboxEnqueueEvent,
@@ -981,6 +982,7 @@ export const playbackOutboxRepository = {
     options: { claimActiveQueue?: boolean } = {}
   ): Promise<boolean> => {
     const params = toQueueExtraParams(event);
+    let postedNowPlaying = event.resourceKind !== 'add_by_rss';
 
     await requestWithMobileAuthRefresh(context, async (api) => {
       if (options.claimActiveQueue === true) {
@@ -1020,13 +1022,15 @@ export const playbackOutboxRepository = {
         ...params,
         add_by_rss_resource_data: addByRssResourceData,
       });
+      postedNowPlaying = true;
     });
 
-    if (event.resourceKind !== 'add_by_rss') {
-      return true;
+    if (!postedNowPlaying) {
+      return false;
     }
 
-    return extractAddByRssResourceDataFromPayloadValue(event.payload) !== null;
+    await dropHistoryPagesAfterMeaningfulPlay(event.queueIdText);
+    return true;
   },
 
   drain: async (

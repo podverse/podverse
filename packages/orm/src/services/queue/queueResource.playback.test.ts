@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getAddByRSSHashId } from '@podverse/helpers';
+
 const {
   applyLinkedPlaybackWriteTransactionalMock,
   getByIdTextMock,
@@ -483,6 +485,111 @@ describe('QueueResourceService playback policy', () => {
         list_position: '0',
       })
     );
+  });
+
+  it('updates last_played_at when an existing Add by RSS history row is played again', async () => {
+    const resourceData = {
+      enclosure_url: 'https://example.com/ep.mp3',
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-replay',
+      title: 'Played again',
+    };
+    const queue = { id: 7, id_text: 'queue-abr' };
+    const previousPlayedAt = new Date('2026-09-13T10:00:00.000Z');
+    const nextPlayedAt = '2026-09-13T11:05:00.000Z';
+    const existing = {
+      add_by_rss_hash_id: getAddByRSSHashId(resourceData),
+      add_by_rss_resource_data: resourceData,
+      completed: false,
+      id: 55,
+      last_played_at: previousPlayedAt,
+      list_position: '-0.4',
+      playback_position: '8',
+    };
+
+    managerFindOneMock.mockImplementation(
+      async (
+        _entity: unknown,
+        options: { relations?: unknown; where?: Record<string, unknown> }
+      ) => {
+        const where = options.where;
+        if (where !== undefined && 'id_text' in where) {
+          return queue;
+        }
+        if (where !== undefined && 'list_position' in where) {
+          return null;
+        }
+        return { id: queue.id };
+      }
+    );
+    const repositoryReadWrite = getRepositoryReadWriteMock();
+    repositoryReadWrite.manager.find.mockResolvedValue([existing]);
+
+    const service = new QueueResourceService();
+    const result = await service.addItemAddByRSSToNowPlaying('queue-abr', resourceData, {
+      last_played_at: nextPlayedAt,
+      playback_event_kind: 'play',
+      playback_position: '12',
+    });
+
+    expect(result.last_played_at).toEqual(new Date(nextPlayedAt));
+    expect(result.list_position).toBe('0');
+    expect(repositoryReadWrite.manager.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 55,
+        last_played_at: new Date(nextPlayedAt),
+        list_position: '0',
+      })
+    );
+  });
+
+  it('leaves an existing Add by RSS row in place when the play timestamp is older', async () => {
+    const resourceData = {
+      enclosure_url: 'https://example.com/ep.mp3',
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-stale',
+      title: 'Already later',
+    };
+    const queue = { id: 7, id_text: 'queue-abr' };
+    const previousPlayedAt = new Date('2026-09-13T12:00:00.000Z');
+    const existing = {
+      add_by_rss_hash_id: getAddByRSSHashId(resourceData),
+      add_by_rss_resource_data: resourceData,
+      completed: false,
+      id: 56,
+      last_played_at: previousPlayedAt,
+      list_position: '-0.4',
+      playback_position: '8',
+    };
+
+    managerFindOneMock.mockImplementation(
+      async (
+        _entity: unknown,
+        options: { relations?: unknown; where?: Record<string, unknown> }
+      ) => {
+        const where = options.where;
+        if (where !== undefined && 'id_text' in where) {
+          return queue;
+        }
+        if (where !== undefined && 'list_position' in where) {
+          return null;
+        }
+        return { id: queue.id };
+      }
+    );
+    const repositoryReadWrite = getRepositoryReadWriteMock();
+    repositoryReadWrite.manager.find.mockResolvedValue([existing]);
+
+    const service = new QueueResourceService();
+    const result = await service.addItemAddByRSSToNowPlaying('queue-abr', resourceData, {
+      last_played_at: '2026-09-13T11:00:00.000Z',
+      playback_event_kind: 'play',
+      playback_position: '4',
+    });
+
+    expect(result.last_played_at).toEqual(previousPlayedAt);
+    expect(result.list_position).toBe('-0.4');
+    expect(repositoryReadWrite.manager.save).not.toHaveBeenCalled();
   });
 
   describe('promoteFirstUpcomingToNowPlaying', () => {

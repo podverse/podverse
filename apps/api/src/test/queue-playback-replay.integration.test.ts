@@ -420,4 +420,74 @@ describe('queue playback writes and replay (real QueueResourceService)', () => {
     expect(historyAfterHash.map((row) => row.title)).toEqual(['Hash plus resource data']);
     expect(historyAfterHash.map((row) => row.playbackPosition)).toEqual(['22.5']);
   });
+
+  it('puts a replayed Add by RSS episode first in history and ignores an older timestamp', async () => {
+    const { addByRssAccount } = fixture;
+    const target = {
+      enclosure_url: 'https://queue-playback-replay.example.com/history-order-target.mp3',
+      feed_url: 'https://queue-playback-replay.example.com/feed.xml',
+      guid: 'history-order-target',
+      title: 'History order target',
+    };
+    const other = {
+      enclosure_url: 'https://queue-playback-replay.example.com/history-order-other.mp3',
+      feed_url: 'https://queue-playback-replay.example.com/feed.xml',
+      guid: 'history-order-other',
+      title: 'History order other',
+    };
+
+    const postAddByRssPlay = (resourceData: typeof target, lastPlayedAt: string) =>
+      request(app)
+        .post(`${queueBase}/${addByRssAccount.queueIdText}/playback-events/replay`)
+        .set(authHeaders(addByRssAccount.accountId, addByRssAccount.accountIdText))
+        .send({
+          events: [
+            {
+              add_by_rss_resource_data: resourceData,
+              last_played_at: lastPlayedAt,
+              media_file_duration: 300,
+              playback_event_kind: 'play',
+              playback_position: 4,
+            },
+          ],
+        });
+
+    const readFirstHistoryRow = async (): Promise<{ playedAtMs: number; title: string }> => {
+      const res = await request(app)
+        .get(`${queueBase}/${addByRssAccount.queueIdText}/resources/history-paginated`)
+        .set(authHeaders(addByRssAccount.accountId, addByRssAccount.accountIdText));
+      expect(res.status).toBe(200);
+      const row: unknown = Array.isArray(res.body?.data) ? res.body.data[0] : null;
+      if (row === null || typeof row !== 'object') {
+        throw new Error('Expected a history row');
+      }
+      const resourceData = 'add_by_rss_resource_data' in row ? row.add_by_rss_resource_data : null;
+      const title =
+        resourceData !== null &&
+        typeof resourceData === 'object' &&
+        'title' in resourceData &&
+        typeof resourceData.title === 'string'
+          ? resourceData.title
+          : null;
+      const playedAt = 'last_played_at' in row ? row.last_played_at : null;
+      if (title === null || typeof playedAt !== 'string') {
+        throw new Error('Expected the first history row to carry a title and last_played_at');
+      }
+      return { playedAtMs: Date.parse(playedAt), title };
+    };
+
+    expect((await postAddByRssPlay(target, isoMinutesAgo(8))).status).toBe(200);
+    expect((await postAddByRssPlay(other, isoMinutesAgo(3))).status).toBe(200);
+    expect((await readFirstHistoryRow()).title).toBe('History order other');
+
+    expect((await postAddByRssPlay(target, isoMinutesAgo(1))).status).toBe(200);
+    const replayed = await readFirstHistoryRow();
+    expect(replayed.title).toBe('History order target');
+    expect(replayed.playedAtMs).toBeGreaterThan(Date.now() - 2 * MINUTE_MS);
+
+    expect((await postAddByRssPlay(target, isoMinutesAgo(40))).status).toBe(200);
+    const afterOlderTimestamp = await readFirstHistoryRow();
+    expect(afterOlderTimestamp.title).toBe('History order target');
+    expect(afterOlderTimestamp.playedAtMs).toBe(replayed.playedAtMs);
+  });
 });
