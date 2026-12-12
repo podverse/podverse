@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 
+import { playerSourceGlyph } from '@podverse/helpers';
+
 import { useMediaPlayer } from '../../contexts/MediaPlayer';
 import { PlayButton } from '../MediaPlayer/Buttons/PlayButton';
 import { MediaPlayerProgress } from '../MediaPlayer/Sliders/MediaPlayerProgress';
@@ -26,6 +28,9 @@ export function EmbedPlayerControls({
 }: EmbedPlayerControlsProps) {
   const { mpItemLabeledItemEnclosures } = useMediaPlayer();
   const showAlternateEnclosureButton = mpItemLabeledItemEnclosures.length > 1;
+  const sourceGlyph = playerSourceGlyph(
+    mpItemLabeledItemEnclosures.map((labeled) => labeled.enclosure)
+  );
 
   return (
     <>
@@ -40,7 +45,10 @@ export function EmbedPlayerControls({
         <EmbedPlayerTime />
         <div className={styles.actionsRow} data-testid="embed-player-transport">
           {showAlternateEnclosureButton ? (
-            <EmbedAlternateEnclosureButton onOpen={onOpenAlternateEnclosureModal} />
+            <EmbedAlternateEnclosureButton
+              glyph={sourceGlyph}
+              onOpen={onOpenAlternateEnclosureModal}
+            />
           ) : null}
           {muteControl ?? null}
           <EmbedPlayerMoreButton />

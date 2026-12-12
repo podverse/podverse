@@ -377,12 +377,16 @@ touch target because it is the one a listener reaches for without looking.
   the way web renders `subtitleSection` with `--media-modal-subtitle-reserve`; a chapter starting
   mid-episode fades its name into space that already exists. For an item with neither, the band
   and one region seam are omitted and the artwork takes that height.
-- **Equal-width slots.** The transport row's five slots and the utility row's controls (three for
-  audio and video, four for music) each sit in
-  `flex: 1` slots with `flexDirection: 'row'` + `justifyContent: 'center'`. Main-axis centering is
-  required because `Button` sets `alignSelf: 'flex-start'`, which would otherwise pin every control
-  to the leading edge of its slot. Do not use `justifyContent: 'space-between'` here — unequal
-  control widths shift the center control off-axis.
+- **Equal-width slots.** The transport row's five slots and the utility row's slots each sit in
+  `flex: 1` slots with `flexDirection: 'row'` + `justifyContent: 'center'`. The local row is
+  sleep, then source when the item has more than one labeled enclosure, then speed (shuffle and
+  repeat for music), then the device button when two or more devices are connected, then More.
+  A remote row keeps speed and the device button. A remote livestream keeps the device button.
+  Showing or hiding a slot changes widths only. The row height stays
+  `FULL_PLAYER_UTILITY_ROW_HEIGHT`. Main-axis centering is required because `Button` sets
+  `alignSelf: 'flex-start'`, which would otherwise pin every control to the leading edge of its
+  slot. Do not use `justifyContent: 'space-between'` here — unequal control widths shift the
+  center control off-axis.
 - **Split seam values.** Upper bands (title → artwork → segment → progress) use
   `FULL_PLAYER_REGION_GAP` (`FULL_PLAYER_REGION_GAP_COUNT` = 3). Progress → transport and
   transport → utility use the tighter `FULL_PLAYER_CONTROL_STACK_GAP` (8pt,
