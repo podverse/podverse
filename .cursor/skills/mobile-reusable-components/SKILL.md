@@ -268,4 +268,4 @@ drag dismiss, and a text + link switch under Submit. See **mobile-screen-layout*
 - Rule: **mobile-react-native** (boundaries + DRY bullet)
 - Theme: **mobile-theme-parity**
 - Web counterpart (not for mobile imports): **reusable-components**
-- App entry notes: [apps/mobile/AGENTS.md](/apps/mobile/AGENTS.md)
+- Boundaries: **mobile-react-native**

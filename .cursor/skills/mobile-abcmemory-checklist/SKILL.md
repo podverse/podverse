@@ -37,9 +37,9 @@ mobile sessions without re-reading a plan:
 | New store, cache, or context holding per-account data                 | Scoped rule: **mobile-account-scoped-data** (clear on session end; switch through `anonymous`)           |
 | Workflow (E2E reports, flavors, worktrees, playback)                  | `.cursor/skills/mobile-*/SKILL.md`                                                                       |
 | Ignore generated native trees                                         | `.cursorignore`                                                                                          |
-| Import allowlist / app entry                                          | `apps/mobile/AGENTS.md` (app-local, not abcmemory)                                                       |
+| Import allowlist / app entry                                          | **mobile-react-native** (glob-scoped, not abcmemory)                                                     |
 
-Do **not** duplicate the same rule in abcmemory and `apps/mobile/AGENTS.md` — link between them.
+Do **not** duplicate the same rule in abcmemory and **mobile-react-native** — link between them.
 
 ## When to use `.llm/plans/` instead
 

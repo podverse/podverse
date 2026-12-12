@@ -1,7 +1,7 @@
 # Contributor guide — `apps/mobile`
 
-React Native + Expo prebuild workspace for the Podverse mobile app. LLM entrypoint:
-[`AGENTS.md`](/apps/mobile/AGENTS.md). Master plan phasing:
+React Native + Expo prebuild workspace for the Podverse mobile app. LLM boundaries:
+[mobile-react-native](/.cursor/rules/mobile-react-native.mdc). Master plan phasing:
 [`mobile-master-plan-phasing`](/.cursor/skills/mobile-master-plan-phasing/SKILL.md).
 
 Track 3 adds `package.json`, Expo config, and (after prebuild) generated `ios/` and `android/` trees.

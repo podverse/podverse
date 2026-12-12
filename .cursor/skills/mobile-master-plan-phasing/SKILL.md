@@ -430,7 +430,6 @@ Commands depend on phase scope. Examples:
 
 ```bash
 # PG-0 / docs-only phase — confirm files exist
-test -f apps/mobile/AGENTS.md
 grep -c 'planned\|done' docs/proposals/mobile/_master-plan_/phase-1/001-MASTER-PLAN.md
 
 # PG-1 playback-core — after operator runs tests

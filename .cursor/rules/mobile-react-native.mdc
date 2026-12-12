@@ -26,11 +26,23 @@ alwaysApply: false
   [DOCS-MOBILE-PROCESS-VISUAL-PARITY.md](/docs/proposals/mobile/app-development-process/DOCS-MOBILE-PROCESS-VISUAL-PARITY.md).
   Diverge only for platform conventions and note why.
 - Mobile is a **Tier 5 consumer** — import downward only. See
-  [apps/mobile/AGENTS.md](/apps/mobile/AGENTS.md) allowlist/denylist and
   [architecture-tier-dependencies](/.cursor/rules/architecture-tier-dependencies.mdc).
-- Do **not** import server/web-only packages: `@podverse/orm`, `@podverse/parser`, `@podverse/mq`,
-  `@podverse/helpers-backend`, `@podverse/helpers-browser`, `@podverse/helpers-config`,
-  `@podverse/observability`, `@podverse/external-services-*`.
+
+  | Allowed | Forbidden |
+  | --- | --- |
+  | `@podverse/helpers` subpaths only (the barrel re-exports Node modules) | `@podverse/ui` (components, SCSS) |
+  | `@podverse/org-react-native`, `@podverse/org-tokens` | `@podverse/orm`, `@podverse/parser`, `@podverse/mq` |
+  | `@podverse/helpers-requests`, `@podverse/http-request-core` | `@podverse/helpers-backend`, `@podverse/helpers-browser` |
+  | `@podverse/helpers-validation/client` | `@podverse/helpers-config` |
+  | `@podverse/playback-core`, `@podverse/parser-mapping` | `@podverse/observability`, `@podverse/external-services-*` |
+  | `podverse-partytime/core` | `podverse-partytime` package root, `podverse-partytime/dist` |
+  | `@podverse/v4v-helpers`, `v4v-metaboost`, `v4v-btc-ln` | |
+
+- A required native rebuild is not a reason to avoid, defer, or water down a change. `ios/` and
+  `android/` are generated and gitignored. Pick the dependency the feature needs. Say in the
+  summary that a rebuild is required and which command produces it. Install with
+  `npm --prefix apps/mobile exec -- expo install <pkg>`, then `npm run mobile:install`. Ask about
+  a native dependency only when the choice between libraries is open.
 - **Auth:** bearer + secure storage; never cookies / `withCredentials`. See
   [API-CLIENT-BOUNDARIES.md](/docs/development/API-CLIENT-BOUNDARIES.md) and `/auth/mobile/*`.
 - **Env config:** prefer env vars over hardcoded values when practical. All
