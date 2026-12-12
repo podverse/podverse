@@ -628,7 +628,16 @@ class AccountAddByRSSParseController {
                 if (dedupeTTLSeconds) {
                   const existing = await getAddByRSSParseDedupeEntry(account.id, feedUrl);
                   if (existing) {
-                    dedupedFeedUrls.push(feedUrl);
+                    const inFlightRequestId = await inFlightAddByRSSParseRequestId(
+                      account.id,
+                      feedUrl,
+                      existing
+                    );
+                    if (inFlightRequestId !== null) {
+                      requestIds.push({ request_id: inFlightRequestId, feed_url: feedUrl });
+                    } else {
+                      dedupedFeedUrls.push(feedUrl);
+                    }
                     continue;
                   }
                   await setAddByRSSParseDedupeEntry(

@@ -6,7 +6,10 @@ import { addByRssCredentialStore, addByRssRepository } from '../../../data';
 import { syncEventLogRepository } from '../../../data/repositories';
 import { useAddByRssParsePath } from '../../../hooks/useAddByRssParsePath';
 import { bindTranslate } from '../../../i18n/bindTranslate';
-import { buildAddByRssParseFailureLog } from '../../../lib/addByRss/addByRssErrorLog';
+import {
+  addByRssParseNoticeKey,
+  buildAddByRssParseFailureLog,
+} from '../../../lib/addByRss/addByRssErrorLog';
 import { credentialNoticeKeyForParse } from '../../../lib/addByRss/credentials';
 import { homeFeedRefresh } from '../../../lib/home/homeFeedRefresh';
 import { handleRateLimitMessage } from '../../../lib/rateLimit/handleRateLimitMessage';
@@ -118,10 +121,10 @@ export function useAddByRssFeedCheck({
           return;
         }
         const failureNotice =
-          credentialNoticeKeyForParse(result) ?? (failureLog === null ? null : 'errors.generic');
-        setNoticeKey(
-          failureNotice ?? (mode === 'pull' ? null : 'features.add_by_rss.status_parsed')
-        );
+          credentialNoticeKeyForParse(result) ??
+          addByRssParseNoticeKey(result) ??
+          (mode === 'pull' ? null : 'features.add_by_rss.status_parsed');
+        setNoticeKey(failureNotice);
       } catch (error) {
         if (handleGateError(error)) {
           return;
