@@ -127,6 +127,27 @@ export const toPlaybackLocalStateValue = (
   zone: resolveZoneForEvent(event.eventKind),
 });
 
+/**
+ * An incoming now-playing sample older than the row that already holds now-playing stays in
+ * history. It must not take that spot.
+ */
+export const zoneWhenAnotherRowIsNowPlaying = (
+  incomingZone: PlaybackZone,
+  incomingLastMeaningfulAt: number,
+  otherNowPlayingLastMeaningfulAt: number | null
+): PlaybackZone => {
+  if (incomingZone !== 'now_playing') {
+    return incomingZone;
+  }
+  if (
+    otherNowPlayingLastMeaningfulAt !== null &&
+    incomingLastMeaningfulAt < otherNowPlayingLastMeaningfulAt
+  ) {
+    return 'history';
+  }
+  return incomingZone;
+};
+
 export const mergePlaybackLocalState = (
   existing: PlaybackLocalStateValue | null,
   incoming: PlaybackLocalStateValue
