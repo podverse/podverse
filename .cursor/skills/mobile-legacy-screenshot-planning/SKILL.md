@@ -152,9 +152,8 @@ The area and its plan may be marked complete when the implementation work is com
 Existing constraints that **do** still apply: shared primitives and theme tokens over hardcoded
 values ([`mobile-theme-parity`](/.cursor/skills/mobile-theme-parity/SKILL.md)), i18n for all
 user-facing strings ([`i18n-user-facing-strings`](/.cursor/rules/i18n-user-facing-strings.mdc)),
-`FlatList` / `SectionList` for user-data lists
-([`mobile-list-virtualization`](/.cursor/rules/mobile-list-virtualization.mdc)), and E2E coverage for
-feature changes ([`mobile-feature-requires-e2e`](/.cursor/rules/mobile-feature-requires-e2e.mdc)).
+`FlatList` / `SectionList` for user-data lists (**mobile-list-virtualization**), and E2E
+coverage for feature changes (**mobile-feature-requires-e2e**).
 
 ## Reading the legacy source
 

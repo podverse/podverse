@@ -1,25 +1,3 @@
----
-description: Mobile screens share HeaderBar chrome and one page-body gutter
-globs:
-  - apps/mobile/src/screens/**/*.tsx
-  - apps/mobile/src/components/screen/**/*
-  - apps/mobile/src/theme/screenLayout.ts
-  - apps/mobile/src/components/primitives/FillList.tsx
-  - apps/mobile/src/components/primitives/ListRow.tsx
-  - apps/mobile/src/components/primitives/VerticalCenter.tsx
-  - apps/mobile/src/components/form/SearchField.tsx
-  - apps/mobile/src/components/form/SectionChipRow.tsx
-  - apps/mobile/src/components/section/ListSection.tsx
-  - apps/mobile/src/components/state/ListEmpty.tsx
-  - apps/mobile/src/screens/podcast/podcastSections.ts
-  - apps/mobile/src/screens/podcast/sections/PodcastSectionList.tsx
-  - apps/mobile/src/screens/home/HomeFeedRow.tsx
-  - apps/mobile/src/components/primitives/MoreMenu.tsx
-  - apps/mobile/src/components/channel/ChannelHeader.tsx
-  - apps/mobile/App.tsx
-alwaysApply: false
----
-
 # Mobile screen layout consistency
 
 Tab roots and stack screens share one top chrome and one page-body gutter. Do not invent a

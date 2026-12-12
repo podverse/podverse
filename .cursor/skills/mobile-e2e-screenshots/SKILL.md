@@ -321,7 +321,7 @@ Track **5.17–5.20** API+DB harness is complete. Auth login/logout Maestro rema
 - [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md)
 - [TEST-ENV.md](/apps/mobile/e2e/TEST-ENV.md) — UI-only vs API-backed; harness 5.17–5.20
 - [APPS-MOBILE.md](/apps/mobile/APPS-MOBILE.md)
-- **mobile-feature-requires-e2e** rule
+- **mobile-feature-requires-e2e**
 - **mobile-master-plan-phasing** — Track 5 E2E harness (5.17–5.20 complete)
 - The completed harness outcome is captured in the mobile app E2E documentation; completed plan
   archives are removed after their outcomes are retained.
