@@ -176,6 +176,15 @@ export const buildAddByRssHomeDetailData = (
           );
 
           return {
+            ...(playbackMediaId.length > 0
+              ? {
+                  completion: {
+                    idText: playbackMediaId,
+                    kind: 'add_by_rss' as const,
+                    numericId: null,
+                  },
+                }
+              : {}),
             description: plainDescription.length > 0 ? plainDescription : null,
             downloadItem: addByRssDownloadItem(feed.feedUrl, itemBundle, itemIndex),
             downloadItemIdText: addByRssDownloadItemIdText(
