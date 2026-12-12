@@ -1,6 +1,6 @@
 ---
-name: podverse-management-api-patterns
-description: Common patterns for the podverse-management-api Express application
+name: management-api
+description: Use when editing the Podverse management API.
 version: 1.0.0
 ---
 

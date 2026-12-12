@@ -89,7 +89,7 @@ Resolution order on load (sort, range, and other remembered controls):
 3. The screen's documented default
 
 Do **not** write defaults into the URL to make persistence work; that violates
-[`routing-url-params`](/.cursor/rules/routing-url-params.mdc). The store holds the preference and the
+[`routing-url-params`](/.agents/skills/routing-url-params/SKILL.md). The store holds the preference and the
 URL stays clean.
 
 ## Shared key derivation

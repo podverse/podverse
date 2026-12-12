@@ -1,5 +1,5 @@
 ---
-name: podverse-k8s-patterns
+name: k8s
 description: Use when editing Podverse Kubernetes manifests, ConfigMaps, Argo CD, Kustomize, or SOPS.
 version: 1.0.7
 ---

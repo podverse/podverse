@@ -1,6 +1,6 @@
 ---
 name: management-post-save-navigation
-description: Post-save navigation to the canonical management-web list (or exit route) for one-row create/edit pages; exceptions for invite links and password-only updates.
+description: Use when a management-web create or edit page saves.
 ---
 
 # Management-web post-save navigation

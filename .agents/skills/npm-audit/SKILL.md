@@ -1,6 +1,6 @@
 ---
 name: npm-audit
-description: Investigate and decide on npm audit vulnerabilities—fix vs. allowlist pattern with shared gate utility
+description: Use when deciding an npm audit finding.
 version: 1.0.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: linear-sql-greenfield-only
-description: Author Podverse linear SQL migrations as strict greenfield-only forward chains—no upgrade/idempotency clutter unless a prior file in the same chain requires it.
+description: Use when authoring a Podverse linear SQL migration.
 ---
 
 # Linear SQL — greenfield-only authoring (Podverse)

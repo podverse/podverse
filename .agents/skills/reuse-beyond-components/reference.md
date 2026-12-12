@@ -58,7 +58,7 @@ freely; it may **not** import `@podverse/ui` or `@podverse/orm`.
 - Don't add a file that only re-exports a package symbol — see
   [`avoid-reexport-wrappers`](/.cursor/rules/avoid-reexport-wrappers.mdc).
 - Don't move a helper up a tier without checking the direction of the dependency
-  ([`architecture-tier-dependencies`](/.cursor/rules/architecture-tier-dependencies.mdc)).
+  ([`architecture-tier-dependencies`](/.agents/skills/architecture-tier-dependencies/SKILL.md)).
 - Don't widen a shared **DTO** without reading
   [`dto-changes-are-device-data-migrations`](/.cursor/rules/dto-changes-are-device-data-migrations.mdc)
   — mobile stores those on disk, so the change reaches installed phones.

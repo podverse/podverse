@@ -11,8 +11,10 @@
  * missing or stale root and mobile deps, runs that build, then this script in fix
  * mode. ESLint and Prettier still run, and the run exits 1.
  *
- * i18n:compile runs first because apps/web and apps/management-web type-check
+ * i18n:compile runs before type-check because apps/web and apps/management-web type-check
  * import generated apps/<app>/i18n/compiled/*.json (gitignored).
+ *
+ * The guidance check reads always-on text and skills against the org-shared budget file.
  *
  * Usage: node scripts/ci/lint-with-summary.mjs [lint|lint:fix]
  * Default: lint (use lint:fix for fix mode)
@@ -61,6 +63,7 @@ const eslintPathArgs = (paths) => [
 ];
 
 const steps = [
+  { name: 'guidance', cmd: 'node', args: ['org-shared/agent-tools/guidance-inventory/check.mjs'] },
   { name: 'css-var-fallback', cmd: 'node', args: ['scripts/ci/check-css-var-fallback.mjs'] },
   { name: 'prettier-submodules', cmd: 'node', args: ['scripts/ci/check-prettier-submodules.mjs'] },
   // Generated catalogs are gitignored; web/management-web type-check imports
@@ -247,6 +250,7 @@ const workspaceLintFailed = resultByName('lint')?.code !== 0;
 const mobileLintFailed = resultByName('lint:mobile')?.code !== 0;
 const repoScriptsLintFailed = resultByName('lint:repo-scripts')?.code !== 0;
 const prettierFailed = resultByName('prettier')?.code !== 0;
+const guidanceFailed = resultByName('guidance')?.code !== 0;
 const cssVarFailed = resultByName('css-var-fallback')?.code !== 0;
 const prettierSubmodulesFailed = resultByName('prettier-submodules')?.code !== 0;
 const lintFailed = workspaceLintFailed || mobileLintFailed || repoScriptsLintFailed;
@@ -263,6 +267,7 @@ console.log(
 console.log(
   `Prettier:  ${prettierFailed ? 'failed' : 'passed'}${summary.prettierFiles ? ` (${summary.prettierFiles} file(s) with issues)` : ''}`
 );
+console.log(`Guidance:  ${guidanceFailed ? 'failed' : 'passed'}`);
 console.log(`CSS var(): ${cssVarFailed ? 'failed' : 'passed'}`);
 console.log(`Submodules: ${prettierSubmodulesFailed ? 'failed' : 'passed'}`);
 
@@ -282,6 +287,7 @@ if (prettierFailed && summary.prettierFiles > 0) {
 }
 
 const anyFailed =
+  guidanceFailed ||
   i18nCompileFailed ||
   typeCheckFailed ||
   lintFailed ||

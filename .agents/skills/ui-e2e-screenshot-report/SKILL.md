@@ -1,6 +1,6 @@
 ---
 name: ui-e2e-screenshot-report
-description: After Next.js, React, or shared UI changes, instruct the operator to run a targeted make E2E screenshot report and where to review it.
+description: Use when a web UI change needs an end-to-end screenshot report.
 version: 1.0.0
 ---
 

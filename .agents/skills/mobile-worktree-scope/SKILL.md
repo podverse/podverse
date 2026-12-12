@@ -1,6 +1,6 @@
 ---
 name: mobile-worktree-scope
-description: Scope parallel Cursor sessions per mobile master-plan Track using git-worktree-sibling — which tracks can run concurrently vs must stay sequential (native vs RN UI).
+description: Use when scoping parallel mobile sessions to one master-plan track.
 ---
 
 # Mobile worktree scope (parallel Tracks)

@@ -1,6 +1,6 @@
 ---
 name: crud-tables-resources
-description: Use @podverse/ui ResourceTableWithFilter and related wrappers for management-web CRUD list pages (actions, permissions, delete confirm).
+description: Use when building a management-web CRUD list with ResourceTableWithFilter.
 ---
 
 # CRUD tables and resources (Podverse management-web)

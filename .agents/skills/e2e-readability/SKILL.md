@@ -1,6 +1,6 @@
 ---
 name: e2e-readability
-description: E2E specs use verbose complete sentences and explicit post-navigation verification.
+description: Use when writing or editing an end-to-end spec.
 version: 1.0.0
 ---
 

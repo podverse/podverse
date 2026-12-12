@@ -1,5 +1,5 @@
 ---
-name: podverse-import-specifiers-tiered
+name: import-specifiers-tiered
 description: Tier A NodeNext .js specifiers vs Tier B Next.js src — follow repo boundaries when editing imports.
 ---
 

@@ -26,7 +26,7 @@ alwaysApply: false
   [DOCS-MOBILE-PROCESS-VISUAL-PARITY.md](/docs/proposals/mobile/app-development-process/DOCS-MOBILE-PROCESS-VISUAL-PARITY.md).
   Diverge only for platform conventions and note why.
 - Mobile is a **Tier 5 consumer** — import downward only. See
-  [architecture-tier-dependencies](/.cursor/rules/architecture-tier-dependencies.mdc).
+  [architecture-tier-dependencies](/.agents/skills/architecture-tier-dependencies/SKILL.md).
 
   | Allowed | Forbidden |
   | --- | --- |

@@ -1,5 +1,5 @@
 ---
-name: podverse-web-patterns
+name: web
 description: Use when implementing a Podverse web page or client component in apps/web.
 version: 1.1.0
 ---

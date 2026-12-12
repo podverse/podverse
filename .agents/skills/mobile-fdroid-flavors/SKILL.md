@@ -1,6 +1,6 @@
 ---
 name: mobile-fdroid-flavors
-description: FOSS vs playstore Android/iOS product flavors — FCM vs UnifiedPush, non-FOSS dependency register, defer full implementation to Track 20.
+description: Use when changing an Android or iOS product flavor.
 ---
 
 # Mobile product flavors (playstore vs FOSS)

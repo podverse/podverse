@@ -1,6 +1,6 @@
 ---
-name: podverse-api-patterns
-description: Common patterns for the podverse-api Express application
+name: api
+description: Use when editing the Podverse API.
 version: 1.0.0
 ---
 

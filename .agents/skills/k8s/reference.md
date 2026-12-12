@@ -309,7 +309,7 @@ sops -d secrets/podverse-alpha-db-opaque.enc.yaml | kubectl apply -f -
   Never `"1"` or `"3000"` where OpenAPI expects a numeric type — strict validators reject that.
 - **`containers[].env[].value`:** always a string in the API; `value: "5432"` is valid for env data.
 
-See [.cursor/rules/infra-k8s.mdc](/.cursor/rules/infra-k8s.mdc) § Value types in YAML.
+See [.cursor/rules/infra-k8s.mdc](/.agents/skills/infra-k8s/SKILL.md) § Value types in YAML.
 
 ## Linting and Formatting
 
@@ -440,7 +440,7 @@ See [infra/k8s/scripts/README.md](/infra/k8s/scripts/secret-generators/INFRA-K8S
 - [docs/operations/deploy/ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) - Docker/CI and alpha deployment
 - [docs/operations/database/DB-MIGRATIONS.md](/docs/operations/database/DB-MIGRATIONS.md) - DB migrations and ops jobs
 - [docs/operations/database/LINEAR-MIGRATIONS.md](/docs/operations/database/LINEAR-MIGRATIONS.md) - Linear migration contract
-- [.cursor/rules/infra-k8s.mdc](/.cursor/rules/infra-k8s.mdc) - K8s cursor rules
+- [.cursor/rules/infra-k8s.mdc](/.agents/skills/infra-k8s/SKILL.md) - K8s cursor rules
 - [.prettierrc.json](/.prettierrc.json) - Prettier config with k8s overrides
 
 ## Related Skills

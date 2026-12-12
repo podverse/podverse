@@ -1,6 +1,6 @@
 ---
 name: unit-test-new-code-gate
-description: Require tests for new or changed critical business logic, with explicit exceptions. Use during implementation planning and code edits.
+description: Use when planning or editing critical business logic.
 version: 1.0.0
 ---
 

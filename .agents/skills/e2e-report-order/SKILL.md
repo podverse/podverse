@@ -1,6 +1,6 @@
 ---
 name: e2e-report-order
-description: Maintain E2E spec order for full reports and respect parameter order for specified runs.
+description: Use when ordering end-to-end specs for a report.
 version: 1.0.0
 ---
 

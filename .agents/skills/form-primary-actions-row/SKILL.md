@@ -1,6 +1,6 @@
 ---
 name: form-primary-actions-row
-description: Right-aligned form footer with Cancel before Primary (DOM order) in management UI.
+description: Use when editing a management form footer.
 version: 1.0.0
 ---
 

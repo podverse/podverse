@@ -1,6 +1,6 @@
 ---
 name: reuse-beyond-components
-description: Use before adding a hook or helper in Podverse web, management-web, mobile, or a package. Search for an existing one and collapse a duplicate.
+description: Use when adding a hook or helper in Podverse web, management-web, mobile, or a package.
 ---
 
 # Reuse hooks and helpers

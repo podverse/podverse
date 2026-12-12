@@ -1,6 +1,6 @@
 ---
 name: add-by-rss-components-sync
-description: Keep Add-by-RSS and non-Add-by-RSS list/media components in sync.
+description: Use when editing Add-by-RSS list or media components, or the components that mirror them.
 version: 1.0.0
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: podverse-workers-patterns
+name: workers
 description: Per-job env validation and config patterns for the workers app. Use when adding or
   changing worker commands, touching workers startup validation, or documenting worker env vars.
 version: 1.0.0

@@ -1,5 +1,5 @@
 ---
-name: podverse-logging-log-dir
+name: logging
 description: Log directory (LOG_DIR) behavior across the monorepo. Use when adding or changing
   log directory behavior, LOG_DIR env, or file logging in any app or package.
 version: 1.0.0

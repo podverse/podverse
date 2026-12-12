@@ -1,5 +1,5 @@
 ---
-name: podverse-github-workflows
+name: github
 description: Use when creating or looking up a Podverse GitHub issue or pull request with gh.
 version: 1.0.0
 ---

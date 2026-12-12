@@ -1,6 +1,6 @@
 ---
 name: native-deps-platform-mismatch
-description: Detect and surface missing-native-binary errors (e.g. @rollup/rollup-darwin-arm64) without mutating node_modules or the lockfile.
+description: Use when a native binary is missing for this platform.
 version: 1.2.0
 ---
 

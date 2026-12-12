@@ -1,6 +1,6 @@
 ---
 description: Use when adding a Podverse package or choosing which tier a module belongs in.
-name: podverse-global-patterns
+name: global
 version: 1.1.0
 ---
 

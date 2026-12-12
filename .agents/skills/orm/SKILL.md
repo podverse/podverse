@@ -1,6 +1,6 @@
 ---
-name: podverse-orm-patterns
-description: TypeORM v1 patterns for @podverse/orm — DataSource lifecycle, find options, services, linear SQL migrations
+name: orm
+description: Use when editing the Podverse ORM.
 version: 2.0.0
 ---
 
