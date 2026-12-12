@@ -60,6 +60,9 @@ the machine for another URL.
 
 The overnight inventory pass is finished. The local account-copy rehearsal stopped
 at pilot `20261115T001006Z`. Do not start `--stage sample` or `--stage full`.
+How that pilot was run is
+[.cursor/prompts/v4-full-local-migration-rehearsal.md](/.cursor/prompts/v4-full-local-migration-rehearsal.md),
+sections Clean start and Operator-run stage.
 Further v4-to-v5 migration work follows
 [.cursor/prompts/v4-to-v5-migration-guided.md](/.cursor/prompts/v4-to-v5-migration-guided.md):
 one chunk, then stop and ask. Do not continue into the next chunk in the same turn.

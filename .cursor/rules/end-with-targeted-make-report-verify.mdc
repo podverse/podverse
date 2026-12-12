@@ -1,49 +1,15 @@
 ---
-description: End implementation responses with targeted screenshot-report verification commands for the operator (web make targets; mobile npm E2E).
+description: Run the narrow check. The operator block lists only API integration, web E2E, and mobile Maestro.
 alwaysApply: true
 ---
 
-# End With Targeted Report Verify
+# Checks and the operator block
 
-For implementation responses in this repo:
+Run lint, type-check, and the narrow unit test for the code you touched. API integration and
+E2E stay with the operator. The last abcplan prompt and every abcrenovate step still run lint,
+type-check, build, and `npm run test:unit`.
 
-0. **Do not run tests during agent or plan work.** Never run test, lint, or verification commands as part of implementation. Only instruct the operator in a fenced `bash` block at the end of the response. Exceptions: the last prompt of an **abcplan** implementation run, and every **abcrenovate** runner step, run the lint, type-check, build, and unit gate themselves and fix until it passes (**abcplan**, **abcrenovate**).
-1. **Give the user** one or more runnable verification commands they can copy and run; place them in a fenced `bash` code block at the end of your response.
-2. **UI changes (apps/web, apps/management-web, packages/ui):** Instruct the operator to run the narrowest targeted screenshot report and open the hub at `.artifacts/e2e-reports/latest/index.html` (slot cards open each report in a new tab). See **ui-e2e-screenshot-report** skill.
-3. **Mobile changes (apps/mobile):** Same habit as web — end with the **most focused** Maestro report command(s) and slot report paths. See **mobile-e2e-screenshots**. Example:
-
-```bash
-npm run mobile:e2e:test -- <area>
-open .artifacts/mobile-e2e-reports/latest/failures.json
-open .artifacts/mobile-e2e-reports/latest/ios-phone/index.html
-open .artifacts/mobile-e2e-reports/latest/android-phone/index.html
-```
-
-   (Omit `-- <area>` only when the default `hello-world` smoke is the right scope. Label the verify
-   block as **Mobile Maestro**. Remind that **Mobile E2E Metro** + **Mobile E2E iOS** / **Mobile E2E Android**
-   (and **Mobile E2E API** for API-backed) must already be up — see
-   [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md) and **vscode-terminals-commands**. Do **not**
-   paste leave-running `mobile:dev` / `mobile:dev:e2e` / `mobile:e2e:api` into this block.)
-4. **MANDATORY when the change affects E2E:** If you modified UI (web, management-web, or mobile), E2E specs/flows, or any code that E2E covers, you **MUST** end the response with a fenced `bash` block containing the **EXACT** focused command(s) for the affected surface(s).
-5. Prefer screenshot-report targets scoped to the changed feature area.
-6. Use full-suite report mode only when change scope is broad or cross-cutting.
-
-Preferred commands:
-
-- Web: `make e2e_test_web_report_spec SPEC=e2e/<spec>.spec.ts`
-- Management-web: `make e2e_test_management_web_report_spec SPEC=e2e/<spec>.spec.ts`
-- Both web apps: `make e2e_test_report_scoped WEB_SPEC=e2e/<web>.spec.ts MGMT_SPEC=e2e/<mgmt>.spec.ts`
-- Mobile: `npm run mobile:e2e:test -- <area>` (narrowest `apps/mobile/e2e/<area>.yaml`)
-- Full web regression: `make e2e_test_report`
-- API only: `npm run test:e2e:api`
-
-**Plan sets:** the operator runs tests once, after the whole set. A COPY-PASTA prompt that is not
-the last in its set ends **without** a verification block; it reports what it changed, its
-self-check results, any blocker, and anything a later prompt needs. Rules 1–4 above apply to
-standalone work and to the last prompt of a set.
-
-**Final COPY-PASTA prompt:** When completing the last step in a plan set (`COPY-PASTA.md` /
-`00-EXECUTION-ORDER.md`), list every cumulative verification command for the whole set. Follow
-**response-ending-make-verify** (with **mobile-e2e-screenshots** and **plan-completion**) for the
-assumption that earlier prompts were not tested, dedupe and order, the single one-shot block, and
-leave-running Metro tabs.
+End an implementation response with a fenced `bash` block only for checks you did not run: API
+integration, web E2E, and mobile Maestro. Omit lint, type-check, and unit tests you already ran.
+The command catalog is **response-ending-make-verify**. A plan-set prompt that is not the last
+omits the block.
