@@ -1,13 +1,3 @@
----
-description: The reuse habit covers hooks and plain functions, not just components — search for an existing implementation before writing one, and collapse a duplicate when you find it
-globs:
-  - "apps/web/src/**/*.{ts,tsx}"
-  - "apps/management-web/src/**/*.{ts,tsx}"
-  - "apps/mobile/src/**/*.{ts,tsx}"
-  - "packages/**/*.{ts,tsx}"
-alwaysApply: false
----
-
 # Reuse is not only about components
 
 Shared **components** already have skills pushing work toward them (**reusable-components**,

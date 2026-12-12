@@ -1,6 +1,6 @@
 ---
 name: e2e-membership-state-matrix
-description: Test that features are correctly available or blocked based on the user's membership state. Use when testing pages or features that behave differently for anonymous, free, trial, member, expiring soon, and expired.
+description: Use when a Podverse feature differs for anonymous, free, trial, member, expiring, or expired. Test each of those states.
 version: 1.0.0
 ---
 

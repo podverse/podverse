@@ -1,4 +1,5 @@
 ---
+description: Use when wiring Podverse podcast or episode artwork. Do not take the first image in the array.
 name: header-hero-image-sources
 version: 1.1.0
 ---

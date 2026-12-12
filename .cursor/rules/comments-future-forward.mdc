@@ -37,46 +37,9 @@ are removed outright once their work lands. A comment pointing at `detail 711`, 
 `P2.4.3`, `Track 9b.6`, or a path under `.llm/plans/` or `docs/proposals/` is a reference that will
 outlive what it points to, leaving the next reader with a number that means nothing.
 
-Write the reasoning agnostically, or leave it out. If the point is worth keeping, it is worth
-stating in the file; if it is only a breadcrumb back to a plan, it is not worth keeping at all.
-
-```typescript
-// BAD — the number is a dead end once the plan is archived
-// Suppression is deferred until payment functionality exists — see detail 711.
-
-// GOOD — the same constraint, legible on its own
-// Suppression waits on payment functionality. Every reminder surface calls this, so enabling it
-// later is a change here and nowhere else.
-```
-
-```typescript
-// BAD — a path into working material
-// Detail: docs/proposals/mobile/_master-plan_/phase-2/details/701-anonymous-subscriptions.md
-
-// GOOD — omit it; the doc comment above already states the ownership rules.
-```
-
-This applies to test names, E2E flow comments, and SQL migration headers as much as to source
-comments. Commit messages and PR descriptions are the right place for "which plan asked for this".
-
-## Examples
-
-```typescript
-// BAD — only meaningful to someone who saw the previous version
-// The reason→copy mapping lives here rather than at call sites, which is the difference between one
-// consistent affordance and the previous per-screen "needs login" strings.
-
-// GOOD — same point, true on its own
-// The reason→copy mapping lives here rather than at call sites so every gated control explains
-// itself the same way.
-```
-
-```typescript
-// BAD — documents a hole left by an edit
-// No membership-expiry category: expiry is shown in-app now, never delivered as a notification.
-
-// GOOD — omit it; `no-membership-expiry-notifications` is the durable home for that constraint.
-```
+Write the reasoning in the file, or leave it out. A comment that only points at a plan is not
+worth keeping. This applies to test names, end-to-end flow comments, and SQL migration headers.
+Commit messages and pull request descriptions are where "which plan asked for this" belongs.
 
 ## Cleaning up
 

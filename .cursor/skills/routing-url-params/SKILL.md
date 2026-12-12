@@ -1,6 +1,6 @@
 ---
 name: routing-url-params
-description: Enforces URL query param handling across pages. Use when adding or updating list/detail filters, pagination, or sorting. Keep URLs clean by not auto-inserting params; only preserve params when the user navigates with them, and remove defaults from the URL.
+description: Use when a Podverse list or detail page reads filters, pagination, or sort from the URL. Do not insert a param the user did not set.
 ---
 
 # Routing URL Params

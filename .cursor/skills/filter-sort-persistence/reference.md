@@ -1,12 +1,3 @@
----
-description: Filter and sort selections persist locally per instance and restore on load, on web and mobile
-globs:
-  - "apps/web/src/**/*.{ts,tsx}"
-  - "apps/mobile/src/**/*.{ts,tsx}"
-  - "packages/helpers/src/**/*.ts"
-alwaysApply: false
----
-
 # Filter and sort selections are remembered
 
 Any screen that lets a user change **filter** or **sort** must remember the last selection and

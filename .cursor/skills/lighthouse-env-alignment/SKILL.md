@@ -1,6 +1,6 @@
 ---
 name: lighthouse-env-alignment
-description: Keeps Lighthouse env handling aligned with apps/api and apps/web startup validation. Use when changing Lighthouse env loading, .env.api/.env.web examples, or app validation requirements.
+description: Use when changing Lighthouse env loading or the api and web validation it must match.
 ---
 
 # Lighthouse Env Alignment

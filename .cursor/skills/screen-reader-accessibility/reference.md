@@ -1,13 +1,3 @@
----
-description: Every screen and component must be usable with a screen reader; improve coverage as you touch code
-globs:
-  - "apps/web/src/**/*.tsx"
-  - "apps/management-web/src/**/*.tsx"
-  - "apps/mobile/src/**/*.tsx"
-  - "packages/ui/src/**/*.tsx"
-alwaysApply: false
----
-
 # Screen reader support is required
 
 Every screen and component we ship must be usable with **VoiceOver**, **TalkBack**, and desktop
@@ -64,7 +54,7 @@ usually a missed opportunity to use one of them.
 ## i18n
 
 All accessible names are user-facing strings and resolve through i18n — never hardcoded. See
-[`i18n-user-facing-strings`](/.cursor/rules/i18n-user-facing-strings.mdc). Choose the catalog layer
+**i18n-user-facing-strings**. Choose the catalog layer
 per the usual rules: shared copy in `consumer`, mobile chrome in `mobile`.
 
 ## New work has no excuse

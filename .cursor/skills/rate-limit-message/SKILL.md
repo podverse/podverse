@@ -1,6 +1,6 @@
 ---
 name: rate-limit-message
-description: Standardizes 429 handling by using the shared rate-limit helper to render user-facing messages. Use when handling API errors that may return 429 (rate limited) responses or when the user mentions rate limiting.
+description: Use when Podverse shows a 429. The message comes from the shared rate-limit helper.
 ---
 
 # Rate Limit Message Handling

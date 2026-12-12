@@ -1,17 +1,3 @@
----
-description: All user-facing app strings must resolve through i18n (web, management-web, mobile)
-globs:
-  - "apps/web/src/**/*.tsx"
-  - "apps/web/src/**/*.ts"
-  - "apps/management-web/src/**/*.tsx"
-  - "apps/management-web/src/**/*.ts"
-  - "apps/mobile/src/**/*.tsx"
-  - "apps/mobile/src/**/*.ts"
-  - "packages/ui/src/**/*.tsx"
-  - "packages/ui/src/**/*.ts"
-alwaysApply: false
----
-
 # User-facing strings must use i18n
 
 Every string a user (or assistive technology) can see or hear in a **user-facing app

@@ -1,13 +1,3 @@
----
-description: Form field eyebrow and placeholder must never be the same string
-globs:
-  - "apps/web/src/**/*.tsx"
-  - "apps/management-web/src/**/*.tsx"
-  - "apps/mobile/src/**/*.tsx"
-  - "packages/ui/src/components/form/**/*.tsx"
-alwaysApply: false
----
-
 # Form eyebrow ≠ placeholder
 
 An inset **`eyebrow`** is the field name that stays visible after the user types. The

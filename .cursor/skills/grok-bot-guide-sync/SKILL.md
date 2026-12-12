@@ -1,6 +1,6 @@
 ---
 name: grok-bot-guide-sync
-description: When changing the Podverse triage bot or giving the operator prompts to update it, rewrite the alert-triage guide and alpha walkthrough in the same turn so a from-scratch setup matches the current design. Chat prompts stay deltas for the live bot.
+description: Use when changing the Podverse triage bot or the alpha walkthrough. Update the from-scratch guide in the same turn.
 ---
 
 # Triage bot guide sync

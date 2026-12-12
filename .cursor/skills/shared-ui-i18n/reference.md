@@ -1,13 +1,3 @@
----
-description: Shared UI (@podverse/ui) — no embedded user-facing copy; apps localize via next-intl
-globs:
-  - "packages/ui/src/**/*.tsx"
-  - "packages/ui/src/**/*.ts"
-  - "apps/web/src/**/*.tsx"
-  - "apps/management-web/src/**/*.tsx"
-alwaysApply: false
----
-
 # Shared UI and i18n
 
 ## Do

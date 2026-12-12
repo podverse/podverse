@@ -1,6 +1,6 @@
 ---
 name: docker-runtime-workspace-parity
-description: Prevents workspace package omissions in multi-stage Docker images by verifying runtime-stage COPY coverage for every app dependency. Use when editing Dockerfiles, debugging ERR_MODULE_NOT_FOUND in containers, or changing workspace dependencies for api/management-api/workers.
+description: Use when editing a Podverse Dockerfile or a workspace dependency of api, management-api, or workers. The runtime stage must copy every package the app imports.
 ---
 
 # Docker Runtime Workspace Parity

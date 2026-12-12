@@ -1,3 +1,8 @@
+---
+name: server-managed-copy
+description: Use when deciding whether Podverse user-facing text is served from the API or kept in the catalog.
+---
+
 # Server-managed copy
 
 When deciding where user-facing text belongs, use this test:

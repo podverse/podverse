@@ -1,3 +1,8 @@
+---
+name: media-player-architecture
+description: Use when changing Podverse web playback for a file, a queue, or cross-device control. Do not use it for a livestream.
+---
+
 # Media player architecture (non-live)
 
 ## When to use

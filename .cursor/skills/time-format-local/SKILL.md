@@ -1,6 +1,6 @@
 ---
 name: time-format-local
-description: Ensures client-side calendar and wall-clock displays use the shared date helpers. Use when rendering dates/times in the UI or when the user mentions time formatting or local timezone display.
+description: Use when Podverse shows a date or time. Use the shared date helpers so the clock is local.
 ---
 
 # Local Time Formatting

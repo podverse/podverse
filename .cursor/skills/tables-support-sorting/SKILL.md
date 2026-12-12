@@ -1,6 +1,6 @@
 ---
 name: tables-support-sorting
-description: Ensure tables that display list data support sortable columns where appropriate; use TableWithSort, TableWithFilter, ResourceTableWithFilter, or Table.SortableHeaderCell and follow table-sort-defaults.
+description: Use when a Podverse table shows a list. Columns that are data are sortable.
 ---
 
 # Tables support sorting (Podverse)

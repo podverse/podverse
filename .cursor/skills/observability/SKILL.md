@@ -1,6 +1,6 @@
 ---
 name: observability
-description: Always-on tracing via @podverse/observability and config.observability.*. Use when adding trace context, log correlation, OTLP trace export, or Observability env — never config.extensions.tracing.
+description: Use when adding Podverse trace context or OTLP export. That is config.observability, not an extension.
 version: 1.0.0
 ---
 

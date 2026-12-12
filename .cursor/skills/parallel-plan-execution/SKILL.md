@@ -1,9 +1,13 @@
 ---
 name: parallel-plan-execution
-description: Create decomposed, parallelizable execution plans with copy-pasta prompts for multi-agent workflows. Use when planning large migrations, refactoring tasks, or any work that can benefit from parallel execution across multiple agents. Every COPY-PASTA prompt must recommend a Cursor model and reasoning level.
+description: Use when a Podverse plan runs more than one agent. Each agent that runs at the same time has its own worktree. Same-tree parallel is an error.
 ---
 
 # Parallel Plan Execution Strategy
+
+Two agents do not share one checkout. A prompt that runs at the same time as another has its own
+worktree. Same-tree parallel is an error. The rest of this skill is how to split the work. Every
+prompt still names a model and a reasoning level.
 
 This skill guides you through creating execution plans that can be efficiently parallelized across multiple Cursor agents, maximizing throughput while minimizing user effort.
 
@@ -33,10 +37,10 @@ Before creating plans, identify:
 - **Phases**: Run sequentially (Phase 1 completes → Phase 2 starts → Phase 3 starts).
 - **Within a phase, order matters.** If the "How to use" says "run A, then B, then C and D
   in parallel", that means: run A → **wait for A to finish** → run B → **wait for B to
-  finish** → then run C and D in parallel (e.g. two agents). Only start the parallel group
+  finish** → then run C and D in parallel, each in its own worktree. Only start the parallel group
   after the prior sequential steps in that phase have completed. **Wait for all agents in
   the parallel group to finish** before starting the next phase.
-- **Agents marked "in parallel"** in the same step run simultaneously; do not start them
+- **Agents marked "in parallel"** in the same step run simultaneously, each in its own worktree; do not start them
   until any "then" steps before them in that phase are done.
 
 ### 2. Plan Hierarchy

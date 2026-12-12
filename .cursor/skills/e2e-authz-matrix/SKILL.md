@@ -1,6 +1,6 @@
 ---
 name: e2e-authz-matrix
-description: Adds membership-state-based access control coverage to Playwright specs. Use when testing pages or features that behave differently based on the user's membership state so tests assert the correct visible, hidden, blocked, and available states.
+description: Use when a Podverse Playwright spec covers a page that changes with membership. Assert visible, hidden, blocked, and available.
 version: 1.0.0
 ---
 

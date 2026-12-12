@@ -1,6 +1,6 @@
 ---
 name: styles-source-of-truth
-description: Design tokens, themes, mixins, and font-faces live in @podverse/ui. Apps must consume them via @podverse/ui/styles/* or the repo-relative packages/ui paths used in this monorepo. Do not duplicate tokens in app SCSS.
+description: Use when adding Podverse CSS. Tokens and mixins live in @podverse/ui. Do not copy them into an app.
 ---
 
 # styles-source-of-truth

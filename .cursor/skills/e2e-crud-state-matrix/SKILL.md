@@ -1,6 +1,6 @@
 ---
 name: e2e-crud-state-matrix
-description: Enforces a strict CRUD and UI-state matrix for Playwright tests. Use when adding or reviewing E2E specs for create/read/update/delete, validation, show/hide, enable/disable, and empty/loading/error branches.
+description: Use when adding a Podverse Playwright spec for create, read, update, delete, or an empty, loading, or error state.
 version: 1.0.0
 ---
 

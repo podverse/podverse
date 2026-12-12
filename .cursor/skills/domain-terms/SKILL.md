@@ -1,6 +1,6 @@
 ---
-description: What description, About, and Summary mean in code, and playlist versus HLS playlist. Use when naming fields, sections, catalog keys, or identifiers for channel or item prose, or for playlists and m3u8 manifests.
-alwaysApply: false
+name: domain-terms
+description: Use when naming Podverse fields for channel or item prose, or for a playlist versus an HLS playlist.
 ---
 
 # Domain terms

@@ -1,6 +1,6 @@
 ---
 name: podverse-web-patterns
-description: Common patterns and examples for the podverse-web Next.js application
+description: Use when implementing a Podverse web page or client component in apps/web.
 version: 1.1.0
 ---
 

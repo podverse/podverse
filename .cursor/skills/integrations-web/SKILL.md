@@ -1,6 +1,6 @@
 ---
 name: integrations-web
-description: Built-in web integrations via @podverse/integrations-web and podverse-integrations-config. Use when adding Cloudflare or other front-end integrations, runtime-config JSON, or sidecar env for integrations.
+description: Use when adding a Podverse web integration, runtime-config JSON, or a sidecar env key for that integration.
 version: 1.0.0
 ---
 

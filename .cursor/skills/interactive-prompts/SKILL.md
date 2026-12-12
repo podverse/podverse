@@ -1,6 +1,6 @@
 ---
 name: interactive-prompts
-description: Do not complete steps that require interactive prompts (inquirer, CLI input). Tell the user their input is needed and provide exact instructions. Use when verification or workflows involve prompts, wizards, or interactive CLI tools.
+description: Use when a command would prompt for input. Stop and give the operator the exact step. Do not answer the prompt.
 ---
 
 # Interactive Prompts

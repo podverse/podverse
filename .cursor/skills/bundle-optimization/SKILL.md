@@ -1,6 +1,6 @@
 ---
 name: bundle-optimization
-description: Keeps bundle size in mind when adding dependencies, changing helper packages, or modifying the web app. Use when adding npm deps, touching @podverse/helpers*, introducing heavy UI, or working on client-side code in apps/web.
+description: Use when adding a Podverse dependency or client code in web. Prefer a smaller bundle.
 version: 1.0.0
 ---
 

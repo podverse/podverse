@@ -1,6 +1,6 @@
 ---
 name: google-drive-archive
-description: Archive unused local files to Google Drive Computer Backups, then delete them locally only after the upload checks out. Use when the operator asks to archive, back up, or move directories or files to Google Drive.
+description: Use when the operator asks to archive local files to Google Drive. Delete the local copy only after the upload checks out.
 ---
 
 # Google Drive archive

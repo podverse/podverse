@@ -1,6 +1,6 @@
 ---
 name: extensions-env
-description: Three-pillar env layout — Observability, Integrations, Extensions — plus config.extensions.* and extension sidecar keys. Use when adding extension toggles, Prometheus env, integrations ConfigMaps, or Extensions section in app env files.
+description: Use when adding a Podverse extension toggle, Prometheus env, or an Extensions key. Extensions are not Observability and not Integrations.
 version: 2.0.0
 ---
 

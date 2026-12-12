@@ -1,6 +1,6 @@
 ---
 name: llm-cursor-source
-description: Repository source of truth for AI editor guidance is under .cursor, .cursorrules, and .cursorignore. Use when adding, editing, or deleting skills, rules, .cursorrules, or .cursorignore.
+description: Use when adding or editing Podverse skills, rules, .cursorrules, or .cursorignore.
 ---
 
 # LLM / Cursor source of truth

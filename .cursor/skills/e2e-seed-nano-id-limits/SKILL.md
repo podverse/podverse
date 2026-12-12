@@ -1,6 +1,6 @@
 ---
 name: e2e-seed-nano-id-limits
-description: E2E seed and fixture id_text values must fit nano_id_v2 (7–15 chars). Use when adding or renaming IDs in seed scripts, seedConstants, demo links, or E2E fixtures that insert into id_text columns.
+description: Use when adding a Podverse seed or fixture id_text. The value is 7 to 15 characters.
 ---
 
 # E2E seed `id_text` limits (`nano_id_v2`)

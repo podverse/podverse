@@ -1,14 +1,3 @@
----
-description: Stacked headings, paragraphs, and other blocks share one parent gap. A divider has the same space above and below. FormStack on web, settingsCardInnerGap on mobile. Matching gaps stay equal. Leave a flush edge flush.
-globs:
-  - "**/*.scss"
-  - "apps/web/src/**"
-  - "apps/management-web/src/**"
-  - "apps/mobile/src/**"
-  - "packages/ui/src/**"
-alwaysApply: false
----
-
 # Even content spacing
 
 When a layout puts space around content, the spaces that belong together are equal. This applies

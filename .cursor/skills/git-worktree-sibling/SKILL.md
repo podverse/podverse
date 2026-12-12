@@ -1,6 +1,6 @@
 ---
 name: git-worktree-sibling
-description: Create and use Podverse git worktrees in sibling directories named podverse_<branch_slug> (underscores). Use when starting feature work, moving WIP off the main checkout, opening the correct worktree path for a branch, or giving the commands that start a plan set (abcplan, plan-runner) in a fresh worktree.
+description: Use when creating a Podverse worktree. The directory is a sibling named podverse_<branch_slug>.
 ---
 
 # Git worktree — sibling directories

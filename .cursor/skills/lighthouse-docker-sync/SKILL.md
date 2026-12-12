@@ -1,6 +1,6 @@
 ---
 name: lighthouse-docker-sync
-description: Keeps Lighthouse Docker compose/env files aligned with infra Docker changes. Use when editing infra docker-compose files, docker envs, or scripts that Lighthouse services depend on.
+description: Use when editing Podverse infra Docker files that a Lighthouse service also runs.
 ---
 
 # Lighthouse Docker Sync

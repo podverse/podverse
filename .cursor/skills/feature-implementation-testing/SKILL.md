@@ -1,6 +1,6 @@
 ---
 name: feature-implementation-testing
-description: When creating or implementing plans for features that touch api, management-api, web, or management-web, include the corresponding tests — integration tests for api/management-api and E2E tests for web/management-web.
+description: Use when a Podverse change touches api, management-api, web, or management-web. Include the integration or end-to-end test for that surface.
 version: 1.0.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: podverse-github-workflows
-description: GitHub workflows for podverse/podverse — gh policy, issue and PR lookup, and Renovate updates. Use when asked to create or update a GitHub issue, when a bug fix or feature needs an issue, or when working with gh, issues, or pull requests.
+description: Use when creating or looking up a Podverse GitHub issue or pull request with gh.
 version: 1.0.0
 ---
 
