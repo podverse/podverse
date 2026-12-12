@@ -1,5 +1,5 @@
 # Build context: monorepo root
-FROM otel/opentelemetry-collector-contrib:0.166.0 AS otelcol
+FROM otel/opentelemetry-collector-contrib:0.167.0 AS otelcol
 
 FROM node:26-alpine AS builder
 WORKDIR /app
