@@ -73,12 +73,12 @@
     "podverse-partytime": "^5.2.0",
     "react": "19.3.1",
     "react-i18next": "^18.0.0",
-    "react-native": "0.88.1",
+    "react-native": "0.89.0",
     "react-native-gesture-handler": "~3.5.0",
     "react-native-qrcode-svg": "^6.3.26",
-    "react-native-reanimated": "4.8.0",
+    "react-native-reanimated": "4.8.1",
     "react-native-safe-area-context": "~5.11.0",
-    "react-native-screens": "~4.30.0",
+    "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.2",
     "react-native-worklets": "0.14.1",
     "tldts": "^7.4.15",
@@ -95,7 +95,7 @@
   },
   "overrides": {
     "expo": "^58.0.0",
-    "react-native": "0.88.1",
+    "react-native": "0.89.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@xmldom/xmldom": "0.8.15"
   }
