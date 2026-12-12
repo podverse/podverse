@@ -1,8 +1,12 @@
 import { getDescriptionPreviewText, primaryListArtworkUrl } from '@podverse/helpers';
-import type { AddByRSSResourceData, DTOItemImage } from '@podverse/helpers/dto';
+import type {
+  AddByRSSResourceData,
+  DTOItemImage,
+  QueueResourcesAbridgedIndex,
+} from '@podverse/helpers/dto';
 import { getNonEmptyTrimmedStringProperty, isObjectLike } from '@podverse/helpers/guards';
 import { getQueueMediumIdFromMediumId, MediumEnum } from '@podverse/helpers/medium';
-import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
+import { addByRssDisplayedDurationSeconds } from '@podverse/parser-mapping';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
 import type { HomeFeedRowData } from '../../screens/home/homeFeedData';
@@ -42,13 +46,19 @@ const toImages = (value: unknown): DTOItemImage[] => {
   return value.filter((entry): entry is DTOItemImage => isObjectLike(entry));
 };
 
-const addByRssResourceToQueueRow = (resourceData: AddByRSSResourceData): PlaybackTargetQueueRow => {
+const addByRssResourceToQueueRow = (
+  resourceData: AddByRSSResourceData,
+  queueResourcesAbridgedIndex?: QueueResourcesAbridgedIndex
+): PlaybackTargetQueueRow => {
   const mediaId = addByRssPlaybackMediaId(resourceData);
   const title =
     getNonEmptyTrimmedStringProperty(resourceData, 'title') ??
     getNonEmptyTrimmedStringProperty(resourceData, 'id_text') ??
     mediaId;
-  const durationSeconds = addByRssPlaybackDurationSeconds(resourceData);
+  const durationSeconds = addByRssDisplayedDurationSeconds(
+    resourceData,
+    queueResourcesAbridgedIndex?.add_by_rss_resource_datas[mediaId]?.d
+  );
   const pubDateRaw = resourceData.pub_date;
   const itemDescription = resourceData.item_description;
   const descriptionFromItem = isObjectLike(itemDescription)
@@ -81,7 +91,8 @@ const addByRssResourceToQueueRow = (resourceData: AddByRSSResourceData): Playbac
  * A queue Now Playing row built from the player when that item is not a queue resource.
  */
 export function playbackTargetToQueueHomeRow(
-  target: PlaybackTarget
+  target: PlaybackTarget,
+  queueResourcesAbridgedIndex?: QueueResourcesAbridgedIndex
 ): PlaybackTargetQueueRow | null {
   if (target.kind === 'clip') {
     const row = clipToHomeRow(target.clip);
@@ -121,7 +132,7 @@ export function playbackTargetToQueueHomeRow(
     };
   }
   if (target.kind === 'add-by-rss') {
-    return addByRssResourceToQueueRow(target.resourceData);
+    return addByRssResourceToQueueRow(target.resourceData, queueResourcesAbridgedIndex);
   }
   if (target.kind === 'livestream' && target.item) {
     const itemRow = itemToHomeRow(target.item);

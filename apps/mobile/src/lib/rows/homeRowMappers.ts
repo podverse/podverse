@@ -6,6 +6,7 @@ import type {
   DTOPlaylistResource,
   DTOQueueResource,
   DTORemovedSource,
+  QueueResourcesAbridgedIndex,
 } from '@podverse/helpers';
 import {
   getDescriptionPreviewText,
@@ -19,7 +20,7 @@ import {
   toNonEmptyTrimmedString,
 } from '@podverse/helpers/guards';
 import { formatHHMMSS } from '@podverse/helpers/time';
-import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
+import { addByRssDisplayedDurationSeconds } from '@podverse/parser-mapping';
 
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import type { HomeFeedRowData, HomeRowContentTarget } from '../../screens/home/homeFeedData';
@@ -47,10 +48,11 @@ type PlaylistResourceHomeRowOptions = {
   addByRssPrivateTitle?: string;
   /** Title when a removed entry has no snapshot episode or soundbite title. */
   playlistEntryRemovedLabel?: string;
+  queueResourcesAbridgedIndex?: QueueResourcesAbridgedIndex;
 };
 
-const addByRssDurationLabel = (resourceData: object): string | null => {
-  const seconds = addByRssPlaybackDurationSeconds(resourceData);
+const addByRssDurationLabel = (resourceData: object, measuredSeconds?: unknown): string | null => {
+  const seconds = addByRssDisplayedDurationSeconds(resourceData, measuredSeconds);
   return seconds === null ? null : String(seconds);
 };
 
@@ -557,7 +559,10 @@ export function playlistResourceToHomeRow(
   return {
     ...(completion !== undefined ? { completion } : {}),
     description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
-    duration: addByRssDurationLabel(resourceData),
+    duration: addByRssDurationLabel(
+      resourceData,
+      options?.queueResourcesAbridgedIndex?.add_by_rss_resource_datas[addByRssHashId]?.d
+    ),
     id: `add-by-rss-${resource.id}`,
     imageUrl: primaryListArtworkUrl(
       toAddByRssImages(resourceData.item_images),
@@ -721,7 +726,7 @@ const addByRssToHomeRow = (
   return {
     ...(completion !== undefined ? { completion } : {}),
     description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
-    duration: addByRssDurationLabel(resourceData),
+    duration: addByRssDurationLabel(resourceData, resource.media_file_duration),
     id: `${idPrefix}-${resource.id}`,
     imageUrl: primaryListArtworkUrl(
       toAddByRssImages(resourceData.item_images),

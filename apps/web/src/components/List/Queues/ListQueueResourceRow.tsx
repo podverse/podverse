@@ -6,7 +6,7 @@ import React from 'react';
 
 import type { DTOQueueResource } from '@podverse/helpers';
 import { getQueueForMedium, MediumEnum } from '@podverse/helpers';
-import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
+import { addByRssDisplayedDurationSeconds } from '@podverse/parser-mapping';
 import { Button, ImagesPerView, MoreButton } from '@podverse/ui';
 
 import { IMAGES } from '../../../constants/images';
@@ -96,7 +96,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
         : undefined;
     const duration =
       !is_add_by_rss_redacted && resourceData
-        ? addByRssPlaybackDurationSeconds(resourceData)
+        ? addByRssDisplayedDurationSeconds(resourceData, queueResource.media_file_duration)
         : null;
 
     const queue = getQueueForMedium(queues, mediumId);

@@ -7,6 +7,7 @@ import type { Episode } from '../types/partytime.js';
 import { Phase4LiveStatus } from '../types/partytime.js';
 import { toIndexItem } from './itemIndex.js';
 import {
+  addByRssDisplayedDurationSeconds,
   addByRssPlaybackDurationSeconds,
   buildAddByRSSHashInput,
   buildAddByRSSResourceData,
@@ -170,6 +171,44 @@ describe('addByRssPlaybackDurationSeconds', () => {
         },
       })
     ).toBe(3600);
+  });
+});
+
+describe('addByRssDisplayedDurationSeconds', () => {
+  const feedWithEnclosureBytes = {
+    bundle: {
+      about: { duration: '119.00' },
+      enclosures: [{ item_enclosure: { length: 1928190 } }],
+    },
+    duration: 1928190,
+  };
+
+  it('uses a measured length greater than 0', () => {
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, '180')).toBe(180);
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, 90.5)).toBe(90.5);
+  });
+
+  it('keeps the feed duration when the measured length is unknown', () => {
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, 0)).toBe(119);
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, '0')).toBe(119);
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, Number.NaN)).toBe(119);
+    expect(addByRssDisplayedDurationSeconds(feedWithEnclosureBytes, undefined)).toBe(119);
+  });
+
+  it('returns null when the feed duration and the measured length are both missing', () => {
+    expect(
+      addByRssDisplayedDurationSeconds(
+        {
+          bundle: { enclosures: [{ item_enclosure: { length: 1928190 } }] },
+          duration: 1928190,
+        },
+        0
+      )
+    ).toBeNull();
+  });
+
+  it('keeps a measured length that matches an enclosure byte length', () => {
+    expect(addByRssDisplayedDurationSeconds({ duration: 42 }, 1928190)).toBe(1928190);
   });
 });
 
