@@ -2221,8 +2221,10 @@ export const addByRssRepository = {
    * Ask the server to re-parse every feed the account follows, and return a ticket per feed.
    *
    * One request rather than one per feed: the endpoint fans out server-side and dedupes feeds it
-   * parsed recently, so a device that foregrounds often does not repeatedly ask for the same work.
-   * Feeds the server deduped come back with no ticket and are simply left as they are.
+   * parsed recently, so a device that foregrounds often does not enqueue the same work twice.
+   * A feed still inside that window comes back with the request id already stored, and the caller
+   * polls that result. A window hit with no readable entry comes back with no ticket and is left
+   * as it is.
    *
    * Credentials this device holds for the account ride along in `credentials_by_url`; the API seals
    * them for the worker and never stores them. A feed that needs credentials this device lacks

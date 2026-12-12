@@ -290,7 +290,7 @@ describe('pollAddByRssParseStatus', () => {
     expect(result.publisherListedFeeds).toBeUndefined();
   });
 
-  it('reads once and returns pending without sleeping when asked for one attempt', async () => {
+  it('reads once and returns pending without sleeping when the parse is still queued', async () => {
     const fetchStatus = vi.fn(async () => statusEntry({ status: 'queued' }));
 
     // A sleep of this length would outlast the test timeout.

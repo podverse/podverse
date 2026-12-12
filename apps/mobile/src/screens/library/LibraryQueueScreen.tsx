@@ -24,6 +24,7 @@ import { useQueues } from '../../contexts/QueuesProvider';
 import type { MobileAuthRequestContext } from '../../data';
 import { queueRepository } from '../../data';
 import { usePrimaryQueue } from '../../hooks/usePrimaryQueue';
+import { useQueueResourcesAbridgedIndex } from '../../hooks/useQueueResourcesAbridgedIndex';
 import { useQueueResourcesLoadActive } from '../../hooks/useQueueResourcesLoadActive';
 import { resolveListFill } from '../../lib/listFill';
 import {
@@ -157,6 +158,7 @@ export function QueueScreenBody() {
   const dismissScroll = useSlideUpDismissScroll();
   const { styles: themeStyles, tokens } = useTheme();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const queueResourcesAbridgedIndex = useQueueResourcesAbridgedIndex();
   const { activeQueue, activeQueueUpcomingResources } = useQueues();
   const { fetchActiveQueueListMedium } = usePrimaryQueue();
   const { handleGateError } = useMembershipGate();
@@ -725,8 +727,13 @@ export function QueueScreenBody() {
     ) {
       return null;
     }
-    return playbackTargetToQueueHomeRow(activeTarget);
-  }, [activeTarget, nowPlayingQueueResource, viewedQueueMatchesPlayerMedium]);
+    return playbackTargetToQueueHomeRow(activeTarget, queueResourcesAbridgedIndex);
+  }, [
+    activeTarget,
+    nowPlayingQueueResource,
+    queueResourcesAbridgedIndex,
+    viewedQueueMatchesPlayerMedium,
+  ]);
 
   const nowPlayingHomeRow = useMemo(() => {
     if (nowPlayingQueueResource === null) {

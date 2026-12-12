@@ -21,6 +21,7 @@ import { SectionCard } from '../../components/section/SectionCard';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { playlistRepository } from '../../data';
+import { useQueueResourcesAbridgedIndex } from '../../hooks/useQueueResourcesAbridgedIndex';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
@@ -185,6 +186,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
   const { i18n, t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const { account, accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const queueResourcesAbridgedIndex = useQueueResourcesAbridgedIndex();
   const { evaluateFeature, isTierKnown } = useAccessTier();
   const { handleGateError, openGate } = useMembershipGate();
   const dragTapBlockUntilRef = useRef<number>(0);
@@ -357,6 +359,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
         playlistEntryRemovedLabel: t('info.removed.playlist_entry_removed', {
           brand_name: mobileBrandName(),
         }),
+        queueResourcesAbridgedIndex,
       });
       if (row === null) {
         continue;
@@ -369,7 +372,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
       });
     }
     return entries;
-  }, [resources, t]);
+  }, [queueResourcesAbridgedIndex, resources, t]);
   const resourceRows = useMemo(() => rowEntries.map((entry) => entry.row), [rowEntries]);
   const resourceRowCount = resourceRows.length;
 

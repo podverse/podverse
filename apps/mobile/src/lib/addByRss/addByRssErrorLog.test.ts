@@ -6,6 +6,7 @@ import {
   ADD_BY_RSS_PARSE_FAILED_CODE,
   ADD_BY_RSS_PARSE_PENDING_CODE,
   ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE,
+  addByRssParseNoticeKey,
   buildAddByRssAddErrorLog,
   buildAddByRssParseFailureLog,
 } from './addByRssErrorLog';
@@ -56,6 +57,16 @@ describe('buildAddByRssParseFailureLog', () => {
     expect(buildAddByRssParseFailureLog(parseInput('parsed'))?.errorCode).toBe(
       ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE
     );
+  });
+
+  it('uses the still-being-read notice when polling ends and the failed notice when the parse failed', () => {
+    expect(addByRssParseNoticeKey(parseInput('pending').result)).toBe(
+      'error_log.add_by_rss.parse_pending_notice'
+    );
+    expect(addByRssParseNoticeKey(parseInput('failed').result)).toBe(
+      'error_log.add_by_rss.parse_failed_notice'
+    );
+    expect(addByRssParseNoticeKey({ mappedFeed: null, status: 'not_modified' })).toBeNull();
   });
 
   it('names missing and rejected credentials and records what was sent', () => {

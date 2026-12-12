@@ -324,6 +324,34 @@ describe('Add-by-RSS parse credentials in transit', () => {
     });
   });
 
+  it('parse/all returns the open request id and does not enqueue again', async () => {
+    const url = feedUrl('all-open');
+    getFollowedAddByRSSChannelsMock.mockResolvedValue([
+      { feed_url: url, requires_credentials: false },
+    ]);
+
+    const first = await request(app)
+      .post(`${accountBase}/add-by-rss/parse/all`)
+      .set(authHeaders(TEST_USER_ID))
+      .send({});
+
+    expect(first.status).toBe(201);
+    const firstId = first.body.request_ids?.[0]?.request_id;
+    expect(first.body.request_ids).toEqual([{ feed_url: url, request_id: firstId }]);
+    expect(typeof firstId).toBe('string');
+    expect(mqAddByRSSAddMock).toHaveBeenCalledTimes(1);
+
+    const second = await request(app)
+      .post(`${accountBase}/add-by-rss/parse/all`)
+      .set(authHeaders(TEST_USER_ID))
+      .send({});
+
+    expect(second.status).toBe(201);
+    expect(second.body.request_ids).toEqual([{ feed_url: url, request_id: firstId }]);
+    expect(second.body.deduped_feed_urls).not.toContain(url);
+    expect(mqAddByRSSAddMock).toHaveBeenCalledTimes(1);
+  });
+
   it('chapters-transcript attaches credentials only within the feed registrable domain', async () => {
     const res = await request(app)
       .post(`${accountBase}/add-by-rss/chapters-transcript`)
