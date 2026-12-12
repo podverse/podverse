@@ -14,7 +14,7 @@ import {
 const FEED_URL = 'https://host.example/feed.xml';
 
 const parseInput = (
-  status: 'failed' | 'not_modified' | 'open' | 'parsed' | 'pending',
+  status: 'failed' | 'not_modified' | 'parsed' | 'pending',
   serverError: string | null = null
 ) => ({
   feedUrl: FEED_URL,
@@ -59,16 +59,9 @@ describe('buildAddByRssParseFailureLog', () => {
     );
   });
 
-  it('writes no row for a parse that is still open', () => {
-    expect(buildAddByRssParseFailureLog(parseInput('open'))).toBeNull();
-    expect(addByRssParseNoticeKey(parseInput('open').result)).toBe(
-      'error_log.add_by_rss.parse_pending_notice'
-    );
-  });
-
-  it('uses the failed notice for a give-up and a failed parse', () => {
+  it('uses the still-being-read notice when polling ends and the failed notice when the parse failed', () => {
     expect(addByRssParseNoticeKey(parseInput('pending').result)).toBe(
-      'error_log.add_by_rss.parse_failed_notice'
+      'error_log.add_by_rss.parse_pending_notice'
     );
     expect(addByRssParseNoticeKey(parseInput('failed').result)).toBe(
       'error_log.add_by_rss.parse_failed_notice'

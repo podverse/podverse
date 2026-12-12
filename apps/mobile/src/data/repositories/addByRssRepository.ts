@@ -55,9 +55,7 @@ import type { AddByRssPollResult } from '../../lib/addByRss/domain';
 import {
   buildAddByRssFeedRecord,
   localFeedForServerFollow,
-  openParseGiveUpResult,
   pollAddByRssParseStatus,
-  selectOpenParseRequestId,
 } from '../../lib/addByRss/domain';
 import { addByRssDownloadItem } from '../../lib/addByRss/downloadItem';
 import type {
@@ -179,7 +177,6 @@ const feedColumnsWithoutBundle = () => ({
   deviceCheckedAt: schema.addByRssFeed.deviceCheckedAt,
   signedOutOwned: schema.addByRssFeed.signedOutOwned,
   followedAt: schema.addByRssFeed.followedAt,
-  openParseRequestId: schema.addByRssFeed.openParseRequestId,
 });
 
 /** A stored feed with the guid columns that tie artists and albums together. */
@@ -414,49 +411,6 @@ const enqueueParseRequest = async (
     })
   );
   return response.request_id;
-};
-
-const readOpenParseRequestId = async (feedUrl: string): Promise<string | null> => {
-  const rows = await getDb()
-    .select({ openParseRequestId: schema.addByRssFeed.openParseRequestId })
-    .from(schema.addByRssFeed)
-    .where(eq(schema.addByRssFeed.feedUrl, feedUrl))
-    .limit(1);
-  const stored = rows[0]?.openParseRequestId;
-  return stored !== undefined && stored !== null && stored.length > 0 ? stored : null;
-};
-
-const writeOpenParseRequestId = async (
-  feedUrl: string,
-  requestId: string | null
-): Promise<void> => {
-  await getDb()
-    .update(schema.addByRssFeed)
-    .set({ openParseRequestId: requestId })
-    .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
-};
-
-/** Keep the id while the parse is still open. Any other result clears it. */
-const rememberOpenParse = async (
-  feedUrl: string,
-  requestId: string,
-  status: AddByRssPollResult['status']
-): Promise<void> => {
-  await writeOpenParseRequestId(feedUrl, status === 'open' ? requestId : null);
-};
-
-const pollServerParse = async (
-  context: MobileAuthRequestContext,
-  requestId: string
-): Promise<AddByRssPollResult> => {
-  try {
-    return await pollAddByRssParseStatus(requestId, async (id) => readParseStatus(context, id));
-  } catch (error) {
-    if (getErrorResponseStatus(error) === 404) {
-      return openParseGiveUpResult();
-    }
-    throw error;
-  }
 };
 
 /** A request for a listed album that threw: once per feed and error this session. */
@@ -859,7 +813,7 @@ const settleListedAlbum = async (
     recordListedAlbumRequestFailure(album, error);
     return 'unreadable';
   }
-  if (result.status === 'pending' || result.status === 'open') {
+  if (result.status === 'pending') {
     return 'pending';
   }
   try {
@@ -2267,8 +2221,10 @@ export const addByRssRepository = {
    * Ask the server to re-parse every feed the account follows, and return a ticket per feed.
    *
    * One request rather than one per feed: the endpoint fans out server-side and dedupes feeds it
-   * parsed recently, so a device that foregrounds often does not repeatedly ask for the same work.
-   * Feeds the server deduped come back with no ticket and are simply left as they are.
+   * parsed recently, so a device that foregrounds often does not enqueue the same work twice.
+   * A feed still inside that window comes back with the request id already stored, and the caller
+   * polls that result. A window hit with no readable entry comes back with no ticket and is left
+   * as it is.
    *
    * Credentials this device holds for the account ride along in `credentials_by_url`; the API seals
    * them for the worker and never stores them. A feed that needs credentials this device lacks
@@ -2329,15 +2285,15 @@ export const addByRssRepository = {
     credentials: AddByRssCredentials | null,
     options?: { followed?: boolean }
   ): Promise<{ requestId: string; result: AddByRssPollResult }> => {
-    const storedRequestId = await readOpenParseRequestId(feedUrl);
-    const requestId = storedRequestId ?? (await enqueueParseRequest(context, feedUrl, credentials));
+    const parseRequestId = await enqueueParseRequest(context, feedUrl, credentials);
 
-    const result = await pollServerParse(context, requestId);
+    const result = await pollAddByRssParseStatus(parseRequestId, async (requestId) =>
+      readParseStatus(context, requestId)
+    );
 
     await storeInteractiveParseResult(context, feedUrl, credentials, result, options);
-    await rememberOpenParse(feedUrl, requestId, result.status);
 
-    return { requestId, result };
+    return { requestId: parseRequestId, result };
   },
 
   /**
@@ -2456,10 +2412,9 @@ export const addByRssRepository = {
     ticket: AddByRssRefreshTicket,
     accountIdText: string | null
   ): Promise<boolean> => {
-    const storedRequestId = await readOpenParseRequestId(ticket.feedUrl);
-    const requestId = selectOpenParseRequestId(storedRequestId, ticket.requestId);
-    const result = await pollServerParse(context, requestId);
-    const polled = { feedUrl: ticket.feedUrl, requestId };
+    const result = await pollAddByRssParseStatus(ticket.requestId, async (requestId) =>
+      readParseStatus(context, requestId)
+    );
     const { mappedFeed, preview } = result;
     let existingFeed = await addByRssRepository.getFeedByUrl(ticket.feedUrl);
     if (existingFeed === null) {
@@ -2478,9 +2433,8 @@ export const addByRssRepository = {
         await addByRssRepository.setCredentialStatus(ticket.feedUrl, credentialStatus);
       }
       if (!isExpectedMissingCredentials(result)) {
-        recordRefreshFailure(polled, result, 'add-by-rss-parse');
+        recordRefreshFailure(ticket, result, 'add-by-rss-parse');
       }
-      await rememberOpenParse(ticket.feedUrl, requestId, result.status);
       return false;
     }
 
@@ -2491,7 +2445,6 @@ export const addByRssRepository = {
       mappedFeed
     );
     await storeArtistRelations(context, ticket.feedUrl, result, previousPublisherState);
-    await rememberOpenParse(ticket.feedUrl, requestId, result.status);
     return true;
   },
 

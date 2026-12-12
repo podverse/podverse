@@ -265,7 +265,7 @@ export const decideListedAlbumStore = (params: {
   hasRowForGuid: boolean;
 }): ListedAlbumStoreAction => {
   const { hasRowForGuid, hasRowForUrl, result } = params;
-  if (result.status === 'pending' || result.status === 'open') {
+  if (result.status === 'pending') {
     return { kind: 'keep-pending' };
   }
   // A device fetch sent its stored validators and the host answered 304.

@@ -1,6 +1,5 @@
 import type {
   AddByRSSParseCacheEntry,
-  AddByRSSParseStatus,
   AddByRSSPublisherListedFeed,
   AddByRSSResourceData,
   QueueResourcesAbridgedIndex,
@@ -52,16 +51,6 @@ type ParseStatusPayload = AddByRSSParseCacheEntry<unknown>;
 
 const STATUS_POLL_ATTEMPTS = 4;
 const STATUS_POLL_DELAY_MS = 1200;
-
-/**
- * How long a `queued` or `processing` entry stays open after its `updatedAt`. Past this, the
- * phone records one pending failure and the next refresh may start a new request. Longer than
- * one short poll and the on-demand dedupe window, and shorter than the parse-status cache.
- */
-export const ADD_BY_RSS_OPEN_PARSE_GIVE_UP_MS = 10 * 60 * 1000;
-
-/** Server status, plus `open` (still queued or processing) and `pending` (that wait is over). */
-export type AddByRssClientParseStatus = AddByRSSParseStatus | 'open' | 'pending';
 
 export const EMPTY_ABRIDGED_INDEX: QueueResourcesAbridgedIndex = {
   add_by_rss_resource_datas: {},
@@ -174,14 +163,12 @@ export type AddByRssPollResult = {
   /** On a `parsed` artist status: everything the artist lists. Absent means keep what is stored. */
   publisherListedFeeds?: AddByRSSPublisherListedFeed[];
   /**
-   * Where the server parse ended up. `open` means it is still queued or processing and new enough
-   * to read again. `pending` means that wait is over: the entry is missing, or it has sat in
-   * `queued` or `processing` with no newer `updatedAt`. A `failed` parse is usually the feed host
-   * (unreachable, an HTTP error, or XML that is not a feed), and `serverError` carries the reason
-   * the server recorded so the error log can show it.
+   * Where the server parse ended up. `pending` means it had not resolved when polling gave up. A
+   * `failed` parse is usually the feed host (unreachable, an HTTP error, or XML that is not a feed),
+   * and `serverError` carries the reason the server recorded so the error log can show it.
    */
   serverError: string | null;
-  status: AddByRssClientParseStatus;
+  status: ParseStatusPayload['status'] | 'pending';
 };
 
 /** `mappedFeed` and `preview` from a parse payload, the same for the server and device parses. */
@@ -210,50 +197,13 @@ export function resolveAddByRssParsePayload(
   return { mappedFeed: null, preview: { ...EMPTY_PREVIEW } };
 }
 
-/** A queued or processing entry whose `updatedAt` is still inside the give-up window. */
-export function isFreshOpenParse(input: {
-  nowMs: number;
-  status: AddByRSSParseStatus;
-  updatedAt: string;
-}): boolean {
-  if (input.status !== 'queued' && input.status !== 'processing') {
-    return false;
-  }
-  const updatedAtMs = Date.parse(input.updatedAt);
-  if (!Number.isFinite(updatedAtMs)) {
-    return false;
-  }
-  return input.nowMs - updatedAtMs < ADD_BY_RSS_OPEN_PARSE_GIVE_UP_MS;
-}
-
-/**
- * The request to read. A stored id stays the one in flight, including when a later refresh
- * started another request for the same feed.
- */
-export function selectOpenParseRequestId(
-  storedRequestId: string | null,
-  ticketRequestId: string
-): string {
-  if (storedRequestId !== null && storedRequestId.length > 0) {
-    return storedRequestId;
-  }
-  return ticketRequestId;
-}
-
-/** The poll result for a missing entry or a non-terminal entry past the give-up window. */
-export function openParseGiveUpResult(): AddByRssPollResult {
-  return { mappedFeed: null, preview: { ...EMPTY_PREVIEW }, serverError: null, status: 'pending' };
-}
-
 export async function pollAddByRssParseStatus(
   requestId: string,
   fetchStatus: (requestId: string) => Promise<ParseStatusPayload>,
-  options?: { attempts?: number; delayMs?: number; nowMs?: number }
+  options?: { attempts?: number; delayMs?: number }
 ): Promise<AddByRssPollResult> {
   const attempts = options?.attempts ?? STATUS_POLL_ATTEMPTS;
   const delayMs = options?.delayMs ?? STATUS_POLL_DELAY_MS;
-  const nowMs = options?.nowMs ?? Date.now();
-  let latestOpen: ParseStatusPayload | null = null;
   for (let index = 0; index < attempts; index += 1) {
     const statusResponse = await fetchStatus(requestId);
     if (
@@ -275,24 +225,12 @@ export async function pollAddByRssParseStatus(
       };
     }
 
-    latestOpen = statusResponse;
     if (index < attempts - 1) {
       await sleep(delayMs);
     }
   }
 
-  if (
-    latestOpen !== null &&
-    isFreshOpenParse({
-      nowMs,
-      status: latestOpen.status,
-      updatedAt: latestOpen.updatedAt,
-    })
-  ) {
-    return { mappedFeed: null, preview: { ...EMPTY_PREVIEW }, serverError: null, status: 'open' };
-  }
-
-  return openParseGiveUpResult();
+  return { mappedFeed: null, preview: { ...EMPTY_PREVIEW }, serverError: null, status: 'pending' };
 }
 
 export function isValidAddByRssFeedUrl(value: string): boolean {

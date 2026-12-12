@@ -171,12 +171,6 @@ export const addByRssFeed = sqliteTable('add_by_rss_feed', {
    * column existed; they sort before every stamped row.
    */
   followedAt: integer('followed_at'),
-  /**
-   * Request id of a server parse that was still queued or processing on the last read. The next
-   * refresh polls this id. Null after a terminal read, a missing entry, or a read past the
-   * give-up window. The value is that request's id only.
-   */
-  openParseRequestId: text('open_parse_request_id'),
 });
 
 export type AddByRssFeedRow = typeof addByRssFeed.$inferSelect;

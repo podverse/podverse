@@ -7,10 +7,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { addByRssCredentialStore, addByRssRepository } from '../../data';
 import { syncEventLogRepository } from '../../data/repositories';
 import { useAddByRssParsePath } from '../../hooks/useAddByRssParsePath';
-import {
-  addByRssParseNoticeKey,
-  buildAddByRssParseFailureLog,
-} from '../../lib/addByRss/addByRssErrorLog';
+import { buildAddByRssParseFailureLog } from '../../lib/addByRss/addByRssErrorLog';
 import {
   credentialNoticeKeyForParse,
   resolveAddByRssCredentialWriteOwner,
@@ -157,10 +154,6 @@ export function useAddByRssCredentialsForm({
         requestId,
         result,
       });
-      if (result.status === 'open') {
-        setNoticeKey(addByRssParseNoticeKey(result) ?? 'error_log.add_by_rss.parse_pending_notice');
-        return;
-      }
       if (failureLog === null) {
         onSaved();
         return;

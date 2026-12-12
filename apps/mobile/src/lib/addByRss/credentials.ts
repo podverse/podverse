@@ -200,7 +200,7 @@ export const resolveAddByRssCredentialStatus = (params: {
   credentialsState?: AddByRSSParseCredentialsState;
   current: boolean;
   failureReason?: AddByRSSParseFailureReason;
-  status: AddByRSSParseStatus | 'open' | 'pending';
+  status: AddByRSSParseStatus | 'pending';
 }): AddByRssCredentialStatus | null => {
   const { credentialsState, current, failureReason, status } = params;
   if (status === 'parsed' || status === 'not_modified') {
@@ -225,7 +225,7 @@ export const isAddByRssAuthFailure = (value: unknown): value is AddByRssAuthFail
 /** Inline copy for a parse that ended on a credential problem, or null for any other outcome. */
 export const credentialNoticeKeyForParse = (result: {
   failureReason?: AddByRSSParseFailureReason;
-  status: AddByRSSParseStatus | 'open' | 'pending';
+  status: AddByRSSParseStatus | 'pending';
 }): string | null => {
   if (result.status !== 'failed') {
     return null;

@@ -59,8 +59,6 @@ const parseFailureCode = (
     // An unchanged feed carries no payload by design; the stored episodes stay current.
     case 'not_modified':
       return null;
-    case 'open':
-      return null;
     default:
       return ADD_BY_RSS_PARSE_PENDING_CODE;
   }
@@ -102,21 +100,18 @@ export const buildAddByRssParseFailureLog = ({
 };
 
 /**
- * The notice for a parse that did not store episodes. A still-open parse uses the still-being-read
- * copy. A give-up, a failed parse, and a payload that could not be read use the failed copy.
- * Null means the parse stored a bundle or left an unchanged one in place.
+ * The notice for a parse that did not store episodes. A poll that ended while the parse was still
+ * queued or processing uses the still-being-read copy. A failed parse, and a payload that could
+ * not be read, use the failed copy. Null means the parse stored a bundle or left an unchanged one
+ * in place.
  */
 export const addByRssParseNoticeKey = (
   result: Pick<AddByRssPollResult, 'mappedFeed' | 'status'>
 ): string | null => {
-  if (result.status === 'open') {
+  if (result.status === 'pending') {
     return 'error_log.add_by_rss.parse_pending_notice';
   }
-  if (
-    result.status === 'pending' ||
-    result.status === 'failed' ||
-    (result.status === 'parsed' && result.mappedFeed === null)
-  ) {
+  if (result.status === 'failed' || (result.status === 'parsed' && result.mappedFeed === null)) {
     return 'error_log.add_by_rss.parse_failed_notice';
   }
   return null;

@@ -1,15 +1,16 @@
-## Add by RSS parse keeps polling an open request
+## Add by RSS refresh follows the parse already running
 
 - Surfaces: mobile, api
-- Change: A signed-in Add by RSS parse that is still queued or processing stores its request id
-  on the feed and the next refresh reads that id, inside the existing short poll. A fresh open
-  parse shows the existing still-being-read notice and does not write `add_by_rss_parse_pending`.
-  A parsed result stores episodes and clears the id. A failed result logs the real failure code.
-  A missing status, or a queued or processing entry whose update is 10 minutes old or more, logs
-  `add_by_rss_parse_pending` once, shows the parse-failed notice, and clears the id. While an id
-  is stored, a newer refresh ticket for that feed is ignored. `POST /account/add-by-rss/parse/all`
-  returns the in-flight request id during the dedupe window and does not enqueue a second
-  message. The signed-out device parse is unchanged. The stored value is the request id only.
-- Who notices: listeners whose Add by RSS refresh was still running when the phone stopped
-  polling; a second refresh within a minute follows the same parse on web and mobile
+- Change: When a signed-in refresh asks to parse every Add by RSS feed, a feed still inside the
+  existing dedupe window comes back with the request id already stored, and the phone polls that
+  result with the same short poll as any other ticket. The server does not enqueue a second
+  worker message for that feed. After the window, the next app open, return to the app, or
+  refresh button starts a new parse the same way as any other feed. A poll that ends while the
+  parse is still queued or processing logs `add_by_rss_parse_pending` and shows the
+  still-being-read notice. A failed parse logs the real failure code and shows the parse-failed
+  notice. The phone does not store a request id to retry later. The signed-out device parse is
+  unchanged.
+- Who notices: a second refresh within a minute can pick up a parse that finished after the first
+  short poll, on web and mobile. A feed that fails is logged for that refresh and is not queued
+  again until the next normal refresh.
 - Operator steps: none
