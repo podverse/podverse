@@ -6,13 +6,16 @@ import { convertParsedRSSFeedToCompat, Phase4LiveStatus } from '@podverse/parser
 
 import type { MobileAddByRSSFeedRecord } from '../../prefs/addByRSSFeeds';
 import {
+  ADD_BY_RSS_OPEN_PARSE_GIVE_UP_MS,
   buildAddByRssFeedRecord,
   extractPreviewFromParsePayload,
+  isFreshOpenParse,
   localFeedForServerFollow,
   mapParsedFeedToPreview,
   mergeLocalAndRemoteAddByRssFeeds,
   pollAddByRssParseStatus,
   resolveAddByRssParsePayload,
+  selectOpenParseRequestId,
   toAddByRssLiveItemPlaybackResourceData,
 } from './domain';
 import { addByRssPlaybackMediaId } from './resourceData';
@@ -290,17 +293,59 @@ describe('pollAddByRssParseStatus', () => {
     expect(result.publisherListedFeeds).toBeUndefined();
   });
 
-  it('reads once and returns pending without sleeping when asked for one attempt', async () => {
+  it('reads once and returns pending without sleeping when the open parse is past the give-up', async () => {
     const fetchStatus = vi.fn(async () => statusEntry({ status: 'queued' }));
 
     // A sleep of this length would outlast the test timeout.
     const result = await pollAddByRssParseStatus('r1', fetchStatus, {
       attempts: 1,
       delayMs: 60000,
+      nowMs: Date.parse('2026-06-01T00:00:00.000Z'),
     });
 
     expect(fetchStatus).toHaveBeenCalledTimes(1);
     expect(result.status).toBe('pending');
+  });
+
+  it('keeps a fresh queued or processing parse open', async () => {
+    const nowMs = Date.parse('2026-06-01T00:05:00.000Z');
+    const queued = await pollAddByRssParseStatus(
+      'r1',
+      async () => statusEntry({ status: 'queued', updatedAt: '2026-06-01T00:00:00.000Z' }),
+      { attempts: 1, delayMs: 60000, nowMs }
+    );
+    const processing = await pollAddByRssParseStatus(
+      'r1',
+      async () => statusEntry({ status: 'processing', updatedAt: '2026-06-01T00:04:00.000Z' }),
+      { attempts: 1, delayMs: 60000, nowMs }
+    );
+
+    expect(queued.status).toBe('open');
+    expect(processing.status).toBe('open');
+  });
+
+  it('gives up when updatedAt is exactly the give-up window old', () => {
+    const nowMs = Date.parse('2026-06-01T00:10:00.000Z');
+    expect(
+      isFreshOpenParse({
+        nowMs,
+        status: 'processing',
+        updatedAt: new Date(nowMs - ADD_BY_RSS_OPEN_PARSE_GIVE_UP_MS).toISOString(),
+      })
+    ).toBe(false);
+    expect(
+      isFreshOpenParse({
+        nowMs,
+        status: 'processing',
+        updatedAt: new Date(nowMs - ADD_BY_RSS_OPEN_PARSE_GIVE_UP_MS + 1).toISOString(),
+      })
+    ).toBe(true);
+  });
+
+  it('polls the stored request id while one is open', () => {
+    expect(selectOpenParseRequestId('stored-id', 'newer-id')).toBe('stored-id');
+    expect(selectOpenParseRequestId(null, 'newer-id')).toBe('newer-id');
+    expect(selectOpenParseRequestId('', 'newer-id')).toBe('newer-id');
   });
 });
 

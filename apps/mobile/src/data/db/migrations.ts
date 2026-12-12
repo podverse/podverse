@@ -444,6 +444,10 @@ export const MIGRATIONS: Migration[] = [
       );`,
     ],
   },
+  {
+    version: 10,
+    statements: [`ALTER TABLE add_by_rss_feed ADD COLUMN open_parse_request_id TEXT;`],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

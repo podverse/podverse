@@ -6,6 +6,7 @@ import {
   ADD_BY_RSS_PARSE_FAILED_CODE,
   ADD_BY_RSS_PARSE_PENDING_CODE,
   ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE,
+  addByRssParseNoticeKey,
   buildAddByRssAddErrorLog,
   buildAddByRssParseFailureLog,
 } from './addByRssErrorLog';
@@ -13,7 +14,7 @@ import {
 const FEED_URL = 'https://host.example/feed.xml';
 
 const parseInput = (
-  status: 'failed' | 'not_modified' | 'parsed' | 'pending',
+  status: 'failed' | 'not_modified' | 'open' | 'parsed' | 'pending',
   serverError: string | null = null
 ) => ({
   feedUrl: FEED_URL,
@@ -56,6 +57,23 @@ describe('buildAddByRssParseFailureLog', () => {
     expect(buildAddByRssParseFailureLog(parseInput('parsed'))?.errorCode).toBe(
       ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE
     );
+  });
+
+  it('writes no row for a parse that is still open', () => {
+    expect(buildAddByRssParseFailureLog(parseInput('open'))).toBeNull();
+    expect(addByRssParseNoticeKey(parseInput('open').result)).toBe(
+      'error_log.add_by_rss.parse_pending_notice'
+    );
+  });
+
+  it('uses the failed notice for a give-up and a failed parse', () => {
+    expect(addByRssParseNoticeKey(parseInput('pending').result)).toBe(
+      'error_log.add_by_rss.parse_failed_notice'
+    );
+    expect(addByRssParseNoticeKey(parseInput('failed').result)).toBe(
+      'error_log.add_by_rss.parse_failed_notice'
+    );
+    expect(addByRssParseNoticeKey({ mappedFeed: null, status: 'not_modified' })).toBeNull();
   });
 
   it('names missing and rejected credentials and records what was sent', () => {

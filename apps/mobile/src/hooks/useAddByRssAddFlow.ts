@@ -13,6 +13,7 @@ import { addByRssCredentialStore, addByRssRepository } from '../data';
 import { syncEventLogRepository } from '../data/repositories';
 import { addByRssPromotion } from '../data/repositories/addByRssPromotion';
 import {
+  addByRssParseNoticeKey,
   buildAddByRssAddErrorLog,
   buildAddByRssParseFailureLog,
 } from '../lib/addByRss/addByRssErrorLog';
@@ -259,15 +260,15 @@ export function useAddByRssAddFlow({
         result,
       });
       const credentialNoticeKey = credentialNoticeKeyForParse(result);
-      if (failureLog === null) {
+      const outcomeNotice = addByRssParseNoticeKey(result);
+      if (failureLog === null && outcomeNotice === null) {
         onNotice('features.add_by_rss.status_parsed');
       } else {
-        void syncEventLogRepository.append(failureLog);
+        if (failureLog !== null) {
+          void syncEventLogRepository.append(failureLog);
+        }
         onNotice(
-          credentialNoticeKey ??
-            (result.status === 'failed' || result.status === 'parsed'
-              ? 'error_log.add_by_rss.parse_failed_notice'
-              : 'error_log.add_by_rss.parse_pending_notice')
+          credentialNoticeKey ?? outcomeNotice ?? 'error_log.add_by_rss.parse_failed_notice'
         );
       }
       await onAfterAdd();

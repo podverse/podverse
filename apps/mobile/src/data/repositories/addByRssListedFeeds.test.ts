@@ -214,9 +214,12 @@ describe('decideListedAlbumStore', () => {
   });
   const noRows = { hasRowForGuid: false, hasRowForUrl: false };
 
-  it('keeps a pending album pending', () => {
+  it('keeps a pending or still-open album pending', () => {
     expect(
       decideListedAlbumStore({ ...noRows, result: { mappedFeed: null, status: 'pending' } })
+    ).toEqual({ kind: 'keep-pending' });
+    expect(
+      decideListedAlbumStore({ ...noRows, result: { mappedFeed: null, status: 'open' } })
     ).toEqual({ kind: 'keep-pending' });
   });
 
