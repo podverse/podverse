@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+import { getAddByRSSHashIdsForResourceData } from '@podverse/helpers';
 import { generateQueueResourceAbridgedIndex } from '@podverse/helpers/queue/abridged';
 import type {
   PlaybackLoadDecision,
@@ -13,6 +14,7 @@ import { nativePlaybackBridge } from '../bridge/nativePlaybackBridge';
 import type { MobileAuthRequestContext } from '../data';
 import { queueRepository } from '../data';
 import { EMPTY_ABRIDGED_INDEX } from '../lib/addByRss/domain';
+import { readAccountAddByRssPlaybackSeconds } from '../lib/playback/accountAddByRssPlayback';
 import { readDeviceItemPlaybackSeconds } from '../lib/playback/deviceItemPlayback';
 import { resolveEngineAudioProfile } from '../lib/playback/engineAudioProfile';
 import { mediaEngineSourceMetaFromTarget } from '../lib/playback/mediaEngineSourceMeta';
@@ -39,12 +41,12 @@ const directoryItemIdText = (target: PlaybackTarget): string | null => {
  * `@podverse/playback-core`; this is transport wiring only.
  */
 export function useMediaPlayerResourceUpdate() {
-  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
 
-  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens, status });
+  const authRef = useRef({ accessToken, account, clearSession, refreshToken, setTokens, status });
   useEffect(() => {
-    authRef.current = { accessToken, clearSession, refreshToken, setTokens, status };
-  }, [accessToken, clearSession, refreshToken, setTokens, status]);
+    authRef.current = { accessToken, account, clearSession, refreshToken, setTokens, status };
+  }, [accessToken, account, clearSession, refreshToken, setTokens, status]);
 
   return useCallback(
     async (
@@ -56,7 +58,8 @@ export function useMediaPlayerResourceUpdate() {
       autoPlayOverride?: boolean,
       playbackDecisionOverride?: PlaybackLoadDecision
     ): Promise<PlaybackLoadDecision> => {
-      const { accessToken, clearSession, refreshToken, setTokens, status } = authRef.current;
+      const { accessToken, account, clearSession, refreshToken, setTokens, status } =
+        authRef.current;
 
       let loadRequest = request;
       if (status !== 'authenticated' && request.explicitPlaybackSeconds === undefined) {
@@ -86,6 +89,28 @@ export function useMediaPlayerResourceUpdate() {
           abridged = generateQueueResourceAbridgedIndex(rows);
         } catch {
           abridged = EMPTY_ABRIDGED_INDEX;
+        }
+      }
+
+      if (
+        status === 'authenticated' &&
+        loadRequest.explicitPlaybackSeconds === undefined &&
+        loadRequest.target.kind === 'add-by-rss'
+      ) {
+        const hashIds = getAddByRSSHashIdsForResourceData(loadRequest.target.resourceData);
+        const hasAbridgedRow = hashIds.some(
+          (hashId) => abridged.add_by_rss_resource_datas[hashId] !== undefined
+        );
+        const accountIdText = account?.id_text;
+        if (!hasAbridgedRow && typeof accountIdText === 'string' && accountIdText.length > 0) {
+          try {
+            const seconds = await readAccountAddByRssPlaybackSeconds(accountIdText, hashIds);
+            if (seconds !== null) {
+              loadRequest = { ...loadRequest, explicitPlaybackSeconds: seconds };
+            }
+          } catch {
+            // A missing local row leaves the load on the account index, which has no position.
+          }
         }
       }
 

@@ -165,6 +165,14 @@ class NativePlaybackBridgeAdapter implements PodversePlaybackBridge {
     return getPodverseMediaEngineModule().setJsOwnsAdvance(owns);
   }
 
+  setLockScreenPodcastMode(mode: string): void {
+    getPodverseMediaEngineModule().setLockScreenPodcastMode(mode);
+  }
+
+  setLockScreenHasChapters(hasChapters: boolean): void {
+    getPodverseMediaEngineModule().setLockScreenHasChapters(hasChapters);
+  }
+
   addListener<Event extends keyof NativeRawPlaybackEvents>(
     event: Event,
     listener: NativeRawPlaybackEvents[Event]

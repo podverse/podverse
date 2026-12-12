@@ -193,6 +193,7 @@ import { resolveRestoredItemLoad } from '../lib/playback/restoredItemLoad';
 import { shouldPostSeekEventNow } from '../lib/playback/seekEventCoalescing';
 import { isSeekHoldSampleLanded, SEEK_HOLD_MAX_MS } from '../lib/playback/seekPositionHold';
 import { isEffectivelyOffline, subscribeConnectivity } from '../net/connectivity';
+import { readLockScreenPodcastControlsPref } from '../prefs/lockScreenControlsPref';
 import { isOfflineModeEnabled } from '../prefs/offlineMode';
 import { readPlaybackMediaTypePref } from '../prefs/preferredMediaType';
 import { getPref, setPref } from '../prefs/prefsStore';
@@ -239,7 +240,10 @@ import {
   setLivePlaybackSample,
   setLivePlaybackWindow,
 } from './livePlaybackStore';
-import { resolveNowPlayingAddByRssChapters } from './nowPlayingAddByRssSections';
+import {
+  nowPlayingAddByRssSections,
+  resolveNowPlayingAddByRssChapters,
+} from './nowPlayingAddByRssSections';
 import { buildPlaybackErrorLog, playbackErrorLogSignature } from './playbackErrorLog';
 import {
   nowPlayingResourceFromTarget,
@@ -285,7 +289,7 @@ import { useAddByRssFeedWalk } from './useAddByRssFeedWalk';
 import { useAutoQueueFill } from './useAutoQueueFill';
 import { useMediaPlayerResourceUpdate } from './useMediaPlayerResourceUpdate';
 import { useNativeAdvanceWindow } from './useNativeAdvanceWindow';
-import { resolveNowPlayingChapters } from './useNowPlayingChapters';
+import { resolveNowPlayingChapters, subscribeNowPlayingChapters } from './useNowPlayingChapters';
 import {
   OPTIMISTIC_QUEUE_HEAD_IDLE_MS,
   playbackTargetContentId,
@@ -838,6 +842,9 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     void nativePlaybackBridge.setJsOwnsAdvance(true);
+    void readLockScreenPodcastControlsPref().then((mode) => {
+      nativePlaybackBridge.setLockScreenPodcastMode(mode);
+    });
     return () => {
       void nativePlaybackBridge.setJsOwnsAdvance(false);
     };
@@ -4382,6 +4389,38 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     [buildContext]
   );
 
+  const resolveChaptersForLockScreenRef = useRef(resolveChaptersForTarget);
+  resolveChaptersForLockScreenRef.current = resolveChaptersForTarget;
+
+  useEffect(() => {
+    let cancelled = false;
+    const push = () => {
+      const target = activeTargetRef.current;
+      void (async () => {
+        let hasChapters = false;
+        if (target !== null && target.kind !== 'livestream') {
+          const chapters = chaptersForTrackButtons(
+            target,
+            await resolveChaptersForLockScreenRef.current(target)
+          );
+          hasChapters = chapters.length > 0;
+        }
+        if (cancelled || activeTargetRef.current !== target) {
+          return;
+        }
+        nativePlaybackBridge.setLockScreenHasChapters(hasChapters);
+      })();
+    };
+    const unsubscribeChapters = subscribeNowPlayingChapters(push);
+    const unsubscribeAddByRss = nowPlayingAddByRssSections.subscribe(push);
+    push();
+    return () => {
+      cancelled = true;
+      unsubscribeChapters();
+      unsubscribeAddByRss();
+    };
+  }, [activeTarget]);
+
   const jumpBy = useCallback(
     (deltaSeconds: number) => {
       const target = activeTargetRef.current;
@@ -4562,11 +4601,25 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     await advance('complete');
   }, [advance]);
 
-  const remoteTrackCommandHandlersRef = useRef({ skipToNextTrack, skipToPreviousTrack });
-  remoteTrackCommandHandlersRef.current = { skipToNextTrack, skipToPreviousTrack };
+  const remoteTrackCommandHandlersRef = useRef({
+    skipToNext,
+    skipToNextTrack,
+    skipToPrevious,
+    skipToPreviousTrack,
+  });
+  remoteTrackCommandHandlersRef.current = {
+    skipToNext,
+    skipToNextTrack,
+    skipToPrevious,
+    skipToPreviousTrack,
+  };
   useEffect(() => {
     const subscription = nativePlaybackBridge.addListener('remoteTrackCommand', (event) => {
       const handlers = remoteTrackCommandHandlersRef.current;
+      if (event.kind === 'chapter') {
+        void (event.command === 'next' ? handlers.skipToNext() : handlers.skipToPrevious());
+        return;
+      }
       void (event.command === 'next' ? handlers.skipToNextTrack() : handlers.skipToPreviousTrack());
     });
     return () => {

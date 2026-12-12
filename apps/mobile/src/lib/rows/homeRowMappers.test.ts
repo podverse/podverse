@@ -175,6 +175,7 @@ describe('queueResourceToHomeRow', () => {
         id: 4,
         item: null,
         item_id: null,
+        media_file_duration: '0',
       }),
       'queue'
     );
@@ -211,6 +212,85 @@ describe('queueResourceToHomeRow', () => {
     expect(row?.title).toBe('RSS episode');
     expect(row?.playbackMediaId).toBe(addByRssPlaybackMediaId(resourceData));
     expect(row?.playable).not.toBe(false);
+  });
+
+  it('maps an add-by-RSS history duration from the feed length when duration is the enclosure size', () => {
+    const row = queueResourceToHomeRow(
+      buildResource({
+        add_by_rss_hash_id: 'rss-history-bytes',
+        add_by_rss_resource_data: {
+          bundle: {
+            about: { duration: '119.00' },
+            enclosures: [{ item_enclosure: { length: 1928190 } }],
+          },
+          duration: 1928190,
+          title: 'RSS episode',
+        },
+        id: 9,
+        item: null,
+        item_id: null,
+        media_file_duration: '0',
+      }),
+      'history'
+    );
+
+    expect(row?.duration).toBe('119');
+  });
+
+  it('uses a measured queue length and hides the label when both lengths are missing', () => {
+    const measured = queueResourceToHomeRow(
+      buildResource({
+        add_by_rss_hash_id: 'rss-measured',
+        add_by_rss_resource_data: {
+          duration: 42,
+          title: 'RSS episode',
+        },
+        id: 11,
+        item: null,
+        item_id: null,
+        media_file_duration: '180',
+      }),
+      'queue'
+    );
+    const missing = queueResourceToHomeRow(
+      buildResource({
+        add_by_rss_hash_id: 'rss-missing',
+        add_by_rss_resource_data: {
+          title: 'RSS episode',
+        },
+        id: 13,
+        item: null,
+        item_id: null,
+        media_file_duration: '0',
+      }),
+      'queue'
+    );
+
+    expect(measured?.duration).toBe('180');
+    expect(missing?.duration).toBeNull();
+  });
+
+  it('uses a stored measured length when the feed duration is the enclosure size', () => {
+    const row = queueResourceToHomeRow(
+      buildResource({
+        add_by_rss_hash_id: 'rss-history-measured',
+        add_by_rss_resource_data: {
+          bundle: {
+            about: { duration: '119.00' },
+            enclosures: [{ item_enclosure: { length: 1928190 } }],
+          },
+          duration: 1928190,
+          title: 'RSS episode',
+        },
+        id: 14,
+        item: null,
+        item_id: null,
+        media_file_duration: '90',
+      }),
+      'history'
+    );
+
+    expect(row?.duration).toBe('90');
   });
 
   it('maps a redacted add-by-RSS history row as a title without playback', () => {
@@ -482,6 +562,42 @@ describe('playlistResourceToHomeRow', () => {
     expect(row?.subtitle).toBe('RSS channel');
     expect(row?.duration).toBe('77');
     expect(row?.mediaType).toBe('tracks');
+  });
+
+  it('uses a measured abridged length and keeps the feed duration when that length is unknown', () => {
+    const resource = buildPlaylistResource({
+      add_by_rss_hash_id: 'rss-1',
+      add_by_rss_resource_data: {
+        duration: 77,
+        title: 'RSS episode',
+      },
+      id: 4,
+      item: null,
+      item_id: null,
+    });
+    const measured = playlistResourceToHomeRow(resource, {
+      queueResourcesAbridgedIndex: {
+        add_by_rss_resource_datas: {
+          'rss-1': { d: '200', p: '0' },
+        },
+        clips: {},
+        item_soundbites: {},
+        items: {},
+      },
+    });
+    const unknown = playlistResourceToHomeRow(resource, {
+      queueResourcesAbridgedIndex: {
+        add_by_rss_resource_datas: {
+          'rss-1': { d: '0', p: '12' },
+        },
+        clips: {},
+        item_soundbites: {},
+        items: {},
+      },
+    });
+
+    expect(measured?.duration).toBe('200');
+    expect(unknown?.duration).toBe('77');
   });
 
   it('trims a padded add-by-RSS pub date and drops a blank one', () => {

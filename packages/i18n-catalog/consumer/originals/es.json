@@ -1330,6 +1330,14 @@
       "audio": "Audio",
       "video": "Video"
     },
+    "lock_screen": {
+      "label": "Pantalla de bloqueo",
+      "description": "Elige los botones laterales mientras se reproduce un podcast. Los saltos de tiempo son la opción predeterminada. La música mantiene anterior y siguiente.",
+      "time_jumps": "Saltos de tiempo",
+      "episode_skip": "Salto de episodio",
+      "chapter_then_episode": "Salto de capítulo y luego de episodio",
+      "chapter_then_time_jumps": "Salto de capítulo y luego saltos de tiempo"
+    },
     "feed": {
       "check_feed_for_updates": "Buscar actualizaciones en la fuente",
       "check_feed_added_to_queue": "Fuente añadida a la cola para su análisis. Puede tardar unos minutos en analizarse. Por favor, verifica la lista para ver si hay actualizaciones más tarde.",

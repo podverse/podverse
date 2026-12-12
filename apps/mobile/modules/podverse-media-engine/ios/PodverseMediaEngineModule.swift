@@ -223,5 +223,13 @@ public class PodverseMediaEngineModule: Module {
     AsyncFunction("setJsOwnsAdvance") { (owns: Bool) in
       PodverseAudioEngine.shared.setJsOwnsAdvance(owns)
     }
+
+    Function("setLockScreenPodcastMode") { (mode: String) in
+      PodverseAudioEngine.shared.setLockScreenPodcastMode(mode)
+    }
+
+    Function("setLockScreenHasChapters") { (hasChapters: Bool) in
+      PodverseAudioEngine.shared.setLockScreenHasChapters(hasChapters)
+    }
   }
 }

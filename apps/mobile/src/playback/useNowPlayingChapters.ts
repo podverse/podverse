@@ -62,6 +62,8 @@ const subscribeChapters = (listener: () => void): (() => void) => {
   };
 };
 
+export const subscribeNowPlayingChapters = subscribeChapters;
+
 const setChaptersCache = (itemIdText: string | null, chapters: DTOItemChapter[]): void => {
   if (
     chaptersCache.itemIdText === itemIdText &&

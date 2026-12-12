@@ -78,6 +78,30 @@ export const publishQueueProgressFromAbridged = (
  * Session ratio for one episode. Null hides the bar (position 0, or Mark as Played).
  * A later abridged refresh does not clear it.
  */
+/**
+ * One playback sample for the episode bar.
+ *
+ * A finish hides the bar. A sample with no drawable ratio (position 0, or no duration) leaves
+ * the saved fraction in place, including the abridged snapshot.
+ */
+export const publishPlaybackProgressSample = (
+  kind: EpisodeProgressKind,
+  idText: string,
+  position: number | null,
+  duration: number | null,
+  completed: boolean
+): void => {
+  if (completed) {
+    setQueueProgressOverride(kind, idText, null);
+    return;
+  }
+  const ratio = savedPlaybackProgressRatio(position, duration);
+  if (ratio === null) {
+    return;
+  }
+  setQueueProgressOverride(kind, idText, ratio);
+};
+
 export const setQueueProgressOverride = (
   kind: EpisodeProgressKind,
   idText: string,

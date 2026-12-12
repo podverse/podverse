@@ -12,6 +12,7 @@ import {
   isRemovedSource,
   MediumEnum,
 } from '@podverse/helpers';
+import { addByRssDisplayedDurationSeconds } from '@podverse/parser-mapping';
 import type { MoreButtonMenuItem } from '@podverse/ui';
 import { Button, ImagesPerView, MoreButton } from '@podverse/ui';
 
@@ -20,6 +21,7 @@ import { useAccount } from '../../../contexts/Account';
 import { useConfig } from '../../../contexts/Config';
 import { useModals } from '../../../contexts/Modals';
 import { useQueues } from '../../../contexts/Queue';
+import { useQueueResourcesAbridgedIndex } from '../../../contexts/QueueResourcesAbridgedIndex';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { useMarkQueueResourcePlayed } from '../../../hooks/useMarkQueueResourcePlayed';
 import { useQueueAddWithGate } from '../../../hooks/useQueueAddWithGate';
@@ -66,6 +68,7 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
   const { loggedInAccount } = useAccount();
   const { setModalPlaylistAddTo, setModalLoginRequired, setModalSourceSelector } = useModals();
   const { queues } = useQueues();
+  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
   const markQueueResourcePlayed = useMarkQueueResourcePlayed();
   const router = useRouter();
   const item = playlistResource.item;
@@ -105,13 +108,13 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
           ? resourceData.pub_date.toISOString()
           : undefined
       : undefined;
-    const duration = !is_add_by_rss_redacted
-      ? typeof resourceData?.duration === 'number'
-        ? resourceData.duration
-        : typeof resourceData?.duration === 'string'
-          ? Number.parseFloat(resourceData.duration)
-          : undefined
-      : undefined;
+    const duration =
+      !is_add_by_rss_redacted && resourceData
+        ? addByRssDisplayedDurationSeconds(
+            resourceData,
+            queueResourcesAbridgedIndex.add_by_rss_resource_datas[add_by_rss_hash_id]?.d
+          )
+        : null;
 
     const queue =
       loggedInAccount && mediumId !== null && mediumId !== undefined
@@ -341,8 +344,8 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
               <div className={styles.timeSection}>
                 {pubDate && <ReadableDate date={pubDate} />}
                 {pubDate && duration ? ' • ' : null}
-                {duration !== undefined && !Number.isNaN(duration) && duration !== null ? (
-                  <ReadableDuration durationStr={duration.toString()} positionStr={null} />
+                {duration !== null ? (
+                  <ReadableDuration durationStr={String(duration)} positionStr={null} />
                 ) : null}
               </div>
             </div>

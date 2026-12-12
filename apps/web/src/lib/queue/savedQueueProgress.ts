@@ -1,6 +1,17 @@
 import type { QueueResourcesAbridgedIndex } from '@podverse/helpers';
 import { savedPlaybackProgressRatio } from '@podverse/helpers/math';
 
+const playbackSeconds = (value: string | undefined): number | null => {
+  if (value === undefined) {
+    return null;
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return null;
+  }
+  return parsed;
+};
+
 /** Saved listen fraction for one directory episode, or null when the bar should stay hidden. */
 export const savedItemProgressRatio = (
   index: QueueResourcesAbridgedIndex,
@@ -11,6 +22,32 @@ export const savedItemProgressRatio = (
     return null;
   }
   return savedPlaybackProgressRatio(row.p, row.d);
+};
+
+/**
+ * Saved listen position in seconds for an Add by RSS episode.
+ *
+ * Several hashes can point at one item. The greatest saved position is the one to resume.
+ * Zero is not a resume point.
+ */
+export const savedAddByRssPlaybackSeconds = (
+  index: QueueResourcesAbridgedIndex,
+  hashIds: readonly string[] | null | undefined
+): number | null => {
+  if (hashIds === null || hashIds === undefined) {
+    return null;
+  }
+  let fullest: number | null = null;
+  for (const hashId of hashIds) {
+    const seconds = playbackSeconds(index.add_by_rss_resource_datas[hashId]?.p);
+    if (seconds === null) {
+      continue;
+    }
+    if (fullest === null || seconds > fullest) {
+      fullest = seconds;
+    }
+  }
+  return fullest;
 };
 
 /**

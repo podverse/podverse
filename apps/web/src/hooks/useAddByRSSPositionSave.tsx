@@ -12,11 +12,20 @@ import { getApiRequestService } from '../factories/apiRequestService';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useMarkQueueResourcePlayed } from './useMarkQueueResourcePlayed';
 
+const mediaFileDurationField = (
+  durationSeconds: number
+): { media_file_duration: string } | Record<string, never> => {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    return {};
+  }
+  return { media_file_duration: String(durationSeconds) };
+};
+
 /**
  * Returns callbacks to save add-by-RSS playback position and to add to history on ended.
  */
 export function useAddByRSSPositionSave() {
-  const { mpAddByRSS } = useMediaPlayer();
+  const { mpAddByRSS, mpDuration } = useMediaPlayer();
   const { queues } = useQueues();
   const { loggedInAccount } = useAccount();
   const markQueueResourcePlayed = useMarkQueueResourcePlayed();
@@ -44,6 +53,7 @@ export function useAddByRSSPositionSave() {
       apiRequestService
         .reqQueueResourceItemAddByRSSAddNowPlaying(queue.id_text, {
           add_by_rss_resource_data: mpAddByRSS.resourceData,
+          ...mediaFileDurationField(mpDuration),
           playback_position: String(positionSeconds),
           last_played_at: lastPlayedAtIso,
           playback_event_kind: eventKind,
@@ -52,7 +62,7 @@ export function useAddByRSSPositionSave() {
           // Best-effort
         });
     },
-    [loggedInAccount, mpAddByRSS, queues]
+    [loggedInAccount, mpAddByRSS, mpDuration, queues]
   );
 
   const handleEnded = useCallback(
@@ -72,6 +82,7 @@ export function useAddByRSSPositionSave() {
       try {
         await apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
           add_by_rss_resource_data: mpAddByRSS.resourceData,
+          ...mediaFileDurationField(mpDuration),
           playback_position: '0',
           completed: true,
           last_played_at: lastPlayedAtIso,
@@ -86,7 +97,7 @@ export function useAddByRSSPositionSave() {
         // Best-effort
       }
     },
-    [loggedInAccount, markQueueResourcePlayed, mpAddByRSS, queues]
+    [loggedInAccount, markQueueResourcePlayed, mpAddByRSS, mpDuration, queues]
   );
 
   const handleClose = useCallback(
@@ -103,6 +114,7 @@ export function useAddByRSSPositionSave() {
       await apiRequestService
         .reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
           add_by_rss_resource_data: mpAddByRSS.resourceData,
+          ...mediaFileDurationField(mpDuration),
           playback_position: playbackPosition,
           completed: false,
           last_played_at: lastPlayedAtIso,
@@ -112,7 +124,7 @@ export function useAddByRSSPositionSave() {
           // Best-effort
         });
     },
-    [loggedInAccount, mpAddByRSS, queues]
+    [loggedInAccount, mpAddByRSS, mpDuration, queues]
   );
 
   return { savePosition, handleEnded, handleClose };

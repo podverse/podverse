@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { FaGear } from 'react-icons/fa6';
 
@@ -21,12 +22,15 @@ import {
   buildPersonPath,
   buildPodcastPath,
   commaSeparatedLine,
+  isRecommendationSectionCollapsed,
   isRecommendationShowChip,
   isTasteProfileTrackingAllowed,
   RECOMMENDATION_PERSON_SOURCES,
+  recommendationSectionCollapseKey,
   recommendationShowSourcesForChip,
+  withRecommendationSectionOpen,
 } from '@podverse/helpers';
-import { CallToActionMessage, IconButton, MainHeader } from '@podverse/ui';
+import { CallToActionMessage, CaretDisclosure, IconButton, MainHeader } from '@podverse/ui';
 
 import { WebLoadingSpinnerOverlay } from '../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { MainChipColumn } from '../../components/Main/MainChipColumn';
@@ -39,6 +43,7 @@ import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
+import { setCollapsedRecommendationSections } from '../../utils/localSettings/localSettings';
 
 import styles from './RecommendationsPage.module.scss';
 
@@ -114,7 +119,41 @@ type RecommendationsPageClientProps = {
   chip: RecommendationChip;
   urlChip: RecommendationChip | null;
   chips: readonly RecommendationChip[];
+  collapsedSections: readonly string[];
 };
+
+function RecommendationSection({
+  children,
+  chip,
+  collapsed,
+  onToggle,
+  source,
+  title,
+}: {
+  children: ReactNode;
+  chip: RecommendationChip;
+  collapsed: readonly string[];
+  onToggle: (source: string, open: boolean) => void;
+  source: string;
+  title: string;
+}) {
+  const key = recommendationSectionCollapseKey(chip, source);
+  return (
+    <section className={styles.section}>
+      <CaretDisclosure
+        header={<h2 className={styles.sectionTitle}>{title}</h2>}
+        onToggle={(open) => {
+          onToggle(source, open);
+        }}
+        open={!isRecommendationSectionCollapsed(collapsed, key)}
+        summaryClassName={styles.summary}
+        testId={`recommendations-section-${source}`}
+      >
+        {children}
+      </CaretDisclosure>
+    </section>
+  );
+}
 
 function showPath(chip: 'podcasts' | 'albums' | 'artists', idText: string): string {
   if (chip === 'albums') {
@@ -162,7 +201,9 @@ export function RecommendationsPageClient({
   chip,
   urlChip,
   chips,
+  collapsedSections,
 }: RecommendationsPageClientProps) {
+  const [collapsed, setCollapsed] = useState(collapsedSections);
   const t = useTranslations('features.recommendations');
   const tMisc = useTranslations('misc');
   const tSettings = useTranslations('settings');
@@ -289,6 +330,15 @@ export function RecommendationsPageClient({
     signedIn && readyPage !== null && readyPage.notice === 'taste_profile_off'
       ? 'taste_profile_off'
       : null;
+  const setSectionOpen = (source: string, open: boolean) => {
+    const key = recommendationSectionCollapseKey(chip, source);
+    if (key === null) {
+      return;
+    }
+    const next = withRecommendationSectionOpen(collapsed, key, open);
+    setCollapsed(next);
+    setCollapsedRecommendationSections(next);
+  };
   const openSettings = () => {
     if (!signedIn) {
       setModalAuthLogin({ isOpen: true });
@@ -351,8 +401,14 @@ export function RecommendationsPageClient({
           <WebLoadingSpinnerOverlay isLoading={shown.status === 'loading'} />
           {showChip !== null && shown.status === 'ready' && shown.chip === showChip
             ? showSections.map((section) => (
-                <section className={styles.section} key={section.source}>
-                  <h2 className={styles.sectionTitle}>{t(SHOW_SECTION_TITLE[section.source])}</h2>
+                <RecommendationSection
+                  chip={showChip}
+                  collapsed={collapsed}
+                  key={section.source}
+                  onToggle={setSectionOpen}
+                  source={section.source}
+                  title={t(SHOW_SECTION_TITLE[section.source])}
+                >
                   {section.items.length === 0 ? (
                     <p className={styles.sectionEmpty}>
                       {t(
@@ -369,13 +425,19 @@ export function RecommendationsPageClient({
                       untitled={tMisc('untitled')}
                     />
                   )}
-                </section>
+                </RecommendationSection>
               ))
             : null}
           {chip === 'people' && shown.status === 'ready' && shown.chip === 'people'
             ? personSections.map((section) => (
-                <section className={styles.section} key={section.source}>
-                  <h2 className={styles.sectionTitle}>{t(PERSON_SECTION_TITLE[section.source])}</h2>
+                <RecommendationSection
+                  chip={chip}
+                  collapsed={collapsed}
+                  key={section.source}
+                  onToggle={setSectionOpen}
+                  source={section.source}
+                  title={t(PERSON_SECTION_TITLE[section.source])}
+                >
                   {section.items.length === 0 ? (
                     <p className={styles.sectionEmpty}>{t(PERSON_SECTION_EMPTY[section.source])}</p>
                   ) : (
@@ -392,7 +454,7 @@ export function RecommendationsPageClient({
                       }))}
                     />
                   )}
-                </section>
+                </RecommendationSection>
               ))
             : null}
         </MainChipColumn>
