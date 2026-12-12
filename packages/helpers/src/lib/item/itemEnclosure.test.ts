@@ -5,6 +5,7 @@ import {
   buildLabeledItemEnclosures,
   labeledItemEnclosuresForDirectDownload,
   pickDefaultDirectDownloadSource,
+  playerSourceGlyph,
   resolveItemEnclosureModalityIndicator,
 } from './itemEnclosure.js';
 
@@ -171,5 +172,54 @@ describe('labeledItemEnclosuresForDirectDownload', () => {
 
     expect(pickDefaultDirectDownloadSource(labeled)?.uri).toBe('https://x/ep.mp3');
     expect(pickDefaultDirectDownloadSource(labeled)?.mediaType).toBe('audio');
+  });
+});
+
+describe('playerSourceGlyph', () => {
+  it('uses the video mark only for a video-only list', () => {
+    expect(
+      playerSourceGlyph([
+        buildEnclosure({
+          type: 'video/mp4',
+          height: 720,
+          item_enclosure_sources: [{ id: 0, item_enclosure_id: 0, uri: 'https://x/a.mp4' }],
+        }),
+        buildEnclosure({
+          type: 'video/mp4',
+          height: 1080,
+          item_enclosure_sources: [{ id: 1, item_enclosure_id: 0, uri: 'https://x/b.mp4' }],
+        }),
+      ])
+    ).toBe('video');
+  });
+
+  it('uses the wave for a mixed list, several audio enclosures, and an empty list', () => {
+    expect(
+      playerSourceGlyph([
+        buildEnclosure({
+          type: 'video/mp4',
+          height: 720,
+          item_enclosure_sources: [{ id: 0, item_enclosure_id: 0, uri: 'https://x/a.mp4' }],
+        }),
+        buildEnclosure({
+          type: 'audio/mpeg',
+          item_enclosure_sources: [{ id: 1, item_enclosure_id: 0, uri: 'https://x/a.mp3' }],
+        }),
+      ])
+    ).toBe('wave');
+    expect(
+      playerSourceGlyph([
+        buildEnclosure({
+          type: 'audio/mpeg',
+          item_enclosure_sources: [{ id: 0, item_enclosure_id: 0, uri: 'https://x/a.mp3' }],
+        }),
+        buildEnclosure({
+          type: 'audio/mpeg',
+          item_enclosure_sources: [{ id: 1, item_enclosure_id: 0, uri: 'https://x/b.mp3' }],
+        }),
+      ])
+    ).toBe('wave');
+    expect(playerSourceGlyph([])).toBe('wave');
+    expect(playerSourceGlyph(undefined)).toBe('wave');
   });
 });

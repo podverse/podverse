@@ -1,0 +1,38 @@
+.details {
+  display: block;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: var(--spacing-sm);
+  list-style: none;
+
+  &::marker,
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  // The heading keeps its own type. Its block margin would sit the caret off the text.
+  > * {
+    margin: 0;
+  }
+}
+
+.caret {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--text-color-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+
+  svg {
+    display: block;
+    transition: transform 0.15s ease;
+  }
+}
+
+.details[open] > .summary .caret svg {
+  transform: rotate(90deg);
+}

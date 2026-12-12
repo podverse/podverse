@@ -4,14 +4,16 @@ import { getAddByRSSHashId as getAddByRSSHashIdFromData, getMd5Hash } from '@pod
 
 import { convertParsedRSSFeedToCompat } from '../compat/partytime/compatFull.js';
 import type { Episode } from '../types/partytime.js';
+import { Phase4LiveStatus } from '../types/partytime.js';
 import { toIndexItem } from './itemIndex.js';
 import {
+  addByRssPlaybackDurationSeconds,
   buildAddByRSSHashInput,
   buildAddByRSSResourceData,
   getAddByRSSHashId,
   getAddByRSSHashIds,
 } from './queuePlaylistHelpers.js';
-import type { AddByRSSItemIndexItem } from './types.js';
+import type { AddByRSSItemIndexItem, AddByRSSLivestreamIndexItem } from './types.js';
 
 const ENCLOSURE_URL = 'https://cdn.example.com/ep-1.mp3';
 
@@ -69,6 +71,105 @@ describe('buildAddByRSSResourceData', () => {
     expect(getAddByRSSHashId(item)).toBe(
       getAddByRSSHashIdFromData(buildAddByRSSResourceData(item))
     );
+  });
+
+  it('stores the feed duration in seconds, not the enclosure byte length', () => {
+    const data = buildAddByRSSResourceData(
+      indexItem(
+        'https://feeds.example.com/show.xml',
+        'chanAbc123',
+        episode({
+          duration: 119,
+          enclosure: { url: ENCLOSURE_URL, type: 'audio/mpeg', length: 1928190 },
+        })
+      )
+    );
+    expect(data.duration).toBe(119);
+    expect(data.duration).not.toBe(1928190);
+  });
+
+  it('stores a livestream duration in seconds, not the enclosure byte length', () => {
+    const mapped = convertParsedRSSFeedToCompat({
+      title: 'Show',
+      explicit: false,
+      link: 'https://example.com',
+      podcastLiveItems: [
+        {
+          guid: 'live-1',
+          title: 'Live',
+          enclosure: { url: ENCLOSURE_URL, type: 'audio/mpeg', length: 48000000 },
+          duration: 3600,
+          explicit: false,
+          status: Phase4LiveStatus.Live,
+          start: new Date('2026-01-01T00:00:00.000Z'),
+          contentLinks: [],
+        },
+      ],
+    });
+    const live = mapped.liveItems[0];
+    if (live === undefined) {
+      throw new Error('expected one live item');
+    }
+    const item: AddByRSSLivestreamIndexItem = {
+      id: 'chan-live-1',
+      idText: 'liveIdText01',
+      itemGuid: 'live-1',
+      channelIdText: 'chanAbc123',
+      feedUrl: 'https://feeds.example.com/show.xml',
+      channelTitle: 'Show',
+      mediumId: null,
+      liveItem: live.liveItem,
+      item: live.item,
+      startTimeMs: Date.parse('2026-01-01T00:00:00.000Z'),
+    };
+    const data = buildAddByRSSResourceData(item);
+    expect(data.duration).toBe(3600);
+    expect(data.duration).not.toBe(48000000);
+  });
+});
+
+describe('addByRssPlaybackDurationSeconds', () => {
+  it('uses the feed duration when the stored duration is the enclosure byte length', () => {
+    const stored = (about: string, bytes: number) =>
+      addByRssPlaybackDurationSeconds({
+        bundle: {
+          about: { duration: about },
+          enclosures: [{ item_enclosure: { length: bytes } }],
+        },
+        duration: bytes,
+      });
+
+    expect(stored('119.00', 1928190)).toBe(119);
+    expect(stored('143.00', 2312190)).toBe(143);
+    expect(stored('131.00', 2126334)).toBe(131);
+    expect(stored('4625.00', 75737981)).toBe(4625);
+  });
+
+  it('returns null when the only duration is the enclosure byte length', () => {
+    expect(
+      addByRssPlaybackDurationSeconds({
+        bundle: {
+          enclosures: [{ item_enclosure: { length: 1928190 } }],
+        },
+        duration: 1928190,
+      })
+    ).toBeNull();
+  });
+
+  it('keeps a top-level duration that is not an enclosure byte length', () => {
+    expect(addByRssPlaybackDurationSeconds({ duration: 42 })).toBe(42);
+  });
+
+  it('uses a livestream item duration that is not the enclosure byte length', () => {
+    expect(
+      addByRssPlaybackDurationSeconds({
+        duration: 48000000,
+        livestream_item: {
+          duration: 3600,
+          enclosure: { length: 48000000 },
+        },
+      })
+    ).toBe(3600);
   });
 });
 

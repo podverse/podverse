@@ -77,7 +77,7 @@ const RecommendationChannelRow: React.FC<{
   return (
     <div className={styles.row}>
       <Link href={item.href} className={rowStyles.link}>
-        <div className={rowStyles.listItem}>
+        <div className={`${rowStyles.listItem} ${styles.listItem}`}>
           <div className={rowStyles.artwork}>
             <SkeletonFlashImage
               candidates={listItemImageCandidates(item)}

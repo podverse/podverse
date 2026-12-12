@@ -213,6 +213,28 @@ describe('queueResourceToHomeRow', () => {
     expect(row?.playable).not.toBe(false);
   });
 
+  it('maps an add-by-RSS history duration from the feed length when duration is the enclosure size', () => {
+    const row = queueResourceToHomeRow(
+      buildResource({
+        add_by_rss_hash_id: 'rss-history-bytes',
+        add_by_rss_resource_data: {
+          bundle: {
+            about: { duration: '119.00' },
+            enclosures: [{ item_enclosure: { length: 1928190 } }],
+          },
+          duration: 1928190,
+          title: 'RSS episode',
+        },
+        id: 9,
+        item: null,
+        item_id: null,
+      }),
+      'history'
+    );
+
+    expect(row?.duration).toBe('119');
+  });
+
   it('maps a redacted add-by-RSS history row as a title without playback', () => {
     const row = queueResourceToHomeRow(
       buildResource({

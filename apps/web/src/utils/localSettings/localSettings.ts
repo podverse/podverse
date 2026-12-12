@@ -5,7 +5,11 @@ import type {
   SortPrefScope,
   SortPrefValue,
 } from '@podverse/helpers';
-import { buildSortPrefScopeKey, DEFAULT_MEDIA_TYPE_PREFERENCE } from '@podverse/helpers';
+import {
+  buildSortPrefScopeKey,
+  DEFAULT_MEDIA_TYPE_PREFERENCE,
+  parseCollapsedRecommendationSections,
+} from '@podverse/helpers';
 import { clearCookie, readCookie, writeCookie } from '@podverse/helpers-browser';
 import type {
   QueryParamsPlaylistsType,
@@ -49,6 +53,7 @@ LocalSettingsState Legend:
   - cc = cookieConsent (device-level cookie banner choice)
   - pmt = preferredMediaType (default media player enclosure preference: 'audio' | 'video')
   - sp = sortPrefs (per-instance list preferences, MRU-ordered — see ./sortPrefs.ts)
+  - rsc = recommendationSectionCollapse (closed `chip:source` keys; missing means every section is open)
   - bae = backgroundActivityExpanded (bottom-right activity overlay open;
     collapsed when unset)
 */
@@ -187,6 +192,8 @@ export interface LocalSettingsState {
   cc?: CookieConsentState;
   pmt?: MediaTypePreference; // preferredMediaType (default media player enclosure preference)
   sp?: SortPrefStore; // sortPrefs (per-instance list preferences, MRU-ordered)
+  /** Closed recommendation sections, `chip:source`. Missing means every section is open. */
+  rsc?: string[];
   bae?: boolean; // backgroundActivityExpanded
 }
 
@@ -291,6 +298,16 @@ export function setPreferredMediaType(pmt: MediaTypePreference): void {
   });
 }
 
+/** Remembers which recommendation sections are closed on this browser. An empty list drops the key. */
+export function setCollapsedRecommendationSections(collapsed: readonly string[]): void {
+  const settings = getParsedLocalSettings();
+  const next = parseCollapsedRecommendationSections(collapsed);
+  handleLocalSettingsUpdate({
+    ...settings,
+    rsc: next.length === 0 ? undefined : next,
+  });
+}
+
 type CookieStore = { get: (name: string) => { value?: string } | undefined };
 
 export function getParsedLocalSettings(cookieStore?: CookieStore): LocalSettingsState {
@@ -332,6 +349,7 @@ export function getParsedLocalSettings(cookieStore?: CookieStore): LocalSettings
       // Sanitized rather than validated: a hand-edited or outdated entry should cost that one
       // screen its memory, not invalidate the cookie and reset the user's theme along with it.
       sp: parseSortPrefStore(parsed.sp),
+      rsc: parseCollapsedRecommendationSections(parsed.rsc),
     };
   } catch {
     if (!isServer) {

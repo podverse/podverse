@@ -32,6 +32,7 @@ import type {
   DTOItemSoundbite,
   TranscriptRow,
 } from '@podverse/helpers/dto';
+import { playerSourceGlyph } from '@podverse/helpers/item/itemEnclosure';
 import { formatHHMMSS } from '@podverse/helpers/time';
 import { breakpoints } from '@podverse/org-tokens';
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
@@ -56,6 +57,7 @@ import {
 } from '../../components/content';
 import type { MenuSelectChipOption, SectionChipItem } from '../../components/form';
 import { MenuSelectChip, SectionChipRow } from '../../components/form';
+import { EnclosureSourcePickerSheet } from '../../components/player/EnclosureSourcePickerSheet';
 import { FullPlayerActionRow } from '../../components/player/FullPlayerActionRow';
 import { FullPlayerArtwork } from '../../components/player/FullPlayerArtwork';
 import { FullPlayerMoreSheet } from '../../components/player/FullPlayerMoreSheet';
@@ -468,6 +470,7 @@ export function FullPlayerScreen({
   const [viewportWidth, setViewportWidth] = useState(seededViewport.width);
   const [chipStripHeight, setChipStripHeight] = useState(FULL_PLAYER_CHIP_HEADER_HEIGHT);
   const [openSheet, setOpenSheet] = useState<FullPlayerSheet>(null);
+  const [isSourcePickerVisible, setIsSourcePickerVisible] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isMarkedPlayed, setIsMarkedPlayed] = useState(false);
   const [manualUpcomingCount, setManualUpcomingCount] = useState(0);
@@ -477,6 +480,12 @@ export function FullPlayerScreen({
   const [addByRssFeedIdText, setAddByRssFeedIdText] = useState<string | null>(null);
   const [addByRssItemKey, setAddByRssItemKey] = useState<string | null>(null);
   const [addByRssBoostTarget, setAddByRssBoostTarget] = useState<BoostSheetTarget | null>(null);
+
+  useEffect(() => {
+    if (itemLabeledEnclosures.length <= 1) {
+      setIsSourcePickerVisible(false);
+    }
+  }, [itemLabeledEnclosures.length]);
 
   const authContext = useMemo(
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
@@ -2021,12 +2030,19 @@ export function FullPlayerScreen({
               onOpenSleepTimer={() => {
                 handleOpenSheet('sleep');
               }}
+              onOpenSource={() => {
+                setIsSourcePickerVisible(true);
+              }}
               onOpenSpeed={() => {
                 handleOpenSheet('speed');
               }}
               onToggleRepeat={toggleRepeat}
               onToggleShuffle={toggleShuffle}
               playbackRate={playbackRate}
+              showSource={itemLabeledEnclosures.length > 1}
+              sourceGlyph={playerSourceGlyph(
+                itemLabeledEnclosures.map((labeled) => labeled.enclosure)
+              )}
             />
           </View>
         </View>
@@ -2241,16 +2257,25 @@ export function FullPlayerScreen({
       <FullPlayerMoreSheet
         canTogglePlayed={queueMutationTarget !== null}
         canToggleSubscription={canToggleSubscription}
-        enclosureSelectedParams={enclosureSelectedParams}
-        itemLabeledEnclosures={itemLabeledEnclosures}
         isMarkedPlayed={isMarkedPlayed}
         isMarkingPlayed={isMarkingPlayed}
         isSubscribed={isSubscribed}
         onCancel={handleCloseSheet}
-        onSelectEnclosureParams={switchEnclosureSelectedParams}
         onTogglePlayed={handleMarkAsPlayed}
         onToggleSubscription={handleToggleSubscription}
         visible={openSheet === 'more'}
+      />
+      <EnclosureSourcePickerSheet
+        labeledItemEnclosures={itemLabeledEnclosures}
+        onCancel={() => {
+          setIsSourcePickerVisible(false);
+        }}
+        onSelectParams={(params) => {
+          void switchEnclosureSelectedParams(params);
+        }}
+        selectedParams={enclosureSelectedParams}
+        testID="full-player-source-picker"
+        visible={itemLabeledEnclosures.length > 1 && isSourcePickerVisible}
       />
       <ArtistChooserSheet
         artists={playerArtists}

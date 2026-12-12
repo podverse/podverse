@@ -15,6 +15,7 @@ import { browseDirectoryListQuery } from '../../components/Browse/browseDirector
 import { BrowseDirectorySearch } from '../../components/Browse/BrowseDirectorySearch';
 import { SignedOutHomeEmpty } from '../../components/HowToStartInfo/SignedOutHomeEmpty';
 import { Link } from '../../components/Link/Link';
+import { renderDividedRows } from '../../components/List/renderDividedRows';
 import { ListSortChip } from '../../components/ListSortChip/ListSortChip';
 import { MainChipColumn } from '../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../components/Main/MainWrapper';
@@ -35,6 +36,7 @@ import {
 import { scrollMainToTop } from '../../utils/scroll';
 import { MediaListPageHeader } from '../_media-lists/MediaListPageHeader';
 
+import listNodeStyles from '../../styles/components/Common/List/ListNodes.module.scss';
 import listStyles from '../../styles/components/Common/List/Podcasts/ListPodcastRow.module.scss';
 import styles from './PeopleBrowseClient.module.scss';
 
@@ -249,9 +251,15 @@ export function PeopleBrowseClient({
                   }}
                   totalPages={totalPages}
                 >
-                  {people.map((person) => (
-                    <PeopleBrowseRow key={person.id_text} person={person} />
-                  ))}
+                  <div className={listNodeStyles.listTight}>
+                    {renderDividedRows(
+                      people,
+                      (person) => person.id_text,
+                      (person) => (
+                        <PeopleBrowseRow person={person} />
+                      )
+                    )}
+                  </div>
                 </Pagination>
               ) : null}
             </BrowseDirectorySearch>

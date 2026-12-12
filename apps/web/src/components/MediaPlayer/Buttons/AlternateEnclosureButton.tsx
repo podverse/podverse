@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { FaWaveSquare } from 'react-icons/fa6';
+import { FaVideo, FaWaveSquare } from 'react-icons/fa6';
+
+import { playerSourceGlyph } from '@podverse/helpers';
 
 import { useMediaPlayer } from '../../../contexts/MediaPlayer';
 import { useModals } from '../../../contexts/Modals';
@@ -25,15 +27,19 @@ export const AlternateEnclosureButton = () => {
     });
   };
 
+  const glyph = playerSourceGlyph(mpItemLabeledItemEnclosures.map((labeled) => labeled.enclosure));
+  const Icon = glyph === 'video' ? FaVideo : FaWaveSquare;
+
   return (
     <button
       className={styles.alternateEnclosureButton}
       aria-label={tMediaPlayer('source.select_source')}
+      data-glyph={glyph}
       data-testid="media-player-alternate-enclosure-button"
       onClick={onClick}
       type="button"
     >
-      <FaWaveSquare aria-hidden />
+      <Icon aria-hidden />
     </button>
   );
 };

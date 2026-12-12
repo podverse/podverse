@@ -45,6 +45,15 @@ test.describe('Recommendations page', () => {
       'Turn on Taste Profile in Settings to get recommendations from people with similar listening habits.'
     );
     await expect(listenersNote).toBeVisible();
+    const creatorsHeading = page.getByRole('heading', {
+      name: 'Recommended by Creators You Follow',
+    });
+    await expect(creatorsHeading).toBeVisible();
+    await page.getByRole('heading', { name: 'Listeners Like You' }).click();
+    await expect(listenersNote).toBeHidden();
+    await expect(creatorsHeading).toBeVisible();
+    await page.getByRole('heading', { name: 'Listeners Like You' }).click();
+    await expect(listenersNote).toBeVisible();
     await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
     await expect(
       page.getByText('Create an account so listeners like you can recommend shows.')
