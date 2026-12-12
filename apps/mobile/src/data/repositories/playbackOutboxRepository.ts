@@ -2,7 +2,6 @@ import { and, asc, desc, eq, inArray, ne, or } from 'drizzle-orm';
 
 import { toEpochMsOrNull } from '@podverse/helpers';
 import type { DTOQueue, DTOQueueResource, QueueExtraParams } from '@podverse/helpers/dto';
-import { savedPlaybackProgressRatio } from '@podverse/helpers/math';
 import type { PlaybackEventKind, PlaybackZone } from '@podverse/helpers/playbackEvents';
 import { PLAYBACK_EVENT_KINDS } from '@podverse/helpers/playbackEvents';
 import { PLAYBACK_REPLAY_BATCH_LIMIT } from '@podverse/helpers/playbackOutboxLimits';
@@ -13,7 +12,7 @@ import { createUuid } from '../../lib/createUuid';
 import { isEffectivelyOffline } from '../../net/connectivity';
 import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { noteQueueCompletionFromPlayback } from '../queueCompletionStore';
-import { setQueueProgressOverride } from '../queueProgressStore';
+import { publishPlaybackProgressSample } from '../queueProgressStore';
 import { readPlaybackClockOffsetMs, writePlaybackClockOffsetMs } from '../sync';
 import type {
   PlaybackLocalStateValue,
@@ -30,6 +29,7 @@ import {
   shouldEnqueuePlaybackEvent,
   toPlaybackLocalStateValue,
   toReplayOccurredAtIso,
+  zoneWhenAnotherRowIsNowPlaying,
 } from './playbackOutbox';
 import type {
   PlaybackReconcileDifferentNowPlayingConflict,
@@ -772,6 +772,7 @@ export const playbackOutboxRepository = {
 
     const progressPublish: {
       value: {
+        completed: boolean;
         duration: number | null;
         idText: string;
         kind: 'add_by_rss' | 'item';
@@ -882,8 +883,33 @@ export const playbackOutboxRepository = {
         existingStateRows[0] === undefined ? null : rowToLocalStateValue(existingStateRows[0]),
         incomingState
       );
+      const otherNowPlaying = await transaction
+        .select({ lastMeaningfulAt: schema.playbackLocalState.lastMeaningfulAt })
+        .from(schema.playbackLocalState)
+        .where(
+          and(
+            eq(schema.playbackLocalState.accountIdText, event.accountIdText),
+            eq(schema.playbackLocalState.queueIdText, event.queueIdText),
+            eq(schema.playbackLocalState.zone, 'now_playing'),
+            or(
+              ne(schema.playbackLocalState.resourceKind, event.resourceKind),
+              ne(schema.playbackLocalState.resourceIdText, event.resourceIdText)
+            )
+          )
+        );
+      const otherNowPlayingLastMeaningfulAt = otherNowPlaying.reduce<number | null>(
+        (newest, row) =>
+          newest === null || row.lastMeaningfulAt > newest ? row.lastMeaningfulAt : newest,
+        null
+      );
+      const zone = zoneWhenAnotherRowIsNowPlaying(
+        mergedState.zone,
+        mergedState.lastMeaningfulAt,
+        otherNowPlayingLastMeaningfulAt
+      );
       if (event.resourceKind === 'item' || event.resourceKind === 'add_by_rss') {
         progressPublish.value = {
+          completed: mergedState.completed,
           duration: mergedState.mediaFileDuration,
           idText: event.resourceIdText,
           kind: event.resourceKind,
@@ -901,7 +927,7 @@ export const playbackOutboxRepository = {
           playbackPosition: mergedState.playbackPosition,
           mediaFileDuration: mergedState.mediaFileDuration,
           completed: mergedState.completed ? 1 : 0,
-          zone: mergedState.zone,
+          zone,
           lastMeaningfulAt: mergedState.lastMeaningfulAt,
         })
         .onConflictDoUpdate({
@@ -915,7 +941,7 @@ export const playbackOutboxRepository = {
             playbackPosition: mergedState.playbackPosition,
             mediaFileDuration: mergedState.mediaFileDuration,
             completed: mergedState.completed ? 1 : 0,
-            zone: mergedState.zone,
+            zone,
             lastMeaningfulAt: mergedState.lastMeaningfulAt,
           },
         });
@@ -923,8 +949,9 @@ export const playbackOutboxRepository = {
       // A queue holds one now-playing resource: taking that spot sends the previous holder to
       // history with its saved position, which is what the server does when a resource is added to
       // now-playing. Local state has to follow, or an offline session leaves two rows claiming the
-      // spot and the reconcile resolves the older one back into it.
-      if (mergedState.zone === 'now_playing') {
+      // spot and the reconcile resolves the older one back into it. An older sample leaves the
+      // newer holder in place.
+      if (zone === 'now_playing') {
         await transaction
           .update(schema.playbackLocalState)
           .set({ zone: 'history' })
@@ -965,10 +992,12 @@ export const playbackOutboxRepository = {
       noteQueueCompletionFromPlayback(event.resourceKind, event.resourceIdText);
     }
     if (progressPublish.value !== null) {
-      setQueueProgressOverride(
+      publishPlaybackProgressSample(
         progressPublish.value.kind,
         progressPublish.value.idText,
-        savedPlaybackProgressRatio(progressPublish.value.position, progressPublish.value.duration)
+        progressPublish.value.position,
+        progressPublish.value.duration,
+        progressPublish.value.completed
       );
     }
 

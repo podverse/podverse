@@ -1,4 +1,5 @@
 import type { QueueResourcesAbridgedIndex } from '@podverse/helpers';
+import { getAddByRSSHashIdsForResourceData } from '@podverse/helpers';
 
 import { clampNearEndSeconds } from './clampNearEndSeconds.js';
 import type { ListenSessionDirective } from './listenSession.js';
@@ -138,17 +139,31 @@ export function resolvePlaybackLoadDecision(
         shouldClearAutoQueue: false,
       });
     case 'add-by-rss': {
-      const fromResource = parsePlaybackSeconds(request.target.resourceData.playback_position);
       const fromExplicit = parsePlaybackSeconds(request.explicitPlaybackSeconds);
-      const rawSeek = fromExplicit ?? fromResource ?? 0;
-      const durationHint = parsePlaybackSeconds(request.mediaFileDurationHintSeconds) ?? 0;
-      const initialSeekSeconds =
-        durationHint > 0
-          ? clampNearEndSeconds({
-              currentSeconds: rawSeek,
-              durationSeconds: durationHint,
-            })
-          : rawSeek;
+      const fullest = fullestAddByRssAbridged(
+        indices.abridged.add_by_rss_resource_datas,
+        request.target.resourceData
+      );
+      const fromResource = parsePlaybackSeconds(request.target.resourceData.playback_position);
+      const durationHint = durationSecondsForNearEndClamp(request.mediaFileDurationHintSeconds);
+      const initialSeekSeconds = (() => {
+        if (fromExplicit !== undefined) {
+          return seekWithNearEndClamp(fromExplicit, durationHint);
+        }
+        if (fullest !== undefined) {
+          return resumeSeekFromAbridged({
+            abridged: {
+              p: String(fullest.positionSeconds),
+              ...(fullest.durationSeconds > 0 ? { d: String(fullest.durationSeconds) } : {}),
+            },
+            durationHintSeconds: durationHint > 0 ? durationHint : undefined,
+          });
+        }
+        if (fromResource !== undefined && fromResource > 0) {
+          return seekWithNearEndClamp(fromResource, durationHint);
+        }
+        return 0;
+      })();
       return {
         ...baseDecision({
           initialSeekSeconds,
@@ -184,6 +199,55 @@ function baseDecision({
     shouldClearAutoQueue,
     listenSession: 'start',
   };
+}
+
+/** Longer than this is not an episode length in seconds, so it must not drive the near-end clamp. */
+const MAX_NEAR_END_CLAMP_DURATION_SECONDS = 48 * 60 * 60;
+
+function durationSecondsForNearEndClamp(value: unknown): number {
+  const parsed = parsePlaybackSeconds(value);
+  if (parsed === undefined || parsed <= 0 || parsed > MAX_NEAR_END_CLAMP_DURATION_SECONDS) {
+    return 0;
+  }
+  return parsed;
+}
+
+function seekWithNearEndClamp(positionSeconds: number, durationSeconds: number): number {
+  if (durationSeconds <= 0) {
+    return positionSeconds;
+  }
+  return clampNearEndSeconds({
+    currentSeconds: positionSeconds,
+    durationSeconds,
+  });
+}
+
+/**
+ * Greatest saved position across the hashes a stored Add by RSS row may carry.
+ * A feed-level `playback_position` of 0 is not this row.
+ */
+function fullestAddByRssAbridged(
+  rows: QueueResourcesAbridgedIndex['add_by_rss_resource_datas'],
+  resourceData: unknown
+): { durationSeconds: number; positionSeconds: number } | undefined {
+  let fullest: { durationSeconds: number; positionSeconds: number } | undefined;
+  for (const hashId of getAddByRSSHashIdsForResourceData(resourceData)) {
+    const row = rows[hashId];
+    if (row === undefined) {
+      continue;
+    }
+    const positionSeconds = parsePlaybackSeconds(row.p);
+    if (positionSeconds === undefined) {
+      continue;
+    }
+    if (fullest === undefined || positionSeconds > fullest.positionSeconds) {
+      fullest = {
+        durationSeconds: durationSecondsForNearEndClamp(row.d),
+        positionSeconds,
+      };
+    }
+  }
+  return fullest;
 }
 
 function itemDecision({

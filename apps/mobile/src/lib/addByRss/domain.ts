@@ -271,7 +271,7 @@ export function toAddByRssItemPlaybackResourceData(
   return {
     ...mappedResourceData,
     ...(feedUrl !== null ? { feed_url: feedUrl } : {}),
-    playback_position: record.playbackPosition ?? '0',
+    ...storedFeedPlaybackPosition(record.playbackPosition),
   };
 }
 
@@ -304,8 +304,18 @@ export function toAddByRssLiveItemPlaybackResourceData(
   return {
     ...mappedResourceData,
     ...(feedUrl !== null ? { feed_url: feedUrl } : {}),
-    playback_position: record.playbackPosition ?? '0',
+    ...storedFeedPlaybackPosition(record.playbackPosition),
   };
+}
+
+/** A missing feed position is not a resume point. `'0'` would start every episode over. */
+function storedFeedPlaybackPosition(
+  playbackPosition: string | null
+): { playback_position: string } | Record<string, never> {
+  if (playbackPosition === null || playbackPosition === '0') {
+    return {};
+  }
+  return { playback_position: playbackPosition };
 }
 
 const addByRssFeedKey = (feedUrl: string): string =>

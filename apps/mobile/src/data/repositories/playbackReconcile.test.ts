@@ -503,6 +503,33 @@ describe('planPlaybackReconcile with Add by RSS', () => {
     expect(plan.resolveConflicts[0]?.loser.resourceIdText).toBe('episode-a');
   });
 
+  it('keeps a newer Add by RSS now-playing row when an older episode is already in history', () => {
+    const plan = run({
+      localState: [
+        state('hash-a', {
+          resourceKind: 'add_by_rss',
+          zone: 'history',
+          playbackPosition: 400,
+          lastMeaningfulAt: at('2026-09-13T11:00:00.000Z'),
+        }),
+        state('hash-b', {
+          resourceKind: 'add_by_rss',
+          zone: 'now_playing',
+          playbackPosition: 12,
+          lastMeaningfulAt: at('2026-09-13T11:05:00.000Z'),
+        }),
+      ],
+    });
+
+    const previous = plan.resolved.find((row) => row.resourceIdText === 'hash-a');
+    const current = plan.resolved.find((row) => row.resourceIdText === 'hash-b');
+
+    expect(previous?.zone).toBe('history');
+    expect(previous?.playbackPosition).toBe(400);
+    expect(current?.zone).toBe('now_playing');
+    expect(findNowPlayingInvariantViolations(plan.resolved)).toEqual([]);
+  });
+
   it('does not push an offline Add by RSS play that has no resource data to create the row', () => {
     const plan = run({
       localOutboxEvents: [

@@ -19,6 +19,7 @@ import {
   toNonEmptyTrimmedString,
 } from '@podverse/helpers/guards';
 import { formatHHMMSS } from '@podverse/helpers/time';
+import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
 
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import type { HomeFeedRowData, HomeRowContentTarget } from '../../screens/home/homeFeedData';
@@ -46,6 +47,11 @@ type PlaylistResourceHomeRowOptions = {
   addByRssPrivateTitle?: string;
   /** Title when a removed entry has no snapshot episode or soundbite title. */
   playlistEntryRemovedLabel?: string;
+};
+
+const addByRssDurationLabel = (resourceData: object): string | null => {
+  const seconds = addByRssPlaybackDurationSeconds(resourceData);
+  return seconds === null ? null : String(seconds);
 };
 
 /**
@@ -535,7 +541,6 @@ export function playlistResourceToHomeRow(
     getNonEmptyTrimmedStringProperty(resourceData, 'title') ??
     getNonEmptyTrimmedStringProperty(resourceData, 'id_text') ??
     addByRssHashId;
-  const durationRaw = resourceData.duration;
   const pubDateRaw = resourceData.pub_date;
   const itemDescription = resourceData.item_description;
 
@@ -552,12 +557,7 @@ export function playlistResourceToHomeRow(
   return {
     ...(completion !== undefined ? { completion } : {}),
     description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
-    duration:
-      typeof durationRaw === 'number'
-        ? String(durationRaw)
-        : typeof durationRaw === 'string' && durationRaw.trim().length > 0
-          ? durationRaw.trim()
-          : null,
+    duration: addByRssDurationLabel(resourceData),
     id: `add-by-rss-${resource.id}`,
     imageUrl: primaryListArtworkUrl(
       toAddByRssImages(resourceData.item_images),
@@ -705,7 +705,6 @@ const addByRssToHomeRow = (
     getNonEmptyTrimmedStringProperty(resourceData, 'title') ??
     getNonEmptyTrimmedStringProperty(resourceData, 'id_text') ??
     addByRssHashId;
-  const durationRaw = resourceData.duration;
   const pubDateRaw = resourceData.pub_date;
   const itemDescription = resourceData.item_description;
 
@@ -722,12 +721,7 @@ const addByRssToHomeRow = (
   return {
     ...(completion !== undefined ? { completion } : {}),
     description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
-    duration:
-      typeof durationRaw === 'number'
-        ? String(durationRaw)
-        : typeof durationRaw === 'string' && durationRaw.trim().length > 0
-          ? durationRaw.trim()
-          : null,
+    duration: addByRssDurationLabel(resourceData),
     id: `${idPrefix}-${resource.id}`,
     imageUrl: primaryListArtworkUrl(
       toAddByRssImages(resourceData.item_images),

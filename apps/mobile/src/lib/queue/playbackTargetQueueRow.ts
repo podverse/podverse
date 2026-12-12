@@ -2,6 +2,7 @@ import { getDescriptionPreviewText, primaryListArtworkUrl } from '@podverse/help
 import type { AddByRSSResourceData, DTOItemImage } from '@podverse/helpers/dto';
 import { getNonEmptyTrimmedStringProperty, isObjectLike } from '@podverse/helpers/guards';
 import { getQueueMediumIdFromMediumId, MediumEnum } from '@podverse/helpers/medium';
+import { addByRssPlaybackDurationSeconds } from '@podverse/parser-mapping';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
 import type { HomeFeedRowData } from '../../screens/home/homeFeedData';
@@ -47,7 +48,7 @@ const addByRssResourceToQueueRow = (resourceData: AddByRSSResourceData): Playbac
     getNonEmptyTrimmedStringProperty(resourceData, 'title') ??
     getNonEmptyTrimmedStringProperty(resourceData, 'id_text') ??
     mediaId;
-  const durationRaw = resourceData.duration;
+  const durationSeconds = addByRssPlaybackDurationSeconds(resourceData);
   const pubDateRaw = resourceData.pub_date;
   const itemDescription = resourceData.item_description;
   const descriptionFromItem = isObjectLike(itemDescription)
@@ -62,12 +63,7 @@ const addByRssResourceToQueueRow = (resourceData: AddByRSSResourceData): Playbac
 
   return {
     description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
-    duration:
-      typeof durationRaw === 'number'
-        ? String(durationRaw)
-        : typeof durationRaw === 'string' && durationRaw.trim().length > 0
-          ? durationRaw.trim()
-          : null,
+    duration: durationSeconds === null ? null : String(durationSeconds),
     id: `player-now-playing-${mediaId}`,
     imageUrl: primaryListArtworkUrl(
       toImages(resourceData.item_images),

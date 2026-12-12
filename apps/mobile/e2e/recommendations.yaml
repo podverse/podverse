@@ -47,6 +47,14 @@ name: Recommendations
     id: recommendations-settings
 - assertVisible: "E2E HLS VOD Channel"
 - takeScreenshot: recommendations-seeded-row
+- tapOn:
+    id: recommendations-section-listeners-toggle
+- assertNotVisible: "E2E HLS VOD Channel"
+- assertVisible:
+    id: recommendations-section-creators
+- tapOn:
+    id: recommendations-section-listeners-toggle
+- assertVisible: "E2E HLS VOD Channel"
 
 - tapOn:
     id: recommendations-settings

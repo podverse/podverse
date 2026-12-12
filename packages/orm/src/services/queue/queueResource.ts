@@ -145,6 +145,16 @@ const listPositionMoreThan = (value: number): FindOperator<string> => MoreThan(S
 const nowPlayingListPositionWhere = (): FindOperator<string> =>
   Between(String(-epsilon), String(epsilon));
 
+/** True when the row that already holds now-playing was touched more recently than this write. */
+function incomingNowPlayingIsOlderThan(
+  incomingLastPlayedAt: Date | string | null | undefined,
+  holderLastPlayedAt: Date | string | null | undefined
+): boolean {
+  const incomingMs = toEpochMsOrNull(toIsoOrNull(incomingLastPlayedAt ?? null));
+  const holderMs = toEpochMsOrNull(toIsoOrNull(holderLastPlayedAt ?? null));
+  return incomingMs !== null && holderMs !== null && holderMs > incomingMs;
+}
+
 const REPLAY_ADVISORY_LOCK_NAMESPACE = 743;
 
 type QueueReplayLinkedResourceEvent = {
@@ -381,6 +391,39 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     return { isStale: false, persist, zone: merged.zone };
   }
 
+  /**
+   * List position for a write whose zone is now-playing.
+   *
+   * When another row already holds that spot and was touched more recently, this write stays in
+   * history and leaves the holder in place. Otherwise this write takes the spot.
+   */
+  private async listPositionClaimingNowPlaying(
+    manager: EntityManager,
+    queue_id_text: string,
+    queueId: number,
+    incomingResourceId: number | undefined,
+    incomingLastPlayedAt: Date | null
+  ): Promise<string> {
+    const existingNowPlaying = await manager.findOne(QueueResource, {
+      where: { queue: { id: queueId }, list_position: nowPlayingListPositionWhere() },
+    });
+    const olderThanHolder =
+      existingNowPlaying !== null &&
+      existingNowPlaying.id !== incomingResourceId &&
+      incomingNowPlayingIsOlderThan(incomingLastPlayedAt, existingNowPlaying.last_played_at);
+    if (olderThanHolder) {
+      return this.nextHistoryListPositionTransactional(manager, queueId);
+    }
+    if (existingNowPlaying && existingNowPlaying.id !== incomingResourceId) {
+      await this.moveQueueResourceToHistoryByIdTransactional(
+        manager,
+        queue_id_text,
+        existingNowPlaying.id
+      );
+    }
+    return '0';
+  }
+
   private async nextHistoryListPositionTransactional(
     manager: EntityManager,
     queueId: number
@@ -453,17 +496,13 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
             : await this.nextUpcomingListPositionTransactional(manager, queue.id);
       }
     } else {
-      const existingNowPlaying = await manager.findOne(QueueResource, {
-        where: { queue: { id: queue.id }, list_position: nowPlayingListPositionWhere() },
-      });
-      if (existingNowPlaying && existingNowPlaying.id !== queueResource?.id) {
-        await this.moveQueueResourceToHistoryByIdTransactional(
-          manager,
-          queue_id_text,
-          existingNowPlaying.id
-        );
-      }
-      list_position = '0';
+      list_position = await this.listPositionClaimingNowPlaying(
+        manager,
+        queue_id_text,
+        queue.id,
+        queueResource?.id,
+        write.persist.last_played_at ?? null
+      );
     }
 
     const nextPartial = queueResourceCreatePartial(
@@ -538,17 +577,13 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     } else if (write.zone === 'upcoming') {
       list_position = await this.nextUpcomingListPositionTransactional(manager, queue.id);
     } else {
-      const existingNowPlaying = await manager.findOne(QueueResource, {
-        where: { queue: { id: queue.id }, list_position: nowPlayingListPositionWhere() },
-      });
-      if (existingNowPlaying && existingNowPlaying.id !== queueResource?.id) {
-        await this.moveQueueResourceToHistoryByIdTransactional(
-          manager,
-          queue_id_text,
-          existingNowPlaying.id
-        );
-      }
-      list_position = '0';
+      list_position = await this.listPositionClaimingNowPlaying(
+        manager,
+        queue_id_text,
+        queue.id,
+        queueResource?.id,
+        write.persist.last_played_at ?? null
+      );
     }
 
     const resourceData = addByRssResourceData ?? queueResource?.add_by_rss_resource_data;

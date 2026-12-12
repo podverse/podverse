@@ -1,7 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+
+import type { PlayerSourceGlyph } from '@podverse/helpers/item/itemEnclosure';
 
 import { usePlaybackDeviceSwitchVisible } from '../../playback/crossDevice/useCrossDevicePlayerDisplay';
 import {
@@ -11,6 +13,8 @@ import {
 } from '../../screens/player/fullPlayerLayout';
 import { useTheme } from '../../theme/useTheme';
 import { Button } from '../primitives/Button';
+import type { FullPlayerUtilityMode, FullPlayerUtilitySlot } from './fullPlayerUtilitySlots';
+import { resolveFullPlayerUtilitySlots } from './fullPlayerUtilitySlots';
 import { PlaybackDeviceButton } from './PlaybackDeviceButton';
 
 type FullPlayerUtilityRowProps = {
@@ -20,15 +24,19 @@ type FullPlayerUtilityRowProps = {
    * `local` is this phone's player. `remote` keeps speed and the device button.
    * `remoteLive` keeps the device button.
    */
-  mode?: 'local' | 'remote' | 'remoteLive';
+  mode?: FullPlayerUtilityMode;
   isRepeatEnabled: boolean;
   isShuffleEnabled: boolean;
   onOpenMore: () => void;
   onOpenSleepTimer: () => void;
+  onOpenSource: () => void;
   onOpenSpeed: () => void;
   onToggleRepeat: () => void;
   onToggleShuffle: () => void;
   playbackRate: number;
+  /** True when the playing item has more than one labeled enclosure. Remote rows ignore it. */
+  showSource: boolean;
+  sourceGlyph: PlayerSourceGlyph;
 };
 
 const formatRate = (rate: number): string => {
@@ -39,13 +47,13 @@ const formatRate = (rate: number): string => {
 };
 
 /**
- * Secondary player controls in equal-width slots on one centerline. The local row shows sleep
- * timer, playback speed, and More; the rate reads as plain text so it never competes with the
- * transport circle above it. Music swaps speed for shuffle and repeat and always plays at 1x.
- * A device slot sits in the row when two or more devices are connected, just before More on the
- * local row. While another device plays, the row keeps speed (except a livestream) and that
- * device slot. Showing or hiding a slot changes the slot widths only; the row height stays
- * fixed, including when it renders no slot.
+ * Secondary player controls in equal-width slots on one centerline. The local row is sleep,
+ * source when the item has more than one labeled enclosure, then speed (shuffle and repeat
+ * for music), then the device button when two or more devices are connected, then More.
+ * The rate reads as plain text so it never competes with the transport circle above it.
+ * Music always plays at 1x. While another device plays, the row keeps speed (except a
+ * livestream) and the device button. Showing or hiding a slot changes the slot widths only;
+ * the row height stays fixed, including when it renders no slot.
  */
 export function FullPlayerUtilityRow({
   isMusicNowPlaying,
@@ -54,10 +62,13 @@ export function FullPlayerUtilityRow({
   mode = 'local',
   onOpenMore,
   onOpenSleepTimer,
+  onOpenSource,
   onOpenSpeed,
   onToggleRepeat,
   onToggleShuffle,
   playbackRate,
+  showSource,
+  sourceGlyph,
 }: FullPlayerUtilityRowProps) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
@@ -90,36 +101,78 @@ export function FullPlayerUtilityRow({
   );
 
   const rateLabel = formatRate(playbackRate);
+  const slots = resolveFullPlayerUtilitySlots({
+    isMusicNowPlaying,
+    mode,
+    showDevice: showDeviceSlot,
+    showSource,
+  });
 
-  const showLocalControls = mode === 'local';
-  const showSpeed = mode === 'remote' || (showLocalControls && !isMusicNowPlaying);
-  const showMusicControls = showLocalControls && isMusicNowPlaying;
-
-  return (
-    <View style={styles.row} testID="full-player-utility-row">
-      {showLocalControls ? (
-        <View style={styles.slot}>
-          <Button
-            accessibilityLabel={t('media_player.sleep_timer.sleep_timer')}
-            icon={
-              <Ionicons
-                color={iconColor}
-                name="moon-outline"
-                size={FULL_PLAYER_UTILITY_ICON_SIZE}
-              />
-            }
-            iconOnly
-            label={t('media_player.sleep_timer.sleep_timer')}
-            onPress={onOpenSleepTimer}
-            size="lg"
-            testID="full-player-sleep-timer"
-            variant="ghost"
-          />
-        </View>
-      ) : null}
-      {showMusicControls ? (
-        <>
-          <View style={styles.slot}>
+  const renderSlot = (slot: FullPlayerUtilitySlot) => {
+    switch (slot) {
+      case 'sleep':
+        return (
+          <View key={slot} style={styles.slot}>
+            <Button
+              accessibilityLabel={t('media_player.sleep_timer.sleep_timer')}
+              icon={
+                <Ionicons
+                  color={iconColor}
+                  name="moon-outline"
+                  size={FULL_PLAYER_UTILITY_ICON_SIZE}
+                />
+              }
+              iconOnly
+              label={t('media_player.sleep_timer.sleep_timer')}
+              onPress={onOpenSleepTimer}
+              size="lg"
+              testID="full-player-sleep-timer"
+              variant="ghost"
+            />
+          </View>
+        );
+      case 'source':
+        return (
+          <View key={slot} style={styles.slot}>
+            <Button
+              accessibilityLabel={t('media_player.source.select_source')}
+              icon={
+                <FontAwesome6
+                  color={iconColor}
+                  name={sourceGlyph === 'video' ? 'video' : 'wave-square'}
+                  size={FULL_PLAYER_UTILITY_ICON_SIZE}
+                  solid
+                />
+              }
+              iconOnly
+              label={t('media_player.source.select_source')}
+              onPress={onOpenSource}
+              size="lg"
+              testID="full-player-source"
+              variant="ghost"
+            />
+          </View>
+        );
+      case 'speed':
+        return (
+          <View key={slot} style={styles.slot}>
+            <Button
+              accessibilityLabel={t('media_player.playback_speed.playback_speed_with_value', {
+                speed: rateLabel,
+              })}
+              icon={<Text style={styles.speedLabel}>{rateLabel}</Text>}
+              iconOnly
+              label={rateLabel}
+              onPress={onOpenSpeed}
+              size="lg"
+              testID="full-player-speed"
+              variant="ghost"
+            />
+          </View>
+        );
+      case 'shuffle':
+        return (
+          <View key={slot} style={styles.slot}>
             <Button
               accessibilityLabel={t('media_player.shuffle.toggle_shuffle')}
               icon={
@@ -137,7 +190,10 @@ export function FullPlayerUtilityRow({
               variant={isShuffleEnabled ? 'secondary' : 'ghost'}
             />
           </View>
-          <View style={styles.slot}>
+        );
+      case 'repeat':
+        return (
+          <View key={slot} style={styles.slot}>
             <Button
               accessibilityLabel={t('media_player.repeat.toggle_repeat')}
               icon={
@@ -155,48 +211,44 @@ export function FullPlayerUtilityRow({
               variant={isRepeatEnabled ? 'secondary' : 'ghost'}
             />
           </View>
-        </>
-      ) : showSpeed ? (
-        <View style={styles.slot}>
-          <Button
-            accessibilityLabel={t('media_player.playback_speed.playback_speed_with_value', {
-              speed: rateLabel,
-            })}
-            icon={<Text style={styles.speedLabel}>{rateLabel}</Text>}
-            iconOnly
-            label={rateLabel}
-            onPress={onOpenSpeed}
-            size="lg"
-            testID="full-player-speed"
-            variant="ghost"
-          />
-        </View>
-      ) : null}
-      {showDeviceSlot ? (
-        <View style={styles.slot}>
-          <PlaybackDeviceButton testID="full-player-devices" />
-        </View>
-      ) : null}
-      {showLocalControls ? (
-        <View style={styles.slot}>
-          <Button
-            accessibilityLabel={t('media.more_options')}
-            icon={
-              <Ionicons
-                color={iconColor}
-                name="ellipsis-horizontal"
-                size={FULL_PLAYER_UTILITY_ICON_SIZE}
-              />
-            }
-            iconOnly
-            label={t('media.more_options')}
-            onPress={onOpenMore}
-            size="lg"
-            testID="full-player-more"
-            variant="ghost"
-          />
-        </View>
-      ) : null}
+        );
+      case 'device':
+        return (
+          <View key={slot} style={styles.slot}>
+            <PlaybackDeviceButton testID="full-player-devices" />
+          </View>
+        );
+      case 'more':
+        return (
+          <View key={slot} style={styles.slot}>
+            <Button
+              accessibilityLabel={t('media.more_options')}
+              icon={
+                <Ionicons
+                  color={iconColor}
+                  name="ellipsis-horizontal"
+                  size={FULL_PLAYER_UTILITY_ICON_SIZE}
+                />
+              }
+              iconOnly
+              label={t('media.more_options')}
+              onPress={onOpenMore}
+              size="lg"
+              testID="full-player-more"
+              variant="ghost"
+            />
+          </View>
+        );
+      default: {
+        const unreachable: never = slot;
+        return unreachable;
+      }
+    }
+  };
+
+  return (
+    <View style={styles.row} testID="full-player-utility-row">
+      {slots.map((slot) => renderSlot(slot))}
     </View>
   );
 }

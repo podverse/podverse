@@ -199,6 +199,18 @@ export function resolveItemEnclosureModalityIndicator(
   return 'none';
 }
 
+export type PlayerSourceGlyph = 'wave' | 'video';
+
+/**
+ * Glyph for the player source control. A video-only list uses the video mark.
+ * A mixed list, an audio list, and an empty list use the wave.
+ */
+export function playerSourceGlyph(
+  enclosures: DTOItemEnclosure[] | null | undefined
+): PlayerSourceGlyph {
+  return resolveItemEnclosureModalityIndicator(enclosures) === 'video' ? 'video' : 'wave';
+}
+
 export interface LabeledItemEnclosure {
   enclosure: DTOItemEnclosure;
   mediaType: 'audio' | 'video';
