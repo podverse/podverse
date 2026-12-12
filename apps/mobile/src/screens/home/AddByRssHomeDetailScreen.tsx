@@ -774,21 +774,21 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
     <>
       <AddByRssLastParseFailureSection code={detailForRoute.feed.lastParseFailure ?? null} />
       <ChannelHeader
-      actions={headerActions}
-      artworkAddByRssFeedUrl={detailForRoute.feed.feedUrl}
-      artworkHeaders={headerArtworkHeaders}
-      artworkUri={headerArtwork.listUrl}
-      notice={removeErrorKey === null ? null : t(removeErrorKey)}
-      settings={{
-        accessibilityLabel: t('settings.settings'),
-        onPress: handleSettingsPress,
-        selected: settingsOpen,
-        testID: 'add-by-rss-home-header-settings',
-      }}
-      testID="add-by-rss-home-header"
-      title={headerTitle}
-      viewerUri={headerArtwork.viewerUrl}
-    />
+        actions={headerActions}
+        artworkAddByRssFeedUrl={detailForRoute.feed.feedUrl}
+        artworkHeaders={headerArtworkHeaders}
+        artworkUri={headerArtwork.listUrl}
+        notice={removeErrorKey === null ? null : t(removeErrorKey)}
+        settings={{
+          accessibilityLabel: t('settings.settings'),
+          onPress: handleSettingsPress,
+          selected: settingsOpen,
+          testID: 'add-by-rss-home-header-settings',
+        }}
+        testID="add-by-rss-home-header"
+        title={headerTitle}
+        viewerUri={headerArtwork.viewerUrl}
+      />
     </>
   );
 
