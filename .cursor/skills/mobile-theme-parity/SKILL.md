@@ -1,6 +1,6 @@
 ---
 name: mobile-theme-parity
-description: Cross-platform theme AND visual parity for apps/mobile — same theme IDs and design tokens as web, RN ThemeProvider, uit pref, and web-referenced screen layouts. Use when adding mobile styling, ThemeProvider, theme selector, design token imports, or building any mobile screen that has a web counterpart.
+description: Use when styling a Podverse mobile screen or theme. Theme ids and tokens match web, and an unset uit is dark.
 ---
 
 # Mobile theme + visual parity (web + mobile)

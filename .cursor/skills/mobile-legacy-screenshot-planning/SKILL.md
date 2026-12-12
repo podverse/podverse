@@ -1,6 +1,6 @@
 ---
 name: mobile-legacy-screenshot-planning
-description: Turn legacy podverse-rn app screenshots into Phase 2 nextgen mobile plans. Use when the operator pastes screenshots of the legacy/v4 mobile app, asks to plan a mobile screen area from legacy screenshots, or asks what to build next in mobile master plan Phase 2.
+description: Use when the operator pastes legacy mobile screenshots or asks what to build next in mobile master plan Phase 2.
 ---
 
 # Legacy screenshots → Phase 2 plans

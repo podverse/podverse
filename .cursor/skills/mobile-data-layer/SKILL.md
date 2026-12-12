@@ -1,6 +1,6 @@
 ---
 name: mobile-data-layer
-description: Offline-first mobile data layer — SQLite/Drizzle repositories, background sync, storage boundaries. Use when adding or changing apps/mobile data fetching, local persistence, queue/history/add-by-RSS storage, or sync.
+description: Use when changing Podverse mobile persistence, repositories, or background sync. Local SQLite is the source of truth.
 ---
 
 # Mobile data layer (offline-first)
