@@ -477,9 +477,7 @@ describe('mobile SQLite migrations', () => {
 
   it('adds the last parse failure code in version 10 and stores no feed secret', () => {
     const statements = MIGRATIONS[9]?.statements ?? [];
-    expect(statements).toEqual([
-      'ALTER TABLE add_by_rss_feed ADD COLUMN last_parse_failure TEXT;',
-    ]);
+    expect(statements).toEqual(['ALTER TABLE add_by_rss_feed ADD COLUMN last_parse_failure TEXT;']);
     expect(statements.join('\n').toLowerCase().includes('password')).toBe(false);
     expect(statements.join('\n').toLowerCase().includes('username')).toBe(false);
   });
