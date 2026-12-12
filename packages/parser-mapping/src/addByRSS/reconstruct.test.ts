@@ -37,7 +37,8 @@ describe('buildMinimalAddByRSSItemFromResourceData', () => {
     if (!item) return;
 
     expect(item.bundle.enclosures[0]?.item_enclosure_sources[0]?.uri).toBe(ENCLOSURE_URL);
-    expect(item.bundle.enclosures[0]?.item_enclosure.length).toBe(1800);
+    expect(item.bundle.about.duration).toBe('1800.00');
+    expect(item.bundle.enclosures[0]?.item_enclosure.length).toBeNull();
     expect(item.bundle.item.title).toBe('Episode One');
     expect(item.bundle.item.guid).toBe('ep-1');
     expect(item.bundle.item.pub_date).toEqual(new Date('2026-01-02T03:04:05.000Z'));
@@ -75,6 +76,23 @@ describe('buildMinimalAddByRSSItemFromResourceData', () => {
     expect(rebuilt.enclosure_url).toBe(ENCLOSURE_URL);
     expect(rebuilt.duration).toBe(1800);
     expect(getAddByRSSHashId(item)).toBe(getAddByRSSHashIdFromData(row));
+  });
+
+  it('keeps feed seconds when the stored duration is the enclosure byte length', () => {
+    const row = phoneRow({
+      bundle: {
+        about: { duration: '119.00' },
+        enclosures: [{ item_enclosure: { length: 1928190 } }],
+      },
+      duration: 1928190,
+    });
+    const item = buildMinimalAddByRSSItemFromResourceData(row);
+    expect(item).not.toBeNull();
+    if (!item) return;
+
+    expect(item.bundle.about.duration).toBe('119.00');
+    expect(item.bundle.enclosures[0]?.item_enclosure.length).toBeNull();
+    expect(buildAddByRSSResourceData(item).duration).toBe(119);
   });
 
   it('keeps the enclosure-form hash for a device-local guid', () => {
