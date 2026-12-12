@@ -52,49 +52,13 @@ The root **`websocket-driver`** override pins the package `faye-websocket` insta
 to `0.8.0`. Releases before `0.8.2` are in the high memory-exhaustion advisories. `0.8.3` includes
 those fixes and the later `maxLength` caps.
 
-### Remaining root audit finding
-
-`npm audit --omit=dev` reports `css-what` 6.2.2. Those three advisories are the active allowlist
-below. A full `npm audit` (devDependencies included) still reports `cross-spawn` `7.0.0` to
-`7.0.6` ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), advisory
-**1250823**) through `eslint` and `execa`. That advisory is command injection when spawning
-batch files on Windows. The publish gate omits devDependencies, so this does not block staging
-or main promotion.
-
 ## Active allowlist
 
-`1252497,1252498,1252499`
+None. Call sites pass an empty string to `check-audit-gate.sh`.
 
-Call sites pass that list to `check-audit-gate.sh`. Remove it before production launch
-([v4-to-v5 production launch](/docs/proposals/v4-to-v5-migration/12-production-launch-and-grace-period.md)).
-The later choice is in
-[.llm/plans/active/transcriptator-css-what.md](/.llm/plans/active/transcriptator-css-what.md).
-
-### Advisories 1252497, 1252498, 1252499: `css-what` before 8.1.0
-
-**Affected chain:** `transcriptator@1.1.4` → `node-html-parser@6.1.13` → `css-select@5.2.2` →
-`css-what@6.2.2`
-
-| npm source  | GitHub advisory                                                          | What it is                                                        |
-| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| **1252497** | [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) | Serializing a deeply nested selector tree exhausts the call stack |
-| **1252498** | [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) | Parsing a deeply nested selector overflows the call stack         |
-| **1252499** | [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) | A selector can escape its scope and be written back out           |
-
-npm rates each one moderate (CVSS 5.3). The fixed release is `css-what` 8.1.0. `css-select` 5,
-which `node-html-parser` still depends on, accepts `css-what` `^6.1.0` only.
-
-**Why it's allowlisted:** Transcript HTML is read by tag name (`cite`, `time`, `p`). That path
-does not pass transcript text as a CSS selector. No in-range lockfile bump reaches 8.1.0.
-Forcing `css-what` 8 under `css-select` 5 is an override this hold does not add.
-
-**Risk level:** The selector parser is installed because it is a dependency. Podverse transcript
-parsing does not call it with listener-supplied selectors.
-
-**When to revisit:** Before production launch, the allowlist is empty. Sooner, when
-Transcriptator publishes a release that drops this chain, or when Podverse forks that library
-and publishes its own. Either way, delete these three IDs from every call site and from this
-section. `apps/mobile` has its own lockfile; check that tree in the same change.
+`apps/mobile` is outside that gate. After `transcriptator@1.1.5`, its remaining `css-what@6.2.2`
+comes from `react-native-svg` → `css-select@5`, which accepts `css-what` `^6.1.0` only. That
+chain is not on the server publish surface.
 
 ## When to Add an Allowlist Entry
 
@@ -120,12 +84,13 @@ Also update [.cursor/skills/npm-audit/SKILL.md](/.cursor/skills/npm-audit/SKILL.
 
 These were allowlisted until overrides and dependency layout cleared `npm audit --omit=dev`:
 
-| Advisory    | Topic                      | Former chain (summary)                                                          |
-| ----------- | -------------------------- | ------------------------------------------------------------------------------- |
-| **1117015** | `postcss` XSS (`</style>`) | `next` nested `postcss@8.4.31`; cleared via root `postcss@8.5.23` + `$postcss`  |
-| **1113977** | `uuid` \< 14.0.0 (High)    | firebase-admin / Google Cloud stack → older `uuid`                              |
-| **1116970** | `@tootallnate/once` (High) | Old proxy-agent chain (lifted via `http-proxy-agent` override on teeny-request) |
-| **1113715** | `ajv` ReDoS (`$data`)      | Was under `expo-dev-launcher`; resolved by moving mobile off the root lockfile  |
+| Advisory                      | Topic                      | Former chain (summary)                                                                                           |
+| ----------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **1252497, 1252498, 1252499** | `css-what` before 8.1.0    | `transcriptator@1.1.4` → `node-html-parser` → `css-select` → `css-what@6.2.2`; cleared by `transcriptator@1.1.5` |
+| **1117015**                   | `postcss` XSS (`</style>`) | `next` nested `postcss@8.4.31`; cleared via root `postcss@8.5.23` + `$postcss`                                   |
+| **1113977**                   | `uuid` \< 14.0.0 (High)    | firebase-admin / Google Cloud stack → older `uuid`                                                               |
+| **1116970**                   | `@tootallnate/once` (High) | Old proxy-agent chain (lifted via `http-proxy-agent` override on teeny-request)                                  |
+| **1113715**                   | `ajv` ReDoS (`$data`)      | Was under `expo-dev-launcher`; resolved by moving mobile off the root lockfile                                   |
 
 The `teeny-request` pin of `http-proxy-agent` 7.0.2 is gone. `teeny-request` is not in the
 lockfile, and `@apimatic/proxy` still resolves `http-proxy-agent` 7.0.2. Renovate stays below
