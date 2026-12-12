@@ -10,9 +10,8 @@
 #                planning run is open, and removes it once finished. Its final messages stay in
 #                .artifacts/plan-runner/abcplan-<slug>/.
 #
-# Both modes pass --parallel: every pending prompt under the first pending ## heading runs at once.
-# Planning steps under one heading write separate plan files, and the implementation set's phases
-# hold only prompts that edit disjoint files.
+# Both modes run prompts one at a time. Pass --worktrees to run one heading across branches.
+# Each of those prompts needs a **Worktree:** line. Do not pass --parallel.
 #
 # Runner flags (--resume 'msg', --clear, --dry-run, --stop-after NN) pass through.
 #
@@ -97,7 +96,7 @@ if [ "$mode" = "plan" ]; then
     sed -e "s/{{SET}}/$PLANNING_SET/g" -e "s/{{PLAN}}/$slug/g" "$TEMPLATE" >"$PLANNING_DIR/COPY-PASTA.md"
     echo "Started abcplan planning run $PLANNING_SET"
   fi
-  exec node "$RUNNER" "$PLANNING_SET" --parallel "$@"
+  exec node "$RUNNER" "$PLANNING_SET" "$@"
 fi
 
 if planning_is_open; then
@@ -110,4 +109,4 @@ if [ ! -f "$PLAN_DIR/COPY-PASTA.md" ] && [ ! -f ".llm/plans/completed/$slug/COPY
   exit 1
 fi
 rm -rf "$PLANNING_DIR"
-exec node "$RUNNER" "$slug" --parallel "$@"
+exec node "$RUNNER" "$slug" "$@"
