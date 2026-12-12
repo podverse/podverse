@@ -13,7 +13,8 @@ export default {
     },
     schema: [],
     messages: {
-      named: 'Use a named export. Next.js pages, Storybook, and config files are excluded in eslint.config.mjs.',
+      named:
+        'Use a named export. Next.js pages, Storybook, and config files are excluded in eslint.config.mjs.',
     },
   },
   create(context) {

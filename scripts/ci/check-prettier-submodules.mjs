@@ -45,7 +45,11 @@ for (const submodulePath of paths) {
   }
   const gitIgnored = gitIgnore.some((line) => {
     const trimmed = line.trim();
-    return trimmed === submodulePath || trimmed === `${submodulePath}/` || trimmed === `${submodulePath}/**`;
+    return (
+      trimmed === submodulePath ||
+      trimmed === `${submodulePath}/` ||
+      trimmed === `${submodulePath}/**`
+    );
   });
   if (gitIgnored) {
     problems.push(`${submodulePath} is listed in .gitignore`);

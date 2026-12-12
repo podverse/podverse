@@ -552,7 +552,6 @@ export default tseslint.config(
   //   },
   // },
 
-
   // Named exports. eslint-rules/no-default-export.mjs is not registered.
   // Uncomment in its own pull request. Add this import beside the other local rules:
   // import noDefaultExport from './eslint-rules/no-default-export.mjs';
