@@ -106,6 +106,11 @@ object PodverseAudioEngine {
   private val timelineWindow = Timeline.Window()
   /** When true, JS owns queue advance on ended; native must not auto-advance. */
   @Volatile private var jsOwnsAdvance: Boolean = false
+  /** Podcast lock-screen choice. `resolveLockScreenPodcastControls` is the same split. */
+  @Volatile private var lockScreenMode: String = "time-jumps"
+  @Volatile private var lockScreenModeLoaded: Boolean = false
+  /** True when the loaded podcast episode has chapters the track buttons can use. */
+  @Volatile private var lockScreenHasChapters: Boolean = false
   private var clipEndSeconds: Double? = null
   private var lastJournalProgressAtMs: Long = 0L
 
@@ -121,6 +126,13 @@ object PodverseAudioEngine {
   }
 
   /**
+   * Notification and lock-screen time jumps. Same seconds as `MEDIA_JUMP_BACK_SECONDS` and
+   * `MEDIA_JUMP_FORWARD_SECONDS`. `skipIntervals.android.test.ts` checks them.
+   */
+  private const val SEEK_BACK_INCREMENT_MS = 10_000L
+  private const val SEEK_FORWARD_INCREMENT_MS = 30_000L
+
+  /**
    * Return the single shared player, creating it on the main thread if needed. The
    * MediaLibraryService and the Expo module both obtain the player through this method so there is
    * exactly one ExoPlayer for the process.
@@ -129,21 +141,25 @@ object PodverseAudioEngine {
     return onMainSync {
       appContext = context.applicationContext
       player
-        ?: ExoPlayer.Builder(context.applicationContext).build().also { exo ->
-          // Route to the media stream and request audio focus. Without USAGE_MEDIA, progress can
-          // advance while the emulator/device produces no audible output (especially vs iOS).
-          // Media3 owns focus: a call or alarm pauses and resumes, another media app pauses for
-          // good, and a navigation prompt ducks or pauses depending on the content type.
-          exo.setAudioAttributes(audioAttributesFor(audioProfile), /* handleAudioFocus= */ true)
-          // Headphones unplugged or Bluetooth (including a car) disconnected: pause rather than
-          // continue out of the phone speaker.
-          exo.setHandleAudioBecomingNoisy(true)
-          // Keep the CPU and Wi-Fi awake while streaming with the screen off. Requires WAKE_LOCK.
-          exo.setWakeMode(C.WAKE_MODE_NETWORK)
-          exo.volume = 1f
-          exo.addListener(playerListener)
-          player = exo
-        }
+        ?: ExoPlayer.Builder(context.applicationContext)
+          .setSeekBackIncrementMs(SEEK_BACK_INCREMENT_MS)
+          .setSeekForwardIncrementMs(SEEK_FORWARD_INCREMENT_MS)
+          .build()
+          .also { exo ->
+            // Route to the media stream and request audio focus. Without USAGE_MEDIA, progress can
+            // advance while the emulator/device produces no audible output (especially vs iOS).
+            // Media3 owns focus: a call or alarm pauses and resumes, another media app pauses for
+            // good, and a navigation prompt ducks or pauses depending on the content type.
+            exo.setAudioAttributes(audioAttributesFor(audioProfile), /* handleAudioFocus= */ true)
+            // Headphones unplugged or Bluetooth (including a car) disconnected: pause rather than
+            // continue out of the phone speaker.
+            exo.setHandleAudioBecomingNoisy(true)
+            // Keep the CPU and Wi-Fi awake while streaming with the screen off. Requires WAKE_LOCK.
+            exo.setWakeMode(C.WAKE_MODE_NETWORK)
+            exo.volume = 1f
+            exo.addListener(playerListener)
+            player = exo
+          }
     }
   }
 
@@ -255,8 +271,101 @@ object PodverseAudioEngine {
   }
 
   fun setJsOwnsAdvance(owns: Boolean) {
-    onMain { jsOwnsAdvance = owns }
+    onMain {
+      jsOwnsAdvance = owns
+      if (!owns) {
+        lockScreenHasChapters = false
+        nudgeLockScreenCommands()
+      }
+    }
   }
+
+  fun setLockScreenPodcastMode(context: Context, mode: String) {
+    val normalized = normalizedLockScreenMode(mode)
+    lockScreenPrefs(context).edit().putString(LOCK_SCREEN_MODE_KEY, normalized).apply()
+    onMain {
+      lockScreenMode = normalized
+      lockScreenModeLoaded = true
+      nudgeLockScreenCommands()
+    }
+  }
+
+  fun setLockScreenHasChapters(hasChapters: Boolean) {
+    onMain {
+      lockScreenHasChapters = hasChapters
+      nudgeLockScreenCommands()
+    }
+  }
+
+  internal enum class LockScreenSide {
+    NONE,
+    TRACK,
+    TIME,
+  }
+
+  private data class LockScreenCommands(val side: LockScreenSide, val chapterPress: Boolean)
+
+  /**
+   * Same cases as `resolveLockScreenPodcastControls`. Main-thread only. A live source with no
+   * seek window is [LockScreenSide.NONE].
+   */
+  private fun lockScreenCommandsUnsafe(): LockScreenCommands {
+    ensureLockScreenModeLoaded()
+    val current = player
+    val liveWithoutWindow =
+      isLiveSourceLoaded() && (current == null || currentLiveWindowUnsafe(current) == null)
+    if (liveWithoutWindow) {
+      return LockScreenCommands(LockScreenSide.NONE, false)
+    }
+    if (isMusicSourceLoaded()) {
+      return LockScreenCommands(LockScreenSide.TRACK, false)
+    }
+    return when (lockScreenMode) {
+      "episode-skip" -> LockScreenCommands(LockScreenSide.TRACK, false)
+      "chapter-then-episode" -> LockScreenCommands(LockScreenSide.TRACK, lockScreenHasChapters)
+      "chapter-then-time-jumps" ->
+        if (lockScreenHasChapters) {
+          LockScreenCommands(LockScreenSide.TRACK, true)
+        } else {
+          LockScreenCommands(LockScreenSide.TIME, false)
+        }
+      else -> LockScreenCommands(LockScreenSide.TIME, false)
+    }
+  }
+
+  fun lockScreenSide(): LockScreenSide = onMainSync { lockScreenCommandsUnsafe().side }
+
+  private fun ensureLockScreenModeLoaded() {
+    if (lockScreenModeLoaded) return
+    val context = appContext ?: return
+    lockScreenModeLoaded = true
+    val stored = lockScreenPrefs(context).getString(LOCK_SCREEN_MODE_KEY, "time-jumps")
+    lockScreenMode = normalizedLockScreenMode(stored ?: "time-jumps")
+  }
+
+  private fun lockScreenPrefs(context: Context) =
+    context.getSharedPreferences("podverse_media_engine", Context.MODE_PRIVATE)
+
+  private fun normalizedLockScreenMode(mode: String): String {
+    return when (mode) {
+      "episode-skip", "chapter-then-episode", "chapter-then-time-jumps", "time-jumps" -> mode
+      else -> "time-jumps"
+    }
+  }
+
+  /** Ask the media session to rebuild the notification after the side buttons change. */
+  private fun nudgeLockScreenCommands() {
+    val side = lockScreenCommandsUnsafe().side
+    if (side == lastNudgedLockScreenSide) return
+    lastNudgedLockScreenSide = side
+    val current = player ?: return
+    if (current.currentMediaItem == null) return
+    current.seekTo(current.currentPosition)
+  }
+
+  private var lastNudgedLockScreenSide: LockScreenSide? = null
+
+  private const val LOCK_SCREEN_MODE_KEY = "podverse.lockScreenPodcastControls"
 
   /** Main-thread only. True when the loaded source belongs to the Music queue. */
   fun isMusicSourceLoaded(): Boolean = (loadedMeta?.get("queueMedium") as? String) == "music"
@@ -265,19 +374,34 @@ object PodverseAudioEngine {
   fun isLiveSourceLoaded(): Boolean = loadedMeta?.get("isLive") == true
 
   /**
-   * Track skip from the car, a headset, or the media notification. Previous restarts a track that
-   * is more than a few seconds in. Otherwise the phone's queue decides while JS is running, and the
-   * advance window, then the projected queue snapshot, does when it is not.
+   * True when the loaded source is live and holds no seek window. The notification then offers
+   * neither time jumps nor track skips, and no scrubber. Safe to call off the main thread.
+   */
+  fun isLiveWithoutSeekWindow(): Boolean = onMainSync {
+    if (!isLiveSourceLoaded()) return@onMainSync false
+    val p = player ?: return@onMainSync true
+    currentLiveWindowUnsafe(p) == null
+  }
+
+  /**
+   * Track skip from the car, a headset, or the media notification. A chapter press goes to JS
+   * without the restart. Otherwise previous restarts a track that is more than a few seconds in,
+   * and the phone's queue decides while JS is running.
    */
   fun handleRemoteTrackCommand(command: String) {
     onMain {
       val p = player ?: return@onMain
+      val commands = lockScreenCommandsUnsafe()
+      if (commands.chapterPress && jsOwnsAdvance) {
+        emit("remoteTrackCommand", mapOf("command" to command, "kind" to "chapter"))
+        return@onMain
+      }
       if (command == "previous" && p.currentPosition > PREVIOUS_RESTARTS_AFTER_MS) {
         p.seekTo(0)
         return@onMain
       }
       if (jsOwnsAdvance) {
-        emit("remoteTrackCommand", mapOf("command" to command))
+        emit("remoteTrackCommand", mapOf("command" to command, "kind" to "episode"))
         return@onMain
       }
       if (command == "next") {

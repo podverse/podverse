@@ -26,6 +26,7 @@ class PodverseMediaLibraryService : MediaLibraryService() {
 
   override fun onCreate() {
     super.onCreate()
+    setMediaNotificationProvider(PodverseMediaNotificationProvider(this))
     PodverseNativeCache.debugDump(this)
     val player = PodverseSessionPlayer(this, PodverseAudioEngine.getOrCreatePlayer(this))
     val sessionBuilder =

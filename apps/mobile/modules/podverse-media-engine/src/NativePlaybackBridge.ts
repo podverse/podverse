@@ -122,6 +122,10 @@ export interface NativeCacheWriteBridge {
    * advance back when the module that installed the event sink goes away.
    */
   setJsOwnsAdvance(owns: boolean): Promise<void>;
+  /** Podcast lock-screen choice. Music and a livestream with no seek window ignore it. */
+  setLockScreenPodcastMode(mode: string): void;
+  /** Whether the loaded episode has chapters the lock-screen track buttons can use. */
+  setLockScreenHasChapters(hasChapters: boolean): void;
 }
 
 /** Full native module surface: playback transport + reserved cache-write hooks. */

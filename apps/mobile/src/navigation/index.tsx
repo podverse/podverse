@@ -103,6 +103,7 @@ import { MoreSettingsDeveloperScreen } from '../screens/more/MoreSettingsDevelop
 import { MoreSettingsDownloadLimitScreen } from '../screens/more/MoreSettingsDownloadLimitScreen';
 import { MoreSettingsDownloadsScreen } from '../screens/more/MoreSettingsDownloadsScreen';
 import { MoreSettingsLocaleScreen } from '../screens/more/MoreSettingsLocaleScreen';
+import { MoreSettingsLockScreenScreen } from '../screens/more/MoreSettingsLockScreenScreen';
 import { MoreSettingsNotificationsScreen } from '../screens/more/MoreSettingsNotificationsScreen';
 import { MoreSettingsPlaybackScreen } from '../screens/more/MoreSettingsPlaybackScreen';
 import { MoreSettingsScreen } from '../screens/more/MoreSettingsScreen';
@@ -303,6 +304,7 @@ export const MORE_STACK_ROUTES = {
   MoreSettingsDownloadLimit: 'MoreSettingsDownloadLimit',
   MoreSettingsDownloads: 'MoreSettingsDownloads',
   MoreSettingsLocale: 'MoreSettingsLocale',
+  MoreSettingsLockScreen: 'MoreSettingsLockScreen',
   MoreSettingsNotifications: 'MoreSettingsNotifications',
   MoreSettingsPlayback: 'MoreSettingsPlayback',
   MoreSettingsTasteProfile: 'MoreSettingsTasteProfile',
@@ -397,6 +399,7 @@ const moreTabLinkScreens = {
   MoreSettingsDownloadLimit: `more${APP_ROUTES.SETTINGS}/downloads/limit`,
   MoreSettingsDownloads: `more${APP_ROUTES.SETTINGS}/downloads`,
   MoreSettingsLocale: `more${APP_ROUTES.SETTINGS}/locale`,
+  MoreSettingsLockScreen: `more${APP_ROUTES.SETTINGS}/lock-screen`,
   MoreSettingsNotifications: `more${APP_ROUTES.SETTINGS}/notifications`,
   MoreSettingsPlayback: `more${APP_ROUTES.SETTINGS}/playback`,
   MoreSettingsSessions: `more${APP_ROUTES.SETTINGS}/sessions`,
@@ -677,6 +680,7 @@ export type MoreStackParamList = {
   MoreSettingsDownloadLimit: undefined;
   MoreSettingsDownloads: undefined;
   MoreSettingsLocale: undefined;
+  MoreSettingsLockScreen: undefined;
   MoreSettingsNotifications: undefined;
   MoreSettingsPlayback: undefined;
   MoreSettingsTasteProfile: undefined;
@@ -1860,6 +1864,11 @@ function MoreStackNavigator({
         component={MoreSettingsPlaybackScreen}
         name={MORE_STACK_ROUTES.MoreSettingsPlayback}
         options={{ title: t('settings.groups.playback') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsLockScreenScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsLockScreen}
+        options={{ title: t('settings.lock_screen.label') }}
       />
       <MoreStack.Screen
         component={MoreSettingsTasteProfileScreen}
