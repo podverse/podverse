@@ -9,7 +9,7 @@ import type {
   DTOItemSoundbite,
   QueueResourcesAbridgedIndex,
 } from '@podverse/helpers';
-import { MediumEnum } from '@podverse/helpers';
+import { getAddByRSSHashId, MediumEnum } from '@podverse/helpers';
 
 import type { MusicItemPlaybackIntent } from '../playbackTarget.js';
 import { resolvePlaybackLoadDecision } from '../resolvePlaybackLoadDecision.js';
@@ -531,6 +531,86 @@ describe('resolvePlaybackLoadDecision', () => {
       initialSeekSeconds: 0,
       reason: 'add-by-rss-fresh',
       listenSession: 'none',
+    });
+  });
+
+  it('add-by-rss: resumes from the abridged account row when the feed stamp is 0', () => {
+    const resourceData: AddByRSSResourceData = {
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-1',
+      playback_position: '0',
+    };
+    const hashId = getAddByRSSHashId(resourceData);
+
+    expect(
+      resolvePlaybackLoadDecision(
+        { target: { kind: 'add-by-rss', resourceData } },
+        {
+          abridged: {
+            ...emptyAbridged,
+            add_by_rss_resource_datas: {
+              [hashId]: { d: '1800', p: '400' },
+            },
+          },
+        }
+      )
+    ).toMatchObject({
+      initialSeekSeconds: 400,
+      reason: 'add-by-rss-resume',
+    });
+  });
+
+  it('add-by-rss: explicit seconds win over the abridged account row', () => {
+    const resourceData: AddByRSSResourceData = {
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-1',
+      playback_position: '0',
+    };
+    const hashId = getAddByRSSHashId(resourceData);
+
+    expect(
+      resolvePlaybackLoadDecision(
+        {
+          explicitPlaybackSeconds: 90,
+          target: { kind: 'add-by-rss', resourceData },
+        },
+        {
+          abridged: {
+            ...emptyAbridged,
+            add_by_rss_resource_datas: {
+              [hashId]: { d: '1800', p: '400' },
+            },
+          },
+        }
+      )
+    ).toMatchObject({
+      initialSeekSeconds: 90,
+      reason: 'add-by-rss-resume',
+    });
+  });
+
+  it('add-by-rss: a huge stored duration does not clamp a seconds position to 0', () => {
+    const resourceData: AddByRSSResourceData = {
+      feed_url: 'https://example.com/feed.xml',
+      guid: 'episode-guid-1',
+    };
+    const hashId = getAddByRSSHashId(resourceData);
+
+    expect(
+      resolvePlaybackLoadDecision(
+        { target: { kind: 'add-by-rss', resourceData } },
+        {
+          abridged: {
+            ...emptyAbridged,
+            add_by_rss_resource_datas: {
+              [hashId]: { d: '1926000', p: '400' },
+            },
+          },
+        }
+      )
+    ).toMatchObject({
+      initialSeekSeconds: 400,
+      reason: 'add-by-rss-resume',
     });
   });
 

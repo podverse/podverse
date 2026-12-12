@@ -92,6 +92,10 @@ export type PodverseMediaEngineNativeModule = {
   readPlaybackJournal(): Promise<string | null>;
   writePlaybackJournal(payloadJson: string): Promise<void>;
   setJsOwnsAdvance(owns: boolean): Promise<void>;
+  /** Podcast lock-screen choice. Music and a livestream with no seek window ignore it. */
+  setLockScreenPodcastMode(mode: string): void;
+  /** Whether the loaded episode has chapters the lock-screen track buttons can use. */
+  setLockScreenHasChapters(hasChapters: boolean): void;
   addListener<Event extends keyof NativeRawPlaybackEvents>(
     eventName: Event,
     listener: NativeRawPlaybackEvents[Event]

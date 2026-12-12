@@ -10,6 +10,7 @@ import {
   shouldEnqueuePlaybackEvent,
   toPlaybackLocalStateValue,
   toReplayOccurredAtIso,
+  zoneWhenAnotherRowIsNowPlaying,
 } from './playbackOutbox';
 
 const at = (iso: string): number => Date.parse(iso);
@@ -81,6 +82,15 @@ describe('playback outbox policy', () => {
     expect(eventKindEmitsRemovalTombstone('complete')).toBe(false);
     expect(eventKindEmitsRemovalTombstone('skip')).toBe(false);
     expect(eventKindEmitsRemovalTombstone('queue_remove')).toBe(true);
+  });
+
+  it('keeps an older now-playing sample in history when another row is newer', () => {
+    const older = at('2026-09-13T11:00:00.000Z');
+    const newer = at('2026-09-13T11:05:00.000Z');
+
+    expect(zoneWhenAnotherRowIsNowPlaying('now_playing', older, newer)).toBe('history');
+    expect(zoneWhenAnotherRowIsNowPlaying('now_playing', newer, older)).toBe('now_playing');
+    expect(zoneWhenAnotherRowIsNowPlaying('history', older, newer)).toBe('history');
   });
 
   it('keeps enqueue timestamps in device time and applies clock offset only at replay build time', () => {

@@ -17,18 +17,44 @@ import androidx.media3.common.util.UnstableApi
 class PodverseSessionPlayer(private val context: Context, player: Player) :
   ForwardingPlayer(player) {
 
+  /**
+   * Music keeps previous and next. A podcast keeps the pair from the listener's lock-screen
+   * choice. A live source with no seek window keeps neither, and loses the scrubber. ExoPlayer
+   * would otherwise advertise previous on a single episode, and the notification would show that
+   * control instead of the time jumps.
+   */
   override fun getAvailableCommands(): Player.Commands {
     val commands = super.getAvailableCommands()
-    if (!PodverseAudioEngine.isMusicSourceLoaded()) return commands
-    return commands
-      .buildUpon()
-      .addAll(
-        Player.COMMAND_SEEK_TO_NEXT,
-        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-        Player.COMMAND_SEEK_TO_PREVIOUS,
-        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-      )
-      .build()
+    val builder =
+      commands
+        .buildUpon()
+        .removeAll(
+          Player.COMMAND_SEEK_TO_NEXT,
+          Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+          Player.COMMAND_SEEK_TO_PREVIOUS,
+          Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+          Player.COMMAND_SEEK_BACK,
+          Player.COMMAND_SEEK_FORWARD,
+        )
+    when (PodverseAudioEngine.lockScreenSide()) {
+      PodverseAudioEngine.LockScreenSide.NONE ->
+        return builder.remove(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM).build()
+      PodverseAudioEngine.LockScreenSide.TRACK ->
+        return builder
+          .addAll(
+            Player.COMMAND_SEEK_TO_NEXT,
+            Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_PREVIOUS,
+            Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+          )
+          .build()
+      PodverseAudioEngine.LockScreenSide.TIME -> {
+        if (commands.contains(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) {
+          return builder.addAll(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD).build()
+        }
+        return builder.build()
+      }
+    }
   }
 
   override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
