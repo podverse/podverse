@@ -8,6 +8,22 @@ Authoritative AI rules and skills: **`.cursor/`**, **`.cursorrules`**. Styles an
 **styles-source-of-truth**. Contributor policy and plans:
 [DOCS-DEVELOPMENT-LLM.md](docs/development/llm/DOCS-DEVELOPMENT-LLM.md) and **llm-cursor-source**.
 
+## Git and publish
+
+A change is an issue, a worktree, a `<type>/<slug>` branch, and a pull request into
+`develop`, or into `main` when that is the trunk. Agents commit, push that branch, and
+open the pull request. Name the branch in the push. The refspec is that name.
+
+Never merge, publish, or push a protected branch unless the current message or the active
+command's skill says so. The harness asks before those commands. Protected branches are
+`develop`, `staging`, and `main`, and `master` where that is the trunk.
+
+Operator commands must parse in fish. Branch types, pull request titles, and publish steps
+are skills. Read the skill before that work.
+
+The v4-to-v5 migration inventory overnight pass is finished. It does not authorize a commit
+or a push. Later work follows the guided prompt: one chunk, then stop and ask.
+
 **Linear SQL migrations and generated `0004_` / `0005_`:** Authoritative forward-only files live under `infra/k8s/base/ops/source/database/linear-migrations/`. The init snapshots `0004_app_linear_baseline.sql.gz` and `0005_management_linear_baseline.sql.gz` are **generated** (plus hand-maintained `0003_apply_linear_baselines.sh`) and include deterministic `linear_migration_history` seed rows — do not hand-edit the gz files; after SQL changes run `make db_regen_linear_baseline` (regenerates both archives), commit them, and use **`/test` on a PR** so the workflow re-verifies. See [docs/operations/database/LINEAR-MIGRATIONS.md](docs/operations/database/LINEAR-MIGRATIONS.md) and [`.cursor/rules/linear-baseline-0004.mdc`](.cursor/rules/linear-baseline-0004.mdc).
 
 ## Quick Reference

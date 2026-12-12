@@ -74,11 +74,10 @@ Warn if drifting: "This seems outside scope. Continue?"
 Answer as briefly as conveys the point. Default to the short version; expand only when the
 operator asks for more. Brevity never drops a command the operator must run or a risk they need.
 
-### Agent/plan work: operator-only git and publish
+### Agent/plan work: git and publish
 
-- **Git operations = `git` + `gh`.** Do not run write/publish commands (`git push`, `gh pr create`, `gh pr merge`, releases, etc.) unless the user explicitly asks for a specific command in that message.
-- **Merge conflicts:** resolve and `git add` the files, then stop. Do not `git commit`. The operator commits. See **operator-only-git-operations**.
-- Implement locally; give the operator copy-pasteable `git` and `gh` commands in a fenced `bash` block. See **operator-only-git-operations** rule.
+Git and publish follow the root `AGENTS.md`. Hand the operator a protected step in a
+fish-safe `bash` block.
 
 ### Agent/plan work: do not run tests
 
