@@ -1025,8 +1025,8 @@ export const playbackOutboxRepository = {
       postedNowPlaying = true;
     });
 
-    if (!postedNowPlaying) {
-      return false;
+    if (!postedNowPlaying || event.eventKind !== 'play') {
+      return postedNowPlaying;
     }
 
     await dropHistoryPagesAfterMeaningfulPlay(event.queueIdText);

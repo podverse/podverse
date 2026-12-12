@@ -4,8 +4,8 @@ import { publishQueueDataChanged } from '../../sync/queueDataRevision';
 import { getDb, initializeDatabase, schema } from '../db';
 
 /**
- * Drops cached History pages after a listen is saved, then tells an open History screen to
- * load server order. Queue hydrate does not call this.
+ * Drops cached History pages after a play is saved, then tells an open History screen to
+ * load server order. Only a play calls this. Queue hydrate does not call this.
  */
 export const dropHistoryPagesAfterMeaningfulPlay = async (queueIdText: string): Promise<void> => {
   await initializeDatabase();

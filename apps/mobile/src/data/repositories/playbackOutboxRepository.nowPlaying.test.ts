@@ -117,6 +117,19 @@ describe('postNowPlayingEvent history reload', () => {
     expect(dropHistoryPagesAfterMeaningfulPlay).not.toHaveBeenCalled();
   });
 
+  it('leaves history pages in place unless the saved event is a play', async () => {
+    for (const eventKind of ['pause', 'progress_tick', 'seek', 'skip', 'complete'] as const) {
+      vi.mocked(dropHistoryPagesAfterMeaningfulPlay).mockClear();
+      const posted = await playbackOutboxRepository.postNowPlayingEvent(
+        context,
+        playEvent({ eventKind, isPlaying: eventKind === 'progress_tick' })
+      );
+
+      expect(posted).toBe(true);
+      expect(dropHistoryPagesAfterMeaningfulPlay).not.toHaveBeenCalled();
+    }
+  });
+
   it('does not drop history pages when the now-playing post fails', async () => {
     api.reqQueueResourceItemAddNowPlaying.mockRejectedValue(new Error('offline'));
 
