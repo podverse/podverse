@@ -8,3 +8,14 @@
   and the same intervals. Add by RSS and catalog episodes follow the same path.
 - Who notices: listeners using the lock screen, Control Center, or the Android media notification
 - Operator steps: none
+
+## Lock screen button choice for a podcast
+
+- Surfaces: mobile
+- Change: Settings, Playback, Lock Screen stores four podcast choices on the device. Time jumps
+  stay the default. Episode skip uses previous and next. Chapter skip uses those same arrows when
+  the episode has chapters, and falls back to either episode skip or time jumps. Music still uses
+  previous and next. A livestream with no seek window still shows neither pair.
+- Who notices: listeners who change the lock-screen choice, and the lock screen, Control Center,
+  CarPlay, the Android media notification, and headset previous and next
+- Operator steps: none

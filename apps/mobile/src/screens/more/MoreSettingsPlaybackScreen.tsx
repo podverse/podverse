@@ -1,3 +1,5 @@
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -6,14 +8,22 @@ import type { MediaTypePreference } from '@podverse/helpers';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { syncPlaybackPreferenceToAccount } from '../../auth/syncAccountPrefs';
-import { OptionChipGroup, SettingsSwitchRow } from '../../components/form';
+import { OptionChipGroup, SettingsOptionNavRow, SettingsSwitchRow } from '../../components/form';
 import { Card } from '../../components/primitives/Card';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
+import type { MoreStackParamList } from '../../navigation';
+import { MORE_STACK_ROUTES } from '../../navigation';
+import type { LockScreenPodcastControls } from '../../playback/lockScreenControls';
+import {
+  DEFAULT_LOCK_SCREEN_PODCAST_CONTROLS,
+  lockScreenPodcastControlsLabelKey,
+} from '../../playback/lockScreenControls';
 import {
   readAutoQueuePrefs,
   writeAutoQueueRandomPref,
   writeAutoQueueRepeatPref,
 } from '../../prefs/autoQueuePrefs';
+import { readLockScreenPodcastControlsPref } from '../../prefs/lockScreenControlsPref';
 import {
   DEFAULT_PLAYBACK_MEDIA_TYPE,
   readPlaybackMediaTypePref,
@@ -27,6 +37,7 @@ const PLAYBACK_MEDIA_OPTIONS: readonly MediaTypePreference[] = ['video', 'audio'
 
 export function MoreSettingsPlaybackScreen() {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<MoreStackParamList>>();
   const { accessToken, clearSession, refreshToken, setAccount, setTokens } = useAuth();
   const { styles: themeStyles, tokens } = useTheme();
   const [playbackMediaType, setPlaybackMediaType] = useState<MediaTypePreference>(
@@ -34,6 +45,9 @@ export function MoreSettingsPlaybackScreen() {
   );
   const [autoQueueRandom, setAutoQueueRandom] = useState<boolean>(false);
   const [autoQueueRepeat, setAutoQueueRepeat] = useState<boolean>(false);
+  const [lockScreenControls, setLockScreenControls] = useState<LockScreenPodcastControls>(
+    DEFAULT_LOCK_SCREEN_PODCAST_CONTROLS
+  );
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,6 +71,20 @@ export function MoreSettingsPlaybackScreen() {
       isMounted = false;
     };
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
+      void readLockScreenPodcastControlsPref().then((stored) => {
+        if (isMounted) {
+          setLockScreenControls(stored);
+        }
+      });
+      return () => {
+        isMounted = false;
+      };
+    }, [])
+  );
 
   const handlePlaybackMediaTypeChange = useCallback(
     async (mediaType: MediaTypePreference) => {
@@ -144,6 +172,20 @@ export function MoreSettingsPlaybackScreen() {
               options={playbackMediaOptions}
               testID="more-settings-playback-chips"
               value={playbackMediaType}
+            />
+          </View>
+        </Card>
+
+        <Card padded={false} testID="more-settings-lock-screen-card">
+          <View style={styles.packedCard}>
+            <SettingsOptionNavRow
+              description={t('settings.lock_screen.description')}
+              onPress={() => {
+                navigation.navigate(MORE_STACK_ROUTES.MoreSettingsLockScreen);
+              }}
+              testID="more-settings-lock-screen-select"
+              title={t('settings.lock_screen.label')}
+              valueLabel={t(lockScreenPodcastControlsLabelKey(lockScreenControls))}
             />
           </View>
         </Card>
