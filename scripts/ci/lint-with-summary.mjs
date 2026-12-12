@@ -61,6 +61,8 @@ const eslintPathArgs = (paths) => [
 ];
 
 const steps = [
+  { name: 'css-var-fallback', cmd: 'node', args: ['scripts/ci/check-css-var-fallback.mjs'] },
+  { name: 'prettier-submodules', cmd: 'node', args: ['scripts/ci/check-prettier-submodules.mjs'] },
   // Generated catalogs are gitignored; web/management-web type-check imports
   // apps/<app>/i18n/compiled/*.json, so compile before tsc (local + CI).
   { name: 'i18n:compile', cmd: 'npm', args: ['run', 'i18n:compile'] },
@@ -245,6 +247,8 @@ const workspaceLintFailed = resultByName('lint')?.code !== 0;
 const mobileLintFailed = resultByName('lint:mobile')?.code !== 0;
 const repoScriptsLintFailed = resultByName('lint:repo-scripts')?.code !== 0;
 const prettierFailed = resultByName('prettier')?.code !== 0;
+const cssVarFailed = resultByName('css-var-fallback')?.code !== 0;
+const prettierSubmodulesFailed = resultByName('prettier-submodules')?.code !== 0;
 const lintFailed = workspaceLintFailed || mobileLintFailed || repoScriptsLintFailed;
 
 console.log('\n--- Lint summary ---');
@@ -259,6 +263,8 @@ console.log(
 console.log(
   `Prettier:  ${prettierFailed ? 'failed' : 'passed'}${summary.prettierFiles ? ` (${summary.prettierFiles} file(s) with issues)` : ''}`
 );
+console.log(`CSS var(): ${cssVarFailed ? 'failed' : 'passed'}`);
+console.log(`Submodules: ${prettierSubmodulesFailed ? 'failed' : 'passed'}`);
 
 if (prettierFailed && summary.prettierFiles > 0) {
   const prettierOutput = resultByName('prettier')?.output ?? '';
@@ -275,5 +281,11 @@ if (prettierFailed && summary.prettierFiles > 0) {
   }
 }
 
-const anyFailed = i18nCompileFailed || typeCheckFailed || lintFailed || prettierFailed;
+const anyFailed =
+  i18nCompileFailed ||
+  typeCheckFailed ||
+  lintFailed ||
+  prettierFailed ||
+  cssVarFailed ||
+  prettierSubmodulesFailed;
 process.exit(anyFailed ? 1 : 0);

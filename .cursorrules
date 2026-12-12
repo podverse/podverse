@@ -26,18 +26,14 @@ Lower tiers cannot depend on higher (see `.cursor/rules/architecture-tier-depend
 
 ## Code Quality
 
-- No `any` types
 - **Shared UI:** `.cursor/rules/prefer-shared-ui-web-management.mdc`. When extracting between apps, `.cursor/skills/ui-component-promotion/SKILL.md`.
 - **UI copy casing:** English labels, titles, buttons, and similar chrome on web, management-web, mobile, and API emails are **title case** (`Add Feed`, `My Clips`, `Add by RSS`). Sentences, help, and descriptions stay sentence case. Brands, acronyms, and tier names keep their capitals. See `.cursor/rules/ui-copy-casing.mdc`.
 - **Shared logic:** `.cursor/rules/reuse-beyond-components.mdc`.
 - DTOs from `@podverse/helpers`
 - Follow `tsconfig.base.json`
 - **ESM import specifiers:** `.cursor/rules/import-specifiers-tiered.mdc`. Prefer `"type": "module"` where applicable.
-- Prefer `import type` for type-only imports instead of value imports. See `.cursor/rules/type-imports-separate-line.mdc`.
-- **Strict equality**: Use `===` and `!==` only (no `==` or `!=`). For "not null or undefined" use `x !== null && x !== undefined` (or optional chaining / truthiness where appropriate). See `.cursor/rules/eqeqeq-strict-equality.mdc`.
 - **Avoid type assertions (`as`)**: Prefer proper types, optional chaining, type guards, or narrowing so the type system enforces correctness. Use `as` only when there is no better way (e.g. necessary escape hatch); keep such use minimal and documented. See `.cursor/rules/avoid-type-assertions.mdc`.
 - **Named exports:** `.cursor/skills/prefer-named-exports/SKILL.md`.
-- **CSS `var()`:** `.cursor/rules/css-custom-properties-no-var-fallbacks.mdc`.
 - **Comments are future-forward**: Describe the code as it stands, never what it used to be, what was removed, or which plan/detail/step number asked for it — plans get archived and deleted, leaving a dead reference. Clean these up in files you touch; see `.cursor/rules/comments-future-forward.mdc`.
 
 ## Commands / Terminal
