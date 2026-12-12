@@ -1,9 +1,6 @@
 import type { AddByRSSParseFailureReason, AddByRSSParseStatus } from '@podverse/helpers';
 
-import {
-  ADD_BY_RSS_PARSE_FAILED_CODE,
-  ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE,
-} from './addByRssErrorLog';
+import { ADD_BY_RSS_PARSE_FAILED_CODE, ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE } from './addByRssErrorLog';
 import { credentialNoticeKeyForParse } from './credentials';
 
 /**
@@ -13,9 +10,7 @@ import { credentialNoticeKeyForParse } from './credentials';
  * The error log is a separate record: a later success clears this mark and leaves that row.
  */
 export type AddByRssLastParseFailureDecision =
-  | { kind: 'clear' }
-  | { kind: 'set'; code: string }
-  | { kind: 'unchanged' };
+  { kind: 'clear' } | { kind: 'set'; code: string } | { kind: 'unchanged' };
 
 export type AddByRssLastParseOutcomeInput = {
   failureReason?: AddByRSSParseFailureReason;
@@ -57,10 +52,7 @@ export const decideAddByRssLastParseFailure = (
 ): AddByRssLastParseFailureDecision => {
   switch (result.status) {
     case 'failed':
-      if (
-        result.failureReason !== undefined &&
-        isCredentialFailureReason(result.failureReason)
-      ) {
+      if (result.failureReason !== undefined && isCredentialFailureReason(result.failureReason)) {
         return { kind: 'set', code: result.failureReason };
       }
       return { kind: 'set', code: ADD_BY_RSS_PARSE_FAILED_CODE };

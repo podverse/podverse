@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  ADD_BY_RSS_PARSE_FAILED_CODE,
-  ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE,
-} from './addByRssErrorLog';
+import { ADD_BY_RSS_PARSE_FAILED_CODE, ADD_BY_RSS_PAYLOAD_UNMAPPED_CODE } from './addByRssErrorLog';
+import type { AddByRssLastParseOutcomeInput } from './lastParseFailure';
 import {
   addByRssLastParseFailureNoticeKey,
   lastParseFailurePatch,
   showsAddByRssParseFailureIcon,
 } from './lastParseFailure';
-import type { AddByRssLastParseOutcomeInput } from './lastParseFailure';
 
 const STORED_BUNDLE = { items: [] };
 

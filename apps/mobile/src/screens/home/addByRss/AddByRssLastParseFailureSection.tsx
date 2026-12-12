@@ -7,7 +7,7 @@ import { typography } from '../../../theme/typography';
 import type { ThemedStylesTheme } from '../../../theme/useThemedStyles';
 import { useThemedStyles } from '../../../theme/useThemedStyles';
 
-const createStyles = ({ themeStyles, tokens }: ThemedStylesTheme) =>
+const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
     notice: {
       ...typography.body,
@@ -27,9 +27,7 @@ type AddByRssLastParseFailureSectionProps = {
  * Credential codes use the credential notice. Every other code uses the parse-failed notice.
  * The sentence never includes the feed URL or the saved username and password.
  */
-export const AddByRssLastParseFailureSection = ({
-  code,
-}: AddByRssLastParseFailureSectionProps) => {
+export const AddByRssLastParseFailureSection = ({ code }: AddByRssLastParseFailureSectionProps) => {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const noticeKey = addByRssLastParseFailureNoticeKey(code);
