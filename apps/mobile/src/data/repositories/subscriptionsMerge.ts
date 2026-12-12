@@ -86,6 +86,11 @@ export type SubscribedChannel = {
    * device has not stored a rank yet, which orders as unknown rather than as last.
    */
   popularityRank: number | null;
+  /**
+   * Failure code from the last completed Add by RSS parse. Directory follows omit it. Null when
+   * that parse stored episodes or came back unchanged.
+   */
+  lastParseFailure?: string | null;
 };
 
 export type SubscriptionFilter = 'all' | 'addByRss' | 'directory';
@@ -195,6 +200,12 @@ export const mapAddByRssToSubscribed = (
     kind,
     latestItemPubDateMs: record.latestItemPubDateMs,
     popularityRank: null,
+    lastParseFailure:
+      record.lastParseFailure !== undefined &&
+      record.lastParseFailure !== null &&
+      record.lastParseFailure.length > 0
+        ? record.lastParseFailure
+        : null,
   };
 };
 

@@ -16,6 +16,8 @@ import {
 import {
   Badge,
   CoverImage,
+  PARSE_FAILURE_ICON_SIZE,
+  ParseFailureIcon,
   UNSEEN_INDICATOR_SIZE,
   UnseenIndicator,
 } from '../../components/primitives';
@@ -23,6 +25,7 @@ import { useQueueResourceCompleted } from '../../data/useQueueResourceCompleted'
 import { useQueueResourceProgress } from '../../data/useQueueResourceProgress';
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
+import { showsAddByRssParseFailureIcon } from '../../lib/addByRss/lastParseFailure';
 import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
 import { perfCount } from '../../lib/perf/perfSpans';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
@@ -187,6 +190,11 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
     showRowBody: {
       ...listRowVerticalPadding(LIST_ROW_SHOW_VERTICAL_INSET),
     },
+    parseFailureRail: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: PARSE_FAILURE_ICON_SIZE,
+    },
     unseenRail: {
       alignItems: 'center',
       justifyContent: 'center',
@@ -282,16 +290,23 @@ const channelListFooter = (
  */
 const useMetadataAnnouncements = (
   metadata: HomeRowMetadata | undefined
-): { liveLabel: string | null; unseenSpoken: string | null } => {
+): {
+  liveLabel: string | null;
+  parseFailureSpoken: string | null;
+  unseenSpoken: string | null;
+} => {
   const { t } = useTranslation();
 
   return useMemo(() => {
     if (metadata === undefined) {
-      return { liveLabel: null, unseenSpoken: null };
+      return { liveLabel: null, parseFailureSpoken: null, unseenSpoken: null };
     }
 
     return {
       liveLabel: metadata.isLive ? t('media.livestream.live') : null,
+      parseFailureSpoken: showsAddByRssParseFailureIcon(metadata.lastParseFailure)
+        ? t('features.add_by_rss.last_parse_failed_aria')
+        : null,
       unseenSpoken:
         metadata.unseenBadge === null ? null : t('subscriptions.row.unseen_indicator_aria'),
     };
@@ -400,9 +415,11 @@ export const HomeFeedRow = memo(function HomeFeedRow({
   const isPlayable = row.playable !== false && isPlayableDirectoryMediaType(mediaType);
   const removedLabel = row.removed === true ? t('info.removed.content_removed') : null;
   const showInlineTrackMore = customActions === undefined && mediaType === 'tracks';
-  const { liveLabel, unseenSpoken } = useMetadataAnnouncements(row.metadata);
+  const { liveLabel, parseFailureSpoken, unseenSpoken } = useMetadataAnnouncements(row.metadata);
   const unseenBadge = row.metadata?.unseenBadge ?? null;
   const isChannelList = isChannelListMediaType(mediaType);
+  const showParseFailure =
+    isChannelList && showsAddByRssParseFailureIcon(row.metadata?.lastParseFailure);
   const updatedLabel = useUpdatedLabel(row.updatedAt, row.metadata?.latestItemPubDateMs);
   const isLive = row.metadata?.isLive === true;
   const showItemDot = itemRowShowsUnseenDot(
@@ -602,6 +619,7 @@ export const HomeFeedRow = memo(function HomeFeedRow({
         durationLabel,
         played ? t('features.history.played') : null,
         isChannelList ? liveLabel : itemLiveStatusLabel,
+        isChannelList ? parseFailureSpoken : null,
         unseenSpoken,
         showItemDot ? t('subscriptions.row.unseen_indicator_aria') : null,
       ]
@@ -768,6 +786,11 @@ export const HomeFeedRow = memo(function HomeFeedRow({
           </View>
         ) : null}
       </View>
+      {showParseFailure ? (
+        <View pointerEvents="none" style={styles.parseFailureRail}>
+          <ParseFailureIcon testID={`home-feed-row-parse-failure-${row.id}`} />
+        </View>
+      ) : null}
       {isChannelList && unseenBadge !== null ? (
         <View pointerEvents="none" style={styles.unseenRail}>
           <UnseenIndicator testID={`home-feed-row-unseen-${row.id}`} />

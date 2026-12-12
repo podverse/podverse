@@ -25,6 +25,11 @@ export type HomeRowMetadata = {
   latestItemPubDateMs: number | null;
   /** Null when there is nothing new, so a row with no badge needs no further check. */
   unseenBadge: ChannelUnseenBadge | null;
+  /**
+   * Failure code from the last completed Add by RSS parse, or null. Directory rows are null.
+   * The feed row draws the failure icon when this is set.
+   */
+  lastParseFailure: string | null;
 };
 
 /** The shape `channelSeenRepository.listUnseen` returns, restated so this module imports no store. */
@@ -37,6 +42,8 @@ export type HomeRowUnseenInput = {
 export type HomeRowSubscriptionInput = {
   idText: string;
   latestItemPubDateMs: number | null;
+  /** Add by RSS only. Omitted on a directory follow. */
+  lastParseFailure?: string | null;
 };
 
 export type HomeRowMetadataSources = {
@@ -71,6 +78,7 @@ export const buildHomeRowMetadata = (
       downloadedCount: sources.downloadedCountByChannel.get(subscription.idText) ?? 0,
       isLive: sources.broadcastingKeys.has(subscription.idText),
       latestItemPubDateMs: subscription.latestItemPubDateMs,
+      lastParseFailure: subscription.lastParseFailure ?? null,
       unseenBadge:
         unseen === undefined
           ? null
@@ -113,6 +121,7 @@ export const mergeDownloadedCountsIntoHomeRows = <T extends HomeRowWithDownloadM
       metadata: {
         downloadedCount,
         isLive: row.metadata?.isLive ?? false,
+        lastParseFailure: row.metadata?.lastParseFailure ?? null,
         latestItemPubDateMs: row.metadata?.latestItemPubDateMs ?? null,
         unseenBadge: row.metadata?.unseenBadge ?? null,
       },

@@ -35,6 +35,12 @@ export type MobileAddByRSSFeedRecord = {
    * record being written leaves the stored value as it is.
    */
   lastAuthFailure?: AddByRssAuthFailure | null;
+  /**
+   * Failure code from the last completed parse. Null clears it. Undefined on a record being
+   * written leaves the stored code as it is. A poll that ended while the parse was still queued
+   * or processing does not write this. The code is not the error log, and it is not a URL.
+   */
+  lastParseFailure?: string | null;
   /** Set once a stored parse has carried a live item; never cleared. Absent on older records. */
   mayHaveLivestreams?: boolean;
   /**

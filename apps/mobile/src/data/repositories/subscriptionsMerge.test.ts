@@ -206,6 +206,7 @@ describe('mapAddByRssToSubscribed', () => {
       kind: 'podcasts',
       latestItemPubDateMs: null,
       popularityRank: null,
+      lastParseFailure: null,
     });
   });
 

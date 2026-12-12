@@ -73,6 +73,7 @@ import {
 import { AddByRssDownloadedSection } from './addByRss/AddByRssDownloadedSection';
 import { AddByRssEpisodesSection } from './addByRss/AddByRssEpisodesSection';
 import { AddByRssFundingSection } from './addByRss/AddByRssFundingSection';
+import { AddByRssLastParseFailureSection } from './addByRss/AddByRssLastParseFailureSection';
 import { AddByRssPeopleSection } from './addByRss/AddByRssPeopleSection';
 import {
   AddByRssPodrollSection,
@@ -770,7 +771,9 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   }
 
   const channelHeader = (
-    <ChannelHeader
+    <>
+      <AddByRssLastParseFailureSection code={detailForRoute.feed.lastParseFailure ?? null} />
+      <ChannelHeader
       actions={headerActions}
       artworkAddByRssFeedUrl={detailForRoute.feed.feedUrl}
       artworkHeaders={headerArtworkHeaders}
@@ -786,6 +789,7 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
       title={headerTitle}
       viewerUri={headerArtwork.viewerUrl}
     />
+    </>
   );
 
   const listHeader = isAddByRssFilterableSection(section) ? (
