@@ -28,7 +28,6 @@ import { homeClipsCacheRepository } from '../data/repositories/homeClipsCacheRep
 import { homeLivestreamsCacheRepository } from '../data/repositories/homeLivestreamsCacheRepository';
 import { identityRemapRepository } from '../data/repositories/identityRemapRepository';
 import { playbackOutboxRepository } from '../data/repositories/playbackOutboxRepository';
-import { queueRepository } from '../data/repositories/queueRepository';
 import { statsRepository } from '../data/repositories/statsRepository';
 import type { SubscribedChannel } from '../data/repositories/subscriptionsRepository';
 import { subscriptionsRepository } from '../data/repositories/subscriptionsRepository';
@@ -56,6 +55,7 @@ import { runSignedInAddByRssRefresh } from './addByRssSignedInRefresh';
 import { publishPlaybackPositionAdoptions } from './playbackPositionAdoption';
 import { publishPlaybackReconcileConflicts } from './playbackReconcileConflict';
 import { publishQueueDataChanged } from './queueDataRevision';
+import { runQueueHydrate } from './queueHydrate';
 import type { SyncJobKind } from './syncJobKinds';
 import { SYNC_JOB_LABEL_KEYS } from './syncJobKinds';
 import type { PlannedSyncJob } from './syncJobPlan';
@@ -709,9 +709,7 @@ const createAccountRefreshJob = (deps: SyncJobDeps, priority: SyncJobPriority): 
 
 const createQueueHydrateJob = (deps: SyncJobDeps, priority: SyncJobPriority): SyncJob => {
   return buildJob('queue-hydrate', priority, 'queue-hydrate', async () => {
-    await queueRepository.getAbridgedIndex(deps.getAuthContext());
-    await deps.loadActiveQueue();
-    publishQueueDataChanged();
+    await runQueueHydrate(deps.getAuthContext, deps.loadActiveQueue);
   });
 };
 
