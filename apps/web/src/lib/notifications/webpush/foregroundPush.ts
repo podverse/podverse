@@ -23,6 +23,16 @@ const readNonEmptyString = (value: unknown): string | null => {
   return value;
 };
 
+export const NOTIFICATION_OPEN_MESSAGE_TYPE = 'NOTIFICATION_OPEN';
+
+/** Absolute URL from a service-worker notification click that could not navigate the tab. */
+export function readNotificationOpenMessage(value: unknown): string | null {
+  if (!isRecord(value) || value.type !== NOTIFICATION_OPEN_MESSAGE_TYPE) {
+    return null;
+  }
+  return readNonEmptyString(value.url);
+}
+
 /** Reads a `PUSH_NOTIFICATION` message posted by the service worker; null for anything else. */
 export function readForegroundPushMessage(value: unknown): ForegroundPushNotification | null {
   if (!isRecord(value) || !('type' in value) || value.type !== 'PUSH_NOTIFICATION') {

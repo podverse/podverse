@@ -6,6 +6,7 @@ import {
   extractNotificationReadTarget,
   extractNotificationTargetPath,
   HOME_FALLBACK_PATH,
+  notificationResponseData,
 } from './notificationTarget';
 
 /**
@@ -49,9 +50,15 @@ const claimNotificationResponse = (response: Notifications.NotificationResponse)
 
 export { extractNotificationTargetPath, HOME_FALLBACK_PATH } from './notificationTarget';
 
+const responseData = (response: Notifications.NotificationResponse): Record<string, string> => {
+  return notificationResponseData(
+    response.notification.request.content.data,
+    response.notification.request.trigger
+  );
+};
+
 const resolveOpenedNotificationPath = (response: Notifications.NotificationResponse): string => {
-  const data = response.notification.request.content.data;
-  return extractNotificationTargetPath(data) ?? HOME_FALLBACK_PATH;
+  return extractNotificationTargetPath(responseData(response)) ?? HOME_FALLBACK_PATH;
 };
 
 /**
@@ -113,7 +120,7 @@ export const getInitialNotificationReadTarget =
     if (!claimNotificationResponse(lastResponse)) {
       return null;
     }
-    return extractNotificationReadTarget(lastResponse.notification.request.content.data);
+    return extractNotificationReadTarget(responseData(lastResponse));
   };
 
 /** Warm taps: emits each tapped push's read target once. Empty unsubscribe when push is off. */
@@ -128,7 +135,7 @@ export const subscribeToNotificationOpenReadTarget = (
     if (!claimNotificationResponse(response)) {
       return;
     }
-    const target = extractNotificationReadTarget(response.notification.request.content.data);
+    const target = extractNotificationReadTarget(responseData(response));
     if (target === null) {
       return;
     }
