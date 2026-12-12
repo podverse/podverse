@@ -16,6 +16,7 @@ import type { PushMarkReadParams } from '../lib/notifications/webpush/foreground
 import {
   buildForegroundPushNotificationOptions,
   readForegroundPushMessage,
+  readNotificationOpenMessage,
   shouldShowForegroundPushPopup,
 } from '../lib/notifications/webpush/foregroundPush';
 import {
@@ -145,8 +146,27 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
     [setUnreadCount]
   );
 
+  const openNotificationLink = useCallback(
+    (link: string) => {
+      const sameOriginPath = toSameOriginPath(link);
+      if (sameOriginPath !== null && sameOriginPath !== '/') {
+        router.push(sameOriginPath);
+        return;
+      }
+      if (sameOriginPath === null && link !== '/') {
+        window.location.assign(link);
+      }
+    },
+    [router]
+  );
+
   const handleForegroundPush = useCallback(
     (event: MessageEvent<unknown>) => {
+      const openUrl = readNotificationOpenMessage(event.data);
+      if (openUrl !== null) {
+        openNotificationLink(openUrl);
+        return;
+      }
       const notification = readForegroundPushMessage(event.data);
       if (notification === null) {
         return;
@@ -174,14 +194,7 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
           if (notification.markRead !== null) {
             markPushNotificationRead(notification.markRead);
           }
-          const sameOriginPath = toSameOriginPath(notification.link);
-          if (sameOriginPath !== null && sameOriginPath !== '/') {
-            router.push(sameOriginPath);
-            return;
-          }
-          if (sameOriginPath === null && notification.link !== '/') {
-            window.location.assign(notification.link);
-          }
+          openNotificationLink(notification.link);
         };
       } catch {
         // Chrome on Android allows notifications only through the service worker registration.
@@ -197,7 +210,7 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
           });
       }
     },
-    [markPushNotificationRead, router]
+    [markPushNotificationRead, openNotificationLink]
   );
 
   const refreshWebPushRegistration = useCallback(async (): Promise<void> => {
