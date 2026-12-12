@@ -51,8 +51,6 @@ stay unknown.
    in [NPM-AUDIT-ALLOWLIST.md](/docs/development/security/NPM-AUDIT-ALLOWLIST.md)
    has no advisory IDs, and the publish scripts call `check-audit-gate.sh`
    with an empty allowlist. A finding that is still allowed is fixed first.
-   The Transcriptator `css-what` hold is
-   [.llm/plans/active/transcriptator-css-what.md](/.llm/plans/active/transcriptator-css-what.md).
 7. Submit v5 mobile under v4 store ids ([03](03-store-identity-and-signing.md))
    with staged rollout (Play) / phased release (iOS) as available.
 8. On approval: announce grace start; enable lazy migration at full rate.
