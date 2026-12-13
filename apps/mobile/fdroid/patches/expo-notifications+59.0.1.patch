@@ -1,19 +1,19 @@
 diff -ruN a/android/build.gradle b/android/build.gradle
---- a/android/build.gradle	2026-12-02 00:31:58.749410000 -0600
-+++ b/android/build.gradle	2026-12-02 00:31:59.053886160 -0600
-@@ -39,9 +39,6 @@
-   implementation 'androidx.lifecycle:lifecycle-common-java8:2.9.3'
+--- a/android/build.gradle	2026-12-12 17:54:20.283731240 -0600
++++ b/android/build.gradle	2026-12-12 17:55:46.462058222 -0600
+@@ -48,9 +48,6 @@
    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+   implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0'
  
 -  // release notes in https://firebase.google.com/support/release-notes/android - cmd + f "Cloud Messaging version"
--  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+-  implementation 'com.google.firebase:firebase-messaging:26.0.1'
 -
-   implementation 'me.leolin:ShortcutBadger:1.1.22@aar'
- 
    if (project.findProject(':expo-modules-test-core')) {
+     testImplementation project(':expo-modules-test-core')
+     androidTestImplementation project(':expo-modules-test-core')
 diff -ruN a/android/src/main/AndroidManifest.xml b/android/src/main/AndroidManifest.xml
---- a/android/src/main/AndroidManifest.xml	2026-12-02 00:31:58.751230000 -0600
-+++ b/android/src/main/AndroidManifest.xml	2026-12-02 00:31:59.054210620 -0600
+--- a/android/src/main/AndroidManifest.xml	2026-12-12 17:54:20.320420067 -0600
++++ b/android/src/main/AndroidManifest.xml	2026-12-12 17:55:46.462173389 -0600
 @@ -3,14 +3,6 @@
    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
@@ -30,8 +30,8 @@ diff -ruN a/android/src/main/AndroidManifest.xml b/android/src/main/AndroidManif
        android:name=".service.NotificationsService"
        android:enabled="true"
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java b/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java
---- a/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java	2026-12-02 00:31:58.756453000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java	2026-12-02 00:31:59.055169957 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java	2026-12-12 17:54:20.934857493 -0600
++++ b/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java	2026-12-12 17:55:46.462332015 -0600
 @@ -10,8 +10,6 @@
  
  import androidx.annotation.Nullable;
@@ -41,15 +41,16 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/Notif
  import org.jetbrains.annotations.NotNull;
  import org.json.JSONArray;
  import org.json.JSONObject;
-@@ -30,7 +28,6 @@
+@@ -30,8 +28,6 @@
  import expo.modules.notifications.notifications.model.NotificationRequest;
  import expo.modules.notifications.notifications.model.NotificationResponse;
  import expo.modules.notifications.notifications.model.TextInputNotificationResponse;
 -import expo.modules.notifications.notifications.model.triggers.FirebaseNotificationTrigger;
- 
+-
  import expo.modules.notifications.notifications.triggers.ChannelAwareTrigger;
  
-@@ -60,20 +57,7 @@
+ public class NotificationSerializer {
+@@ -60,20 +56,7 @@
      Bundle content = toBundle(request.getContent());
      Bundle existingContentData = content.getBundle("data");
      if (existingContentData == null) {
@@ -72,7 +73,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/Notif
          requestTrigger instanceof ChannelAwareTrigger ||
            requestTrigger == null
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java b/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java
---- a/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java	2026-12-02 00:31:58.756895000 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java	2026-12-12 17:54:20.965072784 -0600
 +++ b/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java	1969-12-31 18:00:00.000000000 -0600
 @@ -1,112 +0,0 @@
 -package expo.modules.notifications.notifications;
@@ -188,8 +189,8 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/Remot
 -  }
 -}
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt b/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt
---- a/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt	2026-12-02 00:31:58.768924000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt	2026-12-02 00:31:59.055814294 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt	2026-12-12 17:54:21.584028193 -0600
++++ b/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt	2026-12-12 17:55:46.462582183 -0600
 @@ -4,7 +4,6 @@
  import android.os.Bundle
  import android.util.Log
@@ -227,8 +228,8 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/debug
      if (!BuildConfig.DEBUG) {
        // Do not log for release/production builds
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt b/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt
---- a/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt	2026-12-02 00:31:58.772640000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt	2026-12-02 00:31:59.055436167 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt	2026-12-12 17:54:21.725565847 -0600
++++ b/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt	2026-12-12 17:55:46.462445932 -0600
 @@ -10,7 +10,6 @@
  import expo.modules.notifications.notifications.interfaces.NotificationListener
  import expo.modules.notifications.notifications.model.Notification
@@ -252,7 +253,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/handl
        context,
        appContext.eventEmitter(this),
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt b/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt
---- a/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt	2026-12-02 00:31:58.778861000 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt	2026-12-12 17:54:21.972073997 -0600
 +++ b/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt	1969-12-31 18:00:00.000000000 -0600
 @@ -1,94 +0,0 @@
 -package expo.modules.notifications.notifications.model
@@ -350,7 +351,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/model
 -  }
 -}
 diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt b/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt
---- a/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt	2026-12-02 00:31:58.779892000 -0600
+--- a/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt	2026-12-12 17:54:22.010668709 -0600
 +++ b/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt	1969-12-31 18:00:00.000000000 -0600
 @@ -1,51 +0,0 @@
 -package expo.modules.notifications.notifications.model.triggers
@@ -405,7 +406,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/notifications/model
 -  }
 -}
 diff -ruN a/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt b/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt
---- a/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt	2026-12-02 00:31:58.786288000 -0600
+--- a/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt	2026-12-12 17:54:22.164140846 -0600
 +++ b/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt	1969-12-31 18:00:00.000000000 -0600
 @@ -1,15 +0,0 @@
 -package expo.modules.notifications.service
@@ -424,8 +425,8 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/service/ExpoFirebas
 -  override fun onDeletedMessages() = firebaseMessagingDelegate.onDeletedMessages()
 -}
 diff -ruN a/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt b/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt
---- a/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt	2026-12-02 00:31:58.789230000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt	2026-12-02 00:31:59.054782747 -0600
+--- a/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt	2026-12-12 17:54:22.260475293 -0600
++++ b/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt	2026-12-12 17:55:46.462706559 -0600
 @@ -2,22 +2,12 @@
  
  import android.content.Context
@@ -442,28 +443,26 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/service/delegates/F
 -import expo.modules.notifications.notifications.model.triggers.FirebaseNotificationTrigger
 -import expo.modules.notifications.service.NotificationsService
 -import expo.modules.notifications.service.interfaces.FirebaseMessagingDelegate
- import expo.modules.notifications.tokens.interfaces.FirebaseTokenListener
  import java.util.*
+ import java.util.concurrent.CopyOnWriteArraySet
  
 -open class FirebaseMessagingDelegate(protected val context: Context) : FirebaseMessagingDelegate {
 +open class FirebaseMessagingDelegate(protected val context: Context) {
    companion object {
      // Unfortunately we cannot save state between instances of a service other way
      // than by static properties.
-@@ -92,52 +82,4 @@
+@@ -68,50 +58,4 @@
+       }
      }
    }
- 
+-
 -  /**
--   * Called on new token, dispatches it to [NotificationsService.sTokenListenersReferences].
+-   * Called on new token, dispatches it to the registered token listeners.
 -   *
 -   * @param token New device push token.
 -   */
 -  override fun onNewToken(token: String) {
--    for (listenerReference in sTokenListenersReferences) {
--      listenerReference.onNewToken(token)
--    }
--    sLastToken = token
+-    sTokenListeners.forEach { it(token) }
 -  }
 -
 -  override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -504,7 +503,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/service/delegates/F
 -  }
  }
 diff -ruN a/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt b/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt
---- a/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt	2026-12-02 00:31:58.790943000 -0600
+--- a/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt	2026-12-12 17:54:22.286023059 -0600
 +++ b/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt	1969-12-31 18:00:00.000000000 -0600
 @@ -1,20 +0,0 @@
 -package expo.modules.notifications.service.interfaces
@@ -517,7 +516,7 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/service/interfaces/
 - */
 -interface FirebaseMessagingDelegate {
 -  /**
--   * Called on new token, dispatches it to [NotificationsService.sTokenListenersReferences].
+-   * Called on new token, dispatches it to the registered token listeners.
 -   *
 -   * @param token New device push token.
 -   */
@@ -528,8 +527,8 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/service/interfaces/
 -  fun onDeletedMessages()
 -}
 diff -ruN a/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt b/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt
---- a/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt	2026-12-02 00:31:58.792804000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt	2026-12-02 00:31:59.056073587 -0600
+--- a/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt	2026-12-12 17:54:22.329772925 -0600
++++ b/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt	2026-12-12 17:55:46.462811393 -0600
 @@ -1,6 +1,5 @@
  package expo.modules.notifications.tokens
  
@@ -537,15 +536,15 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/tokens/PushTokenMod
  import expo.modules.kotlin.Promise
  import expo.modules.kotlin.modules.Module
  import expo.modules.kotlin.modules.ModuleDefinition
-@@ -12,6 +11,7 @@
+@@ -11,6 +10,7 @@
  private const val NEW_TOKEN_EVENT_TOKEN_KEY = "devicePushToken"
  private const val REGISTRATION_FAIL_CODE = "E_REGISTRATION_FAILED"
  private const val UNREGISTER_FOR_NOTIFICATIONS_FAIL_CODE = "E_UNREGISTER_FOR_NOTIFICATIONS_FAILED"
 +private const val NO_FCM_MESSAGE = "Device push tokens need Firebase Cloud Messaging, which this build leaves out."
  
- class PushTokenModule : Module(), FirebaseTokenListener {
-   /**
-@@ -52,48 +52,11 @@
+ class PushTokenModule : Module() {
+   private val tokenListener: (String) -> Unit = { onNewToken(it) }
+@@ -53,48 +53,11 @@
       * @param promise Promise to be resolved with the token.
       */
      AsyncFunction("getDevicePushTokenAsync") { promise: Promise ->
@@ -597,8 +596,8 @@ diff -ruN a/android/src/main/java/expo/modules/notifications/tokens/PushTokenMod
    }
  }
 diff -ruN a/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt b/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt
---- a/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt	2026-12-02 00:31:58.793761000 -0600
-+++ b/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt	2026-12-02 00:31:59.056343838 -0600
+--- a/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt	2026-12-12 17:54:22.339732355 -0600
++++ b/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt	2026-12-12 17:55:46.462919268 -0600
 @@ -1,12 +1,12 @@
  package expo.modules.notifications.topics
  

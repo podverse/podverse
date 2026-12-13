@@ -9,12 +9,12 @@ restore it on the next load, without the user re-applying it. This applies to **
 A user may want one sort for one podcast and a different sort for another. Persistence is keyed by
 the **specific instance**, not the route shape.
 
-| Correct                                         | Wrong                                              |
-| ----------------------------------------------- | -------------------------------------------------- |
-| `/podcast/abc` and `/podcast/xyz` differ         | One remembered sort shared by all podcast pages    |
-| Each episode page keeps its own clip sort        | One bucket for "episode detail"                    |
-| Home podcasts and Browse podcasts differ         | One list/grid for every "podcasts" list            |
-| Search / `/episodes` keyed by that list          | —                                                  |
+| Correct                                   | Wrong                                           |
+| ----------------------------------------- | ----------------------------------------------- |
+| `/podcast/abc` and `/podcast/xyz` differ  | One remembered sort shared by all podcast pages |
+| Each episode page keeps its own clip sort | One bucket for "episode detail"                 |
+| Home podcasts and Browse podcasts differ  | One list/grid for every "podcasts" list         |
+| Search / `/episodes` keyed by that list   | —                                               |
 
 A list name is the scope only when that surface has exactly one instance (`/episodes`, Search).
 Home and Browse/directory of the same media type are two instances and need two list names —
@@ -26,10 +26,10 @@ Detail routes must include the channel or item identifier.
 These preferences are **device-local**. Do not add a column, endpoint, or account-synced field for
 them. A user's phone and their laptop may legitimately disagree, and that is fine.
 
-| Surface  | Store                                                      |
-| -------- | ---------------------------------------------------------- |
+| Surface       | Store                                                         |
+| ------------- | ------------------------------------------------------------- |
 | `apps/web`    | The `local-settings` cookie — cookies are readable during SSR |
-| `apps/mobile` | AsyncStorage via `src/prefs/` |
+| `apps/mobile` | AsyncStorage via `src/prefs/`                                 |
 
 **Web uses a cookie rather than `localStorage` on purpose.** Web list and detail pages fetch with a
 sort parameter during server rendering, and `localStorage` is invisible to the server. Storing the
@@ -55,13 +55,13 @@ drops all of it rather than one entry.
 
 ## What persists and what does not
 
-| Persist                                                   | Do not persist                               |
-| --------------------------------------------------------- | -------------------------------------------- |
-| Sort selection                                            | **Free-text filter or search input**         |
-| Structured filters — type, range, category, media type    | Page number / pagination offset              |
-| Home and Browse media-type chips                          | **Section chips on channel / item detail**   |
-| View mode (grid / list)                                   | Scroll position (separate concern)           |
-| Episode clip list sort                                    | Transient loading or error state             |
+| Persist                                                | Do not persist                             |
+| ------------------------------------------------------ | ------------------------------------------ |
+| Sort selection                                         | **Free-text filter or search input**       |
+| Structured filters — type, range, category, media type | Page number / pagination offset            |
+| Home and Browse media-type chips                       | **Section chips on channel / item detail** |
+| View mode (grid / list)                                | Scroll position (separate concern)         |
+| Episode clip list sort                                 | Transient loading or error state           |
 
 **Detail section chips are visit-local.** Podcast, album, artist, episode, track, and full-player
 detail always open on their documented default (Episodes, Tracks, Albums, Summary). A chip chosen
