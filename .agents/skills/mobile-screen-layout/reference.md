@@ -250,11 +250,11 @@ author or description adds no empty band. The scroll column around the identity 
 explainer, and the action keeps `gap: spacing.lg`. Page padding stays **`screenBodyInsets`** plus
 `paddingBottom: spacing.lg`.
 
-| Name                            | Returns        | Seam                                                                    |
-| ------------------------------- | -------------- | ----------------------------------------------------------------------- |
+| Name                            | Returns        | Seam                                                                   |
+| ------------------------------- | -------------- | ---------------------------------------------------------------------- |
 | `PREVIEW_IDENTITY_ARTWORK_EDGE` | `160`          | Cover edge. The style and `decodeEdge` share it.                       |
-| `previewIdentityArtworkGap`     | `spacing.lg`   | Cover to title                                                          |
-| `previewIdentityBylineGap`      | `spacing.base` | Title to author                                                         |
+| `previewIdentityArtworkGap`     | `spacing.lg`   | Cover to title                                                         |
+| `previewIdentityBylineGap`      | `spacing.base` | Title to author                                                        |
 | `previewIdentityDescriptionGap` | `spacing.xl`   | Author to description, or title to description when there is no author |
 
 Type on that stack: title **`typography.display`**, author **`typography.prose`** in secondary

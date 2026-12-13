@@ -6,11 +6,11 @@ component/source files.
 
 ## Surfaces
 
-| Surface | Runtime | Typical API |
-| ------- | ------- | ----------- |
-| `apps/web` | next-intl | `useTranslations()` / `t()` |
-| `apps/management-web` | next-intl | `useTranslations()` / `t()` |
-| `apps/mobile` | i18next + expo-localization | `useTranslation()` / `t()` |
+| Surface               | Runtime                     | Typical API                 |
+| --------------------- | --------------------------- | --------------------------- |
+| `apps/web`            | next-intl                   | `useTranslations()` / `t()` |
+| `apps/management-web` | next-intl                   | `useTranslations()` / `t()` |
+| `apps/mobile`         | i18next + expo-localization | `useTranslation()` / `t()`  |
 
 ## Do
 

@@ -11,14 +11,14 @@ Shared script names, when adding or renaming one, are **monorepo-root-scripts**.
 Root-only scripts, never with `-w`: `test:unit`, `build:packages`, `build:apps`, `build:tools`,
 `lint`, `test:e2e:api`, `test:e2e:web`, `test`, `test:reports`.
 
-| Goal | Command |
-| --- | --- |
-| Full unit tier | `npm run test:unit` |
-| One workspace unit tests | `npm run test -w <workspace>` |
-| Several workspaces | `node scripts/ci/run-workspaces.mjs --script test --workspaces <path> <path>` |
-| Build all packages | `npm run build:packages` |
-| Build one package | `npm run build -w packages/<name>` |
-| Lint | `npm run lint` |
+| Goal                     | Command                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Full unit tier           | `npm run test:unit`                                                           |
+| One workspace unit tests | `npm run test -w <workspace>`                                                 |
+| Several workspaces       | `node scripts/ci/run-workspaces.mjs --script test --workspaces <path> <path>` |
+| Build all packages       | `npm run build:packages`                                                      |
+| Build one package        | `npm run build -w packages/<name>`                                            |
+| Lint                     | `npm run lint`                                                                |
 
 `npm run test:unit -w apps/web` fails. Workspaces define `test`, not `test:unit`.
 `npm run build:packages -w packages/helpers` fails. Use the root script, or

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const script = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  'require-release-scratchpad-fragment.sh',
+  'require-release-scratchpad-fragment.sh'
 );
 
 function run(branch, files, root) {
@@ -24,7 +24,11 @@ function run(branch, files, root) {
 
 test('a guidance-only change passes', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'scratchpad-'));
-  const code = run('feature/example', ['.cursor/rules/example.mdc', 'scripts/publish/example.sh'], root);
+  const code = run(
+    'feature/example',
+    ['.cursor/rules/example.mdc', 'scripts/publish/example.sh'],
+    root
+  );
   if (code !== 0) throw new Error(`expected 0, got ${code}`);
 });
 
@@ -39,7 +43,7 @@ test('a test-only change passes', () => {
   const code = run(
     'feature/example',
     ['apps/api/src/index.test.ts', 'apps/web/e2e/home.spec.ts'],
-    root,
+    root
   );
   if (code !== 0) throw new Error(`expected 0, got ${code}`);
 });
@@ -49,7 +53,11 @@ test('a fragment that says there is no shipped change passes', () => {
   const dir = path.join(root, 'release-notes/scratchpad');
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, 'feature-example.md'), 'No shipped change.\n');
-  const code = run('feature/example', ['infra/k8s/base/app.yaml', 'packages/helpers/src/index.ts'], root);
+  const code = run(
+    'feature/example',
+    ['infra/k8s/base/app.yaml', 'packages/helpers/src/index.ts'],
+    root
+  );
   if (code !== 0) throw new Error(`expected 0, got ${code}`);
 });
 
