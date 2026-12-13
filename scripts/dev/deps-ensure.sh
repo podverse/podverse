@@ -43,6 +43,7 @@ case "${1:-}" in
       npm ci --prefix apps/mobile
       bash scripts/mobile/ensure-expo-sqlite-vendored-sources.sh
       bash scripts/mobile/ensure-expo-modules-core-swift.sh
+      bash scripts/mobile/ensure-expo-modules-jsi-xcodebuild.sh
     fi
     ;;
   *)

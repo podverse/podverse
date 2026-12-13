@@ -333,7 +333,7 @@ object PodverseAudioEngine {
     }
   }
 
-  fun lockScreenSide(): LockScreenSide = onMainSync { lockScreenCommandsUnsafe().side }
+  internal fun lockScreenSide(): LockScreenSide = onMainSync { lockScreenCommandsUnsafe().side }
 
   private fun ensureLockScreenModeLoaded() {
     if (lockScreenModeLoaded) return
