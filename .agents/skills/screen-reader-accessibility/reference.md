@@ -21,31 +21,31 @@ repo — E2E coverage got applied broadly while labels did not.
 
 ## Web — `apps/web`, `apps/management-web`, `packages/ui`
 
-| Requirement            | How                                                                       |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Accessible name        | Visible text, or `aria-label` / `aria-labelledby` when there is none      |
-| Icon-only buttons      | **Always** `aria-label`; the icon itself gets `aria-hidden`               |
-| Images                 | Meaningful `alt`, or `alt=""` when purely decorative                      |
-| State                  | `aria-expanded`, `aria-current`, `aria-pressed`, `aria-checked`, `aria-selected` |
-| Async updates          | `aria-live` for toasts, playback changes, and results that appear later   |
-| Forms                  | Associated `<label>`, plus `aria-invalid` and `aria-describedby` on error |
-| Interactive elements   | Real `<button>` / `<a>`; never a `div` with `onClick`                     |
-| Keyboard               | Everything reachable and operable by keyboard, with a visible focus ring  |
-| Dialogs                | `role="dialog"`, `aria-modal`, an accessible name, and focus moved into it |
+| Requirement          | How                                                                              |
+| -------------------- | -------------------------------------------------------------------------------- |
+| Accessible name      | Visible text, or `aria-label` / `aria-labelledby` when there is none             |
+| Icon-only buttons    | **Always** `aria-label`; the icon itself gets `aria-hidden`                      |
+| Images               | Meaningful `alt`, or `alt=""` when purely decorative                             |
+| State                | `aria-expanded`, `aria-current`, `aria-pressed`, `aria-checked`, `aria-selected` |
+| Async updates        | `aria-live` for toasts, playback changes, and results that appear later          |
+| Forms                | Associated `<label>`, plus `aria-invalid` and `aria-describedby` on error        |
+| Interactive elements | Real `<button>` / `<a>`; never a `div` with `onClick`                            |
+| Keyboard             | Everything reachable and operable by keyboard, with a visible focus ring         |
+| Dialogs              | `role="dialog"`, `aria-modal`, an accessible name, and focus moved into it       |
 
 `@podverse/ui` `IconButton` already throws without a label — follow that contract rather than
 routing around it.
 
 ## Mobile — `apps/mobile`
 
-| Requirement       | How                                                                              |
-| ----------------- | -------------------------------------------------------------------------------- |
-| Accessible name   | `accessibilityLabel` on every touchable whose purpose is not clear from its text |
-| Role              | `accessibilityRole` — `button`, `link`, `header`, `tab`, `switch`, `image`       |
-| State             | `accessibilityState` — `selected`, `disabled`, `checked`, `expanded`, `busy`     |
-| Grouping          | `accessible` on a row so it reads as one item rather than several fragments      |
-| Async updates     | `accessibilityLiveRegion` (Android) / announcements for results and errors       |
-| Hints             | `accessibilityHint` only when the action is non-obvious; do not restate the label |
+| Requirement     | How                                                                               |
+| --------------- | --------------------------------------------------------------------------------- |
+| Accessible name | `accessibilityLabel` on every touchable whose purpose is not clear from its text  |
+| Role            | `accessibilityRole` — `button`, `link`, `header`, `tab`, `switch`, `image`        |
+| State           | `accessibilityState` — `selected`, `disabled`, `checked`, `expanded`, `busy`      |
+| Grouping        | `accessible` on a row so it reads as one item rather than several fragments       |
+| Async updates   | `accessibilityLiveRegion` (Android) / announcements for results and errors        |
+| Hints           | `accessibilityHint` only when the action is non-obvious; do not restate the label |
 
 Prefer the shared primitives in `apps/mobile/src/components/primitives/` — `Button` and `ListRow`
 already default the label from visible text and set role and state. A raw `Pressable` in a screen is

@@ -14,7 +14,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MOBILE_DIR="${1:-$REPO_ROOT/apps/mobile}"
-TARGET="$MOBILE_DIR/node_modules/expo-modules-core/ios/Core/Functions/AsyncFunctionDefinition.swift"
+TARGET="$MOBILE_DIR/node_modules/expo-modules-core/ios/ExpoModulesCore/Core/Functions/AsyncFunctionDefinition.swift"
 
 if [[ ! -f "$TARGET" ]]; then
   exit 0

@@ -55,7 +55,11 @@ const summarize = (entries: readonly V4StagedEntry[]): ReadCounts => {
 };
 
 const readStoredState = async () => {
-  const stored = await AsyncStorage.getMany([...V4_ASYNC_STORAGE_KEYS]);
+  const pairs = await AsyncStorage.multiGet([...V4_ASYNC_STORAGE_KEYS]);
+  const stored: Record<string, string | null> = {};
+  for (const [key, value] of pairs) {
+    stored[key] = value;
+  }
   return parseV4LocalState({
     addByRssFeedUrls: stored[V4_LOCAL_STATE_KEYS.addByRssFeedUrls] ?? null,
     addByRssPodcasts: stored[V4_LOCAL_STATE_KEYS.addByRssPodcasts] ?? null,

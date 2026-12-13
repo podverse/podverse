@@ -93,7 +93,7 @@ export const clearLocalLibraryForApiSwitch = async (
   const storedKeys = await AsyncStorage.getAllKeys();
   const keysToClear = selectAsyncStorageKeysForApiSwitch(storedKeys);
   if (keysToClear.length > 0) {
-    await AsyncStorage.removeMany(keysToClear);
+    await AsyncStorage.multiRemove(keysToClear);
   }
 
   for (const key of PUSH_REGISTRATION_KEYS) {
