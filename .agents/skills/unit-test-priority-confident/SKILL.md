@@ -1,6 +1,6 @@
 ---
 name: unit-test-priority-confident
-description: Prioritize unit-test investments for confident (not bulletproof) coverage. Use when planning or implementing tests in Podverse.
+description: Use when adding a page or flow and planning its unit tests. Prioritize confident coverage over bulletproof coverage.
 version: 1.0.0
 ---
 

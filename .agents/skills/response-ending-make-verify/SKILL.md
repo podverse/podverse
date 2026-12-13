@@ -1,6 +1,6 @@
 ---
 name: response-ending-make-verify
-description: Read when an implementation response needs the operator's API, web E2E, or mobile Maestro commands. The agent already ran lint, type-check, and the narrow unit test.
+description: Read when adding a page or flow and the response needs the operator's API, web E2E, or mobile Maestro commands. The agent already ran lint, type-check, and the narrow unit test.
 version: 1.2.0
 ---
 

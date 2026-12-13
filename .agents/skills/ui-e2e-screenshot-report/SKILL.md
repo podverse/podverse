@@ -1,6 +1,6 @@
 ---
 name: ui-e2e-screenshot-report
-description: Use when a web UI change needs an end-to-end screenshot report.
+description: Use when adding a page or flow that needs an end-to-end screenshot report.
 version: 1.0.0
 ---
 

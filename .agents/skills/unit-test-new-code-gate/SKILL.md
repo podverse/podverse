@@ -1,6 +1,6 @@
 ---
 name: unit-test-new-code-gate
-description: Use when planning or editing critical business logic.
+description: Use when adding a page, flow, or module with critical business logic.
 version: 1.0.0
 ---
 

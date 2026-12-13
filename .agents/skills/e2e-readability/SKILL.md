@@ -1,6 +1,6 @@
 ---
 name: e2e-readability
-description: Use when writing or editing an end-to-end spec.
+description: Use when writing an end-to-end spec for a new page or flow.
 version: 1.0.0
 ---
 

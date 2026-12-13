@@ -1,6 +1,6 @@
 ---
 name: mobile-screen-layout
-description: Use when editing a Podverse mobile screen, HeaderBar, list row, search field, or page gutter. Screens share one HeaderBar and one page-body gutter.
+description: Use when adding a Podverse mobile screen, HeaderBar, list row, search field, or page gutter. Screens share one HeaderBar and one page-body gutter.
 ---
 
 # Mobile screen layout

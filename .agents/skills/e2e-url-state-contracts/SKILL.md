@@ -1,6 +1,6 @@
 ---
 name: e2e-url-state-contracts
-description: Enforces URL-state contract tests for sortable/filterable pages in Playwright. Use when pages support search, sort, filters, pagination, or tab query params.
+description: Use when adding a page with search, sort, filters, pagination, or tab query params. Cover the URL-state contract in Playwright.
 version: 1.0.0
 ---
 

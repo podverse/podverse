@@ -1,6 +1,6 @@
 ---
 name: mobile-reusable-components
-description: Use when adding or editing a Podverse mobile screen, list row, or loading, empty, or error chrome. Reuse apps/mobile/src/components.
+description: Use when adding a Podverse mobile screen, list row, or loading, empty, or error chrome. Reuse apps/mobile/src/components.
 ---
 
 # Mobile reusable components

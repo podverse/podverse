@@ -1,6 +1,6 @@
 ---
 name: e2e-page-tests
-description: When layout, functionality, or conditions change in apps/web or apps/management-web, add or update the corresponding E2E (Playwright) test so page behavior stays covered.
+description: Use when adding a page or flow in apps/web or apps/management-web. Add the Playwright spec so that page's behavior is covered.
 version: 1.0.0
 ---
 

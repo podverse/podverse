@@ -1,6 +1,6 @@
 ---
 name: mobile-e2e-screenshots
-description: Use when a Podverse mobile UI change needs a Maestro report, or when diagnosing a mobile E2E failure from the slot report.
+description: Use when adding a Podverse mobile screen or flow that needs a Maestro report, or when diagnosing a mobile E2E failure from the slot report.
 ---
 
 # Mobile E2E reports
