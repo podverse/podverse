@@ -1,6 +1,6 @@
 ---
 name: feature-implementation-testing
-description: Use when a Podverse change touches api, management-api, web, or management-web. Include the integration or end-to-end test for that surface.
+description: Use when adding a page or flow in api, management-api, web, or management-web. Include the integration or end-to-end test for that surface.
 version: 1.0.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Read when a change ships, or when giving a release, store, or publish step. Append a scratchpad fragment and quote the release notes. This is release-notes-scratchpad and release-notes-suggest.
+description: Read when giving a release, store, or publish step. Append a scratchpad fragment and quote the release notes. This is release-notes-scratchpad and release-notes-suggest.
 ---
 
 # Release notes

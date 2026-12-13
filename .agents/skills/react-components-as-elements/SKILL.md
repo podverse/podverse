@@ -1,6 +1,6 @@
 ---
 name: react-components-as-elements
-description: Use when writing a Podverse React component. Render a capitalized component as an element. A direct call runs its hooks on the parent.
+description: Use when adding a Podverse React component. Render a capitalized component as an element. A direct call runs its hooks on the parent.
 ---
 
 # Render components as elements

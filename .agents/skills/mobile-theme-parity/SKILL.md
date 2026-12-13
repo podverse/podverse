@@ -1,6 +1,6 @@
 ---
 name: mobile-theme-parity
-description: Use when styling a Podverse mobile screen or theme. Theme ids and tokens match web, and an unset uit is dark.
+description: Use when adding a Podverse mobile screen or theme. Theme ids and tokens match web, and an unset uit is dark.
 ---
 
 # Mobile theme + visual parity (web + mobile)

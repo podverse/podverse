@@ -1,6 +1,6 @@
 ---
 name: screen-reader-accessibility
-description: Use when editing a Podverse screen or component. A screen reader user must get the same information as a sighted user. testID is not an accessible name.
+description: Use when adding a Podverse page, screen, or component. A screen reader user must get the same information as a sighted user. testID is not an accessible name.
 ---
 
 # Screen reader support

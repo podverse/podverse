@@ -1,6 +1,6 @@
 ---
 name: mobile-test-economics
-description: Choose the cheapest verification tier that can hold a mobile claim. Use when deciding whether a change needs a unit test, a repository test, one Maestro flow, both platforms, or the full suite.
+description: Use when adding a mobile screen or flow and choosing the cheapest test that can hold it: a unit test, a repository test, one Maestro flow, both platforms, or the full suite.
 ---
 
 # Mobile test economics

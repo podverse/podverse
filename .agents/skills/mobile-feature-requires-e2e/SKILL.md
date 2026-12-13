@@ -1,6 +1,6 @@
 ---
 name: mobile-feature-requires-e2e
-description: Use when a Podverse mobile change alters what a person sees or does. Add or update the Maestro flow in the same change. The operator runs the report.
+description: Use when adding a Podverse mobile screen or flow that a person sees or uses. Add or update the Maestro flow in the same change. The operator runs the report.
 ---
 
 # Mobile UI changes include a Maestro flow

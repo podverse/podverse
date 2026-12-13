@@ -1,6 +1,6 @@
 ---
 name: reusable-components
-description: Prefer shared UI components from @podverse/ui over app-local one-off components or page-specific SCSS wrappers when behavior is generic.
+description: Use when adding a page or a generic control. Prefer shared UI components from @podverse/ui over app-local one-off components or page-specific SCSS wrappers.
 version: 1.0.0
 ---
 
