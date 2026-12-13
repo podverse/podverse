@@ -928,6 +928,27 @@ npm run mobile:ios -- --device "iPhone 17 Pro"
 
 Remove the script once the installed `expo-modules-core` no longer contains that pattern.
 
+### `the following command failed with exit code 0 but produced no further output` (ExpoModulesJSI)
+
+The archive's only error is that line, on `SwiftCompile` for target `ExpoModulesJSI`, and fastlane
+then reports `ARCHIVE FAILED`. The nested `xcodebuild` in `expo-modules-jsi`'s
+`build-xcframework.sh` passes `-quiet`. On Xcode 27 a warning left on that Swift compile (a
+nullability note in `RuntimeScheduler.h`) is printed as that error, and the outer phase treats the
+line as a failure. The xcframework itself was built.
+
+[`ensure-expo-modules-jsi-xcodebuild.sh`](/scripts/mobile/ensure-expo-modules-jsi-xcodebuild.sh)
+drops that `-quiet`. It runs from `mobile:install`, `mobile:ios`, `mobile:pod-install`, reset /
+deps-init, and EAS `eas-build-post-install`. `expo-modules-jsi` 59.0.1 already includes the React
+Native 0.89 header fix; this line is separate. To apply it to an existing `node_modules` tree
+without a reinstall, from **repo root**:
+
+```bash
+bash scripts/mobile/ensure-expo-modules-jsi-xcodebuild.sh
+```
+
+Remove the script once the installed `expo-modules-jsi` no longer passes `-quiet` to that
+`xcodebuild`.
+
 ### `No development build (com.podverse.app.next) is installed` (Metro **`i`** / **`a`**)
 
 `npm run mobile:dev` starts Metro only. The dev-client native app is not Expo Go — it must be built

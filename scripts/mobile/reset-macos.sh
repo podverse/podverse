@@ -52,6 +52,7 @@ if [[ "$SKIP_INSTALL" -eq 0 ]]; then
   npm install --prefix apps/mobile
   bash "$SCRIPT_DIR/ensure-expo-sqlite-vendored-sources.sh" "$REPO_ROOT/apps/mobile"
   bash "$SCRIPT_DIR/ensure-expo-modules-core-swift.sh" "$REPO_ROOT/apps/mobile"
+  bash "$SCRIPT_DIR/ensure-expo-modules-jsi-xcodebuild.sh" "$REPO_ROOT/apps/mobile"
 else
   echo "Skipping mobile JS reinstall (--skip-install)."
 fi
