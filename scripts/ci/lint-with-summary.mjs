@@ -62,8 +62,26 @@ const eslintPathArgs = (paths) => [
   ...(mode === 'lint:fix' ? ['--fix'] : []),
 ];
 
+const guidanceScript = 'org-shared/agent-tools/guidance-inventory/check.mjs';
+
+// /test runs the workflow from the default branch, and that checkout does not init
+// submodules. The guidance check lives in org-shared, so fetch that commit here.
+const ensureGuidanceScript = () => {
+  if (fs.existsSync(guidanceScript)) {
+    return;
+  }
+  console.log('Checking out org-shared for the guidance check.');
+  const result = spawnSync('git', ['submodule', 'update', '--init', 'org-shared'], {
+    stdio: 'inherit',
+  });
+  if (result.status !== 0 || !fs.existsSync(guidanceScript)) {
+    console.error('The guidance check needs org-shared checked out.');
+    process.exit(result.status === 0 ? 1 : (result.status ?? 1));
+  }
+};
+
 const steps = [
-  { name: 'guidance', cmd: 'node', args: ['org-shared/agent-tools/guidance-inventory/check.mjs'] },
+  { name: 'guidance', cmd: 'node', args: [guidanceScript] },
   { name: 'css-var-fallback', cmd: 'node', args: ['scripts/ci/check-css-var-fallback.mjs'] },
   { name: 'prettier-submodules', cmd: 'node', args: ['scripts/ci/check-prettier-submodules.mjs'] },
   // Generated catalogs are gitignored; web/management-web type-check imports
@@ -208,6 +226,8 @@ if (packageBuildReport.warning !== null) {
   }
   console.log('Run `npm run build:packages`, then lint again. Type-check is skipped this run.');
 }
+
+ensureGuidanceScript();
 
 const results = [];
 for (const step of steps) {

@@ -86,7 +86,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.allow.outputs.head_sha }}
-          submodules: true
 
       - name: Require a release scratchpad fragment
         env:
