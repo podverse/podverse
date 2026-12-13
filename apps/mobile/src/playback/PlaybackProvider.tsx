@@ -2987,6 +2987,29 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           });
           return;
         }
+        if (snapshot.kind === 'add_by_rss') {
+          // The row stores the playback media id. The episode is rebuilt from this device's feed.
+          const found = await findLocalAddByRssResourceDataByHash(
+            snapshot.id_text,
+            addByRssRepository
+          );
+          if (found === null) {
+            if (await snapshotStillCurrent()) {
+              await clearLastPlaybackSnapshot();
+            }
+            return;
+          }
+          const resourceData = await resolveLocalAddByRssResourceData(found, addByRssRepository);
+          if (!(await snapshotStillCurrent())) {
+            return;
+          }
+          await startAddByRssPlayback(resourceData, {
+            autoPlayOverride: false,
+            autoQueue: { mode: 'clear' },
+            explicitPlaybackSeconds: snapshot.playback_position_seconds,
+          });
+          return;
+        }
         const restored = await readRestoredItemLoad({
           idText: snapshot.id_text,
           isLive: snapshot.is_live === true,
@@ -3020,6 +3043,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       buildContext,
       ensureChannel,
       readRestoredItemLoad,
+      startAddByRssPlayback,
       startClipPlayback,
       startItemPlayback,
       startSoundbitePlayback,

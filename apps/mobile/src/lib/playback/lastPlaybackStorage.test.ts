@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { addByRssPlaybackMediaId } from '../addByRss/resourceData';
 import {
   clearLastPlaybackSnapshot,
   lastPlaybackIdentityFromTarget,
@@ -50,10 +51,30 @@ const soundbiteTarget = {
   soundbite: { id_text: 'soundbite-1' },
 } as PlaybackTarget;
 
-const addByRssTarget = {
+const addByRssEpisodeResource = {
+  enclosure_url: 'https://cdn.example/episode.mp3',
+  feed_url: 'https://example.com/show.xml',
+  guid: 'episode-1',
+  title: 'Local episode',
+};
+
+const addByRssEpisodeTarget: PlaybackTarget = {
   kind: 'add-by-rss',
-  resourceData: { title: 'Local RSS' },
-} as PlaybackTarget;
+  resourceData: addByRssEpisodeResource,
+};
+
+const addByRssLivestreamTarget: PlaybackTarget = {
+  kind: 'add-by-rss',
+  resourceData: {
+    feed_url: 'https://example.com/show.xml',
+    guid: 'studio-live',
+    liveItem: { status: 'live' },
+    title: 'Local live',
+  },
+};
+
+const addByRssEpisodeMediaId = addByRssPlaybackMediaId(addByRssEpisodeResource);
+const addByRssLivestreamMediaId = addByRssPlaybackMediaId(addByRssLivestreamTarget.resourceData);
 
 const livestreamTarget = {
   channel: { id_text: 'channel-1' },
@@ -91,8 +112,19 @@ describe('lastPlaybackStorage', () => {
       });
     });
 
-    it('skips add-by-rss targets', () => {
-      expect(lastPlaybackIdentityFromTarget(addByRssTarget)).toBeNull();
+    it('snapshots an Add by RSS episode by its playback media id', () => {
+      expect(lastPlaybackIdentityFromTarget(addByRssEpisodeTarget)).toEqual({
+        id_text: addByRssEpisodeMediaId,
+        kind: 'add_by_rss',
+      });
+    });
+
+    it('snapshots an Add by RSS livestream at the live edge', () => {
+      expect(lastPlaybackIdentityFromTarget(addByRssLivestreamTarget)).toEqual({
+        id_text: addByRssLivestreamMediaId,
+        is_live: true,
+        kind: 'add_by_rss',
+      });
     });
 
     it('snapshots a livestream item and skips a livestream with no item', () => {
@@ -122,8 +154,37 @@ describe('lastPlaybackStorage', () => {
       expect(lastPlaybackSnapshotFromTarget(itemTarget, 600, 600)).toBe('finished');
     });
 
-    it('returns null for unsupported targets', () => {
-      expect(lastPlaybackSnapshotFromTarget(addByRssTarget, 10, 100)).toBeNull();
+    it('returns null for a livestream with no item', () => {
+      expect(lastPlaybackSnapshotFromTarget(livestreamWithoutItemTarget, 10, 100)).toBeNull();
+    });
+
+    it('snapshots an Add by RSS episode id and position, and finishes inside the near-end window', () => {
+      const snapshot = lastPlaybackSnapshotFromTarget(addByRssEpisodeTarget, 42, 600);
+      expect(snapshot).toMatchObject({
+        id_text: addByRssEpisodeMediaId,
+        kind: 'add_by_rss',
+        media_file_duration_seconds: 600,
+        playback_position_seconds: 42,
+        v: 1,
+      });
+      expect(snapshot).not.toHaveProperty('feed_url');
+      expect(snapshot).not.toHaveProperty('enclosure_url');
+      expect(snapshot).not.toHaveProperty('resourceData');
+      expect(lastPlaybackSnapshotFromTarget(addByRssEpisodeTarget, 596, 600)).toBe('finished');
+      expect(lastPlaybackSnapshotFromTarget(addByRssEpisodeTarget, 600, 600)).toBe('finished');
+    });
+
+    it('snapshots an Add by RSS livestream at position 0 without a file duration', () => {
+      const snapshot = lastPlaybackSnapshotFromTarget(addByRssLivestreamTarget, 1200, 1210);
+      expect(snapshot).toEqual({
+        id_text: addByRssLivestreamMediaId,
+        is_live: true,
+        kind: 'add_by_rss',
+        playback_position_seconds: 0,
+        updated_at: expect.any(String),
+        v: 1,
+      });
+      expect(snapshot).not.toHaveProperty('media_file_duration_seconds');
     });
 
     it('snapshots a livestream at position 0 without a file duration', () => {
@@ -205,6 +266,29 @@ describe('lastPlaybackStorage', () => {
       expect(withoutLive).not.toHaveProperty('is_live');
       expect(parseLastPlaybackSnapshot(JSON.stringify({ ...row, is_live: false }))).toBeNull();
       expect(parseLastPlaybackSnapshot(JSON.stringify({ ...row, is_live: 'yes' }))).toBeNull();
+    });
+
+    it('accepts an Add by RSS row and rejects an unknown kind', () => {
+      const row = {
+        id_text: addByRssEpisodeMediaId,
+        kind: 'add_by_rss',
+        media_file_duration_seconds: 600,
+        playback_position_seconds: 42,
+        updated_at: '2026-01-01T00:00:00.000Z',
+        v: 1,
+      };
+      expect(parseLastPlaybackSnapshot(JSON.stringify(row))).toEqual(row);
+      expect(
+        parseLastPlaybackSnapshot(
+          JSON.stringify({
+            id_text: 'item-1',
+            kind: 'playlist',
+            playback_position_seconds: 1,
+            updated_at: '2026-01-01T00:00:00.000Z',
+            v: 1,
+          })
+        )
+      ).toBeNull();
     });
   });
 

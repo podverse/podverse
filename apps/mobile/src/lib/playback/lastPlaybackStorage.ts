@@ -3,11 +3,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isPlainObject } from '@podverse/helpers/guards';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import {
+  addByRssPlaybackMediaId,
+  isAddByRssLivestreamResourceData,
+} from '../addByRss/resourceData';
+
 /**
  * Device-local now-playing snapshot for every user, signed in or not. Lives outside the
- * account queue / history system: cold start restores the last item paused so the mini player
- * returns without a network round-trip. Cleared when the item finishes and when a user signs in
- * (the signing-in account's server queue is then authoritative).
+ * account queue / history system: cold start restores the last episode, clip, soundbite, or
+ * Add by RSS item paused so the mini player returns without a network round-trip. Cleared when
+ * that item finishes and when a user signs in (the signing-in account's server queue is then
+ * authoritative).
+ *
+ * The row stores the playback id, position, optional file duration, and `updated_at`. An Add by
+ * RSS row stores the playback media id. The feed stays in SQLite. A livestream, directory or
+ * Add by RSS, stores `is_live` at position 0 and no file duration.
  */
 export const LAST_PLAYBACK_SNAPSHOT_VERSION = 1 as const;
 
@@ -17,7 +27,7 @@ const NEAR_END_SECONDS = 5;
 // Mobile-only key (device storage is not shared with web).
 const LAST_PLAYBACK_KEY = 'pv_mobile_last_playback';
 
-export type LastPlaybackKind = 'item' | 'clip' | 'item_soundbite';
+export type LastPlaybackKind = 'item' | 'clip' | 'item_soundbite' | 'add_by_rss';
 
 export type LastPlaybackSnapshotV1 = {
   v: typeof LAST_PLAYBACK_SNAPSHOT_VERSION;
@@ -25,7 +35,7 @@ export type LastPlaybackSnapshotV1 = {
   id_text: string;
   playback_position_seconds: number;
   media_file_duration_seconds?: number;
-  /** The item was playing as a livestream. Restore re-checks its status with the server. */
+  /** The item was playing as a livestream, so the stored position is 0. */
   is_live?: true;
   updated_at: string;
 };
@@ -44,7 +54,12 @@ export function parseLastPlaybackSnapshot(raw: string | null): LastPlaybackSnaps
     if (parsed.v !== 1) {
       return null;
     }
-    if (parsed.kind !== 'item' && parsed.kind !== 'clip' && parsed.kind !== 'item_soundbite') {
+    if (
+      parsed.kind !== 'item' &&
+      parsed.kind !== 'clip' &&
+      parsed.kind !== 'item_soundbite' &&
+      parsed.kind !== 'add_by_rss'
+    ) {
       return null;
     }
     if (typeof parsed.id_text !== 'string' || parsed.id_text.length === 0) {
@@ -114,8 +129,9 @@ export async function clearLastPlaybackSnapshot(): Promise<void> {
 
 /**
  * Resolve the snapshot `kind` + `id_text` for a playback target. Clip and soundbite targets snapshot
- * their own id (so the restore reloads the bounded segment); item/chapter targets snapshot the item.
- * Livestream targets snapshot their item with `is_live`. Add by RSS targets are not snapshotted.
+ * their own id (so the restore reloads the bounded segment); item and chapter targets snapshot the
+ * item. Add by RSS targets snapshot the playback media id. A livestream snapshots with `is_live`:
+ * a directory livestream uses its item id, and an Add by RSS livestream uses that same media id.
  */
 export function lastPlaybackIdentityFromTarget(
   target: PlaybackTarget
@@ -130,8 +146,16 @@ export function lastPlaybackIdentityFromTarget(
     case 'item-video':
     case 'item-music':
       return { id_text: target.item.id_text, kind: 'item' };
-    case 'add-by-rss':
-      return null;
+    case 'add-by-rss': {
+      const idText = addByRssPlaybackMediaId(target.resourceData);
+      if (idText.length === 0) {
+        return null;
+      }
+      if (isAddByRssLivestreamResourceData(target.resourceData)) {
+        return { id_text: idText, is_live: true, kind: 'add_by_rss' };
+      }
+      return { id_text: idText, kind: 'add_by_rss' };
+    }
     case 'livestream':
       if (target.item === null) {
         return null;
@@ -143,8 +167,9 @@ export function lastPlaybackIdentityFromTarget(
 /**
  * Build a snapshot from the active target + position. A position inside the near-end window means
  * the item is finished, so there is nothing to resume — callers must clear storage instead of
- * writing a clamped `0` that would reload the finished item on the next cold start. A livestream
- * records `is_live` at position 0 with no file duration, and a near-end position does not finish it.
+ * writing a clamped `0` that would reload the finished item on the next cold start. A livestream,
+ * directory or Add by RSS, records `is_live` at position 0 with no file duration, and a near-end
+ * position does not finish it.
  */
 export function lastPlaybackSnapshotFromTarget(
   target: PlaybackTarget,
@@ -160,7 +185,7 @@ export function lastPlaybackSnapshotFromTarget(
     return {
       id_text: identity.id_text,
       is_live: true,
-      kind: 'item',
+      kind: identity.kind,
       playback_position_seconds: 0,
       updated_at: new Date().toISOString(),
       v: LAST_PLAYBACK_SNAPSHOT_VERSION,
