@@ -100,9 +100,8 @@ function visiblePlayerTitle(page: Page, title: string): Locator {
  *     `localStorage` snapshot via `AnonymousPlaybackRestoreController` and
  *     resumes via `mediaPlayerResourceUpdate({ mpCurrentTime, mpDuration })`.
  *   - § 2 — music items resume at the stored snapshot position on
- *     anonymous restore (`session_restore`, near-end clamp). Snapshot
- *     seconds must be within fixture duration and below `duration - 5`
- *     (see `E2E_MUSIC_TRACK_*` in seedConstants).
+ *     anonymous restore (`session_restore`). A position in the last few
+ *     seconds of the file is kept (see `E2E_MUSIC_TRACK_*` in seedConstants).
  *   - § 2 — on login, the snapshot is cleared via
  *     `clearAnonymousPlaybackSnapshot()` and the restore path is skipped
  *     for the rest of the session.
@@ -157,7 +156,7 @@ test.describe('Media player anonymous playback restore', () => {
     await expectAudioCurrentTimeNear(page, E2E_MUSIC_TRACK_ONE_P_SECONDS);
   });
 
-  test('First page load while logged out for a music snapshot within 5 seconds of duration seeks to 0', async ({
+  test('First page load while logged out for a music snapshot within 5 seconds of duration keeps that position', async ({
     page,
   }) => {
     await writeAnonymousSnapshotBeforeNavigation(page, {
@@ -171,7 +170,7 @@ test.describe('Media player anonymous playback restore', () => {
 
     await expectMediaPlayerTitleVisible(page, MUSIC_TRACK_ONE_TITLE);
     await expectAudioSrcMatches(page, E2E_MUSIC_TRACK_ONE_ENCLOSURE_URL);
-    await expectAudioCurrentTimeNear(page, 0);
+    await expectAudioCurrentTimeNear(page, E2E_MUSIC_TRACK_NEAR_END_P_SECONDS);
   });
 
   test('First page load while logged out for a snapshot of an ended livestream clears the snapshot and leaves the player empty', async ({
