@@ -1,5 +1,5 @@
 import { NavigationContext } from '@react-navigation/native';
-import type { PropsWithChildren } from 'react';
+import type { ContextType, PropsWithChildren } from 'react';
 import {
   createContext,
   useCallback,
@@ -23,8 +23,10 @@ import { useReduceMotion } from '../hooks/useReduceMotion';
 import type { ThemedStylesTheme } from '../theme/useThemedStyles';
 import { useThemedStyles } from '../theme/useThemedStyles';
 import {
+  completeHeldSlideUpRemoval,
   isSlideUpDismissStripArmed,
   shouldDismissSlideUpSwipe,
+  shouldHoldSlideUpRemoval,
   slideUpDismissDragOffset,
 } from './slideUpDismissSwipe';
 import {
@@ -33,6 +35,12 @@ import {
   slideUpDismissHeaderBandHeight,
   slideUpEnterMotion,
 } from './slideUpScreen';
+
+type SlideUpNavigation = NonNullable<ContextType<typeof NavigationContext>>;
+type HeldRemovalAction = Extract<
+  Parameters<SlideUpNavigation['dispatch']>[0],
+  { readonly type: string }
+>;
 
 const SLIDE_UP_DISMISS_SPRING_BACK = {
   friction: 8,
@@ -159,6 +167,8 @@ export function SlideUpDismissGesture({
   const reduceMotion = useReduceMotion();
   const styles = useThemedStyles(createStyles);
   const navigation = useContext(NavigationContext);
+  const navigationRef = useRef(navigation);
+  navigationRef.current = navigation;
   const headerBandHeight = slideUpDismissHeaderBandHeight(insets.top);
   const overlayMotion =
     animateIn && slideUpEnterMotion(routeNameUnderSlideUpCard(navigation)) === 'overlay';
@@ -180,6 +190,7 @@ export function SlideUpDismissGesture({
   holdOffsetRef.current = holdOffsetOnDismiss;
   const dismissingRef = useRef(false);
   const leavingRef = useRef(false);
+  const heldRemovalRef = useRef<HeldRemovalAction | null>(null);
   const enterAnimationRef = useRef<Animated.CompositeAnimation | null>(null);
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -205,7 +216,16 @@ export function SlideUpDismissGesture({
       return;
     }
     dismissingRef.current = true;
-    onDismissRef.current();
+    const heldAction = heldRemovalRef.current;
+    heldRemovalRef.current = null;
+    const completion = completeHeldSlideUpRemoval(heldAction);
+    if (completion.kind === 'dispatch') {
+      // Replay the back that was paused for this slide. A second goBack leaves the
+      // transparent native screen up, and it keeps taking taps after the card is gone.
+      navigationRef.current?.dispatch(completion.action);
+    } else {
+      onDismissRef.current();
+    }
     if (holdOffsetRef.current) {
       return;
     }
@@ -243,6 +263,7 @@ export function SlideUpDismissGesture({
       }
       if (!dismissingRef.current) {
         leavingRef.current = false;
+        heldRemovalRef.current = null;
       }
     };
     enterAnimationRef.current?.stop();
@@ -355,14 +376,11 @@ export function SlideUpDismissGesture({
       return;
     }
     return navigation.addListener('beforeRemove', (event) => {
-      if (leavingRef.current) {
-        return;
-      }
-      const actionType = event.data.action.type;
-      if (actionType !== 'GO_BACK' && actionType !== 'POP') {
+      if (!shouldHoldSlideUpRemoval(event.data.action.type, leavingRef.current)) {
         return;
       }
       event.preventDefault();
+      heldRemovalRef.current = event.data.action;
       playDismiss();
     });
   }, [animateIn, navigation, playDismiss]);

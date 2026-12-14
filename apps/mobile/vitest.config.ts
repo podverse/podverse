@@ -322,6 +322,7 @@ export default defineConfig({
       'src/membership/storeCheckout.test.ts',
       'src/navigation/deepLinking.test.ts',
       'src/navigation/focusedTabPop.test.ts',
+      'src/navigation/slideUpDismissSwipe.test.ts',
       'src/notifications/bannerNotification*.test.ts',
       'src/notifications/notificationReadActions.test.ts',
       'src/notifications/notificationStreamController.test.ts',
