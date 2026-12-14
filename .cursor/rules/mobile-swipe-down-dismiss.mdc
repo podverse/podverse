@@ -41,7 +41,9 @@ scrolls.
 header and `SlideUpDismissContent` in a child of that gesture. A hook called in the same
 component that renders the gesture does not see it. An `OverlayPanel` or other wrapper outside
 the card stays transparent, with no background of its own, so the screen this card opened over
-shows through while the card moves. Bottom inset padding sits inside the card.
+shows through while the card moves. Bottom inset padding sits inside the card. Card motion uses
+Reanimated shared values, not native-driver `Animated`, so a re-render cannot put the card back
+off screen.
 
 `animateIn` plays the enter on mount and the leave before a back or caret pop. The chevron and
 a drag share that leave. Auth sheets leave `animateIn` off because their Modal already slides.

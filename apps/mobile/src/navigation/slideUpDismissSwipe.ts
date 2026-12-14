@@ -23,6 +23,31 @@ export function shouldDismissSlideUpSwipe(input: {
   );
 }
 
+/**
+ * A back or pop is paused so the card can slide off. Once the card is already leaving, that
+ * same removal must run. Other actions are not this card's dismiss.
+ */
+export function shouldHoldSlideUpRemoval(actionType: string, alreadyLeaving: boolean): boolean {
+  if (alreadyLeaving) {
+    return false;
+  }
+  return actionType === 'GO_BACK' || actionType === 'POP';
+}
+
+/**
+ * Finish a paused removal by replaying that action. A new back leaves the transparent native
+ * screen in place on iOS, and it keeps taking taps after the card has slid away. A drag that
+ * never paused an action still closes through the dismiss callback.
+ */
+export function completeHeldSlideUpRemoval<T>(
+  heldAction: T | null
+): { kind: 'dispatch'; action: T } | { kind: 'callback' } {
+  if (heldAction !== null) {
+    return { kind: 'dispatch', action: heldAction };
+  }
+  return { kind: 'callback' };
+}
+
 /** Finger offset the card copies while the finger is down. Non-finite and upward stay at rest. */
 export function slideUpDismissDragOffset(translationY: number): number {
   if (!Number.isFinite(translationY) || translationY < 0) {

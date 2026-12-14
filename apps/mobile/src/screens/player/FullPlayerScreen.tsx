@@ -1255,13 +1255,12 @@ export function FullPlayerScreen({
   // Natural complete with nothing ahead clears now-playing. Dismiss this screen only when it is
   // focused — `goBack()` while Make clip is on top would pop that screen instead.
   useEffect(() => {
-    if (
-      shouldDismissFullPlayerOnEmptySession({
-        hasPlaybackSession: isRemoteDisplay || (activeTarget !== null && nowPlaying !== null),
-        isAuthoringHold,
-        isFocused,
-      })
-    ) {
+    const dismiss = shouldDismissFullPlayerOnEmptySession({
+      hasPlaybackSession: isRemoteDisplay || (activeTarget !== null && nowPlaying !== null),
+      isAuthoringHold,
+      isFocused,
+    });
+    if (dismiss) {
       onClose();
     }
   }, [activeTarget, isAuthoringHold, isFocused, isRemoteDisplay, nowPlaying, onClose]);

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  completeHeldSlideUpRemoval,
   isSlideUpDismissStripArmed,
   shouldDismissSlideUpSwipe,
+  shouldHoldSlideUpRemoval,
   SLIDE_UP_DISMISS_DISTANCE,
   SLIDE_UP_DISMISS_VELOCITY,
   slideUpDismissDragOffset,
@@ -92,5 +94,32 @@ describe('isSlideUpDismissStripArmed', () => {
   it('disarms the strip for a non-finite offset', () => {
     expect(isSlideUpDismissStripArmed(Number.NaN)).toBe(false);
     expect(isSlideUpDismissStripArmed(Number.POSITIVE_INFINITY)).toBe(false);
+  });
+});
+
+describe('shouldHoldSlideUpRemoval', () => {
+  it('holds a back or pop until the card has started leaving', () => {
+    expect(shouldHoldSlideUpRemoval('GO_BACK', false)).toBe(true);
+    expect(shouldHoldSlideUpRemoval('POP', false)).toBe(true);
+  });
+
+  it('lets the removal through once the card is already leaving', () => {
+    expect(shouldHoldSlideUpRemoval('GO_BACK', true)).toBe(false);
+    expect(shouldHoldSlideUpRemoval('POP', true)).toBe(false);
+  });
+
+  it('ignores actions that are not this card leaving', () => {
+    expect(shouldHoldSlideUpRemoval('NAVIGATE', false)).toBe(false);
+  });
+});
+
+describe('completeHeldSlideUpRemoval', () => {
+  it('replays the paused back instead of starting another one', () => {
+    const action = { type: 'GO_BACK' };
+    expect(completeHeldSlideUpRemoval(action)).toEqual({ kind: 'dispatch', action });
+  });
+
+  it('uses the dismiss callback when no back was paused', () => {
+    expect(completeHeldSlideUpRemoval(null)).toEqual({ kind: 'callback' });
   });
 });
