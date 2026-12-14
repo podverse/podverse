@@ -19,7 +19,12 @@ A routine does not refresh `/workspace` scripts from GitHub. **grok-bot-one-job*
 
 ## Docs are the from-scratch setup
 
-In the same turn, update these so a person starting from nothing builds the current design:
+Job behavior for the Hermes runner is in the public repo `podverse/bots`. These two files
+are the live Grok routine. A change to what the bot may do updates `podverse/bots` in the
+same turn. Do not put runtime state in either place.
+
+In the same turn, update these so a person starting from nothing builds the current Grok
+routine:
 
 - [docs/operations/observability/AGENT-ALERT-TRIAGE.md](/docs/operations/observability/AGENT-ALERT-TRIAGE.md)
 - [docs/operations/observability/AGENT-ALERT-TRIAGE-ALPHA-WALKTHROUGH.md](/docs/operations/observability/AGENT-ALERT-TRIAGE-ALPHA-WALKTHROUGH.md)
