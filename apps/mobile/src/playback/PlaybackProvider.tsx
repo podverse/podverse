@@ -1287,7 +1287,12 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           params.playbackPositionSeconds !== undefined
             ? Math.max(0, params.playbackPositionSeconds)
             : 0;
-        const playbackPosition = clampPlaybackPositionForStorage(rawPosition, mediaFileDuration);
+        const cappedPosition = clampPlaybackPositionForStorage(rawPosition, mediaFileDuration);
+        // A finish is the end of the file: time remaining is 0, and the next play starts there.
+        const playbackPosition =
+          params.completed === true && mediaFileDuration !== undefined
+            ? mediaFileDuration
+            : cappedPosition;
 
         const outboxEvent: PlaybackOutboxEnqueueEvent = {
           accountIdText,
@@ -1472,6 +1477,24 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       }
     ): Promise<boolean> => {
       setNoticeKey(null);
+      const outgoing = activeTargetRef.current;
+      const outgoingMediaId = outgoing === null ? null : playbackTargetRowMediaId(outgoing);
+      const incomingMediaId = playbackTargetRowMediaId(target);
+      if (
+        outgoing !== null &&
+        outgoingMediaId !== null &&
+        outgoingMediaId !== incomingMediaId &&
+        !isLivePlaybackTarget(outgoing) &&
+        positionRef.current > 0
+      ) {
+        await writePlaybackEvent({
+          eventKind: playbackEventFromDiscreteSignal('pause'),
+          forceNetwork: true,
+          isPlaying: false,
+          mediaFileDurationSeconds: durationRef.current > 0 ? durationRef.current : undefined,
+          playbackPositionSeconds: positionRef.current,
+        });
+      }
       if (target.kind === 'add-by-rss') {
         resetEnclosureSelectionSession();
       }

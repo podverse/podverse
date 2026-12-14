@@ -56,7 +56,7 @@ describe('mergePlaybackState', () => {
     expect(result.lastPlayedAt).toBe('2026-09-13T11:00:00.000Z');
   });
 
-  it('moves position forward even when the newer side reports a lower position', () => {
+  it('keeps the newer position even when it is earlier in the file', () => {
     const result = mergePlaybackState(
       {
         completed: false,
@@ -73,7 +73,7 @@ describe('mergePlaybackState', () => {
     );
 
     expect(result.zone).toBe('now_playing');
-    expect(result.playbackPosition).toBe(180);
+    expect(result.playbackPosition).toBe(42);
   });
 
   it('keeps completion sticky when a stale incomplete state is merged', () => {

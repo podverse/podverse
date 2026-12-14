@@ -95,6 +95,8 @@ object PodverseAudioEngine {
   private var loadGeneration: Int = 0
   /** When this equals [loadGeneration], start playback once the item reports ready (after a seek). */
   private var playWhenReadyGeneration: Int = -1
+  /** True while a new item is silenced until its start position is the playhead. */
+  private var holdingStartPosition: Boolean = false
   /** Last loaded URL + optional meta for JS adoption. */
   private var loadedUrl: String? = null
   private var loadedMeta: Map<String, Any?>? = null
@@ -554,6 +556,7 @@ object PodverseAudioEngine {
     onMain {
       if (isMissingLocalFile(url)) {
         playWhenReadyGeneration = -1
+        holdingStartPosition = false
         publish(PlaybackState.ERROR)
         emit("error", mapOf("code" to "file_not_found", "message" to "File not found: $url"))
         return@onMain
@@ -562,7 +565,13 @@ object PodverseAudioEngine {
       val seekSeconds = initialSeekSeconds ?: 0.0
       val hasSeek = seekSeconds > 0
       playWhenReadyGeneration = if (playWhenPrepared && hasSeek) generation else -1
+      holdingStartPosition = hasSeek
       val p = getOrCreatePlayer(context)
+      if (hasSeek) {
+        // The previous item may still be playing. Clear that before the swap so the new file
+        // does not render from 0 while its start position is applied.
+        p.pause()
+      }
       audioProfile?.let { applyAudioProfile(p, it) }
       publish(PlaybackState.LOADING)
       val meta = parseSourceMeta(metaJson)
@@ -728,6 +737,7 @@ object PodverseAudioEngine {
     val p = getOrCreatePlayer(context)
     loadGeneration += 1
     playWhenReadyGeneration = -1
+    holdingStartPosition = false
     hasPlayedCurrentItem = false
     val item = buildMediaItem(url, loadedMeta)
     val auth = loadedBasicAuth
@@ -826,6 +836,7 @@ object PodverseAudioEngine {
           }
         }
         Player.STATE_READY -> {
+          holdingStartPosition = false
           publish(PlaybackState.READY)
           // One progress sample when the item is prepared so JS gets duration before play starts.
           emit("progress", progressPayloadUnsafe())
@@ -856,6 +867,9 @@ object PodverseAudioEngine {
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
+      if (!isPlaying && holdingStartPosition) {
+        return
+      }
       onPlaybackPlayingChanged?.invoke(isPlaying)
       if (isPlaying) {
         hasPlayedCurrentItem = true
@@ -881,6 +895,7 @@ object PodverseAudioEngine {
         return
       }
       playWhenReadyGeneration = -1
+      holdingStartPosition = false
       publish(PlaybackState.ERROR)
       emit("error", playbackErrorPayload(error))
     }

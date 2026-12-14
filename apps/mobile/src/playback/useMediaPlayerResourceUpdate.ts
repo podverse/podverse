@@ -15,6 +15,7 @@ import type { MobileAuthRequestContext } from '../data';
 import { queueRepository } from '../data';
 import { EMPTY_ABRIDGED_INDEX } from '../lib/addByRss/domain';
 import { readAccountAddByRssPlaybackSeconds } from '../lib/playback/accountAddByRssPlayback';
+import { readAccountItemPlaybackSeconds } from '../lib/playback/accountItemPlayback';
 import { readDeviceItemPlaybackSeconds } from '../lib/playback/deviceItemPlayback';
 import { resolveEngineAudioProfile } from '../lib/playback/engineAudioProfile';
 import { mediaEngineSourceMetaFromTarget } from '../lib/playback/mediaEngineSourceMeta';
@@ -34,8 +35,9 @@ const directoryItemIdText = (target: PlaybackTarget): string | null => {
 /**
  * RN equivalent of web `useMediaPlayerResourceUpdate`: apply a playback-core load decision to the
  * native engine. Signed out, a directory item resumes from the position stored for this device.
- * Signed in, the decision comes from the abridged resume index, unless a playback-core decision is
- * explicitly provided (for enclosure-switch resume). Loads the URL at the decided seek, applies
+ * Signed in, a podcast or video resumes from the position stored for this account when that row
+ * exists; otherwise the decision comes from the abridged resume index. A playback-core decision
+ * passed in (enclosure-switch resume) is used as given. Loads the URL at the decided seek, applies
  * rate, and auto-plays when the decision says so. Returns the decision so the orchestrator can arm
  * bounded `pauseAt` enforcement (the native bridge has no pause-at). All load policy lives in
  * `@podverse/playback-core`; this is transport wiring only.
@@ -89,6 +91,25 @@ export function useMediaPlayerResourceUpdate() {
           abridged = generateQueueResourceAbridgedIndex(rows);
         } catch {
           abridged = EMPTY_ABRIDGED_INDEX;
+        }
+      }
+
+      if (
+        status === 'authenticated' &&
+        loadRequest.explicitPlaybackSeconds === undefined &&
+        (loadRequest.target.kind === 'item-podcast' || loadRequest.target.kind === 'item-video')
+      ) {
+        const itemIdText = directoryItemIdText(loadRequest.target);
+        const accountIdText = account?.id_text;
+        if (itemIdText !== null && typeof accountIdText === 'string' && accountIdText.length > 0) {
+          try {
+            const seconds = await readAccountItemPlaybackSeconds(accountIdText, itemIdText);
+            if (seconds !== null) {
+              loadRequest = { ...loadRequest, explicitPlaybackSeconds: seconds };
+            }
+          } catch {
+            // A missing local row leaves the load on the account index.
+          }
         }
       }
 

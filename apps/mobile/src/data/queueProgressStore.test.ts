@@ -64,6 +64,16 @@ describe('queueProgressStore', () => {
     expect(readQueueProgress(rssKey)).toBeNull();
   });
 
+  it('keeps the bar when a finished episode still has a saved position', () => {
+    publishPlaybackProgressSample('item', 'ep-7', 100, 100, true);
+
+    expect(readQueueProgress(itemKey)).toBe(1);
+
+    publishPlaybackProgressSample('item', 'ep-7', 40, 100, false);
+
+    expect(readQueueProgress(itemKey)).toBe(0.4);
+  });
+
   it('clears the bar when position returns to zero, even if the snapshot is stale', () => {
     publishQueueProgressFromAbridged([row({ d: '100', i: 1, p: '30', t: 7 })]);
     setQueueProgressOverride('item', 'ep-7', null);

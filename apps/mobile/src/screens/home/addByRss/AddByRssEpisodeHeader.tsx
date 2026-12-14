@@ -6,7 +6,10 @@ import { useQueueResourceCompleted } from '../../../data/useQueueResourceComplet
 import { useQueueResourceProgress } from '../../../data/useQueueResourceProgress';
 import { useAddByRssArtworkHeaders } from '../../../hooks/useAddByRssArtworkHeaders';
 import { itemDetailArtwork, itemDetailArtworkUri } from '../../../lib/content/itemDetailArtworkUri';
-import { formatPlaybackDurationLabel } from '../../../lib/formatPlaybackDurationLabel';
+import {
+  formatFinishedTimeRemainingLabel,
+  formatPlaybackDurationLabel,
+} from '../../../lib/formatPlaybackDurationLabel';
 import { itemDetailArtworkEdge } from '../../../theme/screenLayout';
 import { useResponsive } from '../../../theme/useResponsive';
 import type { AddByRssHomeEpisode } from '../addByRssHomeDetailData';
@@ -69,8 +72,9 @@ export function AddByRssEpisodeHeader({
     [episode.itemBundle.item.pub_date, i18n.language]
   );
 
-  const durationLabel =
-    episode.duration !== null && episode.duration !== undefined
+  const durationLabel = completed
+    ? formatFinishedTimeRemainingLabel(t)
+    : episode.duration !== null && episode.duration !== undefined
       ? formatPlaybackDurationLabel(Number(episode.duration), t)
       : null;
 

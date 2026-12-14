@@ -107,7 +107,7 @@ describe('playback outbox policy', () => {
     expect(toReplayOccurredAtIso(occurredAt, 2000)).toBe('2026-09-13T11:59:58.000Z');
   });
 
-  it('keeps zone by newer timestamp while still moving position forward', () => {
+  it('keeps the newer position even when an older sample heard further', () => {
     const existing = localState({
       lastMeaningfulAt: at('2026-09-13T12:05:00.000Z'),
       playbackPosition: 240,
@@ -122,7 +122,7 @@ describe('playback outbox policy', () => {
     expect(mergePlaybackLocalState(existing, incomingOlder)).toEqual(
       localState({
         lastMeaningfulAt: at('2026-09-13T12:05:00.000Z'),
-        playbackPosition: 300,
+        playbackPosition: 240,
         zone: 'now_playing',
       })
     );

@@ -1,21 +1,9 @@
 /**
- * Single home for the "treat positions within 5 seconds of `duration`
- * as 0" rule, also known as the **5-second near-end clamp**.
+ * Keep a saved playhead, including one in the last few seconds of the file.
  *
- * Mirrors the existing inline rule in
- * `apps/web/src/hooks/useMediaPlayerResourceUpdate.tsx`
- * (`getAbridgedAndSet`):
- *
- * ```
- * if (duration > 0 && currentTime >= duration - 5) {
- *   currentTime = 0;
- * }
- * ```
- *
- * Both inputs are expected to already be finite non-negative seconds
- * (see `parsePlaybackSeconds`). When `durationSeconds` is `0` or
- * negative, the clamp never applies — the caller's `currentSeconds`
- * passes through unchanged.
+ * A position past a known duration is the end of the file, so time remaining is 0 and the next
+ * play starts there. When `durationSeconds` is `0` or negative, `currentSeconds` passes through.
+ * Both inputs are expected to already be finite non-negative seconds (`parsePlaybackSeconds`).
  */
 export function clampNearEndSeconds({
   currentSeconds,
@@ -24,8 +12,8 @@ export function clampNearEndSeconds({
   currentSeconds: number;
   durationSeconds: number;
 }): number {
-  if (durationSeconds > 0 && currentSeconds >= durationSeconds - 5) {
-    return 0;
+  if (durationSeconds > 0 && currentSeconds > durationSeconds) {
+    return durationSeconds;
   }
   return currentSeconds;
 }

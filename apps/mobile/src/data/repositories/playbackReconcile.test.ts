@@ -148,7 +148,7 @@ describe('planPlaybackReconcile table cases', () => {
       },
     },
     {
-      name: 'keeps playback position forward even when older side loses by timestamp',
+      name: 'keeps the newer playback position when the older side heard further',
       input: {
         localState: [
           state('episode-a', {
@@ -168,7 +168,7 @@ describe('planPlaybackReconcile table cases', () => {
       assert: (plan) => {
         const merged = findResolved(plan.resolved, { resourceIdText: 'episode-a' });
         expect(merged?.zone).toBe('now_playing');
-        expect(merged?.playbackPosition).toBe(180);
+        expect(merged?.playbackPosition).toBe(42);
       },
     },
     {

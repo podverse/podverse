@@ -161,7 +161,7 @@ export const mergePlaybackLocalState = (
     completed: existing.completed || incoming.completed,
     lastMeaningfulAt: incomingWins ? incoming.lastMeaningfulAt : existing.lastMeaningfulAt,
     mediaFileDuration: incoming.mediaFileDuration ?? existing.mediaFileDuration,
-    playbackPosition: Math.max(existing.playbackPosition, incoming.playbackPosition),
+    playbackPosition: incomingWins ? incoming.playbackPosition : existing.playbackPosition,
     zone: incomingWins ? incoming.zone : existing.zone,
   };
 };

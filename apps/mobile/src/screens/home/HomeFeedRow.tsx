@@ -26,7 +26,10 @@ import { useQueueResourceProgress } from '../../data/useQueueResourceProgress';
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { showsAddByRssParseFailureIcon } from '../../lib/addByRss/lastParseFailure';
-import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
+import {
+  formatFinishedTimeRemainingLabel,
+  formatPlaybackDurationLabel,
+} from '../../lib/formatPlaybackDurationLabel';
 import { perfCount } from '../../lib/perf/perfSpans';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
 import { clipListTimeRangeLabel } from '../../lib/rows/homeRowMappers';
@@ -763,7 +766,7 @@ export const HomeFeedRow = memo(function HomeFeedRow({
             <MediaRowActions
               appearance="icons"
               beforeMore={showInlineTrackMore ? undefined : downloadControl}
-              durationLabel={durationLabel}
+              durationLabel={played ? formatFinishedTimeRemainingLabel(t) : durationLabel}
               durationTestID={`home-feed-row-duration-${row.id}`}
               idSuffix={`-${row.id}`}
               moreActions={moreActions}

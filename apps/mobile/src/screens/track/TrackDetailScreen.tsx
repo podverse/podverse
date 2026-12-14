@@ -61,7 +61,10 @@ import {
   descriptionViewHasProse,
   summaryChipVisibility,
 } from '../../lib/content/summaryChipVisibility';
-import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
+import {
+  formatFinishedTimeRemainingLabel,
+  formatPlaybackDurationLabel,
+} from '../../lib/formatPlaybackDurationLabel';
 import { replaceScreenIfMerged } from '../../lib/mergeRedirectNavigation';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { directoryLineArtist } from '../../lib/playback/lineArtist';
@@ -120,6 +123,9 @@ const formatProgressTimeLabel = (
 
   if (kind === 'remaining') {
     const remaining = Math.max(0, progress.durationSeconds - progress.positionSeconds);
+    if (remaining === 0) {
+      return formatFinishedTimeRemainingLabel(translate);
+    }
     const timeRemaining = formatSeconds(remaining);
     if (timeRemaining === null) {
       return null;

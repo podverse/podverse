@@ -282,7 +282,7 @@ describe('resolvePlaybackLoadDecision', () => {
     });
   });
 
-  it('item-podcast: clamps near-end abridged position to fresh start', () => {
+  it('item-podcast: resumes a near-end abridged position', () => {
     expect(
       resolvePlaybackLoadDecision(
         {
@@ -295,8 +295,8 @@ describe('resolvePlaybackLoadDecision', () => {
         { abridged: { ...emptyAbridged, items: { 100: { d: '100', p: '95' } } } }
       )
     ).toMatchObject({
-      initialSeekSeconds: 0,
-      reason: 'item-podcast-fresh',
+      initialSeekSeconds: 95,
+      reason: 'item-podcast-resume',
     });
   });
 
@@ -319,7 +319,7 @@ describe('resolvePlaybackLoadDecision', () => {
     });
   });
 
-  it('item-video: clamps explicit playback seconds within 5 seconds of duration', () => {
+  it('item-video: keeps explicit playback seconds within the last few seconds', () => {
     expect(
       resolvePlaybackLoadDecision(
         {
@@ -334,8 +334,8 @@ describe('resolvePlaybackLoadDecision', () => {
         { abridged: { ...emptyAbridged, items: { 200: { d: '100', p: '30' } } } }
       )
     ).toMatchObject({
-      initialSeekSeconds: 0,
-      reason: 'item-video-fresh',
+      initialSeekSeconds: 96,
+      reason: 'item-video-resume',
     });
   });
 
@@ -353,8 +353,8 @@ describe('resolvePlaybackLoadDecision', () => {
         { abridged: { ...emptyAbridged, items: { 200: { d: '', p: '95' } } } }
       )
     ).toMatchObject({
-      initialSeekSeconds: 0,
-      reason: 'item-video-fresh',
+      initialSeekSeconds: 95,
+      reason: 'item-video-resume',
     });
   });
 
@@ -381,7 +381,7 @@ describe('resolvePlaybackLoadDecision', () => {
     });
   });
 
-  it('item-music session_restore: clamps near-end abridged p to 0', () => {
+  it('item-music session_restore: resumes a near-end abridged position', () => {
     expect(
       resolvePlaybackLoadDecision(
         {
@@ -395,12 +395,12 @@ describe('resolvePlaybackLoadDecision', () => {
         { abridged: { ...emptyAbridged, items: { 300: { d: '100', p: '95' } } } }
       )
     ).toMatchObject({
-      initialSeekSeconds: 0,
+      initialSeekSeconds: 95,
       reason: 'item-music-session-restore',
     });
   });
 
-  it('item-music session_restore: clamps near-end explicit seconds to 0', () => {
+  it('item-music session_restore: keeps explicit seconds in the last few seconds', () => {
     expect(
       resolvePlaybackLoadDecision(
         {
@@ -416,7 +416,7 @@ describe('resolvePlaybackLoadDecision', () => {
         { abridged: { ...emptyAbridged, items: { 300: { d: '100', p: '30' } } } }
       )
     ).toMatchObject({
-      initialSeekSeconds: 0,
+      initialSeekSeconds: 96,
       reason: 'item-music-session-restore',
     });
   });

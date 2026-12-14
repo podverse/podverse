@@ -310,7 +310,7 @@ describe('anonymousPlaybackStorage', () => {
     expect(readAnonymousPlaybackSnapshot(storage)?.playback_position_seconds).toBe(0);
   });
 
-  it('writeAnonymousPlaybackSnapshotFromPlayerState clamps near-end position to 0 before persist', () => {
+  it('writeAnonymousPlaybackSnapshotFromPlayerState keeps a position in the last few seconds', () => {
     const storage = createStorageMock();
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
@@ -329,7 +329,7 @@ describe('anonymousPlaybackStorage', () => {
       storage
     );
 
-    expect(readAnonymousPlaybackSnapshot(storage)?.playback_position_seconds).toBe(0);
+    expect(readAnonymousPlaybackSnapshot(storage)?.playback_position_seconds).toBe(97);
   });
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState drops NaN/Infinity duration silently', () => {

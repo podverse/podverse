@@ -81,8 +81,9 @@ export const publishQueueProgressFromAbridged = (
 /**
  * One playback sample for the episode bar.
  *
- * A finish hides the bar. A sample with no drawable ratio (position 0, or no duration) leaves
- * the saved fraction in place, including the abridged snapshot.
+ * A positive saved position draws the bar, including after the episode is completed. A sample
+ * with no drawable ratio leaves the saved fraction in place, except a finish at position 0,
+ * which hides the bar.
  */
 export const publishPlaybackProgressSample = (
   kind: EpisodeProgressKind,
@@ -91,12 +92,11 @@ export const publishPlaybackProgressSample = (
   duration: number | null,
   completed: boolean
 ): void => {
-  if (completed) {
-    setQueueProgressOverride(kind, idText, null);
-    return;
-  }
   const ratio = savedPlaybackProgressRatio(position, duration);
   if (ratio === null) {
+    if (completed) {
+      setQueueProgressOverride(kind, idText, null);
+    }
     return;
   }
   setQueueProgressOverride(kind, idText, ratio);

@@ -220,6 +220,8 @@ public final class PodverseAudioEngine: NSObject {
   private var pendingInitialSeekSeconds: Double?
   /// Start playback only after `pendingInitialSeekSeconds` finishes.
   private var playAfterPendingSeek = false
+  /// The new item stays silent, and this engine does not publish `paused`, until that seek finishes.
+  private var holdingInitialSeek = false
   /// True once the current item has played since it was loaded or reconnected. `play()` applies the
   /// live resume rule only then, so a fresh paused load (cold-start restore) just starts.
   private var hasPlayedCurrentItem = false
@@ -367,6 +369,12 @@ public final class PodverseAudioEngine: NSObject {
       if let profile = audioProfile {
         self.applyAudioProfile(profile)
       }
+      if seek > 0 {
+        self.holdingInitialSeek = true
+        self.player.pause()
+      } else {
+        self.holdingInitialSeek = false
+      }
       self.player.replaceCurrentItem(with: item)
       self.updateNowPlayingInfo()
       self.applyRemoteCommandAvailability()
@@ -437,6 +445,12 @@ public final class PodverseAudioEngine: NSObject {
     observeItemStalled(item)
     currentItem = item
     publish(state: .loading)
+    if seek > 0 {
+      holdingInitialSeek = true
+      player.pause()
+    } else {
+      holdingInitialSeek = false
+    }
     player.replaceCurrentItem(with: item)
     if playWhenReady, seek <= 0 {
       startLoadedItem()
@@ -509,6 +523,7 @@ public final class PodverseAudioEngine: NSObject {
       self.player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
         guard let self = self else { return }
         guard generation == self.loadGeneration else { return }
+        self.holdingInitialSeek = false
         self.updateNowPlayingElapsed()
         if shouldPlay {
           self.onMain { self.startLoadedItem() }
@@ -1291,6 +1306,11 @@ public final class PodverseAudioEngine: NSObject {
       guard let self = self else { return }
       switch player.timeControlStatus {
       case .paused:
+        // A resume seek holds the player silent. Publishing paused here would record a pause and
+        // flip the play button before the new item has started.
+        if self.holdingInitialSeek {
+          break
+        }
         // `.paused` also fires at natural end; the `ended` notification publishes `.ended` separately.
         if self.lastPublishedState != .ended {
           self.publish(state: .paused)
@@ -1372,6 +1392,7 @@ public final class PodverseAudioEngine: NSObject {
         self.playbackRecoveryInFlight = false
         self.pendingInitialSeekSeconds = nil
         self.playAfterPendingSeek = false
+        self.holdingInitialSeek = false
         self.publish(state: .error)
         self.emit(.error, self.itemFailurePayload(item))
       default:
