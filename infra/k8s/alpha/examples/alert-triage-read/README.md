@@ -9,4 +9,4 @@ not grant secrets, configmaps, pod exec, or any write verb.
 
 Podverse alpha uses namespace `podverse-alpha` and group `podverse-alpha-triage`.
 
-See [Agent alert triage](/docs/operations/observability/AGENT-ALERT-TRIAGE.md).
+The live Grok routine is [Agent alert triage](/docs/operations/observability/AGENT-ALERT-TRIAGE.md). Job behavior is in [podverse/bots](https://github.com/podverse/bots/blob/main/docs/triage.md).
