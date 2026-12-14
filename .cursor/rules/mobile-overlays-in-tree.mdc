@@ -44,7 +44,9 @@ is why the overlay must not live in a second window at all.
   screen, not an overlay.
 - Render `AppOverlay` unconditionally and let `visible` drive it, the same contract as
   [mobile-modal-presentation-lifecycle](/.cursor/rules/mobile-modal-presentation-lifecycle.mdc).
-- Animate with `Animated` inside the overlay's own children — the host does not animate for you.
+- Fade and slide with `OverlayScrim` and `OverlayPanel`. Their progress is a Reanimated shared
+  value, so a later render cannot put the layer back at opacity 0 while the outlet still owns
+  taps. Other motion stays in the overlay's own children.
 - Give the overlay's content `accessibilityViewIsModal` and a role, so assistive tech treats it as
   the focused surface.
 

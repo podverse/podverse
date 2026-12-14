@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
-import { Animated, BackHandler } from 'react-native';
+import { BackHandler } from 'react-native';
+import { cancelAnimation, runOnJS, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { useOverlayStore } from './OverlayHost';
@@ -30,6 +31,9 @@ type OverlayPhase = 'closing' | 'idle' | 'open';
  * `animation` defaults to `fade`. `none` and Reduce Motion both mount and unmount in the same
  * commit. A dismissal leaves the accessibility tree as soon as it is accepted, then finishes its
  * pixels; a closing overlay is not focusable and does not keep the app behind it hidden.
+ *
+ * Open and close progress is a Reanimated shared value. A later render cannot write the hidden
+ * start value back over the scrim and panel while the outlet still owns taps.
  */
 export function AppOverlay({
   animation = 'fade',
@@ -40,8 +44,8 @@ export function AppOverlay({
   const store = useOverlayStore();
   const id = useId();
   const reduceMotion = useReduceMotion();
-  const progress = useRef(new Animated.Value(0)).current;
-  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
+  const progress = useSharedValue(0);
+  const generationRef = useRef(0);
   const phaseRef = useRef<OverlayPhase>('idle');
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
@@ -58,13 +62,21 @@ export function AppOverlay({
   );
 
   const stopInFlight = () => {
-    animationRef.current?.stop();
-    animationRef.current = null;
+    generationRef.current += 1;
+    cancelAnimation(progress);
   };
 
   // Layout effect so the overlay lands in the same commit as the state that opened it, with no
   // frame of the screen showing through.
   useLayoutEffect(() => {
+    const finishClose = (generation: number) => {
+      if (generation !== generationRef.current || visibleRef.current) {
+        return;
+      }
+      phaseRef.current = 'idle';
+      store.removeEntry(id);
+    };
+
     if (!visible) {
       if (phaseRef.current === 'idle') {
         store.removeEntry(id);
@@ -77,7 +89,7 @@ export function AppOverlay({
       stopInFlight();
 
       if (exitMs === 0) {
-        progress.setValue(0);
+        progress.value = 0;
         phaseRef.current = 'idle';
         store.removeEntry(id);
         return;
@@ -85,21 +97,11 @@ export function AppOverlay({
 
       store.beginClose(id);
       phaseRef.current = 'closing';
-      const closing = Animated.timing(progress, {
-        duration: exitMs,
-        toValue: 0,
-        useNativeDriver: true,
-      });
-      animationRef.current = closing;
-      closing.start(({ finished }) => {
-        if (animationRef.current === closing) {
-          animationRef.current = null;
+      const generation = generationRef.current;
+      progress.value = withTiming(0, { duration: exitMs }, (finished) => {
+        if (finished) {
+          runOnJS(finishClose)(generation);
         }
-        if (!finished || visibleRef.current) {
-          return;
-        }
-        phaseRef.current = 'idle';
-        store.removeEntry(id);
       });
       return;
     }
@@ -113,27 +115,17 @@ export function AppOverlay({
     stopInFlight();
 
     if (enterMs === 0) {
-      progress.setValue(1);
+      progress.value = 1;
       phaseRef.current = 'open';
       return;
     }
 
     if (phaseRef.current === 'idle') {
-      progress.setValue(0);
+      progress.value = 0;
     }
 
-    const entering = Animated.timing(progress, {
-      duration: enterMs,
-      toValue: 1,
-      useNativeDriver: true,
-    });
-    animationRef.current = entering;
+    progress.value = withTiming(1, { duration: enterMs });
     phaseRef.current = 'open';
-    entering.start(() => {
-      if (animationRef.current === entering) {
-        animationRef.current = null;
-      }
-    });
   }, [animation, children, enterMs, exitMs, id, progress, store, visible]);
 
   useEffect(

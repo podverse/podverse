@@ -1,19 +1,20 @@
 import type { PropsWithChildren } from 'react';
 import { createContext, useContext, useMemo } from 'react';
 import type { ViewProps } from 'react-native';
-import { Animated } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import Animated, { makeMutable, useAnimatedStyle } from 'react-native-reanimated';
 
 import type { OverlayTransitionKind } from './overlayTransitions';
 import { OVERLAY_SHEET_TRAVEL } from './overlayTransitions';
 
 type OverlayTransitionValue = {
   kind: OverlayTransitionKind;
-  progress: Animated.Value;
+  progress: SharedValue<number>;
 };
 
 const fallbackTransition: OverlayTransitionValue = {
   kind: 'none',
-  progress: new Animated.Value(1),
+  progress: makeMutable(1),
 };
 
 const OverlayTransitionContext = createContext<OverlayTransitionValue>(fallbackTransition);
@@ -24,7 +25,7 @@ export function OverlayTransitionProvider({
   progress,
 }: PropsWithChildren<{
   kind: OverlayTransitionKind;
-  progress: Animated.Value;
+  progress: SharedValue<number>;
 }>) {
   const value = useMemo(() => ({ kind, progress }), [kind, progress]);
 
@@ -42,9 +43,12 @@ export const useOverlayTransition = (): OverlayTransitionValue =>
  */
 export function OverlayScrim({ children, style, ...rest }: ViewProps) {
   const { progress } = useOverlayTransition();
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+  }));
 
   return (
-    <Animated.View style={[style, { opacity: progress }]} {...rest}>
+    <Animated.View style={[style, animatedStyle]} {...rest}>
       {children}
     </Animated.View>
   );
@@ -56,22 +60,21 @@ export function OverlayScrim({ children, style, ...rest }: ViewProps) {
  */
 export function OverlayPanel({ children, style, ...rest }: ViewProps) {
   const { kind, progress } = useOverlayTransition();
-  const slide =
-    kind === 'slide'
-      ? {
-          transform: [
-            {
-              translateY: progress.interpolate({
-                inputRange: [0, 1],
-                outputRange: [OVERLAY_SHEET_TRAVEL, 0],
-              }),
-            },
-          ],
-        }
-      : null;
+  const animatedStyle = useAnimatedStyle(() => {
+    const opacity = progress.value;
+
+    if (kind !== 'slide') {
+      return { opacity };
+    }
+
+    return {
+      opacity,
+      transform: [{ translateY: (1 - progress.value) * OVERLAY_SHEET_TRAVEL }],
+    };
+  });
 
   return (
-    <Animated.View style={[style, { opacity: progress }, slide]} {...rest}>
+    <Animated.View style={[style, animatedStyle]} {...rest}>
       {children}
     </Animated.View>
   );
