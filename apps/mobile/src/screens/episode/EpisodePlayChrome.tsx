@@ -15,7 +15,10 @@ import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { itemDetailArtwork } from '../../lib/content/itemDetailArtworkUri';
-import { formatPlaybackDurationLabel } from '../../lib/formatPlaybackDurationLabel';
+import {
+  formatFinishedTimeRemainingLabel,
+  formatPlaybackDurationLabel,
+} from '../../lib/formatPlaybackDurationLabel';
 import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { itemDetailArtworkEdge } from '../../theme/screenLayout';
@@ -58,6 +61,9 @@ const formatProgressTimeLabel = (
 
   if (kind === 'remaining') {
     const remaining = Math.max(0, progress.durationSeconds - progress.positionSeconds);
+    if (remaining === 0) {
+      return formatFinishedTimeRemainingLabel(translate);
+    }
     const timeRemaining = formatSeconds(remaining);
     if (timeRemaining === null) {
       return null;
@@ -129,11 +135,9 @@ export function EpisodePlayChrome({
     [episode.pub_date, i18n.language]
   );
 
-  const durationLabel = formatProgressTimeLabel(
-    stored,
-    bindTranslate(t),
-    episodeRow.duration ?? null
-  );
+  const durationLabel = completed
+    ? formatFinishedTimeRemainingLabel(bindTranslate(t))
+    : formatProgressTimeLabel(stored, bindTranslate(t), episodeRow.duration ?? null);
 
   const moreActions = useMemo(
     () =>

@@ -55,6 +55,7 @@ export function resolvePlaybackLoadDecision(
                 abridged: clipRow,
                 explicitSeconds: undefined,
                 durationHintSeconds: undefined,
+                restartNearEnd: true,
               })
             : fromClipStart;
       const clipEndSeconds = parsePlaybackSeconds(request.target.clip.end_time);
@@ -76,6 +77,7 @@ export function resolvePlaybackLoadDecision(
                 abridged: soundbiteRow,
                 explicitSeconds: undefined,
                 durationHintSeconds: undefined,
+                restartNearEnd: true,
               })
             : fromStart;
       const durationSeconds = parsePlaybackSeconds(request.target.soundbite.duration) ?? 0;

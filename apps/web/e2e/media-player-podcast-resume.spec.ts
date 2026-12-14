@@ -88,9 +88,8 @@ async function promotePodcastItemToNowPlaying(
  * `apps/web/src/components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md`):
  *   - § 1 "Initial load" — item-podcast seeks to abridged `p` when `p > 0`,
  *     else 0.
- *   - § "Near-end clamp (the 5-second rule)" — when `p >= d - 5`,
- *     `useMediaPlayerResourceUpdate` clamps `mpCurrentTime` to 0 before
- *     metadata loads.
+ *   - § "Saved position" — a position in the last few seconds of the file
+ *     is kept. Clips and soundbites still start over in that window.
  *   - § 3 "Queue load" — manual queue load drives this path via
  *     `handleLoadQueueItem`.
  *
@@ -124,7 +123,7 @@ test.describe('Media player podcast resume position', () => {
     await expectAudioCurrentTimeNear(page, E2E_PODCAST_ITEM_RESUME_P_POS_SECONDS);
   });
 
-  test('Loading a podcast episode whose stored position is within 5 seconds of duration resets to 0', async ({
+  test('Loading a podcast episode whose stored position is within 5 seconds of duration keeps that position', async ({
     page,
   }) => {
     await promotePodcastItemToNowPlaying(
@@ -139,7 +138,7 @@ test.describe('Media player podcast resume position', () => {
       'E2E Podcast Resume Near End'
     );
 
-    await expectAudioCurrentTimeNear(page, 0);
+    await expectAudioCurrentTimeNear(page, E2E_PODCAST_ITEM_RESUME_NEAR_END_P_SECONDS);
   });
 
   test('Loading a podcast episode with no stored position seeks the player to 0 on loadedmetadata', async ({

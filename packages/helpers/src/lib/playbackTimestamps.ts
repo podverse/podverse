@@ -75,8 +75,8 @@ export const applyClockOffset = (deviceTimestampMs: number, offsetMs: number): n
  * Merge two playback states for the same item.
  *
  * This merge is idempotent without an event id: replaying the same state computes the same winner
- * because ordering is a max over meaningful timestamps, completion only moves to true, and position
- * only moves forward.
+ * because ordering is a max over meaningful timestamps and completion only moves to true. The
+ * position is the one from the newer listen, so a later stop behind an earlier playhead is kept.
  */
 export const mergePlaybackState = (
   left: PlaybackStateMergeInput,
@@ -99,9 +99,19 @@ export const mergePlaybackState = (
   const leftPosition = Number.isFinite(left.playbackPosition) ? left.playbackPosition : 0;
   const rightPosition = Number.isFinite(right.playbackPosition) ? right.playbackPosition : 0;
 
+  const playbackPosition = (() => {
+    if (leftMs === null) {
+      return rightMs === null ? leftPosition : rightPosition;
+    }
+    if (rightMs === null) {
+      return leftPosition;
+    }
+    return rightMs > leftMs ? rightPosition : leftPosition;
+  })();
+
   return {
     lastPlayedAt: winner.lastPlayedAt ?? null,
-    playbackPosition: Math.max(leftPosition, rightPosition),
+    playbackPosition,
     completed: left.completed || right.completed,
     zone: winner.zone,
   };

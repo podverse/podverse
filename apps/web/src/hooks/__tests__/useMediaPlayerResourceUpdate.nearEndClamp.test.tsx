@@ -1,10 +1,13 @@
 /**
- * Pins the 5-second near-end clamp behavior for playback loads routed through
+ * Pins resume positions for playback loads routed through
  * `resolvePlaybackLoadDecision` + `useMediaPlayerResourceUpdate`.
+ *
+ * An episode keeps a position in the last few seconds. A clip or soundbite
+ * starts over when its saved place is in that window.
  *
  * Matrix reference:
  * [MEDIA-PLAYER-DECISION-MATRIX.md](../../components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md)
- * § 6 "Near-end clamp / 5-second rule".
+ * § "Saved position".
  */
 import { cleanup, render } from '@testing-library/react';
 import { useEffect } from 'react';
@@ -255,7 +258,7 @@ describe('useMediaPlayerResourceUpdate near-end clamp (matrix § 6)', () => {
     expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(150);
   });
 
-  it('item-podcast: p exactly at d-5 -> clamped to 0', () => {
+  it('item-podcast: p exactly at d-5 stays at that position', () => {
     dispatch(
       {
         items: { 10: { p: '2995', d: '3000' } },
@@ -265,7 +268,7 @@ describe('useMediaPlayerResourceUpdate near-end clamp (matrix § 6)', () => {
       },
       { channel: channel(MediumEnum.Podcast), item: item(10) }
     );
-    expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(0);
+    expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(2995);
   });
 
   it('item-podcast: p just under d-5 -> not clamped', () => {
@@ -281,7 +284,7 @@ describe('useMediaPlayerResourceUpdate near-end clamp (matrix § 6)', () => {
     expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(2994);
   });
 
-  it('item-video: clamp applies the same way', () => {
+  it('item-video: a position in the last few seconds is kept', () => {
     dispatch(
       {
         items: { 11: { p: '2999', d: '3000' } },
@@ -291,7 +294,7 @@ describe('useMediaPlayerResourceUpdate near-end clamp (matrix § 6)', () => {
       },
       { channel: channel(MediumEnum.Video), item: item(11) }
     );
-    expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(0);
+    expect(hoisted.setMPCurrentTime).toHaveBeenCalledWith(2999);
   });
 
   it('clip: clamp applies against clip-row abridged p/d', () => {

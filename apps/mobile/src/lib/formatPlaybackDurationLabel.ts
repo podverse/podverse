@@ -1,3 +1,4 @@
+import { formatHHMMSS } from '@podverse/helpers/time';
 import { formatCompactPlaybackDurationFromSeconds } from '@podverse/helpers/timeFormatter';
 
 type TranslateDuration = (key: string, options: { count: number }) => string;
@@ -14,3 +15,9 @@ export const formatPlaybackDurationLabel = (
     translate(unit === 'hour' ? 'info.time.hr' : 'info.time.min', { count })
   );
 };
+
+type TranslateRemaining = (key: string, options: { timeRemaining: string }) => string;
+
+/** A finished episode has no time left. The clock is `0:00`. */
+export const formatFinishedTimeRemainingLabel = (translate: TranslateRemaining): string =>
+  translate('info.time.left', { timeRemaining: formatHHMMSS(0) });

@@ -29,24 +29,21 @@ describe('clampNearEndSeconds', () => {
     });
   });
 
-  describe('clamp fires (returns 0)', () => {
-    it('clamps when currentSeconds is exactly duration - 5', () => {
-      expect(clampNearEndSeconds({ currentSeconds: 95, durationSeconds: 100 })).toBe(0);
+  describe('a position at or past the end stays at the end', () => {
+    it('keeps a position in the last few seconds', () => {
+      expect(clampNearEndSeconds({ currentSeconds: 95, durationSeconds: 100 })).toBe(95);
+      expect(clampNearEndSeconds({ currentSeconds: 97.5, durationSeconds: 100 })).toBe(97.5);
     });
 
-    it('clamps when currentSeconds is between duration - 5 and duration', () => {
-      expect(clampNearEndSeconds({ currentSeconds: 97.5, durationSeconds: 100 })).toBe(0);
+    it('keeps a position that equals the duration', () => {
+      expect(clampNearEndSeconds({ currentSeconds: 100, durationSeconds: 100 })).toBe(100);
     });
 
-    it('clamps when currentSeconds equals duration', () => {
-      expect(clampNearEndSeconds({ currentSeconds: 100, durationSeconds: 100 })).toBe(0);
+    it('caps a position past the duration at the end of the file', () => {
+      expect(clampNearEndSeconds({ currentSeconds: 120, durationSeconds: 100 })).toBe(100);
     });
 
-    it('clamps when currentSeconds is past duration (already overran)', () => {
-      expect(clampNearEndSeconds({ currentSeconds: 120, durationSeconds: 100 })).toBe(0);
-    });
-
-    it('clamps for very short durations (5s exactly: 0 >= 5 - 5)', () => {
+    it('keeps 0 on a short file', () => {
       expect(clampNearEndSeconds({ currentSeconds: 0, durationSeconds: 5 })).toBe(0);
     });
   });

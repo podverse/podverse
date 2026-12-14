@@ -17,23 +17,23 @@ describe('resumeSeekFromAbridged', () => {
       ).toBe(42);
     });
 
-    it('clamps explicitSeconds when within 5 seconds of abridged duration', () => {
+    it('keeps explicitSeconds in the last few seconds of the file', () => {
       expect(
         resumeSeekFromAbridged({
           abridged: { p: 0, d: 100 },
           explicitSeconds: 96,
         })
-      ).toBe(0);
+      ).toBe(96);
     });
 
-    it('clamps explicitSeconds using durationHintSeconds when abridged d is absent', () => {
+    it('keeps explicitSeconds in the last few seconds when only a duration hint is known', () => {
       expect(
         resumeSeekFromAbridged({
           abridged: null,
           durationHintSeconds: 100,
           explicitSeconds: 96,
         })
-      ).toBe(0);
+      ).toBe(96);
     });
 
     it('accepts a numeric-string explicit override', () => {
@@ -118,12 +118,12 @@ describe('resumeSeekFromAbridged', () => {
       expect(resumeSeekFromAbridged({ abridged: { p: 30, d: 100 } })).toBe(30);
     });
 
-    it('clamps to 0 when p is at or past duration - 5', () => {
-      expect(resumeSeekFromAbridged({ abridged: { p: 95, d: 100 } })).toBe(0);
+    it('keeps p in the last few seconds of the file', () => {
+      expect(resumeSeekFromAbridged({ abridged: { p: 95, d: 100 } })).toBe(95);
     });
 
-    it('clamps to 0 when p is past duration', () => {
-      expect(resumeSeekFromAbridged({ abridged: { p: 120, d: 100 } })).toBe(0);
+    it('caps p past the duration at the end of the file', () => {
+      expect(resumeSeekFromAbridged({ abridged: { p: 120, d: 100 } })).toBe(100);
     });
 
     it('does not clamp when abridged.d is missing (no duration to compare)', () => {
