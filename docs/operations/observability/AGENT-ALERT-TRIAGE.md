@@ -10,6 +10,16 @@ says **triage bot** for the job. It says **Grok Bot** only for that product's ap
 routines, allowance, and limits. Podverse alpha is the first deployment. The alpha walkthrough
 is the product setup.
 
+The job behavior for a Hermes agent is in [podverse/bots](https://github.com/podverse/bots/blob/main/docs/triage.md).
+That repository does not list this deployment's hosts. The table below is the Podverse alpha
+example. The operator copies it into a site file on the computer that runs the bot. Another
+product in the organization uses the same job with a site file of its own, documented in that
+product's repository.
+
+Security notices for this app, and setup problems broader than this job, go to the
+General room in the Podverse bots space. An error while this job is handling an alert
+stays in the Triage room. Those notices are not copied into another app's space.
+
 This bot only triages alerts. Another job gets its own bot, its own routine, and its own
 directory under `/workspace`. Do not add that routine here. Grok Bot runs every bot on one
 Cursor account on one cloud computer, so a separate bot is a separate set of instructions,
