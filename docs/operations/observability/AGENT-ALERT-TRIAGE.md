@@ -6,10 +6,10 @@ repository describes the job. This file is this deployment's site. A clone of th
 bots repository fills its own site file and does not use these hosts.
 
 Hermes Agent runs the job on a computer the operator provides. The room is a
-Matrix room in Element, in the Podverse bots space. The room title is Triage.
-Security notices for this app, and setup problems broader than this job, go to
-the General room in that space. An error while this job is handling an alert
-stays in the Triage room. Those notices are not copied into another app's space.
+Matrix room in Element, in the Podverse bots space. The room title is Alpha -
+Triage. Security notices for this app, and setup problems broader than this
+job, go to the General room in that space. An error while this job is handling
+an alert stays in the Alpha - Triage room. Those notices are not copied into another app's space.
 
 The operator copies this table into the site file on the computer that runs the
 bot. The alert topic URL is not in the table. It stays in that agent's environment.
