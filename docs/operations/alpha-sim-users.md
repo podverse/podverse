@@ -1,9 +1,9 @@
 # Alpha simulated listeners
 
 Twenty signed-in Alpha accounts that behave like ordinary listeners, so show
-recommendations can form from overlapping taste. One Grok bot runs a fixed script
-once a day and writes a short summary. The script decides the HTTP calls. The model
-does not invent them.
+recommendations can form from overlapping taste. Hermes Agent runs a fixed
+script once a day and posts a short summary in Element. The script decides the
+HTTP calls. The model does not invent them.
 
 The accounts are Premium, not trial. Alpha popularity counts their listens. They do
 not buy anything, send value, or open notification screens.
@@ -86,12 +86,13 @@ usual way. If the job logs an unknown command, the image is older than this chan
 
 Choose one password and keep it out of git and out of shell history. It must be at
 least 8 characters and include one character that is not a lowercase letter. The
-same value goes in the Job secret and, later, on the Grok bot secret card.
+same value goes in the Job secret and on the computer that runs the daily
+script, as `ALPHA_SIM_PASSWORD`.
 
 In **Root**, from the repo root, run the script. It asks for the password twice,
 does not echo it, and does not take it as an argument. A secret that already
-exists is updated. Store the value in a password manager so you can enter it on
-the Grok card later.
+exists is updated. Store the value in a password manager. The prompt that saves
+it on the runner computer does not echo it.
 
 ```bash
 bash tools/alpha-sim-users/create-password-secret.sh
@@ -136,82 +137,44 @@ run, only when the current end is inside 60 days. It does not remove follows or
 taste. Notifications stay off (`allow_notifications` false). Signup still inserts
 the short trial; the seed's next step replaces it with Premium.
 
-## Put the runner on its own bot
+## Run it from Hermes
 
-Create a bot named `Podverse alpha sim`. Do not add this routine to `Podverse alpha triage`.
-Grok Bot runs every bot on one Cursor account on one cloud computer, so keep this
-job's files under `/workspace/alpha-sim/` and do not read the triage bot's directory. Do
-not give this bot a database URL, a management token, or any secret except
-`ALPHA_SIM_PASSWORD`.
+This job is its own Hermes profile and its own Element room, Alpha - User testing,
+in the Podverse bots space. Do not add it to the triage profile. Do not give it a
+database URL, a management token, or any secret except `ALPHA_SIM_PASSWORD`.
 
-After this change is on `develop`, the three files to place in `/workspace/alpha-sim/`
-are:
+Node 20 or newer has to be on that computer. Copy these three files from `develop`
+into the job directory:
 
 - `tools/alpha-sim-users/planner.mjs`
 - `tools/alpha-sim-users/run-day.mjs`
 - `tools/alpha-sim-users/profiles.json`
 
-Send the bot this. It downloads the files and does not print them.
+The schedule does not download them again. When a reviewed change is on `develop`,
+replace the three files and leave `state.json` in place. Do not add that copy to
+the schedule. A pause or a directory-add edit in the job directory is kept until
+that replace is intentional. The steps are in
+[alpha-sim-bot-update.md](alpha-sim-bot-update.md). That update does not wait on an
+Alpha image publish.
 
-```text
-Create /workspace/alpha-sim. Download these three files into that directory. Do not print their contents. Reply with each path, its byte size, and the output of node --version.
-https://raw.githubusercontent.com/podverse/podverse/develop/tools/alpha-sim-users/planner.mjs
-https://raw.githubusercontent.com/podverse/podverse/develop/tools/alpha-sim-users/run-day.mjs
-https://raw.githubusercontent.com/podverse/podverse/develop/tools/alpha-sim-users/profiles.json
-```
+Store `ALPHA_SIM_PASSWORD` with a prompt that does not echo. Use the same password
+the seed Job used. Do not paste it in chat.
 
-If the download is rejected, copy those three files from a local checkout of
-`develop` into that directory. `node` must be on the bot's PATH (Node 20 or newer).
+A dry run prints the day's plan and does not sign in:
 
-The daily routine does not download these files again. When a reviewed change is
-on `develop`, send a one-time prompt to replace the three files and leave
-`/workspace/alpha-sim/state.json` in place. Do not add that download to the
-schedule. A pause or a directory-add edit on the bot is kept until you send that
-prompt on purpose.
-
-Add the password the same way the alert-triage walkthrough adds a secret: ask for a
-secure secret card, and do not paste the password in chat.
-
-```text
-Show a secure secret card for an environment variable named ALPHA_SIM_PASSWORD. Do not ask me to type the value in the chat.
-```
-
-Enter the same password the seed Job used. Then confirm the shell can see it
-without revealing it.
-
-```text
-Run node -e "process.stdout.write(process.env.ALPHA_SIM_PASSWORD ? 'present' : 'missing')" and reply with that word only. Do not print the secret.
-```
-
-The reply should be `present`. If it is `missing`, use the same secret-card check
-described in the alert-triage walkthrough before scheduling the routine.
-
-Ask for a dry run next. It prints the day's plan and does not sign in.
-
-```text
-Run node /workspace/alpha-sim/run-day.mjs --dry-run
-Reply with the JSON only. Do not change any file.
+```bash
+node run-day.mjs --dry-run
 ```
 
 You should see 20 accounts, with `rest` on anyone whose UTC weekday is not in their
-mask. Then create the daily routine. If the product asks for a cron expression, use
-`0 16 * * *` (16:00 UTC), which is before the 02:15 UTC recommendations job.
-
-```text
-Create a routine named alpha-sim-day. Schedule it once a day at 16:00 UTC.
-The routine does only this:
-1. Run node /workspace/alpha-sim/run-day.mjs
-2. Read its stdout. Do not call the Podverse API yourself. Do not download or replace the scripts or profiles. Do not edit the scripts, profiles, or /workspace/alpha-sim/state.json. Do not print ALPHA_SIM_PASSWORD or the state file.
-3. Reply with a short summary. One line per account, including accounts that rested or already finished today. Use the slug and the status from stdout. If a result says miss, error, or waiting, quote that show or message. Waiting means the feed was requested and is not stored yet. Do not add listens or follows the script did not report.
-```
-
-When the bot is already running and these files have changed on `develop`, follow
-[alpha-sim-bot-update.md](alpha-sim-bot-update.md). That update does not wait on an
-Alpha image publish. The runner is the files on the bot.
+mask. The schedule is `0 16 * * *` (16:00 UTC), which is before the 02:15 UTC
+recommendations job. The run is `node run-day.mjs`. The room message is the
+summary in
+[podverse/bots](https://github.com/podverse/bots/blob/main/docs/user-testing.md).
 
 The state file is created on the first real run. It holds refresh tokens, playlist
 ids, and which accounts already ran today. A second run the same UTC day prints
-`done` for those accounts and does not listen again. Leave the file on the bot
+`done` for those accounts and does not listen again. Leave the file on that
 computer. It is gitignored as `tools/alpha-sim-users/state.json` if a copy lands in
 a checkout.
 
