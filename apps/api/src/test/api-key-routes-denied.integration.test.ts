@@ -161,7 +161,7 @@ describe('routes that never accept an API key', () => {
   }
 
   it('covers every route that stays closed to a key', () => {
-    expect(DENIED_ROUTES).toHaveLength(33);
+    expect(DENIED_ROUTES).toHaveLength(35);
   });
 
   it.each(DENIED_ROUTES)('$method $path refuses a full-access key', async (route) => {
