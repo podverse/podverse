@@ -2,8 +2,7 @@
 
 Planning note for review. No implementation set yet. Written 2026-12-14.
 
-**This work is planned inside `.llm/plans/completed/786-boost-payment-methods/` (#786).** Its answers
-override this note. Sign-out clears connections. NWC also ships on the website. Alby Hub is a
+Sign-out clears connections. NWC also ships on the website. Alby Hub is a
 shortcut inside NWC. The boost form uses method chips. The defaults below for the budget, the
 relay, and keysend-less wallets still apply.
 
