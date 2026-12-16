@@ -574,5 +574,13 @@
       "session_ended_title": "Alby déconnecté",
       "session_ended_body": "La session Alby est terminée. Connectez-vous à nouveau pour envoyer des boosts."
     }
+  },
+  "value": {
+    "large_boost": {
+      "title": "Confirmer l'amplification",
+      "body": "Envoyer {amount} {denomination} à {recipient} ?",
+      "confirm": "Envoyer l'amplification",
+      "recipient_fallback": "ce créateur"
+    }
   }
 }

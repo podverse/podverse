@@ -896,14 +896,14 @@ apply_override "BRAND_COLOR_PRIMARY" "${API_ENV_FILES[@]}"
 apply_override "BRAND_BANNER_IMAGE_3X1_URL" "${API_ENV_FILES[@]}"
 
 # From legal.env: registered legal name and address (API)
-for v in LEGAL_NAME LEGAL_ADDRESS TERMS_OF_SERVICE_VERSION TERMS_OF_SERVICE_CONTENT_DIR CONTACT_EMAIL STATS_TRACK_EVENT_RETENTION_DAYS TASTE_PROFILE_AGREEMENT_VERSION TASTE_PROFILE_AGREEMENT_CONTENT_DIR; do
+for v in LEGAL_NAME LEGAL_ADDRESS TERMS_OF_SERVICE_VERSION TERMS_OF_SERVICE_CONTENT_DIR CONTACT_EMAIL STATS_TRACK_EVENT_RETENTION_DAYS TASTE_PROFILE_AGREEMENT_VERSION TASTE_PROFILE_AGREEMENT_CONTENT_DIR VALUE_FOR_VALUE_AGREEMENT_VERSION VALUE_FOR_VALUE_AGREEMENT_CONTENT_DIR; do
 	apply_override "$v" "${API_ENV_FILES[@]}"
 done
 
 # The local user-content seed accepts this version. It must match the API.
 apply_override "TASTE_PROFILE_AGREEMENT_VERSION" "${WORKERS_ENV_FILES[@]}"
 
-# Website copies of the legal name, the terms version, and the taste-profile version are the fallback when GET /config fails.
+# Website copies of the legal name, the terms version, the taste-profile version, and the value-for-value version are the fallback when GET /config fails.
 if [ -n "${LEGAL_NAME:-}" ]; then
 	for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
 		[ -f "$file" ] && upsert_var "$file" "NEXT_PUBLIC_LEGAL_NAME" "$LEGAL_NAME"
@@ -919,6 +919,12 @@ fi
 if [ -n "${TASTE_PROFILE_AGREEMENT_VERSION:-}" ]; then
 	for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
 		[ -f "$file" ] && upsert_var "$file" "NEXT_PUBLIC_TASTE_PROFILE_AGREEMENT_VERSION" "$TASTE_PROFILE_AGREEMENT_VERSION"
+	done
+fi
+
+if [ -n "${VALUE_FOR_VALUE_AGREEMENT_VERSION:-}" ]; then
+	for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
+		[ -f "$file" ] && upsert_var "$file" "NEXT_PUBLIC_VALUE_FOR_VALUE_AGREEMENT_VERSION" "$VALUE_FOR_VALUE_AGREEMENT_VERSION"
 	done
 fi
 

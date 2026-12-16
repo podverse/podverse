@@ -1,3 +1,5 @@
+import { redactNwcSecretText } from '@podverse/v4v-btc-ln';
+
 import { redactUrlCredentials } from '../data/repositories/syncEventLog';
 
 /**
@@ -65,17 +67,18 @@ export const clampDebugTraceMessage = (message: string): string => {
 };
 
 /**
- * Strips URL userinfo, then query strings and fragments, on absolute URLs and on paths.
- * A trace line has no field for a header, a cookie, or a body.
+ * Strips URL userinfo, query strings, and fragments on absolute URLs and on paths, then replaces
+ * wallet secrets in what remains. A trace line has no field for a header, a cookie, or a body.
  */
 export const redactDebugTraceText = (value: string): string => {
   const withoutUserinfo = redactUrlCredentials(value).replace(
     /([a-z][a-z0-9+.-]*:\/\/)[^/?#@\s]*@/gi,
     '$1'
   );
-  return withoutUserinfo
+  const withoutQuery = withoutUserinfo
     .replace(/([a-z][a-z0-9+.-]*:\/\/[^\s?#]*)[?#][^\s]*/gi, '$1')
     .replace(/(^|\s)(\/[^\s?#]*)[?#][^\s]*/g, '$1$2');
+  return redactNwcSecretText(withoutQuery);
 };
 
 export const formatDebugTraceApiLine = (event: {

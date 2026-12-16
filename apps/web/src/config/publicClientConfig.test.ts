@@ -38,6 +38,7 @@ function fixtureConfig(): WebConfig {
         name: 'Env Legal',
         terms: { version: 'env-terms' },
         tasteProfileAgreement: { version: 'env-taste' },
+        valueForValueAgreement: { version: 'env-v4v' },
       },
       stats: {
         trackEventRetentionDays: 30,
@@ -69,6 +70,7 @@ function remoteConfig(
       secondFactorMode: 'optional',
       termsVersion: 'api-terms',
       tasteProfileAgreementVersion: 'api-taste',
+      valueForValueAgreementVersion: 'api-v4v',
       statsRetentionDays: 14,
     },
   };
@@ -86,6 +88,7 @@ describe('applyPublicClientConfig', () => {
     expect(resolved.public.legal.name).toBe('Env Legal');
     expect(resolved.public.legal.terms.version).toBe('env-terms');
     expect(resolved.public.legal.tasteProfileAgreement.version).toBe('env-taste');
+    expect(resolved.public.legal.valueForValueAgreement.version).toBe('env-v4v');
     expect(resolved.public.stats.trackEventRetentionDays).toBe(30);
     expect(resolved.public.playlistLimits).toEqual({
       maxPerPlaylist: 5,
@@ -108,6 +111,7 @@ describe('applyPublicClientConfig', () => {
     expect(resolved.public.legal.name).toBe('Api Legal');
     expect(resolved.public.legal.terms.version).toBe('api-terms');
     expect(resolved.public.legal.tasteProfileAgreement.version).toBe('api-taste');
+    expect(resolved.public.legal.valueForValueAgreement.version).toBe('api-v4v');
     expect(resolved.public.stats.trackEventRetentionDays).toBe(14);
     expect(resolved.public.playlistLimits).toEqual({
       maxPerPlaylist: 8,
@@ -147,6 +151,7 @@ describe('applyPublicClientConfig', () => {
     expect(resolved.public.legal.name).toBe('Api Legal');
     expect(resolved.public.legal.terms.version).toBe('api-terms');
     expect(resolved.public.legal.tasteProfileAgreement.version).toBe('api-taste');
+    expect(resolved.public.legal.valueForValueAgreement.version).toBe('api-v4v');
     expect(resolved.public.stats.trackEventRetentionDays).toBe(14);
     expect(resolved.public.playlistLimits).toEqual({
       maxPerPlaylist: 8,

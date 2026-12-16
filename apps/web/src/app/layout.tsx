@@ -9,6 +9,7 @@ import { AuthSessionChecker } from '../components/Auth/AuthSessionChecker';
 import { FavIcons } from '../components/Head/FavIcons';
 import { RouteAwareFontPreloads } from '../components/Head/RouteAwareFontPreloads';
 import { RuntimeConfigScript } from '../components/Head/RuntimeConfigScript';
+import { ClearStoredNwcBrowserSecrets } from '../components/Value/ClearStoredNwcBrowserSecrets';
 import { getConfig, getWebOrigin } from '../config';
 import { getCustomThemeCssText } from '../config/custom-themes.server';
 import { getConfigResolved } from '../config/loadPublicClientConfig.server';
@@ -122,6 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FavIcons />
       </head>
       <body>
+        <ClearStoredNwcBrowserSecrets />
         {ssrShouldLogout && (
           <AuthSessionChecker
             ssrShouldLogout={ssrShouldLogout}

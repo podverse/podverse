@@ -461,4 +461,13 @@ describe('API key access on settings, notification, and history routes', () => {
     expect(res.status).toBe(403);
     expect(res.body).toEqual(NOT_ALLOWED_BODY);
   });
+
+  it('a full-access key cannot record the value for value agreement', async () => {
+    const res = await request(app)
+      .patch(`${apiBase}/account-settings/value-for-value-agreement`)
+      .set(apiKeyHeaders(fullAccessToken))
+      .send({ accepted: true });
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual(NOT_ALLOWED_BODY);
+  });
 });

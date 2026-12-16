@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { MobileBoostValueBlock, MobileBoostValueRecipient } from './mobileBoostRecipients';
 import {
+  largeBoostAmountNeedsConfirmation,
+  largeBoostConfirmation,
   lightningRecipientsForBoost,
   manualBoostRecipientsFromLightning,
   parseBoostSatsAmount,
@@ -71,6 +73,30 @@ describe('lightningRecipientsForBoost', () => {
     type RecipientKey = keyof MobileBoostValueRecipient;
     const methodAbsent: 'method' extends RecipientKey ? never : true = true;
     expect(methodAbsent).toBe(true);
+  });
+});
+
+describe('largeBoostConfirmation', () => {
+  it('confirms a lightning boost at 10000 sats', () => {
+    expect(largeBoostConfirmation('lightning')).toEqual({ amount: 10000, unit: 'sat' });
+    expect(largeBoostAmountNeedsConfirmation('lightning', '9999')).toBe(false);
+    expect(largeBoostAmountNeedsConfirmation('lightning', '10000')).toBe(true);
+    expect(largeBoostAmountNeedsConfirmation('lightning', '010000')).toBe(true);
+  });
+
+  it('returns null for every other rail, and does not compare that amount to 10000', () => {
+    for (const rail of [
+      'paypal_send',
+      'patreon_send',
+      'buymeacoffee_send',
+      'ethereum',
+      'usd',
+      '',
+    ]) {
+      expect(largeBoostConfirmation(rail)).toBeNull();
+      expect(largeBoostAmountNeedsConfirmation(rail, '10000')).toBe(false);
+      expect(largeBoostAmountNeedsConfirmation(rail, '100000')).toBe(false);
+    }
   });
 });
 

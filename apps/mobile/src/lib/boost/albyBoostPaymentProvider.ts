@@ -6,7 +6,8 @@ import { payAlbyInvoice, sendAlbyKeysends } from '../../v4v/alby';
 export function createAlbyBoostPaymentProvider(): BoostPaymentProvider {
   return {
     payInvoice: async (invoice: string) => {
-      await payAlbyInvoice(invoice);
+      const paid = await payAlbyInvoice(invoice);
+      return paid.paymentPreimage;
     },
     keysend: async (payment) => {
       const keysend: AlbyKeysendPayment = {

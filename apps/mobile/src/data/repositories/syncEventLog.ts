@@ -1,4 +1,5 @@
 import { getOwnPropertyValue, isObjectLike } from '@podverse/helpers/guards';
+import { redactNwcSecretText } from '@podverse/v4v-btc-ln';
 
 /**
  * Shape and retention rules for the on-device error log.
@@ -157,7 +158,9 @@ export const redactUrlCredentials = (url: string): string => {
 
 /**
  * Drops empty values so a stored row only names what it actually knows, and strips URL
- * credentials so no caller can store one. Null when nothing is left.
+ * credentials and wallet secrets so no caller can store one. Wallet redaction runs on the
+ * serialized JSON, so a secret that shows up only in that string is still removed. Null when
+ * nothing is left.
  */
 export const serializeSyncEventLogDetails = (
   details: SyncEventLogDetails | undefined
@@ -172,7 +175,10 @@ export const serializeSyncEventLogDetails = (
       kept[key] = URL_DETAIL_KEYS.has(key) ? redactUrlCredentials(value) : value;
     }
   }
-  return Object.keys(kept).length === 0 ? null : JSON.stringify(kept);
+  if (Object.keys(kept).length === 0) {
+    return null;
+  }
+  return redactNwcSecretText(JSON.stringify(kept));
 };
 
 /** Reads a stored `details_json`. Unknown keys and non-string values are ignored, never thrown on. */
@@ -313,6 +319,9 @@ const formatDeviceSection = (device: readonly SyncEventReportDeviceField[]): str
  * Labels are the stable keys rather than translated words, and the timestamp is ISO: the reader is
  * a support conversation, not the device owner, and an ambiguous `03/08` helps nobody. Device
  * facts follow a blank line so they stay apart from the error itself.
+ *
+ * The finished report is redacted after the lines are joined. A stored message or detail can still
+ * hold a wallet secret, and the copy must not.
  */
 export const formatSyncEventLogEntryReport = (
   entry: SyncEventLogEntry,
@@ -332,14 +341,15 @@ export const formatSyncEventLogEntryReport = (
     lines.push(`${key}: ${value}`);
   }
   lines.push(...formatDeviceSection(environment.device));
-  return lines.join('\n');
+  return redactNwcSecretText(lines.join('\n'));
 };
 
 /**
  * Plain text for the whole log, one entry per line with its details indented beneath it.
  *
  * Timestamps are ISO for the same reason as the single-entry report. Device facts are written
- * once, under the header, because every entry on this phone shares them.
+ * once, under the header, because every entry on this phone shares them. The finished text is
+ * redacted after the lines are joined, the same way as the single-entry report.
  */
 export const formatSyncEventLogExport = (
   entries: readonly SyncEventLogEntry[],
@@ -358,5 +368,5 @@ export const formatSyncEventLogExport = (
     return [summary, ...detailLines];
   });
 
-  return [...header, ...lines].join('\n');
+  return redactNwcSecretText([...header, ...lines].join('\n'));
 };

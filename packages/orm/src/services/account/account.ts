@@ -515,6 +515,9 @@ export class AccountService {
       accountSettings.listen_stats_agreement_version = null;
       accountSettings.listen_stats_decided_at = null;
       accountSettings.listen_stats_opted_out_at = null;
+      accountSettings.value_for_value_accepted = null;
+      accountSettings.value_for_value_agreement_version = null;
+      accountSettings.value_for_value_decided_at = null;
       const savedAccountSettings = await accountSettingsRepo.save(accountSettings);
 
       // Then create and save the locale with the proper foreign key

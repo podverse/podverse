@@ -27,6 +27,12 @@ export const E2E_TASTE_PROFILE_CONSENT_UNDECIDED_EMAIL = 'e2e-taste-consent-unde
 /** Taste Profile consent accepted on an older version. Sync with tools/web/seed-e2e.mjs. */
 export const E2E_TASTE_PROFILE_CONSENT_STALE_EMAIL = 'e2e-taste-consent-stale@example.com';
 
+/** Value for Value Yes on an older agreement version. Sync with tools/web/seed-e2e.mjs. */
+export const E2E_V4V_AGREE_STALE_YES_EMAIL = 'e2e-v4v-agree-stale-yes@example.com';
+
+/** Value for Value Yes on an older agreement version. Sync with tools/web/seed-e2e.mjs. */
+export const E2E_V4V_AGREE_STALE_NO_EMAIL = 'e2e-v4v-agree-stale-no@example.com';
+
 export const E2E_TASTE_PROFILE_CONSENT_STALE_PASSWORD = 'Test!1Aa';
 
 export const E2E_SIGNUP_TEST_PASSWORD = 'Test!1Aa';

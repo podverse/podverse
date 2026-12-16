@@ -34,6 +34,10 @@ export type TextFieldProps = {
    */
   autoComplete?: TextInputProps['autoComplete'];
   /**
+   * Android autofill importance. Omitted fields follow `autoComplete`: `off` stays `no`.
+   */
+  importantForAutofill?: TextInputProps['importantForAutofill'];
+  /**
    * Already-localized accessible name for the clear control. When this is omitted or empty, the
    * control is not rendered. Form fields omit it.
    */
@@ -68,6 +72,8 @@ export type TextFieldProps = {
   placeholderTextColor?: string;
   returnKeyType?: TextInputProps['returnKeyType'];
   secureTextEntry?: boolean;
+  /** When false, the platform spell checker leaves the value alone. */
+  spellCheck?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /**
@@ -102,13 +108,15 @@ function bindInputRef(ref: TextFieldRef | undefined, node: TextInputInstance | n
  * `TextInput` — keep inset on this chrome.
  * Leaving a navigator screen blurs the field so a tab switch does not keep a caret or focus ring.
  * Hosts outside a navigator (the login overlay) skip that listener; unmount still drops focus.
- * Autofill stays off unless the caller names the field.
+ * Autofill stays off unless the caller names the field. An explicit `importantForAutofill`
+ * overrides that.
  */
 export function TextField({
   accessibilityLabel,
   autoCapitalize,
   autoComplete,
   autoCorrect,
+  importantForAutofill,
   clearAccessibilityLabel,
   clearTestID,
   editable = true,
@@ -127,6 +135,7 @@ export function TextField({
   placeholderTextColor,
   returnKeyType,
   secureTextEntry,
+  spellCheck,
   style,
   submitBehavior,
   testID,
@@ -249,7 +258,10 @@ export function TextField({
           autoComplete={autoComplete ?? 'off'}
           autoCorrect={autoCorrect}
           editable={editable}
-          importantForAutofill={autoComplete === undefined || autoComplete === 'off' ? 'no' : 'yes'}
+          importantForAutofill={
+            importantForAutofill ??
+            (autoComplete === undefined || autoComplete === 'off' ? 'no' : 'yes')
+          }
           keyboardType={keyboardType}
           maxLength={maxLength}
           multiline={multiline}
@@ -269,6 +281,7 @@ export function TextField({
           ref={setInputRef}
           returnKeyType={returnKeyType}
           secureTextEntry={secureTextEntry}
+          spellCheck={spellCheck}
           style={styles.input}
           testID={testID}
           textContentType={textContentType ?? 'none'}

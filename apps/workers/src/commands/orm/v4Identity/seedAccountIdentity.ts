@@ -263,6 +263,9 @@ async function ensureSignupRows(
         listen_stats_agreement_version: null,
         listen_stats_decided_at: null,
         listen_stats_opted_out_at: null,
+        value_for_value_accepted: null,
+        value_for_value_agreement_version: null,
+        value_for_value_decided_at: null,
       })
     );
     await manager.getRepository(AccountSettingsLocale).save(

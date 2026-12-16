@@ -1,16 +1,23 @@
 import type { TasteProfileConsentDecision } from '@podverse/helpers';
 import { isTasteProfileConsentPromptRequired } from '@podverse/helpers';
+import type { ValueForValueAgreementDecision } from '@podverse/helpers/valueForValueAgreement';
+import { isValueForValueAgreementRestateRequired } from '@podverse/helpers/valueForValueAgreement';
 
 export type AccountConsentPhase =
-  'account-access' | 'none' | 'resolving' | 'taste-profile-consent' | 'terms';
+  | 'account-access'
+  | 'none'
+  | 'resolving'
+  | 'taste-profile-consent'
+  | 'terms'
+  | 'value-for-value-agreement';
 
 export type AccountConsentPhaseInput = {
   accountPresent: boolean;
   authenticated: boolean;
   decision: TasteProfileConsentDecision | null;
   /**
-   * Terms or account access was already on screen this session. A cold start must not
-   * hold a spinner while the Taste Profile agreement loads.
+   * A consent screen was already on screen this session. A cold start must not hold a
+   * spinner while an agreement loads.
    */
   presentedConsent: boolean;
   showAccountAccess: boolean;
@@ -20,11 +27,14 @@ export type AccountConsentPhaseInput = {
   termsOutstanding: boolean;
   /** Terms document loaded, or the load failed. Unknown status must not ask for consent. */
   termsStatusKnown: boolean;
+  valueForValueDecision: ValueForValueAgreementDecision | null;
+  valueForValueAgreementVersion: string;
+  valueForValueAgreementLoadFailed: boolean;
 };
 
 /**
- * One full-screen consent surface. After terms, a still-required Taste Profile choice stays
- * on that surface so the modal does not dismiss and present again in the same turn.
+ * One full-screen consent surface. Terms, then Taste Profile, then a stale Value for Value
+ * Yes stay on that surface so the modal does not dismiss and present again in the same turn.
  */
 export function resolveAccountConsentPhase(input: AccountConsentPhaseInput): AccountConsentPhase {
   if (!input.authenticated || !input.accountPresent || !input.termsStatusKnown) {
@@ -58,6 +68,31 @@ export function resolveAccountConsentPhase(input: AccountConsentPhaseInput): Acc
 
   if (isTasteProfileConsentPromptRequired(input.decision, input.tasteProfileAgreementVersion)) {
     return 'taste-profile-consent';
+  }
+
+  const valueForValueAccepted = input.valueForValueDecision?.value_for_value_accepted;
+  // An empty version on a cold start stays quiet, including a prior Yes. While a consent
+  // screen is already up, that Yes stays on resolving until the version arrives.
+  if (input.valueForValueAgreementVersion === '') {
+    if (
+      valueForValueAccepted === true &&
+      input.presentedConsent &&
+      input.valueForValueAgreementLoadFailed
+    ) {
+      return 'value-for-value-agreement';
+    }
+    if (valueForValueAccepted === true && input.presentedConsent) {
+      return 'resolving';
+    }
+    return 'none';
+  }
+  if (
+    isValueForValueAgreementRestateRequired(
+      input.valueForValueDecision,
+      input.valueForValueAgreementVersion
+    )
+  ) {
+    return 'value-for-value-agreement';
   }
   return 'none';
 }

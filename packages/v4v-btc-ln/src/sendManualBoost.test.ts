@@ -1,14 +1,22 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TEST_BOLT11_TIMESTAMP_MS, TEST_INVOICE, TEST_PREIMAGE } from './bolt11Invoice.fixture.js';
 import type { BoostKeysendPayment, BoostPaymentProvider } from './boostPaymentProvider.js';
+import { PAYMENT_UNVERIFIED_CODE } from './payments.js';
 import type {
   ManualBoostRecipientEvent,
   ManualBoostRecipientInput,
   SendManualBoostParams,
 } from './sendManualBoost.js';
-import { boostRecipientPaymentMethod, sendManualBoost } from './sendManualBoost.js';
+import {
+  boostPaymentMayBeRecorded,
+  boostRecipientPaymentMethod,
+  sendManualBoost,
+} from './sendManualBoost.js';
 
-const { request } = vi.hoisted(() => {
+const { request, invoiceRef } = vi.hoisted(() => {
+  const invoiceRef: { current: string } = { current: '' };
   const request = vi.fn(async (url: string) => {
     if (url.includes('/.well-known/lnurlp/')) {
       return {
@@ -23,9 +31,9 @@ const { request } = vi.hoisted(() => {
         },
       };
     }
-    return { status: 200, data: { pr: 'lnbc1test', routes: [] } };
+    return { status: 200, data: { pr: invoiceRef.current, routes: [] } };
   });
-  return { request };
+  return { request, invoiceRef };
 });
 
 vi.mock('@podverse/helpers-requests', async () => ({
@@ -48,8 +56,8 @@ const recipient = (
   ...overrides,
 });
 
-const createProvider = () => {
-  const payInvoice = vi.fn(async (_invoice: string) => undefined);
+const createProvider = (preimage = TEST_PREIMAGE) => {
+  const payInvoice = vi.fn(async (_invoice: string) => preimage);
   const keysend = vi.fn(async (_payment: BoostKeysendPayment) => undefined);
   const provider: BoostPaymentProvider = { payInvoice, keysend };
   return { provider, payInvoice, keysend };
@@ -98,25 +106,71 @@ describe('boostRecipientPaymentMethod', () => {
 });
 
 describe('sendManualBoost', () => {
+  let dateNow: MockInstance<() => number>;
+
   beforeEach(() => {
     request.mockClear();
+    invoiceRef.current = TEST_INVOICE;
+    dateNow = vi.spyOn(Date, 'now').mockReturnValue(TEST_BOLT11_TIMESTAMP_MS);
+  });
+
+  afterEach(() => {
+    dateNow.mockRestore();
   });
 
   it('pays an lnaddress recipient with the invoice and does not keysend', async () => {
-    const { payInvoice, keysend } = await send([
+    const { payInvoice, keysend, result } = await send([
       recipient({
         id: 'ln',
         recipientType: 'lnaddress',
         address: 'ada@ln.example',
+        finalAmountSats: 250_000,
       }),
     ]);
 
-    expect(payInvoice).toHaveBeenCalledWith('lnbc1test');
+    expect(payInvoice).toHaveBeenCalledWith(TEST_INVOICE);
     expect(keysend).not.toHaveBeenCalled();
+    expect(result.largestSplitPayment).toEqual({ method: 'invoice', verified: true });
+    expect(boostPaymentMayBeRecorded(result)).toBe(true);
+  });
+
+  it('does not allow a boost record when the invoice preimage does not prove payment', async () => {
+    const providerParts = createProvider('22'.repeat(32));
+    const { result, events, keysend } = await send(
+      [
+        recipient({
+          id: 'ln',
+          recipientType: 'lnaddress',
+          address: 'ada@ln.example',
+          finalAmountSats: 250_000,
+        }),
+      ],
+      {},
+      providerParts
+    );
+
+    expect(keysend).not.toHaveBeenCalled();
+    expect(result.largestSplitSucceeded).toBe(false);
+    expect(result.largestSplitPayment).toBeNull();
+    expect(boostPaymentMayBeRecorded(result)).toBe(false);
+    const failed = events.find((event) => event.type === 'failed');
+    if (failed === undefined || failed.type !== 'failed') {
+      throw new Error('expected a failed payment');
+    }
+    expect(failed.error).toBeInstanceOf(Error);
+    if (!(failed.error instanceof Error)) {
+      throw new Error('expected Error');
+    }
+    const code = 'code' in failed.error ? failed.error.code : undefined;
+    expect(code).toBe(PAYMENT_UNVERIFIED_CODE);
+    const text = `${failed.error.message} ${typeof code === 'string' ? code : ''}`;
+    expect(text).not.toMatch(/\b[0-9a-f]{16,}\b/i);
+    expect(text).not.toContain(TEST_INVOICE);
+    expect(text).not.toContain('22'.repeat(32));
   });
 
   it('keysends a node recipient to that address and does not request an invoice', async () => {
-    const { payInvoice, keysend } = await send([
+    const { payInvoice, keysend, result } = await send([
       recipient({ id: 'node', recipientType: 'node', address: '03node' }),
     ]);
 
@@ -127,6 +181,8 @@ describe('sendManualBoost', () => {
     });
     expect(payInvoice).not.toHaveBeenCalled();
     expect(request).not.toHaveBeenCalled();
+    expect(result.largestSplitPayment).toEqual({ method: 'keysend', verified: false });
+    expect(boostPaymentMayBeRecorded(result)).toBe(true);
   });
 
   it('sends the larger node split before the smaller lnaddress and records that node as largest', async () => {
@@ -134,6 +190,7 @@ describe('sendManualBoost', () => {
     const order: string[] = [];
     providerParts.payInvoice.mockImplementation(async () => {
       order.push('invoice');
+      return TEST_PREIMAGE;
     });
     providerParts.keysend.mockImplementation(async () => {
       order.push('keysend');
@@ -147,6 +204,7 @@ describe('sendManualBoost', () => {
           address: 'ada@ln.example',
           normalizedSplit: 40,
           split: 40,
+          finalAmountSats: 250_000,
         }),
         recipient({
           id: 'node',
@@ -163,6 +221,8 @@ describe('sendManualBoost', () => {
     expect(order).toEqual(['keysend', 'invoice']);
     expect(result.largestSplitRecipientId).toBe('node');
     expect(result.largestSplitSucceeded).toBe(true);
+    expect(result.largestSplitPayment).toEqual({ method: 'keysend', verified: false });
+    expect(boostPaymentMayBeRecorded(result)).toBe(true);
     expect(result.anyRecipientFailed).toBe(false);
   });
 
@@ -187,6 +247,7 @@ describe('sendManualBoost', () => {
           address: 'ada@ln.example',
           normalizedSplit: 40,
           split: 40,
+          finalAmountSats: 250_000,
         }),
         recipient({
           id: 'node',
@@ -200,7 +261,7 @@ describe('sendManualBoost', () => {
       providerParts
     );
 
-    expect(payInvoice).toHaveBeenCalledWith('lnbc1test');
+    expect(payInvoice).toHaveBeenCalledWith(TEST_INVOICE);
     expect(result.largestSplitSucceeded).toBe(false);
     expect(result.anyRecipientFailed).toBe(true);
     expect(events).toEqual(
@@ -317,6 +378,7 @@ describe('sendManualBoost', () => {
           id: 'ln',
           recipientType: 'lnaddress',
           address: 'ada@ln.example',
+          finalAmountSats: 250_000,
         }),
       ],
       {
@@ -327,7 +389,7 @@ describe('sendManualBoost', () => {
       }
     );
 
-    expect(payInvoice).toHaveBeenCalledWith('lnbc1test');
+    expect(payInvoice).toHaveBeenCalledWith(TEST_INVOICE);
     expect(keysend).not.toHaveBeenCalled();
     const urls = request.mock.calls.map((call) => String(call[0]));
     expect(urls.length).toBeGreaterThan(0);

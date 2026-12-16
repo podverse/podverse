@@ -68,6 +68,10 @@ export function applyPublicClientConfig(
           ...base.public.legal.tasteProfileAgreement,
           version: remote.instance.tasteProfileAgreementVersion,
         },
+        valueForValueAgreement: {
+          ...base.public.legal.valueForValueAgreement,
+          version: remote.instance.valueForValueAgreementVersion,
+        },
       },
       contact: {
         ...base.public.contact,

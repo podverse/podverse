@@ -347,6 +347,7 @@ components:
                 - signupMode
                 - termsVersion
                 - tasteProfileAgreementVersion
+                - valueForValueAgreementVersion
                 - statsRetentionDays
               properties:
                 brandName:
@@ -365,6 +366,12 @@ components:
                   type: string
                 tasteProfileAgreementVersion:
                   type: string
+                valueForValueAgreementVersion:
+                  type: string
+                  description: >-
+                    Date-shaped id of the current Value for Value agreement. The explanation does not
+                    display this id.
+                  example: "2026-12-14"
                 statsRetentionDays:
                   type: integer
                   minimum: 1
@@ -818,6 +825,22 @@ components:
           format: date-time
           nullable: true
           description: When the account last turned Taste Profile off after a Yes. New listens count toward no popularity total for a server-set number of days after it.
+        value_for_value_accepted:
+          type: boolean
+          nullable: true
+          description: Whether the account accepted the Value for Value agreement. Null means the account has never decided.
+          example: true
+        value_for_value_agreement_version:
+          type: string
+          nullable: true
+          maxLength: 64
+          description: Agreement version recorded with the last Yes or No. The explanation does not display this id.
+          example: "2026-12-14"
+        value_for_value_decided_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the account last recorded Yes or No for the Value for Value agreement.
         account_settings_locale:
           type: object
           properties:
@@ -1173,6 +1196,41 @@ components:
               type: string
               format: date-time
               nullable: true
+    ApiPatchAccountSettingsValueForValueAgreementRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accepted
+      example:
+        accepted: true
+      properties:
+        accepted:
+          type: boolean
+          description: Yes or No for the current Value for Value agreement. The stored version is the server's current id.
+          example: true
+    ApiPatchAccountSettingsValueForValueAgreementResponse200:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - value_for_value_accepted
+            - value_for_value_agreement_version
+            - value_for_value_decided_at
+          properties:
+            value_for_value_accepted:
+              type: boolean
+              example: true
+            value_for_value_agreement_version:
+              type: string
+              maxLength: 64
+              example: "2026-12-14"
+            value_for_value_decided_at:
+              type: string
+              format: date-time
+              nullable: true
+              example: "2026-12-14T00:00:00.000Z"
     ApiGetAccountTasteProfileResponse200:
       type: object
       required:
@@ -1589,6 +1647,18 @@ components:
           type: string
           description: Date-shaped id. Accounts that already accepted are asked again when this changes. Shown as the agreement date.
           example: "2026-10-15"
+        markdown:
+          type: string
+    ApiGetLegalValueForValueAgreementResponse200:
+      type: object
+      required:
+        - version
+        - markdown
+      properties:
+        version:
+          type: string
+          description: Date-shaped id of the current Value for Value agreement. The explanation does not display this id.
+          example: "2026-12-14"
         markdown:
           type: string
     ApiGetManagedCopyResponse200:
@@ -7237,6 +7307,7 @@ paths:
                     signupMode: admin_only_email
                     termsVersion: "2026-01-01"
                     tasteProfileAgreementVersion: "2026-01-01"
+                    valueForValueAgreementVersion: "2026-12-14"
                     statsRetentionDays: 90
                   directoryFilter: column
         "500":
@@ -7522,6 +7593,61 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InternalServerErrorResponse"
+  /account-settings/value-for-value-agreement:
+    patch:
+      operationId: apiPatchAccountSettingsValueForValueAgreement
+      tags:
+        - account-settings
+      summary: PATCH /account-settings/value-for-value-agreement
+      description: Records a Yes or No for the current Value for Value agreement. The stored version is the server's current id. Yes and No leave the account's other data in place.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiPatchAccountSettingsValueForValueAgreementRequest"
+            example:
+              accepted: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiPatchAccountSettingsValueForValueAgreementResponse200"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
   /legal/terms:
     get:
       operationId: apiGetLegalTerms
@@ -7566,6 +7692,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiGetLegalTasteProfileAgreementResponse200"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticationErrorResponse"
+        "403":
+          description: Current terms of service have not been accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermsAcceptanceRequiredErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /legal/value-for-value-agreement:
+    get:
+      operationId: apiGetLegalValueForValueAgreement
+      tags:
+        - legal
+      summary: GET /legal/value-for-value-agreement
+      description: Localized Value for Value agreement Markdown for the authenticated account. Returns 403 terms_acceptance_required when the account has not accepted the current terms of service.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiGetLegalValueForValueAgreementResponse200"
         "401":
           description: Unauthorized
           content:
@@ -19673,7 +19834,10 @@ paths:
       tags:
         - metaboost
       summary: POST /metaboost/mbrss-v1/mint-app-assertion
-      description: Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
+      description: >-
+        Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
+        A signed-in account that has not accepted the current Value for Value agreement receives
+        403 with code value_for_value_agreement_required.
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -19726,7 +19890,10 @@ paths:
       tags:
         - metaboost
       summary: GET /metaboost/mbrss-v1/mint-app-assertion/rate-limit-status
-      description: Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
+      description: >-
+        Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
+        A signed-in account that has not accepted the current Value for Value agreement receives
+        403 with code value_for_value_agreement_required.
       security:
         - bearerAuth: []
         - cookieAuth: []

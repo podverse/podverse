@@ -574,5 +574,13 @@
       "session_ended_title": "Το Alby αποσυνδέθηκε",
       "session_ended_body": "Η συνεδρία Alby έληξε. Συνδεθείτε ξανά για να στείλετε boosts."
     }
+  },
+  "value": {
+    "large_boost": {
+      "title": "Επιβεβαίωση ενίσχυσης",
+      "body": "Αποστολή {amount} {denomination} προς {recipient};",
+      "confirm": "Αποστολή ενίσχυσης",
+      "recipient_fallback": "αυτόν τον δημιουργό"
+    }
   }
 }

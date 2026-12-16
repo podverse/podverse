@@ -7,6 +7,7 @@ import {
   serializeBlip10Metadata,
 } from './blip10.js';
 import type { BoostPaymentProvider } from './boostPaymentProvider.js';
+import type { LightningPaymentProof } from './payments.js';
 import { sendKeysendPayment, sendLnaddressPayment } from './payments.js';
 
 const MANUAL_BOOST_ACTION = 'boost';
@@ -76,7 +77,37 @@ export type SendManualBoostResult = {
    */
   largestSplitRecipientId: string | null;
   largestSplitSucceeded: boolean;
+  /**
+   * How the largest split was paid, when that payment succeeded. An invoice payment matched
+   * the preimage to the invoice. A keysend is only what the wallet reported. Null when the
+   * largest split did not succeed.
+   */
+  largestSplitPayment: LightningPaymentProof | null;
   totalMsat: number;
+};
+
+/**
+ * A boost record may be posted when the largest split was a verified invoice payment or a
+ * keysend the wallet reported. An unverified invoice is not a payment.
+ */
+export const boostPaymentMayBeRecorded = (result: SendManualBoostResult): boolean => {
+  if (!result.largestSplitSucceeded) {
+    return false;
+  }
+  const payment = result.largestSplitPayment;
+  if (payment === null) {
+    return false;
+  }
+  switch (payment.method) {
+    case 'invoice':
+      return payment.verified;
+    case 'keysend':
+      return true;
+    default: {
+      const unexpected: never = payment;
+      return unexpected;
+    }
+  }
 };
 
 const splitKey = (recipient: ManualBoostRecipientInput): number =>
@@ -154,13 +185,15 @@ export const sendManualBoost = async (
 
   let anyRecipientFailed = false;
   let largestSplitSucceeded = false;
+  let largestSplitPayment: LightningPaymentProof | null = null;
 
   for (const recipient of orderedRecipients) {
     try {
       const method = boostRecipientPaymentMethod(recipient.valueType, recipient.recipientType);
+      let payment: LightningPaymentProof;
       if (method === 'lnaddress_invoice') {
         onRecipientEvent({ type: 'paying', id: recipient.id });
-        await sendLnaddressPayment({
+        payment = await sendLnaddressPayment({
           recipientAddress: recipient.address,
           amountMsat: Math.max(0, Math.round(recipient.finalAmountSats * 1000)),
           desc: paymentDescription,
@@ -176,7 +209,7 @@ export const sendManualBoost = async (
         });
       } else if (method === 'node_keysend') {
         onRecipientEvent({ type: 'paying', id: recipient.id });
-        await sendKeysendPayment({
+        payment = await sendKeysendPayment({
           destination: recipient.address,
           amountSats: Math.max(0, Math.round(recipient.finalAmountSats)),
           customRecords: buildNodeKeysendCustomRecords(recipient, params, totalMsat),
@@ -188,6 +221,7 @@ export const sendManualBoost = async (
       onRecipientEvent({ type: 'success', id: recipient.id });
       if (recipient.id === largestSplitRecipientId) {
         largestSplitSucceeded = true;
+        largestSplitPayment = payment;
       }
     } catch (error) {
       anyRecipientFailed = true;
@@ -199,6 +233,7 @@ export const sendManualBoost = async (
     anyRecipientFailed,
     largestSplitRecipientId,
     largestSplitSucceeded,
+    largestSplitPayment,
     totalMsat,
   };
 };

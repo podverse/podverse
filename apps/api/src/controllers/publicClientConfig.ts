@@ -24,6 +24,7 @@ export class PublicClientConfigController {
           secondFactorMode: config.secondFactor.mode(),
           termsVersion: config.terms.version,
           tasteProfileAgreementVersion: config.tasteProfileAgreement.version,
+          valueForValueAgreementVersion: config.valueForValueAgreement.version,
           statsRetentionDays: resolveStatsTrackEventRetentionDays(),
         },
         directoryFilter: directoryFilterPublicMode(config.directoryFilter),

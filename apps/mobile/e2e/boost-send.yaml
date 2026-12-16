@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Boost send
 ---
-# Signed-out boost sheet locks the name and message and offers Connect. Login does not send.
+# Signed-out boost sheet locks the name and message and offers Set Up. A Lightning amount of 10000 asks for confirmation; Cancel sends nothing. Do not tap Set Up or Reconnect.
 
 - runFlow: shared/launch-and-connect.yaml
 
@@ -36,8 +36,14 @@ name: Boost send
     timeout: ${TIMEOUT_FAST}
 - extendedWaitUntil:
     visible:
-      id: boost-sheet-connect
+      id: boost-sheet-set-up
     timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: boost-sheet-method-nwc
+- assertNotVisible:
+    id: boost-sheet-method-webln
+- assertNotVisible:
+    id: boost-sheet-connect
 - assertVisible:
     id: boost-sheet-name
     enabled: false
@@ -48,9 +54,35 @@ name: Boost send
     id: boost-sheet-amount
     enabled: true
 - assertNotVisible:
-    id: boost-sheet-message-notice
-- assertNotVisible:
     id: boost-not-available
+- takeScreenshot: boost-sheet-signed-out
+- tapOn:
+    id: boost-sheet-amount
+- eraseText: 12
+- inputText: "10000"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- assertVisible:
+    id: boost-sheet-submit
+    enabled: true
+- tapOn:
+    id: boost-sheet-submit
+- extendedWaitUntil:
+    visible:
+      id: boost-large-confirm
+    timeout: ${TIMEOUT_FASTEST}
+- takeScreenshot: boost-large-confirm
+- tapOn:
+    id: boost-large-confirm-cancel
+- assertNotVisible:
+    id: boost-large-confirm
+- assertNotVisible:
+    id: boost-login-required
+- assertVisible:
+    id: boost-sheet
 - tapOn:
     id: boost-sheet-close
 - assertNotVisible:
@@ -69,9 +101,8 @@ name: Boost send
 - assertVisible:
     id: boost-sheet-amount
 - assertVisible:
-    id: boost-sheet-connect
-- assertNotVisible:
-    id: boost-not-available
+    id: boost-sheet-set-up
+- takeScreenshot: boost-sheet-signed-in
 - tapOn:
     id: boost-sheet-close
 - assertNotVisible:

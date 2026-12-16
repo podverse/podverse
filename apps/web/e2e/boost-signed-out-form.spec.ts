@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_BOOST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
-import { capturePageLoad } from './helpers/stepScreenshots';
+import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 const API_BASE_URL = 'http://localhost:4030/api/v2';
 const API_LOGIN_URL = `${API_BASE_URL}/auth/login`;
@@ -40,7 +40,7 @@ async function routeMetaboost(page: Page): Promise<string[]> {
 }
 
 test.describe('Boost form without sign-in', () => {
-  test('When a signed-out visitor opens a channel boost, the amount and Submit stay available and the name and message stay locked.', async ({
+  test('When a signed-out visitor opens a channel boost, the amount stays editable, the name and message stay locked, and Submit asks them to log in.', async ({
     page,
   }, testInfo) => {
     const metaboostUrls = await routeMetaboost(page);
@@ -51,7 +51,7 @@ test.describe('Boost form without sign-in', () => {
       await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
     });
 
-    await test.step('Open the boost dialog and verify a signed-out visitor can pay without a name or message.', async () => {
+    await test.step('Open the boost dialog and verify the amount is editable, the name and message are locked and empty, and the login sentence is absent.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
@@ -65,6 +65,7 @@ test.describe('Boost form without sign-in', () => {
       await expect(name).toBeDisabled();
       await expect(name).toHaveValue('');
       await expect(message).toBeDisabled();
+      await expect(message).toHaveValue('');
       await expect(submit).toBeEnabled();
       await expect(page.getByText('Log in to use this feature.', { exact: true })).toHaveCount(0);
       expect(metaboostUrls).toEqual([]);
@@ -74,6 +75,22 @@ test.describe('Boost form without sign-in', () => {
         testInfo,
         'The signed-out boost form keeps Submit available and locks the name and message.',
         submit
+      );
+    });
+
+    await test.step('Submit asks the visitor to log in.', async () => {
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      const loginMessage = page.getByText('Log in to use this feature.', { exact: true });
+      await actionAndCapture(
+        page,
+        testInfo,
+        'Submit asks the signed-out visitor to log in.',
+        async () => {
+          await dialog.getByRole('button', { name: 'Submit' }).click();
+          await expect(loginMessage).toBeVisible();
+          expect(metaboostUrls).toEqual([]);
+        },
+        loginMessage
       );
     });
   });

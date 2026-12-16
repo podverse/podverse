@@ -51,6 +51,12 @@ const E2E_TASTE_PROFILE_CONSENT_STALE_EMAIL = 'e2e-taste-consent-stale@example.c
 /** Older than E2E_TASTE_PROFILE_AGREEMENT_VERSION, so an acceptance on it is stale. */
 const E2E_OUTDATED_TASTE_PROFILE_AGREEMENT_VERSION = '2026-01-01';
 /** Sync with apps/web/e2e/helpers/legalConsent.ts */
+const E2E_V4V_AGREE_STALE_YES_EMAIL = 'e2e-v4v-agree-stale-yes@example.com';
+/** Sync with apps/web/e2e/helpers/legalConsent.ts */
+const E2E_V4V_AGREE_STALE_NO_EMAIL = 'e2e-v4v-agree-stale-no@example.com';
+/** Older than the website Value for Value agreement version (2026-12-14), so a Yes on it is stale. */
+const E2E_OUTDATED_VALUE_FOR_VALUE_AGREEMENT_VERSION = '2026-01-01';
+/** Sync with apps/web/e2e/helpers/legalConsent.ts */
 const E2E_CONSENT_ORDER_EMAIL = 'e2e-consent-order@example.com';
 /** Sync with apps/web/e2e/helpers/accountSessions.ts */
 const E2E_SESSIONS_EMAIL = 'e2e-sessions@example.com';
@@ -1206,6 +1212,108 @@ async function resolveSeedAccountId(client, passwordHash, invitePlaceholderPassw
     [tasteProfileConsentStaleAccountId, E2E_OUTDATED_TASTE_PROFILE_AGREEMENT_VERSION]
   );
 
+  const v4vAgreeStaleYesIdText = crypto.randomBytes(8).toString('hex').slice(0, 15);
+  const v4vAgreeStaleYesAccountResult = await client.query(
+    `INSERT INTO "account" (id_text, verified, sharable_status_id)
+     VALUES ($1, true, 1)
+     RETURNING id`,
+    [v4vAgreeStaleYesIdText]
+  );
+  const v4vAgreeStaleYesAccountId = v4vAgreeStaleYesAccountResult.rows[0].id;
+
+  await client.query(
+    `INSERT INTO "account_credentials" (account_id, email, password)
+     VALUES ($1, $2, $3)`,
+    [v4vAgreeStaleYesAccountId, E2E_V4V_AGREE_STALE_YES_EMAIL, passwordHash]
+  );
+
+  await client.query(
+    `INSERT INTO "account_membership_status" (account_id, account_membership_id, membership_expires_at)
+     VALUES ($1, 1, $2)`,
+    [v4vAgreeStaleYesAccountId, membershipExpiresAt]
+  );
+  await client.query(
+    `INSERT INTO "billing_membership_grant" (account_id, source, starts_at, ends_at)
+     VALUES ($1, 'trial', $2, $3)`,
+    [v4vAgreeStaleYesAccountId, membershipStartsAt, membershipExpiresAt]
+  );
+
+  await client.query(
+    `INSERT INTO "account_terms_acceptance" (account_id, terms_version, accepted_at)
+     VALUES ($1, $2, NOW())`,
+    [v4vAgreeStaleYesAccountId, E2E_CONFIGURED_TERMS_VERSION]
+  );
+
+  await client.query(
+    `INSERT INTO "account_settings" (
+       account_id,
+       allow_listen_stats,
+       listen_stats_accepted,
+       listen_stats_agreement_version,
+       listen_stats_decided_at,
+       value_for_value_accepted,
+       value_for_value_agreement_version,
+       value_for_value_decided_at
+     )
+     VALUES ($1, true, true, $2, NOW(), true, $3, NOW())`,
+    [
+      v4vAgreeStaleYesAccountId,
+      E2E_TASTE_PROFILE_AGREEMENT_VERSION,
+      E2E_OUTDATED_VALUE_FOR_VALUE_AGREEMENT_VERSION,
+    ]
+  );
+
+  const v4vAgreeStaleNoIdText = crypto.randomBytes(8).toString('hex').slice(0, 15);
+  const v4vAgreeStaleNoAccountResult = await client.query(
+    `INSERT INTO "account" (id_text, verified, sharable_status_id)
+     VALUES ($1, true, 1)
+     RETURNING id`,
+    [v4vAgreeStaleNoIdText]
+  );
+  const v4vAgreeStaleNoAccountId = v4vAgreeStaleNoAccountResult.rows[0].id;
+
+  await client.query(
+    `INSERT INTO "account_credentials" (account_id, email, password)
+     VALUES ($1, $2, $3)`,
+    [v4vAgreeStaleNoAccountId, E2E_V4V_AGREE_STALE_NO_EMAIL, passwordHash]
+  );
+
+  await client.query(
+    `INSERT INTO "account_membership_status" (account_id, account_membership_id, membership_expires_at)
+     VALUES ($1, 1, $2)`,
+    [v4vAgreeStaleNoAccountId, membershipExpiresAt]
+  );
+  await client.query(
+    `INSERT INTO "billing_membership_grant" (account_id, source, starts_at, ends_at)
+     VALUES ($1, 'trial', $2, $3)`,
+    [v4vAgreeStaleNoAccountId, membershipStartsAt, membershipExpiresAt]
+  );
+
+  await client.query(
+    `INSERT INTO "account_terms_acceptance" (account_id, terms_version, accepted_at)
+     VALUES ($1, $2, NOW())`,
+    [v4vAgreeStaleNoAccountId, E2E_CONFIGURED_TERMS_VERSION]
+  );
+
+  await client.query(
+    `INSERT INTO "account_settings" (
+       account_id,
+       allow_listen_stats,
+       listen_stats_accepted,
+       listen_stats_agreement_version,
+       listen_stats_decided_at,
+       value_for_value_accepted,
+       value_for_value_agreement_version,
+       value_for_value_decided_at
+     )
+     VALUES ($1, true, true, $2, NOW(), true, $3, NOW())`,
+    [
+      v4vAgreeStaleNoAccountId,
+      E2E_TASTE_PROFILE_AGREEMENT_VERSION,
+      E2E_OUTDATED_VALUE_FOR_VALUE_AGREEMENT_VERSION,
+    ]
+  );
+
   console.log(`Seeded 1 test user: e2e-user@example.com`);
   console.log(
     `Seeded Taste Profile consent undecided user: ${E2E_TASTE_PROFILE_CONSENT_UNDECIDED_EMAIL}`
@@ -1218,6 +1326,8 @@ async function resolveSeedAccountId(client, passwordHash, invitePlaceholderPassw
   console.log(`Seeded stale-terms user: ${E2E_STALE_TERMS_EMAIL}`);
   console.log(`Seeded taste-profile user: ${E2E_TASTE_PROFILE_EMAIL}`);
   console.log(`Seeded Taste Profile consent stale user: ${E2E_TASTE_PROFILE_CONSENT_STALE_EMAIL}`);
+  console.log(`Seeded Value for Value agreement stale Yes user: ${E2E_V4V_AGREE_STALE_YES_EMAIL}`);
+  console.log(`Seeded Value for Value agreement stale No user: ${E2E_V4V_AGREE_STALE_NO_EMAIL}`);
   console.log(
     `Seeded invite set-password token for account id ${inviteAccountId} (username e2e_invite_user)`
   );

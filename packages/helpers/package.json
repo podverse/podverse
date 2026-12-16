@@ -135,6 +135,10 @@
       "types": "./dist/lib/popularityListen.d.ts",
       "default": "./dist/lib/popularityListen.js"
     },
+    "./valueForValueAgreement": {
+      "types": "./dist/lib/valueForValueAgreement.d.ts",
+      "default": "./dist/lib/valueForValueAgreement.js"
+    },
     "./playbackTimestamps": {
       "types": "./dist/lib/playbackTimestamps.d.ts",
       "default": "./dist/lib/playbackTimestamps.js"

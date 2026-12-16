@@ -13,6 +13,11 @@ import {
 } from './lib/auth/webSessionRenewal';
 import { CLIP_REMOVED_REQUEST_HEADER } from './lib/clip/removedClip';
 import {
+  buildContentSecurityPolicy,
+  contentSecurityPolicyHeaderName,
+  publicClientApiOrigin,
+} from './lib/security/contentSecurityPolicy';
+import {
   channelPathForMedium,
   channelPathForRoute,
   itemPathForRoute,
@@ -202,6 +207,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     for (const setCookie of renewal?.setCookies ?? []) {
       response.headers.append('set-cookie', setCookie);
     }
+    response.headers.set(
+      contentSecurityPolicyHeaderName(process.env.NODE_ENV),
+      buildContentSecurityPolicy({
+        apiOrigin: publicClientApiOrigin({
+          NEXT_PUBLIC_API_PROTOCOL: process.env.NEXT_PUBLIC_API_PROTOCOL,
+          NEXT_PUBLIC_API_HOST: process.env.NEXT_PUBLIC_API_HOST,
+          NEXT_PUBLIC_API_PORT: process.env.NEXT_PUBLIC_API_PORT,
+        }),
+      })
+    );
     return response;
   };
 

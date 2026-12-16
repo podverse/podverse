@@ -84,6 +84,11 @@ describe('loginWithMobileToken', () => {
       email: 'person@example.com',
       password: 'correct',
     });
+    expect(setTokens).toHaveBeenCalledWith({
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      replacingSession: true,
+    });
   });
 
   it('omits device_label when this device has no label', async () => {

@@ -26,6 +26,12 @@ import { debugTrace } from '../debug/debugTraceRuntime';
 import { resolveSupportedLocale } from '../i18n/locale';
 import { startFcmTokenRefreshSync, stopFcmTokenRefreshSync } from '../push/fcmDeviceSync';
 import { shouldRequestForegroundSync } from '../sync/foregroundAppSync';
+import { disconnectNwc } from '../v4v/nwc/nwcController';
+import {
+  clearNwcDeviceConnection,
+  dropLegacyAlbyWalletSecrets,
+  wipeWalletOnFreshInstall,
+} from '../v4v/nwc/nwcSecretStore';
 import {
   adoptStoredCredentials,
   advanceAuthSessionGeneration,
@@ -52,42 +58,76 @@ import { reconcileAccountPrefsFromAccount } from './syncAccountPrefs';
 
 export type AuthStatus = 'unknown' | 'anonymous' | 'authenticated';
 
-type SetTokensInput = {
+export type SetTokensInput = {
   accessToken: string;
   refreshToken: string;
+  /** Sign-in sets this so the wallet from the previous person is removed. */
+  replacingSession?: boolean;
 };
 
-type AuthContextValue = {
-  account: DTOAccount | null;
-  accessToken: string | null;
-  clearSession: ClearSession;
-  error: string | null;
-  hydrateFromSecureStorage: () => Promise<void>;
-  logout: () => Promise<void>;
-  refreshToken: string | null;
-  refreshWithStoredToken: () => Promise<string | null>;
+/** Fixed trace code. The failure itself is not recorded: the message can carry a secret. */
+export const NWC_WALLET_CLEAR_FAILED_TRACE = 'nwc_wallet_clear_failed';
+
+const runWalletClearStep = async (step: () => Promise<void>): Promise<void> => {
+  try {
+    await step();
+    return;
+  } catch {
+    // One retry. The thrown value is dropped so a secret in it cannot reach the trace.
+  }
+  try {
+    await step();
+  } catch {
+    debugTrace.note('session', NWC_WALLET_CLEAR_FAILED_TRACE);
+  }
+};
+
+/**
+ * Drops the in-memory wallet, then the stored connection. Each step runs even when the
+ * other step fails, and the caller continues either way.
+ */
+const clearWalletForSessionEdge = async (): Promise<void> => {
+  await runWalletClearStep(disconnectNwc);
+  await runWalletClearStep(() => clearNwcDeviceConnection());
+};
+
+type AuthSessionHost = {
+  setAccessToken: (value: string | null) => void;
   setAccount: (account: DTOAccount | null) => void;
   setError: (value: string | null) => void;
-  setTokens: (tokens: SetTokensInput) => Promise<void>;
-  status: AuthStatus;
+  setRefreshToken: (value: string | null) => void;
+  setStatus: (status: AuthStatus) => void;
 };
 
-export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-export function AuthProvider({ children }: PropsWithChildren) {
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [refreshToken, setRefreshToken] = useState<string | null>(null);
-  const [account, setAccount] = useState<DTOAccount | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<AuthStatus>('unknown');
+export const createAuthSessionActions = (
+  host: AuthSessionHost
+): {
+  clearSession: ClearSession;
+  hydrateFromSecureStorage: () => Promise<void>;
+  setTokens: (tokens: SetTokensInput) => Promise<void>;
+} => {
   // Concurrent 401s all race into clearSession; they share one wipe rather than each re-clearing
   // storage, re-marking the notice, and re-running repository clears. The first call's notice is
   // the one recorded. Every 401 for one ended session carries the same notice.
-  const clearSessionInFlightRef = useRef<Promise<void> | null>(null);
-  const hydrateFromSecureStorageRef = useRef<() => Promise<void>>(async () => undefined);
+  let clearSessionInFlight: Promise<void> | null = null;
+  const hydrateFromSecureStorageRef: { current: () => Promise<void> } = {
+    current: async () => undefined,
+  };
 
-  const setTokens = useCallback(async ({ accessToken, refreshToken }: SetTokensInput) => {
+  const setTokens = async ({
+    accessToken,
+    refreshToken,
+    replacingSession,
+  }: SetTokensInput): Promise<void> => {
     const generationAtStart = getAuthSessionGeneration();
+    if (replacingSession === true) {
+      await clearWalletForSessionEdge();
+      // Sign-out during the wallet clear ended this session. Publishing these tokens
+      // would open it again.
+      if (generationAtStart !== getAuthSessionGeneration()) {
+        return;
+      }
+    }
     // Publish before the keychain write so a request already in flight sees this access token.
     rememberAccessToken(accessToken);
     await Promise.all([
@@ -109,20 +149,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
       return;
     }
 
-    setAccessToken(accessToken);
-    setRefreshToken(refreshToken);
-    setStatus('authenticated');
-    setError(null);
-  }, []);
+    host.setAccessToken(accessToken);
+    host.setRefreshToken(refreshToken);
+    host.setStatus('authenticated');
+    host.setError(null);
+  };
 
-  const clearSession = useCallback<ClearSession>(async (reason, notice = null) => {
-    if (clearSessionInFlightRef.current !== null) {
-      return clearSessionInFlightRef.current;
+  const clearSession: ClearSession = async (reason, notice = null) => {
+    if (clearSessionInFlight !== null) {
+      return clearSessionInFlight;
     }
 
     const clearPromise = (async () => {
       // Bump before any await so an in-flight refresh cannot write tokens after this clear starts.
       advanceAuthSessionGeneration();
+      // Remove the wallet secret before the tokens. A crash between those steps leaves no
+      // secret, and a wallet failure still lets the token delete run.
+      await clearWalletForSessionEdge();
       const traceAbandoned = debugTrace.abandon();
 
       await clearAllSecureTokens();
@@ -170,26 +213,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
         console.warn('Failed to clear the debug trace during session reset', traceError);
       }
 
-      setAccessToken(null);
-      setRefreshToken(null);
-      setAccount(null);
-      setError(null);
-      setStatus('anonymous');
+      host.setAccessToken(null);
+      host.setRefreshToken(null);
+      host.setAccount(null);
+      host.setError(null);
+      host.setStatus('anonymous');
     })();
 
-    clearSessionInFlightRef.current = clearPromise;
+    clearSessionInFlight = clearPromise;
     try {
       await clearPromise;
     } finally {
-      clearSessionInFlightRef.current = null;
+      clearSessionInFlight = null;
     }
-  }, []);
+  };
 
-  /** The foreground listener reads the current pair without re-subscribing on every refresh. */
-  const primeDepsRef = useRef({ accessToken, clearSession, refreshToken, setTokens, status });
-  primeDepsRef.current = { accessToken, clearSession, refreshToken, setTokens, status };
+  const hydrateFromSecureStorage = async (): Promise<void> => {
+    // Every cold start, whether or not the wallet screen is ever opened. Never rejects.
+    await dropLegacyAlbyWalletSecrets();
+    await wipeWalletOnFreshInstall();
 
-  const hydrateFromSecureStorage = useCallback(async () => {
     if (await shouldResetLeakedE2eSession()) {
       await clearSession('reset');
       return;
@@ -213,10 +256,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const storedAccessToken = accessResult.value;
     const storedRefreshToken = refreshResult.value;
 
-    setAccessToken(storedAccessToken);
-    setRefreshToken(storedRefreshToken);
+    host.setAccessToken(storedAccessToken);
+    host.setRefreshToken(storedRefreshToken);
     if (storedAccessToken === null) {
-      setStatus('anonymous');
+      // No session on this phone. Drop a wallet left behind before the app is anonymous.
+      await clearWalletForSessionEdge();
+      host.setStatus('anonymous');
       return;
     }
 
@@ -244,7 +289,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     try {
       const cachedAccount = await accountRepository.getSnapshot();
       if (cachedAccount !== null) {
-        setAccount(cachedAccount);
+        host.setAccount(cachedAccount);
         await reconcileAccountPrefsFromAccount(cachedAccount);
       }
     } catch (snapshotError) {
@@ -254,8 +299,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     // Holding tokens is what makes a session, not having fetched the account. A first launch after
     // login has no snapshot yet and still belongs in the authenticated shell; the account details
     // arrive behind the sync indicator.
-    setStatus('authenticated');
-    setError(null);
+    host.setStatus('authenticated');
+    host.setError(null);
 
     if (storedRefreshToken !== null) {
       primeAccessTokenRefresh({
@@ -265,8 +310,49 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setTokens,
       });
     }
-  }, [clearSession, setTokens]);
+  };
   hydrateFromSecureStorageRef.current = hydrateFromSecureStorage;
+
+  return { clearSession, hydrateFromSecureStorage, setTokens };
+};
+
+type AuthContextValue = {
+  account: DTOAccount | null;
+  accessToken: string | null;
+  clearSession: ClearSession;
+  error: string | null;
+  hydrateFromSecureStorage: () => Promise<void>;
+  logout: () => Promise<void>;
+  refreshToken: string | null;
+  refreshWithStoredToken: () => Promise<string | null>;
+  setAccount: (account: DTOAccount | null) => void;
+  setError: (value: string | null) => void;
+  setTokens: (tokens: SetTokensInput) => Promise<void>;
+  status: AuthStatus;
+};
+
+export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ children }: PropsWithChildren) {
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState<string | null>(null);
+  const [account, setAccount] = useState<DTOAccount | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<AuthStatus>('unknown');
+  const [actions] = useState(() =>
+    createAuthSessionActions({
+      setAccessToken,
+      setAccount,
+      setError,
+      setRefreshToken,
+      setStatus,
+    })
+  );
+  const { clearSession, hydrateFromSecureStorage, setTokens } = actions;
+
+  /** The foreground listener reads the current pair without re-subscribing on every refresh. */
+  const primeDepsRef = useRef({ accessToken, clearSession, refreshToken, setTokens, status });
+  primeDepsRef.current = { accessToken, clearSession, refreshToken, setTokens, status };
 
   const refreshWithStoredToken = useCallback(async () => {
     return refreshAccessTokenSingleFlight({

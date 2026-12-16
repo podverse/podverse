@@ -623,6 +623,8 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
 
   results.push(validateRequired('TASTE_PROFILE_AGREEMENT_VERSION', 'Legal'));
   results.push(validateOptional('TASTE_PROFILE_AGREEMENT_CONTENT_DIR', 'Legal'));
+  results.push(validateRequired('VALUE_FOR_VALUE_AGREEMENT_VERSION', 'Legal'));
+  results.push(validateOptional('VALUE_FOR_VALUE_AGREEMENT_CONTENT_DIR', 'Legal'));
   results.push(validateOptional('MANAGED_COPY_CONTENT_DIR', 'Legal'));
 
   // Social Media (optional - used when signup mode uses email flows but not required)

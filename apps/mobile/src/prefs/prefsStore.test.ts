@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getPref, hydratePrefs, setPref } from './prefsStore';
+import { clearPref, getPref, hydratePrefs, setPref } from './prefsStore';
 
 const inMemoryStore = new Map<string, string>();
 
@@ -76,6 +76,7 @@ describe('prefsStore', () => {
       'membership.expiry_dismissed_for': null,
       'playback.handoff_dismissed_state': null,
       'boost.sender_name': null,
+      'boost.payment_method_by_rail': null,
       'offline.mode': null,
       pmt: null,
       preferred_media_type: null,
@@ -89,6 +90,14 @@ describe('prefsStore', () => {
 
     await setPref('boost.sender_name', '');
     await expect(getPref('boost.sender_name')).resolves.toBe('');
+  });
+
+  it('stores the remembered boost payment method raw and clearPref removes it', async () => {
+    await setPref('boost.payment_method_by_rail', '{"lightning":"nwc"}');
+    await expect(getPref('boost.payment_method_by_rail')).resolves.toBe('{"lightning":"nwc"}');
+
+    await clearPref('boost.payment_method_by_rail');
+    await expect(getPref('boost.payment_method_by_rail')).resolves.toBeNull();
   });
 
   it('reads and writes playback handoff dismissal state as a raw string', async () => {

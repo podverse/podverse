@@ -39,8 +39,9 @@ describe('createAlbyBoostPaymentProvider', () => {
   });
 
   it('pays an invoice without sending a keysend', async () => {
+    payAlbyInvoice.mockResolvedValue({ paymentPreimage: 'ab'.repeat(32) });
     const provider = createAlbyBoostPaymentProvider();
-    await provider.payInvoice('lnbc1test');
+    await expect(provider.payInvoice('lnbc1test')).resolves.toBe('ab'.repeat(32));
     expect(payAlbyInvoice).toHaveBeenCalledTimes(1);
     expect(payAlbyInvoice).toHaveBeenCalledWith('lnbc1test');
     expect(sendAlbyKeysends).not.toHaveBeenCalled();

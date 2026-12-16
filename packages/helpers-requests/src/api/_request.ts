@@ -167,6 +167,7 @@ import {
   reqAccountSettingsNotificationTypeDelete,
   reqAccountSettingsNotificationUpdate,
   reqAccountSettingsPlaybackUpdate,
+  reqAccountSettingsValueForValueAgreementUpdate,
 } from './accountSettings/accountSettings.js';
 import { reqAuthApiKeyCreate, reqAuthApiKeyRevoke, reqAuthApiKeys } from './auth/apiKeys.js';
 import type { ReqAuthMobileTokenParams } from './auth/auth.js';
@@ -264,6 +265,7 @@ import { reqLegacyEpisodeLookup } from './legacy/legacyEpisodeLookup.js';
 import { reqLegacyPodcastLookup } from './legacy/legacyPodcastLookup.js';
 import { reqLegalTasteProfileAgreement } from './legal/tasteProfileAgreement.js';
 import { reqLegalTerms } from './legal/terms.js';
+import { reqLegalValueForValueAgreement } from './legal/valueForValueAgreement.js';
 import type { QueryParamsLiveItemUpcoming } from './liveItem/liveItem.js';
 import {
   reqLiveItemGetMany,
@@ -1260,8 +1262,16 @@ export class ApiRequestService {
     return reqAccountSettingsListenStatsUpdate(this, params);
   }
 
+  reqAccountSettingsValueForValueAgreementUpdate(params: { accepted: boolean }) {
+    return reqAccountSettingsValueForValueAgreementUpdate(this, params);
+  }
+
   reqLegalTasteProfileAgreement() {
     return reqLegalTasteProfileAgreement(this);
+  }
+
+  reqLegalValueForValueAgreement() {
+    return reqLegalValueForValueAgreement(this);
   }
 
   reqLegalTerms(options?: { locale?: string }) {

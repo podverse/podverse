@@ -1,95 +1,102 @@
 /**
- * Alby wallet for the app. Other areas import this file and no other file under `alby/`.
+ * Alby wallet symbols other screens import.
+ * Connect resolves in the app. Invoice and keysend payments throw `AlbyProviderError`.
  */
-import * as Crypto from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
-
 import { getMobileConfig } from '../../config';
-import type { AlbyHttp } from './albyHttp';
-import { createAlbyHttp, createDefaultAlbyTransport } from './albyHttp';
-import type { AlbyAccountSnapshot, AlbyConnectResult } from './albySession';
-import { AlbyProviderError, createAlbySession } from './albySession';
 
 export const ALBY_PROVIDER_KEY = 'alby' as const;
 
-export type { AlbyAccountSnapshot, AlbyConnectResult };
-export { AlbyProviderError };
-export type {
-  AlbyInvoicePaymentResult,
-  AlbyKeysendPayment,
-  AlbyKeysendPaymentResult,
-} from './albyProtocol';
-
-/**
- * Readable while the phone is unlocked. Every read, write, and delete passes the same options
- * so a later read finds the value that was stored.
- */
-const SECURE_STORE_OPTIONS: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_UNLOCKED,
+export type AlbyAccountSnapshot = {
+  balanceSats: number | null;
+  lightningAddress: string | null;
 };
 
-const store = {
-  get: (key: string) => SecureStore.getItemAsync(key, SECURE_STORE_OPTIONS),
-  set: (key: string, value: string) => SecureStore.setItemAsync(key, value, SECURE_STORE_OPTIONS),
-  delete: (key: string) => SecureStore.deleteItemAsync(key, SECURE_STORE_OPTIONS),
+export type AlbyConnectResult =
+  | { status: 'connected'; account: AlbyAccountSnapshot }
+  | { status: 'cancelled' }
+  | { status: 'not_configured' }
+  | { status: 'failed' };
+
+type AlbyProviderErrorKind =
+  'not_configured' | 'not_connected' | 'session_ended' | 'rejected' | 'transport';
+
+export class AlbyProviderError extends Error {
+  readonly kind: AlbyProviderErrorKind;
+  readonly httpStatus: number | null;
+
+  constructor(kind: AlbyProviderErrorKind, httpStatus: number | null, cause?: unknown) {
+    super(kind, cause === undefined ? undefined : { cause });
+    this.name = 'AlbyProviderError';
+    this.kind = kind;
+    this.httpStatus = httpStatus;
+  }
+}
+
+export type AlbyKeysendPayment = {
+  amountSats: number;
+  destination: string;
+  customRecords: Readonly<Record<string, string>>;
 };
 
-const browser = {
-  maybeCompleteAuthSession: (): void => {
-    WebBrowser.maybeCompleteAuthSession();
-  },
-  openAuthSessionAsync: (url: string, redirectUri: string) => {
-    return WebBrowser.openAuthSessionAsync(url, redirectUri);
-  },
+export type AlbyKeysendPaymentResult = {
+  amountSats: number | null;
+  destination: string | null;
+  feeSats: number | null;
+  paymentHash: string | null;
+  paymentPreimage: string | null;
+  /**
+   * Per-payment message. Null when a payment object is present and the wallet sent no error.
+   * `unexpected_result` when the element is neither a payment nor an error message.
+   */
+  errorMessage: string | null;
 };
 
-const transport = createDefaultAlbyTransport();
-
-const currentAlbyHttp = (): AlbyHttp => {
-  const alby = getMobileConfig().alby;
-  return createAlbyHttp(
-    {
-      clientId: alby.clientId ?? '',
-      authorizeUrl: alby.authorizeUrl,
-      apiBaseUrl: alby.apiBaseUrl,
-      redirectUri: alby.redirectUri,
-    },
-    transport
-  );
+export type AlbyInvoicePaymentResult = {
+  amountSats: number;
+  destination: string;
+  feeSats: number;
+  paymentHash: string;
+  paymentPreimage: string;
 };
 
-const http: AlbyHttp = {
-  exchangeAuthorizationCode: (input) => currentAlbyHttp().exchangeAuthorizationCode(input),
-  refreshAccessToken: (refreshToken) => currentAlbyHttp().refreshAccessToken(refreshToken),
-  getAccountSummary: (accessToken) => currentAlbyHttp().getAccountSummary(accessToken),
-  getValue4Value: (accessToken) => currentAlbyHttp().getValue4Value(accessToken),
-  sendKeysends: (accessToken, payments) => currentAlbyHttp().sendKeysends(accessToken, payments),
-  payInvoice: (accessToken, invoice) => currentAlbyHttp().payInvoice(accessToken, invoice),
-};
+export function isAlbyConfigured(): boolean {
+  return getMobileConfig().isV4vEnabled;
+}
 
-const session = createAlbySession({
-  store,
-  browser,
-  randomBytes: (byteCount) => Crypto.getRandomBytesAsync(byteCount),
-  digestBase64: (verifier) => {
-    return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, verifier, {
-      encoding: Crypto.CryptoEncoding.BASE64,
-    });
-  },
-  http,
-  now: () => Date.now(),
-  readConfig: () => getMobileConfig().alby,
-});
+export function getAlbyAccountSnapshot(): AlbyAccountSnapshot | null {
+  return null;
+}
 
-export const {
-  isAlbyConfigured,
-  getAlbyAccountSnapshot,
-  subscribeAlbyConnection,
-  loadAlbyConnection,
-  connectAlby,
-  disconnectAlby,
-  refreshAlbyAccount,
-  sendAlbyKeysends,
-  payAlbyInvoice,
-} = session;
+export function subscribeAlbyConnection(_listener: () => void): () => void {
+  return () => undefined;
+}
+
+export function loadAlbyConnection(): Promise<void> {
+  return Promise.resolve();
+}
+
+export function connectAlby(): Promise<AlbyConnectResult> {
+  return Promise.resolve({ status: 'failed' });
+}
+
+export function disconnectAlby(): Promise<void> {
+  return Promise.resolve();
+}
+
+export function refreshAlbyAccount(): Promise<AlbyAccountSnapshot | null> {
+  return Promise.resolve(null);
+}
+
+export async function payAlbyInvoice(_invoice: string): Promise<AlbyInvoicePaymentResult> {
+  throw new AlbyProviderError('not_connected', null);
+}
+
+export async function sendAlbyKeysends(
+  _payments: readonly AlbyKeysendPayment[]
+): Promise<readonly AlbyKeysendPaymentResult[]> {
+  throw new AlbyProviderError('not_connected', null);
+}
+
+export function isAlbyOAuthCallbackPath(_path: string): boolean {
+  return false;
+}

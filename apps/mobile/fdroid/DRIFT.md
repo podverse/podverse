@@ -58,3 +58,6 @@ section and do not hand out a binary that links Firebase under `com.podverse.fdr
 
 - 2026-12-01 — Policy pages re-read. Opened this file with the accepted differences and the
   open blockers above.
+- 2026-12-15 — `@getalby/sdk` and `nostr-tools` are JavaScript dependencies of
+  `@podverse/v4v-btc-ln`. The mobile app imports `@getalby/sdk/nwc` only. No native module and
+  no camera library. The dependency scan is unchanged.
