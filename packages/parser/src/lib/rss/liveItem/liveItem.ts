@@ -140,22 +140,24 @@ export const handleParsedLiveItems = async (
 
   const liveItemObjDtosBatchs = chunkArray(liveItemObjDtos, 50);
   for (const liveItemObjDtosBatch of liveItemObjDtosBatchs) {
-    await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager: EntityManager) => {
-      await processLiveItemBatch(
-        liveItemObjDtosBatch,
-        channel,
-        channelSeasonIndex,
-        descriptionContext,
-        existingLiveItemMap,
-        updatedLiveItemItemIds,
-        pendingItemGuids,
-        liveItemGuids,
-        transactionalEntityManager,
-        timerAccumulator,
-        liveItemService,
-        channelImageUrls
-      );
-    });
+    await AppDataSourceReadWrite.manager.transaction(
+      async (transactionalEntityManager: EntityManager) => {
+        await processLiveItemBatch(
+          liveItemObjDtosBatch,
+          channel,
+          channelSeasonIndex,
+          descriptionContext,
+          existingLiveItemMap,
+          updatedLiveItemItemIds,
+          pendingItemGuids,
+          liveItemGuids,
+          transactionalEntityManager,
+          timerAccumulator,
+          liveItemService,
+          channelImageUrls
+        );
+      }
+    );
   }
 
   logTimerAccumulator(timerAccumulator);

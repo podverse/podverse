@@ -175,22 +175,24 @@ export const handleParsedItems = async (
         channelImageUrls,
       });
     } else {
-      await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager: EntityManager) => {
-        await handleParsedItemBatch({
-          parsedItemBatch,
-          channel,
-          channelSeasonIndex,
-          descriptionContext,
-          transactionalEntityManager,
-          updatedItemIds,
-          timerAccumulator,
-          newItemGuids,
-          newItemGuidEnclosureUrls,
-          existingItemGuids,
-          existingItemGuidEnclosureUrls,
-          channelImageUrls,
-        });
-      });
+      await AppDataSourceReadWrite.manager.transaction(
+        async (transactionalEntityManager: EntityManager) => {
+          await handleParsedItemBatch({
+            parsedItemBatch,
+            channel,
+            channelSeasonIndex,
+            descriptionContext,
+            transactionalEntityManager,
+            updatedItemIds,
+            timerAccumulator,
+            newItemGuids,
+            newItemGuidEnclosureUrls,
+            existingItemGuids,
+            existingItemGuidEnclosureUrls,
+            channelImageUrls,
+          });
+        }
+      );
     }
     timerManager.end('handleParsedItemBatch');
   }
