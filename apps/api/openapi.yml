@@ -11054,6 +11054,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InternalServerErrorResponse"
+  /account/recommendations/refresh:
     post:
       operationId: apiPostAccountRecommendationsRefresh
       tags:

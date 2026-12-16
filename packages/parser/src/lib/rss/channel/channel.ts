@@ -48,15 +48,17 @@ export const handleParsedChannel = async (
 
   const newRemoteItems = timerManager.shouldLogTimer
     ? await handleParsingTables(parsedFeed, channel, channelSeasonIndex, descriptionContext)
-    : await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager) => {
-        return handleParsingTables(
-          parsedFeed,
-          channel,
-          channelSeasonIndex,
-          descriptionContext,
-          transactionalEntityManager
-        );
-      });
+    : await AppDataSourceReadWrite.manager.transaction(
+        async (transactionalEntityManager: EntityManager) => {
+          return handleParsingTables(
+            parsedFeed,
+            channel,
+            channelSeasonIndex,
+            descriptionContext,
+            transactionalEntityManager
+          );
+        }
+      );
 
   await handleParsedChannelVerifiedPublisher(channel);
 

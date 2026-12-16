@@ -1865,11 +1865,11 @@ describe('Popularity listen and open write services (real database)', () => {
       channelId: number
     ): Promise<void> => {
       await query(
-        `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-         VALUES ($1::uuid, $2, 4, 3, now())
+        `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+         VALUES ($1::uuid, $2, 4, 3, now(), 1)
          ON CONFLICT (listener_id, channel_id) DO UPDATE
            SET score = EXCLUDED.score, strength = EXCLUDED.strength,
-               computed_at = EXCLUDED.computed_at`,
+               computed_at = EXCLUDED.computed_at, source = EXCLUDED.source`,
         [listenerId, channelId]
       );
     };

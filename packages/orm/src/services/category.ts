@@ -1,6 +1,15 @@
 import { AppDataSourceRead } from '@orm/db/index.js';
 import { Category } from '@orm/entities/category.js';
 
+type CategoryCacheNode = {
+  id: number;
+  parent_id?: number | null;
+  display_name: string;
+  slug: string;
+  mapping_key: string | null;
+  children?: CategoryCacheNode[];
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let allCategories: any[] = [];
 
@@ -32,19 +41,17 @@ export class CategoryService {
         parent_id: true,
       },
     });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parsedCategories = allCategoriesRaw.map((category: any) => {
+    const parsedCategories: CategoryCacheNode[] = allCategoriesRaw.map((category) => {
       return {
         id: category.id,
-        parent_id: category?.parent_id?.id || null,
+        parent_id: category.parent_id?.id || null,
         display_name: category.display_name,
         slug: category.slug,
         mapping_key: category.mapping_key,
       };
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const categoryMap = new Map<number, any>();
+    const categoryMap = new Map<number, CategoryCacheNode>();
 
     parsedCategories.forEach((category) => {
       categoryMap.set(category.id, category);

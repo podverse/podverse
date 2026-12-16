@@ -642,8 +642,15 @@ describe('Account Taste Profile routes (real database)', () => {
   it('lists recommendations for the chip and leaves out subscribed shows', async () => {
     const album = await seedChannel('album', 20, MediumEnum.Music);
     await query(
-      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-       VALUES ($1::uuid, $2, 9, 5, now()), ($1::uuid, $3, 4, 2, now()), ($1::uuid, $4, 8, 4, now())`,
+      `UPDATE account_settings
+          SET listen_stats_accepted = true, allow_listen_stats = true,
+              listen_stats_agreement_version = $2, listen_stats_decided_at = now()
+        WHERE account_id = $1`,
+      [owner.id, config.tasteProfileAgreement.version]
+    );
+    await query(
+      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+       VALUES ($1::uuid, $2, 9, 5, now(), 1), ($1::uuid, $3, 4, 2, now(), 1), ($1::uuid, $4, 8, 4, now(), 1)`,
       [ownerListenerId, channels.c1.id, channels.c2.id, album.id]
     );
     await query(`INSERT INTO account_following_channel (account_id, channel_id) VALUES ($1, $2)`, [
@@ -701,8 +708,8 @@ describe('Account Taste Profile routes (real database)', () => {
   it('hides a channel from lists immediately and lists it under Hidden Channels', async () => {
     const suggested = await seedChannel('suggested', 30);
     await query(
-      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-       VALUES ($1::uuid, $2, 6, 4, now())`,
+      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+       VALUES ($1::uuid, $2, 6, 4, now(), 1)`,
       [ownerListenerId, suggested.id]
     );
 
@@ -762,11 +769,11 @@ describe('Account Taste Profile routes (real database)', () => {
     const filler = await seedChannel('weight-refresh', 31);
     const seedRecommendation = async () => {
       await query(
-        `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-         VALUES ($1::uuid, $2, 3, 2, now())
+        `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+         VALUES ($1::uuid, $2, 3, 2, now(), 1)
          ON CONFLICT (listener_id, channel_id) DO UPDATE
            SET score = EXCLUDED.score, strength = EXCLUDED.strength,
-               computed_at = EXCLUDED.computed_at`,
+               computed_at = EXCLUDED.computed_at, source = EXCLUDED.source`,
         [ownerListenerId, filler.id]
       );
     };
