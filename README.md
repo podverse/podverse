@@ -77,6 +77,7 @@ Local image builds and checks: [docs/QUICKSTART.md](docs/QUICKSTART.md#docker-im
 
 - [Quick Start](docs/QUICKSTART.md) - Teardown, env, seed, watch stack, admin, and mobile
 - [Architecture](docs/architecture/ARCHITECTURE.md) - System design and data flow
+- [Sending a Lightning boost](docs/v4v/SENDING-BOOSTS.md) - Fund a wallet and connect it
 - [V4V MetaBoost + LNURL](docs/v4v/bitcoin/lnd/V4V-METABOOST-LNURL.md) - Value-for-value
   boost flow and local setup
 - [Contributing](docs/development/CONTRIBUTING.md) - Development workflow and PR guidelines

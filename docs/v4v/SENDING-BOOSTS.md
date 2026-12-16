@@ -1,0 +1,156 @@
+# Sending a Lightning boost
+
+This is how a person sends a small Value for Value boost with the website and the phone app in
+this repository. It is written for someone running a fork. It names no deployment, no account,
+and no secret.
+
+A boost here is a Lightning payment in satoshis. The apps do not send an on-chain Bitcoin
+transaction, and they do not connect to a crypto exchange.
+
+Developer setup for a local Lightning node is a different task. See
+[LOCAL-V4V-TESTNET-WALKTHROUGH.md](bitcoin/lnd/LOCAL-V4V-TESTNET-WALKTHROUGH.md) and
+[DOCS-V4V.md](DOCS-V4V.md).
+
+## What you connect
+
+You connect a Lightning wallet that you control.
+
+| Surface | How it pays                   | What the wallet must speak                                     |
+| ------- | ----------------------------- | -------------------------------------------------------------- |
+| Phone   | Nostr Wallet Connect (NIP-47) | `pay_invoice`. `pay_keysend` when the show pays a node address |
+| Website | WebLN in the browser          | `sendPayment`. `keysend` when the show pays a node address     |
+
+The phone and the website do not share one saved login. Connecting on the phone does not connect
+the website, and the other way around.
+
+The phone stores the wallet connection in the device keychain. The website never stores a Nostr
+Wallet Connect secret. On the website, the browser wallet approves each visit. See
+[Wallet security](DOCS-V4V.md#wallet-security).
+
+A Podverse account is separate from the wallet. Wallet setup and sending a boost both require
+that account to be signed in. The app asks for the current Value for Value agreement before a
+payment. Signing out on the phone removes the saved wallet connection.
+
+## Fund the wallet from an exchange
+
+An exchange withdrawal pays a Bitcoin address. Use that withdrawal to fund the Lightning wallet,
+then connect the wallet.
+
+1. Create the Lightning wallet before the withdrawal. The phone's **Alby Hub** button expects an
+   [Alby Hub](https://albyhub.com/). Any other wallet that can give you a
+   `nostr+walletconnect://` connection string also works on the phone. The website needs a WebLN
+   browser wallet. The [Alby browser extension](https://getalby.com/) is one that speaks WebLN and
+   can use the same Hub.
+2. In the wallet, copy the **on-chain** receive address. That address starts like a normal
+   Bitcoin address. A Lightning invoice and a Lightning Address are different, and an exchange
+   that only withdraws on-chain cannot pay them.
+   In Alby Hub, open **Wallet**, then **Receive**, and choose the on-chain option. The same
+   address is under **Node**, **Advanced**, **Deposit Bitcoin**. Alby documents this in
+   [On-chain Balance](https://guides.getalby.com/user-guide/alby-hub/node/on-chain-balance) and
+   [Receive](https://guides.getalby.com/user-guide/alby-hub/wallet/receive).
+3. On the exchange, withdraw a small amount of Bitcoin on the Bitcoin network to that address.
+   Wait until the wallet shows the deposit. Alby's guide allows up to six confirmations.
+4. Move the deposit into a **Lightning balance**. An on-chain balance cannot pay a boost. In
+   Alby Hub, open a channel with that on-chain balance. Alby documents this in
+   [Increase Lightning Balance with on-chain bitcoin](https://guides.getalby.com/user-guide/alby-hub/node/advanced-increase-lightning-balance-with-on-chain-bitcoin).
+   Another wallet has its own channel or swap step. Wait until the Lightning balance is at least
+   the amount you want to send.
+
+Keep the wallet's recovery phrase in the wallet's own backup. Do not put it, or a
+`nostr+walletconnect://` string, in git, in a screenshot, or in a chat.
+
+## Connect the phone
+
+The phone shows **More → Value for Value** only when the build was made with
+`EXPO_PUBLIC_MOBILE_V4V_ENABLED=1`. Expo reads that value when the bundle is built. Changing it
+later does not change an already installed build. A build that leaves it unset hides the screen,
+including a free-software Android build that leaves it unset.
+
+1. Sign in.
+2. Open **More → Value for Value**.
+3. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
+4. Connect in one of these ways:
+   - **Connect a Wallet** opens `nostr+walletauth://` for an installed Nostr Wallet Connect app,
+     such as Alby Go. Approve the connection in that app, including a monthly spending limit.
+     The link asks for 50,000 sats, renewed monthly. The wallet shows the limit and you can
+     change it there. This app does not store the number.
+   - **Alby Hub** opens `https://my.albyhub.com/apps/new` for a Hub you can sign into. Approve
+     the app there, then return to this app and wait. The phone learns about the approval from
+     the relay. It does not treat the browser's return as proof.
+   - Paste a `nostr+walletconnect://` string from the wallet and tap **Connect**. Use this when
+     no app opens. The message is **No wallet opened. Paste a connection string instead.**
+5. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
+   wallet shares them. Either one can be missing.
+
+The connection asks the wallet for `pay_invoice`, `pay_keysend`, `get_balance`, and `get_info`.
+A wallet that can pay invoices and cannot keysend still connects. Before you send, the boost
+sheet says **This wallet cannot pay node addresses. Lightning Address recipients can still be
+paid.**
+
+**Disconnect** removes the connection on this phone. Revoke the same connection in the wallet.
+The next account on the phone does not keep the previous account's wallet.
+
+The one-tap **Connect a Wallet** flow uses `wss://relay.getalby.com/v1` unless the build sets
+`EXPO_PUBLIC_NWC_RELAY_URL` to another `wss://` relay. A pasted string uses the relay inside
+that string.
+
+## Connect the website
+
+1. Install a WebLN browser wallet and unlock it.
+2. Sign in on the site.
+3. Open **Settings → Value for Value** (`/settings/value-for-value`).
+4. On **WebLN**, tap **Set Up** and allow the site in the extension.
+
+The boost form's **Set Up** control opens the same page and can return to the form with the
+amount and message kept. The site lists WebLN only. It has no field for a Nostr Wallet Connect
+string.
+
+## Send
+
+Open a show whose feed has a Lightning recipient (`podcast:value` with a node address or a
+Lightning Address). The boost action stays hidden when the show has neither that recipient nor
+a supported MetaBoost tag.
+
+On the phone, Boost is on the player and on podcast, episode, album, track, and artist pages,
+including Add by RSS. On the website, Boost is on the player and on the channel and item pages
+that render the boost form.
+
+1. Open Boost.
+2. Enter a small amount in satoshis. A name and a message are optional.
+3. Submit, and approve the payment in the wallet.
+
+On the phone, an amount of 10,000 sats or more asks for confirmation before it pays.
+
+The app pays a Lightning Address by invoice and a node address by keysend. It does not switch
+one recipient to the other method. When a show splits a boost across several recipients, each
+recipient is its own payment.
+
+A public message is posted only when the show has a MetaBoost URL and the largest split
+succeeds. A show with Lightning recipients and no MetaBoost URL can still be paid. The message
+list stays empty until the show publishes that URL.
+
+Streaming payments are not part of this app. PayPal, Patreon, and Buy Me a Coffee stay on their
+own tabs and are not Lightning.
+
+## Try the form without spending
+
+A local switch can post the MetaBoost message and skip the wallet. Set
+`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `metaboost.env` override, then run
+`make local_env_setup`. That writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website and
+`EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the phone. Production builds ignore it. A show with
+no MetaBoost URL still uses the wallet. Local seed feeds use stand-in node addresses, so a real
+wallet payment against those feeds does not settle. Details are in
+[DOCS-V4V.md](DOCS-V4V.md) and [QUICKSTART.md](/docs/QUICKSTART.md).
+
+## Where the code lives
+
+| Piece                                    | Path                                                           |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| Phone Value for Value and wallet connect | `apps/mobile/src/screens/v4v/`                                 |
+| Phone boost sheet                        | `apps/mobile/src/components/boost/`                            |
+| Website Value for Value settings         | `apps/web/src/app/settings/value-for-value/`                   |
+| Website boost form                       | `apps/web/src/components/Boost/`                               |
+| Website WebLN                            | `apps/web/src/utils/value/webln.ts`                            |
+| Nostr Wallet Connect                     | `packages/v4v-btc-ln/src/nwcApproval.ts`                       |
+| Phone feature flag                       | `EXPO_PUBLIC_MOBILE_V4V_ENABLED` in `apps/mobile/.env.example` |
+| Approval relay override                  | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`      |

@@ -3,6 +3,10 @@
 V4V is a broad feature that supports multiple payment types. Documentation is grouped by payment
 implementation.
 
+To send a boost from the website or the phone, start with
+[SENDING-BOOSTS.md](SENDING-BOOSTS.md). That guide covers a Lightning wallet, funding it from an
+exchange withdrawal, and connecting Nostr Wallet Connect on the phone or WebLN on the website.
+
 ## Payment types
 
 - **Bitcoin / Lightning (LND):**
@@ -94,19 +98,15 @@ successful largest split, Submit does not open the wallet and posts the message 
 in the sheet. The person must be signed in and the MetaBoost capability check must already have
 succeeded. A channel with no MetaBoost URL still uses the wallet.
 
-Boost buttons call `useBoostSheet` from the full player, podcast detail, artist detail, album
-detail, and Add by RSS home detail. Episode, track, and the other Add by RSS item screens do not
-open the sheet.
+Boost buttons call `useBoostSheet` from the full player and from podcast, episode, artist,
+album, and track detail, including the Add by RSS home, episode, track, and livestream screens.
 
 `getBoostEligibilityForContent` is what shows the boost action on those screens.
-`canShowBoostAction` is true only when the channel has a value row and the MetaBoost standard is
-`mbrss-v1` or `mb-v1`. `canShowBoostMessagesTab` needs `mbrss-v1`.
-
-The product rule matches the previous app and the keysend fallback: the boost action also shows
-when the channel or the item has a lightning recipient of type `node` or `lnaddress`, even with
-no MetaBoost URL. PayPal-only channels with no supported MetaBoost standard stay hidden. The
-public message list still needs `mbrss-v1`. `getBoostEligibilityForContent` does not apply that
-recipient rule. The button gate is updated with the shared boost send work.
+`canShowBoostAction` is true when the effective value list has a lightning recipient of type
+`node` or `lnaddress`, or when the channel has a value row and the MetaBoost standard is
+`mbrss-v1` or `mb-v1`. The effective list is the item value rows when that list is non-empty,
+and the channel value rows otherwise. `canShowBoostMessagesTab` needs `mbrss-v1`. PayPal-only
+channels with no supported MetaBoost standard stay hidden.
 
 Mobile depends on `@podverse/v4v-metaboost` and `@podverse/v4v-btc-ln`. Connect lives on the
 value screen and uses Nostr Wallet Connect. See [Wallet security](#wallet-security).

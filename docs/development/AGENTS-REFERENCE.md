@@ -206,6 +206,7 @@ Operators and PR authors verify locally:
 
 - [Quick Start Guide](/docs/QUICKSTART.md) - Setup and running locally
 - [Architecture](/docs/architecture/ARCHITECTURE.md) - System design and data flow
+- [Sending a Lightning boost](/docs/v4v/SENDING-BOOSTS.md) - Fund a wallet and connect it on the phone or the website
 - [V4V MetaBoost + LNURL](/docs/v4v/bitcoin/lnd/V4V-METABOOST-LNURL.md) - Value-for-value boost flow and local setup
 - [Contributing](/docs/development/CONTRIBUTING.md) - Workflow and PR guidelines
 - [API Client Boundaries](/docs/development/API-CLIENT-BOUNDARIES.md) - Shared request client/auth contracts for web, SSR, and mobile
