@@ -16,7 +16,7 @@
     "test": "vitest run && vitest run --config vitest.admin-session.real.config.ts",
     "start": "node ./dist/index.js",
     "clean": "rm -rf dist",
-    "type-check": "tsc --noEmit"
+    "type-check": "node ../../scripts/ci/prepare-composite-typecheck.mjs && tsc -b --pretty false"
   },
   "license": "AGPL-3.0",
   "dependencies": {

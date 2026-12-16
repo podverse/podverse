@@ -11,6 +11,10 @@
  * missing or stale root and mobile deps, runs that build, then this script in fix
  * mode. ESLint and Prettier still run, and the run exits 1.
  *
+ * api, workers, and management-api are composite and are not in that package
+ * build. Their type-check script deletes a `tsconfig.tsbuildinfo` that still
+ * holds stored diagnostics or a pending emit, then runs `tsc --build`.
+ *
  * i18n:compile runs before type-check because apps/web and apps/management-web type-check
  * import generated apps/<app>/i18n/compiled/*.json (gitignored).
  *
