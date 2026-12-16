@@ -16,6 +16,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { removeAppBuildInfoWithErrors } from './typecheck-build-info.mjs';
+
 const require = createRequire(import.meta.url);
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -267,6 +269,12 @@ let i18nCompiled = true;
 if (needsI18nCompile) {
   i18nCompiled = run('npm', ['run', 'i18n:compile']);
   ok &&= i18nCompiled;
+}
+
+if (typecheckProjects.length > 0) {
+  for (const removed of removeAppBuildInfoWithErrors(repoRoot)) {
+    console.log(`Removed ${removed}; it stored type errors from an earlier check.`);
+  }
 }
 
 for (const project of typecheckProjects) {

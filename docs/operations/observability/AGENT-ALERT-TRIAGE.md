@@ -14,17 +14,17 @@ an alert stays in the Alpha - Triage room. Those notices are not copied into ano
 The operator copies this table into the site file on the computer that runs the
 bot. The alert topic URL is not in the table. It stays in that agent's environment.
 
-| Field | Value |
-| --- | --- |
-| product | podverse |
-| env | alpha |
-| issue_repo | podverse/podverse |
-| namespace | podverse-alpha |
-| role_path | infra/k8s/alpha/examples/alert-triage-read/ |
-| web_origin | https://alpha.podcastdj.com |
-| api_origin | https://api-alpha.podcastdj.com |
-| management_origin | https://management.alpha.podcastdj.com |
-| management_api_origin | https://management-api.alpha.podcastdj.com |
+| Field                 | Value                                       |
+| --------------------- | ------------------------------------------- |
+| product               | podverse                                    |
+| env                   | alpha                                       |
+| issue_repo            | podverse/podverse                           |
+| namespace             | podverse-alpha                              |
+| role_path             | infra/k8s/alpha/examples/alert-triage-read/ |
+| web_origin            | https://alpha.podcastdj.com                 |
+| api_origin            | https://api-alpha.podcastdj.com             |
+| management_origin     | https://management.alpha.podcastdj.com      |
+| management_api_origin | https://management-api.alpha.podcastdj.com  |
 
 Public GitHub issues are alpha only, in `podverse/podverse`. They are opened by
 the Podverse alpha triage GitHub App, with issues read and write on that
