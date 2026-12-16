@@ -421,7 +421,7 @@ describe('API key access on playlist, queue, and clip routes', () => {
   }
 
   it('labels every playlist, queue, and clip route', () => {
-    expect(playlistRoutes).toHaveLength(15);
+    expect(playlistRoutes).toHaveLength(16);
     expect(playlistResourceRoutes).toHaveLength(4);
     expect(playlistClipRoutes).toHaveLength(4);
     expect(playlistItemRoutes).toHaveLength(4);
@@ -434,7 +434,7 @@ describe('API key access on playlist, queue, and clip routes', () => {
     expect(queueAddByRssRoutes).toHaveLength(6);
     expect(queueSoundbiteRoutes).toHaveLength(6);
     expect(clipRoutes).toHaveLength(7);
-    expect(LABELED_ROUTES).toHaveLength(74);
+    expect(LABELED_ROUTES).toHaveLength(75);
     expect(deniedTokens.size).toBe(13);
     const identities = LABELED_ROUTES.map((route) => `${route.method} ${route.path}`);
     expect(new Set(identities).size).toBe(LABELED_ROUTES.length);

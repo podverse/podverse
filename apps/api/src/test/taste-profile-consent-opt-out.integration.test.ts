@@ -162,8 +162,8 @@ describe('Taste Profile consent opt-out deletes listening data (real database)',
       owner.id,
     ]);
     await query(
-      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at)
-       VALUES ($1::uuid, $2, 1, 1, now())`,
+      `INSERT INTO stats_recommendation (listener_id, channel_id, score, strength, computed_at, source)
+       VALUES ($1::uuid, $2, 1, 1, now(), 1)`,
       [listenerId, channelId]
     );
     await query(
