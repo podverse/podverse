@@ -744,7 +744,81 @@
       "creator": "Send to Creator",
       "app": "Send to {brand_name}"
     },
-    "your_name": "Your Name"
+    "your_name": "Your Name",
+    "nwc": {
+      "title": "Lightning Wallet",
+      "connect": "Connect a Wallet",
+      "reconnect": "Reconnect",
+      "paste_label": "Connection String",
+      "paste_placeholder": "Paste the string from the wallet",
+      "paste_action": "Connect",
+      "hub": "Alby Hub",
+      "waiting": "Waiting for the wallet to approve.",
+      "budget_request": "Your wallet will ask you to approve a monthly limit. You can change it in your wallet.",
+      "checking": "Checking the wallet.",
+      "build_unavailable": "Value for Value is not available on this build.",
+      "unavailable": "No wallet opened. Paste a connection string instead.",
+      "invalid": "That connection string could not be read.",
+      "timed_out": "The wallet did not respond. Try again.",
+      "failed": "Could not connect. Try again.",
+      "encryption_unsupported": "This wallet's encryption is not supported.",
+      "disconnect": "Disconnect",
+      "disconnect_title": "Disconnect Wallet",
+      "disconnect_confirm": "Disconnect this wallet on this device? You can also revoke it in the wallet.",
+      "status_connected": "Connected",
+      "balance": "Balance",
+      "balance_sats": "{count} sats",
+      "balance_unavailable": "Balance is unavailable right now.",
+      "lightning_address": "Lightning Address",
+      "no_lightning_address": "This wallet has no Lightning Address.",
+      "revoked": "The wallet disconnected this app. Connect again.",
+      "expired": "The wallet connection expired. Connect again.",
+      "budget_exhausted": "The wallet spending limit was reached. Connect again in the wallet.",
+      "permission_denied": "The wallet did not allow payments. Connect again.",
+      "credential_unreadable": "The saved wallet could not be read. Connect again.",
+      "conflict": "Two wallets answered. Start the connection again.",
+      "public_key": "Public Key",
+      "wallet": "Wallet"
+    },
+    "payment_methods": {
+      "methods_label": "Payment Method",
+      "rail_not_available": "Sending with this payment type is not available yet.",
+      "skip_label": "Lightning payment is skipped on this build.",
+      "draft_error": "Could not reopen the boost. Open it again from the show.",
+      "back_to_boost": "Back to Boost",
+      "default_error": "Could not save the default wallet. Try again.",
+      "keysend_warning": "This wallet cannot pay node addresses. Lightning Address recipients can still be paid.",
+      "webln": {
+        "label": "WebLN",
+        "unavailable": "No browser wallet is available. Install one, then try again.",
+        "permission_denied": "The browser wallet did not allow payments. Connect again.",
+        "timed_out": "The browser wallet did not respond. Try again.",
+        "failed": "Could not connect. Try again.",
+        "disconnect_confirm": "Disconnect this browser wallet on this device? The browser may still allow this site."
+      },
+      "nwc": {
+        "label": "NWC"
+      },
+      "status": {
+        "connected": "Connected",
+        "not_connected": "Not Connected",
+        "reconnect": "Reconnect",
+        "checking": "Checking the wallet.",
+        "unavailable": "This payment method is not available here."
+      },
+      "action": {
+        "set_up": "Set Up",
+        "reconnect": "Reconnect",
+        "disconnect": "Disconnect",
+        "set_default": "Set as Default",
+        "default": "Default"
+      },
+      "agreement": {
+        "accepted": "You accepted the current Value for Value agreement.",
+        "declined": "You have not accepted the current Value for Value agreement.",
+        "review": "Review Agreement"
+      }
+    }
   },
   "v4v": {
     "boost_messages": {
@@ -877,6 +951,15 @@
     "weight_accessible": "Weight {level} for {title}",
     "moved_to_hidden": "Moved to hidden from recommendations.",
     "action_error": "Could not update your Taste Profile. Please try again."
+  },
+  "value_for_value_agreement": {
+    "title": "Value for Value",
+    "yes": "Yes",
+    "no": "No",
+    "how_it_works": "How It Works",
+    "load_error": "Could not load the agreement. Try again.",
+    "error": "Could not save your choice. Try again.",
+    "retry": "Try Again"
   },
   "misc": {
     "more_info": "More Info",

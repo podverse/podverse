@@ -744,7 +744,81 @@
       "creator": "Envoyer au créateur",
       "app": "Envoyer à {brand_name}"
     },
-    "your_name": "Votre nom"
+    "your_name": "Votre nom",
+    "nwc": {
+      "title": "Portefeuille Lightning",
+      "connect": "Connecter un portefeuille",
+      "reconnect": "Reconnecter",
+      "paste_label": "Chaîne de connexion",
+      "paste_placeholder": "Collez la chaîne du portefeuille",
+      "paste_action": "Connecter",
+      "hub": "Alby Hub",
+      "waiting": "En attente de l'approbation du portefeuille.",
+      "budget_request": "Votre portefeuille vous demandera d'approuver une limite mensuelle. Vous pouvez la modifier dans votre portefeuille.",
+      "checking": "Vérification du portefeuille.",
+      "build_unavailable": "La valeur pour valeur n'est pas disponible sur cette version.",
+      "unavailable": "Aucun portefeuille ne s'est ouvert. Collez une chaîne de connexion à la place.",
+      "invalid": "Cette chaîne de connexion n'a pas pu être lue.",
+      "timed_out": "Le portefeuille n'a pas répondu. Veuillez réessayer.",
+      "failed": "Impossible de se connecter. Veuillez réessayer.",
+      "encryption_unsupported": "Le chiffrement de ce portefeuille n'est pas pris en charge.",
+      "disconnect": "Déconnecter",
+      "disconnect_title": "Déconnecter le portefeuille",
+      "disconnect_confirm": "Déconnecter ce portefeuille sur cet appareil ? Vous pouvez aussi le révoquer dans le portefeuille.",
+      "status_connected": "Connecté",
+      "balance": "Solde",
+      "balance_sats": "{count} sats",
+      "balance_unavailable": "Le solde est indisponible pour le moment.",
+      "lightning_address": "Adresse Lightning",
+      "no_lightning_address": "Ce portefeuille n'a pas d'adresse Lightning.",
+      "revoked": "Le portefeuille a déconnecté cette application. Connectez-vous à nouveau.",
+      "expired": "La connexion du portefeuille a expiré. Connectez-vous à nouveau.",
+      "budget_exhausted": "La limite de dépense du portefeuille a été atteinte. Connectez-vous à nouveau dans le portefeuille.",
+      "permission_denied": "Le portefeuille n'a pas autorisé les paiements. Connectez-vous à nouveau.",
+      "credential_unreadable": "Le portefeuille enregistré n'a pas pu être lu. Connectez-vous à nouveau.",
+      "conflict": "Deux portefeuilles ont répondu. Recommencez la connexion.",
+      "public_key": "Clé publique",
+      "wallet": "Portefeuille"
+    },
+    "payment_methods": {
+      "methods_label": "Mode de paiement",
+      "rail_not_available": "L'envoi avec ce type de paiement n'est pas encore disponible.",
+      "skip_label": "Le paiement Lightning est ignoré sur cette version.",
+      "draft_error": "Impossible de rouvrir l'amplification. Ouvrez-la à nouveau depuis l'émission.",
+      "back_to_boost": "Retour à l'amplification",
+      "default_error": "Impossible d'enregistrer le portefeuille par défaut. Veuillez réessayer.",
+      "keysend_warning": "Ce portefeuille ne peut pas payer les adresses de nœud. Les destinataires avec une adresse Lightning peuvent encore être payés.",
+      "webln": {
+        "label": "WebLN",
+        "unavailable": "Aucun portefeuille de navigateur n'est disponible. Installez-en un, puis réessayez.",
+        "permission_denied": "Le portefeuille du navigateur n'a pas autorisé les paiements. Connectez-vous à nouveau.",
+        "timed_out": "Le portefeuille du navigateur n'a pas répondu. Veuillez réessayer.",
+        "failed": "Impossible de se connecter. Veuillez réessayer.",
+        "disconnect_confirm": "Déconnecter ce portefeuille de navigateur sur cet appareil ? Le navigateur peut encore autoriser ce site."
+      },
+      "nwc": {
+        "label": "NWC"
+      },
+      "status": {
+        "connected": "Connecté",
+        "not_connected": "Non connecté",
+        "reconnect": "Reconnecter",
+        "checking": "Vérification du portefeuille.",
+        "unavailable": "Ce mode de paiement n'est pas disponible ici."
+      },
+      "action": {
+        "set_up": "Configurer",
+        "reconnect": "Reconnecter",
+        "disconnect": "Déconnecter",
+        "set_default": "Définir par défaut",
+        "default": "Par défaut"
+      },
+      "agreement": {
+        "accepted": "Vous avez accepté l'accord actuel de valeur pour valeur.",
+        "declined": "Vous n'avez pas accepté l'accord actuel de valeur pour valeur.",
+        "review": "Examiner l'accord"
+      }
+    }
   },
   "v4v": {
     "boost_messages": {
@@ -877,6 +951,15 @@
     "weight_accessible": "Poids {level} pour {title}",
     "moved_to_hidden": "Déplacée vers les émissions masquées des recommandations.",
     "action_error": "Impossible de mettre à jour votre profil de goûts. Veuillez réessayer."
+  },
+  "value_for_value_agreement": {
+    "title": "Valeur pour valeur",
+    "yes": "Oui",
+    "no": "Non",
+    "how_it_works": "Comment ça marche",
+    "load_error": "Impossible de charger l'accord. Veuillez réessayer.",
+    "error": "Impossible d'enregistrer votre choix. Veuillez réessayer.",
+    "retry": "Réessayer"
   },
   "misc": {
     "more_info": "Plus d'infos",

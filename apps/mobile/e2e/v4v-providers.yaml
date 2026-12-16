@@ -1,8 +1,9 @@
 appId: com.podverse.app.next
 name: V4V Providers
 ---
-# More → Value for Value → Alby, signed out. Connect is visible because the E2E
-# Metro process sets a placeholder Alby client id. Do not tap Connect.
+# More, then Value for Value. Signed out, the screen is the sign-in prompt.
+# After sign-in, Set Up opens the NWC screen.
+# Do not tap Connect a Wallet, Alby Hub, or the paste button.
 
 - runFlow: shared/launch-and-connect.yaml
 - tapOn:
@@ -18,13 +19,57 @@ name: V4V Providers
     id: more-nav-value-providers
 - assertVisible:
     id: value-providers-screen
-- assertVisible:
-    id: value-provider-row-alby
-- tapOn:
-    id: value-provider-row-alby
 - extendedWaitUntil:
     visible:
-      id: value-provider-alby-screen
+      id: value-providers-sign-in
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    id: value-provider-alby-connect
+    id: value-providers-sign-in-action
+- assertNotVisible:
+    id: value-for-value-set-up-nwc
+- assertNotVisible:
+    id: value-for-value-method-nwc
+- assertNotVisible:
+    id: value-provider-row-alby
+- takeScreenshot: v4v-providers-signed-out
+
+- runFlow: shared/login-seeded-user.yaml
+# The agreement request decides whether that prompt is still on screen. A later run of this
+# account has already answered, so the wait is optional and uses the network tier.
+- extendedWaitUntil:
+    visible:
+      id: value-for-value-agreement
+    timeout: ${TIMEOUT_SLOW}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: value-for-value-agreement-no
+    commands:
+      - tapOn:
+          id: value-for-value-agreement-no
+- extendedWaitUntil:
+    visible:
+      id: value-for-value-set-up-nwc
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: value-for-value-method-nwc
+- assertNotVisible:
+    id: value-provider-row-alby
+- assertNotVisible:
+    id: value-providers-sign-in
+- takeScreenshot: v4v-providers
+- tapOn:
+    id: value-for-value-set-up-nwc
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-screen
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-connect-hub
+- assertVisible:
+    id: nwc-connect-wallet
+- assertNotVisible:
+    id: nwc-connect-sign-in
+- assertNotVisible:
+    id: value-provider-alby-screen

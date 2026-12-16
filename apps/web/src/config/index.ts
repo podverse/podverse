@@ -142,6 +142,9 @@ const buildConfig = () => {
         tasteProfileAgreement: {
           version: env.NEXT_PUBLIC_TASTE_PROFILE_AGREEMENT_VERSION!,
         },
+        valueForValueAgreement: {
+          version: env.NEXT_PUBLIC_VALUE_FOR_VALUE_AGREEMENT_VERSION!,
+        },
       },
       stats: {
         trackEventRetentionDays: parsePositiveIntWithDefault(

@@ -1,5 +1,7 @@
 import { desc, eq, inArray } from 'drizzle-orm';
 
+import { redactNwcSecretText } from '@podverse/v4v-btc-ln';
+
 import { getDb, initializeDatabase, schema } from '../db';
 import type { SyncEventLogRow } from '../db/schema';
 import type { SyncEventLogDetails, SyncEventLogEntry, SyncEventOutcome } from './syncEventLog';
@@ -88,7 +90,7 @@ export const syncEventLogRepository = {
           detailsJson: serializeSyncEventLogDetails(event.details),
           errorCode: event.errorCode,
           jobKind: event.jobKind,
-          message: event.message,
+          message: event.message === null ? null : redactNwcSecretText(event.message),
           occurredAt: event.occurredAt,
           outcome: event.outcome,
         })

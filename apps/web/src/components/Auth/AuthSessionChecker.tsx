@@ -8,6 +8,7 @@ import { getApiRequestService } from '../../factories/apiRequestService';
 import { moveBrowserAfterSignOut } from '../../lib/auth/pendingSettingsNavigation';
 import { storePendingSessionEndedNotice } from '../../lib/auth/sessionEndedNotice';
 import { clearAddByRSSCredentialsForSignOut } from '../../utils/addByRSS/credentialStore';
+import { clearStoredNwcBrowserSecrets } from '../../utils/value/clearStoredNwcBrowserSecrets';
 
 interface AuthSessionCheckerProps {
   accountIdText: string | null;
@@ -27,6 +28,7 @@ export const AuthSessionChecker = ({
           storePendingSessionEndedNotice(sessionEndedNotice);
           await clearAddByRSSCredentialsForSignOut(accountIdText);
         }
+        clearStoredNwcBrowserSecrets();
         try {
           await getApiRequestService().reqAuthLogout();
         } catch {

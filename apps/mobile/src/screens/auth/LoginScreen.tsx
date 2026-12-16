@@ -124,6 +124,7 @@ export function LoginScreen({
             await setTokens({
               accessToken: confirmed.access_token,
               refreshToken: confirmed.refresh_token,
+              replacingSession: true,
             });
             const account = await accountRepository.refreshSnapshot({
               accessToken: confirmed.access_token,
@@ -143,6 +144,7 @@ export function LoginScreen({
           await setTokens({
             accessToken: confirmed.access_token,
             refreshToken: confirmed.refresh_token,
+            replacingSession: true,
           });
           const account = await accountRepository.refreshSnapshot({
             accessToken: confirmed.access_token,

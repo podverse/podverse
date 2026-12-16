@@ -15,6 +15,10 @@ type ItemValue = NonNullable<DTOItem['item_values']>[number];
 type UseBoostRecipientsParams = {
   selectedChannelValue: ChannelValue | undefined;
   selectedItemValue: ItemValue | undefined;
+  /** When passed, including an empty array, this side does not read the value DTO. */
+  channelRecipients?: DTOChannelValueRecipient[];
+  /** When passed, including an empty array, this side does not read the value DTO. */
+  itemRecipients?: DTOItemValueRecipient[];
   totalAmountToCreator: number;
   includeCreatorRecipients?: boolean;
 };
@@ -66,15 +70,26 @@ const getPaymentRecipients = (
 export const useBoostRecipients = ({
   selectedChannelValue,
   selectedItemValue,
+  channelRecipients,
+  itemRecipients,
   totalAmountToCreator,
   includeCreatorRecipients = true,
 }: UseBoostRecipientsParams): UseBoostRecipientsResult => {
-  const itemValueRecipients = selectedItemValue?.item_value_recipients;
-  const channelValueRecipients = selectedChannelValue?.channel_value_recipients;
+  const itemValueRecipients =
+    itemRecipients !== undefined ? itemRecipients : selectedItemValue?.item_value_recipients;
+  const channelValueRecipients =
+    channelRecipients !== undefined
+      ? channelRecipients
+      : selectedChannelValue?.channel_value_recipients;
 
+  const recipientsWerePassed = channelRecipients !== undefined || itemRecipients !== undefined;
+  const hasPassedRecipients =
+    (itemRecipients?.length ?? 0) > 0 || (channelRecipients?.length ?? 0) > 0;
+  const hasDtoRecipients = Boolean(
+    selectedItemValue?.item_value_recipients || selectedChannelValue?.channel_value_recipients
+  );
   const shouldIncludeCreatorRecipients =
-    includeCreatorRecipients &&
-    (selectedItemValue?.item_value_recipients || selectedChannelValue?.channel_value_recipients);
+    includeCreatorRecipients && (recipientsWerePassed ? hasPassedRecipients : hasDtoRecipients);
 
   const paymentRecipients = shouldIncludeCreatorRecipients
     ? getPaymentRecipients(itemValueRecipients, channelValueRecipients, totalAmountToCreator)

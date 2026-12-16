@@ -93,6 +93,7 @@ const ACCOUNT_FEATURES: GatedFeature[] = [
   'follow_person',
   'follow_playlist',
   'follow_account',
+  'boost',
 ];
 
 describe('evaluateFeatureAccess', () => {
@@ -191,6 +192,18 @@ describe('evaluateFeatureAccess', () => {
         expect(evaluateFeatureAccess(feature, LAPSED).allowed).toBe(true);
       }
     }
+  });
+
+  it('gates boost at account tier, so any signed-in account can boost', () => {
+    expect(evaluateFeatureAccess('boost', ANONYMOUS)).toEqual({
+      allowed: false,
+      reason: 'needs_account',
+      requiredTier: 'account',
+    });
+    expect(evaluateFeatureAccess('boost', ACCOUNT).allowed).toBe(true);
+    expect(evaluateFeatureAccess('boost', LAPSED).allowed).toBe(true);
+    expect(evaluateFeatureAccess('boost', MEMBER).allowed).toBe(true);
+    expect(FEATURE_REQUIRED_TIER.boost).toBe('account');
   });
 
   it('leaves a lapsed member a working app', () => {

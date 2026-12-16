@@ -1,5 +1,12 @@
 type StyleMap = Record<string, object>;
 
+export const AppState = {
+  addEventListener: (): { remove: () => void } => ({
+    remove: () => undefined,
+  }),
+  currentState: 'active',
+};
+
 export const StyleSheet = {
   create<T extends StyleMap>(styles: T): T {
     return styles;

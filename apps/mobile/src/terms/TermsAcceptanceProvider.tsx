@@ -3,13 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Modal, ScrollView, StyleSheet, Text } from 'react-native';
 
-import type { DTOTasteProfileAgreement, DTOTermsAgreement } from '@podverse/helpers';
+import type {
+  DTOTasteProfileAgreement,
+  DTOTermsAgreement,
+  DTOValueForValueAgreement,
+} from '@podverse/helpers';
 import { isCurrentTermsAccepted, isTasteProfileConsentOptOutDestructive } from '@podverse/helpers';
 
 import { useAuth } from '../auth/AuthProvider';
 import { requestWithMobileAuthRefresh } from '../auth/authRequestWithRefresh';
 import { createMobileApiRequestService } from '../auth/mobileApi';
-import { syncAllowListenStatsToAccountSettings } from '../auth/syncAccountPrefs';
+import {
+  recordValueForValueAgreementChoice,
+  syncAllowListenStatsToAccountSettings,
+} from '../auth/syncAccountPrefs';
 import { ModalSafeArea } from '../components/screen/ModalSafeArea';
 import { LoadingSection } from '../components/state/LoadingSection';
 import { TasteProfileAgreementBody } from '../tasteProfileConsent/TasteProfileAgreementBody';
@@ -24,6 +31,7 @@ import { setAccountConsentSettled } from './accountConsentSettled';
 import { AgreementChoices } from './AgreementChoices';
 import { shouldBlockAccountSync } from './shouldBlockAccountSync';
 import { setTermsBlocksAccountSync } from './termsSyncGate';
+import { ValueForValueAgreementBody } from './ValueForValueAgreementBody';
 
 type ShownConsentPhase = Exclude<AccountConsentPhase, 'none'>;
 
@@ -33,6 +41,8 @@ function consentTestId(phase: ShownConsentPhase): string {
       return 'account-access-screen';
     case 'taste-profile-consent':
       return 'taste-profile-consent-prompt';
+    case 'value-for-value-agreement':
+      return 'value-for-value-agreement-prompt';
     case 'resolving':
       return 'account-consent-resolving';
     case 'terms':
@@ -61,6 +71,13 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   );
   const [tasteProfileAgreementReloadKey, setTasteProfileAgreementReloadKey] = useState(0);
   const [tasteProfileOptOutConfirming, setTasteProfileOptOutConfirming] = useState(false);
+  const [valueForValueAgreement, setValueForValueAgreement] =
+    useState<DTOValueForValueAgreement | null>(null);
+  const [valueForValueAgreementLoading, setValueForValueAgreementLoading] = useState(false);
+  const [valueForValueAgreementErrorKey, setValueForValueAgreementErrorKey] = useState<
+    string | null
+  >(null);
+  const [valueForValueAgreementReloadKey, setValueForValueAgreementReloadKey] = useState(0);
   const decidingRef = useRef(false);
   const previousPhaseRef = useRef<AccountConsentPhase>('none');
   const retainedPhaseRef = useRef<ShownConsentPhase>('terms');
@@ -87,16 +104,22 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   const tasteProfileAgreementVersion = tasteProfileAgreement?.version ?? '';
   const tasteProfileAgreementLoadFailed =
     tasteProfileConsentErrorKey !== null && !tasteProfileAgreementLoading;
+  const valueForValueAgreementVersion = valueForValueAgreement?.version ?? '';
+  const valueForValueAgreementLoadFailed =
+    valueForValueAgreementErrorKey !== null && !valueForValueAgreementLoading;
   const phase = resolveAccountConsentPhase({
     accountPresent: account !== null,
     authenticated: status === 'authenticated',
     decision: account?.account_settings ?? null,
-    tasteProfileAgreementLoadFailed,
-    tasteProfileAgreementVersion,
     presentedConsent,
     showAccountAccess,
+    tasteProfileAgreementLoadFailed,
+    tasteProfileAgreementVersion,
     termsOutstanding,
     termsStatusKnown,
+    valueForValueAgreementLoadFailed,
+    valueForValueAgreementVersion,
+    valueForValueDecision: account?.account_settings ?? null,
   });
   if (phase !== 'none') {
     retainedPhaseRef.current = phase;
@@ -106,6 +129,9 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   const tasteProfileAgreementBodyLoading =
     tasteProfileAgreementLoading ||
     (tasteProfileAgreement === null && tasteProfileConsentErrorKey === null);
+  const valueForValueAgreementBodyLoading =
+    valueForValueAgreementLoading ||
+    (valueForValueAgreement === null && valueForValueAgreementErrorKey === null);
   // Until the Taste Profile agreement loads or fails, `phase` can still move off 'none'.
   const consentSettled =
     status === 'authenticated' &&
@@ -129,7 +155,12 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   }, [consentSettled]);
 
   useEffect(() => {
-    if (phase === 'terms' || phase === 'account-access') {
+    if (
+      phase === 'terms' ||
+      phase === 'account-access' ||
+      phase === 'taste-profile-consent' ||
+      phase === 'value-for-value-agreement'
+    ) {
       setPresentedConsent(true);
     }
   }, [phase]);
@@ -147,9 +178,11 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
         ? t('account_access.title')
         : phase === 'taste-profile-consent'
           ? t('taste_profile.title')
-          : phase === 'resolving'
-            ? t('misc.loading')
-            : t('terms_acceptance.header');
+          : phase === 'value-for-value-agreement'
+            ? t('value_for_value_agreement.title')
+            : phase === 'resolving'
+              ? t('misc.loading')
+              : t('terms_acceptance.header');
     AccessibilityInfo.announceForAccessibility(message);
   }, [phase, t]);
 
@@ -171,6 +204,9 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
       setTasteProfileAgreementCurrentVersion('');
       setTasteProfileAgreementLoading(false);
       setTasteProfileConsentErrorKey(null);
+      setValueForValueAgreement(null);
+      setValueForValueAgreementLoading(false);
+      setValueForValueAgreementErrorKey(null);
       return;
     }
 
@@ -259,6 +295,54 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   ]);
 
   useEffect(() => {
+    if (status !== 'authenticated') {
+      return;
+    }
+    if (blockSync) {
+      setValueForValueAgreementLoading(false);
+      return;
+    }
+
+    setValueForValueAgreementLoading(true);
+    setValueForValueAgreementErrorKey(null);
+    let cancelled = false;
+    void requestWithMobileAuthRefresh(
+      { accessToken, clearSession, refreshToken, setTokens },
+      (api) => api.reqLegalValueForValueAgreement()
+    )
+      .then((data) => {
+        if (cancelled) {
+          return;
+        }
+        setValueForValueAgreement(data);
+        setValueForValueAgreementErrorKey(null);
+      })
+      .catch((error: unknown) => {
+        console.warn('[TermsAcceptanceProvider] Value for Value agreement load failed', error);
+        if (!cancelled) {
+          setValueForValueAgreementErrorKey('errors.generic');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setValueForValueAgreementLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    accessToken,
+    blockSync,
+    clearSession,
+    refreshToken,
+    setTokens,
+    status,
+    valueForValueAgreementReloadKey,
+  ]);
+
+  useEffect(() => {
     if (termsCurrent) {
       setShowAccountAccess(false);
     }
@@ -303,12 +387,36 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
     }
   };
 
+  const handleValueForValueAgreementDecision = async (accepted: boolean) => {
+    if (decidingRef.current) {
+      return;
+    }
+    if (accepted && valueForValueAgreement === null) {
+      return;
+    }
+    decidingRef.current = true;
+    setValueForValueAgreementErrorKey(null);
+    try {
+      await recordValueForValueAgreementChoice({
+        accepted,
+        auth: { accessToken, clearSession, refreshToken, setTokens },
+        setAccount,
+      });
+    } catch (error: unknown) {
+      console.warn('[TermsAcceptanceProvider] Value for Value agreement choice failed', error);
+      setValueForValueAgreementErrorKey('errors.generic');
+    } finally {
+      decidingRef.current = false;
+    }
+  };
+
   return (
     <>
       {children}
       {/*
-        One full-screen modal for terms, account access, and Taste Profile consent. A second modal
-        cannot present in the same turn this one dismisses (mobile-modal-presentation-lifecycle).
+        One full-screen modal for terms, account access, Taste Profile consent, and the Value
+        for Value agreement. A second modal cannot present in the same turn this one dismisses
+        (mobile-modal-presentation-lifecycle).
       */}
       <Modal animationType="fade" presentationStyle="fullScreen" visible={phase !== 'none'}>
         <ModalSafeArea testID={consentTestId(contentPhase)}>
@@ -417,6 +525,30 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
                     yesTestID="taste-profile-consent-yes"
                   />
                 )}
+              </>
+            ) : null}
+            {contentPhase === 'value-for-value-agreement' ? (
+              <>
+                <Text
+                  accessibilityRole="header"
+                  style={[styles.title, { color: themeStyles.textPrimary.color }]}
+                >
+                  {t('value_for_value_agreement.title')}
+                </Text>
+                <ValueForValueAgreementBody
+                  accordionTestID="value-for-value-agreement-full-agreement"
+                  agreement={valueForValueAgreement}
+                  errorKey={valueForValueAgreementErrorKey}
+                  isLoading={valueForValueAgreementBodyLoading}
+                  noTestID="value-for-value-agreement-no"
+                  onDecision={(accepted) => {
+                    void handleValueForValueAgreementDecision(accepted);
+                  }}
+                  onRetry={() => {
+                    setValueForValueAgreementReloadKey((current) => current + 1);
+                  }}
+                  yesTestID="value-for-value-agreement-yes"
+                />
               </>
             ) : null}
             {contentPhase === 'resolving' ? <LoadingSection /> : null}

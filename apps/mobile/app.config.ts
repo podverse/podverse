@@ -215,6 +215,10 @@ const config: ExpoConfig = {
     ['expo-screen-orientation', { initialOrientation: 'PORTRAIT_UP' }],
     './plugins/withPodverseVideoPlayback',
     './plugins/withPodverseAndroidNetworkSecurity',
+    // Cloud backup and device transfer omit the SecureStore shared preferences when this
+    // plugin sets fullBackupContent and dataExtractionRules. Installing the package does
+    // not apply those attributes.
+    ['expo-secure-store', { configureAndroidBackup: true }],
   ],
 };
 

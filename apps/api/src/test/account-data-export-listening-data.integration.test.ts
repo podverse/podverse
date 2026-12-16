@@ -318,6 +318,9 @@ describe('account data export includes listening data (real database)', () => {
       },
     ]);
     expect(result.listen_stats_opted_out_at).toBeNull();
+    expect(result.value_for_value_accepted).toBeNull();
+    expect(result.value_for_value_agreement_version).toBeNull();
+    expect(result.value_for_value_decided_at).toBeNull();
     expect(listen).not.toHaveProperty('listened_at');
     expect(listen).not.toHaveProperty('listener_id');
     expect(JSON.stringify(result)).not.toContain(listenerId);
@@ -349,5 +352,8 @@ describe('account data export includes listening data (real database)', () => {
     const result = await new AccountDataExportService().exportUserData(returning.id);
 
     expect(result.listen_stats_opted_out_at).toBe(OPTED_OUT_AT);
+    expect(result.value_for_value_accepted).toBeNull();
+    expect(result.value_for_value_agreement_version).toBeNull();
+    expect(result.value_for_value_decided_at).toBeNull();
   });
 });

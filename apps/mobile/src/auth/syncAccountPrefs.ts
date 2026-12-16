@@ -16,7 +16,10 @@ import {
   syncUnifiedPushDeviceLocaleIfRegistered,
 } from '../push/unifiedPushDeviceSync';
 import type { AuthRequestDeps } from './authRequestWithRefresh';
-import { requestWithMobileAuthRefreshIfSignedIn } from './authRequestWithRefresh';
+import {
+  requestWithMobileAuthRefresh,
+  requestWithMobileAuthRefreshIfSignedIn,
+} from './authRequestWithRefresh';
 
 export type SyncedNotificationType = 'livestream-scheduled' | 'livestream-started' | 'new-item';
 
@@ -159,6 +162,23 @@ export const syncAllowListenStatsToAccountSettings = async ({
   } catch (error) {
     console.warn('Failed to sync listen-stats setting to account settings', error);
   }
+};
+
+export const recordValueForValueAgreementChoice = async ({
+  accepted,
+  auth,
+  setAccount,
+}: {
+  accepted: boolean;
+  auth: AuthRequestDeps;
+  setAccount: SetAccount;
+}): Promise<void> => {
+  const account = await requestWithMobileAuthRefresh(auth, (api) =>
+    api.reqAccountSettingsValueForValueAgreementUpdate({
+      accepted,
+    })
+  );
+  await updateAccountWithServerResponse(account, setAccount);
 };
 
 export const syncAutoEnableOnSubscribeToAccountSettings = async ({

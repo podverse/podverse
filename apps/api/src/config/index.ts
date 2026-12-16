@@ -136,6 +136,10 @@ type Config = {
     version: string;
     contentDir: string;
   };
+  valueForValueAgreement: {
+    version: string;
+    contentDir: string;
+  };
   popularityTracking: {
     /** Stored listens per listener per UTC day; each feeds the listener's Taste Profile. */
     dailyListenStoredCap: number;
@@ -547,6 +551,10 @@ export const config: Config = {
   tasteProfileAgreement: {
     version: process.env.TASTE_PROFILE_AGREEMENT_VERSION!,
     contentDir: process.env.TASTE_PROFILE_AGREEMENT_CONTENT_DIR ?? '',
+  },
+  valueForValueAgreement: {
+    version: process.env.VALUE_FOR_VALUE_AGREEMENT_VERSION!,
+    contentDir: process.env.VALUE_FOR_VALUE_AGREEMENT_CONTENT_DIR ?? '',
   },
   popularityTracking: {
     dailyListenStoredCap: statsListenStoredCap,

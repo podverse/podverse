@@ -84,13 +84,13 @@ lightning.
 ### Mobile
 
 `BoostSheet` (`apps/mobile/src/components/boost/BoostSheet.tsx`) collects amount, name, and
-message. Submit sends the boost through the connected Alby wallet, then posts the MetaBoost
+message. Submit sends the boost through the connected Lightning wallet, then posts the MetaBoost
 message when the largest split succeeded.
 
 The same home switch skips that wallet step on mobile. `make local_env_setup` writes
 `EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` from `LOCAL_BOOST_SKIP_PAYMENT`. When that value is
 `true` and the build is not production, and the sheet would post an mbrss-v1 message after a
-successful largest split, Submit does not open Alby and posts the message with the sats typed
+successful largest split, Submit does not open the wallet and posts the message with the sats typed
 in the sheet. The person must be signed in and the MetaBoost capability check must already have
 succeeded. A channel with no MetaBoost URL still uses the wallet.
 
@@ -109,10 +109,108 @@ public message list still needs `mbrss-v1`. `getBoostEligibilityForContent` does
 recipient rule. The button gate is updated with the shared boost send work.
 
 Mobile depends on `@podverse/v4v-metaboost` and `@podverse/v4v-btc-ln`. Connect lives on the
-value screen and uses the public Alby OAuth client id.
+value screen and uses Nostr Wallet Connect. See [Wallet security](#wallet-security).
 
 ### Left unchanged
 
 - Streaming sats are not a feature of this app.
 - PayPal, Patreon, and Buy Me a Coffee value blocks stay as they are.
 - `/donate` stays MetaBoost mb-v1. It is separate from channel and item boosts.
+
+## Wallet security
+
+The phone pays Lightning with Nostr Wallet Connect. The website pays Lightning with WebLN.
+Dollars, stablecoins, and Ethereum are later rails. They do not inherit sats, NWC, BOLT11, or
+the Lightning budget.
+
+### Security bar
+
+- Podverse servers, logs, analytics, error reports, and other people never receive a key that
+  can sign or send.
+- The website never holds an NWC secret: not in localStorage, sessionStorage, memory, a paste
+  field, a URL, or a disconnect path that reads one. WebLN is the only Lightning method there.
+  `clearStoredNwcBrowserSecrets` deletes leftover website keys and does not read them.
+- The phone's durable copy of the secret is only in the OS secure store, and that store is left
+  out of backups and device transfer. While the person is signed in, a copy also sits in
+  JavaScript memory. See [Accepted risks](#accepted-risks).
+- Sign-out wins over a save that is still finishing. The next account cannot pay with the
+  previous account's wallet, including after a crash between the wallet clear and the token
+  delete.
+- A callback or deep link is not proof of approval and never carries a secret.
+- A payment counts as made only with proof the payee can check.
+
+### Where the phone keeps the secret
+
+`apps/mobile/src/v4v/nwc/nwcSecretStore.ts` writes three SecureStore keys:
+`v4v.nwc.connection` (the spending secret), `v4v.nwc.pending` (an approval that has not come
+back), and `v4v.nwc.display` (balance, address, and capabilities, with no secret). Each record
+uses `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`. There is no `requireAuthentication` on the item.
+
+The connection and the pending approval each store the account `id_text` of the person who
+saved them. That account owns the wallet. A different person on the same phone does not.
+
+On Android, the `expo-secure-store` plugin in `apps/mobile/app.config.ts`
+(`configureAndroidBackup`) sets `android:fullBackupContent` and `android:dataExtractionRules`
+to the module rules that omit the SecureStore shared preferences from cloud backup and device
+transfer. On iOS, the same keychain class stays on this device. The keychain can outlive an
+uninstall, so app storage holds an install marker, `v4v.nwc.install`. A missing marker means
+those wallet keys are deleted.
+
+### When the phone clears it
+
+Every clear drops the in-memory wallet (`disconnectNwc`) and then the stored connection
+(`clearNwcDeviceConnection`). A failure in one step still runs the other. A token refresh does
+not clear the wallet.
+
+- **Sign-out.** `clearSession` in `apps/mobile/src/auth/AuthProvider.tsx` clears the wallet
+  before it deletes tokens. A crash between those steps leaves no secret.
+- **Sign-in.** `setTokens` with `replacingSession` clears the wallet before the new tokens are
+  published, and before the first authenticated render.
+- **Startup with no session.** `hydrateFromSecureStorage` clears the wallet when there is no
+  access token, before the status becomes `anonymous`.
+- **Fresh install.** `wipeWalletOnFreshInstall` runs on every cold start. A missing install
+  marker deletes the wallet keys. A failed marker read deletes nothing, so the next launch can
+  try again.
+- **Owner mismatch.** A stored connection with a missing or different account `id_text` is not a
+  payment provider. `releaseStoredWallet` clears the record.
+
+Wallet setup (connect, paste, Alby Hub, and resume) requires sign-in. Signed out, those screens
+show a sign-in prompt and do not keep a connection.
+
+### What proves a payment
+
+An invoice payment counts only when the wallet returns a preimage whose SHA-256 equals the
+invoice payment hash. `packages/v4v-btc-ln/src/payments.ts` checks that for WebLN and for NWC. A
+missing, malformed, or wrong preimage is `payment_unverified`, and MetaBoost is not posted for
+that recipient.
+
+A keysend has no such proof. The sender chooses the preimage, so a matching hash would not show
+that the payee received the sats. Keysend success is what the wallet reported (`verified: false`).
+MetaBoost may post after a reported keysend.
+
+### Lightning budget and confirmation
+
+The NWC approval link and the Alby Hub link ask the wallet for 50,000 sats, renewed monthly
+(`nwcConnectBudget` in `packages/v4v-btc-ln/src/nwcApproval.ts`). The wallet shows that limit and
+the person can change it there. Podverse does not store the number and does not apply it to any
+other rail. A spending limit lives on the method that can enforce it.
+
+Before the phone pays, a Lightning amount of 10,000 sats or more asks for confirmation
+(`largeBoostConfirmation` in `apps/mobile/src/lib/boost/mobileBoostRecipients.ts`). Another rail
+returns no threshold until that rail names its own amount and unit. It does not reuse sats.
+
+### Accepted risks
+
+- **NIP-04 fallback.** `preferredNwcEncryption` uses NIP-44 v2 when the wallet lists it, and
+  NIP-04 otherwise. Requests are signed by the app key, so a relay cannot alter them. NIP-04
+  still leaks message length and uses older encryption. Refusing it would cut off older wallets.
+- **JavaScript memory.** The secret is in memory while the person is signed in. JavaScript cannot
+  wipe a string, so reading the secure store again on every payment would not remove that copy.
+  The clears above are what stop the secret from outliving the session.
+- **Keysend.** A boost to a node recipient has no proof the payee can check. The result stays
+  reported.
+- **Content-Security-Policy.** Production sends an enforcing policy. `script-src` and
+  `default-src` are omitted so a wallet extension can set `window.webln`. An injected script can
+  still reach WebLN. Other environments send the same policy as report-only.
+- **Biometrics.** The keychain item is readable after first unlock, without a biometric prompt.
+  Asking for biometrics before each payment is a later option.

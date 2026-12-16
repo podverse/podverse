@@ -6,6 +6,11 @@ import { dirname } from 'path';
 import tseslint from 'typescript-eslint';
 import { fileURLToPath } from 'url';
 
+import noWebNwcSecretLiteral, {
+  NWC_BROWSER_SECRET_CLEANUP_FILE,
+  NWC_PACKAGE_EXPORT_NAMES,
+  WEBSITE_PAYS_WITH_WEBLN,
+} from './eslint-rules/no-web-nwc-secret-literal.mjs';
 import requireRelativeJsExtension from './eslint-rules/require-relative-js-extension.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -295,6 +300,87 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx,mts,mjs,cjs}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'video.js',
+              message:
+                'Livestreams play through MediaElement with hls.js; do not add video.js (see .cursor/skills/media-player-architecture/SKILL.md).',
+            },
+            {
+              name: '@podverse/orm',
+              importNames: ['StatsListener', 'StatsListenerService'],
+              message:
+                'Only packages/orm/src/services/stats/listenerIdentity/ may read the listener-id mapping (see .cursor/rules/popularity-listener-id-separation.mdc).',
+            },
+            {
+              name: 'podverse-partytime',
+              message:
+                'Import podverse-partytime/core. The package root loads Node-only modules (dotenv, pino, node-fetch, fs) and does not bundle for mobile.',
+            },
+            {
+              name: '@getalby/sdk',
+              message: WEBSITE_PAYS_WITH_WEBLN,
+            },
+            {
+              name: 'nostr-tools',
+              message: WEBSITE_PAYS_WITH_WEBLN,
+            },
+            {
+              name: '@podverse/v4v-btc-ln',
+              importNames: NWC_PACKAGE_EXPORT_NAMES,
+              message: WEBSITE_PAYS_WITH_WEBLN,
+            },
+          ],
+          patterns: [
+            {
+              group: ['video.js/*', '@videojs/*'],
+              message:
+                'Livestreams play through MediaElement with hls.js; do not add Video.js packages (see .cursor/skills/media-player-architecture/SKILL.md).',
+            },
+            {
+              group: ['**/statsListener', '**/statsListener.js'],
+              message:
+                'Only packages/orm/src/services/stats/listenerIdentity/ may read the listener-id mapping (see .cursor/rules/popularity-listener-id-separation.mdc).',
+            },
+            {
+              group: ['podverse-partytime/dist/*'],
+              message:
+                'Import podverse-partytime/core; it exports the Phase types, including Phase4LiveStatus and Phase4PodcastLiveItem.',
+            },
+            {
+              group: ['@getalby/sdk/*', '@getalby/sdk/**', 'nostr-tools/*', 'nostr-tools/**'],
+              message: WEBSITE_PAYS_WITH_WEBLN,
+            },
+            {
+              group: ['@podverse/v4v-btc-ln/*', '@podverse/v4v-btc-ln/**'],
+              importNames: NWC_PACKAGE_EXPORT_NAMES,
+              message: WEBSITE_PAYS_WITH_WEBLN,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx,mts,mjs,cjs}'],
+    ignores: [NWC_BROWSER_SECRET_CLEANUP_FILE],
+    plugins: {
+      webNwcSecret: {
+        rules: {
+          'no-secret-literal': noWebNwcSecretLiteral,
+        },
+      },
+    },
+    rules: {
+      'webNwcSecret/no-secret-literal': 'error',
     },
   },
   // Type assertions: Podverse API controllers and entry.

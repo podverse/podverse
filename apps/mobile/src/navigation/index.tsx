@@ -140,12 +140,15 @@ import { PodcastIndexFeedPreviewScreen } from '../screens/search/PodcastIndexFee
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { TrackDetailScreen } from '../screens/track/TrackDetailScreen';
 import { AlbyProviderScreen } from '../screens/v4v/AlbyProviderScreen';
+import { NwcConnectScreen } from '../screens/v4v/NwcConnectScreen';
 import { ValueProvidersScreen } from '../screens/v4v/ValueProvidersScreen';
 import { BottomChromeOverlayHeightProvider } from '../theme/bottomChromeOverlayInset';
 import { useNavigationTheme } from '../theme/useNavigationTheme';
 import { useTheme } from '../theme/useTheme';
 import { useThemedNativeStackScreenOptions } from '../theme/useThemedNativeStackScreenOptions';
-import { isAlbyOAuthCallbackPath } from '../v4v/alby/albyProtocol';
+import { isAlbyOAuthCallbackPath } from '../v4v/alby';
+import { isNwcCallbackPath, nwcCallbackResumeAction } from '../v4v/nwc/nwcCallbackPath';
+import { resumeNwcApproval } from '../v4v/nwc/nwcController';
 import type { AlbumDetailRouteParams } from './albumDetailParams';
 import { buildAlbumDetailParams } from './albumDetailParams';
 import type { ArtistDetailRouteParams } from './artistDetailParams';
@@ -301,6 +304,7 @@ export const MORE_STACK_ROUTES = {
   MoreSettings: 'MoreSettings',
   MoreValueProviders: 'MoreValueProviders',
   MoreValueProviderAlby: 'MoreValueProviderAlby',
+  MoreNwcConnect: 'MoreNwcConnect',
   MoreSettingsAppearance: 'MoreSettingsAppearance',
   MoreSettingsAutoDownloadCatchUp: 'MoreSettingsAutoDownloadCatchUp',
   MoreSettingsChangePassword: 'MoreSettingsChangePassword',
@@ -398,6 +402,7 @@ const moreTabLinkScreens = {
   MoreSettings: `more${APP_ROUTES.SETTINGS}`,
   MoreValueProviders: 'more/value-providers',
   MoreValueProviderAlby: 'more/value-providers/alby',
+  MoreNwcConnect: 'more/value-providers/nwc',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
   MoreSettingsAutoDownloadCatchUp: `more${APP_ROUTES.SETTINGS}/downloads/catch-up`,
   MoreSettingsChangePassword: `more${APP_ROUTES.SETTINGS}/change-password`,
@@ -678,8 +683,9 @@ export type MoreStackParamList = {
   PersonDetail: PersonDetailRouteParams;
   MoreRoot: undefined;
   MoreSettings: undefined;
-  MoreValueProviders: undefined;
+  MoreValueProviders: { from?: 'boost' } | undefined;
   MoreValueProviderAlby: undefined;
+  MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
   MoreSettingsAutoDownloadCatchUp: undefined;
   MoreSettingsChangePassword: undefined;
@@ -1264,6 +1270,25 @@ export function navigateToAlbyProvider(): void {
   rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
     screen: 'More',
     params: { initial: false, screen: MORE_STACK_ROUTES.MoreValueProviderAlby },
+  });
+}
+
+/**
+ * Open More › Value for Value from anywhere, marked as a return from the boost form.
+ * `initial: false` keeps More's menu under this screen when More mounts for this
+ * navigation. No-op until the navigation container is ready.
+ */
+export function navigateToValueForValueSetup(): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+    screen: 'More',
+    params: {
+      initial: false,
+      screen: MORE_STACK_ROUTES.MoreValueProviders,
+      params: { from: 'boost' },
+    },
   });
 }
 
@@ -1902,6 +1927,11 @@ function MoreStackNavigator({
         component={AlbyProviderScreen}
         name={MORE_STACK_ROUTES.MoreValueProviderAlby}
         options={{ title: t('v4v.provider.alby') }}
+      />
+      <MoreStack.Screen
+        component={NwcConnectScreen}
+        name={MORE_STACK_ROUTES.MoreNwcConnect}
+        options={{ title: t('value.nwc.title') }}
       />
       <MoreStack.Screen
         component={MoreSettingsAppearanceScreen}
@@ -2681,6 +2711,7 @@ export function MobileTabNavigator({
   onRequestSignUp,
 }: MobileTabNavigatorProps) {
   const { t } = useTranslation();
+  const { status } = useAuth();
   const navigationTheme = useNavigationTheme();
   const { visibleTabIds } = useTabLayout();
   const insets = useSafeAreaInsets();
@@ -2710,6 +2741,18 @@ export function MobileTabNavigator({
       return;
     }
 
+    if (isNwcCallbackPath(pendingDeepLinkUrl)) {
+      const callbackAction = nwcCallbackResumeAction(status);
+      if (callbackAction === 'wait') {
+        return;
+      }
+      if (callbackAction === 'resume') {
+        void resumeNwcApproval();
+      }
+      onConsumePendingDeepLink();
+      return;
+    }
+
     const action = resolveMobileDeepLinkAction(pendingDeepLinkUrl, mobileNavigationLinking.config);
     if (
       action !== undefined &&
@@ -2723,7 +2766,7 @@ export function MobileTabNavigator({
       rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs);
     }
     onConsumePendingDeepLink();
-  }, [onConsumePendingDeepLink, pendingDeepLinkUrl]);
+  }, [onConsumePendingDeepLink, pendingDeepLinkUrl, status]);
 
   return (
     <NavigationContainer

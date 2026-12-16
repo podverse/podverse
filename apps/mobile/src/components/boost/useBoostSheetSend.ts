@@ -1,9 +1,20 @@
 import Constants from 'expo-constants';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import type { DTOValueForValueAgreement } from '@podverse/helpers';
+import { getErrorCode, getErrorResponseBodyCode } from '@podverse/helpers/error';
+import {
+  getValueForValueAgreementChoice,
+  isValueForValueAgreementAllowed,
+  VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE,
+} from '@podverse/helpers/valueForValueAgreement';
 import { request } from '@podverse/helpers-requests';
-import type { ManualBoostRecipientEvent, ManualBoostRecipientInput } from '@podverse/v4v-btc-ln';
-import { boostFieldsForPayment } from '@podverse/v4v-helpers';
+import type {
+  BoostPaymentProvider,
+  ManualBoostRecipientEvent,
+  ManualBoostRecipientInput,
+} from '@podverse/v4v-btc-ln';
+import { boostFieldsForPayment, boostRailDenominationKey } from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   fetchMbrssV1BoostCapability,
@@ -16,8 +27,8 @@ import {
 } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
+import { recordValueForValueAgreementChoice } from '../../auth/syncAccountPrefs';
 import { getMobileConfig } from '../../config';
-import { createAlbyBoostPaymentProvider } from '../../lib/boost/albyBoostPaymentProvider';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostMessageMaxLength } from '../../lib/boost/mobileBoostMessageLimit';
@@ -27,25 +38,25 @@ import type {
   MobileBoostValueRecipient,
 } from '../../lib/boost/mobileBoostRecipients';
 import {
+  largeBoostConfirmation,
+  largeBoostSendPhase,
   lightningRecipientsForBoost,
   manualBoostRecipientsFromLightning,
   parseBoostSatsAmount,
 } from '../../lib/boost/mobileBoostRecipients';
 import { runMobileManualBoost } from '../../lib/boost/runMobileManualBoost';
 import { mobileBrandName } from '../../lib/mobileBrandName';
+import { useAccessTier } from '../../membership/useAccessTier';
 import { getPref, setPref } from '../../prefs';
 import { isOfflineModeEnabled } from '../../prefs/offlineMode';
+import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
+import type { BoostSetupDraft } from './boostFormModel';
 import {
-  connectAlby,
-  getAlbyAccountSnapshot,
-  isAlbyConfigured,
-  loadAlbyConnection,
-  subscribeAlbyConnection,
-} from '../../v4v/alby';
-import { getValueProviderConnection } from '../../v4v/valueProviders';
+  boostSheetAgreementPhase,
+  boostSheetDraftAction,
+  boostSheetSubmitStop,
+} from './boostFormModel';
 import type { BoostSheetTarget } from './BoostSheet';
-
-export type BoostSheetAlbyPhase = 'loading' | 'not_configured' | 'disconnected' | 'connected';
 
 export type BoostSheetCapabilityStatus =
   'idle' | 'loading' | 'unavailable' | 'sender_blocked' | 'ready';
@@ -66,6 +77,20 @@ export type BoostSheetRecipientStatus = {
   phase: 'failed' | 'paying' | 'success';
 };
 
+export type LargeBoostPrompt = {
+  amount: number;
+  denominationKey: string;
+  recipientName: string;
+};
+
+type BoostSheetPayment = {
+  rail: string;
+  railCanPay: boolean;
+  walletCanPay: boolean;
+};
+
+type AgreementLoad = 'idle' | 'loading' | 'ready' | 'error';
+
 type StoredCapability = {
   appliedKey: string | null;
   messageCharLimit: number | null;
@@ -81,6 +106,20 @@ const EMPTY_CAPABILITY: StoredCapability = {
   status: 'unavailable',
   termsOfServiceUrl: null,
 };
+
+/** Used when this build skips the wallet. Those methods are not called on that path. */
+const skippedLightningProvider: BoostPaymentProvider = {
+  payInvoice: async (): Promise<string> => {
+    throw new Error('The wallet could not complete this payment.');
+  },
+  keysend: async () => {
+    throw new Error('The wallet could not complete this payment.');
+  },
+};
+
+const isValueForValueAgreementRequiredError = (error: unknown): boolean =>
+  getErrorResponseBodyCode(error) === VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE ||
+  getErrorCode(error) === VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE;
 
 const toValueRecipient = (recipient: {
   address: string;
@@ -149,6 +188,22 @@ const sliceMessage = (value: string, maxLength: number | undefined): string => {
   return value.slice(0, maxLength);
 };
 
+const trimmedLabel = (value: string | null | undefined): string => {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  return value.trim();
+};
+
+/** Episode title when the sheet has an item; otherwise the channel title. */
+const boostSheetRecipientName = (target: BoostSheetTarget): string => {
+  const itemTitle = trimmedLabel(target.item?.title);
+  if (itemTitle !== '') {
+    return itemTitle;
+  }
+  return trimmedLabel(target.channel.title);
+};
+
 const appVersionFromExpo = (): string | null => {
   const version = Constants.expoConfig?.version;
   if (typeof version !== 'string' || version.trim() === '') {
@@ -158,60 +213,58 @@ const appVersionFromExpo = (): string | null => {
 };
 
 /**
- * Send state for the boost sheet. Lightning pays through the connected value provider.
- * A signed-out listener can pay. The name and message stay locked until the account
+ * Send state for the boost sheet. Lightning pays through the selected payment method.
+ * A signed-out listener does not pay. The name and message stay locked until the account
  * snapshot is loaded. A signed-in payment carries the field values, including blanks.
  */
 export function useBoostSheetSend(target: BoostSheetTarget | null) {
-  const { account, accessToken, clearSession, refreshToken, setTokens } = useAuth();
+  const { account, accessToken, clearSession, refreshToken, setAccount, setTokens, status } =
+    useAuth();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
   const [amount, setAmountState] = useState('1');
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [senderName, setSenderNameState] = useState('');
   const [message, setMessageState] = useState('');
-  const [connectBusy, setConnectBusy] = useState(false);
-  const [connectFailed, setConnectFailed] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
   const [notice, setNotice] = useState<BoostSheetNotice | null>(null);
   const [statuses, setStatuses] = useState<Record<string, BoostSheetRecipientStatus>>({});
   const [showBack, setShowBack] = useState(false);
   const [notAvailableVisible, setNotAvailableVisible] = useState(false);
+  const [loginRequiredVisible, setLoginRequiredVisible] = useState(false);
+  const [largeBoostPrompt, setLargeBoostPrompt] = useState<LargeBoostPrompt | null>(null);
   const [storedCapability, setStoredCapability] = useState<StoredCapability>(EMPTY_CAPABILITY);
   const [trackedCapabilityKey, setTrackedCapabilityKey] = useState<string | null>(null);
-  const [trackedSheetOpen, setTrackedSheetOpen] = useState(() => target !== null);
-  const [albyOpenSession, setAlbyOpenSession] = useState(() => (target !== null ? 1 : 0));
-  const [albyReadySession, setAlbyReadySession] = useState(0);
+  const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
+  const [agreementVersion, setAgreementVersion] = useState('');
+  const [agreementPayload, setAgreementPayload] = useState<DTOValueForValueAgreement | null>(null);
+  const [awaitingAgreement, setAwaitingAgreement] = useState(false);
+  const [agreementPrompt, setAgreementPrompt] = useState(false);
+  const [agreementSaveErrorKey, setAgreementSaveErrorKey] = useState<string | null>(null);
 
   const generationRef = useRef(0);
   const nameEditedRef = useRef(false);
-  const connectBusyRef = useRef(false);
   const submitBusyRef = useRef(false);
+  const largeBoostConfirmedRef = useRef(false);
+  const largeBoostPromptOpenRef = useRef(false);
+  const pendingBoostPaymentRef = useRef<BoostSheetPayment | null>(null);
   const statusesRef = useRef<Record<string, BoostSheetRecipientStatus>>({});
   const noticeRef = useRef<BoostSheetNotice | null>(null);
   const sessionEndedRef = useRef(false);
   const metaboostWaitRef = useRef<(() => void) | null>(null);
+  const setupDraftRef = useRef<BoostSetupDraft | null>(null);
+  const agreementDecisionRef = useRef(false);
+  const valueAgreementRequiredRef = useRef(false);
+  const agreementRequestRef = useRef(0);
+  const agreementPromptRef = useRef(false);
+  const authDepsRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  const statusRef = useRef(status);
+  const accountPresentRef = useRef(account !== null);
+  const loadAgreementRef = useRef<() => void>(() => {});
 
-  const sheetOpen = target !== null;
-  if (sheetOpen !== trackedSheetOpen) {
-    setTrackedSheetOpen(sheetOpen);
-    if (sheetOpen) {
-      setAlbyOpenSession((session) => session + 1);
-    }
-  }
-
-  const albyAccount = useSyncExternalStore(subscribeAlbyConnection, getAlbyAccountSnapshot);
-  const albyReady = sheetOpen && albyOpenSession !== 0 && albyReadySession === albyOpenSession;
-  const albyPhase: BoostSheetAlbyPhase = useMemo(() => {
-    if (!albyReady) {
-      return 'loading';
-    }
-    if (!isAlbyConfigured()) {
-      return 'not_configured';
-    }
-    if (albyAccount === null || getValueProviderConnection('alby').status !== 'connected') {
-      return 'disconnected';
-    }
-    return 'connected';
-  }, [albyAccount, albyReady]);
+  authDepsRef.current = { accessToken, clearSession, refreshToken, setTokens };
+  statusRef.current = status;
+  accountPresentRef.current = account !== null;
+  agreementPromptRef.current = agreementPrompt;
 
   const channelId = target?.channel.id_text ?? '';
   const itemId = target?.item?.id_text ?? '';
@@ -291,6 +344,24 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     hasMetaBoostTarget: metaBoost !== null,
     senderGuid,
   });
+  const accountReady = status === 'authenticated' && account !== null;
+  const accountPresent = account !== null;
+  const agreementChoice =
+    account !== null && accountReady && agreementVersion !== ''
+      ? getValueForValueAgreementChoice(account.account_settings ?? null, agreementVersion)
+      : null;
+  const agreementAllowed =
+    account !== null && accountReady && agreementVersion !== ''
+      ? isValueForValueAgreementAllowed(account.account_settings ?? null, agreementVersion)
+      : false;
+  const agreementPhase = boostSheetAgreementPhase({
+    accountReady,
+    awaiting: awaitingAgreement,
+    choice: agreementChoice,
+    load: agreementLoad,
+    prompt: agreementPrompt,
+    version: agreementVersion,
+  });
 
   const setSheetNotice = (next: BoostSheetNotice | null): void => {
     noticeRef.current = next;
@@ -308,29 +379,88 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setStatuses(next);
   };
 
+  loadAgreementRef.current = () => {
+    if (statusRef.current !== 'authenticated' || !accountPresentRef.current) {
+      return;
+    }
+    const requestId = agreementRequestRef.current + 1;
+    agreementRequestRef.current = requestId;
+    const promptOpen = agreementPromptRef.current;
+    if (promptOpen) {
+      setAgreementSaveErrorKey(null);
+    } else {
+      setAgreementLoad('loading');
+    }
+    void requestWithMobileAuthRefresh(authDepsRef.current, (api) =>
+      api.reqLegalValueForValueAgreement()
+    ).then(
+      (data) => {
+        if (agreementRequestRef.current !== requestId) {
+          return;
+        }
+        const version = typeof data.version === 'string' ? data.version : '';
+        setAgreementPayload(data);
+        setAgreementVersion(version);
+        setAgreementLoad('ready');
+        setAgreementSaveErrorKey(null);
+      },
+      () => {
+        if (agreementRequestRef.current !== requestId) {
+          return;
+        }
+        if (agreementPromptRef.current) {
+          setAgreementSaveErrorKey('errors.generic');
+          return;
+        }
+        setAgreementPayload(null);
+        setAgreementVersion('');
+        setAgreementLoad('error');
+      }
+    );
+  };
+
   useEffect(() => {
+    largeBoostConfirmedRef.current = false;
+    largeBoostPromptOpenRef.current = false;
+    pendingBoostPaymentRef.current = null;
+    setLargeBoostPrompt(null);
+
+    const action = boostSheetDraftAction(setupDraftRef.current, channelId, itemId);
+    if (action === 'hold') {
+      return;
+    }
+    const draft = action === 'apply' ? setupDraftRef.current : null;
+    setupDraftRef.current = null;
+
     const generation = generationRef.current + 1;
     generationRef.current = generation;
-    nameEditedRef.current = false;
-    connectBusyRef.current = false;
+    nameEditedRef.current = action === 'apply';
     submitBusyRef.current = false;
     sessionEndedRef.current = false;
     statusesRef.current = {};
     setStatuses({});
-    setAmountState('1');
-    setMessageState('');
+    setAmountState(draft?.amount ?? '1');
+    setMessageState(draft?.message ?? '');
     setAmountInvalid(false);
-    setConnectFailed(false);
-    setConnectBusy(false);
     setSubmitBusy(false);
     setShowBack(false);
     setNotAvailableVisible(false);
-    setSenderNameState('');
+    setLoginRequiredVisible(false);
+    setSenderNameState(draft?.senderName ?? '');
     noticeRef.current = null;
     setNotice(null);
+    if (action === 'reset') {
+      setAwaitingAgreement(false);
+      setAgreementPrompt(false);
+      setAgreementSaveErrorKey(null);
+    }
     const resolveWait = metaboostWaitRef.current;
     metaboostWaitRef.current = null;
     resolveWait?.();
+
+    if (action === 'apply') {
+      return;
+    }
 
     void getPref('boost.sender_name').then(
       (stored) => {
@@ -356,27 +486,20 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
   }, [messageMaxLength]);
 
   useEffect(() => {
-    if (!sheetOpen || albyOpenSession === 0) {
+    if (status !== 'authenticated') {
+      agreementRequestRef.current += 1;
+      setAgreementLoad('idle');
+      setAgreementVersion('');
+      setAgreementPayload(null);
       return;
     }
-    const session = albyOpenSession;
-    let cancelled = false;
-    void loadAlbyConnection().then(
-      () => {
-        if (!cancelled) {
-          setAlbyReadySession(session);
-        }
-      },
-      () => {
-        if (!cancelled) {
-          setAlbyReadySession(session);
-        }
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [albyOpenSession, sheetOpen]);
+    if (!accountPresent) {
+      agreementRequestRef.current += 1;
+      setAgreementLoad('loading');
+      return;
+    }
+    loadAgreementRef.current();
+  }, [accountPresent, status]);
 
   useEffect(() => {
     if (capabilityRequestKey === null || metaBoost === null || senderGuid === null) {
@@ -450,6 +573,10 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setNotAvailableVisible(false);
   };
 
+  const dismissLoginRequired = (): void => {
+    setLoginRequiredVisible(false);
+  };
+
   const goBack = (): void => {
     replaceStatuses({});
     setShowBack(false);
@@ -457,74 +584,137 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     resolveMetaboostWait();
   };
 
-  const connect = (): void => {
-    if (connectBusyRef.current || albyPhase === 'loading' || albyPhase === 'not_configured') {
+  const holdBoostSetupDraft = (draft: BoostSetupDraft): void => {
+    setupDraftRef.current = draft;
+  };
+
+  const retryAgreement = (): void => {
+    loadAgreementRef.current();
+  };
+
+  const reviewAgreement = (): void => {
+    setAwaitingAgreement(false);
+    setAgreementPrompt(true);
+  };
+
+  const onAgreementDecision = (accepted: boolean): void => {
+    if (agreementDecisionRef.current) {
       return;
     }
-    if (isOfflineModeEnabled()) {
-      setSheetNotice({ kind: 'offline' });
+    if (accepted && agreementPayload === null) {
       return;
     }
-    const generation = generationRef.current;
-    connectBusyRef.current = true;
-    setConnectBusy(true);
-    setConnectFailed(false);
-    void connectAlby()
-      .then(
-        (result) => {
-          if (generationRef.current !== generation) {
-            return;
-          }
-          if (result.status === 'failed') {
-            setConnectFailed(true);
-          }
-        },
-        () => {
-          if (generationRef.current !== generation) {
-            return;
-          }
-          setConnectFailed(true);
-        }
-      )
+    agreementDecisionRef.current = true;
+    setAgreementSaveErrorKey(null);
+    void recordValueForValueAgreementChoice({
+      accepted,
+      auth: authDepsRef.current,
+      setAccount,
+    })
+      .then(() => {
+        setAgreementPrompt(false);
+        setAwaitingAgreement(false);
+      })
+      .catch(() => {
+        setAgreementSaveErrorKey('errors.generic');
+      })
       .finally(() => {
-        if (generationRef.current !== generation) {
-          return;
-        }
-        connectBusyRef.current = false;
-        setConnectBusy(false);
+        agreementDecisionRef.current = false;
       });
   };
 
-  const submit = (valueKey: string): void => {
+  const dismissLargeBoost = (): void => {
+    largeBoostConfirmedRef.current = false;
+    largeBoostPromptOpenRef.current = false;
+    pendingBoostPaymentRef.current = null;
+    setLargeBoostPrompt(null);
+  };
+
+  const submit = (payment: BoostSheetPayment): void => {
     if (submitBusyRef.current) {
       return;
     }
-    if (valueKey !== 'lightning') {
-      setNotAvailableVisible(true);
+    const confirmed = largeBoostConfirmedRef.current;
+    largeBoostConfirmedRef.current = false;
+    const phase = largeBoostSendPhase({
+      amountText: amount,
+      confirmed,
+      promptOpen: largeBoostPromptOpenRef.current,
+      rail: payment.rail,
+    });
+    if (phase === 'ignore') {
       return;
     }
-    if (isOfflineModeEnabled()) {
-      setSheetNotice({ kind: 'offline' });
+    if (phase === 'prompt') {
+      const confirmation = largeBoostConfirmation(payment.rail);
+      const denominationKey = boostRailDenominationKey(payment.rail);
+      const parsedAmount = confirmation?.unit === 'sat' ? parseBoostSatsAmount(amount) : null;
+      if (
+        target !== null &&
+        confirmation !== null &&
+        denominationKey !== null &&
+        parsedAmount !== null
+      ) {
+        pendingBoostPaymentRef.current = payment;
+        largeBoostPromptOpenRef.current = true;
+        setLargeBoostPrompt({
+          amount: parsedAmount,
+          denominationKey,
+          recipientName: boostSheetRecipientName(target),
+        });
+      }
       return;
     }
-    if (!skipsLightningPayment && albyPhase !== 'connected') {
-      return;
-    }
-    if (parseBoostSatsAmount(amount) === null) {
-      setAmountInvalid(true);
-      return;
+    const recipients = target === null ? [] : manualLightningRowsForTarget(target, amount);
+    const stop = boostSheetSubmitStop({
+      accountReady,
+      agreementAllowed,
+      agreementLoad,
+      agreementVersion,
+      amountParsed: parseBoostSatsAmount(amount) !== null,
+      busy: submitBusy,
+      hasRecipients: recipients.length > 0,
+      loginDenied: !evaluateFeature('boost').allowed,
+      offline: isOfflineModeEnabled(),
+      railCanPay: payment.railCanPay,
+      skipPayment: skipsLightningPayment,
+      tierKnown: isTierKnown,
+      walletCanPay: payment.walletCanPay,
+    });
+    if (stop !== null) {
+      switch (stop) {
+        case 'busy':
+        case 'wallet':
+          return;
+        case 'login':
+          setLoginRequiredVisible(true);
+          return;
+        case 'agreement_wait':
+          setAwaitingAgreement(true);
+          return;
+        case 'agreement_required':
+          setAwaitingAgreement(false);
+          setAgreementSaveErrorKey(null);
+          setAgreementPrompt(true);
+          return;
+        case 'rail_unavailable':
+        case 'no_recipients':
+          setNotAvailableVisible(true);
+          return;
+        case 'offline':
+          setSheetNotice({ kind: 'offline' });
+          return;
+        case 'amount':
+          setAmountInvalid(true);
+          return;
+      }
     }
     if (target === null) {
       setNotAvailableVisible(true);
       return;
     }
-    const sheetTarget = target;
-    const recipients = manualLightningRowsForTarget(sheetTarget, amount);
-    if (recipients.length === 0) {
-      setNotAvailableVisible(true);
-      return;
-    }
 
+    const payingTarget = target;
     const generation = generationRef.current;
     const paymentFields = boostFieldsForPayment(account !== null, senderName, message);
     const capturedSenderGuid = senderGuid;
@@ -532,11 +722,12 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     const capturedHttpMessaging = capabilityStatus === 'ready';
     const appName = mobileBrandName();
     const appVersion = appVersionFromExpo();
-    const feedGuid = sheetTarget.channel.podcast_guid;
-    const feedTitle = sheetTarget.channel.title;
-    const itemGuid = typeof sheetTarget.item?.guid === 'string' ? sheetTarget.item.guid : null;
-    const itemTitle = typeof sheetTarget.item?.title === 'string' ? sheetTarget.item.title : null;
-    const authDeps = { accessToken, clearSession, refreshToken, setTokens };
+    const feedGuid = payingTarget.channel.podcast_guid;
+    const feedTitle = payingTarget.channel.title;
+    const itemGuid = typeof payingTarget.item?.guid === 'string' ? payingTarget.item.guid : null;
+    const itemTitle = typeof payingTarget.item?.title === 'string' ? payingTarget.item.title : null;
+    const authDeps = authDepsRef.current;
+    const skipLightning = skipsLightningPayment;
 
     setAmountInvalid(false);
     setSheetNotice(null);
@@ -610,21 +801,39 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
 
     void (async () => {
       try {
+        let provider: BoostPaymentProvider;
+        if (skipLightning) {
+          provider = skippedLightningProvider;
+        } else {
+          const resolved = await nwcPaymentMethodAdapter.getPaymentProvider();
+          if (generationRef.current !== generation || resolved === null) {
+            return;
+          }
+          provider = resolved;
+        }
+        valueAgreementRequiredRef.current = false;
         const result = await runMobileManualBoost(
           {
-            provider: createAlbyBoostPaymentProvider(),
+            provider,
             rateLimitStatus: async () => {
-              const status = await requestWithMobileAuthRefresh(authDeps, (api) =>
-                api.reqMetaboostMbrssV1MintRateLimitStatus()
-              );
-              return { allowed: status.allowed, retryAfterMs: status.retryAfterMs };
+              try {
+                const rateStatus = await requestWithMobileAuthRefresh(authDeps, (api) =>
+                  api.reqMetaboostMbrssV1MintRateLimitStatus()
+                );
+                return { allowed: rateStatus.allowed, retryAfterMs: rateStatus.retryAfterMs };
+              } catch (error: unknown) {
+                if (isValueForValueAgreementRequiredError(error)) {
+                  valueAgreementRequiredRef.current = true;
+                }
+                throw error;
+              }
             },
-            postBoost: async ({ totalMsat }) => {
+            postBoost: async ({ totalMsat, largestSplitSucceeded }) => {
               if (capturedMetaBoost === null) {
                 return;
               }
               await postMbrssV1BoostAfterLargestSplit({
-                largestSplitSucceeded: true,
+                largestSplitSucceeded,
                 metaBoost: capturedMetaBoost,
                 senderGuid: capturedSenderGuid,
                 totalMsat,
@@ -680,12 +889,13 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
             recipients,
             senderGuid: capturedSenderGuid,
             senderName: paymentFields.yourName,
-            skipLightningPayment: skipsLightningPayment,
+            skipLightningPayment: skipLightning,
             skipTotalMsat: localBoostSkipTotalMsat(parseBoostSatsAmount(amount) ?? 0) ?? undefined,
           }
         );
 
         if (generationRef.current !== generation) {
+          valueAgreementRequiredRef.current = false;
           return;
         }
         if (result.outcome === 'rate_limited') {
@@ -693,19 +903,32 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
           return;
         }
         if (result.outcome === 'rate_limit_check_failed') {
+          if (valueAgreementRequiredRef.current) {
+            valueAgreementRequiredRef.current = false;
+            setAwaitingAgreement(false);
+            setAgreementSaveErrorKey(null);
+            setAgreementPrompt(true);
+            return;
+          }
           setSheetNotice({ kind: 'rate_limit_unavailable' });
           return;
         }
         if (result.postError !== null) {
-          const postNotice = mobileBoostPostNotice(result.postError);
-          switch (postNotice.kind) {
-            case 'capability_already_shown':
-              break;
-            case 'sender_blocked':
-            case 'owner_terms':
-            case 'post_failed':
-              setSheetNotice(postNotice);
-              break;
+          if (isValueForValueAgreementRequiredError(result.postError)) {
+            setAwaitingAgreement(false);
+            setAgreementSaveErrorKey(null);
+            setAgreementPrompt(true);
+          } else {
+            const postNotice = mobileBoostPostNotice(result.postError);
+            switch (postNotice.kind) {
+              case 'capability_already_shown':
+                break;
+              case 'sender_blocked':
+              case 'owner_terms':
+              case 'post_failed':
+                setSheetNotice(postNotice);
+                break;
+            }
           }
         }
         const rows = Object.values(statusesRef.current);
@@ -729,23 +952,43 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     })();
   };
 
+  const confirmLargeBoost = (): void => {
+    const payment = pendingBoostPaymentRef.current;
+    if (!largeBoostPromptOpenRef.current || payment === null) {
+      return;
+    }
+    largeBoostPromptOpenRef.current = false;
+    pendingBoostPaymentRef.current = null;
+    largeBoostConfirmedRef.current = true;
+    setLargeBoostPrompt(null);
+    submit(payment);
+  };
+
   return {
-    albyPhase,
+    agreementPayload,
+    agreementPhase,
+    agreementSaveErrorKey,
     amount,
     amountInvalid,
     capabilityStatus,
-    connect,
-    connectBusy,
-    connectFailed,
+    confirmLargeBoost,
+    dismissLargeBoost,
+    dismissLoginRequired,
     dismissNotice,
     dismissNotAvailable,
     goBack,
     hasMetaBoost,
+    holdBoostSetupDraft,
+    largeBoostPrompt,
+    loginRequiredVisible,
     message,
     messageEditable,
     messageMaxLength,
     notAvailableVisible,
     notice,
+    onAgreementDecision,
+    retryAgreement,
+    reviewAgreement,
     senderBlockMessage,
     senderName,
     setAmount,

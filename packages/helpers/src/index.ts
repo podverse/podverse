@@ -153,6 +153,7 @@ export * from './lib/parseEnvNonNegative.js';
 export * from './lib/rateLimit/parseCountPerWindowEnv.js';
 export * from './lib/pagination.js';
 export * from './lib/tasteProfileConsent.js';
+export * from './lib/valueForValueAgreement.js';
 export * from './lib/tasteProfilePages.js';
 export * from './lib/popularityListen.js';
 export * from './lib/termsAcceptance.js';

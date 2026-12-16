@@ -1,191 +1,132 @@
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
-
-import type { BoostSheetItem } from './BoostSheet';
-
-type ChannelValue = NonNullable<DTOChannel['channel_values']>[number];
-type ItemValue = NonNullable<DTOItem['item_values']>[number];
-type ChannelRecipient = ChannelValue['channel_value_recipients'][number];
-type ItemRecipient = ItemValue['item_value_recipients'][number];
-
-export type BoostValueKeySource = {
-  method: string;
-  type: string;
-};
-
-export type BoostRecipientDisplay = {
-  address: string;
-  amount: number;
-  id: string;
-  name: string | null;
-  splitPercent: number;
-};
-
-const KNOWN_VALUE_KEYS = new Set(['lightning', 'paypal_send', 'patreon_send', 'buymeacoffee_send']);
-
-export const boostValueKey = (value: BoostValueKeySource): string =>
-  value.type === 'lightning' ? 'lightning' : `${value.type}_${value.method}`;
-
-export const boostValueLabelKey = (key: string): string | null => {
-  if (!KNOWN_VALUE_KEYS.has(key)) {
-    return null;
-  }
-  return `value.types.${key}.label`;
-};
-
-export const boostValueDenominationKey = (key: string): string | null => {
-  if (!KNOWN_VALUE_KEYS.has(key)) {
-    return null;
-  }
-  return `value.types.${key}.denomination`;
-};
-
-const mergeLightningChannelValues = (values: readonly ChannelValue[]): ChannelValue[] => {
-  const lightningValues = values.filter((value) => value.type === 'lightning');
-  if (lightningValues.length <= 1) {
-    return [...values];
-  }
-  const firstLightning = lightningValues[0];
-  if (firstLightning === undefined) {
-    return [...values];
-  }
-  const mergedRecipients = lightningValues.reduce<ChannelRecipient[]>(
-    (acc, value) => [...acc, ...value.channel_value_recipients],
-    []
-  );
-  const mergedLightning: ChannelValue = {
-    ...firstLightning,
-    channel_value_recipients: mergedRecipients,
-    method: 'keysend',
-  };
-  const mergedValues: ChannelValue[] = [];
-  let lightningInserted = false;
-  for (const value of values) {
-    if (value.type === 'lightning') {
-      if (!lightningInserted) {
-        mergedValues.push(mergedLightning);
-        lightningInserted = true;
-      }
-      continue;
-    }
-    mergedValues.push(value);
-  }
-  return mergedValues;
-};
-
-const mergeLightningItemValues = (values: readonly ItemValue[]): ItemValue[] => {
-  const lightningValues = values.filter((value) => value.type === 'lightning');
-  if (lightningValues.length <= 1) {
-    return [...values];
-  }
-  const firstLightning = lightningValues[0];
-  if (firstLightning === undefined) {
-    return [...values];
-  }
-  const mergedRecipients = lightningValues.reduce<ItemRecipient[]>(
-    (acc, value) => [...acc, ...value.item_value_recipients],
-    []
-  );
-  const mergedLightning: ItemValue = {
-    ...firstLightning,
-    item_value_recipients: mergedRecipients,
-    method: 'keysend',
-  };
-  const mergedValues: ItemValue[] = [];
-  let lightningInserted = false;
-  for (const value of values) {
-    if (value.type === 'lightning') {
-      if (!lightningInserted) {
-        mergedValues.push(mergedLightning);
-        lightningInserted = true;
-      }
-      continue;
-    }
-    mergedValues.push(value);
-  }
-  return mergedValues;
-};
-
-export type BoostValueTab = {
-  channelValue: ChannelValue | null;
-  itemValue: ItemValue | null;
-  key: string;
-};
-
-export const buildBoostValueTabs = (
-  channel: DTOChannel,
-  item: BoostSheetItem | null
-): BoostValueTab[] => {
-  const channelValues = mergeLightningChannelValues(channel.channel_values ?? []);
-  const itemValues = mergeLightningItemValues(item?.item_values ?? []);
-  const seen = new Set<string>();
-  const tabs: BoostValueTab[] = [];
-  for (const value of channelValues) {
-    const key = boostValueKey(value);
-    if (seen.has(key)) {
-      continue;
-    }
-    seen.add(key);
-    const itemValue = itemValues.find((candidate) => boostValueKey(candidate) === key) ?? null;
-    tabs.push({ channelValue: value, itemValue, key });
-  }
-  return tabs;
-};
-
-const recipientRows = (
-  recipients: readonly {
-    address: string;
-    id: number;
-    name?: string | null;
-    split: number;
-  }[],
-  totalAmount: number
-): BoostRecipientDisplay[] => {
-  const totalSplit = recipients.reduce((sum, recipient) => sum + recipient.split, 0);
-  return recipients.map((recipient, index) => {
-    const share = totalSplit > 0 ? recipient.split / totalSplit : 0;
-    return {
-      address: recipient.address,
-      amount: share * totalAmount,
-      id: `${recipient.id}-${index}`,
-      name: recipient.name ?? null,
-      splitPercent: Math.round(share * 100),
-    };
-  });
+export type BoostSetupDraft = {
+  amount: string;
+  channelId: string;
+  itemId: string;
+  message: string;
+  senderName: string;
 };
 
 /**
- * Item recipients replace channel recipients entirely when the selected item value has any.
+ * What the channel effect does with a setup draft. A closed sheet keeps the draft.
+ * A matching open target applies it. Any other target drops it.
  */
-export const boostRecipientsForTab = (
-  tab: BoostValueTab | null,
-  totalAmount: number
-): BoostRecipientDisplay[] => {
-  if (tab === null) {
-    return [];
+export function boostSheetDraftAction(
+  draft: BoostSetupDraft | null,
+  channelId: string,
+  itemId: string
+): 'apply' | 'hold' | 'reset' {
+  if (
+    draft !== null &&
+    channelId !== '' &&
+    draft.channelId === channelId &&
+    draft.itemId === itemId
+  ) {
+    return 'apply';
   }
-  const itemRecipients = tab.itemValue?.item_value_recipients ?? [];
-  if (itemRecipients.length > 0) {
-    return recipientRows(itemRecipients, totalAmount);
+  if (draft !== null && channelId === '') {
+    return 'hold';
   }
-  return recipientRows(tab.channelValue?.channel_value_recipients ?? [], totalAmount);
-};
+  return 'reset';
+}
 
-export const recipientTypesForTab = (tab: BoostValueTab | null): string[] => {
-  if (tab === null) {
-    return [];
-  }
-  const itemRecipients = tab.itemValue?.item_value_recipients ?? [];
-  const source =
-    itemRecipients.length > 0 ? itemRecipients : (tab.channelValue?.channel_value_recipients ?? []);
-  return source.map((recipient) => recipient.type);
-};
+export type BoostSheetSubmitStop =
+  | 'busy'
+  | 'login'
+  | 'agreement_wait'
+  | 'agreement_required'
+  | 'rail_unavailable'
+  | 'offline'
+  | 'wallet'
+  | 'amount'
+  | 'no_recipients';
 
-export const shouldShowBoostMessageFields = (
-  valueKey: string,
-  recipientTypes: readonly string[]
-): boolean => {
-  if (valueKey === 'lightning') {
-    return true;
+/**
+ * The first matching stop wins. Null means the sheet may pay.
+ * A listener whose tier is still unknown is not treated as signed out.
+ */
+export function boostSheetSubmitStop(input: {
+  accountReady: boolean;
+  agreementAllowed: boolean;
+  agreementLoad: 'idle' | 'loading' | 'ready' | 'error';
+  agreementVersion: string;
+  amountParsed: boolean;
+  busy: boolean;
+  hasRecipients: boolean;
+  loginDenied: boolean;
+  offline: boolean;
+  railCanPay: boolean;
+  skipPayment: boolean;
+  tierKnown: boolean;
+  walletCanPay: boolean;
+}): BoostSheetSubmitStop | null {
+  if (input.busy) {
+    return 'busy';
   }
-  return !recipientTypes.some((type) => type === 'lnaddress');
-};
+  if (input.tierKnown && input.loginDenied) {
+    return 'login';
+  }
+  if (
+    input.accountReady &&
+    (input.agreementLoad === 'idle' ||
+      input.agreementLoad === 'loading' ||
+      input.agreementVersion === '')
+  ) {
+    return 'agreement_wait';
+  }
+  if (
+    input.accountReady &&
+    input.agreementLoad === 'ready' &&
+    input.agreementVersion !== '' &&
+    !input.agreementAllowed
+  ) {
+    return 'agreement_required';
+  }
+  if (input.accountReady && input.agreementLoad === 'error') {
+    return 'agreement_wait';
+  }
+  if (!input.railCanPay) {
+    return 'rail_unavailable';
+  }
+  if (input.offline) {
+    return 'offline';
+  }
+  if (!input.skipPayment && !input.walletCanPay) {
+    return 'wallet';
+  }
+  if (!input.amountParsed) {
+    return 'amount';
+  }
+  if (!input.hasRecipients) {
+    return 'no_recipients';
+  }
+  return null;
+}
+
+export type BoostSheetAgreementPhase = 'hidden' | 'loading' | 'error' | 'prompt' | 'declined';
+
+/** Which agreement surface the sheet shows. The body stays off the sheet until Submit asks for it. */
+export function boostSheetAgreementPhase(input: {
+  accountReady: boolean;
+  awaiting: boolean;
+  choice: 'allowed' | 'opted_out' | 'stale_acceptance' | 'undecided' | null;
+  load: 'idle' | 'loading' | 'ready' | 'error';
+  prompt: boolean;
+  version: string;
+}): BoostSheetAgreementPhase {
+  if (!input.accountReady) {
+    return 'hidden';
+  }
+  if (input.awaiting && (input.load === 'idle' || input.load === 'loading')) {
+    return 'loading';
+  }
+  if (input.awaiting && input.load === 'error') {
+    return 'error';
+  }
+  if (input.prompt && input.version !== '') {
+    return 'prompt';
+  }
+  if (input.choice === 'opted_out' && input.version !== '') {
+    return 'declined';
+  }
+  return 'hidden';
+}

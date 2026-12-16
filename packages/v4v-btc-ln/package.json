@@ -9,6 +9,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "default": "./dist/web.js"
+    },
     "./test-data": {
       "types": "./dist/test-data/ln-recipients-config.d.ts",
       "default": "./dist/test-data/ln-recipients-config.js"
@@ -32,9 +36,11 @@
     "access": "public"
   },
   "dependencies": {
+    "@getalby/sdk": "^9.0.0",
     "@podverse/helpers": "*",
     "@podverse/helpers-requests": "*",
-    "@podverse/v4v-helpers": "*"
+    "@podverse/v4v-helpers": "*",
+    "nostr-tools": "^2.23.3"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

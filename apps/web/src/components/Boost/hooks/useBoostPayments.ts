@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl';
 import type { Dispatch, SetStateAction } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import {
@@ -8,10 +9,13 @@ import {
   getErrorResponseBodyCode,
   getErrorResponseBodyMessage,
   getErrorResponseStatus,
+  isValueForValueAgreementAllowed,
+  VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE,
 } from '@podverse/helpers';
-import type { ManualBoostRecipientInput } from '@podverse/v4v-btc-ln';
-import { sendManualBoost } from '@podverse/v4v-btc-ln';
-import { PROVIDER_FAILURE_PROP } from '@podverse/v4v-helpers';
+import type { BoostPaymentProvider, ManualBoostRecipientInput } from '@podverse/v4v-btc-ln/web';
+import { boostPaymentMayBeRecorded, sendManualBoost } from '@podverse/v4v-btc-ln/web';
+import type { BoostPaymentMethodKey } from '@podverse/v4v-helpers';
+import { boostPaymentMethodDisplay, PROVIDER_FAILURE_PROP } from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   localBoostSkipTotalMsat,
@@ -23,9 +27,11 @@ import {
   shouldSkipLightningForMetaboostPost,
 } from '@podverse/v4v-metaboost';
 
+import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
 import { getApiRequestService } from '../../../factories/apiRequestService';
-import { createWeblnBoostPaymentProvider, ensureWeblnEnabled } from '../../../utils/value/webln';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
+import { weblnPaymentMethodAdapter } from '../../../utils/value/webln';
 import type { BoostPaymentScope } from '../boostPaymentScope';
 import { getProviderFailure } from '../payments/boostPaymentProviderFailure';
 import {
@@ -41,6 +47,11 @@ type BoostPaymentAppConfig = {
   public: {
     brand: {
       name: string;
+    };
+    legal: {
+      valueForValueAgreement: {
+        version: string;
+      };
     };
     localBoostSkipPayment: boolean;
   };
@@ -73,6 +84,9 @@ type UseBoostPaymentsParams = {
   mbrssV1HttpMessagingEnabled: boolean;
   /** From `GET /auth/me` only; required to complete mbrss-v1 ingest (with sender_guid). */
   mbrssV1SenderGuid: string | null;
+  /** The method that will pay, re-read at send time. Null when this rail has no method here. */
+  selectedPaymentMethodKey: BoostPaymentMethodKey | null;
+  onValueForValueAgreementRequired: () => void;
 };
 
 export const useBoostPayments = ({
@@ -92,8 +106,45 @@ export const useBoostPayments = ({
   onBoostSuccess,
   mbrssV1HttpMessagingEnabled,
   mbrssV1SenderGuid,
+  selectedPaymentMethodKey,
+  onValueForValueAgreementRequired,
 }: UseBoostPaymentsParams) => {
-  const { setModalBoostMessageError, setModalBoostMintRateLimit } = useModals();
+  const tAuthentication = useTranslations('authentication');
+  const { loggedInAccount } = useAccount();
+  const { evaluateFeature } = useMembershipGate();
+  const { setModalBoostMessageError, setModalBoostMintRateLimit, setModalLoginRequired } =
+    useModals();
+  const submitInFlightRef = useRef(false);
+
+  const showBoostLoginRequired = (): void => {
+    setModalLoginRequired({
+      title: null,
+      message: tAuthentication('login_required'),
+    });
+  };
+
+  const creatorBoostSendDenied = (): boolean => {
+    if (boostPaymentScope === 'app_only') {
+      return false;
+    }
+    return !evaluateFeature('boost').allowed;
+  };
+
+  const paymentProviderForSelectedMethod = async (): Promise<BoostPaymentProvider | null> => {
+    if (selectedPaymentMethodKey === null) {
+      return null;
+    }
+    switch (selectedPaymentMethodKey) {
+      case 'webln': {
+        if (!boostPaymentMethodDisplay(weblnPaymentMethodAdapter.getState()).canPay) {
+          return null;
+        }
+        return weblnPaymentMethodAdapter.getPaymentProvider();
+      }
+      case 'nwc':
+        return null;
+    }
+  };
 
   const promptMetaboostUnreachable = useCallback((): Promise<void> => {
     return new Promise((resolve) => {
@@ -115,6 +166,11 @@ export const useBoostPayments = ({
     useMbV1Post: boolean
   ) => {
     try {
+      if (creatorBoostSendDenied()) {
+        showBoostLoginRequired();
+        return;
+      }
+
       const postStandardMessage = async (totalMsat: number): Promise<boolean> => {
         if (metaBoost === null || mbrssV1SenderGuid === null || mbrssV1SenderGuid === '') {
           return false;
@@ -146,6 +202,10 @@ export const useBoostPayments = ({
           }
           return false;
         } catch (error: unknown) {
+          if (getErrorResponseBodyCode(error) === VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE) {
+            onValueForValueAgreementRequired();
+            return true;
+          }
           if (error instanceof MetaboostCapabilityPreflightError) {
             // Offline prompt has already been shown by request metadata helper.
           } else if (error instanceof MetaboostSenderBlockedPostError) {
@@ -226,18 +286,12 @@ export const useBoostPayments = ({
         return;
       }
 
-      const webln = await ensureWeblnEnabled();
-      let finalRecipientStatuses = toRecipientStatuses(paymentRecipients);
-      if (!webln) {
-        finalRecipientStatuses = finalRecipientStatuses.map((recipient) => ({
-          ...recipient,
-          status: 'failed',
-          error: 'WebLN wallet not available.',
-        }));
-        setRecipientStatuses(finalRecipientStatuses);
+      const provider = await paymentProviderForSelectedMethod();
+      if (provider === null) {
         return;
       }
 
+      let finalRecipientStatuses = toRecipientStatuses(paymentRecipients);
       setRecipientStatuses(finalRecipientStatuses);
       const setLocalRecipientStatus = (
         recipientId: string,
@@ -335,7 +389,7 @@ export const useBoostPayments = ({
       }));
 
       const result = await sendManualBoost({
-        provider: createWeblnBoostPaymentProvider(webln),
+        provider,
         recipients,
         paymentDescription: desc,
         message: effectiveMessage,
@@ -387,7 +441,7 @@ export const useBoostPayments = ({
       if (
         shouldPostMetaboostStandard &&
         metaBoost !== null &&
-        result.largestSplitSucceeded &&
+        boostPaymentMayBeRecorded(result) &&
         mbrssV1SenderGuid !== null &&
         mbrssV1SenderGuid !== ''
       ) {
@@ -403,43 +457,77 @@ export const useBoostPayments = ({
   };
 
   const submitBoost = async (omitMessage: boolean): Promise<void> => {
+    if (creatorBoostSendDenied()) {
+      showBoostLoginRequired();
+      return;
+    }
+    if (boostPaymentScope !== 'app_only') {
+      const agreementVersion = config.public.legal.valueForValueAgreement.version;
+      if (agreementVersion === '') {
+        return;
+      }
+      if (
+        !isValueForValueAgreementAllowed(
+          loggedInAccount?.account_settings ?? null,
+          agreementVersion
+        )
+      ) {
+        onValueForValueAgreementRequired();
+        return;
+      }
+    }
+    if (submitInFlightRef.current) {
+      return;
+    }
+    submitInFlightRef.current = true;
     const effectiveMessage = omitMessage ? '' : message;
-    setIsSubmitting(true);
-    const { shouldUseMbrssV1, shouldUseMbV1, allowBlipFallback } =
-      resolveBoostExecutionStrategy(metaBoost);
+    try {
+      setIsSubmitting(true);
+      const { shouldUseMbrssV1, shouldUseMbV1, allowBlipFallback } =
+        resolveBoostExecutionStrategy(metaBoost);
 
-    if ((shouldUseMbrssV1 || shouldUseMbV1) && metaBoost !== null) {
-      if (mbrssV1HttpMessagingEnabled && mbrssV1SenderGuid !== null && mbrssV1SenderGuid !== '') {
-        try {
-          const rateStatus = await getApiRequestService().reqMetaboostMbrssV1MintRateLimitStatus();
-          if (!rateStatus.allowed) {
-            const ms = rateStatus.retryAfterMs;
-            const sec = Math.ceil(ms / 1000);
-            const bodyMessage =
-              sec <= 90
-                ? tValue('boost_messages.mint_rate_limit_wait_seconds', { seconds: sec })
-                : tValue('boost_messages.mint_rate_limit_wait_minutes', {
-                    minutes: Math.max(1, Math.ceil(ms / 60000)),
-                  });
-            setModalBoostMintRateLimit({ message: bodyMessage });
+      if ((shouldUseMbrssV1 || shouldUseMbV1) && metaBoost !== null) {
+        if (mbrssV1HttpMessagingEnabled && mbrssV1SenderGuid !== null && mbrssV1SenderGuid !== '') {
+          try {
+            const rateStatus =
+              await getApiRequestService().reqMetaboostMbrssV1MintRateLimitStatus();
+            if (!rateStatus.allowed) {
+              const ms = rateStatus.retryAfterMs;
+              const sec = Math.ceil(ms / 1000);
+              const bodyMessage =
+                sec <= 90
+                  ? tValue('boost_messages.mint_rate_limit_wait_seconds', { seconds: sec })
+                  : tValue('boost_messages.mint_rate_limit_wait_minutes', {
+                      minutes: Math.max(1, Math.ceil(ms / 60000)),
+                    });
+              setModalBoostMintRateLimit({ message: bodyMessage });
+              setIsSubmitting(false);
+              return;
+            }
+          } catch {
+            setModalBoostMintRateLimit({
+              message: tValue('boost_messages.mint_rate_limit_preflight_error'),
+            });
             setIsSubmitting(false);
             return;
           }
-        } catch {
-          setModalBoostMintRateLimit({
-            message: tValue('boost_messages.mint_rate_limit_preflight_error'),
-          });
-          setIsSubmitting(false);
-          return;
         }
+        const shouldPostMetaboostStandard = mbrssV1HttpMessagingEnabled;
+        const desc = getMbrssV1PaymentDesc(effectiveMessage, config.public.brand.name);
+        await sendPayments(
+          desc,
+          effectiveMessage,
+          false,
+          shouldPostMetaboostStandard,
+          shouldUseMbV1
+        );
+        return;
       }
-      const shouldPostMetaboostStandard = mbrssV1HttpMessagingEnabled;
-      const desc = getMbrssV1PaymentDesc(effectiveMessage, config.public.brand.name);
-      await sendPayments(desc, effectiveMessage, false, shouldPostMetaboostStandard, shouldUseMbV1);
-      return;
-    }
 
-    await sendPayments(null, effectiveMessage, allowBlipFallback, false, false);
+      await sendPayments(null, effectiveMessage, allowBlipFallback, false, false);
+    } finally {
+      submitInFlightRef.current = false;
+    }
   };
 
   const handleSubmitBoost = async () => {

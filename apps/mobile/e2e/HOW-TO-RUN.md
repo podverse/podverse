@@ -332,6 +332,7 @@ npm run mobile:e2e:test -- --platform ios terms-taste-profile-consent
 npm run mobile:e2e:test -- --platform ios track
 npm run mobile:e2e:test -- --platform ios v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform ios v4-download-carryover
+npm run mobile:e2e:test -- --platform ios v4v-nwc-connect
 npm run mobile:e2e:test -- --platform ios v4v-providers
 npm run mobile:e2e:test -- --platform ios video-transition
 ```
@@ -429,6 +430,7 @@ npm run mobile:e2e:test -- --platform android terms-taste-profile-consent
 npm run mobile:e2e:test -- --platform android track
 npm run mobile:e2e:test -- --platform android v4-carryover-anonymous
 npm run mobile:e2e:test -- --platform android v4-download-carryover
+npm run mobile:e2e:test -- --platform android v4v-nwc-connect
 npm run mobile:e2e:test -- --platform android v4v-providers
 npm run mobile:e2e:test -- --platform android video-transition
 ```
@@ -507,10 +509,6 @@ a new flow needs the E2E API when run alone, add its basename to `flow_needs_e2e
 areas. API and test-assets are optional. Still install from **Mobile E2E iOS** /
 **Mobile E2E Android**. API-backed areas need **Mobile E2E Metro** instead.
 
-`v4v-providers` stays signed out. It needs **Mobile E2E Metro**, because that process
-sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED` and the placeholder Alby client id. Do not tap
-Connect.
-
 ```text
 debug-trace
 error-log
@@ -518,7 +516,6 @@ hello-world
 locale-switch-home-smoke
 settings-select
 tab-root-header
-v4v-providers
 ```
 
 ### API-backed areas
@@ -536,6 +533,10 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 
 `membership-checkout` signs in and buys through the fake billing client (`__DEV__` and
 `EXPO_PUBLIC_MOBILE_E2E=1`); a release build does not select that client.
+
+`v4v-nwc-connect` and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
+They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED`.
+Do not tap Connect a Wallet, Alby Hub, or Connect.
 
 ```text
 about
@@ -592,6 +593,8 @@ terms-account-access
 terms-taste-profile-consent
 track
 v4-carryover-anonymous
+v4v-nwc-connect
+v4v-providers
 ```
 
 `perf-chip-switch` and `perf-scroll` sign in as `e2e-perf@example.com` and turn on

@@ -4,8 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { FormMaxWidth, Tabs } from '@podverse/ui';
+import { Button, FormMaxWidth, FormStack, Tabs } from '@podverse/ui';
 
+import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import {
   clearSettingsNavigationIfCurrent,
@@ -58,6 +59,7 @@ function tabFromQueryParam(value: string | null): TabKey | null {
 export function Settings() {
   const tSettings = useTranslations('settings');
   const tContact = useTranslations('contact');
+  const tMediaPlayer = useTranslations('media_player');
   const searchParams = useSearchParams();
   const router = useRouter();
   const { loggedInAccount } = useAccount();
@@ -193,7 +195,12 @@ export function Settings() {
 
   return (
     <div>
-      <ListHeader tabs={<Tabs tabData={tabData} selectedKey={tab} />} />
+      <FormStack>
+        <Button href={ROUTES.VALUE_FOR_VALUE} variant="secondary">
+          {tMediaPlayer('value_for_value')}
+        </Button>
+        <ListHeader tabs={<Tabs tabData={tabData} selectedKey={tab} />} />
+      </FormStack>
       <SettingsWrapper>
         <FormMaxWidth>
           {tab === 'general' && <SettingsGeneral />}

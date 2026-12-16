@@ -39,6 +39,7 @@ export type GatedFeature =
   | 'queue_history_sync'
   | 'seen_state_local'
   | 'seen_state_sync'
+  | 'boost'
   | 'subscribe_local'
   | 'subscribe_sync'
   | 'subscription_list'
@@ -63,6 +64,8 @@ export const FEATURE_REQUIRED_TIER: Readonly<Record<GatedFeature, AccessTier>> =
   follow_person: 'account',
   follow_playlist: 'account',
   follow_account: 'account',
+  // Any signed-in account can boost, including a lapsed one.
+  boost: 'account',
   // Server writes or server-side jobs.
   // Queue sync, history sync, now-playing handoff, remote playback control, and playback-position
   // sync. The on-device playback position is outside this table.

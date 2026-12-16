@@ -52,7 +52,7 @@ test.describe('Boost action without a MetaBoost tag', () => {
       );
     });
 
-    await test.step('Open the boost dialog and verify a signed-out visitor can pay without a name or message.', async () => {
+    await test.step('Open the boost dialog and verify the amount is editable and the name and message stay locked.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();

@@ -72,7 +72,13 @@ const DENIED_ROUTES: DeniedRoute[] = [
     body: { terms_version: config.terms.version },
   },
   { method: 'patch', path: '/account-settings/listen-stats', body: { accepted: true } },
+  {
+    method: 'patch',
+    path: '/account-settings/value-for-value-agreement',
+    body: { accepted: true },
+  },
   { method: 'get', path: '/legal/taste-profile-agreement' },
+  { method: 'get', path: '/legal/value-for-value-agreement' },
   { method: 'post', path: '/stats/listen' },
   { method: 'post', path: '/stats/open' },
   { method: 'get', path: '/billing/status' },

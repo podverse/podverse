@@ -28,6 +28,58 @@ export function parseBoostSatsAmount(value: string): number | null {
   return amount;
 }
 
+export type LargeBoostConfirmation = {
+  amount: number;
+  unit: 'sat';
+};
+
+/**
+ * The amount that asks for confirmation before a wallet payment, in that rail's unit.
+ * Only lightning has one. Another rail stays null until it names its own amount and unit.
+ */
+export function largeBoostConfirmation(rail: string): LargeBoostConfirmation | null {
+  if (rail === 'lightning') {
+    return { amount: 10000, unit: 'sat' };
+  }
+  return null;
+}
+
+/** True when this rail has a threshold and the entered amount meets it in that same unit. */
+export function largeBoostAmountNeedsConfirmation(rail: string, amountText: string): boolean {
+  const confirmation = largeBoostConfirmation(rail);
+  if (confirmation === null) {
+    return false;
+  }
+  switch (confirmation.unit) {
+    case 'sat': {
+      const parsed = parseBoostSatsAmount(amountText);
+      return parsed !== null && parsed >= confirmation.amount;
+    }
+  }
+}
+
+export type LargeBoostSendPhase = 'ignore' | 'pay' | 'prompt';
+
+/**
+ * What a submit does with the large-boost confirmation.
+ * `prompt` is before the wallet is asked. `ignore` is a submit while that prompt is already open.
+ * `pay` is a confirmed prompt, or an amount the rail does not confirm.
+ */
+export function largeBoostSendPhase(input: {
+  amountText: string;
+  confirmed: boolean;
+  promptOpen: boolean;
+  rail: string;
+}): LargeBoostSendPhase {
+  if (input.promptOpen && !input.confirmed) {
+    return 'ignore';
+  }
+  if (input.confirmed || !largeBoostAmountNeedsConfirmation(input.rail, input.amountText)) {
+    return 'pay';
+  }
+  return 'prompt';
+}
+
 const lightningRecipients = (
   blocks: readonly MobileBoostValueBlock[]
 ): MobileBoostValueRecipient[] => {

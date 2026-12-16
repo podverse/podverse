@@ -3,14 +3,14 @@ import type {
   ManualBoostRecipientEvent,
   ManualBoostRecipientInput,
 } from '@podverse/v4v-btc-ln';
-import { sendManualBoost } from '@podverse/v4v-btc-ln';
+import { boostPaymentMayBeRecorded, sendManualBoost } from '@podverse/v4v-btc-ln';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import { resolveBoostExecutionStrategy } from '@podverse/v4v-metaboost';
 
 import { mobileBoostPaymentDescription } from './mobileBoostPaymentDescription';
 
 export type RunMobileManualBoostDeps = {
-  postBoost: (input: { totalMsat: number }) => Promise<void>;
+  postBoost: (input: { totalMsat: number; largestSplitSucceeded: boolean }) => Promise<void>;
   provider: BoostPaymentProvider;
   rateLimitStatus: () => Promise<{ allowed: boolean; retryAfterMs: number }>;
 };
@@ -93,7 +93,7 @@ export async function runMobileManualBoost(
       input.onRecipientEvent({ type: 'success', id: recipient.id });
     }
     try {
-      await deps.postBoost({ totalMsat });
+      await deps.postBoost({ totalMsat, largestSplitSucceeded: true });
     } catch (error: unknown) {
       return sentResult(false, error);
     }
@@ -120,12 +120,15 @@ export async function runMobileManualBoost(
     onRecipientEvent: input.onRecipientEvent,
   });
 
-  if (!shouldPost || !result.largestSplitSucceeded) {
+  if (!shouldPost || !boostPaymentMayBeRecorded(result)) {
     return sentResult(result.anyRecipientFailed, null);
   }
 
   try {
-    await deps.postBoost({ totalMsat: result.totalMsat });
+    await deps.postBoost({
+      totalMsat: result.totalMsat,
+      largestSplitSucceeded: true,
+    });
   } catch (error: unknown) {
     return sentResult(result.anyRecipientFailed, error);
   }
