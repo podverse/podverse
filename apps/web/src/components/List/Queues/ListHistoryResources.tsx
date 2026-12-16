@@ -18,6 +18,7 @@ import styles from '../../../styles/components/List/Queues/ListQueueResources.mo
 
 type Props = {
   isLoading: boolean;
+  onRemoved: (id: number) => void;
   page: number;
   setPage: (page: number) => void;
   totalPages: number;
@@ -27,6 +28,7 @@ type Props = {
 
 export const ListHistoryResources: React.FC<Props> = ({
   isLoading,
+  onRemoved,
   queueResources,
   showLoginMessage,
   page,
@@ -73,6 +75,8 @@ export const ListHistoryResources: React.FC<Props> = ({
                   key={queueResource.id}
                   queueResource={queueResource}
                   isEditModeQueue={false}
+                  showHistoryRemove
+                  removeFromQueue={() => onRemoved(queueResource.id)}
                 />
               ))}
             </div>

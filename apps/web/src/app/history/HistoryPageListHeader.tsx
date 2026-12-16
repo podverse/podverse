@@ -6,14 +6,31 @@ import React from 'react';
 import { ButtonTabs } from '@podverse/ui';
 
 import { ListHeader } from '../../components/List/ListHeader';
+import { QueueHistoryMembershipBanner } from '../../components/Queue/QueueHistoryMembershipBanner';
+import { useAccount } from '../../contexts/Account';
+import { useMembershipGate } from '../../hooks/useMembershipGate';
+import { showQueueHistoryMembershipBanner } from '../../lib/queue/queueHistoryMembershipBanner';
 import { useHistoryPageContext } from './HistoryPageContext';
 
 export const HistoryPageListHeader: React.FC = () => {
   const { filterParams, mediumTabsVisible, setFilterParams } = useHistoryPageContext();
+  const { loggedInAccount } = useAccount();
+  const { evaluateFeature } = useMembershipGate();
   const tMedia = useTranslations('media');
+  const membershipBanner = showQueueHistoryMembershipBanner({
+    isSignedIn: loggedInAccount !== null,
+    queueSyncAllowed: evaluateFeature('queue_history_sync').allowed,
+  }) ? (
+    <QueueHistoryMembershipBanner testID="history-membership-banner" />
+  ) : null;
 
   if (!mediumTabsVisible) {
-    return <ListHeader />;
+    return (
+      <>
+        {membershipBanner}
+        <ListHeader />
+      </>
+    );
   }
 
   const belowButtons = [
@@ -30,10 +47,13 @@ export const HistoryPageListHeader: React.FC = () => {
   ];
 
   return (
-    <ListHeader
-      belowButtons={
-        <ButtonTabs buttonTabs={belowButtons} selectedKey={filterParams.medium ?? 'av'} />
-      }
-    />
+    <>
+      {membershipBanner}
+      <ListHeader
+        belowButtons={
+          <ButtonTabs buttonTabs={belowButtons} selectedKey={filterParams.medium ?? 'av'} />
+        }
+      />
+    </>
   );
 };

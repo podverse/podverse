@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNotNull } from 'drizzle-orm';
 import * as SecureStore from 'expo-secure-store';
 
 import { isObjectLike } from '@podverse/helpers/guards';
@@ -11,6 +11,7 @@ import type {
 import {
   buildAddByRssCredentialKey,
   copySignedOutAddByRssCredentialsToAccount,
+  credentialIndexRowsClearedOnSignOut,
   isAccountCredentialOwner,
   parseStoredAddByRssCredentials,
   resolveAddByRssCredentialOwner,
@@ -76,16 +77,34 @@ const deleteIndexRows = async (rows: { accountIdText: string; feedUrl: string }[
   }
 };
 
+/** Secret and index row together. Dropping one and leaving the other hides or orphans the pair. */
+const deleteCredentialRows = async (rows: { accountIdText: string; feedUrl: string }[]) => {
+  await Promise.allSettled(rows.map((row) => deleteSecret(row.accountIdText, row.feedUrl)));
+  await deleteIndexRows(rows);
+};
+
+const listCredentialIndexRows = async () => {
+  await initializeDatabase();
+  return getDb()
+    .select({
+      accountIdText: schema.addByRssCredentialIndex.accountIdText,
+      feedUrl: schema.addByRssCredentialIndex.feedUrl,
+    })
+    .from(schema.addByRssCredentialIndex);
+};
+
 /**
  * Device-local Basic Auth credentials for add-by-RSS feeds, keyed by owner (the account, or
  * `SIGNED_OUT_CREDENTIAL_OWNER` for the signed-out user) and canonical feed URL. The username and
  * password live only in SecureStore; the server never stores them and SQLite holds only which
  * feeds have them. Values must never be logged or written to the error log.
  *
- * An account's entries end with its session (`clearSession`); the signed-out user's entries stay
+ * A phone-only pair stays through sign-out, keyed to that account. A pair for a feed the account
+ * follows on the server ends with the session (`clearSession`). The signed-out user's entries stay
  * through sign-in and sign-out. At sign-in a signed-out pair is copied to the account for a feed
  * both follow, unless the account holds one here; at sign-up it moves to the account for the
- * feeds the sign-up carry saves. Feed rows stay on the device either way.
+ * feeds the sign-up carry saves. Feed rows stay on the device either way. Switching the API host
+ * deletes every account entry, including a phone-only pair.
  */
 export const addByRssCredentialStore = {
   currentAccountIdText: readCurrentAccountIdText,
@@ -198,6 +217,7 @@ export const addByRssCredentialStore = {
     );
   },
 
+  /** Every secret for this one account, including a phone-only feed. */
   clearAccount: async (accountIdText: string): Promise<void> => {
     await initializeDatabase();
     const rows = await getDb()
@@ -207,26 +227,41 @@ export const addByRssCredentialStore = {
       })
       .from(schema.addByRssCredentialIndex)
       .where(eq(schema.addByRssCredentialIndex.accountIdText, accountIdText));
-    await Promise.allSettled(rows.map((row) => deleteSecret(row.accountIdText, row.feedUrl)));
-    await deleteIndexRows(rows);
+    await deleteCredentialRows(rows);
   },
 
   /**
-   * Sign-out path. Removes every account's entries rather than only the snapshot's, because the
-   * snapshot can already be gone (or never written) by the time a session ends. The signed-out
-   * user's entries stay.
+   * Sign-out path. Deletes account entries that are not a phone-only feed's pair. Phone-only
+   * pairs stay. The signed-out user's entries stay. Every index row is read, because the
+   * snapshot can already be gone when a session ends.
    */
   clearAccountCredentials: async (): Promise<void> => {
-    await initializeDatabase();
-    const rows = (
-      await getDb()
-        .select({
-          accountIdText: schema.addByRssCredentialIndex.accountIdText,
-          feedUrl: schema.addByRssCredentialIndex.feedUrl,
-        })
-        .from(schema.addByRssCredentialIndex)
-    ).filter((row) => isAccountCredentialOwner(row.accountIdText));
-    await Promise.allSettled(rows.map((row) => deleteSecret(row.accountIdText, row.feedUrl)));
-    await deleteIndexRows(rows);
+    const indexRows = await listCredentialIndexRows();
+    const ownedFeeds = await getDb()
+      .select({
+        feedUrl: schema.addByRssFeed.feedUrl,
+        ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
+      })
+      .from(schema.addByRssFeed)
+      .where(isNotNull(schema.addByRssFeed.ownerAccountIdText));
+    const deviceOnlyFeeds = ownedFeeds.flatMap((feed) => {
+      if (feed.ownerAccountIdText === null) {
+        return [];
+      }
+      return [{ feedUrl: feed.feedUrl, ownerAccountIdText: feed.ownerAccountIdText }];
+    });
+    await deleteCredentialRows(credentialIndexRowsClearedOnSignOut({ deviceOnlyFeeds, indexRows }));
+  },
+
+  /**
+   * Every account entry, secret and index row, including a phone-only feed. The signed-out
+   * user's entries stay. An API host switch uses this so a phone-only secret is not left in
+   * SecureStore after the index is deleted.
+   */
+  clearEveryAccountAddByRssCredential: async (): Promise<void> => {
+    const rows = (await listCredentialIndexRows()).filter((row) =>
+      isAccountCredentialOwner(row.accountIdText)
+    );
+    await deleteCredentialRows(rows);
   },
 };

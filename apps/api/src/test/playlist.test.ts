@@ -189,6 +189,18 @@ function ownershipPlaylist(ownerId: number) {
   };
 }
 
+function expiredMembershipAccount() {
+  return {
+    id: TEST_USER_ID,
+    id_text: TEST_USER_ACCOUNT_ID_TEXT,
+    account_credentials: { email: TEST_EMAIL },
+    account_membership_status: {
+      membership_expires_at: new Date(Date.now() - 86400000),
+    },
+    sharable_status: { id: 1 },
+  };
+}
+
 vi.mock('@podverse/orm', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@podverse/orm')>();
 
@@ -352,18 +364,16 @@ describe('playlist routes', () => {
     });
 
     it('returns 403 when membership is expired', async () => {
-      getAccountMock.mockResolvedValueOnce({
-        id: TEST_USER_ID,
-        id_text: TEST_USER_ACCOUNT_ID_TEXT,
-        account_credentials: { email: TEST_EMAIL },
-        account_membership_status: { membership_expires_at: new Date(0) },
-      });
+      playlistCreateMock.mockClear();
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
 
       const res = await withMutedExpectedErrorLogs(async () =>
         request(app).post(`${playlistBase}/`).set(authHeaders(TEST_USER_ID)).send(validCreateBody)
       );
 
       expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(playlistCreateMock).not.toHaveBeenCalled();
     });
 
     it('calls replaceForPlaylist with the raw tag array', async () => {
@@ -497,13 +507,8 @@ describe('playlist routes', () => {
     });
 
     it('returns 403 when membership is expired', async () => {
-      getAccountMock.mockResolvedValueOnce({
-        id: TEST_USER_ID,
-        id_text: TEST_USER_ACCOUNT_ID_TEXT,
-        account_credentials: { email: TEST_EMAIL },
-        account_membership_status: { membership_expires_at: new Date(0) },
-      });
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistUpdateMock.mockClear();
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
 
       const res = await withMutedExpectedErrorLogs(async () =>
         request(app)
@@ -513,6 +518,8 @@ describe('playlist routes', () => {
       );
 
       expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(playlistUpdateMock).not.toHaveBeenCalled();
     });
   });
 
@@ -530,6 +537,19 @@ describe('playlist routes', () => {
         .set(authHeaders(TEST_USER_ID));
 
       expect(res.status).toBe(204);
+    });
+
+    it('returns 204 when membership is expired', async () => {
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
+      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistDeleteMock.mockClear();
+
+      const res = await request(app)
+        .delete(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
+        .set(authHeaders(TEST_USER_ID));
+
+      expect(res.status).toBe(204);
+      expect(playlistDeleteMock).toHaveBeenCalledWith(TEST_USER_ID, PLAYLIST_ID_TEXT);
     });
 
     it('returns 403 when not the owner', async () => {
@@ -943,6 +963,21 @@ describe('playlist routes', () => {
       expect(res.body.liked).toBe(true);
       expect(plResourceAddItemLastMock).toHaveBeenCalled();
     });
+
+    it('POST /private/likes/toggle toggles item likes when membership is expired', async () => {
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
+      playlistHasItemLikeMock.mockResolvedValueOnce(false);
+      plResourceAddItemLastMock.mockClear();
+
+      const res = await request(app)
+        .post(`${playlistBase}/private/likes/toggle`)
+        .set(authHeaders(TEST_USER_ID))
+        .send({ resource_type: 'item', item_id_text: ITEM_ID_TEXT });
+
+      expect(res.status).toBe(200);
+      expect(res.body.liked).toBe(true);
+      expect(plResourceAddItemLastMock).toHaveBeenCalled();
+    });
   });
 
   describe('GET /private/followed/*', () => {
@@ -1244,6 +1279,21 @@ describe('playlist routes', () => {
       expect(plResourceAddClipFirstMock).toHaveBeenCalledWith(PLAYLIST_ID_TEXT, CLIP_ID_TEXT);
     });
 
+    it('returns 403 when membership is expired (add first)', async () => {
+      plResourceAddClipFirstMock.mockClear();
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
+
+      const res = await withMutedExpectedErrorLogs(async () =>
+        request(app)
+          .post(`${playlistBase}/${PLAYLIST_ID_TEXT}/clip/${CLIP_ID_TEXT}/first`)
+          .set(authHeaders(TEST_USER_ID))
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(plResourceAddClipFirstMock).not.toHaveBeenCalled();
+    });
+
     it('POST .../clip/.../between returns 201', async () => {
       const res = await request(app)
         .post(`${playlistBase}/${PLAYLIST_ID_TEXT}/clip/${CLIP_ID_TEXT}/between`)
@@ -1267,6 +1317,18 @@ describe('playlist routes', () => {
         .set(authHeaders(TEST_USER_ID));
 
       expect(res.status).toBe(204);
+    });
+
+    it('returns 204 when membership is expired (remove clip)', async () => {
+      getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
+      plResourceRemoveClipMock.mockClear();
+
+      const res = await request(app)
+        .delete(`${playlistBase}/${PLAYLIST_ID_TEXT}/clip/${CLIP_ID_TEXT}`)
+        .set(authHeaders(TEST_USER_ID));
+
+      expect(res.status).toBe(204);
+      expect(plResourceRemoveClipMock).toHaveBeenCalledWith(PLAYLIST_ID_TEXT, CLIP_ID_TEXT);
     });
 
     it('returns 403 when not the playlist owner (add first)', async () => {

@@ -10,10 +10,25 @@ import {
   startTestApp,
   stopTestApp,
   TEST_USER_ACCOUNT_ID_TEXT,
+  withMutedExpectedErrorLogs,
 } from './helpers/index.js';
 
 const TEST_EMAIL = 'devices-test@example.com';
 const TEST_USER_ID = 1;
+
+const activeMembershipExpiresAt = (): Date => new Date(Date.now() + 86400000 * 365);
+
+/** Every account load during `send` sees a membership that already expired. */
+let membershipExpiresAt = activeMembershipExpiresAt;
+
+async function withExpiredMembership<T>(send: () => Promise<T>): Promise<T> {
+  membershipExpiresAt = () => new Date(Date.now() - 86400000);
+  try {
+    return await send();
+  } finally {
+    membershipExpiresAt = activeMembershipExpiresAt;
+  }
+}
 
 const {
   fcmCreateMock,
@@ -78,7 +93,7 @@ vi.mock('@podverse/orm', async (importOriginal) => {
         id_text: TEST_USER_ACCOUNT_ID_TEXT,
         account_credentials: { email: TEST_EMAIL },
         account_membership_status: {
-          membership_expires_at: new Date(Date.now() + 86400000 * 365),
+          membership_expires_at: membershipExpiresAt(),
         },
       };
     }
@@ -168,6 +183,24 @@ describe('account device routes', () => {
       expect(res.status).toBe(401);
     });
 
+    it('POST /fcm-device/create returns 403 membership_expired for an expired membership', async () => {
+      fcmCreateMock.mockClear();
+
+      const res = await withExpiredMembership(() =>
+        withMutedExpectedErrorLogs(() =>
+          request(app)
+            .post(`${accountBase}/fcm-device/create`)
+            .set(authHeaders(TEST_USER_ID))
+            .send({ fcm_token: 'fcm-token-abc', installation_id: 'inst-1', platform: 'android' })
+        )
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(res.body.i18nKey).toBe('membership.membership_expired');
+      expect(fcmCreateMock).not.toHaveBeenCalled();
+    });
+
     it('PUT /fcm-device/update returns 200 with valid data', async () => {
       fcmUpdateMock.mockResolvedValueOnce({ id: 1, fcm_token: 'new-token' });
 
@@ -200,6 +233,24 @@ describe('account device routes', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.message).toBe('FCM device deleted successfully');
+    });
+
+    it('DELETE /fcm-device/delete returns 200 for an expired membership', async () => {
+      fcmDeleteMock.mockClear();
+
+      const res = await withExpiredMembership(() =>
+        request(app)
+          .delete(`${accountBase}/fcm-device/delete`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ fcm_token: 'fcm-token-abc', installation_id: 'inst-1' })
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body.message).toBe('FCM device deleted successfully');
+      expect(fcmDeleteMock).toHaveBeenCalledWith(TEST_USER_ID, {
+        fcm_token: 'fcm-token-abc',
+        installation_id: 'inst-1',
+      });
     });
 
     it('DELETE /fcm-device/delete returns 200 when no identifiers are stored', async () => {
@@ -250,6 +301,24 @@ describe('account device routes', () => {
       expect(res.status).toBe(200);
       expect(res.body.channel_id_texts).toEqual(['ch1', 'ch2']);
       expect(autoDownloadReplaceMock).toHaveBeenCalledWith(TEST_USER_ID, 'inst-1', ['ch1', 'ch2']);
+    });
+
+    it('PUT /auto-download/channels returns 403 membership_expired for an expired membership', async () => {
+      autoDownloadReplaceMock.mockClear();
+
+      const res = await withExpiredMembership(() =>
+        withMutedExpectedErrorLogs(() =>
+          request(app)
+            .put(`${accountBase}/auto-download/channels`)
+            .set(authHeaders(TEST_USER_ID))
+            .send({ installation_id: 'inst-1', channel_id_texts: ['ch1', 'ch2'] })
+        )
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(res.body.i18nKey).toBe('membership.membership_expired');
+      expect(autoDownloadReplaceMock).not.toHaveBeenCalled();
     });
 
     it('PUT /auto-download/channels returns 401 without auth', async () => {

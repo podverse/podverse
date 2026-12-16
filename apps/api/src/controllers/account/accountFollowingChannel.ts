@@ -7,9 +7,10 @@ import {
 import { getParamRequired } from '@api/lib/params.js';
 import {
   dropUnusedSubscribeSeedsForChannels,
+  resolveAccountAllowsNotifications,
+  resolveAccountStoresListens,
   resolveChannelIdsFromIdTexts,
   seedTasteFromSubscriptions,
-  storesListensFromAuthenticatedUser,
 } from '@api/lib/tasteSubscribeSeed.js';
 import {
   accountIdTextParamSchema,
@@ -60,6 +61,42 @@ class AccountFollowingChannelController {
       return settings?.auto_enable_on_subscribe === true;
     } catch (err) {
       loggerService.error('Could not read auto_enable_on_subscribe for follow', {
+        account_id,
+        error: err,
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Whether a follow should create notification rows: the account asked for it, and it still has
+   * a valid membership with the notifications capability. Read as no when the account cannot be
+   * loaded, so the follow still succeeds.
+   */
+  private static async shouldCreateNotificationsForFollow(account_id: number): Promise<boolean> {
+    if (!(await AccountFollowingChannelController.isAutoEnableOnSubscribeEnabled(account_id))) {
+      return false;
+    }
+    try {
+      return await resolveAccountAllowsNotifications(account_id);
+    } catch (err) {
+      loggerService.error('Could not check notification access for follow', {
+        account_id,
+        error: err,
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Whether this follow seeds Taste Profile rows. Read as no when the account cannot be loaded, so
+   * the follow still succeeds.
+   */
+  private static async storesListensForFollow(account_id: number): Promise<boolean> {
+    try {
+      return await resolveAccountStoresListens(account_id);
+    } catch (err) {
+      loggerService.error('Could not check Taste Profile storage for follow', {
         account_id,
         error: err,
       });
@@ -171,12 +208,12 @@ class AccountFollowingChannelController {
 
             await seedTasteFromSubscriptions(
               account.id,
-              storesListensFromAuthenticatedUser(account),
+              await AccountFollowingChannelController.storesListensForFollow(account.id),
               [follow.channel_id]
             );
 
             if (
-              await AccountFollowingChannelController.isAutoEnableOnSubscribeEnabled(account.id)
+              await AccountFollowingChannelController.shouldCreateNotificationsForFollow(account.id)
             ) {
               await AccountFollowingChannelController.createNotificationChannelForFollow(
                 account.id,
@@ -195,7 +232,7 @@ class AccountFollowingChannelController {
         });
       },
       {
-        skipMembershipStatus: false,
+        skipMembershipStatus: true,
         apiKeyAccess: { resource: 'subscriptions', action: 'create' },
       }
     );
@@ -208,7 +245,8 @@ class AccountFollowingChannelController {
    * pushed up in one request when they create an account. One single-follow call per channel would
    * hit rate limits and leave a partial merge behind on the first failure.
    *
-   * Membership is required, matching single follow — this creates server-side follows.
+   * Matches single follow: a session may follow without a valid membership, and an API key may
+   * not. The follow limit still applies per channel.
    */
   static async followChannelsBulk(req: Request, res: Response): Promise<void> {
     ensureAuthenticated(
@@ -240,12 +278,12 @@ class AccountFollowingChannelController {
             const followedChannelIds = await resolveChannelIdsFromIdTexts(followedIdTexts);
             await seedTasteFromSubscriptions(
               account.id,
-              storesListensFromAuthenticatedUser(account),
+              await AccountFollowingChannelController.storesListensForFollow(account.id),
               followedChannelIds
             );
 
             if (
-              await AccountFollowingChannelController.isAutoEnableOnSubscribeEnabled(account.id)
+              await AccountFollowingChannelController.shouldCreateNotificationsForFollow(account.id)
             ) {
               // Only the channels this request actually followed: an already-followed channel was
               // handled when it was first followed, and its notification row is the user's to keep
@@ -277,7 +315,7 @@ class AccountFollowingChannelController {
         });
       },
       {
-        skipMembershipStatus: false,
+        skipMembershipStatus: true,
         apiKeyAccess: { resource: 'subscriptions', action: 'create' },
       }
     );

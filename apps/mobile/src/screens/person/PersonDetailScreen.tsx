@@ -39,6 +39,7 @@ import {
 import { toChannelLiveRow } from '../../lib/rows/liveItemRows';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
 import type { ChannelBrowseStackParamList } from '../../navigation';
 import { buildAlbumDetailParams } from '../../navigation/albumDetailParams';
 import { buildArtistDetailParams } from '../../navigation/artistDetailParams';
@@ -59,6 +60,7 @@ import { HomeFeedRow } from '../home/HomeFeedRow';
 import type { QueueActionPosition } from '../home/useHomeRowPlayback';
 import { useHomeRowPlayback } from '../home/useHomeRowPlayback';
 import { useAddToPlaylist } from '../library/useAddToPlaylist';
+import { personFollowAccess } from './personFollowAccess';
 
 type PersonDetailScreenProps = NativeStackScreenProps<ChannelBrowseStackParamList, 'PersonDetail'>;
 
@@ -141,6 +143,7 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
   const { accessToken, clearSession, refreshToken, setAccount, setTokens, status } = useAuth();
   const notifications = usePersonNotifications(personId);
   const { handleGateError, openGate } = useMembershipGate();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
   const { playbackNoticeKey, runMarkAsPlayedAction, runPlayAction, runQueueAction } =
     useHomeRowPlayback();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
@@ -330,16 +333,32 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
   const onEndReached = useLoadMoreOnEndReached({ canLoadMore, loadMore });
 
   const follow = useCallback(async () => {
-    if (status !== 'authenticated') {
+    if (isSavingFollow) {
+      return;
+    }
+    const followAccess = evaluateFeature('follow_person');
+    const decision = personFollowAccess({
+      followAllowed: followAccess.allowed,
+      isFollowed: person?.is_followed === true,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+    });
+    if (decision === 'login') {
       openGate('needs_account');
       return;
     }
-    if (person === null || isSavingFollow) {
+    if (decision === 'membership') {
+      if (!followAccess.allowed) {
+        openGate(followAccess.reason);
+      }
+      return;
+    }
+    if (person === null) {
       return;
     }
     setIsSavingFollow(true);
     try {
-      if (person.is_followed === true) {
+      if (decision === 'unfollow') {
         const updated = await requestWithMobileAuthRefresh(authContext, async (api) =>
           api.reqAccountUnfollowPerson({ person_id_text: person.id_text })
         );
@@ -357,7 +376,17 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
     } finally {
       setIsSavingFollow(false);
     }
-  }, [authContext, handleGateError, isSavingFollow, openGate, person, setAccount, status]);
+  }, [
+    authContext,
+    evaluateFeature,
+    handleGateError,
+    isSavingFollow,
+    isTierKnown,
+    openGate,
+    person,
+    setAccount,
+    status,
+  ]);
 
   const openChannel = useCallback(
     (channel: DTOPersonChannel) => {

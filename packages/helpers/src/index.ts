@@ -18,7 +18,10 @@ export {
   getMembershipExpiryNotice,
   hasValidMembership,
   isMembershipExpiredAt,
+  isMembershipExpiredNoticeDismissed,
+  MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS,
   MEMBERSHIP_EXPIRY_WARNING_DAYS,
+  membershipExpiredDismissalStoredValue,
   membershipPurchaseAction,
   membershipPurchaseMessageKey,
 } from './lib/accountMembership.js';
@@ -30,6 +33,11 @@ export type {
   MembershipState,
   MembershipTier,
 } from './lib/accountMembership.js';
+export { LAPSED_MEMBERSHIP_COMPARISON_ROWS } from './lib/lapsedMembershipComparison.js';
+export type {
+  LapsedComparisonRow,
+  LapsedComparisonRowId,
+} from './lib/lapsedMembershipComparison.js';
 export * from './lib/followChannelsBulk.js';
 export * from './lib/accountTrust.js';
 export * from './lib/accountSignupMode.js';

@@ -83,6 +83,7 @@ import {
   channelHasPeople,
   channelHasPodroll,
 } from '../podcast/podcastSections';
+import { subscribeSyncAccess } from '../podcast/subscribeSyncAccess';
 import type { ArtistAlbumSectionRow, ArtistDetailSectionRow } from './artistDetailSections';
 import { buildArtistAlbumSectionRows, buildArtistTrackSectionRows } from './artistDetailSections';
 import {
@@ -595,24 +596,28 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
       return;
     }
 
-    if (isSignedIn && isTierKnown) {
-      const access = evaluateFeature('subscribe_sync');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
+    const subscribeAccess = evaluateFeature('subscribe_sync');
+    const accessMode = subscribeSyncAccess({
+      isSignedIn,
+      isTierKnown,
+      subscribeSyncAllowed: subscribeAccess.allowed,
+    });
+    if (accessMode === 'gate' && !subscribeAccess.allowed) {
+      openGate(subscribeAccess.reason);
+      return;
     }
 
+    const sendsFollow = accessMode === 'wait' || accessMode === 'sync';
     let pushChoice: Awaited<ReturnType<typeof askIfNeeded>> = null;
     let accountIdText: string | null = null;
-    if (isSignedIn) {
+    if (sendsFollow) {
       accountIdText = account?.id_text ?? null;
       pushChoice = accountIdText === null ? null : await askIfNeeded(accountIdText);
     }
 
     setIsSavingSubscription(true);
     try {
-      if (isSignedIn) {
+      if (sendsFollow) {
         try {
           await requestWithMobileAuthRefresh(authContext, async (api) =>
             api.reqAccountFollowChannel({ channel_id_text: artistId })

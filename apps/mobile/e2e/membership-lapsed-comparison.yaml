@@ -1,0 +1,61 @@
+appId: com.podverse.app.next
+name: Membership Lapsed Comparison
+---
+# launch-and-connect clears app state, so a dismissal stored by another flow is gone.
+# More's membership row stays the public table. This flow opens from More info only.
+
+- runFlow: shared/launch-and-connect.yaml
+
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- tapOn:
+    id: anonymous-login-cta
+- assertVisible:
+    id: login-screen
+
+- tapOn:
+    id: login-email
+- inputText: e2e-api-keys-expired@example.com
+
+- tapOn:
+    id: login-password
+- inputText: "Test!1Aa"
+
+# Android often leaves the soft keyboard over Submit after inputText.
+# iOS shows Submit above the keyboard and `hideKeyboard` is flaky there
+# ("Couldn't hide the keyboard"), so only dismiss on Android.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+
+- tapOn:
+    id: login-submit
+
+- extendedWaitUntil:
+    visible:
+      id: tab-home
+    timeout: ${TIMEOUT_SLOW}
+
+- extendedWaitUntil:
+    visible:
+      id: membership-expired-banner
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: membership-expired-banner-more-info
+- takeScreenshot: membership-lapsed-comparison-banner
+- tapOn:
+    id: membership-expired-banner-more-info
+- extendedWaitUntil:
+    visible:
+      id: lapsed-comparison-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: lapsed-comparison-table
+- assertVisible: "Expired membership"
+- assertVisible: "Active membership"
+- assertVisible: "Subscribe to Podcasts"
+- takeScreenshot: membership-lapsed-comparison-table

@@ -78,6 +78,18 @@ const hoisted = vi.hoisted(() => {
   };
 });
 
+vi.mock('../../contexts/Account', () => ({
+  useAccount: () => ({
+    loggedInAccount: {
+      id: 1,
+      account_membership_status: {
+        account_membership_id: 2,
+        membership_expires_at: '2099-01-01T00:00:00.000Z',
+      },
+    },
+  }),
+}));
+
 vi.mock('../../contexts/AutoQueue', () => ({
   checkIsActiveRowHighestKey: () => false,
   useAutoQueue: () => ({

@@ -109,6 +109,7 @@ import {
 } from '../data';
 import { syncEventLogRepository } from '../data/repositories';
 import { nativeAdvanceSourceRepository } from '../data/repositories/nativeAdvanceSourceRepository';
+import { shouldSendPlaybackToAccountQueue } from '../data/repositories/playbackOutbox';
 import type {
   PlaybackReconcileDifferentNowPlayingConflict,
   PlaybackReconcileResourceState,
@@ -155,6 +156,10 @@ import {
   buildItemFromEngineMeta,
   engineKindPlaysWholeItem,
 } from '../lib/playback/engineSourceAdoption';
+import {
+  shouldAdoptAccountQueueHead,
+  shouldClearLastPlaybackOnSignIn,
+} from '../lib/playback/lastPlaybackSignIn';
 import type { LastPlaybackSnapshot } from '../lib/playback/lastPlaybackStorage';
 import {
   clearLastPlaybackSnapshot,
@@ -192,6 +197,8 @@ import {
 import { resolveRestoredItemLoad } from '../lib/playback/restoredItemLoad';
 import { shouldPostSeekEventNow } from '../lib/playback/seekEventCoalescing';
 import { isSeekHoldSampleLanded, SEEK_HOLD_MAX_MS } from '../lib/playback/seekPositionHold';
+import { mapMembershipDenial } from '../membership/membershipDenial';
+import { useAccessTier } from '../membership/useAccessTier';
 import { isEffectivelyOffline, subscribeConnectivity } from '../net/connectivity';
 import { readLockScreenPodcastControlsPref } from '../prefs/lockScreenControlsPref';
 import { isOfflineModeEnabled } from '../prefs/offlineMode';
@@ -700,6 +707,18 @@ const PENDING_START_MAX_MS = 5000;
 export function PlaybackProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation();
   const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { canUse, isTierKnown } = useAccessTier();
+  const queueSyncAllowed = isTierKnown && canUse('queue_history_sync');
+  // Queue adopt reads the latest value, including after the account snapshot arrives.
+  const isTierKnownRef = useRef(isTierKnown);
+  isTierKnownRef.current = isTierKnown;
+  const queueSyncAllowedRef = useRef(queueSyncAllowed);
+  queueSyncAllowedRef.current = queueSyncAllowed;
+  /**
+   * True when the playing item was opened from a stored queue or history row. Pause, seek, and
+   * position ticks keep this until the next play starts.
+   */
+  const playbackFromStoredQueueRowRef = useRef(false);
   const { activeQueue, queues, setActiveQueue, activeQueueUpcomingResources } = useQueues();
   const { tryNext: tryOptimisticNext, tryPrevious: tryOptimisticPrevious } =
     useOptimisticQueueLeave();
@@ -789,6 +808,12 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     DEFAULT_ENCLOSURE_SELECTED_PARAMS
   );
   const previousAuthStatusRef = useRef(status);
+  /** True while sign-in has not chosen whether the on-device resume stays. */
+  const signInPlaybackDecisionPendingRef = useRef(false);
+  /** True after this sign-in choice has started. Sign-out clears it for the next sign-in. */
+  const signInPlaybackDecisionStartedRef = useRef(false);
+  /** A snapshot restore captures this and stops when sign-in bumps it. */
+  const snapshotRestoreGenerationRef = useRef(0);
   /** One failed/attempted adopt per resource so a missing enclosure does not spin. */
   const queueHeadAdoptAttemptedRef = useRef<string | null>(null);
   /** Queue that still needs a promote write after an offline adopt. */
@@ -1247,6 +1272,17 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           return false;
         }
 
+        // A missing account snapshot does not enqueue. The next event after it arrives decides.
+        if (
+          !isTierKnownRef.current ||
+          !shouldSendPlaybackToAccountQueue({
+            queueSyncAllowed: queueSyncAllowedRef.current,
+            resourceAlreadyInQueue: playbackFromStoredQueueRowRef.current,
+          })
+        ) {
+          return false;
+        }
+
         const target = activeTargetRef.current;
         if (target === null) {
           return false;
@@ -1669,8 +1705,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         mediaFileDurationHintSeconds?: number;
         autoPlayOverride?: boolean;
         commandedStartSeconds?: number;
+        fromStoredQueueRow?: boolean;
       }
     ): Promise<boolean> => {
+      playbackFromStoredQueueRowRef.current = options.fromStoredQueueRow === true;
       const { labeledItemEnclosures, selectedParams } = await resolvePlaybackSelectionForItem(item);
       const url = await resolvePlaybackUrl(item, selectedParams, labeledItemEnclosures);
       if (url === null) {
@@ -1711,8 +1749,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         mediaFileDurationHintSeconds?: number;
         autoPlayOverride?: boolean;
         commandedStartSeconds?: number;
+        fromStoredQueueRow?: boolean;
       }
     ): Promise<boolean> => {
+      playbackFromStoredQueueRowRef.current = options.fromStoredQueueRow === true;
       const { labeledItemEnclosures, selectedParams } = await resolvePlaybackSelectionForItem(item);
       const url = await resolvePlaybackUrl(item, selectedParams, labeledItemEnclosures);
       if (url === null) {
@@ -1747,8 +1787,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         mediaFileDurationHintSeconds?: number;
         autoPlayOverride?: boolean;
         commandedStartSeconds?: number;
+        fromStoredQueueRow?: boolean;
       }
     ): Promise<boolean> => {
+      playbackFromStoredQueueRowRef.current = options.fromStoredQueueRow === true;
       const { labeledItemEnclosures, selectedParams } = await resolvePlaybackSelectionForItem(item);
       const url = await resolvePlaybackUrl(item, selectedParams, labeledItemEnclosures);
       if (url === null) {
@@ -2128,8 +2170,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         explicitPlaybackSeconds?: number;
         localDownloadItemIdText?: string;
         commandedStartSeconds?: number;
+        fromStoredQueueRow?: boolean;
       }
     ): Promise<boolean> => {
+      playbackFromStoredQueueRowRef.current = options.fromStoredQueueRow === true;
       const downloadItemIdText = options.localDownloadItemIdText;
       const localFileOnly =
         downloadItemIdText === undefined
@@ -2331,13 +2375,16 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         autoQueue?: AutoQueueDirective;
       }
     ): Promise<void> => {
+      playbackFromStoredQueueRowRef.current = true;
       const autoQueue = options?.autoQueue ?? { mode: 'preserve' };
+      const storedRow = { fromStoredQueueRow: true } as const;
       if (isAddByRssResourceData(resource.add_by_rss_resource_data)) {
         const resourceData = await resolveLocalAddByRssResourceData(
           resource.add_by_rss_resource_data,
           addByRssRepository
         );
         await startAddByRssPlayback(resourceData, {
+          ...storedRow,
           autoPlayOverride: options?.autoPlayOverride,
           autoQueue,
           explicitPlaybackSeconds: options?.explicitPlaybackSeconds,
@@ -2355,6 +2402,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           return;
         }
         await startClipPlayback(resource.clip, item, channel, {
+          ...storedRow,
           autoPlayOverride: options?.autoPlayOverride,
           autoQueue,
           explicitPlaybackSeconds: options?.explicitPlaybackSeconds,
@@ -2371,6 +2419,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           return;
         }
         await startSoundbitePlayback(resource.item_soundbite, item, channel, {
+          ...storedRow,
           autoPlayOverride: options?.autoPlayOverride,
           autoQueue,
           explicitPlaybackSeconds: options?.explicitPlaybackSeconds,
@@ -2383,6 +2432,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         return;
       }
       await startItemPlayback(item, channel, {
+        ...storedRow,
         autoPlayOverride: options?.autoPlayOverride,
         autoQueue,
         explicitPlaybackSeconds: options?.explicitPlaybackSeconds,
@@ -2600,6 +2650,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     if (row === undefined) {
       return false;
     }
+    playbackFromStoredQueueRowRef.current = false;
     writeAutoQueueState({ activeRow: nextRow });
     return playAutoQueueRow(row);
   }, [
@@ -2616,6 +2667,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     if (entry === null) {
       return false;
     }
+    playbackFromStoredQueueRowRef.current = false;
     return playAddByRssFeedEntry(entry);
   }, [playAddByRssFeedEntry, resolveAddByRssAdjacentEntry]);
 
@@ -2802,11 +2854,17 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         });
         const historyTarget =
           target !== null ? playbackTargetToHistoryTarget(target, positionRef.current) : null;
-        if (historyTarget !== null) {
+        const sendPlaybackToAccountQueue =
+          isTierKnownRef.current &&
+          shouldSendPlaybackToAccountQueue({
+            queueSyncAllowed: queueSyncAllowedRef.current,
+            resourceAlreadyInQueue: playbackFromStoredQueueRowRef.current,
+          });
+        if (historyTarget !== null && sendPlaybackToAccountQueue) {
           try {
             await moveNowPlayingToHistory({ ...historyTarget, completed });
           } catch (error) {
-            if (getErrorCode(error) !== 'ERR_OFFLINE_MODE') {
+            if (getErrorCode(error) !== 'ERR_OFFLINE_MODE' && mapMembershipDenial(error) === null) {
               throw error;
             }
           }
@@ -2950,19 +3008,22 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     [buildContext]
   );
 
-  // Universal last-playback restore: every resolved auth status restores the device-local
-  // now-playing snapshot once per process, loaded paused so cold start never blasts audio. Sign-in
-  // (anonymous → authenticated) clears the snapshot so the account's server queue is authoritative.
-  // When the snapshot is missing and the player is still empty, the active queue head is adopted
-  // next (existing now-playing, or first upcoming promoted without recording a listen).
+  // Cold start restores the device-local snapshot once per process, paused. Sign-in clears that
+  // snapshot when this account can sync the queue, and an empty player then adopts the queue head
+  // (existing now-playing, or the first upcoming row promoted without recording a listen). An
+  // account that cannot sync the queue keeps the snapshot.
   const restoreFromSnapshot = useCallback(
     async (snapshot: LastPlaybackSnapshot): Promise<void> => {
       const context = buildContext();
+      const generationAtStart = snapshotRestoreGenerationRef.current;
       const snapshotStillCurrent = async (): Promise<boolean> => {
-        if (statusRef.current === 'unknown') {
+        if (generationAtStart !== snapshotRestoreGenerationRef.current) {
           return false;
         }
-        // Sign-in may have cleared the snapshot while fetches were in flight.
+        if (statusRef.current === 'unknown' || signInPlaybackDecisionPendingRef.current) {
+          return false;
+        }
+        // Sign-in that can sync the queue deletes this row while the fetch runs.
         const stillStored = await readLastPlaybackSnapshot();
         return (
           stillStored !== null &&
@@ -3039,7 +3100,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           kind: 'snapshot',
         });
         if (restored.action === 'retire') {
-          // Nothing loads. Signed in, the queue-head adopt that follows loads the next item.
+          // Nothing loads. An account that can sync the queue then adopts the queue head.
           if (await snapshotStillCurrent()) {
             await clearLastPlaybackSnapshot();
           }
@@ -3464,6 +3525,9 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   }, [enrichAdoptedSource, isAdoptedSourceCurrent]);
 
   const adoptQueueHeadWhenPlayerEmpty = useCallback(async (): Promise<void> => {
+    if (!shouldAdoptAccountQueueHead({ queueSyncAllowed: queueSyncAllowedRef.current })) {
+      return;
+    }
     if (!lastPlaybackRestoreSettled) {
       return;
     }
@@ -3674,16 +3738,67 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     const previousStatus = previousAuthStatusRef.current;
     previousAuthStatusRef.current = status;
 
-    // Sign-in clears any snapshot from a prior anonymous session — the account queue wins.
-    if (previousStatus === 'anonymous' && status === 'authenticated') {
-      void clearLastPlaybackSnapshot();
-      lastPlaybackRestoreSettled = true;
-      queueHeadAdoptAttemptedRef.current = null;
-      void adoptQueueHeadWhenPlayerEmpty();
+    // Sign-in clears the on-device resume and adopts the account queue only when this account
+    // can sync the queue. Until the account snapshot is known, leave the resume in place.
+    const signedInFromAnonymous = previousStatus === 'anonymous' && status === 'authenticated';
+    if (signedInFromAnonymous && !isTierKnown) {
+      signInPlaybackDecisionPendingRef.current = true;
+      return;
+    }
+
+    if (
+      status === 'authenticated' &&
+      isTierKnown &&
+      (signedInFromAnonymous || signInPlaybackDecisionPendingRef.current)
+    ) {
+      if (!signInPlaybackDecisionStartedRef.current) {
+        signInPlaybackDecisionStartedRef.current = true;
+        signInPlaybackDecisionPendingRef.current = true;
+        snapshotRestoreGenerationRef.current += 1;
+        const clearResume = shouldClearLastPlaybackOnSignIn({ queueSyncAllowed });
+        void (async () => {
+          try {
+            if (statusRef.current !== 'authenticated') {
+              return;
+            }
+            if (clearResume) {
+              await clearLastPlaybackSnapshot();
+              if (statusRef.current !== 'authenticated') {
+                return;
+              }
+              lastPlaybackRestoreSettled = true;
+              queueHeadAdoptAttemptedRef.current = null;
+              await adoptQueueHeadWhenPlayerEmpty();
+              return;
+            }
+            signInPlaybackDecisionPendingRef.current = false;
+            lastPlaybackRestoreSettled = true;
+            if (activeTargetRef.current !== null) {
+              return;
+            }
+            const snapshot = await readLastPlaybackSnapshot();
+            if (
+              snapshot !== null &&
+              statusRef.current === 'authenticated' &&
+              activeTargetRef.current === null
+            ) {
+              await restoreFromSnapshot(snapshot);
+            }
+          } finally {
+            signInPlaybackDecisionPendingRef.current = false;
+          }
+        })();
+      }
+      return;
+    }
+
+    if (signInPlaybackDecisionPendingRef.current && status === 'authenticated' && !isTierKnown) {
       return;
     }
 
     if (status === 'anonymous') {
+      signInPlaybackDecisionPendingRef.current = false;
+      signInPlaybackDecisionStartedRef.current = false;
       getListenSession().reset();
       queueHeadAdoptAttemptedRef.current = null;
       pendingPromoteQueueIdTextRef.current = null;
@@ -3694,7 +3809,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     }
 
     if (lastPlaybackRestoreStarted) {
-      if (lastPlaybackRestoreSettled) {
+      if (lastPlaybackRestoreSettled && shouldAdoptAccountQueueHead({ queueSyncAllowed })) {
         void adoptQueueHeadWhenPlayerEmpty();
       }
       return;
@@ -3725,7 +3840,12 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       }
 
       const snapshot = await readLastPlaybackSnapshot();
-      if (snapshot !== null && statusRef.current !== 'unknown') {
+      if (
+        snapshot !== null &&
+        statusRef.current !== 'unknown' &&
+        !signInPlaybackDecisionPendingRef.current &&
+        !signInPlaybackDecisionStartedRef.current
+      ) {
         await restoreFromSnapshot(snapshot);
       }
       lastPlaybackRestoreSettled = true;
@@ -3735,6 +3855,8 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     adoptEngineSource,
     adoptQueueHeadWhenPlayerEmpty,
     getListenSession,
+    isTierKnown,
+    queueSyncAllowed,
     restoreFromSnapshot,
     status,
   ]);
@@ -3743,8 +3865,17 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     if (status !== 'authenticated' || !lastPlaybackRestoreSettled) {
       return;
     }
+    if (!shouldAdoptAccountQueueHead({ queueSyncAllowed })) {
+      return;
+    }
     void adoptQueueHeadWhenPlayerEmpty();
-  }, [activeQueueUpcomingResources, adoptQueueHeadWhenPlayerEmpty, queueDataRevision, status]);
+  }, [
+    activeQueueUpcomingResources,
+    adoptQueueHeadWhenPlayerEmpty,
+    queueDataRevision,
+    queueSyncAllowed,
+    status,
+  ]);
 
   // An ended queue head waits for this session's first check-in before it moves to History, so
   // the adopt runs again once the role is known.

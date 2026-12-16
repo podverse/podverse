@@ -56,6 +56,9 @@ export function isMembershipExpiredAt(membershipExpiresAt: MembershipExpiresAtIn
  */
 export const MEMBERSHIP_EXPIRY_WARNING_DAYS = 14;
 
+/** How long an expired-notice dismissal stays hidden, measured from the dismiss instant. */
+export const MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS = 7 * ONE_DAY_MS;
+
 export type MembershipExpiryStatus = 'none' | 'expiring_soon' | 'expired';
 
 export interface MembershipExpiryNotice {
@@ -96,11 +99,39 @@ export function getMembershipExpiryNotice(
   return { status: 'expiring_soon', daysRemaining };
 }
 
+const MEMBERSHIP_EXPIRED_DISMISSAL_PREFIX = 'expired:';
+
+/** Stored form of an expired-notice dismissal: `expired:<dismissedAt>`. */
+export function membershipExpiredDismissalStoredValue(dismissedAt: Date): string {
+  return `${MEMBERSHIP_EXPIRED_DISMISSAL_PREFIX}${dismissedAt.toISOString()}`;
+}
+
 /**
- * The key under which a dismissal of this notice is persisted, or null when a dismissal must
- * last only for the current session. Expiring-soon dismissals are remembered against the expiry
- * they were dismissed for; expired dismissals are never persisted, so the notice returns on the
- * next launch.
+ * True while `stored` is an expired dismissal whose instant is inside the past week.
+ * A future instant, a bad date, and any other string are not a dismissal. The notice is
+ * back when the elapsed time is exactly the interval.
+ */
+export function isMembershipExpiredNoticeDismissed(
+  stored: string | null | undefined,
+  now: Date
+): boolean {
+  if (typeof stored !== 'string' || !stored.startsWith(MEMBERSHIP_EXPIRED_DISMISSAL_PREFIX)) {
+    return false;
+  }
+
+  const dismissedAt = new Date(stored.slice(MEMBERSHIP_EXPIRED_DISMISSAL_PREFIX.length));
+  if (Number.isNaN(dismissedAt.getTime())) {
+    return false;
+  }
+
+  const elapsed = now.getTime() - dismissedAt.getTime();
+  return elapsed >= 0 && elapsed < MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS;
+}
+
+/**
+ * Equality key for an expiring-soon dismissal, or null for `none` and for `expired`.
+ * An expired dismissal is `membershipExpiredDismissalStoredValue`, checked with
+ * `isMembershipExpiredNoticeDismissed`, and stored in the same string field.
  */
 export function getMembershipExpiryDismissalKey(
   notice: MembershipExpiryNotice,

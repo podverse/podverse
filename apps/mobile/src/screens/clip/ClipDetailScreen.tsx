@@ -23,6 +23,8 @@ import { useItemDescription } from '../../hooks/useItemDescription';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
 import { navigateToMakeClipScreen } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -35,6 +37,7 @@ import { formActionsTopGap } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import { useHomeRowPlayback } from '../home/useHomeRowPlayback';
+import { clipAuthoringPressAccess } from './clipAuthoringAccess';
 import { useClipPlayback } from './useClipPlayback';
 
 type ClipDetailScreenProps = {
@@ -76,11 +79,13 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const scrollIndicatorInsets = useBottomChromeScrollIndicatorInsets();
-  const { account, accessToken, clearSession, refreshToken, setTokens } = useAuth();
+  const { account, accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { playbackNoticeKey, runBoundedClipPlay } = useClipPlayback();
   const { runQueueAction } = useHomeRowPlayback();
   const { activeTarget, loadItemPausedAt } = usePlaybackSession();
-  const { handleGateError } = useMembershipGate();
+  const { handleGateError, openGate } = useMembershipGate();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { clipId } = route.params;
   const [clip, setClip] = useState<DTOClip | null>(null);
   const [item, setItem] = useState<DTOItem | null>(null);
@@ -256,13 +261,39 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
       return;
     }
 
+    const decision = clipAuthoringPressAccess({
+      authoringAllowed: evaluateFeature('clip_authoring').allowed,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      press: 'edit',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
+    }
+
     void (async () => {
       if (activeItemId !== item.id_text) {
         await loadItemPausedAt(item, channel, parseSeconds(clip.start_time));
       }
       navigateToMakeClipScreen({ mode: 'edit', clipId: clip.id_text });
     })();
-  }, [activeItemId, channel, clip, item, loadItemPausedAt]);
+  }, [
+    activeItemId,
+    channel,
+    clip,
+    evaluateFeature,
+    isTierKnown,
+    item,
+    loadItemPausedAt,
+    membership.isExpired,
+    openGate,
+    status,
+  ]);
 
   const handleDelete = useCallback(() => {
     if (clip === null) {

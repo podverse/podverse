@@ -1,5 +1,9 @@
 import { handleGenericErrorResponse } from '@api/controllers/helpers/error.js';
 import { verifyQueueOwnership } from '@api/controllers/queue/queue.js';
+import {
+  handleQueuePlaybackError,
+  queuePlaybackAllowsCreate,
+} from '@api/controllers/queue/queuePlaybackMembership.js';
 import { ensureAuthenticated } from '@api/lib/auth/index.js';
 import { getParamRequired } from '@api/lib/params.js';
 import {
@@ -70,19 +74,21 @@ class QueueResourceItemController {
               };
 
               try {
+                const allowCreate = await queuePlaybackAllowsCreate(req);
                 const queueResource =
                   await QueueResourceItemController.queueResourceService.addItemToNowPlaying(
                     queue_id_text,
                     item_id_text,
-                    dto
+                    dto,
+                    allowCreate
                   );
                 res.status(201).json(queueResource);
               } catch (err) {
-                handleGenericErrorResponse(res, err);
+                handleQueuePlaybackError(res, err);
               }
             });
           },
-          { skipMembershipStatus: false, apiKeyAccess: { resource: 'queue', action: 'create' } }
+          { skipMembershipStatus: true, apiKeyAccess: { resource: 'queue', action: 'create' } }
         );
       });
     });

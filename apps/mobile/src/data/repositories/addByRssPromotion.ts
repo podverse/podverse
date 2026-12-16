@@ -919,12 +919,16 @@ export const addByRssPromotion = {
   /**
    * Followed feeds this signed-in session shows, ready for `findMatches`.
    * Password-protected feeds are left out: they never match a directory channel.
+   * A feed an account follows on this phone only is left out: it stays Add by RSS.
    */
   accountMatchFeeds: async (): Promise<AddByRssMatchFeedInput[]> => {
     const followed = await addByRssRepository.listFeeds();
     const feeds: AddByRssMatchFeedInput[] = [];
     for (const feed of followed) {
-      if (feed.requiresCredentials === true) {
+      if (
+        (feed.ownerAccountIdText !== null && feed.ownerAccountIdText !== undefined) ||
+        feed.requiresCredentials === true
+      ) {
         continue;
       }
       const built = await matchFeedForUrl(feed.feedUrl, false);
@@ -937,6 +941,8 @@ export const addByRssPromotion = {
 
   /**
    * Ask the account to convert one follow, then move this phone's rows onto the directory channel.
+   * A feed an account follows on this phone only stays Add by RSS: the account convert route is
+   * not called.
    *
    * `not_followed` with a channel means another device already converted it. The item map then
    * comes from a match of this phone's stored episodes. No match, or a feed that needs a
@@ -947,6 +953,10 @@ export const addByRssPromotion = {
     feedUrl: string;
     feedGuid: string | null;
   }): Promise<{ channelIdText: string } | null> => {
+    const stored = await addByRssRepository.getFeedByUrl(params.feedUrl);
+    if (stored?.ownerAccountIdText !== null && stored?.ownerAccountIdText !== undefined) {
+      return null;
+    }
     const response = await requestWithMobileAuthRefresh(params.context, (api) =>
       api.reqAccountAddByRSSConvertToChannel({
         feed_guid: params.feedGuid,

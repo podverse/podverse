@@ -34,7 +34,7 @@ export const NotificationIconButton: React.FC<NotificationIconButtonProps> = ({
   const tInstructions = useTranslations('instructions');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const { refreshWebPushRegistration } = useNotifications();
   const { devicePushState } = useWebDevicePushState();
 
@@ -58,6 +58,10 @@ export const NotificationIconButton: React.FC<NotificationIconButtonProps> = ({
         });
         await setLoggedInAccount(updatedAccount);
       } else {
+        if (blockUnlessFeature('notifications')) {
+          return;
+        }
+
         const autoPromptPush = shouldAutoPromptPushFromChannelBell({
           devicePushState,
           signInPushPromptShown: hasShownSignInPushPrompt(loggedInAccount.id_text),

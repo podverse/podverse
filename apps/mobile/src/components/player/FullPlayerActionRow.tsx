@@ -72,7 +72,7 @@ export function FullPlayerActionRow({
           />
           <GatedHeaderBarAction
             accessibilityLabel={t('features.queue.queue')}
-            gate="queue_history_sync"
+            gate="signed-in"
             icon="list-outline"
             onPress={onOpenQueue}
             testID="full-player-queue"

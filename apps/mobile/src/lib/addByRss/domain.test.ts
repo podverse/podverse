@@ -275,12 +275,14 @@ describe('pollAddByRssParseStatus', () => {
   ];
 
   it('surfaces the list a parsed artist status carries', async () => {
+    const updatedAt = '2026-06-01T12:00:00.000Z';
     const result = await pollAddByRssParseStatus('r1', async () =>
-      statusEntry({ publisherListedFeeds: listed })
+      statusEntry({ publisherListedFeeds: listed, updatedAt })
     );
 
     expect(result.status).toBe('parsed');
     expect(result.publisherListedFeeds).toEqual(listed);
+    expect(result.updatedAt).toBe(updatedAt);
   });
 
   it('leaves the list undefined when the status carries none', async () => {
@@ -288,6 +290,7 @@ describe('pollAddByRssParseStatus', () => {
 
     expect(result.status).toBe('parsed');
     expect(result.publisherListedFeeds).toBeUndefined();
+    expect(result.updatedAt).toBe('2026-01-01T00:00:00.000Z');
   });
 
   it('reads once and returns pending without sleeping when the parse is still queued', async () => {
@@ -301,6 +304,7 @@ describe('pollAddByRssParseStatus', () => {
 
     expect(fetchStatus).toHaveBeenCalledTimes(1);
     expect(result.status).toBe('pending');
+    expect(result.updatedAt).toBeNull();
   });
 });
 

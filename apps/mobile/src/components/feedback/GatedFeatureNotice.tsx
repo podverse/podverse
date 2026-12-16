@@ -17,14 +17,18 @@ import { Button } from '../primitives';
 /**
  * Inline card for a gate that has no single action to attach to. Prefer
  * `useMembershipGate().openGate(reason)` when the user taps a gated control — that opens
- * `ConfirmDialog` (Login for `needs_account`, Membership for the rest).
+ * the confirm dialog.
  *
- * Renders nothing when access is allowed. The reason→copy mapping matches the gate modal.
+ * Renders nothing when access is allowed. Copy matches the dialog. Login opens sign-in.
+ * `membership_expired` opens Extend Membership. `needs_membership` opens the Membership
+ * screen with the upgrade label. `limit_reached` uses the purchase label and opens the
+ * Membership screen.
  */
 export type GatedFeatureNoticeProps = {
   access: FeatureAccess;
   onRequestLogin: () => void;
   onRequestMembership: () => void;
+  onRequestRenew: () => void;
   testID?: string;
 };
 
@@ -32,6 +36,7 @@ export function GatedFeatureNotice({
   access,
   onRequestLogin,
   onRequestMembership,
+  onRequestRenew,
   testID,
 }: GatedFeatureNoticeProps) {
   const { t } = useTranslation();
@@ -70,10 +75,15 @@ export function GatedFeatureNotice({
   }
 
   const { reason } = access;
-  const messageKeys = membershipGateMessageKeys(reason, membership.tier);
+  const messageKeys = membershipGateMessageKeys(reason, 'generic');
   const actionLabel = t(membershipGateNoticeActionKey(reason, membership));
+  const destination = membershipGateConfirmDestination(reason);
   const onPress =
-    membershipGateConfirmDestination(reason) === 'login' ? onRequestLogin : onRequestMembership;
+    destination === 'login'
+      ? onRequestLogin
+      : destination === 'renew'
+        ? onRequestRenew
+        : onRequestMembership;
 
   return (
     <View style={styles.container} testID={testID}>

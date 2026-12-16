@@ -42,6 +42,7 @@ import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
 import { useAddByRSSFeedParseStatusLines } from '../../../hooks/useAddByRSSFeedParseStatusLines';
 import { useAddByRSSRemoteItemList } from '../../../hooks/useAddByRSSRemoteItemList';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import type { AddByRSSParseOutcome } from '../../../utils/addByRSS/actions';
 import {
   applyAddByRSSParseStatus,
@@ -95,6 +96,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
   const searchParams = useSearchParams();
   const { loggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
+  const { blockUnlessFeature } = useMembershipGate();
   const initialType = useMemo<AddByRSSPodcastPageTabKey>(() => {
     const typeParam = searchParams.get('type');
     if (
@@ -257,6 +259,9 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
       setModalAuthLogin({ isOpen: true });
       return;
     }
+    if (blockUnlessFeature('add_by_rss_refresh')) {
+      return;
+    }
 
     setIsUpdating(true);
     setErrorMessage(null);
@@ -290,6 +295,7 @@ export const AddByRSSPodcastPageDetailClient: React.FC<AddByRSSPodcastPageDetail
       setIsUpdating(false);
     }
   }, [
+    blockUnlessFeature,
     handleParseStatus,
     localFeed.feedUrl,
     loggedInAccount,

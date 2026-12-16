@@ -4,7 +4,7 @@ import { cacheGetJson, cacheSetJson, initKeyvaldb } from '@workers/lib/keyvaldb/
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { getOpmlImportCacheEntry, MQ_QUEUES } from '@podverse/helpers';
+import { AccountMembershipEnum, getOpmlImportCacheEntry, MQ_QUEUES } from '@podverse/helpers';
 import { LoggerService } from '@podverse/helpers-backend';
 import {
   applyPodverseTestEnv,
@@ -133,6 +133,19 @@ describeMqIntegration('mqOpmlImportRun broker integration', () => {
     accountId = account.id;
 
     const manager = ormContext.dataSourceReadWrite.manager;
+    await manager.query(
+      `UPDATE account_membership_status
+       SET account_membership_id = $2,
+           membership_expires_at = now() + interval '30 days',
+           allow_directory_add_by_rss = true
+       WHERE account_id = $1`,
+      [accountId, AccountMembershipEnum.Premium]
+    );
+    await manager.query(
+      `INSERT INTO billing_membership_grant (account_id, source, starts_at, ends_at)
+       VALUES ($1, 'admin', now(), now() + interval '30 days')`,
+      [accountId]
+    );
     const feedRepo = manager.getRepository(Feed);
     const channelRepo = manager.getRepository(Channel);
     const feed = await feedRepo.save(

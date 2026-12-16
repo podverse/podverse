@@ -56,6 +56,8 @@ export type CheckboxRowProps = {
   /** When set, the row's accessible name. Otherwise the visible label is the name. */
   accessibilityLabel?: string;
   checked: boolean;
+  /** When true, the row does not call `onPress`. Deselect stays enabled at the cap. */
+  disabled?: boolean;
   label: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
@@ -68,6 +70,7 @@ export type CheckboxRowProps = {
 export function CheckboxRow({
   accessibilityLabel,
   checked,
+  disabled = false,
   label,
   onPress,
   style,
@@ -98,8 +101,8 @@ export function CheckboxRow({
     <Pressable
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      onPress={onPress}
+      accessibilityState={disabled ? { checked, disabled: true } : { checked }}
+      onPress={disabled ? undefined : onPress}
       style={[styles.row, style]}
       testID={testID}
     >

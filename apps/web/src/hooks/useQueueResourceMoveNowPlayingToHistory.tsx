@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import type { DTOClip, DTOItem, DTOItemSoundbite, PlaybackEventKind } from '@podverse/helpers';
+import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
 
 import { useAccount } from '../contexts/Account';
 import { useQueues } from '../contexts/Queue';
@@ -22,12 +23,19 @@ export function useQueueResourcesMoveNowPlayingToHistory() {
 
   const activeQueueRef = useRef(activeQueue);
   const loggedInAccountRef = useRef(loggedInAccount);
+  const queueSyncAllowedRef = useRef(
+    evaluateFeatureAccess('queue_history_sync', deriveMembershipState(loggedInAccount)).allowed
+  );
 
   useEffect(() => {
     activeQueueRef.current = activeQueue;
   }, [activeQueue]);
   useEffect(() => {
     loggedInAccountRef.current = loggedInAccount;
+    queueSyncAllowedRef.current = evaluateFeatureAccess(
+      'queue_history_sync',
+      deriveMembershipState(loggedInAccount)
+    ).allowed;
   }, [loggedInAccount]);
 
   return useCallback(async (params: MoveNowPlayingToHistoryCallbackParams) => {
@@ -42,6 +50,10 @@ export function useQueueResourcesMoveNowPlayingToHistory() {
     const lastPlayedAtIso = new Date().toISOString();
 
     if (!loggedInAccountRef.current || !activeQueueRef.current || isLiveItem) {
+      return;
+    }
+
+    if (!queueSyncAllowedRef.current) {
       return;
     }
 

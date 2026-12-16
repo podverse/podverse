@@ -14,6 +14,7 @@ import { NoResults } from '../../../components/NoResults/NoResults';
 import { dismissToast, showToast, showToastLoading } from '../../../components/Toast/Toast';
 import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import { useUpcomingAddByRSSLivestreams } from '../../../hooks/useUpcomingAddByRSSLivestreams';
 import type { AddByRSSParseOutcome } from '../../../utils/addByRSS/actions';
 import { applyAddByRSSParseStatus } from '../../../utils/addByRSS/actions';
@@ -34,6 +35,7 @@ export const AddByRSSLivestreamsPageClient: React.FC<AddByRSSLivestreamsPageClie
   const tMisc = useTranslations('misc');
   const { loggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
+  const { blockUnlessFeature } = useMembershipGate();
   const { items, isReady } = useUpcomingAddByRSSLivestreams(!!loggedInAccount);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -59,6 +61,9 @@ export const AddByRSSLivestreamsPageClient: React.FC<AddByRSSLivestreamsPageClie
   const handleCheckForUpdates = useCallback(async () => {
     if (!loggedInAccount) {
       setModalAuthLogin({ isOpen: true });
+      return;
+    }
+    if (blockUnlessFeature('add_by_rss_refresh')) {
       return;
     }
 
@@ -106,7 +111,7 @@ export const AddByRSSLivestreamsPageClient: React.FC<AddByRSSLivestreamsPageClie
       stopLoadingToast();
       setIsUpdating(false);
     }
-  }, [handleParseStatus, loggedInAccount, setModalAuthLogin, tFeatures, tMisc]);
+  }, [blockUnlessFeature, handleParseStatus, loggedInAccount, setModalAuthLogin, tFeatures, tMisc]);
 
   return (
     <>

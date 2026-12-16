@@ -24,7 +24,7 @@ import { downloadAndSaveFile } from '../../../utils/fileDownloader';
 import { PlayButtonLarge } from '../../MediaPlayer/Buttons/PlayButtonLarge';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableTimeRange } from '../../Time/ReadableTimeRange';
-import { showToastPromise, showToastPromiseWithLoading } from '../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../Toast/Toast';
 import { ItemRowMoreActions } from '../ItemRowMoreActions';
 
 import styles from '../../../styles/components/Media/Clip/ClipHeaderPlaySection.module.scss';
@@ -175,19 +175,20 @@ export const ClipHeaderPlaySection: React.FC<ClipHeaderPlaySectionProps> = ({
 
     const queue = getQueueForMedium(queues, channel.medium_id);
     if (queue) {
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceClipAddHistory(queue.id_text, clip.id_text, {
-            completed: true,
-          }),
-          () => {
-            markQueueResourcePlayed({
-              duration: null,
-              id: clip.id,
-              kind: 'clip',
-            });
-          }
-        ),
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceClipAddHistory(queue.id_text, clip.id_text, {
+              completed: true,
+            }),
+            () => {
+              markQueueResourcePlayed({
+                duration: null,
+                id: clip.id,
+                kind: 'clip',
+              });
+            }
+          ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),

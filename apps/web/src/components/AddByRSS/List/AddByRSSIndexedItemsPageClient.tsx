@@ -21,6 +21,7 @@ import type { AddByRSSListSortOrder } from '../../../contexts/AddByRSSListContex
 import { useLocalSettings } from '../../../contexts/LocalSettings';
 import { useModals } from '../../../contexts/Modals';
 import { useCommittedPaginationTotalPages } from '../../../hooks/settledTotalPages';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import type { AddByRSSParseOutcome } from '../../../utils/addByRSS/actions';
 import { applyAddByRSSParseStatus } from '../../../utils/addByRSS/actions';
 import {
@@ -67,6 +68,7 @@ const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientPro
   const tMisc = useTranslations('misc');
   const { loggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
+  const { blockUnlessFeature } = useMembershipGate();
   const { viewSelected, setViewSelected } = useLocalSettings();
   const searchParams = useSearchParams();
 
@@ -246,6 +248,9 @@ const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientPro
       setModalAuthLogin({ isOpen: true });
       return;
     }
+    if (blockUnlessFeature('add_by_rss_refresh')) {
+      return;
+    }
 
     setIsUpdating(true);
     const stopLoadingToast = startDelayedLoadingToast();
@@ -303,6 +308,7 @@ const AddByRSSIndexedItemsPageClient: React.FC<AddByRSSIndexedItemsPageClientPro
       setIsUpdating(false);
     }
   }, [
+    blockUnlessFeature,
     handleParseStatus,
     loggedInAccount,
     mediumFilter,

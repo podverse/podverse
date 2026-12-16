@@ -58,6 +58,23 @@ export const shouldEnqueuePlaybackEvent = ({
   return isMeaningfulPlaybackEvent(eventKind, { isPlaying });
 };
 
+/**
+ * Queue sync sends every playback event. Without it, only a play that started from a queue or
+ * history row already on the account is sent.
+ */
+export const shouldSendPlaybackToAccountQueue = ({
+  queueSyncAllowed,
+  resourceAlreadyInQueue,
+}: {
+  queueSyncAllowed: boolean;
+  resourceAlreadyInQueue: boolean;
+}): boolean => {
+  if (queueSyncAllowed) {
+    return true;
+  }
+  return resourceAlreadyInQueue;
+};
+
 export const shouldCollapsePlaybackEvent = ({
   incomingEventKind,
   sameResourceTailEventKind,

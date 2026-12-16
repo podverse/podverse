@@ -25,7 +25,7 @@ test.describe('Podcast Index add feed when directory add is blocked for Trial', 
     });
   });
 
-  test('the modal explains Trial directory limits, shows a mailto link, and Buy Membership navigates to membership', async ({
+  test('the modal explains Trial directory limits, shows a mailto link, and Upgrade to Premium navigates to membership', async ({
     page,
   }, testInfo) => {
     test.setTimeout(30_000);
@@ -68,18 +68,20 @@ test.describe('Podcast Index add feed when directory add is blocked for Trial', 
       );
     });
 
-    await test.step('Buy Membership navigates to the membership page', async () => {
+    await test.step('Upgrade to Premium navigates to the membership page', async () => {
       await page
         .getByRole('dialog', { name: 'Premium Required' })
-        .getByRole('button', { name: 'Buy Membership' })
+        .getByRole('button', { name: 'Upgrade to Premium' })
         .click();
-      await expect(page).toHaveURL(/\/membership/);
+      await expect(page).toHaveURL(/\/membership\/?$/);
+      const heading = page.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'Buy Membership navigates to the membership page.',
-        page.getByRole('heading', { level: 1 })
+        'Upgrade to Premium navigates to the membership page.',
+        heading
       );
     });
   });

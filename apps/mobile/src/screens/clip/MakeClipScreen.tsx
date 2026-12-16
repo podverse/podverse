@@ -12,6 +12,7 @@ import {
 } from '@podverse/helpers';
 import { SharableStatusEnum } from '@podverse/helpers';
 
+import { useAuth } from '../../auth/AuthProvider';
 import { ClipTimeCard } from '../../components/clip/ClipTimeCard';
 import { ManagedCopyModal } from '../../components/content/ManagedCopyModal';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
@@ -26,6 +27,8 @@ import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useManagedCopy } from '../../hooks/useManagedCopy';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import {
   BindSlideUpCardDismiss,
@@ -41,6 +44,7 @@ import type { ClipVisibility } from '../../prefs/clipPrefs';
 import { hasSeenMakeClipHowToPref, writeSeenMakeClipHowToPref } from '../../prefs/clipPrefs';
 import { LIST_ROW_ARTWORK_SIZE, screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
+import { clipAuthoringPressAccess } from './clipAuthoringAccess';
 import { MakeClipHowToCard } from './MakeClipHowToCard';
 import type { MakeClipValidationReason } from './makeClipValidation';
 import type { DeleteClipResult, SaveClipResult } from './useMakeClipForm';
@@ -97,7 +101,10 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
     transportState,
   } = usePlaybackSession();
   const { chapters } = useNowPlayingChapters();
-  const { handleGateError } = useMembershipGate();
+  const { status } = useAuth();
+  const { handleGateError, openGate } = useMembershipGate();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { openPlaybackError } = useActionError();
   const form = useMakeClipForm(route.params);
   const dismissTarget = useRef<(() => void) | null>(null);
@@ -258,9 +265,33 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
       return;
     }
 
+    const decision = clipAuthoringPressAccess({
+      authoringAllowed: evaluateFeature('clip_authoring').allowed,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      press: 'save',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
+    }
+
     setErrorKey(null);
     void form.saveClip().then(handleSaveResult);
-  }, [canSave, form, handleSaveResult]);
+  }, [
+    canSave,
+    evaluateFeature,
+    form,
+    handleSaveResult,
+    isTierKnown,
+    membership.isExpired,
+    openGate,
+    status,
+  ]);
 
   const handleDeleteResult = useCallback(
     (result: DeleteClipResult) => {

@@ -109,31 +109,131 @@ export const selectDeviceRefreshFeedUrls = (params: {
     .map((entry) => entry.feedUrl);
 
 /**
- * Whether the current session leaves a stored row out of its lists. While someone is signed in, a
- * followed row the signed-out user kept is hidden; signed out, nothing is. A listed-only row is
- * never hidden by this rule. `sessionVisibleFeedsCondition` in `addByRssRepository` is the SQL
- * form of the same rule.
+ * Whether the current session leaves a stored row out of its lists. A row an account owns on this
+ * phone is listed only for that account. A listed-only row with no owner is listed. While someone
+ * is signed in, a followed row the signed-out user kept is hidden. Signed out, a row with no owner
+ * is listed. `sessionVisibleFeedsCondition` in `addByRssRepository` is the SQL form of the same
+ * rule. `sessionAccountIdText` null means signed out.
  */
 export const isAddByRssFeedHiddenInSession = (row: {
   followed: boolean;
-  isSignedIn: boolean;
+  ownerAccountIdText: string | null;
+  sessionAccountIdText: string | null;
   signedOutOwned: boolean;
-}): boolean => row.isSignedIn && row.followed && row.signedOutOwned;
+}): boolean => {
+  if (row.ownerAccountIdText !== null) {
+    return row.ownerAccountIdText !== row.sessionAccountIdText;
+  }
+  if (!row.followed) {
+    return false;
+  }
+  return row.sessionAccountIdText !== null && row.signedOutOwned;
+};
+
+export type AddByRssFollowIntent =
+  | { kind: 'leave' }
+  | { kind: 'signed-out-follow' }
+  | { kind: 'server-follow' }
+  | { kind: 'phone-follow'; accountIdText: string };
+
+export type AddByRssFollowOwnership =
+  | { kind: 'skip' }
+  | {
+      kind: 'write';
+      followedAt?: number;
+      ownerAccountIdText: string | null;
+      signedOutOwned: 0 | 1;
+    };
 
 /**
- * The ownership values a write that follows a feed stores. The session that follows owns the row.
- * `followedAt` is set only when the follow starts, so re-following a followed feed keeps its place
- * in the follow order.
+ * The ownership a write that follows a feed stores, or `skip` when this write must not change the
+ * row. No other account rewrites a row that already has an owner. A phone follow for that same
+ * account keeps the owner, and leaving a feed keeps the owner it already has. `followedAt` is set
+ * only when the follow starts, so re-following a followed feed keeps its place in the follow order.
  */
 export const addByRssFollowOwnershipValues = (params: {
+  existingOwnerAccountIdText: string | null;
+  existingSignedOutOwned: boolean;
+  intent: AddByRssFollowIntent;
   isNewFeed: boolean;
   isSignedIn: boolean;
   nowMs: number;
   wasFollowed: boolean;
-}): { followedAt?: number; signedOutOwned: 0 | 1 } => ({
-  signedOutOwned: params.isSignedIn ? 0 : 1,
-  ...(params.isNewFeed || !params.wasFollowed ? { followedAt: params.nowMs } : {}),
-});
+}): AddByRssFollowOwnership => {
+  const owner = params.isNewFeed ? null : params.existingOwnerAccountIdText;
+  const signedOutOwned = params.isNewFeed ? false : params.existingSignedOutOwned;
+  const write = (values: {
+    ownerAccountIdText: string | null;
+    signedOutOwned: 0 | 1;
+  }): AddByRssFollowOwnership => ({
+    kind: 'write',
+    ownerAccountIdText: values.ownerAccountIdText,
+    signedOutOwned: values.signedOutOwned,
+    ...(params.isNewFeed || !params.wasFollowed ? { followedAt: params.nowMs } : {}),
+  });
+
+  if (params.intent.kind === 'phone-follow') {
+    const accountIdText = params.intent.accountIdText;
+    if (accountIdText.length === 0 || (owner !== null && owner !== accountIdText)) {
+      return { kind: 'skip' };
+    }
+    if (owner === null && !signedOutOwned && params.wasFollowed && !params.isNewFeed) {
+      return write({ ownerAccountIdText: null, signedOutOwned: 0 });
+    }
+    return write({ ownerAccountIdText: accountIdText, signedOutOwned: 0 });
+  }
+
+  if (owner !== null) {
+    if (params.intent.kind === 'leave') {
+      return write({ ownerAccountIdText: owner, signedOutOwned: 0 });
+    }
+    return { kind: 'skip' };
+  }
+
+  if (params.intent.kind === 'server-follow') {
+    return write({ ownerAccountIdText: null, signedOutOwned: 0 });
+  }
+  if (params.intent.kind === 'signed-out-follow') {
+    return write({ ownerAccountIdText: null, signedOutOwned: 1 });
+  }
+  if (params.isNewFeed && !params.isSignedIn) {
+    return write({ ownerAccountIdText: null, signedOutOwned: 1 });
+  }
+  if (signedOutOwned) {
+    return write({ ownerAccountIdText: null, signedOutOwned: 1 });
+  }
+  return write({ ownerAccountIdText: null, signedOutOwned: 0 });
+};
+
+/**
+ * Epoch milliseconds of a server parse time. A missing value, or a string `Date.parse` cannot
+ * read, is null.
+ */
+export const serverUpdatedAtMs = (updatedAt: string | null | undefined): number | null => {
+  if (typeof updatedAt !== 'string') {
+    return null;
+  }
+  const parsed = Date.parse(updatedAt);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+/**
+ * Whether a server bundle is newer than the bundle this phone stored from its own fetch. A phone
+ * that has not stored one adopts the server bundle. A server time that is missing or not finite
+ * leaves the phone bundle in place.
+ */
+export const shouldAdoptServerBundle = (params: {
+  deviceBundleWrittenAtMs: number | null;
+  serverUpdatedAtMs: number | null;
+}): boolean => {
+  if (params.deviceBundleWrittenAtMs === null) {
+    return true;
+  }
+  if (params.serverUpdatedAtMs === null || !Number.isFinite(params.serverUpdatedAtMs)) {
+    return false;
+  }
+  return params.serverUpdatedAtMs > params.deviceBundleWrittenAtMs;
+};
 
 /** Written at login. The next Add by RSS refresh reads it and settles the phone's feeds. */
 export type AddByRssLoginSettleMarker = {
@@ -185,21 +285,29 @@ export const mergeAddByRssLoginSettleMarker = (
 /**
  * Which followed rows change hands when an account signs in.
  *
- * A signed-out row the account also follows is claimed for the account. A row an earlier account
- * left, which this account does not follow and which was followed before this settle started, is
- * released to the signed-out user. A feed followed while the settle is running stays put, because
- * the account's follow list may not include it yet. Both lists are stored feed URLs, in input
- * order.
+ * A row an account already owns on this phone is left as it is. A signed-out row the account also
+ * follows is claimed for the account. A row an earlier account left, which this account does not
+ * follow and which was followed before this settle started, is released to the signed-out user. A
+ * feed followed while the settle is running stays put, because the account's follow list may not
+ * include it yet. Both lists are stored feed URLs, in input order.
  */
 export const planSignInOwnership = (params: {
   accountFeedUrls: readonly string[];
-  rows: readonly { feedUrl: string; followedAtMs: number | null; signedOutOwned: boolean }[];
+  rows: readonly {
+    feedUrl: string;
+    followedAtMs: number | null;
+    ownerAccountIdText: string | null;
+    signedOutOwned: boolean;
+  }[];
   startedAtMs: number;
 }): { claim: string[]; release: string[] } => {
   const keys = new Set(params.accountFeedUrls.map((feedUrl) => addByRssFeedUrlKey(feedUrl)));
   const claim: string[] = [];
   const release: string[] = [];
   for (const row of params.rows) {
+    if (row.ownerAccountIdText !== null) {
+      continue;
+    }
     const key = addByRssFeedUrlKey(row.feedUrl);
     if (row.signedOutOwned && keys.has(key)) {
       claim.push(row.feedUrl);
@@ -214,6 +322,36 @@ export const planSignInOwnership = (params: {
     }
   }
   return { claim, release };
+};
+
+/**
+ * Feed URLs a caller may upload that are still the signed-out user's. A row an account owns on
+ * this phone, a server-pool row, and a URL with no stored row are left out.
+ */
+export const signedOutFeedUrlsToUpload = (params: {
+  feedUrls: readonly string[];
+  rows: readonly {
+    feedUrl: string;
+    ownerAccountIdText: string | null;
+    signedOutOwned: boolean;
+  }[];
+}): string[] => {
+  const rowsByKey = new Map<string, (typeof params.rows)[number]>();
+  for (const row of params.rows) {
+    const key = addByRssFeedUrlKey(row.feedUrl);
+    if (!rowsByKey.has(key)) {
+      rowsByKey.set(key, row);
+    }
+  }
+  const kept: string[] = [];
+  for (const feedUrl of params.feedUrls) {
+    const row = rowsByKey.get(addByRssFeedUrlKey(feedUrl));
+    if (row === undefined || !row.signedOutOwned || row.ownerAccountIdText !== null) {
+      continue;
+    }
+    kept.push(feedUrl);
+  }
+  return kept;
 };
 
 export type AddByRssSignupCarryPlan = { remove: string[]; save: string[] };

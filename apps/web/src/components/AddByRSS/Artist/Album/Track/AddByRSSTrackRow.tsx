@@ -28,7 +28,7 @@ import { downloadAddByRSSMediaWithModal } from '../../../../../utils/downloadMod
 import { downloadAndSaveFile } from '../../../../../utils/fileDownloader';
 import { CommonTrackRow } from '../../../../Common/Artist/Album/Track/CommonTrackRow';
 import { ItemRowMoreActions } from '../../../../Media/ItemRowMoreActions';
-import { showToastPromise, showToastPromiseWithLoading } from '../../../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../../../Toast/Toast';
 import { AddByRSSRowMarker } from '../../../AddByRSSRowMarker';
 
 const alertPlaceholder = (label: string) => () => {
@@ -135,20 +135,21 @@ export const AddByRSSTrackRow: React.FC<AddByRSSTrackRowProps> = ({
   const markAsPlayed = () => {
     if (!queue || !indexItem) return;
     const add_by_rss_resource_data = buildAddByRSSResourceData(indexItem);
-    showToastPromise(
-      markPlayedAfterWrite(
-        apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
-          add_by_rss_resource_data,
-          completed: true,
-        }),
-        () => {
-          markQueueResourcePlayed({
-            duration: null,
-            hash: getAddByRSSHashId(indexItem),
-            kind: 'add_by_rss',
-          });
-        }
-      ),
+    void runQueueAdd(
+      () =>
+        markPlayedAfterWrite(
+          apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
+            add_by_rss_resource_data,
+            completed: true,
+          }),
+          () => {
+            markQueueResourcePlayed({
+              duration: null,
+              hash: getAddByRSSHashId(indexItem),
+              kind: 'add_by_rss',
+            });
+          }
+        ),
       {
         success: tFeatures('history.marked_as_played'),
         error: tFeatures('history.mark_as_played_error'),

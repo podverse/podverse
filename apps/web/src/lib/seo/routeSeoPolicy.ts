@@ -54,6 +54,7 @@ export const SEO_ROUTE_POLICIES: SeoRoutePolicy[] = [
   { class: 'noindex', pathPattern: '/checkout' },
   { class: 'noindex', pathPattern: '/membership' },
   { class: 'noindex', pathPattern: '/membership/renew' },
+  { class: 'noindex', pathPattern: '/membership/lapsed' },
   { class: 'noindex', pathPattern: '/search' },
   { class: 'noindex', pathPattern: '/embed' },
   { class: 'noindex', pathPattern: '/embed/**' },

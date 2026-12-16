@@ -157,6 +157,17 @@ function incomingNowPlayingIsOlderThan(
 
 const REPLAY_ADVISORY_LOCK_NAMESPACE = 743;
 
+/**
+ * A playback write with `allowCreate` false found no stored row and would have inserted one.
+ * Thrown before any list position changes, so the transaction writes nothing.
+ */
+export class QueuePlaybackCreateRequiresMembershipError extends Error {
+  constructor() {
+    super('Adding a resource to the queue requires a valid membership.');
+    this.name = 'QueuePlaybackCreateRequiresMembershipError';
+  }
+}
+
 type QueueReplayLinkedResourceEvent = {
   event: QueuePlaybackReplayEvent;
   idText: string;
@@ -452,6 +463,11 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     return String(parseFloat(lastQueued.list_position) + QUEUE_LIST_POSITION_INCREMENT);
   }
 
+  /**
+   * With `allowCreate` false, a write that finds no stored row throws
+   * `QueuePlaybackCreateRequiresMembershipError`. Updating, moving, or removing a stored row, in
+   * any zone, is unaffected.
+   */
   private async applyLinkedPlaybackWriteTransactional(
     manager: EntityManager,
     queue_id_text: string,
@@ -460,6 +476,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     resourceId: string,
     params: QueueExtraParams,
     fallbackZone: QueueResourcePlaybackZone,
+    allowCreate: boolean,
     receivedAtIso?: string
   ): Promise<QueueResource | null> {
     let queueResource = await manager.findOne(QueueResource, {
@@ -478,6 +495,10 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
       }
       await manager.delete(QueueResource, { id: queueResource.id });
       return queueResource;
+    }
+
+    if (!queueResource && !allowCreate) {
+      throw new QueuePlaybackCreateRequiresMembershipError();
     }
 
     let list_position: string;
@@ -540,6 +561,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     return rows.find((row) => row.add_by_rss_hash_id === hashId) ?? rows[0] ?? null;
   }
 
+  /** `allowCreate` behaves as in `applyLinkedPlaybackWriteTransactional`. */
   private async applyAddByRssPlaybackWriteTransactional(
     manager: EntityManager,
     queue_id_text: string,
@@ -548,6 +570,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     addByRssResourceData: object | undefined,
     params: QueueExtraParams,
     fallbackZone: QueueResourcePlaybackZone,
+    allowCreate: boolean,
     receivedAtIso?: string
   ): Promise<QueueResource | null> {
     let queueResource = await this.findAddByRssQueueResource(
@@ -569,6 +592,10 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
       }
       await manager.delete(QueueResource, { id: queueResource.id });
       return queueResource;
+    }
+
+    if (!queueResource && !allowCreate) {
+      throw new QueuePlaybackCreateRequiresMembershipError();
     }
 
     let list_position: string;
@@ -1024,7 +1051,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     resource_id_text: string,
     resourceService: QueueLinkedResourceLookup,
     resourceKey: QueueLinkedResourceKey,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     const lock = this.getQueueLock(queue_id_text);
     return lock.runExclusive(async () => {
@@ -1035,7 +1063,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
           resource_id_text,
           resourceService,
           resourceKey,
-          params
+          params,
+          allowCreate
         );
       });
     });
@@ -1047,7 +1076,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     resource_id_text: string,
     resourceService: QueueLinkedResourceLookup,
     resourceKey: QueueLinkedResourceKey,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     const queue = await manager.findOne(Queue, { where: { id_text: queue_id_text } });
     if (!queue) {
@@ -1066,7 +1096,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
       resourceKey,
       String(resource.id),
       params,
-      'now_playing'
+      'now_playing',
+      allowCreate
     );
     if (!queueResource) {
       throw new Error('QueueResource not found after write.');
@@ -1179,7 +1210,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
           resourceKey,
           String(resource.id),
           params,
-          'history'
+          'history',
+          true
         );
         if (!queueResource) {
           throw new Error('QueueResource not found after write.');
@@ -1189,9 +1221,14 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     });
   }
 
+  /**
+   * One transaction for the whole batch. With `allowCreate` false, an event that would insert a
+   * row throws `QueuePlaybackCreateRequiresMembershipError` and the batch writes nothing.
+   */
   async replayPlaybackEvents(
     queue_id_text: string,
-    events: QueuePlaybackReplayEvent[]
+    events: QueuePlaybackReplayEvent[],
+    allowCreate = true
   ): Promise<QueueResource[]> {
     if (events.length === 0) {
       return [];
@@ -1262,6 +1299,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
                     String(resource.id),
                     replayParams,
                     fallbackZone,
+                    allowCreate,
                     receivedAtIso
                   );
                 })()
@@ -1273,6 +1311,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
                   replayEvent.addByRssResourceData,
                   replayParams,
                   fallbackZone,
+                  allowCreate,
                   receivedAtIso
                 );
 
@@ -1352,14 +1391,16 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
   async addClipToNowPlaying(
     queue_id_text: string,
     clip_id_text: string,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     return this.addResourceToNowPlaying(
       queue_id_text,
       clip_id_text,
       this.clipService,
       'clip',
-      params
+      params,
+      allowCreate
     );
   }
 
@@ -1412,14 +1453,16 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
   async addItemToNowPlaying(
     queue_id_text: string,
     item_id_text: string,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     return this.addResourceToNowPlaying(
       queue_id_text,
       item_id_text,
       this.itemService,
       'item',
-      params
+      params,
+      allowCreate
     );
   }
 
@@ -1488,14 +1531,16 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
   async addItemSoundbiteToNowPlaying(
     queue_id_text: string,
     item_soundbite_id_text: string,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     return this.addResourceToNowPlaying(
       queue_id_text,
       item_soundbite_id_text,
       this.itemSoundbiteService,
       'item_soundbite',
-      params
+      params,
+      allowCreate
     );
   }
 
@@ -1631,7 +1676,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
   async addItemAddByRSSToNowPlaying(
     queue_id_text: string,
     add_by_rss_resource_data: object,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     const lock = this.getQueueLock(queue_id_text);
     return lock.runExclusive(async () => {
@@ -1640,7 +1686,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
           manager,
           queue_id_text,
           add_by_rss_resource_data,
-          params
+          params,
+          allowCreate
         );
       });
     });
@@ -1650,7 +1697,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
     manager: EntityManager,
     queue_id_text: string,
     add_by_rss_resource_data: object,
-    params: QueueExtraParams = {}
+    params: QueueExtraParams = {},
+    allowCreate = true
   ): Promise<QueueResource> {
     const queue = await manager.findOne(Queue, { where: { id_text: queue_id_text } });
     if (!queue) {
@@ -1664,7 +1712,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
       getAddByRSSHashId(add_by_rss_resource_data),
       add_by_rss_resource_data,
       params,
-      'now_playing'
+      'now_playing',
+      allowCreate
     );
     if (!queueResource) {
       throw new Error('QueueResource not found after write.');
@@ -1698,7 +1747,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
           getAddByRSSHashId(add_by_rss_resource_data),
           add_by_rss_resource_data,
           params,
-          'history'
+          'history',
+          true
         );
         if (!queueResource) {
           throw new Error('QueueResource not found after write.');

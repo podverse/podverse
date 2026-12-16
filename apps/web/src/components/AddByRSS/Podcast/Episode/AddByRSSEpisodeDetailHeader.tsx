@@ -34,7 +34,7 @@ import { downloadAddByRSSMediaWithModal } from '../../../../utils/downloadModal/
 import { downloadAndSaveFile } from '../../../../utils/fileDownloader';
 import { itemHeaderSquareArtworkCandidates } from '../../../../utils/image/itemHeaderArtworkCandidates';
 import { CommonItemHeader } from '../../../Common/Item/CommonItemHeader';
-import { showToastPromise, showToastPromiseWithLoading } from '../../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../../Toast/Toast';
 import { AddByRSSItemHeaderPlaySection } from '../../Item/AddByRSSItemHeaderPlaySection';
 
 import styles from '../../../../styles/components/Common/Media/Podcast/Episode/EpisodeHeader.module.scss';
@@ -153,20 +153,21 @@ export const AddByRSSEpisodeDetailHeader: React.FC<AddByRSSEpisodeDetailHeaderPr
   const markAsPlayed = () => {
     if (!queue || !indexItem) return;
     const add_by_rss_resource_data = buildAddByRSSResourceData(indexItem);
-    showToastPromise(
-      markPlayedAfterWrite(
-        apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
-          add_by_rss_resource_data,
-          completed: true,
-        }),
-        () => {
-          markQueueResourcePlayed({
-            duration: null,
-            hash: getAddByRSSHashId(indexItem),
-            kind: 'add_by_rss',
-          });
-        }
-      ),
+    void runQueueAdd(
+      () =>
+        markPlayedAfterWrite(
+          apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
+            add_by_rss_resource_data,
+            completed: true,
+          }),
+          () => {
+            markQueueResourcePlayed({
+              duration: null,
+              hash: getAddByRSSHashId(indexItem),
+              kind: 'add_by_rss',
+            });
+          }
+        ),
       {
         success: tFeatures('history.marked_as_played'),
         error: tFeatures('history.mark_as_played_error'),

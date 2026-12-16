@@ -35,9 +35,23 @@ the app can work out for free the moment a screen renders.
 - Present it **in-app**: web's `MembershipExpirationToast`, mobile's `MembershipExpiredBanner` in
   the bottom chrome above the mini player, the persistent More row, and the blocked-action
   `ConfirmDialog` (`openGate`).
-- Remember a dismissal with **`getMembershipExpiryDismissalKey`** (`@podverse/helpers`).
-  Expiring-soon is stored as `expiring_soon:${expiresAt}`, so a later expiry shows the notice
-  again. Expired returns null: that dismissal lasts for the session and returns on the next launch.
+- The expired notice on the phone strip and the website banner has one comparison control. Its
+  label is `membership.lapsed_comparison.more_info`. It opens the lapsed comparison and does not
+  dismiss the notice. The expiring-soon notice does not have that control. No other screen or page
+  links to the comparison. The website route is `/membership/lapsed`, and only an expired account
+  sees the table. That control is not a push and not an email.
+- Remember a dismissal in the same string field as today. The phone pref is
+  `membership.expiry_dismissed_for`. The website cookie field is `metd`. One value per device or
+  browser, shared by accounts on that device or browser. Do not put an account id in it. Do not
+  clear it on sign-out.
+- Expiring soon writes `getMembershipExpiryDismissalKey` (`expiring_soon:<expiresAt>`). A later
+  expiry shows the notice again. Dismissing the warning does not hide the expired notice.
+- Expired writes `membershipExpiredDismissalStoredValue` (`expired:<ISO instant>`) and is read with
+  `isMembershipExpiredNoticeDismissed`. The interval is `MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS`
+  (seven days). The notice stays hidden while the elapsed time is at least zero and less than that
+  interval. At the interval, and when the stored instant is in the future, the notice shows. A new
+  expiry inside the seven days stays hidden. Renewing hides the notice because the notice is no
+  longer `expired`. It does not clear the stored value.
 - Keep the presentation dismissible where it is intrusive.
 
 ## Don't

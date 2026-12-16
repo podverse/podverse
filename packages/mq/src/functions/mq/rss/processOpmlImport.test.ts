@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  AccountMembershipEnum,
   ADD_BY_RSS_DISABLED_MESSAGE,
   addByRssFeedLimitReachedMessage,
   followLimitReachedMessage,
+  type ProductMembershipCapDefaults,
 } from '@podverse/helpers';
 
 const {
+  getAccountMock,
+  resolveCapDefaultsMock,
   catalogAllowlistTableAdmitsMock,
   findBlockedFeedMock,
   feedGetByUrlMock,
@@ -33,6 +37,8 @@ const {
   }
 
   return {
+    getAccountMock: vi.fn(),
+    resolveCapDefaultsMock: vi.fn(),
     catalogAllowlistTableAdmitsMock: vi.fn(async () => false),
     findBlockedFeedMock: vi.fn(),
     feedGetByUrlMock: vi.fn(),
@@ -59,6 +65,12 @@ const {
 });
 
 vi.mock('@podverse/orm', () => ({
+  AccountService: class {
+    get = getAccountMock;
+  },
+  BillingPriceCatalogService: class {
+    resolveProductMembershipCapDefaults = resolveCapDefaultsMock;
+  },
   catalogAllowlistTableAdmits: catalogAllowlistTableAdmitsMock,
   findBlockedFeed: findBlockedFeedMock,
   FeedService: class {
@@ -108,8 +120,47 @@ const createMemoryCache = () => {
   };
 };
 
+const CAP_DEFAULTS: ProductMembershipCapDefaults = {
+  maxAddByRSSFeeds: 100,
+  trialAllowDirectoryAddByRSS: false,
+  trialMaxManualRefreshesPerHour: 5,
+  trialTrackStats: false,
+  trialAllowNotifications: true,
+  premiumAllowDirectoryAddByRSS: true,
+  premiumMaxManualRefreshesPerHour: 20,
+  premiumTrackStats: true,
+  premiumAllowNotifications: true,
+};
+
+const DAY_MS = 86_400_000;
+
+const accountWithMembership = (
+  membershipId: AccountMembershipEnum,
+  expiresAt: Date,
+  allowDirectoryAddByRSS: boolean | null = null
+) => ({
+  id: 9,
+  account_membership_status: {
+    membership_expires_at: expiresAt,
+    account_membership: { id: membershipId },
+    allow_directory_add_by_rss: allowDirectoryAddByRSS,
+  },
+});
+
+const validPremiumAccount = () =>
+  accountWithMembership(AccountMembershipEnum.Premium, new Date(Date.now() + DAY_MS));
+const validTrialAccount = () =>
+  accountWithMembership(AccountMembershipEnum.Trial, new Date(Date.now() + DAY_MS));
+/** The stored directory-add override must not apply once the membership has lapsed. */
+const lapsedAccount = () =>
+  accountWithMembership(AccountMembershipEnum.Premium, new Date(Date.now() - DAY_MS), true);
+
 describe('processOpmlImportJob', () => {
   beforeEach(() => {
+    getAccountMock.mockReset();
+    getAccountMock.mockResolvedValue(validPremiumAccount());
+    resolveCapDefaultsMock.mockReset();
+    resolveCapDefaultsMock.mockResolvedValue(CAP_DEFAULTS);
     catalogAllowlistTableAdmitsMock.mockReset();
     catalogAllowlistTableAdmitsMock.mockResolvedValue(false);
     findBlockedFeedMock.mockReset();
@@ -581,5 +632,97 @@ describe('processOpmlImportJob', () => {
     expect(result.totals.followLimitReached).toBe(2);
     expect(result.totals.skippedExisting).toBe(1);
     expect(followChannelMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe('membership', () => {
+    const DIRECTORY_URL = 'https://example.com/directory.xml';
+    const INDEXED_URL = 'https://example.com/indexed.xml';
+    const UNINDEXED_URL = 'https://example.com/unindexed.xml';
+
+    const runImport = async (
+      feedUrls: string[],
+      options: { enforceDirectoryAddCapability?: boolean } = {}
+    ) => {
+      const { cacheGetJson, cacheSetJson } = createMemoryCache();
+      feedGetByUrlMock.mockImplementation(async ({ url }: { url: string }) =>
+        url === DIRECTORY_URL ? { channel: { id_text: 'ch-dir' } } : null
+      );
+      return processOpmlImportJob({
+        accountId: 9,
+        requestId: 'req-membership',
+        feeds: feedUrls.map((feedUrl) => ({ feedUrl })),
+        maxFeedsPerHour: 50,
+        cacheGetJson,
+        cacheSetJson,
+        activeMQArtemisService: {} as never,
+        podcastGetByFeedUrl: async (feedUrl: string) =>
+          feedUrl === INDEXED_URL ? { podcast_index_id: 12345 } : null,
+        ...options,
+      });
+    };
+
+    it('lets a lapsed account follow a directory channel and refuses new feeds', async () => {
+      getAccountMock.mockResolvedValue(lapsedAccount());
+
+      const result = await runImport([DIRECTORY_URL, INDEXED_URL, UNINDEXED_URL]);
+
+      expect(result.results.map((row) => row.outcome)).toEqual(['subscribed', 'failed', 'failed']);
+      expect(result.results[1]?.error).toBeUndefined();
+      expect(result.results[2]?.error).toBeUndefined();
+      expect(result.totals.failed).toBe(2);
+      expect(followChannelMock).toHaveBeenCalledWith(9, 'ch-dir');
+      expect(addPendingFollowMock).not.toHaveBeenCalled();
+      expect(mqRSSAddMock).not.toHaveBeenCalled();
+      expect(addOrUpdateRSSChannelMock).not.toHaveBeenCalled();
+      expect(mqAddByRSSAddMock).not.toHaveBeenCalled();
+      expect(getAccountMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps an Add by RSS feed a lapsed account already saved as already_subscribed', async () => {
+      getAccountMock.mockResolvedValue(lapsedAccount());
+      hasFollowedAddByRSSChannelMock.mockResolvedValue(true);
+
+      const result = await runImport([UNINDEXED_URL]);
+
+      expect(result.results[0]?.outcome).toBe('already_subscribed');
+      expect(addOrUpdateRSSChannelMock).not.toHaveBeenCalled();
+      expect(mqAddByRSSAddMock).not.toHaveBeenCalled();
+    });
+
+    it('refuses a directory add for Trial without the capability and still adds by RSS', async () => {
+      getAccountMock.mockResolvedValue(validTrialAccount());
+
+      const result = await runImport([INDEXED_URL, UNINDEXED_URL]);
+
+      expect(result.results.map((row) => row.outcome)).toEqual(['failed', 'added_by_rss']);
+      expect(addPendingFollowMock).not.toHaveBeenCalled();
+      expect(mqRSSAddMock).not.toHaveBeenCalled();
+      expect(addOrUpdateRSSChannelMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends an indexed feed to the directory-add job for Premium with the capability', async () => {
+      getAccountMock.mockResolvedValue(validPremiumAccount());
+
+      const result = await runImport([INDEXED_URL]);
+
+      expect(result.results[0]?.outcome).toBe('enqueued_indexed');
+      expect(addPendingFollowMock).toHaveBeenCalledWith(9, {
+        podcast_index_id: 12345,
+        feed_url: INDEXED_URL,
+      });
+      expect(mqRSSAddMock).toHaveBeenCalled();
+    });
+
+    it('skips the capability check when the fixture path turns it off, but not membership', async () => {
+      getAccountMock.mockResolvedValueOnce(validTrialAccount());
+      const trialResult = await runImport([INDEXED_URL], { enforceDirectoryAddCapability: false });
+      expect(trialResult.results[0]?.outcome).toBe('enqueued_indexed');
+
+      addPendingFollowMock.mockClear();
+      getAccountMock.mockResolvedValueOnce(lapsedAccount());
+      const lapsedResult = await runImport([INDEXED_URL], { enforceDirectoryAddCapability: false });
+      expect(lapsedResult.results[0]?.outcome).toBe('failed');
+      expect(addPendingFollowMock).not.toHaveBeenCalled();
+    });
   });
 });

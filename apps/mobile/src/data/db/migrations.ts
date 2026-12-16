@@ -448,6 +448,13 @@ export const MIGRATIONS: Migration[] = [
     version: 10,
     statements: [`ALTER TABLE add_by_rss_feed ADD COLUMN last_parse_failure TEXT;`],
   },
+  {
+    version: 11,
+    statements: [
+      `ALTER TABLE add_by_rss_feed ADD COLUMN owner_account_id_text TEXT;`,
+      `ALTER TABLE add_by_rss_feed ADD COLUMN device_bundle_written_at INTEGER;`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

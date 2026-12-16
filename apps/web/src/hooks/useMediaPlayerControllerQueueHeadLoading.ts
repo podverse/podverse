@@ -5,12 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { DTOItem, DTOQueueResource } from '@podverse/helpers';
 import {
   buildLabeledItemEnclosures,
+  deriveMembershipState,
+  evaluateFeatureAccess,
   getAddByRSSHashIdsForResourceData,
   resolveHandoffDecision,
   resolvePreferredMediaTypeEnclosureSelectedParams,
 } from '@podverse/helpers';
 import { buildAddByRSSResourceData } from '@podverse/parser-mapping';
 
+import { useAccount } from '../contexts/Account';
 import type { AutoQueueResourcesMapRow } from '../contexts/AutoQueue';
 import { checkIsActiveRowHighestKey, useAutoQueue } from '../contexts/AutoQueue';
 import { useCrossDevicePlaybackSnapshot } from '../contexts/CrossDevicePlayback';
@@ -197,6 +200,7 @@ const queueHeadItemIdTextForStatusRead = (resource: DTOQueueResource): string | 
 
 export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingState {
   const apiRequestService = getApiRequestService();
+  const { loggedInAccount } = useAccount();
   const {
     mpChannel,
     mpItem,
@@ -230,6 +234,9 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
     useState<PlaybackHandoffPromptState | null>(null);
   const playbackHandoffDismissedStateKeyRef = useRef<string | null>(null);
   const activeQueueRef = useRef(activeQueue);
+  const queueSyncAllowedRef = useRef(
+    evaluateFeatureAccess('queue_history_sync', deriveMembershipState(loggedInAccount)).allowed
+  );
   const queueResourcesLoadActiveRef = useRef(queueResourcesLoadActive);
   const queueHeadAdoptInFlightRef = useRef(false);
   const queueHeadAdoptedWithoutListenRef = useRef<number | null>(null);
@@ -251,6 +258,13 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
   useEffect(() => {
     activeQueueRef.current = activeQueue;
   }, [activeQueue]);
+
+  useEffect(() => {
+    queueSyncAllowedRef.current = evaluateFeatureAccess(
+      'queue_history_sync',
+      deriveMembershipState(loggedInAccount)
+    ).allowed;
+  }, [loggedInAccount]);
 
   useEffect(() => {
     queueResourcesLoadActiveRef.current = queueResourcesLoadActive;
@@ -578,6 +592,9 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
       return;
     }
     if (ownership === 'not-owner') {
+      return;
+    }
+    if (!queueSyncAllowedRef.current) {
       return;
     }
     try {

@@ -1,8 +1,12 @@
 'use client';
 
+import { useRef } from 'react';
+
 import type { EnclosureSelectedParams } from '@podverse/helpers';
 import {
   buildLabeledItemEnclosuresFromAddByRSSBundle,
+  deriveMembershipState,
+  evaluateFeatureAccess,
   getQueueForMedium,
   MediumEnum,
   resolvePreferredMediaTypeEnclosureSelectedParams,
@@ -26,6 +30,7 @@ import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevice
 import { isPlayerResourceLive } from '../lib/crossDevicePlayback/playbackResource';
 import { resolveRemotePickCommand } from '../lib/crossDevicePlayback/remotePlaybackRouting';
 import { sendPlaybackCommand } from '../lib/crossDevicePlayback/sendPlaybackCommand';
+import { queuePlaybackWrite, queueResourceAlreadyStored } from '../lib/queue/queuePlaybackWrite';
 import { savedAddByRssPlaybackSeconds } from '../lib/queue/savedQueueProgress';
 import { addByRSSPlaybackIdentity, writePlaybackHandoffLocalState } from './playbackHandoffState';
 import { useQueueResourcesLoadActive } from './useQueueResourcesLoadActive';
@@ -61,6 +66,13 @@ export function usePlayAddByRSS() {
   const { loggedInAccount } = useAccount();
   const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
   const { preferredMediaType } = useLocalSettings();
+  const queueSyncAllowedRef = useRef(false);
+  queueSyncAllowedRef.current = evaluateFeatureAccess(
+    'queue_history_sync',
+    deriveMembershipState(loggedInAccount)
+  ).allowed;
+  const queueResourcesAbridgedIndexRef = useRef(queueResourcesAbridgedIndex);
+  queueResourcesAbridgedIndexRef.current = queueResourcesAbridgedIndex;
 
   const getDurationSecondsFromBundle = (bundle: unknown): number | null => {
     if (!bundle || typeof bundle !== 'object') {
@@ -266,6 +278,20 @@ export function usePlayAddByRSS() {
         }
 
         if (!recordNowPlaying) {
+          return;
+        }
+
+        const resourceAlreadyStored = getAddByRSSHashIds(indexItem).some((hashId) =>
+          queueResourceAlreadyStored(queueResourcesAbridgedIndexRef.current, {
+            addByRssHash: hashId,
+          })
+        );
+        if (
+          queuePlaybackWrite({
+            queueSyncAllowed: queueSyncAllowedRef.current,
+            resourceAlreadyStored,
+          }) === 'local_only'
+        ) {
           return;
         }
 

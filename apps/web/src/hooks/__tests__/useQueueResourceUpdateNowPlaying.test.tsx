@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import type { DTOChannel, DTOItem, QueueResourcesAbridgedIndex } from '@podverse/helpers';
 import {
   ACCOUNT_PLAYBACK_STREAM_EVENT,
   getQueueMediumIdFromMediumId,
@@ -11,6 +11,37 @@ import {
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useQueueResourcesUpdateNowPlaying } from '../useQueueResourceUpdateNowPlaying';
 
+const emptyAbridgedIndex = (): QueueResourcesAbridgedIndex => ({
+  add_by_rss_resource_datas: {},
+  clips: {},
+  item_soundbites: {},
+  items: {},
+});
+
+type TestAccount = {
+  id: number;
+  account_membership_status: {
+    account_membership_id: number;
+    membership_expires_at: string;
+  };
+};
+
+const memberAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2099-01-01T00:00:00.000Z',
+  },
+});
+
+const lapsedAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2000-01-01T00:00:00.000Z',
+  },
+});
+
 const hoisted = vi.hoisted(() => {
   const api = {
     reqQueueUpdateIsActiveQueue: vi.fn(),
@@ -19,11 +50,29 @@ const hoisted = vi.hoisted(() => {
     reqQueueResourceItemAddNowPlaying: vi.fn(() => Promise.resolve()),
   };
 
+  const loggedInAccount: TestAccount = {
+    id: 1,
+    account_membership_status: {
+      account_membership_id: 2,
+      membership_expires_at: '2099-01-01T00:00:00.000Z',
+    },
+  };
+
+  const abridgedIndex: QueueResourcesAbridgedIndex = {
+    add_by_rss_resource_datas: {},
+    clips: {},
+    item_soundbites: {},
+    items: {},
+  };
+
   return {
     api,
+    abridgedIndex,
+    loggedInAccount,
     setActiveQueue: vi.fn(),
-    updateAbridgedIndex: vi.fn(),
     setQueueResourcesAbridgedIndex: vi.fn(),
+    updateAbridgedIndex: vi.fn(),
+    writePlaybackHandoffLocalState: vi.fn(),
   };
 });
 
@@ -49,7 +98,7 @@ vi.mock('../../contexts/LocalSettings', () => ({
 
 vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({
-    loggedInAccount: { id: 1 },
+    loggedInAccount: hoisted.loggedInAccount,
   }),
 }));
 
@@ -68,15 +117,19 @@ vi.mock('../../contexts/Queue', () => ({
 
 vi.mock('../../contexts/QueueResourcesAbridgedIndex', () => ({
   useQueueResourcesAbridgedIndex: () => ({
-    queueResourcesAbridgedIndex: {
-      items: {},
-      clips: {},
-      item_soundbites: {},
-      add_by_rss_resource_datas: {},
-    },
+    queueResourcesAbridgedIndex: hoisted.abridgedIndex,
     setQueueResourcesAbridgedIndex: hoisted.setQueueResourcesAbridgedIndex,
   }),
 }));
+
+vi.mock('../playbackHandoffState', async () => {
+  const actual =
+    await vi.importActual<typeof import('../playbackHandoffState')>('../playbackHandoffState');
+  return {
+    ...actual,
+    writePlaybackHandoffLocalState: hoisted.writePlaybackHandoffLocalState,
+  };
+});
 
 vi.mock('../useQueueResourcesAbridgedIndexUpdate', () => ({
   useQueueResourcesAbridgedIndexUpdate: () => hoisted.updateAbridgedIndex,
@@ -135,13 +188,19 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
   });
 
   beforeEach(() => {
-    hoisted.api.reqQueueUpdateIsActiveQueue.mockClear();
-    hoisted.api.reqQueueResourceClipAddNowPlaying.mockClear();
-    hoisted.api.reqQueueResourceItemSoundbiteAddNowPlaying.mockClear();
-    hoisted.api.reqQueueResourceItemAddNowPlaying.mockClear();
+    Object.assign(hoisted.loggedInAccount, memberAccount());
+    Object.assign(hoisted.abridgedIndex, emptyAbridgedIndex());
+    hoisted.api.reqQueueUpdateIsActiveQueue.mockReset();
+    hoisted.api.reqQueueResourceClipAddNowPlaying.mockReset();
+    hoisted.api.reqQueueResourceClipAddNowPlaying.mockResolvedValue(undefined);
+    hoisted.api.reqQueueResourceItemSoundbiteAddNowPlaying.mockReset();
+    hoisted.api.reqQueueResourceItemSoundbiteAddNowPlaying.mockResolvedValue(undefined);
+    hoisted.api.reqQueueResourceItemAddNowPlaying.mockReset();
+    hoisted.api.reqQueueResourceItemAddNowPlaying.mockResolvedValue(undefined);
     hoisted.setActiveQueue.mockClear();
     hoisted.updateAbridgedIndex.mockClear();
     hoisted.setQueueResourcesAbridgedIndex.mockClear();
+    hoisted.writePlaybackHandoffLocalState.mockClear();
   });
 
   it('skips progress_tick writes while paused', async () => {
@@ -235,6 +294,106 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
     expect(hoisted.api.reqQueueUpdateIsActiveQueue).not.toHaveBeenCalled();
     expect(hoisted.api.reqQueueResourceItemAddNowPlaying).not.toHaveBeenCalled();
     expect(hoisted.updateAbridgedIndex).not.toHaveBeenCalled();
+    expect(hoisted.setQueueResourcesAbridgedIndex).not.toHaveBeenCalled();
+  });
+
+  it('does not post now-playing after membership ends when the item is not stored', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 12,
+        eventKind: 'play',
+      });
+    });
+
+    expect(hoisted.api.reqQueueUpdateIsActiveQueue).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueResourceClipAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueResourceItemSoundbiteAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.writePlaybackHandoffLocalState).not.toHaveBeenCalled();
+    expect(hoisted.setQueueResourcesAbridgedIndex).toHaveBeenCalled();
+  });
+
+  it('posts now-playing for a stored item after membership ends and skips the handoff record', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1', z: true };
+    const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 12,
+        eventKind: 'play',
+      });
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).toHaveBeenCalledWith(
+      'queue-1',
+      'item-10',
+      expect.objectContaining({ playback_event_kind: 'play' })
+    );
+    expect(hoisted.api.reqQueueUpdateIsActiveQueue).toHaveBeenCalledWith('queue-1', true);
+    expect(hoisted.writePlaybackHandoffLocalState).not.toHaveBeenCalled();
+    expect(hoisted.setQueueResourcesAbridgedIndex).not.toHaveBeenCalled();
+  });
+
+  it('keeps playing in the browser when a stored-row now-playing post is refused for membership', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1' };
+    hoisted.api.reqQueueResourceItemAddNowPlaying.mockRejectedValueOnce({
+      response: {
+        status: 403,
+        data: {
+          i18nKey: 'membership.membership_expired',
+          message: 'Your membership has expired.',
+        },
+      },
+    });
+    const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 12,
+        eventKind: 'play',
+      });
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).toHaveBeenCalled();
+    expect(hoisted.setQueueResourcesAbridgedIndex).toHaveBeenCalled();
+    expect(hoisted.writePlaybackHandoffLocalState).not.toHaveBeenCalled();
+  });
+
+  it('propagates a stored-row now-playing failure that is not a membership refusal', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1' };
+    hoisted.api.reqQueueResourceItemAddNowPlaying.mockRejectedValueOnce(new Error('offline'));
+    const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await expect(
+        result.current({
+          mpChannel: channel,
+          mpClip: null,
+          mpItem: item,
+          mpItemSoundbite: null,
+          mpCurrentTime: 12,
+          eventKind: 'play',
+        })
+      ).rejects.toThrow('offline');
+    });
     expect(hoisted.setQueueResourcesAbridgedIndex).not.toHaveBeenCalled();
   });
 });

@@ -25,6 +25,7 @@ import { playlistRepository } from '../../data';
 import { OFFLINE_UNAVAILABLE_MESSAGE_KEY } from '../../lib/offlineModeViews';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { useOfflineMode } from '../../prefs/offlineMode';
@@ -44,6 +45,7 @@ import {
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import { BROWSE_RANGE_MENU_LABEL_KEYS } from '../browse/browseTypes';
+import { playlistWriteAccess } from './playlistWriteAccess';
 
 type LibraryPlaylistsScreenProps = NativeStackScreenProps<
   LibraryStackParamList,
@@ -90,7 +92,8 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
   const { status, accessToken, clearSession, refreshToken, setTokens } = useAuth();
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { onRequestLogin } = useAuthPrompt();
-  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const { isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { openGate } = useMembershipGate();
   const [playlists, setPlaylists] = useState<DTOPlaylist[]>([]);
   const [selectedType, setSelectedType] = useState<PlaylistListType>(DEFAULT_PLAYLIST_LIST_TYPE);
@@ -377,15 +380,22 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
   }, []);
 
   const handleCreatePress = useCallback(() => {
-    if (isTierKnown) {
-      const access = evaluateFeature('add_by_rss_add');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
+    const decision = playlistWriteAccess({
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      write: 'create',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
     }
     navigation.navigate(LIBRARY_STACK_ROUTES.PlaylistCreate);
-  }, [evaluateFeature, isTierKnown, navigation, openGate]);
+  }, [isTierKnown, membership.isExpired, membership.isMember, navigation, openGate, status]);
 
   useLayoutEffect(() => {
     navigation.setOptions({

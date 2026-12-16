@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { useAuth } from '../../auth/AuthProvider';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { SettingsRowDescription, SettingsSwitchRow } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
@@ -14,6 +15,7 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
 import { DEFAULT_AUTO_DOWNLOAD_CATCH_UP_LIMIT } from '../../downloads/autoDownloadPlanner';
+import { autoDownloadPressAccess } from '../../downloads/autoDownloadPressAccess';
 import { syncAutoDownloadRegistrationNow } from '../../downloads/autoDownloadRegistrationSync';
 import { downloadManager } from '../../downloads/downloadManager';
 import { formatDownloadBytes } from '../../downloads/downloadQuota';
@@ -25,6 +27,7 @@ import { downloadStore } from '../../downloads/downloadStore';
 import { useDownloadStorage } from '../../downloads/useDownloads';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import {
@@ -95,8 +98,11 @@ export function MoreSettingsDownloadsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<MoreStackParamList>>();
   const { styles: themeStyles, tokens } = useTheme();
   const storage = useDownloadStorage();
-  const { evaluateFeature } = useAccessTier();
+  const { status } = useAuth();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { openGate } = useMembershipGate();
+  const isSignedIn = status === 'authenticated';
   const [breakdown, setBreakdown] = useState<DownloadStorageBreakdown | null>(null);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [autoDownloadDefault, setAutoDownloadDefault] = useState(false);
@@ -214,13 +220,22 @@ export function MoreSettingsDownloadsScreen() {
   );
 
   const requireAutoDownloadAccess = useCallback((): boolean => {
-    const access = evaluateFeature('auto_download');
-    if (!access.allowed) {
-      openGate(access.reason);
+    const decision = autoDownloadPressAccess({
+      autoDownloadAllowed: evaluateFeature('auto_download').allowed,
+      isSignedIn,
+      isTierKnown,
+      surface: 'settings_toggle',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
       return false;
     }
-    return true;
-  }, [evaluateFeature, openGate]);
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return false;
+    }
+    return decision === 'run';
+  }, [evaluateFeature, isSignedIn, isTierKnown, membership.isExpired, openGate]);
 
   const commitAutoDownloadDefault = useCallback(async (next: boolean, applyToExisting: boolean) => {
     await writeAutoDownloadDefaultEnabled(next);

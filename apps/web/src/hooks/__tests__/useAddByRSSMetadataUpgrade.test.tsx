@@ -3,7 +3,7 @@
  * change replaces the metadata for the loaded identity only, and a different item stops the watch.
  */
 import { renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AddByRSSResourceData } from '@podverse/helpers';
 import {
@@ -17,8 +17,23 @@ import { addByRSSPlaybackIdentity } from '../playbackHandoffState';
 import type { AddByRSSMetadataUpgradeTarget } from '../useAddByRSSMetadataUpgrade';
 import { useAddByRSSMetadataUpgrade } from '../useAddByRSSMetadataUpgrade';
 
+const memberAccount = {
+  id_text: 'acct-1',
+  account_membership_status: {
+    account_membership_id: 1,
+    membership_expires_at: '2099-01-01T00:00:00.000Z',
+  },
+};
+
 const hoisted = vi.hoisted(() => ({
   player: { mpAddByRSS: null as MediaPlayerAddByRSSState },
+  loggedInAccount: {
+    id_text: 'acct-1',
+    account_membership_status: {
+      account_membership_id: 1,
+      membership_expires_at: '2099-01-01T00:00:00.000Z',
+    },
+  },
   updateMPAddByRSSMetadata: vi.fn(),
   findAddByRSSItemInStoredFeed: vi.fn(),
   hasStoredAddByRSSFeed: vi.fn(),
@@ -27,7 +42,7 @@ const hoisted = vi.hoisted(() => ({
 }));
 
 vi.mock('../../contexts/Account', () => ({
-  useAccount: () => ({ loggedInAccount: { id_text: 'acct-1' } }),
+  useAccount: () => ({ loggedInAccount: hoisted.loggedInAccount }),
 }));
 
 vi.mock('../../contexts/Config', () => ({
@@ -92,7 +107,18 @@ const parsedItem = buildMinimalAddByRSSItemFromResourceData({
 });
 
 describe('useAddByRSSMetadataUpgrade', () => {
+  let unmountHook: (() => void) | undefined;
+
+  afterEach(() => {
+    unmountHook?.();
+    unmountHook = undefined;
+  });
+
   beforeEach(() => {
+    hoisted.loggedInAccount = {
+      id_text: memberAccount.id_text,
+      account_membership_status: { ...memberAccount.account_membership_status },
+    };
     hoisted.player.mpAddByRSS = loadedFromRow(phoneRow);
     hoisted.updateMPAddByRSSMetadata.mockReset();
     hoisted.findAddByRSSItemInStoredFeed.mockReset().mockResolvedValue(null);
@@ -102,7 +128,8 @@ describe('useAddByRSSMetadataUpgrade', () => {
   });
 
   it('replaces the metadata of the loaded identity when its feed changes', async () => {
-    const { result } = renderHook(() => useAddByRSSMetadataUpgrade());
+    const { result, unmount } = renderHook(() => useAddByRSSMetadataUpgrade());
+    unmountHook = unmount;
 
     result.current(upgradeTarget(phoneRow));
     await waitFor(() => {
@@ -126,7 +153,8 @@ describe('useAddByRSSMetadataUpgrade', () => {
   });
 
   it('does nothing on a feed change after a different item loads', async () => {
-    const { result, rerender } = renderHook(() => useAddByRSSMetadataUpgrade());
+    const { result, rerender, unmount } = renderHook(() => useAddByRSSMetadataUpgrade());
+    unmountHook = unmount;
 
     result.current(upgradeTarget(phoneRow));
     await waitFor(() => {
@@ -145,9 +173,30 @@ describe('useAddByRSSMetadataUpgrade', () => {
     expect(hoisted.updateMPAddByRSSMetadata).not.toHaveBeenCalled();
   });
 
+  it('starts no parse when the account cannot refresh Add by RSS on the server', async () => {
+    hoisted.loggedInAccount = {
+      id_text: 'acct-1',
+      account_membership_status: {
+        account_membership_id: 1,
+        membership_expires_at: '2000-01-01T00:00:00.000Z',
+      },
+    };
+    const { result, unmount } = renderHook(() => useAddByRSSMetadataUpgrade());
+    unmountHook = unmount;
+
+    result.current(upgradeTarget(phoneRow));
+    await waitFor(() => {
+      expect(hoisted.findAddByRSSItemInStoredFeed).toHaveBeenCalled();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(hoisted.enqueueAddByRSSFirstParses).not.toHaveBeenCalled();
+  });
+
   it('keeps the row metadata and starts no parse when the account does not follow the feed', async () => {
     hoisted.hasStoredAddByRSSFeed.mockResolvedValue(false);
-    const { result } = renderHook(() => useAddByRSSMetadataUpgrade());
+    const { result, unmount } = renderHook(() => useAddByRSSMetadataUpgrade());
+    unmountHook = unmount;
 
     result.current(upgradeTarget(phoneRow));
     await waitFor(() => {

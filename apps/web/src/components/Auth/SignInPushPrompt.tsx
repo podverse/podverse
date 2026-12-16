@@ -30,7 +30,7 @@ export function SignInPushPrompt() {
   const { loggedInAccount } = useAccount();
   const { serverEnvironmentDisclaimerAccepted } = useLocalSettings();
   const { refreshWebPushRegistration } = useNotifications();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const { devicePushState, isChecked } = useWebDevicePushState();
   const [signInPending, setSignInPending] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -98,6 +98,10 @@ export function SignInPushPrompt() {
 
   const enablePush = async () => {
     if (busyRef.current) {
+      return;
+    }
+    if (blockUnlessFeature('notifications')) {
+      setIsOpen(false);
       return;
     }
     busyRef.current = true;

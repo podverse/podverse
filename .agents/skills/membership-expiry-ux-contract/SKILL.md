@@ -15,7 +15,11 @@ Use this skill for any membership-expired UX/API work.
 
 ## UI contract
 
-- Show a persistent expired-state reminder (mobile: bottom-chrome strip above the mini player).
+- Show the expired reminder in app (mobile: bottom-chrome strip above the mini player; website:
+  toast and banner). Dismissing it hides it for seven days on that device or browser, then it
+  returns. The expiring-soon notice keeps its per-expiry dismissal.
+- The expired notice's comparison control uses `membership.lapsed_comparison.more_info` and is the
+  only link to that screen. The expiring-soon notice does not link to it.
 - Show a blocked-action modal for protected actions.
 - Modal includes:
   - dismiss option
@@ -32,7 +36,11 @@ Use this skill for any membership-expired UX/API work.
 
 - **Expiry moment:** use `isMembershipExpiredAt` from `@podverse/helpers` when you need “this `membership_expires_at` is in the past” (e.g. banner, marketing copy).
 - **Notice:** use `getMembershipExpiryNotice` for `none` / `expiring_soon` / `expired`.
-- **Dismissal:** use `getMembershipExpiryDismissalKey`. Expiring-soon is remembered per expiry (`expiring_soon:${expiresAt}`). Expired returns null, so that dismissal lasts for the session and returns on the next launch.
+- **Dismissal:** `getMembershipExpiryDismissalKey` is the expiring-soon equality key
+  (`expiring_soon:${expiresAt}`). An expired dismissal is `membershipExpiredDismissalStoredValue`
+  (`expired:<ISO instant>`), checked with `isMembershipExpiredNoticeDismissed` against
+  `MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS` (seven days). Same stored field as the expiring-soon
+  key. Expiring soon stays per expiry.
 - **Valid non-expired membership:** use `hasValidMembership` for the full status object (e.g. API auth gate: reject when `!hasValidMembership(membershipStatus)`).
 
 ## Consistency checks

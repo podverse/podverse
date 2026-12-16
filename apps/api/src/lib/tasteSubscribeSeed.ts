@@ -1,8 +1,10 @@
 import { config } from '@api/config/index.js';
 import { loggerService } from '@api/factories/loggerService.js';
-import { getAccountEntitlements } from '@api/lib/accountEntitlements.js';
+import { accountHasCapability, getAccountEntitlements } from '@api/lib/accountEntitlements.js';
 
+import type { AccountTrustEntitlements } from '@podverse/helpers';
 import {
+  ACCOUNT_ENTITLEMENT_CAPABILITY,
   AccountMembershipEnum,
   hasValidMembership,
   membershipStoresListens,
@@ -14,45 +16,63 @@ import {
   TasteProfileAccountService,
 } from '@podverse/orm';
 
-/**
- * Whether this authenticated request can store Taste Profile rows. Requires membership gates
- * to have run so `account_membership_id` and `entitlements` are set.
- */
-export function storesListensFromAuthenticatedUser(user: Express.User): boolean {
-  const membershipId = user.account_membership_id;
-  if (membershipId === undefined) {
-    return false;
-  }
-  return membershipStoresListens(membershipId, user.entitlements?.trackStats === true);
-}
+type ValidMembershipEntitlements = {
+  membershipRawId: number | undefined;
+  entitlements: AccountTrustEntitlements;
+};
 
-/**
- * Resolves whether an account stores Taste Profile listens when the request skipped membership
- * gates (for example Taste Profile Yes, or reading recommendations).
- */
-export async function resolveAccountStoresListens(accountId: number): Promise<boolean> {
+/** Null when the account has no valid membership. */
+async function loadValidMembershipEntitlements(
+  accountId: number
+): Promise<ValidMembershipEntitlements | null> {
   const account = await new AccountService().get(accountId, {
     relations: { account_membership_status: { account_membership: true } },
   });
   const status = account?.account_membership_status;
   if (status === undefined || status === null || !hasValidMembership(status)) {
+    return null;
+  }
+
+  const capDefaults = await new BillingPriceCatalogService().resolveProductMembershipCapDefaults();
+  return {
+    membershipRawId: status.account_membership?.id,
+    entitlements: getAccountEntitlements(status, capDefaults),
+  };
+}
+
+/**
+ * Resolves whether an account stores Taste Profile listens when the request skipped membership
+ * gates (for example a follow, Taste Profile Yes, or reading recommendations).
+ */
+export async function resolveAccountStoresListens(accountId: number): Promise<boolean> {
+  const loaded = await loadValidMembershipEntitlements(accountId);
+  if (loaded === null) {
     return false;
   }
 
-  const membershipRawId = status.account_membership?.id;
   const membershipId =
-    membershipRawId === AccountMembershipEnum.Premium
+    loaded.membershipRawId === AccountMembershipEnum.Premium
       ? AccountMembershipEnum.Premium
-      : membershipRawId === AccountMembershipEnum.Trial
+      : loaded.membershipRawId === AccountMembershipEnum.Trial
         ? AccountMembershipEnum.Trial
         : undefined;
   if (membershipId === undefined) {
     return false;
   }
 
-  const capDefaults = await new BillingPriceCatalogService().resolveProductMembershipCapDefaults();
-  const entitlements = getAccountEntitlements(status, capDefaults);
-  return membershipStoresListens(membershipId, entitlements.trackStats);
+  return membershipStoresListens(membershipId, loaded.entitlements.trackStats);
+}
+
+/**
+ * Whether a follow may create notification rows for this account: the same valid membership and
+ * notifications capability that creating a notification row directly requires.
+ */
+export async function resolveAccountAllowsNotifications(accountId: number): Promise<boolean> {
+  const loaded = await loadValidMembershipEntitlements(accountId);
+  return (
+    loaded !== null &&
+    accountHasCapability(loaded.entitlements, ACCOUNT_ENTITLEMENT_CAPABILITY.allowNotifications)
+  );
 }
 
 /**

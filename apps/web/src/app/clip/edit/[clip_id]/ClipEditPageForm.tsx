@@ -18,7 +18,7 @@ type ClipEditPageFormProps = {
 
 export const ClipEditPageForm: React.FC<ClipEditPageFormProps> = ({ ssrClip }) => {
   const router = useRouter();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const {
     sharableStatus,
     setSharableStatus,
@@ -52,6 +52,10 @@ export const ClipEditPageForm: React.FC<ClipEditPageFormProps> = ({ ssrClip }) =
   };
 
   const onSubmit = async () => {
+    if (blockUnlessFeature('clip_authoring')) {
+      return;
+    }
+
     setIsUpdating(true);
 
     const finalTitle = title?.trim();

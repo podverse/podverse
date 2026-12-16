@@ -30,6 +30,9 @@ export type GatedFeature =
   | 'directory_add_by_rss'
   | 'downloads'
   | 'auto_download'
+  | 'follow_account'
+  | 'follow_person'
+  | 'follow_playlist'
   | 'notifications'
   | 'offline_playback'
   | 'queue_history_local'
@@ -55,10 +58,17 @@ export const FEATURE_REQUIRED_TIER: Readonly<Record<GatedFeature, AccessTier>> =
   add_by_rss_view: 'anonymous',
   // A server write, but not a paid capability.
   seen_state_sync: 'account',
+  // Synced channel subscribe and following a person, a playlist, or another account need an
+  // account and do not need a valid membership.
+  subscribe_sync: 'account',
+  follow_person: 'account',
+  follow_playlist: 'account',
+  follow_account: 'account',
   // Any signed-in account can boost, including a lapsed one.
   boost: 'account',
   // Server writes or server-side jobs.
-  subscribe_sync: 'membership',
+  // Queue sync, history sync, now-playing handoff, remote playback control, and playback-position
+  // sync. The on-device playback position is outside this table.
   queue_history_sync: 'membership',
   clip_authoring: 'membership',
   add_by_rss_add: 'membership',

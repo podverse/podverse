@@ -113,7 +113,7 @@ describe('QueueResourceService playback policy', () => {
     );
   });
 
-  it('merges playback state with forward-only position and sticky completion', () => {
+  it('keeps the newer listen position and sticky completion', () => {
     const service = new QueueResourceService();
     const buildPlaybackWriteParams = Reflect.get(service, 'buildPlaybackWriteParams');
 
@@ -144,7 +144,7 @@ describe('QueueResourceService playback policy', () => {
 
     expect(result.isStale).toBe(false);
     expect(result.zone).toBe('now_playing');
-    expect(result.persist.playback_position).toBe('180');
+    expect(result.persist.playback_position).toBe('42');
     expect(result.persist.completed).toBe(true);
   });
 

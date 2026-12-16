@@ -6,6 +6,7 @@ import type { AddByRssCredentialOwnerStore, AddByRssCredentials } from './creden
 import {
   buildAddByRssCredentialKey,
   copySignedOutAddByRssCredentialsToAccount,
+  credentialIndexRowsClearedOnSignOut,
   credentialNoticeKeyForParse,
   getAddByRssCredentialsNeed,
   isAccountCredentialOwner,
@@ -220,13 +221,13 @@ describe('signed-out credential owner', () => {
     expect(key.startsWith('abrss-cred.signed-out-device.')).toBe(true);
   });
 
-  it('saves a device path under the signed-out owner and a server path under the account', () => {
+  it('saves a non-empty account id under that account on either path', () => {
     expect(resolveAddByRssCredentialWriteOwner('device', null)).toBe(SIGNED_OUT_CREDENTIAL_OWNER);
-    expect(resolveAddByRssCredentialWriteOwner('device', ACCOUNT_ID)).toBe(
-      SIGNED_OUT_CREDENTIAL_OWNER
-    );
+    expect(resolveAddByRssCredentialWriteOwner('device', '')).toBe(SIGNED_OUT_CREDENTIAL_OWNER);
+    expect(resolveAddByRssCredentialWriteOwner('device', ACCOUNT_ID)).toBe(ACCOUNT_ID);
     expect(resolveAddByRssCredentialWriteOwner('server', ACCOUNT_ID)).toBe(ACCOUNT_ID);
     expect(resolveAddByRssCredentialWriteOwner('server', null)).toBeNull();
+    expect(resolveAddByRssCredentialWriteOwner('server', '')).toBeNull();
   });
 
   it('treats an account id as an account owner and the signed-out owner as not one', () => {
@@ -430,5 +431,53 @@ describe('copySignedOutAddByRssCredentialsToAccount', () => {
     expect(entries.get(ownerStoreKey(ACCOUNT_ID, FEED_URL))).toEqual(signedOut);
     expect(entries.get(ownerStoreKey(SIGNED_OUT_CREDENTIAL_OWNER, FEED_URL))).toEqual(signedOut);
     expect(entries.get(ownerStoreKey(ACCOUNT_ID, OTHER_FEED_URL))).toEqual(accountPair);
+  });
+});
+
+describe('credentialIndexRowsClearedOnSignOut', () => {
+  const OTHER_ACCOUNT_ID = 'def5678';
+
+  it('keeps a signed-out row and a matching phone-only pair, and clears the other account rows', () => {
+    expect(
+      credentialIndexRowsClearedOnSignOut({
+        deviceOnlyFeeds: [
+          {
+            feedUrl: 'https://user:pass@private.example/feed.xml',
+            ownerAccountIdText: ACCOUNT_ID,
+          },
+          { feedUrl: KEPT_FEED_URL, ownerAccountIdText: ACCOUNT_ID },
+        ],
+        indexRows: [
+          { accountIdText: SIGNED_OUT_CREDENTIAL_OWNER, feedUrl: FEED_URL },
+          { accountIdText: ACCOUNT_ID, feedUrl: FEED_URL },
+          { accountIdText: ACCOUNT_ID, feedUrl: 'https://user:pass@kept.example/feed.xml' },
+          { accountIdText: OTHER_ACCOUNT_ID, feedUrl: FEED_URL },
+          { accountIdText: ACCOUNT_ID, feedUrl: OTHER_FEED_URL },
+        ],
+      })
+    ).toEqual([
+      { accountIdText: OTHER_ACCOUNT_ID, feedUrl: FEED_URL },
+      { accountIdText: ACCOUNT_ID, feedUrl: OTHER_FEED_URL },
+    ]);
+  });
+
+  it('keeps each account its phone-only row and clears each server-pool row', () => {
+    expect(
+      credentialIndexRowsClearedOnSignOut({
+        deviceOnlyFeeds: [
+          { feedUrl: FEED_URL, ownerAccountIdText: ACCOUNT_ID },
+          { feedUrl: KEPT_FEED_URL, ownerAccountIdText: OTHER_ACCOUNT_ID },
+        ],
+        indexRows: [
+          { accountIdText: ACCOUNT_ID, feedUrl: FEED_URL },
+          { accountIdText: ACCOUNT_ID, feedUrl: OTHER_FEED_URL },
+          { accountIdText: OTHER_ACCOUNT_ID, feedUrl: KEPT_FEED_URL },
+          { accountIdText: OTHER_ACCOUNT_ID, feedUrl: REMOVED_FEED_URL },
+        ],
+      })
+    ).toEqual([
+      { accountIdText: ACCOUNT_ID, feedUrl: OTHER_FEED_URL },
+      { accountIdText: OTHER_ACCOUNT_ID, feedUrl: REMOVED_FEED_URL },
+    ]);
   });
 });

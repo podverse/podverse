@@ -4,8 +4,13 @@ import type { DTOAccount } from '@podverse/helpers';
 
 import { requestWithMobileAuthRefresh } from '../auth';
 import { useAuth } from '../auth/AuthProvider';
+import {
+  type NotificationWrite,
+  notificationWriteAccess,
+} from '../lib/notifications/notificationWriteAccess';
 import { useMembershipGate } from '../membership/MembershipGateProvider';
 import { useAccessTier } from '../membership/useAccessTier';
+import { useMembership } from '../membership/useMembership';
 
 export type PersonNotificationsState = {
   allow: boolean;
@@ -19,7 +24,8 @@ export function usePersonNotifications(personIdText: string): PersonNotification
   const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
     useAuth();
   const { handleGateError, openGate } = useMembershipGate();
-  const { evaluateFeature } = useAccessTier();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const [isSaving, setIsSaving] = useState(false);
   const auth = useMemo(
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
@@ -33,20 +39,30 @@ export function usePersonNotifications(personIdText: string): PersonNotification
     setAccount(updated);
   };
 
+  const continueWrite = (write: NotificationWrite): boolean => {
+    const decision = notificationWriteAccess({
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      notificationsAllowed: evaluateFeature('notifications').allowed,
+      write,
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
+      return false;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return false;
+    }
+    return true;
+  };
+
   const setAllow = async (next: boolean) => {
     if (isSaving) {
       return;
     }
-    if (status !== 'authenticated') {
-      openGate('needs_account');
+    if (!continueWrite(next ? 'person_on' : 'person_off')) {
       return;
-    }
-    if (next) {
-      const access = evaluateFeature('notifications');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
     }
     setIsSaving(true);
     try {
@@ -67,13 +83,7 @@ export function usePersonNotifications(personIdText: string): PersonNotification
     if (isSaving) {
       return;
     }
-    if (status !== 'authenticated') {
-      openGate('needs_account');
-      return;
-    }
-    const access = evaluateFeature('notifications');
-    if (!access.allowed) {
-      openGate(access.reason);
+    if (!continueWrite('person_shows')) {
       return;
     }
     setIsSaving(true);

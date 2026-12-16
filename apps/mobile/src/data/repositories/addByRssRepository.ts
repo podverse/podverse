@@ -1,12 +1,17 @@
 import type { SQL } from 'drizzle-orm';
-import { and, asc, desc, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 
 import type {
   AddByRSSParseCacheEntry,
   AddByRSSPublisherListedFeed,
   DTOAccountFollowingAddByRSSChannel,
 } from '@podverse/helpers';
-import { primaryChannelListArtworkUrl, resolveCredentialScope } from '@podverse/helpers';
+import {
+  deriveMembershipState,
+  evaluateFeatureAccess,
+  primaryChannelListArtworkUrl,
+  resolveCredentialScope,
+} from '@podverse/helpers';
 import { createAddByRSSId, createAddByRSSIdText } from '@podverse/helpers/addByRSS/ids';
 import type { DTOAddByRSSRemoteItemLookupResult } from '@podverse/helpers/dto';
 import { ADD_BY_RSS_REMOTE_ITEM_LOOKUP_MAX_REFS } from '@podverse/helpers/dto';
@@ -70,6 +75,7 @@ import {
   planLocalEpisodeAbsorb,
 } from '../../lib/addByRss/localEpisode';
 import type { AddByRssParsePath } from '../../lib/addByRss/parsePath';
+import { resolveDeviceAccountIdForPhoneFollow } from '../../lib/addByRss/parsePath';
 import type { AddByRssDirectoryPublisherMatch } from '../../lib/addByRss/publisherRefs';
 import {
   addByRssPublisherRefsFromMappedFeed,
@@ -89,13 +95,20 @@ import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { reloadAddByRssArtistIndex } from '../db/readAddByRssArtistIndex';
 import type { AddByRssFeedRow, AddByRssListedFeedInsert } from '../db/schema';
 import { addByRssCredentialStore } from './addByRssCredentialStore';
-import type { AddByRssDeviceCache, AddByRssDeviceRefreshEntry } from './addByRssDevicePath';
+import type {
+  AddByRssDeviceCache,
+  AddByRssDeviceRefreshEntry,
+  AddByRssFollowIntent,
+  AddByRssFollowOwnership,
+} from './addByRssDevicePath';
 import {
   addByRssFollowOwnershipValues,
   deviceCacheForFetch,
   deviceCacheToStore,
   isAddByRssFeedHiddenInSession,
   selectDeviceRefreshFeedUrls,
+  serverUpdatedAtMs,
+  shouldAdoptServerBundle,
 } from './addByRssDevicePath';
 import type {
   AddByRssListedFeedRecord,
@@ -154,6 +167,8 @@ const rowToRecord = (row: Omit<AddByRssFeedRow, 'mappedFeedJson'>): MobileAddByR
         : null,
     mayHaveLivestreams: row.mayHaveLivestreams === 1,
     followed: row.followed === 1,
+    ownerAccountIdText: row.ownerAccountIdText,
+    deviceBundleWrittenAt: row.deviceBundleWrittenAt,
   };
 };
 
@@ -181,7 +196,9 @@ const feedColumnsWithoutBundle = () => ({
   deviceLastModified: schema.addByRssFeed.deviceLastModified,
   deviceFeedHash: schema.addByRssFeed.deviceFeedHash,
   deviceCheckedAt: schema.addByRssFeed.deviceCheckedAt,
+  deviceBundleWrittenAt: schema.addByRssFeed.deviceBundleWrittenAt,
   signedOutOwned: schema.addByRssFeed.signedOutOwned,
+  ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
   followedAt: schema.addByRssFeed.followedAt,
 });
 
@@ -207,14 +224,102 @@ const isSignedInSession = async (): Promise<boolean> =>
   (await addByRssCredentialStore.currentAccountIdText()) !== null;
 
 /**
- * Rows the current session may list. While someone is signed in, a followed row the signed-out
- * user kept is left out; signed out, every row is listed. The SQL form of
- * `isAddByRssFeedHiddenInSession`; the two are the same rule.
+ * Rows the current session may list. The SQL form of `isAddByRssFeedHiddenInSession`. Signed out,
+ * a row an account owns on this phone is left out. Signed in, that account's phone-only rows are
+ * listed, and so are owner-null rows that are listed-only or not the signed-out user's follows.
  */
-const sessionVisibleFeedsCondition = async (): Promise<SQL | undefined> =>
-  (await isSignedInSession())
-    ? or(eq(schema.addByRssFeed.followed, 0), eq(schema.addByRssFeed.signedOutOwned, 0))
-    : undefined;
+const sessionVisibleFeedsCondition = async (): Promise<SQL | undefined> => {
+  const accountIdText = await addByRssCredentialStore.currentAccountIdText();
+  if (accountIdText === null) {
+    return isNull(schema.addByRssFeed.ownerAccountIdText);
+  }
+  return or(
+    eq(schema.addByRssFeed.ownerAccountIdText, accountIdText),
+    and(
+      isNull(schema.addByRssFeed.ownerAccountIdText),
+      or(eq(schema.addByRssFeed.followed, 0), eq(schema.addByRssFeed.signedOutOwned, 0))
+    )
+  );
+};
+
+const followOwnershipColumns = (
+  ownership: Extract<AddByRssFollowOwnership, { kind: 'write' }>
+): {
+  followedAt?: number;
+  ownerAccountIdText: string | null;
+  signedOutOwned: 0 | 1;
+} => ({
+  ownerAccountIdText: ownership.ownerAccountIdText,
+  signedOutOwned: ownership.signedOutOwned,
+  ...(ownership.followedAt !== undefined ? { followedAt: ownership.followedAt } : {}),
+});
+
+const resolveFollowIntent = async (
+  intent: AddByRssFollowIntent | undefined
+): Promise<{ intent: AddByRssFollowIntent; isSignedIn: boolean }> => {
+  const isSignedIn = await isSignedInSession();
+  return {
+    intent: intent ?? (isSignedIn ? { kind: 'server-follow' } : { kind: 'signed-out-follow' }),
+    isSignedIn,
+  };
+};
+
+/**
+ * Phone follow for the signed-in account that cannot save on the server, otherwise signed-out.
+ * The account snapshot is loaded lazily so this repository does not import the account
+ * repository at module scope (that repository's subscription list already imports this one).
+ */
+const followIntentForDeviceParse = async (): Promise<AddByRssFollowIntent> => {
+  const { accountRepository } = await import('./accountRepository');
+  const account = await accountRepository.getSnapshot();
+  const phoneAccountId = resolveDeviceAccountIdForPhoneFollow({
+    accountIdText: account?.id_text ?? null,
+    serverAddAllowed: evaluateFeatureAccess('add_by_rss_add', deriveMembershipState(account))
+      .allowed,
+  });
+  if (phoneAccountId === null) {
+    return { kind: 'signed-out-follow' };
+  }
+  return { kind: 'phone-follow', accountIdText: phoneAccountId };
+};
+
+/**
+ * When a phone follow sets an owner on a row the signed-out user had, copy that URL's pair onto
+ * the account unless the account already holds one. The signed-out pair stays.
+ */
+const copyPhoneFollowCredentials = async (
+  accountIdText: string | null,
+  feedUrl: string
+): Promise<void> => {
+  if (accountIdText === null) {
+    return;
+  }
+  await addByRssCredentialStore.copySignedOutCredentialsAtSignIn({
+    accountIdText,
+    feedUrls: [feedUrl],
+  });
+};
+
+const phoneFollowAccountToCopy = (
+  intent: AddByRssFollowIntent,
+  existingSignedOutOwned: boolean,
+  ownerAccountIdText: string | null
+): string | null => {
+  if (intent.kind !== 'phone-follow' || !existingSignedOutOwned || ownerAccountIdText === null) {
+    return null;
+  }
+  return ownerAccountIdText;
+};
+
+const otherAccountParseBlock = (): {
+  blocked: 'other-account';
+  requestId: null;
+  result: null;
+} => ({
+  blocked: 'other-account',
+  requestId: null,
+  result: null,
+});
 
 const seedAutoDownloadRule = (feedUrl: string): void => {
   void autoDownloadRepository
@@ -1111,14 +1216,22 @@ const fillDirectoryListingArtwork = async (
 /**
  * Store an interactive parse result, wherever the parse ran. A feed already on the device keeps its
  * stored episodes when the parse yields none; a new feed is written either way so the add lands.
- * `followed` is written only when set.
+ * `followed` is written only when set. The follow intent is passed through only then. A device
+ * parse that stores a non-null mapped feed stores the bundle clock on that same write. A server
+ * parse that stores a non-null mapped feed clears that clock. One write passes the clock or the
+ * clear, not both.
  */
 const storeInteractiveParseResult = async (
   context: MobileAuthRequestContext,
   feedUrl: string,
   credentials: AddByRssCredentials | null,
   result: AddByRssPollResult,
-  options?: { followed?: boolean }
+  options?: {
+    /** A number stores the phone clock. Null clears it. Omit to leave the stored clock. */
+    deviceBundleWrittenAtMs?: number | null;
+    followIntent?: AddByRssFollowIntent;
+    followed?: boolean;
+  }
 ): Promise<void> => {
   const existingFeed = await addByRssRepository.getFeedByUrl(feedUrl);
   const previousPublisherState =
@@ -1130,6 +1243,8 @@ const storeInteractiveParseResult = async (
     status: result.status,
   });
   const record = buildAddByRssFeedRecord(feedUrl, existingFeed ?? undefined, result.preview);
+  const storedMappedFeed =
+    existingFeed === null ? result.mappedFeed : (result.mappedFeed ?? undefined);
   await addByRssRepository.upsertFeed(
     {
       ...record,
@@ -1138,7 +1253,9 @@ const storeInteractiveParseResult = async (
       ...(options?.followed !== undefined ? { followed: options.followed } : {}),
       ...(lastParseFailurePatch(result) ?? {}),
     },
-    existingFeed === null ? result.mappedFeed : (result.mappedFeed ?? undefined)
+    storedMappedFeed,
+    options?.followed === true ? options.followIntent : undefined,
+    result.mappedFeed !== null ? options?.deviceBundleWrittenAtMs : undefined
   );
   if (result.mappedFeed !== null) {
     await storeArtistRelations(context, feedUrl, result, previousPublisherState);
@@ -1465,8 +1582,9 @@ const absorbLocalEpisodesIntoBundle = async (
 export const addByRssRepository = {
   /**
    * The followed Add by RSS feeds this session shows, most-recently-updated first
-   * (offline-capable list). Feeds held only because an Add by RSS artist lists them are left out,
-   * and so, while someone is signed in, are feeds the signed-out user followed.
+   * (offline-capable list). Feeds held only because an Add by RSS artist lists them are left out.
+   * So are feeds another account follows on this phone, and, while someone is signed in, feeds
+   * the signed-out user followed.
    */
   listFeeds: async (): Promise<MobileAddByRSSFeedRecord[]> => {
     await initializeDatabase();
@@ -1710,14 +1828,22 @@ export const addByRssRepository = {
    *
    * `followed` is written only when the record sets it: an update without it keeps the stored
    * value, and an insert without it is a follow. A listed-only feed gets no auto-download rule.
-   * A write that follows the feed also records who follows it, the signed-out user or the
-   * signed-in account, and when the follow started. A non-null bundle keeps a finished download
-   * whose episode the new items no longer list, as a local episode, then absorbs local episodes
-   * that the new items list. Those steps are logged and do not fail the bundle write.
+   * A write that follows the feed records who follows it. When the caller omits the intent, a
+   * signed-in session records a server follow and a signed-out session records a signed-out
+   * follow. A caller may pass an intent to override that default. A follow another account already
+   * owns on this phone is left unchanged. A write that does not follow the feed leaves the owner
+   * and the device bundle time as they are. A non-null mapped feed stores `deviceBundleWrittenAtMs`
+   * when the caller passes a number, and clears that clock when the caller passes null, in that
+   * same write. Omitting it leaves the stored clock. A write sets the clock or clears it.
+   * A non-null bundle keeps a finished download whose episode the new items no longer list, as a
+   * local episode, then absorbs local episodes that the new items list. Those steps are logged
+   * and do not fail the bundle write.
    */
   upsertFeed: async (
     record: MobileAddByRSSFeedRecord,
-    mappedFeed?: AddByRSSMappedFeed | null
+    mappedFeed?: AddByRSSMappedFeed | null,
+    intent?: AddByRssFollowIntent,
+    deviceBundleWrittenAtMs?: number | null
   ): Promise<void> => {
     await initializeDatabase();
 
@@ -1726,21 +1852,43 @@ export const addByRssRepository = {
         feedUrl: schema.addByRssFeed.feedUrl,
         followed: schema.addByRssFeed.followed,
         mayHaveLivestreams: schema.addByRssFeed.mayHaveLivestreams,
+        ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
+        signedOutOwned: schema.addByRssFeed.signedOutOwned,
       })
       .from(schema.addByRssFeed)
       .where(eq(schema.addByRssFeed.feedUrl, record.feedUrl))
       .limit(1);
-    const isNewFeed = existingRows.length === 0;
+    const existing = existingRows[0];
+    const isNewFeed = existing === undefined;
     const seedsAutoDownload = isNewFeed && record.followed !== false;
     const followsFeed = record.followed === true || (isNewFeed && record.followed === undefined);
-    const ownershipValues: { followedAt?: number; signedOutOwned?: 0 | 1 } = followsFeed
-      ? addByRssFollowOwnershipValues({
-          isNewFeed,
-          isSignedIn: await isSignedInSession(),
-          nowMs: Date.now(),
-          wasFollowed: existingRows[0]?.followed === 1,
-        })
-      : {};
+    let ownershipValues: {
+      followedAt?: number;
+      ownerAccountIdText?: string | null;
+      signedOutOwned?: 0 | 1;
+    } = {};
+    let phoneFollowCopyAccountId: string | null = null;
+    if (followsFeed) {
+      const resolved = await resolveFollowIntent(intent);
+      const ownership = addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: existing?.ownerAccountIdText ?? null,
+        existingSignedOutOwned: existing?.signedOutOwned === 1,
+        intent: resolved.intent,
+        isNewFeed,
+        isSignedIn: resolved.isSignedIn,
+        nowMs: Date.now(),
+        wasFollowed: existing?.followed === 1,
+      });
+      if (ownership.kind === 'skip') {
+        return;
+      }
+      ownershipValues = followOwnershipColumns(ownership);
+      phoneFollowCopyAccountId = phoneFollowAccountToCopy(
+        resolved.intent,
+        existing?.signedOutOwned === 1,
+        ownership.ownerAccountIdText
+      );
+    }
 
     const baseValues = {
       feedUrl: record.feedUrl,
@@ -1773,6 +1921,9 @@ export const addByRssRepository = {
           ? 1
           : 0,
         ...(mappedFeed !== null ? publisherRefColumnsFromMappedFeed(mappedFeed) : {}),
+        ...(mappedFeed !== null && deviceBundleWrittenAtMs !== undefined
+          ? { deviceBundleWrittenAt: deviceBundleWrittenAtMs }
+          : {}),
       };
       if (mappedFeed !== null) {
         try {
@@ -1791,6 +1942,7 @@ export const addByRssRepository = {
           target: schema.addByRssFeed.feedUrl,
           set: { ...baseValues, ...parsedValues },
         });
+      await copyPhoneFollowCredentials(phoneFollowCopyAccountId, record.feedUrl);
       await channelLiveStatusRepository.setFromAddByRssBundle(record.feedUrl, mappedFeed);
       if (seedsAutoDownload) {
         seedAutoDownloadRule(record.feedUrl);
@@ -1819,6 +1971,7 @@ export const addByRssRepository = {
         target: schema.addByRssFeed.feedUrl,
         set: baseValues,
       });
+    await copyPhoneFollowCredentials(phoneFollowCopyAccountId, record.feedUrl);
     if (seedsAutoDownload) {
       seedAutoDownloadRule(record.feedUrl);
     }
@@ -1829,29 +1982,56 @@ export const addByRssRepository = {
 
   /**
    * Mark a stored feed as followed or listed-only. Following it seeds its auto-download rule the
-   * way a new follow does, and records who follows it, the signed-out user or the signed-in
-   * account, and when the follow started.
+   * way a new follow does. The caller may pass the follow intent. When it is omitted, a signed-in
+   * session records a server follow and a signed-out session records a signed-out follow. A follow
+   * another account already owns on this phone is left unchanged and the call returns `'skipped'`.
+   * Clearing the follow leaves the owner as it is.
    */
-  setFollowed: async (feedUrl: string, followed: boolean): Promise<void> => {
+  setFollowed: async (
+    feedUrl: string,
+    followed: boolean,
+    intent?: AddByRssFollowIntent
+  ): Promise<'skipped' | 'written'> => {
     await initializeDatabase();
     if (followed) {
       const rows = await getDb()
-        .select({ followed: schema.addByRssFeed.followed })
+        .select({
+          followed: schema.addByRssFeed.followed,
+          ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
+          signedOutOwned: schema.addByRssFeed.signedOutOwned,
+        })
         .from(schema.addByRssFeed)
         .where(eq(schema.addByRssFeed.feedUrl, feedUrl))
         .limit(1);
+      const existing = rows[0];
+      const resolved = await resolveFollowIntent(intent);
+      const ownership = addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: existing?.ownerAccountIdText ?? null,
+        existingSignedOutOwned: existing?.signedOutOwned === 1,
+        intent: resolved.intent,
+        isNewFeed: existing === undefined,
+        isSignedIn: resolved.isSignedIn,
+        nowMs: Date.now(),
+        wasFollowed: existing?.followed === 1,
+      });
+      if (ownership.kind === 'skip') {
+        return 'skipped';
+      }
       await getDb()
         .update(schema.addByRssFeed)
         .set({
           followed: 1,
-          ...addByRssFollowOwnershipValues({
-            isNewFeed: false,
-            isSignedIn: await isSignedInSession(),
-            nowMs: Date.now(),
-            wasFollowed: rows[0]?.followed === 1,
-          }),
+          ...followOwnershipColumns(ownership),
         })
         .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
+      await copyPhoneFollowCredentials(
+        phoneFollowAccountToCopy(
+          resolved.intent,
+          existing?.signedOutOwned === 1,
+          ownership.ownerAccountIdText
+        ),
+        feedUrl
+      );
       seedAutoDownloadRule(feedUrl);
     } else {
       await getDb()
@@ -1860,6 +2040,7 @@ export const addByRssRepository = {
         .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
     }
     await afterArtistRelationsChanged();
+    return 'written';
   },
 
   /** Store the directory channels this feed's publisher guids resolved to. */
@@ -2016,16 +2197,31 @@ export const addByRssRepository = {
       .where(eq(schema.addByRssFeed.feedUrl, feedUrl));
   },
 
-  /** Feed URLs this session hides: none signed out; signed in, the signed-out user's follows. */
+  /**
+   * Feed URLs this session hides. Signed out, every row an account owns on this phone. Signed in,
+   * the signed-out user's follows and rows another account owns on this phone.
+   */
   listHiddenFeedUrls: async (): Promise<Set<string>> => {
     await initializeDatabase();
-    if (!(await isSignedInSession())) {
-      return new Set();
-    }
+    const accountIdText = await addByRssCredentialStore.currentAccountIdText();
     const rows = await getDb()
       .select({ feedUrl: schema.addByRssFeed.feedUrl })
       .from(schema.addByRssFeed)
-      .where(and(eq(schema.addByRssFeed.followed, 1), eq(schema.addByRssFeed.signedOutOwned, 1)));
+      .where(
+        accountIdText === null
+          ? isNotNull(schema.addByRssFeed.ownerAccountIdText)
+          : or(
+              and(
+                eq(schema.addByRssFeed.followed, 1),
+                eq(schema.addByRssFeed.signedOutOwned, 1),
+                isNull(schema.addByRssFeed.ownerAccountIdText)
+              ),
+              and(
+                isNotNull(schema.addByRssFeed.ownerAccountIdText),
+                ne(schema.addByRssFeed.ownerAccountIdText, accountIdText)
+              )
+            )
+      );
     return new Set(rows.map((row) => row.feedUrl));
   },
 
@@ -2035,6 +2231,7 @@ export const addByRssRepository = {
     const rows = await getDb()
       .select({
         followed: schema.addByRssFeed.followed,
+        ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
         signedOutOwned: schema.addByRssFeed.signedOutOwned,
       })
       .from(schema.addByRssFeed)
@@ -2046,16 +2243,16 @@ export const addByRssRepository = {
     }
     return isAddByRssFeedHiddenInSession({
       followed: row.followed === 1,
-      isSignedIn: await isSignedInSession(),
+      ownerAccountIdText: row.ownerAccountIdText,
+      sessionAccountIdText: await addByRssCredentialStore.currentAccountIdText(),
       signedOutOwned: row.signedOutOwned === 1,
     });
   },
 
   /**
-   * The signed-out user's followed feeds, oldest follow first. Signed out, that is every followed
-   * row, because everything a signed-out session lists is the signed-out user's. Signed in, it is
-   * the followed rows the signed-out user owns. Rows followed before follow times were recorded
-   * sort first, in insert order. No bundles.
+   * Followed feeds with no account owner, oldest follow first. Signed out, that is every followed
+   * row this session lists. Signed in, it is the followed rows the signed-out user owns. Rows
+   * followed before follow times were recorded sort first, in insert order. No bundles.
    */
   listSignedOutFollowedFeeds: async (): Promise<
     {
@@ -2078,6 +2275,7 @@ export const addByRssRepository = {
       .where(
         and(
           eq(schema.addByRssFeed.followed, 1),
+          isNull(schema.addByRssFeed.ownerAccountIdText),
           isSignedIn ? eq(schema.addByRssFeed.signedOutOwned, 1) : undefined
         )
       )
@@ -2092,13 +2290,19 @@ export const addByRssRepository = {
 
   /** Every followed feed on the phone, oldest follow first, with who owns it. */
   listFollowedOwnership: async (): Promise<
-    { feedUrl: string; followedAtMs: number | null; signedOutOwned: boolean }[]
+    {
+      feedUrl: string;
+      followedAtMs: number | null;
+      ownerAccountIdText: string | null;
+      signedOutOwned: boolean;
+    }[]
   > => {
     await initializeDatabase();
     const rows = await getDb()
       .select({
         feedUrl: schema.addByRssFeed.feedUrl,
         followedAt: schema.addByRssFeed.followedAt,
+        ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
         signedOutOwned: schema.addByRssFeed.signedOutOwned,
       })
       .from(schema.addByRssFeed)
@@ -2107,6 +2311,7 @@ export const addByRssRepository = {
     return rows.map((row) => ({
       feedUrl: row.feedUrl,
       followedAtMs: row.followedAt,
+      ownerAccountIdText: row.ownerAccountIdText,
       signedOutOwned: row.signedOutOwned === 1,
     }));
   },
@@ -2339,17 +2544,31 @@ export const addByRssRepository = {
       readParseStatus(context, requestId)
     );
 
-    await storeInteractiveParseResult(context, feedUrl, credentials, result, options);
+    const storeOptions: {
+      followIntent?: AddByRssFollowIntent;
+      followed?: boolean;
+    } = {
+      ...(options?.followed !== undefined ? { followed: options.followed } : {}),
+    };
+    if (options?.followed === true) {
+      storeOptions.followIntent = { kind: 'server-follow' };
+    }
+    await storeInteractiveParseResult(context, feedUrl, credentials, result, {
+      ...storeOptions,
+      ...(result.mappedFeed !== null ? { deviceBundleWrittenAtMs: null } : {}),
+    });
 
     return { requestId: parseRequestId, result };
   },
 
   /**
-   * The device counterpart of `parseNow`, for a signed-out device: this device fetches and parses
-   * the feed and stores the result through the same write. A follow it writes is stamped as the
-   * signed-out user's by `upsertFeed`. No Podverse API request is made for the feed itself, and
-   * credentials go only to the feed host. `context` is still needed for the public directory
-   * lookups: an artist's listed albums, and an album's publisher pointers.
+   * The device counterpart of `parseNow`. This device fetches and parses the feed and stores the
+   * result through the same write. A follow is a phone follow when the signed-in account cannot
+   * save Add by RSS on the server, and a signed-out follow otherwise. A follow this session must
+   * not write, and a feed this session hides, return before any host fetch. No Podverse API
+   * request is made for the feed itself, and credentials go only to the feed host. `context` is
+   * still needed for the public directory lookups: an artist's listed albums, and an album's
+   * publisher pointers.
    *
    * Throws while Offline Mode is on and when `signal` aborts; a host that answered with an error,
    * or could not be reached, is a `failed` result.
@@ -2359,7 +2578,42 @@ export const addByRssRepository = {
     feedUrl: string,
     credentials: AddByRssCredentials | null,
     options?: { followed?: boolean; signal?: AbortSignal }
-  ): Promise<{ requestId: null; result: AddByRssPollResult }> => {
+  ): Promise<
+    | { blocked: 'other-account'; requestId: null; result: null }
+    | { requestId: null; result: AddByRssPollResult }
+  > => {
+    if (await addByRssRepository.isFeedHiddenInSession(feedUrl)) {
+      return otherAccountParseBlock();
+    }
+
+    let followIntent: AddByRssFollowIntent | undefined;
+    if (options?.followed === true) {
+      followIntent = await followIntentForDeviceParse();
+      const rows = await getDb()
+        .select({
+          followed: schema.addByRssFeed.followed,
+          ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
+          signedOutOwned: schema.addByRssFeed.signedOutOwned,
+        })
+        .from(schema.addByRssFeed)
+        .where(eq(schema.addByRssFeed.feedUrl, feedUrl))
+        .limit(1);
+      const existing = rows[0];
+      const resolved = await resolveFollowIntent(followIntent);
+      const ownership = addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: existing?.ownerAccountIdText ?? null,
+        existingSignedOutOwned: existing?.signedOutOwned === 1,
+        intent: resolved.intent,
+        isNewFeed: existing === undefined,
+        isSignedIn: resolved.isSignedIn,
+        nowMs: Date.now(),
+        wasFollowed: existing?.followed === 1,
+      });
+      if (ownership.kind === 'skip') {
+        return otherAccountParseBlock();
+      }
+    }
+
     const state = await addByRssRepository.getDeviceFetchState(feedUrl);
     const parsed = await parseAddByRssFeedOnDevice({
       conditionalCache: state?.cache ?? null,
@@ -2369,13 +2623,11 @@ export const addByRssRepository = {
     });
     const { result, listingsResolved } = await withDeviceListedFeeds(context, feedUrl, parsed);
 
-    await storeInteractiveParseResult(
-      context,
-      feedUrl,
-      credentials,
-      result,
-      options?.followed !== undefined ? { followed: options.followed } : undefined
-    );
+    await storeInteractiveParseResult(context, feedUrl, credentials, result, {
+      ...(options?.followed !== undefined ? { followed: options.followed } : {}),
+      ...(followIntent !== undefined ? { followIntent } : {}),
+      ...(result.mappedFeed !== null ? { deviceBundleWrittenAtMs: Date.now() } : {}),
+    });
     // After the write above, so a new feed already has its row.
     await addByRssRepository.setDeviceFetchState(feedUrl, {
       cache: listingsResolved ? deviceCacheToStore(result) : null,
@@ -2394,7 +2646,10 @@ export const addByRssRepository = {
     feedUrl: string,
     credentials: AddByRssCredentials | null,
     options: { followed?: boolean; path: AddByRssParsePath }
-  ): Promise<{ requestId: string | null; result: AddByRssPollResult }> => {
+  ): Promise<
+    | { blocked: 'other-account'; requestId: null; result: null }
+    | { requestId: string | null; result: AddByRssPollResult }
+  > => {
     const followedOption =
       options.followed !== undefined ? { followed: options.followed } : undefined;
     return options.path === 'device'
@@ -2418,7 +2673,7 @@ export const addByRssRepository = {
     const existing = await addByRssRepository.getFeedByUrl(feedUrl);
     if (existing !== null) {
       if (existing.followed === false) {
-        await addByRssRepository.setFollowed(feedUrl, true);
+        await addByRssRepository.setFollowed(feedUrl, true, { kind: 'server-follow' });
       }
       return;
     }
@@ -2441,19 +2696,26 @@ export const addByRssRepository = {
     if (record === null) {
       return;
     }
-    await addByRssRepository.upsertFeed(record);
+    await addByRssRepository.upsertFeed(record, undefined, { kind: 'server-follow' });
   },
 
   /**
-   * Poll one re-parse ticket and adopt the result.
+   * Poll one re-parse ticket and adopt the result when this phone should take the server bundle.
+   *
+   * A row an account owns on this phone keeps its stored bundle, title, image, and episodes, and
+   * keeps its bundle clock. A server bundle that is not newer than the bundle this phone stored
+   * is kept the same way. Credential status is still applied. Those rows do not record a refresh
+   * failure: the phone copy is kept on purpose.
    *
    * A parse that has not resolved yet, or resolved without a usable payload, leaves the stored
-   * bundle untouched. Overwriting it with nothing would take a feed that reads and plays offline
-   * today and leave the user with a title and no episodes, which is strictly worse than stale.
-   * The failure is still recorded in the error log so a feed that silently stopped updating has
-   * an explanation.
+   * bundle and its clock untouched. Overwriting it with nothing would take a feed that reads and
+   * plays offline and leave the user with a title and no episodes, which is strictly worse than
+   * stale. That failure is still recorded in the error log so a feed that silently stopped
+   * updating has an explanation.
    *
-   * Every ticket is a server follow, so the stored row is written as followed.
+   * When the server bundle replaces the stored one, the phone's bundle clock is cleared and the
+   * row is server-sourced again. The row is written as followed. The owner already stored is left
+   * as it is, so a server ticket does not clear a phone-only owner.
    */
   applyRefreshResult: async (
     context: MobileAuthRequestContext,
@@ -2476,6 +2738,20 @@ export const addByRssRepository = {
       status: result.status,
     });
 
+    const keepPhoneBundle = async (): Promise<false> => {
+      if (credentialStatus !== null && existingFeed !== null) {
+        await addByRssRepository.setCredentialStatus(ticket.feedUrl, credentialStatus);
+      }
+      return false;
+    };
+
+    if (
+      existingFeed?.ownerAccountIdText !== null &&
+      existingFeed?.ownerAccountIdText !== undefined
+    ) {
+      return keepPhoneBundle();
+    }
+
     if (mappedFeed === null) {
       if (credentialStatus !== null && existingFeed !== null) {
         await addByRssRepository.setCredentialStatus(ticket.feedUrl, credentialStatus);
@@ -2489,11 +2765,22 @@ export const addByRssRepository = {
       return false;
     }
 
+    if (
+      !shouldAdoptServerBundle({
+        deviceBundleWrittenAtMs: existingFeed?.deviceBundleWrittenAt ?? null,
+        serverUpdatedAtMs: serverUpdatedAtMs(result.updatedAt),
+      })
+    ) {
+      return keepPhoneBundle();
+    }
+
     const previousPublisherState = await addByRssRepository.getPublisherState(ticket.feedUrl);
     const record = buildAddByRssFeedRecord(ticket.feedUrl, existingFeed ?? undefined, preview);
     await addByRssRepository.upsertFeed(
       { ...record, ...credentialStatus, followed: true, ...(lastParseFailurePatch(result) ?? {}) },
-      mappedFeed
+      mappedFeed,
+      { kind: 'leave' },
+      null
     );
     await storeArtistRelations(context, ticket.feedUrl, result, previousPublisherState);
     return true;
@@ -2501,7 +2788,8 @@ export const addByRssRepository = {
 
   /**
    * Fetch and parse one followed feed on this device and adopt the result. Returns true when a new
-   * bundle was stored. Only the signed-out device refresh calls it.
+   * bundle was stored. A signed-out session calls it, and so does a signed-in account that cannot
+   * refresh Add by RSS on the server.
    *
    * Same keep-the-stored-bundle rule as `applyRefreshResult`: an unchanged feed, a failure, or a
    * payload that could not be read leaves the stored episodes as they are, and a failure is still
@@ -2566,7 +2854,9 @@ export const addByRssRepository = {
     const record = buildAddByRssFeedRecord(feedUrl, existingFeed, preview);
     await addByRssRepository.upsertFeed(
       { ...record, ...credentialStatus, ...(lastParseFailurePatch(result) ?? {}) },
-      mappedFeed
+      mappedFeed,
+      undefined,
+      Date.now()
     );
     await storeArtistRelations(context, feedUrl, result, previousPublisherState);
     return true;

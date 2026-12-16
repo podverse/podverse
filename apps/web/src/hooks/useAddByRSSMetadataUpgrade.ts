@@ -17,6 +17,7 @@ import {
   findAddByRSSItemInStoredFeed,
   hasStoredAddByRSSFeed,
 } from '../utils/addByRSS/playFromQueueResource';
+import { addByRssServerRefreshAllowed } from '../utils/addByRSS/refreshAccess';
 import { syncAddByRSSFollowStubs } from '../utils/addByRSS/sync';
 import {
   addByRSSPlaybackIdentity,
@@ -43,21 +44,25 @@ type ArmedUpgrade = {
  * element keeps its source and position.
  *
  * The feed must be one the account follows. A followed feed this browser never parsed gets its
- * first parse; an already parsed feed is not refreshed. Loading a different item stops the watch.
- * With Add by RSS off on this server, no first parse is requested.
+ * first parse when this account may refresh Add by RSS on the server. An already parsed feed is
+ * not refreshed. Loading a different item stops the watch. With Add by RSS off on this server, or
+ * when server refresh is not allowed, no first parse is requested.
  */
 export function useAddByRSSMetadataUpgrade(): (target: AddByRSSMetadataUpgradeTarget) => void {
   const { mpAddByRSS, updateMPAddByRSSMetadata } = useMediaPlayer();
   const { loggedInAccount } = useAccount();
   const addByRSSEnabled = useConfig().public.catalog.addByRSSEnabled;
+  const serverRefreshAllowed = addByRssServerRefreshAllowed(loggedInAccount);
   const accountIdTextRef = useRef<string | null>(loggedInAccount?.id_text ?? null);
+  const serverRefreshAllowedRef = useRef(serverRefreshAllowed);
   const addByRSSEnabledRef = useRef(addByRSSEnabled);
   const armedRef = useRef<ArmedUpgrade | null>(null);
   const loadedIdentity = mpAddByRSS ? addByRSSPlaybackIdentity(mpAddByRSS.resourceData) : null;
 
   useEffect(() => {
     accountIdTextRef.current = loggedInAccount?.id_text ?? null;
-  }, [loggedInAccount?.id_text]);
+    serverRefreshAllowedRef.current = serverRefreshAllowed;
+  }, [loggedInAccount?.id_text, serverRefreshAllowed]);
 
   useEffect(() => {
     addByRSSEnabledRef.current = addByRSSEnabled;
@@ -137,7 +142,8 @@ export function useAddByRSSMetadataUpgrade(): (target: AddByRSSMetadataUpgradeTa
             (await tryUpgrade(target)) ||
             accountIdText === null ||
             !isArmed(target) ||
-            !addByRSSEnabledRef.current
+            !addByRSSEnabledRef.current ||
+            !serverRefreshAllowedRef.current
           ) {
             return;
           }

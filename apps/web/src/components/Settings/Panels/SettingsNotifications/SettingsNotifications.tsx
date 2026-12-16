@@ -83,7 +83,7 @@ export function SettingsNotifications() {
   const { loadingMap, withLoading, setLoadingFor } = useLoadingMap();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const tInstructions = useTranslations('instructions');
   const tMisc = useTranslations('misc');
   const tSettings = useTranslations('settings');
@@ -179,6 +179,9 @@ export function SettingsNotifications() {
     if (requireLoginForNotificationSettings(next)) {
       return;
     }
+    if (next && blockUnlessFeature('notifications')) {
+      return;
+    }
 
     await withLoading(loadingKey, async () => {
       try {
@@ -212,6 +215,9 @@ export function SettingsNotifications() {
     try {
       if (dialog === 'auto_enable') {
         if (pendingApplyEnabled) {
+          if (blockUnlessFeature('notifications')) {
+            return;
+          }
           await getApiRequestService().reqAccountNotificationChannelsBulkEnable();
         } else {
           await getApiRequestService().reqAccountNotificationChannelsBulkDisable();
@@ -277,6 +283,11 @@ export function SettingsNotifications() {
       ? true
       : (params.nextInAppEnabled ?? existing.in_app_enabled);
     const nextPushEnabled = params.nextPushEnabled ?? existing.push_enabled;
+
+    if (nextPushEnabled && blockUnlessFeature('notifications')) {
+      setLoadingFor(loadingKey, false);
+      return;
+    }
 
     if (params.nextPushEnabled === true && !pushMethodRegistered) {
       await enableWebPush();

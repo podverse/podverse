@@ -185,6 +185,7 @@ import type { HomeFeedRowData } from '../home/homeFeedData';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import { useHomeRowPlayback } from '../home/useHomeRowPlayback';
 import { useAddToPlaylist } from '../library/useAddToPlaylist';
+import { subscribeSyncAccess } from '../podcast/subscribeSyncAccess';
 import {
   addByRssPaneSummary,
   addByRssResourceDataLinksChapters,
@@ -1431,24 +1432,28 @@ export function FullPlayerScreen({
         return;
       }
 
-      if (status === 'authenticated' && isTierKnown) {
-        const access = evaluateFeature('subscribe_sync');
-        if (!access.allowed) {
-          openGate(access.reason);
-          return;
-        }
+      const subscribeAccess = evaluateFeature('subscribe_sync');
+      const accessMode = subscribeSyncAccess({
+        isSignedIn: status === 'authenticated',
+        isTierKnown,
+        subscribeSyncAllowed: subscribeAccess.allowed,
+      });
+      if (accessMode === 'gate' && !subscribeAccess.allowed) {
+        openGate(subscribeAccess.reason);
+        return;
       }
 
+      const sendsFollow = accessMode === 'wait' || accessMode === 'sync';
       let pushChoice: Awaited<ReturnType<typeof askIfNeeded>> = null;
       let accountIdText: string | null = null;
-      if (status === 'authenticated') {
+      if (sendsFollow) {
         accountIdText = account?.id_text ?? null;
         pushChoice = accountIdText === null ? null : await askIfNeeded(accountIdText);
       }
 
       setIsSavingSubscription(true);
       try {
-        if (status === 'authenticated') {
+        if (sendsFollow) {
           try {
             await requestWithMobileAuthRefresh(authContext, async (api) =>
               api.reqAccountFollowChannel({ channel_id_text: channel.id_text })

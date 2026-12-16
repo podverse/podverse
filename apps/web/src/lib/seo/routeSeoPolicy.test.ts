@@ -28,5 +28,6 @@ describe('SEO_ROUTE_POLICIES', () => {
     expect(classFor('/settings/value-for-value')).toBe('noindex');
     expect(classFor('/add-by-rss/**')).toBe('noindex');
     expect(classFor('/embed/**')).toBe('noindex');
+    expect(classFor('/membership/lapsed')).toBe('noindex');
   });
 });

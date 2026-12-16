@@ -5,9 +5,10 @@ import { setE2eAccountTrial } from './helpers/setE2eAccountTrial';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 // A logged-in Trial member attempting a member-only action (here: creating a playlist) must see
-// the shared membership modal (Cancel + Buy Membership) instead of a generic error. The 403 is
-// mocked with the real membership-expired payload (i18nKey + renewPath) that
-// `parseMembershipGateError` interprets. Buy Membership is the Trial purchase label.
+// the Membership Expired dialog (Cancel + Extend Membership) instead of a generic error. The 403
+// is mocked with the membership-expired payload (i18nKey + renewPath) that
+// `parseMembershipGateError` interprets. Extend Membership goes to the renew page. The seeded
+// account is a member, so a tap check must let the POST run.
 test.describe('Membership gate on member-only actions', () => {
   test.beforeEach(async ({ page }) => {
     await setE2eAccountTrial();
@@ -29,7 +30,7 @@ test.describe('Membership gate on member-only actions', () => {
     });
   });
 
-  test('a logged-in Trial member creating a playlist sees the membership modal, and Buy Membership navigates to the renew page', async ({
+  test('a logged-in Trial member creating a playlist sees Membership Expired, and Extend Membership navigates to the renew page', async ({
     page,
   }, testInfo) => {
     const loginResponse = await page.request.post('http://localhost:4030/api/v2/auth/login', {
@@ -49,42 +50,48 @@ test.describe('Membership gate on member-only actions', () => {
       await capturePageLoad(page, testInfo, 'The playlist create form is ready to submit.', submit);
     });
 
-    await test.step('Submitting with an expired membership opens the membership modal (not a generic error)', async () => {
+    await test.step('Submitting with an expired membership opens Membership Expired (not a generic error)', async () => {
       await page.getByRole('button', { name: /^submit$/i }).click();
 
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole('dialog', { name: 'Membership Expired' });
       await expect(dialog).toBeVisible();
-      const buyButton = dialog.getByRole('button', { name: 'Buy Membership' });
-      await expect(buyButton).toBeVisible();
+      const extendButton = dialog.getByRole('button', { name: 'Extend Membership' });
+      await expect(extendButton).toBeVisible();
       await expect(dialog.getByText(/membership has expired/i)).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'The membership modal explains the expired membership with Buy Membership.',
+        'Membership Expired explains the expired membership with Extend Membership.',
         dialog
       );
     });
 
-    await test.step('Buy Membership navigates to the membership renew page', async () => {
-      await page.getByRole('dialog').getByRole('button', { name: 'Buy Membership' }).click();
+    await test.step('Extend Membership navigates to the membership renew page', async () => {
+      await page
+        .getByRole('dialog', { name: 'Membership Expired' })
+        .getByRole('button', { name: 'Extend Membership' })
+        .click();
       await expect(page).toHaveURL(/\/membership\/renew/);
+      const heading = page.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'Buy Membership navigates to the membership renew page.',
-        page.getByRole('heading', { level: 1 })
+        'Extend Membership navigates to the membership renew page.',
+        heading
       );
     });
   });
 
-  test('a logged-in Trial member adding an episode to the queue sees the membership modal, and Buy Membership navigates to the renew page', async ({
+  test('a logged-in Trial member adding an episode to the queue sees Membership Expired, and Extend Membership navigates to the renew page', async ({
     page,
   }, testInfo) => {
     // "Add to Queue Next" is member-gated (POST /queue/:q/item/:i/next, skipMembershipStatus: false).
-    // The shared `useQueueAddWithGate` must turn the membership-expired 403 into the same modal the
-    // playlist path shows — not the generic `queue.add_error` toast.
+    // `useQueueAddWithGate` turns the membership-expired 403 into the same Membership Expired dialog
+    // the playlist path shows, not the generic `queue.add_error` toast. The account is a member, so
+    // a tap check must let the POST run.
     await page.route('**/queue/*/item/*/next', async (route) => {
       if (route.request().method() !== 'POST') {
         await route.continue();
@@ -130,30 +137,35 @@ test.describe('Membership gate on member-only actions', () => {
       await queueNext.click();
     });
 
-    await test.step('The queue-add 403 opens the membership modal (not the generic add-error toast)', async () => {
-      const dialog = page.getByRole('dialog');
+    await test.step('The queue-add 403 opens Membership Expired (not the generic add-error toast)', async () => {
+      const dialog = page.getByRole('dialog', { name: 'Membership Expired' });
       await expect(dialog).toBeVisible();
-      const buyButton = dialog.getByRole('button', { name: 'Buy Membership' });
-      await expect(buyButton).toBeVisible();
+      const extendButton = dialog.getByRole('button', { name: 'Extend Membership' });
+      await expect(extendButton).toBeVisible();
       await expect(dialog.getByText(/membership has expired/i)).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'The queue membership modal offers Buy Membership.',
+        'The queue membership dialog offers Extend Membership.',
         dialog
       );
     });
 
-    await test.step('Buy Membership navigates to the membership renew page', async () => {
-      await page.getByRole('dialog').getByRole('button', { name: 'Buy Membership' }).click();
+    await test.step('Extend Membership navigates to the membership renew page', async () => {
+      await page
+        .getByRole('dialog', { name: 'Membership Expired' })
+        .getByRole('button', { name: 'Extend Membership' })
+        .click();
       await expect(page).toHaveURL(/\/membership\/renew/);
+      const heading = page.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'Buy Membership navigates to the membership renew page.',
-        page.getByRole('heading', { level: 1 })
+        'Extend Membership navigates to the membership renew page.',
+        heading
       );
     });
   });

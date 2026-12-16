@@ -33,7 +33,7 @@ import { ItemRowMoreActions } from '../../Media/ItemRowMoreActions';
 import { PlayButtonRow } from '../../MediaPlayer/Buttons/PlayButtonRow';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableTimeRange } from '../../Time/ReadableTimeRange';
-import { showToastPromise } from '../../Toast/Toast';
+import { showToast, showToastPromise } from '../../Toast/Toast';
 import { ListReorderHandle } from '../ListReorderHandle';
 
 import styles from '../../../styles/components/List/ItemSoundbites/ListItemSoundbiteRow.module.scss';
@@ -45,6 +45,7 @@ interface ListItemSoundbiteProps {
   showItemInfo?: boolean;
   showChannelInfo?: boolean;
   isEditModeQueue?: boolean;
+  showHistoryRemove?: boolean;
   removeFromQueue?: () => void;
   isEditModePlaylist?: boolean;
   removeFromPlaylist?: () => void;
@@ -60,6 +61,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
   showItemInfo,
   showChannelInfo,
   isEditModeQueue,
+  showHistoryRemove = false,
   removeFromQueue,
   isEditModePlaylist,
   removeFromPlaylist,
@@ -236,6 +238,25 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     }
   };
 
+  const removeFromHistoryOnClick = async () => {
+    if (!channel) {
+      return;
+    }
+    const queue = getQueueForMedium(queues, channel.medium_id);
+    if (!queue) {
+      return;
+    }
+    try {
+      await apiRequestService.reqQueueResourceItemSoundbiteDelete(
+        queue.id_text,
+        item_soundbite.id_text
+      );
+      removeFromQueue?.();
+    } catch {
+      showToast(tFeatures('queue.remove_error'), 'error');
+    }
+  };
+
   const removeFromPlaylistOnClick = async () => {
     async function handler() {
       if (playlist_id_text) {
@@ -284,6 +305,16 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     moreButtonMenuItems.push({
       label: tFeatures('queue.remove_from_queue'),
       onClick: removeFromQueueOnClick,
+      variant: 'danger',
+    });
+  }
+
+  if (showHistoryRemove && !isEditModeQueue && !isEditModePlaylist) {
+    moreButtonMenuItems.push({
+      label: tFeatures('history.remove_from_history'),
+      onClick: () => {
+        void removeFromHistoryOnClick();
+      },
       variant: 'danger',
     });
   }

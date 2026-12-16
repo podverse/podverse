@@ -170,9 +170,9 @@ export const createAuthSessionActions = (
 
       await clearAllSecureTokens();
 
-      // Add-by-RSS feed credentials an account saved end with its session. The feeds stay, and
-      // so do the credentials saved while signed out, which belong to whoever uses this phone
-      // signed out.
+      // Usernames and passwords for feeds this phone keeps for an account stay in SecureStore,
+      // keyed to that account. Usernames and passwords for feeds the account follows on the
+      // server end with the session. Credentials saved while signed out stay.
       try {
         await addByRssCredentialStore.clearAccountCredentials();
       } catch (credentialError) {

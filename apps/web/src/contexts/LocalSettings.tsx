@@ -110,7 +110,7 @@ export const LocalSettingsProvider: React.FC<LocalSettingsProps> = ({
       sba: sidebarAccordion,
       sbc: sidebarCollapsed,
       fd: existingSettings.fd,
-      // Dismissal key of the last dismissed expiring-soon notice.
+      // expiring_soon:<expiresAt> or expired:<dismissedAt>
       metd: existingSettings.metd,
       bfd: boostFormDefaults,
       cc: cookieConsent !== undefined ? cookieConsent : existingSettings.cc,

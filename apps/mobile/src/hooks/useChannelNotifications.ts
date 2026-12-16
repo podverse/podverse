@@ -14,8 +14,13 @@ import {
   resolveChannelNotificationsEnabled,
 } from '../lib/channelActionChrome';
 import { promptPushFromChannelBellIfAllowed } from '../lib/notifications/channelBellPushPrompt';
+import {
+  type NotificationWrite,
+  notificationWriteAccess,
+} from '../lib/notifications/notificationWriteAccess';
 import { useMembershipGate } from '../membership/MembershipGateProvider';
 import { useAccessTier } from '../membership/useAccessTier';
+import { useMembership } from '../membership/useMembership';
 import { hasShownSignInPushPrompt } from '../prefs/signInPushPromptPrefs';
 import { readDevicePushState } from '../push/devicePushState.read';
 import { enablePushOnThisDevice } from '../push/enablePushOnThisDevice';
@@ -45,9 +50,10 @@ export type ChannelNotificationsState = {
  * (`mobile-navigate-known-state`). Every write still replaces the account with the server's
  * answer, so the bell and the settings switches stay in agreement.
  *
- * Denials are answered twice: `evaluateFeature` refuses before spending a request, and
- * `handleGateError` catches a server 403 that the client could not predict. Anything else surfaces
- * as `errorKey` for the caller to render near the control the user touched.
+ * `notificationWriteAccess` decides before the request. Login and membership open the gate and
+ * send nothing. Wait and run send the request, and `handleGateError` catches a server denial the
+ * client did not predict. Anything else surfaces as `errorKey` for the caller to render near the
+ * control the user touched.
  *
  * Turning a channel on first shows the system push prompt while this device can still ask and the
  * sign-in push dialog has not been shown here for this account. The row is created whatever the
@@ -68,7 +74,8 @@ export const useChannelNotifications = ({
   const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
     useAuth();
   const { handleGateError, openGate } = useMembershipGate();
-  const { evaluateFeature } = useAccessTier();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { i18n } = useTranslation();
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -142,19 +149,23 @@ export const useChannelNotifications = ({
    * into either the gate or a message beside the control.
    */
   const runWrite = useCallback(
-    async (write: () => Promise<void>): Promise<void> => {
+    async (kind: NotificationWrite, write: () => Promise<void>): Promise<void> => {
       if (isSaving) {
         return;
       }
 
-      if (!isSignedIn) {
+      const decision = notificationWriteAccess({
+        isSignedIn,
+        isTierKnown,
+        notificationsAllowed: evaluateFeature('notifications').allowed,
+        write: kind,
+      });
+      if (decision === 'login') {
         openGate('needs_account');
         return;
       }
-
-      const access = evaluateFeature('notifications');
-      if (!access.allowed) {
-        openGate(access.reason);
+      if (decision === 'membership') {
+        openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
         return;
       }
 
@@ -170,12 +181,20 @@ export const useChannelNotifications = ({
         setIsSaving(false);
       }
     },
-    [evaluateFeature, handleGateError, isSaving, isSignedIn, openGate]
+    [
+      evaluateFeature,
+      handleGateError,
+      isSaving,
+      isSignedIn,
+      isTierKnown,
+      membership.isExpired,
+      openGate,
+    ]
   );
 
   const setEnabled = useCallback(
     async (next: boolean): Promise<void> => {
-      await runWrite(async () => {
+      await runWrite(next ? 'channel_on' : 'channel_off', async () => {
         const auth = { accessToken, clearSession, refreshToken, setTokens };
         if (next && accountIdText !== null) {
           try {
@@ -212,7 +231,7 @@ export const useChannelNotifications = ({
 
   const setTypeEnabled = useCallback(
     async (type: SyncedNotificationType, next: boolean): Promise<void> => {
-      await runWrite(async () => {
+      await runWrite(next ? 'channel_type_on' : 'channel_type_off', async () => {
         await syncChannelNotificationType({
           auth: { accessToken, clearSession, refreshToken, setTokens },
           channelIdText,

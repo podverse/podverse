@@ -192,10 +192,12 @@
       "empty_podcasts": "Nothing in Your Podcast Queue Yet",
       "empty_music": "Nothing in Your Music Queue Yet",
       "now_playing": "Now Playing",
-      "login_prompt": "Log in to use this feature."
+      "login_prompt": "Log in to use this feature.",
+      "membership_banner": "You can play and remove what is already here. Adding resumes when you renew your Premium membership."
     },
     "history": {
       "history": "History",
+      "remove_from_history": "Remove from History",
       "delete_history": "Delete History",
       "mark_as_played": "Mark as Played",
       "played": "Played",
@@ -205,6 +207,15 @@
       "mark_as_played_error": "Error Marking as Played",
       "empty": "Nothing in Your History Yet",
       "login_prompt": "Log in to use this feature."
+    },
+    "sign_in_offer": {
+      "subscriptions_title": "Add Subscriptions",
+      "add_by_rss_title": "Add by RSS",
+      "clear": "Clear",
+      "select": "Select",
+      "remaining": "You can select {count} more.",
+      "add": "Add",
+      "load_error": "Could not load this list."
     },
     "playlist": {
       "playlist": "Playlist",
@@ -1298,7 +1309,7 @@
     "premium_required": "Premium Required",
     "membership_expired": "Your membership has expired.",
     "feature_not_available_for_account_type": "Your account does not currently have access to this feature.",
-    "feature_premium_only_explanation": "This is a Premium feature. To prevent spam, Trial accounts have limited access. Buy a membership to use it.",
+    "feature_premium_only_explanation": "This feature needs a membership.",
     "manual_refresh_hourly_limit_reached": "You have reached your manual refresh limit for this hour.",
     "add_by_rss_feed_limit_reached": "You have reached your limit of {limit} Add by RSS feeds. To have it raised, email {contactEmail}.",
     "follow_limit_reached": "You can follow up to {limit} podcasts, playlists, and accounts.",
@@ -1337,6 +1348,27 @@
       "settings_row_title": "Membership Expired",
       "settings_row_subtitle": "Buy a membership to use Premium features.",
       "settings_row_subtitle_premium": "Extend to use Premium features again."
+    },
+    "lapsed_comparison": {
+      "column_expired": "Expired membership",
+      "column_active": "Active membership",
+      "more_info": "More info",
+      "rows": {
+        "subscribe": "Subscribe to Podcasts",
+        "follows": "Follow People, Playlists, and Profiles",
+        "downloads": "Download Episodes",
+        "queue_keep": "See, Play, and Remove Queue and History",
+        "add_by_rss_phone": "Add by RSS on the Phone",
+        "queue_add": "Add to Queue and History",
+        "mark_played": "Mark Episodes as Played",
+        "listening_sync": "Listening Across Devices",
+        "add_by_rss_web": "Add and Refresh Feeds on the Website",
+        "playlists": "Create and Edit Playlists",
+        "clips": "Create and Edit Clips",
+        "notifications": "Notifications",
+        "auto_download": "Auto-Download",
+        "api_keys": "Developer API Keys"
+      }
     },
     "manage": {
       "grace_renew_body": "A renewal charge failed. Access continues for now. Cancel the subscription with the processor, or start a new membership.",

@@ -93,6 +93,7 @@ import {
   PodcastPodrollSection,
   PodcastRemoteItemsSection,
 } from './sections';
+import { subscribeSyncAccess } from './subscribeSyncAccess';
 
 type PodcastDetailScreenProps = NativeStackScreenProps<
   ChannelBrowseStackParamList,
@@ -506,7 +507,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   }, [activeTarget, onEngageItem, podcastId]);
 
   const { handleGateError, openGate } = useMembershipGate();
-  const { evaluateFeature } = useAccessTier();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
   const notifications = useChannelNotifications({
     channelId: channel?.id ?? null,
     channelIdText: podcastId,
@@ -546,15 +547,11 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   }, [canShowBoost, channel, handleShare, navigation, openBoost, t]);
 
   /**
-   * Subscribing has three behaviors and unsubscribing has one.
+   * Signed out, the local write is the subscription. Signed in, the follow goes to the server
+   * first and the local row is written only after it sticks. A denial leaves nothing local.
    *
-   * Signed out, the local write *is* the subscription and nothing reaches the server. Signed in the
-   * account is the source of truth, so the follow goes to the server first and the local row is
-   * written only once it sticks — otherwise the next account sync would silently erase it. A
-   * membership denial is definitive and leaves nothing behind locally.
-   *
-   * Unsubscribing is never gated, in any tier or membership state. The local removal happens first
-   * and stands even if the server call fails.
+   * Unsubscribing is never gated. The local removal happens first and stands even if the server
+   * call fails.
    */
   const handleSubscriptionToggle = useCallback(async () => {
     if (isSavingSubscription) {
@@ -588,23 +585,28 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
       return;
     }
 
+    const subscribeAccess = evaluateFeature('subscribe_sync');
+    const accessMode = subscribeSyncAccess({
+      isSignedIn,
+      isTierKnown,
+      subscribeSyncAllowed: subscribeAccess.allowed,
+    });
+    if (accessMode === 'gate' && !subscribeAccess.allowed) {
+      openGate(subscribeAccess.reason);
+      return;
+    }
+
+    const sendsFollow = accessMode === 'wait' || accessMode === 'sync';
     let pushChoice: Awaited<ReturnType<typeof askIfNeeded>> = null;
     let accountIdText: string | null = null;
-
-    if (isSignedIn) {
-      const access = evaluateFeature('subscribe_sync');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
-
+    if (sendsFollow) {
       accountIdText = account?.id_text ?? null;
       pushChoice = accountIdText === null ? null : await askIfNeeded(accountIdText);
     }
 
     setIsSavingSubscription(true);
     try {
-      if (isSignedIn) {
+      if (sendsFollow) {
         try {
           await requestWithMobileAuthRefresh(authContext, async (api) =>
             api.reqAccountFollowChannel({ channel_id_text: podcastId })
@@ -646,6 +648,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
     isSavingSubscription,
     isSignedIn,
     isSubscribed,
+    isTierKnown,
     openGate,
     podcastId,
   ]);

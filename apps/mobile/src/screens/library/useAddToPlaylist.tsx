@@ -35,10 +35,12 @@ import { nextPlaylistMembership } from '../../lib/playlist/playlistMembership';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useAccountGate } from '../../membership/useFeatureGate';
+import { useMembership } from '../../membership/useMembership';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
 import { useTheme } from '../../theme/useTheme';
+import { playlistWriteAccess } from './playlistWriteAccess';
 
 /**
  * A resource the user wants to insert at the first position in a playlist.
@@ -143,7 +145,8 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   const { styles: themeStyles, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
-  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const { isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { handleGateError, openGate } = useMembershipGate();
   const blockIfSignedOut = useAccountGate();
@@ -296,8 +299,22 @@ export function useAddToPlaylist(): UseAddToPlaylist {
       if (target === null || busyRef.current.has(playlist.id_text)) {
         return;
       }
-      busyRef.current.add(playlist.id_text);
       const contained = containedIds.has(playlist.id_text);
+      const decision = playlistWriteAccess({
+        hasValidMembership: membership.isMember,
+        isSignedIn: status === 'authenticated',
+        isTierKnown,
+        write: contained ? 'remove' : 'add',
+      });
+      if (decision === 'login') {
+        openGate('needs_account');
+        return;
+      }
+      if (decision === 'membership') {
+        openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+        return;
+      }
+      busyRef.current.add(playlist.id_text);
       const next = nextPlaylistMembership(playlist.item_count, contained);
       const previousCount = playlist.item_count;
       setBusyIds((current) => new Set(current).add(playlist.id_text));
@@ -354,7 +371,18 @@ export function useAddToPlaylist(): UseAddToPlaylist {
         });
       }
     },
-    [authArgs, closeSheet, containedIds, handleGateError, target]
+    [
+      authArgs,
+      closeSheet,
+      containedIds,
+      handleGateError,
+      isTierKnown,
+      membership.isExpired,
+      membership.isMember,
+      openGate,
+      status,
+      target,
+    ]
   );
 
   const canOpenPlaylistCreate = useMemo(() => {
@@ -362,21 +390,32 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   }, [navigation]);
 
   const handleCreatePlaylist = useCallback(() => {
-    if (status !== 'authenticated') {
+    const decision = playlistWriteAccess({
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      write: 'create',
+    });
+    if (decision === 'login') {
       openGate('needs_account');
       return;
     }
-    if (isTierKnown) {
-      const access = evaluateFeature('add_by_rss_add');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
     }
 
     closeSheet();
     navigation.dispatch(CommonActions.navigate({ name: LIBRARY_STACK_ROUTES.PlaylistCreate }));
-  }, [closeSheet, evaluateFeature, isTierKnown, navigation, openGate, status]);
+  }, [
+    closeSheet,
+    isTierKnown,
+    membership.isExpired,
+    membership.isMember,
+    navigation,
+    openGate,
+    status,
+  ]);
 
   const styles = useMemo(
     () =>

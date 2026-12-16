@@ -1,5 +1,6 @@
 import { loggerService } from '@api/factories/loggerService.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
+import { resolveAccountAllowsNotifications } from '@api/lib/tasteSubscribeSeed.js';
 import { personIdTextParamSchema, validateBodyObject } from '@api/lib/validation/index.js';
 import type { Request, Response } from 'express';
 import Joi from 'joi';
@@ -38,6 +39,26 @@ class AccountFollowingPersonController {
     }
   }
 
+  /**
+   * Whether a follow should enable person notifications: the account asked for it, and it still
+   * has a valid membership with the notifications capability. Read as no when the account cannot be
+   * loaded, so the follow still succeeds.
+   */
+  private static async shouldEnableNotificationsForFollow(accountId: number): Promise<boolean> {
+    if (!(await AccountFollowingPersonController.isAutoEnableOnSubscribeEnabled(accountId))) {
+      return false;
+    }
+    try {
+      return await resolveAccountAllowsNotifications(accountId);
+    } catch (err) {
+      loggerService.error('Could not check notification access for person follow', {
+        account_id: accountId,
+        error: err,
+      });
+      return false;
+    }
+  }
+
   static async followPerson(req: Request, res: Response): Promise<void> {
     ensureAuthenticated(
       req,
@@ -52,7 +73,9 @@ class AccountFollowingPersonController {
           }
           try {
             await AccountFollowingPersonController.service.followPerson(account.id, personIdText);
-            if (await AccountFollowingPersonController.isAutoEnableOnSubscribeEnabled(account.id)) {
+            if (
+              await AccountFollowingPersonController.shouldEnableNotificationsForFollow(account.id)
+            ) {
               try {
                 await AccountFollowingPersonController.notificationService.enable(
                   account.id,
@@ -81,7 +104,7 @@ class AccountFollowingPersonController {
         });
       },
       {
-        skipMembershipStatus: false,
+        skipMembershipStatus: true,
         apiKeyAccess: { resource: 'subscriptions', action: 'create' },
       }
     );

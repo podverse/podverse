@@ -85,7 +85,15 @@ const MEMBERSHIP_FEATURES: GatedFeature[] = [
   'directory_add_by_rss',
   'notifications',
   'queue_history_sync',
+];
+
+const ACCOUNT_FEATURES: GatedFeature[] = [
+  'seen_state_sync',
   'subscribe_sync',
+  'follow_person',
+  'follow_playlist',
+  'follow_account',
+  'boost',
 ];
 
 describe('evaluateFeatureAccess', () => {
@@ -144,14 +152,46 @@ describe('evaluateFeatureAccess', () => {
     }
   });
 
-  it('gates cross-device seen sync at account tier, so signing in is enough', () => {
-    expect(evaluateFeatureAccess('seen_state_sync', ANONYMOUS)).toEqual({
+  it('gates seen sync, synced subscribe, and follows at account tier, so signing in is enough', () => {
+    for (const feature of ACCOUNT_FEATURES) {
+      expect(evaluateFeatureAccess(feature, ANONYMOUS)).toEqual({
+        allowed: false,
+        reason: 'needs_account',
+        requiredTier: 'account',
+      });
+      expect(evaluateFeatureAccess(feature, ACCOUNT)).toEqual({ allowed: true });
+      expect(evaluateFeatureAccess(feature, LAPSED)).toEqual({ allowed: true });
+      expect(evaluateFeatureAccess(feature, MEMBER)).toEqual({ allowed: true });
+    }
+  });
+
+  it('keeps cross-device listening behind an active membership', () => {
+    expect(evaluateFeatureAccess('queue_history_sync', LAPSED)).toEqual({
       allowed: false,
-      reason: 'needs_account',
-      requiredTier: 'account',
+      reason: 'membership_expired',
+      requiredTier: 'membership',
     });
-    expect(evaluateFeatureAccess('seen_state_sync', ACCOUNT).allowed).toBe(true);
-    expect(evaluateFeatureAccess('seen_state_sync', LAPSED).allowed).toBe(true);
+    expect(evaluateFeatureAccess('queue_history_sync', ACCOUNT)).toEqual({
+      allowed: false,
+      reason: 'needs_membership',
+      requiredTier: 'membership',
+    });
+    expect(evaluateFeatureAccess('queue_history_sync', MEMBER)).toEqual({ allowed: true });
+  });
+
+  it('keeps directory add by RSS at membership as the client floor', () => {
+    expect(MEMBERSHIP_FEATURES).toContain('directory_add_by_rss');
+    expect(evaluateFeatureAccess('directory_add_by_rss', LAPSED).allowed).toBe(false);
+    expect(evaluateFeatureAccess('directory_add_by_rss', MEMBER)).toEqual({ allowed: true });
+  });
+
+  it('never gives a signed-in account a stricter answer than a signed-out user', () => {
+    for (const feature of [...ANONYMOUS_FEATURES, ...ACCOUNT_FEATURES, ...MEMBERSHIP_FEATURES]) {
+      if (evaluateFeatureAccess(feature, ANONYMOUS).allowed) {
+        expect(evaluateFeatureAccess(feature, ACCOUNT).allowed).toBe(true);
+        expect(evaluateFeatureAccess(feature, LAPSED).allowed).toBe(true);
+      }
+    }
   });
 
   it('gates boost at account tier, so any signed-in account can boost', () => {
@@ -180,8 +220,7 @@ describe('evaluateFeatureAccess', () => {
     const covered: string[] = [
       ...ANONYMOUS_FEATURES,
       ...MEMBERSHIP_FEATURES,
-      'seen_state_sync',
-      'boost',
+      ...ACCOUNT_FEATURES,
     ].sort();
 
     expect(covered).toEqual(declared);

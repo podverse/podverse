@@ -138,12 +138,16 @@ export function useAddByRssCredentialsForm({
     setNoticeKey(null);
     try {
       await addByRssCredentialStore.set(credentialOwner, feed.feedUrl, credentials);
-      const { requestId, result } = await addByRssRepository.parseNowByPath(
+      const parsed = await addByRssRepository.parseNowByPath(
         authContext,
         feed.feedUrl,
         credentials,
         { path: parsePath }
       );
+      if ('blocked' in parsed) {
+        return;
+      }
+      const { requestId, result } = parsed;
       // Home stays mounted under its tab, so it will not pick up the new state on its own.
       homeFeedRefresh.notify();
 

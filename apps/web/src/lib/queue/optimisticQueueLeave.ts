@@ -36,6 +36,8 @@ type LeaveSession = {
   historyMeta: Map<string, HistoryMeta>;
   npIdle: boolean;
   idleTimer: ReturnType<typeof setTimeout> | null;
+  /** History and add-next posts send only when this is true. Now-playing posts still send. */
+  queueSyncAllowed: boolean;
 };
 
 export type OptimisticQueueLeaveBindings = {
@@ -62,9 +64,15 @@ const emptySession = (): LeaveSession => ({
   historyMeta: new Map(),
   npIdle: false,
   idleTimer: null,
+  queueSyncAllowed: false,
 });
 
 let session: LeaveSession = emptySession();
+
+/** Records whether this leave session may insert a queue row. */
+export const setOptimisticQueueLeaveSyncAllowed = (allowed: boolean): void => {
+  session.queueSyncAllowed = allowed;
+};
 
 /** True while a skip has moved the local head and its audio load has not finished. */
 export const isOptimisticQueueHeadPending = (): boolean => pendingLoads > 0;
@@ -99,7 +107,8 @@ const alignQueue = (): LeaveSession | null => {
   }
   const queueIdText = bindings.getQueueId();
   if (session.queueIdText !== queueIdText) {
-    session = { ...emptySession(), queueIdText };
+    const queueSyncAllowed = session.queueSyncAllowed;
+    session = { ...emptySession(), queueIdText, queueSyncAllowed };
   }
   if (!session.dirty) {
     const rows = rowsFromResources(bindings.getResources());
@@ -225,6 +234,10 @@ const runDrain = async (): Promise<void> => {
     const write = nextSendable();
     if (write === null || session.queueIdText === null) {
       break;
+    }
+    if (!session.queueSyncAllowed && write.type !== 'now-playing') {
+      session.writes = noteQueueZoneWritePosted(session.writes, write);
+      continue;
     }
     const resource = findRow(write.id)?.resource;
     if (resource === undefined) {

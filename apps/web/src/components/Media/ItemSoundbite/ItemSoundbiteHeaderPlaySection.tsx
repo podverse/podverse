@@ -28,7 +28,7 @@ import { downloadAndSaveFile } from '../../../utils/fileDownloader';
 import { PlayButtonLarge } from '../../MediaPlayer/Buttons/PlayButtonLarge';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableTimeRange } from '../../Time/ReadableTimeRange';
-import { showToastPromise, showToastPromiseWithLoading } from '../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../Toast/Toast';
 import { ItemRowMoreActions } from '../ItemRowMoreActions';
 
 import styles from '../../../styles/components/Media/ItemSoundbite/ItemSoundbiteHeaderPlaySection.module.scss';
@@ -178,23 +178,24 @@ export const ItemSoundbiteHeaderPlaySection: React.FC<ItemSoundbiteHeaderPlaySec
 
     const queue = getQueueForMedium(queues, channel.medium_id);
     if (queue) {
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceItemSoundbiteAddHistory(
-            queue.id_text,
-            item_soundbite.id_text,
-            {
-              completed: true,
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceItemSoundbiteAddHistory(
+              queue.id_text,
+              item_soundbite.id_text,
+              {
+                completed: true,
+              }
+            ),
+            () => {
+              markQueueResourcePlayed({
+                duration: item_soundbite.duration ?? null,
+                id: item_soundbite.id,
+                kind: 'soundbite',
+              });
             }
           ),
-          () => {
-            markQueueResourcePlayed({
-              duration: item_soundbite.duration ?? null,
-              id: item_soundbite.id,
-              kind: 'soundbite',
-            });
-          }
-        ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),

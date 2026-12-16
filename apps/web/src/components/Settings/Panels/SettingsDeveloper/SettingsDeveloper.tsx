@@ -5,14 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { DTOAccountApiKey } from '@podverse/helpers';
 import {
-  APP_ROUTES,
-  deriveMembershipState,
   formatApiKeyTokenHint,
   formatDateTimeAbbrev,
   getErrorResponseStatus,
   isApiKeyExpired,
-  membershipPurchaseAction,
-  membershipPurchaseMessageKey,
 } from '@podverse/helpers';
 import { Button, DescribedLink, Divider, FormStack, LoadingSpinner } from '@podverse/ui';
 
@@ -83,12 +79,12 @@ function permissionSummaryText(
 
 export function SettingsDeveloper() {
   const t = useTranslations('settings.developer');
-  const tMembership = useTranslations('membership');
+  const tAuth = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
   const { loggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessMember } = useMembershipGate();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -185,30 +181,14 @@ export function SettingsDeveloper() {
   };
 
   const openCreate = () => {
-    const membership = deriveMembershipState(loggedInAccount);
-    if (membership.isExpired) {
-      tryHandleMembershipGateError({
-        response: {
-          status: 403,
-          data: {
-            code: 'membership_expired',
-            i18nKey: 'membership.membership_expired',
-            renewPath: APP_ROUTES.MEMBERSHIP_RENEW,
-          },
-        },
+    if (loggedInAccount === null) {
+      setModalLoginRequired({
+        title: null,
+        message: tAuth('login_required'),
       });
       return;
     }
-    if (!membership.isMember) {
-      setModalLoginRequired({
-        title: t('membership_required'),
-        message: t('membership_required_body'),
-        messageNode: null,
-        actionLabel: tMembership(
-          membershipPurchaseMessageKey(membershipPurchaseAction(membership))
-        ),
-        actionHref: APP_ROUTES.MEMBERSHIP_RENEW,
-      });
+    if (blockUnlessMember()) {
       return;
     }
     setCreateOpen(true);

@@ -28,7 +28,7 @@ export function usePushChannelControls() {
   const { loadingMap, withLoading, setLoadingFor } = useLoadingMap();
   const { loggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const tInstructions = useTranslations('instructions');
   const tSettings = useTranslations('settings');
 
@@ -101,6 +101,10 @@ export function usePushChannelControls() {
       setLoadingFor('webpush', false);
       return;
     }
+    if (blockUnlessFeature('notifications')) {
+      setLoadingFor('webpush', false);
+      return;
+    }
 
     try {
       if (upRegistered) {
@@ -124,6 +128,10 @@ export function usePushChannelControls() {
 
   const enableUP = async (endpoint: string, authKey: string | null) => {
     setLoadingFor('unifiedpush', true);
+    if (blockUnlessFeature('notifications')) {
+      setLoadingFor('unifiedpush', false);
+      return;
+    }
     try {
       if (registered) {
         await disableWebPush();

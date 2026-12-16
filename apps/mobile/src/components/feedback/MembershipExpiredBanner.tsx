@@ -2,7 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { getMembershipExpiryDismissalKey, getMembershipExpiryNotice } from '@podverse/helpers';
+import {
+  getMembershipExpiryDismissalKey,
+  getMembershipExpiryNotice,
+  isMembershipExpiredNoticeDismissed,
+  membershipExpiredDismissalStoredValue,
+} from '@podverse/helpers';
 
 import { useMembership } from '../../membership/useMembership';
 import { getPref, setPref } from '../../prefs/prefsStore';
@@ -17,31 +22,30 @@ import { setMembershipExpiryStripVisible } from './membershipExpiryStripPresence
  * Slim strip above the mini player when membership is expiring soon or has expired. Lives in the
  * persistent bottom chrome so it stays fixed across stack pushes and never displaces screen content.
  *
- * Expiring-soon dismissal is the dismissal key for that expiry, stored in prefs. Expired dismissal
- * lasts for this launch only and is not written to prefs, so the next launch shows it again. The
- * More screen keeps a row for a lapsed member. Tapping the message opens Membership; the dismiss
- * control hides the strip.
+ * An expiring-soon dismissal is the key for that expiry. An expired dismissal is the stored week
+ * from the dismiss instant. Both live in the same pref. The More screen keeps a row for a lapsed
+ * member. Tapping the message opens Membership. When the membership is expired, More info opens
+ * the comparison table and does not dismiss the strip. The dismiss control hides the strip.
  */
 export type MembershipExpiredBannerProps = {
+  onMoreInfo: () => void;
   onRenew: () => void;
 };
 
-let expiredDismissedThisLaunch = false;
-
-export function MembershipExpiredBanner({ onRenew }: MembershipExpiredBannerProps) {
+export function MembershipExpiredBanner({ onMoreInfo, onRenew }: MembershipExpiredBannerProps) {
   const { t } = useTranslation();
   const membership = useMembership();
   const { tokens } = useTheme();
   const notice = getMembershipExpiryNotice(membership);
   const dismissalKey = getMembershipExpiryDismissalKey(notice, membership.expiresAt);
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
-  const [isHydrated, setIsHydrated] = useState(notice.status !== 'expiring_soon');
-  const [sessionExpiredDismissed, setSessionExpiredDismissed] = useState(
-    expiredDismissedThisLaunch
+  const [isHydrated, setIsHydrated] = useState(
+    notice.status !== 'expired' && notice.status !== 'expiring_soon'
   );
+  const expiredDismissed = isMembershipExpiredNoticeDismissed(dismissedFor, new Date());
 
   useEffect(() => {
-    if (notice.status !== 'expiring_soon') {
+    if (notice.status !== 'expired' && notice.status !== 'expiring_soon') {
       setIsHydrated(true);
       return;
     }
@@ -63,8 +67,9 @@ export function MembershipExpiredBanner({ onRenew }: MembershipExpiredBannerProp
 
   const onDismiss = useCallback(() => {
     if (notice.status === 'expired') {
-      expiredDismissedThisLaunch = true;
-      setSessionExpiredDismissed(true);
+      const stored = membershipExpiredDismissalStoredValue(new Date());
+      setDismissedFor(stored);
+      void setPref('membership.expiry_dismissed_for', stored);
       return;
     }
     if (dismissalKey === null) {
@@ -75,22 +80,22 @@ export function MembershipExpiredBanner({ onRenew }: MembershipExpiredBannerProp
   }, [dismissalKey, notice.status]);
 
   const isVisible = useMemo(() => {
-    if (notice.status === 'none') {
-      return false;
-    }
-    if (notice.status === 'expired' && (expiredDismissedThisLaunch || sessionExpiredDismissed)) {
+    if (notice.status === 'none' || !isHydrated) {
       return false;
     }
     if (notice.status === 'expiring_soon') {
-      if (!isHydrated || (dismissalKey !== null && dismissedFor === dismissalKey)) {
+      if (dismissalKey !== null && dismissedFor === dismissalKey) {
         return false;
       }
       if (notice.daysRemaining === null) {
         return false;
       }
     }
+    if (notice.status === 'expired' && expiredDismissed) {
+      return false;
+    }
     return notice.status === 'expired' || notice.status === 'expiring_soon';
-  }, [dismissalKey, dismissedFor, isHydrated, notice, sessionExpiredDismissed]);
+  }, [dismissalKey, dismissedFor, expiredDismissed, isHydrated, notice]);
 
   useLayoutEffect(() => {
     setMembershipExpiryStripVisible(isVisible);
@@ -118,14 +123,29 @@ export function MembershipExpiredBanner({ onRenew }: MembershipExpiredBannerProp
         dismiss: {
           ...bottomChromeStripTextStyle(),
           color: isExpired ? tokens.text.danger : tokens.text.warning,
+          flexShrink: 0,
           paddingHorizontal: tokens.spacing.xs,
+        },
+        dismissPressable: {
+          flexShrink: 0,
         },
         message: {
           ...bottomChromeStripTextStyle(),
           color: isExpired ? tokens.text.danger : tokens.text.warning,
+          flex: 1,
+          minWidth: 0,
         },
         messagePressable: {
           flex: 1,
+          minWidth: 0,
+        },
+        moreInfo: {
+          ...bottomChromeStripTextStyle(),
+          color: isExpired ? tokens.text.danger : tokens.text.warning,
+          flexShrink: 0,
+        },
+        moreInfoPressable: {
+          flexShrink: 0,
         },
       }),
     [isExpired, tokens]
@@ -173,10 +193,24 @@ export function MembershipExpiredBanner({ onRenew }: MembershipExpiredBannerProp
           {message}
         </Text>
       </Pressable>
+      {isExpired ? (
+        <Pressable
+          accessibilityLabel={t('membership.lapsed_comparison.more_info')}
+          accessibilityRole="button"
+          onPress={onMoreInfo}
+          style={styles.moreInfoPressable}
+          testID="membership-expired-banner-more-info"
+        >
+          <Text numberOfLines={1} style={styles.moreInfo}>
+            {t('membership.lapsed_comparison.more_info')}
+          </Text>
+        </Pressable>
+      ) : null}
       <Pressable
         accessibilityLabel={t('membership.gate.banner_dismiss')}
         accessibilityRole="button"
         onPress={onDismiss}
+        style={styles.dismissPressable}
         testID="membership-expired-banner-dismiss"
       >
         <Text style={styles.dismiss}>✕</Text>

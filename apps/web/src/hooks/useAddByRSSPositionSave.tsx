@@ -1,15 +1,24 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import type { PlaybackEventKind } from '@podverse/helpers';
-import { getAddByRSSHashId, getQueueForMedium, isMeaningfulPlaybackEvent } from '@podverse/helpers';
+import {
+  deriveMembershipState,
+  evaluateFeatureAccess,
+  getAddByRSSHashId,
+  getAddByRSSHashIdsForResourceData,
+  getQueueForMedium,
+  isMeaningfulPlaybackEvent,
+} from '@podverse/helpers';
 
 import { useAccount } from '../contexts/Account';
 import { useMediaPlayer } from '../contexts/MediaPlayer';
 import { useQueues } from '../contexts/Queue';
+import { useQueueResourcesAbridgedIndex } from '../contexts/QueueResourcesAbridgedIndex';
 import { getApiRequestService } from '../factories/apiRequestService';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
+import { queuePlaybackWrite, queueResourceAlreadyStored } from '../lib/queue/queuePlaybackWrite';
 import { useMarkQueueResourcePlayed } from './useMarkQueueResourcePlayed';
 
 const mediaFileDurationField = (
@@ -28,7 +37,15 @@ export function useAddByRSSPositionSave() {
   const { mpAddByRSS, mpDuration } = useMediaPlayer();
   const { queues } = useQueues();
   const { loggedInAccount } = useAccount();
+  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
   const markQueueResourcePlayed = useMarkQueueResourcePlayed();
+  const queueSyncAllowedRef = useRef(false);
+  queueSyncAllowedRef.current = evaluateFeatureAccess(
+    'queue_history_sync',
+    deriveMembershipState(loggedInAccount)
+  ).allowed;
+  const abridgedIndexRef = useRef(queueResourcesAbridgedIndex);
+  abridgedIndexRef.current = queueResourcesAbridgedIndex;
 
   const savePosition = useCallback(
     (
@@ -49,6 +66,17 @@ export function useAddByRSSPositionSave() {
       if (typeof mediumId !== 'number') return;
       const queue = getQueueForMedium(queues, mediumId);
       if (!queue?.id_text) return;
+      const resourceAlreadyStored = getAddByRSSHashIdsForResourceData(mpAddByRSS.resourceData).some(
+        (hashId) => queueResourceAlreadyStored(abridgedIndexRef.current, { addByRssHash: hashId })
+      );
+      if (
+        queuePlaybackWrite({
+          queueSyncAllowed: queueSyncAllowedRef.current,
+          resourceAlreadyStored,
+        }) === 'local_only'
+      ) {
+        return;
+      }
       const lastPlayedAtIso = new Date().toISOString();
       apiRequestService
         .reqQueueResourceItemAddByRSSAddNowPlaying(queue.id_text, {
@@ -77,6 +105,7 @@ export function useAddByRSSPositionSave() {
       if (typeof mediumId !== 'number') return;
       const queue = getQueueForMedium(queues, mediumId);
       if (!queue?.id_text) return;
+      if (!queueSyncAllowedRef.current) return;
       const lastPlayedAtIso = new Date().toISOString();
       const eventKind: PlaybackEventKind = 'complete';
       try {
@@ -108,6 +137,7 @@ export function useAddByRSSPositionSave() {
       if (typeof mediumId !== 'number') return;
       const queue = getQueueForMedium(queues, mediumId);
       if (!queue?.id_text) return;
+      if (!queueSyncAllowedRef.current) return;
       const playbackPosition = Number.isFinite(positionSeconds) ? String(positionSeconds) : '0';
       const lastPlayedAtIso = new Date().toISOString();
       const eventKind: PlaybackEventKind = 'skip';

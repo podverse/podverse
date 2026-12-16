@@ -10,6 +10,30 @@ import {
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useAddByRSSPositionSave } from '../useAddByRSSPositionSave';
 
+type TestAccount = {
+  id: number;
+  account_membership_status: {
+    account_membership_id: number;
+    membership_expires_at: string;
+  };
+};
+
+const memberAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2099-01-01T00:00:00.000Z',
+  },
+});
+
+const lapsedAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2000-01-01T00:00:00.000Z',
+  },
+});
+
 const hoisted = vi.hoisted(() => {
   const api = {
     reqQueueResourceItemAddByRSSAddNowPlaying: vi.fn(
@@ -31,8 +55,17 @@ const hoisted = vi.hoisted(() => {
     },
   };
 
+  const loggedInAccount: TestAccount = {
+    id: 1,
+    account_membership_status: {
+      account_membership_id: 2,
+      membership_expires_at: '2099-01-01T00:00:00.000Z',
+    },
+  };
+
   return {
     api,
+    loggedInAccount,
     player,
   };
 });
@@ -43,7 +76,7 @@ vi.mock('../../factories/apiRequestService', () => ({
 
 vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({
-    loggedInAccount: { id: 1 },
+    loggedInAccount: hoisted.loggedInAccount,
   }),
 }));
 
@@ -102,6 +135,7 @@ describe('useAddByRSSPositionSave', () => {
   });
 
   beforeEach(() => {
+    Object.assign(hoisted.loggedInAccount, memberAccount());
     hoisted.player.mpDuration = 0;
     hoisted.player.mpAddByRSS.resourceData.medium_id = MediumEnum.Podcast;
     hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying.mockClear();
@@ -197,6 +231,20 @@ describe('useAddByRSSPositionSave', () => {
     await act(async () => {
       result.current.savePosition(42, 'pause');
       await result.current.handleEnded(600);
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueResourceItemAddByRSSAddHistory).not.toHaveBeenCalled();
+  });
+
+  it('does not add history or insert now-playing after membership ends when the item is not stored', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    const { result } = renderHook(() => useAddByRSSPositionSave());
+
+    await act(async () => {
+      result.current.savePosition(42, 'pause');
+      await result.current.handleEnded(10);
+      await result.current.handleClose(10);
     });
 
     expect(hoisted.api.reqQueueResourceItemAddByRSSAddNowPlaying).not.toHaveBeenCalled();

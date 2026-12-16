@@ -31,6 +31,7 @@ import { playlistResourceToHomeRow } from '../../lib/rows/homeRowMappers';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -39,6 +40,7 @@ import type { HomeFeedRowData } from '../home/homeFeedData';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import type { QueueActionPosition } from '../home/useHomeRowPlayback';
 import { useHomeRowPlayback } from '../home/useHomeRowPlayback';
+import { playlistDetailPressAccess } from './playlistDetailAccess';
 
 const EMPTY_PLAYLIST_TAGS: readonly string[] = [];
 const FIRST_PAGE = 1;
@@ -188,6 +190,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
   const { account, accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const queueResourcesAbridgedIndex = useQueueResourcesAbridgedIndex();
   const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { handleGateError, openGate } = useMembershipGate();
   const dragTapBlockUntilRef = useRef<number>(0);
   const [playlist, setPlaylist] = useState<DTOPlaylist | null>(null);
@@ -430,16 +433,23 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
     if (playlist === null || isFollowSaving) {
       return;
     }
-    if (status !== 'authenticated') {
+    const followAccess = evaluateFeature('follow_playlist');
+    const decision = playlistDetailPressAccess({
+      followAllowed: followAccess.allowed,
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      press: 'follow',
+    });
+    if (decision === 'login') {
       setShowAuthRequired(true);
       return;
     }
-    if (isTierKnown) {
-      const access = evaluateFeature('queue_history_sync');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
+    if (decision === 'membership') {
+      if (!followAccess.allowed) {
+        openGate(followAccess.reason);
       }
+      return;
     }
 
     setIsFollowSaving(true);
@@ -467,6 +477,7 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
     isFollowSaving,
     isFollowing,
     isTierKnown,
+    membership.isMember,
     openGate,
     playlist,
     status,
@@ -823,12 +834,59 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
   }, [handleFollowToggle]);
 
   const handleEditPress = useCallback(() => {
+    const decision = playlistDetailPressAccess({
+      followAllowed: evaluateFeature('follow_playlist').allowed,
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      press: 'edit',
+    });
+    if (decision === 'login') {
+      setShowAuthRequired(true);
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
+    }
     navigation.navigate(LIBRARY_STACK_ROUTES.PlaylistEdit, { playlistId });
-  }, [navigation, playlistId]);
+  }, [
+    evaluateFeature,
+    isTierKnown,
+    membership.isExpired,
+    membership.isMember,
+    navigation,
+    openGate,
+    playlistId,
+    status,
+  ]);
 
   const handleReorderTogglePress = useCallback(() => {
+    const decision = playlistDetailPressAccess({
+      followAllowed: evaluateFeature('follow_playlist').allowed,
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      press: 'reorder',
+    });
+    if (decision === 'login') {
+      setShowAuthRequired(true);
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return;
+    }
     void toggleReorder();
-  }, [toggleReorder]);
+  }, [
+    evaluateFeature,
+    isTierKnown,
+    membership.isExpired,
+    membership.isMember,
+    openGate,
+    status,
+    toggleReorder,
+  ]);
 
   const handleRetry = useCallback(() => {
     void loadPlaylist();

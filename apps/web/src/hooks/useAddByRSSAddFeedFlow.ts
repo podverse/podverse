@@ -52,7 +52,10 @@ export type AddByRSSAddFeedInput = {
 };
 
 export function useAddByRSSAddFeedFlow(): {
-  /** Opens the login modal and returns when signed out. `onFollowed` runs once the follow is saved. */
+  /**
+   * Opens the login modal and returns when signed out. Opens the membership dialog and returns
+   * when adding a feed is not allowed. `onFollowed` runs once the follow is saved.
+   */
   addFeed: (input: AddByRSSAddFeedInput, options?: { onFollowed?: () => void }) => Promise<void>;
   inputError: string | null;
   isAddingFeed: boolean;
@@ -66,7 +69,7 @@ export function useAddByRSSAddFeedFlow(): {
   const router = useRouter();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
 
   const [isAddingFeed, setIsAddingFeed] = useState(false);
   const [status, setStatus] = useState<AddByRSSStatus>('idle');
@@ -157,6 +160,9 @@ export function useAddByRSSAddFeedFlow(): {
     }
     if (!loggedInAccount) {
       setModalAuthLogin({ isOpen: true });
+      return;
+    }
+    if (blockUnlessFeature('add_by_rss_add')) {
       return;
     }
 

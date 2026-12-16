@@ -14,6 +14,7 @@ import {
   IntegrationTestNoopCategoryService,
   startTestApp,
   stopTestApp,
+  withMutedExpectedErrorLogs,
 } from './helpers/index.js';
 
 const TEST_USER_ID = 1;
@@ -129,6 +130,45 @@ describe('stats listen and open POST routes', () => {
       expect(recordOpenMock).not.toHaveBeenCalled();
     });
 
+    const mockExpiredTrialWithTrackStats = () => {
+      accountGetMock.mockImplementation(async (id) => {
+        const account = await defaultAccountGet(id);
+        return account === null
+          ? null
+          : {
+              ...account,
+              account_membership_status: {
+                ...account.account_membership_status,
+                track_stats: true,
+                membership_expires_at: new Date(Date.now() - 86400000),
+                account_membership: { id: AccountMembershipEnum.Trial },
+              },
+            };
+      });
+    };
+
+    it('returns 403 membership_expired for an expired membership on open', async () => {
+      mockExpiredTrialWithTrackStats();
+
+      const res = await withMutedExpectedErrorLogs(() =>
+        postOpen({ playlist_id_text: 'playlist-id-text' })
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(recordOpenMock).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 membership_expired for an expired membership on listen', async () => {
+      mockExpiredTrialWithTrackStats();
+
+      const res = await withMutedExpectedErrorLogs(() => postListen(listenBody));
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(recordListenMock).not.toHaveBeenCalled();
+    });
+
     it('returns 403 feature_not_available_for_account_type when a premium account lacks trackStats', async () => {
       accountGetMock.mockImplementation(async (id) => {
         const account = await defaultAccountGet(id);
@@ -148,6 +188,27 @@ describe('stats listen and open POST routes', () => {
       expect(res.status).toBe(403);
       expect(res.body.code).toBe('feature_not_available_for_account_type');
       expect(recordListenMock).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 feature_not_available_for_account_type when a premium account lacks trackStats on open', async () => {
+      accountGetMock.mockImplementation(async (id) => {
+        const account = await defaultAccountGet(id);
+        return account === null
+          ? null
+          : {
+              ...account,
+              account_membership_status: {
+                ...account.account_membership_status,
+                track_stats: false,
+              },
+            };
+      });
+
+      const res = await postOpen({ playlist_id_text: 'playlist-id-text' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('feature_not_available_for_account_type');
+      expect(recordOpenMock).not.toHaveBeenCalled();
     });
 
     it('records a trial listen with counts_toward_popularity false', async () => {

@@ -8,8 +8,11 @@ import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
+const EXPIRED_LOGIN_EMAIL = 'e2e-api-keys-expired@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
+const ONE_HOUR_MS = 60 * 60 * 1000;
 
 async function setMembershipExpiry(email: string, expiresAt: Date): Promise<void> {
   const client = new Client({
@@ -50,12 +53,42 @@ async function setMembershipExpiry(email: string, expiresAt: Date): Promise<void
   }
 }
 
-async function login(page: Page): Promise<void> {
+async function login(page: Page, email: string = LOGIN_EMAIL): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
     headers: withCookieWriteIntent(),
-    data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
+    data: { email, password: LOGIN_PASSWORD },
   });
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
+}
+
+async function setMembershipExpiryDismissal(page: Page, metd: string): Promise<void> {
+  await expect
+    .poll(async () => {
+      const cookies = await page.context().cookies();
+      return cookies.some((cookie) => cookie.name === 'local-settings');
+    })
+    .toBe(true);
+
+  const existing = (await page.context().cookies()).find(
+    (cookie) => cookie.name === 'local-settings'
+  );
+  if (existing === undefined) {
+    throw new Error('local-settings cookie is missing');
+  }
+
+  const parsed: unknown = JSON.parse(decodeURIComponent(existing.value));
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('local-settings cookie is not an object');
+  }
+
+  await page.context().addCookies([
+    {
+      name: 'local-settings',
+      value: encodeURIComponent(JSON.stringify({ ...parsed, metd })),
+      domain: existing.domain,
+      path: '/',
+    },
+  ]);
 }
 
 test.describe('Membership expiry dismissal', () => {
@@ -72,6 +105,9 @@ test.describe('Membership expiry dismissal', () => {
       /Your Trial expires on .+ Buy a membership now to continue using Premium features/
     );
     await expect(warning).toBeVisible();
+    await expect(
+      page.locator('[data-rht-toaster]').getByRole('link', { name: 'More info', exact: true })
+    ).toHaveCount(0);
     await page.getByRole('button', { name: 'Dismiss' }).click();
     await expect(warning).toHaveCount(0);
 
@@ -87,7 +123,7 @@ test.describe('Membership expiry dismissal', () => {
     );
   });
 
-  test('Dismissing the expired notice hides it until the next full load.', async ({
+  test('Dismissing the expired notice hides the toast and the banner, and both stay hidden after reload.', async ({
     page,
   }, testInfo) => {
     const expiresAt = new Date();
@@ -106,18 +142,45 @@ test.describe('Membership expiry dismissal', () => {
     // The expiry toast is a top-right overlay and covers the banner's trailing Dismiss.
     await page.locator('[data-rht-toaster]').getByRole('button', { name: 'Dismiss' }).click();
     await expect(expiredToast).toHaveCount(0);
-    await banner.getByRole('button', { name: 'Dismiss' }).click();
     await expect(banner).toHaveCount(0);
 
     await page.reload();
-    await expect(expiredToast).toBeVisible();
-    await expect(banner).toBeVisible();
+    await expect(expiredToast).toHaveCount(0);
+    await expect(banner).toHaveCount(0);
 
     await capturePageLoad(
       page,
       testInfo,
-      'The expired notice is back after a full reload.',
-      banner
+      'The expired notice stays hidden after reload.',
+      page.locator('body')
     );
+  });
+
+  test('When the stored expired dismissal is eight days old the notice shows, and when it is one hour old the notice stays hidden.', async ({
+    page,
+  }) => {
+    await login(page, EXPIRED_LOGIN_EMAIL);
+    await page.goto('/');
+
+    const expiredToast = page.getByText(
+      /Your Trial has expired\. Buy a membership to continue using Premium features/
+    );
+    const banner = page.getByTestId('membership-expired-banner');
+
+    await setMembershipExpiryDismissal(
+      page,
+      `expired:${new Date(Date.now() - EIGHT_DAYS_MS).toISOString()}`
+    );
+    await page.reload();
+    await expect(expiredToast).toBeVisible();
+    await expect(banner).toBeVisible();
+
+    await setMembershipExpiryDismissal(
+      page,
+      `expired:${new Date(Date.now() - ONE_HOUR_MS).toISOString()}`
+    );
+    await page.reload();
+    await expect(expiredToast).toHaveCount(0);
+    await expect(banner).toHaveCount(0);
   });
 });

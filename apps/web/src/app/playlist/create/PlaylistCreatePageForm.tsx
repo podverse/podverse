@@ -20,7 +20,7 @@ export const PlaylistCreatePageForm: React.FC = () => {
   const tFeatures = useTranslations('features');
   const tMisc = useTranslations('misc');
   const router = useRouter();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessMember, tryHandleMembershipGateError } = useMembershipGate();
   const limits = useConfig().public.playlistLimits;
   const {
     medium,
@@ -70,6 +70,10 @@ export const PlaylistCreatePageForm: React.FC = () => {
     if (result.status === 'added' || result.status === 'duplicate' || result.status === 'empty') {
       draftRef.current = '';
       setDraft('');
+    }
+
+    if (blockUnlessMember()) {
+      return;
     }
 
     setIsUpdating(true);

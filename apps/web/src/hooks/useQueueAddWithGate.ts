@@ -5,16 +5,18 @@ import { emitQueueDataChangedEvent } from '../lib/queue/queueDataChanged';
 import { useMembershipGate } from './useMembershipGate';
 
 /**
- * Shared handler for the member-gated "Add to Queue" (Next/Last/Between) row/header actions
- * with the same membership gating used by mobile queue-add flows.
+ * Shared path for Queue Next, Queue Last, and Mark as Played.
  *
- * These endpoints are `skipMembershipStatus: false`, so a logged-in expired/insufficient member gets a
- * `membership.*` 403. `runQueueAdd` awaits the add, routes membership 403s to the shared membership
- * modal (via `useMembershipGate`), and otherwise shows the supplied success/error toast. Callers keep
- * their logged-out `login_to_add_to_queue` guard before calling this — it handles logged-in denials
- * in `catch`.
+ * `runQueueAdd` checks `queue_history_sync` before the request. When that check returns true,
+ * the membership dialog is already open and this returns without a toast or a request. Signed
+ * out is not that dialog: the check returns false for `needs_account`, and callers keep their
+ * login dialog.
  *
- * `success`/`error` must be pre-translated strings (same values passed to `showToastPromise` today).
+ * When the check returns false, the request runs. Success shows the success toast and emits a
+ * queue data change. A membership 403 opens the same dialog. Any other failure shows the error
+ * toast.
+ *
+ * `success` and `error` are pre-translated strings.
  */
 export function useQueueAddWithGate(): {
   runQueueAdd: (
@@ -22,13 +24,16 @@ export function useQueueAddWithGate(): {
     messages: { success: string; error: string }
   ) => Promise<void>;
 } {
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
 
   const runQueueAdd = useCallback(
     async (
       action: () => Promise<unknown>,
       messages: { success: string; error: string }
     ): Promise<void> => {
+      if (blockUnlessFeature('queue_history_sync')) {
+        return;
+      }
       try {
         const result = await action();
         emitQueueDataChangedEvent(result);
@@ -39,7 +44,7 @@ export function useQueueAddWithGate(): {
         }
       }
     },
-    [tryHandleMembershipGateError]
+    [blockUnlessFeature, tryHandleMembershipGateError]
   );
 
   return { runQueueAdd };

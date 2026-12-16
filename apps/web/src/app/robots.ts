@@ -26,6 +26,7 @@ export default function robots(): MetadataRoute.Robots {
         '/checkout',
         '/membership',
         '/membership/renew',
+        '/membership/lapsed',
         '/embed',
         '/add-by-rss/',
         '/playlist/create',

@@ -2,6 +2,8 @@ import type { ActiveMQArtemisService } from '@queue/services/activeMQArtemis/ind
 import type { MQOpmlImportFeed } from '@queue/types/mq.js';
 
 import {
+  AccountMembershipEnum,
+  type AccountTrustEntitlements,
   ADD_BY_RSS_DISABLED_MESSAGE,
   addByRssFeedLimitReachedMessage,
   buildOpmlImportHourlyKey,
@@ -11,19 +13,24 @@ import {
   followLimitReachedMessage,
   getOpmlImportHourBucket,
   getOpmlImportRetryAfterSeconds,
+  hasValidMembership,
   incrementOpmlImportTotals,
   MQ_QUEUES,
   OnDemandParserEventType,
   type OpmlImportCacheEntry,
   type OpmlImportFeedOutcome,
   type OpmlImportPerFeedResult,
+  type ProductMembershipCapDefaults,
+  resolveAccountEntitlements,
   setOpmlImportCacheEntry,
 } from '@podverse/helpers';
 import {
   AccountFollowingAddByRSSChannelService,
   AccountFollowingChannelService,
   AccountPendingFollowingChannelService,
+  AccountService,
   AddByRssFeedLimitReachedError,
+  BillingPriceCatalogService,
   catalogAllowlistTableAdmits,
   FeedService,
   findBlockedFeed,
@@ -54,9 +61,73 @@ export type ProcessOpmlImportJobParams = {
   addByRSSEnabled?: boolean;
   /** When set, an unstored feed whose Podcast Index id is not listed is treated as unindexed. */
   catalogPodcastIndexIdAllowlist?: readonly number[] | null;
+  /**
+   * When false, an account with a valid membership may send an indexed feed to the directory-add
+   * job without `allowDirectoryAddByRSS`. Fixture stacks use this. Default true.
+   */
+  enforceDirectoryAddCapability?: boolean;
 };
 
 type HourlyCounter = { count: number };
+
+type OpmlImportAccountAccess = {
+  hasValidMembership: boolean;
+  allowDirectoryAddByRSS: boolean;
+};
+
+const membershipTierDefaults = (
+  membershipId: AccountMembershipEnum,
+  capDefaults: ProductMembershipCapDefaults
+): AccountTrustEntitlements => {
+  if (membershipId === AccountMembershipEnum.Premium) {
+    return {
+      allowDirectoryAddByRSS: capDefaults.premiumAllowDirectoryAddByRSS,
+      maxAddByRSSFeeds: capDefaults.maxAddByRSSFeeds,
+      maxManualRefreshesPerHour: capDefaults.premiumMaxManualRefreshesPerHour,
+      trackStats: capDefaults.premiumTrackStats,
+      allowNotifications: capDefaults.premiumAllowNotifications,
+    };
+  }
+  return {
+    allowDirectoryAddByRSS: capDefaults.trialAllowDirectoryAddByRSS,
+    maxAddByRSSFeeds: capDefaults.maxAddByRSSFeeds,
+    maxManualRefreshesPerHour: capDefaults.trialMaxManualRefreshesPerHour,
+    trackStats: capDefaults.trialTrackStats,
+    allowNotifications: capDefaults.trialAllowNotifications,
+  };
+};
+
+/**
+ * Reads membership from the account row, never from the queue message. Stored overrides apply
+ * only to a valid membership.
+ */
+const loadAccountAccess = async (accountId: number): Promise<OpmlImportAccountAccess> => {
+  const account = await new AccountService().get(accountId, {
+    relations: { account_membership_status: { account_membership: true } },
+  });
+  const status = account?.account_membership_status;
+  if (status === undefined || status === null || !hasValidMembership(status)) {
+    return { hasValidMembership: false, allowDirectoryAddByRSS: false };
+  }
+
+  const membershipId =
+    status.account_membership?.id === AccountMembershipEnum.Premium
+      ? AccountMembershipEnum.Premium
+      : AccountMembershipEnum.Trial;
+  const capDefaults = await new BillingPriceCatalogService().resolveProductMembershipCapDefaults();
+  const entitlements = resolveAccountEntitlements(
+    membershipId,
+    {
+      allow_directory_add_by_rss: status.allow_directory_add_by_rss,
+      max_add_by_rss_feeds: status.max_add_by_rss_feeds,
+      max_manual_refreshes_per_hour: status.max_manual_refreshes_per_hour,
+      track_stats: status.track_stats,
+      allow_notifications: status.allow_notifications,
+    },
+    membershipTierDefaults(membershipId, capDefaults)
+  );
+  return { hasValidMembership: true, allowDirectoryAddByRSS: entitlements.allowDirectoryAddByRSS };
+};
 
 const getHourlyCount = async (
   cacheGetJson: CacheGetJson,
@@ -108,6 +179,7 @@ export const processOpmlImportJob = async (
   const enforceAddByRssLimit = params.enforceAddByRssLimit !== false;
   const addByRSSEnabled = params.addByRSSEnabled !== false;
   const catalogPodcastIndexIdAllowlist = params.catalogPodcastIndexIdAllowlist ?? null;
+  const enforceDirectoryAddCapability = params.enforceDirectoryAddCapability !== false;
 
   const feedService = new FeedService();
   const followingChannelService = new AccountFollowingChannelService();
@@ -123,6 +195,11 @@ export const processOpmlImportJob = async (
     updatedAt: new Date().toISOString(),
   };
   await persistEntry(cacheSetJson, entry);
+
+  const accountAccess = await loadAccountAccess(accountId);
+  const mayAddToDirectory =
+    accountAccess.hasValidMembership &&
+    (!enforceDirectoryAddCapability || accountAccess.allowDirectoryAddByRSS);
 
   const nowMs = Date.now();
   let remainingBudget = Math.max(
@@ -197,6 +274,8 @@ export const processOpmlImportJob = async (
               });
               if (blockedByIndex !== null) {
                 outcome = 'blocked';
+              } else if (!mayAddToDirectory) {
+                outcome = 'failed';
               } else {
                 await pendingFollowingChannelService.addPendingFollow(accountId, {
                   podcast_index_id: indexedPodcastIndexId,
@@ -228,6 +307,8 @@ export const processOpmlImportJob = async (
             } else if (!addByRSSEnabled) {
               outcome = 'failed';
               error = ADD_BY_RSS_DISABLED_MESSAGE;
+            } else if (!accountAccess.hasValidMembership) {
+              outcome = 'failed';
             } else if (reachedAddByRssLimit !== null) {
               outcome = 'feed_limit_reached';
               feedLimit = reachedAddByRssLimit;

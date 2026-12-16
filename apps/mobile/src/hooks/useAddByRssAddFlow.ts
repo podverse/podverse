@@ -75,9 +75,7 @@ export function useAddByRssAddFlow({
   const [password, setPassword] = useState<string>('');
   const isAddingRef = useRef(false);
 
-  // Signed in, adding needs server-side parsing, so it is membership-tier, and feeds already
-  // added stay visible and playable when a membership lapses. Signed out, the phone parses the
-  // feed and nothing is gated.
+  // The server path needs a membership before it parses. The phone path is not gated.
   const addAccess = evaluateFeature('add_by_rss_add');
 
   const setUseBasicAuth = useCallback((next: boolean) => {
@@ -157,8 +155,8 @@ export function useAddByRssAddFlow({
     setAddErrorKey(null);
     onNotice(null);
     try {
-      // Signed in, the server follow is what the server parses and every device of the account
-      // syncs. Signed out, the feed stays on this phone.
+      // On the server path, the account follow is what the server parses. On the phone path, the
+      // feed stays on this device.
       if (parsePath === 'server') {
         // The follow only flags the feed; the username and password never leave in it.
         const followed = await requestWithMobileAuthRefresh(authContext, async (api) =>
@@ -194,18 +192,9 @@ export function useAddByRssAddFlow({
         }
       }
 
-      // Saved before the parse so a rejected pair stays available to correct on the credentials
-      // screen rather than having to be typed again.
-      const credentialOwner = resolveAddByRssCredentialWriteOwner(
-        parsePath,
-        account?.id_text ?? null
-      );
-      if (credentials !== null && credentialOwner !== null) {
-        await addByRssCredentialStore.set(credentialOwner, feedUrl, credentials);
-      }
-
       // A URL with no credentials may already be a directory channel. A failed lookup still parses
-      // on this device and does not surface an error.
+      // on this device and does not surface an error. This branch does not follow the feed on the
+      // account.
       if (parsePath !== 'server' && credentials === null) {
         let promoted: DTOChannelDirectoryMatch | null = null;
         try {
@@ -241,12 +230,23 @@ export function useAddByRssAddFlow({
         }
       }
 
-      const { requestId, result } = await addByRssRepository.parseNowByPath(
-        authContext,
-        feedUrl,
-        credentials,
-        { followed: true, path: parsePath }
+      const parsed = await addByRssRepository.parseNowByPath(authContext, feedUrl, credentials, {
+        followed: true,
+        path: parsePath,
+      });
+      if ('blocked' in parsed) {
+        return;
+      }
+      // Stored after a parse this session is allowed to keep, so a rejected pair stays available
+      // to correct and a feed another account owns is not given this pair.
+      const credentialOwner = resolveAddByRssCredentialWriteOwner(
+        parsePath,
+        account?.id_text ?? null
       );
+      if (credentials !== null && credentialOwner !== null) {
+        await addByRssCredentialStore.set(credentialOwner, feedUrl, credentials);
+      }
+      const { requestId, result } = parsed;
       setInputValue('');
       setUsername('');
       setPassword('');

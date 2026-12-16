@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AccountMembershipEnum } from './accountMembership.js';
 import {
+  DEFAULT_MAX_FOLLOWS,
   membershipCountsTowardPopularity,
   membershipStoresListens,
   resolveAccountEntitlements,
@@ -40,26 +41,53 @@ describe('resolveAccountEntitlements Add by RSS limit', () => {
   });
 });
 
-describe('membershipStoresListens', () => {
-  it('stores a trial listen whether or not trackStats is on', () => {
-    expect(membershipStoresListens(AccountMembershipEnum.Trial, false)).toBe(true);
-    expect(membershipStoresListens(AccountMembershipEnum.Trial, true)).toBe(true);
+describe('shared account caps', () => {
+  it('keeps the follow cap at 500 when max_follows is empty', () => {
+    expect(DEFAULT_MAX_FOLLOWS).toBe(500);
   });
 
-  it('stores a premium listen only while trackStats is on', () => {
-    expect(membershipStoresListens(AccountMembershipEnum.Premium, true)).toBe(true);
-    expect(membershipStoresListens(AccountMembershipEnum.Premium, false)).toBe(false);
+  it('allows directory Add by RSS only for Premium', () => {
+    expect(
+      resolveAccountEntitlements(AccountMembershipEnum.Trial, null).allowDirectoryAddByRSS
+    ).toBe(false);
+    expect(
+      resolveAccountEntitlements(AccountMembershipEnum.Premium, null).allowDirectoryAddByRSS
+    ).toBe(true);
   });
 });
 
-describe('membershipCountsTowardPopularity', () => {
-  it('leaves every trial listen out of popularity', () => {
-    expect(membershipCountsTowardPopularity(AccountMembershipEnum.Trial, false)).toBe(false);
-    expect(membershipCountsTowardPopularity(AccountMembershipEnum.Trial, true)).toBe(false);
-  });
+describe('listen storage and popularity', () => {
+  it('stores a Trial listen for that listener and never counts it toward popularity, including when trackStats is on, and counts a Premium listen only while trackStats is on', () => {
+    const rows = [
+      {
+        membershipId: AccountMembershipEnum.Trial,
+        trackStats: false,
+        stores: true,
+        counts: false,
+      },
+      {
+        membershipId: AccountMembershipEnum.Trial,
+        trackStats: true,
+        stores: true,
+        counts: false,
+      },
+      {
+        membershipId: AccountMembershipEnum.Premium,
+        trackStats: false,
+        stores: false,
+        counts: false,
+      },
+      {
+        membershipId: AccountMembershipEnum.Premium,
+        trackStats: true,
+        stores: true,
+        counts: true,
+      },
+    ] as const;
 
-  it('counts a premium listen only while trackStats is on', () => {
-    expect(membershipCountsTowardPopularity(AccountMembershipEnum.Premium, true)).toBe(true);
-    expect(membershipCountsTowardPopularity(AccountMembershipEnum.Premium, false)).toBe(false);
+    for (const row of rows) {
+      expect(membershipStoresListens(row.membershipId, row.trackStats)).toBe(row.stores);
+      expect(membershipCountsTowardPopularity(row.membershipId, row.trackStats)).toBe(row.counts);
+    }
   });
 });

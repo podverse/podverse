@@ -331,6 +331,7 @@ describe('clip routes', () => {
     });
 
     it('returns 204 for an expired member deleting an owned clip', async () => {
+      clipDeleteMock.mockClear();
       getAccountMock.mockResolvedValueOnce({
         id: TEST_USER_ID,
         id_text: TEST_USER_ACCOUNT_ID_TEXT,

@@ -32,7 +32,7 @@ import { ItemRowMoreActions } from '../../Media/ItemRowMoreActions';
 import { PlayButtonRow } from '../../MediaPlayer/Buttons/PlayButtonRow';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableTimeRange } from '../../Time/ReadableTimeRange';
-import { showToastPromise } from '../../Toast/Toast';
+import { showToast, showToastPromise } from '../../Toast/Toast';
 import { ListReorderHandle } from '../ListReorderHandle';
 import type { ListEpisodeRowLike } from '../Podcasts/Episodes/ListEpisodeRow';
 
@@ -45,6 +45,7 @@ interface Props {
   showChannelInfo?: boolean;
   showItemInfo?: boolean;
   isEditModeQueue?: boolean;
+  showHistoryRemove?: boolean;
   removeFromQueue?: () => void;
   isEditModePlaylist?: boolean;
   removeFromPlaylist?: () => void;
@@ -57,6 +58,7 @@ interface Props {
 export const ListClipRow: React.FC<Props> = ({
   channel,
   isEditModeQueue,
+  showHistoryRemove = false,
   item,
   clip,
   showChannelInfo,
@@ -231,6 +233,22 @@ export const ListClipRow: React.FC<Props> = ({
     }
   };
 
+  const removeFromHistoryOnClick = async () => {
+    if (!channel) {
+      return;
+    }
+    const queue = getQueueForMedium(queues, channel.medium_id);
+    if (!queue) {
+      return;
+    }
+    try {
+      await apiRequestService.reqQueueResourceClipDelete(queue.id_text, clip.id_text);
+      removeFromQueue?.();
+    } catch {
+      showToast(tFeatures('queue.remove_error'), 'error');
+    }
+  };
+
   const removeFromPlaylistOnClick = async () => {
     async function handler() {
       if (playlist_id_text) {
@@ -299,6 +317,16 @@ export const ListClipRow: React.FC<Props> = ({
     moreButtonMenuItems.push({
       label: tFeatures('queue.remove_from_queue'),
       onClick: removeFromQueueOnClick,
+      variant: 'danger',
+    });
+  }
+
+  if (showHistoryRemove && !isEditModeQueue && !isEditModePlaylist) {
+    moreButtonMenuItems.push({
+      label: tFeatures('history.remove_from_history'),
+      onClick: () => {
+        void removeFromHistoryOnClick();
+      },
       variant: 'danger',
     });
   }

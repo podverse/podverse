@@ -192,10 +192,12 @@
       "empty_podcasts": "Todavía no hay nada en tu cola de podcasts",
       "empty_music": "Todavía no hay nada en tu cola de música",
       "now_playing": "Reproduciendo ahora",
-      "login_prompt": "Inicia sesión para usar esta función."
+      "login_prompt": "Inicia sesión para usar esta función.",
+      "membership_banner": "Puedes reproducir y quitar lo que ya está aquí. Agregar se reanuda cuando renueves tu membresía Premium."
     },
     "history": {
       "history": "Historial",
+      "remove_from_history": "Eliminar del historial",
       "delete_history": "Eliminar historial",
       "mark_as_played": "Marcar como reproducido",
       "played": "Reproducido",
@@ -205,6 +207,15 @@
       "mark_as_played_error": "Error al marcar como reproducido",
       "empty": "Todavía no hay nada en tu historial",
       "login_prompt": "Inicia sesión para usar esta función."
+    },
+    "sign_in_offer": {
+      "subscriptions_title": "Añadir suscripciones",
+      "add_by_rss_title": "Agregar por RSS",
+      "clear": "Borrar",
+      "select": "Seleccionar",
+      "remaining": "Puedes seleccionar {count} más.",
+      "add": "Añadir",
+      "load_error": "No se pudo cargar esta lista."
     },
     "playlist": {
       "playlist": "Lista de reproducción",
@@ -1298,7 +1309,7 @@
     "premium_required": "Se requiere Premium",
     "membership_expired": "Tu membresía ha expirado.",
     "feature_not_available_for_account_type": "Tu cuenta no tiene acceso a esta función en este momento.",
-    "feature_premium_only_explanation": "Esta es una función Premium. Para evitar spam, las cuentas de prueba tienen acceso limitado. Compra una membresía para usarla.",
+    "feature_premium_only_explanation": "Esta función necesita una membresía.",
     "manual_refresh_hourly_limit_reached": "Has alcanzado tu límite de actualización manual por esta hora.",
     "add_by_rss_feed_limit_reached": "Has alcanzado tu límite de {limit} feeds de Añadir por RSS. Para ampliarlo, escribe a {contactEmail}.",
     "follow_limit_reached": "Puedes seguir hasta {limit} pódcasts, listas y cuentas.",
@@ -1337,6 +1348,27 @@
       "settings_row_title": "Membresía caducada",
       "settings_row_subtitle": "Compra una membresía para usar las funciones Premium.",
       "settings_row_subtitle_premium": "Extiéndela para volver a usar las funciones Premium."
+    },
+    "lapsed_comparison": {
+      "column_expired": "Membresía caducada",
+      "column_active": "Membresía activa",
+      "more_info": "Más información",
+      "rows": {
+        "subscribe": "Suscribirse a podcasts",
+        "follows": "Seguir personas, listas y perfiles",
+        "downloads": "Descargar episodios",
+        "queue_keep": "Ver, reproducir y quitar la cola y el historial",
+        "add_by_rss_phone": "Agregar por RSS en el teléfono",
+        "queue_add": "Agregar a la cola y al historial",
+        "mark_played": "Marcar episodios como reproducidos",
+        "listening_sync": "Escuchar en varios dispositivos",
+        "add_by_rss_web": "Agregar y actualizar feeds en el sitio web",
+        "playlists": "Crear y editar listas",
+        "clips": "Crear y editar clips",
+        "notifications": "Notificaciones",
+        "auto_download": "Descarga automática",
+        "api_keys": "Claves de API para desarrolladores"
+      }
     },
     "manage": {
       "grace_renew_body": "Falló un cobro de renovación. El acceso continúa por ahora. Cancela la suscripción en el procesador o empieza una membresía nueva.",
