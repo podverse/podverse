@@ -1,0 +1,29 @@
+name: Guidance
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - ".cursorrules"
+      - ".agents/**"
+      - ".cursor/rules/**"
+      - ".cursor/hooks/**"
+      - "opencode.json"
+      - "org-shared"
+
+jobs:
+  guidance:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Check guidance budgets
+        run: node org-shared/agent-tools/guidance-inventory/check.mjs --name podverse
