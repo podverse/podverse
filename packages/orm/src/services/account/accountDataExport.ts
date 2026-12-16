@@ -84,6 +84,9 @@ export class AccountDataExportService {
     listen_stats_agreement_version: string | null;
     listen_stats_decided_at: string | null;
     listen_stats_opted_out_at: string | null;
+    value_for_value_accepted: boolean | null;
+    value_for_value_agreement_version: string | null;
+    value_for_value_decided_at: string | null;
     listening_data: DTOAccountDataExportListeningData;
   }> {
     const account = await this.accountService.get(account_id, {
@@ -134,6 +137,14 @@ export class AccountDataExportService {
       account.account_settings?.listen_stats_opted_out_at !== null &&
       account.account_settings?.listen_stats_opted_out_at !== undefined
         ? account.account_settings.listen_stats_opted_out_at.toISOString()
+        : null;
+    const valueForValueAccepted = account.account_settings?.value_for_value_accepted ?? null;
+    const valueForValueAgreementVersion =
+      account.account_settings?.value_for_value_agreement_version ?? null;
+    const valueForValueDecidedAt =
+      account.account_settings?.value_for_value_decided_at !== null &&
+      account.account_settings?.value_for_value_decided_at !== undefined
+        ? account.account_settings.value_for_value_decided_at.toISOString()
         : null;
 
     // Get following relationships
@@ -432,6 +443,9 @@ export class AccountDataExportService {
       listen_stats_agreement_version: listenStatsAgreementVersion,
       listen_stats_decided_at: listenStatsDecidedAt,
       listen_stats_opted_out_at: listenStatsOptedOutAt,
+      value_for_value_accepted: valueForValueAccepted,
+      value_for_value_agreement_version: valueForValueAgreementVersion,
+      value_for_value_decided_at: valueForValueDecidedAt,
       listening_data: listeningData,
       following: {
         accounts: followingAccounts.map((fa) => ({

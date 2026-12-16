@@ -99,6 +99,14 @@ describe('app.config', () => {
     expect(config.android).not.toHaveProperty('googleServicesFile');
   });
 
+  it('excludes SecureStore from Android cloud backup and device transfer', async () => {
+    const config = await loadConfig();
+    const plugin = (config.plugins ?? []).find(
+      (entry) => Array.isArray(entry) && entry[0] === 'expo-secure-store'
+    );
+    expect(plugin).toEqual(['expo-secure-store', { configureAndroidBackup: true }]);
+  });
+
   it('rejects a free-software flavor whose push provider is fcm', async () => {
     await expect(
       loadConfig({

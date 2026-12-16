@@ -27,6 +27,7 @@ import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { markSignInPushPromptPending } from '../../lib/notifications/signInPushPrompt';
 import { handleRateLimitAlert } from '../../utils/rateLimit/rateLimitAlert';
+import { clearStoredNwcBrowserSecrets } from '../../utils/value/clearStoredNwcBrowserSecrets';
 import { VerificationEmailNotSentModal } from '../Auth/VerificationEmailNotSentModal';
 
 import styles from '../../styles/components/Modal/ModalAuthLogin.module.scss';
@@ -68,6 +69,7 @@ export const ModalAuthLogin: React.FC = () => {
       setVerificationEmailSent(false);
       if (factor?.kind === 'backup') {
         markSignInPushPromptPending();
+        clearStoredNwcBrowserSecrets();
         window.location.reload();
         return;
       }
@@ -92,6 +94,7 @@ export const ModalAuthLogin: React.FC = () => {
           return;
         }
         markSignInPushPromptPending();
+        clearStoredNwcBrowserSecrets();
         window.location.reload();
         return;
       }
@@ -122,6 +125,7 @@ export const ModalAuthLogin: React.FC = () => {
         return;
       }
       markSignInPushPromptPending();
+      clearStoredNwcBrowserSecrets();
       window.location.reload();
     } catch (err: unknown) {
       const rateLimitErrorHandled = await handleRateLimitAlert(err, locale, tMisc);

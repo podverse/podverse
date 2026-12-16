@@ -11,6 +11,24 @@ type ReqNotificationTypeParams = {
   type: string;
 };
 
+export async function reqAccountSettingsValueForValueAgreementUpdate(
+  api: ApiRequestService,
+  params: { accepted: boolean }
+): Promise<DTOAccount> {
+  await api.apiRequest({
+    path: '/account-settings/value-for-value-agreement',
+    method: 'PATCH',
+    data: {
+      accepted: params.accepted,
+    },
+    config: {
+      withCredentials: true,
+    },
+  });
+
+  return reqAuthMe(api);
+}
+
 export async function reqAccountSettingsListenStatsUpdate(
   api: ApiRequestService,
   params: { accepted: boolean }

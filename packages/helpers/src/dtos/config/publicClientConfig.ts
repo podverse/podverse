@@ -21,6 +21,7 @@ export type PublicClientConfigInstance = {
   secondFactorMode: SecondFactorMode;
   termsVersion: string;
   tasteProfileAgreementVersion: string;
+  valueForValueAgreementVersion: string;
   statsRetentionDays: number;
 };
 

@@ -23,6 +23,7 @@ const {
   notificationUpdateMock,
   playbackUpdateMock,
   listenStatsUpdateMock,
+  valueForValueUpdateMock,
 } = vi.hoisted(() => ({
   localeUpdateMock: vi.fn(async () => ({ account_id: TEST_USER_ID, locale: 'en-US' })),
   notificationTypeCreateMock: vi.fn(async () => ({ account_id: TEST_USER_ID, type: 'new-item' })),
@@ -42,6 +43,11 @@ const {
     listen_stats_accepted: true,
     listen_stats_agreement_version: '2026-10-21',
     listen_stats_decided_at: new Date('2026-10-15T00:00:00.000Z'),
+  })),
+  valueForValueUpdateMock: vi.fn(async () => ({
+    value_for_value_accepted: true,
+    value_for_value_agreement_version: '2026-12-14',
+    value_for_value_decided_at: new Date('2026-12-14T00:00:00.000Z'),
   })),
 }));
 
@@ -98,6 +104,10 @@ vi.mock('@podverse/orm', async (importOriginal) => {
     update = listenStatsUpdateMock;
   }
 
+  class MockAccountSettingsValueForValueService {
+    update = valueForValueUpdateMock;
+  }
+
   return {
     ...actual,
     CategoryService: MockCategoryService,
@@ -107,6 +117,7 @@ vi.mock('@podverse/orm', async (importOriginal) => {
     AccountSettingsNotificationTypeService: MockAccountSettingsNotificationTypeService,
     AccountSettingsPlaybackService: MockAccountSettingsPlaybackService,
     AccountSettingsListenStatsService: MockAccountSettingsListenStatsService,
+    AccountSettingsValueForValueService: MockAccountSettingsValueForValueService,
   };
 });
 
@@ -370,6 +381,64 @@ describe('account settings routes', () => {
       const res = await request(app).patch(`${settingsBase}/listen-stats`).send({ accepted: true });
 
       expect(res.status).toBe(401);
+    });
+  });
+
+  describe('PATCH /account-settings/value-for-value-agreement', () => {
+    it('returns 401 without auth', async () => {
+      const res = await request(app)
+        .patch(`${settingsBase}/value-for-value-agreement`)
+        .send({ accepted: true });
+
+      expect(res.status).toBe(401);
+    });
+
+    it('records Yes for the current agreement version', async () => {
+      const decidedAt = new Date('2026-12-14T00:00:00.000Z');
+      valueForValueUpdateMock.mockResolvedValueOnce({
+        value_for_value_accepted: true,
+        value_for_value_agreement_version: '2026-12-14',
+        value_for_value_decided_at: decidedAt,
+      });
+
+      const res = await request(app)
+        .patch(`${settingsBase}/value-for-value-agreement`)
+        .set(authHeaders(TEST_USER_ID))
+        .send({ accepted: true });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.value_for_value_accepted).toBe(true);
+      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-14');
+      expect(res.body.data.value_for_value_decided_at).toBe(decidedAt.toISOString());
+      expect(valueForValueUpdateMock).toHaveBeenCalledWith({
+        account_id: TEST_USER_ID,
+        accepted: true,
+        agreement_version: '2026-12-14',
+      });
+    });
+
+    it('records No for the current agreement version', async () => {
+      const decidedAt = new Date('2026-12-14T12:00:00.000Z');
+      valueForValueUpdateMock.mockResolvedValueOnce({
+        value_for_value_accepted: false,
+        value_for_value_agreement_version: '2026-12-14',
+        value_for_value_decided_at: decidedAt,
+      });
+
+      const res = await request(app)
+        .patch(`${settingsBase}/value-for-value-agreement`)
+        .set(authHeaders(TEST_USER_ID))
+        .send({ accepted: false });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.value_for_value_accepted).toBe(false);
+      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-14');
+      expect(res.body.data.value_for_value_decided_at).toBe(decidedAt.toISOString());
+      expect(valueForValueUpdateMock).toHaveBeenCalledWith({
+        account_id: TEST_USER_ID,
+        accepted: false,
+        agreement_version: '2026-12-14',
+      });
     });
   });
 });

@@ -1,0 +1,102 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_BOOST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
+import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
+
+const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const LOGIN_EMAIL = 'e2e-user@example.com';
+const LOGIN_PASSWORD = 'Test!1Aa';
+
+async function loginSeedUser(page: Page): Promise<void> {
+  const loginResponse = await page.request.post(API_LOGIN_URL, {
+    headers: withCookieWriteIntent(),
+    data: { email: LOGIN_EMAIL, password: LOGIN_PASSWORD },
+  });
+  expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
+}
+
+test.describe('Boost payment methods', () => {
+  test('When a signed-out visitor opens a channel boost, the dialog shows WebLN, a wallet status, and Set Up, and Set Up opens Value for Value settings.', async ({
+    page,
+  }, testInfo) => {
+    await test.step('Open the seeded boost channel.', async () => {
+      await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
+      await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
+      const boost = page.getByRole('button', { name: 'Boost' });
+      await expect(boost).toHaveCount(1);
+      await capturePageLoad(page, testInfo, 'The seeded boost channel shows Boost.', boost);
+    });
+
+    await test.step('Open the boost dialog and see WebLN, a wallet status, and Set Up.', async () => {
+      await page.getByRole('button', { name: 'Boost' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      await expect(dialog).toBeVisible();
+      const webln = dialog.getByRole('button', { name: 'WebLN' });
+      await expect(webln).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'NWC' })).toHaveCount(0);
+      const status = dialog.getByTestId('boost-payment-method-status');
+      await expect(status).toBeVisible();
+      const setup = dialog.getByRole('button', { name: 'Set Up' });
+      await expect(setup).toBeVisible();
+      await expect(
+        status
+          .getByText('Checking the wallet.', { exact: true })
+          .or(status.getByText('Not Connected', { exact: true }))
+      ).toBeVisible();
+      await capturePageLoad(page, testInfo, 'The boost dialog shows WebLN and Set Up.', setup);
+    });
+
+    await test.step('Set Up opens Value for Value settings and closes the boost dialog.', async () => {
+      const setup = page
+        .getByRole('dialog', { name: 'Boost' })
+        .getByRole('button', { name: 'Set Up' });
+      const backToBoost = page.getByRole('button', { name: 'Back to Boost' });
+      await actionAndCapture(
+        page,
+        testInfo,
+        'Set Up opens Value for Value settings and closes the boost dialog.',
+        async () => {
+          await setup.click();
+          await expect(page).toHaveURL(/\/settings\/value-for-value\?from=boost$/);
+          await expect(backToBoost).toBeVisible();
+          await expect(page.getByRole('dialog', { name: 'Boost' })).toHaveCount(0);
+        },
+        backToBoost
+      );
+    });
+  });
+
+  test('When a signed-in listener opens the same channel boost, WebLN is visible and the login sentence is absent.', async ({
+    page,
+  }, testInfo) => {
+    await test.step('Log in as the seeded E2E user.', async () => {
+      await loginSeedUser(page);
+    });
+
+    await test.step('Open the seeded boost channel.', async () => {
+      await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
+      await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
+      const boost = page.getByRole('button', { name: 'Boost' });
+      await expect(boost).toBeVisible();
+      await capturePageLoad(
+        page,
+        testInfo,
+        'The signed-in listener is on the boost channel.',
+        boost
+      );
+    });
+
+    await test.step('Open the boost dialog and see WebLN without a login sentence.', async () => {
+      await page.getByRole('button', { name: 'Boost' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      await expect(dialog).toBeVisible();
+      const webln = dialog.getByRole('button', { name: 'WebLN' });
+      await expect(webln).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'NWC' })).toHaveCount(0);
+      await expect(page.getByText('Log in to use this feature.', { exact: true })).toHaveCount(0);
+      await capturePageLoad(page, testInfo, 'The signed-in boost dialog shows WebLN.', webln);
+    });
+  });
+});

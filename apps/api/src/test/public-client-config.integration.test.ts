@@ -70,5 +70,6 @@ describe('GET /config', () => {
     expect(typeof instance.contactEmail).toBe('string');
     expect(typeof instance.termsVersion).toBe('string');
     expect(typeof instance.tasteProfileAgreementVersion).toBe('string');
+    expect(typeof instance.valueForValueAgreementVersion).toBe('string');
   });
 });

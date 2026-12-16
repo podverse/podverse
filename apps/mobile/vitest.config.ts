@@ -65,7 +65,9 @@ import { defineConfig } from 'vitest/config';
  * billing client selection, account-token binding, and finish-after-confirm rule (`src/billing` —
  * the store SDK adapters stay out of this suite), the auth refresh gate
  * (`src/auth/authRequestWithRefresh.ts` — the API factory, offline pref, and connectivity reporter
- * are mocked, so the gate runs in node), the
+ * are mocked, so the gate runs in node), the session wallet clear on sign-out, startup without a
+ * token, and sign-in (`src/auth/AuthProvider.tsx` — repositories and the wallet steps are mocked;
+ * a wallet save that finishes after sign-out uses the real controller), the
  * forced-logout notice marker and the reason it stores (`src/auth/forcedLogoutNotice.ts` —
  * AsyncStorage-backed, and AsyncStorage mocks cleanly in node; the RN modal that renders it stays
  * untested here) and the reason-to-copy mapping (`src/auth/forcedLogoutNoticeCopy.ts`), the session
@@ -189,6 +191,8 @@ import { defineConfig } from 'vitest/config';
  * manual boost posts. Item detail artwork (`src/lib/content/itemDetailArtworkUri.ts`) and the
  * cover walk (`src/lib/content/coverImageDisplay.ts`) are pure: a success stays inside one
  * picture, and a later URL loads only after a failure.
+ * The NWC paste field hides the connection and drops it from the clipboard when that clipboard
+ * still holds it (`src/screens/v4v/nwcConnectPasteField.ts`).
  */
 const reactNativeStub = fileURLToPath(new URL('./vitest/reactNativeStub.ts', import.meta.url));
 
@@ -215,6 +219,7 @@ export default defineConfig({
       'plugins/androidNetworkSecurity.test.ts',
       'plugins/notificationServiceExtension.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
+      'src/auth/AuthProvider.test.tsx',
       'src/auth/e2eSessionReset.test.ts',
       'src/auth/forcedLogoutNotice.test.ts',
       'src/auth/forcedLogoutNoticeCopy.test.ts',
@@ -389,6 +394,7 @@ export default defineConfig({
       'src/screens/player/fullPlayerLayout.test.ts',
       'src/screens/player/fullPlayerContentLink.test.ts',
       'src/screens/search/podcastIndexFeedPreview.test.ts',
+      'src/screens/v4v/NwcConnectScreen.test.ts',
       'src/screens/more/accountSessionRows.test.ts',
       'src/screens/more/errorLogDeviceContext.test.ts',
       'src/screens/more/errorLogMailto.test.ts',
@@ -401,10 +407,18 @@ export default defineConfig({
       'src/theme/bottomChromeOverlay.test.ts',
       'src/theme/resolveColumns.test.ts',
       'src/theme/useThemedStyles.test.ts',
-      'src/v4v/alby/albyProtocol.test.ts',
-      'src/v4v/alby/albyHttp.test.ts',
-      'src/v4v/alby/albySession.test.ts',
+      'src/debug/debugTrace.test.ts',
+      'src/terms/accountConsentPhase.test.ts',
+      'src/v4v/alby/index.test.ts',
+      'src/v4v/boostPaymentMethodPreference.test.ts',
+      'src/v4v/boostSetupReturn.test.ts',
+      'src/v4v/nwc/nwcCallbackPath.test.ts',
+      'src/v4v/nwc/nwcController.test.ts',
+      'src/v4v/nwc/nwcSecretStore.test.ts',
+      'src/v4v/valueForValueSetupView.test.ts',
       'src/v4v/valueProviders.test.ts',
+      'src/components/boost/boostFormModel.test.ts',
+      'src/components/boost/useBoostSheetSend.test.ts',
       'src/lib/boost/albyBoostPaymentProvider.test.ts',
       'src/lib/boost/findChannelItemByGuid.test.ts',
       'src/lib/boost/insertBoostsChip.test.ts',

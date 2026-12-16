@@ -6,6 +6,7 @@ import React from 'react';
 import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
 import { useModals } from '../../contexts/Modals';
+import { BoostFormDraftResume } from '../Boost/BoostFormDraftResume';
 import { shouldShowServerEnvironmentDisclaimer } from '../Modal/serverEnvironmentDisclaimer';
 
 const LazyModalAuthLogin = dynamic(
@@ -111,6 +112,7 @@ export const Modals: React.FC = () => {
         <LazyModalFunding />
       )}
       {(modalBoost.channel !== null || modalBoost.item !== null) && <LazyModalBoost />}
+      <BoostFormDraftResume />
       {modalBoostMessageError.message && <LazyModalBoostMessageError />}
       {modalBoostMintRateLimit.message && <LazyModalBoostMintRateLimit />}
       {(modalSourceSelector.labeledItemEnclosures?.length ?? 0) > 0 && <LazyModalSourceSelector />}

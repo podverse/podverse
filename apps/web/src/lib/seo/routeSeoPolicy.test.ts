@@ -25,6 +25,7 @@ describe('SEO_ROUTE_POLICIES', () => {
   it('maps auth/utility routes to noindex', () => {
     expect(classFor('/search')).toBe('noindex');
     expect(classFor('/settings')).toBe('noindex');
+    expect(classFor('/settings/value-for-value')).toBe('noindex');
     expect(classFor('/add-by-rss/**')).toBe('noindex');
     expect(classFor('/embed/**')).toBe('noindex');
   });

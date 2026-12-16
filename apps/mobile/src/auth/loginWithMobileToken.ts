@@ -10,7 +10,11 @@ import { readMobileSessionDeviceLabel } from './mobileSessionDeviceLabel.read';
 type LoginWithMobileTokenParams = {
   email: string;
   password: string;
-  setTokens: (params: { accessToken: string; refreshToken: string }) => Promise<void>;
+  setTokens: (params: {
+    accessToken: string;
+    refreshToken: string;
+    replacingSession?: boolean;
+  }) => Promise<void>;
 };
 
 type LoginWithMobileTokenResult =
@@ -74,6 +78,7 @@ export const loginWithMobileToken = async ({
     await setTokens({
       accessToken: mobileToken.access_token,
       refreshToken: mobileToken.refresh_token,
+      replacingSession: true,
     });
 
     return {

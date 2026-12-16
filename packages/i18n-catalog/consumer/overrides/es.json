@@ -733,7 +733,81 @@
       "creator": "",
       "app": ""
     },
-    "your_name": ""
+    "your_name": "",
+    "nwc": {
+      "title": "",
+      "connect": "",
+      "reconnect": "",
+      "paste_label": "",
+      "paste_placeholder": "",
+      "paste_action": "",
+      "hub": "",
+      "waiting": "",
+      "budget_request": "",
+      "checking": "",
+      "build_unavailable": "",
+      "unavailable": "",
+      "invalid": "",
+      "timed_out": "",
+      "failed": "",
+      "encryption_unsupported": "",
+      "disconnect": "",
+      "disconnect_title": "",
+      "disconnect_confirm": "",
+      "status_connected": "",
+      "balance": "",
+      "balance_sats": "",
+      "balance_unavailable": "",
+      "lightning_address": "",
+      "no_lightning_address": "",
+      "revoked": "",
+      "expired": "",
+      "budget_exhausted": "",
+      "permission_denied": "",
+      "credential_unreadable": "",
+      "conflict": "",
+      "public_key": "",
+      "wallet": ""
+    },
+    "payment_methods": {
+      "methods_label": "",
+      "rail_not_available": "",
+      "skip_label": "",
+      "draft_error": "",
+      "back_to_boost": "",
+      "default_error": "",
+      "keysend_warning": "",
+      "webln": {
+        "label": "",
+        "unavailable": "",
+        "permission_denied": "",
+        "timed_out": "",
+        "failed": "",
+        "disconnect_confirm": ""
+      },
+      "nwc": {
+        "label": ""
+      },
+      "status": {
+        "connected": "",
+        "not_connected": "",
+        "reconnect": "",
+        "checking": "",
+        "unavailable": ""
+      },
+      "action": {
+        "set_up": "",
+        "reconnect": "",
+        "disconnect": "",
+        "set_default": "",
+        "default": ""
+      },
+      "agreement": {
+        "accepted": "",
+        "declined": "",
+        "review": ""
+      }
+    }
   },
   "v4v": {
     "boost_messages": {
@@ -866,6 +940,15 @@
     "weight_accessible": "",
     "moved_to_hidden": "",
     "action_error": ""
+  },
+  "value_for_value_agreement": {
+    "title": "",
+    "yes": "",
+    "no": "",
+    "how_it_works": "",
+    "load_error": "",
+    "error": "",
+    "retry": ""
   },
   "misc": {
     "more_info": "",

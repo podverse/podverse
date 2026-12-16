@@ -36,6 +36,7 @@ export type GatedFeature =
   | 'queue_history_sync'
   | 'seen_state_local'
   | 'seen_state_sync'
+  | 'boost'
   | 'subscribe_local'
   | 'subscribe_sync'
   | 'subscription_list'
@@ -54,6 +55,8 @@ export const FEATURE_REQUIRED_TIER: Readonly<Record<GatedFeature, AccessTier>> =
   add_by_rss_view: 'anonymous',
   // A server write, but not a paid capability.
   seen_state_sync: 'account',
+  // Any signed-in account can boost, including a lapsed one.
+  boost: 'account',
   // Server writes or server-side jobs.
   subscribe_sync: 'membership',
   queue_history_sync: 'membership',

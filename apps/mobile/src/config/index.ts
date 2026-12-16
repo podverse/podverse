@@ -4,10 +4,8 @@ import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
 
 import { getMobileAccountSignupModeFromEnv } from './accountSignupModeEnv';
 import { readCustomApiBaseUrlOverride, readCustomApiWebOrigin } from './customApiEndpoint';
-import type { MobileAlbyConfig } from './env';
 import {
   getLocalBoostSkipPaymentFlagFromEnv,
-  getMobileAlbyConfigFromEnv,
   getMobileBillingModeFromEnv,
   getMobileContactEmailFromEnv,
   getMobileDeepLinkSchemesFromEnv,
@@ -17,6 +15,7 @@ import {
   getMobilePushProviderFromEnv,
   getMobileUnifiedPushAuthKeyFromEnv,
   getMobileUnifiedPushEndpointFromEnv,
+  getNwcRelayUrlFromEnv,
   isMobileE2eFromEnv,
   isMobileV4vEnabledFromEnv,
   selectMobileApiBaseUrl,
@@ -36,8 +35,6 @@ export { validateMobileApiEnv, assertMobileApiEnvOrWarn } from './validateMobile
 export type MobileConfig = {
   /** Signup mode. Email-flow controls follow this. */
   accountSignupMode: AccountSignupMode;
-  /** Public Alby OAuth client. `clientId` is null when this build has not set one. */
-  alby: MobileAlbyConfig;
   /** Parsed API connection, or null when unset (UI-only) or invalid. */
   api: MobileApiConnection | null;
   /** `store` opens a store sheet. `unavailable` is the FOSS build. */
@@ -61,6 +58,8 @@ export type MobileConfig = {
    * Production builds keep this false.
    */
   localBoostSkipPayment: boolean;
+  /** Relay for the NWC wallet approval link and the Alby Hub link. Never empty. */
+  nwcRelayUrl: string;
   /** Opening chip, sort, and view. Null fields keep that screen's own opening choice. */
   listScreens: ListScreenDefaults;
   /** GitHub and the social links shown on About. Each entry has an address. */
@@ -108,6 +107,7 @@ export const getMobileConfig = (): MobileConfig => {
     getMobileNodeEnvFromEnv(),
     getLocalBoostSkipPaymentFlagFromEnv()
   );
+  const nwcRelayUrl = getNwcRelayUrlFromEnv();
   const webBaseUrl = getMobilePublicWebBaseUrlFromEnv();
   const customApiBaseUrl = readCustomApiBaseUrlOverride();
   const customApiWebOrigin = readCustomApiWebOrigin();
@@ -118,12 +118,10 @@ export const getMobileConfig = (): MobileConfig => {
     publicClientConfig === null
       ? getMobileAccountSignupModeFromEnv()
       : publicClientConfig.signupMode;
-  const alby = getMobileAlbyConfigFromEnv();
   const socialLinks = getMobileSocialLinksFromEnv();
 
   const shared = {
     accountSignupMode,
-    alby,
     billingMode,
     contactEmail,
     customApiBaseUrl,
@@ -133,6 +131,7 @@ export const getMobileConfig = (): MobileConfig => {
     isV4vEnabled,
     listScreens,
     localBoostSkipPayment,
+    nwcRelayUrl,
     pushProvider,
     socialLinks,
     unifiedPushAuthKey,

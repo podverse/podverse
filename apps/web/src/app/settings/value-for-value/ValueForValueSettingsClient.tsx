@@ -1,0 +1,379 @@
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import type { ReactElement, ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+import { getValueForValueAgreementChoice } from '@podverse/helpers';
+import {
+  Button,
+  FormMaxWidth,
+  FormStack,
+  LoadingSpinner,
+  MainColumnStack,
+  MainHeader,
+  MainSidebarLayout,
+  StatusBadge,
+} from '@podverse/ui';
+import {
+  BOOST_PAYMENT_METHODS,
+  BOOST_PAYMENT_STATE_CHECKING,
+  type BoostPaymentMethodDescriptor,
+  type BoostPaymentMethodDisplay,
+  boostPaymentMethodDisplay,
+  type BoostPaymentMethodPreferences,
+  boostPaymentMethodsForRail,
+  type BoostPaymentMethodState,
+  boostRailLabelKey,
+  preferredBoostPaymentMethodKey,
+} from '@podverse/v4v-helpers';
+
+import { ValueForValueAgreementGate } from '../../../components/Legal/ValueForValueAgreementGate';
+import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { showToast } from '../../../components/Toast/Toast';
+import { useAccount } from '../../../contexts/Account';
+import { useConfig } from '../../../contexts/Config';
+import {
+  readBoostPaymentMethodPreferences,
+  writePreferredBoostPaymentMethod,
+} from '../../../utils/value/boostPaymentMethodPreference';
+import { weblnPaymentMethodAdapter } from '../../../utils/value/webln';
+
+const webRailKeys = (): string[] => {
+  const rails: string[] = [];
+  for (const method of BOOST_PAYMENT_METHODS) {
+    if (method.surfaces.includes('web') && !rails.includes(method.rail)) {
+      rails.push(method.rail);
+    }
+  }
+  return rails;
+};
+
+const weblnAlertKey = (
+  state: BoostPaymentMethodState,
+  unavailableNotice: boolean
+): string | null => {
+  if (state.status === 'needs_reconnect' && state.reason === 'permission_denied') {
+    return 'value.payment_methods.webln.permission_denied';
+  }
+  if (state.status === 'error' && state.code === 'timed_out') {
+    return 'value.payment_methods.webln.timed_out';
+  }
+  if (state.status === 'error' && state.code === 'unknown') {
+    return 'value.payment_methods.webln.failed';
+  }
+  if (
+    unavailableNotice &&
+    state.status !== 'connected' &&
+    state.status !== 'connecting' &&
+    state.status !== 'needs_reconnect'
+  ) {
+    return 'value.payment_methods.webln.unavailable';
+  }
+  return null;
+};
+
+type MethodSectionProps = {
+  method: BoostPaymentMethodDescriptor;
+  onPrefs: (prefs: BoostPaymentMethodPreferences) => void;
+  prefs: BoostPaymentMethodPreferences;
+};
+
+function MethodDefaultControl({
+  methodKey,
+  onSaved,
+  preferredKey,
+  rail,
+}: {
+  methodKey: string;
+  onSaved: (prefs: BoostPaymentMethodPreferences) => void;
+  preferredKey: string | null;
+  rail: string;
+}) {
+  const t = useTranslations();
+  const writeInFlight = useRef(false);
+
+  const onSetDefault = (): void => {
+    if (writeInFlight.current) {
+      return;
+    }
+    writeInFlight.current = true;
+    try {
+      const result = writePreferredBoostPaymentMethod(rail, methodKey);
+      if (result.saved) {
+        onSaved(result.prefs);
+        return;
+      }
+      showToast(t('value.payment_methods.default_error'), 'error');
+    } finally {
+      writeInFlight.current = false;
+    }
+  };
+
+  if (preferredKey === methodKey) {
+    return <p>{t('value.payment_methods.action.default')}</p>;
+  }
+
+  return (
+    <Button onClick={onSetDefault} type="button">
+      {t('value.payment_methods.action.set_default')}
+    </Button>
+  );
+}
+
+function MethodFrame({
+  busy = false,
+  children,
+  method,
+  onPrefs,
+  prefs,
+}: MethodSectionProps & { busy?: boolean; children: ReactNode }) {
+  const t = useTranslations();
+  const labelId = `value-for-value-label-${method.key}`;
+  return (
+    <section
+      aria-busy={busy ? true : undefined}
+      aria-labelledby={labelId}
+      data-testid={`value-for-value-method-${method.key}`}
+      id={`value-for-value-method-${method.key}`}
+    >
+      <FormStack>
+        <h3 id={labelId}>{t(method.labelKey)}</h3>
+        <MethodDefaultControl
+          methodKey={method.key}
+          onSaved={onPrefs}
+          preferredKey={preferredBoostPaymentMethodKey(prefs, method.rail)}
+          rail={method.rail}
+        />
+        {children}
+      </FormStack>
+    </section>
+  );
+}
+
+function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): ReactElement {
+  const t = useTranslations();
+  switch (tone) {
+    case 'pending':
+      return (
+        <>
+          <LoadingSpinner decorative size="small" />
+          <p>{t('value.payment_methods.status.checking')}</p>
+        </>
+      );
+    case 'connected':
+      return (
+        <StatusBadge variant="success">{t('value.payment_methods.status.connected')}</StatusBadge>
+      );
+    case 'reconnect':
+      return (
+        <StatusBadge variant="warning">{t('value.payment_methods.status.reconnect')}</StatusBadge>
+      );
+    case 'not_connected':
+      return (
+        <StatusBadge variant="neutral">
+          {t('value.payment_methods.status.not_connected')}
+        </StatusBadge>
+      );
+    case 'unavailable':
+      return <p>{t('value.payment_methods.status.unavailable')}</p>;
+  }
+}
+
+function WeblnMethod({ method, onPrefs, prefs }: MethodSectionProps) {
+  const t = useTranslations();
+  const state = useSyncExternalStore(
+    weblnPaymentMethodAdapter.subscribe,
+    weblnPaymentMethodAdapter.getState,
+    () => BOOST_PAYMENT_STATE_CHECKING
+  );
+  const [unavailableNotice, setUnavailableNotice] = useState(false);
+  const connectInFlight = useRef(false);
+  const display = boostPaymentMethodDisplay(state);
+
+  useEffect(() => {
+    if (
+      state.status === 'connected' ||
+      state.status === 'connecting' ||
+      state.status === 'needs_reconnect'
+    ) {
+      setUnavailableNotice(false);
+    }
+  }, [state.status]);
+
+  const onConnect = (): void => {
+    if (connectInFlight.current) {
+      return;
+    }
+    connectInFlight.current = true;
+    setUnavailableNotice(false);
+    void (async () => {
+      try {
+        const result = await weblnPaymentMethodAdapter.connect();
+        if (result.outcome === 'not_connected' && result.reason === 'unavailable') {
+          setUnavailableNotice(true);
+        }
+      } finally {
+        connectInFlight.current = false;
+      }
+    })();
+  };
+
+  const onDisconnect = (): void => {
+    if (!window.confirm(t('value.payment_methods.webln.disconnect_confirm'))) {
+      return;
+    }
+    void weblnPaymentMethodAdapter.disconnect();
+  };
+
+  const alertKey = weblnAlertKey(state, unavailableNotice);
+  let action: ReactElement | null = null;
+  if (display.tone === 'connected') {
+    action = (
+      <Button onClick={onDisconnect} type="button">
+        {t('value.payment_methods.action.disconnect')}
+      </Button>
+    );
+  } else if (display.action === 'set_up') {
+    action = (
+      <Button onClick={onConnect} type="button">
+        {t('value.payment_methods.action.set_up')}
+      </Button>
+    );
+  } else if (display.action === 'reconnect') {
+    action = (
+      <Button onClick={onConnect} type="button">
+        {t('value.payment_methods.action.reconnect')}
+      </Button>
+    );
+  }
+
+  return (
+    <MethodFrame busy={display.tone === 'pending'} method={method} onPrefs={onPrefs} prefs={prefs}>
+      <div aria-live="polite">
+        <FormStack>
+          <WeblnStatus tone={display.tone} />
+        </FormStack>
+      </div>
+      {alertKey !== null ? (
+        <p data-testid="value-for-value-webln-error" role="alert">
+          {t(alertKey)}
+        </p>
+      ) : null}
+      {action}
+    </MethodFrame>
+  );
+}
+
+function RailMethod(props: MethodSectionProps): ReactElement | null {
+  switch (props.method.key) {
+    case 'webln':
+      return <WeblnMethod {...props} />;
+    case 'nwc':
+      return null;
+  }
+}
+
+function RailBlock({
+  onPrefs,
+  prefs,
+  rail,
+}: {
+  onPrefs: (prefs: BoostPaymentMethodPreferences) => void;
+  prefs: BoostPaymentMethodPreferences;
+  rail: string;
+}) {
+  const t = useTranslations();
+  const labelKey = boostRailLabelKey(rail);
+  return (
+    <section id={`value-for-value-rail-${rail}`}>
+      <FormStack>
+        {labelKey !== null ? <h2>{t(labelKey)}</h2> : null}
+        {boostPaymentMethodsForRail(rail, 'web').map((method) => (
+          <RailMethod key={method.key} method={method} onPrefs={onPrefs} prefs={prefs} />
+        ))}
+      </FormStack>
+    </section>
+  );
+}
+
+export function ValueForValueSettingsClient() {
+  const t = useTranslations();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { loggedInAccount } = useAccount();
+  const config = useConfig();
+  const [reviewing, setReviewing] = useState(false);
+  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
+
+  useEffect(() => {
+    setPrefs(readBoostPaymentMethodPreferences());
+  }, []);
+
+  const version = config.public.legal.valueForValueAgreement.version;
+  const choice =
+    loggedInAccount !== null && version !== ''
+      ? getValueForValueAgreementChoice(loggedInAccount.account_settings, version)
+      : null;
+
+  if (reviewing || choice === 'undecided' || choice === 'stale_acceptance') {
+    return (
+      <ValueForValueAgreementGate
+        onDecided={() => {
+          setReviewing(false);
+        }}
+      />
+    );
+  }
+
+  const fromBoost = searchParams.get('from') === 'boost';
+  let agreement: ReactNode = null;
+  if (choice === 'allowed') {
+    agreement = <p>{t('value.payment_methods.agreement.accepted')}</p>;
+  } else if (choice === 'opted_out') {
+    agreement = (
+      <>
+        <p>{t('value.payment_methods.agreement.declined')}</p>
+        <Button
+          onClick={() => {
+            setReviewing(true);
+          }}
+          type="button"
+        >
+          {t('value.payment_methods.agreement.review')}
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <div data-testid="value-for-value-settings">
+      <MainHeader title={t('media_player.value_for_value')} />
+      <MainWrapper>
+        <MainSidebarLayout>
+          <MainColumnStack>
+            <FormMaxWidth>
+              <FormStack>
+                {fromBoost ? (
+                  <Button
+                    onClick={() => {
+                      router.back();
+                    }}
+                    type="button"
+                  >
+                    {t('value.payment_methods.back_to_boost')}
+                  </Button>
+                ) : null}
+                {agreement}
+                {webRailKeys().map((rail) => (
+                  <RailBlock key={rail} onPrefs={setPrefs} prefs={prefs} rail={rail} />
+                ))}
+              </FormStack>
+            </FormMaxWidth>
+          </MainColumnStack>
+        </MainSidebarLayout>
+      </MainWrapper>
+    </div>
+  );
+}

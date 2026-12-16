@@ -14,30 +14,36 @@ type BoostFormProps = {
 };
 
 export const BoostForm: React.FC<BoostFormProps> = ({ channel, item }) => {
-  const tValue = useTranslations('value');
+  const t = useTranslations();
   const {
     buttonTabs,
+    channelRecipients,
+    itemRecipients,
+    metaBoost,
+    recipientTypes,
     selectedChannelValue,
     selectedItemValue,
     selectedKey,
     selectedValueKey,
-    metaBoost,
-  } = useBoostSelection({ channel, item, tValue });
+  } = useBoostSelection({ channel, item, t });
 
   return (
     <BoostFormBase
-      channel={channel}
-      item={item}
+      boostPaymentScope="creator_only"
       buttonTabs={buttonTabs}
-      selectedKey={selectedKey}
-      selectedValueKey={selectedValueKey}
+      channel={channel}
+      channelRecipients={channelRecipients}
+      item={item}
+      itemRecipients={itemRecipients}
+      metaBoost={metaBoost}
+      recipientTypes={recipientTypes}
       selectedChannelValue={selectedChannelValue}
       selectedItemValue={selectedItemValue}
-      metaBoost={metaBoost}
-      boostPaymentScope="creator_only"
-      showCreatorInput
+      selectedKey={selectedKey}
+      selectedValueKey={selectedValueKey}
       showAppInput={false}
       showAppRecipientInfo={false}
+      showCreatorInput
       showMediaHeader
     />
   );

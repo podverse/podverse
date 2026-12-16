@@ -201,6 +201,9 @@ export interface DTOAccountDataExport {
   listen_stats_agreement_version: string | null;
   listen_stats_decided_at: string | null;
   listen_stats_opted_out_at: string | null;
+  value_for_value_accepted: boolean | null;
+  value_for_value_agreement_version: string | null;
+  value_for_value_decided_at: string | null;
   listening_data: DTOAccountDataExportListeningData;
   following: DTOAccountDataExportFollowing;
   playlists: DTOAccountDataExportPlaylist[];

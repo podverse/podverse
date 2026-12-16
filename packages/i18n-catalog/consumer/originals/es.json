@@ -733,7 +733,81 @@
       "creator": "Enviar al creador",
       "app": "Enviar a {brand_name}"
     },
-    "your_name": "Tu nombre"
+    "your_name": "Tu nombre",
+    "nwc": {
+      "title": "Billetera Lightning",
+      "connect": "Conectar una billetera",
+      "reconnect": "Reconectar",
+      "paste_label": "Cadena de conexión",
+      "paste_placeholder": "Pega la cadena de la billetera",
+      "paste_action": "Conectar",
+      "hub": "Alby Hub",
+      "waiting": "Esperando a que la billetera apruebe.",
+      "budget_request": "Tu billetera te pedirá que apruebes un límite mensual. Puedes cambiarlo en tu billetera.",
+      "checking": "Comprobando la billetera.",
+      "build_unavailable": "Valor por valor no está disponible en esta compilación.",
+      "unavailable": "No se abrió ninguna billetera. Pega una cadena de conexión.",
+      "invalid": "No se pudo leer esa cadena de conexión.",
+      "timed_out": "La billetera no respondió. Inténtalo de nuevo.",
+      "failed": "No se pudo conectar. Inténtalo de nuevo.",
+      "encryption_unsupported": "El cifrado de esta billetera no es compatible.",
+      "disconnect": "Desconectar",
+      "disconnect_title": "Desconectar billetera",
+      "disconnect_confirm": "¿Desconectar esta billetera en este dispositivo? También puedes revocarla en la billetera.",
+      "status_connected": "Conectado",
+      "balance": "Saldo",
+      "balance_sats": "{count} sats",
+      "balance_unavailable": "El saldo no está disponible en este momento.",
+      "lightning_address": "Dirección Lightning",
+      "no_lightning_address": "Esta billetera no tiene dirección Lightning.",
+      "revoked": "La billetera desconectó esta aplicación. Conéctate de nuevo.",
+      "expired": "La conexión de la billetera caducó. Conéctate de nuevo.",
+      "budget_exhausted": "Se alcanzó el límite de gasto de la billetera. Conéctate de nuevo en la billetera.",
+      "permission_denied": "La billetera no permitió los pagos. Conéctate de nuevo.",
+      "credential_unreadable": "No se pudo leer la billetera guardada. Conéctate de nuevo.",
+      "conflict": "Respondieron dos billeteras. Vuelve a iniciar la conexión.",
+      "public_key": "Clave pública",
+      "wallet": "Billetera"
+    },
+    "payment_methods": {
+      "methods_label": "Método de pago",
+      "rail_not_available": "El envío con este tipo de pago aún no está disponible.",
+      "skip_label": "El pago Lightning se omite en esta compilación.",
+      "draft_error": "No se pudo volver a abrir el aumento. Ábrelo de nuevo desde el programa.",
+      "back_to_boost": "Volver al aumento",
+      "default_error": "No se pudo guardar la billetera predeterminada. Inténtalo de nuevo.",
+      "keysend_warning": "Esta billetera no puede pagar direcciones de nodo. Los destinatarios con dirección Lightning todavía pueden recibir el pago.",
+      "webln": {
+        "label": "WebLN",
+        "unavailable": "No hay una billetera del navegador disponible. Instala una y vuelve a intentarlo.",
+        "permission_denied": "La billetera del navegador no permitió los pagos. Conéctate de nuevo.",
+        "timed_out": "La billetera del navegador no respondió. Inténtalo de nuevo.",
+        "failed": "No se pudo conectar. Inténtalo de nuevo.",
+        "disconnect_confirm": "¿Desconectar esta billetera del navegador en este dispositivo? El navegador puede seguir permitiendo este sitio."
+      },
+      "nwc": {
+        "label": "NWC"
+      },
+      "status": {
+        "connected": "Conectado",
+        "not_connected": "No conectado",
+        "reconnect": "Reconectar",
+        "checking": "Comprobando la billetera.",
+        "unavailable": "Este método de pago no está disponible aquí."
+      },
+      "action": {
+        "set_up": "Configurar",
+        "reconnect": "Reconectar",
+        "disconnect": "Desconectar",
+        "set_default": "Establecer como predeterminada",
+        "default": "Predeterminada"
+      },
+      "agreement": {
+        "accepted": "Aceptaste el acuerdo actual de valor por valor.",
+        "declined": "No has aceptado el acuerdo actual de valor por valor.",
+        "review": "Revisar el acuerdo"
+      }
+    }
   },
   "v4v": {
     "boost_messages": {
@@ -866,6 +940,15 @@
     "weight_accessible": "Peso {level} para {title}",
     "moved_to_hidden": "Movido a oculto de las recomendaciones.",
     "action_error": "No se pudo actualizar tu perfil de gustos. Inténtalo de nuevo."
+  },
+  "value_for_value_agreement": {
+    "title": "Valor por valor",
+    "yes": "Sí",
+    "no": "No",
+    "how_it_works": "Cómo funciona",
+    "load_error": "No se pudo cargar el acuerdo. Inténtalo de nuevo.",
+    "error": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+    "retry": "Reintentar"
   },
   "misc": {
     "more_info": "Más información",

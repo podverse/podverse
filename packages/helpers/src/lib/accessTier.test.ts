@@ -154,6 +154,18 @@ describe('evaluateFeatureAccess', () => {
     expect(evaluateFeatureAccess('seen_state_sync', LAPSED).allowed).toBe(true);
   });
 
+  it('gates boost at account tier, so any signed-in account can boost', () => {
+    expect(evaluateFeatureAccess('boost', ANONYMOUS)).toEqual({
+      allowed: false,
+      reason: 'needs_account',
+      requiredTier: 'account',
+    });
+    expect(evaluateFeatureAccess('boost', ACCOUNT).allowed).toBe(true);
+    expect(evaluateFeatureAccess('boost', LAPSED).allowed).toBe(true);
+    expect(evaluateFeatureAccess('boost', MEMBER).allowed).toBe(true);
+    expect(FEATURE_REQUIRED_TIER.boost).toBe('account');
+  });
+
   it('leaves a lapsed member a working app', () => {
     for (const feature of ANONYMOUS_FEATURES) {
       expect(evaluateFeatureAccess(feature, LAPSED).allowed).toBe(true);
@@ -169,6 +181,7 @@ describe('evaluateFeatureAccess', () => {
       ...ANONYMOUS_FEATURES,
       ...MEMBERSHIP_FEATURES,
       'seen_state_sync',
+      'boost',
     ].sort();
 
     expect(covered).toEqual(declared);

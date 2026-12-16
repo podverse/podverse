@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -6,41 +6,65 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { primaryListArtworkUrl } from '@podverse/helpers';
-import { showBoostNameAndMessageFields } from '@podverse/v4v-helpers';
+import type {
+  BoostPaymentMethodKey,
+  BoostPaymentMethodPreferences,
+  BoostPaymentMethodState,
+  BoostPaymentMethodTone,
+} from '@podverse/v4v-helpers';
+import {
+  BOOST_PAYMENT_STATE_UNAVAILABLE_HERE,
+  boostPaymentMethodDisplay,
+  boostPaymentMethodsForRail,
+  boostRailDenominationKey,
+  boostRailLabelKey,
+  boostRailTabRecipients,
+  boostRailTabRecipientTypes,
+  buildBoostPaymentMethodRow,
+  buildBoostRailTabs,
+  lightningKeysendWarningApplies,
+  preferredBoostPaymentMethodKey,
+  resolveBoostRailTab,
+  showBoostNameAndMessageFields,
+} from '@podverse/v4v-helpers';
 
+import { useAuthPrompt } from '../../auth';
+import { getMobileConfig } from '../../config';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { navigateToValueForValueSetup } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import { ValueForValueAgreementBody } from '../../terms/ValueForValueAgreementBody';
 import {
   formActionsTopGap,
   LIST_ROW_ARTWORK_SIZE,
   screenBodyInsets,
   settingsCardInnerGap,
 } from '../../theme/screenLayout';
+import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
+import {
+  readBoostPaymentMethodPreferences,
+  writePreferredBoostPaymentMethod,
+} from '../../v4v/boostPaymentMethodPreference';
+import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
 import { ConfirmDialog } from '../feedback/ConfirmDialog';
 import type { FormAction } from '../form/FormActions';
 import { FormActions } from '../form/FormActions';
+import { OptionChipGroup } from '../form/OptionChipGroup';
 import { TextField } from '../form/TextField';
 import { AppOverlay, OverlayPanel } from '../overlay';
 import { Button, CoverImage } from '../primitives';
 import { HeaderBarChrome } from '../screen/HeaderBarChrome';
-import {
-  boostRecipientsForTab,
-  boostValueDenominationKey,
-  boostValueLabelKey,
-  buildBoostValueTabs,
-  recipientTypesForTab,
-} from './boostFormModel';
+import { LoadingSection } from '../state/LoadingSection';
+import { RetryableError } from '../state/RetryableError';
+import type { BoostRecipientTableRow } from './BoostRecipientTable';
 import { BoostRecipientTable } from './BoostRecipientTable';
 import type { BoostSheetNotice, BoostSheetRecipientStatus } from './useBoostSheetSend';
-import {
-  lightningValueRecipientsForTarget,
-  manualLightningRowsForTarget,
-  useBoostSheetSend,
-} from './useBoostSheetSend';
+import { manualLightningRowsForTarget, useBoostSheetSend } from './useBoostSheetSend';
 
 export type BoostSheetItem = {
   guid?: string | null;
@@ -65,6 +89,7 @@ export type BoostSheetTarget = {
 };
 
 type BoostSheetProps = {
+  leaveForSetup: () => void;
   onClose: () => void;
   target: BoostSheetTarget | null;
 };
@@ -76,6 +101,13 @@ type NoticeCopy = {
 };
 
 type SheetTranslate = (key: string, values?: Record<string, string | number>) => string;
+
+type ShareRecipient = {
+  address: string;
+  id: number;
+  name?: string | null;
+  split: number;
+};
 
 const DEFAULT_AMOUNT = '1';
 
@@ -188,27 +220,78 @@ const noticeCopy = (notice: BoostSheetNotice, t: SheetTranslate): NoticeCopy => 
   }
 };
 
+const shareRows = (
+  recipients: readonly ShareRecipient[],
+  totalAmount: number
+): BoostRecipientTableRow[] => {
+  const totalSplit = recipients.reduce((sum, recipient) => sum + recipient.split, 0);
+  return recipients.map((recipient, index) => {
+    const share = totalSplit > 0 ? recipient.split / totalSplit : 0;
+    const name = recipient.name ?? '';
+    return {
+      amount: share * totalAmount,
+      id: `${recipient.id}-${index}`,
+      label: name.length > 0 ? name : recipient.address,
+      percent: Math.round(share * 100),
+      status: null,
+    };
+  });
+};
+
 /**
- * Creator boost form on a full-screen overlay. Lightning submit pays through the connected value
- * provider. Other value tabs tell the listener that sending is not available yet.
+ * Creator boost over the current podcast, episode, album, track, or clip.
+ * Lightning pays through the selected payment method. Other rails answer when Submit is pressed.
  */
-export function BoostSheet({ onClose, target }: BoostSheetProps) {
+export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) {
   const { t } = useTranslation();
+  const { onRequestLogin } = useAuthPrompt();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
   const { styles: themeStyles, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [selectedKey, setSelectedKey] = useState('');
+  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
+  const [preferenceError, setPreferenceError] = useState(false);
   const [amountLabelInk, setAmountLabelInk] = useState<number | null>(null);
   const [amountRowWidth, setAmountRowWidth] = useState<number | null>(null);
   const [denominationWidth, setDenominationWidth] = useState(0);
   const send = useBoostSheetSend(target);
   const noticeCopyRef = useRef<NoticeCopy | null>(null);
+  const preferenceWriteRef = useRef(false);
+  const nwcState = useSyncExternalStore(
+    nwcPaymentMethodAdapter.subscribe,
+    nwcPaymentMethodAdapter.getState
+  );
 
   const channelId = target?.channel.id_text ?? '';
   const itemId = target?.item?.id_text ?? '';
+  const sheetOpen = target !== null;
 
   useEffect(() => {
     setSelectedKey('');
+    setPreferenceError(false);
   }, [channelId, itemId]);
+
+  useEffect(() => {
+    if (!sheetOpen) {
+      return;
+    }
+    let cancelled = false;
+    void readBoostPaymentMethodPreferences().then(
+      (next) => {
+        if (!cancelled) {
+          setPrefs(next);
+        }
+      },
+      () => {
+        if (!cancelled) {
+          setPrefs({});
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [sheetOpen]);
 
   if (send.notice !== null) {
     noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
@@ -239,6 +322,22 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
           ...screenBodyInsets(tokens.spacing),
           paddingBottom: tokens.spacing['2xl'],
         },
+        connected: {
+          ...typography.prose,
+          color: themeStyles.buttonSuccess.backgroundColor,
+          flexShrink: 1,
+        },
+        connectedDot: {
+          backgroundColor: themeStyles.buttonSuccess.backgroundColor,
+          borderRadius: 4,
+          height: 8,
+          width: 8,
+        },
+        connectedRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: tokens.spacing.sm,
+        },
         danger: {
           color: tokens.text.danger,
         },
@@ -264,6 +363,14 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
         },
         mediaText: {
           flex: 1,
+        },
+        methodBlock: {
+          gap: tokens.spacing.sm,
+        },
+        methodsLabel: {
+          ...typography.prose,
+          color: themeStyles.textPrimary.color,
+          fontWeight: '700',
         },
         inset: {
           flex: 1,
@@ -316,23 +423,27 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
     if (target === null) {
       return [];
     }
-    return buildBoostValueTabs(target.channel, target.item);
+    return buildBoostRailTabs(target.channel.channel_values ?? [], target.item?.item_values ?? []);
   }, [target]);
 
-  const activeKey = selectedKey.length > 0 ? selectedKey : (tabs[0]?.key ?? '');
-  const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0] ?? null;
+  const activeTab = resolveBoostRailTab(tabs, selectedKey.length > 0 ? selectedKey : null);
+  const activeKey = activeTab?.key ?? '';
+  const stateOf = (key: BoostPaymentMethodKey): BoostPaymentMethodState => {
+    if (key === 'nwc' && getMobileConfig().isV4vEnabled) {
+      return nwcState;
+    }
+    return BOOST_PAYMENT_STATE_UNAVAILABLE_HERE;
+  };
+  const row = buildBoostPaymentMethodRow({
+    methods: boostPaymentMethodsForRail(activeKey, 'mobile'),
+    preferredKey: preferredBoostPaymentMethodKey(prefs, activeKey),
+    stateOf,
+  });
   const parsedAmount = Number(send.amount);
   const totalAmount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
-  const lightningTab = activeKey === 'lightning';
-  const lightningRecipients =
-    target !== null && lightningTab ? lightningValueRecipientsForTarget(target) : [];
-  const otherRecipientTypes = lightningTab ? [] : recipientTypesForTab(activeTab);
-  const hasLnaddressRecipient = lightningTab
-    ? lightningRecipients.some((recipient) => recipient.type === 'lnaddress')
-    : otherRecipientTypes.some((type) => type === 'lnaddress');
-  const hasNodeRecipient = lightningTab
-    ? lightningRecipients.some((recipient) => recipient.type === 'node')
-    : otherRecipientTypes.some((type) => type === 'node');
+  const recipientTypes = boostRailTabRecipientTypes(activeTab);
+  const hasLnaddressRecipient = recipientTypes.some((type) => type === 'lnaddress');
+  const hasNodeRecipient = recipientTypes.some((type) => type === 'node');
   const showNameAndMessage =
     activeTab !== null &&
     showBoostNameAndMessageFields({
@@ -340,7 +451,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
       hasMetaBoost: send.hasMetaBoost,
       hasNodeRecipient,
     });
-  const denominationKey = activeTab === null ? null : boostValueDenominationKey(activeTab.key);
+  const denominationKey = activeTab === null ? null : boostRailDenominationKey(activeTab.key);
   const sendToCreatorLabel = t('value.send_to.creator');
   // TextField draws a 2px border on each side. The hidden label uses the eyebrow type so this
   // width matches that string, and the cap leaves the currency on the same row.
@@ -367,10 +478,10 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
         : target.channel.title;
   const subtitle = target?.item !== null && target !== null ? target.channel.title : null;
   const lightningRows =
-    target !== null && lightningTab ? manualLightningRowsForTarget(target, send.amount) : null;
-  const otherRecipients =
-    lightningRows === null ? boostRecipientsForTab(activeTab, totalAmount) : [];
-  const recipientRows =
+    target !== null && activeKey === 'lightning'
+      ? manualLightningRowsForTarget(target, send.amount)
+      : null;
+  const recipientRows: BoostRecipientTableRow[] =
     lightningRows !== null
       ? lightningRows.map((recipient) => {
           const trimmedName = recipient.name?.trim() ?? '';
@@ -384,22 +495,61 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
             status: status !== undefined ? lightningStatusCopy(status, bindTranslate(t)) : null,
           };
         })
-      : otherRecipients.map((recipient) => ({
-          amount: recipient.amount,
-          id: recipient.id,
-          label:
-            recipient.name !== null && recipient.name.length > 0
-              ? recipient.name
-              : recipient.address,
-          percent: recipient.splitPercent,
-          status: null,
-        }));
+      : shareRows(boostRailTabRecipients(activeTab), totalAmount);
   const parsedSats = parseBoostSatsAmount(send.amount);
-  const submitDisabled =
-    lightningTab &&
-    (send.submitBusy ||
-      parsedSats === null ||
-      (!send.skipsLightningPayment && send.albyPhase !== 'connected'));
+  const walletCanPay =
+    row.selected !== null && boostPaymentMethodDisplay(row.selected.state).canPay;
+  const selectedMethodKey = row.selectedKey;
+  const submitStaysEnabled = isTierKnown && !evaluateFeature('boost').allowed;
+  const submitDisabled = submitStaysEnabled
+    ? false
+    : selectedMethodKey !== null &&
+      (send.submitBusy || parsedSats === null || (!send.skipsLightningPayment && !walletCanPay));
+  const showSkipPayment = getMobileConfig().localBoostSkipPayment;
+  const methodTone: BoostPaymentMethodTone | null = row.selected?.display.tone ?? null;
+  const methodKey = row.selected?.key ?? null;
+  const setupAction = row.selected?.display.action ?? null;
+  const showKeysendWarning =
+    row.selected !== null &&
+    lightningKeysendWarningApplies({
+      recipientTypes,
+      state: row.selected.state,
+    });
+
+  const onMethodChange = (methodKeyNext: BoostPaymentMethodKey): void => {
+    if (preferenceWriteRef.current || activeKey === '') {
+      return;
+    }
+    setPreferenceError(false);
+    preferenceWriteRef.current = true;
+    void writePreferredBoostPaymentMethod(activeKey, methodKeyNext).then(
+      (result) => {
+        preferenceWriteRef.current = false;
+        if (result.saved) {
+          setPrefs(result.prefs);
+          return;
+        }
+        setPreferenceError(true);
+      },
+      () => {
+        preferenceWriteRef.current = false;
+        setPreferenceError(true);
+      }
+    );
+  };
+
+  const onLeaveForSetup = (): void => {
+    send.holdBoostSetupDraft({
+      amount: send.amount,
+      channelId,
+      itemId,
+      message: send.message,
+      senderName: send.senderName,
+    });
+    leaveForSetup();
+    navigateToValueForValueSetup();
+  };
+
   const actions: FormAction[] = [
     {
       label: t('misc.cancel'),
@@ -416,9 +566,13 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
       : {
           disabled: submitDisabled,
           label: t('misc.submit'),
-          loading: lightningTab && send.submitBusy,
+          loading: send.submitBusy,
           onPress: () => {
-            send.submit(activeKey);
+            send.submit({
+              rail: activeKey,
+              railCanPay: selectedMethodKey !== null,
+              walletCanPay,
+            });
           },
           testID: 'boost-sheet-submit',
         },
@@ -428,6 +582,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
       ? send.senderBlockMessage
       : t('value.boost_messages.sender_blocked_preflight_fallback');
   const termsLabel = t('value.meta_boost.title');
+  const statusTestId = methodKey === null ? undefined : `boost-sheet-status-${methodKey}`;
 
   return (
     <>
@@ -470,7 +625,7 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
                         {tabs.length > 1 ? (
                           <View style={styles.tabs}>
                             {tabs.map((tab) => {
-                              const labelKey = boostValueLabelKey(tab.key);
+                              const labelKey = boostRailLabelKey(tab.key);
                               const label = labelKey !== null ? t(labelKey) : tab.key;
                               const selected = tab.key === activeKey;
                               return (
@@ -488,6 +643,86 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
                                 </Pressable>
                               );
                             })}
+                          </View>
+                        ) : null}
+                        {selectedMethodKey !== null || showSkipPayment ? (
+                          <View style={styles.methodBlock}>
+                            {selectedMethodKey !== null ? (
+                              <>
+                                <Text accessibilityRole="header" style={styles.methodsLabel}>
+                                  {t('value.payment_methods.methods_label')}
+                                </Text>
+                                <OptionChipGroup
+                                  onChange={onMethodChange}
+                                  options={row.chips.map((chip) => ({
+                                    label: t(chip.labelKey),
+                                    testID: `boost-sheet-method-${chip.key}`,
+                                    value: chip.key,
+                                  }))}
+                                  testID="boost-sheet-methods"
+                                  value={selectedMethodKey}
+                                />
+                                {preferenceError ? (
+                                  <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={styles.danger}
+                                    testID="boost-sheet-default-error"
+                                  >
+                                    {t('value.payment_methods.default_error')}
+                                  </Text>
+                                ) : null}
+                                {methodTone === 'pending' ? (
+                                  <View accessibilityState={{ busy: true }}>
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID={statusTestId}
+                                    >
+                                      {t('value.payment_methods.status.checking')}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                                {methodTone === 'connected' ? (
+                                  <View style={styles.connectedRow}>
+                                    <View accessible={false} style={styles.connectedDot} />
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.connected}
+                                      testID={statusTestId}
+                                    >
+                                      {t('value.payment_methods.status.connected')}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                                {methodTone === 'reconnect' ? (
+                                  <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={styles.danger}
+                                    testID={statusTestId}
+                                  >
+                                    {t('value.payment_methods.status.reconnect')}
+                                  </Text>
+                                ) : null}
+                                {methodTone === 'not_connected' ? (
+                                  <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={styles.status}
+                                    testID={statusTestId}
+                                  >
+                                    {t('value.payment_methods.status.not_connected')}
+                                  </Text>
+                                ) : null}
+                              </>
+                            ) : null}
+                            {showSkipPayment ? (
+                              <Text
+                                accessibilityLiveRegion="polite"
+                                style={styles.status}
+                                testID="boost-sheet-skip-payment"
+                              >
+                                {t('value.payment_methods.skip_label')}
+                              </Text>
+                            ) : null}
                           </View>
                         ) : null}
                         <View
@@ -631,23 +866,74 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
                             {t('value.boost_messages.not_enabled')}
                           </Text>
                         ) : null}
-                        {send.albyPhase === 'disconnected' ? (
-                          <Button
-                            fullWidth
-                            label={t('v4v.alby.connect')}
-                            loading={send.connectBusy}
-                            onPress={send.connect}
-                            size="form"
-                            testID="boost-sheet-connect"
+                        {send.agreementPhase === 'loading' ? (
+                          <LoadingSection testID="boost-sheet-agreement-loading" />
+                        ) : null}
+                        {send.agreementPhase === 'error' ? (
+                          <RetryableError
+                            errorKey="errors.generic"
+                            onRetry={send.retryAgreement}
+                            testID="boost-sheet-agreement-error"
                           />
                         ) : null}
-                        {send.connectFailed ? (
+                        {send.agreementPhase === 'prompt' ? (
+                          <View testID="boost-sheet-agreement">
+                            <ValueForValueAgreementBody
+                              accordionTestID="boost-sheet-agreement-full-agreement"
+                              agreement={send.agreementPayload}
+                              errorKey={send.agreementSaveErrorKey}
+                              isLoading={false}
+                              noTestID="boost-sheet-agreement-no"
+                              onDecision={send.onAgreementDecision}
+                              onRetry={send.retryAgreement}
+                              yesTestID="boost-sheet-agreement-yes"
+                            />
+                          </View>
+                        ) : null}
+                        {send.agreementPhase === 'declined' ? (
+                          <View style={styles.methodBlock}>
+                            <Text
+                              accessibilityLiveRegion="polite"
+                              style={styles.status}
+                              testID="boost-sheet-agreement-status"
+                            >
+                              {t('value.payment_methods.agreement.declined')}
+                            </Text>
+                            <Button
+                              fullWidth
+                              label={t('value.payment_methods.agreement.review')}
+                              onPress={send.reviewAgreement}
+                              size="form"
+                              testID="boost-sheet-agreement-review"
+                              variant="secondary"
+                            />
+                          </View>
+                        ) : null}
+                        {setupAction === 'set_up' || setupAction === 'reconnect' ? (
+                          <Button
+                            fullWidth
+                            label={
+                              setupAction === 'reconnect'
+                                ? t('value.payment_methods.action.reconnect')
+                                : t('value.payment_methods.action.set_up')
+                            }
+                            onPress={onLeaveForSetup}
+                            size="form"
+                            testID={
+                              setupAction === 'reconnect'
+                                ? 'boost-sheet-reconnect'
+                                : 'boost-sheet-set-up'
+                            }
+                            variant="secondary"
+                          />
+                        ) : null}
+                        {showKeysendWarning ? (
                           <Text
                             accessibilityLiveRegion="polite"
-                            style={styles.danger}
-                            testID="boost-sheet-alby-error"
+                            style={styles.status}
+                            testID="boost-sheet-keysend-warning"
                           >
-                            {t('v4v.alby.connect_failed')}
+                            {t('value.payment_methods.keysend_warning')}
                           </Text>
                         ) : null}
                         <BoostRecipientTable denomination={denomination} rows={recipientRows} />
@@ -662,13 +948,51 @@ export function BoostSheet({ onClose, target }: BoostSheetProps) {
         </OverlayPanel>
       </AppOverlay>
       <ConfirmDialog
-        body={t('features.search.not_available_yet')}
+        body={
+          send.largeBoostPrompt === null
+            ? ''
+            : t('value.large_boost.body', {
+                amount: send.largeBoostPrompt.amount,
+                denomination: bindTranslate(t)(send.largeBoostPrompt.denominationKey),
+                recipient:
+                  send.largeBoostPrompt.recipientName !== ''
+                    ? send.largeBoostPrompt.recipientName
+                    : t('value.large_boost.recipient_fallback'),
+              })
+        }
+        cancelLabel={t('misc.cancel')}
+        cancelTestID="boost-large-confirm-cancel"
+        confirmLabel={t('value.large_boost.confirm')}
+        confirmTestID="boost-large-confirm-send"
+        onCancel={send.dismissLargeBoost}
+        onConfirm={send.confirmLargeBoost}
+        testID="boost-large-confirm"
+        title={t('value.large_boost.title')}
+        visible={send.largeBoostPrompt !== null}
+      />
+      <ConfirmDialog
+        body={t('value.payment_methods.rail_not_available')}
         cancelLabel={t('misc.close')}
         cancelTestID="boost-not-available-close"
         onCancel={send.dismissNotAvailable}
         testID="boost-not-available"
         title={t('value.boost')}
         visible={send.notAvailableVisible}
+      />
+      <ConfirmDialog
+        body={t('authentication.login_required')}
+        cancelLabel={t('misc.close')}
+        cancelTestID="boost-login-required-close"
+        confirmLabel={t('authentication.login')}
+        confirmTestID="boost-login-required-login"
+        onCancel={send.dismissLoginRequired}
+        onConfirm={() => {
+          send.dismissLoginRequired();
+          onRequestLogin();
+        }}
+        testID="boost-login-required"
+        title={t('instructions.login_required')}
+        visible={send.loginRequiredVisible}
       />
       <ConfirmDialog
         body={shownNotice?.body ?? ''}

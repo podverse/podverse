@@ -32,6 +32,7 @@ export type PrefKey =
   | 'membership.expiry_dismissed_for'
   | 'playback.handoff_dismissed_state'
   | 'boost.sender_name'
+  | 'boost.payment_method_by_rail'
   | 'offline.mode'
   | 'pmt'
   | 'preferred_media_type'
@@ -64,6 +65,12 @@ export type PrefValueMap = {
    */
   'boost.sender_name': string;
   /**
+   * The boost payment method last chosen per rail on this phone, as the JSON written by
+   * `serializeBoostPaymentMethodPreferences`. Cleared with the wallet connection when the session
+   * ends.
+   */
+  'boost.payment_method_by_rail': string;
+  /**
    * User-forced Offline Mode. Device-local only — parks network work and steers UI to downloaded
    * views. Distinct from NetInfo reachability.
    */
@@ -88,6 +95,7 @@ const PREF_KEYS: readonly PrefKey[] = [
   'membership.expiry_dismissed_for',
   'playback.handoff_dismissed_state',
   'boost.sender_name',
+  'boost.payment_method_by_rail',
   'offline.mode',
 ];
 
@@ -122,6 +130,7 @@ const createEmptySnapshot = (): PrefSnapshot => ({
   'membership.expiry_dismissed_for': null,
   'playback.handoff_dismissed_state': null,
   'boost.sender_name': null,
+  'boost.payment_method_by_rail': null,
   'offline.mode': null,
   pmt: null,
   preferred_media_type: null,
@@ -147,6 +156,7 @@ export function getPref(key: 'locale'): Promise<string | null>;
 export function getPref(key: 'membership.expiry_dismissed_for'): Promise<string | null>;
 export function getPref(key: 'playback.handoff_dismissed_state'): Promise<string | null>;
 export function getPref(key: 'boost.sender_name'): Promise<string | null>;
+export function getPref(key: 'boost.payment_method_by_rail'): Promise<string | null>;
 export function getPref(key: 'offline.mode'): Promise<boolean | null>;
 export function getPref(key: 'pmt'): Promise<MediaTypePreference | null>;
 export function getPref(key: 'preferred_media_type'): Promise<HomeMediaType | null>;
@@ -167,7 +177,8 @@ export async function getPref(key: PrefKey): Promise<PrefValueMap[PrefKey] | nul
     key === 'locale' ||
     key === 'membership.expiry_dismissed_for' ||
     key === 'playback.handoff_dismissed_state' ||
-    key === 'boost.sender_name'
+    key === 'boost.sender_name' ||
+    key === 'boost.payment_method_by_rail'
   ) {
     return stored;
   }
@@ -207,6 +218,7 @@ export function setPref(key: 'locale', value: string): Promise<void>;
 export function setPref(key: 'membership.expiry_dismissed_for', value: string): Promise<void>;
 export function setPref(key: 'playback.handoff_dismissed_state', value: string): Promise<void>;
 export function setPref(key: 'boost.sender_name', value: string): Promise<void>;
+export function setPref(key: 'boost.payment_method_by_rail', value: string): Promise<void>;
 export function setPref(key: 'offline.mode', value: boolean): Promise<void>;
 export function setPref(key: 'pmt', value: MediaTypePreference): Promise<void>;
 export function setPref(key: 'preferred_media_type', value: HomeMediaType): Promise<void>;
@@ -278,6 +290,10 @@ export const hydratePrefs = async (): Promise<PrefSnapshot> => {
       }
       if (key === 'boost.sender_name') {
         snapshot['boost.sender_name'] = await getPref('boost.sender_name');
+        return;
+      }
+      if (key === 'boost.payment_method_by_rail') {
+        snapshot['boost.payment_method_by_rail'] = await getPref('boost.payment_method_by_rail');
         return;
       }
       if (key === 'pmt') {

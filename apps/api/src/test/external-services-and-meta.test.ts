@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { buildRSSOnDemandDedupeKey } from '@api/controllers/mq/mq.js';
 import type { Server } from 'http';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BillingCadence } from '@podverse/helpers';
 import {
@@ -11,7 +11,7 @@ import {
   OnDemandParserEventType,
   resolveProductMembershipDefaultsFromEnv,
 } from '@podverse/helpers';
-import type { ORMContext } from '@podverse/orm';
+import { AccountSettingsValueForValueService, type ORMContext } from '@podverse/orm';
 
 import {
   authHeaders,
@@ -434,6 +434,14 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
   });
 
   describe('Metaboost mbrss-v1', () => {
+    beforeEach(() => {
+      vi.spyOn(AccountSettingsValueForValueService.prototype, 'isAllowed').mockResolvedValue(true);
+    });
+
+    afterEach(() => {
+      vi.mocked(AccountSettingsValueForValueService.prototype.isAllowed).mockRestore();
+    });
+
     it('GET mbrss-v1/mint-app-assertion/rate-limit-status returns 200 when authenticated', async () => {
       getAccountMock.mockResolvedValueOnce({
         id: TEST_USER_ID,
@@ -498,6 +506,54 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
       expect(r1.status).toBe(200);
       expect(r2.status).toBe(429);
       expect(r2.body).toMatchObject({ tooManyRequests: true });
+    });
+
+    it('GET rate-limit-status returns 403 when the agreement is not accepted', async () => {
+      vi.mocked(AccountSettingsValueForValueService.prototype.isAllowed).mockResolvedValueOnce(
+        false
+      );
+      const res = await request(app)
+        .get(`${metaboostBase}/mbrss-v1/mint-app-assertion/rate-limit-status`)
+        .set(auth());
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('value_for_value_agreement_required');
+    });
+
+    it('POST mint returns 403 without consuming the rate limit when the agreement is not accepted', async () => {
+      const agreementUserId = 3;
+      getAccountMock.mockImplementation(async (id: number) => {
+        if (id !== agreementUserId) {
+          return null;
+        }
+        return {
+          id: agreementUserId,
+          id_text: 'esmeta0003',
+          account_credentials: { email: 'es-meta-v4v@example.com' },
+          account_membership_status: {
+            membership_expires_at: new Date(Date.now() + 86400000 * 365),
+            account_membership: { id: AccountMembershipEnum.Premium, tier: 'premium' },
+            billing_cadence: 'annual' as const,
+          },
+        };
+      });
+      vi.mocked(AccountSettingsValueForValueService.prototype.isAllowed).mockResolvedValueOnce(
+        false
+      );
+
+      const denied = await request(app)
+        .post(`${metaboostBase}/mbrss-v1/mint-app-assertion`)
+        .set(auth(agreementUserId))
+        .send(mintRequestBody());
+      expect(denied.status).toBe(403);
+      expect(denied.body.code).toBe('value_for_value_agreement_required');
+      expect(denied.body).not.toHaveProperty('authorization');
+
+      const allowed = await request(app)
+        .post(`${metaboostBase}/mbrss-v1/mint-app-assertion`)
+        .set(auth(agreementUserId))
+        .send(mintRequestBody());
+      expect(allowed.status).toBe(200);
+      expect(allowed.body).toHaveProperty('authorization');
     });
   });
 

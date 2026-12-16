@@ -13,6 +13,7 @@ import { useLocalSettings } from '../../contexts/LocalSettings';
 import { isEmbedPathname } from '../../lib/embed/isEmbedPathname';
 import { isTasteProfileConsentPromptRequiredForAccount } from '../../lib/tasteProfileConsentRequired';
 import { isTermsAcceptanceRequired } from '../../lib/termsAcceptanceRequired';
+import { isValueForValueAgreementRestateRequiredForAccount } from '../../lib/valueForValueAgreementRequired';
 import { SessionEndedNotice } from '../Auth/SessionEndedNotice';
 import { SignInPushPrompt } from '../Auth/SignInPushPrompt';
 import { BackgroundActivityOverlay } from '../BackgroundActivity/BackgroundActivityOverlay';
@@ -23,6 +24,7 @@ import { ChannelVisitRouteSync } from '../ChannelSeen/ChannelVisitRouteSync';
 import { LazyLoadedComponents } from '../LazyLoadedComponents/LazyLoadedComponents';
 import { TasteProfileAgreementGate } from '../Legal/TasteProfileAgreementGate';
 import { TermsAgreementGate } from '../Legal/TermsAgreementGate';
+import { ValueForValueAgreementGate } from '../Legal/ValueForValueAgreementGate';
 import { MediaPlayerController } from '../MediaPlayer/Controller/MediaPlayerController';
 import { shouldShowServerEnvironmentDisclaimer } from '../Modal/serverEnvironmentDisclaimer';
 import { NavBar } from '../NavBar/NavBar';
@@ -71,6 +73,14 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       loggedInAccount,
       config.public.legal.tasteProfileAgreement.version
     );
+  const showValueForValueAgreement =
+    !showDisclaimer &&
+    !showTerms &&
+    !showTasteProfileConsent &&
+    isValueForValueAgreementRestateRequiredForAccount(
+      loggedInAccount,
+      config.public.legal.valueForValueAgreement.version
+    );
 
   if (isEmbed) {
     return children;
@@ -86,6 +96,10 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   if (showTasteProfileConsent) {
     return <TasteProfileAgreementGate />;
+  }
+
+  if (showValueForValueAgreement) {
+    return <ValueForValueAgreementGate />;
   }
 
   return (

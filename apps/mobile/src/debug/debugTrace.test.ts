@@ -70,6 +70,18 @@ describe('debug trace redaction', () => {
     ).toBe('playing https://cdn.example/ep.mp3 item=abc');
   });
 
+  it('removes a wallet connection string whole, pubkey included', () => {
+    const pubkeyHex = 'a'.repeat(64);
+    const secretHex = 'b'.repeat(64);
+    const line = redactDebugTraceText(
+      `connect nostr+walletconnect://${pubkeyHex}?secret=${secretHex} failed`
+    );
+    expect(line).not.toContain('nostr+walletconnect://');
+    expect(line).not.toContain(pubkeyHex);
+    expect(line).not.toContain(secretHex);
+    expect(redactDebugTraceText('Could not connect')).toBe('Could not connect');
+  });
+
   it('records method, path, status, and duration, and never a query token', () => {
     expect(
       formatDebugTraceApiLine({

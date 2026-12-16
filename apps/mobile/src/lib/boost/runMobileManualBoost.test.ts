@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { sendManualBoost } = vi.hoisted(() => {
-  return { sendManualBoost: vi.fn() };
+const { sendManualBoost, boostPaymentMayBeRecorded } = vi.hoisted(() => {
+  return {
+    sendManualBoost: vi.fn(),
+    boostPaymentMayBeRecorded: vi.fn(
+      (result: { largestSplitSucceeded?: boolean }) => result.largestSplitSucceeded === true
+    ),
+  };
 });
 
 vi.mock('@podverse/v4v-btc-ln', () => {
-  return { sendManualBoost };
+  return { sendManualBoost, boostPaymentMayBeRecorded };
 });
 
 import type { BoostPaymentProvider } from '@podverse/v4v-btc-ln';
@@ -32,7 +37,7 @@ const mbV1: MetaBoost = {
 };
 
 const provider: BoostPaymentProvider = {
-  payInvoice: () => Promise.resolve(),
+  payInvoice: () => Promise.resolve(''),
   keysend: () => Promise.resolve(),
 };
 
@@ -95,6 +100,10 @@ describe('runMobileManualBoost', () => {
   beforeEach(() => {
     sendManualBoost.mockReset();
     sendManualBoost.mockResolvedValue(paid);
+    boostPaymentMayBeRecorded.mockReset();
+    boostPaymentMayBeRecorded.mockImplementation(
+      (result: { largestSplitSucceeded?: boolean }) => result.largestSplitSucceeded === true
+    );
   });
 
   it('sends a plain keysend without a rate check or a post', async () => {
@@ -195,7 +204,22 @@ describe('runMobileManualBoost', () => {
     expect(params.paymentDescription).toBe('hello');
     expect(params.message).toBe('  hello  ');
     expect(postBoost).toHaveBeenCalledTimes(1);
-    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 1000 });
+    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 1000, largestSplitSucceeded: true });
+    expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
+  });
+
+  it('does not post when the payment proof is refused', async () => {
+    boostPaymentMayBeRecorded.mockReturnValue(false);
+    const { deps, postBoost } = buildDeps();
+    const result = await runMobileManualBoost(
+      deps,
+      buildInput({
+        httpMessagingEnabled: true,
+        metaBoost: mbrss,
+        senderGuid: 'abc',
+      })
+    );
+    expect(postBoost).not.toHaveBeenCalled();
     expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
   });
 
@@ -308,7 +332,7 @@ describe('runMobileManualBoost', () => {
     expect(params.message).toBe('   ');
     expect(params.paymentDescription).toBe('Podverse Next boost');
     expect(params.allowBlipFallback).toBe(false);
-    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 1000 });
+    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 1000, largestSplitSucceeded: true });
   });
 
   it('posts the typed amount without calling the wallet when skip is set', async () => {
@@ -342,7 +366,7 @@ describe('runMobileManualBoost', () => {
     );
     expect(sendManualBoost).not.toHaveBeenCalled();
     expect(rateLimitStatus).toHaveBeenCalledTimes(1);
-    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 50_000 });
+    expect(postBoost).toHaveBeenCalledWith({ totalMsat: 50_000, largestSplitSucceeded: true });
     expect(onRecipientEvent).toHaveBeenCalledWith({ id: 'split-a', type: 'success' });
     expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
   });

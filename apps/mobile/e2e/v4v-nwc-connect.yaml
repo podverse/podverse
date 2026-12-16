@@ -1,0 +1,51 @@
+appId: com.podverse.app.next
+name: V4V NWC Connect
+---
+# Wallet setup requires sign-in. Do not tap Connect a Wallet, Alby Hub, or Connect.
+# A callback link must not leave its query on screen, and it must not resume while signed out.
+
+- runFlow: shared/launch-and-connect.yaml
+- openLink: podverse-next://more/value-providers/nwc
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-sign-in
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: nwc-connect-sign-in-action
+- assertNotVisible:
+    id: nwc-connect-wallet
+- assertNotVisible:
+    id: nwc-connect-paste
+- assertNotVisible:
+    id: nwc-connect-hub
+- assertNotVisible:
+    id: nwc-connect-disconnect
+- takeScreenshot: v4v-nwc-connect-signed-out
+- openLink: podverse-next://nwc/callback?secret=should-not-stick
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- assertNotVisible: "should-not-stick"
+- assertVisible:
+    id: nwc-connect-sign-in
+- assertNotVisible:
+    id: nwc-connect-disconnect
+
+- runFlow: shared/login-seeded-user.yaml
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-wallet
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-connect-screen
+- assertVisible:
+    id: nwc-connect-paste
+- assertNotVisible:
+    id: nwc-connect-sign-in
+- takeScreenshot: v4v-nwc-connect
+- openLink: podverse-next://nwc/callback?secret=should-not-stick
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- assertNotVisible: "should-not-stick"
+- assertVisible:
+    id: nwc-connect-screen
+- assertNotVisible:
+    id: nwc-connect-disconnect

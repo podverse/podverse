@@ -1,23 +1,45 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import {
+  type DTOChannel,
+  type DTOChannelValueRecipient,
+  type DTOItem,
+  type DTOItemValueRecipient,
+  isValueForValueAgreementAllowed,
+} from '@podverse/helpers';
 import { Button, ButtonTabs, Callout, FormStack, ModalActions } from '@podverse/ui';
-import { isLnaddressRecipient } from '@podverse/v4v-btc-ln';
-import { boostFieldsForPayment, showBoostNameAndMessageFields } from '@podverse/v4v-helpers';
+import { isLnaddressRecipient } from '@podverse/v4v-btc-ln/web';
+import {
+  BOOST_PAYMENT_STATE_CHECKING,
+  boostFieldsForPayment,
+  lightningKeysendWarningApplies,
+  showBoostNameAndMessageFields,
+} from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 
+import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
 import { useModals } from '../../contexts/Modals';
+import { useMembershipGate } from '../../hooks/useMembershipGate';
+import { ValueForValueAgreementGate } from '../Legal/ValueForValueAgreementGate';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
+import { showToast } from '../Toast/Toast';
+import {
+  BOOST_FORM_DRAFT_KEY,
+  parseBoostFormDraft,
+  serializeBoostFormDraft,
+} from './boostFormDraft';
 import { BoostFormFields } from './BoostFormFields';
 import { BoostMessageNotice } from './BoostMessageNotice';
 import { BoostMetaBoostInfo } from './BoostMetaBoostInfo';
+import { BoostPaymentMethodRow, useBoostPaymentMethodRow } from './BoostPaymentMethodRow';
 import type { BoostPaymentScope } from './boostPaymentScope';
 import { BoostRecipientInfo } from './BoostRecipientInfo';
 import { BoostRecipientStatusList } from './BoostRecipientStatusList';
@@ -65,6 +87,9 @@ type BoostFormBaseProps = {
   showAppInput: boolean;
   showAppRecipientInfo: boolean;
   showMediaHeader: boolean;
+  channelRecipients?: DTOChannelValueRecipient[];
+  itemRecipients?: DTOItemValueRecipient[];
+  recipientTypes?: string[];
   defaultTotalAmountToCreator?: number;
   defaultTotalAmountToApp?: number;
   onDonationSuccess?: () => void;
@@ -89,6 +114,9 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   showAppInput,
   showAppRecipientInfo,
   showMediaHeader,
+  channelRecipients,
+  itemRecipients,
+  recipientTypes = [],
   defaultTotalAmountToCreator = 1,
   defaultTotalAmountToApp = 0,
   onDonationSuccess,
@@ -99,10 +127,13 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   const includeCreatorRecipients = boostPaymentScope === 'creator_only';
   const includeAppRecipient = boostPaymentScope === 'app_only';
 
+  const router = useRouter();
   const config = useConfig();
   const { loggedInAccount } = useAccount();
+  const { evaluateFeature } = useMembershipGate();
   const { boostFormDefaults, setBoostFormDefaults } = useLocalSettings();
   const { setModalBoost, bumpPublicBoostMessagesRefresh } = useModals();
+  const t = useTranslations();
   const tValue = useTranslations('value');
   const tMisc = useTranslations('misc');
   const tDonate = useTranslations('donate');
@@ -132,6 +163,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMetaBoostInfo, setShowMetaBoostInfo] = useState(false);
+  const [agreementVisible, setAgreementVisible] = useState(false);
 
   useEffect(() => {
     if (boostPaymentScope === 'app_only') {
@@ -152,10 +184,73 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   } | null>(null);
   /** After a value-tab change, skip one persist pass — save effect still sees pre-load state in its closure. */
   const skipPersistAfterKeyLoadRef = useRef(false);
+  /** The defaults effect skips one pass so a restored draft is not replaced by cached amounts. */
+  const holdDraftOverDefaultsRef = useRef(false);
+  /** Same-tab guard for the pass that follows the hold, including a repeated effect run. */
+  const appliedDraftKeyRef = useRef<string | null>(null);
+
+  const channelIdText = channel?.id_text ?? null;
+  const openedItemIdText = item?.id_text ?? null;
+
+  useEffect(() => {
+    const raw = (() => {
+      try {
+        return sessionStorage.getItem(BOOST_FORM_DRAFT_KEY);
+      } catch {
+        return null;
+      }
+    })();
+    if (raw === null) {
+      return;
+    }
+    const draft = parseBoostFormDraft(raw);
+    if (draft === null) {
+      return;
+    }
+    const matches =
+      boostPaymentScope === 'app_only'
+        ? draft.channelIdText === ''
+        : channelIdText !== null &&
+          draft.channelIdText === channelIdText &&
+          draft.itemIdText === openedItemIdText;
+    if (!matches) {
+      return;
+    }
+    const creatorAmount = boostPaymentScope === 'app_only' ? 0 : draft.creatorAmount;
+    const appAmount = boostPaymentScope === 'creator_only' ? 0 : draft.appAmount;
+    setTotalAmountToCreator(creatorAmount);
+    setTotalAmountToApp(appAmount);
+    setYourName(draft.senderName);
+    setMessage(draft.message);
+    skipPersistAfterKeyLoadRef.current = true;
+    if (selectedValueKey !== null && selectedValueKey !== '') {
+      lastSavedRef.current = {
+        key: selectedValueKey,
+        totalAmountToCreator: creatorAmount,
+        totalAmountToApp: appAmount,
+        yourName: draft.senderName,
+      };
+    }
+    holdDraftOverDefaultsRef.current = true;
+    appliedDraftKeyRef.current = selectedValueKey;
+    try {
+      sessionStorage.removeItem(BOOST_FORM_DRAFT_KEY);
+    } catch {
+      // A later visit can apply the same draft again.
+    }
+  }, [boostPaymentScope, channelIdText, openedItemIdText, selectedValueKey]);
 
   // Load cached defaults only when the value tab (selectedValueKey) changes — not on every boostFormDefaults
   // save — so local edits stay authoritative and saves are not skipped by a competing reload effect.
   useEffect(() => {
+    if (holdDraftOverDefaultsRef.current) {
+      holdDraftOverDefaultsRef.current = false;
+      return;
+    }
+    if (appliedDraftKeyRef.current !== null && appliedDraftKeyRef.current === selectedValueKey) {
+      appliedDraftKeyRef.current = null;
+      return;
+    }
     if (selectedValueKey === null || selectedValueKey === '') return;
     const entry = boostFormDefaultsRef.current[selectedValueKey];
     if (entry) {
@@ -233,6 +328,8 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   } = useBoostRecipients({
     selectedChannelValue,
     selectedItemValue,
+    channelRecipients,
+    itemRecipients,
     totalAmountToCreator,
     includeCreatorRecipients,
   });
@@ -314,6 +411,43 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
 
   const effectiveTotal = boostPaymentScope === 'app_only' ? totalAmountToApp : totalAmountToCreator;
   const paymentFields = boostFieldsForPayment(loggedInAccount !== null, yourName, message);
+  const paymentRail = boostPaymentScope === 'app_only' ? 'lightning' : (selectedValueKey ?? '');
+  const paymentMethods = useBoostPaymentMethodRow(paymentRail);
+  const keysendRecipientTypes =
+    boostPaymentScope === 'app_only'
+      ? appRecipientRecipientType !== null && appRecipientRecipientType !== undefined
+        ? [appRecipientRecipientType]
+        : []
+      : recipientTypes;
+  const agreementVersion = config.public.legal.valueForValueAgreement.version;
+  const agreementCanOpen =
+    boostPaymentScope !== 'app_only' &&
+    agreementVersion !== '' &&
+    !isValueForValueAgreementAllowed(loggedInAccount?.account_settings ?? null, agreementVersion);
+  const signedOutCreatorBoost =
+    boostPaymentScope !== 'app_only' && !evaluateFeature('boost').allowed;
+
+  const openValueForValueSetup = (): void => {
+    const draftChannelIdText =
+      boostPaymentScope === 'app_only' || channelIdText === null ? '' : channelIdText;
+    const draft = {
+      channelIdText: draftChannelIdText,
+      itemIdText: boostPaymentScope === 'app_only' ? null : openedItemIdText,
+      creatorAmount: totalAmountToCreator,
+      appAmount: totalAmountToApp,
+      senderName: yourName,
+      message,
+    };
+    try {
+      sessionStorage.setItem(BOOST_FORM_DRAFT_KEY, serializeBoostFormDraft(draft));
+    } catch {
+      showToast(t('value.payment_methods.draft_error'), 'error');
+    }
+    if (boostPaymentScope !== 'app_only') {
+      setModalBoost({ channel: null, item: null });
+    }
+    router.push(`${ROUTES.VALUE_FOR_VALUE}?from=boost`);
+  };
 
   const { handleSubmitBoost } = useBoostPayments({
     channel,
@@ -335,9 +469,19 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     },
     mbrssV1HttpMessagingEnabled,
     mbrssV1SenderGuid,
+    selectedPaymentMethodKey: paymentMethods.selected?.key ?? null,
+    onValueForValueAgreementRequired: () => {
+      setAgreementVisible(true);
+    },
   });
 
   const totalAmountZeroOrLess = effectiveTotal <= 0;
+  const selectedCanPay = paymentMethods.selected?.display.canPay === true;
+  const submitDisabled = signedOutCreatorBoost
+    ? isSubmitting
+    : isSubmitting ||
+      totalAmountZeroOrLess ||
+      (!selectedCanPay && !config.public.localBoostSkipPayment && !agreementCanOpen);
   const hasResults = recipientStatuses.length > 0 && !isSubmitting;
   const allFailed =
     recipientStatuses.length > 0 && recipientStatuses.every((r) => r.status === 'failed');
@@ -360,127 +504,158 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     setRecipientStatuses([]);
   };
 
+  const showKeysendWarning =
+    showFormInputs &&
+    lightningKeysendWarningApplies({
+      state: paymentMethods.selected?.state ?? BOOST_PAYMENT_STATE_CHECKING,
+      recipientTypes: keysendRecipientTypes,
+    });
+
   return (
     <div>
       <FormStack className={styles.formWrapper}>
-        {showFormInputs && (
+        {agreementVisible ? (
+          <ValueForValueAgreementGate
+            onDecided={() => {
+              setAgreementVisible(false);
+            }}
+          />
+        ) : (
           <>
-            {showMediaHeader && channel && <MediaHeaderMini channel={channel} item={item} />}
-            {buttonTabs.length > 0 && (
-              <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
-            )}
-            <BoostFormFields
-              totalAmountToCreator={totalAmountToCreator}
-              totalAmountToApp={totalAmountToApp}
-              setTotalAmountToCreator={setTotalAmountToCreator}
-              setTotalAmountToApp={setTotalAmountToApp}
-              selectedValueKey={selectedValueKey}
-              denominationTypeKeyOverride={boostPaymentScope === 'app_only' ? 'lightning' : null}
-              isSubmitting={isSubmitting}
-              hasStatusUpdates={hasStatusUpdates}
-              showCreatorInput={showCreatorInput}
-              showAppInput={showAppInput}
-              showNameAndMessage={showNameAndMessage}
-              yourName={yourName}
-              setYourName={setYourName}
-              message={message}
-              setMessage={setMessage}
-              messageMaxLength={messageMaxLength}
-              mbrssV1MessageFieldBlocked={mbrssV1MessageFieldBlocked}
-              mbrssV1MessageLoading={mbrssV1MessageLoading}
-              mbrssV1CapabilityFailed={mbrssV1CapabilityFailed}
-              mbrssV1SenderBlockedPreflightMessage={mbrssV1SenderBlockedPreflightMessage}
-              thresholdPreferredCurrency={mbrssV1PreferredCurrency}
-              thresholdConversionEndpointUrl={mbrssV1ConversionEndpointUrl}
-              sourceCurrencyCode={sourceAmountCurrencyCode}
-              tValue={tValue}
-              tMisc={tMisc}
-              brandName={config.public.brand.name}
-              metaBoost={metaBoost}
-              isLoggedIn={loggedInAccount !== null}
-              showMetaBoostInfo={showMetaBoostInfo}
-              onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
-            />
-            {!showNameAndMessage && (
-              <BoostMessageNotice tValue={tValue} isAppDonate={boostPaymentScope === 'app_only'} />
-            )}
-            <div className={styles.moreInfo}>
-              {metaBoost && showMetaBoostInfo && (
-                <Callout>
-                  <BoostMetaBoostInfo
-                    boostNodeUrl={metaBoost.node}
-                    termsOfServiceUrl={
-                      mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
-                    }
+            {showFormInputs && (
+              <>
+                {showMediaHeader && channel && <MediaHeaderMini channel={channel} item={item} />}
+                {buttonTabs.length > 0 && (
+                  <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
+                )}
+                <BoostPaymentMethodRow model={paymentMethods} onSetup={openValueForValueSetup} />
+                <BoostFormFields
+                  totalAmountToCreator={totalAmountToCreator}
+                  totalAmountToApp={totalAmountToApp}
+                  setTotalAmountToCreator={setTotalAmountToCreator}
+                  setTotalAmountToApp={setTotalAmountToApp}
+                  selectedValueKey={selectedValueKey}
+                  denominationTypeKeyOverride={
+                    boostPaymentScope === 'app_only' ? 'lightning' : null
+                  }
+                  isSubmitting={isSubmitting}
+                  hasStatusUpdates={hasStatusUpdates}
+                  showCreatorInput={showCreatorInput}
+                  showAppInput={showAppInput}
+                  showNameAndMessage={showNameAndMessage}
+                  yourName={yourName}
+                  setYourName={setYourName}
+                  message={message}
+                  setMessage={setMessage}
+                  messageMaxLength={messageMaxLength}
+                  mbrssV1MessageFieldBlocked={mbrssV1MessageFieldBlocked}
+                  mbrssV1MessageLoading={mbrssV1MessageLoading}
+                  mbrssV1CapabilityFailed={mbrssV1CapabilityFailed}
+                  mbrssV1SenderBlockedPreflightMessage={mbrssV1SenderBlockedPreflightMessage}
+                  thresholdPreferredCurrency={mbrssV1PreferredCurrency}
+                  thresholdConversionEndpointUrl={mbrssV1ConversionEndpointUrl}
+                  sourceCurrencyCode={sourceAmountCurrencyCode}
+                  tValue={tValue}
+                  tMisc={tMisc}
+                  brandName={config.public.brand.name}
+                  metaBoost={metaBoost}
+                  isLoggedIn={loggedInAccount !== null}
+                  showMetaBoostInfo={showMetaBoostInfo}
+                  onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
+                />
+                {!showNameAndMessage && (
+                  <BoostMessageNotice
+                    tValue={tValue}
+                    isAppDonate={boostPaymentScope === 'app_only'}
                   />
-                </Callout>
+                )}
+                <div className={styles.moreInfo}>
+                  {metaBoost && showMetaBoostInfo && (
+                    <Callout>
+                      <BoostMetaBoostInfo
+                        boostNodeUrl={metaBoost.node}
+                        termsOfServiceUrl={
+                          mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
+                        }
+                      />
+                    </Callout>
+                  )}
+                  <BoostRecipientInfo
+                    channel_value_recipients={channelValueRecipients}
+                    item_value_recipients={itemValueRecipients}
+                    app_value_recipient={appValueRecipient}
+                    totalAmountToCreator={totalAmountToCreator}
+                    totalAmountToApp={totalAmountToApp}
+                    showAppRecipient={showAppRecipientInfo}
+                  />
+                </div>
+              </>
+            )}
+            <BoostRecipientStatusList
+              recipientStatuses={recipientStatuses}
+              tValue={tValue}
+              selectedValueKey={boostPaymentScope === 'app_only' ? 'lightning' : selectedValueKey}
+            />
+            {isSuccess && hasSuccessOverride && (
+              <div className={styles.donateSuccessWrapper}>
+                <div className={styles.donateSuccessBlock}>
+                  <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
+                  <p className={styles.donateSuccessMessage}>
+                    {tDonate('success_message', { brand_name: config.public.brand.name })}
+                  </p>
+                </div>
+                <DonateSuccessConfetti />
+              </div>
+            )}
+            {showKeysendWarning ? (
+              <p data-testid="boost-keysend-warning" role="status">
+                {t('value.payment_methods.keysend_warning')}
+              </p>
+            ) : null}
+            {config.public.localBoostSkipPayment ? (
+              <p data-testid="boost-skip-payment">{t('value.payment_methods.skip_label')}</p>
+            ) : null}
+            <ModalActions>
+              {hasResults ? (
+                allFailed ? (
+                  <>
+                    <Button variant="secondary" onClick={goBackFromResults}>
+                      {tMisc('go_back')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setModalBoost({ channel: null, item: null })}
+                    >
+                      {tMisc('close')}
+                    </Button>
+                  </>
+                ) : hasSuccessOverride ? (
+                  <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
+                ) : (
+                  <Button onClick={() => setModalBoost({ channel: null, item: null })}>
+                    {tMisc('close')}
+                  </Button>
+                )
+              ) : (
+                <>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setModalBoost({ channel: null, item: null })}
+                  >
+                    {tMisc('cancel')}
+                  </Button>
+                  <Button
+                    onClick={handleSubmitBoost}
+                    isLoading={isSubmitting}
+                    disabled={submitDisabled}
+                  >
+                    {tMisc('submit')}
+                  </Button>
+                </>
               )}
-              <BoostRecipientInfo
-                channel_value_recipients={channelValueRecipients}
-                item_value_recipients={itemValueRecipients}
-                app_value_recipient={appValueRecipient}
-                totalAmountToCreator={totalAmountToCreator}
-                totalAmountToApp={totalAmountToApp}
-                showAppRecipient={showAppRecipientInfo}
-              />
-            </div>
+            </ModalActions>
           </>
         )}
-        <BoostRecipientStatusList
-          recipientStatuses={recipientStatuses}
-          tValue={tValue}
-          selectedValueKey={boostPaymentScope === 'app_only' ? 'lightning' : selectedValueKey}
-        />
-        {isSuccess && hasSuccessOverride && (
-          <div className={styles.donateSuccessWrapper}>
-            <div className={styles.donateSuccessBlock}>
-              <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
-              <p className={styles.donateSuccessMessage}>
-                {tDonate('success_message', { brand_name: config.public.brand.name })}
-              </p>
-            </div>
-            <DonateSuccessConfetti />
-          </div>
-        )}
-        <ModalActions>
-          {hasResults ? (
-            allFailed ? (
-              <>
-                <Button variant="secondary" onClick={goBackFromResults}>
-                  {tMisc('go_back')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => setModalBoost({ channel: null, item: null })}
-                >
-                  {tMisc('close')}
-                </Button>
-              </>
-            ) : hasSuccessOverride ? (
-              <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
-            ) : (
-              <Button onClick={() => setModalBoost({ channel: null, item: null })}>
-                {tMisc('close')}
-              </Button>
-            )
-          ) : (
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => setModalBoost({ channel: null, item: null })}
-              >
-                {tMisc('cancel')}
-              </Button>
-              <Button
-                onClick={handleSubmitBoost}
-                isLoading={isSubmitting}
-                disabled={isSubmitting || totalAmountZeroOrLess}
-              >
-                {tMisc('submit')}
-              </Button>
-            </>
-          )}
-        </ModalActions>
       </FormStack>
     </div>
   );

@@ -14,6 +14,10 @@ import {
   SYNC_EVENT_LOG_CAP,
 } from './syncEventLog';
 
+const NWC_SCHEME = 'nostr+walletconnect://';
+const NWC_SECRET_HEX = 'b'.repeat(64);
+const NWC_CONNECTION_STRING = `${NWC_SCHEME}${'a'.repeat(64)}?secret=${NWC_SECRET_HEX}`;
+
 const candidate = (
   id: number,
   occurredAt: number,
@@ -178,6 +182,16 @@ describe('error log details', () => {
     });
   });
 
+  it('never stores a wallet connection string', () => {
+    const stored = serializeSyncEventLogDetails({
+      media_url: NWC_CONNECTION_STRING,
+      native_detail: `connect ${NWC_CONNECTION_STRING} failed`,
+    });
+    expect(stored).not.toBeNull();
+    expect(stored).not.toContain(NWC_SCHEME);
+    expect(stored).not.toContain(NWC_SECRET_HEX);
+  });
+
   it('reads missing or unreadable details as empty', () => {
     expect(parseSyncEventLogDetails(null)).toEqual({});
     expect(parseSyncEventLogDetails('not json')).toEqual({});
@@ -225,6 +239,26 @@ describe('formatSyncEventLogEntryReport', () => {
       'device_type: phone',
       'app_version: 5.0.0',
     ]);
+  });
+
+  it('does not copy a wallet connection string from an older row', () => {
+    const older = entry({
+      details: { native_detail: NWC_CONNECTION_STRING },
+      message: NWC_CONNECTION_STRING,
+    });
+    const report = formatSyncEventLogEntryReport(older, { device: [] });
+    const exported = formatSyncEventLogExport([older]);
+    for (const text of [report, exported]) {
+      expect(text).not.toContain(NWC_SCHEME);
+      expect(text).not.toContain(NWC_SECRET_HEX);
+    }
+  });
+
+  it('leaves a message with no connection string unchanged', () => {
+    const text = formatSyncEventLogEntryReport(entry({ message: 'Could not connect' }), {
+      device: [],
+    });
+    expect(text).toContain('message: Could not connect');
   });
 
   it('marks a missing code and omits a missing message', () => {

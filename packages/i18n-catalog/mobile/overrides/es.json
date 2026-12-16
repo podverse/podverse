@@ -574,5 +574,13 @@
       "session_ended_title": "",
       "session_ended_body": ""
     }
+  },
+  "value": {
+    "large_boost": {
+      "title": "",
+      "body": "",
+      "confirm": "",
+      "recipient_fallback": ""
+    }
   }
 }
