@@ -73,15 +73,6 @@ Do not put a password, token, or key in a pasted command or in chat. Use the rep
 script or the secret card. After a pasted secret, tell the operator to delete that history
 entry.
 
-## Alert triage
-
-Job behavior is in podverse/bots. This repository is the Podverse alpha example: the
-namespace, the hosts in `docs/operations/observability/AGENT-ALERT-TRIAGE.md`, and the
-read-only Role. The operator's site file points the bot at that example. Another
-product's hosts stay in that product's repository. Security notices and setup
-problems for this app go to the General room in the Podverse bots space. An error
-while triage is handling an alert stays in the Triage room.
-
 ## Checks
 
 Before other work, run `./org-shared/llm/scripts/check-submodule.sh`. Stop if it fails.
