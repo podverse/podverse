@@ -11,9 +11,8 @@
  * missing or stale root and mobile deps, runs that build, then this script in fix
  * mode. ESLint and Prettier still run, and the run exits 1.
  *
- * api, workers, and management-api are composite and are not in that package
- * build. Their type-check script deletes a `tsconfig.tsbuildinfo` that still
- * holds stored diagnostics or a pending emit, then runs `tsc --build`.
+ * An app `tsconfig.tsbuildinfo` that stores type errors is deleted before
+ * type-check, so `tsc --noEmit` checks that app again instead of replaying them.
  *
  * i18n:compile runs before type-check because apps/web and apps/management-web type-check
  * import generated apps/<app>/i18n/compiled/*.json (gitignored).
@@ -35,6 +34,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { findStalePackageBuilds } from './package-build-freshness.mjs';
+import { removeAppBuildInfoWithErrors } from './typecheck-build-info.mjs';
 
 /** Non-workspace paths covered by root eslint.config.mjs (not workspace lint scripts). */
 const REPO_SCRIPT_LINT_PATHS = ['tools/web', 'tools/management-web', 'scripts'];
@@ -232,6 +232,10 @@ if (packageBuildReport.warning !== null) {
 }
 
 ensureGuidanceScript();
+
+for (const removed of removeAppBuildInfoWithErrors(process.cwd())) {
+  console.log(`Removed ${removed}; it stored type errors from an earlier check.`);
+}
 
 const results = [];
 for (const step of steps) {
