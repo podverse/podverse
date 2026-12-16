@@ -29,8 +29,6 @@ name: V4V Providers
     id: value-for-value-set-up-nwc
 - assertNotVisible:
     id: value-for-value-method-nwc
-- assertNotVisible:
-    id: value-provider-row-alby
 - takeScreenshot: v4v-providers-signed-out
 
 - runFlow: shared/login-seeded-user.yaml
@@ -55,8 +53,6 @@ name: V4V Providers
 - assertVisible:
     id: value-for-value-method-nwc
 - assertNotVisible:
-    id: value-provider-row-alby
-- assertNotVisible:
     id: value-providers-sign-in
 - takeScreenshot: v4v-providers
 - tapOn:
@@ -71,5 +67,3 @@ name: V4V Providers
     id: nwc-connect-wallet
 - assertNotVisible:
     id: nwc-connect-sign-in
-- assertNotVisible:
-    id: value-provider-alby-screen

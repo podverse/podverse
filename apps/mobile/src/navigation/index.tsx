@@ -139,14 +139,12 @@ import { AddByRssRootScreen } from '../screens/rss/AddByRssRootScreen';
 import { PodcastIndexFeedPreviewScreen } from '../screens/search/PodcastIndexFeedPreviewScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { TrackDetailScreen } from '../screens/track/TrackDetailScreen';
-import { AlbyProviderScreen } from '../screens/v4v/AlbyProviderScreen';
 import { NwcConnectScreen } from '../screens/v4v/NwcConnectScreen';
 import { ValueProvidersScreen } from '../screens/v4v/ValueProvidersScreen';
 import { BottomChromeOverlayHeightProvider } from '../theme/bottomChromeOverlayInset';
 import { useNavigationTheme } from '../theme/useNavigationTheme';
 import { useTheme } from '../theme/useTheme';
 import { useThemedNativeStackScreenOptions } from '../theme/useThemedNativeStackScreenOptions';
-import { isAlbyOAuthCallbackPath } from '../v4v/alby';
 import { isNwcCallbackPath, nwcCallbackResumeAction } from '../v4v/nwc/nwcCallbackPath';
 import { resumeNwcApproval } from '../v4v/nwc/nwcController';
 import type { AlbumDetailRouteParams } from './albumDetailParams';
@@ -303,7 +301,6 @@ export const MORE_STACK_ROUTES = {
   MoreRoot: 'MoreRoot',
   MoreSettings: 'MoreSettings',
   MoreValueProviders: 'MoreValueProviders',
-  MoreValueProviderAlby: 'MoreValueProviderAlby',
   MoreNwcConnect: 'MoreNwcConnect',
   MoreSettingsAppearance: 'MoreSettingsAppearance',
   MoreSettingsAutoDownloadCatchUp: 'MoreSettingsAutoDownloadCatchUp',
@@ -401,7 +398,6 @@ const moreTabLinkScreens = {
   MoreRoot: 'more',
   MoreSettings: `more${APP_ROUTES.SETTINGS}`,
   MoreValueProviders: 'more/value-providers',
-  MoreValueProviderAlby: 'more/value-providers/alby',
   MoreNwcConnect: 'more/value-providers/nwc',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
   MoreSettingsAutoDownloadCatchUp: `more${APP_ROUTES.SETTINGS}/downloads/catch-up`,
@@ -684,7 +680,6 @@ export type MoreStackParamList = {
   MoreRoot: undefined;
   MoreSettings: undefined;
   MoreValueProviders: { from?: 'boost' } | undefined;
-  MoreValueProviderAlby: undefined;
   MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
   MoreSettingsAutoDownloadCatchUp: undefined;
@@ -1256,20 +1251,6 @@ export function navigateToMembershipRenewScreen(): void {
   rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
     screen: 'More',
     params: { initial: false, screen: MORE_STACK_ROUTES.MoreMembershipExtend },
-  });
-}
-
-/**
- * Open More › Alby from anywhere. `initial: false` keeps More's menu under the Alby screen
- * when More mounts for this navigation. No-op until the navigation container is ready.
- */
-export function navigateToAlbyProvider(): void {
-  if (!rootNavigationRef.isReady()) {
-    return;
-  }
-  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
-    screen: 'More',
-    params: { initial: false, screen: MORE_STACK_ROUTES.MoreValueProviderAlby },
   });
 }
 
@@ -1922,11 +1903,6 @@ function MoreStackNavigator({
         component={ValueProvidersScreen}
         name={MORE_STACK_ROUTES.MoreValueProviders}
         options={{ title: t('media_player.value_for_value') }}
-      />
-      <MoreStack.Screen
-        component={AlbyProviderScreen}
-        name={MORE_STACK_ROUTES.MoreValueProviderAlby}
-        options={{ title: t('v4v.provider.alby') }}
       />
       <MoreStack.Screen
         component={NwcConnectScreen}
@@ -2733,11 +2709,6 @@ export function MobileTabNavigator({
 
   useEffect(() => {
     if (pendingDeepLinkUrl === null || !rootNavigationRef.isReady()) {
-      return;
-    }
-
-    if (isAlbyOAuthCallbackPath(pendingDeepLinkUrl)) {
-      onConsumePendingDeepLink();
       return;
     }
 

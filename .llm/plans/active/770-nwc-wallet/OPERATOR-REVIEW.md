@@ -52,7 +52,7 @@ Drop the plan to set `EXPO_PUBLIC_ALBY_OAUTH_CLIENT_ID`. The discovery relay def
 
 #705 asked you to register an Alby OAuth client and set the client id on local and alpha. That registration page now 404s, and #770 replaces that approach.
 
-After you accept this note, the #705 body should be rewritten to say: do not register a client; the phone connects with NWC under #770; the remaining alpha step is `EXPO_PUBLIC_MOBILE_V4V_ENABLED=1` on EAS `preview` and a new beta build. The earlier planning note at `.llm/plans/active/alby-oauth-client-deferred/00-SUMMARY.md` gets the same pointer. This chat will not edit the GitHub issue until you accept.
+After you accept this note, the #705 body should be rewritten to say: do not register a client; the phone connects with NWC under #770; the remaining alpha step is `EXPO_PUBLIC_MOBILE_V4V_ENABLED=1` on EAS `preview` and a new beta build. The earlier planning note is closed at `.llm/plans/completed/alby-oauth-client-deferred/00-SUMMARY.md`. This chat will not edit the GitHub issue until you accept.
 
 ## Recommendations
 
