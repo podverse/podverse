@@ -117,12 +117,8 @@ const failureExtra = (failure: MobileBoostFailureCopy, t: SheetTranslate): strin
       return null;
     case 'invoice_timeout':
       return t('value.boost_messages.invoice_timeout');
-    case 'not_configured':
-      return t('v4v.alby.not_configured');
     case 'provider_message':
       return failure.message;
-    case 'session_ended':
-      return t('v4v.alby.session_ended_body');
   }
 };
 
@@ -176,12 +172,6 @@ const noticeCopy = (notice: BoostSheetNotice, t: SheetTranslate): NoticeCopy => 
       return {
         title: t('value.boost_messages.mint_rate_limit_modal_title'),
         body: t('value.boost_messages.mint_rate_limit_preflight_error'),
-        button: t('misc.ok'),
-      };
-    case 'session_ended':
-      return {
-        title: t('v4v.alby.session_ended_title'),
-        body: t('v4v.alby.session_ended_body'),
         button: t('misc.ok'),
       };
     case 'metaboost_offline':

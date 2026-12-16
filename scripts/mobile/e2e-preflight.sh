@@ -134,15 +134,17 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 # Free disk (Data volume on macOS, root elsewhere).
+# df -k is the flag both macOS df and the Nix shell's GNU df accept.
+# df -g makes GNU df fail, and pipefail then exits this script with no Error line.
 free_gb=""
+free_kb=""
+disk_path="/"
 if [[ "$(uname -s)" == "Darwin" ]]; then
-  free_gb="$(df -g /System/Volumes/Data 2>/dev/null | awk 'NR==2 {print $4}')"
+  disk_path="/System/Volumes/Data"
 fi
-if [[ -z "$free_gb" ]]; then
-  free_kb="$(df -k / 2>/dev/null | awk 'NR==2 {print $4}')"
-  if [[ -n "$free_kb" ]]; then
-    free_gb=$((free_kb / 1024 / 1024))
-  fi
+free_kb="$(df -k "$disk_path" 2>/dev/null | awk 'NR==2 {print $4}')" || true
+if [[ "$free_kb" =~ ^[0-9]+$ ]]; then
+  free_gb=$((free_kb / 1024 / 1024))
 fi
 if [[ -z "$free_gb" ]]; then
   fail "Could not measure free disk space."

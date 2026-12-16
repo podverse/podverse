@@ -65,7 +65,6 @@ export type BoostSheetNotice =
   | { kind: 'offline' }
   | { kind: 'rate_limited'; retryAfterMs: number }
   | { kind: 'rate_limit_unavailable' }
-  | { kind: 'session_ended' }
   | { kind: 'metaboost_offline' }
   | { kind: 'sender_blocked'; detail: string | null }
   | { kind: 'owner_terms'; detail: string | null }
@@ -249,7 +248,6 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
   const pendingBoostPaymentRef = useRef<BoostSheetPayment | null>(null);
   const statusesRef = useRef<Record<string, BoostSheetRecipientStatus>>({});
   const noticeRef = useRef<BoostSheetNotice | null>(null);
-  const sessionEndedRef = useRef(false);
   const metaboostWaitRef = useRef<(() => void) | null>(null);
   const setupDraftRef = useRef<BoostSetupDraft | null>(null);
   const agreementDecisionRef = useRef(false);
@@ -436,7 +434,6 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     generationRef.current = generation;
     nameEditedRef.current = action === 'apply';
     submitBusyRef.current = false;
-    sessionEndedRef.current = false;
     statusesRef.current = {};
     setStatuses({});
     setAmountState(draft?.amount ?? '1');
@@ -732,7 +729,6 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setAmountInvalid(false);
     setSheetNotice(null);
     replaceStatuses({});
-    sessionEndedRef.current = false;
     submitBusyRef.current = true;
     setSubmitBusy(true);
 
@@ -785,10 +781,6 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
         return;
       }
       const failure = mobileBoostFailureCopy(event.error);
-      if (failure.kind === 'session_ended' && !sessionEndedRef.current) {
-        sessionEndedRef.current = true;
-        setSheetNotice({ kind: 'session_ended' });
-      }
       replaceStatuses({
         ...statusesRef.current,
         [event.id]: {
