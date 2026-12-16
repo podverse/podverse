@@ -1,4 +1,5 @@
 import { getDataSourceRead, getDataSourceReadWrite } from '@orm/context.js';
+import type { EntityManager } from 'typeorm';
 
 import {
   escapePlaylistTagLikePrefix,
@@ -30,7 +31,7 @@ export class PlaylistTagService {
       throw new Error(`Playlist tag list rejected: ${normalized.reason}`);
     }
 
-    await getDataSourceReadWrite().transaction(async (manager) => {
+    await getDataSourceReadWrite().transaction(async (manager: EntityManager) => {
       const tagIds: number[] = [];
       for (const name of normalized.tags) {
         await manager.query(

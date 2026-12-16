@@ -140,7 +140,7 @@ export const handleParsedLiveItems = async (
 
   const liveItemObjDtosBatchs = chunkArray(liveItemObjDtos, 50);
   for (const liveItemObjDtosBatch of liveItemObjDtosBatchs) {
-    await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager) => {
+    await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager: EntityManager) => {
       await processLiveItemBatch(
         liveItemObjDtosBatch,
         channel,

@@ -175,7 +175,7 @@ export const handleParsedItems = async (
         channelImageUrls,
       });
     } else {
-      await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager) => {
+      await AppDataSourceReadWrite.manager.transaction(async (transactionalEntityManager: EntityManager) => {
         await handleParsedItemBatch({
           parsedItemBatch,
           channel,
