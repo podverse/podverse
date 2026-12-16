@@ -12,7 +12,6 @@ import {
   MOBILE_HOME_TAB_SEGMENT,
 } from '@podverse/helpers';
 
-import { isAlbyOAuthCallbackPath } from '../v4v/alby';
 import { isNwcCallbackPath } from '../v4v/nwc/nwcCallbackPath';
 import { mapIncomingPathToScopedPath } from './deepLinking';
 
@@ -224,7 +223,7 @@ export const resolveMobileDeepLinkState = (
   path: string,
   options: Parameters<typeof getDefaultStateFromPath>[1]
 ) => {
-  if (isAlbyOAuthCallbackPath(path) || isNwcCallbackPath(path)) {
+  if (isNwcCallbackPath(path)) {
     return undefined;
   }
 

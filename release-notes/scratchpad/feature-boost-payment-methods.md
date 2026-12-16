@@ -68,12 +68,12 @@
 - Who notices: a listener who boosts with NWC.
 - Operator steps: none
 
-## Alby OAuth removal
+## Wallet connection on the phone
 
 - Surfaces: mobile
-- Change: The phone no longer connects to Alby with OAuth. The four EXPO_PUBLIC_ALBY values are unused. A phone that still has Alby tokens from an earlier build drops them on launch and shows the wallet as not connected.
-- Who notices: listeners who had connected Alby on a v5 build
-- Operator steps: Do not set an Alby OAuth client id. Value for Value still shows only when EXPO_PUBLIC_MOBILE_V4V_ENABLED is 1.
+- Change: The phone connects a Lightning wallet with Nostr Wallet Connect. A phone that still holds wallet secrets from an earlier build drops them on launch and shows the wallet as not connected.
+- Who notices: listeners who connect a wallet on the phone
+- Operator steps: Value for Value shows only when EXPO_PUBLIC_MOBILE_V4V_ENABLED is 1.
 
 ## Value for Value settings on the website
 

@@ -128,9 +128,9 @@ describe('resolveMobileDeepLinkAction', () => {
     });
   });
 
-  it('does not navigate an Alby callback path', () => {
+  it('does not navigate a path with no screen', () => {
     expect(
-      resolveMobileDeepLinkAction('podverse-next://alby/callback?code=1&state=2', options)
+      resolveMobileDeepLinkAction('podverse-next://wallet/callback?code=1&state=2', options)
     ).toBeUndefined();
   });
 });
