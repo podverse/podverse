@@ -22,12 +22,41 @@ variables, React context state, refs, the native CarPlay / Android Auto cache �
 
 | Kind | Examples | On session end |
 | ---- | ---- | ---- |
-| **Device data** | subscriptions, add-by-RSS feeds (a feed the signed-out user owns is hidden while signed in and shown again after sign-out), signed-out Add by RSS credentials (owner `signed-out-device`, kept through sign-in and sign-out), downloads, `channel_seen`, public directory caches, the last-playback snapshot | **Kept.** Documented in `clearSession` |
-| **Account data** | account snapshot, `queue_cache`, playlists and their owned / followed flags, reconcile conflicts, an account's Add by RSS credentials (SecureStore + `add_by_rss_credential_index`; cleared on sign-out and account deletion), anything fetched from a `*Private` / `/account/*` / `/queue/*` route | **Cleared** |
-| **Keyed by account** | `playback_outbox`, `playback_local_state` (`account_id_text` column) | Kept; every read filters on the current account |
+| **Device data** | subscriptions, signed-out Add by RSS feeds (owner null; hidden while any account is signed in; shown again after sign-out), signed-out Add by RSS credentials (owner `signed-out-device`, kept through sign-in and sign-out), downloads, `channel_seen`, public directory caches, the last-playback snapshot | **Kept.** Documented in `clearSession`. |
+| **Account data** | account snapshot, `queue_cache`, playlists and their owned or followed flags, reconcile conflicts, Add by RSS credentials for a server-pool feed (SecureStore plus `add_by_rss_credential_index`; cleared on sign-out), anything fetched from a `*Private` / `/account/*` / `/queue/*` route | **Cleared.** |
+| **Keyed by account** | `playback_outbox`, `playback_local_state` (`account_id_text`), `add_by_rss_feed` rows with `owner_account_id_text` set, and the SecureStore username and password for those feed URLs | **Kept.** Every read filters on the current account. A different account on this phone does not see the rows or the secrets. |
 
 A new store is account data unless you can say why a different person on the same phone should
-see it. If it is account data and has no `account_id_text` column, it must be cleared.
+see it. If it is account data and nothing on the row records which account it belongs to, it must
+be cleared. `account_id_text` and `owner_account_id_text` are both that record. A keyed store is
+not cleared on sign-out. A read still filters on the current account.
+
+### Phone-only Add by RSS
+
+A feed with `owner_account_id_text` set is that account's row on this phone.
+
+- Hidden when signed out, and hidden when a different account is signed in. Shown when that same
+  account signs in on this phone.
+- Never sent to the server. Sign-in does not upload it. A later membership does not upload it and
+  does not clear the owner.
+- A server refresh does not replace its bundle.
+- A membership-era row stays owner null. After a lapse the phone may store a bundle for it. After
+  renewal, a server refresh replaces that bundle only when the server copy is newer.
+
+`clearSession` still runs for every session end. It does not delete `add_by_rss_feed` rows. It
+does not delete a SecureStore entry whose feed URL is `owner_account_id_text` on
+`add_by_rss_feed` for the account that is signing out. It still deletes that account's
+server-pool Add by RSS credentials. The index row for a kept secret stays, because the next
+sign-in finds the secret through the index.
+
+Another account's reads use the current account id, so they do not read these secrets. Deleting
+the account still deletes every secret for that account, including phone-only ones
+(`clearAccount`). That is not sign-out. Switching the API host still deletes every account
+credential, including phone-only ones, and then deletes the local tables.
+
+Signed-out feeds (owner null, followed while signed out) stay device data. They stay hidden while
+signed in, including when the person does not select them at the sign-in offer, and including
+every signed-out feed when the account is lapsed.
 
 ## Where clearing happens
 
@@ -74,7 +103,8 @@ end always clears both.
 ## Related
 
 - [mobile-anonymous-vs-account-features](/.cursor/rules/mobile-anonymous-vs-account-features.mdc) —
-  what a signed-out user keeps (queue and history are signed-in only)
+  what a signed-out person keeps. Queue sync stays membership. Phone-only Add by RSS feeds are
+  keyed by account, not cleared.
 - [mobile-sync-orchestration](/.cursor/rules/mobile-sync-orchestration.mdc) — the serial queue and
   its reset
 - [dto-changes-are-device-data-migrations](/.cursor/rules/dto-changes-are-device-data-migrations.mdc)

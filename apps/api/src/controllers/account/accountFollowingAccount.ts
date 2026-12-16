@@ -103,7 +103,7 @@ class AccountFollowingAccountController {
         });
       },
       {
-        skipMembershipStatus: false,
+        skipMembershipStatus: true,
         apiKeyAccess: { resource: 'subscriptions', action: 'create' },
       }
     );

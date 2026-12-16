@@ -25,7 +25,7 @@ import { ItemRowMoreActions } from '../../../../Media/ItemRowMoreActions';
 import { PlayButtonLarge } from '../../../../MediaPlayer/Buttons/PlayButtonLarge';
 import { ReadableDate } from '../../../../Time/ReadableDate';
 import { getDurationAndPositionStr, ReadableDuration } from '../../../../Time/ReadableDuration';
-import { showToastPromise, showToastPromiseWithLoading } from '../../../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../../../Toast/Toast';
 
 import styles from '../../../../../styles/components/Common/Media/Podcast/Episode/EpisodeHeaderPlaySection.module.scss';
 
@@ -164,19 +164,20 @@ export const CoreTrackHeaderPlaySection: React.FC<CoreTrackHeaderPlaySectionProp
 
     const queue = getQueueForMedium(queues, channel.medium_id);
     if (queue) {
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceItemAddHistory(queue.id_text, item.id_text, {
-            completed: true,
-          }),
-          () => {
-            markQueueResourcePlayed({
-              duration: item.item_about?.duration ?? null,
-              id: item.id,
-              kind: 'item',
-            });
-          }
-        ),
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceItemAddHistory(queue.id_text, item.id_text, {
+              completed: true,
+            }),
+            () => {
+              markQueueResourcePlayed({
+                duration: item.item_about?.duration ?? null,
+                id: item.id,
+                kind: 'item',
+              });
+            }
+          ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),

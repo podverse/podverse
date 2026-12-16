@@ -9,6 +9,7 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 import splashBanner from './assets/splash/banner.png';
 import splashIcon from './assets/splash/icon.png';
 import { AuthPromptProvider, AuthProvider, useAuth } from './src/auth';
+import { SignInLibraryOfferHost } from './src/auth/SignInLibraryOfferHost';
 import { CrossDevicePlaybackNotice } from './src/components/feedback/CrossDevicePlaybackNotice';
 import { ForcedLogoutNotice } from './src/components/feedback/ForcedLogoutNotice';
 import { QueueHistoryLimitNotice } from './src/components/feedback/QueueHistoryLimitNotice';
@@ -39,7 +40,11 @@ import {
   runV4DownloadE2eFixture,
   runV4E2eFixture,
 } from './src/migration/v4/e2eFixture';
-import { MobileTabNavigator, navigateToMembershipScreen } from './src/navigation';
+import {
+  MobileTabNavigator,
+  navigateToMembershipRenewScreen,
+  navigateToMembershipScreen,
+} from './src/navigation';
 import { isAuthGatedDeepLink } from './src/navigation/deepLinking';
 import { setPendingDeepLinkHandler } from './src/navigation/pendingDeepLink';
 import { TabLayoutProvider, useTabLayout } from './src/navigation/TabLayoutProvider';
@@ -401,12 +406,16 @@ function AppBody({ onConsumePendingDeepLink, pendingDeepLinkUrl }: AppBodyProps)
             openSignUp();
           }}
         >
-          <MembershipGateProvider onNavigateToMembership={navigateToMembershipScreen}>
+          <MembershipGateProvider
+            onNavigateToMembership={navigateToMembershipScreen}
+            onNavigateToMembershipRenew={navigateToMembershipRenewScreen}
+          >
             <TermsAcceptanceProvider>
               <NotificationsRuntime />
               <ForcedLogoutNotice />
               <QueueHistoryLimitNotice />
               <CrossDevicePlaybackNotice />
+              <SignInLibraryOfferHost />
               <SignInPushPromptHost />
               <OverlayA11yShield>
                 <MobileTabNavigator

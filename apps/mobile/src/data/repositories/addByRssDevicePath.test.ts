@@ -14,6 +14,9 @@ import {
   planAddByRssSignupCarry,
   planSignInOwnership,
   selectDeviceRefreshFeedUrls,
+  serverUpdatedAtMs,
+  shouldAdoptServerBundle,
+  signedOutFeedUrlsToUpload,
 } from './addByRssDevicePath';
 
 const NOW = 1_800_000_000_000;
@@ -151,78 +154,250 @@ describe('selectDeviceRefreshFeedUrls', () => {
   });
 });
 
+const ownerNullRow = {
+  existingOwnerAccountIdText: null,
+  existingSignedOutOwned: false,
+};
+
 describe('isAddByRssFeedHiddenInSession', () => {
-  it('hides only a followed signed-out row while someone is signed in', () => {
+  it('hides a signed-out follow while signed in and shows the other owner-null rows', () => {
     expect(
-      isAddByRssFeedHiddenInSession({ followed: true, isSignedIn: true, signedOutOwned: true })
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: null,
+        sessionAccountIdText: 'acct',
+        signedOutOwned: true,
+      })
     ).toBe(true);
     expect(
-      isAddByRssFeedHiddenInSession({ followed: true, isSignedIn: true, signedOutOwned: false })
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: null,
+        sessionAccountIdText: 'acct',
+        signedOutOwned: false,
+      })
+    ).toBe(false);
+    expect(
+      isAddByRssFeedHiddenInSession({
+        followed: false,
+        ownerAccountIdText: null,
+        sessionAccountIdText: 'acct',
+        signedOutOwned: true,
+      })
+    ).toBe(false);
+    expect(
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: null,
+        sessionAccountIdText: null,
+        signedOutOwned: true,
+      })
     ).toBe(false);
   });
 
-  it('never hides a listed-only row', () => {
+  it('shows an owned row only for that account', () => {
     expect(
-      isAddByRssFeedHiddenInSession({ followed: false, isSignedIn: true, signedOutOwned: true })
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: 'acct-a',
+        sessionAccountIdText: 'acct-a',
+        signedOutOwned: false,
+      })
     ).toBe(false);
-  });
-
-  it('never hides a row while signed out', () => {
     expect(
-      isAddByRssFeedHiddenInSession({ followed: true, isSignedIn: false, signedOutOwned: true })
-    ).toBe(false);
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: 'acct-a',
+        sessionAccountIdText: null,
+        signedOutOwned: true,
+      })
+    ).toBe(true);
+    expect(
+      isAddByRssFeedHiddenInSession({
+        followed: true,
+        ownerAccountIdText: 'acct-a',
+        sessionAccountIdText: 'acct-b',
+        signedOutOwned: false,
+      })
+    ).toBe(true);
+    expect(
+      isAddByRssFeedHiddenInSession({
+        followed: false,
+        ownerAccountIdText: 'acct-a',
+        sessionAccountIdText: 'acct-b',
+        signedOutOwned: true,
+      })
+    ).toBe(true);
   });
 });
 
 describe('addByRssFollowOwnershipValues', () => {
-  it('gives the follow to the signed-out user or the signed-in account', () => {
+  it('gives a new follow to the signed-out user or the signed-in account', () => {
     expect(
       addByRssFollowOwnershipValues({
-        isNewFeed: true,
-        isSignedIn: false,
-        nowMs: NOW,
-        wasFollowed: false,
-      }).signedOutOwned
-    ).toBe(1);
-    expect(
-      addByRssFollowOwnershipValues({
-        isNewFeed: true,
-        isSignedIn: true,
-        nowMs: NOW,
-        wasFollowed: false,
-      }).signedOutOwned
-    ).toBe(0);
-  });
-
-  it('stamps when a new feed or a newly followed feed starts being followed', () => {
-    expect(
-      addByRssFollowOwnershipValues({
+        ...ownerNullRow,
+        intent: { kind: 'signed-out-follow' },
         isNewFeed: true,
         isSignedIn: false,
         nowMs: NOW,
         wasFollowed: false,
       })
-    ).toEqual({ followedAt: NOW, signedOutOwned: 1 });
+    ).toEqual({
+      followedAt: NOW,
+      kind: 'write',
+      ownerAccountIdText: null,
+      signedOutOwned: 1,
+    });
     expect(
       addByRssFollowOwnershipValues({
+        ...ownerNullRow,
+        intent: { kind: 'server-follow' },
+        isNewFeed: true,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: false,
+      })
+    ).toEqual({
+      followedAt: NOW,
+      kind: 'write',
+      ownerAccountIdText: null,
+      signedOutOwned: 0,
+    });
+  });
+
+  it('stamps when a feed starts being followed and keeps the order of one already followed', () => {
+    expect(
+      addByRssFollowOwnershipValues({
+        ...ownerNullRow,
+        intent: { kind: 'server-follow' },
         isNewFeed: false,
         isSignedIn: true,
         nowMs: NOW,
         wasFollowed: false,
       })
-    ).toEqual({ followedAt: NOW, signedOutOwned: 0 });
-  });
-
-  it('keeps the follow order of a feed already followed', () => {
+    ).toEqual({
+      followedAt: NOW,
+      kind: 'write',
+      ownerAccountIdText: null,
+      signedOutOwned: 0,
+    });
     const values = addByRssFollowOwnershipValues({
+      ...ownerNullRow,
+      intent: { kind: 'server-follow' },
       isNewFeed: false,
       isSignedIn: true,
       nowMs: NOW,
       wasFollowed: true,
     });
-
-    expect(values).toEqual({ signedOutOwned: 0 });
+    expect(values).toEqual({ kind: 'write', ownerAccountIdText: null, signedOutOwned: 0 });
     expect('followedAt' in values).toBe(false);
+  });
+
+  it('writes a phone follow onto a signed-out row and leaves a server-pool follow unowned', () => {
+    expect(
+      addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: null,
+        existingSignedOutOwned: true,
+        intent: { kind: 'phone-follow', accountIdText: 'acct-a' },
+        isNewFeed: false,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'write', ownerAccountIdText: 'acct-a', signedOutOwned: 0 });
+    expect(
+      addByRssFollowOwnershipValues({
+        ...ownerNullRow,
+        intent: { kind: 'phone-follow', accountIdText: 'acct-a' },
+        isNewFeed: false,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'write', ownerAccountIdText: null, signedOutOwned: 0 });
+  });
+
+  it('skips a follow another account owns and keeps that owner when the feed is left', () => {
+    expect(
+      addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: 'acct-b',
+        existingSignedOutOwned: false,
+        intent: { kind: 'phone-follow', accountIdText: 'acct-a' },
+        isNewFeed: false,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'skip' });
+    expect(
+      addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: 'acct-a',
+        existingSignedOutOwned: false,
+        intent: { kind: 'server-follow' },
+        isNewFeed: false,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'skip' });
+    expect(
+      addByRssFollowOwnershipValues({
+        existingOwnerAccountIdText: 'acct-a',
+        existingSignedOutOwned: true,
+        intent: { kind: 'leave' },
+        isNewFeed: false,
+        isSignedIn: true,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'write', ownerAccountIdText: 'acct-a', signedOutOwned: 0 });
+    expect(
+      addByRssFollowOwnershipValues({
+        ...ownerNullRow,
+        intent: { kind: 'signed-out-follow' },
+        isNewFeed: false,
+        isSignedIn: false,
+        nowMs: NOW,
+        wasFollowed: true,
+      })
+    ).toEqual({ kind: 'write', ownerAccountIdText: null, signedOutOwned: 1 });
+  });
+});
+
+describe('serverUpdatedAtMs', () => {
+  it('reads a time string and treats a missing or unreadable value as null', () => {
+    expect(serverUpdatedAtMs('2026-01-01T00:00:00.000Z')).toBe(
+      Date.parse('2026-01-01T00:00:00.000Z')
+    );
+    expect(serverUpdatedAtMs(null)).toBeNull();
+    expect(serverUpdatedAtMs(undefined)).toBeNull();
+    expect(serverUpdatedAtMs('not-a-time')).toBeNull();
+  });
+});
+
+describe('shouldAdoptServerBundle', () => {
+  it('adopts when this phone has no bundle time and when the server time is later', () => {
+    expect(shouldAdoptServerBundle({ deviceBundleWrittenAtMs: null, serverUpdatedAtMs: NOW })).toBe(
+      true
+    );
+    expect(
+      shouldAdoptServerBundle({ deviceBundleWrittenAtMs: NOW, serverUpdatedAtMs: NOW + 1 })
+    ).toBe(true);
+  });
+
+  it('keeps the phone bundle when server time is missing, not finite, equal, or earlier', () => {
+    expect(shouldAdoptServerBundle({ deviceBundleWrittenAtMs: NOW, serverUpdatedAtMs: null })).toBe(
+      false
+    );
+    expect(
+      shouldAdoptServerBundle({ deviceBundleWrittenAtMs: NOW, serverUpdatedAtMs: Number.NaN })
+    ).toBe(false);
+    expect(shouldAdoptServerBundle({ deviceBundleWrittenAtMs: NOW, serverUpdatedAtMs: NOW })).toBe(
+      false
+    );
+    expect(
+      shouldAdoptServerBundle({ deviceBundleWrittenAtMs: NOW, serverUpdatedAtMs: NOW - 1 })
+    ).toBe(false);
   });
 });
 
@@ -297,8 +472,8 @@ describe('planSignInOwnership', () => {
     const { claim, release } = planSignInOwnership({
       accountFeedUrls: ['https://Example.com/feeds/show/', exact],
       rows: [
-        { feedUrl: stored, followedAtMs: 1, signedOutOwned: true },
-        { feedUrl: exact, followedAtMs: 2, signedOutOwned: true },
+        { feedUrl: stored, followedAtMs: 1, ownerAccountIdText: null, signedOutOwned: true },
+        { feedUrl: exact, followedAtMs: 2, ownerAccountIdText: null, signedOutOwned: true },
       ],
       startedAtMs,
     });
@@ -314,16 +489,19 @@ describe('planSignInOwnership', () => {
         {
           feedUrl: 'https://earlier.example.com/feed.xml',
           followedAtMs: 1,
+          ownerAccountIdText: null,
           signedOutOwned: false,
         },
         {
           feedUrl: 'https://during.example.com/feed.xml',
           followedAtMs: startedAtMs,
+          ownerAccountIdText: null,
           signedOutOwned: false,
         },
         {
           feedUrl: 'https://after.example.com/feed.xml',
           followedAtMs: startedAtMs + 1,
+          ownerAccountIdText: null,
           signedOutOwned: false,
         },
       ],
@@ -341,6 +519,7 @@ describe('planSignInOwnership', () => {
         {
           feedUrl: 'https://signed-out.example.com/feed.xml',
           followedAtMs: 1,
+          ownerAccountIdText: null,
           signedOutOwned: true,
         },
       ],
@@ -349,6 +528,59 @@ describe('planSignInOwnership', () => {
 
     expect(claim).toEqual([]);
     expect(release).toEqual([]);
+  });
+
+  it('leaves a row an account owns on this phone out of claim and release', () => {
+    const { claim, release } = planSignInOwnership({
+      accountFeedUrls: [
+        'https://owned.example.com/feed.xml',
+        'https://shared.example.com/feed.xml',
+      ],
+      rows: [
+        {
+          feedUrl: 'https://owned.example.com/feed.xml',
+          followedAtMs: 1,
+          ownerAccountIdText: 'acct-a',
+          signedOutOwned: true,
+        },
+        {
+          feedUrl: 'https://shared.example.com/feed.xml',
+          followedAtMs: 1,
+          ownerAccountIdText: null,
+          signedOutOwned: true,
+        },
+        {
+          feedUrl: 'https://pool.example.com/feed.xml',
+          followedAtMs: 1,
+          ownerAccountIdText: null,
+          signedOutOwned: false,
+        },
+      ],
+      startedAtMs,
+    });
+
+    expect(claim).toEqual(['https://shared.example.com/feed.xml']);
+    expect(release).toEqual(['https://pool.example.com/feed.xml']);
+  });
+});
+
+describe('signedOutFeedUrlsToUpload', () => {
+  it('keeps a signed-out feed and leaves out an owned feed, a server feed, and a missing url', () => {
+    const signedOut = 'https://signed-out.example.com/feed.xml';
+    const owned = 'https://owned.example.com/feed.xml';
+    const pool = 'https://pool.example.com/feed.xml';
+    const missing = 'https://missing.example.com/feed.xml';
+
+    expect(
+      signedOutFeedUrlsToUpload({
+        feedUrls: [signedOut, owned, pool, missing],
+        rows: [
+          { feedUrl: signedOut, ownerAccountIdText: null, signedOutOwned: true },
+          { feedUrl: owned, ownerAccountIdText: 'acct-a', signedOutOwned: true },
+          { feedUrl: pool, ownerAccountIdText: null, signedOutOwned: false },
+        ],
+      })
+    ).toEqual([signedOut]);
   });
 });
 

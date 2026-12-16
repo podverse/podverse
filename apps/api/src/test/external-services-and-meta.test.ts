@@ -67,6 +67,7 @@ const {
           membership_expires_at: Date;
           account_membership: { id: AccountMembershipEnum; tier: 'trial' | 'premium' };
           billing_cadence: BillingCadence;
+          allow_directory_add_by_rss?: boolean | null;
         };
       } | null> => {
         if (id === uid1) {
@@ -216,6 +217,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
           membership_expires_at: Date;
           account_membership: { id: AccountMembershipEnum; tier: 'trial' | 'premium' };
           billing_cadence: BillingCadence;
+          allow_directory_add_by_rss?: boolean | null;
         };
       } | null> => {
         if (id === TEST_USER_ID) {
@@ -522,6 +524,59 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
       const res = await request(app).post(`${mqBase}/rss/add/on-demand`).set(auth()).send(bodyAdd);
       expect(res.status).toBe(201);
       expect(mqRSSAddMock).toHaveBeenCalled();
+    });
+
+    it('POST /rss/add/on-demand returns 403 membership_expired for an expired session', async () => {
+      mqRSSAddMock.mockClear();
+      getAccountMock.mockImplementation(async (id: number) => {
+        if (id !== TEST_USER_ID) {
+          return null;
+        }
+        return {
+          id: TEST_USER_ID,
+          id_text: 'es-meta-1',
+          account_credentials: { email: TEST_EMAIL },
+          account_membership_status: {
+            membership_expires_at: new Date(Date.now() - 86400000),
+            account_membership: { id: AccountMembershipEnum.Premium, tier: 'premium' },
+            billing_cadence: 'annual',
+          },
+        };
+      });
+
+      const res = await withMutedExpectedErrorLogs(() =>
+        request(app).post(`${mqBase}/rss/add/on-demand`).set(auth()).send(bodyAdd)
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('membership_expired');
+      expect(mqRSSAddMock).not.toHaveBeenCalled();
+    });
+
+    it('POST /rss/add/on-demand returns 403 feature_not_available_for_account_type for a valid Trial without directory Add by RSS', async () => {
+      mqRSSAddMock.mockClear();
+      getAccountMock.mockImplementation(async (id: number) => {
+        if (id !== TEST_USER_ID) {
+          return null;
+        }
+        return {
+          id: TEST_USER_ID,
+          id_text: 'es-meta-1',
+          account_credentials: { email: TEST_EMAIL },
+          account_membership_status: {
+            membership_expires_at: new Date(Date.now() + 86400000 * 365),
+            account_membership: { id: AccountMembershipEnum.Trial, tier: 'trial' },
+            billing_cadence: 'annual',
+            allow_directory_add_by_rss: false,
+          },
+        };
+      });
+
+      const res = await request(app).post(`${mqBase}/rss/add/on-demand`).set(auth()).send(bodyAdd);
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('feature_not_available_for_account_type');
+      expect(mqRSSAddMock).not.toHaveBeenCalled();
     });
 
     it('POST /rss/refresh/on-demand returns 201 and calls mqRSSAdd', async () => {

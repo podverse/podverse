@@ -65,6 +65,17 @@ export function resolveNumericFollowLimit(
   return stored;
 }
 
+/**
+ * Stored follow cap. Empty storage and a non-integer stay null.
+ * Unlimited stays -1. The caller applies the shared default when this returns null.
+ */
+export function readStoredFollowCap(stored: number | null | undefined): number | null {
+  if (typeof stored !== 'number' || !Number.isInteger(stored)) {
+    return null;
+  }
+  return stored;
+}
+
 export function decideFollowInsert(input: {
   alreadyFollowed: boolean;
   followedCount: number;

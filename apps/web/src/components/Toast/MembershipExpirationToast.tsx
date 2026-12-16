@@ -3,20 +3,23 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   deriveMembershipState,
   getMembershipExpiryDismissalKey,
   getMembershipExpiryNotice,
+  isMembershipExpiredNoticeDismissed,
+  membershipExpiredDismissalStoredValue,
 } from '@podverse/helpers';
 
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import {
-  getParsedLocalSettings,
-  handleLocalSettingsUpdate,
-} from '../../utils/localSettings/localSettings';
+  readMembershipExpiryDismissal,
+  subscribeMembershipExpiryDismissal,
+  writeMembershipExpiryDismissal,
+} from '../../utils/membership/membershipExpiryDismissal';
 import { dismissToast, showToastCustom } from './Toast';
 
 export function MembershipExpirationToast() {
@@ -25,23 +28,37 @@ export function MembershipExpirationToast() {
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const toastIdRef = useRef<string | null>(null);
-  const expiredDismissedRef = useRef(false);
+  const [stored, setStored] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
-    if (!loggedInAccount) {
+    const sync = () => {
+      setStored(readMembershipExpiryDismissal());
+    };
+    sync();
+    return subscribeMembershipExpiryDismissal(sync);
+  }, []);
+
+  useEffect(() => {
+    const clearToast = () => {
       if (toastIdRef.current) {
         dismissToast(toastIdRef.current);
         toastIdRef.current = null;
       }
+    };
+
+    if (stored === undefined) {
+      clearToast();
+      return;
+    }
+
+    if (!loggedInAccount) {
+      clearToast();
       return;
     }
 
     const membership = deriveMembershipState(loggedInAccount);
     if (!membership.expiresAt) {
-      if (toastIdRef.current) {
-        dismissToast(toastIdRef.current);
-        toastIdRef.current = null;
-      }
+      clearToast();
       return;
     }
 
@@ -51,36 +68,24 @@ export function MembershipExpirationToast() {
     const dismissalKey = getMembershipExpiryDismissalKey(expiryNotice, membership.expiresAt);
     const isExpired = expiryNotice.status === 'expired';
     const isExpiringSoon = expiryNotice.status === 'expiring_soon';
-    const expiringDismissed =
-      dismissalKey !== null && getParsedLocalSettings().metd === dismissalKey;
+    const expiringDismissed = dismissalKey !== null && stored === dismissalKey;
 
     const membershipType = isFreeTrial ? t('free_trial') : t('premium_membership');
     const expirationDateFormatted = expirationDate.toLocaleDateString();
 
-    const clearToast = () => {
-      if (toastIdRef.current) {
-        dismissToast(toastIdRef.current);
-        toastIdRef.current = null;
-      }
-    };
-
     const handleDismissExpired = () => {
-      expiredDismissedRef.current = true;
+      writeMembershipExpiryDismissal(membershipExpiredDismissalStoredValue(new Date()));
       clearToast();
     };
 
     const handleDismissExpiring = () => {
       if (dismissalKey !== null) {
-        const settings = getParsedLocalSettings();
-        handleLocalSettingsUpdate({
-          ...settings,
-          metd: dismissalKey,
-        });
+        writeMembershipExpiryDismissal(dismissalKey);
       }
       clearToast();
     };
 
-    if (isExpired && !expiredDismissedRef.current) {
+    if (isExpired && !isMembershipExpiredNoticeDismissed(stored, new Date())) {
       clearToast();
       const expiredMessage = t(
         membership.tier === 'premium'
@@ -144,7 +149,7 @@ export function MembershipExpirationToast() {
     }
 
     clearToast();
-  }, [loggedInAccount, router, t, tMisc]);
+  }, [loggedInAccount, router, stored, t, tMisc]);
 
   return null;
 }

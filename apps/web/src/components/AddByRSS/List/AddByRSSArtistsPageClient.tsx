@@ -20,6 +20,7 @@ import { useAccount } from '../../../contexts/Account';
 import type { AddByRSSListSortOrder } from '../../../contexts/AddByRSSListContext';
 import { useLocalSettings } from '../../../contexts/LocalSettings';
 import { useModals } from '../../../contexts/Modals';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import type { AddByRSSParseOutcome } from '../../../utils/addByRSS/actions';
 import { applyAddByRSSParseStatus } from '../../../utils/addByRSS/actions';
 import { runAddByRSSParseAll } from '../../../utils/addByRSS/parseAll';
@@ -59,6 +60,7 @@ export const AddByRSSArtistsPageClient: React.FC<AddByRSSArtistsPageClientProps>
   const tMisc = useTranslations('misc');
   const { loggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
+  const { blockUnlessFeature } = useMembershipGate();
   const { viewSelected, setViewSelected } = useLocalSettings();
   const searchParams = useSearchParams();
 
@@ -178,6 +180,9 @@ export const AddByRSSArtistsPageClient: React.FC<AddByRSSArtistsPageClientProps>
       setModalAuthLogin({ isOpen: true });
       return;
     }
+    if (blockUnlessFeature('add_by_rss_refresh')) {
+      return;
+    }
 
     setIsUpdating(true);
     const stopLoadingToast = startDelayedLoadingToast();
@@ -227,7 +232,7 @@ export const AddByRSSArtistsPageClient: React.FC<AddByRSSArtistsPageClientProps>
       stopLoadingToast();
       setIsUpdating(false);
     }
-  }, [handleParseStatus, loggedInAccount, setModalAuthLogin, tFeatures, tMisc]);
+  }, [blockUnlessFeature, handleParseStatus, loggedInAccount, setModalAuthLogin, tFeatures, tMisc]);
 
   return (
     <>

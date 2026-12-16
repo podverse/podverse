@@ -410,7 +410,7 @@ export function PodcastIndexFeedPreviewScreen({
       if (!isMountedRef.current) {
         return;
       }
-      if (handleGateError(error)) {
+      if (handleGateError(error, 'directory_add_by_rss')) {
         return;
       }
       setAddErrorKey('features.search.add_failed');

@@ -884,6 +884,12 @@ components:
           nullable: true
           description: Maximum number of Add-by-RSS feeds allowed
           example: 100
+        max_follows:
+          type: integer
+          format: int64
+          nullable: true
+          description: stored follow cap; null uses the shared default; -1 means no cap
+          example: 500
         allow_notifications:
           type: boolean
           nullable: true

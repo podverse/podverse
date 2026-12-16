@@ -70,8 +70,9 @@ alwaysApply: false
 - **List rows:** anything a row mounts, subscribes to, or builds is paid once per mounted row and
   again on every list switch — narrow contexts, lazy-mounted overlays, stable memo props,
   `useThemedStyles`, bounded HTML. See **mobile-row-render-cost**.
-- **Add-by-RSS:** a signed-in user uses server parse and poll; a signed-out user parses on the
-  phone through `podverse-partytime/core` only; map with `@podverse/parser-mapping`; never import
+- **Add-by-RSS:** a signed-in account that can save Add by RSS on the server uses server parse
+  and poll. A signed-out phone, and a signed-in phone that cannot save Add by RSS on the server,
+  parse through `podverse-partytime/core` only. Map with `@podverse/parser-mapping`; never import
   `@podverse/parser`, the partytime package root, or `podverse-partytime/dist`.
 - **Visual:** prefer shared RN primitives (`components/primitives/`) + tokens. In **Phase 2**, polish
   is done per screen area from operator screenshots — see

@@ -171,7 +171,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
   const busyRef = React.useRef<Set<string>>(new Set());
   const [totalPages, setTotalPages] = React.useState(0);
   const { loggedInAccount } = useAccount();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessMember, tryHandleMembershipGateError } = useMembershipGate();
 
   const [filterParams, setFilterParams] = React.useState<FilterParams>({
     medium: null,
@@ -269,6 +269,9 @@ export const ModalPlaylistAddTo: React.FC = () => {
 
   const onClick = async (playlist: DTOPlaylist) => {
     if (busyRef.current.has(playlist.id_text) || containsParams(modalPlaylistAddTo) === null) {
+      return;
+    }
+    if (!containedIds.has(playlist.id_text) && blockUnlessMember()) {
       return;
     }
     busyRef.current.add(playlist.id_text);

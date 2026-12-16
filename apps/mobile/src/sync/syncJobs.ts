@@ -358,8 +358,15 @@ const createAddByRssDeviceParseJob = (
     `add-by-rss-device-parse:${feedUrl}`,
     async (context) => {
       const authContext = deps.getAuthContext();
-      // Queued signed out; someone signed in before it ran, and they never parse on the device.
-      if (authContext.accessToken !== null) {
+      // A session that parses on the server does not fetch here. A snapshot that cannot be read
+      // is treated the same way. A feed this session does not list is left alone.
+      let parsePath: AddByRssParsePath;
+      try {
+        parsePath = await readAddByRssParsePath(deps);
+      } catch {
+        return;
+      }
+      if (parsePath === 'server' || (await addByRssRepository.isFeedHiddenInSession(feedUrl))) {
         return;
       }
       await addByRssRepository.refreshFeedOnDevice(authContext, feedUrl, {
@@ -389,9 +396,10 @@ const createAddByRssDeviceParseJob = (
  * Converting replaces a follow, so a lapsed membership still moves it. The parse refresh after
  * that is membership-tier. Checking before asking is what makes a lapsed membership degrade
  * rather than fail: feeds that stay Add by RSS remain readable and playable from what is already
- * stored, and the device does not collect denials in the error log. A signed-in session never
- * parses on the phone. The first run after a login settles the phone's feeds for that account
- * first.
+ * stored, and the device does not collect denials in the error log. A session that can refresh
+ * on the server never parses on the phone. A signed-in session that cannot refresh on the server
+ * fetches the feeds this session shows. The first run after a login settles the phone's feeds
+ * for that account first.
  */
 /** Set after a directory-match request answers, so a later refresh can wait out the hour. */
 let lastDirectoryMatchAtMs: number | null = null;
@@ -510,17 +518,26 @@ const createAddByRssRefreshJob = (deps: SyncJobDeps, priority: SyncJobPriority):
       },
     });
     lastDirectoryMatchAtMs = directoryRefresh.lastDirectoryMatchAtMs;
+    if (!evaluateFeatureAccess('add_by_rss_refresh', deriveMembershipState(account)).allowed) {
+      const feedUrls = await addByRssRepository.listDeviceRefreshFeedUrls({
+        nowMs: Date.now(),
+        priority,
+      });
+      context.enqueue(
+        feedUrls.map((feedUrl) => createAddByRssDeviceParseJob(deps, priority, feedUrl))
+      );
+    }
   });
 };
 
 /**
  * Reconcile which channels have been opened, in both directions.
  *
- * Signed-in only: seen state is how a badge cleared on the phone stops showing on the web, and a
- * device with no account has nobody to reconcile with — its local rows are already the whole truth.
+ * Any signed-in account reconciles seen state, with or without a valid membership. A signed-out
+ * phone keeps its local timestamps and has no account to reconcile with.
  *
- * It runs after the follows are settled rather than as a plan root, because reconciling seen state
- * for a channel the account no longer follows is work spent on a row about to be dropped.
+ * It runs after follows are settled. Reconciling a channel the account no longer follows spends
+ * work on a timestamp that retention drops.
  */
 const createChannelSeenJob = (deps: SyncJobDeps, priority: SyncJobPriority): SyncJob => {
   return buildJob('channel-seen', priority, 'channel-seen', async () => {

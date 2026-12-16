@@ -24,9 +24,41 @@ function createDeferred<T>() {
   return { promise, resolve };
 }
 
+type TestAccount = {
+  id: number;
+  account_membership_status: {
+    account_membership_id: number;
+    membership_expires_at: string;
+  };
+};
+
+const memberAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2099-01-01T00:00:00.000Z',
+  },
+});
+
+const lapsedAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2000-01-01T00:00:00.000Z',
+  },
+});
+
 const hoisted = vi.hoisted(() => {
   const playbackLoadGenerationRef = { current: 0 };
+  const loggedInAccount: TestAccount = {
+    id: 1,
+    account_membership_status: {
+      account_membership_id: 2,
+      membership_expires_at: '2099-01-01T00:00:00.000Z',
+    },
+  };
   return {
+    loggedInAccount,
     playbackLoadGenerationRef,
     applyPlaybackLoad: vi.fn(
       (_request: { explicitPlaybackSeconds?: number; mediaFileDurationHintSeconds?: number }) => {
@@ -47,41 +79,47 @@ const hoisted = vi.hoisted(() => {
   };
 });
 
-vi.mock('@podverse/parser-mapping', () => ({
-  buildAddByRSSResourceData: (item: {
-    idText: string;
-    mediumId: number | null;
-    liveItem?: unknown;
-    duration?: unknown;
-  }) => {
-    const resourceData: {
-      feed_url: string;
-      guid: string;
-      id_text: string;
-      title: string;
-      medium_id: number | null;
+vi.mock('@podverse/parser-mapping', async () => {
+  const actual = await vi.importActual<typeof import('@podverse/parser-mapping')>(
+    '@podverse/parser-mapping'
+  );
+  return {
+    ...actual,
+    buildAddByRSSResourceData: (item: {
+      idText: string;
+      mediumId: number | null;
       liveItem?: unknown;
-      duration?: number;
-    } = {
-      feed_url: 'https://feeds.example.com/show.xml',
-      guid: 'ep-1',
-      id_text: item.idText,
-      title: 'Add by RSS Episode',
-      medium_id: item.mediumId,
-    };
-    if (item.liveItem !== undefined) {
-      resourceData.liveItem = item.liveItem;
-    }
-    if (typeof item.duration === 'number') {
-      resourceData.duration = item.duration;
-    }
-    return resourceData;
-  },
-  getAddByRSSHashIds: () => ['abr-hash-1'],
-}));
+      duration?: unknown;
+    }) => {
+      const resourceData: {
+        feed_url: string;
+        guid: string;
+        id_text: string;
+        title: string;
+        medium_id: number | null;
+        liveItem?: unknown;
+        duration?: number;
+      } = {
+        feed_url: 'https://feeds.example.com/show.xml',
+        guid: 'ep-1',
+        id_text: item.idText,
+        title: 'Add by RSS Episode',
+        medium_id: item.mediumId,
+      };
+      if (item.liveItem !== undefined) {
+        resourceData.liveItem = item.liveItem;
+      }
+      if (typeof item.duration === 'number') {
+        resourceData.duration = item.duration;
+      }
+      return resourceData;
+    },
+    getAddByRSSHashIds: () => ['abr-hash-1'],
+  };
+});
 
 vi.mock('../../contexts/Account', () => ({
-  useAccount: () => ({ loggedInAccount: { id: 1 } }),
+  useAccount: () => ({ loggedInAccount: hoisted.loggedInAccount }),
 }));
 
 vi.mock('../../contexts/AutoQueue', () => ({
@@ -182,6 +220,7 @@ function setRoleRemote() {
 
 describe('usePlayAddByRSS', () => {
   beforeEach(() => {
+    Object.assign(hoisted.loggedInAccount, memberAccount());
     crossDevicePlaybackStore.reset({ accountId: null, enabled: false });
     clearPlaybackHandoffLocalState();
     hoisted.playbackLoadGenerationRef.current = 0;
@@ -344,5 +383,16 @@ describe('usePlayAddByRSS', () => {
     expect(hoisted.reqQueueResourcesGetNowPlayingByQueueIdText).not.toHaveBeenCalled();
     expect(hoisted.reqQueueResourcesGetAllUpcomingByQueueIdText).not.toHaveBeenCalled();
     expect(hoisted.reqQueueResourcesGetHistoryByQueueIdTextPaginated).not.toHaveBeenCalled();
+  });
+
+  it('starts playback without a now-playing post when sync is denied and the hash is not stored', () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    const { result } = renderHook(() => usePlayAddByRSS());
+
+    result.current(indexItemWithoutMedium, 0);
+
+    expect(hoisted.applyPlaybackLoad).toHaveBeenCalled();
+    expect(hoisted.setMPShouldPlay).toHaveBeenCalledWith(true);
+    expect(hoisted.reqQueueResourceItemAddByRSSAddNowPlaying).not.toHaveBeenCalled();
   });
 });

@@ -96,6 +96,7 @@ import {
   channelHasRemoteItems,
 } from '../podcast/podcastSections';
 import { RemoteItemListPane } from '../podcast/sections';
+import { subscribeSyncAccess } from '../podcast/subscribeSyncAccess';
 import { isAlbumLivestreamRow, toAlbumTrackRows } from './albumTrackRows';
 
 type AlbumDetailScreenProps = NativeStackScreenProps<ChannelBrowseStackParamList, 'AlbumDetail'>;
@@ -744,24 +745,28 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
       return;
     }
 
-    if (isSignedIn && isTierKnown) {
-      const access = evaluateFeature('subscribe_sync');
-      if (!access.allowed) {
-        openGate(access.reason);
-        return;
-      }
+    const subscribeAccess = evaluateFeature('subscribe_sync');
+    const accessMode = subscribeSyncAccess({
+      isSignedIn,
+      isTierKnown,
+      subscribeSyncAllowed: subscribeAccess.allowed,
+    });
+    if (accessMode === 'gate' && !subscribeAccess.allowed) {
+      openGate(subscribeAccess.reason);
+      return;
     }
 
+    const sendsFollow = accessMode === 'wait' || accessMode === 'sync';
     let pushChoice: Awaited<ReturnType<typeof askIfNeeded>> = null;
     let accountIdText: string | null = null;
-    if (isSignedIn) {
+    if (sendsFollow) {
       accountIdText = account?.id_text ?? null;
       pushChoice = accountIdText === null ? null : await askIfNeeded(accountIdText);
     }
 
     setIsSavingSubscription(true);
     try {
-      if (isSignedIn) {
+      if (sendsFollow) {
         try {
           await requestWithMobileAuthRefresh(authContext, async (api) =>
             api.reqAccountFollowChannel({ channel_id_text: albumId })

@@ -57,6 +57,8 @@ import type { ContentTabId } from '../prefs/tabLayout';
 import { isContentTabId, TAB_TEST_ID_SLUG, tabLabelKey } from '../prefs/tabLayout';
 import { AlbumDetailScreen } from '../screens/album/AlbumDetailScreen';
 import { ArtistDetailScreen } from '../screens/artist/ArtistDetailScreen';
+import { SignInAddByRssOfferScreen } from '../screens/auth/SignInAddByRssOfferScreen';
+import { SignInSubscriptionOfferScreen } from '../screens/auth/SignInSubscriptionOfferScreen';
 import { BrowseScreen } from '../screens/browse/BrowseScreen';
 import type { BrowseMediaType } from '../screens/browse/browseTypes';
 import { ClipDetailScreen } from '../screens/clip/ClipDetailScreen';
@@ -79,6 +81,7 @@ import { PlaylistDetailScreen } from '../screens/library/PlaylistDetailScreen';
 import { PlaylistFormScreen } from '../screens/library/PlaylistFormScreen';
 import { V4ContinueMigrationScreen } from '../screens/migration/V4ContinueMigrationScreen';
 import type { ApiKeyExpirationChoice } from '../screens/more/accountApiKeyRows';
+import { LapsedComparisonScreen } from '../screens/more/LapsedComparisonScreen';
 import { MoreAboutScreen } from '../screens/more/MoreAboutScreen';
 import { MoreAdvancedScreen } from '../screens/more/MoreAdvancedScreen';
 import { MoreContactScreen } from '../screens/more/MoreContactScreen';
@@ -279,6 +282,7 @@ export const MORE_STACK_ROUTES = {
   MoreIdentityRemap: 'MoreIdentityRemap',
   MoreFaq: 'MoreFaq',
   MoreMembership: 'MoreMembership',
+  MoreLapsedComparison: 'MoreLapsedComparison',
   MoreMembershipExtend: 'MoreMembershipExtend',
   MoreOpml: 'MoreOpml',
   MoreOverflowBrowse: 'MoreOverflowBrowse',
@@ -332,6 +336,8 @@ export const ROOT_STACK_ROUTES = {
   PlayerQueue: 'PlayerQueue',
   MainTabs: 'MainTabs',
   V4ContinueMigration: 'V4ContinueMigration',
+  SignInAddByRssOffer: 'SignInAddByRssOffer',
+  SignInSubscriptionOffer: 'SignInSubscriptionOffer',
   NotificationsInbox: 'NotificationsInbox',
   Search: ROOT_SEARCH_ROUTE_NAME,
 } as const;
@@ -655,6 +661,7 @@ export type MoreStackParamList = {
   MoreIdentityRemap: undefined;
   MoreFaq: undefined;
   MoreMembership: undefined;
+  MoreLapsedComparison: undefined;
   MoreMembershipExtend: undefined;
   MoreOpml: undefined;
   MoreOverflowBrowse: NavigatorScreenParams<BrowseStackParamList> | undefined;
@@ -718,6 +725,8 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MobileTabParamList> | undefined;
   NotificationsInbox: undefined;
   Search: NavigatorScreenParams<SearchStackParamList> | undefined;
+  SignInAddByRssOffer: undefined;
+  SignInSubscriptionOffer: undefined;
   V4ContinueMigration: undefined;
 };
 
@@ -1215,6 +1224,36 @@ export function navigateToMembershipScreen(): void {
 }
 
 /**
+ * Open the expired-membership comparison from the strip. `initial: false` keeps More's menu
+ * under that screen when More mounts for this navigation. No-op until the navigation container
+ * is ready.
+ */
+export function navigateToLapsedComparisonScreen(): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+    screen: 'More',
+    params: { initial: false, screen: MORE_STACK_ROUTES.MoreLapsedComparison },
+  });
+}
+
+/**
+ * Navigate to More ▸ Extend Membership from the membership gate. `initial: false` keeps
+ * More's menu under that screen when More mounts for this navigation. No-op until the
+ * navigation container is ready.
+ */
+export function navigateToMembershipRenewScreen(): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+    screen: 'More',
+    params: { initial: false, screen: MORE_STACK_ROUTES.MoreMembershipExtend },
+  });
+}
+
+/**
  * Open More › Alby from anywhere. `initial: false` keeps More's menu under the Alby screen
  * when More mounts for this navigation. No-op until the navigation container is ready.
  */
@@ -1287,6 +1326,30 @@ export function navigateToV4ContinueMigrationScreen(): boolean {
     return true;
   }
   rootNavigationRef.navigate(ROOT_STACK_ROUTES.V4ContinueMigration);
+  return true;
+}
+
+/** Opens the sign-in subscription offer. False until the root navigator is ready. */
+export function navigateToSignInSubscriptionOfferScreen(): boolean {
+  if (!rootNavigationRef.isReady()) {
+    return false;
+  }
+  if (rootNavigationRef.getCurrentRoute()?.name === ROOT_STACK_ROUTES.SignInSubscriptionOffer) {
+    return true;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.SignInSubscriptionOffer);
+  return true;
+}
+
+/** Opens the sign-in Add by RSS offer. False until the root navigator is ready. */
+export function navigateToSignInAddByRssOfferScreen(): boolean {
+  if (!rootNavigationRef.isReady()) {
+    return false;
+  }
+  if (rootNavigationRef.getCurrentRoute()?.name === ROOT_STACK_ROUTES.SignInAddByRssOffer) {
+    return true;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.SignInAddByRssOffer);
   return true;
 }
 
@@ -1986,6 +2049,11 @@ function MoreStackNavigator({
         options={{ title: t('membership.membership') }}
       />
       <MoreStack.Screen
+        component={LapsedComparisonScreen}
+        name={MORE_STACK_ROUTES.MoreLapsedComparison}
+        options={{ title: t('membership.lapsed_comparison.column_expired') }}
+      />
+      <MoreStack.Screen
         component={MoreMembershipExtendScreen}
         name={MORE_STACK_ROUTES.MoreMembershipExtend}
         options={{ title: t('membership.extend_my_membership') }}
@@ -2476,7 +2544,10 @@ function TabScaffold({
             <GlobalActivityBar />
             <OfflineModeBanner />
             <NowPlayingSegmentBar />
-            <MembershipExpiredBanner onRenew={navigateToMembershipScreen} />
+            <MembershipExpiredBanner
+              onMoreInfo={navigateToLapsedComparisonScreen}
+              onRenew={navigateToMembershipScreen}
+            />
             <MiniPlayer onExpand={onOpenFullPlayer} />
             <OrderedTabBar {...props} />
           </View>
@@ -2571,7 +2642,10 @@ function TabScaffold({
         <GlobalActivityBar />
         <OfflineModeBanner />
         <NowPlayingSegmentBar />
-        <MembershipExpiredBanner onRenew={navigateToMembershipScreen} />
+        <MembershipExpiredBanner
+          onMoreInfo={navigateToLapsedComparisonScreen}
+          onRenew={navigateToMembershipScreen}
+        />
         <MiniPlayer onExpand={onOpenFullPlayer} />
       </View>
     </View>
@@ -2606,6 +2680,7 @@ export function MobileTabNavigator({
   onRequestLogout,
   onRequestSignUp,
 }: MobileTabNavigatorProps) {
+  const { t } = useTranslation();
   const navigationTheme = useNavigationTheme();
   const { visibleTabIds } = useTabLayout();
   const insets = useSafeAreaInsets();
@@ -2732,6 +2807,56 @@ export function MobileTabNavigator({
                 }}
               >
                 <V4ContinueMigrationScreen />
+              </SlideUpDismissGesture>
+            )}
+          </RootStack.Screen>
+          <RootStack.Screen
+            name={ROOT_STACK_ROUTES.SignInSubscriptionOffer}
+            options={{
+              ...ROOT_SLIDE_UP_SCREEN_OPTIONS,
+              gestureEnabled: false,
+              headerBackVisible: false,
+              title: t('features.sign_in_offer.subscriptions_title'),
+            }}
+          >
+            {(props) => (
+              <SlideUpDismissGesture
+                animateIn
+                enabled={false}
+                onDismiss={() => {
+                  if (props.navigation.canGoBack()) {
+                    props.navigation.goBack();
+                    return;
+                  }
+                  props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
+                }}
+              >
+                <SignInSubscriptionOfferScreen />
+              </SlideUpDismissGesture>
+            )}
+          </RootStack.Screen>
+          <RootStack.Screen
+            name={ROOT_STACK_ROUTES.SignInAddByRssOffer}
+            options={{
+              ...ROOT_SLIDE_UP_SCREEN_OPTIONS,
+              gestureEnabled: false,
+              headerBackVisible: false,
+              title: t('features.sign_in_offer.add_by_rss_title'),
+            }}
+          >
+            {(props) => (
+              <SlideUpDismissGesture
+                animateIn
+                enabled={false}
+                onDismiss={() => {
+                  if (props.navigation.canGoBack()) {
+                    props.navigation.goBack();
+                    return;
+                  }
+                  props.navigation.navigate(ROOT_STACK_ROUTES.MainTabs);
+                }}
+              >
+                <SignInAddByRssOfferScreen />
               </SlideUpDismissGesture>
             )}
           </RootStack.Screen>

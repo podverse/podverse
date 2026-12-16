@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import type { AccessTier, FeatureAccess, GatedFeature } from '@podverse/helpers';
 import {
   accessTierFromMembership,
+  APP_ROUTES,
   deriveMembershipState,
   evaluateFeatureAccess,
 } from '@podverse/helpers';
@@ -11,23 +12,32 @@ import {
 import { useAccount } from '../contexts/Account';
 import { useConfig } from '../contexts/Config';
 import { useModals } from '../contexts/Modals';
-import type { Membership403FeatureContext } from '../utils/membership/modalForMembership403';
-import { getMembership403ModalProps } from '../utils/membership/modalForMembership403';
+import type {
+  Membership403FeatureContext,
+  MembershipRequiredReason,
+} from '../utils/membership/modalForMembership403';
+import {
+  getMembership403ModalProps,
+  membershipRequiredModalProps,
+} from '../utils/membership/modalForMembership403';
 
 /**
- * Centralized web membership gate, resolving both halves of gating through the shared access-tier
- * model in `@podverse/helpers` so web and mobile cannot drift.
+ * Web membership gate. A tapped membership-only action and a membership 403 open the same dialog
+ * through `modalLoginRequired`.
  *
- * - `accessTier` / `evaluateFeature` answer "can this user do this" *before* a request, using the
- *   same tier table mobile uses, so a call site does not have to re-derive gating from auth state
- *   plus membership fields. A caller may still keep its own `loggedInAccount` login guard.
- * - `tryHandleMembershipGateError` handles the denial *after* a request: a logged-in user gets the
- *   consistent membership modal (message, plus Buy Membership or Extend Membership from tier,
- *   linking through `renewPath`) through the `modalLoginRequired` slot instead of a raw error.
- *   Returns `true` when it opened the modal, so callers skip their generic error path.
+ * - `accessTier` / `evaluateFeature` answer whether this account may do the action before a
+ *   request. A caller may still keep its own login dialog.
+ * - `blockUnlessMember` and `blockUnlessFeature` open that dialog when the account needs a
+ *   membership or a renewal, and return true when the caller must stop. Signed out, and a
+ *   `needs_account` result, return false so the caller keeps its login dialog. `accessTier`
+ *   `membership` continues, including a Trial member the server may still refuse.
+ * - `tryHandleMembershipGateError` opens the same dialog after a request. A lapsed Trial or
+ *   Premium account gets one dialog whose button goes to the renew page. A signed-in account that
+ *   is not a member and is not expired gets the premium-required dialog whose button goes to the
+ *   membership page. Returns true when it opened the modal.
  *
- * Pass a `featureContext` only where bespoke copy exists (`directory_add_by_rss`, `manual_refresh`);
- * otherwise the default `generic` uses the shared expired / premium-required copy.
+ * Pass a `featureContext` only where the body is specific (`directory_add_by_rss`). `generic` uses
+ * the shared expired or premium-required copy. A manual-refresh limit does not open a dialog.
  */
 export function useMembershipGate(): {
   accessTier: AccessTier;
@@ -35,6 +45,11 @@ export function useMembershipGate(): {
   tryHandleMembershipGateError: (
     error: unknown,
     options?: { featureContext?: Membership403FeatureContext }
+  ) => boolean;
+  blockUnlessMember: () => boolean;
+  blockUnlessFeature: (
+    feature: GatedFeature,
+    featureContext?: Membership403FeatureContext
   ) => boolean;
 } {
   const tMembership = useTranslations('membership');
@@ -50,13 +65,27 @@ export function useMembershipGate(): {
     [membership]
   );
 
+  const openMembershipDialog = useCallback(
+    (reason: MembershipRequiredReason, featureContext: Membership403FeatureContext) => {
+      setModalLoginRequired(
+        membershipRequiredModalProps({
+          reason,
+          renewPath: reason === 'membership_expired' ? APP_ROUTES.MEMBERSHIP_RENEW : null,
+          featureContext,
+          contactEmail,
+          tMembership,
+        })
+      );
+    },
+    [contactEmail, setModalLoginRequired, tMembership]
+  );
+
   const tryHandleMembershipGateError = useCallback(
     (error: unknown, options?: { featureContext?: Membership403FeatureContext }): boolean => {
       const membershipModal = getMembership403ModalProps({
         error,
         contactEmail,
         featureContext: options?.featureContext ?? 'generic',
-        membership,
         tMembership,
       });
       if (membershipModal === null) {
@@ -65,8 +94,47 @@ export function useMembershipGate(): {
       setModalLoginRequired(membershipModal);
       return true;
     },
-    [contactEmail, membership, setModalLoginRequired, tMembership]
+    [contactEmail, setModalLoginRequired, tMembership]
   );
 
-  return { accessTier, evaluateFeature, tryHandleMembershipGateError };
+  const blockUnlessMember = useCallback((): boolean => {
+    if (!membership.isLoggedIn) {
+      return false;
+    }
+    if (accessTier === 'membership') {
+      return false;
+    }
+    if (membership.isExpired) {
+      openMembershipDialog('membership_expired', 'generic');
+      return true;
+    }
+    openMembershipDialog('needs_membership', 'generic');
+    return true;
+  }, [accessTier, membership, openMembershipDialog]);
+
+  const blockUnlessFeature = useCallback(
+    (feature: GatedFeature, featureContext?: Membership403FeatureContext): boolean => {
+      const decision = evaluateFeature(feature);
+      if (decision.allowed) {
+        return false;
+      }
+      if (decision.reason === 'needs_account') {
+        return false;
+      }
+      if (decision.reason === 'membership_expired' || decision.reason === 'needs_membership') {
+        openMembershipDialog(decision.reason, featureContext ?? 'generic');
+        return true;
+      }
+      return false;
+    },
+    [evaluateFeature, openMembershipDialog]
+  );
+
+  return {
+    accessTier,
+    evaluateFeature,
+    tryHandleMembershipGateError,
+    blockUnlessMember,
+    blockUnlessFeature,
+  };
 }

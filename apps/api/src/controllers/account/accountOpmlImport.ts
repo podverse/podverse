@@ -142,6 +142,7 @@ class AccountOpmlImportController {
                   activeMQArtemisService,
                   podcastGetByFeedUrl: resolveE2eOpmlImportFeed,
                   enqueueDownstreamJobs: false,
+                  enforceDirectoryAddCapability: false,
                   contactEmail: config.terms.contactEmail,
                   enforceAddByRssLimit: false,
                   addByRSSEnabled: config.catalog.addByRSSEnabled,

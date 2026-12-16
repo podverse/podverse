@@ -40,7 +40,10 @@ export type AccountTrustOverrides = {
 /** Shared Add by RSS limit for Trial and Premium when the account stores no tier. */
 export const DEFAULT_MAX_ADD_BY_RSS_FEEDS = 100;
 
-/** Shared directory-follow limit when the account stores no tier. */
+/**
+ * The shared follow cap when `max_follows` is empty, used for every membership state, including a
+ * lapsed account.
+ */
 export const DEFAULT_MAX_FOLLOWS = 500;
 
 export const DEFAULT_UNTRUSTED_ACCOUNT_ENTITLEMENTS: AccountTrustEntitlements = {
@@ -102,6 +105,8 @@ export const membershipStoresListens = (
 /**
  * Popularity rankings count a listen or an open only for a premium account with `trackStats` on.
  * A trial never counts, including when `trackStats` is forced on.
+ * An expired membership never reaches this function or `membershipStoresListens`. Callers check a
+ * valid membership first.
  */
 export const membershipCountsTowardPopularity = (
   membershipId: AccountMembershipEnum,

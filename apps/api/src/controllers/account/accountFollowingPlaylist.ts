@@ -100,7 +100,7 @@ class AccountFollowingPlaylistController {
         });
       },
       {
-        skipMembershipStatus: false,
+        skipMembershipStatus: true,
         apiKeyAccess: { resource: 'subscriptions', action: 'create' },
       }
     );

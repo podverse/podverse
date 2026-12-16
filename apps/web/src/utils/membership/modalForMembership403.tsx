@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { MembershipState } from '@podverse/helpers';
-import { membershipPurchaseAction, membershipPurchaseMessageKey } from '@podverse/helpers';
+import { APP_ROUTES } from '@podverse/helpers';
 import {
   accessDenialReasonFromGate,
   membershipDenialReason,
@@ -14,6 +13,8 @@ import type { ModalMessage } from '../../contexts/Modals';
 
 export type Membership403FeatureContext = 'directory_add_by_rss' | 'manual_refresh' | 'generic';
 
+export type MembershipRequiredReason = 'membership_expired' | 'needs_membership';
+
 type RichTagFn = (chunks: ReactNode) => ReactNode;
 
 type MembershipTranslator = {
@@ -21,11 +22,57 @@ type MembershipTranslator = {
   rich: (key: string, values: Record<string, string | number | Date | RichTagFn>) => ReactNode;
 };
 
+/**
+ * Props for the membership dialog. A lapsed Trial or Premium account shares one extend action.
+ * A signed-in account that is not a member gets the upgrade action. The account tier does not
+ * choose the button.
+ */
+export function membershipRequiredModalProps(params: {
+  reason: MembershipRequiredReason;
+  renewPath?: string | null;
+  featureContext: Membership403FeatureContext;
+  contactEmail: string;
+  tMembership: MembershipTranslator;
+}): ModalMessage {
+  const { contactEmail, featureContext, reason, renewPath, tMembership } = params;
+
+  if (reason === 'membership_expired') {
+    const actionHref =
+      typeof renewPath === 'string' && renewPath !== '' ? renewPath : APP_ROUTES.MEMBERSHIP_RENEW;
+    return {
+      title: tMembership('gate.title_expired'),
+      message: tMembership('membership_expired'),
+      messageNode: null,
+      actionLabel: tMembership('extend_my_membership'),
+      actionHref,
+    };
+  }
+
+  const messageNode: ReactNode | null =
+    featureContext === 'directory_add_by_rss'
+      ? tMembership.rich('directory_add_by_rss_trial_blocked', {
+          contactEmail,
+          mail: (chunks) => <a href={`mailto:${contactEmail}`}>{chunks}</a>,
+        })
+      : null;
+  const message: string | null =
+    featureContext === 'directory_add_by_rss'
+      ? null
+      : tMembership('feature_premium_only_explanation');
+
+  return {
+    title: tMembership('premium_required'),
+    message,
+    messageNode,
+    actionLabel: tMembership('cta_upgrade_text'),
+    actionHref: APP_ROUTES.MEMBERSHIP,
+  };
+}
+
 export function getMembership403ModalProps(params: {
   error: unknown;
   contactEmail: string;
   featureContext: Membership403FeatureContext;
-  membership: Pick<MembershipState, 'isLoggedIn' | 'tier'>;
   tMembership: MembershipTranslator;
 }): ModalMessage | null {
   const followLimitRefusal = parseFollowLimitRefusal(params.error);
@@ -60,47 +107,21 @@ export function getMembership403ModalProps(params: {
     return null;
   }
 
-  const { message: apiMessage, renewPath } = payload;
-  const { contactEmail, featureContext, membership, tMembership } = params;
-  const purchaseLabel = tMembership(
-    membershipPurchaseMessageKey(membershipPurchaseAction(membership))
-  );
+  const { contactEmail, featureContext, tMembership } = params;
 
   // Branch on the shared denial vocabulary so a server 403 and a client-side tier check describe
   // themselves the same way. `needs_account` cannot arise here: a 403 means the request carried
   // credentials, and logged-out callers are stopped by their own login guard before the request.
   const reason = accessDenialReasonFromGate(membershipDenialReason(payload.i18nKey));
 
-  if (reason === 'membership_expired') {
-    return {
-      title: null,
-      message: apiMessage ?? tMembership('membership_expired'),
-      messageNode: null,
-      actionLabel: renewPath !== undefined && renewPath !== '' ? purchaseLabel : null,
-      actionHref: renewPath ?? null,
-    };
-  }
-
-  if (reason === 'needs_membership') {
-    const messageNode: ReactNode | null =
-      featureContext === 'directory_add_by_rss'
-        ? tMembership.rich('directory_add_by_rss_trial_blocked', {
-            contactEmail,
-            mail: (chunks) => <a href={`mailto:${contactEmail}`}>{chunks}</a>,
-          })
-        : null;
-    const message: string | null =
-      featureContext === 'directory_add_by_rss'
-        ? null
-        : tMembership('feature_premium_only_explanation');
-
-    return {
-      title: tMembership('premium_required'),
-      message,
-      messageNode,
-      actionLabel: purchaseLabel,
-      actionHref: '/membership',
-    };
+  if (reason === 'membership_expired' || reason === 'needs_membership') {
+    return membershipRequiredModalProps({
+      reason,
+      renewPath: payload.renewPath,
+      featureContext,
+      contactEmail,
+      tMembership,
+    });
   }
 
   // The remaining `limit_reached` denials (manual refresh, and an Add by RSS refusal without

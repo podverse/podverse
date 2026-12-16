@@ -137,7 +137,7 @@ export function ModalCreateApiKey({
   const tMisc = useTranslations('misc');
   const tFeatures = useTranslations('features');
   const locale = useLocale();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessMember, tryHandleMembershipGateError } = useMembershipGate();
   const [name, setName] = useState('');
   const [permissions, setPermissions] = useState<ApiKeyPermissions>(initialPermissions);
   const [presetChoice, setPresetChoice] = useState<ApiKeyPresetChoice>('read_only');
@@ -215,6 +215,9 @@ export function ModalCreateApiKey({
     }
     if (existingKeyCount !== null && existingKeyCount >= API_KEY_MAX_PER_ACCOUNT) {
       setFormError(t('limit_reached'));
+      return;
+    }
+    if (blockUnlessMember()) {
       return;
     }
 

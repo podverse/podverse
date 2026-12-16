@@ -3,13 +3,21 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { DTOAccount } from '@podverse/helpers/dto';
 import { resolveOpmlImportError } from '@podverse/helpers/opml';
 import type { OpmlImportStatusResponse } from '@podverse/helpers-requests';
 
 import { requestWithMobileAuthRefresh } from '../auth';
 import { useAuth } from '../auth/AuthProvider';
 import { isMobileE2eFromEnv } from '../config/env';
+import type { MobileAuthRequestContext } from '../data';
+import { accountRepository, addByRssRepository } from '../data';
 import { bindTranslate } from '../i18n/bindTranslate';
+import {
+  applyOpmlDeviceAdds,
+  selectOpmlFeedsForDeviceParse,
+} from '../lib/addByRss/opmlDeviceFeeds';
+import { resolveAddByRssParsePath } from '../lib/addByRss/parsePath';
 import { buildE2eSampleOpml } from '../lib/opml/e2eSampleOpml';
 import { pollOpmlImportStatus } from '../lib/opml/pollOpmlImportStatus';
 import {
@@ -39,6 +47,56 @@ const pickOpmlText = async (): Promise<string | null> => {
   }
 
   return FileSystem.readAsStringAsync(asset.uri);
+};
+
+const readLoadedAccount = async (): Promise<DTOAccount | null> => {
+  try {
+    return await accountRepository.getSnapshot();
+  } catch {
+    // A snapshot this import cannot read is not loaded, so the server report stays.
+    return null;
+  }
+};
+
+/**
+ * Failed feeds this account cannot save on the server are parsed on the phone, one at a time.
+ * A feed that does not land as this account's follow keeps the server's failed row. The import
+ * the server already finished still succeeds.
+ */
+const reportWithPhoneParsedFeeds = async (
+  finalReport: OpmlImportStatusResponse,
+  context: MobileAuthRequestContext
+): Promise<OpmlImportStatusResponse> => {
+  const account = await readLoadedAccount();
+  const phoneParse =
+    account !== null && resolveAddByRssParsePath(account, { isAuthenticated: true }) === 'device';
+  const feedUrls = selectOpmlFeedsForDeviceParse(finalReport, phoneParse);
+  if (account === null || !phoneParse) {
+    return applyOpmlDeviceAdds(finalReport, []);
+  }
+
+  const stored: string[] = [];
+  for (const feedUrl of feedUrls) {
+    try {
+      const parsed = await addByRssRepository.parseNowOnDevice(context, feedUrl, null, {
+        followed: true,
+      });
+      if ('blocked' in parsed) {
+        continue;
+      }
+      if (parsed.result.status === 'failed') {
+        continue;
+      }
+      const row = await addByRssRepository.getFeedByUrl(feedUrl);
+      if (row !== null && row.followed !== false && row.ownerAccountIdText === account.id_text) {
+        stored.push(feedUrl);
+      }
+    } catch {
+      // This feed stays the server's failed row. The next feed still parses.
+    }
+  }
+
+  return applyOpmlDeviceAdds(finalReport, stored);
 };
 
 export function useOpmlImport() {
@@ -77,27 +135,23 @@ export function useOpmlImport() {
         return;
       }
 
+      const authContext = {
+        accessToken,
+        clearSession,
+        refreshToken,
+        setTokens,
+      };
+
       const { request_id: requestId } = await requestWithMobileAuthRefresh(
-        {
-          accessToken,
-          clearSession,
-          refreshToken,
-          setTokens,
-        },
+        authContext,
         async (api) => api.reqAccountOpmlImport({ opml })
       );
 
       const finalReport = await pollOpmlImportStatus({
         requestId,
         fetchStatus: async (id) =>
-          requestWithMobileAuthRefresh(
-            {
-              accessToken,
-              clearSession,
-              refreshToken,
-              setTokens,
-            },
-            async (api) => api.reqAccountOpmlImportStatus(id)
+          requestWithMobileAuthRefresh(authContext, async (api) =>
+            api.reqAccountOpmlImportStatus(id)
           ),
         onStatusUpdate: (statusResponse) => {
           setImportReport(statusResponse);
@@ -109,6 +163,8 @@ export function useOpmlImport() {
         setImportErrorMessage(null);
         setImportNoticeKey(null);
       } else {
+        const displayed = await reportWithPhoneParsedFeeds(finalReport, authContext);
+        setImportReport(displayed);
         setImportNoticeKey('settings.opml.import_success');
         setImportErrorKey(null);
         setImportErrorMessage(null);
@@ -124,9 +180,9 @@ export function useOpmlImport() {
         );
       }
 
-      // The import created follows on the server; pulling them down is reconciliation, so it goes
-      // through the queue and reports to the sync indicator rather than extending this spinner by
-      // however many pages the account now needs.
+      // Directory follows from the import are reconciled through the queue, which reports to the
+      // sync indicator. Feeds stored only on this phone are already local and are not uploaded.
+      // The queue does not extend this spinner.
       requestSync('pull-to-refresh');
     } catch (error) {
       const rateLimitText = handleRateLimitMessage(error, bindTranslate(t));

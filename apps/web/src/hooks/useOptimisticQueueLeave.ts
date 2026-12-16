@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
 import type { DTOQueueResource } from '@podverse/helpers/dto';
 import {
   parsePlaybackSeconds,
@@ -10,11 +11,15 @@ import {
   playbackTargetLivestream,
 } from '@podverse/playback-core';
 
+import { useAccount } from '../contexts/Account';
 import { useAutoQueue } from '../contexts/AutoQueue';
 import { useQueues } from '../contexts/Queue';
 import { getApiRequestService } from '../factories/apiRequestService';
 import type { OptimisticQueueLeaveBindings } from '../lib/queue/optimisticQueueLeave';
-import { bindOptimisticQueueLeave } from '../lib/queue/optimisticQueueLeave';
+import {
+  bindOptimisticQueueLeave,
+  setOptimisticQueueLeaveSyncAllowed,
+} from '../lib/queue/optimisticQueueLeave';
 import { checkIsLiveItem } from '../utils/mediaPlayer/mediaPlayerItemEnclosureType';
 import { useMediaPlayerResourceUpdate } from './useMediaPlayerResourceUpdate';
 
@@ -35,6 +40,10 @@ const canStartFromRow = (resource: DTOQueueResource): boolean => {
  * row the session settled on. A row that already has its channel plays immediately.
  */
 export function useOptimisticQueueLeave(): void {
+  const { loggedInAccount } = useAccount();
+  setOptimisticQueueLeaveSyncAllowed(
+    evaluateFeatureAccess('queue_history_sync', deriveMembershipState(loggedInAccount)).allowed
+  );
   const { activeQueue, activeQueueUpcomingResources, setActiveQueueUpcomingResources } =
     useQueues();
   const { autoQueueConfig } = useAutoQueue();

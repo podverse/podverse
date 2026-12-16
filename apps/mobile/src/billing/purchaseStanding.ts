@@ -76,6 +76,7 @@ export const accountWithBillingStatus = (
       id: existing?.id ?? 0,
       last_extension_idempotency_key: existing?.last_extension_idempotency_key ?? null,
       max_add_by_rss_feeds: existing?.max_add_by_rss_feeds ?? null,
+      max_follows: existing?.max_follows ?? null,
       max_manual_refreshes_per_hour: existing?.max_manual_refreshes_per_hour ?? null,
       membership_expires_at: status.membership_expires_at,
       track_stats: existing?.track_stats ?? null,

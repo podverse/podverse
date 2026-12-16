@@ -11,11 +11,13 @@ import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { addByRssCredentialStore } from './addByRssCredentialStore';
 import type { AddByRssLoginSettleMarker } from './addByRssDevicePath';
 import {
+  addByRssFeedUrlKey,
   classifySignupCarryFollowError,
   mergeAddByRssLoginSettleMarker,
   parseAddByRssLoginSettleMarker,
   planAddByRssSignupCarry,
   planSignInOwnership,
+  signedOutFeedUrlsToUpload,
 } from './addByRssDevicePath';
 import { addByRssPromotion } from './addByRssPromotion';
 import { addByRssRepository } from './addByRssRepository';
@@ -80,6 +82,97 @@ const appendCarryStoppedLog = async (error: unknown): Promise<void> => {
 };
 
 /**
+ * Upload the feed URLs a caller passes, and only those that are still the signed-out user's.
+ * An existing account's sign-in does not upload signed-out feeds. A feed this account keeps only
+ * on the phone is not one of them.
+ *
+ * When the account cannot save Add by RSS on the server, nothing is uploaded and no request is
+ * made. Saved feeds then move or copy their signed-out credentials, and they stop being the
+ * signed-out user's. A membership denial stops after the feeds already saved.
+ */
+export const saveSignedOutAddByRssFeedsToAccount = async (
+  context: MobileAuthRequestContext,
+  account: DTOAccount,
+  feedUrls: readonly string[],
+  credentials: 'copy' | 'move'
+): Promise<{ saved: string[]; stopped: boolean }> => {
+  if (!evaluateFeatureAccess('add_by_rss_add', deriveMembershipState(account)).allowed) {
+    return { saved: [], stopped: false };
+  }
+
+  const [ownershipRows, signedOutFeeds] = await Promise.all([
+    addByRssRepository.listFollowedOwnership(),
+    addByRssRepository.listSignedOutFollowedFeeds(),
+  ]);
+  const uploadUrls = signedOutFeedUrlsToUpload({ feedUrls, rows: ownershipRows });
+  const ownershipByKey = new Map(
+    ownershipRows.map((row) => [addByRssFeedUrlKey(row.feedUrl), row])
+  );
+  const feedsByKey = new Map(
+    signedOutFeeds.map((feed) => [addByRssFeedUrlKey(feed.feedUrl), feed])
+  );
+
+  const saved: string[] = [];
+  let stopped = false;
+  try {
+    for (const feedUrl of uploadUrls) {
+      const storedUrl = ownershipByKey.get(addByRssFeedUrlKey(feedUrl))?.feedUrl ?? feedUrl;
+      const feed = feedsByKey.get(addByRssFeedUrlKey(feedUrl));
+      try {
+        const followed = await requestWithMobileAuthRefresh(context, (api) =>
+          api.reqAccountFollowAddByRSSChannel({
+            feed_url: storedUrl,
+            image_url: null,
+            title: feed?.title ?? storedUrl,
+            ...(feed?.requiresCredentials === true ? { requires_credentials: true } : {}),
+          })
+        );
+        if (followed.directory_channel !== null) {
+          try {
+            await addByRssPromotion.promoteFollowedDirectoryChannel({
+              channel: followed.directory_channel,
+              context,
+              feedUrl: storedUrl,
+            });
+          } catch (error) {
+            console.warn('[add-by-rss] directory promotion failed', { error, feedCount: 1 });
+          }
+        }
+        saved.push(storedUrl);
+      } catch (error) {
+        const outcome = classifySignupCarryFollowError(error);
+        if (outcome === 'skip') {
+          continue;
+        }
+        if (outcome === 'stop') {
+          await appendCarryStoppedLog(error);
+          stopped = true;
+          break;
+        }
+        throw error;
+      }
+    }
+  } finally {
+    if (saved.length > 0) {
+      if (credentials === 'move') {
+        await addByRssCredentialStore.settleSignedOutCredentialsAtSignUp({
+          accountIdText: account.id_text,
+          removedFeedUrls: [],
+          savedFeedUrls: saved,
+        });
+      } else {
+        await addByRssCredentialStore.copySignedOutCredentialsAtSignIn({
+          accountIdText: account.id_text,
+          feedUrls: saved,
+        });
+      }
+      await addByRssRepository.setSignedOutOwned(saved, false);
+    }
+  }
+  return { saved, stopped };
+};
+
+/**
  * Save the signed-out user's feeds onto a new account, oldest follow first, up to the account's
  * limit. Feeds past that limit that were followed at or before the account was created are
  * removed from the phone. A feed followed after sign-up stays the signed-out user's.
@@ -117,56 +210,7 @@ const carrySignedOutFeedsIntoNewAccount = async (
     }
   }
 
-  const saveUrls = new Set(save);
-  const savedNow: string[] = [];
-  try {
-    for (const feed of feeds) {
-      if (!saveUrls.has(feed.feedUrl)) {
-        continue;
-      }
-      try {
-        const followed = await requestWithMobileAuthRefresh(context, (api) =>
-          api.reqAccountFollowAddByRSSChannel({
-            feed_url: feed.feedUrl,
-            image_url: null,
-            title: feed.title ?? feed.feedUrl,
-            ...(feed.requiresCredentials ? { requires_credentials: true } : {}),
-          })
-        );
-        if (followed.directory_channel !== null) {
-          try {
-            await addByRssPromotion.promoteFollowedDirectoryChannel({
-              channel: followed.directory_channel,
-              context,
-              feedUrl: feed.feedUrl,
-            });
-          } catch (error) {
-            console.warn('[add-by-rss] directory promotion failed', { error, feedCount: 1 });
-          }
-        }
-        savedNow.push(feed.feedUrl);
-      } catch (error) {
-        const outcome = classifySignupCarryFollowError(error);
-        if (outcome === 'skip') {
-          continue;
-        }
-        if (outcome === 'stop') {
-          await appendCarryStoppedLog(error);
-          break;
-        }
-        throw error;
-      }
-    }
-  } finally {
-    if (savedNow.length > 0) {
-      await addByRssCredentialStore.settleSignedOutCredentialsAtSignUp({
-        accountIdText: account.id_text,
-        removedFeedUrls: [],
-        savedFeedUrls: savedNow,
-      });
-      await addByRssRepository.setSignedOutOwned(savedNow, false);
-    }
-  }
+  await saveSignedOutAddByRssFeedsToAccount(context, account, save, 'move');
   return 'done';
 };
 
@@ -193,9 +237,15 @@ export const runAddByRssLoginSettle = async (
   const follows = await requestWithMobileAuthRefresh(context, (api) =>
     api.reqAccountGetFollowedAddByRSSChannels({ account_id_text: account.id_text })
   );
+  const ownershipRows = await addByRssRepository.listFollowedOwnership();
   const { claim, release } = planSignInOwnership({
     accountFeedUrls: follows.map((follow) => follow.feed_url),
-    rows: await addByRssRepository.listFollowedOwnership(),
+    rows: ownershipRows.map((row) => ({
+      feedUrl: row.feedUrl,
+      followedAtMs: row.followedAtMs,
+      ownerAccountIdText: row.ownerAccountIdText,
+      signedOutOwned: row.signedOutOwned,
+    })),
     startedAtMs,
   });
 

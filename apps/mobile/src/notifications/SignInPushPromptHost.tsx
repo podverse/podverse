@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthProvider';
 import type { AuthRequestDeps } from '../auth/authRequestWithRefresh';
+import { isSignInOfferBlocking, subscribeSignInOfferBlock } from '../auth/signInOfferHold';
 import { ConfirmDialog } from '../components/feedback/ConfirmDialog';
 import { notificationsRepository } from '../data/repositories';
 import { resolveSupportedLocale } from '../i18n/locale';
@@ -33,6 +34,7 @@ export function SignInPushPromptHost() {
     subscribeAccountConsentSettled,
     isAccountConsentSettled
   );
+  const offerBlocking = useSyncExternalStore(subscribeSignInOfferBlock, isSignInOfferBlocking);
   const [visible, setVisible] = useState(false);
   const previousStatusRef = useRef(status);
   const pendingSignInRef = useRef(false);
@@ -63,6 +65,9 @@ export function SignInPushPromptHost() {
   // No cleanup: a re-render on `consentSettled` or `notificationsAllowed` would otherwise drop the
   // only check this sign-in gets. `sessionRef` discards an answer that lands after sign-out.
   useEffect(() => {
+    if (offerBlocking) {
+      return;
+    }
     if (
       !pendingSignInRef.current ||
       status !== 'authenticated' ||
@@ -93,7 +98,7 @@ export function SignInPushPromptHost() {
       .catch((error: unknown) => {
         console.warn('Could not decide whether to offer push after sign-in', error);
       });
-  }, [accountIdText, consentSettled, notificationsAllowed, status]);
+  }, [accountIdText, consentSettled, notificationsAllowed, offerBlocking, status]);
 
   const handleEnable = useCallback(() => {
     setVisible(false);

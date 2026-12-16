@@ -9,10 +9,14 @@ import {
   getMembershipExpiryNotice,
   hasValidMembership,
   isMembershipExpiredAt,
+  isMembershipExpiredNoticeDismissed,
+  MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS,
   MEMBERSHIP_EXPIRY_WARNING_DAYS,
+  membershipExpiredDismissalStoredValue,
   membershipPurchaseAction,
   membershipPurchaseMessageKey,
 } from './accountMembership.js';
+import { ONE_DAY_MS } from './timeConstants.js';
 
 describe('isMembershipExpiredAt', () => {
   it('returns false for null and undefined', () => {
@@ -315,5 +319,54 @@ describe('getMembershipExpiryDismissalKey', () => {
     expect(
       getMembershipExpiryDismissalKey({ status: 'expiring_soon', daysRemaining: 3 }, 'not-a-date')
     ).toBeNull();
+  });
+});
+
+describe('isMembershipExpiredNoticeDismissed', () => {
+  const now = new Date('2026-06-08T12:00:00.000Z');
+
+  it('stores the dismiss instant after the expired prefix', () => {
+    expect(membershipExpiredDismissalStoredValue(now)).toBe('expired:2026-06-08T12:00:00.000Z');
+  });
+
+  it('stays dismissed from that instant until just before the week ends', () => {
+    const stored = membershipExpiredDismissalStoredValue(now);
+
+    expect(isMembershipExpiredNoticeDismissed(stored, now)).toBe(true);
+    expect(
+      isMembershipExpiredNoticeDismissed(
+        stored,
+        new Date(now.getTime() + MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS - 1)
+      )
+    ).toBe(true);
+  });
+
+  it('is back at the end of the week and eight days later', () => {
+    const stored = membershipExpiredDismissalStoredValue(now);
+
+    expect(
+      isMembershipExpiredNoticeDismissed(
+        stored,
+        new Date(now.getTime() + MEMBERSHIP_EXPIRED_REMINDER_INTERVAL_MS)
+      )
+    ).toBe(false);
+    expect(
+      isMembershipExpiredNoticeDismissed(stored, new Date(now.getTime() + 8 * ONE_DAY_MS))
+    ).toBe(false);
+  });
+
+  it('ignores a dismiss instant in the future', () => {
+    const stored = membershipExpiredDismissalStoredValue(new Date(now.getTime() + 60 * 1000));
+
+    expect(isMembershipExpiredNoticeDismissed(stored, now)).toBe(false);
+  });
+
+  it('ignores an expiring-soon key, an empty value, and a bad date', () => {
+    expect(isMembershipExpiredNoticeDismissed('expiring_soon:2026-06-08T00:00:00.000Z', now)).toBe(
+      false
+    );
+    expect(isMembershipExpiredNoticeDismissed(null, now)).toBe(false);
+    expect(isMembershipExpiredNoticeDismissed('', now)).toBe(false);
+    expect(isMembershipExpiredNoticeDismissed('expired:not-a-date', now)).toBe(false);
   });
 });

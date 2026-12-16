@@ -43,7 +43,7 @@ import { ItemRowMoreActions } from '../../../Media/ItemRowMoreActions';
 import { PlayButtonRow } from '../../../MediaPlayer/Buttons/PlayButtonRow';
 import { ReadableDate } from '../../../Time/ReadableDate';
 import { getDurationAndPositionStr, ReadableDuration } from '../../../Time/ReadableDuration';
-import { showToastPromise, showToastPromiseWithLoading } from '../../../Toast/Toast';
+import { showToast, showToastPromise, showToastPromiseWithLoading } from '../../../Toast/Toast';
 import { ListReorderHandle } from '../../ListReorderHandle';
 
 import styles from '../../../../styles/components/Common/List/Podcasts/Episodes/ListEpisodeRow.module.scss';
@@ -58,6 +58,7 @@ interface Props {
   item: DTOItem;
   showChannelInfo?: boolean;
   isEditModeQueue?: boolean;
+  showHistoryRemove?: boolean;
   removeFromQueue?: () => void;
   isEditModePlaylist?: boolean;
   removeFromPlaylist?: () => void;
@@ -71,6 +72,7 @@ interface Props {
 export const ListEpisodeRow: React.FC<Props> = ({
   channel,
   isEditModeQueue,
+  showHistoryRemove = false,
   item,
   showChannelInfo,
   removeFromQueue,
@@ -226,19 +228,20 @@ export const ListEpisodeRow: React.FC<Props> = ({
 
     const queue = getQueueForMedium(queues, channel.medium_id);
     if (queue) {
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceItemAddHistory(queue.id_text, item.id_text, {
-            completed: true,
-          }),
-          () => {
-            markQueueResourcePlayed({
-              duration: item.item_about?.duration ?? null,
-              id: item.id,
-              kind: 'item',
-            });
-          }
-        ),
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceItemAddHistory(queue.id_text, item.id_text, {
+              completed: true,
+            }),
+            () => {
+              markQueueResourcePlayed({
+                duration: item.item_about?.duration ?? null,
+                id: item.id,
+                kind: 'item',
+              });
+            }
+          ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),
@@ -271,6 +274,19 @@ export const ListEpisodeRow: React.FC<Props> = ({
       success: tFeatures('queue.removed_from_queue'),
       error: tFeatures('queue.remove_error'),
     });
+  };
+
+  const removeFromHistoryOnClick = async () => {
+    const queue = getQueueForMedium(queues, channel.medium_id);
+    if (!queue) {
+      return;
+    }
+    try {
+      await apiRequestService.reqQueueResourceItemDelete(queue.id_text, item.id_text);
+      removeFromQueue?.();
+    } catch {
+      showToast(tFeatures('queue.remove_error'), 'error');
+    }
   };
 
   const removeFromPlaylistOnClick = async () => {
@@ -364,6 +380,16 @@ export const ListEpisodeRow: React.FC<Props> = ({
     moreButtonMenuItems.push({
       label: tFeatures('queue.remove_from_queue'),
       onClick: removeFromQueueOnClick,
+      variant: 'danger',
+    });
+  }
+
+  if (showHistoryRemove && !isEditModeQueue && !isEditModePlaylist) {
+    moreButtonMenuItems.push({
+      label: tFeatures('history.remove_from_history'),
+      onClick: () => {
+        void removeFromHistoryOnClick();
+      },
       variant: 'danger',
     });
   }

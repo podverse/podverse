@@ -33,7 +33,7 @@ import { downloadAndSaveFile } from '../../../utils/fileDownloader';
 import { addByRSSResourceMergedArtworkCandidates } from '../../../utils/image/addByRSSResourceArtworkCandidates';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableDuration } from '../../Time/ReadableDuration';
-import { showToastPromise, showToastPromiseWithLoading } from '../../Toast/Toast';
+import { showToastPromiseWithLoading } from '../../Toast/Toast';
 import { ListClipRow } from '../Clips/ListClipRow';
 import { ListItemSoundbiteRow } from '../ItemSoundbites/ListItemSoundbiteRow';
 import { ListReorderHandle } from '../ListReorderHandle';
@@ -179,20 +179,21 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
 
     const markAsPlayed = () => {
       if (!queue || !resourceData) return;
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
-            add_by_rss_resource_data: resourceData,
-            completed: true,
-          }),
-          () => {
-            markQueueResourcePlayed({
-              duration: null,
-              hash: add_by_rss_hash_id,
-              kind: 'add_by_rss',
-            });
-          }
-        ),
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
+              add_by_rss_resource_data: resourceData,
+              completed: true,
+            }),
+            () => {
+              markQueueResourcePlayed({
+                duration: null,
+                hash: add_by_rss_hash_id,
+                kind: 'add_by_rss',
+              });
+            }
+          ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),

@@ -18,7 +18,7 @@ export const ModalClip: React.FC = () => {
   const header = tFeatures('clip.create_clip');
   const { modalClip, setModalClip, setModalClipCreated } = useModals();
   const { mpCurrentTime } = useMediaPlayerCurrentTime();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
 
   const [sharableStatus, setSharableStatus] = React.useState<string>(
     `${SharableStatusEnum.Private}`
@@ -49,6 +49,10 @@ export const ModalClip: React.FC = () => {
 
   const onSubmit = async () => {
     if (modalClip.item?.id_text) {
+      if (blockUnlessFeature('clip_authoring')) {
+        return;
+      }
+
       setIsUpdating(true);
 
       const finalTitle = title?.trim();

@@ -8,6 +8,7 @@ import { partitionAddByRSSFeedsByCredentials } from '../utils/addByRSS/credentia
 import { listFeedsWithCredentials } from '../utils/addByRSS/credentialStore';
 import { onAddByRSSFeedChanged } from '../utils/addByRSS/feedChangedEvent';
 import { enqueueAddByRSSFirstParses } from '../utils/addByRSS/firstParse';
+import { addByRssServerRefreshAllowed } from '../utils/addByRSS/refreshAccess';
 import { getAddByRSSFeedsByResourceType } from '../utils/addByRSS/storage';
 import { syncAddByRSSFollowStubs } from '../utils/addByRSS/sync';
 import type { AddByRSSFeedRecord, AddByRSSResourceType } from '../utils/addByRSS/types';
@@ -78,6 +79,7 @@ export function useReadyAddByRSSFeeds(
 ): ReadyAddByRSSFeeds {
   const { loggedInAccount } = useAccount();
   const addByRSSEnabled = useConfig().public.catalog.addByRSSEnabled;
+  const serverRefreshAllowed = addByRssServerRefreshAllowed(loggedInAccount);
   const accountId = loggedInAccount?.id_text ?? null;
   const hasFollows = (loggedInAccount?.account_following_add_by_rss_channels?.length ?? 0) > 0;
   const resourceTypeKey = resourceTypes.join('|');
@@ -209,7 +211,7 @@ export function useReadyAddByRSSFeeds(
       if (cancelled) {
         return;
       }
-      if (addByRSSEnabled) {
+      if (addByRSSEnabled && serverRefreshAllowed) {
         void enqueueAddByRSSFirstParses({ accountId });
       }
     })();
@@ -221,7 +223,7 @@ export function useReadyAddByRSSFeeds(
         clearTimeout(refreshTimer);
       }
     };
-  }, [accountId, activeKey, addByRSSEnabled]);
+  }, [accountId, activeKey, addByRSSEnabled, serverRefreshAllowed]);
 
   if (activeKey === '') {
     return INACTIVE_RESULT;

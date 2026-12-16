@@ -169,6 +169,11 @@ export type AddByRssPollResult = {
    */
   serverError: string | null;
   status: ParseStatusPayload['status'] | 'pending';
+  /**
+   * When the server recorded this parse status. A device parse omits it. Null when the status
+   * payload had no time string, including a poll that ended before the parse finished.
+   */
+  updatedAt?: string | null;
 };
 
 /** `mappedFeed` and `preview` from a parse payload, the same for the server and device parses. */
@@ -222,6 +227,7 @@ export async function pollAddByRssParseStatus(
           : {}),
         serverError: toNonEmptyTrimmedString(statusResponse.error),
         status: statusResponse.status,
+        updatedAt: typeof statusResponse.updatedAt === 'string' ? statusResponse.updatedAt : null,
       };
     }
 
@@ -230,7 +236,13 @@ export async function pollAddByRssParseStatus(
     }
   }
 
-  return { mappedFeed: null, preview: { ...EMPTY_PREVIEW }, serverError: null, status: 'pending' };
+  return {
+    mappedFeed: null,
+    preview: { ...EMPTY_PREVIEW },
+    serverError: null,
+    status: 'pending',
+    updatedAt: null,
+  };
 }
 
 export function isValidAddByRssFeedUrl(value: string): boolean {

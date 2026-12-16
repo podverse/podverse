@@ -6,11 +6,14 @@ import type { DTOChannel } from '@podverse/helpers';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
+import { autoDownloadPressAccess } from '../../downloads/autoDownloadPressAccess';
 import type { ChannelNotificationsState } from '../../hooks/useChannelNotifications';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationTypeRows';
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import {
   BottomChromeScrollSpacer,
   useBottomChromeScrollIndicatorInsets,
@@ -55,9 +58,10 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
 
 /**
  * Grouped channel settings for podcast, album, and artist detail. Section titles sit above each
- * card; rows share one inset. Check feed, notifications, and auto-download need an account, so a
- * signed-out press opens the login gate. Once signed in, auto-download explains that it is not
- * available yet.
+ * card; rows share one inset. Check feed needs an account, so a signed-out press opens the login
+ * gate. Auto-download asks for an account when signed out, stays quiet while the tier is still
+ * loading, asks for a membership when auto-download is not allowed, and explains that it is not
+ * available yet when a member taps it.
  */
 export function ChannelSettingsPane({
   channel,
@@ -67,6 +71,8 @@ export function ChannelSettingsPane({
   const { t } = useTranslation();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { handleGateError, openGate } = useMembershipGate();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const styles = useThemedStyles(createStyles);
   const scrollIndicatorInsets = useBottomChromeScrollIndicatorInsets();
   const [feedNotice, setFeedNotice] = useState<string | null>(null);
@@ -202,11 +208,23 @@ export function ChannelSettingsPane({
           <SettingsSwitchRow
             accessibilityLabel={t('features.download.auto_download')}
             onPress={() => {
-              if (!isSignedIn) {
+              const decision = autoDownloadPressAccess({
+                autoDownloadAllowed: evaluateFeature('auto_download').allowed,
+                isSignedIn,
+                isTierKnown,
+                surface: 'album_artist_row',
+              });
+              if (decision === 'login') {
                 openGate('needs_account');
                 return;
               }
-              setAutoDownloadNoticeVisible(true);
+              if (decision === 'membership') {
+                openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+                return;
+              }
+              if (decision === 'placeholder') {
+                setAutoDownloadNoticeVisible(true);
+              }
             }}
             testID={`${testIDPrefix}-settings-auto-download`}
             title={t('features.download.auto_download')}

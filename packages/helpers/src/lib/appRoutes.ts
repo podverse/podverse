@@ -15,6 +15,7 @@ export const APP_ROUTES = {
   EPISODE: '/episode',
   MEMBERSHIP: '/membership',
   MEMBERSHIP_RENEW: '/membership/renew',
+  MEMBERSHIP_LAPSED: '/membership/lapsed',
   MUSIC_LIVESTREAM: '/music/livestream',
   OFFICIAL_CLIP: '/official-clip',
   PLAYLIST: '/playlist',

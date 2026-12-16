@@ -7,6 +7,7 @@ import React from 'react';
 import type { DTOQueueResource } from '@podverse/helpers';
 import { getQueueForMedium, MediumEnum } from '@podverse/helpers';
 import { addByRssDisplayedDurationSeconds } from '@podverse/parser-mapping';
+import type { MoreButtonMenuItem } from '@podverse/ui';
 import { Button, ImagesPerView, MoreButton } from '@podverse/ui';
 
 import { IMAGES } from '../../../constants/images';
@@ -23,7 +24,7 @@ import { loadAddByRSSIndexItemFromResourceData } from '../../../utils/addByRSS/p
 import { addByRSSResourceMergedArtworkCandidates } from '../../../utils/image/addByRSSResourceArtworkCandidates';
 import { ReadableDate } from '../../Time/ReadableDate';
 import { ReadableDuration } from '../../Time/ReadableDuration';
-import { showToastPromise } from '../../Toast/Toast';
+import { showToast, showToastPromise } from '../../Toast/Toast';
 import { ListClipRow } from '../Clips/ListClipRow';
 import { ListItemSoundbiteRow } from '../ItemSoundbites/ListItemSoundbiteRow';
 import { ListReorderHandle } from '../ListReorderHandle';
@@ -36,6 +37,7 @@ interface Props {
   queueResource: DTOQueueResource;
   removeFromQueue?: () => void;
   isEditModeQueue: boolean;
+  showHistoryRemove?: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
 }
@@ -44,6 +46,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
   queueResource,
   removeFromQueue,
   isEditModeQueue,
+  showHistoryRemove = false,
   dragHandleProps,
   onPlayAndRemove,
 }) => {
@@ -178,22 +181,38 @@ export const ListQueueResourceRow: React.FC<Props> = ({
       });
     };
 
+    const removeFromHistoryOnClick = async () => {
+      if (!queue?.id_text) {
+        return;
+      }
+      try {
+        await apiRequestService.reqQueueResourceItemAddByRSSDelete(
+          queue.id_text,
+          add_by_rss_hash_id
+        );
+        removeFromQueue?.();
+      } catch {
+        showToast(tFeatures('queue.remove_error'), 'error');
+      }
+    };
+
     const markAsPlayed = () => {
       if (!queue || !resourceData) return;
-      showToastPromise(
-        markPlayedAfterWrite(
-          apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
-            add_by_rss_resource_data: resourceData,
-            completed: true,
-          }),
-          () => {
-            markQueueResourcePlayed({
-              duration: null,
-              hash: add_by_rss_hash_id,
-              kind: 'add_by_rss',
-            });
-          }
-        ),
+      void runQueueAdd(
+        () =>
+          markPlayedAfterWrite(
+            apiRequestService.reqQueueResourceItemAddByRSSAddHistory(queue.id_text, {
+              add_by_rss_resource_data: resourceData,
+              completed: true,
+            }),
+            () => {
+              markQueueResourcePlayed({
+                duration: null,
+                hash: add_by_rss_hash_id,
+                kind: 'add_by_rss',
+              });
+            }
+          ),
         {
           success: tFeatures('history.marked_as_played'),
           error: tFeatures('history.mark_as_played_error'),
@@ -201,7 +220,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
       );
     };
 
-    const moreButtonMenuItems =
+    const moreButtonMenuItems: MoreButtonMenuItem[] =
       isEditModeQueue && !is_add_by_rss_redacted
         ? [
             {
@@ -239,6 +258,16 @@ export const ListQueueResourceRow: React.FC<Props> = ({
               },
             ]
           : [];
+
+    if (showHistoryRemove && !isEditModeQueue) {
+      moreButtonMenuItems.push({
+        label: tFeatures('history.remove_from_history'),
+        onClick: () => {
+          void removeFromHistoryOnClick();
+        },
+        variant: 'danger',
+      });
+    }
 
     // Render music track style (compact row with play-on-click)
     if (isMusic) {
@@ -341,6 +370,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             item={item}
             showChannelInfo
             isEditModeQueue={isEditModeQueue}
+            showHistoryRemove={showHistoryRemove}
             dragHandleProps={dragHandleProps}
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
@@ -354,6 +384,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             item={item}
             showChannelInfo
             isEditModeQueue={isEditModeQueue}
+            showHistoryRemove={showHistoryRemove}
             dragHandleProps={dragHandleProps}
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
@@ -376,6 +407,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             showChannelInfo
             showItemInfo
             isEditModeQueue={isEditModeQueue}
+            showHistoryRemove={showHistoryRemove}
             dragHandleProps={dragHandleProps}
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
@@ -397,6 +429,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
           showChannelInfo
           showItemInfo
           isEditModeQueue={isEditModeQueue}
+          showHistoryRemove={showHistoryRemove}
           dragHandleProps={dragHandleProps}
           removeFromQueue={removeFromQueue}
           playlist_id_text={null}

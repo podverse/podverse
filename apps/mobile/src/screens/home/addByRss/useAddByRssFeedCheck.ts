@@ -31,11 +31,10 @@ export type AddByRssFeedCheck = {
 /**
  * Check one add-by-RSS feed for updates.
  *
- * Credentials are read from the device store and sent only to the feed host (signed out, the
- * phone parses) or on the parse request (signed in, the server parses). Signed in, an interactive
- * check asks for membership first, and a pull while refresh is not allowed re-reads the device
- * copy without asking the server, the same way a lapsed membership keeps feeds readable and stops
- * refreshing them. Signed out, nothing is gated.
+ * Credentials are read from the device store and sent only to the feed host on the phone path,
+ * or on the parse request on the server path. On the server path, an interactive check asks for
+ * membership first, and a pull while refresh is not allowed re-reads the device copy without
+ * asking the server. The phone path parses on this device.
  */
 export function useAddByRssFeedCheck({
   feedUrl,
@@ -98,12 +97,13 @@ export function useAddByRssFeedCheck({
 
       try {
         const credentials = await addByRssCredentialStore.getForCurrentAccount(feedUrl);
-        const { requestId, result } = await addByRssRepository.parseNowByPath(
-          authContext,
-          feedUrl,
-          credentials,
-          { path: parsePath }
-        );
+        const parsed = await addByRssRepository.parseNowByPath(authContext, feedUrl, credentials, {
+          path: parsePath,
+        });
+        if ('blocked' in parsed) {
+          return;
+        }
+        const { requestId, result } = parsed;
         homeFeedRefresh.notify();
 
         const failureLog = buildAddByRssParseFailureLog({

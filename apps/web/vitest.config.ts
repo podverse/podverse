@@ -8,6 +8,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 
 export default defineConfig({
   plugins: [react()],
+  ssr: {
+    noExternal: ['@podverse/org-react-web'],
+  },
   resolve: {
     alias: {
       /* Tests must read current outbound source before dist is rebuilt */

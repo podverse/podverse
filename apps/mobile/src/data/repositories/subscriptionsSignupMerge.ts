@@ -9,18 +9,15 @@ import { resolveSignupMergePlan } from './subscriptionsSignupPlan';
 import type { MobileAuthRequestContext } from './types';
 
 /**
- * Local subscriptions cross over to a server account exactly once: when the user creates an account
- * from this device. A later sign-in never pushes local subscriptions up — after sign-up the
- * account is the source of truth, so uploading whatever accumulated on the device since would let a
- * phone silently rewrite an account the user also uses on the web.
+ * Sign-up uploads every local directory channel once. An existing-account sign-in uploads only
+ * the selection from the sign-in offer.
  *
- * Sign-up does not sign the user in, so the merge cannot run at sign-up itself. Instead sign-up
- * records the email it created and the next login claims it, provided the email matches. Either way
- * that login consumes the marker, so the merge window is exactly "the login right after the sign-up
- * on this device" and can never fire later by accident.
+ * Sign-up does not sign the user in, so the upload cannot run at sign-up itself. Sign-up records
+ * the email it created and the next login claims it when the email matches. A finished upload
+ * consumes the marker. A push that does not go through leaves the marker so the next login retries.
  *
- * Must run **before** `accountRepository.refresh`: that triggers `syncFromAccount`, which is the
- * step that makes the account authoritative over the local rows.
+ * Must run **before** `accountRepository.refresh`: that triggers `syncFromAccount`, which makes
+ * the account authoritative over the local rows.
  */
 export type SignupMergeOutcome =
   /** No pending sign-up on this device, a different account, or nothing local to push. */
@@ -28,9 +25,8 @@ export type SignupMergeOutcome =
   /** Local subscriptions were pushed up. */
   | { status: 'merged'; response: BulkFollowChannelsResponse }
   /**
-   * The push did not go through — most often because the account cannot create server-side follows
-   * without a valid membership. Local subscriptions and the marker are both **kept**, so the merge
-   * retries on the next login and nothing is lost in the meantime.
+   * The push did not go through, including `follow_limit`. The marker stays, and the local
+   * directory channels stay, so the upload retries on the next login.
    */
   | { status: 'blocked' };
 

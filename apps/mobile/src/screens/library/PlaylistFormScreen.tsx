@@ -22,11 +22,14 @@ import { LoadingSection } from '../../components/state/LoadingSection';
 import { usePlaylistTagLimits } from '../../config/publicClientConfig';
 import { playlistRepository } from '../../data';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
 import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { formActionsGap, formActionsTopGap } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import { playlistFormTagsForSave } from './playlistFormTags';
+import { playlistWriteAccess } from './playlistWriteAccess';
 
 type PlaylistFormScreenProps = NativeStackScreenProps<
   LibraryStackParamList,
@@ -176,7 +179,9 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
     void loadPlaylist();
   }, [loadPlaylist]);
 
-  const { handleGateError } = useMembershipGate();
+  const { handleGateError, openGate } = useMembershipGate();
+  const { isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const trimmedTitle = title.trim();
   const canSubmit = status === 'authenticated' && trimmedTitle.length > 0 && !isSubmitting;
 
@@ -221,6 +226,20 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
 
   const handleSubmit = useCallback(async () => {
     if (!canSubmit) {
+      return;
+    }
+    const decision = playlistWriteAccess({
+      hasValidMembership: membership.isMember,
+      isSignedIn: status === 'authenticated',
+      isTierKnown,
+      write: editPlaylistId !== null ? 'edit' : 'create',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
+      return;
+    }
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
       return;
     }
     const nextDescription = description.trim().length > 0 ? description.trim() : undefined;
@@ -279,9 +298,14 @@ export function PlaylistFormScreen({ navigation, route }: PlaylistFormScreenProp
     draft,
     editPlaylistId,
     handleGateError,
+    isTierKnown,
     medium,
+    membership.isExpired,
+    membership.isMember,
     navigation,
+    openGate,
     sharableStatusId,
+    status,
     tagLimits,
     tags,
     trimmedTitle,

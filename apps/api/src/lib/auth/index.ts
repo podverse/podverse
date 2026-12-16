@@ -411,7 +411,7 @@ function sendTermsAcceptanceRequired(res: Response): void {
   });
 }
 
-function sendMembershipExpired(res: Response): void {
+export function sendMembershipExpired(res: Response): void {
   res.status(403).json({
     message: 'Your membership has expired. Renew to use this feature.',
     code: 'membership_expired',

@@ -44,11 +44,12 @@ export function useAddByRssFeeds({ onNotice }: UseAddByRssFeedsOptions) {
     const allFeeds = await addByRssRepository.listAllFeeds();
     const followedFeeds = allFeeds.filter((feed) => feed.followed !== false);
 
-    // Viewing is anonymous tier. Signed out, the phone's own feeds are the whole list. Signed in,
-    // the account's follow list is merged in. Listed-only rows stay out of this list; they are
-    // passed into the merge so a server follow reuses the row this device already stored.
+    // Viewing is anonymous tier. Signed out, show the followed rows this session can see. Signed
+    // in, the account's follow list is merged in. Listed-only rows stay out of this list; they
+    // are passed into the merge so a server follow reuses the row this device already stored.
     if (status !== 'authenticated' || account?.id_text === undefined) {
-      await showPartitioned(followedFeeds);
+      const hiddenFeedUrls = await addByRssRepository.listHiddenFeedUrls();
+      await showPartitioned(followedFeeds.filter((feed) => !hiddenFeedUrls.has(feed.feedUrl)));
       setErrorKey(null);
       setIsLoading(false);
       return;
@@ -79,8 +80,9 @@ export function useAddByRssFeeds({ onNotice }: UseAddByRssFeedsOptions) {
       const mergedFeeds = mergeLocalAndRemoteAddByRssFeeds(mergeInput, remoteFeeds);
       await showPartitioned(mergedFeeds);
       // Persist merged records without a bundle so each parsed mapped feed is preserved.
+      // A list reload must not stamp an owner onto a server-pool row or clear an owner.
       for (const feed of mergedFeeds) {
-        await addByRssRepository.upsertFeed(feed);
+        await addByRssRepository.upsertFeed(feed, undefined, { kind: 'leave' });
       }
     } catch {
       // Offline / API error: fall back to the last-synced feeds from SQLite so the list still renders.
@@ -114,7 +116,12 @@ export function useAddByRssFeeds({ onNotice }: UseAddByRssFeedsOptions) {
       const result = await removeGuard.run(feedUrl, async () => {
         setRemovingFeedUrl(feedUrl);
         try {
-          if (status === 'authenticated') {
+          const stored = await addByRssRepository.getFeedByUrl(feedUrl);
+          // A feed this phone follows for one account is not on the server follow list.
+          if (
+            status === 'authenticated' &&
+            (stored?.ownerAccountIdText === null || stored?.ownerAccountIdText === undefined)
+          ) {
             try {
               await requestWithMobileAuthRefresh(
                 {

@@ -345,6 +345,9 @@ export function SlideUpDismissGesture({
       return;
     }
     return navigation.addListener('beforeRemove', (event) => {
+      if (event.defaultPrevented) {
+        return;
+      }
       if (!shouldHoldSlideUpRemoval(event.data.action.type, leavingRef.current)) {
         return;
       }

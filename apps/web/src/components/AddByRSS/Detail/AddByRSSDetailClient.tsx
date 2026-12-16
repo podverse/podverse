@@ -27,6 +27,7 @@ import {
   addByRSSFeedNeedsFirstParse,
   enqueueAddByRSSFirstParses,
 } from '../../../utils/addByRSS/firstParse';
+import { addByRssServerRefreshAllowed } from '../../../utils/addByRSS/refreshAccess';
 import {
   getAddByRSSAlbumSourceByIdText,
   getAddByRSSFeedByIdText,
@@ -68,6 +69,7 @@ export const AddByRSSDetailClient: React.FC<AddByRSSDetailClientProps> = ({
   const isEpisodesDetail = resourceType === 'episodes';
 
   const accountIdText = loggedInAccount?.id_text ?? null;
+  const serverRefreshAllowed = addByRssServerRefreshAllowed(loggedInAccount);
 
   // Only albums fall back to the listed store: an Add by RSS artist lists albums, nothing else.
   const readSource = React.useCallback(
@@ -113,7 +115,11 @@ export const AddByRSSDetailClient: React.FC<AddByRSSDetailClientProps> = ({
       setSource(synced);
       setIsLoading(false);
 
-      if (synced?.followed === true && addByRSSFeedNeedsFirstParse(synced.feed)) {
+      if (
+        serverRefreshAllowed &&
+        synced?.followed === true &&
+        addByRSSFeedNeedsFirstParse(synced.feed)
+      ) {
         void enqueueAddByRSSFirstParses({
           accountId: accountIdText,
           feedUrls: [synced.feed.feedUrl],
@@ -125,7 +131,7 @@ export const AddByRSSDetailClient: React.FC<AddByRSSDetailClientProps> = ({
     return () => {
       isCurrent = false;
     };
-  }, [accountIdText, readSource]);
+  }, [accountIdText, readSource, serverRefreshAllowed]);
 
   useAddByRSSFeedChanged(feed?.feedUrl ?? null, () => {
     void readSource().then((next) => {

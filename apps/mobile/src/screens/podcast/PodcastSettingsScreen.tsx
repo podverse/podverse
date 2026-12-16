@@ -12,6 +12,7 @@ import { Card } from '../../components/primitives/Card';
 import { ListRow } from '../../components/primitives/ListRow';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
+import { autoDownloadPressAccess } from '../../downloads/autoDownloadPressAccess';
 import { syncAutoDownloadRegistrationNow } from '../../downloads/autoDownloadRegistrationSync';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
 import { bindTranslate } from '../../i18n/bindTranslate';
@@ -19,6 +20,7 @@ import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationType
 import { handleRateLimitMessage } from '../../lib/rateLimit/handleRateLimitMessage';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import { readAutoDownloadCellularDefaultEnabled } from '../../prefs/downloadPrefs';
 import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -43,7 +45,8 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
   const { t } = useTranslation();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { handleGateError, openGate } = useMembershipGate();
-  const { evaluateFeature } = useAccessTier();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { styles: themeStyles, tokens } = useTheme();
   const [channel, setChannel] = useState<DTOChannel | null>(null);
   const [feedNotice, setFeedNotice] = useState<string | null>(null);
@@ -150,13 +153,22 @@ export function PodcastSettingsScreen({ route }: PodcastSettingsScreenProps) {
   }, [authContext, feed, handleGateError, isCheckingFeed, isSignedIn, openGate, t]);
 
   const requireAutoDownloadAccess = useCallback((): boolean => {
-    const access = evaluateFeature('auto_download');
-    if (!access.allowed) {
-      openGate(access.reason);
+    const decision = autoDownloadPressAccess({
+      autoDownloadAllowed: evaluateFeature('auto_download').allowed,
+      isSignedIn,
+      isTierKnown,
+      surface: 'podcast_toggle',
+    });
+    if (decision === 'login') {
+      openGate('needs_account');
       return false;
     }
-    return true;
-  }, [evaluateFeature, openGate]);
+    if (decision === 'membership') {
+      openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+      return false;
+    }
+    return decision === 'run';
+  }, [evaluateFeature, isSignedIn, isTierKnown, membership.isExpired, openGate]);
 
   const handleAutoDownloadToggle = useCallback(
     async (next: boolean) => {

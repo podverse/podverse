@@ -166,14 +166,25 @@ export const addByRssFeed = sqliteTable('add_by_rss_feed', {
    */
   deviceCheckedAt: integer('device_checked_at'),
   /**
+   * Epoch ms when this phone last stored a parsed bundle from its own fetch. Null when the stored
+   * bundle came from the server, or this phone has not stored one. A failed check updates
+   * `deviceCheckedAt` and leaves this column as it is.
+   */
+  deviceBundleWrittenAt: integer('device_bundle_written_at'),
+  /**
    * 1 when the feed was followed by the signed-out user of this phone and no signed-in account has
    * claimed it. Such a row is hidden from every list while someone is signed in, and shows again
    * after sign-out.
    */
   signedOutOwned: integer('signed_out_owned').notNull().default(0),
   /**
-   * Epoch ms when this phone last started following the feed. Null for rows followed before this
-   * column existed; they sort before every stamped row.
+   * The account that follows this feed on this phone only. The row is never sent to the server.
+   * Null for a signed-out follow and for a server-pool row.
+   */
+  ownerAccountIdText: text('owner_account_id_text'),
+  /**
+   * Epoch ms when this phone last started following the feed. Null when no follow time is stored;
+   * those rows sort before every stamped row.
    */
   followedAt: integer('followed_at'),
 });
@@ -274,10 +285,10 @@ export type DownloadInsert = typeof download.$inferInsert;
  * This is the source of truth for what the app displays as subscribed, so a signed-out user can
  * subscribe and keep it. It is **not** cleared on logout — the device keeps what it had.
  *
- * While signed in the account wins: `subscriptionsRepository.syncFromAccount` replaces these rows
- * wholesale with the account's follows (`DTOAccount.account_following_channels` carries only numeric
- * ids, so display fields are hydrated once from the subscribed list endpoint). Local subscriptions
- * made while signed out are pushed up **only** by the sign-up merge, never by a later sign-in.
+ * While signed in, an existing-account sign-in can add the directory subscriptions the person
+ * selects. After that offer finishes, the account list replaces these rows. Sign-up uploads every
+ * local directory channel once. Display fields are hydrated from the subscribed list endpoint,
+ * because `account_following_channels` carries numeric ids only.
  *
  * Add-by-RSS feeds are NOT duplicated here — they stay in `add_by_rss_feed`.
  */

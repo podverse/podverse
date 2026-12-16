@@ -9,6 +9,7 @@ import { computeClockOffsetMs } from '@podverse/helpers/playbackTimestamps';
 
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
 import { createUuid } from '../../lib/createUuid';
+import { mapMembershipDenial } from '../../membership/membershipDenial';
 import { isEffectivelyOffline } from '../../net/connectivity';
 import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
 import { noteQueueCompletionFromPlayback } from '../queueCompletionStore';
@@ -570,6 +571,41 @@ const postPlaybackReplay = async (
   }
 };
 
+const isPlaybackMembershipRefusal = (error: unknown): boolean => {
+  return mapMembershipDenial(error) !== null;
+};
+
+const deletePlaybackOutboxBatch = async (rows: readonly { id: number }[]): Promise<void> => {
+  await getDb()
+    .delete(schema.playbackOutbox)
+    .where(
+      inArray(
+        schema.playbackOutbox.id,
+        rows.map((row) => row.id)
+      )
+    );
+};
+
+/** Drops every queued write for one resource after a membership refusal on its now-playing post. */
+const deletePlaybackOutboxRowsForResource = async (
+  event: Pick<
+    PlaybackOutboxEnqueueEvent,
+    'accountIdText' | 'queueIdText' | 'resourceIdText' | 'resourceKind'
+  >
+): Promise<void> => {
+  await initializeDatabase();
+  await getDb()
+    .delete(schema.playbackOutbox)
+    .where(
+      and(
+        eq(schema.playbackOutbox.accountIdText, event.accountIdText),
+        eq(schema.playbackOutbox.queueIdText, event.queueIdText),
+        eq(schema.playbackOutbox.resourceKind, event.resourceKind),
+        eq(schema.playbackOutbox.resourceIdText, event.resourceIdText)
+      )
+    );
+};
+
 const replayOneQueueBatch = async (
   context: MobileAuthRequestContext,
   queueIdText: string,
@@ -593,32 +629,28 @@ const replayOneQueueBatch = async (
   });
 
   if (replayEvents.length === 0) {
-    await getDb()
-      .delete(schema.playbackOutbox)
-      .where(
-        inArray(
-          schema.playbackOutbox.id,
-          rows.map((row) => row.id)
-        )
-      );
+    await deletePlaybackOutboxBatch(rows);
     return { deletedRows: rows.length, replayedEvents: 0 };
   }
 
-  const response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
+  let response: PlaybackReplayPostResult;
+  try {
+    response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
+  } catch (error) {
+    if (!isPlaybackMembershipRefusal(error)) {
+      throw error;
+    }
+    // A membership refusal drops the batch.
+    await deletePlaybackOutboxBatch(rows);
+    return { deletedRows: rows.length, replayedEvents: 0 };
+  }
 
   const measuredOffset = computeClockOffsetMs(readDateHeader(response.headers), Date.now());
   if (measuredOffset !== null) {
     await writePlaybackClockOffsetMs(measuredOffset);
   }
 
-  await getDb()
-    .delete(schema.playbackOutbox)
-    .where(
-      inArray(
-        schema.playbackOutbox.id,
-        rows.map((row) => row.id)
-      )
-    );
+  await deletePlaybackOutboxBatch(rows);
 
   return { deletedRows: rows.length, replayedEvents: replayEvents.length };
 };
@@ -664,7 +696,16 @@ const replayPlannedQueueActions = async (
       continue;
     }
 
-    const response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
+    let response: PlaybackReplayPostResult;
+    try {
+      response = await postPlaybackReplay(context, queueIdText, replayEvents, resourceKinds);
+    } catch (error) {
+      if (!isPlaybackMembershipRefusal(error)) {
+        throw error;
+      }
+      // A membership refusal ends this push.
+      return replayedEvents;
+    }
     replayedEvents += replayEvents.length;
 
     const measuredOffset = computeClockOffsetMs(readDateHeader(response.headers), Date.now());
@@ -1013,46 +1054,54 @@ export const playbackOutboxRepository = {
     const params = toQueueExtraParams(event);
     let postedNowPlaying = event.resourceKind !== 'add_by_rss';
 
-    await requestWithMobileAuthRefresh(context, async (api) => {
-      if (options.claimActiveQueue === true) {
-        await api.reqQueueUpdateIsActiveQueue(event.queueIdText, true);
-      }
+    try {
+      await requestWithMobileAuthRefresh(context, async (api) => {
+        if (options.claimActiveQueue === true) {
+          await api.reqQueueUpdateIsActiveQueue(event.queueIdText, true);
+        }
 
-      if (event.resourceKind === 'clip') {
-        await api.reqQueueResourceClipAddNowPlaying(
-          event.queueIdText,
-          event.resourceIdText,
-          params
-        );
-        return;
-      }
-      if (event.resourceKind === 'item') {
-        await api.reqQueueResourceItemAddNowPlaying(
-          event.queueIdText,
-          event.resourceIdText,
-          params
-        );
-        return;
-      }
-      if (event.resourceKind === 'soundbite') {
-        await api.reqQueueResourceItemSoundbiteAddNowPlaying(
-          event.queueIdText,
-          event.resourceIdText,
-          params
-        );
-        return;
-      }
+        if (event.resourceKind === 'clip') {
+          await api.reqQueueResourceClipAddNowPlaying(
+            event.queueIdText,
+            event.resourceIdText,
+            params
+          );
+          return;
+        }
+        if (event.resourceKind === 'item') {
+          await api.reqQueueResourceItemAddNowPlaying(
+            event.queueIdText,
+            event.resourceIdText,
+            params
+          );
+          return;
+        }
+        if (event.resourceKind === 'soundbite') {
+          await api.reqQueueResourceItemSoundbiteAddNowPlaying(
+            event.queueIdText,
+            event.resourceIdText,
+            params
+          );
+          return;
+        }
 
-      const addByRssResourceData = extractAddByRssResourceDataFromPayloadValue(event.payload);
-      if (addByRssResourceData === null) {
-        return;
-      }
-      await api.reqQueueResourceItemAddByRSSAddNowPlaying(event.queueIdText, {
-        ...params,
-        add_by_rss_resource_data: addByRssResourceData,
+        const addByRssResourceData = extractAddByRssResourceDataFromPayloadValue(event.payload);
+        if (addByRssResourceData === null) {
+          return;
+        }
+        await api.reqQueueResourceItemAddByRSSAddNowPlaying(event.queueIdText, {
+          ...params,
+          add_by_rss_resource_data: addByRssResourceData,
+        });
+        postedNowPlaying = true;
       });
-      postedNowPlaying = true;
-    });
+    } catch (error) {
+      if (!isPlaybackMembershipRefusal(error)) {
+        throw error;
+      }
+      await deletePlaybackOutboxRowsForResource(event);
+      return false;
+    }
 
     if (!postedNowPlaying || event.eventKind !== 'play') {
       return postedNowPlaying;

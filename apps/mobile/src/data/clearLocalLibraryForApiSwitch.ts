@@ -61,7 +61,7 @@ export const clearLocalLibraryForApiSwitch = async (
     }
   }
 
-  await addByRssCredentialStore.clearAccountCredentials();
+  await addByRssCredentialStore.clearEveryAccountAddByRssCredential();
   await initializeDatabase();
   const credentialRows = await getDb()
     .select({

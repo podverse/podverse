@@ -8,6 +8,7 @@ import {
   shouldCollapsePlaybackEvent,
   shouldCollapseQueueReorderEvent,
   shouldEnqueuePlaybackEvent,
+  shouldSendPlaybackToAccountQueue,
   toPlaybackLocalStateValue,
   toReplayOccurredAtIso,
   zoneWhenAnotherRowIsNowPlaying,
@@ -31,6 +32,33 @@ describe('playback outbox policy', () => {
     );
     expect(shouldEnqueuePlaybackEvent({ eventKind: 'progress_tick', isPlaying: true })).toBe(true);
     expect(shouldEnqueuePlaybackEvent({ eventKind: 'pause', isPlaying: false })).toBe(true);
+  });
+
+  it('sends playback to the account queue when sync is allowed or the row is already stored', () => {
+    expect(
+      shouldSendPlaybackToAccountQueue({
+        queueSyncAllowed: true,
+        resourceAlreadyInQueue: false,
+      })
+    ).toBe(true);
+    expect(
+      shouldSendPlaybackToAccountQueue({
+        queueSyncAllowed: true,
+        resourceAlreadyInQueue: true,
+      })
+    ).toBe(true);
+    expect(
+      shouldSendPlaybackToAccountQueue({
+        queueSyncAllowed: false,
+        resourceAlreadyInQueue: true,
+      })
+    ).toBe(true);
+    expect(
+      shouldSendPlaybackToAccountQueue({
+        queueSyncAllowed: false,
+        resourceAlreadyInQueue: false,
+      })
+    ).toBe(false);
   });
 
   it('collapses consecutive position-only events and keeps complete as a discrete boundary', () => {

@@ -192,10 +192,12 @@
       "empty_podcasts": "Rien dans votre file de podcasts pour le moment",
       "empty_music": "Rien dans votre file de musique pour le moment",
       "now_playing": "Lecture en cours",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
+      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité.",
+      "membership_banner": "Vous pouvez lire et retirer ce qui est déjà ici. L'ajout reprend lorsque vous renouvelez votre abonnement Premium."
     },
     "history": {
       "history": "Historique",
+      "remove_from_history": "Retirer de l'historique",
       "delete_history": "Supprimer l'historique",
       "mark_as_played": "Marquer comme joué",
       "played": "Joué",
@@ -205,6 +207,15 @@
       "mark_as_played_error": "Erreur lors du marquage comme joué",
       "empty": "Rien dans votre historique pour le moment",
       "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
+    },
+    "sign_in_offer": {
+      "subscriptions_title": "Ajouter des abonnements",
+      "add_by_rss_title": "Ajouter par RSS",
+      "clear": "Effacer",
+      "select": "Sélectionner",
+      "remaining": "Vous pouvez en sélectionner {count} de plus.",
+      "add": "Ajouter",
+      "load_error": "Impossible de charger cette liste."
     },
     "playlist": {
       "playlist": "Playlist",
@@ -1215,7 +1226,7 @@
     "premium_required": "Premium requis",
     "membership_expired": "Votre adhésion a expiré.",
     "feature_not_available_for_account_type": "Votre compte n'a actuellement pas accès à cette fonctionnalité.",
-    "feature_premium_only_explanation": "Il s'agit d'une fonctionnalité Premium. Pour limiter le spam, les comptes d'essai ont un accès restreint. Achetez un abonnement pour l'utiliser.",
+    "feature_premium_only_explanation": "Cette fonctionnalité nécessite un abonnement.",
     "manual_refresh_hourly_limit_reached": "Vous avez atteint votre limite de rafraîchissement manuel pour cette heure.",
     "add_by_rss_feed_limit_reached": "Vous avez atteint votre limite de {limit} flux Ajouter par RSS. Pour l'augmenter, écrivez à {contactEmail}.",
     "follow_limit_reached": "Vous pouvez suivre jusqu'à {limit} podcasts, listes de lecture et comptes.",
@@ -1254,6 +1265,27 @@
       "settings_row_title": "Abonnement expiré",
       "settings_row_subtitle": "Achetez un abonnement pour utiliser les fonctionnalités Premium.",
       "settings_row_subtitle_premium": "Prolongez-le pour réutiliser les fonctionnalités Premium."
+    },
+    "lapsed_comparison": {
+      "column_expired": "Abonnement expiré",
+      "column_active": "Abonnement actif",
+      "more_info": "Plus d'infos",
+      "rows": {
+        "subscribe": "S'abonner à des podcasts",
+        "follows": "Suivre des personnes, des listes et des profils",
+        "downloads": "Télécharger des épisodes",
+        "queue_keep": "Voir, lire et retirer la file et l'historique",
+        "add_by_rss_phone": "Ajouter par RSS sur le téléphone",
+        "queue_add": "Ajouter à la file et à l'historique",
+        "mark_played": "Marquer les épisodes comme lus",
+        "listening_sync": "Écoute sur plusieurs appareils",
+        "add_by_rss_web": "Ajouter et actualiser des flux sur le site",
+        "playlists": "Créer et modifier des playlists",
+        "clips": "Créer et modifier des extraits",
+        "notifications": "Notifications",
+        "auto_download": "Téléchargement automatique",
+        "api_keys": "Clés d'API pour les développeurs"
+      }
     },
     "manage": {
       "grace_renew_body": "Un prélèvement de renouvellement a échoué. L'accès continue pour l'instant. Annulez l'abonnement chez le processeur, ou commencez une nouvelle adhésion.",

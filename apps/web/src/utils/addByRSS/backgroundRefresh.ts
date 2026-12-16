@@ -1,10 +1,11 @@
-import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
+import type { deriveMembershipState } from '@podverse/helpers';
 
 import { applyAddByRSSParseStatus } from './actions';
 import { toAddByRSSFeedChangedUrl } from './feedChangedEvent';
 import { enqueueAddByRSSFirstParses } from './firstParse';
 import { runAddByRSSParseAll } from './parseAll';
 import { isAddByRSSParseInFlight } from './parseInFlight';
+import { addByRssServerRefreshAllowed } from './refreshAccess';
 import { getAllAddByRSSFeeds } from './storage';
 import { syncAddByRSSFollowStubs } from './sync';
 
@@ -59,9 +60,10 @@ export const claimAddByRSSBackgroundRefresh = (accountIdText: string, nowMs: num
 
 /**
  * Keeps this browser's Add by RSS feeds current without the user asking: syncs follows into
- * stubs, first-parses feeds never parsed here (any signed-in account), then refreshes the rest
- * for members. Unchanged feeds cost a 304 because the cache maps go with the request. Runs at most
- * once per interval per account. Failures are logged once per session and never shown.
+ * stubs, then first-parses and refreshes when `add_by_rss_refresh` is allowed. A signed-in
+ * account without that feature syncs stubs only. Unchanged feeds cost a 304 because the cache
+ * maps go with the request. Runs at most once per interval per account. Failures are logged
+ * once per session and never shown.
  */
 export async function runAddByRSSBackgroundRefresh(
   account: AddByRSSBackgroundRefreshAccount,
@@ -78,15 +80,15 @@ export async function runAddByRSSBackgroundRefresh(
     logRefreshErrorOnce('follow sync', error);
   }
 
+  if (!addByRssServerRefreshAllowed(account)) {
+    return;
+  }
+
   let firstParsedFeedUrls: string[] = [];
   try {
     firstParsedFeedUrls = await enqueueAddByRSSFirstParses({ accountId });
   } catch (error) {
     logRefreshErrorOnce('first parse', error);
-  }
-
-  if (!evaluateFeatureAccess('add_by_rss_refresh', deriveMembershipState(account)).allowed) {
-    return;
   }
 
   try {

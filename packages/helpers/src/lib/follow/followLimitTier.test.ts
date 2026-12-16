@@ -8,6 +8,7 @@ import {
   followLimitRefusal,
   followMigrationTier,
   isSavableFollowLimit,
+  readStoredFollowCap,
   resolveNumericFollowLimit,
   selectFollowLimitToStored,
   storedFollowLimitToSelect,
@@ -143,6 +144,16 @@ describe('follow limit storage', () => {
     );
     expect(resolveNumericFollowLimit(null, DEFAULT_MAX_FOLLOWS)).toBe(DEFAULT_MAX_FOLLOWS);
     expect(resolveNumericFollowLimit(4000, DEFAULT_MAX_FOLLOWS)).toBe(4000);
+  });
+
+  it('reads a stored cap without turning empty storage or unlimited into the default', () => {
+    expect(readStoredFollowCap(null)).toBeNull();
+    expect(readStoredFollowCap(undefined)).toBeNull();
+    expect(readStoredFollowCap(-1)).toBe(-1);
+    expect(readStoredFollowCap(500)).toBe(500);
+    expect(readStoredFollowCap(1000)).toBe(1000);
+    expect(readStoredFollowCap(0)).toBe(0);
+    expect(readStoredFollowCap(1.5)).toBeNull();
   });
 
   it('builds a refusal with the tier and no renew path', () => {

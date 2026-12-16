@@ -12,8 +12,8 @@ import {
  * Device-local now-playing snapshot for every user, signed in or not. Lives outside the
  * account queue / history system: cold start restores the last episode, clip, soundbite, or
  * Add by RSS item paused so the mini player returns without a network round-trip. Cleared when
- * that item finishes and when a user signs in (the signing-in account's server queue is then
- * authoritative).
+ * that item finishes, and when a signed-in account that can sync the queue signs in. An account
+ * that cannot sync the queue keeps the snapshot.
  *
  * The row stores the playback id, position, optional file duration, and `updated_at`. An Add by
  * RSS row stores the playback media id. The feed stays in SQLite. A livestream, directory or

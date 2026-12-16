@@ -26,6 +26,7 @@ function makeAccount(): DTOAccount {
       id: 9,
       last_extension_idempotency_key: null,
       max_add_by_rss_feeds: null,
+      max_follows: null,
       max_manual_refreshes_per_hour: null,
       membership_expires_at: '2030-01-01T00:00:00.000Z',
       track_stats: null,

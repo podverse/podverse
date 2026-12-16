@@ -74,7 +74,7 @@ export const ListQueueResources: React.FC<Props> = ({
   const tAuthentication = useTranslations('authentication');
   const tQueue = useTranslations('features.queue');
   const { setModalAuthLogin } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const { activeQueue } = useQueues();
   const queueResourcesLoadActive = useQueueResourcesLoadActive();
   const mediaPlayer = useMediaPlayer();
@@ -327,6 +327,9 @@ export const ListQueueResources: React.FC<Props> = ({
 
   const handleDragEnd = async (result: DropResult) => {
     if (!result.destination) {
+      return;
+    }
+    if (blockUnlessFeature('queue_history_sync')) {
       return;
     }
     const reordered = Array.from(resources);

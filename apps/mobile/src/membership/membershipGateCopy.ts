@@ -1,9 +1,11 @@
 import type { AccessDenialReason, MembershipTier } from '@podverse/helpers';
 import { membershipPurchaseAction, membershipPurchaseMessageKey } from '@podverse/helpers';
 
-export type MembershipGateConfirmDestination = 'login' | 'membership';
+export type MembershipGateFeatureContext = 'generic' | 'directory_add_by_rss';
 
-/** Filled color for a gate confirm. Buy and Extend use the green success button. */
+export type MembershipGateConfirmDestination = 'login' | 'membership' | 'renew';
+
+/** Filled color for a gate confirm. Login and Sign Up stay primary. The other confirms use success. */
 export type MembershipGateConfirmVariant = 'primary' | 'success';
 
 export type MembershipGateMessageKeys = {
@@ -30,12 +32,13 @@ export function followLimitDialogCopy(limit: number): {
 }
 
 /**
- * Reason → modal/notice i18n keys. Every denial has its own pair. There is no default branch.
- * The expired body follows tier: Premium extends, every other tier buys.
+ * Reason and feature context → dialog i18n keys. Every denial has its own generic pair.
+ * `needs_membership` with `directory_add_by_rss` is the one body that differs by context.
+ * A lapsed Trial and a lapsed Premium share `membership_expired`.
  */
 export function membershipGateMessageKeys(
   reason: AccessDenialReason,
-  tier: MembershipTier | null
+  featureContext: MembershipGateFeatureContext = 'generic'
 ): MembershipGateMessageKeys {
   switch (reason) {
     case 'limit_reached':
@@ -45,10 +48,7 @@ export function membershipGateMessageKeys(
       };
     case 'membership_expired':
       return {
-        bodyKey:
-          tier === 'premium'
-            ? 'membership.gate.body_expired_premium'
-            : 'membership.gate.body_expired_trial',
+        bodyKey: 'membership.membership_expired',
         titleKey: 'membership.gate.title_expired',
       };
     case 'needs_account':
@@ -58,10 +58,18 @@ export function membershipGateMessageKeys(
       };
     case 'needs_membership':
       return {
-        bodyKey: 'membership.gate.body_premium',
-        titleKey: 'membership.gate.title_premium',
+        bodyKey:
+          featureContext === 'directory_add_by_rss'
+            ? 'membership.directory_add_by_rss_trial_blocked'
+            : 'membership.feature_premium_only_explanation',
+        titleKey: 'membership.premium_required',
       };
   }
+}
+
+/** Drops the `<mail>` and `</mail>` markers and leaves the rest of the string. */
+export function stripMailTags(body: string): string {
+  return body.replaceAll('<mail>', '').replaceAll('</mail>', '');
 }
 
 function purchaseLabelKey(membership: PurchaseLabelMembership): string {
@@ -69,8 +77,9 @@ function purchaseLabelKey(membership: PurchaseLabelMembership): string {
 }
 
 /**
- * Confirm control on the shared gate modal. `needs_account` is Login and does not use the
- * purchase helper. Every other reason is Sign Up, Buy Membership, or Extend Membership from tier.
+ * Confirm label on the shared gate dialog. `needs_account` is Login.
+ * `membership_expired` is Extend Membership. `needs_membership` is the upgrade label.
+ * `limit_reached` uses `membershipPurchaseAction`.
  */
 export function membershipGateConfirmLabelKey(
   reason: AccessDenialReason,
@@ -79,15 +88,18 @@ export function membershipGateConfirmLabelKey(
   switch (reason) {
     case 'needs_account':
       return 'authentication.login';
-    case 'limit_reached':
     case 'membership_expired':
+      return 'membership.extend_my_membership';
     case 'needs_membership':
+      return 'membership.cta_upgrade_text';
+    case 'limit_reached':
       return purchaseLabelKey(membership);
   }
 }
 
 /**
- * Buy Membership and Extend Membership use the success button. Login and Sign Up stay primary.
+ * Login is primary. `membership_expired` and `needs_membership` are success.
+ * `limit_reached` follows `membershipPurchaseAction`.
  */
 export function membershipGateConfirmVariant(
   reason: AccessDenialReason,
@@ -96,9 +108,10 @@ export function membershipGateConfirmVariant(
   switch (reason) {
     case 'needs_account':
       return 'primary';
-    case 'limit_reached':
     case 'membership_expired':
-    case 'needs_membership': {
+    case 'needs_membership':
+      return 'success';
+    case 'limit_reached': {
       const action = membershipPurchaseAction(membership);
       if (action === 'buy' || action === 'extend') {
         return 'success';
@@ -119,22 +132,22 @@ export function membershipGateConfirmTestID(reason: AccessDenialReason): string 
   }
 }
 
+/** Where the confirm button goes: Login, the Membership screen, or Extend Membership. */
 export function membershipGateConfirmDestination(
   reason: AccessDenialReason
 ): MembershipGateConfirmDestination {
   switch (reason) {
     case 'needs_account':
       return 'login';
-    case 'limit_reached':
     case 'membership_expired':
+      return 'renew';
+    case 'limit_reached':
     case 'needs_membership':
       return 'membership';
   }
 }
 
-/**
- * Primary action on the inline notice. Same destinations and labels as the modal.
- */
+/** Primary action on the inline notice. Same labels as the dialog. */
 export function membershipGateNoticeActionKey(
   reason: AccessDenialReason,
   membership: PurchaseLabelMembership

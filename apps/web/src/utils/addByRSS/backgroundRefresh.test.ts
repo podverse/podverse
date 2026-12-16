@@ -82,11 +82,28 @@ describe('runAddByRSSBackgroundRefresh', () => {
     expect(syncAddByRSSFollowStubsMock).toHaveBeenCalledTimes(3);
   });
 
-  it('first-parses for an account without membership but skips the full refresh', async () => {
+  it('syncs stubs and skips parse for an account without membership', async () => {
     await runAddByRSSBackgroundRefresh({ id_text: 'free-account' }, NOW_MS);
 
     expect(syncAddByRSSFollowStubsMock).toHaveBeenCalledWith('free-account');
-    expect(enqueueAddByRSSFirstParsesMock).toHaveBeenCalledWith({ accountId: 'free-account' });
+    expect(enqueueAddByRSSFirstParsesMock).not.toHaveBeenCalled();
+    expect(runAddByRSSParseAllMock).not.toHaveBeenCalled();
+  });
+
+  it('syncs stubs and skips parse for an account whose membership has ended', async () => {
+    await runAddByRSSBackgroundRefresh(
+      {
+        id_text: 'lapsed-account',
+        account_membership_status: {
+          account_membership_id: 1,
+          membership_expires_at: new Date(Date.now() - 86_400_000).toISOString(),
+        },
+      },
+      NOW_MS
+    );
+
+    expect(syncAddByRSSFollowStubsMock).toHaveBeenCalledWith('lapsed-account');
+    expect(enqueueAddByRSSFirstParsesMock).not.toHaveBeenCalled();
     expect(runAddByRSSParseAllMock).not.toHaveBeenCalled();
   });
 

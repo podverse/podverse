@@ -10,6 +10,7 @@ import type { QueueListMedium } from '@podverse/helpers/medium';
 import { DEFAULT_QUEUE_LIST_MEDIUM, getQueueMediumIdFromType } from '@podverse/helpers/medium';
 
 import { useAuth } from '../../auth/AuthProvider';
+import { QueueHistoryMembershipBanner } from '../../components/feedback/QueueHistoryMembershipBanner';
 import type { OptionChipOption } from '../../components/form/OptionChipGroup';
 import { OptionChipGroup } from '../../components/form/OptionChipGroup';
 import { FillList, ReorderHandle, SwipeActionRow } from '../../components/primitives';
@@ -32,12 +33,14 @@ import {
   playbackTargetToQueueHomeRow,
   queueMediumIdForPlaybackTarget,
 } from '../../lib/queue/playbackTargetQueueRow';
+import { showQueueHistoryMembershipBanner } from '../../lib/queue/queueHistoryMembershipBanner';
 import { splitQueueScreenResources } from '../../lib/queue/queueScreenResources';
 import type { QueueReorderMutation } from '../../lib/reorder/resolveQueueDrop';
 import { resolveQueueDrop } from '../../lib/reorder/resolveQueueDrop';
 import type { QueueResourceHomeRow } from '../../lib/rows/homeRowMappers';
 import { queueResourceToHomeRow } from '../../lib/rows/homeRowMappers';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
 import type { LibraryStackParamList } from '../../navigation';
 import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
 import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
@@ -161,7 +164,8 @@ export function QueueScreenBody() {
   const queueResourcesAbridgedIndex = useQueueResourcesAbridgedIndex();
   const { activeQueue, activeQueueUpcomingResources } = useQueues();
   const { fetchActiveQueueListMedium } = usePrimaryQueue();
-  const { handleGateError } = useMembershipGate();
+  const { handleGateError, openGate } = useMembershipGate();
+  const { canUse, evaluateFeature, isTierKnown } = useAccessTier();
   const { pause, playQueueResourceFromQueue, resume } = usePlaybackSession();
   const { activeTarget } = usePlaybackRow();
   const { activeMediaId: playingContentId, isPlaying } = usePlaybackRowDisplay();
@@ -550,6 +554,16 @@ export function QueueScreenBody() {
         return;
       }
 
+      // A known denial opens the dialog before the list moves. While the tier is unknown the
+      // request runs and the server's answer decides.
+      if (isTierKnown) {
+        const access = evaluateFeature('queue_history_sync');
+        if (!access.allowed) {
+          openGate(access.reason);
+          return;
+        }
+      }
+
       const resolved = resolveQueueDrop(queueResourcesRef.current, fromIndex, toIndex);
       if (resolved.kind === 'none') {
         return;
@@ -586,8 +600,11 @@ export function QueueScreenBody() {
     },
     [
       applyQueueReorderMutation,
+      evaluateFeature,
       handleGateError,
       isSavingOrder,
+      isTierKnown,
+      openGate,
       reconcileQueue,
       updateQueueResourceListPosition,
     ]
@@ -782,9 +799,18 @@ export function QueueScreenBody() {
     void resume();
   }, [isPlaying, pause, resume]);
 
+  const showMembershipBanner = showQueueHistoryMembershipBanner({
+    isSignedIn: status === 'authenticated',
+    isTierKnown,
+    queueSyncAllowed: canUse('queue_history_sync'),
+  });
+
   const listHeader = useMemo(
     () => (
       <View style={styles.headerSection}>
+        {showMembershipBanner ? (
+          <QueueHistoryMembershipBanner testID="library-queue-membership-banner" />
+        ) : null}
         <OptionChipGroup
           onChange={handleMediumChange}
           options={mediumOptions}
@@ -821,6 +847,7 @@ export function QueueScreenBody() {
       handleNowPlayingPlayToggle,
       handleSwipeRemove,
       mediumOptions,
+      showMembershipBanner,
       nowPlayingHomeRow,
       nowPlayingQueueResource,
       playerOnlyNowPlayingRow,

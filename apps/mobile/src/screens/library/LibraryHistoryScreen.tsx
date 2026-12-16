@@ -9,14 +9,17 @@ import type { QueueListMedium } from '@podverse/helpers/medium';
 import { DEFAULT_QUEUE_LIST_MEDIUM, getQueueMediumIdFromType } from '@podverse/helpers/medium';
 
 import { useAuth } from '../../auth/AuthProvider';
+import { QueueHistoryMembershipBanner } from '../../components/feedback/QueueHistoryMembershipBanner';
 import type { OptionChipOption } from '../../components/form/OptionChipGroup';
 import { OptionChipGroup } from '../../components/form/OptionChipGroup';
-import { FillList } from '../../components/primitives';
+import { FillList, SwipeActionRow } from '../../components/primitives';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import type { MobileAuthRequestContext } from '../../data';
+import { queueRepository } from '../../data';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { usePrimaryQueue } from '../../hooks/usePrimaryQueue';
 import { useQueueDataRevision } from '../../hooks/useQueueDataRevision';
@@ -31,9 +34,11 @@ import {
   fullPageHasMore,
   LIST_END_REACHED_THRESHOLD,
 } from '../../lib/pagination/pagedList';
+import { showQueueHistoryMembershipBanner } from '../../lib/queue/queueHistoryMembershipBanner';
 import type { QueueResourceHomeRow } from '../../lib/rows/homeRowMappers';
 import { queueResourceToHomeRow } from '../../lib/rows/homeRowMappers';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
 import type { LibraryStackParamList } from '../../navigation';
 import { usePlaybackRowDisplay } from '../../playback/crossDevice/useCrossDevicePlayerDisplay';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -96,6 +101,66 @@ const isHistoryRow = (row: HomeFeedRowData): row is HistoryRow => {
   return 'queueResourceId' in row && typeof row.queueResourceId === 'number';
 };
 
+/** The row already in the player, including a soundbite whose actions have no content target. */
+const historyRowMatchesActiveMedia = (
+  row: HomeFeedRowData,
+  resource: DTOQueueResource,
+  activeMediaId: string | null
+): boolean => {
+  if (activeMediaId === null) {
+    return false;
+  }
+  if (row.playbackMediaId !== undefined && row.playbackMediaId === activeMediaId) {
+    return true;
+  }
+  if (row.contentTarget !== undefined && row.contentTarget.idText === activeMediaId) {
+    return true;
+  }
+  const soundbiteIdText = resource.item_soundbite?.id_text;
+  return (
+    typeof soundbiteIdText === 'string' &&
+    soundbiteIdText.length > 0 &&
+    soundbiteIdText === activeMediaId
+  );
+};
+
+const removeHistoryQueueResource = async (
+  context: MobileAuthRequestContext,
+  queueIdText: string,
+  resource: DTOQueueResource
+): Promise<void> => {
+  if (typeof resource.add_by_rss_hash_id === 'string' && resource.add_by_rss_hash_id.length > 0) {
+    await queueRepository.removeAddByRss(context, queueIdText, resource.add_by_rss_hash_id);
+    return;
+  }
+
+  const soundbiteIdText = resource.item_soundbite?.id_text;
+  if (soundbiteIdText !== null && soundbiteIdText !== undefined && soundbiteIdText.length > 0) {
+    await queueRepository.removeSoundbite(context, queueIdText, soundbiteIdText);
+    return;
+  }
+
+  const clipIdText = resource.clip?.id_text;
+  if (clipIdText !== null && clipIdText !== undefined && clipIdText.length > 0) {
+    await queueRepository.removeClip(context, queueIdText, clipIdText);
+    return;
+  }
+
+  const itemIdText = resource.item?.id_text;
+  if (itemIdText !== null && itemIdText !== undefined && itemIdText.length > 0) {
+    await queueRepository.removeItem(context, queueIdText, itemIdText);
+    return;
+  }
+
+  throw new Error('History row is missing a removable resource id');
+};
+
+type HistoryRowSnapshot = {
+  index: number;
+  resource: DTOQueueResource;
+  row: HistoryRow;
+};
+
 type HistoryFeedRowProps = {
   onPlay: (nextRow: HomeFeedRowData, mediaType: HistoryRow['mediaType']) => void;
   onQueue: (
@@ -103,10 +168,12 @@ type HistoryFeedRowProps = {
     mediaType: HistoryRow['mediaType'],
     position: QueueActionPosition
   ) => void;
+  onRemove: (row: HistoryRow) => Promise<void>;
+  removeLabel: string;
   row: HistoryRow;
 };
 
-function HistoryFeedRow({ onPlay, onQueue, row }: HistoryFeedRowProps) {
+function HistoryFeedRow({ onPlay, onQueue, onRemove, removeLabel, row }: HistoryFeedRowProps) {
   const handlePlayPress = useCallback(
     (nextRow: HomeFeedRowData) => {
       onPlay(nextRow, row.mediaType);
@@ -119,24 +186,31 @@ function HistoryFeedRow({ onPlay, onQueue, row }: HistoryFeedRowProps) {
     },
     [onQueue, row.mediaType]
   );
+  const handleRemove = useCallback(() => onRemove(row), [onRemove, row]);
 
   const suppressActions = row.playable === false;
 
   return (
-    <HomeFeedRow
-      mediaType={row.mediaType}
-      onPlayPress={suppressActions ? noopPress : handlePlayPress}
-      onPress={row.mediaType === 'tracks' && !suppressActions ? handlePlayPress : noopPress}
-      onQueuePress={suppressActions ? undefined : handleQueuePress}
-      row={row}
-    />
+    <SwipeActionRow
+      onRemove={handleRemove}
+      removeLabel={removeLabel}
+      testID={`history-row-${row.queueResourceId}-swipe`}
+    >
+      <HomeFeedRow
+        mediaType={row.mediaType}
+        onPlayPress={suppressActions ? noopPress : handlePlayPress}
+        onPress={row.mediaType === 'tracks' && !suppressActions ? handlePlayPress : noopPress}
+        onQueuePress={suppressActions ? undefined : handleQueuePress}
+        row={row}
+      />
+    </SwipeActionRow>
   );
 }
 
 export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
-  const { status } = useAuth();
+  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { fetchActiveQueueListMedium, fetchQueueForMedium } = usePrimaryQueue();
   const { fetchHistoryPage } = useQueueResources();
   const queueDataRevision = useQueueDataRevision();
@@ -145,6 +219,8 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
   const [settledMedium, setSettledMedium] = useState<QueueListMedium | null>(null);
   const [isMediumReady, setIsMediumReady] = useState<boolean>(false);
   const [historyRows, setHistoryRows] = useState<HistoryRow[]>([]);
+  const historyRowsRef = useRef<HistoryRow[]>([]);
+  historyRowsRef.current = historyRows;
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -158,12 +234,16 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
   const settledMediumRef = useRef<QueueListMedium | null>(null);
   const { playbackNoticeKey, runPlayAction, runQueueAction } = useHomeRowPlayback();
   const { handleGateError } = useMembershipGate();
+  const { canUse, isTierKnown } = useAccessTier();
   const didOpenQueueHistoryGate = useQueueHistoryGate();
   const { addAddByRssToQueueLast, addAddByRssToQueueNext } = useQueueMutations();
   const { pause, playQueueResourceFromQueue, resume } = usePlaybackSession();
   const { activeMediaId, isPlaying } = usePlaybackRowDisplay();
   const [addByRssNoticeKey, setAddByRssNoticeKey] = useState<HistoryQueueNoticeKey | null>(null);
-  /** Queue rows behind the visible list, so play and queue use the saved Add by RSS payload. */
+  const [removeNoticeKey, setRemoveNoticeKey] = useState<'features.queue.remove_error' | null>(
+    null
+  );
+  /** Saved resources behind the visible rows, so play, queue, and remove use the stored payload. */
   const historyResourcesRef = useRef(new Map<number, DTOQueueResource>());
   const addByRssPrivateTitle = t('features.add_by_rss.private_item_placeholder');
 
@@ -404,6 +484,7 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
       setHasMore(false);
       setIsLoadingMore(false);
       setLoadMoreErrorKey(null);
+      setRemoveNoticeKey(null);
     },
     [selectedMedium]
   );
@@ -412,17 +493,98 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
     historyResourcesRef.current.delete(nextRow.queueResourceId);
     historyRequestIdRef.current += 1;
     setIsLoadingMore(false);
-    setHistoryRows((rows) => rows.filter((row) => row.id !== nextRow.id));
+    setHistoryRows((rows) => {
+      const next = rows.filter((row) => row.id !== nextRow.id);
+      historyRowsRef.current = next;
+      return next;
+    });
   }, []);
+
+  const buildAuthContext = useCallback(
+    (): MobileAuthRequestContext => ({
+      accessToken,
+      clearSession,
+      refreshToken,
+      setTokens,
+    }),
+    [accessToken, clearSession, refreshToken, setTokens]
+  );
+
+  const removeHistoryRowFromMemory = useCallback((row: HistoryRow): HistoryRowSnapshot | null => {
+    const resource = historyResourcesRef.current.get(row.queueResourceId);
+    if (resource === undefined) {
+      return null;
+    }
+    const current = historyRowsRef.current;
+    const index = current.findIndex((entry) => entry.id === row.id);
+    const removedRow = index < 0 ? undefined : current[index];
+    if (removedRow === undefined) {
+      return null;
+    }
+    historyResourcesRef.current.delete(row.queueResourceId);
+    const next = [...current.slice(0, index), ...current.slice(index + 1)];
+    historyRowsRef.current = next;
+    setHistoryRows(next);
+    return { index, resource, row: removedRow };
+  }, []);
+
+  const restoreHistoryRow = useCallback((snapshot: HistoryRowSnapshot) => {
+    if (!historyResourcesRef.current.has(snapshot.resource.id)) {
+      historyResourcesRef.current.set(snapshot.resource.id, snapshot.resource);
+    }
+    const current = historyRowsRef.current;
+    if (current.some((entry) => entry.id === snapshot.row.id)) {
+      return;
+    }
+    const next = [...current];
+    const insertionIndex = Math.max(0, Math.min(snapshot.index, next.length));
+    next.splice(insertionIndex, 0, snapshot.row);
+    historyRowsRef.current = next;
+    setHistoryRows(next);
+  }, []);
+
+  const handleSwipeRemove = useCallback(
+    (row: HistoryRow): Promise<void> => {
+      const queueIdText = historyQueueIdTextRef.current;
+      if (queueIdText === null) {
+        setRemoveNoticeKey('features.queue.remove_error');
+        return Promise.reject(new Error('Cannot remove history row without a queue'));
+      }
+
+      const removed = removeHistoryRowFromMemory(row);
+      if (removed === null) {
+        setRemoveNoticeKey('features.queue.remove_error');
+        return Promise.reject(new Error('History row is missing a removable resource id'));
+      }
+
+      historyRequestIdRef.current += 1;
+      setIsLoadingMore(false);
+      setAddByRssNoticeKey(null);
+      setRemoveNoticeKey(null);
+      const context = buildAuthContext();
+      return (async () => {
+        try {
+          await removeHistoryQueueResource(context, queueIdText, removed.resource);
+        } catch (error) {
+          restoreHistoryRow(removed);
+          if (!handleGateError(error)) {
+            setRemoveNoticeKey('features.queue.remove_error');
+          }
+          throw error;
+        }
+      })();
+    },
+    [buildAuthContext, handleGateError, removeHistoryRowFromMemory, restoreHistoryRow]
+  );
 
   const handlePlayPress = useCallback(
     (nextRow: HomeFeedRowData, mediaType: HistoryRow['mediaType']) => {
       setAddByRssNoticeKey(null);
+      setRemoveNoticeKey(null);
       if (isHistoryRow(nextRow)) {
         const resource = historyResourcesRef.current.get(nextRow.queueResourceId);
-        const resourceData = playableHistoryAddByRssData(resource);
-        if (resource !== undefined && resourceData !== null) {
-          if (nextRow.playbackMediaId !== undefined && activeMediaId === nextRow.playbackMediaId) {
+        if (resource !== undefined) {
+          if (historyRowMatchesActiveMedia(nextRow, resource, activeMediaId)) {
             if (isPlaying) {
               pause();
             } else {
@@ -444,6 +606,7 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
       mediaType: HistoryRow['mediaType'],
       position: QueueActionPosition
     ) => {
+      setRemoveNoticeKey(null);
       if (isHistoryRow(nextRow)) {
         const resource = historyResourcesRef.current.get(nextRow.queueResourceId);
         const resourceData = playableHistoryAddByRssData(resource);
@@ -532,7 +695,7 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
   }, [errorKey, handleRetry, historyFill]);
 
   const listFooter = useMemo(() => {
-    const noticeKey = addByRssNoticeKey ?? playbackNoticeKey;
+    const noticeKey = removeNoticeKey ?? addByRssNoticeKey ?? playbackNoticeKey;
     return (
       <>
         {isLoadingMore ? (
@@ -553,13 +716,24 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
     isLoadingMore,
     loadMoreErrorKey,
     playbackNoticeKey,
+    removeNoticeKey,
     styles.notice,
     t,
   ]);
 
+  const showMembershipBanner = showQueueHistoryMembershipBanner({
+    isSignedIn: status === 'authenticated',
+    isTierKnown,
+    queueSyncAllowed: canUse('queue_history_sync'),
+  });
+  const removeLabel = t('features.history.remove_from_history');
+
   const listHeader = useMemo(
     () => (
       <View style={styles.headerSection}>
+        {showMembershipBanner ? (
+          <QueueHistoryMembershipBanner testID="library-history-membership-banner" />
+        ) : null}
         <OptionChipGroup
           onChange={handleMediumChange}
           options={mediumOptions}
@@ -568,14 +742,20 @@ export function LibraryHistoryScreen(_props: LibraryHistoryScreenProps) {
         />
       </View>
     ),
-    [handleMediumChange, mediumOptions, selectedMedium, styles.headerSection]
+    [handleMediumChange, mediumOptions, selectedMedium, showMembershipBanner, styles.headerSection]
   );
 
   const renderItem = useCallback(
     ({ item: row }: { item: HistoryRow }) => (
-      <HistoryFeedRow onPlay={handlePlayPress} onQueue={handleQueuePress} row={row} />
+      <HistoryFeedRow
+        onPlay={handlePlayPress}
+        onQueue={handleQueuePress}
+        onRemove={handleSwipeRemove}
+        removeLabel={removeLabel}
+        row={row}
+      />
     ),
-    [handlePlayPress, handleQueuePress]
+    [handlePlayPress, handleQueuePress, handleSwipeRemove, removeLabel]
   );
 
   const showHistoryRows = historyFill === 'ready';

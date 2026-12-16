@@ -48,7 +48,7 @@ LocalSettingsState Legend:
   - sba = sidebarAccordion (Library accordion open or closed; cookie-backed for SSR on first paint)
   - sbc = sidebarCollapsed (wide layout side nav hidden; cookie-backed for SSR on first paint)
   - fd = filterDefaults (per-page filter preferences)
-  - metd = dismissal key of the last dismissed expiring-soon notice
+  - metd = expiring_soon:<expiresAt> or expired:<dismissedAt>
   - bfd = boostFormDefaults (per value type: send to creator, send to app, your name)
   - cc = cookieConsent (device-level cookie banner choice)
   - pmt = preferredMediaType (default media player enclosure preference: 'audio' | 'video')
@@ -187,7 +187,7 @@ export interface LocalSettingsState {
   /** Wide layout side nav hidden. Missing or non-boolean stays shown. */
   sbc?: boolean;
   fd?: Partial<FilterDefaults>;
-  metd?: string; // dismissal key of the last dismissed expiring-soon notice
+  metd?: string; // expiring_soon:<expiresAt> or expired:<dismissedAt>
   bfd?: BoostFormDefaultsByValueKey;
   cc?: CookieConsentState;
   pmt?: MediaTypePreference; // preferredMediaType (default media player enclosure preference)

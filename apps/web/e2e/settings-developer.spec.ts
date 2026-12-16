@@ -472,7 +472,7 @@ test.describe('Developer settings', () => {
     }
   });
 
-  test('When an expired member clicks Create API Key, no key is posted and the dialog keeps the expired membership copy.', async ({
+  test('When an expired member clicks Create API Key, no key is posted and Membership Expired offers Extend Membership.', async ({
     page,
   }, testInfo) => {
     await login(page, E2E_API_KEYS_EXPIRED_EMAIL);
@@ -482,10 +482,10 @@ test.describe('Developer settings', () => {
       await openDeveloperTab(page);
 
       await page.getByRole('button', { name: 'Create API Key', exact: true }).click();
-      const loginDialog = page.getByRole('dialog', { name: 'Login Required' });
-      await expect(loginDialog).toBeVisible();
-      await expect(loginDialog).toContainText('Your membership has expired.');
-      await expect(loginDialog.getByRole('button', { name: 'Buy Membership' })).toBeVisible();
+      const dialog = page.getByRole('dialog', { name: 'Membership Expired' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText('Your membership has expired.');
+      await expect(dialog.getByRole('button', { name: 'Extend Membership' })).toBeVisible();
       await expect(page.getByRole('dialog', { name: 'Create API Key' })).toHaveCount(0);
       await expect(page.getByText('API Keys Require a Membership')).toHaveCount(0);
       expect(apiKeyPosts).toEqual([]);
@@ -493,15 +493,15 @@ test.describe('Developer settings', () => {
       await capturePageLoad(
         page,
         testInfo,
-        'An expired membership sees the existing expired copy and Buy Membership.',
-        loginDialog
+        'An expired membership sees Membership Expired and Extend Membership.',
+        dialog
       );
     } finally {
       await deleteAllApiKeys(page.request);
     }
   });
 
-  test('When an account that never had a membership clicks Create API Key, no key is posted and the dialog says API Keys Require a Membership.', async ({
+  test('When an account that never had a membership clicks Create API Key, no key is posted and Premium Required offers Upgrade to Premium.', async ({
     page,
   }, testInfo) => {
     await login(page, E2E_API_KEYS_NONE_EMAIL);
@@ -511,19 +511,37 @@ test.describe('Developer settings', () => {
       await openDeveloperTab(page);
 
       await page.getByRole('button', { name: 'Create API Key', exact: true }).click();
-      const membershipDialog = page.getByRole('dialog', { name: 'API Keys Require a Membership' });
+      const membershipDialog = page.getByRole('dialog', { name: 'Premium Required' });
       await expect(membershipDialog).toBeVisible();
-      await expect(membershipDialog).toContainText('Buy a membership to create an API key.');
-      await expect(membershipDialog.getByRole('button', { name: 'Buy Membership' })).toBeVisible();
-      await expect(membershipDialog).not.toContainText('Your membership has expired.');
+      await expect(page.getByRole('dialog', { name: 'API Keys Require a Membership' })).toHaveCount(
+        0
+      );
+      await expect(membershipDialog).toContainText('This feature needs a membership.');
+      await expect(
+        membershipDialog.getByRole('button', { name: 'Upgrade to Premium' })
+      ).toBeVisible();
       await expect(page.getByRole('dialog', { name: 'Create API Key' })).toHaveCount(0);
       expect(apiKeyPosts).toEqual([]);
 
       await capturePageLoad(
         page,
         testInfo,
-        'An account that never had a membership sees API Keys Require a Membership and Buy Membership.',
+        'An account that never had a membership sees Premium Required and Upgrade to Premium.',
         membershipDialog
+      );
+
+      await membershipDialog.getByRole('button', { name: 'Upgrade to Premium' }).click();
+      await expect(page).toHaveURL(/\/membership\/?$/);
+      await expect(page).not.toHaveURL(/\/membership\/renew/);
+      const heading = page.getByRole('heading', { level: 1, name: 'Membership' });
+      await expect(heading).toBeVisible();
+      expect(apiKeyPosts).toEqual([]);
+
+      await capturePageLoad(
+        page,
+        testInfo,
+        'Upgrade to Premium from Create API Key lands on the membership page.',
+        heading
       );
     } finally {
       await deleteAllApiKeys(page.request);

@@ -31,8 +31,10 @@ import {
   channelSeenRepository,
   subscriptionsRepository,
 } from '../../data/repositories';
+import type { AddByRssFollowIntent } from '../../data/repositories/addByRssDevicePath';
 import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
 import { useAddByRssParsePath } from '../../hooks/useAddByRssParsePath';
+import { resolveDeviceAccountIdForPhoneFollow } from '../../lib/addByRss/parsePath';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
 import { replaceWithDirectoryChannel } from '../../lib/navigation/replaceDirectoryChannel';
@@ -209,7 +211,7 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   const { styles: themeStyles } = useTheme();
   const { boostSheet, openBoost } = useBoostSheet();
   const { artistUnsubscribeDialog, unsubscribeArtist } = useArtistUnsubscribe();
-  const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { handleGateError, openGate } = useMembershipGate();
   const { evaluateFeature, isTierKnown } = useAccessTier();
   const parsePath = useAddByRssParsePath();
@@ -625,7 +627,23 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
           return;
         }
       }
-      await addByRssRepository.setFollowed(feed.feedUrl, true);
+      const phoneAccountId =
+        parsePath === 'device'
+          ? resolveDeviceAccountIdForPhoneFollow({
+              accountIdText: account?.id_text ?? null,
+              serverAddAllowed: access.allowed,
+            })
+          : null;
+      const followIntent: AddByRssFollowIntent =
+        parsePath === 'device'
+          ? phoneAccountId === null
+            ? { kind: 'signed-out-follow' }
+            : { kind: 'phone-follow', accountIdText: phoneAccountId }
+          : { kind: 'server-follow' };
+      const wrote = await addByRssRepository.setFollowed(feed.feedUrl, true, followIntent);
+      if (wrote === 'skipped') {
+        return;
+      }
       homeFeedRefresh.notify();
       setIsLoading(true);
       await loadDetail({ silent: false });
@@ -639,6 +657,7 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
     }
   }, [
     accessToken,
+    account?.id_text,
     clearSession,
     detailForRoute,
     evaluateFeature,

@@ -1,4 +1,8 @@
 import { verifyQueueOwnership } from '@api/controllers/queue/queue.js';
+import {
+  handleQueuePlaybackError,
+  queuePlaybackAllowsCreate,
+} from '@api/controllers/queue/queuePlaybackMembership.js';
 import { normalizeAddByRSSResourceData } from '@api/lib/addByRSSResourceData.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
 import { getParamRequired } from '@api/lib/params.js';
@@ -201,21 +205,23 @@ class QueueResourceController {
               }));
 
               try {
+                const allowCreate = await queuePlaybackAllowsCreate(req);
                 const queueResources =
                   await QueueResourceController.queueResourceService.replayPlaybackEvents(
                     queue_id_text,
-                    replayRows
+                    replayRows,
+                    allowCreate
                   );
                 await attachVerifiedPublishers({
                   items: itemsOfMediaResources(queueResources),
                 });
                 res.status(200).json({ data: queueResources });
               } catch (err) {
-                handleGenericErrorResponse(res, err);
+                handleQueuePlaybackError(res, err);
               }
             });
           },
-          { skipMembershipStatus: false, apiKeyAccess: { resource: 'queue', action: 'update' } }
+          { skipMembershipStatus: true, apiKeyAccess: { resource: 'queue', action: 'update' } }
         );
       });
     });

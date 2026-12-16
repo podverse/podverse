@@ -11,9 +11,23 @@ import { publishFollowLimit } from '../membership/followLimitNotice';
 import { requestAddByRssRefresh } from '../sync/requestAddByRssRefresh';
 import type { ClearSession } from './forcedLogoutNotice';
 import { loginWithMobileToken } from './loginWithMobileToken';
+import { clearSignInOfferHold, writeSignInOfferHold } from './signInOfferHold';
 import { reconcileAccountPrefsFromAccount } from './syncAccountPrefs';
 
 type SetTokens = (params: { accessToken: string; refreshToken: string }) => Promise<void>;
+
+/**
+ * A password request that does not start a session clears the offer flag. A second-factor step
+ * keeps it. Clearing is best-effort so the login error the caller maps stays the one from the
+ * request.
+ */
+const clearOfferHoldAfterFailedLogin = async (): Promise<void> => {
+  try {
+    await clearSignInOfferHold();
+  } catch (error) {
+    console.warn('Failed to clear the sign-in offer hold', error);
+  }
+};
 
 /**
  * The next Add by RSS refresh settles which feeds on the phone belong to this account, and after
@@ -83,11 +97,19 @@ export const completeMobilePasswordLogin = async ({
   setTokens,
 }: CompleteMobilePasswordLoginParams): Promise<CompleteMobilePasswordLoginResult> => {
   try {
+    const signupMarker = await readSignupMergeMarker().catch(() => null);
+    if (isSignupLoginFor(signupMarker?.email ?? null, email)) {
+      await clearSignInOfferHold();
+    } else {
+      await writeSignInOfferHold();
+    }
+
     const result = await loginWithMobileToken({ email, password, setTokens });
     if (!result.ok) {
       if (result.error === 'second_factor') {
         return result;
       }
+      await clearOfferHoldAfterFailedLogin();
       return { error: result.error, ok: false };
     }
 
@@ -100,7 +122,6 @@ export const completeMobilePasswordLogin = async ({
 
     // Before the refresh below, which makes the account authoritative over local subscriptions.
     // Only does anything when this device just created this account; never throws.
-    const signupMarker = await readSignupMergeMarker().catch(() => null);
     const signupMerge = await runSignupSubscriptionMerge(email, authContext);
     const followLimit =
       signupMerge.status === 'merged' ? signupMerge.response.follow_limit?.limit : undefined;
@@ -131,6 +152,7 @@ export const completeMobilePasswordLogin = async ({
       return { error: 'account_load_failed', ok: false };
     }
   } catch (error) {
+    await clearOfferHoldAfterFailedLogin();
     if (getErrorResponseStatus(error) === 429) {
       return { error: 'rate_limited', ok: false, rateLimitError: error };
     }

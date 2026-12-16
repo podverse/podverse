@@ -7,6 +7,30 @@ import { ACCOUNT_PLAYBACK_STREAM_EVENT, MediumEnum } from '@podverse/helpers';
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useQueueResourcesMoveNowPlayingToHistory } from '../useQueueResourceMoveNowPlayingToHistory';
 
+type TestAccount = {
+  id: number;
+  account_membership_status: {
+    account_membership_id: number;
+    membership_expires_at: string;
+  };
+};
+
+const memberAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2099-01-01T00:00:00.000Z',
+  },
+});
+
+const lapsedAccount = (): TestAccount => ({
+  id: 1,
+  account_membership_status: {
+    account_membership_id: 2,
+    membership_expires_at: '2000-01-01T00:00:00.000Z',
+  },
+});
+
 const hoisted = vi.hoisted(() => {
   const api = {
     reqQueueResourceClipAddHistory: vi.fn(() => Promise.resolve()),
@@ -14,8 +38,17 @@ const hoisted = vi.hoisted(() => {
     reqQueueResourceItemAddHistory: vi.fn(() => Promise.resolve()),
   };
 
+  const loggedInAccount: TestAccount = {
+    id: 1,
+    account_membership_status: {
+      account_membership_id: 2,
+      membership_expires_at: '2099-01-01T00:00:00.000Z',
+    },
+  };
+
   return {
     api,
+    loggedInAccount,
     updateAbridgedIndex: vi.fn(),
   };
 });
@@ -26,7 +59,7 @@ vi.mock('../../factories/apiRequestService', () => ({
 
 vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({
-    loggedInAccount: { id: 1 },
+    loggedInAccount: hoisted.loggedInAccount,
   }),
 }));
 
@@ -89,6 +122,7 @@ describe('useQueueResourcesMoveNowPlayingToHistory', () => {
   });
 
   beforeEach(() => {
+    Object.assign(hoisted.loggedInAccount, memberAccount());
     hoisted.api.reqQueueResourceClipAddHistory.mockClear();
     hoisted.api.reqQueueResourceItemSoundbiteAddHistory.mockClear();
     hoisted.api.reqQueueResourceItemAddHistory.mockClear();
@@ -156,6 +190,25 @@ describe('useQueueResourcesMoveNowPlayingToHistory', () => {
       });
     });
 
+    expect(hoisted.api.reqQueueResourceItemAddHistory).not.toHaveBeenCalled();
+    expect(hoisted.updateAbridgedIndex).not.toHaveBeenCalled();
+  });
+
+  it('does not add history or mark the row played after membership ends', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    const { result } = renderHook(() => useQueueResourcesMoveNowPlayingToHistory());
+
+    await act(async () => {
+      await result.current({
+        completed: true,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+      });
+    });
+
+    expect(hoisted.api.reqQueueResourceClipAddHistory).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueResourceItemSoundbiteAddHistory).not.toHaveBeenCalled();
     expect(hoisted.api.reqQueueResourceItemAddHistory).not.toHaveBeenCalled();
     expect(hoisted.updateAbridgedIndex).not.toHaveBeenCalled();
   });

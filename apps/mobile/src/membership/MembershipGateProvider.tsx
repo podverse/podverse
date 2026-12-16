@@ -17,43 +17,46 @@ import {
   membershipGateConfirmLabelKey,
   membershipGateConfirmTestID,
   membershipGateConfirmVariant,
+  type MembershipGateFeatureContext,
   membershipGateMessageKeys,
+  stripMailTags,
 } from './membershipGateCopy';
 import { useMembership } from './useMembership';
 
 type GatePresentation = {
+  featureContext: MembershipGateFeatureContext;
   reason: AccessDenialReason;
-  /** Hide without clearing `reason`, so fade-out cannot pick a different message. */
+  /** Hide without clearing reason or context, so fade-out cannot swap the sentence. */
   visible: boolean;
 };
 
 /**
  * App-wide membership gate. Member-only actions stay visible; on a `membership.*` 403 the app shows
- * a consistent modal instead of a raw error, and that action routes to the Membership screen. The
- * host provides that navigation so this module never imports the navigator.
+ * this confirm dialog instead of a raw error. The host provides navigation so this module never
+ * imports the navigator.
  *
- * Reasons are the shared `AccessDenialReason` from `@podverse/helpers`, so this modal and the
+ * Reasons are the shared `AccessDenialReason` from `@podverse/helpers`, so this dialog and the
  * client-side `useAccessTier` checks describe a denial the same way.
  *
- * - `openGate(reason)` — show the modal when the user attempts a gated action. `needs_account`
- *   confirms to Login. Every other reason confirms to the Membership screen. The confirm label is
- *   Sign Up when signed out, Buy Membership when the signed-in tier is not Premium, and Extend
- *   Membership when the tier is Premium.
- * - `handleGateError(error)` — if `error` is a membership 403, open the gate and return `true`;
- *   otherwise return `false` so callers fall through to their normal error handling. A server 403
- *   never yields `needs_account`.
+ * - `openGate(reason)` — show the dialog when the user attempts a gated action. The feature
+ *   context is generic. `needs_account` confirms to Login. `membership_expired` confirms to
+ *   Extend Membership. `needs_membership` confirms to the Membership screen with the upgrade
+ *   label. `limit_reached` confirms to the Membership screen with the purchase label.
+ * - `handleGateError(error, featureContext?)` — a follow-limit refusal and an Add by RSS
+ *   feed-limit refusal open their own dialogs first. A membership 403 opens this dialog with
+ *   the passed context, or generic when the caller omits it, and returns `true`. Any other
+ *   error returns `false`. A server 403 never yields `needs_account`.
  * - An Add by RSS feed-limit refusal opens its own dialog with the limit and an Email Support
- *   action instead of the Membership gate.
+ *   action.
  * - A follow-tier refusal opens its own dialog with the sentence and a close action. There is
  *   no renew path and no email action.
  * - `runGated(action)` — await an API action; a membership 403 opens the gate (returns `undefined`),
  *   any other error rethrows.
- * - `goToMembership()` — navigate to the Membership screen, so gated affordances anywhere in the app
- *   get that route without each screen wiring navigation.
+ * - `goToMembership()` — navigate to the Membership screen. It does not open Extend Membership.
  */
 export type MembershipGateContextValue = {
   openGate: (reason: AccessDenialReason) => void;
-  handleGateError: (error: unknown) => boolean;
+  handleGateError: (error: unknown, featureContext?: MembershipGateFeatureContext) => boolean;
   openFollowLimit: (limit: number) => void;
   runGated: <T>(action: () => Promise<T>) => Promise<T | undefined>;
   goToMembership: () => void;
@@ -63,16 +66,19 @@ const MembershipGateContext = createContext<MembershipGateContextValue | undefin
 
 type MembershipGateProviderProps = PropsWithChildren<{
   onNavigateToMembership: () => void;
+  onNavigateToMembershipRenew: () => void;
 }>;
 
 export function MembershipGateProvider({
   children,
   onNavigateToMembership,
+  onNavigateToMembershipRenew,
 }: MembershipGateProviderProps) {
   const { t } = useTranslation();
   const { onRequestLogin } = useAuthPrompt();
   const membership = useMembership();
   const [gate, setGate] = useState<GatePresentation>({
+    featureContext: 'generic',
     reason: 'needs_account',
     visible: false,
   });
@@ -86,7 +92,7 @@ export function MembershipGateProvider({
   });
 
   const openGate = useCallback((next: AccessDenialReason) => {
-    setGate({ reason: next, visible: true });
+    setGate({ featureContext: 'generic', reason: next, visible: true });
   }, []);
 
   const closeGate = useCallback(() => {
@@ -107,26 +113,29 @@ export function MembershipGateProvider({
 
   useEffect(() => subscribeFollowLimit(openFollowLimit), [openFollowLimit]);
 
-  const handleGateError = useCallback((error: unknown): boolean => {
-    const followLimitRefusal = parseFollowLimitRefusal(error);
-    if (followLimitRefusal !== null) {
-      setFollowLimitGate({ limit: followLimitRefusal.limit, visible: true });
-      return true;
-    }
+  const handleGateError = useCallback(
+    (error: unknown, featureContext: MembershipGateFeatureContext = 'generic'): boolean => {
+      const followLimitRefusal = parseFollowLimitRefusal(error);
+      if (followLimitRefusal !== null) {
+        setFollowLimitGate({ limit: followLimitRefusal.limit, visible: true });
+        return true;
+      }
 
-    const feedLimitRefusal = parseAddByRssFeedLimitRefusal(error);
-    if (feedLimitRefusal !== null) {
-      setFeedLimitGate({ limit: feedLimitRefusal.limit, visible: true });
-      return true;
-    }
+      const feedLimitRefusal = parseAddByRssFeedLimitRefusal(error);
+      if (feedLimitRefusal !== null) {
+        setFeedLimitGate({ limit: feedLimitRefusal.limit, visible: true });
+        return true;
+      }
 
-    const denial = mapMembershipDenial(error);
-    if (denial === null) {
-      return false;
-    }
-    setGate({ reason: denial.reason, visible: true });
-    return true;
-  }, []);
+      const denial = mapMembershipDenial(error);
+      if (denial === null) {
+        return false;
+      }
+      setGate({ featureContext, reason: denial.reason, visible: true });
+      return true;
+    },
+    []
+  );
 
   const onEmailSupport = useCallback(() => {
     closeFeedLimitGate();
@@ -157,8 +166,11 @@ export function MembershipGateProvider({
       case 'membership':
         onNavigateToMembership();
         return;
+      case 'renew':
+        onNavigateToMembershipRenew();
+        return;
     }
-  }, [closeGate, gate.reason, onNavigateToMembership, onRequestLogin]);
+  }, [closeGate, gate.reason, onNavigateToMembership, onNavigateToMembershipRenew, onRequestLogin]);
 
   const value = useMemo<MembershipGateContextValue>(
     () => ({
@@ -171,15 +183,20 @@ export function MembershipGateProvider({
     [handleGateError, onNavigateToMembership, openFollowLimit, openGate, runGated]
   );
 
-  const messageKeys = membershipGateMessageKeys(gate.reason, membership.tier);
+  const messageKeys = membershipGateMessageKeys(gate.reason, gate.featureContext);
   const followLimitCopy = followLimitDialogCopy(followLimitGate.limit);
   const confirmLabel = t(membershipGateConfirmLabelKey(gate.reason, membership));
+  const dialogBody = stripMailTags(
+    gate.reason === 'needs_membership' && gate.featureContext === 'directory_add_by_rss'
+      ? t(messageKeys.bodyKey, { contactEmail: getMobileConfig().contactEmail })
+      : t(messageKeys.bodyKey)
+  );
 
   return (
     <MembershipGateContext.Provider value={value}>
       {children}
       <ConfirmDialog
-        body={t(messageKeys.bodyKey)}
+        body={dialogBody}
         cancelLabel={t('membership.gate.cancel')}
         cancelTestID="premium-gate-cancel"
         confirmLabel={confirmLabel}

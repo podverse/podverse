@@ -192,10 +192,12 @@
       "empty_podcasts": "",
       "empty_music": "",
       "now_playing": "",
-      "login_prompt": ""
+      "login_prompt": "",
+      "membership_banner": ""
     },
     "history": {
       "history": "",
+      "remove_from_history": "",
       "delete_history": "",
       "mark_as_played": "",
       "played": "",
@@ -205,6 +207,15 @@
       "mark_as_played_error": "",
       "empty": "",
       "login_prompt": ""
+    },
+    "sign_in_offer": {
+      "subscriptions_title": "",
+      "add_by_rss_title": "",
+      "clear": "",
+      "select": "",
+      "remaining": "",
+      "add": "",
+      "load_error": ""
     },
     "playlist": {
       "playlist": "",
@@ -1254,6 +1265,27 @@
       "settings_row_title": "",
       "settings_row_subtitle": "",
       "settings_row_subtitle_premium": ""
+    },
+    "lapsed_comparison": {
+      "column_expired": "",
+      "column_active": "",
+      "more_info": "",
+      "rows": {
+        "subscribe": "",
+        "follows": "",
+        "downloads": "",
+        "queue_keep": "",
+        "add_by_rss_phone": "",
+        "queue_add": "",
+        "mark_played": "",
+        "listening_sync": "",
+        "add_by_rss_web": "",
+        "playlists": "",
+        "clips": "",
+        "notifications": "",
+        "auto_download": "",
+        "api_keys": ""
+      }
     },
     "manage": {
       "grace_renew_body": "",

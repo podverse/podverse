@@ -25,7 +25,7 @@ import { playbackTargetFromStandardLoad } from '../../../../../lib/playback';
 import { downloadTrackWithModal } from '../../../../../utils/downloadModal/downloadTrackWithModal';
 import { downloadAndSaveFile } from '../../../../../utils/fileDownloader';
 import { ItemRowMoreActions } from '../../../../Media/ItemRowMoreActions';
-import { showToastPromise, showToastPromiseWithLoading } from '../../../../Toast/Toast';
+import { showToast, showToastPromise, showToastPromiseWithLoading } from '../../../../Toast/Toast';
 import { ListReorderHandle } from '../../../ListReorderHandle';
 import type { ListEpisodeRowLike } from '../../../Podcasts/Episodes/ListEpisodeRow';
 
@@ -36,6 +36,7 @@ interface Props {
   item: DTOItem;
   showChannelInfo?: boolean;
   isEditModeQueue?: boolean;
+  showHistoryRemove?: boolean;
   removeFromQueue?: () => void;
   isEditModePlaylist?: boolean;
   removeFromPlaylist?: () => void;
@@ -48,6 +49,7 @@ interface Props {
 export const ListTrackRow: React.FC<Props> = ({
   channel,
   isEditModeQueue,
+  showHistoryRemove = false,
   item,
   showChannelInfo,
   removeFromQueue,
@@ -208,6 +210,19 @@ export const ListTrackRow: React.FC<Props> = ({
     });
   };
 
+  const removeFromHistoryOnClick = async () => {
+    const queue = getQueueForMedium(queues, channel.medium_id);
+    if (!queue) {
+      return;
+    }
+    try {
+      await apiRequestService.reqQueueResourceItemDelete(queue.id_text, item.id_text);
+      removeFromQueue?.();
+    } catch {
+      showToast(tFeatures('queue.remove_error'), 'error');
+    }
+  };
+
   const removeFromPlaylistOnClick = async () => {
     async function handler() {
       if (playlist_id_text) {
@@ -282,6 +297,16 @@ export const ListTrackRow: React.FC<Props> = ({
     moreButtonMenuItems.push({
       label: tFeatures('queue.remove_from_queue'),
       onClick: removeFromQueueOnClick,
+      variant: 'danger',
+    });
+  }
+
+  if (showHistoryRemove && !isEditModeQueue && !isEditModePlaylist) {
+    moreButtonMenuItems.push({
+      label: tFeatures('history.remove_from_history'),
+      onClick: () => {
+        void removeFromHistoryOnClick();
+      },
       variant: 'danger',
     });
   }

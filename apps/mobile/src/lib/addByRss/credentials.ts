@@ -51,18 +51,57 @@ export const resolveAddByRssCredentialOwner = (accountIdText: string | null): st
   accountIdText ?? SIGNED_OUT_CREDENTIAL_OWNER;
 
 /**
- * The owner a screen saves a typed username and password under. It follows the parse path, so
- * the parse that uses the pair and the later reads agree. Null while a signed-in account is still
- * loading: the caller passes the pair to this one parse and saves nothing.
+ * The owner a screen saves a typed username and password under. A non-empty account id is that
+ * account, on the device path and on the server path. With no account id, the device path uses
+ * the signed-out owner. The server path saves nothing, because the snapshot is still loading.
  */
 export const resolveAddByRssCredentialWriteOwner = (
   parsePath: AddByRssParsePath,
   accountIdText: string | null
-): string | null => (parsePath === 'device' ? SIGNED_OUT_CREDENTIAL_OWNER : accountIdText);
+): string | null => {
+  if (accountIdText !== null && accountIdText.length > 0) {
+    return accountIdText;
+  }
+  return parsePath === 'device' ? SIGNED_OUT_CREDENTIAL_OWNER : null;
+};
 
-/** True for an account's entries, which end with its session; false for the signed-out user's. */
+/** True when the owner is an account: any owner other than the signed-out user. */
 export const isAccountCredentialOwner = (owner: string): boolean =>
   owner !== SIGNED_OUT_CREDENTIAL_OWNER;
+
+/**
+ * Index rows sign-out deletes. A signed-out row stays. An account row stays when that account
+ * and the same canonical feed URL are in `deviceOnlyFeeds`. Every other account row is deleted.
+ * The result uses each index row's stored feed URL. A previous account's phone-only feed stays
+ * keyed to that account.
+ */
+export const credentialIndexRowsClearedOnSignOut = (params: {
+  deviceOnlyFeeds: readonly { feedUrl: string; ownerAccountIdText: string }[];
+  indexRows: readonly { accountIdText: string; feedUrl: string }[];
+}): { accountIdText: string; feedUrl: string }[] => {
+  const phoneOnlyFeedUrlsByAccount = new Map<string, Set<string>>();
+  for (const feed of params.deviceOnlyFeeds) {
+    const feedUrls = phoneOnlyFeedUrlsByAccount.get(feed.ownerAccountIdText) ?? new Set<string>();
+    feedUrls.add(toAddByRssCredentialFeedUrl(feed.feedUrl));
+    phoneOnlyFeedUrlsByAccount.set(feed.ownerAccountIdText, feedUrls);
+  }
+
+  const cleared: { accountIdText: string; feedUrl: string }[] = [];
+  for (const row of params.indexRows) {
+    if (!isAccountCredentialOwner(row.accountIdText)) {
+      continue;
+    }
+    const phoneOnlyFeedUrls = phoneOnlyFeedUrlsByAccount.get(row.accountIdText);
+    if (
+      phoneOnlyFeedUrls !== undefined &&
+      phoneOnlyFeedUrls.has(toAddByRssCredentialFeedUrl(row.feedUrl))
+    ) {
+      continue;
+    }
+    cleared.push({ accountIdText: row.accountIdText, feedUrl: row.feedUrl });
+  }
+  return cleared;
+};
 
 /**
  * The feed URL credentials are keyed by: userinfo removed and canonicalized, the same form the API

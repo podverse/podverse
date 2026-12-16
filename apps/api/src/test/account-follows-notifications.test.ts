@@ -41,6 +41,8 @@ const {
   unfollowChannelsBulkMock,
   followPlaylistMock,
   unfollowPlaylistMock,
+  followPersonMock,
+  notificationPersonEnableMock,
   addOrUpdateRSSChannelMock,
   getFollowedAddByRSSChannelsMock,
   removeRSSChannelMock,
@@ -57,6 +59,9 @@ const {
   notificationChannelTypeCreateMock,
   notificationChannelTypeDeleteMock,
   notificationChannelTypeBulkSetMock,
+  notificationListPaginatedMock,
+  notificationCountForAccountMock,
+  notificationCountUnreadMock,
   settingsNotificationGetByAccountIdMock,
   statsPopularityGetManyMock,
   statsPopularityGetManyByAccountsAndCountMock,
@@ -87,6 +92,8 @@ const {
   unfollowChannelsBulkMock: vi.fn(async () => {}),
   followPlaylistMock: vi.fn(async () => {}),
   unfollowPlaylistMock: vi.fn(async () => {}),
+  followPersonMock: vi.fn(async () => {}),
+  notificationPersonEnableMock: vi.fn(async () => {}),
   addOrUpdateRSSChannelMock: vi.fn(async () => {}),
   getFollowedAddByRSSChannelsMock: vi.fn(async () => []),
   removeRSSChannelMock: vi.fn(async () => {}),
@@ -130,6 +137,9 @@ const {
   })),
   notificationChannelTypeDeleteMock: vi.fn(async () => {}),
   notificationChannelTypeBulkSetMock: vi.fn(async () => ({ updated: 4 })),
+  notificationListPaginatedMock: vi.fn(async () => []),
+  notificationCountForAccountMock: vi.fn(async () => 0),
+  notificationCountUnreadMock: vi.fn(async () => 0),
   settingsNotificationGetByAccountIdMock: vi.fn(async () => ({
     id: 1,
     account_settings_id: 1,
@@ -178,6 +188,14 @@ vi.mock('@podverse/orm', async (importOriginal) => {
     unfollowPlaylist = unfollowPlaylistMock;
   }
 
+  class MockAccountFollowingPersonService {
+    followPerson = followPersonMock;
+  }
+
+  class MockAccountNotificationPersonService {
+    enable = notificationPersonEnableMock;
+  }
+
   class MockAccountFollowingAddByRSSChannelService {
     addOrUpdateRSSChannel = addOrUpdateRSSChannelMock;
     getFollowedAddByRSSChannels = getFollowedAddByRSSChannelsMock;
@@ -202,6 +220,22 @@ vi.mock('@podverse/orm', async (importOriginal) => {
     setTypeForAllChannels = notificationChannelTypeBulkSetMock;
   }
 
+  class MockAccountNotificationService {
+    listPaginatedForAccount = notificationListPaginatedMock;
+    countForAccount = notificationCountForAccountMock;
+    countUnread = notificationCountUnreadMock;
+    // The account event stream hub calls these on the same service.
+    async listForAccountAfterId() {
+      return [];
+    }
+    async getManyByIdsForAccount() {
+      return [];
+    }
+    async getMaxIdForAccount() {
+      return null;
+    }
+  }
+
   class MockAccountSettingsNotificationService {
     getByAccountId = settingsNotificationGetByAccountIdMock;
   }
@@ -218,15 +252,53 @@ vi.mock('@podverse/orm', async (importOriginal) => {
     AccountFollowingAccountService: MockAccountFollowingAccountService,
     AccountFollowingChannelService: MockAccountFollowingChannelService,
     AccountFollowingPlaylistService: MockAccountFollowingPlaylistService,
+    AccountFollowingPersonService: MockAccountFollowingPersonService,
     AccountFollowingAddByRSSChannelService: MockAccountFollowingAddByRSSChannelService,
     AccountNotificationChannelService: MockAccountNotificationChannelService,
+    AccountNotificationPersonService: MockAccountNotificationPersonService,
     AccountNotificationChannelTypeService: MockAccountNotificationChannelTypeService,
+    AccountNotificationService: MockAccountNotificationService,
     AccountSettingsNotificationService: MockAccountSettingsNotificationService,
     StatsPopularityAccountService: MockStatsPopularityAccountService,
   };
 });
 
 let accountBase: string;
+
+const capDefaults: ProductMembershipCapDefaults = {
+  maxAddByRSSFeeds: 1000,
+  premiumAllowDirectoryAddByRSS: true,
+  premiumAllowNotifications: true,
+  premiumMaxManualRefreshesPerHour: 1000,
+  premiumTrackStats: true,
+  trialAllowDirectoryAddByRSS: true,
+  trialAllowNotifications: true,
+  trialMaxManualRefreshesPerHour: 1000,
+  trialTrackStats: true,
+};
+
+/**
+ * Runs `send` while every account load sees an expired Premium membership. The session gate and
+ * the follow's own Taste Profile and notification checks each load the account, so a one-shot
+ * value would let the later loads see a valid membership.
+ */
+async function withExpiredMembership<T>(send: () => Promise<T>): Promise<T> {
+  getAccountMock.mockImplementation(async () => ({
+    id: TEST_USER_ID,
+    id_text: TEST_USER_ACCOUNT_ID_TEXT,
+    account_credentials: { email: TEST_EMAIL },
+    account_membership_status: {
+      membership_expires_at: new Date(Date.now() - 86400000),
+      account_membership: { id: AccountMembershipEnum.Premium },
+    },
+    sharable_status: { id: 1 },
+  }));
+  try {
+    return await send();
+  } finally {
+    getAccountMock.mockReset();
+  }
+}
 
 describe('account follows and notification routes', () => {
   let server: Server | undefined;
@@ -256,6 +328,23 @@ describe('account follows and notification routes', () => {
 
       expect(res.status).toBe(201);
       expect(res.body.message).toBe('Successfully followed account');
+      expect(followAccountMock).toHaveBeenCalledWith(TEST_USER_ID, {
+        following_account_id_text: 'some-user',
+      });
+    });
+
+    it('returns 201 for a session whose membership has expired', async () => {
+      followAccountMock.mockClear();
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/account`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ following_account_id_text: 'some-user' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(res.body.code).not.toBe('membership_expired');
       expect(followAccountMock).toHaveBeenCalledWith(TEST_USER_ID, {
         following_account_id_text: 'some-user',
       });
@@ -306,10 +395,65 @@ describe('account follows and notification routes', () => {
       expect(followChannelMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-channel');
     });
 
+    it('returns 201 for a session whose membership has expired', async () => {
+      followChannelMock.mockClear();
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/channel`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ channel_id_text: 'some-channel' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(res.body.code).not.toBe('membership_expired');
+      expect(followChannelMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-channel');
+    });
+
     it('returns 401 without auth', async () => {
       const res = await request(app)
         .post(`${accountBase}/follow/channel`)
         .send({ channel_id_text: 'some-channel' });
+
+      expect(res.status).toBe(401);
+    });
+  });
+
+  // ─── Follow Person ──────────────────────────────────────────────────
+
+  describe('POST /follow/person', () => {
+    beforeEach(() => {
+      followPersonMock.mockClear();
+    });
+
+    it('returns 201 when following a person with valid auth', async () => {
+      const res = await request(app)
+        .post(`${accountBase}/follow/person`)
+        .set(authHeaders(TEST_USER_ID))
+        .send({ person_id_text: 'some-person' });
+
+      expect(res.status).toBe(201);
+      expect(res.body.message).toBe('Successfully followed person');
+      expect(followPersonMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-person');
+    });
+
+    it('returns 201 for a session whose membership has expired', async () => {
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/person`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ person_id_text: 'some-person' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(res.body.code).not.toBe('membership_expired');
+      expect(followPersonMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-person');
+    });
+
+    it('returns 401 without auth', async () => {
+      const res = await request(app)
+        .post(`${accountBase}/follow/person`)
+        .send({ person_id_text: 'some-person' });
 
       expect(res.status).toBe(401);
     });
@@ -414,38 +558,41 @@ describe('account follows and notification routes', () => {
       expect(res.status).toBe(401);
     });
 
-    it('returns 403 when the membership has expired, matching single follow', async () => {
-      getAccountMock.mockResolvedValueOnce({
-        id: TEST_USER_ID,
-        id_text: TEST_USER_ACCOUNT_ID_TEXT,
-        account_credentials: { email: TEST_EMAIL },
-        account_membership_status: {
-          membership_expires_at: new Date(Date.now() - 86400000),
-          account_membership: { id: AccountMembershipEnum.Premium },
-        },
-        sharable_status: { id: 1 },
-      });
-
-      const res = await withMutedExpectedErrorLogs(async () =>
+    it('returns 200 for a session whose membership has expired, matching single follow', async () => {
+      const res = await withExpiredMembership(async () =>
         request(app)
           .post(`${accountBase}/follow/channel/bulk`)
           .set(authHeaders(TEST_USER_ID))
           .send({ channel_id_texts: ['channel-a'] })
       );
 
-      expect(res.status).toBe(403);
-      expect(res.body.code).toBe('membership_expired');
-      expect(followChannelsBulkMock).not.toHaveBeenCalled();
+      expect(res.status).toBe(200);
+      expect(res.body.code).not.toBe('membership_expired');
+      expect(followChannelsBulkMock).toHaveBeenCalledWith(TEST_USER_ID, ['channel-a']);
     });
   });
 
   // ─── Auto-enable notifications on follow ────────────────────────────
 
   describe('auto_enable_on_subscribe', () => {
+    beforeAll(() => {
+      vi.spyOn(
+        BillingPriceCatalogService.prototype,
+        'resolveProductMembershipCapDefaults'
+      ).mockResolvedValue(capDefaults);
+    });
+
+    afterAll(() => {
+      vi.mocked(
+        BillingPriceCatalogService.prototype.resolveProductMembershipCapDefaults
+      ).mockRestore();
+    });
+
     beforeEach(() => {
       bulkFollowedChannelIdTexts.clear();
       followChannelsBulkMock.mockClear();
       notificationChannelCreateMock.mockClear();
+      notificationPersonEnableMock.mockClear();
       notificationChannelGetByAccountAndChannelMock.mockClear();
       notificationChannelGetByAccountAndChannelMock.mockResolvedValue({
         id: 1,
@@ -565,6 +712,63 @@ describe('account follows and notification routes', () => {
 
       expect(res.status).toBe(200);
       expect(notificationChannelCreateMock.mock.calls).toEqual([[TEST_USER_ID, 'channel-b']]);
+    });
+
+    it('enables person notifications when the flag is on', async () => {
+      enableAutoEnableOnSubscribe();
+
+      const res = await request(app)
+        .post(`${accountBase}/follow/person`)
+        .set(authHeaders(TEST_USER_ID))
+        .send({ person_id_text: 'some-person' });
+
+      expect(res.status).toBe(201);
+      expect(notificationPersonEnableMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-person');
+    });
+
+    it('creates no notification channel when the flag is on and the membership has expired', async () => {
+      enableAutoEnableOnSubscribe();
+      notificationChannelGetByAccountAndChannelMock.mockResolvedValue(null);
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/channel`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ channel_id_text: 'some-channel' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(notificationChannelCreateMock).not.toHaveBeenCalled();
+    });
+
+    it('creates no notification channels in a bulk follow when the flag is on and the membership has expired', async () => {
+      enableAutoEnableOnSubscribe();
+      notificationChannelGetByAccountAndChannelMock.mockResolvedValue(null);
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/channel/bulk`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ channel_id_texts: ['channel-a', 'channel-b'] })
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body.totals.followed).toBe(2);
+      expect(notificationChannelCreateMock).not.toHaveBeenCalled();
+    });
+
+    it('enables no person notifications when the flag is on and the membership has expired', async () => {
+      enableAutoEnableOnSubscribe();
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/person`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ person_id_text: 'some-person' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(notificationPersonEnableMock).not.toHaveBeenCalled();
     });
   });
 
@@ -692,6 +896,21 @@ describe('account follows and notification routes', () => {
       expect(followPlaylistMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-playlist');
     });
 
+    it('returns 201 for a session whose membership has expired', async () => {
+      followPlaylistMock.mockClear();
+
+      const res = await withExpiredMembership(async () =>
+        request(app)
+          .post(`${accountBase}/follow/playlist`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ playlist_id_text: 'some-playlist' })
+      );
+
+      expect(res.status).toBe(201);
+      expect(res.body.code).not.toBe('membership_expired');
+      expect(followPlaylistMock).toHaveBeenCalledWith(TEST_USER_ID, 'some-playlist');
+    });
+
     it('returns 401 without auth', async () => {
       const res = await request(app)
         .post(`${accountBase}/follow/playlist`)
@@ -740,6 +959,26 @@ describe('account follows and notification routes', () => {
         TEST_USER_ID,
         expect.objectContaining({ feed_url: 'https://example.com/feed.xml' })
       );
+    });
+
+    it('returns 403 membership_expired for an expired session and does not save the feed', async () => {
+      addOrUpdateRSSChannelMock.mockClear();
+
+      const res = await withMutedExpectedErrorLogs(() =>
+        withExpiredMembership(() =>
+          request(app)
+            .post(`${accountBase}/follow/add-by-rss-channel`)
+            .set(authHeaders(TEST_USER_ID))
+            .send({ feed_url: 'https://example.com/feed.xml' })
+        )
+      );
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toBe('Your membership has expired. Renew to use this feature.');
+      expect(res.body.code).toBe('membership_expired');
+      expect(res.body.i18nKey).toBe('membership.membership_expired');
+      expect(res.body.renewPath).toBe('/membership/renew');
+      expect(addOrUpdateRSSChannelMock).not.toHaveBeenCalled();
     });
 
     it('drops basic_auth fields so no credential reaches storage', async () => {
@@ -821,18 +1060,6 @@ describe('account follows and notification routes', () => {
   });
 
   describe('GET /add-by-rss/feed-limit', () => {
-    const capDefaults: ProductMembershipCapDefaults = {
-      maxAddByRSSFeeds: 1000,
-      premiumAllowDirectoryAddByRSS: true,
-      premiumAllowNotifications: true,
-      premiumMaxManualRefreshesPerHour: 1000,
-      premiumTrackStats: true,
-      trialAllowDirectoryAddByRSS: true,
-      trialAllowNotifications: true,
-      trialMaxManualRefreshesPerHour: 1000,
-      trialTrackStats: true,
-    };
-
     beforeAll(() => {
       vi.spyOn(
         BillingPriceCatalogService.prototype,
@@ -914,6 +1141,24 @@ describe('account follows and notification routes', () => {
         .send({ feed_url: 'https://example.com/feed.xml' });
 
       expect(res.status).toBe(204);
+      expect(removeRSSChannelMock).toHaveBeenCalledWith(
+        TEST_USER_ID,
+        'https://example.com/feed.xml'
+      );
+    });
+
+    it('returns 204 for a session whose membership has expired', async () => {
+      removeRSSChannelMock.mockClear();
+
+      const res = await withExpiredMembership(() =>
+        request(app)
+          .post(`${accountBase}/unfollow/add-by-rss-channel`)
+          .set(authHeaders(TEST_USER_ID))
+          .send({ feed_url: 'https://example.com/feed.xml' })
+      );
+
+      expect(res.status).toBe(204);
+      expect(res.body.code).not.toBe('membership_expired');
       expect(removeRSSChannelMock).toHaveBeenCalledWith(
         TEST_USER_ID,
         'https://example.com/feed.xml'
@@ -1082,6 +1327,26 @@ describe('account follows and notification routes', () => {
       // Contract consumed by web + mobile via the shared parseMembershipGateError parser.
       expect(res.body.i18nKey).toBe('membership.membership_expired');
       expect(res.body.renewPath).toBe('/membership/renew');
+    });
+  });
+
+  describe('GET /notifications', () => {
+    it('returns 200 for an expired session', async () => {
+      notificationListPaginatedMock.mockClear();
+
+      const res = await withExpiredMembership(() =>
+        request(app)
+          .get(`${accountBase}/notifications?page=1&limit=20`)
+          .set(authHeaders(TEST_USER_ID))
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body.code).not.toBe('membership_expired');
+      expect(Array.isArray(res.body.data?.items)).toBe(true);
+      expect(notificationListPaginatedMock).toHaveBeenCalledWith(TEST_USER_ID, {
+        limit: 20,
+        offset: 0,
+      });
     });
   });
 

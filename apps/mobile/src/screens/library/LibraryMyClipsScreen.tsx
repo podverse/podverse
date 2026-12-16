@@ -23,11 +23,15 @@ import {
   listResponseHasMore,
 } from '../../lib/pagination/pagedList';
 import { clipToHomeRow, MIXED_SOURCE_CLIP_ROW_OPTIONS } from '../../lib/rows/homeRowMappers';
+import { useMembershipGate } from '../../membership/MembershipGateProvider';
+import { useAccessTier } from '../../membership/useAccessTier';
+import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
 import { LIBRARY_STACK_ROUTES, navigateToMakeClipScreen } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
+import { clipAuthoringPressAccess } from '../clip/clipAuthoringAccess';
 import type { HomeFeedRowData } from '../home/homeFeedData';
 import { HomeFeedRow } from '../home/HomeFeedRow';
 import type { QueueActionPosition } from '../home/useHomeRowPlayback';
@@ -40,7 +44,7 @@ type LibraryMyClipRowProps = {
   onPlayPress: (row: HomeFeedRowData) => void;
   onPress: (clip: DTOClip) => void;
   onQueuePress: (row: HomeFeedRowData, position: QueueActionPosition) => void;
-  prepareClipForEdit: (clip: DTOClip) => Promise<void>;
+  prepareClipForEdit: (clip: DTOClip) => Promise<boolean>;
 };
 
 const LibraryMyClipRow = memo(function LibraryMyClipRow({
@@ -58,7 +62,10 @@ const LibraryMyClipRow = memo(function LibraryMyClipRow({
         label: t('features.clip.edit_clip'),
         onPress: () => {
           void (async () => {
-            await prepareClipForEdit(clip);
+            const opened = await prepareClipForEdit(clip);
+            if (!opened) {
+              return;
+            }
             navigateToMakeClipScreen({ mode: 'edit', clipId: clip.id_text });
           })();
         },
@@ -104,6 +111,9 @@ export function LibraryMyClipsScreen({ navigation }: LibraryMyClipsScreenProps) 
   const { t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { openGate } = useMembershipGate();
+  const { evaluateFeature, isTierKnown } = useAccessTier();
+  const membership = useMembership();
   const { activeTarget, loadItemPausedAt } = usePlaybackSession();
   const [clips, setClips] = useState<DTOClip[]>([]);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -272,17 +282,40 @@ export function LibraryMyClipsScreen({ navigation }: LibraryMyClipsScreenProps) 
 
   const activeItemId = itemFromTarget(activeTarget)?.id_text ?? null;
   const prepareClipForEdit = useCallback(
-    async (clip: DTOClip): Promise<void> => {
+    async (clip: DTOClip): Promise<boolean> => {
+      const decision = clipAuthoringPressAccess({
+        authoringAllowed: evaluateFeature('clip_authoring').allowed,
+        isSignedIn: status === 'authenticated',
+        isTierKnown,
+        press: 'edit',
+      });
+      if (decision === 'login') {
+        openGate('needs_account');
+        return false;
+      }
+      if (decision === 'membership') {
+        openGate(membership.isExpired ? 'membership_expired' : 'needs_membership');
+        return false;
+      }
       const clipItem = clip.item;
       if (clipItem === null || clipItem === undefined) {
-        return;
+        return true;
       }
       const clipChannel = clipItem.channel;
       if (clipChannel !== null && clipChannel !== undefined && activeItemId !== clipItem.id_text) {
         await loadItemPausedAt(clipItem, clipChannel, parseSeconds(clip.start_time));
       }
+      return true;
     },
-    [activeItemId, loadItemPausedAt]
+    [
+      activeItemId,
+      evaluateFeature,
+      isTierKnown,
+      loadItemPausedAt,
+      membership.isExpired,
+      openGate,
+      status,
+    ]
   );
 
   const listEmpty = useMemo(

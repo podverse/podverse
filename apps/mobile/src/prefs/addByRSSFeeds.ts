@@ -48,4 +48,14 @@ export type MobileAddByRSSFeedRecord = {
    * feed. Absent means followed.
    */
   followed?: boolean;
+  /**
+   * The account that follows this feed on this phone only. Null when no account owns it.
+   * Undefined on a record being written leaves the stored column as it is.
+   */
+  ownerAccountIdText?: string | null;
+  /**
+   * Epoch ms when this phone last stored a parsed bundle from its own fetch. Null when it has
+   * not. Undefined on a record being written leaves the stored column as it is.
+   */
+  deviceBundleWrittenAt?: number | null;
 };

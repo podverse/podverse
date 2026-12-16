@@ -2,9 +2,10 @@ appId: com.podverse.app.next
 name: Membership Gate
 ---
 # A Trial member attempting a Premium-only action (Podcast Index directory add)
-# gets a REAL membership.feature_not_available_for_account_type 403, which the app surfaces as the
-# premium gate modal; "Renew" routes to the Membership screen. Also asserts the auth-based CTA:
-# logged-out shows "Sign Up"; logged-in shows the purchase button and the Trial status block.
+# gets a REAL membership.feature_not_available_for_account_type 403. The app shows the
+# premium gate dialog with the directory sentence and Upgrade to Premium, and that button
+# opens the Membership screen. Signed out, the Membership screen shows Sign Up. Signed in,
+# that screen shows Buy Membership and the Trial status block.
 #
 # API-backed + test-assets. The seeded e2e-user is a valid Trial member, so subscribe/playlist
 # would NOT 403 — the directory-add capability gate (allowDirectoryAddByRSS=false for Trial, and NOT
@@ -150,17 +151,20 @@ name: Membership Gate
 - tapOn:
     id: pi-feed-add-button
 
-# The 403 opens the premium gate modal instead of a raw error.
+# The 403 opens the premium gate dialog. A Trial member sees the directory sentence
+# and Upgrade to Premium, which opens the Membership screen.
 - extendedWaitUntil:
     visible:
       id: premium-gate-modal
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: premium-gate-renew
-    text: "Buy Membership"
+    text: "Upgrade to Premium"
+- assertVisible:
+    text: "can't add feeds to the public directory"
 - takeScreenshot: membership-gate-modal
 
-# Buy Membership routes to the Membership screen for the seeded Trial account.
+# Upgrade to Premium opens the Membership screen for the seeded Trial account.
 - tapOn:
     id: premium-gate-renew
 - extendedWaitUntil:

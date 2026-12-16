@@ -20,7 +20,7 @@ export function PersonNotificationSettings({ personIdText }: PersonNotificationS
   const tSettings = useTranslations('settings');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const { loadingMap, withLoading } = useLoadingMap();
   const row = loggedInAccount?.account_notification_persons?.find(
     (person) => person.person_id_text === personIdText
@@ -35,6 +35,9 @@ export function PersonNotificationSettings({ personIdText }: PersonNotificationS
   const setAllow = (next: boolean) => {
     if (loggedInAccount === null || loggedInAccount === undefined) {
       setModalAuthLogin({ isOpen: true });
+      return;
+    }
+    if (next && blockUnlessFeature('notifications')) {
       return;
     }
     void withLoading('person-notification-allow', async () => {
@@ -55,6 +58,9 @@ export function PersonNotificationSettings({ personIdText }: PersonNotificationS
   const setTheirShows = (next: boolean) => {
     if (loggedInAccount === null || loggedInAccount === undefined) {
       setModalAuthLogin({ isOpen: true });
+      return;
+    }
+    if (blockUnlessFeature('notifications')) {
       return;
     }
     void withLoading('person-notification-hosted', async () => {

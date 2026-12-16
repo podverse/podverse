@@ -30,7 +30,7 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
   const tMisc = useTranslations('misc');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
-  const { tryHandleMembershipGateError } = useMembershipGate();
+  const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
   const { loadingMap, withLoading, setLoadingFor } = useLoadingMap();
   const locale = useLocale();
   const feedLog = channel.feed?.feed_log;
@@ -120,6 +120,10 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
 
     const accountNotificationChannel = getAccountNotificationChannel();
     if (!accountNotificationChannel) {
+      setLoadingFor(loadingKey, false);
+      return;
+    }
+    if (next && blockUnlessFeature('notifications')) {
       setLoadingFor(loadingKey, false);
       return;
     }

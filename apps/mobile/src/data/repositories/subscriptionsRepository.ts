@@ -1,5 +1,6 @@
 import { eq, isNotNull } from 'drizzle-orm';
 
+import type { BulkFollowChannelsResponse } from '@podverse/helpers';
 import type { QueryParamsStatsRange } from '@podverse/helpers-requests';
 
 // Import directly from the request module (not the auth barrel) to avoid a cycle, mirroring
@@ -8,6 +9,7 @@ import {
   requestWithMobileAuthRefresh,
   requestWithoutMobileAuth,
 } from '../../auth/authRequestWithRefresh';
+import { hasPendingSignInOffer } from '../../auth/signInOfferHold';
 import {
   hydrateChannelActionChrome,
   snapshotPersistedChannelActionChrome,
@@ -188,14 +190,14 @@ export type DirectoryPageResult = {
  * Consumed by Home, My Library, and the car library-browse projection. All
  * follows-related API calls stay here (never in screens); see the mobile-data-layer skill.
  *
- * Ownership of the directory rows depends on auth state:
- * - **Signed out** — local writes are the truth. `subscribeLocal` / `unsubscribeLocal` are the whole
- *   operation; nothing reaches the server.
- * - **Signed in** — the account is the truth. A queued directory walk replaces the rows, and callers
- *   push the follow to the server themselves (membership-gated) before writing locally.
+ * Ownership of the directory rows:
+ * - **Signed out** — local writes are the truth. `subscribeLocal` / `unsubscribeLocal` are the
+ *   whole operation; nothing reaches the server.
+ * - **Signed in** — after the sign-in offer finishes, the account list replaces these rows.
+ *   An existing-account sign-in can add the directory subscriptions the person selects. Callers
+ *   push a follow to the server themselves before writing it locally.
  *
- * Local subscriptions cross over to an account **only** through the sign-up merge
- * (`signupMerge.ts`); a later sign-in never pushes them up.
+ * Sign-up uploads every local directory channel once.
  */
 export const subscriptionsRepository = {
   /** Merged directory + add-by-RSS follows (default: all, alphabetical). Offline-capable. */
@@ -433,6 +435,20 @@ export const subscriptionsRepository = {
     return rows.map((row) => row.idText);
   },
 
+  /**
+   * Follow the given directory channels in one bulk request.
+   * `already_following` is success. A `follow_limit` on the response is returned to the caller,
+   * which stops sending later chunks.
+   */
+  followDirectoryChannelsBulk: async (
+    context: MobileAuthRequestContext,
+    channelIdTexts: readonly string[]
+  ): Promise<BulkFollowChannelsResponse> => {
+    return requestWithMobileAuthRefresh(context, async (api) =>
+      api.reqAccountFollowChannelsBulk({ channel_id_texts: [...channelIdTexts] })
+    );
+  },
+
   /** Local directory follows for the device OPML export, by title, then `id_text`. */
   listDirectoryForExport: async (): Promise<DirectoryExportEntry[]> => {
     await initializeDatabase();
@@ -523,14 +539,14 @@ export const subscriptionsRepository = {
    * partial walk would delete every follow the pages that failed would have carried, so an
    * interrupted sync leaves the previous rows in place and waits for the next trigger.
    *
-   * A sign-up merge that has not landed yet is the one exception. Those local rows still owe
-   * themselves to the account, and letting the account overwrite them here would delete exactly the
-   * subscriptions the merge is about to push, so the account is additive until it lands.
+   * While a sign-up upload or a sign-in offer is still unfinished, the walk upserts these rows
+   * and does not replace them. Those local directory channels still have to be uploaded or
+   * offered, and a replace would drop them first.
    */
   commitDirectoryHydration: async (entries: SubscribedChannel[]): Promise<void> => {
     await initializeDatabase();
 
-    if (await hasPendingSignupMerge()) {
+    if ((await hasPendingSignupMerge()) || (await hasPendingSignInOffer())) {
       await upsertDirectoryEntries(entries);
       return;
     }
@@ -626,12 +642,12 @@ export const subscriptionsRepository = {
 
   /**
    * Drop the directory follows for an account that has none, so unfollowing on another device is
-   * reflected here. Held back while a sign-up merge is outstanding, for the same reason
-   * `commitDirectoryHydration` holds back replacement.
+   * reflected here. While a sign-up upload or a sign-in offer is unfinished, this returns without
+   * deleting, for the same reason `commitDirectoryHydration` does not replace.
    */
   clearDirectoryForEmptyAccount: async (): Promise<void> => {
     await initializeDatabase();
-    if (await hasPendingSignupMerge()) {
+    if ((await hasPendingSignupMerge()) || (await hasPendingSignInOffer())) {
       return;
     }
     await replaceDirectoryCache([]);

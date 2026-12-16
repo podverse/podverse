@@ -42,6 +42,7 @@ import { useAccount } from '../../../contexts/Account';
 import { useModals } from '../../../contexts/Modals';
 import { useAddByRSSFeedParseStatusLines } from '../../../hooks/useAddByRSSFeedParseStatusLines';
 import { useAddByRSSRemoteItemList } from '../../../hooks/useAddByRSSRemoteItemList';
+import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import type { AddByRSSParseOutcome } from '../../../utils/addByRSS/actions';
 import {
   applyAddByRSSParseStatus,
@@ -114,6 +115,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
   const searchParams = useSearchParams();
   const { loggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
+  const { blockUnlessFeature } = useMembershipGate();
   const initialType = useMemo<AddByRSSAlbumPageTabKey>(() => {
     const typeParam = searchParams.get('type');
     if (
@@ -306,6 +308,9 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
       setModalAuthLogin({ isOpen: true });
       return;
     }
+    if (blockUnlessFeature('add_by_rss_refresh')) {
+      return;
+    }
 
     setIsUpdating(true);
     setErrorMessage(null);
@@ -347,6 +352,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
       setIsUpdating(false);
     }
   }, [
+    blockUnlessFeature,
     followed,
     handleParseStatus,
     localFeed.feedUrl,
