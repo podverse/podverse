@@ -41,6 +41,7 @@ import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { getMobileConfig } from '../../config';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import { downloadsRepository } from '../../data/repositories/downloadsRepository';
@@ -485,6 +486,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       return;
     }
     const nextHasBoosts = getBoostEligibilityForContent({
+      valueForValueEnabled: true,
       channel,
       itemGuid: track.guid ?? null,
     }).canShowBoostMessagesTab;
@@ -501,9 +503,12 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const hasPeople = track !== null ? (track.item_persons?.length ?? 0) > 0 : previewHasPeople;
   const hasBoosts =
     channel !== null && track !== null
-      ? getBoostEligibilityForContent({ channel, itemGuid: track.guid ?? null })
-          .canShowBoostMessagesTab
-      : previewHasBoosts;
+      ? getBoostEligibilityForContent({
+          channel,
+          itemGuid: track.guid ?? null,
+          valueForValueEnabled: getMobileConfig().isV4vEnabled,
+        }).canShowBoostMessagesTab
+      : getMobileConfig().isV4vEnabled && previewHasBoosts;
   const descriptionView = useItemDescriptionView(track);
   const description = descriptionView.resolved;
   const descriptionHasProse = descriptionViewHasProse(track?.item_description ?? null, description);
@@ -624,6 +629,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     channel !== null &&
     track !== null &&
     getBoostEligibilityForContent({
+      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel,
       item: track,
       itemValues: track.item_values,

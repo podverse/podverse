@@ -16,6 +16,7 @@ import { remoteItemsResponseHasRows } from '../../../components/Content/remoteIt
 import { CorePodcastHeader } from '../../../components/Core/Podcast/CorePodcastHeader';
 import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { getConfig } from '../../../config';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { PodcastPageContextProvider } from './PodcastPageContext';
 import { PodcastPageList } from './PodcastPageList';
@@ -52,6 +53,7 @@ export function PodcastPageClient(props: PodcastPageClientProps) {
     directoryRemoved,
   } = props;
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
+    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: null,
   });

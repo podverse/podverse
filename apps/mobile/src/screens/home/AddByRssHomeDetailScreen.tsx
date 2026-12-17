@@ -25,6 +25,7 @@ import { Button } from '../../components/primitives/Button';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { getMobileConfig } from '../../config';
 import {
   addByRssPromotion,
   addByRssRepository,
@@ -492,7 +493,10 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
 
   const canShowBoost =
     boostChannel !== null &&
-    getBoostEligibilityForContent({ channel: boostChannel }).canShowBoostAction;
+    getBoostEligibilityForContent({
+      channel: boostChannel,
+      valueForValueEnabled: getMobileConfig().isV4vEnabled,
+    }).canShowBoostAction;
 
   useLayoutEffect(() => {
     navigation.setOptions({

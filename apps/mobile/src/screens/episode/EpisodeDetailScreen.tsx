@@ -43,6 +43,7 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { getMobileConfig } from '../../config';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import { downloadsRepository } from '../../data/repositories/downloadsRepository';
@@ -289,6 +290,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         void sectionChromeFlagsRepository.mergeItem(episodeId, nextFlags);
       } else {
         const nextHasBoosts = getBoostEligibilityForContent({
+          valueForValueEnabled: true,
           channel: nextChannel,
           itemGuid: item.guid ?? null,
         }).canShowBoostMessagesTab;
@@ -452,6 +454,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     channel !== null &&
     episode !== null &&
     getBoostEligibilityForContent({
+      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel,
       item: episode,
       itemValues: episode.item_values,
@@ -577,8 +580,9 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       ? getBoostEligibilityForContent({
           channel,
           itemGuid: episode.guid ?? null,
+          valueForValueEnabled: getMobileConfig().isV4vEnabled,
         }).canShowBoostMessagesTab
-      : previewFlags?.hasBoosts === true;
+      : getMobileConfig().isV4vEnabled && previewFlags?.hasBoosts === true;
   const detailTabs = useMemo(
     () =>
       resolveEpisodeDetailTabs({

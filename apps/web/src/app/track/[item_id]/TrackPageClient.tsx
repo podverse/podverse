@@ -7,6 +7,7 @@ import { CoreAlbumHeader } from '../../../components/Core/Artist/Album/CoreAlbum
 import { CoreTrackHeader } from '../../../components/Core/Artist/Album/Track/CoreTrackHeader';
 import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { getConfig } from '../../../config';
 import { TrackPageContextProvider } from './TrackPageContext';
 import { TrackPageList } from './TrackPageList';
 import { TrackPageListHeader } from './TrackPageListHeader';
@@ -21,6 +22,7 @@ interface TrackPageClientProps {
 export function TrackPageClient(props: TrackPageClientProps) {
   const { initialQueryParams, ssrItem, ssrChannel, ssrHasTranscripts } = props;
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
+    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: ssrItem,
   });

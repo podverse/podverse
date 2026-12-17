@@ -74,6 +74,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       config.public.legal.tasteProfileAgreement.version
     );
   const showValueForValueAgreement =
+    config.public.valueForValue.enabled &&
     !showDisclaimer &&
     !showTerms &&
     !showTasteProfileConsent &&

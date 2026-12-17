@@ -22,6 +22,7 @@ const ready: AccountConsentPhaseInput = {
   },
   valueForValueAgreementVersion: '',
   valueForValueAgreementLoadFailed: false,
+  valueForValueEnabled: true,
 };
 
 describe('resolveAccountConsentPhase', () => {
@@ -260,5 +261,24 @@ describe('resolveAccountConsentPhase', () => {
         valueForValueAgreementVersion: '',
       })
     ).toBe('value-for-value-agreement');
+  });
+
+  it('skips a stale Value for Value Yes when the build leaves Value for Value off', () => {
+    expect(
+      resolveAccountConsentPhase({
+        ...ready,
+        decision: {
+          listen_stats_accepted: true,
+          listen_stats_agreement_version: '2026-10-15',
+        },
+        tasteProfileAgreementVersion: '2026-10-15',
+        valueForValueAgreementVersion: '2026-12-14',
+        valueForValueDecision: {
+          value_for_value_accepted: true,
+          value_for_value_agreement_version: '2026-01-01',
+        },
+        valueForValueEnabled: false,
+      })
+    ).toBe('none');
   });
 });

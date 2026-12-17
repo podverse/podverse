@@ -10,6 +10,7 @@ import { remoteItemsResponseHasRows } from '../../../components/Content/remoteIt
 import { CoreAlbumHeader } from '../../../components/Core/Artist/Album/CoreAlbumHeader';
 import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { getConfig } from '../../../config';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { AlbumPageContextProvider } from './AlbumPageContext';
 import { AlbumPageList } from './AlbumPageList';
@@ -40,6 +41,7 @@ export function AlbumPageClient(props: AlbumPageClientProps) {
     directoryRemoved,
   } = props;
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
+    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: null,
   });

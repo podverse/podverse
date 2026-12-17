@@ -294,6 +294,10 @@ load_overrides() {
 	local file
 	for file in "$OVERRIDES_DIR"/*.env; do
 		[ -f "$file" ] || continue
+		# lightning.env moved to value-for-value.env. A leftover home file is not read.
+		case "$file" in
+			*/lightning.env) continue ;;
+		esac
 		set -a
 		# shellcheck disable=SC1090
 		. "$file"
@@ -986,11 +990,6 @@ if [ -n "${CUSTOM_THEMES_URL:-}" ]; then
 	done
 fi
 
-# From lightning.env
-for v in NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_NAME NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_ADDRESS NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_KEY NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_VALUE NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_NAME NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_ADDRESS; do
-	apply_override "$v" "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"
-done
-
 # From metaboost.env
 for v in NEXT_PUBLIC_APP_VALUE_METABOOST_STANDARD NEXT_PUBLIC_APP_VALUE_METABOOST_NODE; do
 	apply_override "$v" "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"
@@ -998,14 +997,20 @@ done
 for v in METABOOST_SIGNING_KEY_PEM METABOOST_APP_ASSERTION_ISS; do
 	apply_override "$v" "${API_ENV_FILES[@]}"
 done
-# LOCAL_BOOST_SKIP_PAYMENT=true records a MetaBoost boost without Lightning.
-# Empty clears the generated flags. Production builds ignore the value.
-# EXPO_PUBLIC_MOBILE_V4V_ENABLED=1 shows the player boost row. Empty hides it.
+
+# From value-for-value.env
+# VALUE_FOR_VALUE_ENABLED=1 shows Boost, Boosts, and Value for Value on web and mobile.
+# Empty clears the generated flags.
+for v in NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_NAME NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_ADDRESS NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_KEY NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_VALUE NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_NAME NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_ADDRESS; do
+	apply_override "$v" "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"
+done
 for file in "${WEB_ENV_FILES_APP_AND_SIDECAR[@]}"; do
+	upsert_var "$file" "NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED" "${VALUE_FOR_VALUE_ENABLED:-}"
 	upsert_var "$file" "NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT" "${LOCAL_BOOST_SKIP_PAYMENT:-}"
 done
+upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_V4V_ENABLED" "${VALUE_FOR_VALUE_ENABLED:-}"
 upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT" "${LOCAL_BOOST_SKIP_PAYMENT:-}"
-upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_V4V_ENABLED" "${EXPO_PUBLIC_MOBILE_V4V_ENABLED:-}"
+upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_NWC_RELAY_URL" "${EXPO_PUBLIC_NWC_RELAY_URL:-}"
 
 # Docker-only: infra env used by Compose gets production NODE_ENV and service-name URLs.
 # Run after all overrides so infra files always get these values when used by Compose.

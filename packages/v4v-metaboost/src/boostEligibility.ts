@@ -32,6 +32,8 @@ type BoostEligibilityInput = {
    * Empty or omitted: the lightning check uses channel_values.
    */
   itemValues?: readonly BoostEligibilityValueBlock[] | null;
+  /** False hides the boost action and the public message list for this build. */
+  valueForValueEnabled: boolean;
 };
 
 export type MbrssMessagesScope =
@@ -77,13 +79,24 @@ const listHasLightningNodeOrLnaddress = (
  * The effective list is `itemValues` when that array is non-empty, and the channel
  * value rows otherwise.
  * The public message list still requires `mbrss-v1`.
+ * `valueForValueEnabled` false hides both, including when the feed qualifies.
  */
 export const getBoostEligibilityForContent = ({
   channel,
   item = null,
   itemGuid = null,
   itemValues = null,
+  valueForValueEnabled,
 }: BoostEligibilityInput): BoostEligibility => {
+  if (!valueForValueEnabled) {
+    return {
+      canShowBoostAction: false,
+      canShowBoostMessagesTab: false,
+      resolvedStandard: null,
+      resolvedMetaBoost: null,
+      mbrssMessagesScope: null,
+    };
+  }
   const resolvedMetaBoost = resolveMetaBoostFromApiValueMetadata(
     channel?.channel_meta_boost ?? null
   );

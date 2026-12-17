@@ -54,7 +54,9 @@ export const Footer: React.FC = () => {
         <FooterLinks>
           <Link href={ROUTES.CONTACT}>{tContact('contact')}</Link>
           <Link href={ROUTES.ABOUT}>{tInfo('about')}</Link>
-          <Link href={ROUTES.DONATE}>{tMisc('donate')}</Link>
+          {config.public.valueForValue.enabled ? (
+            <Link href={ROUTES.DONATE}>{tMisc('donate')}</Link>
+          ) : null}
           <Link href={ROUTES.FAQ}>{tMisc('faq')}</Link>
           <Link href={ROUTES.DEVELOPER}>{tSettings('developer.developer')}</Link>
           <Link href={ROUTES.TERMS}>{tMisc('terms')}</Link>
