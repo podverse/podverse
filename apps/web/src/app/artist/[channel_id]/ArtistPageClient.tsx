@@ -15,6 +15,7 @@ import { remoteItemsResponseHasRows } from '../../../components/Content/remoteIt
 import { CoreArtistHeader } from '../../../components/Core/Artist/CoreArtistHeader';
 import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { getConfig } from '../../../config';
 import { DirectoryRemovedProvider } from '../../../contexts/DirectoryRemoved';
 import { ArtistPageContextProvider } from './ArtistPageContext';
 import { ArtistPageList } from './ArtistPageList';
@@ -45,6 +46,7 @@ export function ArtistPageClient(props: ArtistPageClientProps) {
   const ssrHasDescription = hasDescriptionProse(ssrChannel.channel_description);
   const ssrHasPodroll = remoteItemsResponseHasRows(ssrPodroll);
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
+    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: null,
   });

@@ -17,6 +17,7 @@ import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { IMAGES } from '../../../constants/images';
 import { useAccount } from '../../../contexts/Account';
+import { useConfig } from '../../../contexts/Config';
 import { useModals } from '../../../contexts/Modals';
 import { useMembershipGate } from '../../../hooks/useMembershipGate';
 import type { AddByRSSArtistFollowedAlbums } from '../../../lib/artistUnsubscribe';
@@ -77,6 +78,7 @@ export const AddByRSSArtistHeader: React.FC<AddByRSSArtistHeaderProps> = ({
   const hasFunding = (feed.mappedFeed?.channel?.funding?.length ?? 0) > 0;
   const boostChannel = buildAddByRssBoostChannel(feed);
   const { canShowBoostAction } = getBoostEligibilityForContent({
+    valueForValueEnabled: useConfig().public.valueForValue.enabled,
     channel: boostChannel,
     item: boostItem ?? null,
     ...(boostItem !== null && boostItem !== undefined ? { itemValues: boostItem.item_values } : {}),

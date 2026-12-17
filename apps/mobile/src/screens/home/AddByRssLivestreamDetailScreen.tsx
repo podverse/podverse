@@ -19,6 +19,7 @@ import { FillList } from '../../components/primitives';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { getMobileConfig } from '../../config';
 import { useAddByRssPlayback } from '../../hooks/useAddByRssPlayback';
 import { boostTargetFromMappedFeed } from '../../lib/addByRss/boostTarget';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
@@ -141,6 +142,7 @@ export function AddByRssLivestreamDetailScreen({
   const canShowBoost =
     boostTarget !== null &&
     getBoostEligibilityForContent({
+      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel: boostTarget.channel,
       item: boostTarget.item,
       itemValues: boostTarget.item?.item_values,

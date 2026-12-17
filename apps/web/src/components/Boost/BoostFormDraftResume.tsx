@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import type { DTOItem } from '@podverse/helpers';
 
 import { ROUTES } from '../../constants/routes';
+import { useConfig } from '../../contexts/Config';
 import { useModals } from '../../contexts/Modals';
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { showToast } from '../Toast/Toast';
@@ -31,6 +32,7 @@ const removeDraft = (): void => {
 export function BoostFormDraftResume() {
   const pathname = usePathname();
   const t = useTranslations();
+  const valueForValueEnabled = useConfig().public.valueForValue.enabled;
   const { setModalBoost } = useModals();
   const resumedRawRef = useRef<string | null>(null);
   const resumeGenerationRef = useRef(0);
@@ -38,6 +40,9 @@ export function BoostFormDraftResume() {
   pathnameRef.current = pathname;
 
   useEffect(() => {
+    if (!valueForValueEnabled) {
+      return;
+    }
     if (pathname === ROUTES.VALUE_FOR_VALUE) {
       resumedRawRef.current = null;
       resumeGenerationRef.current += 1;
@@ -94,7 +99,7 @@ export function BoostFormDraftResume() {
         showToast(t('value.payment_methods.draft_error'), 'error');
       }
     })();
-  }, [pathname, setModalBoost, t]);
+  }, [pathname, setModalBoost, t, valueForValueEnabled]);
 
   return null;
 }

@@ -61,10 +61,13 @@ Keep the wallet's recovery phrase in the wallet's own backup. Do not put it, or 
 
 ## Connect the phone
 
-The phone shows **More → Value for Value** only when the build was made with
-`EXPO_PUBLIC_MOBILE_V4V_ENABLED=1`. Expo reads that value when the bundle is built. Changing it
-later does not change an already installed build. A build that leaves it unset hides the screen,
-including a free-software Android build that leaves it unset.
+Boost, Boosts, and Value for Value show on the website and the phone only when the switch is on.
+The home file is `value-for-value.env` and the key is `VALUE_FOR_VALUE_ENABLED=1`. `make local_env_setup`
+writes `NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED` for the website and `EXPO_PUBLIC_MOBILE_V4V_ENABLED`
+for the phone. Expo reads the phone value when the bundle is built. Changing it later does not
+change an already installed build. A build that leaves it unset hides Boost, Boosts, and Value for
+Value, including a free-software Android build that leaves it unset. The website hides them when
+the sidecar value is empty.
 
 1. Sign in.
 2. Open **More → Value for Value**.
@@ -135,7 +138,7 @@ own tabs and are not Lightning.
 ## Try the form without spending
 
 A local switch can post the MetaBoost message and skip the wallet. Set
-`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `metaboost.env` override, then run
+`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override, then run
 `make local_env_setup`. That writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website and
 `EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the phone. Production builds ignore it. A show with
 no MetaBoost URL still uses the wallet. Local seed feeds use stand-in node addresses, so a real
@@ -144,13 +147,13 @@ wallet payment against those feeds does not settle. Details are in
 
 ## Where the code lives
 
-| Piece                                    | Path                                                           |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| Phone Value for Value and wallet connect | `apps/mobile/src/screens/v4v/`                                 |
-| Phone boost sheet                        | `apps/mobile/src/components/boost/`                            |
-| Website Value for Value settings         | `apps/web/src/app/settings/value-for-value/`                   |
-| Website boost form                       | `apps/web/src/components/Boost/`                               |
-| Website WebLN                            | `apps/web/src/utils/value/webln.ts`                            |
-| Nostr Wallet Connect                     | `packages/v4v-btc-ln/src/nwcApproval.ts`                       |
-| Phone feature flag                       | `EXPO_PUBLIC_MOBILE_V4V_ENABLED` in `apps/mobile/.env.example` |
-| Approval relay override                  | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`      |
+| Piece                                    | Path                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| Phone Value for Value and wallet connect | `apps/mobile/src/screens/v4v/`                                                     |
+| Phone boost sheet                        | `apps/mobile/src/components/boost/`                                                |
+| Website Value for Value settings         | `apps/web/src/app/settings/value-for-value/`                                       |
+| Website boost form                       | `apps/web/src/components/Boost/`                                                   |
+| Website WebLN                            | `apps/web/src/utils/value/webln.ts`                                                |
+| Nostr Wallet Connect                     | `packages/v4v-btc-ln/src/nwcApproval.ts`                                           |
+| Value for Value switch                   | `VALUE_FOR_VALUE_ENABLED` in `dev/env-overrides/local/value-for-value.env.example` |
+| Approval relay override                  | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`                          |

@@ -27,6 +27,7 @@ import { Button } from '../../components/primitives/Button';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
 import { ListEmpty } from '../../components/state/ListEmpty';
+import { getMobileConfig } from '../../config';
 import { channelSeenRepository } from '../../data/repositories/channelSeenRepository';
 import { downloadsRepository } from '../../data/repositories/downloadsRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
@@ -515,7 +516,10 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   });
 
   const isSignedIn = status === 'authenticated';
-  const canShowBoost = getBoostEligibilityForContent({ channel }).canShowBoostAction;
+  const canShowBoost = getBoostEligibilityForContent({
+    channel,
+    valueForValueEnabled: getMobileConfig().isV4vEnabled,
+  }).canShowBoostAction;
   const notificationsEnabled = notifications.isEnabled;
   const toggleNotifications = notifications.toggleEnabled;
 
@@ -669,6 +673,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
         previewHasPeople,
         previewHasPodroll,
         previewHasRemoteItems,
+        valueForValueEnabled: getMobileConfig().isV4vEnabled,
       }),
     [
       channel,

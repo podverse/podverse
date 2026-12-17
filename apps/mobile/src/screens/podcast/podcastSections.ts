@@ -65,7 +65,10 @@ export const channelHasPeople = (channel: PodcastSectionChannel | null): boolean
 };
 
 export const channelHasBoosts = (channel: PodcastSectionChannel | null): boolean => {
-  return channel !== null && getBoostEligibilityForContent({ channel }).canShowBoostMessagesTab;
+  return (
+    channel !== null &&
+    getBoostEligibilityForContent({ channel, valueForValueEnabled: true }).canShowBoostMessagesTab
+  );
 };
 
 /**
@@ -89,6 +92,7 @@ export const resolvePodcastSections = ({
   previewHasPeople,
   previewHasPodroll,
   previewHasRemoteItems,
+  valueForValueEnabled,
 }: {
   channel: PodcastSectionChannel | null;
   hasSoundbites: boolean;
@@ -98,11 +102,14 @@ export const resolvePodcastSections = ({
   previewHasPeople?: boolean;
   previewHasPodroll?: boolean;
   previewHasRemoteItems?: boolean;
+  valueForValueEnabled: boolean;
 }): PodcastTab[] => {
   const hasPodroll = channel !== null ? channelHasPodroll(channel) : previewHasPodroll === true;
   const hasRemoteItems =
     channel !== null ? channelHasRemoteItems(channel) : previewHasRemoteItems === true;
-  const hasBoosts = channel !== null ? channelHasBoosts(channel) : previewHasBoosts === true;
+  const hasBoosts =
+    valueForValueEnabled &&
+    (channel !== null ? channelHasBoosts(channel) : previewHasBoosts === true);
   const hasFunding = channel !== null ? channelHasFunding(channel) : previewHasFunding === true;
   const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople === true;
 

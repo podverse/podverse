@@ -55,6 +55,58 @@ merge_missing_keys_from_example() {
   done <"$example_file"
 }
 
+# Copy Lightning recipient, the mobile switch, and skip-payment out of the older files
+# once. A later run leaves an existing value-for-value.env alone.
+migrate_value_for_value_override() {
+  local dest="$HOME_OVERRIDES_DIR/value-for-value.env"
+  local lightning="$HOME_OVERRIDES_DIR/lightning.env"
+  local metaboost="$HOME_OVERRIDES_DIR/metaboost.env"
+  local key line tmp
+
+  if [ -f "$dest" ]; then
+    return 0
+  fi
+  if [ ! -f "$lightning" ] && [ ! -f "$metaboost" ]; then
+    return 0
+  fi
+
+  : >"$dest"
+  printf '%s\n' '# Value for Value. Moved from lightning.env and metaboost.env.' >>"$dest"
+  if [ -f "$metaboost" ]; then
+    line="$(grep -E '^EXPO_PUBLIC_MOBILE_V4V_ENABLED=' "$metaboost" | head -n 1 || true)"
+    if [ -n "$line" ]; then
+      printf '%s\n' "VALUE_FOR_VALUE_ENABLED=${line#EXPO_PUBLIC_MOBILE_V4V_ENABLED=}" >>"$dest"
+    fi
+  fi
+  if [ -f "$lightning" ]; then
+    for key in \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_NAME \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_ADDRESS \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_KEY \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_NODE_CUSTOM_VALUE \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_NAME \
+      NEXT_PUBLIC_APP_VALUE_LIGHTNING_LNADDRESS_ADDRESS
+    do
+      line="$(grep -E "^${key}=" "$lightning" | head -n 1 || true)"
+      if [ -n "$line" ]; then
+        printf '%s\n' "$line" >>"$dest"
+      fi
+    done
+  fi
+  if [ -f "$metaboost" ]; then
+    line="$(grep -E '^LOCAL_BOOST_SKIP_PAYMENT=' "$metaboost" | head -n 1 || true)"
+    if [ -n "$line" ]; then
+      printf '%s\n' "$line" >>"$dest"
+    fi
+    tmp="${metaboost}.tmp"
+    grep -v -E '^(LOCAL_BOOST_SKIP_PAYMENT|EXPO_PUBLIC_MOBILE_V4V_ENABLED)=' "$metaboost" >"$tmp"
+    mv "$tmp" "$metaboost"
+  fi
+  echo "Created $dest from lightning.env and metaboost.env"
+}
+
+migrate_value_for_value_override
+
 if ! ls "$OVERRIDES_DIR"/*.env.example >/dev/null 2>&1; then
   echo "No override example files found in $OVERRIDES_DIR"
   echo "Run this script from the Podverse repo root."

@@ -30,6 +30,8 @@ export type AccountConsentPhaseInput = {
   valueForValueDecision: ValueForValueAgreementDecision | null;
   valueForValueAgreementVersion: string;
   valueForValueAgreementLoadFailed: boolean;
+  /** False skips the Value for Value restate for this build. */
+  valueForValueEnabled: boolean;
 };
 
 /**
@@ -68,6 +70,10 @@ export function resolveAccountConsentPhase(input: AccountConsentPhaseInput): Acc
 
   if (isTasteProfileConsentPromptRequired(input.decision, input.tasteProfileAgreementVersion)) {
     return 'taste-profile-consent';
+  }
+
+  if (!input.valueForValueEnabled) {
+    return 'none';
   }
 
   const valueForValueAccepted = input.valueForValueDecision?.value_for_value_accepted;

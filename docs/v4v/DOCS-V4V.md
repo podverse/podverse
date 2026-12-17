@@ -73,7 +73,7 @@ After the largest split succeeds, one mbrss-v1 boost is posted when the channel 
 MetaBoost URL.
 
 A local switch can skip the wallet and still post that message. Set
-`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `metaboost.env` override. `make local_env_setup`
+`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override. `make local_env_setup`
 writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website. When that value is `true` and
 `NODE_ENV` is not `production`, and a MetaBoost post would have followed a successful largest
 split, Submit does not open WebLN and posts the message with the sats typed in the form. Donate

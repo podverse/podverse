@@ -34,6 +34,7 @@ import { SectionHeading } from '../../components/section/SectionHeading';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { getMobileConfig } from '../../config';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
@@ -482,7 +483,9 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
     // publisher-feed request is still out.
     const hasPodroll = channel !== null ? channelHasPodroll(channel) : previewHasPodroll;
     const hasFunding = channel !== null ? channelHasFunding(channel) : previewHasFunding;
-    const hasBoosts = channel !== null ? channelHasBoosts(channel) : previewHasBoosts;
+    const hasBoosts =
+      getMobileConfig().isV4vEnabled &&
+      (channel !== null ? channelHasBoosts(channel) : previewHasBoosts);
     const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople;
 
     const includeAbout =
@@ -674,7 +677,10 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
 
   const notificationsEnabled = notifications.isEnabled;
   const toggleNotifications = notifications.toggleEnabled;
-  const canShowBoost = getBoostEligibilityForContent({ channel }).canShowBoostAction;
+  const canShowBoost = getBoostEligibilityForContent({
+    channel,
+    valueForValueEnabled: getMobileConfig().isV4vEnabled,
+  }).canShowBoostAction;
 
   useLayoutEffect(() => {
     navigation.setOptions({

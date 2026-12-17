@@ -206,9 +206,10 @@ limited to a single feature. When unset, paths default to files under `/favicon/
 
 - **`NEXT_PUBLIC_APP_VALUE_METABOOST_STANDARD`** (Optional) - MetaBoost standard id for the **Donate** page (`/donate`): use **`mb-v1`**. mbrss-v1 is for channel/item boosts, not the Donate-to-app flow.
 - **`NEXT_PUBLIC_APP_VALUE_METABOOST_NODE`** (Optional) - MetaBoost endpoint URL for Donate boosts
+- **`NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED`** (Optional) - `1` shows Boost, Boosts, and Value for Value. Empty or missing hides them, including the settings page and the agreement restate.
 - **`NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT`** (Optional) - `true` posts the MetaBoost message and does not open WebLN, on channel, item, and Donate boosts, when a MetaBoost post would have followed the largest split. A production build ignores this value. Leave unset to keep the wallet payment.
 - The website pays boosts only through WebLN.
-- **Local overrides:** Set these in `dev/env-overrides/local/metaboost.env` (see `metaboost.env.example`), then run `make local_env_setup`. The home key for the skip flag is `LOCAL_BOOST_SKIP_PAYMENT`.
+- **Local overrides:** MetaBoost standard, node, signing key, and issuer stay in `dev/env-overrides/local/metaboost.env`. The switch, Lightning app-value keys, and the skip flag stay in `dev/env-overrides/local/value-for-value.env`. Run `make local_env_setup` after either file changes. The home key for the switch is `VALUE_FOR_VALUE_ENABLED`. The home key for the skip flag is `LOCAL_BOOST_SKIP_PAYMENT`.
 
 **Donate page:** The Boost form on the **Donate** page (`/donate`) only appears when at least one app value Lightning method is configured (either LNAddress or Node). Both name and address must be set for the chosen method. If neither is set, the page shows an explanatory message instead of the form. After Lightning payment, the app may post a MetaBoost **mb-v1** message when `NEXT_PUBLIC_APP_VALUE_METABOOST_STANDARD` and `NEXT_PUBLIC_APP_VALUE_METABOOST_NODE` are configured for **mb-v1**; the Donate page does not use mbrss-v1 (that standard remains for channel/item boost flows only).
 

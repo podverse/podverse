@@ -19,6 +19,7 @@ import {
 } from '../auth/syncAccountPrefs';
 import { ModalSafeArea } from '../components/screen/ModalSafeArea';
 import { LoadingSection } from '../components/state/LoadingSection';
+import { getMobileConfig } from '../config';
 import { TasteProfileAgreementBody } from '../tasteProfileConsent/TasteProfileAgreementBody';
 import { setTasteProfileAgreementCurrentVersion } from '../tasteProfileConsent/tasteProfileConsentGate';
 import { TasteProfileConsentOptOutPanel } from '../tasteProfileConsent/TasteProfileConsentOptOutPanel';
@@ -120,6 +121,7 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
     valueForValueAgreementLoadFailed,
     valueForValueAgreementVersion,
     valueForValueDecision: account?.account_settings ?? null,
+    valueForValueEnabled: getMobileConfig().isV4vEnabled,
   });
   if (phase !== 'none') {
     retainedPhaseRef.current = phase;
@@ -295,6 +297,10 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
   ]);
 
   useEffect(() => {
+    if (!getMobileConfig().isV4vEnabled) {
+      setValueForValueAgreementLoading(false);
+      return;
+    }
     if (status !== 'authenticated') {
       return;
     }

@@ -19,6 +19,7 @@ import type {
 } from '@podverse/helpers';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
+import { useConfig } from '../../../contexts/Config';
 import { useDirectoryRemoved } from '../../../contexts/DirectoryRemoved';
 import { useModals } from '../../../contexts/Modals';
 import { IconButton } from './IconButton';
@@ -56,6 +57,7 @@ export const HeaderButtons: React.FC<HeaderButtonsProps> = ({
 
   const { item = null, clip = null, item_chapter = null, item_soundbite = null } = shareArgs;
   const { canShowBoostAction } = getBoostEligibilityForContent({
+    valueForValueEnabled: useConfig().public.valueForValue.enabled,
     channel,
     item,
     ...(item !== null && item !== undefined ? { itemValues: item.item_values } : {}),

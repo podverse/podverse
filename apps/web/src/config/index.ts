@@ -82,6 +82,9 @@ const buildConfig = () => {
           node: optionalEnvString(env.NEXT_PUBLIC_APP_VALUE_METABOOST_NODE),
         },
       },
+      valueForValue: {
+        enabled: env.NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED === '1',
+      },
       localBoostSkipPayment: isLocalBoostPaymentSkipped(
         process.env.NODE_ENV,
         optionalEnvString(env.NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT)

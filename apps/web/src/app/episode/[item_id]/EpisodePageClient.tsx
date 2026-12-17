@@ -8,6 +8,7 @@ import { CorePodcastHeader } from '../../../components/Core/Podcast/CorePodcastH
 import { CoreEpisodeHeader } from '../../../components/Core/Podcast/Episodes/CoreEpisodeHeader';
 import { MainChipColumn } from '../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../components/Main/MainWrapper';
+import { getConfig } from '../../../config';
 import { EpisodePageContextProvider } from './EpisodePageContext';
 import { EpisodePageList } from './EpisodePageList';
 import { EpisodePageListHeader } from './EpisodePageListHeader';
@@ -33,6 +34,7 @@ export function EpisodePageClient(props: EpisodePageClientProps) {
     ssrHasTranscripts,
   } = props;
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
+    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: ssrItem,
   });
