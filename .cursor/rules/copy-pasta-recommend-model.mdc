@@ -140,13 +140,12 @@ Most to least expensive:
 | Model | Cost | Use for |
 | ----- | ---- | ------- |
 | **Opus 5.5** | highest | Design the plan leaves open; money, entitlement, or auth correctness logic; destructive schema or data migrations; native / engine work; concurrency and idempotency; architecture other prompts build on |
-| **Codex 5.3** | middle | Security-sensitive integration code with a clear spec (signature verification, webhook auth); exact third-party SDK / API usage; multi-package changes with precise contracts; test suites that must encode tricky edge cases |
-| **Cursor Grok 4.7** | lowest — **default** | Pattern-following features, UI, CRUD and admin screens, E2E and test scaffolding, config, docs, mechanical edits, archiving |
+| **Cursor Grok 4.7** | lowest — **default** | Pattern-following features, UI, CRUD and admin screens, E2E and test scaffolding, config, docs, mechanical edits, archiving. Also a clear spec: signature verification, webhook auth, a third-party SDK call, a multi-package contract, a tricky test suite |
 
 **Pick the least expensive model that can reliably complete the prompt.** Start from Cursor Grok
 4.7 and move up only for a reason from the table. A prompt that is merely long is not a reason;
-split it instead. The relative strengths of Codex 5.3 and Cursor Grok 4.7 are not measured here,
-so do not route routine work to Codex 5.3 on a hunch.
+split it instead. A clear spec stays on Cursor Grok 4.7. Use extra high when that work touches
+credentials, auth, or security scope.
 
 ## Reasoning
 
@@ -166,12 +165,11 @@ that runs tests only at the end lean one level up when a mistake would be built 
 prompts.
 
 plan-runner's `models.json` pins one entry per level, each with Fast off. Fast off is never
-assumed: a model's default variant can have Fast on (Codex 5.3's does), so the runner sends
-`fast=false` for every model that offers it, and any pin with `params` lists `fast=false` itself.
-Before handing over a run command for a set that uses a model not yet seen in a run, confirm with
+assumed: a model's default variant can have Fast on, so the runner sends `fast=false` for every
+model that offers it, and any pin with `params` lists `fast=false` itself. Before handing over a
+run command for a set that uses a model not yet seen in a run, confirm with
 `node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads
 `fast=false`.
-Codex 5.3 → **high**.
 Opus 5.5 → **high**, **extra high** only for billing, concurrency, or safety-critical design.
 
 **Plans written for a cheaper model are more explicit.** When a prompt goes to Cursor Grok 4.7,
@@ -184,9 +182,9 @@ implementer, who researches the code anyway. Choose the model by what kind of ch
 how detailed the plan is.
 
 **Escalation:** if a Cursor Grok 4.7 prompt stalls or produces the same wrong result twice, rerun
-it one reasoning level higher. If it already ran at extra high, rerun it on Codex 5.3; escalate to
-Opus 5.5 only when the failure is a design question. Record the change on the prompt in
-COPY-PASTA.
+it one reasoning level higher. If it already ran at extra high, make the plan more explicit and
+rerun Cursor Grok 4.7 at extra high. Rerun on Opus 5.5 only when the failure is a design question.
+Record the change on the prompt in COPY-PASTA.
 
 Do not recommend Auto or any model outside the eligible models table. When the operator changes the eligible
 list, update this table and the pointers in **parallel-plan-execution** and

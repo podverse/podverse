@@ -180,15 +180,15 @@ are selected in the **Cursor UI**, not by text the agent reads; lines inside the
 nothing useful. Reasoning is thinking depth for that model (not the model name).
 
 **Eligible models and how to choose:** the table in **copy-pasta-recommend-model** is the only
-source. In short: **Opus 5.5** > **Codex 5.3** > **Cursor Grok 4.7** by cost; default to Cursor
+source. In short: **Opus 5.5**, then **Cursor Grok 4.7**, by cost; default to Cursor
 Grok 4.7 and move up only for sensitive or complex work (open design, money / entitlement / auth
 correctness, destructive migrations, native work, concurrency). Do not recommend Auto or any
 other model.
 
 Cursor Grok 4.7 takes the lowest reasoning that reliably completes each prompt (low, medium,
 high, or extra high; high is the default), with Fast off. The level table is in
-**copy-pasta-recommend-model** § Reasoning. Codex 5.3 and Opus 5.5 default to **high**; Opus 5.5
-goes to **extra high** only for billing, concurrency, or safety-critical design.
+**copy-pasta-recommend-model** § Reasoning. Opus 5.5 defaults to **high**, and goes to **extra high**
+only for billing, concurrency, or safety-critical design.
 
 Put a **phase-level summary table** (prompt, model, reasoning, why) at the top of COPY-PASTA so the
 operator sees the whole mix at once, plus the per-prompt line above each fence.
@@ -268,7 +268,7 @@ Read and execute .llm/plans/active/feature/migration-08-group-a.md
 
 ### Agent 2B: Group B
 
-**Cursor model:** Codex 5.3 · **Reasoning:** high
+**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 
 \`\`\`
 Read and execute .llm/plans/active/feature/migration-09-group-b.md
