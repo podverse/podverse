@@ -15,7 +15,7 @@ export function SettingsClient() {
       <MainHeader title={tSettings('settings')} />
       <MainWrapper>
         <MainSidebarLayout>
-          <MainColumnStack>
+          <MainColumnStack constrain={false}>
             <Settings />
           </MainColumnStack>
         </MainSidebarLayout>

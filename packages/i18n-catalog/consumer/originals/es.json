@@ -599,7 +599,7 @@
     "up_next_empty": "Nada próximo",
     "auto_queue": "Cola automática",
     "share": "Compartir",
-    "value_for_value": "Valor por valor",
+    "boosts": "Boosts",
     "coming_soon": "Próximamente",
     "sleep_timer": {
       "sleep_timer": "Temporizador de sueño",
@@ -747,18 +747,25 @@
     "your_name": "Tu nombre",
     "nwc": {
       "title": "Billetera Lightning",
+      "intro": "Elige una forma de conectar una billetera Lightning.",
       "connect": "Conectar una billetera",
       "reconnect": "Reconectar",
-      "paste_label": "Cadena de conexión",
-      "paste_placeholder": "Pega la cadena de la billetera",
-      "paste_action": "Conectar",
-      "hub": "Alby Hub",
+      "paste_label": "Enlace de conexión",
+      "paste_placeholder": "Pega el enlace de la billetera",
+      "paste_heading": "Pegar un enlace",
+      "paste_body": "Funciona con cualquier billetera compatible con Nostr Wallet Connect. Copia el enlace de conexión de la billetera y pégalo aquí.",
+      "paste_action": "Usar este enlace",
+      "app_heading": "En este teléfono",
+      "app_body": "Abre una app de billetera en este teléfono, como Alby Go, para que apruebes esta app.",
+      "hub_heading": "Alby Hub",
+      "hub_body": "Alby Hub es una billetera Lightning que usas en un navegador web. Inicia sesión, aprueba esta app y luego vuelve aquí.",
+      "hub": "Abrir Alby Hub",
       "waiting": "Esperando a que la billetera apruebe.",
       "budget_request": "Tu billetera te pedirá que apruebes un límite mensual. Puedes cambiarlo en tu billetera.",
       "checking": "Comprobando la billetera.",
       "build_unavailable": "Valor por valor no está disponible en esta compilación.",
-      "unavailable": "No se abrió ninguna billetera. Pega una cadena de conexión.",
-      "invalid": "No se pudo leer esa cadena de conexión.",
+      "unavailable": "No se abrió ninguna billetera. Pega un enlace de conexión.",
+      "invalid": "Eso no es un enlace de conexión de billetera. Cópialo de la billetera y pégalo de nuevo.",
       "timed_out": "La billetera no respondió. Inténtalo de nuevo.",
       "failed": "No se pudo conectar. Inténtalo de nuevo.",
       "encryption_unsupported": "El cifrado de esta billetera no es compatible.",
@@ -790,6 +797,7 @@
       "keysend_warning": "Esta billetera no puede pagar direcciones de nodo. Los destinatarios con dirección Lightning todavía pueden recibir el pago.",
       "webln": {
         "label": "WebLN",
+        "description": "Usa una extensión de billetera Lightning en este navegador, como Alby.",
         "unavailable": "No hay una billetera del navegador disponible. Instala una y vuelve a intentarlo.",
         "permission_denied": "La billetera del navegador no permitió los pagos. Conéctate de nuevo.",
         "timed_out": "La billetera del navegador no respondió. Inténtalo de nuevo.",
@@ -797,7 +805,8 @@
         "disconnect_confirm": "¿Desconectar esta billetera del navegador en este dispositivo? El navegador puede seguir permitiendo este sitio."
       },
       "nwc": {
-        "label": "NWC"
+        "label": "NWC",
+        "description": "Conecta una billetera Lightning, como Alby Go o Alby Hub, a este teléfono."
       },
       "status": {
         "connected": "Conectado",
@@ -815,6 +824,7 @@
       },
       "agreement": {
         "accepted": "Aceptaste el acuerdo actual de valor por valor.",
+        "link": "Enlace al acuerdo",
         "declined": "No has aceptado el acuerdo actual de valor por valor.",
         "review": "Revisar el acuerdo"
       }
@@ -952,7 +962,7 @@
     "moved_to_hidden": "Movido a oculto de las recomendaciones.",
     "action_error": "No se pudo actualizar tu perfil de gustos. Inténtalo de nuevo."
   },
-  "value_for_value_agreement": {
+  "boosts_agreement": {
     "title": "Valor por valor",
     "yes": "Sí",
     "no": "No",

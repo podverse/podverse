@@ -78,7 +78,7 @@ const DENIED_ROUTES: DeniedRoute[] = [
     body: { accepted: true },
   },
   { method: 'get', path: '/legal/taste-profile-agreement' },
-  { method: 'get', path: '/legal/value-for-value-agreement' },
+  { method: 'get', path: '/legal/boosts-agreement' },
   { method: 'post', path: '/stats/listen' },
   { method: 'post', path: '/stats/open' },
   { method: 'get', path: '/billing/status' },

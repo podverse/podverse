@@ -24,7 +24,7 @@ export function MembershipComparison({ initial, showHeading = false }: Membershi
   return (
     <>
       {showHeading ? (
-        <section>
+        <section className={styles.comparisonSection}>
           <h2 className={styles.comparisonTitle}>{t('features')}</h2>
           {table}
         </section>

@@ -1,7 +1,7 @@
 export type ValueForValueSetupView =
   'build_unavailable' | 'loading' | 'load_error' | 'agreement' | 'sign_in' | 'wallets';
 
-export function valueForValueSetupView(input: {
+export function boostsSetupView(input: {
   v4vEnabled: boolean;
   signedIn: boolean;
   accountReady: boolean;

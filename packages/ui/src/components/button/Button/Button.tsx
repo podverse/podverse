@@ -67,6 +67,7 @@ type ButtonProps = {
   href?: string;
   target?: React.HTMLAttributeAnchorTarget;
   rel?: string;
+  testId?: string;
 };
 
 type OrgButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
@@ -179,6 +180,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
       href,
       target,
       rel,
+      testId,
       ...rest
     },
     ref
@@ -215,6 +217,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
           style={style}
           tabIndex={tabIndex}
           title={title}
+          data-testid={testId}
           type={type}
           variant={variant}
         >
@@ -260,6 +263,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
         aria-busy={isLoading || undefined}
         tabIndex={inactive ? -1 : tabIndex}
         autoFocus={autoFocus}
+        data-testid={testId}
         id={id}
         title={title}
         onClick={(event) => {
@@ -297,6 +301,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
         title={title}
         role={role}
         {...rest}
+        data-testid={testId}
       >
         {inner}
       </button>

@@ -59,7 +59,7 @@ test.describe('Boost payment methods', () => {
         'Set Up opens Value for Value settings and closes the boost dialog.',
         async () => {
           await setup.click();
-          await expect(page).toHaveURL(/\/settings\/value-for-value\?from=boost$/);
+          await expect(page).toHaveURL(/\/boosts\?from=boost$/);
           await expect(backToBoost).toBeVisible();
           await expect(page.getByRole('dialog', { name: 'Boost' })).toHaveCount(0);
         },

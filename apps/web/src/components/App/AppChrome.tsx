@@ -10,10 +10,10 @@ import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
+import { isValueForValueAgreementRestateRequiredForAccount } from '../../lib/boostsAgreementRequired';
 import { isEmbedPathname } from '../../lib/embed/isEmbedPathname';
 import { isTasteProfileConsentPromptRequiredForAccount } from '../../lib/tasteProfileConsentRequired';
 import { isTermsAcceptanceRequired } from '../../lib/termsAcceptanceRequired';
-import { isValueForValueAgreementRestateRequiredForAccount } from '../../lib/valueForValueAgreementRequired';
 import { SessionEndedNotice } from '../Auth/SessionEndedNotice';
 import { SignInPushPrompt } from '../Auth/SignInPushPrompt';
 import { BackgroundActivityOverlay } from '../BackgroundActivity/BackgroundActivityOverlay';
@@ -22,9 +22,9 @@ import { MembershipExpiredBanner } from '../Banner/MembershipExpiredBanner';
 import { ChannelVisitEngagePlayback } from '../ChannelSeen/ChannelVisitEngagePlayback';
 import { ChannelVisitRouteSync } from '../ChannelSeen/ChannelVisitRouteSync';
 import { LazyLoadedComponents } from '../LazyLoadedComponents/LazyLoadedComponents';
+import { BoostsAgreementGate } from '../Legal/BoostsAgreementGate';
 import { TasteProfileAgreementGate } from '../Legal/TasteProfileAgreementGate';
 import { TermsAgreementGate } from '../Legal/TermsAgreementGate';
-import { ValueForValueAgreementGate } from '../Legal/ValueForValueAgreementGate';
 import { MediaPlayerController } from '../MediaPlayer/Controller/MediaPlayerController';
 import { shouldShowServerEnvironmentDisclaimer } from '../Modal/serverEnvironmentDisclaimer';
 import { NavBar } from '../NavBar/NavBar';
@@ -100,7 +100,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   }
 
   if (showValueForValueAgreement) {
-    return <ValueForValueAgreementGate />;
+    return <BoostsAgreementGate />;
   }
 
   return (

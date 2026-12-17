@@ -1,8 +1,18 @@
+import { parseNwcConnectionString } from '@podverse/v4v-btc-ln';
+
 /**
  * Rules for the pasted wallet connection. It stays in the field only while this screen is
  * focused and the app is in the foreground. After that paste connects, the clipboard is cleared
  * when it still holds the same string. The clipboard text is compared and then dropped.
+ *
+ * A connection link is a NIP-47 `nostr+walletconnect://` URI: a wallet key, a secret, and a
+ * relay. Anything else is not ready to send.
  */
+
+/** True when the field holds a NIP-47 connection link this build can use. Empty is not ready. */
+export function isNwcConnectionLink(value: string, allowInsecureRelay: boolean): boolean {
+  return parseNwcConnectionString(value, { allowInsecureRelay }).ok;
+}
 
 export const NWC_CONNECT_PASTE_FIELD_PROPS = {
   autoCapitalize: 'none',

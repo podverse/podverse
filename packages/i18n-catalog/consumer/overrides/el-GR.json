@@ -599,7 +599,7 @@
     "up_next_empty": "",
     "auto_queue": "Αυτόματη ουρά",
     "share": "",
-    "value_for_value": "",
+    "boosts": "",
     "coming_soon": "",
     "sleep_timer": {
       "sleep_timer": "",
@@ -747,11 +747,18 @@
     "your_name": "",
     "nwc": {
       "title": "",
+      "intro": "",
       "connect": "",
       "reconnect": "",
       "paste_label": "",
       "paste_placeholder": "",
+      "paste_heading": "",
+      "paste_body": "",
       "paste_action": "",
+      "app_heading": "",
+      "app_body": "",
+      "hub_heading": "",
+      "hub_body": "",
       "hub": "",
       "waiting": "",
       "budget_request": "",
@@ -790,6 +797,7 @@
       "keysend_warning": "",
       "webln": {
         "label": "",
+        "description": "",
         "unavailable": "",
         "permission_denied": "",
         "timed_out": "",
@@ -797,7 +805,8 @@
         "disconnect_confirm": ""
       },
       "nwc": {
-        "label": ""
+        "label": "",
+        "description": ""
       },
       "status": {
         "connected": "",
@@ -815,6 +824,7 @@
       },
       "agreement": {
         "accepted": "",
+        "link": "",
         "declined": "",
         "review": ""
       }
@@ -952,7 +962,7 @@
     "moved_to_hidden": "",
     "action_error": ""
   },
-  "value_for_value_agreement": {
+  "boosts_agreement": {
     "title": "",
     "yes": "",
     "no": "",

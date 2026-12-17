@@ -28,6 +28,10 @@ export type AgreementScreenProps = {
   rejectLabel: string;
   onAccept: () => void;
   onReject: () => void;
+  /** Side by side at every width. Omitted actions use the form row, which stacks when narrow. */
+  actionsLayout?: 'row';
+  acceptTestId?: string;
+  rejectTestId?: string;
   pending: boolean;
   acceptDisabled: boolean;
   checkboxLabel?: string;
@@ -50,6 +54,9 @@ export function AgreementScreen({
   rejectLabel,
   onAccept,
   onReject,
+  actionsLayout,
+  acceptTestId,
+  rejectTestId,
   pending,
   acceptDisabled,
   checkboxLabel,
@@ -116,19 +123,44 @@ export function AgreementScreen({
           ) : null}
           {!showAccordion && dateLabel !== null ? <p className={styles.date}>{dateLabel}</p> : null}
           {checkbox}
-          <FormPrimaryActions>
-            <Button disabled={pending} onClick={onReject} type="button" variant="secondary">
-              {rejectLabel}
-            </Button>
-            <Button
-              disabled={acceptDisabled || pending}
-              onClick={onAccept}
-              type="button"
-              variant="primary"
-            >
-              {acceptLabel}
-            </Button>
-          </FormPrimaryActions>
+          {actionsLayout === 'row' ? (
+            <div className={styles.actionsRow}>
+              <Button
+                block
+                disabled={pending}
+                onClick={onReject}
+                testId={rejectTestId}
+                type="button"
+                variant="secondary"
+              >
+                {rejectLabel}
+              </Button>
+              <Button
+                block
+                disabled={acceptDisabled || pending}
+                onClick={onAccept}
+                testId={acceptTestId}
+                type="button"
+                variant="primary"
+              >
+                {acceptLabel}
+              </Button>
+            </div>
+          ) : (
+            <FormPrimaryActions>
+              <Button disabled={pending} onClick={onReject} type="button" variant="secondary">
+                {rejectLabel}
+              </Button>
+              <Button
+                disabled={acceptDisabled || pending}
+                onClick={onAccept}
+                type="button"
+                variant="primary"
+              >
+                {acceptLabel}
+              </Button>
+            </FormPrimaryActions>
+          )}
         </div>
       )}
     </CenterContainer>

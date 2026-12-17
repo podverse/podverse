@@ -304,10 +304,10 @@ Use Appendix D template from master plan:
 
 **Depth by Model tier:**
 
-| Model           | Minimum content                                                                        |
-| --------------- | -------------------------------------------------------------------------------------- |
+| Model           | Minimum content                                                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cursor Grok 4.7 | Scope + acceptance bullets + exact file paths + tests to add; every either/or resolved; web parity links and the vendor or security contract when the change has one |
-| Opus 5.5        | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                                |
+| Opus 5.5        | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                             |
 
 Cheaper models get **more explicit** plans, not thinner ones: a Cursor Grok 4.7 plan transcribes
 decisions instead of making them.

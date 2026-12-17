@@ -38,7 +38,7 @@ then connect the wallet.
 
 1. Create the Lightning wallet before the withdrawal. The phone's **Alby Hub** button expects an
    [Alby Hub](https://albyhub.com/). Any other wallet that can give you a
-   `nostr+walletconnect://` connection string also works on the phone. The website needs a WebLN
+   `nostr+walletconnect://` connection link also works on the phone. The website needs a WebLN
    browser wallet. The [Alby browser extension](https://getalby.com/) is one that speaks WebLN and
    can use the same Hub.
 2. In the wallet, copy the **on-chain** receive address. That address starts like a normal
@@ -73,15 +73,20 @@ the sidecar value is empty.
 2. Open **More → Value for Value**.
 3. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
 4. Connect in one of these ways:
-   - **Connect a Wallet** opens `nostr+walletauth://` for an installed Nostr Wallet Connect app,
-     such as Alby Go. Approve the connection in that app, including a monthly spending limit.
-     The link asks for 50,000 sats, renewed monthly. The wallet shows the limit and you can
-     change it there. This app does not store the number.
-   - **Alby Hub** opens `https://my.albyhub.com/apps/new` for a Hub you can sign into. Approve
-     the app there, then return to this app and wait. The phone learns about the approval from
-     the relay. It does not treat the browser's return as proof.
-   - Paste a `nostr+walletconnect://` string from the wallet and tap **Connect**. Use this when
-     no app opens. The message is **No wallet opened. Paste a connection string instead.**
+   - **On This Phone**, then **Connect a Wallet**, opens `nostr+walletauth://` for an installed
+     Nostr Wallet Connect app, such as Alby Go. Approve the connection in that app, including a
+     monthly spending limit. The link asks for 50,000 sats, renewed monthly. The wallet shows the
+     limit and you can change it there. This app does not store the number.
+   - **Alby Hub**, then **Open Alby Hub**, opens `https://my.albyhub.com/apps/new` for a Hub you
+     can sign into in the browser. Approve the app there, then return to this app and wait. The
+     phone learns about the approval from the relay. It does not treat the browser's return as
+     proof.
+   - **Paste a Link**, then **Use This Link**, sends a `nostr+walletconnect://` link from any
+     Nostr Wallet Connect wallet. When no app opens, the message is **No wallet opened. Paste a
+     connection link instead.**
+
+   The screen shows these as three equal cards, in that order.
+
 5. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
    wallet shares them. Either one can be missing.
 
@@ -94,19 +99,19 @@ paid.**
 The next account on the phone does not keep the previous account's wallet.
 
 The one-tap **Connect a Wallet** flow uses `wss://relay.getalby.com/v1` unless the build sets
-`EXPO_PUBLIC_NWC_RELAY_URL` to another `wss://` relay. A pasted string uses the relay inside
-that string.
+`EXPO_PUBLIC_NWC_RELAY_URL` to another `wss://` relay. A pasted link uses the relay inside
+that link.
 
 ## Connect the website
 
 1. Install a WebLN browser wallet and unlock it.
 2. Sign in on the site.
-3. Open **Settings → Value for Value** (`/settings/value-for-value`).
+3. Open **Boosts** from the account menu (`/boosts`).
 4. On **WebLN**, tap **Set Up** and allow the site in the extension.
 
 The boost form's **Set Up** control opens the same page and can return to the form with the
 amount and message kept. The site lists WebLN only. It has no field for a Nostr Wallet Connect
-string.
+link.
 
 ## Send
 
@@ -151,7 +156,7 @@ wallet payment against those feeds does not settle. Details are in
 | ---------------------------------------- | ---------------------------------------------------------------------------------- |
 | Phone Value for Value and wallet connect | `apps/mobile/src/screens/v4v/`                                                     |
 | Phone boost sheet                        | `apps/mobile/src/components/boost/`                                                |
-| Website Value for Value settings         | `apps/web/src/app/settings/value-for-value/`                                       |
+| Website Boosts page                      | `apps/web/src/app/boosts/`                                                         |
 | Website boost form                       | `apps/web/src/components/Boost/`                                                   |
 | Website WebLN                            | `apps/web/src/utils/value/webln.ts`                                                |
 | Nostr Wallet Connect                     | `packages/v4v-btc-ln/src/nwcApproval.ts`                                           |

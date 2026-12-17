@@ -2,37 +2,47 @@ import { useTranslation } from 'react-i18next';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
 
+import type { FormActionsLayout } from '../components/form/FormActions';
 import { AgreementChoices } from './AgreementChoices';
 
-type ValueForValueAgreementBodyProps = {
+type BoostsAgreementBodyProps = {
+  acceptLabel?: string;
+  actionsLayout?: FormActionsLayout;
   agreement: DTOValueForValueAgreement | null;
   isLoading: boolean;
   errorKey: string | null;
   accordionTestID: string;
   noTestID: string;
+  onReject?: () => void;
   onRetry: () => void;
   onDecision: (accepted: boolean) => void;
+  rejectLabel?: string;
   yesTestID: string;
 };
 
-export function ValueForValueAgreementBody({
+export function BoostsAgreementBody({
+  acceptLabel,
+  actionsLayout,
   agreement,
   isLoading,
   errorKey,
   accordionTestID,
   noTestID,
+  onReject,
   onRetry,
   onDecision,
+  rejectLabel,
   yesTestID,
-}: ValueForValueAgreementBodyProps) {
+}: BoostsAgreementBodyProps) {
   const { t } = useTranslation();
 
   return (
     <AgreementChoices
-      acceptLabel={t('value_for_value_agreement.yes')}
+      acceptLabel={acceptLabel ?? t('boosts_agreement.yes')}
       acceptTestID={yesTestID}
       accordionTestID={accordionTestID}
-      accordionTitle={t('value_for_value_agreement.how_it_works')}
+      accordionTitle={t('boosts_agreement.how_it_works')}
+      actionsLayout={actionsLayout}
       dateLabel={null}
       errorKey={errorKey}
       fullMarkdown={agreement?.markdown ?? null}
@@ -41,10 +51,14 @@ export function ValueForValueAgreementBody({
         onDecision(true);
       }}
       onReject={() => {
+        if (onReject !== undefined) {
+          onReject();
+          return;
+        }
         onDecision(false);
       }}
       onRetry={onRetry}
-      rejectLabel={t('value_for_value_agreement.no')}
+      rejectLabel={rejectLabel ?? t('boosts_agreement.no')}
       rejectTestID={noTestID}
       version={agreement?.version ?? null}
     />

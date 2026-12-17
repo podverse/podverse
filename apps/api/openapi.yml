@@ -7716,12 +7716,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InternalServerErrorResponse"
-  /legal/value-for-value-agreement:
+  /legal/boosts-agreement:
     get:
       operationId: apiGetLegalValueForValueAgreement
       tags:
         - legal
-      summary: GET /legal/value-for-value-agreement
+      summary: GET /legal/boosts-agreement
       description: Localized Value for Value agreement Markdown for the authenticated account. Returns 403 terms_acceptance_required when the account has not accepted the current terms of service.
       security:
         - bearerAuth: []

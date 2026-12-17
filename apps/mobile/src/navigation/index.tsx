@@ -1902,7 +1902,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={ValueProvidersScreen}
         name={MORE_STACK_ROUTES.MoreValueProviders}
-        options={{ title: t('media_player.value_for_value') }}
+        options={{ title: t('media_player.boosts') }}
       />
       <MoreStack.Screen
         component={NwcConnectScreen}
@@ -2329,7 +2329,7 @@ function MoreRootScreen({
                   navigation.navigate(MORE_STACK_ROUTES.MoreValueProviders);
                 },
                 testID: 'more-nav-value-providers',
-                title: t('media_player.value_for_value'),
+                title: t('media_player.boosts'),
               },
             ]
           : []),

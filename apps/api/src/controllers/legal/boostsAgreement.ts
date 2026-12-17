@@ -1,7 +1,7 @@
 import { config } from '@api/config/index.js';
 import { handleGenericErrorResponse } from '@api/controllers/helpers/error.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
-import { loadValueForValueAgreementMarkdown } from '@api/lib/legal/valueForValueAgreementContent.js';
+import { loadValueForValueAgreementMarkdown } from '@api/lib/legal/boostsAgreementContent.js';
 import type { Request, Response } from 'express';
 
 import { AccountSettingsLocaleService, getDefaultLocale } from '@podverse/orm';

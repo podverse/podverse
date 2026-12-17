@@ -10,6 +10,7 @@ import { NavBar as NavBarUi, useAppBarTitle } from '@podverse/ui';
 
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
+import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
 import { useModals } from '../../contexts/Modals';
 import { signOutThisBrowser } from '../../lib/auth/signOutThisBrowser';
@@ -25,8 +26,10 @@ export const NavBar = () => {
   const tMisc = useTranslations('misc');
   const tFeatures = useTranslations('features');
   const tMembership = useTranslations('membership');
+  const tMediaPlayer = useTranslations('media_player');
   const tSettings = useTranslations('settings');
   const tAuthentication = useTranslations('authentication');
+  const boostsEnabled = useConfig().public.valueForValue.enabled;
 
   useEffect(() => {
     setMobileSidebarOpen(false);
@@ -54,6 +57,16 @@ export const NavBar = () => {
       label: tMembership('premium'),
       type: 'link',
     },
+    ...(loggedInAccount !== null && loggedInAccount !== undefined && boostsEnabled
+      ? [
+          {
+            href: ROUTES.BOOSTS,
+            key: 'boosts',
+            label: tMediaPlayer('boosts'),
+            type: 'link' as const,
+          },
+        ]
+      : []),
     {
       href: ROUTES.SETTINGS,
       key: 'settings',

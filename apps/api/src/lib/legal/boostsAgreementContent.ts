@@ -9,7 +9,7 @@ const DRAFT_BANNER = '<!-- Draft pending legal review. Do not treat this text as
 
 const BUNDLED_FROM_MODULE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '../../../legal/value-for-value-agreement'
+  '../../../legal/boosts-agreement'
 );
 
 export function resolveValueForValueAgreementContentDir(): string {
@@ -20,7 +20,7 @@ export function resolveValueForValueAgreementContentDir(): string {
   if (existsSync(path.join(BUNDLED_FROM_MODULE, 'en-US.md'))) {
     return BUNDLED_FROM_MODULE;
   }
-  return path.join(process.cwd(), 'apps', 'api', 'legal', 'value-for-value-agreement');
+  return path.join(process.cwd(), 'apps', 'api', 'legal', 'boosts-agreement');
 }
 
 function omitLinesWithPlaceholder(markdown: string, placeholder: string): string {

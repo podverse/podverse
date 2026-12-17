@@ -39,7 +39,7 @@ export * from './account/accountSettings/accountSettingsNotification.js';
 export * from './account/accountSettings/accountSettingsNotificationType.js';
 export * from './account/accountSettings/accountSettingsPlayback.js';
 export * from './legal/tasteProfileAgreement.js';
-export * from './legal/valueForValueAgreement.js';
+export * from './legal/boostsAgreement.js';
 export * from './legal/termsAgreement.js';
 export * from './account/accountUPDevice.js';
 export * from './account/accountVerification.js';

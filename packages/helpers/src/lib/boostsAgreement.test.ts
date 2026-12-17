@@ -7,7 +7,7 @@ import {
   isValueForValueAgreementRestateRequired,
   VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE,
   VALUE_FOR_VALUE_AGREEMENT_VERSION_MAX_LENGTH,
-} from './valueForValueAgreement.js';
+} from './boostsAgreement.js';
 
 const current = '2026-12-14';
 

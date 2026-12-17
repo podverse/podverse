@@ -263,9 +263,9 @@ import {
 import { reqItemTranscriptGet } from './itemTranscript/itemTranscript.js';
 import { reqLegacyEpisodeLookup } from './legacy/legacyEpisodeLookup.js';
 import { reqLegacyPodcastLookup } from './legacy/legacyPodcastLookup.js';
+import { reqLegalValueForValueAgreement } from './legal/boostsAgreement.js';
 import { reqLegalTasteProfileAgreement } from './legal/tasteProfileAgreement.js';
 import { reqLegalTerms } from './legal/terms.js';
-import { reqLegalValueForValueAgreement } from './legal/valueForValueAgreement.js';
 import type { QueryParamsLiveItemUpcoming } from './liveItem/liveItem.js';
 import {
   reqLiveItemGetMany,

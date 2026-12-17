@@ -2,13 +2,28 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   clearClipboardAfterPastedConnection,
+  isNwcConnectionLink,
   NWC_CONNECT_PASTE_FIELD_PROPS,
   reduceNwcPasteField,
 } from './nwcConnectPasteField';
 
+const WALLET_KEY = 'b'.repeat(64);
+const SECRET = 'a'.repeat(64);
+const CONNECTION_LINK =
+  `nostr+walletconnect://${WALLET_KEY}?relay=` +
+  `${encodeURIComponent('wss://relay.example/v1')}&secret=${SECRET}`;
+
 const PASTED = 'nostr+walletconnect://example';
 
 describe('NWC connect paste field', () => {
+  it('accepts a Nostr Wallet Connect link and rejects anything else', () => {
+    expect(isNwcConnectionLink('', false)).toBe(false);
+    expect(isNwcConnectionLink('   ', false)).toBe(false);
+    expect(isNwcConnectionLink('https://my.albyhub.com/apps/new', false)).toBe(false);
+    expect(isNwcConnectionLink(CONNECTION_LINK, false)).toBe(true);
+    expect(isNwcConnectionLink(`  ${CONNECTION_LINK}\n`, false)).toBe(true);
+  });
+
   it('hides the connection in the field and leaves paste available', () => {
     expect(NWC_CONNECT_PASTE_FIELD_PROPS).toEqual({
       autoCapitalize: 'none',

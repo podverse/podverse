@@ -414,7 +414,7 @@ export default defineConfig({
       'src/v4v/nwc/nwcCallbackPath.test.ts',
       'src/v4v/nwc/nwcController.test.ts',
       'src/v4v/nwc/nwcSecretStore.test.ts',
-      'src/v4v/valueForValueSetupView.test.ts',
+      'src/v4v/boostsSetupView.test.ts',
       'src/components/boost/boostFormModel.test.ts',
       'src/components/boost/useBoostSheetSend.test.ts',
       'src/lib/boost/findChannelItemByGuid.test.ts',

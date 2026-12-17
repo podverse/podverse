@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../../theme/useTheme';
 import { SectionHeading } from './SectionHeading';
@@ -8,10 +8,11 @@ import { SectionHeading } from './SectionHeading';
 type SectionCardProps = {
   children: ReactNode;
   heading?: string;
+  style?: ViewStyle;
   testID?: string;
 };
 
-export function SectionCard({ children, heading, testID }: SectionCardProps) {
+export function SectionCard({ children, heading, style, testID }: SectionCardProps) {
   const { styles: themeStyles, tokens } = useTheme();
 
   const styles = useMemo(
@@ -33,7 +34,7 @@ export function SectionCard({ children, heading, testID }: SectionCardProps) {
   );
 
   return (
-    <View style={styles.card} testID={testID}>
+    <View style={[styles.card, style]} testID={testID}>
       {heading !== undefined && heading.length > 0 ? (
         <SectionHeading style={styles.heading}>{heading}</SectionHeading>
       ) : null}

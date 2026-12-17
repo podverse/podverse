@@ -43,3 +43,15 @@
   display: grid;
   gap: var(--spacing-md);
 }
+
+.actionsRow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--spacing-md);
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}

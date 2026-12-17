@@ -599,7 +599,7 @@
     "up_next_empty": "Nothing Up Next",
     "auto_queue": "Auto Queue",
     "share": "Share",
-    "value_for_value": "Value for Value",
+    "boosts": "Boosts",
     "coming_soon": "Coming Soon",
     "sleep_timer": {
       "sleep_timer": "Sleep Timer",
@@ -747,18 +747,25 @@
     "your_name": "Your Name",
     "nwc": {
       "title": "Lightning Wallet",
+      "intro": "Choose a way to connect a Lightning wallet.",
       "connect": "Connect a Wallet",
       "reconnect": "Reconnect",
-      "paste_label": "Connection String",
-      "paste_placeholder": "Paste the string from the wallet",
-      "paste_action": "Connect",
-      "hub": "Alby Hub",
+      "paste_label": "Connection Link",
+      "paste_placeholder": "Paste the link from the wallet",
+      "paste_heading": "Paste a Link",
+      "paste_body": "Works with any wallet that supports Nostr Wallet Connect. Copy the connection link from the wallet and paste it here.",
+      "paste_action": "Use This Link",
+      "app_heading": "On This Phone",
+      "app_body": "Opens a wallet app on this phone, such as Alby Go, so you can approve this app.",
+      "hub_heading": "Alby Hub",
+      "hub_body": "Alby Hub is a Lightning wallet you use in a web browser. Sign in, approve this app, then come back here.",
+      "hub": "Open Alby Hub",
       "waiting": "Waiting for the wallet to approve.",
       "budget_request": "Your wallet will ask you to approve a monthly limit. You can change it in your wallet.",
       "checking": "Checking the wallet.",
       "build_unavailable": "Value for Value is not available on this build.",
-      "unavailable": "No wallet opened. Paste a connection string instead.",
-      "invalid": "That connection string could not be read.",
+      "unavailable": "No wallet opened. Paste a connection link instead.",
+      "invalid": "That is not a wallet connection link. Copy it from the wallet and paste it again.",
       "timed_out": "The wallet did not respond. Try again.",
       "failed": "Could not connect. Try again.",
       "encryption_unsupported": "This wallet's encryption is not supported.",
@@ -790,6 +797,7 @@
       "keysend_warning": "This wallet cannot pay node addresses. Lightning Address recipients can still be paid.",
       "webln": {
         "label": "WebLN",
+        "description": "Uses a Lightning wallet extension in this browser, such as Alby.",
         "unavailable": "No browser wallet is available. Install one, then try again.",
         "permission_denied": "The browser wallet did not allow payments. Connect again.",
         "timed_out": "The browser wallet did not respond. Try again.",
@@ -797,7 +805,8 @@
         "disconnect_confirm": "Disconnect this browser wallet on this device? The browser may still allow this site."
       },
       "nwc": {
-        "label": "NWC"
+        "label": "NWC",
+        "description": "Connects a Lightning wallet, such as Alby Go or Alby Hub, to this phone."
       },
       "status": {
         "connected": "Connected",
@@ -815,6 +824,7 @@
       },
       "agreement": {
         "accepted": "You accepted the current Value for Value agreement.",
+        "link": "Link to Agreement",
         "declined": "You have not accepted the current Value for Value agreement.",
         "review": "Review Agreement"
       }
@@ -952,7 +962,7 @@
     "moved_to_hidden": "Moved to hidden from recommendations.",
     "action_error": "Could not update your Taste Profile. Please try again."
   },
-  "value_for_value_agreement": {
+  "boosts_agreement": {
     "title": "Value for Value",
     "yes": "Yes",
     "no": "No",

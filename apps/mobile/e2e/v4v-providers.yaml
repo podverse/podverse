@@ -42,10 +42,10 @@ name: V4V Providers
 - runFlow:
     when:
       visible:
-        id: value-for-value-agreement-no
+        id: value-for-value-agreement-continue
     commands:
       - tapOn:
-          id: value-for-value-agreement-no
+          id: value-for-value-agreement-continue
 - extendedWaitUntil:
     visible:
       id: value-for-value-set-up-nwc

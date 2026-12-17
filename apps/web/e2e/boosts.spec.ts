@@ -7,9 +7,9 @@ import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
-const PAGE_NAME = 'Value for Value';
+const PAGE_NAME = 'Boosts';
 const SETTINGS_PATH = '/settings';
-const VALUE_FOR_VALUE_PATH = '/settings/value-for-value';
+const BOOSTS_PATH = '/boosts';
 
 async function loginViaApi(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
@@ -19,17 +19,12 @@ async function loginViaApi(page: Page): Promise<void> {
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
 }
 
-test.describe('Value for Value settings', () => {
-  test('When nobody is signed in, Settings links to Value for Value and the wallet list is on the page.', async ({
+test.describe('Boosts settings', () => {
+  test('When nobody is signed in, the Boosts page lists the wallet.', async ({
     page,
   }, testInfo) => {
-    await page.goto(SETTINGS_PATH);
-    await expect(page).toHaveURL(/\/settings$/);
-    const link = page.getByRole('link', { name: PAGE_NAME, exact: true });
-    await expect(link).toBeVisible();
-
-    await link.click();
-    await expect(page).toHaveURL(/\/settings\/value-for-value$/);
+    await page.goto(BOOSTS_PATH);
+    await expect(page).toHaveURL(/\/boosts$/);
     await expect(page.getByRole('heading', { level: 1, name: PAGE_NAME })).toBeVisible();
     const webln = page.getByTestId('value-for-value-method-webln');
     await expect(webln).toBeVisible();
@@ -37,7 +32,7 @@ test.describe('Value for Value settings', () => {
     await expect(page.getByTestId('value-for-value-method-nwc')).toHaveCount(0);
     await expect(page.getByTestId('value-for-value-agreement')).toHaveCount(0);
 
-    await capturePageLoad(page, testInfo, 'The Value for Value page lists WebLN.', webln);
+    await capturePageLoad(page, testInfo, 'The Boosts page lists WebLN.', webln);
   });
 
   test('When nobody is signed in and the page was opened from a boost, Back to Boost returns to Settings.', async ({
@@ -45,8 +40,8 @@ test.describe('Value for Value settings', () => {
   }, testInfo) => {
     await page.goto(SETTINGS_PATH);
     await expect(page).toHaveURL(/\/settings$/);
-    await page.goto(`${VALUE_FOR_VALUE_PATH}?from=boost`);
-    await expect(page).toHaveURL(/\/settings\/value-for-value\?from=boost$/);
+    await page.goto(`${BOOSTS_PATH}?from=boost`);
+    await expect(page).toHaveURL(/\/boosts\?from=boost$/);
     const opened = new URL(page.url());
     expect(opened.searchParams.get('from')).toBe('boost');
     expect(opened.searchParams.has('amount')).toBe(false);
@@ -54,7 +49,7 @@ test.describe('Value for Value settings', () => {
 
     const back = page.getByRole('button', { name: 'Back to Boost', exact: true });
     await expect(back).toBeVisible();
-    const settingsLink = page.getByRole('link', { name: PAGE_NAME, exact: true });
+    const settingsHeading = page.getByRole('heading', { level: 1, name: 'Settings' });
 
     await actionAndCapture(
       page,
@@ -63,17 +58,17 @@ test.describe('Value for Value settings', () => {
       async () => {
         await back.click();
         await expect(page).toHaveURL(/\/settings$/);
-        await expect(settingsLink).toBeVisible();
+        await expect(page.getByRole('link', { name: PAGE_NAME, exact: true })).toHaveCount(0);
       },
-      settingsLink
+      settingsHeading
     );
   });
 
   test('When nobody is signed in and the browser has no wallet, Set Up says to install one.', async ({
     page,
   }) => {
-    await page.goto(VALUE_FOR_VALUE_PATH);
-    await expect(page).toHaveURL(/\/settings\/value-for-value$/);
+    await page.goto(BOOSTS_PATH);
+    await expect(page).toHaveURL(/\/boosts$/);
     await expect(page.getByRole('button', { name: 'Back to Boost', exact: true })).toHaveCount(0);
 
     const webln = page.getByTestId('value-for-value-method-webln');
@@ -89,8 +84,8 @@ test.describe('Value for Value settings', () => {
   test('When nobody is signed in, the page offers WebLN and does not offer NWC.', async ({
     page,
   }) => {
-    await page.goto(VALUE_FOR_VALUE_PATH);
-    await expect(page).toHaveURL(/\/settings\/value-for-value$/);
+    await page.goto(BOOSTS_PATH);
+    await expect(page).toHaveURL(/\/boosts$/);
 
     await expect(page.getByTestId('value-for-value-method-webln')).toBeVisible();
     await expect(page.getByTestId('value-for-value-method-nwc')).toHaveCount(0);
@@ -101,7 +96,7 @@ test.describe('Value for Value settings', () => {
     page,
   }, testInfo) => {
     await loginViaApi(page);
-    await page.goto(VALUE_FOR_VALUE_PATH);
+    await page.goto(BOOSTS_PATH);
     const agreement = page.getByRole('main', { name: PAGE_NAME });
     await expect(agreement).toBeVisible();
     await expect(page.getByTestId('nwc-connect-panel')).toHaveCount(0);

@@ -30,9 +30,9 @@ import type { AccountConsentPhase } from './accountConsentPhase';
 import { resolveAccountConsentPhase } from './accountConsentPhase';
 import { setAccountConsentSettled } from './accountConsentSettled';
 import { AgreementChoices } from './AgreementChoices';
+import { BoostsAgreementBody } from './BoostsAgreementBody';
 import { shouldBlockAccountSync } from './shouldBlockAccountSync';
 import { setTermsBlocksAccountSync } from './termsSyncGate';
-import { ValueForValueAgreementBody } from './ValueForValueAgreementBody';
 
 type ShownConsentPhase = Exclude<AccountConsentPhase, 'none'>;
 
@@ -181,7 +181,7 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
         : phase === 'taste-profile-consent'
           ? t('taste_profile.title')
           : phase === 'value-for-value-agreement'
-            ? t('value_for_value_agreement.title')
+            ? t('boosts_agreement.title')
             : phase === 'resolving'
               ? t('misc.loading')
               : t('terms_acceptance.header');
@@ -539,9 +539,9 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
                   accessibilityRole="header"
                   style={[styles.title, { color: themeStyles.textPrimary.color }]}
                 >
-                  {t('value_for_value_agreement.title')}
+                  {t('boosts_agreement.title')}
                 </Text>
-                <ValueForValueAgreementBody
+                <BoostsAgreementBody
                   accordionTestID="value-for-value-agreement-full-agreement"
                   agreement={valueForValueAgreement}
                   errorKey={valueForValueAgreementErrorKey}

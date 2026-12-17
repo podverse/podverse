@@ -599,7 +599,7 @@
     "up_next_empty": "Rien à venir",
     "auto_queue": "File d'attente automatique",
     "share": "Partager",
-    "value_for_value": "Valeur pour valeur",
+    "boosts": "Boosts",
     "coming_soon": "Bientôt disponible",
     "sleep_timer": {
       "sleep_timer": "Minuteur de sommeil",
@@ -747,18 +747,25 @@
     "your_name": "Votre nom",
     "nwc": {
       "title": "Portefeuille Lightning",
+      "intro": "Choisissez une façon de connecter un portefeuille Lightning.",
       "connect": "Connecter un portefeuille",
       "reconnect": "Reconnecter",
-      "paste_label": "Chaîne de connexion",
-      "paste_placeholder": "Collez la chaîne du portefeuille",
-      "paste_action": "Connecter",
-      "hub": "Alby Hub",
+      "paste_label": "Lien de connexion",
+      "paste_placeholder": "Collez le lien du portefeuille",
+      "paste_heading": "Coller un lien",
+      "paste_body": "Fonctionne avec tout portefeuille compatible avec Nostr Wallet Connect. Copiez le lien de connexion depuis le portefeuille et collez-le ici.",
+      "paste_action": "Utiliser ce lien",
+      "app_heading": "Sur ce téléphone",
+      "app_body": "Ouvre une application de portefeuille sur ce téléphone, comme Alby Go, pour approuver cette application.",
+      "hub_heading": "Alby Hub",
+      "hub_body": "Alby Hub est un portefeuille Lightning que vous utilisez dans un navigateur web. Connectez-vous, approuvez cette application, puis revenez ici.",
+      "hub": "Ouvrir Alby Hub",
       "waiting": "En attente de l'approbation du portefeuille.",
       "budget_request": "Votre portefeuille vous demandera d'approuver une limite mensuelle. Vous pouvez la modifier dans votre portefeuille.",
       "checking": "Vérification du portefeuille.",
       "build_unavailable": "La valeur pour valeur n'est pas disponible sur cette version.",
-      "unavailable": "Aucun portefeuille ne s'est ouvert. Collez une chaîne de connexion à la place.",
-      "invalid": "Cette chaîne de connexion n'a pas pu être lue.",
+      "unavailable": "Aucun portefeuille ne s'est ouvert. Collez un lien de connexion à la place.",
+      "invalid": "Ce n'est pas un lien de connexion de portefeuille. Copiez-le depuis le portefeuille et collez-le à nouveau.",
       "timed_out": "Le portefeuille n'a pas répondu. Veuillez réessayer.",
       "failed": "Impossible de se connecter. Veuillez réessayer.",
       "encryption_unsupported": "Le chiffrement de ce portefeuille n'est pas pris en charge.",
@@ -790,6 +797,7 @@
       "keysend_warning": "Ce portefeuille ne peut pas payer les adresses de nœud. Les destinataires avec une adresse Lightning peuvent encore être payés.",
       "webln": {
         "label": "WebLN",
+        "description": "Utilise une extension de portefeuille Lightning dans ce navigateur, comme Alby.",
         "unavailable": "Aucun portefeuille de navigateur n'est disponible. Installez-en un, puis réessayez.",
         "permission_denied": "Le portefeuille du navigateur n'a pas autorisé les paiements. Connectez-vous à nouveau.",
         "timed_out": "Le portefeuille du navigateur n'a pas répondu. Veuillez réessayer.",
@@ -797,7 +805,8 @@
         "disconnect_confirm": "Déconnecter ce portefeuille de navigateur sur cet appareil ? Le navigateur peut encore autoriser ce site."
       },
       "nwc": {
-        "label": "NWC"
+        "label": "NWC",
+        "description": "Connecte un portefeuille Lightning, comme Alby Go ou Alby Hub, à ce téléphone."
       },
       "status": {
         "connected": "Connecté",
@@ -815,6 +824,7 @@
       },
       "agreement": {
         "accepted": "Vous avez accepté l'accord actuel de valeur pour valeur.",
+        "link": "Lien vers l'accord",
         "declined": "Vous n'avez pas accepté l'accord actuel de valeur pour valeur.",
         "review": "Examiner l'accord"
       }
@@ -952,7 +962,7 @@
     "moved_to_hidden": "Déplacée vers les émissions masquées des recommandations.",
     "action_error": "Impossible de mettre à jour votre profil de goûts. Veuillez réessayer."
   },
-  "value_for_value_agreement": {
+  "boosts_agreement": {
     "title": "Valeur pour valeur",
     "yes": "Oui",
     "no": "Non",

@@ -8,6 +8,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getValueForValueAgreementChoice } from '@podverse/helpers';
 import {
   Button,
+  Card,
+  FormErrorMessageText,
   FormMaxWidth,
   FormStack,
   LoadingSpinner,
@@ -29,16 +31,17 @@ import {
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
-import { ValueForValueAgreementGate } from '../../../components/Legal/ValueForValueAgreementGate';
-import { MainWrapper } from '../../../components/Main/MainWrapper';
-import { showToast } from '../../../components/Toast/Toast';
-import { useAccount } from '../../../contexts/Account';
-import { useConfig } from '../../../contexts/Config';
+import { InlineTextButton } from '../../components/InlineTextButton/InlineTextButton';
+import { BoostsAgreementGate } from '../../components/Legal/BoostsAgreementGate';
+import { MainWrapper } from '../../components/Main/MainWrapper';
+import { showToast } from '../../components/Toast/Toast';
+import { useAccount } from '../../contexts/Account';
+import { useConfig } from '../../contexts/Config';
 import {
   readBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
-} from '../../../utils/value/boostPaymentMethodPreference';
-import { weblnPaymentMethodAdapter } from '../../../utils/value/webln';
+} from '../../utils/value/boostPaymentMethodPreference';
+import { weblnPaymentMethodAdapter } from '../../utils/value/webln';
 
 const webRailKeys = (): string[] => {
   const rails: string[] = [];
@@ -116,7 +119,7 @@ function MethodDefaultControl({
   }
 
   return (
-    <Button onClick={onSetDefault} type="button">
+    <Button onClick={onSetDefault} type="button" variant="secondary">
       {t('value.payment_methods.action.set_default')}
     </Button>
   );
@@ -125,30 +128,34 @@ function MethodDefaultControl({
 function MethodFrame({
   busy = false,
   children,
+  descriptionKey,
   method,
   onPrefs,
   prefs,
-}: MethodSectionProps & { busy?: boolean; children: ReactNode }) {
+}: MethodSectionProps & { busy?: boolean; children: ReactNode; descriptionKey: string }) {
   const t = useTranslations();
   const labelId = `value-for-value-label-${method.key}`;
   return (
-    <section
-      aria-busy={busy ? true : undefined}
-      aria-labelledby={labelId}
-      data-testid={`value-for-value-method-${method.key}`}
-      id={`value-for-value-method-${method.key}`}
-    >
-      <FormStack>
-        <h3 id={labelId}>{t(method.labelKey)}</h3>
-        <MethodDefaultControl
-          methodKey={method.key}
-          onSaved={onPrefs}
-          preferredKey={preferredBoostPaymentMethodKey(prefs, method.rail)}
-          rail={method.rail}
-        />
-        {children}
-      </FormStack>
-    </section>
+    <Card variant="bordered">
+      <section
+        aria-busy={busy ? true : undefined}
+        aria-labelledby={labelId}
+        data-testid={`value-for-value-method-${method.key}`}
+        id={`value-for-value-method-${method.key}`}
+      >
+        <FormStack>
+          <h3 id={labelId}>{t(method.labelKey)}</h3>
+          <p data-testid={`value-for-value-description-${method.key}`}>{t(descriptionKey)}</p>
+          {children}
+          <MethodDefaultControl
+            methodKey={method.key}
+            onSaved={onPrefs}
+            preferredKey={preferredBoostPaymentMethodKey(prefs, method.rail)}
+            rail={method.rail}
+          />
+        </FormStack>
+      </section>
+    </Card>
   );
 }
 
@@ -231,35 +238,41 @@ function WeblnMethod({ method, onPrefs, prefs }: MethodSectionProps) {
   let action: ReactElement | null = null;
   if (display.tone === 'connected') {
     action = (
-      <Button onClick={onDisconnect} type="button">
+      <Button onClick={onDisconnect} type="button" variant="secondary">
         {t('value.payment_methods.action.disconnect')}
       </Button>
     );
   } else if (display.action === 'set_up') {
     action = (
-      <Button onClick={onConnect} type="button">
+      <Button onClick={onConnect} type="button" variant="secondary">
         {t('value.payment_methods.action.set_up')}
       </Button>
     );
   } else if (display.action === 'reconnect') {
     action = (
-      <Button onClick={onConnect} type="button">
+      <Button onClick={onConnect} type="button" variant="secondary">
         {t('value.payment_methods.action.reconnect')}
       </Button>
     );
   }
 
   return (
-    <MethodFrame busy={display.tone === 'pending'} method={method} onPrefs={onPrefs} prefs={prefs}>
+    <MethodFrame
+      busy={display.tone === 'pending'}
+      descriptionKey="value.payment_methods.webln.description"
+      method={method}
+      onPrefs={onPrefs}
+      prefs={prefs}
+    >
       <div aria-live="polite">
         <FormStack>
           <WeblnStatus tone={display.tone} />
         </FormStack>
       </div>
       {alertKey !== null ? (
-        <p data-testid="value-for-value-webln-error" role="alert">
-          {t(alertKey)}
-        </p>
+        <div data-testid="value-for-value-webln-error">
+          <FormErrorMessageText message={t(alertKey)} />
+        </div>
       ) : null}
       {action}
     </MethodFrame>
@@ -298,7 +311,7 @@ function RailBlock({
   );
 }
 
-export function ValueForValueSettingsClient() {
+export function BoostsPageClient() {
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -319,7 +332,14 @@ export function ValueForValueSettingsClient() {
 
   if (reviewing || choice === 'undecided' || choice === 'stale_acceptance') {
     return (
-      <ValueForValueAgreementGate
+      <BoostsAgreementGate
+        onCancel={() => {
+          if (reviewing && choice === 'allowed') {
+            setReviewing(false);
+            return;
+          }
+          router.back();
+        }}
         onDecided={() => {
           setReviewing(false);
         }}
@@ -330,7 +350,20 @@ export function ValueForValueSettingsClient() {
   const fromBoost = searchParams.get('from') === 'boost';
   let agreement: ReactNode = null;
   if (choice === 'allowed') {
-    agreement = <p>{t('value.payment_methods.agreement.accepted')}</p>;
+    agreement = (
+      <p>
+        {t('value.payment_methods.agreement.accepted')}{' '}
+        <InlineTextButton
+          onClick={() => {
+            setReviewing(true);
+          }}
+          testId="value-for-value-agreement-link"
+          type="button"
+        >
+          {t('value.payment_methods.agreement.link')}
+        </InlineTextButton>
+      </p>
+    );
   } else if (choice === 'opted_out') {
     agreement = (
       <>
@@ -348,8 +381,8 @@ export function ValueForValueSettingsClient() {
   }
 
   return (
-    <div data-testid="value-for-value-settings">
-      <MainHeader title={t('media_player.value_for_value')} />
+    <>
+      <MainHeader title={t('media_player.boosts')} />
       <MainWrapper>
         <MainSidebarLayout>
           <MainColumnStack>
@@ -374,6 +407,6 @@ export function ValueForValueSettingsClient() {
           </MainColumnStack>
         </MainSidebarLayout>
       </MainWrapper>
-    </div>
+    </>
   );
 }

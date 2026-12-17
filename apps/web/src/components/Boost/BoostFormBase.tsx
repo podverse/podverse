@@ -28,7 +28,7 @@ import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
 import { useModals } from '../../contexts/Modals';
 import { useMembershipGate } from '../../hooks/useMembershipGate';
-import { ValueForValueAgreementGate } from '../Legal/ValueForValueAgreementGate';
+import { BoostsAgreementGate } from '../Legal/BoostsAgreementGate';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
 import { showToast } from '../Toast/Toast';
 import {
@@ -446,7 +446,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     if (boostPaymentScope !== 'app_only') {
       setModalBoost({ channel: null, item: null });
     }
-    router.push(`${ROUTES.VALUE_FOR_VALUE}?from=boost`);
+    router.push(`${ROUTES.BOOSTS}?from=boost`);
   };
 
   const { handleSubmitBoost } = useBoostPayments({
@@ -515,7 +515,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     <div>
       <FormStack className={styles.formWrapper}>
         {agreementVisible ? (
-          <ValueForValueAgreementGate
+          <BoostsAgreementGate
             onDecided={() => {
               setAgreementVisible(false);
             }}

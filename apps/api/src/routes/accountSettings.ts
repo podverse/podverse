@@ -1,10 +1,10 @@
 import { config } from '@api/config/index.js';
+import { AccountSettingsValueForValueController } from '@api/controllers/account/accountSettings/accountSettingsBoosts.js';
 import { AccountSettingsListenStatsController } from '@api/controllers/account/accountSettings/accountSettingsListenStats.js';
 import { AccountSettingsLocaleController } from '@api/controllers/account/accountSettings/accountSettingsLocale.js';
 import { AccountSettingsNotificationController } from '@api/controllers/account/accountSettings/accountSettingsNotification.js';
 import { AccountSettingsNotificationTypeController } from '@api/controllers/account/accountSettings/accountSettingsNotificationType.js';
 import { AccountSettingsPlaybackController } from '@api/controllers/account/accountSettings/accountSettingsPlayback.js';
-import { AccountSettingsValueForValueController } from '@api/controllers/account/accountSettings/accountSettingsValueForValue.js';
 import { asyncHandler } from '@api/middleware/asyncHandler.js';
 import { Router } from 'express';
 

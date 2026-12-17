@@ -2,7 +2,7 @@ import { config } from '@api/config/index.js';
 import { MetaboostMbrssV1AppAssertionController } from '@api/controllers/metaboost/mbrssV1AppAssertion.js';
 import { asyncHandler } from '@api/middleware/asyncHandler.js';
 import { metaboostMintConsumeRateLimitMiddleware } from '@api/middleware/metaboostMintConsumeRateLimit.js';
-import { requireValueForValueAgreement } from '@api/middleware/requireValueForValueAgreement.js';
+import { requireValueForValueAgreement } from '@api/middleware/requireBoostsAgreement.js';
 import { Router } from 'express';
 
 const router = Router();

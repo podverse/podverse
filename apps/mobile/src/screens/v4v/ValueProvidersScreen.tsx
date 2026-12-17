@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
-import { getValueForValueAgreementChoice } from '@podverse/helpers/valueForValueAgreement';
+import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
 import {
   BOOST_PAYMENT_METHODS,
   type BoostPaymentMethodDescriptor,
@@ -31,7 +31,7 @@ import { getMobileConfig } from '../../config';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
-import { ValueForValueAgreementBody } from '../../terms/ValueForValueAgreementBody';
+import { BoostsAgreementBody } from '../../terms/BoostsAgreementBody';
 import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
@@ -41,8 +41,8 @@ import {
   writePreferredBoostPaymentMethod,
 } from '../../v4v/boostPaymentMethodPreference';
 import { runBoostSetupReturn, setBoostSetupReturn } from '../../v4v/boostSetupReturn';
+import { boostsSetupView } from '../../v4v/boostsSetupView';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
-import { valueForValueSetupView } from '../../v4v/valueForValueSetupView';
 
 type AgreementLoad = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -75,6 +75,11 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
     },
     page: {
       gap: settingsCardGap(tokens.spacing),
+    },
+    agreementLink: {
+      ...typography.prose,
+      color: tokens.text.link,
+      textDecorationLine: 'underline',
     },
     primary: {
       ...typography.prose,
@@ -179,6 +184,9 @@ function NwcMethodCard({
       testID={`value-for-value-method-${method.key}`}
     >
       <View style={styles.cardBody}>
+        <Text style={styles.primary} testID={`value-for-value-description-${method.key}`}>
+          {t('value.payment_methods.nwc.description')}
+        </Text>
         {display.tone === 'connected' ? (
           <View style={styles.connectedRow}>
             <View accessible={false} style={styles.connectedDot} />
@@ -253,6 +261,8 @@ export function ValueProvidersScreen() {
   const { onRequestLogin } = useAuthPrompt();
   const signedIn = status === 'authenticated';
   const accountReady = signedIn && account !== null;
+  const accountId = accountReady && account !== null ? account.id_text : null;
+  const hasAccessToken = accessToken !== null && accessToken !== '';
   const v4vEnabled = getMobileConfig().isV4vEnabled;
   const fromBoost = route.params?.from === 'boost';
   const translate = bindTranslate(t);
@@ -305,7 +315,7 @@ export function ValueProvidersScreen() {
       setDecisionErrorKey(null);
       return;
     }
-    if (!accountReady) {
+    if (!hasAccessToken || accountId === null) {
       setAgreementLoad('loading');
       return;
     }
@@ -325,7 +335,8 @@ export function ValueProvidersScreen() {
         setVersion(typeof loadedVersion === 'string' ? loadedVersion : '');
         setAgreementLoad('ready');
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.warn('[ValueProvidersScreen] Value for Value agreement load failed', error);
         if (cancelled) {
           return;
         }
@@ -337,14 +348,14 @@ export function ValueProvidersScreen() {
     return () => {
       cancelled = true;
     };
-  }, [accountReady, reloadKey, signedIn]);
+  }, [accountId, hasAccessToken, reloadKey, signedIn]);
 
   const choice =
     accountReady && account !== null && version !== ''
       ? getValueForValueAgreementChoice(account.account_settings ?? null, version)
       : null;
 
-  const view = valueForValueSetupView({
+  const view = boostsSetupView({
     accountReady,
     agreementLoad,
     choice,
@@ -411,6 +422,18 @@ export function ValueProvidersScreen() {
     });
   };
 
+  const onLeaveAgreement = (): void => {
+    if (reviewing && choice === 'allowed') {
+      setReviewing(false);
+      return;
+    }
+    if (fromBoost) {
+      onBackToBoost();
+      return;
+    }
+    navigation.goBack();
+  };
+
   return (
     <MobileScreenContainer testID="value-providers-screen">
       <View style={styles.page}>
@@ -449,15 +472,19 @@ export function ValueProvidersScreen() {
         ) : null}
         {view === 'agreement' ? (
           <View testID="value-for-value-agreement">
-            <ValueForValueAgreementBody
+            <BoostsAgreementBody
+              acceptLabel={t('misc.continue')}
               accordionTestID="value-for-value-agreement-full-agreement"
+              actionsLayout="row"
               agreement={agreement}
               errorKey={decisionErrorKey}
               isLoading={false}
-              noTestID="value-for-value-agreement-no"
+              noTestID="value-for-value-agreement-cancel"
               onDecision={onDecision}
+              onReject={onLeaveAgreement}
               onRetry={reloadAgreement}
-              yesTestID="value-for-value-agreement-yes"
+              rejectLabel={t('misc.cancel')}
+              yesTestID="value-for-value-agreement-continue"
             />
           </View>
         ) : null}
@@ -465,7 +492,17 @@ export function ValueProvidersScreen() {
           <>
             {signedIn && version !== '' && choice === 'allowed' ? (
               <Text style={styles.primary} testID="value-for-value-agreement-status">
-                {t('value.payment_methods.agreement.accepted')}
+                {t('value.payment_methods.agreement.accepted')}{' '}
+                <Text
+                  accessibilityRole="link"
+                  onPress={() => {
+                    setReviewing(true);
+                  }}
+                  style={styles.agreementLink}
+                  testID="value-for-value-agreement-link"
+                >
+                  {t('value.payment_methods.agreement.link')}
+                </Text>
               </Text>
             ) : null}
             {signedIn && version !== '' && choice === 'opted_out' ? (

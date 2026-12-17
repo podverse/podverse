@@ -1,7 +1,7 @@
 import type { TasteProfileConsentDecision } from '@podverse/helpers';
 import { isTasteProfileConsentPromptRequired } from '@podverse/helpers';
-import type { ValueForValueAgreementDecision } from '@podverse/helpers/valueForValueAgreement';
-import { isValueForValueAgreementRestateRequired } from '@podverse/helpers/valueForValueAgreement';
+import type { ValueForValueAgreementDecision } from '@podverse/helpers/boostsAgreement';
+import { isValueForValueAgreementRestateRequired } from '@podverse/helpers/boostsAgreement';
 
 export type AccountConsentPhase =
   | 'account-access'

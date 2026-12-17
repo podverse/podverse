@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { getCopyMarkdownDetails, getCopyMarkdownIntro } from '@podverse/helpers';
 
 import { CopyMarkdown } from '../components/content/CopyMarkdown';
-import { FormActions } from '../components/form/FormActions';
+import { FormActions, type FormActionsLayout } from '../components/form/FormActions';
 import { Accordion } from '../components/primitives/Accordion';
 import { CheckboxRow } from '../components/primitives/CheckboxMark';
 import { LoadingSection } from '../components/state/LoadingSection';
@@ -25,6 +25,7 @@ type AgreementChoicesProps = {
   errorKey: string | null;
   fullMarkdown: string | null;
   isLoading: boolean;
+  actionsLayout?: FormActionsLayout;
   onAccept: () => void;
   onCheckboxChange?: (checked: boolean) => void;
   onReject: () => void;
@@ -46,6 +47,7 @@ export function AgreementChoices({
   dateLabel,
   errorKey,
   fullMarkdown,
+  actionsLayout = 'column',
   isLoading,
   onAccept,
   onCheckboxChange,
@@ -135,6 +137,7 @@ export function AgreementChoices({
             testID: acceptTestID,
           },
         ]}
+        layout={actionsLayout}
         style={styles.actions}
       />
     </View>

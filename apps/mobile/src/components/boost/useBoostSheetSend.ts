@@ -2,12 +2,12 @@ import Constants from 'expo-constants';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
-import { getErrorCode, getErrorResponseBodyCode } from '@podverse/helpers/error';
 import {
   getValueForValueAgreementChoice,
   isValueForValueAgreementAllowed,
   VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE,
-} from '@podverse/helpers/valueForValueAgreement';
+} from '@podverse/helpers/boostsAgreement';
+import { getErrorCode, getErrorResponseBodyCode } from '@podverse/helpers/error';
 import { request } from '@podverse/helpers-requests';
 import type {
   BoostPaymentProvider,

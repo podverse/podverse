@@ -37,7 +37,7 @@ import { useAccessTier } from '../../membership/useAccessTier';
 import { navigateToValueForValueSetup } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
-import { ValueForValueAgreementBody } from '../../terms/ValueForValueAgreementBody';
+import { BoostsAgreementBody } from '../../terms/BoostsAgreementBody';
 import {
   formActionsTopGap,
   LIST_ROW_ARTWORK_SIZE,
@@ -868,7 +868,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                         ) : null}
                         {send.agreementPhase === 'prompt' ? (
                           <View testID="boost-sheet-agreement">
-                            <ValueForValueAgreementBody
+                            <BoostsAgreementBody
                               accordionTestID="boost-sheet-agreement-full-agreement"
                               agreement={send.agreementPayload}
                               errorKey={send.agreementSaveErrorKey}

@@ -14,16 +14,19 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { FormActions, TextField } from '../../components/form';
 import { Card } from '../../components/primitives';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
+import { SectionCard } from '../../components/section/SectionCard';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { getMobileConfig } from '../../config';
-import { formActionsTopGap, settingsCardInnerGap } from '../../theme/screenLayout';
+import { getMobileNodeEnvFromEnv } from '../../config/env';
+import { formActionsTopGap, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { getMobileNwcController } from '../../v4v/nwc/nwcController';
 import {
   clearClipboardAfterPastedConnection,
+  isNwcConnectionLink,
   NWC_CONNECT_PASTE_FIELD_PROPS,
   type NwcPasteFieldEvent,
   nwcPasteFieldEventClears,
@@ -42,6 +45,12 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
     actions: {
       marginTop: formActionsTopGap(tokens.spacing),
+    },
+    group: {
+      marginTop: 0,
+    },
+    groups: {
+      gap: settingsCardGap(tokens.spacing),
     },
     error: {
       ...typography.body,
@@ -257,11 +266,26 @@ export function NwcConnectScreen() {
   if (state.status === 'needs_reconnect') {
     errorParts.push(reconnectSentence(state.reason, t));
   }
-  if (failure !== null) {
+  const pasteIsLink = isNwcConnectionLink(paste, getMobileNodeEnvFromEnv() !== 'production');
+  const pasteInvalid = paste.trim() !== '' && !pasteIsLink;
+  if (failure !== null && !(failure === 'invalid' && pasteInvalid)) {
     errorParts.push(failureSentence(failure, t));
   }
   const errorText = errorParts.length === 0 ? null : errorParts.join(' ');
-  const connecting = state.status === 'connecting' || busyAction !== null;
+  const waiting = state.status === 'connecting' || busyAction !== null;
+  const connectAction = (
+    action: BusyAction,
+    label: string,
+    onPress: () => void,
+    testID: string
+  ) => ({
+    disabled: (waiting && busyAction !== action) || (action === 'paste' && !pasteIsLink),
+    label,
+    loading: busyAction === action,
+    onPress,
+    testID,
+    variant: 'secondary' as const,
+  });
 
   if (state.status === 'connected') {
     const balanceText =
@@ -330,68 +354,113 @@ export function NwcConnectScreen() {
 
   return (
     <MobileScreenContainer testID="nwc-connect-screen">
-      <View style={styles.stack}>
-        <Text style={styles.sentence}>{t('value.nwc.budget_request')}</Text>
-        {state.status === 'connecting' ? (
-          <Text style={styles.sentence}>{t('value.nwc.waiting')}</Text>
-        ) : null}
-        {errorText !== null ? (
-          <Text accessibilityLiveRegion="polite" style={styles.error} testID="nwc-connect-error">
-            {errorText}
+      <View style={styles.groups}>
+        <View style={styles.stack}>
+          <Text style={styles.sentence} testID="nwc-connect-intro">
+            {t('value.nwc.intro')}
           </Text>
-        ) : null}
-        <FormActions
-          actions={[
-            {
-              label:
-                state.status === 'needs_reconnect'
-                  ? t('value.nwc.reconnect')
-                  : t('value.nwc.connect'),
-              loading: connecting,
-              onPress: () => {
-                runConnect('wallet', () => getMobileNwcController().connect());
-              },
-              testID: 'nwc-connect-wallet',
-            },
-          ]}
-        />
-        <TextField
-          {...NWC_CONNECT_PASTE_FIELD_PROPS}
-          accessibilityLabel={pasteLabel}
-          eyebrow={pasteLabel}
-          inputRef={pasteInputRef}
-          onChangeText={(value) => {
-            applyPasteEvent({ kind: 'edit', value });
-          }}
-          placeholder={t('value.nwc.paste_placeholder')}
-          testID="nwc-connect-paste"
-          value={paste}
-        />
-        <FormActions
-          actions={[
-            {
-              label: t('value.nwc.paste_action'),
-              loading: connecting,
-              onPress: () => {
-                const pasted = paste;
-                runConnect('paste', () => getMobileNwcController().connectWithUri(pasted), pasted);
-              },
-              testID: 'nwc-connect-paste-submit',
-            },
-          ]}
-        />
-        <FormActions
-          actions={[
-            {
-              label: t('value.nwc.hub'),
-              loading: connecting,
-              onPress: () => {
-                runConnect('hub', () => getMobileNwcController().openAlbyHub());
-              },
-              testID: 'nwc-connect-hub',
-            },
-          ]}
-        />
+          <Text style={styles.sentence}>{t('value.nwc.budget_request')}</Text>
+          {state.status === 'connecting' ? (
+            <Text style={styles.sentence}>{t('value.nwc.waiting')}</Text>
+          ) : null}
+          {errorText !== null ? (
+            <Text accessibilityLiveRegion="polite" style={styles.error} testID="nwc-connect-error">
+              {errorText}
+            </Text>
+          ) : null}
+        </View>
+        <SectionCard
+          heading={t('value.nwc.app_heading')}
+          style={styles.group}
+          testID="nwc-connect-option-app"
+        >
+          <View style={styles.stack}>
+            <Text style={styles.sentence}>{t('value.nwc.app_body')}</Text>
+            <FormActions
+              actions={[
+                connectAction(
+                  'wallet',
+                  state.status === 'needs_reconnect'
+                    ? t('value.nwc.reconnect')
+                    : t('value.nwc.connect'),
+                  () => {
+                    runConnect('wallet', () => getMobileNwcController().connect());
+                  },
+                  'nwc-connect-wallet'
+                ),
+              ]}
+            />
+          </View>
+        </SectionCard>
+        <SectionCard
+          heading={t('value.nwc.hub_heading')}
+          style={styles.group}
+          testID="nwc-connect-option-hub"
+        >
+          <View style={styles.stack}>
+            <Text style={styles.sentence}>{t('value.nwc.hub_body')}</Text>
+            <FormActions
+              actions={[
+                connectAction(
+                  'hub',
+                  t('value.nwc.hub'),
+                  () => {
+                    runConnect('hub', () => getMobileNwcController().openAlbyHub());
+                  },
+                  'nwc-connect-hub'
+                ),
+              ]}
+            />
+          </View>
+        </SectionCard>
+        <SectionCard
+          heading={t('value.nwc.paste_heading')}
+          style={styles.group}
+          testID="nwc-connect-option-paste"
+        >
+          <View style={styles.stack}>
+            <Text style={styles.sentence}>{t('value.nwc.paste_body')}</Text>
+            <TextField
+              {...NWC_CONNECT_PASTE_FIELD_PROPS}
+              accessibilityLabel={pasteLabel}
+              eyebrow={pasteLabel}
+              inputRef={pasteInputRef}
+              onChangeText={(value) => {
+                applyPasteEvent({ kind: 'edit', value });
+              }}
+              invalid={pasteInvalid}
+              placeholder={t('value.nwc.paste_placeholder')}
+              testID="nwc-connect-paste"
+              value={paste}
+            />
+            {pasteInvalid ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.error}
+                testID="nwc-connect-paste-error"
+              >
+                {t('value.nwc.invalid')}
+              </Text>
+            ) : null}
+            <FormActions
+              actions={[
+                connectAction(
+                  'paste',
+                  t('value.nwc.paste_action'),
+                  () => {
+                    const pasted = paste;
+                    runConnect(
+                      'paste',
+                      () => getMobileNwcController().connectWithUri(pasted),
+                      pasted
+                    );
+                  },
+                  'nwc-connect-paste-submit'
+                ),
+              ]}
+            />
+          </View>
+        </SectionCard>
       </View>
       {dialog}
     </MobileScreenContainer>

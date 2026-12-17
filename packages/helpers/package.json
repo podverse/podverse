@@ -135,9 +135,9 @@
       "types": "./dist/lib/popularityListen.d.ts",
       "default": "./dist/lib/popularityListen.js"
     },
-    "./valueForValueAgreement": {
-      "types": "./dist/lib/valueForValueAgreement.d.ts",
-      "default": "./dist/lib/valueForValueAgreement.js"
+    "./boostsAgreement": {
+      "types": "./dist/lib/boostsAgreement.d.ts",
+      "default": "./dist/lib/boostsAgreement.js"
     },
     "./playbackTimestamps": {
       "types": "./dist/lib/playbackTimestamps.d.ts",

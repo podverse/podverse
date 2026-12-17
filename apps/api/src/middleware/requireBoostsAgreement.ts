@@ -3,7 +3,7 @@ import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.j
 import {
   assertValueForValueAgreementAllowed,
   ValueForValueAgreementRequiredError,
-} from '@api/lib/legal/valueForValueAgreement.js';
+} from '@api/lib/legal/boostsAgreement.js';
 import type { NextFunction, Request, Response } from 'express';
 
 /**

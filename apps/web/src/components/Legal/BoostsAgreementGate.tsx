@@ -11,12 +11,15 @@ import { getApiRequestService } from '../../factories/apiRequestService';
 import { showToast } from '../Toast/Toast';
 import { AgreementScreen } from './AgreementScreen';
 
-type ValueForValueAgreementGateProps = {
+type BoostsAgreementGateProps = {
+  onCancel?: () => void;
   onDecided?: () => void;
 };
 
-export function ValueForValueAgreementGate({ onDecided }: ValueForValueAgreementGateProps) {
-  const t = useTranslations('value_for_value_agreement');
+export function BoostsAgreementGate({ onCancel, onDecided }: BoostsAgreementGateProps) {
+  const t = useTranslations('boosts_agreement');
+  const tMisc = useTranslations('misc');
+  const leave = onCancel !== undefined;
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const [agreement, setAgreement] = useState<DTOValueForValueAgreement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,7 +48,7 @@ export function ValueForValueAgreementGate({ onDecided }: ValueForValueAgreement
         }
       })
       .catch((error: unknown) => {
-        console.error('[ValueForValueAgreementGate] load failed', error);
+        console.error('[BoostsAgreementGate] load failed', error);
         if (!cancelled) {
           setHasError(true);
         }
@@ -73,7 +76,7 @@ export function ValueForValueAgreementGate({ onDecided }: ValueForValueAgreement
       setLoggedInAccount(updatedAccount);
       onDecided?.();
     } catch (error) {
-      console.error('[ValueForValueAgreementGate] update failed', error);
+      console.error('[BoostsAgreementGate] update failed', error);
       showToast(t('error'), 'error');
     } finally {
       setPending(false);
@@ -85,8 +88,10 @@ export function ValueForValueAgreementGate({ onDecided }: ValueForValueAgreement
   return (
     <AgreementScreen
       acceptDisabled={agreement === null}
-      acceptLabel={t('yes')}
+      acceptLabel={leave ? tMisc('continue') : t('yes')}
+      acceptTestId={leave ? 'value-for-value-agreement-continue' : undefined}
       accordionTitle={t('how_it_works')}
+      actionsLayout={leave ? 'row' : undefined}
       dateLabel={null}
       errorMessage={hasError ? t('load_error') : null}
       fullMarkdown={details === '' ? null : details}
@@ -96,11 +101,16 @@ export function ValueForValueAgreementGate({ onDecided }: ValueForValueAgreement
         void handleDecision(true);
       }}
       onReject={() => {
+        if (onCancel !== undefined) {
+          onCancel();
+          return;
+        }
         void handleDecision(false);
       }}
       onRetry={retry}
       pending={pending}
-      rejectLabel={t('no')}
+      rejectLabel={leave ? tMisc('cancel') : t('no')}
+      rejectTestId={leave ? 'value-for-value-agreement-cancel' : undefined}
       retryLabel={t('retry')}
       testId="value-for-value-agreement"
       title={t('title')}

@@ -6,7 +6,7 @@ export async function reqLegalValueForValueAgreement(
   api: ApiRequestService
 ): Promise<DTOValueForValueAgreement> {
   return api.apiRequest<DTOValueForValueAgreement>({
-    path: '/legal/value-for-value-agreement',
+    path: '/legal/boosts-agreement',
     method: 'GET',
     config: {
       withCredentials: true,

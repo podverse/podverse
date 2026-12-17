@@ -39,7 +39,7 @@ export const SEO_ROUTE_POLICIES: SeoRoutePolicy[] = [
 
   // D — Noindex route groups
   { class: 'noindex', pathPattern: '/settings' },
-  { class: 'noindex', pathPattern: '/settings/value-for-value' },
+  { class: 'noindex', pathPattern: '/boosts' },
   { class: 'noindex', pathPattern: '/my-profile' },
   { class: 'noindex', pathPattern: '/my-clips' },
   { class: 'noindex', pathPattern: '/history' },

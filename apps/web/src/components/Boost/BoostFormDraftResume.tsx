@@ -43,7 +43,7 @@ export function BoostFormDraftResume() {
     if (!valueForValueEnabled) {
       return;
     }
-    if (pathname === ROUTES.VALUE_FOR_VALUE) {
+    if (pathname === ROUTES.BOOSTS) {
       resumedRawRef.current = null;
       resumeGenerationRef.current += 1;
       return;
@@ -73,7 +73,7 @@ export function BoostFormDraftResume() {
         if (generation !== resumeGenerationRef.current) {
           return;
         }
-        if (pathnameRef.current === ROUTES.VALUE_FOR_VALUE) {
+        if (pathnameRef.current === ROUTES.BOOSTS) {
           return;
         }
         let item: DTOItem | null = null;
@@ -87,7 +87,7 @@ export function BoostFormDraftResume() {
         if (generation !== resumeGenerationRef.current) {
           return;
         }
-        if (pathnameRef.current === ROUTES.VALUE_FOR_VALUE) {
+        if (pathnameRef.current === ROUTES.BOOSTS) {
           return;
         }
         setModalBoost({ channel, item });

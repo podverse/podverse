@@ -61,7 +61,7 @@ vi.mock('@podverse/orm', async (importOriginal) => {
   };
 });
 
-describe('GET /legal/value-for-value-agreement', () => {
+describe('GET /legal/boosts-agreement', () => {
   let server: Server | undefined;
   let ormContext: ORMContext | undefined;
   let app: import('express').Express;

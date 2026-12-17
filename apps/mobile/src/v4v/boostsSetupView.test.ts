@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { valueForValueSetupView } from './valueForValueSetupView';
+import { boostsSetupView } from './boostsSetupView';
 
 const signedInReady = {
   v4vEnabled: true,
@@ -12,10 +12,10 @@ const signedInReady = {
   reviewing: false,
 };
 
-describe('valueForValueSetupView', () => {
+describe('boostsSetupView', () => {
   it('hides the list when the build leaves Value for Value unset', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         v4vEnabled: false,
         signedIn: false,
@@ -25,7 +25,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows sign-in to a signed-out listener', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         signedIn: false,
         accountReady: false,
@@ -36,7 +36,7 @@ describe('valueForValueSetupView', () => {
 
   it('waits while the account snapshot is still loading', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         accountReady: false,
       })
@@ -45,7 +45,7 @@ describe('valueForValueSetupView', () => {
 
   it('waits while the agreement request has not started', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         agreementLoad: 'idle',
       })
@@ -54,7 +54,7 @@ describe('valueForValueSetupView', () => {
 
   it('waits while the agreement request is in flight', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         agreementLoad: 'loading',
       })
@@ -63,7 +63,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows a retry when the agreement request fails', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         agreementLoad: 'error',
       })
@@ -72,7 +72,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows wallets when the agreement version is empty', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         version: '',
       })
@@ -81,7 +81,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows the agreement while the listener is reviewing', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         reviewing: true,
         choice: 'undecided',
@@ -91,7 +91,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows the agreement when the listener has not answered', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         choice: 'undecided',
       })
@@ -100,7 +100,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows the agreement when an earlier Yes is stale', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         choice: 'stale_acceptance',
       })
@@ -109,7 +109,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows the agreement when no choice has been read', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         choice: null,
       })
@@ -117,12 +117,12 @@ describe('valueForValueSetupView', () => {
   });
 
   it('shows wallets after a current Yes', () => {
-    expect(valueForValueSetupView(signedInReady)).toBe('wallets');
+    expect(boostsSetupView(signedInReady)).toBe('wallets');
   });
 
   it('shows wallets after a No', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         choice: 'opted_out',
       })
@@ -131,7 +131,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows sign-in to a signed-out listener even when review and the load failed', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         signedIn: false,
         accountReady: false,
@@ -143,7 +143,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows wallets for an empty version even when review and a stale Yes are set', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         version: '',
         choice: 'stale_acceptance',
@@ -154,7 +154,7 @@ describe('valueForValueSetupView', () => {
 
   it('hides the list for a signed-in listener when the build leaves Value for Value unset', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         v4vEnabled: false,
       })
@@ -163,7 +163,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows the agreement when a current Yes is opened for review', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         reviewing: true,
       })
@@ -172,7 +172,7 @@ describe('valueForValueSetupView', () => {
 
   it('shows wallets when a No is not being reviewed', () => {
     expect(
-      valueForValueSetupView({
+      boostsSetupView({
         ...signedInReady,
         choice: 'opted_out',
         reviewing: false,
