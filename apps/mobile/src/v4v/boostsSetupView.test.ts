@@ -43,31 +43,31 @@ describe('boostsSetupView', () => {
     ).toBe('loading');
   });
 
-  it('waits while the agreement request has not started', () => {
+  it('shows wallets while the agreement request has not started', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         agreementLoad: 'idle',
       })
-    ).toBe('loading');
+    ).toBe('wallets');
   });
 
-  it('waits while the agreement request is in flight', () => {
+  it('shows wallets while the agreement request is in flight', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         agreementLoad: 'loading',
       })
-    ).toBe('loading');
+    ).toBe('wallets');
   });
 
-  it('shows a retry when the agreement request fails', () => {
+  it('shows wallets when the agreement request fails', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         agreementLoad: 'error',
       })
-    ).toBe('load_error');
+    ).toBe('wallets');
   });
 
   it('shows wallets when the agreement version is empty', () => {
@@ -79,41 +79,41 @@ describe('boostsSetupView', () => {
     ).toBe('wallets');
   });
 
-  it('shows the agreement while the listener is reviewing', () => {
+  it('shows wallets while the listener is reviewing', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         reviewing: true,
         choice: 'undecided',
       })
-    ).toBe('agreement');
+    ).toBe('wallets');
   });
 
-  it('shows the agreement when the listener has not answered', () => {
+  it('shows wallets when the listener has not answered', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         choice: 'undecided',
       })
-    ).toBe('agreement');
+    ).toBe('wallets');
   });
 
-  it('shows the agreement when an earlier Yes is stale', () => {
+  it('shows wallets when an earlier Yes is stale', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         choice: 'stale_acceptance',
       })
-    ).toBe('agreement');
+    ).toBe('wallets');
   });
 
-  it('shows the agreement when no choice has been read', () => {
+  it('shows wallets when no choice has been read', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         choice: null,
       })
-    ).toBe('agreement');
+    ).toBe('wallets');
   });
 
   it('shows wallets after a current Yes', () => {
@@ -161,13 +161,13 @@ describe('boostsSetupView', () => {
     ).toBe('build_unavailable');
   });
 
-  it('shows the agreement when a current Yes is opened for review', () => {
+  it('shows wallets when a current Yes is opened for review', () => {
     expect(
       boostsSetupView({
         ...signedInReady,
         reviewing: true,
       })
-    ).toBe('agreement');
+    ).toBe('wallets');
   });
 
   it('shows wallets when a No is not being reviewed', () => {

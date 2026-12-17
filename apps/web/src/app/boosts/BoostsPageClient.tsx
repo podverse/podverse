@@ -32,9 +32,9 @@ import {
 } from '@podverse/v4v-helpers';
 
 import { InlineTextButton } from '../../components/InlineTextButton/InlineTextButton';
-import { BoostsAgreementGate } from '../../components/Legal/BoostsAgreementGate';
 import { MainWrapper } from '../../components/Main/MainWrapper';
 import { showToast } from '../../components/Toast/Toast';
+import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import {
@@ -317,7 +317,6 @@ export function BoostsPageClient() {
   const searchParams = useSearchParams();
   const { loggedInAccount } = useAccount();
   const config = useConfig();
-  const [reviewing, setReviewing] = useState(false);
   const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
 
   useEffect(() => {
@@ -330,51 +329,26 @@ export function BoostsPageClient() {
       ? getValueForValueAgreementChoice(loggedInAccount.account_settings, version)
       : null;
 
-  if (reviewing || choice === 'undecided' || choice === 'stale_acceptance') {
-    return (
-      <BoostsAgreementGate
-        onCancel={() => {
-          if (reviewing && choice === 'allowed') {
-            setReviewing(false);
-            return;
-          }
-          router.back();
-        }}
-        onDecided={() => {
-          setReviewing(false);
-        }}
-      />
-    );
-  }
-
   const fromBoost = searchParams.get('from') === 'boost';
+  const openAgreement = (): void => {
+    router.push(ROUTES.BOOSTS_AGREEMENT);
+  };
   let agreement: ReactNode = null;
   if (choice === 'allowed') {
     agreement = (
       <p>
         {t('value.payment_methods.agreement.accepted')}{' '}
-        <InlineTextButton
-          onClick={() => {
-            setReviewing(true);
-          }}
-          testId="value-for-value-agreement-link"
-          type="button"
-        >
-          {t('value.payment_methods.agreement.link')}
+        <InlineTextButton onClick={openAgreement} testId="boosts-agreement-link" type="button">
+          {t('boosts_agreement.open')}
         </InlineTextButton>
       </p>
     );
-  } else if (choice === 'opted_out') {
+  } else if (choice !== null) {
     agreement = (
       <>
-        <p>{t('value.payment_methods.agreement.declined')}</p>
-        <Button
-          onClick={() => {
-            setReviewing(true);
-          }}
-          type="button"
-        >
-          {t('value.payment_methods.agreement.review')}
+        <p>{t('boosts_agreement.stopped')}</p>
+        <Button onClick={openAgreement} type="button">
+          {t('boosts_agreement.open')}
         </Button>
       </>
     );

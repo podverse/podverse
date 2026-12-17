@@ -969,7 +969,10 @@
     "how_it_works": "",
     "load_error": "",
     "error": "",
-    "retry": ""
+    "retry": "",
+    "stopped": "",
+    "open": "",
+    "sign_in": ""
   },
   "misc": {
     "more_info": "",

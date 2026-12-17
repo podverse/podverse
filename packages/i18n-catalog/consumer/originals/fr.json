@@ -763,7 +763,7 @@
       "waiting": "En attente de l'approbation du portefeuille.",
       "budget_request": "Votre portefeuille vous demandera d'approuver une limite mensuelle. Vous pouvez la modifier dans votre portefeuille.",
       "checking": "Vérification du portefeuille.",
-      "build_unavailable": "La valeur pour valeur n'est pas disponible sur cette version.",
+      "build_unavailable": "Les boosts ne sont pas disponibles dans cette version.",
       "unavailable": "Aucun portefeuille ne s'est ouvert. Collez un lien de connexion à la place.",
       "invalid": "Ce n'est pas un lien de connexion de portefeuille. Copiez-le depuis le portefeuille et collez-le à nouveau.",
       "timed_out": "Le portefeuille n'a pas répondu. Veuillez réessayer.",
@@ -823,9 +823,9 @@
         "default": "Par défaut"
       },
       "agreement": {
-        "accepted": "Vous avez accepté l'accord actuel de valeur pour valeur.",
+        "accepted": "Vous avez accepté l'accord Boosts actuel.",
         "link": "Lien vers l'accord",
-        "declined": "Vous n'avez pas accepté l'accord actuel de valeur pour valeur.",
+        "declined": "Vous n'avez pas accepté l'accord Boosts actuel.",
         "review": "Examiner l'accord"
       }
     }
@@ -963,13 +963,16 @@
     "action_error": "Impossible de mettre à jour votre profil de goûts. Veuillez réessayer."
   },
   "boosts_agreement": {
-    "title": "Valeur pour valeur",
+    "title": "Boosts",
     "yes": "Oui",
     "no": "Non",
     "how_it_works": "Comment ça marche",
     "load_error": "Impossible de charger l'accord. Veuillez réessayer.",
     "error": "Impossible d'enregistrer votre choix. Veuillez réessayer.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "stopped": "Acceptez l'accord Boosts actuel avant d'envoyer un boost.",
+    "open": "Lire l'accord Boosts",
+    "sign_in": "Connectez-vous pour accepter cet accord."
   },
   "misc": {
     "more_info": "Plus d'infos",
@@ -1287,7 +1290,7 @@
       "livestreams": "Directs",
       "carplay": "CarPlay",
       "android_auto": "Android Auto",
-      "boostagrams": "Boostagrams (valeur pour valeur)",
+      "boostagrams": "Boostagrams",
       "chapters": "Chapitres",
       "comments": "Commentaires inter-apps",
       "transcripts": "Transcriptions",

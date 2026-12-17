@@ -46,7 +46,7 @@ const {
   })),
   valueForValueUpdateMock: vi.fn(async () => ({
     value_for_value_accepted: true,
-    value_for_value_agreement_version: '2026-12-14',
+    value_for_value_agreement_version: '2026-12-17',
     value_for_value_decided_at: new Date('2026-12-14T00:00:00.000Z'),
   })),
 }));
@@ -384,10 +384,10 @@ describe('account settings routes', () => {
     });
   });
 
-  describe('PATCH /account-settings/value-for-value-agreement', () => {
+  describe('PATCH /account-settings/boosts-agreement', () => {
     it('returns 401 without auth', async () => {
       const res = await request(app)
-        .patch(`${settingsBase}/value-for-value-agreement`)
+        .patch(`${settingsBase}/boosts-agreement`)
         .send({ accepted: true });
 
       expect(res.status).toBe(401);
@@ -397,23 +397,23 @@ describe('account settings routes', () => {
       const decidedAt = new Date('2026-12-14T00:00:00.000Z');
       valueForValueUpdateMock.mockResolvedValueOnce({
         value_for_value_accepted: true,
-        value_for_value_agreement_version: '2026-12-14',
+        value_for_value_agreement_version: '2026-12-17',
         value_for_value_decided_at: decidedAt,
       });
 
       const res = await request(app)
-        .patch(`${settingsBase}/value-for-value-agreement`)
+        .patch(`${settingsBase}/boosts-agreement`)
         .set(authHeaders(TEST_USER_ID))
         .send({ accepted: true });
 
       expect(res.status).toBe(200);
       expect(res.body.data.value_for_value_accepted).toBe(true);
-      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-14');
+      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-17');
       expect(res.body.data.value_for_value_decided_at).toBe(decidedAt.toISOString());
       expect(valueForValueUpdateMock).toHaveBeenCalledWith({
         account_id: TEST_USER_ID,
         accepted: true,
-        agreement_version: '2026-12-14',
+        agreement_version: '2026-12-17',
       });
     });
 
@@ -421,23 +421,23 @@ describe('account settings routes', () => {
       const decidedAt = new Date('2026-12-14T12:00:00.000Z');
       valueForValueUpdateMock.mockResolvedValueOnce({
         value_for_value_accepted: false,
-        value_for_value_agreement_version: '2026-12-14',
+        value_for_value_agreement_version: '2026-12-17',
         value_for_value_decided_at: decidedAt,
       });
 
       const res = await request(app)
-        .patch(`${settingsBase}/value-for-value-agreement`)
+        .patch(`${settingsBase}/boosts-agreement`)
         .set(authHeaders(TEST_USER_ID))
         .send({ accepted: false });
 
       expect(res.status).toBe(200);
       expect(res.body.data.value_for_value_accepted).toBe(false);
-      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-14');
+      expect(res.body.data.value_for_value_agreement_version).toBe('2026-12-17');
       expect(res.body.data.value_for_value_decided_at).toBe(decidedAt.toISOString());
       expect(valueForValueUpdateMock).toHaveBeenCalledWith({
         account_id: TEST_USER_ID,
         accepted: false,
-        agreement_version: '2026-12-14',
+        agreement_version: '2026-12-17',
       });
     });
   });

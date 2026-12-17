@@ -518,7 +518,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
         .get(`${metaboostBase}/mbrss-v1/mint-app-assertion/rate-limit-status`)
         .set(auth());
       expect(res.status).toBe(403);
-      expect(res.body.code).toBe('value_for_value_agreement_required');
+      expect(res.body.code).toBe('boosts_agreement_required');
     });
 
     it('POST mint returns 403 without consuming the rate limit when the agreement is not accepted', async () => {
@@ -547,7 +547,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
         .set(auth(agreementUserId))
         .send(mintRequestBody());
       expect(denied.status).toBe(403);
-      expect(denied.body.code).toBe('value_for_value_agreement_required');
+      expect(denied.body.code).toBe('boosts_agreement_required');
       expect(denied.body).not.toHaveProperty('authorization');
 
       const allowed = await request(app)

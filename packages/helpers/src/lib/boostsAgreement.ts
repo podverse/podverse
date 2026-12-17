@@ -5,7 +5,7 @@ export type ValueForValueAgreementDecision = {
 
 export const VALUE_FOR_VALUE_AGREEMENT_VERSION_MAX_LENGTH = 64;
 
-export const VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE = 'value_for_value_agreement_required';
+export const VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE = 'boosts_agreement_required';
 
 export type ValueForValueAgreementChoice =
   'allowed' | 'opted_out' | 'stale_acceptance' | 'undecided';

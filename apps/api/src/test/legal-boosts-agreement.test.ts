@@ -79,17 +79,29 @@ describe('GET /legal/boosts-agreement', () => {
     await stopTestApp(server, ormContext);
   });
 
-  it('returns 401 without auth', async () => {
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`);
+  it('returns the current English agreement without auth', async () => {
+    const res = await request(app).get(`${legalBase}/boosts-agreement`);
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    expect(res.body.version).toBe('2026-12-17');
+    expect(res.body.markdown).toContain('does not hold the payment');
+    expect(res.body.markdown).toContain('Boosts on');
+  });
+
+  it('returns Spanish markdown from Accept-Language when nobody is signed in', async () => {
+    const res = await request(app)
+      .get(`${legalBase}/boosts-agreement`)
+      .set('Accept-Language', 'es');
+
+    expect(res.status).toBe(200);
+    expect(res.body.markdown).toContain('no retiene el pago');
   });
 
   it('returns the current English agreement without placeholders or a draft banner', async () => {
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`).set(authHeaders());
+    const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
-    expect(res.body.version).toBe('2026-12-14');
+    expect(res.body.version).toBe('2026-12-17');
     expect(res.body.markdown).toContain('does not hold the payment');
     expect(res.body.markdown).not.toContain('{brand_name}');
     expect(res.body.markdown).not.toContain('{contact_email}');
@@ -100,7 +112,7 @@ describe('GET /legal/boosts-agreement', () => {
   it('returns Spanish markdown when the account locale is es', async () => {
     localeGetByAccountIdMock.mockResolvedValueOnce({ locale: 'es' });
 
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`).set(authHeaders());
+    const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
     expect(res.body.markdown).toContain('no retiene el pago');
@@ -109,7 +121,7 @@ describe('GET /legal/boosts-agreement', () => {
   it('returns French markdown when the account locale is fr', async () => {
     localeGetByAccountIdMock.mockResolvedValueOnce({ locale: 'fr' });
 
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`).set(authHeaders());
+    const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
     expect(res.body.markdown).toContain('ne détient pas le paiement');
@@ -118,7 +130,7 @@ describe('GET /legal/boosts-agreement', () => {
   it('returns Greek markdown when the account locale is el-GR', async () => {
     localeGetByAccountIdMock.mockResolvedValueOnce({ locale: 'el-GR' });
 
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`).set(authHeaders());
+    const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
     expect(res.body.markdown).toContain('δεν κρατά την πληρωμή');
@@ -127,7 +139,7 @@ describe('GET /legal/boosts-agreement', () => {
   it('returns Spanish markdown when the account locale is es-MX', async () => {
     localeGetByAccountIdMock.mockResolvedValueOnce({ locale: 'es-MX' });
 
-    const res = await request(app).get(`${legalBase}/value-for-value-agreement`).set(authHeaders());
+    const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
     expect(res.body.markdown).toContain('no retiene el pago');

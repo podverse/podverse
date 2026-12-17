@@ -35,5 +35,6 @@ export const ROUTES = {
   SIGN_UP: '/sign-up',
   TERMS: '/terms',
   BOOSTS: '/boosts',
+  BOOSTS_AGREEMENT: '/boosts/agreement',
   VIDEOS: '/videos',
 } as const;

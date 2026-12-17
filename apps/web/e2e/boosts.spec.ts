@@ -92,15 +92,15 @@ test.describe('Boosts settings', () => {
     await expect(page.getByTestId('nwc-connect-panel')).toHaveCount(0);
   });
 
-  test('When a signed-in listener has not accepted the agreement, the agreement replaces the wallet list.', async ({
+  test('When a signed-in listener has not accepted the agreement, the wallet list stays and links to the agreement.', async ({
     page,
   }, testInfo) => {
     await loginViaApi(page);
     await page.goto(BOOSTS_PATH);
-    const agreement = page.getByRole('main', { name: PAGE_NAME });
-    await expect(agreement).toBeVisible();
-    await expect(page.getByTestId('nwc-connect-panel')).toHaveCount(0);
-    await expect(page.getByTestId('value-for-value-method-webln')).toHaveCount(0);
+    const webln = page.getByTestId('value-for-value-method-webln');
+    await expect(webln).toBeVisible();
+    const openAgreement = page.getByRole('button', { name: 'Read the Boosts agreement' });
+    await expect(openAgreement).toBeVisible();
 
     const meResponse = await page.request.get(API_ME_URL);
     expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
@@ -112,8 +112,8 @@ test.describe('Boosts settings', () => {
     await capturePageLoad(
       page,
       testInfo,
-      'The Value for Value agreement is the whole page.',
-      agreement
+      'The Boosts page links to the agreement instead of replacing the wallets.',
+      webln
     );
   });
 });

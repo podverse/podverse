@@ -28,7 +28,6 @@ import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
 import { useModals } from '../../contexts/Modals';
 import { useMembershipGate } from '../../hooks/useMembershipGate';
-import { BoostsAgreementGate } from '../Legal/BoostsAgreementGate';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
 import { showToast } from '../Toast/Toast';
 import {
@@ -163,7 +162,6 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMetaBoostInfo, setShowMetaBoostInfo] = useState(false);
-  const [agreementVisible, setAgreementVisible] = useState(false);
 
   useEffect(() => {
     if (boostPaymentScope === 'app_only') {
@@ -420,10 +418,11 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
         : []
       : recipientTypes;
   const agreementVersion = config.public.legal.valueForValueAgreement.version;
-  const agreementCanOpen =
+  const agreementBlocked =
     boostPaymentScope !== 'app_only' &&
+    loggedInAccount !== null &&
     agreementVersion !== '' &&
-    !isValueForValueAgreementAllowed(loggedInAccount?.account_settings ?? null, agreementVersion);
+    !isValueForValueAgreementAllowed(loggedInAccount.account_settings, agreementVersion);
   const signedOutCreatorBoost =
     boostPaymentScope !== 'app_only' && !evaluateFeature('boost').allowed;
 
@@ -471,7 +470,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     mbrssV1SenderGuid,
     selectedPaymentMethodKey: paymentMethods.selected?.key ?? null,
     onValueForValueAgreementRequired: () => {
-      setAgreementVisible(true);
+      router.push(ROUTES.BOOSTS_AGREEMENT);
     },
   });
 
@@ -481,7 +480,8 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     ? isSubmitting
     : isSubmitting ||
       totalAmountZeroOrLess ||
-      (!selectedCanPay && !config.public.localBoostSkipPayment && !agreementCanOpen);
+      agreementBlocked ||
+      (!selectedCanPay && !config.public.localBoostSkipPayment);
   const hasResults = recipientStatuses.length > 0 && !isSubmitting;
   const allFailed =
     recipientStatuses.length > 0 && recipientStatuses.every((r) => r.status === 'failed');
@@ -514,148 +514,151 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   return (
     <div>
       <FormStack className={styles.formWrapper}>
-        {agreementVisible ? (
-          <BoostsAgreementGate
-            onDecided={() => {
-              setAgreementVisible(false);
-            }}
-          />
-        ) : (
-          <>
-            {showFormInputs && (
-              <>
-                {showMediaHeader && channel && <MediaHeaderMini channel={channel} item={item} />}
-                {buttonTabs.length > 0 && (
-                  <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
+        <>
+          {agreementBlocked && showFormInputs ? (
+            <>
+              <p>{t('boosts_agreement.stopped')}</p>
+              <Button
+                onClick={() => {
+                  router.push(ROUTES.BOOSTS_AGREEMENT);
+                }}
+                variant="secondary"
+              >
+                {t('boosts_agreement.open')}
+              </Button>
+            </>
+          ) : null}
+          {showFormInputs && (
+            <>
+              {showMediaHeader && channel && <MediaHeaderMini channel={channel} item={item} />}
+              {buttonTabs.length > 0 && (
+                <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
+              )}
+              <BoostPaymentMethodRow model={paymentMethods} onSetup={openValueForValueSetup} />
+              <BoostFormFields
+                totalAmountToCreator={totalAmountToCreator}
+                totalAmountToApp={totalAmountToApp}
+                setTotalAmountToCreator={setTotalAmountToCreator}
+                setTotalAmountToApp={setTotalAmountToApp}
+                selectedValueKey={selectedValueKey}
+                denominationTypeKeyOverride={boostPaymentScope === 'app_only' ? 'lightning' : null}
+                isSubmitting={isSubmitting}
+                hasStatusUpdates={hasStatusUpdates}
+                showCreatorInput={showCreatorInput}
+                showAppInput={showAppInput}
+                showNameAndMessage={showNameAndMessage}
+                yourName={yourName}
+                setYourName={setYourName}
+                message={message}
+                setMessage={setMessage}
+                messageMaxLength={messageMaxLength}
+                mbrssV1MessageFieldBlocked={mbrssV1MessageFieldBlocked}
+                mbrssV1MessageLoading={mbrssV1MessageLoading}
+                mbrssV1CapabilityFailed={mbrssV1CapabilityFailed}
+                mbrssV1SenderBlockedPreflightMessage={mbrssV1SenderBlockedPreflightMessage}
+                thresholdPreferredCurrency={mbrssV1PreferredCurrency}
+                thresholdConversionEndpointUrl={mbrssV1ConversionEndpointUrl}
+                sourceCurrencyCode={sourceAmountCurrencyCode}
+                tValue={tValue}
+                tMisc={tMisc}
+                brandName={config.public.brand.name}
+                metaBoost={metaBoost}
+                isLoggedIn={loggedInAccount !== null}
+                showMetaBoostInfo={showMetaBoostInfo}
+                onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
+              />
+              {!showNameAndMessage && (
+                <BoostMessageNotice
+                  tValue={tValue}
+                  isAppDonate={boostPaymentScope === 'app_only'}
+                />
+              )}
+              <div className={styles.moreInfo}>
+                {metaBoost && showMetaBoostInfo && (
+                  <Callout>
+                    <BoostMetaBoostInfo
+                      boostNodeUrl={metaBoost.node}
+                      termsOfServiceUrl={
+                        mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
+                      }
+                    />
+                  </Callout>
                 )}
-                <BoostPaymentMethodRow model={paymentMethods} onSetup={openValueForValueSetup} />
-                <BoostFormFields
+                <BoostRecipientInfo
+                  channel_value_recipients={channelValueRecipients}
+                  item_value_recipients={itemValueRecipients}
+                  app_value_recipient={appValueRecipient}
                   totalAmountToCreator={totalAmountToCreator}
                   totalAmountToApp={totalAmountToApp}
-                  setTotalAmountToCreator={setTotalAmountToCreator}
-                  setTotalAmountToApp={setTotalAmountToApp}
-                  selectedValueKey={selectedValueKey}
-                  denominationTypeKeyOverride={
-                    boostPaymentScope === 'app_only' ? 'lightning' : null
-                  }
-                  isSubmitting={isSubmitting}
-                  hasStatusUpdates={hasStatusUpdates}
-                  showCreatorInput={showCreatorInput}
-                  showAppInput={showAppInput}
-                  showNameAndMessage={showNameAndMessage}
-                  yourName={yourName}
-                  setYourName={setYourName}
-                  message={message}
-                  setMessage={setMessage}
-                  messageMaxLength={messageMaxLength}
-                  mbrssV1MessageFieldBlocked={mbrssV1MessageFieldBlocked}
-                  mbrssV1MessageLoading={mbrssV1MessageLoading}
-                  mbrssV1CapabilityFailed={mbrssV1CapabilityFailed}
-                  mbrssV1SenderBlockedPreflightMessage={mbrssV1SenderBlockedPreflightMessage}
-                  thresholdPreferredCurrency={mbrssV1PreferredCurrency}
-                  thresholdConversionEndpointUrl={mbrssV1ConversionEndpointUrl}
-                  sourceCurrencyCode={sourceAmountCurrencyCode}
-                  tValue={tValue}
-                  tMisc={tMisc}
-                  brandName={config.public.brand.name}
-                  metaBoost={metaBoost}
-                  isLoggedIn={loggedInAccount !== null}
-                  showMetaBoostInfo={showMetaBoostInfo}
-                  onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
+                  showAppRecipient={showAppRecipientInfo}
                 />
-                {!showNameAndMessage && (
-                  <BoostMessageNotice
-                    tValue={tValue}
-                    isAppDonate={boostPaymentScope === 'app_only'}
-                  />
-                )}
-                <div className={styles.moreInfo}>
-                  {metaBoost && showMetaBoostInfo && (
-                    <Callout>
-                      <BoostMetaBoostInfo
-                        boostNodeUrl={metaBoost.node}
-                        termsOfServiceUrl={
-                          mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
-                        }
-                      />
-                    </Callout>
-                  )}
-                  <BoostRecipientInfo
-                    channel_value_recipients={channelValueRecipients}
-                    item_value_recipients={itemValueRecipients}
-                    app_value_recipient={appValueRecipient}
-                    totalAmountToCreator={totalAmountToCreator}
-                    totalAmountToApp={totalAmountToApp}
-                    showAppRecipient={showAppRecipientInfo}
-                  />
-                </div>
-              </>
-            )}
-            <BoostRecipientStatusList
-              recipientStatuses={recipientStatuses}
-              tValue={tValue}
-              selectedValueKey={boostPaymentScope === 'app_only' ? 'lightning' : selectedValueKey}
-            />
-            {isSuccess && hasSuccessOverride && (
-              <div className={styles.donateSuccessWrapper}>
-                <div className={styles.donateSuccessBlock}>
-                  <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
-                  <p className={styles.donateSuccessMessage}>
-                    {tDonate('success_message', { brand_name: config.public.brand.name })}
-                  </p>
-                </div>
-                <DonateSuccessConfetti />
               </div>
-            )}
-            {showKeysendWarning ? (
-              <p data-testid="boost-keysend-warning" role="status">
-                {t('value.payment_methods.keysend_warning')}
-              </p>
-            ) : null}
-            {config.public.localBoostSkipPayment ? (
-              <p data-testid="boost-skip-payment">{t('value.payment_methods.skip_label')}</p>
-            ) : null}
-            <ModalActions>
-              {hasResults ? (
-                allFailed ? (
-                  <>
-                    <Button variant="secondary" onClick={goBackFromResults}>
-                      {tMisc('go_back')}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setModalBoost({ channel: null, item: null })}
-                    >
-                      {tMisc('close')}
-                    </Button>
-                  </>
-                ) : hasSuccessOverride ? (
-                  <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
-                ) : (
-                  <Button onClick={() => setModalBoost({ channel: null, item: null })}>
-                    {tMisc('close')}
-                  </Button>
-                )
-              ) : (
+            </>
+          )}
+          <BoostRecipientStatusList
+            recipientStatuses={recipientStatuses}
+            tValue={tValue}
+            selectedValueKey={boostPaymentScope === 'app_only' ? 'lightning' : selectedValueKey}
+          />
+          {isSuccess && hasSuccessOverride && (
+            <div className={styles.donateSuccessWrapper}>
+              <div className={styles.donateSuccessBlock}>
+                <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
+                <p className={styles.donateSuccessMessage}>
+                  {tDonate('success_message', { brand_name: config.public.brand.name })}
+                </p>
+              </div>
+              <DonateSuccessConfetti />
+            </div>
+          )}
+          {showKeysendWarning ? (
+            <p data-testid="boost-keysend-warning" role="status">
+              {t('value.payment_methods.keysend_warning')}
+            </p>
+          ) : null}
+          {config.public.localBoostSkipPayment ? (
+            <p data-testid="boost-skip-payment">{t('value.payment_methods.skip_label')}</p>
+          ) : null}
+          <ModalActions>
+            {hasResults ? (
+              allFailed ? (
                 <>
+                  <Button variant="secondary" onClick={goBackFromResults}>
+                    {tMisc('go_back')}
+                  </Button>
                   <Button
                     variant="secondary"
                     onClick={() => setModalBoost({ channel: null, item: null })}
                   >
-                    {tMisc('cancel')}
-                  </Button>
-                  <Button
-                    onClick={handleSubmitBoost}
-                    isLoading={isSubmitting}
-                    disabled={submitDisabled}
-                  >
-                    {tMisc('submit')}
+                    {tMisc('close')}
                   </Button>
                 </>
-              )}
-            </ModalActions>
-          </>
-        )}
+              ) : hasSuccessOverride ? (
+                <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
+              ) : (
+                <Button onClick={() => setModalBoost({ channel: null, item: null })}>
+                  {tMisc('close')}
+                </Button>
+              )
+            ) : (
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => setModalBoost({ channel: null, item: null })}
+                >
+                  {tMisc('cancel')}
+                </Button>
+                <Button
+                  onClick={handleSubmitBoost}
+                  isLoading={isSubmitting}
+                  disabled={submitDisabled}
+                >
+                  {tMisc('submit')}
+                </Button>
+              </>
+            )}
+          </ModalActions>
+        </>
       </FormStack>
     </div>
   );

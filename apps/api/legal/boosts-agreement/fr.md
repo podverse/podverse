@@ -1,6 +1,6 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-Value for Value sur {brand_name} vous permet d'envoyer un cadeau aux personnes qu'une émission indique dans son flux. C'est facultatif. Vous pouvez utiliser {brand_name} sans cela.
+Boosts sur {brand_name} vous permet d'envoyer un cadeau aux personnes qu'une émission indique dans son flux. C'est facultatif. Vous pouvez utiliser {brand_name} sans cela.
 
 # Qui détient l'argent
 
@@ -36,6 +36,6 @@ Vous devez avoir l'âge exigé là où vous vivez.
 
 # Remboursements
 
-{brand_name} ne rembourse pas un paiement Value for Value.
+{brand_name} ne rembourse pas un paiement Boosts.
 
 Questions sur cette explication : {contact_email}

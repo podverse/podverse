@@ -763,7 +763,7 @@
       "waiting": "Waiting for the wallet to approve.",
       "budget_request": "Your wallet will ask you to approve a monthly limit. You can change it in your wallet.",
       "checking": "Checking the wallet.",
-      "build_unavailable": "Value for Value is not available on this build.",
+      "build_unavailable": "Boosts are not available on this build.",
       "unavailable": "No wallet opened. Paste a connection link instead.",
       "invalid": "That is not a wallet connection link. Copy it from the wallet and paste it again.",
       "timed_out": "The wallet did not respond. Try again.",
@@ -823,9 +823,9 @@
         "default": "Default"
       },
       "agreement": {
-        "accepted": "You accepted the current Value for Value agreement.",
+        "accepted": "You accepted the current Boosts agreement.",
         "link": "Link to Agreement",
-        "declined": "You have not accepted the current Value for Value agreement.",
+        "declined": "You have not accepted the current Boosts agreement.",
         "review": "Review Agreement"
       }
     }
@@ -963,13 +963,16 @@
     "action_error": "Could not update your Taste Profile. Please try again."
   },
   "boosts_agreement": {
-    "title": "Value for Value",
+    "title": "Boosts",
     "yes": "Yes",
     "no": "No",
     "how_it_works": "How It Works",
     "load_error": "Could not load the agreement. Try again.",
     "error": "Could not save your choice. Try again.",
-    "retry": "Try Again"
+    "retry": "Try Again",
+    "stopped": "Accept the current Boosts agreement before sending a boost.",
+    "open": "Read the Boosts agreement",
+    "sign_in": "Sign in to accept this agreement."
   },
   "misc": {
     "more_info": "More Info",
@@ -1287,7 +1290,7 @@
       "livestreams": "Livestreams",
       "carplay": "CarPlay",
       "android_auto": "Android Auto",
-      "boostagrams": "Boostagrams (Value for Value)",
+      "boostagrams": "Boostagrams",
       "chapters": "Chapters",
       "comments": "Cross-App Comments",
       "transcripts": "Transcripts",

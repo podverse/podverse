@@ -14,10 +14,7 @@ router.use(`${config.api.prefix}${config.api.version}/account-settings`, router)
 
 router.patch('/locale', asyncHandler(AccountSettingsLocaleController.update));
 router.patch('/listen-stats', asyncHandler(AccountSettingsListenStatsController.update));
-router.patch(
-  '/value-for-value-agreement',
-  asyncHandler(AccountSettingsValueForValueController.update)
-);
+router.patch('/boosts-agreement', asyncHandler(AccountSettingsValueForValueController.update));
 router.patch('/playback', asyncHandler(AccountSettingsPlaybackController.update));
 
 router.patch('/notification', asyncHandler(AccountSettingsNotificationController.update));

@@ -16,7 +16,7 @@ export async function reqAccountSettingsValueForValueAgreementUpdate(
   params: { accepted: boolean }
 ): Promise<DTOAccount> {
   await api.apiRequest({
-    path: '/account-settings/value-for-value-agreement',
+    path: '/account-settings/boosts-agreement',
     method: 'PATCH',
     data: {
       accepted: params.accepted,

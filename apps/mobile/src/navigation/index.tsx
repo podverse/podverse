@@ -84,6 +84,7 @@ import type { ApiKeyExpirationChoice } from '../screens/more/accountApiKeyRows';
 import { LapsedComparisonScreen } from '../screens/more/LapsedComparisonScreen';
 import { MoreAboutScreen } from '../screens/more/MoreAboutScreen';
 import { MoreAdvancedScreen } from '../screens/more/MoreAdvancedScreen';
+import { MoreBoostsAgreementScreen } from '../screens/more/MoreBoostsAgreementScreen';
 import { MoreContactScreen } from '../screens/more/MoreContactScreen';
 import { MoreCustomApiClearScreen } from '../screens/more/MoreCustomApiClearScreen';
 import { MoreCustomApiScreen } from '../screens/more/MoreCustomApiScreen';
@@ -317,6 +318,7 @@ export const MORE_STACK_ROUTES = {
   MoreSettingsDeveloper: 'MoreSettingsDeveloper',
   MoreSettingsDeveloperCreate: 'MoreSettingsDeveloperCreate',
   MoreSettingsDeveloperExpiration: 'MoreSettingsDeveloperExpiration',
+  MoreBoostsAgreement: 'MoreBoostsAgreement',
   MoreTermsOfService: 'MoreTermsOfService',
   MoreSettingsTabBar: 'MoreSettingsTabBar',
   MoreSettingsTheme: 'MoreSettingsTheme',
@@ -397,6 +399,7 @@ const moreTabLinkScreens = {
   MoreProfile: `more${APP_ROUTES.PROFILE}`,
   MoreRoot: 'more',
   MoreSettings: `more${APP_ROUTES.SETTINGS}`,
+  MoreBoostsAgreement: 'more/boosts/agreement',
   MoreValueProviders: 'more/value-providers',
   MoreNwcConnect: 'more/value-providers/nwc',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
@@ -679,6 +682,7 @@ export type MoreStackParamList = {
   PersonDetail: PersonDetailRouteParams;
   MoreRoot: undefined;
   MoreSettings: undefined;
+  MoreBoostsAgreement: undefined;
   MoreValueProviders: { from?: 'boost' } | undefined;
   MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
@@ -1259,6 +1263,19 @@ export function navigateToMembershipRenewScreen(): void {
  * `initial: false` keeps More's menu under this screen when More mounts for this
  * navigation. No-op until the navigation container is ready.
  */
+export function navigateToBoostsAgreement(): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+    screen: 'More',
+    params: {
+      initial: false,
+      screen: MORE_STACK_ROUTES.MoreBoostsAgreement,
+    },
+  });
+}
+
 export function navigateToValueForValueSetup(): void {
   if (!rootNavigationRef.isReady()) {
     return;
@@ -1973,6 +1990,11 @@ function MoreStackNavigator({
         component={MoreSettingsDeveloperExpirationScreen}
         name={MORE_STACK_ROUTES.MoreSettingsDeveloperExpiration}
         options={{ title: t('settings.developer.expiration') }}
+      />
+      <MoreStack.Screen
+        component={MoreBoostsAgreementScreen}
+        name={MORE_STACK_ROUTES.MoreBoostsAgreement}
+        options={{ title: t('boosts_agreement.title') }}
       />
       <MoreStack.Screen
         component={MoreTermsOfServiceScreen}
