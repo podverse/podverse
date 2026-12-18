@@ -6,7 +6,7 @@ import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
-import { AppOverlay } from '../overlay';
+import { AppOverlay, OverlayScrim } from '../overlay';
 
 export type MoreMenuItem = {
   disabled?: boolean;
@@ -63,7 +63,6 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       overflow: 'hidden',
     },
     backdrop: {
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
       flex: 1,
       justifyContent: 'flex-end',
     },
@@ -156,93 +155,95 @@ export function MoreMenu({
 
   return (
     <AppOverlay animation="none" onRequestClose={onCancel} visible={visible}>
-      <View style={styles.backdrop}>
-        <Pressable
-          accessible={false}
-          onPress={onCancel}
-          style={StyleSheet.absoluteFill}
-          testID={`${testID}-backdrop`}
-        />
-        <View
-          accessibilityRole="menu"
-          accessibilityViewIsModal
-          style={[styles.sheet, sheetInset]}
-          testID={testID}
-        >
-          {rows.length > 0 ? (
-            <View style={styles.actionGroup}>
-              {rows.map((row, index) => {
-                const showDivider = index > 0;
-                if (row.kind === 'title') {
-                  return (
-                    <Text
-                      key={row.key}
-                      style={[styles.sectionTitle, showDivider ? styles.itemDivider : null]}
-                    >
-                      {row.title}
-                    </Text>
-                  );
-                }
-
-                const { item } = row;
-                const isDisabled = item.disabled === true;
-                const isSelected = item.selected === true;
-                return (
-                  <Pressable
-                    accessibilityRole="menuitem"
-                    accessibilityState={{
-                      disabled: isDisabled,
-                      selected: item.selected,
-                    }}
-                    disabled={isDisabled}
-                    key={item.key}
-                    onPress={() => {
-                      onCancel();
-                      item.onPress();
-                    }}
-                    style={({ pressed }) => [
-                      styles.itemRow,
-                      showDivider ? styles.itemDivider : null,
-                      isDisabled ? styles.itemDisabled : null,
-                      !isDisabled && pressed ? styles.itemPressed : null,
-                    ]}
-                    testID={item.testID ?? `${testID}-${item.key}`}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.itemLabel,
-                        item.tone === 'danger' ? styles.itemLabelDanger : null,
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                    {isSelected ? (
-                      <Text
-                        accessibilityElementsHidden
-                        importantForAccessibility="no"
-                        style={styles.selectedMark}
-                      >
-                        {SELECTED_MARK}
-                      </Text>
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
+      <OverlayScrim>
+        <View style={styles.backdrop}>
           <Pressable
-            accessibilityRole="button"
+            accessible={false}
             onPress={onCancel}
-            style={({ pressed }) => [styles.cancel, pressed ? styles.itemPressed : null]}
-            testID={cancelTestID ?? `${testID}-cancel`}
+            style={StyleSheet.absoluteFill}
+            testID={`${testID}-backdrop`}
+          />
+          <View
+            accessibilityRole="menu"
+            accessibilityViewIsModal
+            style={[styles.sheet, sheetInset]}
+            testID={testID}
           >
-            <Text numberOfLines={1} style={styles.cancelLabel}>
-              {cancelLabel}
-            </Text>
-          </Pressable>
+            {rows.length > 0 ? (
+              <View style={styles.actionGroup}>
+                {rows.map((row, index) => {
+                  const showDivider = index > 0;
+                  if (row.kind === 'title') {
+                    return (
+                      <Text
+                        key={row.key}
+                        style={[styles.sectionTitle, showDivider ? styles.itemDivider : null]}
+                      >
+                        {row.title}
+                      </Text>
+                    );
+                  }
+
+                  const { item } = row;
+                  const isDisabled = item.disabled === true;
+                  const isSelected = item.selected === true;
+                  return (
+                    <Pressable
+                      accessibilityRole="menuitem"
+                      accessibilityState={{
+                        disabled: isDisabled,
+                        selected: item.selected,
+                      }}
+                      disabled={isDisabled}
+                      key={item.key}
+                      onPress={() => {
+                        onCancel();
+                        item.onPress();
+                      }}
+                      style={({ pressed }) => [
+                        styles.itemRow,
+                        showDivider ? styles.itemDivider : null,
+                        isDisabled ? styles.itemDisabled : null,
+                        !isDisabled && pressed ? styles.itemPressed : null,
+                      ]}
+                      testID={item.testID ?? `${testID}-${item.key}`}
+                    >
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.itemLabel,
+                          item.tone === 'danger' ? styles.itemLabelDanger : null,
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                      {isSelected ? (
+                        <Text
+                          accessibilityElementsHidden
+                          importantForAccessibility="no"
+                          style={styles.selectedMark}
+                        >
+                          {SELECTED_MARK}
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              onPress={onCancel}
+              style={({ pressed }) => [styles.cancel, pressed ? styles.itemPressed : null]}
+              testID={cancelTestID ?? `${testID}-cancel`}
+            >
+              <Text numberOfLines={1} style={styles.cancelLabel}>
+                {cancelLabel}
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </OverlayScrim>
     </AppOverlay>
   );
 }

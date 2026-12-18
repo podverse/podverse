@@ -47,6 +47,10 @@ is why the overlay must not live in a second window at all.
 - Fade and slide with `OverlayScrim` and `OverlayPanel`. Their progress is a Reanimated shared
   value, so a later render cannot put the layer back at opacity 0 while the outlet still owns
   taps. Other motion stays in the overlay's own children.
+- A popup that leaves the screen visible behind it — a centered card, a confirm dialog, an
+  overflow menu, a bottom sheet, a rate-limit notice — paints the dim through `OverlayScrim`.
+  Do not paint a second scrim color on the caller. A full-screen slide-up card that covers the
+  screen with its own opaque surface does not use that dim.
 - Give the overlay's content `accessibilityViewIsModal` and a role, so assistive tech treats it as
   the focused surface.
 
