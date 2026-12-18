@@ -238,6 +238,12 @@ export type NwcController = Omit<BoostPaymentMethodAdapter<BoostPaymentProvider>
    * is connected. The public key is not a secret. This never returns the app secret.
    */
   connectedWalletPubkeyPreview: () => string | null;
+  /**
+   * Asks the saved wallet for its balance again. A second call while one is in flight waits for
+   * that call. When `minAgeMs` is set and the last successful read is newer than that, this does
+   * nothing. A failed read keeps the balance already on screen. No-op when nothing is connected.
+   */
+  refresh: (options?: { minAgeMs?: number }) => Promise<void>;
 };
 
 /**
@@ -686,6 +692,14 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
   let generation = 0;
   let loadPromise: Promise<void> | null = null;
   let didScheduleLoad = false;
+  /** Epoch ms of the last wallet read that reached `connected`. Null before that. */
+  let lastReadyReadAtMs: number | null = null;
+  /** The wallet read in flight for one saved connection and generation. */
+  let walletRead: {
+    connection: NwcStoredConnection;
+    generation: number;
+    promise: Promise<void>;
+  } | null = null;
   /**
    * Store calls run one at a time, in the order they were asked for. A call starts after the
    * previous one has finished or failed. A task calls the store directly; queueing from inside a
@@ -1023,6 +1037,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
         }
       });
       if (isCurrent()) {
+        lastReadyReadAtMs = clock.now();
         writeState(connectedState(display, saved.lud16, read.alias, saved.secret));
       }
       return;
@@ -1040,6 +1055,31 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     } else if (!hadDisplay) {
       writeState(ERROR_UNREACHABLE);
     }
+  };
+
+  /**
+   * One wallet read per connection and generation. A second caller for that same pair waits for
+   * the first. A newer generation starts its own read.
+   */
+  const readSavedWallet = (
+    saved: NwcStoredConnection,
+    readGeneration: number,
+    hadDisplay: boolean
+  ): Promise<void> => {
+    if (
+      walletRead !== null &&
+      walletRead.connection === saved &&
+      walletRead.generation === readGeneration
+    ) {
+      return walletRead.promise;
+    }
+    const promise = refreshSaved(saved, readGeneration, hadDisplay).finally(() => {
+      if (walletRead?.promise === promise) {
+        walletRead = null;
+      }
+    });
+    walletRead = { connection: saved, generation: readGeneration, promise };
+    return promise;
   };
 
   const loadSaved = async (): Promise<void> => {
@@ -1111,13 +1151,13 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       }
       connection = loaded.connection;
       if (loaded.display === null) {
-        await refreshSaved(loaded.connection, loadGeneration, false);
+        await readSavedWallet(loaded.connection, loadGeneration, false);
         return;
       }
       writeState(
         connectedState(loaded.display, loaded.connection.lud16, null, loaded.connection.secret)
       );
-      void refreshSaved(loaded.connection, loadGeneration, true);
+      void readSavedWallet(loaded.connection, loadGeneration, true);
       return;
     }
     connection = null;
@@ -1269,6 +1309,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       return;
     }
     connection = saved;
+    lastReadyReadAtMs = clock.now();
     settleAttempt(
       current,
       connectedState(display, lud16, read.alias, saved.secret),
@@ -1620,6 +1661,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
         return notConnected('cancelled');
       }
       connection = saved;
+      lastReadyReadAtMs = clock.now();
       finishOperation(owner, connectedState(display, lud16, read.alias, saved.secret), null);
       return CONNECTED;
     } catch {
@@ -1759,6 +1801,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     operation = null;
     connection = null;
     lastFailure = null;
+    lastReadyReadAtMs = null;
     if (active !== null && active.phase !== 'settled') {
       active.phase = 'settled';
       stopListening(active);
@@ -1804,6 +1847,27 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     );
   };
 
+  const refresh = (options?: { minAgeMs?: number }): Promise<void> => {
+    const run = async (): Promise<void> => {
+      await ensureLoaded();
+      const saved = connection;
+      if (saved === null || store.getState().status !== 'connected') {
+        return;
+      }
+      const minAgeMs = options?.minAgeMs;
+      if (
+        walletRead === null &&
+        minAgeMs !== undefined &&
+        lastReadyReadAtMs !== null &&
+        clock.now() - lastReadyReadAtMs < minAgeMs
+      ) {
+        return;
+      }
+      await readSavedWallet(saved, generation, true);
+    };
+    return run();
+  };
+
   const subscribe = (listener: () => void): (() => void) => {
     const unsubscribe = store.subscribe(listener);
     if (!didScheduleLoad) {
@@ -1826,6 +1890,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     openAlbyHub,
     resume,
     lastConnectFailure: () => lastFailure,
+    refresh,
     connectedWalletPubkeyPreview: () => {
       if (connection === null || store.getState().status !== 'connected') {
         return null;

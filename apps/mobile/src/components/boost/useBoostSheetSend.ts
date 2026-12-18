@@ -927,6 +927,9 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
         if (rows.length > 0 && rows.every((row) => row.phase === 'failed')) {
           setShowBack(true);
         }
+        if (!skipLightning && rows.some((row) => row.phase === 'success')) {
+          void nwcPaymentMethodAdapter.refresh();
+        }
         if (rows.some((row) => row.phase === 'success') && result.postError === null) {
           setMessageState('');
         }

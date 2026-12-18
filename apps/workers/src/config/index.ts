@@ -321,6 +321,7 @@ function readPodcastIndexDeadFeedRetireMode(): PodcastIndexDuplicateMergeMode {
 export type PodcastIndexConfig = {
   authKey: string;
   baseUrl: string;
+  publicBaseUrl?: string;
   secretKey: string;
   duplicateMergeMode: PodcastIndexDuplicateMergeMode;
   deadFeedRetireMode: PodcastIndexDuplicateMergeMode;
@@ -339,9 +340,11 @@ export function getPodcastIndexConfig(): PodcastIndexConfig {
   const retryBaseDelayMs = process.env.PODCAST_INDEX_API_RETRY_BASE_DELAY_MS
     ? parseInt(process.env.PODCAST_INDEX_API_RETRY_BASE_DELAY_MS, 10)
     : undefined;
+  const publicBaseUrl = process.env.PODCAST_INDEX_PUBLIC_BASE_URL;
   return {
     authKey: process.env.PODCAST_INDEX_AUTH_KEY!,
     baseUrl: process.env.PODCAST_INDEX_BASE_URL!,
+    ...(publicBaseUrl !== undefined && publicBaseUrl !== '' && { publicBaseUrl }),
     secretKey: process.env.PODCAST_INDEX_SECRET_KEY!,
     duplicateMergeMode: readPodcastIndexDuplicateMergeMode(),
     deadFeedRetireMode: readPodcastIndexDeadFeedRetireMode(),

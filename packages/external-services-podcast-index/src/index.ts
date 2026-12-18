@@ -46,6 +46,10 @@ import {
   type PodcastIndexSearchByTermOptions,
   podcastIndexSearchByTermPath,
 } from './searchByTermQuery.js';
+import {
+  feedIdUsesLocalDirectory,
+  feedUrlUsesLocalDirectory,
+} from './splitPodcastIndexDirectory.js';
 
 export type PodcastIndexAPIRequestExtraParams = {
   delayMs?: number;
@@ -786,6 +790,226 @@ export class PodcastIndexService {
   };
 }
 
+type SplitPodcastIndexDirectoryOptions = {
+  directory: PodcastIndexService;
+  publicDirectory: PodcastIndexService;
+  /** Search pages use the public directory. Worker catalog jobs keep the linked directory. */
+  searchUsesPublicDirectory: boolean;
+};
+
+/**
+ * One Podcast Index client that keeps corpus lookups on the linked directory and sends
+ * live feed lookups to the public directory. Search follows `searchUsesPublicDirectory`.
+ */
+export class SplitPodcastIndexDirectory extends PodcastIndexService {
+  private readonly directory: PodcastIndexService;
+  private readonly publicDirectory: PodcastIndexService;
+  private readonly searchUsesPublicDirectory: boolean;
+
+  constructor({
+    directory,
+    publicDirectory,
+    searchUsesPublicDirectory,
+  }: SplitPodcastIndexDirectoryOptions) {
+    super({
+      userAgent: directory.userAgent,
+      authKey: directory.authKey,
+      baseUrl: directory.baseUrl,
+      secretKey: directory.secretKey,
+      loggerService: directory.loggerService,
+      maxRetries: directory.maxRetries,
+      retryBaseDelayMs: directory.retryBaseDelayMs,
+      rateLimitDelay: directory.rateLimitDelay,
+    });
+    this.directory = directory;
+    this.publicDirectory = publicDirectory;
+    this.searchUsesPublicDirectory = searchUsesPublicDirectory;
+
+    this.podcastIndexAPIRequest = (url, config, extraParams) =>
+      this.requestThroughSplit(url, config, extraParams);
+    this.podcastGetById = (podcastIndexId) =>
+      this.serviceForFeedId(podcastIndexId).podcastGetById(podcastIndexId);
+    this.podcastGetByGuid = (podcastGuid, delayMs) => this.lookupGuid(podcastGuid, delayMs);
+    this.podcastGetByFeedUrl = (feedUrl) =>
+      this.serviceForFeedUrl(feedUrl).podcastGetByFeedUrl(feedUrl);
+    this.podcastsBatchByFeedGuid = (feedGuids) => this.batchGuids(feedGuids);
+    this.episodesGetNewestByFeedIds = (podcastIndexIds, isFirstRequest) =>
+      this.newestEpisodes(podcastIndexIds, isFirstRequest);
+    this.searchPodcasts = (term, options) => this.searchService().searchPodcasts(term, options);
+    this.searchMusicByTerm = (term, options) =>
+      this.searchService().searchMusicByTerm(term, options);
+  }
+
+  private searchService(): PodcastIndexService {
+    return this.searchUsesPublicDirectory ? this.publicDirectory : this.directory;
+  }
+
+  private serviceForFeedId(feedId: number): PodcastIndexService {
+    return feedIdUsesLocalDirectory(feedId) ? this.directory : this.publicDirectory;
+  }
+
+  private serviceForFeedUrl(feedUrl: string): PodcastIndexService {
+    return feedUrlUsesLocalDirectory(feedUrl) ? this.directory : this.publicDirectory;
+  }
+
+  private async lookupGuid(
+    podcastGuid: string,
+    delayMs?: number
+  ): Promise<PodcastByGuidResponse | null> {
+    const local = await this.directory.podcastGetByGuid(podcastGuid, delayMs);
+    if (local !== null) {
+      return local;
+    }
+    return this.publicDirectory.podcastGetByGuid(podcastGuid, delayMs);
+  }
+
+  private async batchGuids(feedGuids: string[]): Promise<PodcastBatchByFeedGuidResponse> {
+    const local = await this.directory.podcastsBatchByFeedGuid(feedGuids);
+    const found = new Set(local.feeds.map((feed) => feed.podcastGuid));
+    const missing = feedGuids.filter((guid) => !found.has(guid));
+    if (missing.length === 0) {
+      return local;
+    }
+    const remote = await this.publicDirectory.podcastsBatchByFeedGuid(missing);
+    const feeds = [...local.feeds, ...remote.feeds];
+    return {
+      status: remote.status,
+      allFound: feeds.length === feedGuids.length,
+      found: feeds.length,
+      feeds,
+      description: remote.description,
+    };
+  }
+
+  private async newestEpisodes(
+    podcastIndexIds: readonly number[],
+    isFirstRequest = true
+  ): Promise<PodcastIndexNewestEpisode[]> {
+    const localIds = podcastIndexIds.filter((feedId) => feedIdUsesLocalDirectory(feedId));
+    const publicIds = podcastIndexIds.filter((feedId) => !feedIdUsesLocalDirectory(feedId));
+    const episodes: PodcastIndexNewestEpisode[] = [];
+    if (localIds.length > 0) {
+      episodes.push(...(await this.directory.episodesGetNewestByFeedIds(localIds, isFirstRequest)));
+    }
+    if (publicIds.length > 0) {
+      episodes.push(
+        ...(await this.publicDirectory.episodesGetNewestByFeedIds(
+          publicIds,
+          localIds.length > 0 ? false : isFirstRequest
+        ))
+      );
+    }
+    return episodes;
+  }
+
+  private async requestThroughSplit(
+    url: string,
+    config?: AxiosRequestConfig,
+    extraParams?: PodcastIndexAPIRequestExtraParams
+  ) {
+    const route = this.routeForRequest(url, config);
+    if (route.kind === 'guid') {
+      return this.requestGuid(url, config, extraParams);
+    }
+    if (route.kind === 'batch') {
+      return this.batchGuids(route.guids);
+    }
+    const rewritten = this.rewriteBaseUrl(url, route.service.baseUrl);
+    return route.service.podcastIndexAPIRequest(rewritten, config, extraParams);
+  }
+
+  private routeForRequest(
+    url: string,
+    config?: AxiosRequestConfig
+  ):
+    | { kind: 'service'; service: PodcastIndexService }
+    | { kind: 'guid' }
+    | { kind: 'batch'; guids: string[] } {
+    const parsed = new URL(url);
+    const pathName = parsed.pathname;
+    if (pathName.endsWith('/podcasts/byfeedid')) {
+      const feedId = Number.parseInt(parsed.searchParams.get('id') ?? '', 10);
+      if (Number.isInteger(feedId)) {
+        return { kind: 'service', service: this.serviceForFeedId(feedId) };
+      }
+    }
+    if (pathName.endsWith('/episodes/byguid')) {
+      const feedId = Number.parseInt(parsed.searchParams.get('feedid') ?? '', 10);
+      if (Number.isInteger(feedId)) {
+        return { kind: 'service', service: this.serviceForFeedId(feedId) };
+      }
+    }
+    if (pathName.endsWith('/podcasts/byfeedurl')) {
+      return {
+        kind: 'service',
+        service: this.serviceForFeedUrl(parsed.searchParams.get('url') ?? ''),
+      };
+    }
+    if (pathName.endsWith('/podcasts/byguid')) {
+      return { kind: 'guid' };
+    }
+    if (pathName.endsWith('/podcasts/batch/byguid')) {
+      const guids = Array.isArray(config?.data)
+        ? config.data.filter((value): value is string => typeof value === 'string')
+        : [];
+      return { kind: 'batch', guids };
+    }
+    if (this.searchUsesPublicDirectory && pathName.includes('/search/')) {
+      return { kind: 'service', service: this.publicDirectory };
+    }
+    return { kind: 'service', service: this.directory };
+  }
+
+  private async requestGuid(
+    url: string,
+    config?: AxiosRequestConfig,
+    extraParams?: PodcastIndexAPIRequestExtraParams
+  ) {
+    try {
+      const local = await this.directory.podcastIndexAPIRequest(
+        this.rewriteBaseUrl(url, this.directory.baseUrl),
+        config,
+        { ...extraParams, expectedMissStatuses: [400, 404] }
+      );
+      if (local !== null && local !== undefined) {
+        return local;
+      }
+    } catch (error: unknown) {
+      const status = httpStatusFromUpstreamError(error);
+      if (status !== 400 && status !== 404) {
+        throw error;
+      }
+    }
+    return this.publicDirectory.podcastIndexAPIRequest(
+      this.rewriteBaseUrl(url, this.publicDirectory.baseUrl),
+      config,
+      extraParams
+    );
+  }
+
+  private rewriteBaseUrl(url: string, baseUrl: string): string {
+    if (url.startsWith(this.directory.baseUrl)) {
+      return `${baseUrl}${url.slice(this.directory.baseUrl.length)}`;
+    }
+    return url;
+  }
+}
+
+export function createPodcastIndexServiceForDirectory(options: {
+  directory: PodcastIndexService;
+  publicDirectory: PodcastIndexService | null;
+  searchUsesPublicDirectory: boolean;
+}): PodcastIndexService {
+  if (options.publicDirectory === null) {
+    return options.directory;
+  }
+  return new SplitPodcastIndexDirectory({
+    directory: options.directory,
+    publicDirectory: options.publicDirectory,
+    searchUsesPublicDirectory: options.searchUsesPublicDirectory,
+  });
+}
+
 export {
   deadFeedPairsWeHold,
   deadFeedTargetMap,
@@ -820,3 +1044,9 @@ export {
   RECENT_DATA_CURSOR_OVERLAP_SECONDS,
   RECENT_GET_DATA_MAX_FETCH_MS,
 } from './recentGetDataLimits.js';
+export {
+  feedIdUsesLocalDirectory,
+  feedUrlUsesLocalDirectory,
+  ORG_DEV_ENV_DIRECTORY_ID_MIN,
+  podcastIndexDirectorySplitActive,
+} from './splitPodcastIndexDirectory.js';

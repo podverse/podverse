@@ -91,7 +91,9 @@ const run = async () => {
   const { createORMContext, DEFAULT_SPAM_FEED_ITEM_THRESHOLDS, warnIfNoAccountEventPublisher } =
     await import('@podverse/orm');
   const { createFirebaseContext } = await import('@podverse/external-services-firebase');
-  const { PodcastIndexService } = await import('@podverse/external-services-podcast-index');
+  const { createPodcastIndexServiceForDirectory, PodcastIndexService } = await import(
+    '@podverse/external-services-podcast-index'
+  );
   const { createNotificationsContext } = await import('@podverse/notifications');
   const { createParserContext } = await import('@podverse/parser');
   const { LoggerService } = await import('@podverse/helpers-backend');
@@ -204,22 +206,38 @@ const run = async () => {
 
       if (categories.has(CATEGORY_PODCAST_INDEX)) {
         const podcastIndexConfig = getPodcastIndexConfig();
+        const clientOptions = {
+          userAgent: baseConfig.userAgent,
+          authKey: podcastIndexConfig.authKey,
+          secretKey: podcastIndexConfig.secretKey,
+          loggerService: getLoggerService(),
+          ...(podcastIndexConfig.rateLimitDelay !== undefined && {
+            rateLimitDelay: podcastIndexConfig.rateLimitDelay,
+          }),
+          ...(podcastIndexConfig.maxRetries !== undefined && {
+            maxRetries: podcastIndexConfig.maxRetries,
+          }),
+          ...(podcastIndexConfig.retryBaseDelayMs !== undefined && {
+            retryBaseDelayMs: podcastIndexConfig.retryBaseDelayMs,
+          }),
+        };
+        const directory = new PodcastIndexService({
+          ...clientOptions,
+          baseUrl: podcastIndexConfig.baseUrl,
+        });
+        const publicBaseUrl = podcastIndexConfig.publicBaseUrl;
+        const publicDirectory =
+          publicBaseUrl !== undefined && publicBaseUrl !== podcastIndexConfig.baseUrl
+            ? new PodcastIndexService({
+                ...clientOptions,
+                baseUrl: publicBaseUrl,
+              })
+            : null;
         setPodcastIndexService(
-          new PodcastIndexService({
-            userAgent: baseConfig.userAgent,
-            authKey: podcastIndexConfig.authKey,
-            baseUrl: podcastIndexConfig.baseUrl,
-            secretKey: podcastIndexConfig.secretKey,
-            loggerService: getLoggerService(),
-            ...(podcastIndexConfig.rateLimitDelay !== undefined && {
-              rateLimitDelay: podcastIndexConfig.rateLimitDelay,
-            }),
-            ...(podcastIndexConfig.maxRetries !== undefined && {
-              maxRetries: podcastIndexConfig.maxRetries,
-            }),
-            ...(podcastIndexConfig.retryBaseDelayMs !== undefined && {
-              retryBaseDelayMs: podcastIndexConfig.retryBaseDelayMs,
-            }),
+          createPodcastIndexServiceForDirectory({
+            directory,
+            publicDirectory,
+            searchUsesPublicDirectory: false,
           })
         );
       }

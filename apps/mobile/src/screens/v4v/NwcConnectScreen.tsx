@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import type { NwcConnectFailure } from '@podverse/v4v-btc-ln';
 import type { BoostPaymentMethodState, BoostPaymentReconnectReason } from '@podverse/v4v-helpers';
@@ -21,9 +21,12 @@ import { getMobileConfig } from '../../config';
 import { getMobileNodeEnvFromEnv } from '../../config/env';
 import { formActionsTopGap, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
+import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
+import { nwcConnectedBalanceText, nwcWalletRefreshOptions } from '../../v4v/nwc/nwcBalanceRefresh';
 import { getMobileNwcController } from '../../v4v/nwc/nwcController';
+import { useNwcBalanceWhileShown } from '../../v4v/nwc/useNwcBalanceWhileShown';
 import {
   clearClipboardAfterPastedConnection,
   isNwcConnectionLink,
@@ -118,6 +121,7 @@ const reconnectSentence = (
 
 export function NwcConnectScreen() {
   const { t } = useTranslation();
+  const { styles: themeStyles } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
@@ -135,6 +139,17 @@ export function NwcConnectScreen() {
   const connectInFlight = useRef(false);
   const disconnectInFlight = useRef(false);
   const pasteInputRef = useRef<TextInputInstance | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [screenFocused, setScreenFocused] = useState(false);
+
+  const onRefreshBalance = useCallback(() => {
+    setIsRefreshing(true);
+    void getMobileNwcController()
+      .refresh(nwcWalletRefreshOptions('pull'))
+      .finally(() => {
+        setIsRefreshing(false);
+      });
+  }, []);
 
   const applyPasteEvent = useCallback((event: NwcPasteFieldEvent) => {
     if (nwcPasteFieldEventClears(event)) {
@@ -145,11 +160,15 @@ export function NwcConnectScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      setScreenFocused(true);
       return () => {
+        setScreenFocused(false);
         applyPasteEvent({ kind: 'focus-lost' });
       };
     }, [applyPasteEvent])
   );
+
+  useNwcBalanceWhileShown(screenFocused && walletActive && state.status === 'connected');
 
   useEffect(() => {
     return () => {
@@ -289,15 +308,25 @@ export function NwcConnectScreen() {
 
   if (state.status === 'connected') {
     const balanceText =
-      state.balance === null
-        ? t('value.nwc.balance_unavailable')
-        : t('value.nwc.balance_sats', { count: state.balance.amount });
+      nwcConnectedBalanceText(
+        state,
+        t('value.nwc.balance_unavailable'),
+        (count) => t('value.nwc.balance_sats', { count })
+      ) ?? t('value.nwc.balance_unavailable');
     const addressText = state.address ?? t('value.nwc.no_lightning_address');
     const walletName = state.displayName;
     const pubkeyPreview = getMobileNwcController().connectedWalletPubkeyPreview();
 
+    const refreshControl = (
+      <RefreshControl
+        onRefresh={onRefreshBalance}
+        refreshing={isRefreshing}
+        tintColor={themeStyles.buttonPrimary.backgroundColor}
+      />
+    );
+
     return (
-      <MobileScreenContainer testID="nwc-connect-screen">
+      <MobileScreenContainer refreshControl={refreshControl} testID="nwc-connect-screen">
         <Card>
           <View style={styles.stack}>
             {errorText !== null ? (

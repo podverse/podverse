@@ -417,10 +417,11 @@ Generated local RSS (no PI keys):
 
 The [org-shared dev stack](https://github.com/podverse/org-shared/tree/main/dev-env)
 (`../org-shared/dev-env`) generates one set of feeds for Podverse and MetaBoost. It serves them on
-`localhost:4300` with a stand-in Podcast Index, so no Podcast Index keys are needed. Its `make link`
+`localhost:4300` with a stand-in Podcast Index for the corpus. Search still uses the public
+Podcast Index, so the keys in `podcast-index.env` are required for search. Its `make link`
 writes `dev-env.env` into the home overrides directory (`ORG_DEV_ENV_DIRECTORY_URL`).
-`local_env_setup` then points the host API and workers at the stand-in, allows outbound fetches to
-loopback, and keeps
+`local_env_setup` then points corpus lookups at the stand-in, points search at the public
+directory, allows outbound fetches to loopback, and keeps
 `http://localhost` MetaBoost tags (`OUTBOUND_ALLOW_LOOPBACK`, `PARSER_ALLOW_INSECURE_HTTP_METABOOST`).
 Its `make seed` runs the parse and seed commands above against that corpus, then a full
 recommendations refresh so signed-in Listeners Like You, creators, shared people, categories, and

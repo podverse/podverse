@@ -328,7 +328,11 @@ Apple ids are in [BILLING-APPLE-SANDBOX.md](/docs/billing/BILLING-APPLE-SANDBOX.
 These variables are required only for commands that include the Podcast Index category
 (see "Command groups and env categories" above).
 
-- **`PODCAST_INDEX_BASE_URL`** (Required) - Podcast Index API base URL
+- **`PODCAST_INDEX_BASE_URL`** (Required) - Podcast Index API base URL. While org-dev-env is
+  linked this is the stand-in directory used for corpus feed ids and catalog jobs.
+- **`PODCAST_INDEX_PUBLIC_BASE_URL`** (Optional) - Public directory used for live feed ids while
+  org-dev-env is linked. Catalog search stays on `PODCAST_INDEX_BASE_URL`. Empty means every call
+  uses `PODCAST_INDEX_BASE_URL`.
 - **`PODCAST_INDEX_DUPLICATE_MERGE_MODE`** (Required) - `off`, `dry_run`, or `apply`. `off` skips
   the merge pass. `dry_run` and `apply` record detected duplicate pairs. The job still
   downloads the CSV when `PODCAST_INDEX_DEAD_FEED_RETIRE_MODE` is not `off`. The same mode

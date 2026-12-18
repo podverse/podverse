@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { type RefreshControlProps,StyleSheet, Text, View } from 'react-native';
 
 import {
   BottomChromeScrollSpacer,
@@ -15,6 +15,8 @@ type MobileScreenContainerProps = {
   children: ReactNode;
   /** Omit on pushed stack screens — the native nav title is the heading (iOS Settings style). */
   heading?: string;
+  /** Pull to refresh. A short screen still bounces so the pull can start. */
+  refreshControl?: ReactElement<RefreshControlProps>;
   scrollEnabled?: boolean;
   testID: string;
 };
@@ -22,6 +24,7 @@ type MobileScreenContainerProps = {
 export function MobileScreenContainer({
   children,
   heading,
+  refreshControl,
   scrollEnabled = true,
   testID,
 }: MobileScreenContainerProps) {
@@ -55,8 +58,10 @@ export function MobileScreenContainer({
     >
       <KeyboardAwareView style={{ flex: 1 }}>
         <KeyboardAwareScrollView
+          alwaysBounceVertical={refreshControl !== undefined}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          refreshControl={refreshControl}
           scrollEnabled={scrollEnabled}
           scrollIndicatorInsets={scrollIndicatorInsets}
           style={{ flex: 1 }}

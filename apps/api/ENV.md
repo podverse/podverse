@@ -86,7 +86,11 @@ publisher, one account event subscriber on `podverse:account-events`, and one co
 ### Podcast Index
 
 - **`PODCAST_INDEX_AUTH_KEY`** (Required) - Podcast Index API authentication key
-- **`PODCAST_INDEX_BASE_URL`** (Required) - Podcast Index API base URL
+- **`PODCAST_INDEX_BASE_URL`** (Required) - Podcast Index API base URL. While org-dev-env is
+  linked this is the stand-in directory used for corpus feed ids and catalog jobs.
+- **`PODCAST_INDEX_PUBLIC_BASE_URL`** (Optional) - Public directory used by search and by feed
+  ids below 2,000,000,001 while org-dev-env is linked. Empty means every call uses
+  `PODCAST_INDEX_BASE_URL`.
 - **`PODCAST_INDEX_SECRET_KEY`** (Required) - Podcast Index API secret key
 - **`PODCAST_INDEX_API_RATE_LIMIT_DELAY`** (Optional) - Delay in milliseconds between Podcast
   Index API requests. Default is `200`. Set to `0` to disable.

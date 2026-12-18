@@ -143,6 +143,7 @@ const sequenceRandomBytes = () => {
 type SetupOptions = {
   initial?: StoreInit;
   getInfo?: () => Promise<NwcWalletInfo>;
+  getBalance?: () => Promise<{ balance: number }>;
   deps?: Partial<NwcControllerDeps>;
 };
 
@@ -152,7 +153,7 @@ const setup = (options: SetupOptions = {}) => {
   const relay = createFakeRelay();
   const client: NwcWalletClient = {
     getInfo: vi.fn(options.getInfo ?? (async () => FULL_INFO)),
-    getBalance: vi.fn(async () => ({ balance: 21_999 })),
+    getBalance: vi.fn(options.getBalance ?? (async () => ({ balance: 21_999 }))),
     close: vi.fn(),
   };
   const createWalletClient = vi.fn(() => client);
@@ -172,7 +173,7 @@ const setup = (options: SetupOptions = {}) => {
     createWalletClient,
     ...options.deps,
   });
-  return { controller, memory, time, relay, createWalletClient, openUrl, verifyEvent };
+  return { controller, memory, time, relay, createWalletClient, openUrl, verifyEvent, client };
 };
 
 const flush = async () => {
@@ -639,6 +640,51 @@ describe('createNwcController saved connection', () => {
     expect(t.controller.getState()).toEqual({
       status: 'needs_reconnect',
       reason: 'credential_unreadable',
+    });
+  });
+
+  it('updates the balance on refresh, skips a fresh focus read, and shares one in-flight read', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let calls = 0;
+    const t = setup({
+      initial: { connection: SAVED_CONNECTION, display: SAVED_DISPLAY },
+      getBalance: async () => {
+        calls += 1;
+        if (calls === 1) {
+          return { balance: 21_999 };
+        }
+        await gate;
+        return { balance: 50_000_000 };
+      },
+    });
+
+    await t.controller.getPaymentProvider();
+    await flush();
+    expect(t.controller.getState()).toMatchObject({
+      status: 'connected',
+      balance: { amount: 21, unit: 'sat' },
+    });
+    expect(calls).toBe(1);
+
+    t.time.advance(10_000);
+    await t.controller.refresh({ minAgeMs: 30_000 });
+    expect(calls).toBe(1);
+
+    const first = t.controller.refresh();
+    const second = t.controller.refresh();
+    await flush();
+    expect(calls).toBe(2);
+    release();
+    await first;
+    await second;
+
+    expect(calls).toBe(2);
+    expect(t.controller.getState()).toMatchObject({
+      status: 'connected',
+      balance: { amount: 50_000, unit: 'sat' },
     });
   });
 

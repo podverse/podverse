@@ -193,6 +193,7 @@ type Config = {
   podcastIndex: {
     authKey: string;
     baseUrl: string;
+    publicBaseUrl: string | undefined;
     searchMax: number;
     secretKey: string;
   };
@@ -607,6 +608,7 @@ export const config: Config = {
   podcastIndex: {
     authKey: process.env.PODCAST_INDEX_AUTH_KEY!,
     baseUrl: process.env.PODCAST_INDEX_BASE_URL!,
+    publicBaseUrl: process.env.PODCAST_INDEX_PUBLIC_BASE_URL,
     searchMax: process.env.PODCAST_INDEX_SEARCH_MAX
       ? parseInt(process.env.PODCAST_INDEX_SEARCH_MAX, 10)
       : 50,

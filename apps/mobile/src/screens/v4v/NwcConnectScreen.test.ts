@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  createNwcBalanceWatch,
+  NWC_BALANCE_REFRESH_INTERVAL_MS,
+  nwcConnectedBalanceText,
+  nwcWalletRefreshOptions,
+} from '../../v4v/nwc/nwcBalanceRefresh';
+import {
   clearClipboardAfterPastedConnection,
   isNwcConnectionLink,
   NWC_CONNECT_PASTE_FIELD_PROPS,
@@ -14,6 +20,71 @@ const CONNECTION_LINK =
   `${encodeURIComponent('wss://relay.example/v1')}&secret=${SECRET}`;
 
 const PASTED = 'nostr+walletconnect://example';
+
+describe('NWC wallet balance refresh', () => {
+  it('skips a focus read that just happened and always reads on a pull', () => {
+    expect(nwcWalletRefreshOptions('focus')).toEqual({
+      minAgeMs: NWC_BALANCE_REFRESH_INTERVAL_MS,
+    });
+    expect(nwcWalletRefreshOptions('pull')).toEqual({});
+  });
+
+  it('reads when the first screen opens, once per interval, and stops when none are open', () => {
+    vi.useFakeTimers();
+    const read = vi.fn();
+    const watch = createNwcBalanceWatch(read, NWC_BALANCE_REFRESH_INTERVAL_MS);
+    const stopFirst = watch.start();
+    const stopSecond = watch.start();
+
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledWith({ minAgeMs: NWC_BALANCE_REFRESH_INTERVAL_MS });
+
+    vi.advanceTimersByTime(NWC_BALANCE_REFRESH_INTERVAL_MS);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenLastCalledWith();
+
+    stopFirst();
+    vi.advanceTimersByTime(NWC_BALANCE_REFRESH_INTERVAL_MS);
+    expect(read).toHaveBeenCalledTimes(3);
+
+    stopSecond();
+    vi.advanceTimersByTime(NWC_BALANCE_REFRESH_INTERVAL_MS);
+    expect(read).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it('names the connected balance and hides it when the wallet is not connected', () => {
+    const unavailable = 'Balance is unavailable right now.';
+    const sats = (count: number) => `${count} sats`;
+    expect(
+      nwcConnectedBalanceText(
+        {
+          status: 'connected',
+          address: null,
+          balance: { amount: 21, unit: 'sat' },
+          capabilities: [],
+          displayName: null,
+        },
+        unavailable,
+        sats
+      )
+    ).toBe('21 sats');
+    expect(
+      nwcConnectedBalanceText(
+        {
+          status: 'connected',
+          address: null,
+          balance: null,
+          capabilities: [],
+          displayName: null,
+        },
+        unavailable,
+        sats
+      )
+    ).toBe(unavailable);
+    expect(nwcConnectedBalanceText({ status: 'not_set_up' }, unavailable, sats)).toBeNull();
+  });
+});
 
 describe('NWC connect paste field', () => {
   it('accepts a Nostr Wallet Connect link and rejects anything else', () => {

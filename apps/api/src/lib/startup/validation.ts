@@ -342,6 +342,9 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   results.push(validateRequired('PODCAST_INDEX_BASE_URL', 'Podcast Index'));
   results.push(validateRequired('PODCAST_INDEX_SECRET_KEY', 'Podcast Index'));
   results.push(
+    validateOptionalAbsoluteHttpUrlIfSet('PODCAST_INDEX_PUBLIC_BASE_URL', 'Podcast Index')
+  );
+  results.push(
     validateOptional('PARSER_ALLOW_INSECURE_HTTP_METABOOST', 'Podcast Index', 'Use Default (false)')
   );
   results.push(validateOptional('OUTBOUND_ALLOW_LOOPBACK', 'Podcast Index', 'Use Default (false)'));

@@ -49,7 +49,9 @@ import {
   subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../v4v/boostPaymentMethodPreference';
+import { nwcConnectedBalanceText } from '../../v4v/nwc/nwcBalanceRefresh';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
+import { useNwcBalanceWhileShown } from '../../v4v/nwc/useNwcBalanceWhileShown';
 import { ConfirmDialog } from '../feedback/ConfirmDialog';
 import type { FormAction } from '../form/FormActions';
 import { FormActions } from '../form/FormActions';
@@ -479,6 +481,15 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const showSkipPayment = getMobileConfig().localBoostSkipPayment;
   const methodTone: BoostPaymentMethodTone | null = row.selected?.display.tone ?? null;
   const methodKey = row.selected?.key ?? null;
+  const balanceText =
+    methodKey === 'nwc'
+      ? nwcConnectedBalanceText(
+          nwcState,
+          t('value.nwc.balance_unavailable'),
+          (count) => t('value.nwc.balance_sats', { count })
+        )
+      : null;
+  useNwcBalanceWhileShown(target !== null && balanceText !== null);
   const setupAction = row.selected?.display.action ?? null;
   const showKeysendWarning =
     row.selected !== null &&
@@ -663,6 +674,11 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                         {t('value.payment_methods.status.connected')}
                                       </Text>
                                     </View>
+                                  ) : null}
+                                  {balanceText !== null ? (
+                                    <Text style={styles.status} testID="boost-sheet-balance">
+                                      {balanceText}
+                                    </Text>
                                   ) : null}
                                   {methodTone === 'reconnect' ? (
                                     <Text

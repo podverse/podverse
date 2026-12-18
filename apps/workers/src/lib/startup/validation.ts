@@ -523,6 +523,9 @@ function validatePodcastIndexMode(env: StartupEnv, name: string): ValidationResu
 function validatePodcastIndex(env: StartupEnv): ValidationResult[] {
   const results: ValidationResult[] = [];
   results.push(validateRequired(env, 'PODCAST_INDEX_BASE_URL', 'Podcast Index'));
+  results.push(
+    validateOptionalAbsoluteHttpUrlIfSet(env, 'PODCAST_INDEX_PUBLIC_BASE_URL', 'Podcast Index')
+  );
   results.push(validatePodcastIndexMode(env, 'PODCAST_INDEX_DUPLICATE_MERGE_MODE'));
   results.push(validatePodcastIndexMode(env, 'PODCAST_INDEX_DEAD_FEED_RETIRE_MODE'));
   results.push(validateRequired(env, 'PODCAST_INDEX_AUTH_KEY', 'Podcast Index'));

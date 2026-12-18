@@ -1,7 +1,7 @@
 import type { RouteProp } from '@react-navigation/native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -40,7 +40,9 @@ import {
 } from '../../v4v/boostPaymentMethodPreference';
 import { runBoostSetupReturn, setBoostSetupReturn } from '../../v4v/boostSetupReturn';
 import { boostsSetupView } from '../../v4v/boostsSetupView';
+import { nwcConnectedBalanceText } from '../../v4v/nwc/nwcBalanceRefresh';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
+import { useNwcBalanceWhileShown } from '../../v4v/nwc/useNwcBalanceWhileShown';
 
 type AgreementLoad = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -122,12 +124,14 @@ function NwcMethodCard({
   preferencesReady,
   prefs,
   rail,
+  screenFocused,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
   preferencesReady: boolean;
   prefs: BoostPaymentMethodPreferences;
   rail: string;
+  screenFocused: boolean;
 }) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
@@ -137,6 +141,12 @@ function NwcMethodCard({
     nwcPaymentMethodAdapter.getState
   );
   const display = boostPaymentMethodDisplay(state);
+  const balanceText = nwcConnectedBalanceText(
+    state,
+    t('value.nwc.balance_unavailable'),
+    (count) => t('value.nwc.balance_sats', { count })
+  );
+  useNwcBalanceWhileShown(screenFocused && balanceText !== null);
   const translate = bindTranslate(t);
   const isDefault = preferredBoostPaymentMethodKey(prefs, rail) === method.key;
   const statusStyle =
@@ -195,6 +205,12 @@ function NwcMethodCard({
         ) : (
           status
         )}
+        {balanceText !== null ? (
+          <View testID={`value-for-value-balance-${method.key}`}>
+            <Text style={styles.primary}>{t('value.nwc.balance')}</Text>
+            <Text style={styles.primary}>{balanceText}</Text>
+          </View>
+        ) : null}
         {openLabel !== null && openTestID !== null ? (
           <FormActions
             actions={[
@@ -238,12 +254,14 @@ function PaymentMethodCard({
   preferencesReady,
   prefs,
   rail,
+  screenFocused,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
   preferencesReady: boolean;
   prefs: BoostPaymentMethodPreferences;
   rail: string;
+  screenFocused: boolean;
 }) {
   switch (method.key) {
     case 'nwc':
@@ -254,6 +272,7 @@ function PaymentMethodCard({
           preferencesReady={preferencesReady}
           prefs={prefs}
           rail={rail}
+          screenFocused={screenFocused}
         />
       );
     case 'webln':
@@ -279,6 +298,7 @@ export function ValueProvidersScreen() {
   const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
   const [version, setVersion] = useState('');
   const [defaultError, setDefaultError] = useState(false);
+  const [screenFocused, setScreenFocused] = useState(false);
   const preferencesReady = useSyncExternalStore(
     subscribeBoostPaymentMethodPreferences,
     isBoostPaymentMethodPreferencesHydrated
@@ -292,6 +312,15 @@ export function ValueProvidersScreen() {
   authRef.current = { accessToken, clearSession, refreshToken, setTokens };
   const defaultInFlight = useRef(false);
   const mountedRef = useRef(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      setScreenFocused(true);
+      return () => {
+        setScreenFocused(false);
+      };
+    }, [])
+  );
 
   useEffect(() => {
     mountedRef.current = true;
@@ -462,6 +491,7 @@ export function ValueProvidersScreen() {
                       preferencesReady={preferencesReady}
                       prefs={prefs}
                       rail={rail}
+                      screenFocused={screenFocused}
                     />
                   ))}
                 </View>
