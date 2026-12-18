@@ -1,13 +1,16 @@
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { AppState, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
 import type { NwcConnectFailure } from '@podverse/v4v-btc-ln';
 import type { BoostPaymentMethodState, BoostPaymentReconnectReason } from '@podverse/v4v-helpers';
 
+import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
@@ -17,8 +20,11 @@ import { MobileScreenContainer } from '../../components/screen/MobileScreenConta
 import { SectionCard } from '../../components/section/SectionCard';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { getMobileNodeEnvFromEnv } from '../../config/env';
+import type { MoreStackParamList } from '../../navigation';
+import { MORE_STACK_ROUTES } from '../../navigation';
 import { formActionsTopGap, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
@@ -27,6 +33,7 @@ import { useThemedStyles } from '../../theme/useThemedStyles';
 import { nwcConnectedBalanceText, nwcWalletRefreshOptions } from '../../v4v/nwc/nwcBalanceRefresh';
 import { getMobileNwcController } from '../../v4v/nwc/nwcController';
 import { useNwcBalanceWhileShown } from '../../v4v/nwc/useNwcBalanceWhileShown';
+import { nwcConnectGateView } from '../../v4v/nwcConnectGate';
 import {
   clearClipboardAfterPastedConnection,
   isNwcConnectionLink,
@@ -119,15 +126,28 @@ const reconnectSentence = (
   }
 };
 
+type NwcConnectNavigation = NativeStackNavigationProp<MoreStackParamList>;
+
+type AgreementLoad = 'idle' | 'loading' | 'ready' | 'error';
+
 export function NwcConnectScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { status } = useAuth();
+  const navigation = useNavigation<NwcConnectNavigation>();
+  const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
   const v4vEnabled = getMobileConfig().isV4vEnabled;
   const signedIn = status === 'authenticated';
+  const accountReady = signedIn && account !== null;
+  const accountId = accountReady && account !== null ? account.id_text : null;
+  const hasAccessToken = accessToken !== null && accessToken !== '';
   const walletActive = v4vEnabled && signedIn;
+  const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
+  const [agreementVersion, setAgreementVersion] = useState('');
+  const [agreementReloadKey, setAgreementReloadKey] = useState(0);
+  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
+  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
   const state = useSyncExternalStore(
     walletActive ? getMobileNwcController().subscribe : subscribeIdle,
     walletActive ? getMobileNwcController().getState : getDisabledState
@@ -169,6 +189,44 @@ export function NwcConnectScreen() {
   );
 
   useNwcBalanceWhileShown(screenFocused && walletActive && state.status === 'connected');
+
+  useEffect(() => {
+    if (!signedIn) {
+      setAgreementVersion('');
+      setAgreementLoad('idle');
+      return;
+    }
+    if (!hasAccessToken || accountId === null) {
+      setAgreementLoad('loading');
+      return;
+    }
+
+    let cancelled = false;
+    setAgreementLoad('loading');
+    void requestWithMobileAuthRefresh(authRef.current, (api) =>
+      api.reqLegalValueForValueAgreement()
+    )
+      .then((data) => {
+        if (cancelled) {
+          return;
+        }
+        const loadedVersion: unknown = data.version;
+        setAgreementVersion(typeof loadedVersion === 'string' ? loadedVersion : '');
+        setAgreementLoad('ready');
+      })
+      .catch((error: unknown) => {
+        console.warn('[NwcConnectScreen] Value for Value agreement load failed', error);
+        if (cancelled) {
+          return;
+        }
+        setAgreementVersion('');
+        setAgreementLoad('error');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountId, agreementReloadKey, hasAccessToken, signedIn]);
 
   useEffect(() => {
     return () => {
@@ -276,6 +334,62 @@ export function NwcConnectScreen() {
     return (
       <MobileScreenContainer testID="nwc-connect-screen">
         <LoadingSection />
+      </MobileScreenContainer>
+    );
+  }
+
+  const agreementChoice =
+    accountReady && account !== null && agreementVersion !== ''
+      ? getValueForValueAgreementChoice(account.account_settings ?? null, agreementVersion)
+      : null;
+  const gate = nwcConnectGateView({
+    agreementReady: agreementLoad === 'ready' && agreementVersion !== '',
+    choice: agreementChoice,
+    connected: state.status === 'connected',
+  });
+
+  if (agreementLoad === 'error' || (agreementLoad === 'ready' && agreementVersion === '')) {
+    if (state.status !== 'connected') {
+      return (
+        <MobileScreenContainer testID="nwc-connect-screen">
+          <RetryableError
+            errorKey="boosts_agreement.load_error"
+            onRetry={() => {
+              setAgreementReloadKey((current) => current + 1);
+            }}
+            testID="nwc-connect-agreement-error"
+          />
+        </MobileScreenContainer>
+      );
+    }
+  }
+
+  if (gate === 'loading') {
+    return (
+      <MobileScreenContainer testID="nwc-connect-screen">
+        <LoadingSection />
+      </MobileScreenContainer>
+    );
+  }
+
+  if (gate === 'agreement') {
+    return (
+      <MobileScreenContainer testID="nwc-connect-screen">
+        <View style={styles.stack} testID="nwc-connect-agreement">
+          <Text style={styles.sentence}>{t('boosts_agreement.stopped')}</Text>
+          <FormActions
+            actions={[
+              {
+                label: t('boosts_agreement.open'),
+                onPress: () => {
+                  navigation.navigate(MORE_STACK_ROUTES.MoreBoostsAgreement);
+                },
+                testID: 'nwc-connect-agreement-open',
+                variant: 'secondary',
+              },
+            ]}
+          />
+        </View>
       </MobileScreenContainer>
     );
   }

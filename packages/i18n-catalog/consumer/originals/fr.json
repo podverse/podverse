@@ -974,12 +974,17 @@
     "yes": "Oui",
     "no": "Non",
     "how_it_works": "Comment ça marche",
+    "terms_and_conditions": "Conditions générales",
+    "checkbox_label": "J'accepte ces conditions.",
+    "accept": "J'accepte",
     "load_error": "Impossible de charger l'accord. Veuillez réessayer.",
     "error": "Impossible d'enregistrer votre choix. Veuillez réessayer.",
     "retry": "Réessayer",
     "stopped": "Acceptez l'accord Boosts actuel avant d'envoyer un boost.",
     "open": "Lire l'accord Boosts",
-    "sign_in": "Connectez-vous pour accepter cet accord."
+    "sign_in": "Connectez-vous pour accepter cet accord.",
+    "intro": "Boosts envoie un cadeau facultatif aux personnes qu'une émission indique dans son flux. Vous payez depuis un portefeuille Lightning que vous contrôlez.",
+    "supported": "Disponible ici : {methods}."
   },
   "misc": {
     "more_info": "Plus d'infos",

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { setBoostSetupReturn } from '../../v4v/boostSetupReturn';
 import type { BoostSheetTarget } from './BoostSheet';
 import { BoostSheet } from './BoostSheet';
 
@@ -12,22 +11,16 @@ type UseBoostSheet = {
 
 export function useBoostSheet(): UseBoostSheet {
   const [target, setTarget] = useState<BoostSheetTarget | null>(null);
-  const targetRef = useRef(target);
-  targetRef.current = target;
 
   const openBoost = useCallback((next: BoostSheetTarget) => {
     setTarget(next);
   }, []);
 
   /**
-   * Closes the sheet and stores the handler that opens this same target again.
-   * Value for Value calls that handler. This handler does not navigate.
+   * Closes the sheet. Setup and the agreement open from More after the overlay is gone.
+   * This handler does not navigate.
    */
   const leaveForSetup = useCallback(() => {
-    const openTarget = targetRef.current;
-    setBoostSetupReturn(() => {
-      setTarget(openTarget);
-    });
     setTarget(null);
   }, []);
 

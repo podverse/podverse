@@ -546,18 +546,23 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
                     {t('boosts_agreement.title')}
                   </Text>
                   <BoostsAgreementBody
-                    accordionTestID="value-for-value-agreement-full-agreement"
+                    acceptTestID="value-for-value-agreement-yes"
                     agreement={valueForValueAgreement}
+                    cancelTestID="value-for-value-agreement-no"
+                    checkboxTestID="value-for-value-agreement-checkbox"
                     errorKey={valueForValueAgreementErrorKey}
+                    howItWorksTestID="value-for-value-agreement-how-it-works"
                     isLoading={valueForValueAgreementBodyLoading}
-                    noTestID="value-for-value-agreement-no"
-                    onDecision={(accepted) => {
-                      void handleValueForValueAgreementDecision(accepted);
+                    onAccept={() => {
+                      void handleValueForValueAgreementDecision(true);
+                    }}
+                    onCancel={() => {
+                      return;
                     }}
                     onRetry={() => {
                       setValueForValueAgreementReloadKey((current) => current + 1);
                     }}
-                    yesTestID="value-for-value-agreement-yes"
+                    termsTestID="value-for-value-agreement-terms"
                   />
                 </>
               ) : null}

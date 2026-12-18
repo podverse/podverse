@@ -1,5 +1,4 @@
-import type { RouteProp } from '@react-navigation/native';
-import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +13,7 @@ import {
   boostPaymentMethodsForRail,
   type BoostPaymentMethodTone,
   boostRailLabelKey,
+  boostsSupportedMethodsText,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
@@ -24,6 +24,7 @@ import { SectionCard } from '../../components/section/SectionCard';
 import { SectionHeading } from '../../components/section/SectionHeading';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
@@ -38,7 +39,6 @@ import {
   subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../v4v/boostPaymentMethodPreference';
-import { runBoostSetupReturn, setBoostSetupReturn } from '../../v4v/boostSetupReturn';
 import { boostsSetupView } from '../../v4v/boostsSetupView';
 import { nwcConnectedBalanceText } from '../../v4v/nwc/nwcBalanceRefresh';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
@@ -125,6 +125,7 @@ function NwcMethodCard({
   prefs,
   rail,
   screenFocused,
+  setupAllowed,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
@@ -132,6 +133,7 @@ function NwcMethodCard({
   prefs: BoostPaymentMethodPreferences;
   rail: string;
   screenFocused: boolean;
+  setupAllowed: boolean;
 }) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
@@ -158,14 +160,20 @@ function NwcMethodCard({
     navigation.navigate(MORE_STACK_ROUTES.MoreNwcConnect);
   };
 
+  if (!setupAllowed && display.tone !== 'connected') {
+    return null;
+  }
+
   const openLabel =
     display.tone === 'connected'
       ? t('value.nwc.title')
-      : display.tone === 'reconnect'
-        ? t('value.payment_methods.action.reconnect')
-        : display.tone === 'not_connected'
-          ? t('value.payment_methods.action.set_up')
-          : null;
+      : !setupAllowed
+        ? null
+        : display.tone === 'reconnect'
+          ? t('value.payment_methods.action.reconnect')
+          : display.tone === 'not_connected'
+            ? t('value.payment_methods.action.set_up')
+            : null;
   const openTestID =
     display.tone === 'connected'
       ? 'value-for-value-open-nwc'
@@ -221,7 +229,7 @@ function NwcMethodCard({
             ]}
           />
         ) : null}
-        {preferencesReady ? (
+        {setupAllowed && preferencesReady ? (
           isDefault ? (
             <Text style={styles.primary} testID={`value-for-value-default-${method.key}`}>
               {t('value.payment_methods.action.default')}
@@ -253,6 +261,7 @@ function PaymentMethodCard({
   prefs,
   rail,
   screenFocused,
+  setupAllowed,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
@@ -260,6 +269,7 @@ function PaymentMethodCard({
   prefs: BoostPaymentMethodPreferences;
   rail: string;
   screenFocused: boolean;
+  setupAllowed: boolean;
 }) {
   switch (method.key) {
     case 'nwc':
@@ -271,6 +281,7 @@ function PaymentMethodCard({
           prefs={prefs}
           rail={rail}
           screenFocused={screenFocused}
+          setupAllowed={setupAllowed}
         />
       );
     case 'webln':
@@ -282,7 +293,6 @@ export function ValueProvidersScreen() {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const navigation = useNavigation<ValueProvidersNavigation>();
-  const route = useRoute<RouteProp<MoreStackParamList, 'MoreValueProviders'>>();
   const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
   const signedIn = status === 'authenticated';
@@ -290,11 +300,16 @@ export function ValueProvidersScreen() {
   const accountId = accountReady && account !== null ? account.id_text : null;
   const hasAccessToken = accessToken !== null && accessToken !== '';
   const v4vEnabled = getMobileConfig().isV4vEnabled;
-  const fromBoost = route.params?.from === 'boost';
   const translate = bindTranslate(t);
+  const nwcState = useSyncExternalStore(
+    nwcPaymentMethodAdapter.subscribe,
+    nwcPaymentMethodAdapter.getState
+  );
+  const nwcConnected = nwcState.status === 'connected';
 
   const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
   const [version, setVersion] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [defaultError, setDefaultError] = useState(false);
   const [screenFocused, setScreenFocused] = useState(false);
   const preferencesReady = useSyncExternalStore(
@@ -324,7 +339,6 @@ export function ValueProvidersScreen() {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      setBoostSetupReturn(null);
     };
   }, []);
 
@@ -364,7 +378,7 @@ export function ValueProvidersScreen() {
     return () => {
       cancelled = true;
     };
-  }, [accountId, hasAccessToken, signedIn]);
+  }, [accountId, hasAccessToken, reloadKey, signedIn]);
 
   const choice =
     accountReady && account !== null && version !== ''
@@ -405,27 +419,13 @@ export function ValueProvidersScreen() {
       });
   };
 
-  const onBackToBoost = (): void => {
-    runBoostSetupReturn(() => {
-      navigation.goBack();
-    });
-  };
+  const setupAllowed = choice === 'allowed';
+  const showRemoveOnly = choice === 'stale_acceptance' && nwcConnected;
+  const supportedMethods = boostsSupportedMethodsText('mobile', translate);
 
   return (
     <MobileScreenContainer testID="value-providers-screen">
       <View style={styles.page}>
-        {fromBoost ? (
-          <FormActions
-            actions={[
-              {
-                label: t('value.payment_methods.back_to_boost'),
-                onPress: onBackToBoost,
-                testID: 'value-for-value-back-to-boost',
-                variant: 'secondary',
-              },
-            ]}
-          />
-        ) : null}
         {view === 'sign_in' ? (
           <CallToActionSection
             actionLabelKey="authentication.login"
@@ -440,38 +440,53 @@ export function ValueProvidersScreen() {
           </Text>
         ) : null}
         {view === 'loading' ? <LoadingSection /> : null}
+        {view === 'load_error' ? (
+          <RetryableError
+            errorKey="boosts_agreement.load_error"
+            onRetry={() => {
+              setReloadKey((current) => current + 1);
+            }}
+            testID="value-for-value-agreement-error"
+          />
+        ) : null}
+        {view === 'agreement' ? (
+          <View style={styles.statusBlock} testID="value-for-value-agreement">
+            <Text style={styles.primary} testID="value-for-value-intro">
+              {t('boosts_agreement.intro')}
+            </Text>
+            <Text style={styles.primary} testID="value-for-value-supported">
+              {t('boosts_agreement.supported', { methods: supportedMethods })}
+            </Text>
+            <Text style={styles.primary} testID="value-for-value-agreement-status">
+              {t('boosts_agreement.stopped')}
+            </Text>
+            <FormActions
+              actions={[
+                {
+                  label: t('boosts_agreement.open'),
+                  onPress: openAgreement,
+                  testID: 'value-for-value-agreement-review',
+                  variant: 'secondary',
+                },
+              ]}
+            />
+          </View>
+        ) : null}
         {view === 'wallets' ? (
+          <Text style={styles.primary} testID="value-for-value-agreement-status">
+            {t('value.payment_methods.agreement.accepted')}{' '}
+            <Text
+              accessibilityRole="link"
+              onPress={openAgreement}
+              style={styles.agreementLink}
+              testID="value-for-value-agreement-link"
+            >
+              {t('boosts_agreement.open')}
+            </Text>
+          </Text>
+        ) : null}
+        {view === 'wallets' || (view === 'agreement' && showRemoveOnly) ? (
           <>
-            {signedIn && version !== '' && choice === 'allowed' ? (
-              <Text style={styles.primary} testID="value-for-value-agreement-status">
-                {t('value.payment_methods.agreement.accepted')}{' '}
-                <Text
-                  accessibilityRole="link"
-                  onPress={openAgreement}
-                  style={styles.agreementLink}
-                  testID="value-for-value-agreement-link"
-                >
-                  {t('boosts_agreement.open')}
-                </Text>
-              </Text>
-            ) : null}
-            {signedIn && version !== '' && choice !== null && choice !== 'allowed' ? (
-              <View style={styles.statusBlock}>
-                <Text style={styles.primary} testID="value-for-value-agreement-status">
-                  {t('boosts_agreement.stopped')}
-                </Text>
-                <FormActions
-                  actions={[
-                    {
-                      label: t('boosts_agreement.open'),
-                      onPress: openAgreement,
-                      testID: 'value-for-value-agreement-review',
-                      variant: 'secondary',
-                    },
-                  ]}
-                />
-              </View>
-            ) : null}
             {MOBILE_BOOST_RAILS.map((rail) => {
               const labelKey = boostRailLabelKey(rail);
               return (
@@ -490,6 +505,7 @@ export function ValueProvidersScreen() {
                       prefs={prefs}
                       rail={rail}
                       screenFocused={screenFocused}
+                      setupAllowed={setupAllowed}
                     />
                   ))}
                 </View>

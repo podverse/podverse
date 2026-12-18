@@ -544,7 +544,7 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 `membership-checkout` signs in and buys through the fake billing client (`__DEV__` and
 `EXPO_PUBLIC_MOBILE_E2E=1`); a release build does not select that client.
 
-`v4v-nwc-connect` and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
+`v4v-nwc-connect`, `v4v-player-setup`, and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
 They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED`.
 Do not tap Connect a Wallet, Alby Hub, or Connect.
 
@@ -604,6 +604,7 @@ terms-taste-profile-consent
 track
 v4-carryover-anonymous
 v4v-nwc-connect
+v4v-player-setup
 v4v-providers
 ```
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getValueForValueAgreementChoice } from '@podverse/helpers';
 import {
   Button,
+  CallToActionMessage,
   Card,
   FormErrorMessageText,
   FormMaxWidth,
@@ -27,6 +28,7 @@ import {
   boostPaymentMethodsForRail,
   type BoostPaymentMethodState,
   boostRailLabelKey,
+  boostsSupportedMethodsText,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
@@ -36,6 +38,7 @@ import { showToast } from '../../components/Toast/Toast';
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
+import { useModals } from '../../contexts/Modals';
 import {
   getServerBoostPaymentMethodPreferences,
   readBoostPaymentMethodPreferences,
@@ -82,7 +85,15 @@ type MethodSectionProps = {
   method: BoostPaymentMethodDescriptor;
 };
 
-function MethodDefaultControl({ methodKey, rail }: { methodKey: string; rail: string }) {
+function MethodDefaultControl({
+  methodKey,
+  rail,
+  setupAllowed,
+}: {
+  methodKey: string;
+  rail: string;
+  setupAllowed: boolean;
+}) {
   const t = useTranslations();
   const writeInFlight = useRef(false);
   const prefs = useSyncExternalStore(
@@ -107,6 +118,10 @@ function MethodDefaultControl({ methodKey, rail }: { methodKey: string; rail: st
     }
   };
 
+  if (!setupAllowed) {
+    return null;
+  }
+
   if (preferredKey === methodKey) {
     return <p>{t('value.payment_methods.action.default')}</p>;
   }
@@ -123,7 +138,13 @@ function MethodFrame({
   children,
   descriptionKey,
   method,
-}: MethodSectionProps & { busy?: boolean; children: ReactNode; descriptionKey: string }) {
+  setupAllowed,
+}: MethodSectionProps & {
+  busy?: boolean;
+  children: ReactNode;
+  descriptionKey: string;
+  setupAllowed: boolean;
+}) {
   const t = useTranslations();
   const labelId = `value-for-value-label-${method.key}`;
   return (
@@ -138,7 +159,11 @@ function MethodFrame({
           <h3 id={labelId}>{t(method.labelKey)}</h3>
           <p data-testid={`value-for-value-description-${method.key}`}>{t(descriptionKey)}</p>
           {children}
-          <MethodDefaultControl methodKey={method.key} rail={method.rail} />
+          <MethodDefaultControl
+            methodKey={method.key}
+            rail={method.rail}
+            setupAllowed={setupAllowed}
+          />
         </FormStack>
       </section>
     </Card>
@@ -174,7 +199,7 @@ function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): Rea
   }
 }
 
-function WeblnMethod({ method }: MethodSectionProps) {
+function WeblnMethod({ method, setupAllowed }: MethodSectionProps & { setupAllowed: boolean }) {
   const t = useTranslations();
   const state = useSyncExternalStore(
     weblnPaymentMethodAdapter.subscribe,
@@ -228,13 +253,13 @@ function WeblnMethod({ method }: MethodSectionProps) {
         {t('value.payment_methods.action.disconnect')}
       </Button>
     );
-  } else if (display.action === 'set_up') {
+  } else if (setupAllowed && display.action === 'set_up') {
     action = (
       <Button onClick={onConnect} type="button" variant="secondary">
         {t('value.payment_methods.action.set_up')}
       </Button>
     );
-  } else if (display.action === 'reconnect') {
+  } else if (setupAllowed && display.action === 'reconnect') {
     action = (
       <Button onClick={onConnect} type="button" variant="secondary">
         {t('value.payment_methods.action.reconnect')}
@@ -242,11 +267,16 @@ function WeblnMethod({ method }: MethodSectionProps) {
     );
   }
 
+  if (!setupAllowed && display.tone !== 'connected') {
+    return null;
+  }
+
   return (
     <MethodFrame
       busy={display.tone === 'pending'}
       descriptionKey="value.payment_methods.webln.description"
       method={method}
+      setupAllowed={setupAllowed}
     >
       <div aria-live="polite">
         <FormStack>
@@ -293,7 +323,7 @@ function WeblnMethod({ method }: MethodSectionProps) {
   );
 }
 
-function RailMethod(props: MethodSectionProps): ReactElement | null {
+function RailMethod(props: MethodSectionProps & { setupAllowed: boolean }): ReactElement | null {
   switch (props.method.key) {
     case 'webln':
       return <WeblnMethod {...props} />;
@@ -302,7 +332,7 @@ function RailMethod(props: MethodSectionProps): ReactElement | null {
   }
 }
 
-function RailBlock({ rail }: { rail: string }) {
+function RailBlock({ rail, setupAllowed }: { rail: string; setupAllowed: boolean }) {
   const t = useTranslations();
   const labelKey = boostRailLabelKey(rail);
   return (
@@ -310,7 +340,7 @@ function RailBlock({ rail }: { rail: string }) {
       <FormStack>
         {labelKey !== null ? <h2>{t(labelKey)}</h2> : null}
         {boostPaymentMethodsForRail(rail, 'web').map((method) => (
-          <RailMethod key={method.key} method={method} />
+          <RailMethod key={method.key} method={method} setupAllowed={setupAllowed} />
         ))}
       </FormStack>
     </section>
@@ -320,40 +350,27 @@ function RailBlock({ rail }: { rail: string }) {
 export function BoostsPageClient() {
   const t = useTranslations();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { loggedInAccount } = useAccount();
+  const { setModalAuthLogin } = useModals();
   const config = useConfig();
+  const weblnState = useSyncExternalStore(
+    weblnPaymentMethodAdapter.subscribe,
+    weblnPaymentMethodAdapter.getState,
+    () => BOOST_PAYMENT_STATE_CHECKING
+  );
 
   const version = config.public.legal.valueForValueAgreement.version;
   const choice =
     loggedInAccount !== null && version !== ''
       ? getValueForValueAgreementChoice(loggedInAccount.account_settings, version)
       : null;
+  const setupAllowed = choice === 'allowed';
+  const showRemoveOnly = choice === 'stale_acceptance' && weblnState.status === 'connected';
+  const supportedMethods = boostsSupportedMethodsText('web', (key) => t(key));
 
-  const fromBoost = searchParams.get('from') === 'boost';
   const openAgreement = (): void => {
     router.push(ROUTES.BOOSTS_AGREEMENT);
   };
-  let agreement: ReactNode = null;
-  if (choice === 'allowed') {
-    agreement = (
-      <p>
-        {t('value.payment_methods.agreement.accepted')}{' '}
-        <InlineTextButton onClick={openAgreement} testId="boosts-agreement-link" type="button">
-          {t('boosts_agreement.open')}
-        </InlineTextButton>
-      </p>
-    );
-  } else if (choice !== null) {
-    agreement = (
-      <>
-        <p>{t('boosts_agreement.stopped')}</p>
-        <Button onClick={openAgreement} type="button">
-          {t('boosts_agreement.open')}
-        </Button>
-      </>
-    );
-  }
 
   return (
     <>
@@ -363,20 +380,46 @@ export function BoostsPageClient() {
           <MainColumnStack>
             <FormMaxWidth>
               <FormStack>
-                {fromBoost ? (
-                  <Button
-                    onClick={() => {
-                      router.back();
+                {loggedInAccount === null ? (
+                  <CallToActionMessage
+                    buttonLabel={t('authentication.login')}
+                    message={t('authentication.login_required')}
+                    onButtonClick={() => {
+                      setModalAuthLogin({ isOpen: true });
                     }}
-                    type="button"
-                  >
-                    {t('value.payment_methods.back_to_boost')}
-                  </Button>
+                  />
                 ) : null}
-                {agreement}
-                {webRailKeys().map((rail) => (
-                  <RailBlock key={rail} rail={rail} />
-                ))}
+                {loggedInAccount !== null && choice === 'allowed' ? (
+                  <p>
+                    {t('value.payment_methods.agreement.accepted')}{' '}
+                    <InlineTextButton
+                      onClick={openAgreement}
+                      testId="boosts-agreement-link"
+                      type="button"
+                    >
+                      {t('boosts_agreement.open')}
+                    </InlineTextButton>
+                  </p>
+                ) : null}
+                {loggedInAccount !== null && choice !== null && choice !== 'allowed' ? (
+                  <div data-testid="value-for-value-agreement">
+                    <FormStack>
+                      <p data-testid="value-for-value-intro">{t('boosts_agreement.intro')}</p>
+                      <p data-testid="value-for-value-supported">
+                        {t('boosts_agreement.supported', { methods: supportedMethods })}
+                      </p>
+                      <p>{t('boosts_agreement.stopped')}</p>
+                      <Button onClick={openAgreement} type="button">
+                        {t('boosts_agreement.open')}
+                      </Button>
+                    </FormStack>
+                  </div>
+                ) : null}
+                {setupAllowed || showRemoveOnly
+                  ? webRailKeys().map((rail) => (
+                      <RailBlock key={rail} rail={rail} setupAllowed={setupAllowed} />
+                    ))
+                  : null}
               </FormStack>
             </FormMaxWidth>
           </MainColumnStack>

@@ -683,7 +683,7 @@ export type MoreStackParamList = {
   MoreRoot: undefined;
   MoreSettings: undefined;
   MoreBoostsAgreement: undefined;
-  MoreValueProviders: { from?: 'boost' } | undefined;
+  MoreValueProviders: undefined;
   MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
   MoreSettingsAutoDownloadCatchUp: undefined;
@@ -1259,7 +1259,8 @@ export function navigateToMembershipRenewScreen(): void {
 }
 
 /**
- * Open More › Value for Value from anywhere, marked as a return from the boost form.
+ * Close the boost overlay's root card, then open More › Boosts agreement.
+ * `returnToMainTabs` pops the full player the same way notifications and the error log do.
  * `initial: false` keeps More's menu under this screen when More mounts for this
  * navigation. No-op until the navigation container is ready.
  */
@@ -1267,7 +1268,7 @@ export function navigateToBoostsAgreement(): void {
   if (!rootNavigationRef.isReady()) {
     return;
   }
-  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+  returnToMainTabs(rootNavigationRef, {
     screen: 'More',
     params: {
       initial: false,
@@ -1276,16 +1277,19 @@ export function navigateToBoostsAgreement(): void {
   });
 }
 
+/**
+ * Close the boost overlay's root card, then open More › Boosts.
+ * Back from Boosts returns to More. There is no Back to Boost control.
+ */
 export function navigateToValueForValueSetup(): void {
   if (!rootNavigationRef.isReady()) {
     return;
   }
-  rootNavigationRef.navigate(ROOT_STACK_ROUTES.MainTabs, {
+  returnToMainTabs(rootNavigationRef, {
     screen: 'More',
     params: {
       initial: false,
       screen: MORE_STACK_ROUTES.MoreValueProviders,
-      params: { from: 'boost' },
     },
   });
 }

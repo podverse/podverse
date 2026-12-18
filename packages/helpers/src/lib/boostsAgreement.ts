@@ -77,3 +77,44 @@ export function isValueForValueAgreementRestateRequired(
   }
   return getValueForValueAgreementChoice(decision, currentVersion) === 'stale_acceptance';
 }
+
+export type BoostsAgreementSections = {
+  howItWorks: string;
+  terms: string;
+};
+
+/**
+ * The Boosts agreement is two `#` sections, in order: How it works, then Terms and Conditions.
+ * Heading text is localized, so the split uses order. Accordion titles come from the catalog.
+ */
+export function splitBoostsAgreementMarkdown(markdown: string): BoostsAgreementSections | null {
+  const normalized = markdown.replace(/\r\n/g, '\n').trim();
+  const matches = [...normalized.matchAll(/^# .+$/gm)];
+  if (matches.length < 2) {
+    return null;
+  }
+  const first = matches[0];
+  const second = matches[1];
+  if (first === undefined || second === undefined) {
+    return null;
+  }
+  if (first.index === undefined || second.index === undefined) {
+    return null;
+  }
+  const howItWorks = normalized.slice(first.index + first[0].length, second.index).trim();
+  const terms = normalized.slice(second.index + second[0].length).trim();
+  if (howItWorks === '' || terms === '') {
+    return null;
+  }
+  return { howItWorks, terms };
+}
+
+/**
+ * I Agree stays off until the listener checks the terms box and both agreement sections loaded.
+ */
+export function isBoostsAgreementAcceptReady(input: {
+  checkboxChecked: boolean;
+  sections: BoostsAgreementSections | null;
+}): boolean {
+  return input.checkboxChecked && input.sections !== null;
+}

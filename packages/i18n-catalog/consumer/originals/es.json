@@ -974,12 +974,17 @@
     "yes": "Sí",
     "no": "No",
     "how_it_works": "Cómo funciona",
+    "terms_and_conditions": "Términos y condiciones",
+    "checkbox_label": "Acepto estos términos.",
+    "accept": "Acepto",
     "load_error": "No se pudo cargar el acuerdo. Inténtalo de nuevo.",
     "error": "No se pudo guardar tu elección. Inténtalo de nuevo.",
     "retry": "Reintentar",
     "stopped": "Acepta el acuerdo de Boosts actual antes de enviar un boost.",
     "open": "Leer el acuerdo de Boosts",
-    "sign_in": "Inicia sesión para aceptar este acuerdo."
+    "sign_in": "Inicia sesión para aceptar este acuerdo.",
+    "intro": "Boosts envía un regalo opcional a las personas que un programa indica en su feed. Pagas desde un monedero Lightning que controlas.",
+    "supported": "Disponible aquí: {methods}."
   },
   "misc": {
     "more_info": "Más información",

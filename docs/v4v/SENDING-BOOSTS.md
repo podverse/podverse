@@ -28,8 +28,10 @@ Wallet Connect secret. On the website, the browser wallet approves each visit. S
 [Wallet security](DOCS-V4V.md#wallet-security).
 
 A Podverse account is separate from the wallet. Wallet setup and sending a boost both require
-that account to be signed in. The app asks for the current Boosts agreement before a
-payment. Signing out on the phone removes the saved wallet connection.
+that account to be signed in. Boosts hides wallet setup until the listener accepts the current
+Boosts agreement. The app also asks for that agreement before a payment. Signing out on the
+phone removes the saved wallet connection. If a later agreement version appears, a wallet that
+is already connected can still be disconnected.
 
 ## Fund the wallet from an exchange
 
@@ -70,9 +72,13 @@ including a free-software Android build that leaves it unset. The website hides 
 the sidecar value is empty.
 
 1. Sign in.
-2. Open **More → Boosts**. The agreement is `/boosts/agreement` on the website, and a screen opened from Boosts or the boost sheet on the phone.
-3. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
-4. Connect in one of these ways:
+2. Open **More → Boosts**. Until the current agreement is accepted, Boosts explains the feature
+   and asks the listener to read the agreement. Wallet setup stays hidden.
+3. Open the agreement, check **I agree to these terms.**, then tap **I Agree**. **Cancel**
+   leaves without saving. The agreement is `/boosts/agreement` on the website, and a screen
+   opened from Boosts or the boost sheet on the phone.
+4. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
+5. Connect in one of these ways:
    - **On This Phone**, then **Connect a Wallet**, opens `nostr+walletauth://` for an installed
      Nostr Wallet Connect app, such as Alby Go. Approve the connection in that app, including a
      monthly spending limit. The link asks for 50,000 sats, renewed monthly. The wallet shows the
@@ -87,7 +93,7 @@ the sidecar value is empty.
 
    The screen shows these as three equal cards, in that order.
 
-5. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
+6. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
    wallet shares them. Either one can be missing.
 
 The connection asks the wallet for `pay_invoice`, `pay_keysend`, `get_balance`, and `get_info`.
@@ -106,7 +112,8 @@ that link.
 
 1. Install a WebLN browser wallet and unlock it.
 2. Sign in on the site.
-3. Open **Boosts** from the account menu (`/boosts`).
+3. Open **Boosts** from the account menu (`/boosts`). Accept the current agreement first.
+   Wallet setup stays hidden until that Yes is saved.
 4. On **WebLN**, tap **Set Up** and allow the site in the extension.
 
 When the wallet is connected, Boosts shows the wallet alias, the balance, and the node public
@@ -118,9 +125,9 @@ The site asks the extension only for `enable`, `isEnabled`, `getInfo`, `getBalan
 `sendPayment`, and `keysend`. Opening Boosts reads the wallet with `isEnabled` and does not
 call `enable`. Each payment, including a retry, asks the person to approve in the wallet.
 
-The boost form's **Set Up** control opens the same page and can return to the form with the
-amount and message kept. The site lists WebLN only. It has no field for a Nostr Wallet Connect
-link.
+The boost form's **Set Up** control opens Boosts. It does not add a Back to Boost control.
+The amount and message stay in the browser for the next Boost. The site lists WebLN only. It
+has no field for a Nostr Wallet Connect link.
 
 ## Send
 

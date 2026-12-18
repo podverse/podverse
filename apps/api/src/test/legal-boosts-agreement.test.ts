@@ -83,9 +83,10 @@ describe('GET /legal/boosts-agreement', () => {
     const res = await request(app).get(`${legalBase}/boosts-agreement`);
 
     expect(res.status).toBe(200);
-    expect(res.body.version).toBe('2026-12-17');
+    expect(res.body.version).toBe('2026-12-18');
     expect(res.body.markdown).toContain('does not hold the payment');
-    expect(res.body.markdown).toContain('Boosts on');
+    expect(res.body.markdown).toContain('# How it works');
+    expect(res.body.markdown).toContain('# Terms and Conditions');
   });
 
   it('returns Spanish markdown from Accept-Language when nobody is signed in', async () => {
@@ -101,7 +102,9 @@ describe('GET /legal/boosts-agreement', () => {
     const res = await request(app).get(`${legalBase}/boosts-agreement`).set(authHeaders());
 
     expect(res.status).toBe(200);
-    expect(res.body.version).toBe('2026-12-17');
+    expect(res.body.version).toBe('2026-12-18');
+    expect(res.body.markdown).toContain('# How it works');
+    expect(res.body.markdown).toContain('# Terms and Conditions');
     expect(res.body.markdown).toContain('does not hold the payment');
     expect(res.body.markdown).not.toContain('{brand_name}');
     expect(res.body.markdown).not.toContain('{contact_email}');
