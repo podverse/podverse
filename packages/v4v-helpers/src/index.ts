@@ -4,3 +4,4 @@ export * from './boostFormRules.js';
 export * from './boostRails.js';
 export * from './boostPaymentMethods.js';
 export * from './boostPaymentMethodSelection.js';
+export * from './boostAmountByMethod.js';

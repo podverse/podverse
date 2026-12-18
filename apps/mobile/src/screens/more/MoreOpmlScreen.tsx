@@ -72,7 +72,6 @@ export function MoreOpmlScreen() {
         },
         scrim: {
           ...StyleSheet.absoluteFill,
-          backgroundColor: 'rgba(0, 0, 0, 0.45)',
         },
         cardBody: {
           gap: settingsCardInnerGap(tokens.spacing),

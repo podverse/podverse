@@ -255,7 +255,6 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const [amountLabelInk, setAmountLabelInk] = useState<number | null>(null);
   const [amountRowWidth, setAmountRowWidth] = useState<number | null>(null);
   const [denominationWidth, setDenominationWidth] = useState(0);
-  const send = useBoostSheetSend(target);
   const reduceMotion = useReduceMotion();
   const noticeCopyRef = useRef<NoticeCopy | null>(null);
   const celebratedSuccessRef = useRef(false);
@@ -274,11 +273,6 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     setSelectedKey('');
     setPreferenceError(false);
   }, [channelId, itemId]);
-
-  if (send.notice !== null) {
-    noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
-  }
-  const shownNotice = noticeCopyRef.current;
 
   const styles = useMemo(
     () =>
@@ -443,6 +437,14 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     preferredKey: preferredBoostPaymentMethodKey(prefs, activeKey),
     stateOf,
   });
+  const send = useBoostSheetSend(target, {
+    methodKey: row.selectedKey,
+    rail: activeKey,
+  });
+  if (send.notice !== null) {
+    noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
+  }
+  const shownNotice = noticeCopyRef.current;
   const parsedAmount = Number(send.amount);
   const totalAmount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
   const recipientTypes = boostRailTabRecipientTypes(activeTab);

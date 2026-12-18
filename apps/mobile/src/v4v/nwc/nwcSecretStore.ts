@@ -251,7 +251,7 @@ const writeGuarded = async (
 /**
  * Deletes the connection, the pending approval, the display cache, and the remembered boost
  * payment method. Every delete is attempted even when an earlier one fails. Never rejects.
- * `boost.sender_name` is not touched.
+ * `boost.sender_name` and `boost.amount_by_method` are not touched.
  */
 export const clearNwcDeviceConnection = async (
   storage: NwcSecureStorage = deviceSecureStorage

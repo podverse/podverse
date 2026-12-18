@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { OverlayTransitionKind } from './overlayTransitions';
 import {
+  OVERLAY_SCRIM_COLOR,
   OVERLAY_TRANSITION_ENTER_MS,
   OVERLAY_TRANSITION_EXIT_MS,
   resolveOverlayTransitionDurations,
@@ -36,5 +37,11 @@ describe('resolveOverlayTransitionDurations', () => {
       enterMs: 0,
       exitMs: 0,
     });
+  });
+});
+
+describe('OVERLAY_SCRIM_COLOR', () => {
+  it('is the shared popup dim', () => {
+    expect(OVERLAY_SCRIM_COLOR).toBe('rgba(0, 0, 0, 0.5)');
   });
 });

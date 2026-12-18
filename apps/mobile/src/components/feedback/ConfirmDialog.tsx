@@ -80,10 +80,8 @@ export function ConfirmDialog({
         actions: {
           marginTop: formActionsTopGap(tokens.spacing),
         },
-        // Neutral dimming scrim (not a theme color); mirrors the standard platform dialog backdrop.
         backdrop: {
           alignItems: 'center',
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
           flex: 1,
           justifyContent: 'center',
           padding: tokens.spacing.xl,
