@@ -38,6 +38,7 @@ name: Make clip
     timeout: ${TIMEOUT_SLOWER}
 - assertVisible:
     text: 'Tap "Start time" and "End time" to set them to the current playback time.'
+- takeScreenshot: make-clip-how-to
 - tapOn:
     id: make-clip-how-to-close
 - assertNotVisible:

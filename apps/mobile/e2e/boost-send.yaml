@@ -87,6 +87,20 @@ name: Boost send
     id: boost-sheet-close
 - assertNotVisible:
     id: boost-sheet
+- tapOn:
+    id: episode-detail-boost
+- extendedWaitUntil:
+    visible:
+      id: boost-sheet
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: boost-sheet-amount
+    text: "10000"
+- takeScreenshot: boost-sheet-remembered-amount
+- tapOn:
+    id: boost-sheet-close
+- assertNotVisible:
+    id: boost-sheet
 
 - runFlow: shared/login-seeded-user.yaml
 
@@ -100,6 +114,7 @@ name: Boost send
     id: boost-sheet-name
 - assertVisible:
     id: boost-sheet-amount
+    text: "10000"
 - assertVisible:
     id: boost-sheet-set-up
 - takeScreenshot: boost-sheet-signed-in

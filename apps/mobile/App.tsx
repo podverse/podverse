@@ -66,6 +66,11 @@ import { TermsAcceptanceProvider } from './src/terms/TermsAcceptanceProvider';
 import { ThemeProvider } from './src/theme/ThemeProvider';
 import { useTheme } from './src/theme/useTheme';
 import {
+  hydrateBoostFormPreferences,
+  isBoostFormPreferencesHydrated,
+  subscribeBoostFormPreferences,
+} from './src/v4v/boostFormPreference';
+import {
   hydrateBoostPaymentMethodPreferences,
   isBoostPaymentMethodPreferencesHydrated,
   subscribeBoostPaymentMethodPreferences,
@@ -74,9 +79,10 @@ import {
 /** Minimum time splash stays up after JS mounts (UX; boot is often faster than this). */
 const SPLASH_MIN_VISIBLE_MS = 1000;
 
-// Keep the native splash up until i18n, the tab-bar layout pref, the saved boost wallet, and the
-// auth resolve finish (SplashController), and at least SPLASH_MIN_VISIBLE_MS. Those are local
-// reads, so this waits on no network. Soft-fail so a missing native module never blocks boot.
+// Keep the native splash up until i18n, the tab-bar layout pref, the saved boost wallet, the
+// remembered boost amount and name, and the auth resolve finish (SplashController), and at least
+// SPLASH_MIN_VISIBLE_MS. Those are local reads, so this waits on no network. Soft-fail so a
+// missing native module never blocks boot.
 void SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
   console.warn('[splash] preventAutoHideAsync failed', error);
 });
@@ -84,6 +90,7 @@ void SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
 startPerfUiMonitor();
 
 void hydrateBoostPaymentMethodPreferences();
+void hydrateBoostFormPreferences();
 
 export default function App() {
   const [isI18nReady, setIsI18nReady] = useState(false);
@@ -243,8 +250,12 @@ function AppReadyGate({ onConsumePendingDeepLink, pendingDeepLinkUrl }: AppReady
     subscribeBoostPaymentMethodPreferences,
     isBoostPaymentMethodPreferencesHydrated
   );
+  const boostFormPreferencesReady = useSyncExternalStore(
+    subscribeBoostFormPreferences,
+    isBoostFormPreferencesHydrated
+  );
 
-  if (!isTabLayoutReady || !paymentMethodPreferencesReady) {
+  if (!isTabLayoutReady || !paymentMethodPreferencesReady || !boostFormPreferencesReady) {
     return null;
   }
 
@@ -277,6 +288,10 @@ function SplashController({ isI18nReady }: SplashControllerProps) {
     subscribeBoostPaymentMethodPreferences,
     isBoostPaymentMethodPreferencesHydrated
   );
+  const boostFormPreferencesReady = useSyncExternalStore(
+    subscribeBoostFormPreferences,
+    isBoostFormPreferencesHydrated
+  );
   const mountedAtMsRef = useRef(Date.now());
   const [isVisible, setIsVisible] = useState(true);
 
@@ -285,6 +300,7 @@ function SplashController({ isI18nReady }: SplashControllerProps) {
       !isI18nReady ||
       !isTabLayoutReady ||
       !paymentMethodPreferencesReady ||
+      !boostFormPreferencesReady ||
       status === 'unknown'
     ) {
       return;
@@ -302,7 +318,13 @@ function SplashController({ isI18nReady }: SplashControllerProps) {
     return () => {
       clearTimeout(timeoutId);
     };
-  }, [isI18nReady, isTabLayoutReady, paymentMethodPreferencesReady, status]);
+  }, [
+    boostFormPreferencesReady,
+    isI18nReady,
+    isTabLayoutReady,
+    paymentMethodPreferencesReady,
+    status,
+  ]);
 
   if (!isVisible) {
     return null;

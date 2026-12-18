@@ -49,7 +49,7 @@ LocalSettingsState Legend:
   - sbc = sidebarCollapsed (wide layout side nav hidden; cookie-backed for SSR on first paint)
   - fd = filterDefaults (per-page filter preferences)
   - metd = expiring_soon:<expiresAt> or expired:<dismissedAt>
-  - bfd = boostFormDefaults (per value type: send to creator, send to app, your name)
+  - bfd = boostFormDefaults (per value type and payment method: send to creator, send to app, your name)
   - cc = cookieConsent (device-level cookie banner choice)
   - pmt = preferredMediaType (default media player enclosure preference: 'audio' | 'video')
   - sp = sortPrefs (per-instance list preferences, MRU-ordered — see ./sortPrefs.ts)
@@ -66,10 +66,17 @@ export type CookieConsentState = {
   v?: 2;
 };
 
+export interface BoostFormMethodAmounts {
+  totalAmountToCreator: number;
+  totalAmountToApp: number;
+}
+
 export interface BoostFormDefaultsForValueKey {
   totalAmountToCreator: number;
   totalAmountToApp: number;
   yourName: string;
+  /** Last amounts for each payment method on this rail. Absent on an older cookie. */
+  amountsByMethod?: Record<string, BoostFormMethodAmounts>;
 }
 
 export type BoostFormDefaultsByValueKey = Record<string, BoostFormDefaultsForValueKey>;
