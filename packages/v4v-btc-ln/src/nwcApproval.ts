@@ -612,6 +612,7 @@ const connectedState = (
     capabilities: stableCapabilities(display.capabilities),
     balance,
     address: textWithoutSecret(address, secret),
+    publicKey: null,
   };
 };
 
@@ -633,6 +634,7 @@ const statesMatch = (current: BoostPaymentMethodState, next: BoostPaymentMethodS
     return (
       current.displayName === next.displayName &&
       current.address === next.address &&
+      current.publicKey === next.publicKey &&
       current.capabilities === next.capabilities &&
       sameBalance(current.balance, next.balance)
     );

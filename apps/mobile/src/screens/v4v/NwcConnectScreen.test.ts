@@ -61,6 +61,7 @@ describe('NWC wallet balance refresh', () => {
         {
           status: 'connected',
           address: null,
+          publicKey: null,
           balance: { amount: 21, unit: 'sat' },
           capabilities: [],
           displayName: null,
@@ -74,6 +75,7 @@ describe('NWC wallet balance refresh', () => {
         {
           status: 'connected',
           address: null,
+          publicKey: null,
           balance: null,
           capabilities: [],
           displayName: null,

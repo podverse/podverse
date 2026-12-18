@@ -47,3 +47,20 @@ export const boostRetryRecipientIds = (failedIds: readonly string[], onlyId?: st
   }
   return failedIds.includes(onlyId) ? [onlyId] : [];
 };
+
+export type BoostRetrySendPlan = {
+  recipientIds: string[];
+  skipMessagePost: boolean;
+};
+
+/**
+ * Retry pays only still-failed rows. A MetaBoost message that already posted is not posted again.
+ */
+export const boostRetrySendPlan = (
+  failedIds: readonly string[],
+  messageAlreadyPosted: boolean,
+  onlyId?: string
+): BoostRetrySendPlan => ({
+  recipientIds: boostRetryRecipientIds(failedIds, onlyId),
+  skipMessagePost: messageAlreadyPosted,
+});

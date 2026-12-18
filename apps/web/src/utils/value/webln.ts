@@ -121,6 +121,15 @@ const readAlias = (info: unknown): string | null => {
   return trimmed.length > 0 ? trimmed : null;
 };
 
+const readPublicKey = (info: unknown): string | null => {
+  const pubkey = getRecordValue(getRecordValue(info, 'node'), 'pubkey');
+  if (typeof pubkey !== 'string') {
+    return null;
+  }
+  const trimmed = pubkey.trim();
+  return trimmed.length > 0 ? trimmed : null;
+};
+
 const readMethodNames = (info: unknown): string[] | null => {
   const methods = getRecordValue(info, 'methods');
   if (!Array.isArray(methods)) {
@@ -149,15 +158,19 @@ const parseBalance = (value: unknown): BoostPaymentBalance | null => {
 
 const readProviderInfo = async (
   provider: WeblnProvider
-): Promise<{ displayName: string | null; methods: string[] | null }> => {
+): Promise<{ displayName: string | null; methods: string[] | null; publicKey: string | null }> => {
   if (typeof provider.getInfo !== 'function') {
-    return { displayName: null, methods: null };
+    return { displayName: null, methods: null, publicKey: null };
   }
   try {
     const info = await provider.getInfo();
-    return { displayName: readAlias(info), methods: readMethodNames(info) };
+    return {
+      displayName: readAlias(info),
+      methods: readMethodNames(info),
+      publicKey: readPublicKey(info),
+    };
   } catch {
-    return { displayName: null, methods: null };
+    return { displayName: null, methods: null, publicKey: null };
   }
 };
 
@@ -199,6 +212,7 @@ const readConnectedState = async (provider: WeblnProvider): Promise<BoostPayment
     capabilities: capabilitiesFor(provider, info.methods),
     balance,
     address: null,
+    publicKey: info.publicKey,
   };
 };
 
@@ -264,6 +278,7 @@ const statesMatch = (current: BoostPaymentMethodState, next: BoostPaymentMethodS
     current.capabilities === next.capabilities &&
     current.address === null &&
     next.address === null &&
+    current.publicKey === next.publicKey &&
     sameBalance(current.balance, next.balance)
   ) {
     return true;
@@ -508,6 +523,10 @@ export const createWeblnPaymentMethodAdapter =
       return unsubscribe;
     };
 
+    const refresh = async (): Promise<void> => {
+      await runProbe();
+    };
+
     return {
       descriptor,
       getState: store.getState,
@@ -515,6 +534,7 @@ export const createWeblnPaymentMethodAdapter =
       connect,
       disconnect,
       getPaymentProvider,
+      refresh,
     };
   };
 

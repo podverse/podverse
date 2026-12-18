@@ -691,6 +691,7 @@
       "outcome_partial": "Succès partiel",
       "outcome_failure": "Échoué",
       "outcome_counts": "{succeeded} destinataires sur {total} ont reçu ce boost. {sats} sats ont été envoyés.",
+      "outcome_counts_amount": "{succeeded} destinataires sur {total} ont reçu ce boost. {amount} {denomination} ont été envoyés.",
       "retry": "Réessayer",
       "retry_all_failed": "Réessayer tous les échecs",
       "error_details_heading": "Détails de l'erreur",

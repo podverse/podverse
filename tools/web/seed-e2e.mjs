@@ -105,7 +105,7 @@ const E2E_BOOST_CHANNEL_ID_TEXT = 'e2eBstCh00001';
  */
 const E2E_BOOST_FEED_PI_ID = 876543244;
 const E2E_BOOST_SENDER_GUID = '11111111-1111-4111-8111-111111111111';
-/** Lightning node recipient and no MetaBoost tag. `e2eBstNd00001` is 13 characters. */
+/** Lightning node recipients and no MetaBoost tag. `e2eBstNd00001` is 13 characters. */
 const E2E_BOOST_NODE_CHANNEL_ID_TEXT = 'e2eBstNd00001';
 /** PayPal recipient and no MetaBoost tag. `e2eBstPp00001` is 13 characters. */
 const E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT = 'e2eBstPp00001';
@@ -129,6 +129,8 @@ const E2E_BOOST_EPISODE_PODCAST_GUID = '11111111-2222-4333-8444-555555555506';
 const E2E_BOOST_EPISODE_METABOOST_NODE = 'https://example.com/v1/s/mbrss-v1/boost/e2e/';
 const E2E_BOOST_NODE_RECIPIENT_ADDRESS =
   '03e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
+const E2E_BOOST_NODE_RECIPIENT_ADDRESS_B =
+  '02e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
 const E2E_PODCAST_FEED_PI_ID = 876543211;
 const E2E_MERGED_OLD_FEED_PI_ID = 876543230;
 const E2E_MERGED_SURVIVOR_FEED_PI_ID = 876543231;
@@ -3399,11 +3401,20 @@ async function seedBoostRecipientChannelFixture(client, fixture) {
   );
   const channelValueId = channelValueResult.rows[0].id;
 
+  const extraRecipients = Array.isArray(fixture.extraRecipients) ? fixture.extraRecipients : [];
+  const primarySplit = extraRecipients.length > 0 ? 50 : 100;
   await client.query(
     `INSERT INTO channel_value_recipient (channel_value_id, type, address, split, name, fee)
-     VALUES ($1, $2, $3, 100, 'Host', false)`,
-    [channelValueId, fixture.recipientType, fixture.recipientAddress]
+     VALUES ($1, $2, $3, $4, 'Host', false)`,
+    [channelValueId, fixture.recipientType, fixture.recipientAddress, primarySplit]
   );
+  for (const extra of extraRecipients) {
+    await client.query(
+      `INSERT INTO channel_value_recipient (channel_value_id, type, address, split, name, fee)
+       VALUES ($1, $2, $3, $4, $5, false)`,
+      [channelValueId, extra.type, extra.address, extra.split, extra.name]
+    );
+  }
 
   console.log(`Seeded boost E2E channel ${fixture.channelIdText}`);
 }
@@ -3541,6 +3552,14 @@ async function seedBoostNodeChannelFixture(client) {
     feedPiId: E2E_BOOST_NODE_FEED_PI_ID,
     feedUrl: E2E_BOOST_NODE_FEED_URL,
     imageUrl: 'https://e2e-seed-boost-node.example/channel-art.png',
+    extraRecipients: [
+      {
+        address: E2E_BOOST_NODE_RECIPIENT_ADDRESS_B,
+        name: 'Co-Host',
+        split: 50,
+        type: 'node',
+      },
+    ],
     recipientAddress: E2E_BOOST_NODE_RECIPIENT_ADDRESS,
     recipientType: 'node',
     title: 'E2E Boost Node Channel',

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { boostRetryRecipientIds, boostSendSummary } from './boostSendSummary';
+import {
+  boostRetryRecipientIds,
+  boostRetrySendPlan,
+  boostSendSummary,
+} from './boostSendSummary.js';
 
 const row = (
   id: string,
@@ -102,5 +106,18 @@ describe('boostRetryRecipientIds', () => {
   it('retries one failed id and ignores an id that already succeeded', () => {
     expect(boostRetryRecipientIds(['b', 'd'], 'b')).toEqual(['b']);
     expect(boostRetryRecipientIds(['b', 'd'], 'a')).toEqual([]);
+  });
+});
+
+describe('boostRetrySendPlan', () => {
+  it('retries only failed rows and skips a message that already posted', () => {
+    expect(boostRetrySendPlan(['b', 'd'], true)).toEqual({
+      recipientIds: ['b', 'd'],
+      skipMessagePost: true,
+    });
+    expect(boostRetrySendPlan(['b', 'd'], false, 'a')).toEqual({
+      recipientIds: [],
+      skipMessagePost: false,
+    });
   });
 });

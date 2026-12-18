@@ -81,7 +81,7 @@ describe('createWeblnPaymentMethodAdapter', () => {
       keysend: async () => {},
       isEnabled: async () => true,
       getInfo: async () => ({
-        node: { alias: 'Node', pubkey: 'ignored' },
+        node: { alias: 'Node', pubkey: '02abc' },
         methods: ['sendPayment', 'keysend', 'getBalance'],
       }),
       getBalance: async () => ({ balance: 10.9 }),
@@ -97,6 +97,7 @@ describe('createWeblnPaymentMethodAdapter', () => {
         capabilities: ['invoice', 'keysend'],
         balance: { amount: 10, unit: 'sat' },
         address: null,
+        publicKey: '02abc',
       });
     });
     expect(enable).not.toHaveBeenCalled();
@@ -424,6 +425,7 @@ describe('createWeblnPaymentMethodAdapter', () => {
           capabilities: ['invoice', 'keysend'],
           balance: null,
           address: null,
+          publicKey: null,
         });
       });
     }
@@ -450,6 +452,7 @@ describe('createWeblnPaymentMethodAdapter', () => {
         capabilities: ['invoice', 'keysend'],
         balance: null,
         address: null,
+        publicKey: null,
       });
     });
     expect(enable).not.toHaveBeenCalled();

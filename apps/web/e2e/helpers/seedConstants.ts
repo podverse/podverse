@@ -52,8 +52,12 @@ export const E2E_LIVESTREAM_ITEM_TITLE = 'E2E Livestream Item';
 
 /** Lightning channel with an mbrss-v1 MetaBoost tag. Sync with tools/web/seed-e2e.mjs. */
 export const E2E_BOOST_CHANNEL_ID_TEXT = 'e2eBstCh00001';
-/** Lightning node recipient and no MetaBoost tag. Sync with tools/web/seed-e2e.mjs. */
+/** Lightning node recipients and no MetaBoost tag. Sync with tools/web/seed-e2e.mjs. */
 export const E2E_BOOST_NODE_CHANNEL_ID_TEXT = 'e2eBstNd00001';
+export const E2E_BOOST_NODE_RECIPIENT_ADDRESS =
+  '03e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
+export const E2E_BOOST_NODE_RECIPIENT_ADDRESS_B =
+  '02e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
 /** PayPal recipient and no MetaBoost tag. Sync with tools/web/seed-e2e.mjs. */
 export const E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT = 'e2eBstPp00001';
 

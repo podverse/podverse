@@ -258,6 +258,36 @@ function WeblnMethod({ method }: MethodSectionProps) {
           <FormErrorMessageText message={t(alertKey)} />
         </div>
       ) : null}
+      {state.status === 'connected' ? (
+        <div data-testid="value-for-value-webln-identity">
+          <FormStack>
+            {state.displayName !== null && state.displayName !== '' ? (
+              <>
+                <p>{t('value.nwc.wallet')}</p>
+                <p data-testid="value-for-value-webln-wallet">{state.displayName}</p>
+              </>
+            ) : null}
+            <p>{t('value.nwc.balance')}</p>
+            <p data-testid="value-for-value-webln-balance">
+              {state.balance !== null
+                ? t('value.nwc.balance_sats', { count: state.balance.amount })
+                : t('value.nwc.balance_unavailable')}
+            </p>
+            {state.address !== null && state.address !== '' ? (
+              <>
+                <p>{t('value.nwc.lightning_address')}</p>
+                <p data-testid="value-for-value-webln-address">{state.address}</p>
+              </>
+            ) : null}
+            {state.publicKey !== null && state.publicKey !== '' ? (
+              <>
+                <p>{t('value.nwc.public_key')}</p>
+                <p data-testid="value-for-value-webln-public-key">{state.publicKey}</p>
+              </>
+            ) : null}
+          </FormStack>
+        </div>
+      ) : null}
       {action}
     </MethodFrame>
   );

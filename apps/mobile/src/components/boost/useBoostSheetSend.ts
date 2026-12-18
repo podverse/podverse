@@ -14,7 +14,11 @@ import type {
   ManualBoostRecipientEvent,
   ManualBoostRecipientInput,
 } from '@podverse/v4v-btc-ln';
-import { boostFieldsForPayment, boostRailDenominationKey } from '@podverse/v4v-helpers';
+import {
+  boostFieldsForPayment,
+  boostRailDenominationKey,
+  boostRetryRecipientIds,
+} from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   fetchMbrssV1BoostCapability,
@@ -29,7 +33,6 @@ import {
 import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
 import { recordValueForValueAgreementChoice } from '../../auth/syncAccountPrefs';
 import { getMobileConfig } from '../../config';
-import { boostRetryRecipientIds } from '../../lib/boost/boostSendSummary';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostMessageMaxLength } from '../../lib/boost/mobileBoostMessageLimit';

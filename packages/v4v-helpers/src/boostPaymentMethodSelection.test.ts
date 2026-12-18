@@ -25,6 +25,7 @@ const CONNECTED: BoostPaymentMethodState = {
   capabilities: ['invoice', 'keysend'],
   balance: null,
   address: null,
+  publicKey: null,
 };
 
 const statesOf =

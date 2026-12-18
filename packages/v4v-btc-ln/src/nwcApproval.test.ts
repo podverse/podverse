@@ -283,6 +283,7 @@ describe('createNwcController wallet link', () => {
       capabilities: ['invoice', 'keysend'],
       balance: { amount: 21, unit: 'sat' },
       address: 'listener@example.com',
+      publicKey: null,
     });
     expect(JSON.stringify(t.controller.getState())).not.toContain(APP_SECRET_HEX);
     expect(t.relay.subscriptions.every((subscription) => subscription.closed)).toBe(true);
@@ -826,6 +827,7 @@ describe('createNwcController saved connection', () => {
       capabilities: ['invoice', 'keysend'],
       balance: { amount: 21, unit: 'sat' },
       address: 'listener@example.com',
+      publicKey: null,
     });
   });
 
