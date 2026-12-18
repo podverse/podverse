@@ -64,15 +64,13 @@ describe('SplitPodcastIndexDirectory', () => {
   it('searches the public directory, keeps a corpus id local, and sends a live id to the public directory', async () => {
     const directory = createService('http://localhost:4300/api/1.0');
     const publicDirectory = createService('https://api.podcastindex.org/api/1.0');
-    const searchPodcasts = vi
-      .spyOn(publicDirectory, 'searchPodcasts')
-      .mockResolvedValue({
-        status: 'true',
-        feeds: [],
-        count: 0,
-        query: 'the launch',
-        description: '',
-      });
+    const searchPodcasts = vi.spyOn(publicDirectory, 'searchPodcasts').mockResolvedValue({
+      status: 'true',
+      feeds: [],
+      count: 0,
+      query: 'the launch',
+      description: '',
+    });
     const localSearch = vi.spyOn(directory, 'searchPodcasts');
     const localById = vi
       .spyOn(directory, 'podcastGetById')
