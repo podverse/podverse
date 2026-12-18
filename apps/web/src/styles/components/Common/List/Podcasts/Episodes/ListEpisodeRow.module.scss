@@ -125,7 +125,8 @@
 }
 
 .timeSection {
-  display: flex;
+  min-width: 0;
+  max-width: 100%;
   @include time-text-row();
 }
 

@@ -4,18 +4,22 @@
 
 .row {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   margin-bottom: var(--spacing-2xl);
 }
 
 .image {
   object-fit: cover;
   border-radius: var(--border-radius-artwork);
+  flex: none;
 }
 
 .imageMobile {
   display: none;
   object-fit: cover;
   border-radius: var(--border-radius-artwork);
+  flex: none;
 }
 
 .content {
@@ -23,12 +27,15 @@
   flex-direction: column;
   padding: 0 0 0 var(--spacing-xl);
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   justify-content: space-around;
 }
 
 .topSection {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   color: var(--text-color-secondary);
 }
 
@@ -45,6 +52,7 @@
 
 .bottomSection {
   display: flex;
+  min-width: 0;
   margin-top: var(--spacing-md);
 }
 
@@ -53,10 +61,12 @@
   align-items: center;
   gap: var(--spacing-base);
   flex: 1;
+  min-width: 0;
 }
 
 .timeSection {
-  display: flex;
+  min-width: 0;
+  max-width: 100%;
   @include time-text-row();
 }
 
