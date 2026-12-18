@@ -29,6 +29,7 @@ import {
 import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
 import { recordValueForValueAgreementChoice } from '../../auth/syncAccountPrefs';
 import { getMobileConfig } from '../../config';
+import { boostRetryRecipientIds } from '../../lib/boost/boostSendSummary';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { mobileBoostMessageMaxLength } from '../../lib/boost/mobileBoostMessageLimit';
@@ -80,6 +81,12 @@ export type LargeBoostPrompt = {
   amount: number;
   denominationKey: string;
   recipientName: string;
+};
+
+export type BoostSendSnapshot = {
+  amount: string;
+  message: string;
+  senderName: string;
 };
 
 type BoostSheetPayment = {
@@ -227,7 +234,8 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
   const [submitBusy, setSubmitBusy] = useState(false);
   const [notice, setNotice] = useState<BoostSheetNotice | null>(null);
   const [statuses, setStatuses] = useState<Record<string, BoostSheetRecipientStatus>>({});
-  const [showBack, setShowBack] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [sentSnapshot, setSentSnapshot] = useState<BoostSendSnapshot | null>(null);
   const [notAvailableVisible, setNotAvailableVisible] = useState(false);
   const [loginRequiredVisible, setLoginRequiredVisible] = useState(false);
   const [largeBoostPrompt, setLargeBoostPrompt] = useState<LargeBoostPrompt | null>(null);
@@ -252,6 +260,9 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
   const setupDraftRef = useRef<BoostSetupDraft | null>(null);
   const agreementDecisionRef = useRef(false);
   const valueAgreementRequiredRef = useRef(false);
+  const messagePostedRef = useRef(false);
+  const lastPaymentRef = useRef<BoostSheetPayment | null>(null);
+  const sentSnapshotRef = useRef<BoostSendSnapshot | null>(null);
   const agreementRequestRef = useRef(0);
   const agreementPromptRef = useRef(false);
   const authDepsRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
@@ -440,7 +451,11 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setMessageState(draft?.message ?? '');
     setAmountInvalid(false);
     setSubmitBusy(false);
-    setShowBack(false);
+    setSummaryOpen(false);
+    setSentSnapshot(null);
+    sentSnapshotRef.current = null;
+    messagePostedRef.current = false;
+    lastPaymentRef.current = null;
     setNotAvailableVisible(false);
     setLoginRequiredVisible(false);
     setSenderNameState(draft?.senderName ?? '');
@@ -574,11 +589,12 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setLoginRequiredVisible(false);
   };
 
-  const goBack = (): void => {
-    replaceStatuses({});
-    setShowBack(false);
-    setSheetNotice(null);
-    resolveMetaboostWait();
+  const retryFailed = (onlyId?: string): void => {
+    const payment = lastPaymentRef.current;
+    if (payment === null || !summaryOpen) {
+      return;
+    }
+    submit(payment, onlyId);
   };
 
   const holdBoostSetupDraft = (draft: BoostSetupDraft): void => {
@@ -627,25 +643,31 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     setLargeBoostPrompt(null);
   };
 
-  const submit = (payment: BoostSheetPayment): void => {
+  const submit = (payment: BoostSheetPayment, retryOnlyId?: string): void => {
     if (submitBusyRef.current) {
       return;
     }
+    const isRetry = summaryOpen;
+    const amountForSend =
+      isRetry && sentSnapshotRef.current !== null ? sentSnapshotRef.current.amount : amount;
     const confirmed = largeBoostConfirmedRef.current;
     largeBoostConfirmedRef.current = false;
-    const phase = largeBoostSendPhase({
-      amountText: amount,
-      confirmed,
-      promptOpen: largeBoostPromptOpenRef.current,
-      rail: payment.rail,
-    });
+    const phase = isRetry
+      ? 'send'
+      : largeBoostSendPhase({
+          amountText: amountForSend,
+          confirmed,
+          promptOpen: largeBoostPromptOpenRef.current,
+          rail: payment.rail,
+        });
     if (phase === 'ignore') {
       return;
     }
     if (phase === 'prompt') {
       const confirmation = largeBoostConfirmation(payment.rail);
       const denominationKey = boostRailDenominationKey(payment.rail);
-      const parsedAmount = confirmation?.unit === 'sat' ? parseBoostSatsAmount(amount) : null;
+      const parsedAmount =
+        confirmation?.unit === 'sat' ? parseBoostSatsAmount(amountForSend) : null;
       if (
         target !== null &&
         confirmation !== null &&
@@ -662,13 +684,29 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
       }
       return;
     }
-    const recipients = target === null ? [] : manualLightningRowsForTarget(target, amount);
+    const allRecipients =
+      target === null ? [] : manualLightningRowsForTarget(target, amountForSend);
+    const retryIds = isRetry
+      ? boostRetryRecipientIds(
+          allRecipients
+            .filter((recipient) => statusesRef.current[recipient.id]?.phase === 'failed')
+            .map((recipient) => recipient.id),
+          retryOnlyId
+        )
+      : null;
+    const recipients =
+      retryIds === null
+        ? allRecipients
+        : allRecipients.filter((recipient) => retryIds.includes(recipient.id));
+    if (isRetry && recipients.length === 0) {
+      return;
+    }
     const stop = boostSheetSubmitStop({
       accountReady,
       agreementAllowed,
       agreementLoad,
       agreementVersion,
-      amountParsed: parseBoostSatsAmount(amount) !== null,
+      amountParsed: parseBoostSatsAmount(amountForSend) !== null,
       busy: submitBusy,
       hasRecipients: recipients.length > 0,
       loginDenied: !evaluateFeature('boost').allowed,
@@ -713,7 +751,12 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
 
     const payingTarget = target;
     const generation = generationRef.current;
-    const paymentFields = boostFieldsForPayment(account !== null, senderName, message);
+    const snapshot = sentSnapshotRef.current;
+    const paymentFields = boostFieldsForPayment(
+      account !== null,
+      isRetry && snapshot !== null ? snapshot.senderName : senderName,
+      isRetry && snapshot !== null ? snapshot.message : message
+    );
     const capturedSenderGuid = senderGuid;
     const capturedMetaBoost = metaBoost;
     const capturedHttpMessaging = capabilityStatus === 'ready';
@@ -728,7 +771,15 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
 
     setAmountInvalid(false);
     setSheetNotice(null);
-    replaceStatuses({});
+    if (!isRetry) {
+      const nextSnapshot = { amount: amountForSend, message, senderName };
+      sentSnapshotRef.current = nextSnapshot;
+      setSentSnapshot(nextSnapshot);
+      messagePostedRef.current = false;
+      lastPaymentRef.current = payment;
+      replaceStatuses({});
+      setSummaryOpen(false);
+    }
     submitBusyRef.current = true;
     setSubmitBusy(true);
 
@@ -864,6 +915,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
                   },
                 },
               });
+              messagePostedRef.current = true;
             },
           },
           {
@@ -882,7 +934,9 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
             senderGuid: capturedSenderGuid,
             senderName: paymentFields.yourName,
             skipLightningPayment: skipLightning,
-            skipTotalMsat: localBoostSkipTotalMsat(parseBoostSatsAmount(amount) ?? 0) ?? undefined,
+            skipMessagePost: isRetry && messagePostedRef.current,
+            skipTotalMsat:
+              localBoostSkipTotalMsat(parseBoostSatsAmount(amountForSend) ?? 0) ?? undefined,
           }
         );
 
@@ -924,17 +978,27 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
           }
         }
         const rows = Object.values(statusesRef.current);
-        if (rows.length > 0 && rows.every((row) => row.phase === 'failed')) {
-          setShowBack(true);
+        if (
+          rows.length > 0 &&
+          rows.every((row) => row.phase === 'failed' || row.phase === 'success')
+        ) {
+          setSummaryOpen(true);
         }
         if (!skipLightning && rows.some((row) => row.phase === 'success')) {
           void nwcPaymentMethodAdapter.refresh();
         }
-        if (rows.some((row) => row.phase === 'success') && result.postError === null) {
-          setMessageState('');
-        }
       } catch {
-        if (generationRef.current !== generation || noticeRef.current !== null) {
+        if (generationRef.current !== generation) {
+          return;
+        }
+        const rows = Object.values(statusesRef.current);
+        if (
+          rows.length > 0 &&
+          rows.every((row) => row.phase === 'failed' || row.phase === 'success')
+        ) {
+          setSummaryOpen(true);
+        }
+        if (noticeRef.current !== null) {
           return;
         }
         setSheetNotice({ kind: 'post_failed', detail: null });
@@ -971,7 +1035,6 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     dismissLoginRequired,
     dismissNotice,
     dismissNotAvailable,
-    goBack,
     hasMetaBoost,
     holdBoostSetupDraft,
     largeBoostPrompt,
@@ -983,14 +1046,16 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     notice,
     onAgreementDecision,
     retryAgreement,
+    retryFailed,
     reviewAgreement,
     senderBlockMessage,
     senderName,
+    sentSnapshot,
     setAmount,
     setMessage,
     setSenderName,
-    showBack,
     skipsLightningPayment,
+    summaryOpen,
     statuses,
     submit,
     submitBusy,
