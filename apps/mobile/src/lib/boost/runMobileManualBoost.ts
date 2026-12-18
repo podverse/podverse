@@ -32,6 +32,8 @@ export type RunMobileManualBoostInput = {
   senderName: string;
   /** When true and this send would post MetaBoost, skip the wallet and post `skipTotalMsat`. */
   skipLightningPayment?: boolean;
+  /** A retry after the message already posted pays again and does not post a second time. */
+  skipMessagePost?: boolean;
   skipTotalMsat?: number;
 };
 
@@ -72,7 +74,9 @@ export async function runMobileManualBoost(
     strategy.shouldUseMbrssV1 &&
     senderGuid !== '';
 
-  if (shouldPost) {
+  const skipMessagePost = input.skipMessagePost === true;
+
+  if (shouldPost && !skipMessagePost) {
     let rateLimit: { allowed: boolean; retryAfterMs: number };
     try {
       rateLimit = await deps.rateLimitStatus();
@@ -91,6 +95,9 @@ export async function runMobileManualBoost(
     }
     for (const recipient of input.recipients) {
       input.onRecipientEvent({ type: 'success', id: recipient.id });
+    }
+    if (skipMessagePost) {
+      return sentResult(false, null);
     }
     try {
       await deps.postBoost({ totalMsat, largestSplitSucceeded: true });
@@ -120,7 +127,7 @@ export async function runMobileManualBoost(
     onRecipientEvent: input.onRecipientEvent,
   });
 
-  if (!shouldPost || !boostPaymentMayBeRecorded(result)) {
+  if (!shouldPost || skipMessagePost || !boostPaymentMayBeRecorded(result)) {
     return sentResult(result.anyRecipientFailed, null);
   }
 

@@ -1,7 +1,7 @@
 {
   "name": "@podverse/v4v-helpers",
   "version": "5.6.0",
-  "description": "V4V payment-agnostic helpers: recipient splits and amounts, boost rail tabs, and the payment-method model",
+  "description": "V4V payment-agnostic helpers: recipient splits and amounts, boost rail tabs, the payment-method model, and remembered boost amounts",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
