@@ -8,6 +8,7 @@ import {
   resetPlaybackProgress,
   setPlaybackProgress,
   setPlaybackProgressPlaying,
+  setPlaybackProgressSeekHold,
   subscribePlaybackDuration,
   subscribePlaybackPositionClock,
 } from './playbackProgressStore';
@@ -66,6 +67,22 @@ describe('playbackProgressStore', () => {
     const paused = getPlaybackProgressSnapshot().positionSeconds;
     vi.advanceTimersByTime(2000);
     expect(getPlaybackProgressSnapshot().positionSeconds).toBe(paused);
+    vi.useRealTimers();
+    resetPlaybackProgress();
+  });
+
+  it('does not interpolate past the seek target while a seek hold is active', () => {
+    resetPlaybackProgress();
+    vi.useFakeTimers();
+    setPlaybackProgress({ durationSeconds: 3000, positionSeconds: 2036 });
+    setPlaybackProgressPlaying(true);
+    setPlaybackProgressSeekHold(true);
+    vi.advanceTimersByTime(1000);
+    expect(getPlaybackPositionClockSeconds()).toBe(2036);
+    expect(getPlaybackProgressSnapshot().positionSeconds).toBe(2036);
+    setPlaybackProgressSeekHold(false);
+    vi.advanceTimersByTime(1000);
+    expect(getPlaybackPositionClockSeconds()).toBe(2037);
     vi.useRealTimers();
     resetPlaybackProgress();
   });

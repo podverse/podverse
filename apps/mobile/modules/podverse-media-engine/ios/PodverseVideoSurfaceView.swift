@@ -17,7 +17,7 @@ public final class PodverseVideoSurfaceView: ExpoView {
     backgroundColor = .clear
   }
 
-  /// `targetId` prop from JS (`mini` / `full`). Re-registers with the host when it changes.
+  /// `targetId` prop from JS (`mini` / `full` / `fullscreen` / `clip`). Re-registers with the host when it changes.
   func setTargetId(_ raw: String) {
     let parsed = PodverseVideoTargetId(rawValue: raw)
     guard parsed != targetId else { return }

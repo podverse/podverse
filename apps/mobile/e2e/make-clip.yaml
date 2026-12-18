@@ -2,6 +2,8 @@ appId: com.podverse.app.next
 name: Make clip
 ---
 # Covers once-only how-to, capture, preview, create, edit, FAQ, and delete.
+# Then plays the seeded video item, opens Make Clip, and checks the shared video surface
+# returns to the full player and then the mini player.
 # Requires flow_needs_e2e_api + flow_needs_test_assets.
 
 - runFlow: shared/launch-and-connect.yaml
@@ -43,6 +45,8 @@ name: Make clip
     id: make-clip-how-to-modal
 - assertVisible:
     id: make-clip-screen
+- assertNotVisible:
+    id: make-clip-video-surface
 
 # Both marks are captured from the live playback position, so the flow has to own that position.
 # Pause, rewind past the start of the episode, and use the transport jumps to put a known gap between
@@ -209,3 +213,54 @@ name: Make clip
       id: library-my-clips-screen
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: make-clip-delete-complete
+
+# Video Make Clip: the same native surface moves onto the form, then back.
+- runFlow: shared/open-e2e-playback.yaml
+- tapOn:
+    id: e2e-play-video-item
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOWEST}
+- tapOn:
+    id: mini-player
+- assertVisible:
+    id: full-player-screen
+- assertVisible:
+    id: full-player-video-surface
+- tapOn:
+    id: full-player-create-clip
+- assertVisible:
+    id: make-clip-screen
+- extendedWaitUntil:
+    visible:
+      id: make-clip-video-surface
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: make-clip-video-form
+- tapOn:
+    id: make-clip-close
+- extendedWaitUntil:
+    visible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: full-player-video-surface
+- takeScreenshot: make-clip-video-returned-full
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: full-player-close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: mini-player-video-surface
+- takeScreenshot: make-clip-video-returned-mini

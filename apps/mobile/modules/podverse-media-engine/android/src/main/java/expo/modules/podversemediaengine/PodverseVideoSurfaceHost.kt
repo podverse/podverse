@@ -26,6 +26,8 @@ object PodverseVideoSurfaceHost {
   /** Stable target ids the single surface can occupy. RN mounts a `PodverseVideoSurfaceView` each. */
   const val TARGET_MINI = "mini"
   const val TARGET_FULL = "full"
+  const val TARGET_FULLSCREEN = "fullscreen"
+  const val TARGET_CLIP = "clip"
 
   private val mainHandler = Handler(Looper.getMainLooper())
 

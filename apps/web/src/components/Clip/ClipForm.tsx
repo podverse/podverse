@@ -27,6 +27,7 @@ import { useMembershipGate } from '../../hooks/useMembershipGate';
 import { buildMediaListChipPath } from '../../utils/mediaListChips';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
 import { ClipEditorPlayer } from './ClipEditorPlayer';
+import { ClipFormVideo } from './ClipFormVideo';
 
 import styles from '../../styles/components/Clip/ClipForm.module.scss';
 
@@ -130,6 +131,7 @@ export const ClipForm: React.FC<ClipFormProps> = ({
       )}
       {loggedInAccount && (
         <>
+          <ClipFormVideo />
           <MediaHeaderMini channel={channel} item={item} />
           <FormDropdown
             key="sharable_status"

@@ -1,8 +1,8 @@
 /**
  * RN component for the ONE shared native video surface.
  *
- * Mini player, full player, and video fullscreen each mount one of these with a `targetId`
- * (`mini` / `full` / `fullscreen`). The
+ * Mini player, full player, video fullscreen, and Make Clip each mount one of these with a `targetId`
+ * (`mini` / `full` / `fullscreen` / `clip`). The
  * native `PodverseVideoSurfaceView` registers itself with `PodverseVideoSurfaceHost`, which
  * reparents the single `AVPlayerLayer` (iOS) / `TextureView` (Android) into whichever is the active
  * target. Because this view lives in the RN tree, the surface renders with correct z-order even when

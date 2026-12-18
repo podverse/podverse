@@ -2,6 +2,13 @@
   max-width: var(--form-max-width);
 }
 
+.clipFormVideo {
+  aspect-ratio: 16 / 9;
+  background: var(--background-color-primary);
+  overflow: hidden;
+  width: 100%;
+}
+
 .clipEditorSection {
   display: flex;
   flex-direction: column;

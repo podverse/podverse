@@ -24,6 +24,8 @@ let rate = 1;
 let samplePosition = 0;
 let sampleAtMs = 0;
 let tickTimer: ReturnType<typeof setInterval> | null = null;
+/** While a seek hold is up, the clock stays on the optimistic target instead of interpolating. */
+let seekHold = false;
 
 const listeners = new Set<Listener>();
 
@@ -42,7 +44,7 @@ const clampToDuration = (positionSeconds: number): number => {
 };
 
 const interpolatePosition = (): number => {
-  if (!playing || sampleAtMs === 0) {
+  if (seekHold || !playing || sampleAtMs === 0) {
     return snapshot.positionSeconds;
   }
   const elapsedSeconds = ((Date.now() - sampleAtMs) / 1000) * rate;
@@ -72,7 +74,7 @@ const applyInterpolatedTick = (): void => {
 };
 
 const syncTickTimer = (): void => {
-  if (!playing) {
+  if (!playing || seekHold) {
     stopTickTimer();
     return;
   }
@@ -127,6 +129,15 @@ export const setPlaybackProgressPlaying = (nextPlaying: boolean): void => {
   syncTickTimer();
 };
 
+export const setPlaybackProgressSeekHold = (held: boolean): void => {
+  if (seekHold === held) {
+    return;
+  }
+  seekHold = held;
+  noteSample(snapshot.positionSeconds);
+  syncTickTimer();
+};
+
 export const setPlaybackProgressRate = (nextRate: number): void => {
   if (!Number.isFinite(nextRate) || nextRate <= 0) {
     return;
@@ -141,6 +152,7 @@ export const resetPlaybackProgress = (): void => {
   rate = 1;
   samplePosition = 0;
   sampleAtMs = 0;
+  seekHold = false;
   stopTickTimer();
   if (snapshot.positionSeconds === 0 && snapshot.durationSeconds === 0) {
     return;
