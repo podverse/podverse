@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useMemo } from 'react';
-import { type RefreshControlProps,StyleSheet, Text, View } from 'react-native';
+import { type RefreshControlProps, StyleSheet, Text, View } from 'react-native';
 
 import {
   BottomChromeScrollSpacer,

@@ -91,9 +91,8 @@ const run = async () => {
   const { createORMContext, DEFAULT_SPAM_FEED_ITEM_THRESHOLDS, warnIfNoAccountEventPublisher } =
     await import('@podverse/orm');
   const { createFirebaseContext } = await import('@podverse/external-services-firebase');
-  const { createPodcastIndexServiceForDirectory, PodcastIndexService } = await import(
-    '@podverse/external-services-podcast-index'
-  );
+  const { createPodcastIndexServiceForDirectory, PodcastIndexService } =
+    await import('@podverse/external-services-podcast-index');
   const { createNotificationsContext } = await import('@podverse/notifications');
   const { createParserContext } = await import('@podverse/parser');
   const { LoggerService } = await import('@podverse/helpers-backend');

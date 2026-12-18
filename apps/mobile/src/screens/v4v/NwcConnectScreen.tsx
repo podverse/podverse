@@ -308,10 +308,8 @@ export function NwcConnectScreen() {
 
   if (state.status === 'connected') {
     const balanceText =
-      nwcConnectedBalanceText(
-        state,
-        t('value.nwc.balance_unavailable'),
-        (count) => t('value.nwc.balance_sats', { count })
+      nwcConnectedBalanceText(state, t('value.nwc.balance_unavailable'), (count) =>
+        t('value.nwc.balance_sats', { count })
       ) ?? t('value.nwc.balance_unavailable');
     const addressText = state.address ?? t('value.nwc.no_lightning_address');
     const walletName = state.displayName;

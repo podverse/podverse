@@ -24,9 +24,7 @@ let snapshot: BoostPaymentMethodPreferences = EMPTY_PREFERENCES;
 let hydrated = false;
 let generation = 0;
 
-const freezePreferences = (
-  prefs: BoostPaymentMethodPreferences
-): BoostPaymentMethodPreferences => {
+const freezePreferences = (prefs: BoostPaymentMethodPreferences): BoostPaymentMethodPreferences => {
   if (Object.keys(prefs).length === 0) {
     return EMPTY_PREFERENCES;
   }

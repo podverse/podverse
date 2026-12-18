@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import {
-  createNwcBalanceWatch,
-  NWC_BALANCE_REFRESH_INTERVAL_MS,
-} from './nwcBalanceRefresh';
+import { createNwcBalanceWatch, NWC_BALANCE_REFRESH_INTERVAL_MS } from './nwcBalanceRefresh';
 import { getMobileNwcController } from './nwcController';
 
 const balanceWatch = createNwcBalanceWatch(
