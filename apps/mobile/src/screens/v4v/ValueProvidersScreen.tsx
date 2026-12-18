@@ -33,7 +33,9 @@ import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import {
-  readBoostPaymentMethodPreferences,
+  getBoostPaymentMethodPreferences,
+  isBoostPaymentMethodPreferencesHydrated,
+  subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../v4v/boostPaymentMethodPreference';
 import { runBoostSetupReturn, setBoostSetupReturn } from '../../v4v/boostSetupReturn';
@@ -117,11 +119,13 @@ const statusKey = (tone: BoostPaymentMethodTone): string => {
 function NwcMethodCard({
   method,
   onSetDefault,
+  preferencesReady,
   prefs,
   rail,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
+  preferencesReady: boolean;
   prefs: BoostPaymentMethodPreferences;
   rail: string;
 }) {
@@ -203,24 +207,26 @@ function NwcMethodCard({
             ]}
           />
         ) : null}
-        {isDefault ? (
-          <Text style={styles.primary} testID={`value-for-value-default-${method.key}`}>
-            {t('value.payment_methods.action.default')}
-          </Text>
-        ) : (
-          <FormActions
-            actions={[
-              {
-                label: t('value.payment_methods.action.set_default'),
-                onPress: () => {
-                  onSetDefault(rail, method.key);
+        {preferencesReady ? (
+          isDefault ? (
+            <Text style={styles.primary} testID={`value-for-value-default-${method.key}`}>
+              {t('value.payment_methods.action.default')}
+            </Text>
+          ) : (
+            <FormActions
+              actions={[
+                {
+                  label: t('value.payment_methods.action.set_default'),
+                  onPress: () => {
+                    onSetDefault(rail, method.key);
+                  },
+                  testID: `value-for-value-set-default-${method.key}`,
+                  variant: 'secondary',
                 },
-                testID: `value-for-value-set-default-${method.key}`,
-                variant: 'secondary',
-              },
-            ]}
-          />
-        )}
+              ]}
+            />
+          )
+        ) : null}
       </View>
     </SectionCard>
   );
@@ -229,18 +235,26 @@ function NwcMethodCard({
 function PaymentMethodCard({
   method,
   onSetDefault,
+  preferencesReady,
   prefs,
   rail,
 }: {
   method: BoostPaymentMethodDescriptor;
   onSetDefault: (rail: string, methodKey: string) => void;
+  preferencesReady: boolean;
   prefs: BoostPaymentMethodPreferences;
   rail: string;
 }) {
   switch (method.key) {
     case 'nwc':
       return (
-        <NwcMethodCard method={method} onSetDefault={onSetDefault} prefs={prefs} rail={rail} />
+        <NwcMethodCard
+          method={method}
+          onSetDefault={onSetDefault}
+          preferencesReady={preferencesReady}
+          prefs={prefs}
+          rail={rail}
+        />
       );
     case 'webln':
       return null;
@@ -264,8 +278,15 @@ export function ValueProvidersScreen() {
 
   const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
   const [version, setVersion] = useState('');
-  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
   const [defaultError, setDefaultError] = useState(false);
+  const preferencesReady = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    isBoostPaymentMethodPreferencesHydrated
+  );
+  const prefs = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    getBoostPaymentMethodPreferences
+  );
 
   const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
   authRef.current = { accessToken, clearSession, refreshToken, setTokens };
@@ -277,18 +298,6 @@ export function ValueProvidersScreen() {
     return () => {
       mountedRef.current = false;
       setBoostSetupReturn(null);
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void readBoostPaymentMethodPreferences().then((next) => {
-      if (!cancelled) {
-        setPrefs(next);
-      }
-    });
-    return () => {
-      cancelled = true;
     };
   }, []);
 
@@ -360,11 +369,9 @@ export function ValueProvidersScreen() {
         if (!mountedRef.current) {
           return;
         }
-        if (result.saved) {
-          setPrefs(result.prefs);
-          return;
+        if (!result.saved) {
+          setDefaultError(true);
         }
-        setDefaultError(true);
       })
       .finally(() => {
         defaultInFlight.current = false;
@@ -452,6 +459,7 @@ export function ValueProvidersScreen() {
                       key={method.key}
                       method={method}
                       onSetDefault={onSetDefault}
+                      preferencesReady={preferencesReady}
                       prefs={prefs}
                       rail={rail}
                     />

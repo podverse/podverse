@@ -448,12 +448,24 @@ tab before **Mobile E2E Metro**.
 npm run mobile:dev
 ```
 
-Bundler on `:8081`, app talks to local API `:3000`. Use this unless you are
-installing onto a USB Android phone.
+Bundler on `:8081`, app talks to local API `:3000`. Use this for the simulator
+and the emulator.
 
-**USB Android phone only** (same tab, instead of `mobile:dev` — not in
-addition). Metro advertises your LAN IP so the phone can reach the API; it
-does not rewrite `apps/mobile/.env`:
+**Physical iPhone on the same Wi-Fi** (same tab, instead of `mobile:dev`).
+The phone cannot use `localhost`. This points the iOS bundle at this Mac's LAN
+address and forwards the localhost API port there. Artwork and audio stored as
+`localhost`, including `make serve` on port 4300, are loaded from that same
+address. `make serve` stays the one command for the simulator and the phone.
+It does not rewrite `apps/mobile/.env`. Stop Metro to stop the forwarder.
+Reload the app on the phone after Metro is waiting.
+
+```bash
+npm run mobile:dev:ios-device
+```
+
+**USB Android phone only** (same tab, instead of `mobile:dev`). Metro
+advertises your LAN IP so the phone can reach the API; it does not rewrite
+`apps/mobile/.env`:
 
 ```bash
 npm run mobile:dev:device

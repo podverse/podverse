@@ -131,10 +131,15 @@ That wrapper will not start if **Dev** already owns the port.
 
 - **Stop:** **Dev** (`dev:all:watch`) and **Mobile Metro**. Leave **Workers**.
 - **Start:** **Mobile E2E Metro** (`mobile:dev:e2e`), **Mobile E2E API**,
-  **Mobile E2E test-assets**. Then health + **Mobile E2E iOS**. Do not reload
-  `"iPhone 17 Pro"`. Use `"iPhone 17 Pro E2E"`.
-- **Resume:** stop the three E2E leave-running tabs. Restart **Dev** and **Mobile Metro**.
-  Reload `"iPhone 17 Pro"`.
+  **Mobile E2E test-assets**. Then health + **Mobile E2E iOS**. Leave
+  `"iPhone 17 Pro"` on its current screen. Use `"iPhone 17 Pro E2E"`.
+- **Resume:** stop **Mobile E2E Metro** and **Mobile E2E test-assets**. Stop the
+  API with `npm run mobile:e2e:api:stop` — `mobile:e2e:api:bg` detaches, so
+  closing that tab leaves `:4230` running. Quit the E2E app and leave it quit
+  (`xcrun simctl terminate "iPhone 17 Pro E2E" com.podverse.app.next`).
+  Restart **Dev** and **Mobile Metro**. Reload `"iPhone 17 Pro"`. Opening the
+  E2E app while **Mobile Metro** owns `:8081` keeps the old `:4230` bundle and
+  prints its errors in that tab.
 
 UI-only areas (`hello-world`, …) can stay on **Mobile Metro** and skip API / test-assets.
 
@@ -158,7 +163,12 @@ Restart this after API fixture code changes (`PODVERSE_E2E_FIXTURES` / search / 
 fixtures) — `e2e-api.sh` rebuilds on start. The Maestro runner fails fast if `/api/v2/health`
 does not report `fixturesEnabled: true`. The runner briefly stops and restarts this managed
 API around its database reseed so Postgres can be recreated without invalidating the API
-connection pool. Do not restart the API just because Metro restarted.
+connection pool. Leave the API up when only Metro restarts.
+
+`npm run mobile:e2e:api:health` checks `/api/v2/health` and `/api/v2/health/ready`.
+`/health` can return 200 while `/health/ready` is 503 because Postgres `:5732` or
+Valkey `:6679` is down. That database comes from `make mobile_e2e_deps`. Stop a
+background API with `npm run mobile:e2e:api:stop`.
 
 **Mobile E2E test-assets** (leave running — required for the full suite and any playback
 flow):

@@ -331,6 +331,10 @@ Mobile now participates in the same local env pipeline as other apps:
   `localhost` / `127.0.0.1`. For a **physical** Android phone, start Metro with
   `npm run mobile:dev:device` (exports LAN IPv4 for
   `EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID` without rewriting `.env`).
+  For a **physical** iPhone, start Metro with `npm run mobile:dev:ios-device`.
+  That exports the LAN address for `EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS` and
+  forwards the localhost-only API port onto that address. `.env` stays on
+  localhost for the simulator.
 
 For native iOS/Android builds use the Nix-stripping root scripts below (`npm run mobile:ios` /
 `mobile:android`) — **not** `./scripts/nix/with-env npm --prefix apps/mobile run ios`, which runs

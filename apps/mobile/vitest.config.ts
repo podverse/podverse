@@ -300,6 +300,7 @@ export default defineConfig({
       'src/lib/autoQueue/autoQueue.test.ts',
       'src/lib/cachedValue.test.ts',
       'src/lib/device/deviceModel.test.ts',
+      'src/lib/e2e/resolveE2eMediaUrl.test.ts',
       'src/lib/home/homeFeedRefresh.test.ts',
       'src/lib/opml/directoryFeedUrlLookup.test.ts',
       'src/lib/opml/opmlExportFile.test.ts',

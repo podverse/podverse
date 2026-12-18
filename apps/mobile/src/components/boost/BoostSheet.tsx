@@ -8,7 +8,6 @@ import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { primaryListArtworkUrl } from '@podverse/helpers';
 import type {
   BoostPaymentMethodKey,
-  BoostPaymentMethodPreferences,
   BoostPaymentMethodState,
   BoostPaymentMethodTone,
 } from '@podverse/v4v-helpers';
@@ -46,7 +45,8 @@ import {
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import {
-  readBoostPaymentMethodPreferences,
+  getBoostPaymentMethodPreferences,
+  subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../v4v/boostPaymentMethodPreference';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
@@ -238,7 +238,10 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const { styles: themeStyles, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [selectedKey, setSelectedKey] = useState('');
-  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
+  const prefs = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    getBoostPaymentMethodPreferences
+  );
   const [preferenceError, setPreferenceError] = useState(false);
   const [amountLabelInk, setAmountLabelInk] = useState<number | null>(null);
   const [amountRowWidth, setAmountRowWidth] = useState<number | null>(null);
@@ -253,34 +256,11 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
 
   const channelId = target?.channel.id_text ?? '';
   const itemId = target?.item?.id_text ?? '';
-  const sheetOpen = target !== null;
 
   useEffect(() => {
     setSelectedKey('');
     setPreferenceError(false);
   }, [channelId, itemId]);
-
-  useEffect(() => {
-    if (!sheetOpen) {
-      return;
-    }
-    let cancelled = false;
-    void readBoostPaymentMethodPreferences().then(
-      (next) => {
-        if (!cancelled) {
-          setPrefs(next);
-        }
-      },
-      () => {
-        if (!cancelled) {
-          setPrefs({});
-        }
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [sheetOpen]);
 
   if (send.notice !== null) {
     noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
@@ -514,11 +494,9 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     void writePreferredBoostPaymentMethod(activeKey, methodKeyNext).then(
       (result) => {
         preferenceWriteRef.current = false;
-        if (result.saved) {
-          setPrefs(result.prefs);
-          return;
+        if (!result.saved) {
+          setPreferenceError(true);
         }
-        setPreferenceError(true);
       },
       () => {
         preferenceWriteRef.current = false;

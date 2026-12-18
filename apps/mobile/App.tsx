@@ -1,7 +1,7 @@
 import { lockAsync, OrientationLock } from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Image, Linking, Modal, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -65,18 +65,25 @@ import { SyncProvider } from './src/sync';
 import { TermsAcceptanceProvider } from './src/terms/TermsAcceptanceProvider';
 import { ThemeProvider } from './src/theme/ThemeProvider';
 import { useTheme } from './src/theme/useTheme';
+import {
+  hydrateBoostPaymentMethodPreferences,
+  isBoostPaymentMethodPreferencesHydrated,
+  subscribeBoostPaymentMethodPreferences,
+} from './src/v4v/boostPaymentMethodPreference';
 
 /** Minimum time splash stays up after JS mounts (UX; boot is often faster than this). */
 const SPLASH_MIN_VISIBLE_MS = 1000;
 
-// Keep the native splash up until i18n, the tab-bar layout pref, and the auth resolve finish
-// (SplashController), and at least SPLASH_MIN_VISIBLE_MS. Those are local reads, so this waits on
-// no network. Soft-fail so a missing native module never blocks boot.
+// Keep the native splash up until i18n, the tab-bar layout pref, the saved boost wallet, and the
+// auth resolve finish (SplashController), and at least SPLASH_MIN_VISIBLE_MS. Those are local
+// reads, so this waits on no network. Soft-fail so a missing native module never blocks boot.
 void SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
   console.warn('[splash] preventAutoHideAsync failed', error);
 });
 
 startPerfUiMonitor();
+
+void hydrateBoostPaymentMethodPreferences();
 
 export default function App() {
   const [isI18nReady, setIsI18nReady] = useState(false);
@@ -189,7 +196,8 @@ export default function App() {
   }, []);
 
   // Mount AuthProvider and TabLayoutProvider immediately so local reads run under the splash; gate
-  // product UI on i18n plus the stored tab order so the first tab bar is never a default flash.
+  // product UI on i18n, the stored tab order, and the saved boost wallet so the first tab bar and
+  // the Boosts default control use those stored values.
   // SplashController covers both native hide + a JS overlay (needed for Dev Client, which often
   // dismisses the launch storyboard before the JS bundle runs).
   return (
@@ -231,8 +239,12 @@ type AppReadyGateProps = {
 
 function AppReadyGate({ onConsumePendingDeepLink, pendingDeepLinkUrl }: AppReadyGateProps) {
   const { isReady: isTabLayoutReady } = useTabLayout();
+  const paymentMethodPreferencesReady = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    isBoostPaymentMethodPreferencesHydrated
+  );
 
-  if (!isTabLayoutReady) {
+  if (!isTabLayoutReady || !paymentMethodPreferencesReady) {
     return null;
   }
 
@@ -261,11 +273,20 @@ type SplashControllerProps = {
 function SplashController({ isI18nReady }: SplashControllerProps) {
   const { status } = useAuth();
   const { isReady: isTabLayoutReady } = useTabLayout();
+  const paymentMethodPreferencesReady = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    isBoostPaymentMethodPreferencesHydrated
+  );
   const mountedAtMsRef = useRef(Date.now());
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    if (!isI18nReady || !isTabLayoutReady || status === 'unknown') {
+    if (
+      !isI18nReady ||
+      !isTabLayoutReady ||
+      !paymentMethodPreferencesReady ||
+      status === 'unknown'
+    ) {
       return;
     }
 
@@ -281,7 +302,7 @@ function SplashController({ isI18nReady }: SplashControllerProps) {
     return () => {
       clearTimeout(timeoutId);
     };
-  }, [isI18nReady, isTabLayoutReady, status]);
+  }, [isI18nReady, isTabLayoutReady, paymentMethodPreferencesReady, status]);
 
   if (!isVisible) {
     return null;

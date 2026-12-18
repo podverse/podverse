@@ -18,7 +18,7 @@ import type {
   NwcStoredConnection as SavedWalletConnection,
 } from '@podverse/v4v-btc-ln';
 
-import { clearPref } from '../../prefs/prefsStore';
+import { clearBoostPaymentMethodPreference } from '../boostPaymentMethodPreference';
 
 export const NWC_CONNECTION_KEY = 'v4v.nwc.connection';
 export const NWC_PENDING_KEY = 'v4v.nwc.pending';
@@ -260,7 +260,7 @@ export const clearNwcDeviceConnection = async (
     storage.deleteItem(NWC_CONNECTION_KEY, 'after_first_unlock_this_device_only'),
     storage.deleteItem(NWC_PENDING_KEY, 'after_first_unlock_this_device_only'),
     storage.deleteItem(NWC_DISPLAY_KEY, 'after_first_unlock_this_device_only'),
-    clearPref('boost.payment_method_by_rail'),
+    clearBoostPaymentMethodPreference(),
   ]);
   if (results.some((result) => result.status === 'rejected')) {
     console.warn(CLEAR_FAILED_MESSAGE);

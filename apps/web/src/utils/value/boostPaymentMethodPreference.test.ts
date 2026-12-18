@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOCAL_STORAGE } from '../../constants/localStorage';
 import {
   readBoostPaymentMethodPreferences,
+  subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from './boostPaymentMethodPreference';
 
@@ -99,5 +100,23 @@ describe('boostPaymentMethodPreference', () => {
     } finally {
       LOCAL_STORAGE.BOOST_PAYMENT_METHOD_BY_RAIL_KEY = original;
     }
+  });
+
+  it('keeps one snapshot until the stored value changes and tells a subscriber', () => {
+    installMemoryStorage();
+    let notifications = 0;
+    const unsubscribe = subscribeBoostPaymentMethodPreferences(() => {
+      notifications += 1;
+    });
+    const first = readBoostPaymentMethodPreferences();
+    expect(first).toEqual({});
+    expect(readBoostPaymentMethodPreferences()).toBe(first);
+
+    const saved = writePreferredBoostPaymentMethod('lightning', 'nwc');
+    expect(saved.saved).toBe(true);
+    expect(saved.prefs).toEqual({ lightning: 'nwc' });
+    expect(readBoostPaymentMethodPreferences()).toBe(saved.prefs);
+    expect(notifications).toBe(1);
+    unsubscribe();
   });
 });

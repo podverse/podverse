@@ -1,13 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 
 import { Button, ChipRow, FormStack, LoadingSpinner, StatusBadge } from '@podverse/ui';
 import type {
   BoostPaymentMethodChip,
   BoostPaymentMethodKey,
-  BoostPaymentMethodPreferences,
   BoostPaymentMethodState,
 } from '@podverse/v4v-helpers';
 import {
@@ -20,7 +19,9 @@ import {
 } from '@podverse/v4v-helpers';
 
 import {
+  getServerBoostPaymentMethodPreferences,
   readBoostPaymentMethodPreferences,
+  subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../utils/value/boostPaymentMethodPreference';
 import { weblnPaymentMethodAdapter } from '../../utils/value/webln';
@@ -42,12 +43,12 @@ export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowMod
     weblnPaymentMethodAdapter.getState,
     () => BOOST_PAYMENT_STATE_CHECKING
   );
-  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
+  const prefs = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    readBoostPaymentMethodPreferences,
+    getServerBoostPaymentMethodPreferences
+  );
   const preferenceWriteInFlightRef = useRef(false);
-
-  useEffect(() => {
-    setPrefs(readBoostPaymentMethodPreferences());
-  }, []);
 
   const stateOf = (key: BoostPaymentMethodKey): BoostPaymentMethodState => {
     switch (key) {
@@ -81,11 +82,9 @@ export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowMod
     preferenceWriteInFlightRef.current = true;
     try {
       const result = writePreferredBoostPaymentMethod(rail, key);
-      if (result.saved) {
-        setPrefs(result.prefs);
-        return;
+      if (!result.saved) {
+        showToast(t('value.payment_methods.default_error'), 'error');
       }
-      showToast(t('value.payment_methods.default_error'), 'error');
     } finally {
       preferenceWriteInFlightRef.current = false;
     }

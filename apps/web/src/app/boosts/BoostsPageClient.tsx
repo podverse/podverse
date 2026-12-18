@@ -24,7 +24,6 @@ import {
   type BoostPaymentMethodDescriptor,
   type BoostPaymentMethodDisplay,
   boostPaymentMethodDisplay,
-  type BoostPaymentMethodPreferences,
   boostPaymentMethodsForRail,
   type BoostPaymentMethodState,
   boostRailLabelKey,
@@ -38,7 +37,9 @@ import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import {
+  getServerBoostPaymentMethodPreferences,
   readBoostPaymentMethodPreferences,
+  subscribeBoostPaymentMethodPreferences,
   writePreferredBoostPaymentMethod,
 } from '../../utils/value/boostPaymentMethodPreference';
 import { weblnPaymentMethodAdapter } from '../../utils/value/webln';
@@ -79,23 +80,17 @@ const weblnAlertKey = (
 
 type MethodSectionProps = {
   method: BoostPaymentMethodDescriptor;
-  onPrefs: (prefs: BoostPaymentMethodPreferences) => void;
-  prefs: BoostPaymentMethodPreferences;
 };
 
-function MethodDefaultControl({
-  methodKey,
-  onSaved,
-  preferredKey,
-  rail,
-}: {
-  methodKey: string;
-  onSaved: (prefs: BoostPaymentMethodPreferences) => void;
-  preferredKey: string | null;
-  rail: string;
-}) {
+function MethodDefaultControl({ methodKey, rail }: { methodKey: string; rail: string }) {
   const t = useTranslations();
   const writeInFlight = useRef(false);
+  const prefs = useSyncExternalStore(
+    subscribeBoostPaymentMethodPreferences,
+    readBoostPaymentMethodPreferences,
+    getServerBoostPaymentMethodPreferences
+  );
+  const preferredKey = preferredBoostPaymentMethodKey(prefs, rail);
 
   const onSetDefault = (): void => {
     if (writeInFlight.current) {
@@ -104,11 +99,9 @@ function MethodDefaultControl({
     writeInFlight.current = true;
     try {
       const result = writePreferredBoostPaymentMethod(rail, methodKey);
-      if (result.saved) {
-        onSaved(result.prefs);
-        return;
+      if (!result.saved) {
+        showToast(t('value.payment_methods.default_error'), 'error');
       }
-      showToast(t('value.payment_methods.default_error'), 'error');
     } finally {
       writeInFlight.current = false;
     }
@@ -130,8 +123,6 @@ function MethodFrame({
   children,
   descriptionKey,
   method,
-  onPrefs,
-  prefs,
 }: MethodSectionProps & { busy?: boolean; children: ReactNode; descriptionKey: string }) {
   const t = useTranslations();
   const labelId = `value-for-value-label-${method.key}`;
@@ -147,12 +138,7 @@ function MethodFrame({
           <h3 id={labelId}>{t(method.labelKey)}</h3>
           <p data-testid={`value-for-value-description-${method.key}`}>{t(descriptionKey)}</p>
           {children}
-          <MethodDefaultControl
-            methodKey={method.key}
-            onSaved={onPrefs}
-            preferredKey={preferredBoostPaymentMethodKey(prefs, method.rail)}
-            rail={method.rail}
-          />
+          <MethodDefaultControl methodKey={method.key} rail={method.rail} />
         </FormStack>
       </section>
     </Card>
@@ -188,7 +174,7 @@ function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): Rea
   }
 }
 
-function WeblnMethod({ method, onPrefs, prefs }: MethodSectionProps) {
+function WeblnMethod({ method }: MethodSectionProps) {
   const t = useTranslations();
   const state = useSyncExternalStore(
     weblnPaymentMethodAdapter.subscribe,
@@ -261,8 +247,6 @@ function WeblnMethod({ method, onPrefs, prefs }: MethodSectionProps) {
       busy={display.tone === 'pending'}
       descriptionKey="value.payment_methods.webln.description"
       method={method}
-      onPrefs={onPrefs}
-      prefs={prefs}
     >
       <div aria-live="polite">
         <FormStack>
@@ -288,15 +272,7 @@ function RailMethod(props: MethodSectionProps): ReactElement | null {
   }
 }
 
-function RailBlock({
-  onPrefs,
-  prefs,
-  rail,
-}: {
-  onPrefs: (prefs: BoostPaymentMethodPreferences) => void;
-  prefs: BoostPaymentMethodPreferences;
-  rail: string;
-}) {
+function RailBlock({ rail }: { rail: string }) {
   const t = useTranslations();
   const labelKey = boostRailLabelKey(rail);
   return (
@@ -304,7 +280,7 @@ function RailBlock({
       <FormStack>
         {labelKey !== null ? <h2>{t(labelKey)}</h2> : null}
         {boostPaymentMethodsForRail(rail, 'web').map((method) => (
-          <RailMethod key={method.key} method={method} onPrefs={onPrefs} prefs={prefs} />
+          <RailMethod key={method.key} method={method} />
         ))}
       </FormStack>
     </section>
@@ -317,11 +293,6 @@ export function BoostsPageClient() {
   const searchParams = useSearchParams();
   const { loggedInAccount } = useAccount();
   const config = useConfig();
-  const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
-
-  useEffect(() => {
-    setPrefs(readBoostPaymentMethodPreferences());
-  }, []);
 
   const version = config.public.legal.valueForValueAgreement.version;
   const choice =
@@ -374,7 +345,7 @@ export function BoostsPageClient() {
                 ) : null}
                 {agreement}
                 {webRailKeys().map((rail) => (
-                  <RailBlock key={rail} onPrefs={setPrefs} prefs={prefs} rail={rail} />
+                  <RailBlock key={rail} rail={rail} />
                 ))}
               </FormStack>
             </FormMaxWidth>
