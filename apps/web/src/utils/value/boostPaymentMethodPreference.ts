@@ -22,9 +22,7 @@ const UNREADABLE = Symbol('unreadable');
 let cachedToken: string | null | symbol = null;
 let cachedPrefs: BoostPaymentMethodPreferences = EMPTY_PREFERENCES;
 
-const freezePreferences = (
-  prefs: BoostPaymentMethodPreferences
-): BoostPaymentMethodPreferences => {
+const freezePreferences = (prefs: BoostPaymentMethodPreferences): BoostPaymentMethodPreferences => {
   if (Object.keys(prefs).length === 0) {
     return EMPTY_PREFERENCES;
   }

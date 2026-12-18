@@ -141,10 +141,8 @@ function NwcMethodCard({
     nwcPaymentMethodAdapter.getState
   );
   const display = boostPaymentMethodDisplay(state);
-  const balanceText = nwcConnectedBalanceText(
-    state,
-    t('value.nwc.balance_unavailable'),
-    (count) => t('value.nwc.balance_sats', { count })
+  const balanceText = nwcConnectedBalanceText(state, t('value.nwc.balance_unavailable'), (count) =>
+    t('value.nwc.balance_sats', { count })
   );
   useNwcBalanceWhileShown(screenFocused && balanceText !== null);
   const translate = bindTranslate(t);

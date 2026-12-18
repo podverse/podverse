@@ -2,10 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ILoggerLike } from '@podverse/helpers-backend';
 
-import {
-  createPodcastIndexServiceForDirectory,
-  PodcastIndexService,
-} from './index.js';
+import { createPodcastIndexServiceForDirectory, PodcastIndexService } from './index.js';
 import {
   feedIdUsesLocalDirectory,
   feedUrlUsesLocalDirectory,
@@ -69,10 +66,20 @@ describe('SplitPodcastIndexDirectory', () => {
     const publicDirectory = createService('https://api.podcastindex.org/api/1.0');
     const searchPodcasts = vi
       .spyOn(publicDirectory, 'searchPodcasts')
-      .mockResolvedValue({ status: 'true', feeds: [], count: 0, query: 'the launch', description: '' });
+      .mockResolvedValue({
+        status: 'true',
+        feeds: [],
+        count: 0,
+        query: 'the launch',
+        description: '',
+      });
     const localSearch = vi.spyOn(directory, 'searchPodcasts');
-    const localById = vi.spyOn(directory, 'podcastGetById').mockResolvedValue({ feed: { id: 2_000_000_001 } });
-    const publicById = vi.spyOn(publicDirectory, 'podcastGetById').mockResolvedValue({ feed: { id: 920666 } });
+    const localById = vi
+      .spyOn(directory, 'podcastGetById')
+      .mockResolvedValue({ feed: { id: 2_000_000_001 } });
+    const publicById = vi
+      .spyOn(publicDirectory, 'podcastGetById')
+      .mockResolvedValue({ feed: { id: 920666 } });
 
     const service = createPodcastIndexServiceForDirectory({
       directory,
