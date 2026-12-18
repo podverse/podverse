@@ -126,7 +126,9 @@ A screen, sheet, or list that can focus a text field uses **`KeyboardAwareView`*
 shrinks by the keyboard overlap on iOS and Android so the field and the actions under it stay
 visible. `MobileScreenContainer` already wraps with it. A form scroller uses
 **`KeyboardAwareScrollView`** so the focused field stays in the remaining viewport. Do not add a
-per-screen `KeyboardAvoidingView` or an iOS-only keyboard inset flag.
+per-screen `KeyboardAvoidingView` or an iOS-only keyboard inset flag. Search root is the
+exception: the field sits under the title, so the card stays full height and the keyboard covers
+the lower rows. Do not wrap that screen in `KeyboardAwareView`.
 
 Two or three filters under a field use **`OptionChipGroup`**. Selected chip = `buttonPrimary` fill.
 Settings density (2–3 chips vs option-list screen) is **mobile-settings-option-density**.

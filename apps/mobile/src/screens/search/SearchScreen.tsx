@@ -14,7 +14,6 @@ import { useAuth } from '../../auth/AuthProvider';
 import { OptionChipGroup } from '../../components/form/OptionChipGroup';
 import { SearchField } from '../../components/form/SearchField';
 import { FillList } from '../../components/primitives';
-import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -84,7 +83,8 @@ function SearchResultRow({ feed, onPress, testID }: SearchResultRowProps) {
 
 /**
  * Discovery, matching web `/search`: All / Music chips, a filled field, then an unboxed list of
- * Podcast Index feeds in the order that API returns them.
+ * Podcast Index feeds in the order that API returns them. The field sits under the title, so the
+ * card stays full height and the keyboard covers the lower rows.
  */
 export function SearchScreen({ navigation, route }: SearchScreenProps) {
   const dismissScroll = useSlideUpDismissScroll();
@@ -527,19 +527,19 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
 
   if (offlineModeEnabled) {
     return (
-      <KeyboardAwareView style={styles.container} testID="search-screen">
+      <View style={styles.container} testID="search-screen">
         <SlideUpDismissContent>
           <ListEmpty
             messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}
             testID="search-offline-unavailable"
           />
         </SlideUpDismissContent>
-      </KeyboardAwareView>
+      </View>
     );
   }
 
   return (
-    <KeyboardAwareView style={styles.container} testID="search-screen">
+    <View style={styles.container} testID="search-screen">
       <SlideUpDismissContent>
         <View style={styles.headerSection}>
           <OptionChipGroup
@@ -574,6 +574,6 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
           />
         </GestureDetector>
       </SlideUpDismissContent>
-    </KeyboardAwareView>
+    </View>
   );
 }

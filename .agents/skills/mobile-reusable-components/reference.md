@@ -236,8 +236,9 @@ drag dismiss, and a text + link switch under Submit. See **mobile-screen-layout*
 - [ ] Screen outer chrome uses `HeaderBar` / `MobileScreenContainer` / `SectionCard` when applicable.
       Body under the bar uses `screenBodyInsets` (**mobile-screen-layout**).
 - [ ] A screen, sheet, or list that can focus a text field uses `KeyboardAwareView`, or
-      `MobileScreenContainer`, which already shrinks for the keyboard. Form scrollers use
-      `KeyboardAwareScrollView`.
+      `MobileScreenContainer`, which already shrinks for the keyboard. Search root stays full
+      height: the field sits under the title, and the keyboard covers the lower rows. Form
+      scrollers use `KeyboardAwareScrollView`.
 - [ ] Screen lists with a fill empty (`VerticalCenter` / `LoadingSection` / `CallToActionSection`)
       use `FillList`, not a raw `FlatList` with hand-toggled `scrollEnabled`.
 - [ ] User-facing strings go through i18n (`t()`), including `accessibilityLabel` (**i18n-user-facing-strings**).
