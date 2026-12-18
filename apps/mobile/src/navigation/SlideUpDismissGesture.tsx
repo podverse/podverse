@@ -18,7 +18,6 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,12 +48,6 @@ type HeldRemovalAction = Extract<
   Parameters<SlideUpNavigation['dispatch']>[0],
   { readonly type: string }
 >;
-
-/** Matches the previous RN Animated spring (friction 8, tension 80) closely enough for a snap-back. */
-const SLIDE_UP_DISMISS_SPRING_BACK = {
-  damping: 18,
-  stiffness: 180,
-} as const;
 
 /** Downward travel before a dismiss pan claims the touch. */
 export const SLIDE_UP_DISMISS_ACTIVATE_OFFSET_Y = 10;
@@ -256,9 +249,9 @@ export function SlideUpDismissGesture({
     }
   }, []);
 
-  const springBack = useCallback(() => {
+  const returnToRest = useCallback(() => {
     cancelAnimation(translateY);
-    translateY.value = withSpring(0, SLIDE_UP_DISMISS_SPRING_BACK);
+    translateY.value = withTiming(0, { duration: ROOT_SLIDE_UP_ANIMATION_MS });
   }, [translateY]);
 
   const playDismiss = useCallback(() => {
@@ -377,13 +370,13 @@ export function SlideUpDismissGesture({
       }
       if (!shouldDismissSlideUpSwipe({ translationY, velocityY })) {
         if (!reduceMotionRef.current) {
-          springBack();
+          returnToRest();
         }
         return;
       }
       playDismiss();
     },
-    [playDismiss, springBack]
+    [playDismiss, returnToRest]
   );
 
   const dragFromStrip = useCallback(

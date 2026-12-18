@@ -6,7 +6,7 @@ export const SLIDE_UP_DISMISS_VELOCITY = 800;
 
 /**
  * Downward motion is positive, matching a pan's `translationY` and `velocityY`.
- * A release that ends above the rest position springs back.
+ * A release that ends above the rest position returns the card to rest.
  */
 export function shouldDismissSlideUpSwipe(input: {
   translationY: number;
