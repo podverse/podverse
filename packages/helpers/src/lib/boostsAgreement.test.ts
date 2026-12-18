@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getValueForValueAgreementChoice,
+  isBoostsAgreementAcceptReady,
   isValueForValueAgreementAllowed,
   isValueForValueAgreementPromptRequired,
   isValueForValueAgreementRestateRequired,
+  splitBoostsAgreementMarkdown,
   VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE,
   VALUE_FOR_VALUE_AGREEMENT_VERSION_MAX_LENGTH,
 } from './boostsAgreement.js';
@@ -227,5 +229,47 @@ describe('value for value agreement constants', () => {
   it('names the version length and the required code', () => {
     expect(VALUE_FOR_VALUE_AGREEMENT_VERSION_MAX_LENGTH).toBe(64);
     expect(VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE).toBe('boosts_agreement_required');
+  });
+});
+
+describe('splitBoostsAgreementMarkdown', () => {
+  it('splits the first heading as how it works and the second as terms', () => {
+    expect(
+      splitBoostsAgreementMarkdown(
+        [
+          '# How it works',
+          '',
+          'A short summary.',
+          '',
+          '# Terms and Conditions',
+          '',
+          'The terms.',
+        ].join('\n')
+      )
+    ).toEqual({
+      howItWorks: 'A short summary.',
+      terms: 'The terms.',
+    });
+  });
+
+  it('returns null when a section is missing', () => {
+    expect(splitBoostsAgreementMarkdown('# How it works\n\nOnly this.')).toBeNull();
+    expect(splitBoostsAgreementMarkdown('No headings.')).toBeNull();
+  });
+});
+
+describe('isBoostsAgreementAcceptReady', () => {
+  const sections = { howItWorks: 'Summary.', terms: 'Terms.' };
+
+  it('stays off until the checkbox is checked', () => {
+    expect(isBoostsAgreementAcceptReady({ checkboxChecked: false, sections })).toBe(false);
+  });
+
+  it('stays off when the agreement sections did not load', () => {
+    expect(isBoostsAgreementAcceptReady({ checkboxChecked: true, sections: null })).toBe(false);
+  });
+
+  it('is ready when the checkbox is checked and both sections loaded', () => {
+    expect(isBoostsAgreementAcceptReady({ checkboxChecked: true, sections })).toBe(true);
   });
 });

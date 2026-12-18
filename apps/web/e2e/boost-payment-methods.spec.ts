@@ -52,18 +52,18 @@ test.describe('Boost payment methods', () => {
       const setup = page
         .getByRole('dialog', { name: 'Boost' })
         .getByRole('button', { name: 'Set Up' });
-      const backToBoost = page.getByRole('button', { name: 'Back to Boost' });
+      const boostsHeading = page.getByRole('heading', { level: 1, name: 'Boosts' });
       await actionAndCapture(
         page,
         testInfo,
-        'Set Up opens Value for Value settings and closes the boost dialog.',
+        'Set Up opens Boosts and closes the boost dialog.',
         async () => {
           await setup.click();
-          await expect(page).toHaveURL(/\/boosts\?from=boost$/);
-          await expect(backToBoost).toBeVisible();
+          await expect(page).toHaveURL(/\/boosts$/);
+          await expect(page.getByRole('button', { name: 'Back to Boost' })).toHaveCount(0);
           await expect(page.getByRole('dialog', { name: 'Boost' })).toHaveCount(0);
         },
-        backToBoost
+        boostsHeading
       );
     });
   });

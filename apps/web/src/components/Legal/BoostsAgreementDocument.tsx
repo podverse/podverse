@@ -1,12 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
-import { getValueForValueAgreementChoice } from '@podverse/helpers';
-import { Button } from '@podverse/ui';
+import {
+  getValueForValueAgreementChoice,
+  isBoostsAgreementAcceptReady,
+  splitBoostsAgreementMarkdown,
+} from '@podverse/helpers';
+import { Accordion, Button, CheckboxField, FormStack } from '@podverse/ui';
 
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
@@ -17,15 +22,18 @@ import { showToast } from '../Toast/Toast';
 
 export function BoostsAgreementDocument() {
   const t = useTranslations('boosts_agreement');
+  const tMisc = useTranslations('misc');
   const tTerms = useTranslations('terms_acceptance');
   const tAgreement = useTranslations('value.payment_methods.agreement');
   const locale = useLocale();
+  const router = useRouter();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const [agreement, setAgreement] = useState<DTOValueForValueAgreement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [retryCounter, setRetryCounter] = useState(0);
   const [pending, setPending] = useState(false);
+  const [checkboxChecked, setCheckboxChecked] = useState(false);
 
   const retry = useCallback(() => {
     setRetryCounter((current) => current + 1);
@@ -63,18 +71,25 @@ export function BoostsAgreementDocument() {
     loggedInAccount !== null && agreement !== null
       ? getValueForValueAgreementChoice(loggedInAccount.account_settings, agreement.version)
       : null;
+  const sections = agreement === null ? null : splitBoostsAgreementMarkdown(agreement.markdown);
+  const acceptReady = isBoostsAgreementAcceptReady({ checkboxChecked, sections });
 
-  const handleDecision = async (accepted: boolean) => {
-    if (pending || agreement === null) {
+  const leaveWithoutSaving = (): void => {
+    router.push(ROUTES.BOOSTS);
+  };
+
+  const handleAccept = async () => {
+    if (pending || agreement === null || !acceptReady) {
       return;
     }
     setPending(true);
     try {
       const updatedAccount =
         await getApiRequestService().reqAccountSettingsValueForValueAgreementUpdate({
-          accepted,
+          accepted: true,
         });
       setLoggedInAccount(updatedAccount);
+      router.push(ROUTES.BOOSTS);
     } catch (error) {
       console.error('[BoostsAgreementDocument] update failed', error);
       showToast(t('error'), 'error');
@@ -86,9 +101,20 @@ export function BoostsAgreementDocument() {
   return (
     <section style={{ minHeight: 240, position: 'relative' }}>
       {agreement !== null && !hasError ? (
-        <>
+        <FormStack>
           <p>{tTerms('agreement_date', { agreement_date: agreement.version })}</p>
-          <CopyMarkdown markdown={agreement.markdown} />
+          {sections !== null ? (
+            <>
+              <Accordion header={t('how_it_works')}>
+                <CopyMarkdown markdown={sections.howItWorks} />
+              </Accordion>
+              <Accordion header={t('terms_and_conditions')}>
+                <CopyMarkdown markdown={sections.terms} />
+              </Accordion>
+            </>
+          ) : (
+            <CopyMarkdown markdown={agreement.markdown} />
+          )}
           {loggedInAccount === null ? (
             <p>
               <Link href={ROUTES.ACCOUNT_ACCESS}>{t('sign_in')}</Link>
@@ -99,31 +125,35 @@ export function BoostsAgreementDocument() {
               {choice === 'opted_out' || choice === 'stale_acceptance' ? (
                 <p>{tAgreement('declined')}</p>
               ) : null}
+              <CheckboxField
+                checked={checkboxChecked}
+                id="boosts-agreement-checkbox"
+                label={t('checkbox_label')}
+                onChange={setCheckboxChecked}
+              />
               <div style={{ display: 'flex', gap: 12 }}>
                 <Button
                   disabled={pending}
-                  onClick={() => {
-                    void handleDecision(false);
-                  }}
+                  onClick={leaveWithoutSaving}
                   type="button"
                   variant="secondary"
                 >
-                  {t('no')}
+                  {tMisc('cancel')}
                 </Button>
                 <Button
-                  disabled={pending}
+                  disabled={pending || !acceptReady}
                   onClick={() => {
-                    void handleDecision(true);
+                    void handleAccept();
                   }}
                   type="button"
                   variant="primary"
                 >
-                  {t('yes')}
+                  {t('accept')}
                 </Button>
               </div>
             </>
           )}
-        </>
+        </FormStack>
       ) : null}
       {hasError ? (
         <div style={{ display: 'grid', gap: 12 }}>

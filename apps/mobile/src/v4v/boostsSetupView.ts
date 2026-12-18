@@ -19,5 +19,14 @@ export function boostsSetupView(input: {
   if (!input.accountReady) {
     return 'loading';
   }
-  return 'wallets';
+  if (input.agreementLoad === 'idle' || input.agreementLoad === 'loading') {
+    return 'loading';
+  }
+  if (input.agreementLoad === 'error' || input.version === '') {
+    return 'load_error';
+  }
+  if (input.choice === 'allowed' && !input.reviewing) {
+    return 'wallets';
+  }
+  return 'agreement';
 }

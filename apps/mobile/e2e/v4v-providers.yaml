@@ -1,8 +1,8 @@
 appId: com.podverse.app.next
 name: V4V Providers
 ---
-# More, then Value for Value. Signed out, the screen is the sign-in prompt.
-# After sign-in, Set Up opens the NWC screen.
+# More, then Boosts. Signed out, the screen is the sign-in prompt.
+# After sign-in, wallet setup stays hidden until the current agreement is accepted.
 # Do not tap Connect a Wallet, Alby Hub, or the paste button.
 
 - runFlow: shared/launch-and-connect.yaml
@@ -32,8 +32,6 @@ name: V4V Providers
 - takeScreenshot: v4v-providers-signed-out
 
 - runFlow: shared/login-seeded-user.yaml
-# The agreement request decides whether that prompt is still on screen. A later run of this
-# account has already answered, so the wait is optional and uses the network tier.
 - extendedWaitUntil:
     visible:
       id: value-for-value-agreement
@@ -42,10 +40,22 @@ name: V4V Providers
 - runFlow:
     when:
       visible:
-        id: value-for-value-agreement-continue
+        id: value-for-value-agreement-review
     commands:
+      - assertVisible:
+          id: value-for-value-intro
+      - assertNotVisible:
+          id: value-for-value-set-up-nwc
       - tapOn:
-          id: value-for-value-agreement-continue
+          id: value-for-value-agreement-review
+      - extendedWaitUntil:
+          visible:
+            id: boosts-agreement-screen
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: boosts-agreement-checkbox
+      - tapOn:
+          id: boosts-agreement-accept
 - extendedWaitUntil:
     visible:
       id: value-for-value-set-up-nwc
@@ -54,6 +64,8 @@ name: V4V Providers
     id: value-for-value-method-nwc
 - assertNotVisible:
     id: value-providers-sign-in
+- assertNotVisible:
+    id: value-for-value-back-to-boost
 - takeScreenshot: v4v-providers
 - tapOn:
     id: value-for-value-set-up-nwc

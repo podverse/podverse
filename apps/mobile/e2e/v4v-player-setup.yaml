@@ -1,0 +1,95 @@
+appId: com.podverse.app.next
+name: V4V player setup
+---
+# From the full player, Set Up closes the player and opens More Boosts.
+# Back to Boost stays hidden, and the player card is gone.
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+- tapOn:
+    id: tab-more
+- scrollUntilVisible:
+    element:
+      id: more-nav-value-providers
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: more-nav-value-providers
+- extendedWaitUntil:
+    visible:
+      id: value-providers-screen
+    timeout: ${TIMEOUT_FAST}
+- runFlow:
+    when:
+      visible:
+        id: value-for-value-agreement-review
+    commands:
+      - tapOn:
+          id: value-for-value-agreement-review
+      - extendedWaitUntil:
+          visible:
+            id: boosts-agreement-checkbox
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: boosts-agreement-checkbox
+      - tapOn:
+          id: boosts-agreement-accept
+- extendedWaitUntil:
+    visible:
+      id: value-for-value-set-up-nwc
+    timeout: ${TIMEOUT_SLOW}
+
+- tapOn:
+    id: home-search
+- tapOn:
+    id: search-input
+- inputText: podcast
+- assertVisible:
+    id: search-result-row-0
+- tapOn:
+    id: search-result-row-0
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: podcast-episode-row-0
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: "home-row-play-.*"
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOW}
+- runFlow: shared/dismiss-search-drill.yaml
+- assertVisible:
+    id: mini-player
+- tapOn:
+    id: mini-player
+- extendedWaitUntil:
+    visible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: full-player-boost
+- extendedWaitUntil:
+    visible:
+      id: boost-sheet
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: boost-sheet-set-up
+- extendedWaitUntil:
+    visible:
+      id: value-providers-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertNotVisible:
+    id: full-player-screen
+- assertNotVisible:
+    id: boost-sheet
+- assertNotVisible:
+    id: value-for-value-back-to-boost
+- takeScreenshot: v4v-player-setup

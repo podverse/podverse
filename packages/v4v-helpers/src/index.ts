@@ -3,6 +3,7 @@ export * from './recipients.js';
 export * from './boostFormRules.js';
 export * from './boostRails.js';
 export * from './boostPaymentMethods.js';
+export * from './boostsSupportedMethods.js';
 export * from './boostPaymentMethodSelection.js';
 export * from './boostAmountByMethod.js';
 export * from './boostSendSummary.js';

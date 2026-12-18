@@ -25,7 +25,9 @@ async function acceptBoostsAgreement(page: Page): Promise<void> {
   await page.goto('/boosts/agreement');
   await expect(page).toHaveURL(/\/boosts\/agreement$/);
   await expect(page.getByRole('heading', { name: 'Boosts', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'I agree to these terms.', exact: true }).check();
+  await page.getByRole('button', { name: 'I Agree', exact: true }).click();
+  await expect(page).toHaveURL(/\/boosts$/);
   await expect(page.getByText('You accepted the current Boosts agreement.')).toBeVisible();
 }
 

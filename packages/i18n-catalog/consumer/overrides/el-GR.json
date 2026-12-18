@@ -974,12 +974,17 @@
     "yes": "",
     "no": "",
     "how_it_works": "",
+    "terms_and_conditions": "",
+    "checkbox_label": "",
+    "accept": "",
     "load_error": "",
     "error": "",
     "retry": "",
     "stopped": "",
     "open": "",
-    "sign_in": ""
+    "sign_in": "",
+    "intro": "",
+    "supported": ""
   },
   "misc": {
     "more_info": "",

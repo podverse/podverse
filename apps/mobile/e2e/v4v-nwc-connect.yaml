@@ -33,6 +33,28 @@ name: V4V NWC Connect
 - runFlow: shared/login-seeded-user.yaml
 - extendedWaitUntil:
     visible:
+      id: nwc-connect-agreement
+    timeout: ${TIMEOUT_FAST}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: nwc-connect-agreement-open
+    commands:
+      - tapOn:
+          id: nwc-connect-agreement-open
+      - extendedWaitUntil:
+          visible:
+            id: boosts-agreement-checkbox
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: boosts-agreement-checkbox
+      - tapOn:
+          id: boosts-agreement-accept
+      - openLink: podverse-next://more/value-providers/nwc
+      - runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
       id: nwc-connect-wallet
     timeout: ${TIMEOUT_FAST}
 - assertVisible:

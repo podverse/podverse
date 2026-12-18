@@ -488,7 +488,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     if (boostPaymentScope !== 'app_only') {
       setModalBoost({ channel: null, item: null });
     }
-    router.push(`${ROUTES.BOOSTS}?from=boost`);
+    router.push(ROUTES.BOOSTS);
   };
 
   const { handleSubmitBoost, handleRetryBoost } = useBoostPayments({

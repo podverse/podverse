@@ -974,12 +974,17 @@
     "yes": "Yes",
     "no": "No",
     "how_it_works": "How It Works",
+    "terms_and_conditions": "Terms and Conditions",
+    "checkbox_label": "I agree to these terms.",
+    "accept": "I Agree",
     "load_error": "Could not load the agreement. Try again.",
     "error": "Could not save your choice. Try again.",
     "retry": "Try Again",
     "stopped": "Accept the current Boosts agreement before sending a boost.",
     "open": "Read the Boosts agreement",
-    "sign_in": "Sign in to accept this agreement."
+    "sign_in": "Sign in to accept this agreement.",
+    "intro": "Boosts sends an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control.",
+    "supported": "Supported here: {methods}."
   },
   "misc": {
     "more_info": "More Info",

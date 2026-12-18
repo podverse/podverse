@@ -1,24 +1,33 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
+import { splitBoostsAgreementMarkdown } from '@podverse/helpers/boostsAgreement';
 
 import { useAuth, useAuthPrompt } from '../../auth';
 import { createMobileApiRequestService } from '../../auth/mobileApi';
 import { recordValueForValueAgreementChoice } from '../../auth/syncAccountPrefs';
 import { CopyMarkdown } from '../../components/content/CopyMarkdown';
+import { Accordion } from '../../components/primitives/Accordion';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
+import type { MoreStackParamList } from '../../navigation';
+import { MORE_STACK_ROUTES } from '../../navigation';
 import { BoostsAgreementBody } from '../../terms/BoostsAgreementBody';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
+type AgreementNavigation = NativeStackNavigationProp<MoreStackParamList>;
+
 export function MoreBoostsAgreementScreen() {
   const { i18n, t } = useTranslation();
   const { styles: themeStyles, tokens } = useTheme();
+  const navigation = useNavigation<AgreementNavigation>();
   const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
     useAuth();
   const { onRequestLogin } = useAuthPrompt();
@@ -71,17 +80,28 @@ export function MoreBoostsAgreementScreen() {
     return cleanup;
   }, [load, reloadKey]);
 
-  const onDecision = (accepted: boolean): void => {
+  const leaveWithoutSaving = (): void => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
+    }
+    navigation.navigate(MORE_STACK_ROUTES.MoreValueProviders);
+  };
+
+  const onAccept = (): void => {
     if (!signedIn || decisionInFlight.current || agreement === null) {
       return;
     }
     decisionInFlight.current = true;
     setDecisionErrorKey(null);
     void recordValueForValueAgreementChoice({
-      accepted,
+      accepted: true,
       auth: authRef.current,
       setAccount,
     })
+      .then(() => {
+        navigation.navigate(MORE_STACK_ROUTES.MoreValueProviders);
+      })
       .catch(() => {
         setDecisionErrorKey('errors.generic');
       })
@@ -103,6 +123,9 @@ export function MoreBoostsAgreementScreen() {
     },
   });
 
+  const signedOutSections =
+    agreement === null ? null : splitBoostsAgreementMarkdown(agreement.markdown);
+
   return (
     <MobileScreenContainer testID="boosts-agreement-screen">
       {isLoading ? <LoadingSection testID="boosts-agreement-loading" /> : null}
@@ -122,20 +145,40 @@ export function MoreBoostsAgreementScreen() {
           </Text>
           {signedIn ? (
             <BoostsAgreementBody
-              accordionTestID="boosts-agreement-full"
+              acceptTestID="boosts-agreement-accept"
               agreement={agreement}
+              cancelTestID="boosts-agreement-cancel"
+              checkboxTestID="boosts-agreement-checkbox"
               errorKey={decisionErrorKey}
+              howItWorksTestID="boosts-agreement-how-it-works"
               isLoading={false}
-              noTestID="boosts-agreement-no"
-              onDecision={onDecision}
+              onAccept={onAccept}
+              onCancel={leaveWithoutSaving}
               onRetry={() => {
                 setReloadKey((current) => current + 1);
               }}
-              yesTestID="boosts-agreement-yes"
+              termsTestID="boosts-agreement-terms"
             />
           ) : (
             <>
-              <CopyMarkdown markdown={agreement.markdown} />
+              {signedOutSections !== null ? (
+                <>
+                  <Accordion
+                    testID="boosts-agreement-how-it-works"
+                    title={t('boosts_agreement.how_it_works')}
+                  >
+                    <CopyMarkdown markdown={signedOutSections.howItWorks} />
+                  </Accordion>
+                  <Accordion
+                    testID="boosts-agreement-terms"
+                    title={t('boosts_agreement.terms_and_conditions')}
+                  >
+                    <CopyMarkdown markdown={signedOutSections.terms} />
+                  </Accordion>
+                </>
+              ) : (
+                <CopyMarkdown markdown={agreement.markdown} />
+              )}
               <Text style={styles.signIn}>{t('boosts_agreement.sign_in')}</Text>
               <CallToActionSection
                 actionLabelKey="authentication.login"

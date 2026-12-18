@@ -1,66 +1,126 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
+import {
+  isBoostsAgreementAcceptReady,
+  splitBoostsAgreementMarkdown,
+} from '@podverse/helpers/boostsAgreement';
 
-import type { FormActionsLayout } from '../components/form/FormActions';
-import { AgreementChoices } from './AgreementChoices';
+import { CopyMarkdown } from '../components/content/CopyMarkdown';
+import { FormActions } from '../components/form/FormActions';
+import { Accordion } from '../components/primitives/Accordion';
+import { CheckboxRow } from '../components/primitives/CheckboxMark';
+import { LoadingSection } from '../components/state/LoadingSection';
+import { RetryableError } from '../components/state/RetryableError';
+import { formActionsTopGap, proseDisclosureGap } from '../theme/screenLayout';
+import { useTheme } from '../theme/useTheme';
 
 type BoostsAgreementBodyProps = {
-  acceptLabel?: string;
-  actionsLayout?: FormActionsLayout;
   agreement: DTOValueForValueAgreement | null;
   isLoading: boolean;
   errorKey: string | null;
-  accordionTestID: string;
-  noTestID: string;
-  onReject?: () => void;
+  howItWorksTestID: string;
+  termsTestID: string;
+  checkboxTestID: string;
+  cancelTestID: string;
+  acceptTestID: string;
+  onCancel: () => void;
   onRetry: () => void;
-  onDecision: (accepted: boolean) => void;
-  rejectLabel?: string;
-  yesTestID: string;
+  onAccept: () => void;
 };
 
 export function BoostsAgreementBody({
-  acceptLabel,
-  actionsLayout,
   agreement,
   isLoading,
   errorKey,
-  accordionTestID,
-  noTestID,
-  onReject,
+  howItWorksTestID,
+  termsTestID,
+  checkboxTestID,
+  cancelTestID,
+  acceptTestID,
+  onCancel,
   onRetry,
-  onDecision,
-  rejectLabel,
-  yesTestID,
+  onAccept,
 }: BoostsAgreementBodyProps) {
   const { t } = useTranslation();
+  const { tokens } = useTheme();
+  const [checkboxChecked, setCheckboxChecked] = useState(false);
+  const sections = agreement === null ? null : splitBoostsAgreementMarkdown(agreement.markdown);
+  const acceptReady = isBoostsAgreementAcceptReady({ checkboxChecked, sections });
+  const splitFailed = agreement !== null && sections === null && !isLoading && errorKey === null;
+
+  const styles = StyleSheet.create({
+    actions: {
+      marginTop: formActionsTopGap(tokens.spacing),
+    },
+    body: {
+      gap: tokens.spacing.md,
+    },
+    checkbox: {
+      marginTop: formActionsTopGap(tokens.spacing),
+    },
+    terms: {
+      marginTop: proseDisclosureGap(tokens.spacing),
+    },
+  });
 
   return (
-    <AgreementChoices
-      acceptLabel={acceptLabel ?? t('boosts_agreement.yes')}
-      acceptTestID={yesTestID}
-      accordionTestID={accordionTestID}
-      accordionTitle={t('boosts_agreement.how_it_works')}
-      actionsLayout={actionsLayout}
-      dateLabel={null}
-      errorKey={errorKey}
-      fullMarkdown={agreement?.markdown ?? null}
-      isLoading={isLoading}
-      onAccept={() => {
-        onDecision(true);
-      }}
-      onReject={() => {
-        if (onReject !== undefined) {
-          onReject();
-          return;
-        }
-        onDecision(false);
-      }}
-      onRetry={onRetry}
-      rejectLabel={rejectLabel ?? t('boosts_agreement.no')}
-      rejectTestID={noTestID}
-      version={agreement?.version ?? null}
-    />
+    <View>
+      <View style={styles.body}>
+        {isLoading ? <LoadingSection testID="agreement-loading" /> : null}
+        {!isLoading && errorKey !== null ? (
+          <RetryableError errorKey={errorKey} onRetry={onRetry} testID="agreement-error" />
+        ) : null}
+        {splitFailed ? (
+          <RetryableError
+            errorKey="boosts_agreement.load_error"
+            onRetry={onRetry}
+            testID="agreement-split-error"
+          />
+        ) : null}
+        {sections !== null && !isLoading && errorKey === null ? (
+          <>
+            <Accordion testID={howItWorksTestID} title={t('boosts_agreement.how_it_works')}>
+              <CopyMarkdown markdown={sections.howItWorks} />
+            </Accordion>
+            <View style={styles.terms}>
+              <Accordion testID={termsTestID} title={t('boosts_agreement.terms_and_conditions')}>
+                <CopyMarkdown markdown={sections.terms} />
+              </Accordion>
+            </View>
+            <CheckboxRow
+              checked={checkboxChecked}
+              label={t('boosts_agreement.checkbox_label')}
+              onPress={() => {
+                setCheckboxChecked((current) => !current);
+              }}
+              style={styles.checkbox}
+              testID={checkboxTestID}
+            />
+          </>
+        ) : null}
+      </View>
+      <FormActions
+        actions={[
+          {
+            disabled: isLoading,
+            label: t('misc.cancel'),
+            onPress: onCancel,
+            testID: cancelTestID,
+            variant: 'secondary',
+          },
+          {
+            disabled: !acceptReady || isLoading || errorKey !== null,
+            label: t('boosts_agreement.accept'),
+            onPress: onAccept,
+            testID: acceptTestID,
+          },
+        ]}
+        layout="row"
+        style={styles.actions}
+      />
+    </View>
   );
 }
