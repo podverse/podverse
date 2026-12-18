@@ -95,7 +95,7 @@ test.describe('Boost form without sign-in', () => {
     });
   });
 
-  test('When a signed-in listener opens a channel boost, the name starts empty, the capability request carries the sender id, and a typed name is remembered.', async ({
+  test('When a signed-in listener opens a channel boost, the name starts empty, the capability request carries the sender id, and a typed name and amount are remembered.', async ({
     page,
   }, testInfo) => {
     const metaboostUrls = await routeMetaboost(page);
@@ -125,6 +125,8 @@ test.describe('Boost form without sign-in', () => {
         expect(url).toContain(`sender_guid=${E2E_BOOST_SENDER_GUID}`);
       }
 
+      const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
+      await amount.fill('21');
       await name.fill('Ada');
       await dialog.getByRole('button', { name: 'Cancel' }).click();
       await expect(page.getByRole('dialog', { name: 'Boost' })).toHaveCount(0);
@@ -132,14 +134,16 @@ test.describe('Boost form without sign-in', () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const reopened = page.getByRole('dialog', { name: 'Boost' });
       const rememberedName = reopened.getByRole('textbox', { name: 'Your Name' });
+      const rememberedAmount = reopened.getByRole('spinbutton', { name: 'Send to Creator' });
       await expect(rememberedName).toBeEnabled();
       await expect(rememberedName).toHaveValue('Ada');
+      await expect(rememberedAmount).toHaveValue('21');
 
       await capturePageLoad(
         page,
         testInfo,
-        'The reopened boost form shows the remembered name Ada.',
-        rememberedName
+        'The reopened boost form shows the remembered name Ada and amount 21.',
+        rememberedAmount
       );
     });
   });

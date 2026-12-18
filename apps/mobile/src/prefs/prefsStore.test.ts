@@ -76,6 +76,7 @@ describe('prefsStore', () => {
       'membership.expiry_dismissed_for': null,
       'playback.handoff_dismissed_state': null,
       'boost.sender_name': null,
+      'boost.amount_by_method': null,
       'boost.payment_method_by_rail': null,
       'offline.mode': null,
       pmt: null,
@@ -90,6 +91,11 @@ describe('prefsStore', () => {
 
     await setPref('boost.sender_name', '');
     await expect(getPref('boost.sender_name')).resolves.toBe('');
+  });
+
+  it('stores the remembered boost amounts raw', async () => {
+    await setPref('boost.amount_by_method', '{"lightning:nwc":"21"}');
+    await expect(getPref('boost.amount_by_method')).resolves.toBe('{"lightning:nwc":"21"}');
   });
 
   it('stores the remembered boost payment method raw and clearPref removes it', async () => {

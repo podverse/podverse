@@ -250,7 +250,6 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const [amountLabelInk, setAmountLabelInk] = useState<number | null>(null);
   const [amountRowWidth, setAmountRowWidth] = useState<number | null>(null);
   const [denominationWidth, setDenominationWidth] = useState(0);
-  const send = useBoostSheetSend(target);
   const noticeCopyRef = useRef<NoticeCopy | null>(null);
   const preferenceWriteRef = useRef(false);
   const nwcState = useSyncExternalStore(
@@ -265,11 +264,6 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     setSelectedKey('');
     setPreferenceError(false);
   }, [channelId, itemId]);
-
-  if (send.notice !== null) {
-    noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
-  }
-  const shownNotice = noticeCopyRef.current;
 
   const styles = useMemo(
     () =>
@@ -412,6 +406,14 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     preferredKey: preferredBoostPaymentMethodKey(prefs, activeKey),
     stateOf,
   });
+  const send = useBoostSheetSend(target, {
+    methodKey: row.selectedKey,
+    rail: activeKey,
+  });
+  if (send.notice !== null) {
+    noticeCopyRef.current = noticeCopy(send.notice, bindTranslate(t));
+  }
+  const shownNotice = noticeCopyRef.current;
   const parsedAmount = Number(send.amount);
   const totalAmount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
   const recipientTypes = boostRailTabRecipientTypes(activeTab);
@@ -483,10 +485,8 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const methodKey = row.selected?.key ?? null;
   const balanceText =
     methodKey === 'nwc'
-      ? nwcConnectedBalanceText(
-          nwcState,
-          t('value.nwc.balance_unavailable'),
-          (count) => t('value.nwc.balance_sats', { count })
+      ? nwcConnectedBalanceText(nwcState, t('value.nwc.balance_unavailable'), (count) =>
+          t('value.nwc.balance_sats', { count })
         )
       : null;
   useNwcBalanceWhileShown(target !== null && balanceText !== null);
