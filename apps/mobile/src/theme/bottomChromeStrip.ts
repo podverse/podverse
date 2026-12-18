@@ -6,7 +6,8 @@ import { typography } from './typography';
 
 /**
  * Shared type and height for the slim status strips above the mini player (offline, chapter/clip,
- * membership expiry, download activity). Colors stay per-bar; size and weight do not.
+ * membership expiry, download activity). Colors stay per-bar; size and weight do not. The band
+ * centers its label and controls.
  */
 export const BOTTOM_CHROME_STRIP_ICON_SIZE = 14;
 
@@ -28,13 +29,15 @@ export function bottomChromeStripTextStyle(): TextStyle {
     fontWeight: BOTTOM_CHROME_STRIP_FONT_WEIGHT,
     includeFontPadding: false,
     lineHeight: BOTTOM_CHROME_STRIP_LINE_HEIGHT,
+    textAlignVertical: 'center',
   };
 }
 
 export function bottomChromeStripContainerLayout(
   spacing: ThemeTokens['spacing']
-): Pick<ViewStyle, 'height' | 'justifyContent' | 'paddingHorizontal'> {
+): Pick<ViewStyle, 'alignItems' | 'height' | 'justifyContent' | 'paddingHorizontal'> {
   return {
+    alignItems: 'center',
     height: bottomChromeStripHeight(spacing),
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,

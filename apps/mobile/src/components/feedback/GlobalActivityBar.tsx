@@ -97,9 +97,6 @@ export function GlobalActivityBar({ bottomInset = 0 }: GlobalActivityBarProps) {
         sectionFollow: {
           marginTop: layout.downloadsFollowMarginTop,
         },
-        syncSection: {
-          paddingTop: layout.syncPaddingTop,
-        },
         trailing: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -112,7 +109,6 @@ export function GlobalActivityBar({ bottomInset = 0 }: GlobalActivityBarProps) {
       layout.downloadsFollowMarginTop,
       layout.paddingBottom,
       layout.rowHeight,
-      layout.syncPaddingTop,
       themeStyles,
       tokens,
     ]
@@ -137,7 +133,6 @@ export function GlobalActivityBar({ bottomInset = 0 }: GlobalActivityBarProps) {
             now: completedCount,
             text: syncCountText,
           }}
-          style={styles.syncSection}
           testID="sync-progress-bar"
         >
           <View style={styles.row}>

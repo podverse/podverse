@@ -123,29 +123,32 @@ export function MembershipExpiredBanner({ onMoreInfo, onRenew }: MembershipExpir
         dismiss: {
           ...bottomChromeStripTextStyle(),
           color: isExpired ? tokens.text.danger : tokens.text.warning,
-          flexShrink: 0,
           paddingHorizontal: tokens.spacing.xs,
         },
         dismissPressable: {
+          alignSelf: 'stretch',
           flexShrink: 0,
+          justifyContent: 'center',
         },
         message: {
           ...bottomChromeStripTextStyle(),
           color: isExpired ? tokens.text.danger : tokens.text.warning,
-          flex: 1,
           minWidth: 0,
         },
         messagePressable: {
+          alignSelf: 'stretch',
           flex: 1,
+          justifyContent: 'center',
           minWidth: 0,
         },
         moreInfo: {
           ...bottomChromeStripTextStyle(),
           color: isExpired ? tokens.text.danger : tokens.text.warning,
-          flexShrink: 0,
         },
         moreInfoPressable: {
+          alignSelf: 'stretch',
           flexShrink: 0,
+          justifyContent: 'center',
         },
       }),
     [isExpired, tokens]
