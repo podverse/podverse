@@ -112,6 +112,10 @@ The Expo module only sets an `eventSink` to forward events to JS while JS is ali
   medium, including Add by RSS. The last observed position is used when the failed player reports 0. A clip or soundbite with no position starts at its start and still ends at its end. A failed
   livestream starts at live. A session that will not activate is tried once more without replacing
   the item, so a healthy playhead stays put. A second failure reports the error and stops.
+- **Byte-range load:** when the first item fails with AVFoundation `-11850` or CoreMedia `-12939`,
+  the engine reloads that source once before JS sees an error. A second failure is reported.
+  Android ExoPlayer does not use this reload: it can start a progressive file from a `200`
+  response, and when a Range request is ignored it skips to the requested position.
 - **Route changes:** pause when the previous output becomes unavailable (headphones unplugged,
   Bluetooth or CarPlay disconnected).
 - **Audio profile:** `load` / `loadAndStart` take an optional `audioProfile` (`spoken` / `music` /
