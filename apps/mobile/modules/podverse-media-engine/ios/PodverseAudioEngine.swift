@@ -189,6 +189,11 @@ public final class PodverseAudioEngine: NSObject {
   /// True while a play is replacing a failed item or retrying after the session refused to
   /// activate. A second failure stops, so one press cannot reload forever.
   private var playbackRecoveryInFlight = false
+  /// True after this load already retried an AVPlayer byte-range failure once. Reset on each
+  /// new `load` / `loadAndStart`, not on the silent reload itself.
+  private var byteRangeRecoveryAttempted = false
+  /// Whether the current load asked to start playback when the item is ready.
+  private var playWhenPreparedCurrentLoad = false
   /// When true, JS owns queue advance on `ended`; native must not auto-advance.
   private var jsOwnsAdvance = false
   /// Podcast lock-screen choice. `resolveLockScreenPodcastControls` is the same split.
@@ -328,6 +333,8 @@ public final class PodverseAudioEngine: NSObject {
     let seek = initialSeekSeconds ?? 0
     pendingInitialSeekSeconds = seek > 0 ? seek : nil
     playAfterPendingSeek = playWhenPrepared && seek > 0
+    playWhenPreparedCurrentLoad = playWhenPrepared
+    byteRangeRecoveryAttempted = false
     hasPlayedCurrentItem = false
     lastKnownPositionSeconds = seek > 0 ? seek : 0
     lastAppliedLiveWindowPresence = nil
@@ -795,6 +802,8 @@ public final class PodverseAudioEngine: NSObject {
       self.loadedSource = nil
       self.resumeAfterInterruption = false
       self.playbackRecoveryInFlight = false
+      self.byteRangeRecoveryAttempted = false
+      self.playWhenPreparedCurrentLoad = false
       self.authLoaderDelegate = nil
       self.clearNowPlayingInfo()
       self.deactivateAudioSession()
@@ -1389,12 +1398,18 @@ public final class PodverseAudioEngine: NSObject {
         // periodic observer's next tick (and while paused with no autoplay).
         self.emitProgress()
       case .failed:
-        self.playbackRecoveryInFlight = false
-        self.pendingInitialSeekSeconds = nil
-        self.playAfterPendingSeek = false
-        self.holdingInitialSeek = false
-        self.publish(state: .error)
-        self.emit(.error, self.itemFailurePayload(item))
+        self.onMain {
+          guard generation == self.loadGeneration else { return }
+          if self.retryByteRangeLoadFailure(item) {
+            return
+          }
+          self.playbackRecoveryInFlight = false
+          self.pendingInitialSeekSeconds = nil
+          self.playAfterPendingSeek = false
+          self.holdingInitialSeek = false
+          self.publish(state: .error)
+          self.emit(.error, self.itemFailurePayload(item))
+        }
       default:
         break
       }
@@ -1403,6 +1418,48 @@ public final class PodverseAudioEngine: NSObject {
 
   /// Bound on the underlying-error walk, in case a chain is cyclic.
   private static let maxErrorCauseDepth = 8
+
+  /// AVFoundation `AVErrorServerIncorrectlyConfigured`. AVPlayer raises this when the host's
+  /// Range response is not the `206` the player requires.
+  private static let avErrorServerIncorrectlyConfigured = -11850
+  /// CoreMedia byte-range failure that accompanies `-11850` when a Range probe gets `200`.
+  private static let coreMediaByteRangeError = -12939
+
+  /// Main-thread contract matches `reloadCurrentItem`. A first `-11850` / `-12939` failure
+  /// reloads the same source once and stays in loading. A second failure is reported.
+  private func retryByteRangeLoadFailure(_ item: AVPlayerItem) -> Bool {
+    guard !byteRangeRecoveryAttempted, loadedSource != nil, isByteRangeServerFailure(item) else {
+      return false
+    }
+    byteRangeRecoveryAttempted = true
+    playbackRecoveryInFlight = true
+    let seek = isLiveSourceLoaded ? nil : recoverySeekSeconds()
+    reloadCurrentItem(playWhenReady: playWhenPreparedCurrentLoad, initialSeekSeconds: seek)
+    return true
+  }
+
+  /// True when the item error chain or last error-log entry is the AVPlayer byte-range failure.
+  private func isByteRangeServerFailure(_ item: AVPlayerItem) -> Bool {
+    var nsError = item.error.map { $0 as NSError }
+    var depth = 0
+    while let current = nsError, depth < Self.maxErrorCauseDepth {
+      if Self.isByteRangeServerErrorCode(current.code) {
+        return true
+      }
+      nsError = current.userInfo[NSUnderlyingErrorKey] as? NSError
+      depth += 1
+    }
+    if let event = item.errorLog()?.events.last,
+      Self.isByteRangeServerErrorCode(event.errorStatusCode)
+    {
+      return true
+    }
+    return false
+  }
+
+  private static func isByteRangeServerErrorCode(_ code: Int) -> Bool {
+    return code == avErrorServerIncorrectlyConfigured || code == coreMediaByteRangeError
+  }
 
   /// A paused live source resumes in place only at or past the window start plus this margin,
   /// which covers the start moving forward while paused or seeking. Must equal
