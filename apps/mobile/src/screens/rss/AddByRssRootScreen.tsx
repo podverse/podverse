@@ -18,6 +18,7 @@ import {
   MenuSelectChip,
 } from '../../components/form';
 import { FillList, SwipeActionRow } from '../../components/primitives';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -787,7 +788,7 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
   );
 
   return (
-    <View style={styles.container} testID="rss-root-screen">
+    <KeyboardAwareView style={styles.container} testID="rss-root-screen">
       <View style={styles.selectorSection}>
         <ChipRowWithActions
           actions={
@@ -862,6 +863,6 @@ export function AddByRssRootScreen({ navigation }: AddByRssRootScreenProps) {
       />
       {addToPlaylistSheet}
       {artistUnsubscribeDialog}
-    </View>
+    </KeyboardAwareView>
   );
 }

@@ -215,7 +215,7 @@ export function MoreSettingsSecondFactorScreen() {
         : false;
 
   return (
-    <MobileScreenContainer automaticallyAdjustKeyboardInsets testID="second-factor-settings">
+    <MobileScreenContainer testID="second-factor-settings">
       {loadState === 'loading' ? <LoadingSection testID="second-factor-loading" /> : null}
       {loadState === 'error' ? (
         <ListError

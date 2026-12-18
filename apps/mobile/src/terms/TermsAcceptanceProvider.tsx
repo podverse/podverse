@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Modal, ScrollView, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Modal, StyleSheet, Text } from 'react-native';
 
 import type {
   DTOTasteProfileAgreement,
@@ -17,6 +17,8 @@ import {
   recordValueForValueAgreementChoice,
   syncAllowListenStatsToAccountSettings,
 } from '../auth/syncAccountPrefs';
+import { KeyboardAwareScrollView } from '../components/screen/KeyboardAwareScrollView';
+import { KeyboardAwareView } from '../components/screen/KeyboardAwareView';
 import { ModalSafeArea } from '../components/screen/ModalSafeArea';
 import { LoadingSection } from '../components/state/LoadingSection';
 import { getMobileConfig } from '../config';
@@ -426,139 +428,142 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
       */}
       <Modal animationType="fade" presentationStyle="fullScreen" visible={phase !== 'none'}>
         <ModalSafeArea testID={consentTestId(contentPhase)}>
-          <ScrollView
-            contentContainerStyle={[
-              styles.body,
-              screenBodyInsets(tokens.spacing),
-              { paddingBottom: tokens.spacing['2xl'] },
-            ]}
-            keyboardShouldPersistTaps="handled"
-            key={`${contentPhase}-${tasteProfileOptOutConfirming ? 'opt-out' : 'choice'}`}
-          >
-            {contentPhase === 'terms' ? (
-              <>
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.title, { color: themeStyles.textPrimary.color }]}
-                >
-                  {t('terms_acceptance.header')}
-                </Text>
-                <AgreementChoices
-                  acceptLabel={t('terms_acceptance.accept')}
-                  acceptTestID="terms-acceptance-accept"
-                  accordionTestID="terms-acceptance-full-agreement"
-                  accordionTitle={t('terms_acceptance.full_agreement')}
-                  checkboxChecked={checked}
-                  checkboxLabel={t('terms_acceptance.checkbox_label')}
-                  checkboxTestID="terms-acceptance-checkbox"
-                  dateLabel={
-                    agreement === null
-                      ? null
-                      : t('terms_acceptance.agreement_date', {
-                          agreement_date: agreement.version,
-                        })
-                  }
-                  errorKey={errorKey}
-                  fullMarkdown={agreement?.markdown ?? null}
-                  isLoading={isLoading || accepting}
-                  onAccept={() => {
-                    void handleAccept();
-                  }}
-                  onCheckboxChange={setChecked}
-                  onReject={() => {
-                    setShowAccountAccess(true);
-                  }}
-                  onRetry={() => {
-                    setReloadKey((current) => current + 1);
-                  }}
-                  rejectLabel={t('terms_acceptance.reject')}
-                  rejectTestID="terms-acceptance-reject"
-                  requireCheckbox
-                  version={agreement?.version ?? null}
-                />
-              </>
-            ) : null}
-            {contentPhase === 'account-access' ? (
-              <AccountAccessPanel
-                onReviewTerms={() => {
-                  setShowAccountAccess(false);
-                }}
-              />
-            ) : null}
-            {contentPhase === 'taste-profile-consent' ? (
-              <>
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.title, { color: themeStyles.textPrimary.color }]}
-                >
-                  {tasteProfileOptOutConfirming
-                    ? t('taste_profile_consent.opt_out_confirm_title')
-                    : t('taste_profile.title')}
-                </Text>
-                {tasteProfileOptOutConfirming ? (
-                  <TasteProfileConsentOptOutPanel
-                    onCancel={() => {
-                      setTasteProfileOptOutConfirming(false);
+          <KeyboardAwareView style={{ flex: 1 }}>
+            <KeyboardAwareScrollView
+              contentContainerStyle={[
+                styles.body,
+                screenBodyInsets(tokens.spacing),
+                { paddingBottom: tokens.spacing['2xl'] },
+              ]}
+              keyboardShouldPersistTaps="handled"
+              key={`${contentPhase}-${tasteProfileOptOutConfirming ? 'opt-out' : 'choice'}`}
+              style={{ flex: 1 }}
+            >
+              {contentPhase === 'terms' ? (
+                <>
+                  <Text
+                    accessibilityRole="header"
+                    style={[styles.title, { color: themeStyles.textPrimary.color }]}
+                  >
+                    {t('terms_acceptance.header')}
+                  </Text>
+                  <AgreementChoices
+                    acceptLabel={t('terms_acceptance.accept')}
+                    acceptTestID="terms-acceptance-accept"
+                    accordionTestID="terms-acceptance-full-agreement"
+                    accordionTitle={t('terms_acceptance.full_agreement')}
+                    checkboxChecked={checked}
+                    checkboxLabel={t('terms_acceptance.checkbox_label')}
+                    checkboxTestID="terms-acceptance-checkbox"
+                    dateLabel={
+                      agreement === null
+                        ? null
+                        : t('terms_acceptance.agreement_date', {
+                            agreement_date: agreement.version,
+                          })
+                    }
+                    errorKey={errorKey}
+                    fullMarkdown={agreement?.markdown ?? null}
+                    isLoading={isLoading || accepting}
+                    onAccept={() => {
+                      void handleAccept();
                     }}
-                    onConfirm={() => {
-                      setTasteProfileOptOutConfirming(false);
-                      void handleTasteProfileConsentDecision(false);
-                    }}
-                  />
-                ) : (
-                  <TasteProfileAgreementBody
-                    accordionTestID="taste-profile-consent-full-agreement"
-                    agreement={tasteProfileAgreement}
-                    errorKey={tasteProfileConsentErrorKey}
-                    isLoading={tasteProfileAgreementBodyLoading}
-                    noTestID="taste-profile-consent-no"
-                    onDecision={(accepted) => {
-                      if (
-                        !accepted &&
-                        isTasteProfileConsentOptOutDestructive(account?.account_settings)
-                      ) {
-                        setTasteProfileOptOutConfirming(true);
-                        AccessibilityInfo.announceForAccessibility(
-                          t('taste_profile_consent.opt_out_confirm_title')
-                        );
-                        return;
-                      }
-                      void handleTasteProfileConsentDecision(accepted);
+                    onCheckboxChange={setChecked}
+                    onReject={() => {
+                      setShowAccountAccess(true);
                     }}
                     onRetry={() => {
-                      setTasteProfileAgreementReloadKey((current) => current + 1);
+                      setReloadKey((current) => current + 1);
                     }}
-                    yesTestID="taste-profile-consent-yes"
+                    rejectLabel={t('terms_acceptance.reject')}
+                    rejectTestID="terms-acceptance-reject"
+                    requireCheckbox
+                    version={agreement?.version ?? null}
                   />
-                )}
-              </>
-            ) : null}
-            {contentPhase === 'value-for-value-agreement' ? (
-              <>
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.title, { color: themeStyles.textPrimary.color }]}
-                >
-                  {t('boosts_agreement.title')}
-                </Text>
-                <BoostsAgreementBody
-                  accordionTestID="value-for-value-agreement-full-agreement"
-                  agreement={valueForValueAgreement}
-                  errorKey={valueForValueAgreementErrorKey}
-                  isLoading={valueForValueAgreementBodyLoading}
-                  noTestID="value-for-value-agreement-no"
-                  onDecision={(accepted) => {
-                    void handleValueForValueAgreementDecision(accepted);
+                </>
+              ) : null}
+              {contentPhase === 'account-access' ? (
+                <AccountAccessPanel
+                  onReviewTerms={() => {
+                    setShowAccountAccess(false);
                   }}
-                  onRetry={() => {
-                    setValueForValueAgreementReloadKey((current) => current + 1);
-                  }}
-                  yesTestID="value-for-value-agreement-yes"
                 />
-              </>
-            ) : null}
-            {contentPhase === 'resolving' ? <LoadingSection /> : null}
-          </ScrollView>
+              ) : null}
+              {contentPhase === 'taste-profile-consent' ? (
+                <>
+                  <Text
+                    accessibilityRole="header"
+                    style={[styles.title, { color: themeStyles.textPrimary.color }]}
+                  >
+                    {tasteProfileOptOutConfirming
+                      ? t('taste_profile_consent.opt_out_confirm_title')
+                      : t('taste_profile.title')}
+                  </Text>
+                  {tasteProfileOptOutConfirming ? (
+                    <TasteProfileConsentOptOutPanel
+                      onCancel={() => {
+                        setTasteProfileOptOutConfirming(false);
+                      }}
+                      onConfirm={() => {
+                        setTasteProfileOptOutConfirming(false);
+                        void handleTasteProfileConsentDecision(false);
+                      }}
+                    />
+                  ) : (
+                    <TasteProfileAgreementBody
+                      accordionTestID="taste-profile-consent-full-agreement"
+                      agreement={tasteProfileAgreement}
+                      errorKey={tasteProfileConsentErrorKey}
+                      isLoading={tasteProfileAgreementBodyLoading}
+                      noTestID="taste-profile-consent-no"
+                      onDecision={(accepted) => {
+                        if (
+                          !accepted &&
+                          isTasteProfileConsentOptOutDestructive(account?.account_settings)
+                        ) {
+                          setTasteProfileOptOutConfirming(true);
+                          AccessibilityInfo.announceForAccessibility(
+                            t('taste_profile_consent.opt_out_confirm_title')
+                          );
+                          return;
+                        }
+                        void handleTasteProfileConsentDecision(accepted);
+                      }}
+                      onRetry={() => {
+                        setTasteProfileAgreementReloadKey((current) => current + 1);
+                      }}
+                      yesTestID="taste-profile-consent-yes"
+                    />
+                  )}
+                </>
+              ) : null}
+              {contentPhase === 'value-for-value-agreement' ? (
+                <>
+                  <Text
+                    accessibilityRole="header"
+                    style={[styles.title, { color: themeStyles.textPrimary.color }]}
+                  >
+                    {t('boosts_agreement.title')}
+                  </Text>
+                  <BoostsAgreementBody
+                    accordionTestID="value-for-value-agreement-full-agreement"
+                    agreement={valueForValueAgreement}
+                    errorKey={valueForValueAgreementErrorKey}
+                    isLoading={valueForValueAgreementBodyLoading}
+                    noTestID="value-for-value-agreement-no"
+                    onDecision={(accepted) => {
+                      void handleValueForValueAgreementDecision(accepted);
+                    }}
+                    onRetry={() => {
+                      setValueForValueAgreementReloadKey((current) => current + 1);
+                    }}
+                    yesTestID="value-for-value-agreement-yes"
+                  />
+                </>
+              ) : null}
+              {contentPhase === 'resolving' ? <LoadingSection /> : null}
+            </KeyboardAwareScrollView>
+          </KeyboardAwareView>
         </ModalSafeArea>
       </Modal>
     </>

@@ -184,7 +184,7 @@ export function MoreCustomApiScreen({ navigation }: Props) {
   };
 
   return (
-    <MobileScreenContainer automaticallyAdjustKeyboardInsets testID="custom-api-screen">
+    <MobileScreenContainer testID="custom-api-screen">
       <View style={styles.stack}>
         <Text style={styles.body}>{t('custom_api.intro')}</Text>
         <Text style={styles.label}>{t('custom_api.original_label')}</Text>

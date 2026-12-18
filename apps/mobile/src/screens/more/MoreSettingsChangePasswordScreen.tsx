@@ -179,10 +179,7 @@ export function MoreSettingsChangePasswordScreen() {
     currentPassword.trim() === '' || getPasswordErrorKey(newPassword) !== undefined;
 
   return (
-    <MobileScreenContainer
-      automaticallyAdjustKeyboardInsets
-      testID="more-settings-change-password-screen"
-    >
+    <MobileScreenContainer testID="more-settings-change-password-screen">
       <View style={styles.body}>
         <Text style={styles.description}>{t('settings.account.change_password.description')}</Text>
         <View style={styles.fieldBlock}>

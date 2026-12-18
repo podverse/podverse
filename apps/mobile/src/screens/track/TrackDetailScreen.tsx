@@ -38,6 +38,7 @@ import { buildMediaRowMoreActions } from '../../components/player/MediaRowAction
 import { FillList } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -1077,7 +1078,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
 
   return (
     <>
-      <View style={styles.container} testID="track-detail-screen">
+      <KeyboardAwareView style={styles.container} testID="track-detail-screen">
         {isLoading ? <LoadingSection testID="track-detail-loading" /> : null}
         {!isLoading && offlineModeEnabled && track === null ? (
           <ListEmpty
@@ -1132,7 +1133,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
           testID="track-detail-artist-chooser"
           visible={isArtistChooserOpen}
         />
-      </View>
+      </KeyboardAwareView>
       {boostSheet}
     </>
   );

@@ -86,6 +86,7 @@ import {
 } from '../../components/primitives/listVirtualization';
 import { MarqueeText } from '../../components/primitives/MarqueeText';
 import { HEADER_BAR_HEIGHT } from '../../components/screen/HeaderBar';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -2059,7 +2060,7 @@ export function FullPlayerScreen({
   const canOuterScroll = showSections && isPrefsHydrated;
 
   return (
-    <View style={styles.container} testID="full-player-screen">
+    <KeyboardAwareView style={styles.container} testID="full-player-screen">
       <FullPlayerActionRow
         disableAddToPlaylist={addToPlaylistTarget === null}
         disableShare={shareUrl === null}
@@ -2299,6 +2300,6 @@ export function FullPlayerScreen({
       {addToPlaylistSheet}
       {boostSheet}
       {firstSubscribePushDialog}
-    </View>
+    </KeyboardAwareView>
   );
 }

@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import { CLIP_END_PREVIEW_LEAD_SECONDS } from '@podverse/helpers';
@@ -22,6 +22,8 @@ import { MakeClipTransportRow } from '../../components/player/MakeClipTransportR
 import { CoverImage } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
+import { KeyboardAwareScrollView } from '../../components/screen/KeyboardAwareScrollView';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useManagedCopy } from '../../hooks/useManagedCopy';
@@ -368,153 +370,155 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
           }
           title={heading}
         />
-        <SlideUpDismissFrame>
-          {(dismissScroll) =>
-            form.isLoading ? (
-              <LoadingSection testID="make-clip-loading" />
-            ) : (
-              <GestureDetector gesture={dismissScroll.gesture}>
-                <ScrollView
-                  contentContainerStyle={styles.body}
-                  keyboardShouldPersistTaps="handled"
-                  onScroll={dismissScroll.onScroll}
-                  scrollEventThrottle={16}
-                  style={styles.root}
-                >
-                  {nowPlaying !== null ? (
-                    <View style={styles.identity}>
-                      <CoverImage
-                        opensViewer={false}
-                        style={styles.artwork}
-                        uri={nowPlaying.imageUrl}
-                      />
-                      <View style={styles.identityCopy}>
-                        <Text numberOfLines={2} style={styles.identityTitle}>
-                          {nowPlaying.title}
-                        </Text>
-                        {nowPlaying.channelTitle !== null ? (
-                          <Text numberOfLines={1} style={styles.identitySubtitle}>
-                            {nowPlaying.channelTitle}
+        <KeyboardAwareView style={styles.root}>
+          <SlideUpDismissFrame>
+            {(dismissScroll) =>
+              form.isLoading ? (
+                <LoadingSection testID="make-clip-loading" />
+              ) : (
+                <GestureDetector gesture={dismissScroll.gesture}>
+                  <KeyboardAwareScrollView
+                    contentContainerStyle={styles.body}
+                    keyboardShouldPersistTaps="handled"
+                    onScroll={dismissScroll.onScroll}
+                    scrollEventThrottle={16}
+                    style={styles.root}
+                  >
+                    {nowPlaying !== null ? (
+                      <View style={styles.identity}>
+                        <CoverImage
+                          opensViewer={false}
+                          style={styles.artwork}
+                          uri={nowPlaying.imageUrl}
+                        />
+                        <View style={styles.identityCopy}>
+                          <Text numberOfLines={2} style={styles.identityTitle}>
+                            {nowPlaying.title}
                           </Text>
-                        ) : null}
+                          {nowPlaying.channelTitle !== null ? (
+                            <Text numberOfLines={1} style={styles.identitySubtitle}>
+                              {nowPlaying.channelTitle}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                    ) : null}
+                    <FormField label={t('misc.sharable_status.sharable_status')}>
+                      <OptionChipGroup
+                        options={visibilityOptions}
+                        onChange={form.setVisibility}
+                        testID="make-clip-visibility"
+                        value={form.visibility}
+                      />
+                    </FormField>
+                    <TextField
+                      accessibilityLabel={t('misc.title')}
+                      eyebrow={t('misc.title')}
+                      onChangeText={form.setTitle}
+                      placeholder={t('misc.optional')}
+                      testID="make-clip-title"
+                      value={form.title}
+                    />
+                    <View style={styles.timeRow}>
+                      <View style={styles.timeSlot}>
+                        <ClipTimeCard
+                          emptyHintKey="misc.required"
+                          label={t('features.clip.start_time')}
+                          onCapture={form.captureStartTime}
+                          onPreview={onStartPreview}
+                          previewAccessibilityLabel={t('features.clip.start_time_play_aria')}
+                          previewTestID="make-clip-start-preview"
+                          seconds={form.startSeconds}
+                          testID="make-clip-start-time"
+                        />
+                      </View>
+                      <View style={styles.timeSlot}>
+                        <ClipTimeCard
+                          emptyHintKey="misc.optional"
+                          label={t('features.clip.end_time')}
+                          onCapture={form.captureEndTime}
+                          onClear={form.clearEndTime}
+                          onPreview={onEndPreview}
+                          previewAccessibilityLabel={t('features.clip.end_time_play_aria')}
+                          previewTestID="make-clip-end-preview"
+                          seconds={form.endSeconds}
+                          testID="make-clip-end-time"
+                        />
                       </View>
                     </View>
-                  ) : null}
-                  <FormField label={t('misc.sharable_status.sharable_status')}>
-                    <OptionChipGroup
-                      options={visibilityOptions}
-                      onChange={form.setVisibility}
-                      testID="make-clip-visibility"
-                      value={form.visibility}
-                    />
-                  </FormField>
-                  <TextField
-                    accessibilityLabel={t('misc.title')}
-                    eyebrow={t('misc.title')}
-                    onChangeText={form.setTitle}
-                    placeholder={t('misc.optional')}
-                    testID="make-clip-title"
-                    value={form.title}
-                  />
-                  <View style={styles.timeRow}>
-                    <View style={styles.timeSlot}>
-                      <ClipTimeCard
-                        emptyHintKey="misc.required"
-                        label={t('features.clip.start_time')}
-                        onCapture={form.captureStartTime}
-                        onPreview={onStartPreview}
-                        previewAccessibilityLabel={t('features.clip.start_time_play_aria')}
-                        previewTestID="make-clip-start-preview"
-                        seconds={form.startSeconds}
-                        testID="make-clip-start-time"
-                      />
-                    </View>
-                    <View style={styles.timeSlot}>
-                      <ClipTimeCard
-                        emptyHintKey="misc.optional"
-                        label={t('features.clip.end_time')}
-                        onCapture={form.captureEndTime}
-                        onClear={form.clearEndTime}
-                        onPreview={onEndPreview}
-                        previewAccessibilityLabel={t('features.clip.end_time_play_aria')}
-                        previewTestID="make-clip-end-preview"
-                        seconds={form.endSeconds}
-                        testID="make-clip-end-time"
-                      />
-                    </View>
-                  </View>
-                  <View style={styles.playback}>
-                    <FullPlayerScrubber chapters={chapters} />
-                    <MakeClipTransportRow
-                      onJumpBack={() => {
-                        jumpBy(-MEDIA_JUMP_BACK_SECONDS);
-                      }}
-                      onJumpBackSmall={() => {
-                        jumpBy(-MEDIA_MINI_JUMP_SECONDS);
-                      }}
-                      onJumpForward={() => {
-                        jumpBy(MEDIA_JUMP_FORWARD_SECONDS);
-                      }}
-                      onJumpForwardSmall={() => {
-                        jumpBy(MEDIA_MINI_JUMP_SECONDS);
-                      }}
-                      onPause={pause}
-                      onPlay={() => {
-                        void resume();
-                      }}
-                      onErrorPress={() => {
-                        openPlaybackError(
-                          lastPlaybackError,
-                          () => {
-                            void retryPlayback();
-                          },
-                          lastPlaybackErrorLogId
-                        );
-                      }}
-                      state={transportState}
-                    />
-                  </View>
-                  <View style={styles.footer}>
-                    {isEdit ? (
-                      <FormActions
-                        actions={[
-                          {
-                            label: t('features.clip.delete_clip'),
-                            onPress: () => {
-                              setShowDeleteConfirm(true);
+                    <View style={styles.playback}>
+                      <FullPlayerScrubber chapters={chapters} />
+                      <MakeClipTransportRow
+                        onJumpBack={() => {
+                          jumpBy(-MEDIA_JUMP_BACK_SECONDS);
+                        }}
+                        onJumpBackSmall={() => {
+                          jumpBy(-MEDIA_MINI_JUMP_SECONDS);
+                        }}
+                        onJumpForward={() => {
+                          jumpBy(MEDIA_JUMP_FORWARD_SECONDS);
+                        }}
+                        onJumpForwardSmall={() => {
+                          jumpBy(MEDIA_MINI_JUMP_SECONDS);
+                        }}
+                        onPause={pause}
+                        onPlay={() => {
+                          void resume();
+                        }}
+                        onErrorPress={() => {
+                          openPlaybackError(
+                            lastPlaybackError,
+                            () => {
+                              void retryPlayback();
                             },
-                            testID: 'make-clip-delete',
-                            variant: 'danger',
-                          },
-                        ]}
+                            lastPlaybackErrorLogId
+                          );
+                        }}
+                        state={transportState}
                       />
-                    ) : null}
-                    <View style={styles.linkRow}>
-                      <Pressable
-                        accessibilityRole="link"
-                        onPress={() => {
-                          setIsHowToOpen(true);
-                        }}
-                        testID="make-clip-how-to"
-                      >
-                        <Text style={styles.linkText}>{t('misc.how_to')}</Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="link"
-                        onPress={() => {
-                          setIsFaqOpen(true);
-                        }}
-                        testID="make-clip-faq"
-                      >
-                        <Text style={styles.linkText}>{t('misc.faq')}</Text>
-                      </Pressable>
                     </View>
-                  </View>
-                </ScrollView>
-              </GestureDetector>
-            )
-          }
-        </SlideUpDismissFrame>
+                    <View style={styles.footer}>
+                      {isEdit ? (
+                        <FormActions
+                          actions={[
+                            {
+                              label: t('features.clip.delete_clip'),
+                              onPress: () => {
+                                setShowDeleteConfirm(true);
+                              },
+                              testID: 'make-clip-delete',
+                              variant: 'danger',
+                            },
+                          ]}
+                        />
+                      ) : null}
+                      <View style={styles.linkRow}>
+                        <Pressable
+                          accessibilityRole="link"
+                          onPress={() => {
+                            setIsHowToOpen(true);
+                          }}
+                          testID="make-clip-how-to"
+                        >
+                          <Text style={styles.linkText}>{t('misc.how_to')}</Text>
+                        </Pressable>
+                        <Pressable
+                          accessibilityRole="link"
+                          onPress={() => {
+                            setIsFaqOpen(true);
+                          }}
+                          testID="make-clip-faq"
+                        >
+                          <Text style={styles.linkText}>{t('misc.faq')}</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  </KeyboardAwareScrollView>
+                </GestureDetector>
+              )
+            }
+          </SlideUpDismissFrame>
+        </KeyboardAwareView>
         <ConfirmDialog
           body={errorKey === null ? '' : t(errorKey)}
           cancelLabel=""

@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { normalizePlaylistTagName } from '@podverse/helpers/playlistTag';
@@ -20,6 +12,7 @@ import {
   filterChipChrome,
 } from '../../components/form/chipChrome';
 import { AppOverlay } from '../../components/overlay';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { chipRowGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
@@ -298,10 +291,7 @@ export function BrowsePlaylistTagChip({ onChange, onSearch, tag }: BrowsePlaylis
         </Text>
       </Pressable>
       <AppOverlay animation="none" onRequestClose={closeSheet} visible={isOpen}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.backdrop}
-        >
+        <KeyboardAwareView style={styles.backdrop}>
           <Pressable
             accessible={false}
             onPress={closeSheet}
@@ -404,7 +394,7 @@ export function BrowsePlaylistTagChip({ onChange, onSearch, tag }: BrowsePlaylis
               </Text>
             </Pressable>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAwareView>
       </AppOverlay>
     </>
   );

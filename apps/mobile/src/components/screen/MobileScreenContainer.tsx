@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   BottomChromeScrollSpacer,
@@ -8,10 +8,10 @@ import {
 } from '../../theme/bottomChromeOverlayInset';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
+import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
+import { KeyboardAwareView } from './KeyboardAwareView';
 
 type MobileScreenContainerProps = {
-  /** iOS lifts this scroll view above the keyboard so a message under a field can be reached. */
-  automaticallyAdjustKeyboardInsets?: boolean;
   children: ReactNode;
   /** Omit on pushed stack screens — the native nav title is the heading (iOS Settings style). */
   heading?: string;
@@ -20,7 +20,6 @@ type MobileScreenContainerProps = {
 };
 
 export function MobileScreenContainer({
-  automaticallyAdjustKeyboardInsets = false,
   children,
   heading,
   scrollEnabled = true,
@@ -54,18 +53,19 @@ export function MobileScreenContainer({
       style={{ backgroundColor: themeStyles.screen.backgroundColor, flex: 1 }}
       testID={testID}
     >
-      <ScrollView
-        automaticallyAdjustKeyboardInsets={automaticallyAdjustKeyboardInsets}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        scrollEnabled={scrollEnabled}
-        scrollIndicatorInsets={scrollIndicatorInsets}
-        style={{ flex: 1 }}
-      >
-        {heading !== undefined ? <Text style={styles.heading}>{heading}</Text> : null}
-        {children}
-        <BottomChromeScrollSpacer />
-      </ScrollView>
+      <KeyboardAwareView style={{ flex: 1 }}>
+        <KeyboardAwareScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          scrollEnabled={scrollEnabled}
+          scrollIndicatorInsets={scrollIndicatorInsets}
+          style={{ flex: 1 }}
+        >
+          {heading !== undefined ? <Text style={styles.heading}>{heading}</Text> : null}
+          {children}
+          <BottomChromeScrollSpacer />
+        </KeyboardAwareScrollView>
+      </KeyboardAwareView>
     </View>
   );
 }

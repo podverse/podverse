@@ -6,6 +6,7 @@ import { listHeaderStackGap, screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import type { SectionChipItem } from '../form';
 import { SectionChipRow } from '../form';
+import { KeyboardAwareView } from '../screen/KeyboardAwareView';
 import { LoadingSection } from '../state/LoadingSection';
 
 export type ChannelDetailShellProps<TSection extends string> = {
@@ -60,7 +61,7 @@ export function ChannelDetailShell<TSection extends string>({
   );
 
   return (
-    <View style={styles.container} testID={testID}>
+    <KeyboardAwareView style={styles.container} testID={testID}>
       {isSectionHydrated ? (
         <>
           <View style={styles.pinnedChrome}>
@@ -83,6 +84,6 @@ export function ChannelDetailShell<TSection extends string>({
           <LoadingSection testID={loadingTestID} />
         </>
       )}
-    </View>
+    </KeyboardAwareView>
   );
 }

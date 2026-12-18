@@ -439,10 +439,7 @@ export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) 
     ) : null;
 
   return (
-    <MobileScreenContainer
-      automaticallyAdjustKeyboardInsets
-      testID="more-settings-developer-create-screen"
-    >
+    <MobileScreenContainer testID="more-settings-developer-create-screen">
       {token === null ? (
         <View style={styles.stack}>
           <TextField

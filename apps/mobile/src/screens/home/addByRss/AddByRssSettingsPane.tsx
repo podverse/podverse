@@ -1,10 +1,11 @@
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChannelFeedSettingsGroup, useFeedParseStatusLines } from '../../../components/channel';
 import { SettingsGroup, SettingsRowDescription } from '../../../components/form';
 import { Button } from '../../../components/primitives/Button';
+import { KeyboardAwareScrollView } from '../../../components/screen/KeyboardAwareScrollView';
 import { useAddByRssParsePath } from '../../../hooks/useAddByRssParsePath';
 import {
   BottomChromeScrollSpacer,
@@ -88,8 +89,7 @@ export function AddByRssSettingsPane({
     feedCheck.noticeKey === null ? null : feedCheckNoticeText(feedCheck.noticeKey, t);
 
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
+    <KeyboardAwareScrollView
       contentContainerStyle={styles.scrollContent}
       keyboardShouldPersistTaps="handled"
       scrollIndicatorInsets={scrollIndicatorInsets}
@@ -136,6 +136,6 @@ export function AddByRssSettingsPane({
         </View>
       </SettingsGroup>
       <BottomChromeScrollSpacer />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
