@@ -1,5 +1,8 @@
 .comparison {
   margin: var(--spacing-4xl) var(--spacing-none);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .table {
