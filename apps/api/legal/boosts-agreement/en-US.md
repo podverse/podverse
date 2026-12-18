@@ -1,6 +1,6 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-Value for Value on {brand_name} lets you send a gift to the people a show lists in its feed. It is optional. You can use {brand_name} without it.
+Boosts on {brand_name} lets you send a gift to the people a show lists in its feed. It is optional. You can use {brand_name} without it.
 
 # Who holds the money
 
@@ -36,6 +36,6 @@ You must meet the age required where you live.
 
 # Refunds
 
-{brand_name} does not refund a Value for Value payment.
+{brand_name} does not refund a Boosts payment.
 
 Questions about this explanation: {contact_email}

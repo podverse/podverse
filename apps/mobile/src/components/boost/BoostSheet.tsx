@@ -34,10 +34,9 @@ import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
 import { useAccessTier } from '../../membership/useAccessTier';
-import { navigateToValueForValueSetup } from '../../navigation';
+import { navigateToBoostsAgreement, navigateToValueForValueSetup } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
-import { BoostsAgreementBody } from '../../terms/BoostsAgreementBody';
 import {
   formActionsTopGap,
   LIST_ROW_ARTWORK_SIZE,
@@ -866,35 +865,31 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                             testID="boost-sheet-agreement-error"
                           />
                         ) : null}
-                        {send.agreementPhase === 'prompt' ? (
-                          <View testID="boost-sheet-agreement">
-                            <BoostsAgreementBody
-                              accordionTestID="boost-sheet-agreement-full-agreement"
-                              agreement={send.agreementPayload}
-                              errorKey={send.agreementSaveErrorKey}
-                              isLoading={false}
-                              noTestID="boost-sheet-agreement-no"
-                              onDecision={send.onAgreementDecision}
-                              onRetry={send.retryAgreement}
-                              yesTestID="boost-sheet-agreement-yes"
-                            />
-                          </View>
-                        ) : null}
-                        {send.agreementPhase === 'declined' ? (
-                          <View style={styles.methodBlock}>
+                        {send.agreementPhase === 'prompt' || send.agreementPhase === 'declined' ? (
+                          <View style={styles.methodBlock} testID="boost-sheet-agreement">
                             <Text
                               accessibilityLiveRegion="polite"
                               style={styles.status}
                               testID="boost-sheet-agreement-status"
                             >
-                              {t('value.payment_methods.agreement.declined')}
+                              {t('boosts_agreement.stopped')}
                             </Text>
                             <Button
                               fullWidth
-                              label={t('value.payment_methods.agreement.review')}
-                              onPress={send.reviewAgreement}
+                              label={t('boosts_agreement.open')}
+                              onPress={() => {
+                                send.holdBoostSetupDraft({
+                                  amount: send.amount,
+                                  channelId,
+                                  itemId,
+                                  message: send.message,
+                                  senderName: send.senderName,
+                                });
+                                leaveForSetup();
+                                navigateToBoostsAgreement();
+                              }}
                               size="form"
-                              testID="boost-sheet-agreement-review"
+                              testID="boost-sheet-agreement-open"
                               variant="secondary"
                             />
                           </View>

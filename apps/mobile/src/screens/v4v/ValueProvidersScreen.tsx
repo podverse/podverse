@@ -1,11 +1,10 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { DTOValueForValueAgreement } from '@podverse/helpers';
 import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
 import {
   BOOST_PAYMENT_METHODS,
@@ -19,19 +18,16 @@ import {
 } from '@podverse/v4v-helpers';
 
 import { requestWithMobileAuthRefresh, useAuth, useAuthPrompt } from '../../auth';
-import { recordValueForValueAgreementChoice } from '../../auth/syncAccountPrefs';
 import { FormActions } from '../../components/form';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
 import { SectionCard } from '../../components/section/SectionCard';
 import { SectionHeading } from '../../components/section/SectionHeading';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { RetryableError } from '../../components/state/RetryableError';
 import { getMobileConfig } from '../../config';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
-import { BoostsAgreementBody } from '../../terms/BoostsAgreementBody';
 import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
@@ -256,8 +252,7 @@ export function ValueProvidersScreen() {
   const styles = useThemedStyles(createStyles);
   const navigation = useNavigation<ValueProvidersNavigation>();
   const route = useRoute<RouteProp<MoreStackParamList, 'MoreValueProviders'>>();
-  const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
-    useAuth();
+  const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
   const signedIn = status === 'authenticated';
   const accountReady = signedIn && account !== null;
@@ -268,23 +263,14 @@ export function ValueProvidersScreen() {
   const translate = bindTranslate(t);
 
   const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
-  const [agreement, setAgreement] = useState<DTOValueForValueAgreement | null>(null);
   const [version, setVersion] = useState('');
-  const [reviewing, setReviewing] = useState(false);
-  const [decisionErrorKey, setDecisionErrorKey] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
   const [prefs, setPrefs] = useState<BoostPaymentMethodPreferences>({});
   const [defaultError, setDefaultError] = useState(false);
 
   const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
   authRef.current = { accessToken, clearSession, refreshToken, setTokens };
-  const decisionInFlight = useRef(false);
   const defaultInFlight = useRef(false);
   const mountedRef = useRef(true);
-
-  const reloadAgreement = useCallback(() => {
-    setReloadKey((current) => current + 1);
-  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -308,11 +294,8 @@ export function ValueProvidersScreen() {
 
   useEffect(() => {
     if (!signedIn) {
-      setAgreement(null);
       setVersion('');
       setAgreementLoad('idle');
-      setReviewing(false);
-      setDecisionErrorKey(null);
       return;
     }
     if (!hasAccessToken || accountId === null) {
@@ -322,7 +305,6 @@ export function ValueProvidersScreen() {
 
     let cancelled = false;
     setAgreementLoad('loading');
-    setDecisionErrorKey(null);
     void requestWithMobileAuthRefresh(authRef.current, (api) =>
       api.reqLegalValueForValueAgreement()
     )
@@ -331,7 +313,6 @@ export function ValueProvidersScreen() {
           return;
         }
         const loadedVersion: unknown = data.version;
-        setAgreement(data);
         setVersion(typeof loadedVersion === 'string' ? loadedVersion : '');
         setAgreementLoad('ready');
       })
@@ -340,7 +321,6 @@ export function ValueProvidersScreen() {
         if (cancelled) {
           return;
         }
-        setAgreement(null);
         setVersion('');
         setAgreementLoad('error');
       });
@@ -348,7 +328,7 @@ export function ValueProvidersScreen() {
     return () => {
       cancelled = true;
     };
-  }, [accountId, hasAccessToken, reloadKey, signedIn]);
+  }, [accountId, hasAccessToken, signedIn]);
 
   const choice =
     accountReady && account !== null && version !== ''
@@ -359,39 +339,14 @@ export function ValueProvidersScreen() {
     accountReady,
     agreementLoad,
     choice,
-    reviewing,
+    reviewing: false,
     signedIn,
     v4vEnabled,
     version,
   });
 
-  const onDecision = (accepted: boolean): void => {
-    if (decisionInFlight.current) {
-      return;
-    }
-    if (accepted && agreement === null) {
-      return;
-    }
-    decisionInFlight.current = true;
-    setDecisionErrorKey(null);
-    void recordValueForValueAgreementChoice({
-      accepted,
-      auth: authRef.current,
-      setAccount,
-    })
-      .then(() => {
-        if (mountedRef.current) {
-          setReviewing(false);
-        }
-      })
-      .catch(() => {
-        if (mountedRef.current) {
-          setDecisionErrorKey('errors.generic');
-        }
-      })
-      .finally(() => {
-        decisionInFlight.current = false;
-      });
+  const openAgreement = (): void => {
+    navigation.navigate(MORE_STACK_ROUTES.MoreBoostsAgreement);
   };
 
   const onSetDefault = (rail: string, methodKey: string): void => {
@@ -420,18 +375,6 @@ export function ValueProvidersScreen() {
     runBoostSetupReturn(() => {
       navigation.goBack();
     });
-  };
-
-  const onLeaveAgreement = (): void => {
-    if (reviewing && choice === 'allowed') {
-      setReviewing(false);
-      return;
-    }
-    if (fromBoost) {
-      onBackToBoost();
-      return;
-    }
-    navigation.goBack();
   };
 
   return (
@@ -463,31 +406,6 @@ export function ValueProvidersScreen() {
           </Text>
         ) : null}
         {view === 'loading' ? <LoadingSection /> : null}
-        {view === 'load_error' ? (
-          <RetryableError
-            errorKey="errors.generic"
-            onRetry={reloadAgreement}
-            testID="value-for-value-agreement-error"
-          />
-        ) : null}
-        {view === 'agreement' ? (
-          <View testID="value-for-value-agreement">
-            <BoostsAgreementBody
-              acceptLabel={t('misc.continue')}
-              accordionTestID="value-for-value-agreement-full-agreement"
-              actionsLayout="row"
-              agreement={agreement}
-              errorKey={decisionErrorKey}
-              isLoading={false}
-              noTestID="value-for-value-agreement-cancel"
-              onDecision={onDecision}
-              onReject={onLeaveAgreement}
-              onRetry={reloadAgreement}
-              rejectLabel={t('misc.cancel')}
-              yesTestID="value-for-value-agreement-continue"
-            />
-          </View>
-        ) : null}
         {view === 'wallets' ? (
           <>
             {signedIn && version !== '' && choice === 'allowed' ? (
@@ -495,28 +413,24 @@ export function ValueProvidersScreen() {
                 {t('value.payment_methods.agreement.accepted')}{' '}
                 <Text
                   accessibilityRole="link"
-                  onPress={() => {
-                    setReviewing(true);
-                  }}
+                  onPress={openAgreement}
                   style={styles.agreementLink}
                   testID="value-for-value-agreement-link"
                 >
-                  {t('value.payment_methods.agreement.link')}
+                  {t('boosts_agreement.open')}
                 </Text>
               </Text>
             ) : null}
-            {signedIn && version !== '' && choice === 'opted_out' ? (
+            {signedIn && version !== '' && choice !== null && choice !== 'allowed' ? (
               <View style={styles.statusBlock}>
                 <Text style={styles.primary} testID="value-for-value-agreement-status">
-                  {t('value.payment_methods.agreement.declined')}
+                  {t('boosts_agreement.stopped')}
                 </Text>
                 <FormActions
                   actions={[
                     {
-                      label: t('value.payment_methods.agreement.review'),
-                      onPress: () => {
-                        setReviewing(true);
-                      },
+                      label: t('boosts_agreement.open'),
+                      onPress: openAgreement,
                       testID: 'value-for-value-agreement-review',
                       variant: 'secondary',
                     },

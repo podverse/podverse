@@ -10,7 +10,6 @@ import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
 import { useConfig } from '../../contexts/Config';
 import { useLocalSettings } from '../../contexts/LocalSettings';
-import { isValueForValueAgreementRestateRequiredForAccount } from '../../lib/boostsAgreementRequired';
 import { isEmbedPathname } from '../../lib/embed/isEmbedPathname';
 import { isTasteProfileConsentPromptRequiredForAccount } from '../../lib/tasteProfileConsentRequired';
 import { isTermsAcceptanceRequired } from '../../lib/termsAcceptanceRequired';
@@ -22,7 +21,6 @@ import { MembershipExpiredBanner } from '../Banner/MembershipExpiredBanner';
 import { ChannelVisitEngagePlayback } from '../ChannelSeen/ChannelVisitEngagePlayback';
 import { ChannelVisitRouteSync } from '../ChannelSeen/ChannelVisitRouteSync';
 import { LazyLoadedComponents } from '../LazyLoadedComponents/LazyLoadedComponents';
-import { BoostsAgreementGate } from '../Legal/BoostsAgreementGate';
 import { TasteProfileAgreementGate } from '../Legal/TasteProfileAgreementGate';
 import { TermsAgreementGate } from '../Legal/TermsAgreementGate';
 import { MediaPlayerController } from '../MediaPlayer/Controller/MediaPlayerController';
@@ -73,16 +71,6 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       loggedInAccount,
       config.public.legal.tasteProfileAgreement.version
     );
-  const showValueForValueAgreement =
-    config.public.valueForValue.enabled &&
-    !showDisclaimer &&
-    !showTerms &&
-    !showTasteProfileConsent &&
-    isValueForValueAgreementRestateRequiredForAccount(
-      loggedInAccount,
-      config.public.legal.valueForValueAgreement.version
-    );
-
   if (isEmbed) {
     return children;
   }
@@ -97,10 +85,6 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   if (showTasteProfileConsent) {
     return <TasteProfileAgreementGate />;
-  }
-
-  if (showValueForValueAgreement) {
-    return <BoostsAgreementGate />;
   }
 
   return (

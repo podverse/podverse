@@ -216,7 +216,7 @@ describe('resolveAccountConsentPhase', () => {
     ).toBe('none');
   });
 
-  it('restates a stale Value for Value Yes after Taste Profile is current', () => {
+  it('does not replace the app when a Boosts Yes is stale', () => {
     const tasteProfileCurrent = {
       decision: {
         listen_stats_accepted: true,
@@ -237,7 +237,7 @@ describe('resolveAccountConsentPhase', () => {
         ...staleYes,
         valueForValueAgreementVersion: '2026-12-14',
       })
-    ).toBe('value-for-value-agreement');
+    ).toBe('none');
     expect(
       resolveAccountConsentPhase({
         ...staleYes,
@@ -252,7 +252,7 @@ describe('resolveAccountConsentPhase', () => {
         valueForValueAgreementLoadFailed: false,
         valueForValueAgreementVersion: '',
       })
-    ).toBe('resolving');
+    ).toBe('none');
     expect(
       resolveAccountConsentPhase({
         ...staleYes,
@@ -260,7 +260,7 @@ describe('resolveAccountConsentPhase', () => {
         valueForValueAgreementLoadFailed: true,
         valueForValueAgreementVersion: '',
       })
-    ).toBe('value-for-value-agreement');
+    ).toBe('none');
   });
 
   it('skips a stale Value for Value Yes when the build leaves Value for Value off', () => {

@@ -1,6 +1,6 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-Value for Value en {brand_name} le permite enviar un regalo a las personas que un programa indica en su feed. Es opcional. Puede usar {brand_name} sin esto.
+Boosts en {brand_name} le permite enviar un regalo a las personas que un programa indica en su feed. Es opcional. Puede usar {brand_name} sin esto.
 
 # Quién tiene el dinero
 
@@ -36,6 +36,6 @@ Debe cumplir la edad que exige el lugar donde vive.
 
 # Reembolsos
 
-{brand_name} no reembolsa un pago de Value for Value.
+{brand_name} no reembolsa un pago de Boosts.
 
 Preguntas sobre esta explicación: {contact_email}

@@ -7,7 +7,7 @@ export class ValueForValueAgreementRequiredError extends Error {
   readonly code = VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE;
 
   constructor() {
-    super('Value for Value agreement acceptance is required.');
+    super('Boosts agreement acceptance is required.');
     this.name = 'ValueForValueAgreementRequiredError';
   }
 }

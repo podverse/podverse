@@ -763,7 +763,7 @@
       "waiting": "Esperando a que la billetera apruebe.",
       "budget_request": "Tu billetera te pedirá que apruebes un límite mensual. Puedes cambiarlo en tu billetera.",
       "checking": "Comprobando la billetera.",
-      "build_unavailable": "Valor por valor no está disponible en esta compilación.",
+      "build_unavailable": "Boosts no está disponible en esta compilación.",
       "unavailable": "No se abrió ninguna billetera. Pega un enlace de conexión.",
       "invalid": "Eso no es un enlace de conexión de billetera. Cópialo de la billetera y pégalo de nuevo.",
       "timed_out": "La billetera no respondió. Inténtalo de nuevo.",
@@ -823,9 +823,9 @@
         "default": "Predeterminada"
       },
       "agreement": {
-        "accepted": "Aceptaste el acuerdo actual de valor por valor.",
+        "accepted": "Aceptaste el acuerdo de Boosts actual.",
         "link": "Enlace al acuerdo",
-        "declined": "No has aceptado el acuerdo actual de valor por valor.",
+        "declined": "No aceptaste el acuerdo de Boosts actual.",
         "review": "Revisar el acuerdo"
       }
     }
@@ -963,13 +963,16 @@
     "action_error": "No se pudo actualizar tu perfil de gustos. Inténtalo de nuevo."
   },
   "boosts_agreement": {
-    "title": "Valor por valor",
+    "title": "Boosts",
     "yes": "Sí",
     "no": "No",
     "how_it_works": "Cómo funciona",
     "load_error": "No se pudo cargar el acuerdo. Inténtalo de nuevo.",
     "error": "No se pudo guardar tu elección. Inténtalo de nuevo.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "stopped": "Acepta el acuerdo de Boosts actual antes de enviar un boost.",
+    "open": "Leer el acuerdo de Boosts",
+    "sign_in": "Inicia sesión para aceptar este acuerdo."
   },
   "misc": {
     "more_info": "Más información",
@@ -1287,7 +1290,7 @@
       "livestreams": "Emisiones en directo",
       "carplay": "CarPlay",
       "android_auto": "Android Auto",
-      "boostagrams": "Boostagrams (valor por valor)",
+      "boostagrams": "Boostagrams",
       "chapters": "Capítulos",
       "comments": "Comentarios entre apps",
       "transcripts": "Transcripciones",

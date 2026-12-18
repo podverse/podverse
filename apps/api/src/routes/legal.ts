@@ -10,7 +10,7 @@ const router = Router();
 router.use(`${config.api.prefix}${config.api.version}/legal`, router);
 
 router.get('/taste-profile-agreement', asyncHandler(TasteProfileAgreementLegalController.get));
-router.get('/value-for-value-agreement', asyncHandler(ValueForValueAgreementLegalController.get));
+router.get('/boosts-agreement', asyncHandler(ValueForValueAgreementLegalController.get));
 router.get('/terms', asyncHandler(TermsLegalController.get));
 
 export const legalRouter = router;

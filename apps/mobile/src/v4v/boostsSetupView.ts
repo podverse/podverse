@@ -16,22 +16,8 @@ export function boostsSetupView(input: {
   if (!input.signedIn) {
     return 'sign_in';
   }
-  if (!input.accountReady || input.agreementLoad === 'idle' || input.agreementLoad === 'loading') {
+  if (!input.accountReady) {
     return 'loading';
-  }
-  if (input.agreementLoad === 'error') {
-    return 'load_error';
-  }
-  if (input.version === '') {
-    return 'wallets';
-  }
-  if (
-    input.reviewing ||
-    input.choice === 'undecided' ||
-    input.choice === 'stale_acceptance' ||
-    input.choice === null
-  ) {
-    return 'agreement';
   }
   return 'wallets';
 }

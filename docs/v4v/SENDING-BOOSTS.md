@@ -1,6 +1,6 @@
 # Sending a Lightning boost
 
-This is how a person sends a small Value for Value boost with the website and the phone app in
+This is how a person sends a small boost with the website and the phone app in
 this repository. It is written for someone running a fork. It names no deployment, no account,
 and no secret.
 
@@ -28,7 +28,7 @@ Wallet Connect secret. On the website, the browser wallet approves each visit. S
 [Wallet security](DOCS-V4V.md#wallet-security).
 
 A Podverse account is separate from the wallet. Wallet setup and sending a boost both require
-that account to be signed in. The app asks for the current Value for Value agreement before a
+that account to be signed in. The app asks for the current Boosts agreement before a
 payment. Signing out on the phone removes the saved wallet connection.
 
 ## Fund the wallet from an exchange
@@ -61,16 +61,16 @@ Keep the wallet's recovery phrase in the wallet's own backup. Do not put it, or 
 
 ## Connect the phone
 
-Boost, Boosts, and Value for Value show on the website and the phone only when the switch is on.
+Boost and Boosts show on the website and the phone only when the switch is on.
 The home file is `value-for-value.env` and the key is `VALUE_FOR_VALUE_ENABLED=1`. `make local_env_setup`
 writes `NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED` for the website and `EXPO_PUBLIC_MOBILE_V4V_ENABLED`
 for the phone. Expo reads the phone value when the bundle is built. Changing it later does not
-change an already installed build. A build that leaves it unset hides Boost, Boosts, and Value for
-Value, including a free-software Android build that leaves it unset. The website hides them when
+change an already installed build. A build that leaves it unset hides Boost and Boosts,
+including a free-software Android build that leaves it unset. The website hides them when
 the sidecar value is empty.
 
 1. Sign in.
-2. Open **More → Value for Value**.
+2. Open **More → Boosts**. The agreement is `/boosts/agreement` on the website, and a screen opened from Boosts or the boost sheet on the phone.
 3. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
 4. Connect in one of these ways:
    - **On This Phone**, then **Connect a Wallet**, opens `nostr+walletauth://` for an installed
@@ -152,13 +152,13 @@ wallet payment against those feeds does not settle. Details are in
 
 ## Where the code lives
 
-| Piece                                    | Path                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| Phone Value for Value and wallet connect | `apps/mobile/src/screens/v4v/`                                                     |
-| Phone boost sheet                        | `apps/mobile/src/components/boost/`                                                |
-| Website Boosts page                      | `apps/web/src/app/boosts/`                                                         |
-| Website boost form                       | `apps/web/src/components/Boost/`                                                   |
-| Website WebLN                            | `apps/web/src/utils/value/webln.ts`                                                |
-| Nostr Wallet Connect                     | `packages/v4v-btc-ln/src/nwcApproval.ts`                                           |
-| Value for Value switch                   | `VALUE_FOR_VALUE_ENABLED` in `dev/env-overrides/local/value-for-value.env.example` |
-| Approval relay override                  | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`                          |
+| Piece                           | Path                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| Phone Boosts and wallet connect | `apps/mobile/src/screens/v4v/`                                                     |
+| Phone boost sheet               | `apps/mobile/src/components/boost/`                                                |
+| Website Boosts page             | `apps/web/src/app/boosts/`                                                         |
+| Website boost form              | `apps/web/src/components/Boost/`                                                   |
+| Website WebLN                   | `apps/web/src/utils/value/webln.ts`                                                |
+| Nostr Wallet Connect            | `packages/v4v-btc-ln/src/nwcApproval.ts`                                           |
+| Boosts switch                   | `VALUE_FOR_VALUE_ENABLED` in `dev/env-overrides/local/value-for-value.env.example` |
+| Approval relay override         | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`                          |

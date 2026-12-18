@@ -226,6 +226,6 @@ describe('isValueForValueAgreementRestateRequired', () => {
 describe('value for value agreement constants', () => {
   it('names the version length and the required code', () => {
     expect(VALUE_FOR_VALUE_AGREEMENT_VERSION_MAX_LENGTH).toBe(64);
-    expect(VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE).toBe('value_for_value_agreement_required');
+    expect(VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE).toBe('boosts_agreement_required');
   });
 });

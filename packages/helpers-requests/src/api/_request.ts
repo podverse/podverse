@@ -1270,8 +1270,8 @@ export class ApiRequestService {
     return reqLegalTasteProfileAgreement(this);
   }
 
-  reqLegalValueForValueAgreement() {
-    return reqLegalValueForValueAgreement(this);
+  reqLegalValueForValueAgreement(options?: { locale?: string }) {
+    return reqLegalValueForValueAgreement(this, options);
   }
 
   reqLegalTerms(options?: { locale?: string }) {

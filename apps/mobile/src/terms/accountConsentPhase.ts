@@ -1,7 +1,6 @@
 import type { TasteProfileConsentDecision } from '@podverse/helpers';
 import { isTasteProfileConsentPromptRequired } from '@podverse/helpers';
 import type { ValueForValueAgreementDecision } from '@podverse/helpers/boostsAgreement';
-import { isValueForValueAgreementRestateRequired } from '@podverse/helpers/boostsAgreement';
 
 export type AccountConsentPhase =
   | 'account-access'
@@ -35,8 +34,8 @@ export type AccountConsentPhaseInput = {
 };
 
 /**
- * One full-screen consent surface. Terms, then Taste Profile, then a stale Value for Value
- * Yes stay on that surface so the modal does not dismiss and present again in the same turn.
+ * One full-screen consent surface. Terms, then Taste Profile. A Boosts agreement is a
+ * screen the listener opens, so a stale Yes does not replace the app.
  */
 export function resolveAccountConsentPhase(input: AccountConsentPhaseInput): AccountConsentPhase {
   if (!input.authenticated || !input.accountPresent || !input.termsStatusKnown) {
@@ -72,33 +71,5 @@ export function resolveAccountConsentPhase(input: AccountConsentPhaseInput): Acc
     return 'taste-profile-consent';
   }
 
-  if (!input.valueForValueEnabled) {
-    return 'none';
-  }
-
-  const valueForValueAccepted = input.valueForValueDecision?.value_for_value_accepted;
-  // An empty version on a cold start stays quiet, including a prior Yes. While a consent
-  // screen is already up, that Yes stays on resolving until the version arrives.
-  if (input.valueForValueAgreementVersion === '') {
-    if (
-      valueForValueAccepted === true &&
-      input.presentedConsent &&
-      input.valueForValueAgreementLoadFailed
-    ) {
-      return 'value-for-value-agreement';
-    }
-    if (valueForValueAccepted === true && input.presentedConsent) {
-      return 'resolving';
-    }
-    return 'none';
-  }
-  if (
-    isValueForValueAgreementRestateRequired(
-      input.valueForValueDecision,
-      input.valueForValueAgreementVersion
-    )
-  ) {
-    return 'value-for-value-agreement';
-  }
   return 'none';
 }

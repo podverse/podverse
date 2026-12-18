@@ -369,7 +369,7 @@ components:
                 valueForValueAgreementVersion:
                   type: string
                   description: >-
-                    Date-shaped id of the current Value for Value agreement. The explanation does not
+                    Date-shaped id of the current Boosts agreement. The explanation does not
                     display this id.
                   example: "2026-12-14"
                 statsRetentionDays:
@@ -828,7 +828,7 @@ components:
         value_for_value_accepted:
           type: boolean
           nullable: true
-          description: Whether the account accepted the Value for Value agreement. Null means the account has never decided.
+          description: Whether the account accepted the Boosts agreement. Null means the account has never decided.
           example: true
         value_for_value_agreement_version:
           type: string
@@ -840,7 +840,7 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: When the account last recorded Yes or No for the Value for Value agreement.
+          description: When the account last recorded Yes or No for the Boosts agreement.
         account_settings_locale:
           type: object
           properties:
@@ -1212,7 +1212,7 @@ components:
       properties:
         accepted:
           type: boolean
-          description: Yes or No for the current Value for Value agreement. The stored version is the server's current id.
+          description: Yes or No for the current Boosts agreement. The stored version is the server's current id.
           example: true
     ApiPatchAccountSettingsValueForValueAgreementResponse200:
       type: object
@@ -1663,7 +1663,7 @@ components:
       properties:
         version:
           type: string
-          description: Date-shaped id of the current Value for Value agreement. The explanation does not display this id.
+          description: Date-shaped id of the current Boosts agreement. The agreement page shows this date.
           example: "2026-12-14"
         markdown:
           type: string
@@ -7599,13 +7599,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InternalServerErrorResponse"
-  /account-settings/value-for-value-agreement:
+  /account-settings/boosts-agreement:
     patch:
       operationId: apiPatchAccountSettingsValueForValueAgreement
       tags:
         - account-settings
-      summary: PATCH /account-settings/value-for-value-agreement
-      description: Records a Yes or No for the current Value for Value agreement. The stored version is the server's current id. Yes and No leave the account's other data in place.
+      summary: PATCH /account-settings/boosts-agreement
+      description: Records a Yes or No for the current Boosts agreement. The stored version is the server's current id. Yes and No leave the account's other data in place.
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -7722,10 +7722,14 @@ paths:
       tags:
         - legal
       summary: GET /legal/boosts-agreement
-      description: Localized Value for Value agreement Markdown for the authenticated account. Returns 403 terms_acceptance_required when the account has not accepted the current terms of service.
-      security:
-        - bearerAuth: []
-        - cookieAuth: []
+      description: Public Boosts agreement Markdown. A signed-in request uses the account locale. A signed-out request uses Accept-Language. version is the date-shaped acceptance id.
+      security: []
+      parameters:
+        - in: header
+          name: Accept-Language
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: Successful response
@@ -7733,18 +7737,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiGetLegalValueForValueAgreementResponse200"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthenticationErrorResponse"
-        "403":
-          description: Current terms of service have not been accepted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TermsAcceptanceRequiredErrorResponse"
         "500":
           description: Internal server error
           content:
@@ -19843,8 +19835,8 @@ paths:
       summary: POST /metaboost/mbrss-v1/mint-app-assertion
       description: >-
         Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
-        A signed-in account that has not accepted the current Value for Value agreement receives
-        403 with code value_for_value_agreement_required.
+        A signed-in account that has not accepted the current Boosts agreement receives
+        403 with code boosts_agreement_required.
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -19899,8 +19891,8 @@ paths:
       summary: GET /metaboost/mbrss-v1/mint-app-assertion/rate-limit-status
       description: >-
         Auto-generated from route matrix. Authenticated endpoint (cookieAuth or bearerAuth).
-        A signed-in account that has not accepted the current Value for Value agreement receives
-        403 with code value_for_value_agreement_required.
+        A signed-in account that has not accepted the current Boosts agreement receives
+        403 with code boosts_agreement_required.
       security:
         - bearerAuth: []
         - cookieAuth: []
