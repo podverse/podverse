@@ -28,7 +28,7 @@ describe('globalActivityBarLayout', () => {
     ).toBe(0);
   });
 
-  it('adds the sync row under its top padding and the bar border', () => {
+  it('is the row under the bar border', () => {
     expect(
       globalActivityBarLayout({
         borderTopWidth,
@@ -36,7 +36,7 @@ describe('globalActivityBarLayout', () => {
         spacing,
         syncVisible: true,
       }).overlayHeight
-    ).toBe(borderTopWidth + spacing.sm + rowHeight);
+    ).toBe(borderTopWidth + rowHeight);
   });
 
   it('uses only the row for downloads, then a gap when sync is also showing', () => {
@@ -56,7 +56,7 @@ describe('globalActivityBarLayout', () => {
         spacing,
         syncVisible: true,
       }).overlayHeight
-    ).toBe(borderTopWidth + spacing.sm + rowHeight + spacing.sm + rowHeight);
+    ).toBe(borderTopWidth + rowHeight + spacing.sm + rowHeight);
   });
 });
 

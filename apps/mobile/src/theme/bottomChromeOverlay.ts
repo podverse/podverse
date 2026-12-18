@@ -19,7 +19,6 @@ export type GlobalActivityBarLayout = {
   overlayHeight: number;
   paddingBottom: number;
   rowHeight: number;
-  syncPaddingTop: number;
 };
 
 /**
@@ -32,7 +31,6 @@ export function globalActivityBarLayout(
   input: GlobalActivityBarLayoutInput
 ): GlobalActivityBarLayout {
   const rowHeight = bottomChromeStripHeight(input.spacing);
-  const syncPaddingTop = input.spacing.sm;
   const downloadsFollowMarginTop = input.spacing.sm;
   const paddingBottom = input.bottomInset ?? 0;
   const borderTopWidth = input.borderTopWidth;
@@ -41,7 +39,7 @@ export function globalActivityBarLayout(
   if (input.syncVisible || input.downloadsVisible) {
     overlayHeight = borderTopWidth + paddingBottom;
     if (input.syncVisible) {
-      overlayHeight += syncPaddingTop + rowHeight;
+      overlayHeight += rowHeight;
     }
     if (input.downloadsVisible) {
       if (input.syncVisible) {
@@ -57,7 +55,6 @@ export function globalActivityBarLayout(
     overlayHeight,
     paddingBottom,
     rowHeight,
-    syncPaddingTop,
   };
 }
 
