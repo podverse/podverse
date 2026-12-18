@@ -31,6 +31,11 @@ import { useMembershipGate } from '../../hooks/useMembershipGate';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
 import { showToast } from '../Toast/Toast';
 import {
+  boostFormDefaultsLoadKey,
+  readBoostFormDefaultsForMethod,
+  withBoostFormDefaultsForMethod,
+} from './boostFormDefaultsForMethod';
+import {
   BOOST_FORM_DRAFT_KEY,
   parseBoostFormDraft,
   serializeBoostFormDraft,
@@ -138,26 +143,42 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   const tDonate = useTranslations('donate');
   const hasSuccessOverride =
     successPrimaryButtonLabel !== undefined && successPrimaryButtonOnClick !== undefined;
+  const paymentRail = boostPaymentScope === 'app_only' ? 'lightning' : (selectedValueKey ?? '');
+  const paymentMethods = useBoostPaymentMethodRow(paymentRail);
+  const selectedMethodKey = paymentMethods.selected?.key ?? null;
+  const defaultsLoadKey = boostFormDefaultsLoadKey(selectedValueKey, selectedMethodKey);
   const [totalAmountToCreator, setTotalAmountToCreator] = useState<number>(() => {
     if (boostPaymentScope === 'app_only') {
       return 0;
     }
-    if (selectedValueKey === null || selectedValueKey === '') return defaultTotalAmountToCreator;
-    const s = boostFormDefaults[selectedValueKey];
-    return s !== undefined ? s.totalAmountToCreator : defaultTotalAmountToCreator;
+    return readBoostFormDefaultsForMethod(
+      boostFormDefaults,
+      selectedValueKey,
+      selectedMethodKey,
+      defaultTotalAmountToCreator,
+      defaultTotalAmountToApp
+    ).totalAmountToCreator;
   });
   const [totalAmountToApp, setTotalAmountToApp] = useState<number>(() => {
     if (boostPaymentScope === 'creator_only') {
       return 0;
     }
-    if (selectedValueKey === null || selectedValueKey === '') return defaultTotalAmountToApp;
-    const s = boostFormDefaults[selectedValueKey];
-    return s !== undefined ? s.totalAmountToApp : defaultTotalAmountToApp;
+    return readBoostFormDefaultsForMethod(
+      boostFormDefaults,
+      selectedValueKey,
+      selectedMethodKey,
+      defaultTotalAmountToCreator,
+      defaultTotalAmountToApp
+    ).totalAmountToApp;
   });
   const [yourName, setYourName] = useState<string>(() => {
-    if (selectedValueKey === null || selectedValueKey === '') return '';
-    const s = boostFormDefaults[selectedValueKey];
-    return s !== undefined ? s.yourName : '';
+    return readBoostFormDefaultsForMethod(
+      boostFormDefaults,
+      selectedValueKey,
+      selectedMethodKey,
+      defaultTotalAmountToCreator,
+      defaultTotalAmountToApp
+    ).yourName;
   });
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -223,54 +244,64 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     skipPersistAfterKeyLoadRef.current = true;
     if (selectedValueKey !== null && selectedValueKey !== '') {
       lastSavedRef.current = {
-        key: selectedValueKey,
+        key: defaultsLoadKey,
         totalAmountToCreator: creatorAmount,
         totalAmountToApp: appAmount,
         yourName: draft.senderName,
       };
     }
     holdDraftOverDefaultsRef.current = true;
-    appliedDraftKeyRef.current = selectedValueKey;
+    appliedDraftKeyRef.current = defaultsLoadKey;
     try {
       sessionStorage.removeItem(BOOST_FORM_DRAFT_KEY);
     } catch {
       // A later visit can apply the same draft again.
     }
-  }, [boostPaymentScope, channelIdText, openedItemIdText, selectedValueKey]);
+  }, [boostPaymentScope, channelIdText, defaultsLoadKey, openedItemIdText, selectedValueKey]);
 
-  // Load cached defaults only when the value tab (selectedValueKey) changes — not on every boostFormDefaults
-  // save — so local edits stay authoritative and saves are not skipped by a competing reload effect.
+  // Load cached defaults only when the value tab or payment method changes — not on every
+  // boostFormDefaults save — so local edits stay authoritative and saves are not skipped by a
+  // competing reload effect.
   useEffect(() => {
     if (holdDraftOverDefaultsRef.current) {
       holdDraftOverDefaultsRef.current = false;
       return;
     }
-    if (appliedDraftKeyRef.current !== null && appliedDraftKeyRef.current === selectedValueKey) {
+    if (appliedDraftKeyRef.current !== null && appliedDraftKeyRef.current === defaultsLoadKey) {
       appliedDraftKeyRef.current = null;
       return;
     }
     if (selectedValueKey === null || selectedValueKey === '') return;
-    const entry = boostFormDefaultsRef.current[selectedValueKey];
-    if (entry) {
-      if (boostPaymentScope === 'app_only') {
-        setTotalAmountToCreator(0);
-        setTotalAmountToApp(entry.totalAmountToApp);
-      } else {
-        setTotalAmountToCreator(entry.totalAmountToCreator);
-        setTotalAmountToApp(0);
-      }
-      setYourName(entry.yourName);
-      lastSavedRef.current = {
-        key: selectedValueKey,
-        totalAmountToCreator: boostPaymentScope === 'app_only' ? 0 : entry.totalAmountToCreator,
-        totalAmountToApp: boostPaymentScope === 'creator_only' ? 0 : entry.totalAmountToApp,
-        yourName: entry.yourName,
-      };
+    const entry = readBoostFormDefaultsForMethod(
+      boostFormDefaultsRef.current,
+      selectedValueKey,
+      selectedMethodKey,
+      defaultTotalAmountToCreator,
+      defaultTotalAmountToApp
+    );
+    if (boostPaymentScope === 'app_only') {
+      setTotalAmountToCreator(0);
+      setTotalAmountToApp(entry.totalAmountToApp);
     } else {
-      lastSavedRef.current = null;
+      setTotalAmountToCreator(entry.totalAmountToCreator);
+      setTotalAmountToApp(0);
     }
+    setYourName(entry.yourName);
+    lastSavedRef.current = {
+      key: defaultsLoadKey,
+      totalAmountToCreator: boostPaymentScope === 'app_only' ? 0 : entry.totalAmountToCreator,
+      totalAmountToApp: boostPaymentScope === 'creator_only' ? 0 : entry.totalAmountToApp,
+      yourName: entry.yourName,
+    };
     skipPersistAfterKeyLoadRef.current = true;
-  }, [selectedValueKey, boostPaymentScope]);
+  }, [
+    boostPaymentScope,
+    defaultTotalAmountToApp,
+    defaultTotalAmountToCreator,
+    defaultsLoadKey,
+    selectedMethodKey,
+    selectedValueKey,
+  ]);
 
   useEffect(() => {
     if (selectedValueKey === null || selectedValueKey === '') return;
@@ -278,7 +309,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
       skipPersistAfterKeyLoadRef.current = false;
       return;
     }
-    const sameKey = lastSavedRef.current !== null && lastSavedRef.current.key === selectedValueKey;
+    const sameKey = lastSavedRef.current !== null && lastSavedRef.current.key === defaultsLoadKey;
     const persistedCreator = boostPaymentScope === 'app_only' ? 0 : totalAmountToCreator;
     const persistedApp = boostPaymentScope === 'creator_only' ? 0 : totalAmountToApp;
     const unchanged =
@@ -289,20 +320,21 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
       lastSavedRef.current.yourName === yourName;
     if (unchanged) return;
     lastSavedRef.current = {
-      key: selectedValueKey,
+      key: defaultsLoadKey,
       totalAmountToCreator: persistedCreator,
       totalAmountToApp: persistedApp,
       yourName,
     };
-    setBoostFormDefaults((prev) => ({
-      ...prev,
-      [selectedValueKey]: {
+    setBoostFormDefaults((prev) =>
+      withBoostFormDefaultsForMethod(prev, selectedValueKey, selectedMethodKey, {
         totalAmountToCreator: persistedCreator,
         totalAmountToApp: persistedApp,
         yourName,
-      },
-    }));
+      })
+    );
   }, [
+    defaultsLoadKey,
+    selectedMethodKey,
     selectedValueKey,
     boostPaymentScope,
     totalAmountToCreator,
@@ -409,8 +441,6 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
 
   const effectiveTotal = boostPaymentScope === 'app_only' ? totalAmountToApp : totalAmountToCreator;
   const paymentFields = boostFieldsForPayment(loggedInAccount !== null, yourName, message);
-  const paymentRail = boostPaymentScope === 'app_only' ? 'lightning' : (selectedValueKey ?? '');
-  const paymentMethods = useBoostPaymentMethodRow(paymentRail);
   const keysendRecipientTypes =
     boostPaymentScope === 'app_only'
       ? appRecipientRecipientType !== null && appRecipientRecipientType !== undefined

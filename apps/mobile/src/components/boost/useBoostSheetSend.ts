@@ -48,8 +48,13 @@ import {
 import { runMobileManualBoost } from '../../lib/boost/runMobileManualBoost';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { useAccessTier } from '../../membership/useAccessTier';
-import { getPref, setPref } from '../../prefs';
 import { isOfflineModeEnabled } from '../../prefs/offlineMode';
+import {
+  getRememberedBoostAmount,
+  getRememberedBoostSenderName,
+  writeRememberedBoostAmount,
+  writeRememberedBoostSenderName,
+} from '../../v4v/boostFormPreference';
 import { nwcPaymentMethodAdapter } from '../../v4v/nwc/nwcController';
 import type { BoostSetupDraft } from './boostFormModel';
 import {
@@ -223,13 +228,20 @@ const appVersionFromExpo = (): string | null => {
  * A signed-out listener does not pay. The name and message stay locked until the account
  * snapshot is loaded. A signed-in payment carries the field values, including blanks.
  */
-export function useBoostSheetSend(target: BoostSheetTarget | null) {
+export type BoostSheetSendPayment = {
+  rail: string;
+  methodKey: string | null;
+};
+
+export function useBoostSheetSend(target: BoostSheetTarget | null, payment: BoostSheetSendPayment) {
   const { account, accessToken, clearSession, refreshToken, setAccount, setTokens, status } =
     useAuth();
   const { evaluateFeature, isTierKnown } = useAccessTier();
-  const [amount, setAmountState] = useState('1');
+  const [amount, setAmountState] = useState(() =>
+    getRememberedBoostAmount(payment.rail, payment.methodKey)
+  );
   const [amountInvalid, setAmountInvalid] = useState(false);
-  const [senderName, setSenderNameState] = useState('');
+  const [senderName, setSenderNameState] = useState(() => getRememberedBoostSenderName());
   const [message, setMessageState] = useState('');
   const [submitBusy, setSubmitBusy] = useState(false);
   const [notice, setNotice] = useState<BoostSheetNotice | null>(null);
@@ -277,6 +289,11 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
 
   const channelId = target?.channel.id_text ?? '';
   const itemId = target?.item?.id_text ?? '';
+  const paymentRail = payment.rail;
+  const paymentMethodKey = payment.methodKey;
+  const paymentRef = useRef(payment);
+  paymentRef.current = payment;
+  const lastFormPaymentRef = useRef({ methodKey: paymentMethodKey, rail: paymentRail });
   const metaBoostDto = target?.channel.channel_meta_boost ?? null;
   const metaBoostNode = metaBoostDto?.node ?? null;
   const metaBoostStandard = metaBoostDto?.standard ?? null;
@@ -447,7 +464,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     submitBusyRef.current = false;
     statusesRef.current = {};
     setStatuses({});
-    setAmountState(draft?.amount ?? '1');
+    setAmountState(draft?.amount ?? getRememberedBoostAmount(paymentRail, paymentMethodKey));
     setMessageState(draft?.message ?? '');
     setAmountInvalid(false);
     setSubmitBusy(false);
@@ -458,7 +475,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     lastPaymentRef.current = null;
     setNotAvailableVisible(false);
     setLoginRequiredVisible(false);
-    setSenderNameState(draft?.senderName ?? '');
+    setSenderNameState(draft?.senderName ?? getRememberedBoostSenderName());
     noticeRef.current = null;
     setNotice(null);
     if (action === 'reset') {
@@ -469,26 +486,20 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
     const resolveWait = metaboostWaitRef.current;
     metaboostWaitRef.current = null;
     resolveWait?.();
+  }, [channelId, itemId]);
 
-    if (action === 'apply') {
+  useEffect(() => {
+    const previous = lastFormPaymentRef.current;
+    if (previous.rail === paymentRail && previous.methodKey === paymentMethodKey) {
       return;
     }
-
-    void getPref('boost.sender_name').then(
-      (stored) => {
-        if (generationRef.current !== generation || nameEditedRef.current) {
-          return;
-        }
-        setSenderNameState(stored === null ? '' : stored);
-      },
-      () => {
-        if (generationRef.current !== generation || nameEditedRef.current) {
-          return;
-        }
-        setSenderNameState('');
-      }
-    );
-  }, [channelId, itemId]);
+    lastFormPaymentRef.current = { methodKey: paymentMethodKey, rail: paymentRail };
+    if (setupDraftRef.current !== null) {
+      return;
+    }
+    setAmountState(getRememberedBoostAmount(paymentRail, paymentMethodKey));
+    setAmountInvalid(false);
+  }, [paymentMethodKey, paymentRail]);
 
   useEffect(() => {
     if (typeof messageMaxLength !== 'number') {
@@ -562,14 +573,13 @@ export function useBoostSheetSend(target: BoostSheetTarget | null) {
   const setAmount = (next: string): void => {
     setAmountState(next);
     setAmountInvalid(false);
+    void writeRememberedBoostAmount(paymentRef.current.rail, paymentRef.current.methodKey, next);
   };
 
   const setSenderName = (next: string): void => {
     nameEditedRef.current = true;
     setSenderNameState(next);
-    void setPref('boost.sender_name', next).catch(() => {
-      // The field already shows what they typed. A failed write sets no notice.
-    });
+    void writeRememberedBoostSenderName(next);
   };
 
   const setMessage = (next: string): void => {

@@ -411,6 +411,7 @@ export default defineConfig({
       'src/theme/useThemedStyles.test.ts',
       'src/debug/debugTrace.test.ts',
       'src/terms/accountConsentPhase.test.ts',
+      'src/v4v/boostFormPreference.test.ts',
       'src/v4v/boostPaymentMethodPreference.test.ts',
       'src/v4v/boostSetupReturn.test.ts',
       'src/v4v/nwc/nwcCallbackPath.test.ts',

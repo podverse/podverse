@@ -211,7 +211,7 @@ describe('nwcSecretStore', () => {
     expect(memory.has(NWC_CONNECTION_KEY)).toBe(false);
   });
 
-  it('clears the connection and the remembered payment method but not the sender name', async () => {
+  it('clears the connection and the remembered payment method but not the sender name or amounts', async () => {
     const memory = createMemorySecureStorage();
     const store = createNwcDeviceStore(memory.storage);
     await store.writeConnection(CONNECTION);
@@ -219,6 +219,7 @@ describe('nwcSecretStore', () => {
     await store.writeDisplay(DISPLAY);
     asyncStorage.set('boost.payment_method_by_rail', '{"lightning":"nwc"}');
     asyncStorage.set('boost.sender_name', 'Ada');
+    asyncStorage.set('boost.amount_by_method', '{"lightning:nwc":"21"}');
 
     await clearNwcDeviceConnection(memory.storage);
 
@@ -227,6 +228,7 @@ describe('nwcSecretStore', () => {
     await expect(store.readDisplay()).resolves.toBeNull();
     expect(asyncStorage.has('boost.payment_method_by_rail')).toBe(false);
     expect(asyncStorage.get('boost.sender_name')).toBe('Ada');
+    expect(asyncStorage.get('boost.amount_by_method')).toBe('{"lightning:nwc":"21"}');
 
     await expect(clearNwcDeviceConnection(memory.storage)).resolves.toBeUndefined();
   });
