@@ -7,12 +7,18 @@ import { settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
+import { Button } from '../primitives';
 
 export type BoostRecipientTableRow = {
   amount: number;
   id: string;
   label: string;
   percent: number;
+  retry: {
+    disabled: boolean;
+    label: string;
+    onPress: () => void;
+  } | null;
   status: string | null;
 };
 
@@ -191,6 +197,16 @@ export function BoostRecipientTable({ denomination, rows }: BoostRecipientTableP
               >
                 {row.status}
               </Text>
+            ) : null}
+            {row.retry !== null ? (
+              <Button
+                disabled={row.retry.disabled}
+                label={row.retry.label}
+                onPress={row.retry.onPress}
+                size="sm"
+                testID={`boost-sheet-recipient-${row.id}-retry`}
+                variant="secondary"
+              />
             ) : null}
           </View>
         );

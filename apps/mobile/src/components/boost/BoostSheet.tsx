@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,13 +29,16 @@ import {
 
 import { useAuthPrompt } from '../../auth';
 import { getMobileConfig } from '../../config';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { bindTranslate } from '../../i18n/bindTranslate';
+import { boostSendSummary } from '../../lib/boost/boostSendSummary';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { navigateToBoostsAgreement, navigateToValueForValueSetup } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import { playBoostSuccessHaptic } from '../../notifications/playBoostSuccessHaptic';
 import {
   formActionsTopGap,
   LIST_ROW_ARTWORK_SIZE,
@@ -64,6 +67,7 @@ import { KeyboardAwareScrollView } from '../screen/KeyboardAwareScrollView';
 import { KeyboardAwareView } from '../screen/KeyboardAwareView';
 import { LoadingSection } from '../state/LoadingSection';
 import { RetryableError } from '../state/RetryableError';
+import { BoostFireworks } from './BoostFireworks';
 import type { BoostRecipientTableRow } from './BoostRecipientTable';
 import { BoostRecipientTable } from './BoostRecipientTable';
 import type { BoostSheetNotice, BoostSheetRecipientStatus } from './useBoostSheetSend';
@@ -226,6 +230,7 @@ const shareRows = (
       id: `${recipient.id}-${index}`,
       label: name.length > 0 ? name : recipient.address,
       percent: Math.round(share * 100),
+      retry: null,
       status: null,
     };
   });
@@ -250,7 +255,11 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const [amountLabelInk, setAmountLabelInk] = useState<number | null>(null);
   const [amountRowWidth, setAmountRowWidth] = useState<number | null>(null);
   const [denominationWidth, setDenominationWidth] = useState(0);
+  const reduceMotion = useReduceMotion();
   const noticeCopyRef = useRef<NoticeCopy | null>(null);
+  const celebratedSuccessRef = useRef(false);
+  const shownSummaryRef = useRef<ReturnType<typeof boostSendSummary>>(null);
+  const [fireworksVisible, setFireworksVisible] = useState(false);
   const preferenceWriteRef = useRef(false);
   const nwcState = useSyncExternalStore(
     nwcPaymentMethodAdapter.subscribe,
@@ -307,6 +316,28 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
         },
         danger: {
           color: tokens.text.danger,
+        },
+        outcomeFailure: {
+          color: tokens.text.danger,
+          fontSize: 18,
+          fontWeight: '700',
+        },
+        outcomePartial: {
+          color: tokens.text.warning,
+          fontSize: 18,
+          fontWeight: '700',
+        },
+        outcomeSuccess: {
+          color: themeStyles.buttonSuccess.backgroundColor,
+          fontSize: 18,
+          fontWeight: '700',
+        },
+        summaryFact: {
+          color: themeStyles.textPrimary.color,
+        },
+        summaryLabel: {
+          color: themeStyles.textSecondary.color,
+          fontWeight: '700',
         },
         denomination: {
           color: themeStyles.textSecondary.color,
@@ -452,9 +483,11 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
         ? (target.item.title ?? target.channel.title)
         : target.channel.title;
   const subtitle = target?.item !== null && target !== null ? target.channel.title : null;
+  const amountForRows =
+    send.summaryOpen && send.sentSnapshot !== null ? send.sentSnapshot.amount : send.amount;
   const lightningRows =
     target !== null && activeKey === 'lightning'
-      ? manualLightningRowsForTarget(target, send.amount)
+      ? manualLightningRowsForTarget(target, amountForRows)
       : null;
   const recipientRows: BoostRecipientTableRow[] =
     lightningRows !== null
@@ -462,15 +495,36 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
           const trimmedName = recipient.name?.trim() ?? '';
           const label = trimmedName !== '' ? trimmedName : recipient.address;
           const status = send.statuses[recipient.id];
+          const canRetry = send.summaryOpen && status?.phase === 'failed';
           return {
             amount: recipient.finalAmountSats,
             id: recipient.id,
             label,
             percent: recipient.normalizedSplit,
+            retry: canRetry
+              ? {
+                  disabled: send.submitBusy,
+                  label: t('value.boost_messages.retry'),
+                  onPress: () => {
+                    send.retryFailed(recipient.id);
+                  },
+                }
+              : null,
             status: status !== undefined ? lightningStatusCopy(status, bindTranslate(t)) : null,
           };
         })
       : shareRows(boostRailTabRecipients(activeTab), totalAmount);
+  const liveSummary =
+    send.summaryOpen && lightningRows !== null
+      ? boostSendSummary(
+          lightningRows.map((recipient) => ({
+            amountSats: recipient.finalAmountSats,
+            id: recipient.id,
+            phase: send.statuses[recipient.id]?.phase,
+          }))
+        )
+      : null;
+  const shownSummary = liveSummary ?? shownSummaryRef.current;
   const parsedSats = parseBoostSatsAmount(send.amount);
   const walletCanPay =
     row.selected !== null && boostPaymentMethodDisplay(row.selected.state).canPay;
@@ -530,33 +584,121 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     navigateToValueForValueSetup();
   };
 
-  const actions: FormAction[] = [
-    {
-      label: t('misc.cancel'),
-      onPress: onClose,
-      testID: 'boost-sheet-cancel',
-      variant: 'secondary',
-    },
-    send.showBack
-      ? {
-          label: t('misc.go_back'),
-          onPress: send.goBack,
-          testID: 'boost-sheet-back',
-        }
-      : {
-          disabled: submitDisabled,
-          label: t('misc.submit'),
-          loading: send.submitBusy,
-          onPress: () => {
-            send.submit({
-              rail: activeKey,
-              railCanPay: selectedMethodKey !== null,
-              walletCanPay,
-            });
+  const outcomeHeading =
+    shownSummary === null
+      ? ''
+      : shownSummary.outcome === 'success'
+        ? t('value.boost_messages.outcome_success')
+        : shownSummary.outcome === 'partial'
+          ? t('value.boost_messages.outcome_partial')
+          : t('value.boost_messages.outcome_failure');
+  const outcomeSentence =
+    shownSummary === null
+      ? ''
+      : t('value.boost_messages.outcome_counts', {
+          sats: shownSummary.sentSats,
+          succeeded: shownSummary.succeeded,
+          total: shownSummary.total,
+        });
+  const outcomeStyle =
+    shownSummary?.outcome === 'success'
+      ? styles.outcomeSuccess
+      : shownSummary?.outcome === 'partial'
+        ? styles.outcomePartial
+        : styles.outcomeFailure;
+  const summaryName =
+    send.sentSnapshot !== null && send.sentSnapshot.senderName.trim() !== ''
+      ? send.sentSnapshot.senderName
+      : t('misc.anonymous');
+  const summaryMessage =
+    send.sentSnapshot !== null && send.sentSnapshot.message.trim() !== ''
+      ? send.sentSnapshot.message
+      : t('misc.optional');
+  const selectedMethodLabel = row.selected !== null ? t(row.selected.labelKey) : '';
+
+  useEffect(() => {
+    if (!send.summaryOpen) {
+      shownSummaryRef.current = null;
+      return;
+    }
+    if (liveSummary !== null) {
+      shownSummaryRef.current = liveSummary;
+    }
+  }, [liveSummary, send.summaryOpen]);
+
+  useEffect(() => {
+    if (!send.summaryOpen) {
+      celebratedSuccessRef.current = false;
+      setFireworksVisible(false);
+      return;
+    }
+    if (shownSummary?.outcome !== 'success' || celebratedSuccessRef.current) {
+      return;
+    }
+    celebratedSuccessRef.current = true;
+    AccessibilityInfo.announceForAccessibility(`${outcomeHeading}. ${outcomeSentence}`);
+    playBoostSuccessHaptic(reduceMotion);
+    if (!reduceMotion) {
+      setFireworksVisible(true);
+    }
+  }, [outcomeHeading, outcomeSentence, reduceMotion, send.summaryOpen, shownSummary?.outcome]);
+
+  useEffect(() => {
+    if (!send.summaryOpen || shownSummary === null || shownSummary.outcome === 'success') {
+      return;
+    }
+    AccessibilityInfo.announceForAccessibility(`${outcomeHeading}. ${outcomeSentence}`);
+  }, [
+    outcomeHeading,
+    outcomeSentence,
+    send.summaryOpen,
+    shownSummary?.outcome,
+    shownSummary?.sentSats,
+    shownSummary?.succeeded,
+  ]);
+
+  const actions: FormAction[] =
+    send.summaryOpen && shownSummary !== null
+      ? shownSummary.outcome === 'success'
+        ? [
+            {
+              label: t('misc.done'),
+              onPress: onClose,
+              testID: 'boost-sheet-done',
+            },
+          ]
+        : [
+            {
+              disabled: send.submitBusy,
+              label: t('value.boost_messages.retry_all_failed'),
+              loading: send.submitBusy,
+              onPress: () => {
+                send.retryFailed();
+              },
+              testID: 'boost-sheet-retry-all',
+            },
+          ]
+      : [
+          {
+            label: t('misc.cancel'),
+            onPress: onClose,
+            testID: 'boost-sheet-cancel',
+            variant: 'secondary',
           },
-          testID: 'boost-sheet-submit',
-        },
-  ];
+          {
+            disabled: submitDisabled,
+            label: t('misc.submit'),
+            loading: send.submitBusy,
+            onPress: () => {
+              send.submit({
+                rail: activeKey,
+                railCanPay: selectedMethodKey !== null,
+                walletCanPay,
+              });
+            },
+            testID: 'boost-sheet-submit',
+          },
+        ];
   const senderBlockText =
     send.senderBlockMessage !== null && send.senderBlockMessage.trim() !== ''
       ? send.senderBlockMessage
@@ -603,103 +745,45 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                               ) : null}
                             </View>
                           </View>
-                          {tabs.length > 1 ? (
-                            <View style={styles.tabs}>
-                              {tabs.map((tab) => {
-                                const labelKey = boostRailLabelKey(tab.key);
-                                const label = labelKey !== null ? t(labelKey) : tab.key;
-                                const selected = tab.key === activeKey;
-                                return (
-                                  <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected }}
-                                    key={tab.key}
-                                    onPress={() => {
-                                      setSelectedKey(tab.key);
-                                    }}
-                                    style={[styles.tab, selected ? styles.tabSelected : null]}
-                                    testID={`boost-sheet-value-${tab.key}`}
-                                  >
-                                    <Text style={styles.tabLabel}>{label}</Text>
-                                  </Pressable>
-                                );
-                              })}
-                            </View>
-                          ) : null}
-                          {selectedMethodKey !== null || showSkipPayment ? (
-                            <View style={styles.methodBlock}>
-                              {selectedMethodKey !== null ? (
+                          {send.summaryOpen && shownSummary !== null ? (
+                            <View style={styles.methodBlock} testID="boost-sheet-summary">
+                              <Text
+                                accessibilityLiveRegion="polite"
+                                accessibilityRole="header"
+                                style={outcomeStyle}
+                                testID="boost-sheet-summary-heading"
+                              >
+                                {outcomeHeading}
+                              </Text>
+                              <Text style={styles.summaryFact} testID="boost-sheet-summary-counts">
+                                {outcomeSentence}
+                              </Text>
+                              {selectedMethodLabel !== '' ? (
                                 <>
-                                  <Text accessibilityRole="header" style={styles.methodsLabel}>
+                                  <Text style={styles.summaryLabel}>
                                     {t('value.payment_methods.methods_label')}
                                   </Text>
-                                  <OptionChipGroup
-                                    onChange={onMethodChange}
-                                    options={row.chips.map((chip) => ({
-                                      label: t(chip.labelKey),
-                                      testID: `boost-sheet-method-${chip.key}`,
-                                      value: chip.key,
-                                    }))}
-                                    testID="boost-sheet-methods"
-                                    value={selectedMethodKey}
-                                  />
-                                  {preferenceError ? (
-                                    <Text
-                                      accessibilityLiveRegion="polite"
-                                      style={styles.danger}
-                                      testID="boost-sheet-default-error"
-                                    >
-                                      {t('value.payment_methods.default_error')}
-                                    </Text>
-                                  ) : null}
-                                  {methodTone === 'pending' ? (
-                                    <View accessibilityState={{ busy: true }}>
-                                      <Text
-                                        accessibilityLiveRegion="polite"
-                                        style={styles.status}
-                                        testID={statusTestId}
-                                      >
-                                        {t('value.payment_methods.status.checking')}
-                                      </Text>
-                                    </View>
-                                  ) : null}
-                                  {methodTone === 'connected' ? (
-                                    <View style={styles.connectedRow}>
-                                      <View accessible={false} style={styles.connectedDot} />
-                                      <Text
-                                        accessibilityLiveRegion="polite"
-                                        style={styles.connected}
-                                        testID={statusTestId}
-                                      >
-                                        {t('value.payment_methods.status.connected')}
-                                      </Text>
-                                    </View>
-                                  ) : null}
-                                  {balanceText !== null ? (
-                                    <Text style={styles.status} testID="boost-sheet-balance">
-                                      {balanceText}
-                                    </Text>
-                                  ) : null}
-                                  {methodTone === 'reconnect' ? (
-                                    <Text
-                                      accessibilityLiveRegion="polite"
-                                      style={styles.danger}
-                                      testID={statusTestId}
-                                    >
-                                      {t('value.payment_methods.status.reconnect')}
-                                    </Text>
-                                  ) : null}
-                                  {methodTone === 'not_connected' ? (
-                                    <Text
-                                      accessibilityLiveRegion="polite"
-                                      style={styles.status}
-                                      testID={statusTestId}
-                                    >
-                                      {t('value.payment_methods.status.not_connected')}
-                                    </Text>
-                                  ) : null}
+                                  <Text
+                                    style={styles.summaryFact}
+                                    testID="boost-sheet-summary-method"
+                                  >
+                                    {selectedMethodLabel}
+                                  </Text>
                                 </>
                               ) : null}
+                              <Text style={styles.summaryLabel}>{t('value.send_to.creator')}</Text>
+                              <Text style={styles.summaryFact} testID="boost-sheet-summary-amount">
+                                {send.sentSnapshot?.amount ?? send.amount}
+                                {denomination !== null ? ` ${denomination}` : ''}
+                              </Text>
+                              <Text style={styles.summaryLabel}>{t('value.your_name')}</Text>
+                              <Text style={styles.summaryFact} testID="boost-sheet-summary-name">
+                                {summaryName}
+                              </Text>
+                              <Text style={styles.summaryLabel}>{t('value.message')}</Text>
+                              <Text style={styles.summaryFact} testID="boost-sheet-summary-message">
+                                {summaryMessage}
+                              </Text>
                               {showSkipPayment ? (
                                 <Text
                                   accessibilityLiveRegion="polite"
@@ -710,216 +794,338 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                 </Text>
                               ) : null}
                             </View>
-                          ) : null}
-                          <View
-                            onLayout={(event) => {
-                              const next = Math.ceil(event.nativeEvent.layout.width);
-                              setAmountRowWidth((current) => (current === next ? current : next));
-                            }}
-                            style={styles.amountRow}
-                          >
-                            <Text
-                              accessibilityElementsHidden
-                              importantForAccessibility="no"
-                              onTextLayout={(event) => {
-                                const ink = event.nativeEvent.lines.reduce(
-                                  (sum, line) => sum + line.width,
-                                  0
-                                );
-                                const next = Math.ceil(ink);
-                                setAmountLabelInk((current) => (current === next ? current : next));
-                              }}
-                              style={styles.measureLabel}
-                            >
-                              {sendToCreatorLabel}
-                            </Text>
-                            <TextField
-                              accessibilityLabel={sendToCreatorLabel}
-                              editable={!send.submitBusy}
-                              eyebrow={sendToCreatorLabel}
-                              invalid={send.amountInvalid}
-                              keyboardType="decimal-pad"
-                              onChangeText={send.setAmount}
-                              placeholder={DEFAULT_AMOUNT}
-                              style={[styles.amountField, { width: amountFieldWidth }]}
-                              testID="boost-sheet-amount"
-                              value={send.amount}
-                            />
-                            {denomination !== null ? (
-                              <Text
+                          ) : (
+                            <>
+                              {tabs.length > 1 ? (
+                                <View style={styles.tabs}>
+                                  {tabs.map((tab) => {
+                                    const labelKey = boostRailLabelKey(tab.key);
+                                    const label = labelKey !== null ? t(labelKey) : tab.key;
+                                    const selected = tab.key === activeKey;
+                                    return (
+                                      <Pressable
+                                        accessibilityRole="button"
+                                        accessibilityState={{ selected }}
+                                        key={tab.key}
+                                        onPress={() => {
+                                          setSelectedKey(tab.key);
+                                        }}
+                                        style={[styles.tab, selected ? styles.tabSelected : null]}
+                                        testID={`boost-sheet-value-${tab.key}`}
+                                      >
+                                        <Text style={styles.tabLabel}>{label}</Text>
+                                      </Pressable>
+                                    );
+                                  })}
+                                </View>
+                              ) : null}
+                              {selectedMethodKey !== null || showSkipPayment ? (
+                                <View style={styles.methodBlock}>
+                                  {selectedMethodKey !== null ? (
+                                    <>
+                                      <Text accessibilityRole="header" style={styles.methodsLabel}>
+                                        {t('value.payment_methods.methods_label')}
+                                      </Text>
+                                      <OptionChipGroup
+                                        onChange={onMethodChange}
+                                        options={row.chips.map((chip) => ({
+                                          label: t(chip.labelKey),
+                                          testID: `boost-sheet-method-${chip.key}`,
+                                          value: chip.key,
+                                        }))}
+                                        testID="boost-sheet-methods"
+                                        value={selectedMethodKey}
+                                      />
+                                      {preferenceError ? (
+                                        <Text
+                                          accessibilityLiveRegion="polite"
+                                          style={styles.danger}
+                                          testID="boost-sheet-default-error"
+                                        >
+                                          {t('value.payment_methods.default_error')}
+                                        </Text>
+                                      ) : null}
+                                      {methodTone === 'pending' ? (
+                                        <View accessibilityState={{ busy: true }}>
+                                          <Text
+                                            accessibilityLiveRegion="polite"
+                                            style={styles.status}
+                                            testID={statusTestId}
+                                          >
+                                            {t('value.payment_methods.status.checking')}
+                                          </Text>
+                                        </View>
+                                      ) : null}
+                                      {methodTone === 'connected' ? (
+                                        <View style={styles.connectedRow}>
+                                          <View accessible={false} style={styles.connectedDot} />
+                                          <Text
+                                            accessibilityLiveRegion="polite"
+                                            style={styles.connected}
+                                            testID={statusTestId}
+                                          >
+                                            {t('value.payment_methods.status.connected')}
+                                          </Text>
+                                        </View>
+                                      ) : null}
+                                      {balanceText !== null ? (
+                                        <Text style={styles.status} testID="boost-sheet-balance">
+                                          {balanceText}
+                                        </Text>
+                                      ) : null}
+                                      {methodTone === 'reconnect' ? (
+                                        <Text
+                                          accessibilityLiveRegion="polite"
+                                          style={styles.danger}
+                                          testID={statusTestId}
+                                        >
+                                          {t('value.payment_methods.status.reconnect')}
+                                        </Text>
+                                      ) : null}
+                                      {methodTone === 'not_connected' ? (
+                                        <Text
+                                          accessibilityLiveRegion="polite"
+                                          style={styles.status}
+                                          testID={statusTestId}
+                                        >
+                                          {t('value.payment_methods.status.not_connected')}
+                                        </Text>
+                                      ) : null}
+                                    </>
+                                  ) : null}
+                                  {showSkipPayment ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-skip-payment"
+                                    >
+                                      {t('value.payment_methods.skip_label')}
+                                    </Text>
+                                  ) : null}
+                                </View>
+                              ) : null}
+                              <View
                                 onLayout={(event) => {
                                   const next = Math.ceil(event.nativeEvent.layout.width);
-                                  setDenominationWidth((current) =>
+                                  setAmountRowWidth((current) =>
                                     current === next ? current : next
                                   );
                                 }}
-                                style={styles.denomination}
+                                style={styles.amountRow}
                               >
-                                {denomination}
-                              </Text>
-                            ) : null}
-                          </View>
-                          {send.amountInvalid ? (
-                            <Text
-                              accessibilityLiveRegion="polite"
-                              style={styles.danger}
-                              testID="boost-sheet-amount-error"
-                            >
-                              {t('value.boost_messages.amount_input_invalid_number')}
-                            </Text>
-                          ) : null}
-                          {showNameAndMessage ? (
-                            <>
-                              <TextField
-                                accessibilityLabel={t('value.your_name')}
-                                editable={send.messageEditable}
-                                eyebrow={t('value.your_name')}
-                                onChangeText={send.setSenderName}
-                                placeholder={t('misc.anonymous')}
-                                testID="boost-sheet-name"
-                                value={send.senderName}
-                              />
-                              <TextField
-                                accessibilityLabel={t('value.message')}
-                                editable={send.messageEditable}
-                                eyebrow={t('value.message')}
-                                maxLength={
-                                  typeof send.messageMaxLength === 'number'
-                                    ? send.messageMaxLength
-                                    : undefined
-                                }
-                                multiline
-                                onChangeText={send.setMessage}
-                                placeholder={t('misc.optional')}
-                                testID="boost-sheet-message"
-                                value={send.message}
-                              />
-                              {send.capabilityStatus === 'loading' ? (
                                 <Text
-                                  accessibilityLiveRegion="polite"
-                                  style={styles.status}
-                                  testID="boost-sheet-capability-loading"
-                                >
-                                  {t('value.boost_messages.mbrssV1_capability_loading_status')}
-                                </Text>
-                              ) : null}
-                              {send.capabilityStatus === 'unavailable' ? (
-                                <Text
-                                  accessibilityLiveRegion="polite"
-                                  style={styles.status}
-                                  testID="boost-sheet-capability-unavailable"
-                                >
-                                  {t('value.boost_messages.mbrssV1_capability_unavailable')}
-                                </Text>
-                              ) : null}
-                              {send.capabilityStatus === 'sender_blocked' ? (
-                                <Text
-                                  accessibilityLiveRegion="polite"
-                                  style={styles.status}
-                                  testID="boost-sheet-sender-blocked"
-                                >
-                                  {senderBlockText}
-                                </Text>
-                              ) : null}
-                              {send.termsUrl !== null ? (
-                                <Pressable
-                                  accessibilityLabel={termsLabel}
-                                  accessibilityRole="link"
-                                  onPress={() => {
-                                    const termsUrl = send.termsUrl;
-                                    if (termsUrl === null) {
-                                      return;
-                                    }
-                                    void Linking.openURL(termsUrl).catch(() => {
-                                      // The sheet stays open when the OS refuses the link.
-                                    });
+                                  accessibilityElementsHidden
+                                  importantForAccessibility="no"
+                                  onTextLayout={(event) => {
+                                    const ink = event.nativeEvent.lines.reduce(
+                                      (sum, line) => sum + line.width,
+                                      0
+                                    );
+                                    const next = Math.ceil(ink);
+                                    setAmountLabelInk((current) =>
+                                      current === next ? current : next
+                                    );
                                   }}
-                                  testID="boost-sheet-terms"
+                                  style={styles.measureLabel}
                                 >
-                                  <Text style={styles.link}>{termsLabel}</Text>
-                                </Pressable>
+                                  {sendToCreatorLabel}
+                                </Text>
+                                <TextField
+                                  accessibilityLabel={sendToCreatorLabel}
+                                  editable={!send.submitBusy}
+                                  eyebrow={sendToCreatorLabel}
+                                  invalid={send.amountInvalid}
+                                  keyboardType="decimal-pad"
+                                  onChangeText={send.setAmount}
+                                  placeholder={DEFAULT_AMOUNT}
+                                  style={[styles.amountField, { width: amountFieldWidth }]}
+                                  testID="boost-sheet-amount"
+                                  value={send.amount}
+                                />
+                                {denomination !== null ? (
+                                  <Text
+                                    onLayout={(event) => {
+                                      const next = Math.ceil(event.nativeEvent.layout.width);
+                                      setDenominationWidth((current) =>
+                                        current === next ? current : next
+                                      );
+                                    }}
+                                    style={styles.denomination}
+                                  >
+                                    {denomination}
+                                  </Text>
+                                ) : null}
+                              </View>
+                              {send.amountInvalid ? (
+                                <Text
+                                  accessibilityLiveRegion="polite"
+                                  style={styles.danger}
+                                  testID="boost-sheet-amount-error"
+                                >
+                                  {t('value.boost_messages.amount_input_invalid_number')}
+                                </Text>
                               ) : null}
-                              {(send.capabilityStatus === 'ready' ||
-                                send.capabilityStatus === 'sender_blocked') &&
-                              send.termsUrl === null ? (
-                                <Text style={styles.status} testID="boost-sheet-terms-missing">
-                                  {t('value.meta_boost.no_terms')}
+                              {showNameAndMessage ? (
+                                <>
+                                  <TextField
+                                    accessibilityLabel={t('value.your_name')}
+                                    editable={send.messageEditable}
+                                    eyebrow={t('value.your_name')}
+                                    onChangeText={send.setSenderName}
+                                    placeholder={t('misc.anonymous')}
+                                    testID="boost-sheet-name"
+                                    value={send.senderName}
+                                  />
+                                  <TextField
+                                    accessibilityLabel={t('value.message')}
+                                    editable={send.messageEditable}
+                                    eyebrow={t('value.message')}
+                                    maxLength={
+                                      typeof send.messageMaxLength === 'number'
+                                        ? send.messageMaxLength
+                                        : undefined
+                                    }
+                                    multiline
+                                    onChangeText={send.setMessage}
+                                    placeholder={t('misc.optional')}
+                                    testID="boost-sheet-message"
+                                    value={send.message}
+                                  />
+                                  {send.capabilityStatus === 'loading' ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-capability-loading"
+                                    >
+                                      {t('value.boost_messages.mbrssV1_capability_loading_status')}
+                                    </Text>
+                                  ) : null}
+                                  {send.capabilityStatus === 'unavailable' ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-capability-unavailable"
+                                    >
+                                      {t('value.boost_messages.mbrssV1_capability_unavailable')}
+                                    </Text>
+                                  ) : null}
+                                  {send.capabilityStatus === 'sender_blocked' ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-sender-blocked"
+                                    >
+                                      {senderBlockText}
+                                    </Text>
+                                  ) : null}
+                                  {send.termsUrl !== null ? (
+                                    <Pressable
+                                      accessibilityLabel={termsLabel}
+                                      accessibilityRole="link"
+                                      onPress={() => {
+                                        const termsUrl = send.termsUrl;
+                                        if (termsUrl === null) {
+                                          return;
+                                        }
+                                        void Linking.openURL(termsUrl).catch(() => {
+                                          // The sheet stays open when the OS refuses the link.
+                                        });
+                                      }}
+                                      testID="boost-sheet-terms"
+                                    >
+                                      <Text style={styles.link}>{termsLabel}</Text>
+                                    </Pressable>
+                                  ) : null}
+                                  {(send.capabilityStatus === 'ready' ||
+                                    send.capabilityStatus === 'sender_blocked') &&
+                                  send.termsUrl === null ? (
+                                    <Text style={styles.status} testID="boost-sheet-terms-missing">
+                                      {t('value.meta_boost.no_terms')}
+                                    </Text>
+                                  ) : null}
+                                </>
+                              ) : target !== null ? (
+                                <Text style={styles.status} testID="boost-sheet-message-notice">
+                                  {t('value.boost_messages.not_enabled')}
+                                </Text>
+                              ) : null}
+                              {send.agreementPhase === 'loading' ? (
+                                <LoadingSection testID="boost-sheet-agreement-loading" />
+                              ) : null}
+                              {send.agreementPhase === 'error' ? (
+                                <RetryableError
+                                  errorKey="errors.generic"
+                                  onRetry={send.retryAgreement}
+                                  testID="boost-sheet-agreement-error"
+                                />
+                              ) : null}
+                              {send.agreementPhase === 'prompt' ||
+                              send.agreementPhase === 'declined' ? (
+                                <View style={styles.methodBlock} testID="boost-sheet-agreement">
+                                  <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={styles.status}
+                                    testID="boost-sheet-agreement-status"
+                                  >
+                                    {t('boosts_agreement.stopped')}
+                                  </Text>
+                                  <Button
+                                    fullWidth
+                                    label={t('boosts_agreement.open')}
+                                    onPress={() => {
+                                      send.holdBoostSetupDraft({
+                                        amount: send.amount,
+                                        channelId,
+                                        itemId,
+                                        message: send.message,
+                                        senderName: send.senderName,
+                                      });
+                                      leaveForSetup();
+                                      navigateToBoostsAgreement();
+                                    }}
+                                    size="form"
+                                    testID="boost-sheet-agreement-open"
+                                    variant="secondary"
+                                  />
+                                </View>
+                              ) : null}
+                              {setupAction === 'set_up' || setupAction === 'reconnect' ? (
+                                <Button
+                                  fullWidth
+                                  label={
+                                    setupAction === 'reconnect'
+                                      ? t('value.payment_methods.action.reconnect')
+                                      : t('value.payment_methods.action.set_up')
+                                  }
+                                  onPress={onLeaveForSetup}
+                                  size="form"
+                                  testID={
+                                    setupAction === 'reconnect'
+                                      ? 'boost-sheet-reconnect'
+                                      : 'boost-sheet-set-up'
+                                  }
+                                  variant="secondary"
+                                />
+                              ) : null}
+                              {showKeysendWarning ? (
+                                <Text
+                                  accessibilityLiveRegion="polite"
+                                  style={styles.status}
+                                  testID="boost-sheet-keysend-warning"
+                                >
+                                  {t('value.payment_methods.keysend_warning')}
                                 </Text>
                               ) : null}
                             </>
-                          ) : target !== null ? (
-                            <Text style={styles.status} testID="boost-sheet-message-notice">
-                              {t('value.boost_messages.not_enabled')}
-                            </Text>
-                          ) : null}
-                          {send.agreementPhase === 'loading' ? (
-                            <LoadingSection testID="boost-sheet-agreement-loading" />
-                          ) : null}
-                          {send.agreementPhase === 'error' ? (
-                            <RetryableError
-                              errorKey="errors.generic"
-                              onRetry={send.retryAgreement}
-                              testID="boost-sheet-agreement-error"
-                            />
-                          ) : null}
-                          {send.agreementPhase === 'prompt' ||
-                          send.agreementPhase === 'declined' ? (
-                            <View style={styles.methodBlock} testID="boost-sheet-agreement">
-                              <Text
-                                accessibilityLiveRegion="polite"
-                                style={styles.status}
-                                testID="boost-sheet-agreement-status"
-                              >
-                                {t('boosts_agreement.stopped')}
-                              </Text>
-                              <Button
-                                fullWidth
-                                label={t('boosts_agreement.open')}
-                                onPress={() => {
-                                  send.holdBoostSetupDraft({
-                                    amount: send.amount,
-                                    channelId,
-                                    itemId,
-                                    message: send.message,
-                                    senderName: send.senderName,
-                                  });
-                                  leaveForSetup();
-                                  navigateToBoostsAgreement();
-                                }}
-                                size="form"
-                                testID="boost-sheet-agreement-open"
-                                variant="secondary"
-                              />
-                            </View>
-                          ) : null}
-                          {setupAction === 'set_up' || setupAction === 'reconnect' ? (
-                            <Button
-                              fullWidth
-                              label={
-                                setupAction === 'reconnect'
-                                  ? t('value.payment_methods.action.reconnect')
-                                  : t('value.payment_methods.action.set_up')
-                              }
-                              onPress={onLeaveForSetup}
-                              size="form"
-                              testID={
-                                setupAction === 'reconnect'
-                                  ? 'boost-sheet-reconnect'
-                                  : 'boost-sheet-set-up'
-                              }
-                              variant="secondary"
-                            />
-                          ) : null}
-                          {showKeysendWarning ? (
-                            <Text
-                              accessibilityLiveRegion="polite"
-                              style={styles.status}
-                              testID="boost-sheet-keysend-warning"
-                            >
-                              {t('value.payment_methods.keysend_warning')}
-                            </Text>
-                          ) : null}
+                          )}
                           <BoostRecipientTable denomination={denomination} rows={recipientRows} />
+                          {fireworksVisible ? (
+                            <BoostFireworks
+                              onFinished={() => {
+                                setFireworksVisible(false);
+                              }}
+                            />
+                          ) : null}
                         </View>
                         <FormActions actions={actions} layout="row" style={styles.actions} />
                       </KeyboardAwareScrollView>
