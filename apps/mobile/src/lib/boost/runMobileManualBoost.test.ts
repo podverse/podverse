@@ -371,6 +371,23 @@ describe('runMobileManualBoost', () => {
     expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
   });
 
+  it('pays a retry without posting the MetaBoost message again', async () => {
+    const { deps, postBoost, rateLimitStatus } = buildDeps();
+    const result = await runMobileManualBoost(
+      deps,
+      buildInput({
+        httpMessagingEnabled: true,
+        metaBoost: mbrss,
+        senderGuid: 'abc',
+        skipMessagePost: true,
+      })
+    );
+    expect(rateLimitStatus).not.toHaveBeenCalled();
+    expect(sendManualBoost).toHaveBeenCalledTimes(1);
+    expect(postBoost).not.toHaveBeenCalled();
+    expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
+  });
+
   it('still pays when skip is set and this send would not post MetaBoost', async () => {
     const { deps, postBoost } = buildDeps();
     await runMobileManualBoost(
