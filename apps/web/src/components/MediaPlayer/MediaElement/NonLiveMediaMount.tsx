@@ -27,6 +27,7 @@ export function NonLiveMediaMount() {
     setVideoLocation,
     modalVideoTarget,
     floatingVideoTarget,
+    clipFormVideoTarget,
     setModalVideoAspectRatio,
   } = useMediaPlayerVideo();
   const {
@@ -111,9 +112,22 @@ export function NonLiveMediaMount() {
       return;
     }
     if (videoLocation === 'full-modal') {
+      setVideoLocation(clipFormVideoTarget !== null ? 'clip-form' : 'floating');
+    }
+  }, [playerModalIsOpen, currentVideoKey, videoLocation, setVideoLocation, clipFormVideoTarget]);
+
+  useEffect(() => {
+    if (!currentVideoKey || playerModalIsOpen) {
+      return;
+    }
+    if (clipFormVideoTarget !== null) {
+      setVideoLocation('clip-form');
+      return;
+    }
+    if (videoLocation === 'clip-form') {
       setVideoLocation('floating');
     }
-  }, [playerModalIsOpen, currentVideoKey, videoLocation, setVideoLocation]);
+  }, [clipFormVideoTarget, currentVideoKey, playerModalIsOpen, setVideoLocation, videoLocation]);
 
   // The single, persistent video host. The orchestrator (and its `<video>`) is mounted once into
   // this host; we only ever move the host node between the floating slot, the modal slot, and an
@@ -160,15 +174,23 @@ export function NonLiveMediaMount() {
       videoLocation,
       floatingVideoTarget,
       modalVideoTarget,
-      holder
+      holder,
+      clipFormVideoTarget
     );
     if (host.parentElement !== target) {
       target.appendChild(host);
     }
-  }, [hostReady, videoLocation, floatingVideoTarget, modalVideoTarget, isVideoPlaying]);
+  }, [
+    hostReady,
+    videoLocation,
+    floatingVideoTarget,
+    modalVideoTarget,
+    clipFormVideoTarget,
+    isVideoPlaying,
+  ]);
 
   const videoStyle =
-    videoLocation === 'full-modal'
+    videoLocation === 'full-modal' || videoLocation === 'clip-form'
       ? {
           width: '100%',
           height: '100%',

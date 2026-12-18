@@ -146,6 +146,7 @@ import { useAccessTier } from '../../membership/useAccessTier';
 import { SlideUpDismissContent } from '../../navigation/SlideUpDismissContent';
 import { useSlideUpDismissScroll } from '../../navigation/SlideUpDismissGesture';
 import { ROOT_SLIDE_UP_ANIMATION_MS } from '../../navigation/slideUpScreen';
+import { isClipVideoSurfaceActive } from '../../playback/clipVideoSurfaceStore';
 import { isLivePlaybackTarget } from '../../playback/crossDevice/crossDevicePlaybackPolicy';
 import {
   useCrossDevicePlayerDisplay,
@@ -1235,7 +1236,7 @@ export function FullPlayerScreen({
   useEffect(() => {
     nativePlaybackBridge.animateVideoSurface('full', ROOT_SLIDE_UP_ANIMATION_MS);
     return () => {
-      if (isVideoFullscreenActive()) {
+      if (isVideoFullscreenActive() || isClipVideoSurfaceActive()) {
         return;
       }
       nativePlaybackBridge.animateVideoSurface('mini', ROOT_SLIDE_UP_ANIMATION_MS);

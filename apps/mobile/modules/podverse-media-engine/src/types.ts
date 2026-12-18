@@ -231,7 +231,7 @@ export type RemoteTrackCommandEvent = {
  * Named layout targets the single video surface can occupy.
  * There is only ever one surface; these ids select which registered rect it moves to.
  */
-export type VideoSurfaceTargetId = 'mini' | 'full' | 'fullscreen';
+export type VideoSurfaceTargetId = 'mini' | 'full' | 'fullscreen' | 'clip';
 
 /**
  * Layout rect for a video surface target, in **density-independent window coordinates** (the same

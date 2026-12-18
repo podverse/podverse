@@ -1,4 +1,4 @@
-export type VideoTeleportLocation = 'embedded' | 'full-modal' | 'floating' | null;
+export type VideoTeleportLocation = 'embedded' | 'clip-form' | 'full-modal' | 'floating' | null;
 
 /**
  * Decide which DOM node the persistent video host should be appended into for a given
@@ -9,10 +9,14 @@ export function resolveVideoTeleportTarget(
   videoLocation: VideoTeleportLocation,
   floatingTarget: HTMLElement | null,
   modalTarget: HTMLElement | null,
-  holder: HTMLElement
+  holder: HTMLElement,
+  clipFormTarget: HTMLElement | null = null
 ): HTMLElement {
   if (videoLocation === 'full-modal' && modalTarget !== null) {
     return modalTarget;
+  }
+  if (videoLocation === 'clip-form' && clipFormTarget !== null) {
+    return clipFormTarget;
   }
   if (videoLocation === 'floating' && floatingTarget !== null) {
     return floatingTarget;

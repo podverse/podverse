@@ -12,7 +12,9 @@ import {
 } from '@podverse/helpers';
 import { SharableStatusEnum } from '@podverse/helpers';
 
+import { PodverseVideoSurfaceView } from '../../../modules/podverse-media-engine';
 import { useAuth } from '../../auth/AuthProvider';
+import { nativePlaybackBridge } from '../../bridge/nativePlaybackBridge';
 import { ClipTimeCard } from '../../components/clip/ClipTimeCard';
 import { ManagedCopyModal } from '../../components/content/ManagedCopyModal';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
@@ -37,11 +39,20 @@ import {
   SlideUpDismissGesture,
 } from '../../navigation/SlideUpDismissGesture';
 import {
+  ROOT_SLIDE_UP_ANIMATION_MS,
+  routeNameUnderSlideUpCard,
+} from '../../navigation/slideUpScreen';
+import {
   isBannerNotificationVisible,
   subscribeBannerNotificationQueue,
 } from '../../notifications/bannerNotificationStore';
+import { setClipVideoSurfaceActive } from '../../playback/clipVideoSurfaceStore';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useNowPlayingChapters } from '../../playback/useNowPlayingChapters';
+import {
+  getVideoPresentedSnapshot,
+  subscribeVideoPresented,
+} from '../../playback/videoFullscreenStore';
 import type { ClipVisibility } from '../../prefs/clipPrefs';
 import { hasSeenMakeClipHowToPref, writeSeenMakeClipHowToPref } from '../../prefs/clipPrefs';
 import { LIST_ROW_ARTWORK_SIZE, screenBodyInsets } from '../../theme/screenLayout';
@@ -109,6 +120,10 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
   const membership = useMembership();
   const { openPlaybackError } = useActionError();
   const form = useMakeClipForm(route.params);
+  const videoPresented = useSyncExternalStore(subscribeVideoPresented, getVideoPresentedSnapshot);
+  const clipSurfaceReturnTarget = useRef<'full' | 'mini'>(
+    routeNameUnderSlideUpCard(navigation) === 'FullPlayer' ? 'full' : 'mini'
+  );
   const dismissTarget = useRef<(() => void) | null>(null);
   const commitClose = useCallback(() => {
     navigation.goBack();
@@ -138,6 +153,23 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
       clearPauseBoundary();
     };
   }, [beginAuthoringHold, clearPauseBoundary, endAuthoringHold]);
+
+  useEffect(() => {
+    setClipVideoSurfaceActive(true);
+    return () => {
+      setClipVideoSurfaceActive(false);
+      nativePlaybackBridge.animateVideoSurface(
+        clipSurfaceReturnTarget.current,
+        ROOT_SLIDE_UP_ANIMATION_MS
+      );
+    };
+  }, []);
+
+  const onClipVideoSurfaceLayout = useCallback(() => {
+    requestAnimationFrame(() => {
+      nativePlaybackBridge.animateVideoSurface('clip', ROOT_SLIDE_UP_ANIMATION_MS);
+    });
+  }, []);
 
   useEffect(() => {
     if (route.params.mode !== 'create') {
@@ -207,6 +239,12 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
           alignItems: 'flex-start',
           flexDirection: 'row',
           gap: tokens.spacing.md,
+        },
+        videoBand: {
+          aspectRatio: 16 / 9,
+          backgroundColor: tokens.background.primary,
+          overflow: 'hidden',
+          width: '100%',
         },
         timeSlot: {
           flex: 1,
@@ -384,6 +422,15 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
                     scrollEventThrottle={16}
                     style={styles.root}
                   >
+                    {videoPresented ? (
+                      <View
+                        onLayout={onClipVideoSurfaceLayout}
+                        style={styles.videoBand}
+                        testID="make-clip-video-surface"
+                      >
+                        <PodverseVideoSurfaceView style={StyleSheet.absoluteFill} targetId="clip" />
+                      </View>
+                    ) : null}
                     {nowPlaying !== null ? (
                       <View style={styles.identity}>
                         <CoverImage

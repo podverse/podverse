@@ -76,6 +76,39 @@ test.describe('Clip editor progress bar', () => {
     );
   });
 
+  test('When Create Clip is open on a video episode, the form shows the playing video and closing returns it to the floating portal', async ({
+    page,
+  }, testInfo) => {
+    await page.goto(`/episode/${E2E_EMBED_VIDEO_ITEM_ID_TEXT}`);
+    await expect(
+      page.getByRole('heading', { name: EMBED_SAMPLE_EPISODE_VIDEO_TITLE })
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Play' }).first().click();
+    await expectMediaPlayerTitleVisible(page, EMBED_SAMPLE_EPISODE_VIDEO_TITLE);
+    await expect(page.getByTestId('floating-video-portal')).toBeVisible();
+
+    await page.getByTestId('media-player-clip-button').click();
+
+    const createClipDialog = page.getByRole('dialog', { name: 'Create Clip' });
+    await expect(createClipDialog).toBeVisible();
+    const clipFormVideo = createClipDialog.getByTestId('clip-form-video');
+    await expect(clipFormVideo).toBeVisible();
+    await expect(clipFormVideo.locator('video')).toHaveCount(1);
+    await expect(page.getByTestId('floating-video-portal')).toHaveCount(0);
+
+    await captureVerifiedElement(
+      page,
+      testInfo,
+      clipFormVideo,
+      'The Create Clip form shows the same video that was playing in the floating portal.'
+    );
+
+    await createClipDialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(createClipDialog).toHaveCount(0);
+    await expect(page.getByTestId('floating-video-portal')).toBeVisible();
+    await expect(page.getByTestId('floating-video-portal').locator('video')).toHaveCount(1);
+  });
+
   test('When editing a clip on a chaptered episode, the clip editor progress bar hides chapter markers while the main player still shows them', async ({
     page,
   }, testInfo) => {

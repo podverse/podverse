@@ -278,6 +278,7 @@ import {
   setPlaybackProgress,
   setPlaybackProgressPlaying,
   setPlaybackProgressRate,
+  setPlaybackProgressSeekHold,
   subscribePlaybackDuration,
   subscribePlaybackPositionClock,
   subscribePlaybackProgress,
@@ -979,6 +980,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         clearTimeout(pendingSeekTimeoutRef.current);
         pendingSeekTimeoutRef.current = null;
       }
+      setPlaybackProgressSeekHold(false);
     };
   }, []);
 
@@ -995,16 +997,34 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       clearTimeout(pendingSeekTimeoutRef.current);
       pendingSeekTimeoutRef.current = null;
     }
+    setPlaybackProgressSeekHold(false);
   }, []);
 
   const holdSeekPosition = useCallback((seconds: number): void => {
     pendingSeekSecondsRef.current = seconds;
+    setPlaybackProgressSeekHold(true);
     if (pendingSeekTimeoutRef.current !== null) {
       clearTimeout(pendingSeekTimeoutRef.current);
     }
     pendingSeekTimeoutRef.current = setTimeout(() => {
       pendingSeekTimeoutRef.current = null;
+      if (pendingSeekSecondsRef.current !== seconds) {
+        return;
+      }
       pendingSeekSecondsRef.current = null;
+      setPlaybackProgressSeekHold(false);
+      void nativePlaybackBridge
+        .getPosition()
+        .then((position) => {
+          if (pendingSeekSecondsRef.current !== null) {
+            return;
+          }
+          if (Number.isFinite(position) && position >= 0) {
+            positionRef.current = position;
+            setPlaybackPositionSeconds(position);
+          }
+        })
+        .catch(() => undefined);
     }, SEEK_HOLD_MAX_MS);
   }, []);
 

@@ -17,6 +17,7 @@ enum PodverseVideoTargetId: String {
   case mini
   case full
   case fullscreen
+  case clip
 }
 
 /// Owns the one `AVPlayerLayer`, bound to `PodverseAudioEngine.shared`'s single player. Access via
