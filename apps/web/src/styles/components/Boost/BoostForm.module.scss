@@ -28,6 +28,46 @@
   color: var(--text-color-danger);
 }
 
+.sendSummary {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.sendSummaryLabel {
+  margin-top: var(--spacing-md);
+  color: var(--text-color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.outcomeSuccess {
+  margin: 0;
+  color: var(--button-success-bg);
+}
+
+.outcomePartial {
+  margin: 0;
+  color: var(--text-color-warning);
+}
+
+.outcomeFailure {
+  margin: 0;
+  color: var(--text-color-danger);
+}
+
+.walletIdentity {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.walletIdentityLabel {
+  color: var(--text-color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.walletIdentityValue {
+  word-break: break-word;
+}
+
 .boostAmountInputs {
   display: grid;
   gap: var(--spacing-md);

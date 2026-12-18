@@ -691,6 +691,7 @@
       "outcome_partial": "Μερική επιτυχία",
       "outcome_failure": "Απέτυχε",
       "outcome_counts": "{succeeded} από {total} παραλήπτες έλαβαν αυτό το boost. Στάλθηκαν {sats} sats.",
+      "outcome_counts_amount": "{succeeded} από {total} παραλήπτες έλαβαν αυτό το boost. Στάλθηκαν {amount} {denomination}.",
       "retry": "Επανάληψη",
       "retry_all_failed": "Επανάληψη όλων των αποτυχιών",
       "error_details_heading": "Λεπτομέρειες σφάλματος",

@@ -19,6 +19,7 @@ import {
   boostRailLabelKey,
   boostRailTabRecipients,
   boostRailTabRecipientTypes,
+  boostSendSummary,
   buildBoostPaymentMethodRow,
   buildBoostRailTabs,
   lightningKeysendWarningApplies,
@@ -31,7 +32,6 @@ import { useAuthPrompt } from '../../auth';
 import { getMobileConfig } from '../../config';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { bindTranslate } from '../../i18n/bindTranslate';
-import { boostSendSummary } from '../../lib/boost/boostSendSummary';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
 import { useAccessTier } from '../../membership/useAccessTier';

@@ -15,7 +15,11 @@ import {
 import type { BoostPaymentProvider, ManualBoostRecipientInput } from '@podverse/v4v-btc-ln/web';
 import { boostPaymentMayBeRecorded, sendManualBoost } from '@podverse/v4v-btc-ln/web';
 import type { BoostPaymentMethodKey } from '@podverse/v4v-helpers';
-import { boostPaymentMethodDisplay, PROVIDER_FAILURE_PROP } from '@podverse/v4v-helpers';
+import {
+  boostPaymentMethodDisplay,
+  boostRetrySendPlan,
+  PROVIDER_FAILURE_PROP,
+} from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   localBoostSkipTotalMsat,
@@ -77,6 +81,7 @@ type UseBoostPaymentsParams = {
     errorProviderMessage?: string,
     errorDetails?: string[] | ((prev: string[] | undefined) => string[])
   ) => void;
+  recipientStatuses: RecipientStatus[];
   setRecipientStatuses: Dispatch<SetStateAction<RecipientStatus[]>>;
   setIsSubmitting: Dispatch<SetStateAction<boolean>>;
   onBoostSuccess?: () => void;
@@ -101,6 +106,7 @@ export const useBoostPayments = ({
   paymentRecipients,
   toRecipientStatuses,
   updateRecipientStatus,
+  recipientStatuses,
   setRecipientStatuses,
   setIsSubmitting,
   onBoostSuccess,
@@ -115,6 +121,9 @@ export const useBoostPayments = ({
   const { setModalBoostMessageError, setModalBoostMintRateLimit, setModalLoginRequired } =
     useModals();
   const submitInFlightRef = useRef(false);
+  const messagePostedRef = useRef(false);
+  const recipientStatusesRef = useRef(recipientStatuses);
+  recipientStatusesRef.current = recipientStatuses;
 
   const showBoostLoginRequired = (): void => {
     setModalLoginRequired({
@@ -158,12 +167,32 @@ export const useBoostPayments = ({
     });
   }, [setModalBoostMessageError, tValue]);
 
+  const largestSplitRecipientId = (recipients: PaymentRecipient[]): string | null => {
+    let largest: PaymentRecipient | null = null;
+    for (const recipient of recipients) {
+      if (recipient.final_amount <= 0) {
+        continue;
+      }
+      const split = recipient.normalized_split ?? recipient.split ?? 0;
+      const largestSplit =
+        largest === null
+          ? Number.NEGATIVE_INFINITY
+          : (largest.normalized_split ?? largest.split ?? 0);
+      if (largest === null || split > largestSplit) {
+        largest = recipient;
+      }
+    }
+    return largest === null ? null : largest.id;
+  };
+
   const sendPayments = async (
     desc: string | null,
     effectiveMessage: string,
     allowBlipFallback: boolean,
     shouldPostMetaboostStandard: boolean,
-    useMbV1Post: boolean
+    useMbV1Post: boolean,
+    retryOnlyId?: string,
+    isRetry = false
   ) => {
     try {
       if (creatorBoostSendDenied()) {
@@ -200,6 +229,7 @@ export const useBoostPayments = ({
               onMetaboostUnreachable: promptMetaboostUnreachable,
             });
           }
+          messagePostedRef.current = true;
           return false;
         } catch (error: unknown) {
           if (getErrorResponseBodyCode(error) === VALUE_FOR_VALUE_AGREEMENT_REQUIRED_CODE) {
@@ -258,6 +288,24 @@ export const useBoostPayments = ({
         }
       };
 
+      const retryPlan = isRetry
+        ? boostRetrySendPlan(
+            recipientStatusesRef.current
+              .filter((recipient) => recipient.status === 'failed')
+              .map((recipient) => recipient.id),
+            messagePostedRef.current,
+            retryOnlyId
+          )
+        : null;
+      if (retryPlan !== null && retryPlan.recipientIds.length === 0) {
+        return;
+      }
+      const recipientsToPay =
+        retryPlan === null
+          ? paymentRecipients
+          : paymentRecipients.filter((recipient) => retryPlan.recipientIds.includes(recipient.id));
+      const skipMessagePost = retryPlan?.skipMessagePost === true;
+
       const skipLightning = shouldSkipLightningForMetaboostPost({
         paymentSkipped: config.public.localBoostSkipPayment,
         shouldPost: shouldPostMetaboostStandard,
@@ -279,7 +327,9 @@ export const useBoostPayments = ({
             status: 'success',
           }))
         );
-        const anyMetaboostPostFailed = await postStandardMessage(totalMsat);
+        const anyMetaboostPostFailed = skipMessagePost
+          ? false
+          : await postStandardMessage(totalMsat);
         if (!anyMetaboostPostFailed) {
           onBoostSuccess?.();
         }
@@ -291,7 +341,20 @@ export const useBoostPayments = ({
         return;
       }
 
-      let finalRecipientStatuses = toRecipientStatuses(paymentRecipients);
+      let finalRecipientStatuses = isRetry
+        ? recipientStatusesRef.current.map((recipient) =>
+            recipientsToPay.some((paying) => paying.id === recipient.id)
+              ? {
+                  ...recipient,
+                  status: 'pending' as const,
+                  error: undefined,
+                  errorRetries: undefined,
+                  errorProviderMessage: undefined,
+                  errorDetails: undefined,
+                }
+              : recipient
+          )
+        : toRecipientStatuses(paymentRecipients);
       setRecipientStatuses(finalRecipientStatuses);
       const setLocalRecipientStatus = (
         recipientId: string,
@@ -375,7 +438,7 @@ export const useBoostPayments = ({
         );
       };
 
-      const recipients: ManualBoostRecipientInput[] = paymentRecipients.map((recipient) => ({
+      const recipients: ManualBoostRecipientInput[] = recipientsToPay.map((recipient) => ({
         id: recipient.id,
         valueType: recipient.type,
         recipientType: recipient.recipient_type ?? null,
@@ -435,17 +498,39 @@ export const useBoostPayments = ({
         },
       });
 
-      const anyFailed = result.anyRecipientFailed;
+      const anyFailed = finalRecipientStatuses.some((recipient) => recipient.status === 'failed');
       let anyMetaboostPostFailed = false;
+      const largestId = largestSplitRecipientId(paymentRecipients);
+      const largestSucceeded =
+        largestId !== null &&
+        finalRecipientStatuses.some(
+          (recipient) => recipient.id === largestId && recipient.status === 'success'
+        );
+      const largestPaidThisRound =
+        largestId !== null && recipientsToPay.some((recipient) => recipient.id === largestId);
+      const largestMayBeRecorded = largestPaidThisRound
+        ? boostPaymentMayBeRecorded(result)
+        : largestSucceeded;
+      const totalMsat = Math.max(
+        0,
+        Math.round(
+          paymentRecipients.reduce((sum, recipient) => sum + recipient.final_amount, 0) * 1000
+        )
+      );
 
       if (
         shouldPostMetaboostStandard &&
+        !skipMessagePost &&
         metaBoost !== null &&
-        boostPaymentMayBeRecorded(result) &&
+        largestMayBeRecorded &&
         mbrssV1SenderGuid !== null &&
         mbrssV1SenderGuid !== ''
       ) {
-        anyMetaboostPostFailed = await postStandardMessage(result.totalMsat);
+        anyMetaboostPostFailed = await postStandardMessage(totalMsat);
+      }
+
+      if (selectedPaymentMethodKey === 'webln' && weblnPaymentMethodAdapter.refresh !== undefined) {
+        await weblnPaymentMethodAdapter.refresh();
       }
 
       if (!anyFailed && !anyMetaboostPostFailed) {
@@ -456,7 +541,11 @@ export const useBoostPayments = ({
     }
   };
 
-  const submitBoost = async (omitMessage: boolean): Promise<void> => {
+  const submitBoost = async (
+    omitMessage: boolean,
+    retryOnlyId?: string,
+    isRetry = false
+  ): Promise<void> => {
     if (creatorBoostSendDenied()) {
       showBoostLoginRequired();
       return;
@@ -481,6 +570,9 @@ export const useBoostPayments = ({
     }
     submitInFlightRef.current = true;
     const effectiveMessage = omitMessage ? '' : message;
+    if (!isRetry) {
+      messagePostedRef.current = false;
+    }
     try {
       setIsSubmitting(true);
       const { shouldUseMbrssV1, shouldUseMbV1, allowBlipFallback } =
@@ -519,12 +611,22 @@ export const useBoostPayments = ({
           effectiveMessage,
           false,
           shouldPostMetaboostStandard,
-          shouldUseMbV1
+          shouldUseMbV1,
+          retryOnlyId,
+          isRetry
         );
         return;
       }
 
-      await sendPayments(null, effectiveMessage, allowBlipFallback, false, false);
+      await sendPayments(
+        null,
+        effectiveMessage,
+        allowBlipFallback,
+        false,
+        false,
+        retryOnlyId,
+        isRetry
+      );
     } finally {
       submitInFlightRef.current = false;
     }
@@ -534,5 +636,9 @@ export const useBoostPayments = ({
     await submitBoost(false);
   };
 
-  return { handleSubmitBoost, sendPayments };
+  const handleRetryBoost = async (onlyId?: string) => {
+    await submitBoost(false, onlyId, true);
+  };
+
+  return { handleSubmitBoost, handleRetryBoost, sendPayments };
 };

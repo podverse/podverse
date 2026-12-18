@@ -109,6 +109,15 @@ that link.
 3. Open **Boosts** from the account menu (`/boosts`).
 4. On **WebLN**, tap **Set Up** and allow the site in the extension.
 
+When the wallet is connected, Boosts shows the wallet alias, the balance, and the node public
+key when the extension returns them. WebLN does not return a Lightning Address, so that row
+stays hidden. A missing balance uses **Balance is unavailable right now.** The boost form shows
+the connected balance when the wallet reports one.
+
+The site asks the extension only for `enable`, `isEnabled`, `getInfo`, `getBalance`,
+`sendPayment`, and `keysend`. Opening Boosts reads the wallet with `isEnabled` and does not
+call `enable`. Each payment, including a retry, asks the person to approve in the wallet.
+
 The boost form's **Set Up** control opens the same page and can return to the form with the
 amount and message kept. The site lists WebLN only. It has no field for a Nostr Wallet Connect
 link.
@@ -137,6 +146,15 @@ On the phone, an amount of 10,000 sats or more asks for confirmation before it p
 The app pays a Lightning Address by invoice and a node address by keysend. It does not switch
 one recipient to the other method. When a show splits a boost across several recipients, each
 recipient is its own payment.
+
+After every recipient settles, the website and the phone replace the form with a summary.
+Success means every recipient was paid. Partial success means some paid and some failed.
+Failure means none paid. Failed rows keep the error and a **Retry** button. Partial success
+and failure also offer **Retry All Failed**, which pays only the rows that are still failed
+and does not pay a succeeded row again. Full success offers **Done**. A MetaBoost message that
+already posted is not posted again. If the largest split succeeds only on retry, the message
+posts once then. Full success plays a short fireworks burst unless the device or browser asks
+for reduced motion.
 
 A public message is posted only when the show has a MetaBoost URL and the largest split
 succeeds. A show with Lightning recipients and no MetaBoost URL can still be paid. The message

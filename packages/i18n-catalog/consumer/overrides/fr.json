@@ -691,6 +691,7 @@
       "outcome_partial": "",
       "outcome_failure": "",
       "outcome_counts": "",
+      "outcome_counts_amount": "",
       "retry": "",
       "retry_all_failed": "",
       "error_details_heading": "",

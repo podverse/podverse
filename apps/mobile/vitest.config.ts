@@ -427,7 +427,6 @@ export default defineConfig({
       'src/lib/boost/mobileBoostMessageLimit.test.ts',
       'src/lib/boost/mobileBoostFailureCopy.test.ts',
       'src/lib/boost/mobileBoostPostNotice.test.ts',
-      'src/lib/boost/boostSendSummary.test.ts',
       'src/lib/boost/runMobileManualBoost.test.ts',
       'src/lib/addByRss/boostTarget.test.ts',
     ],

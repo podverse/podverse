@@ -14,9 +14,12 @@ import {
 } from '@podverse/helpers';
 import { Button, ButtonTabs, Callout, FormStack, ModalActions } from '@podverse/ui';
 import { isLnaddressRecipient } from '@podverse/v4v-btc-ln/web';
+import type { BoostSendSummary as BoostSendSummaryModel } from '@podverse/v4v-helpers';
 import {
   BOOST_PAYMENT_STATE_CHECKING,
   boostFieldsForPayment,
+  boostRailDenominationKey,
+  boostSendSummary,
   lightningKeysendWarningApplies,
   showBoostNameAndMessageFields,
 } from '@podverse/v4v-helpers';
@@ -30,6 +33,7 @@ import { useModals } from '../../contexts/Modals';
 import { useMembershipGate } from '../../hooks/useMembershipGate';
 import { MediaHeaderMini } from '../MediaHeaderMini/MediaHeaderMini';
 import { showToast } from '../Toast/Toast';
+import { BoostFireworks } from './BoostFireworks';
 import {
   boostFormDefaultsLoadKey,
   readBoostFormDefaultsForMethod,
@@ -47,7 +51,7 @@ import { BoostPaymentMethodRow, useBoostPaymentMethodRow } from './BoostPaymentM
 import type { BoostPaymentScope } from './boostPaymentScope';
 import { BoostRecipientInfo } from './BoostRecipientInfo';
 import { BoostRecipientStatusList } from './BoostRecipientStatusList';
-import { DonateSuccessConfetti } from './DonateSuccessConfetti';
+import { BoostSendSummary } from './BoostSendSummary';
 import { useBoostAppRecipients } from './hooks/useBoostAppRecipients';
 import { useBoostPayments } from './hooks/useBoostPayments';
 import { useBoostRecipients } from './hooks/useBoostRecipients';
@@ -183,6 +187,15 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMetaBoostInfo, setShowMetaBoostInfo] = useState(false);
+  const [fireworksVisible, setFireworksVisible] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const shownSummaryRef = useRef<BoostSendSummaryModel | null>(null);
+  const celebratedSuccessRef = useRef(false);
+  const sentSnapshotRef = useRef<{
+    amount: number;
+    message: string;
+    senderName: string;
+  } | null>(null);
 
   useEffect(() => {
     if (boostPaymentScope === 'app_only') {
@@ -478,7 +491,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     router.push(`${ROUTES.BOOSTS}?from=boost`);
   };
 
-  const { handleSubmitBoost } = useBoostPayments({
+  const { handleSubmitBoost, handleRetryBoost } = useBoostPayments({
     channel,
     item,
     boostPaymentScope,
@@ -490,6 +503,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     paymentRecipients,
     toRecipientStatuses,
     updateRecipientStatus,
+    recipientStatuses,
     setRecipientStatuses,
     setIsSubmitting,
     onBoostSuccess: () => {
@@ -512,11 +526,25 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
       totalAmountZeroOrLess ||
       agreementBlocked ||
       (!selectedCanPay && !config.public.localBoostSkipPayment);
-  const hasResults = recipientStatuses.length > 0 && !isSubmitting;
-  const allFailed =
-    recipientStatuses.length > 0 && recipientStatuses.every((r) => r.status === 'failed');
   const showFormInputs = recipientStatuses.length === 0;
-  const isSuccess = hasResults && !allFailed;
+  const liveSummary =
+    recipientStatuses.length > 0
+      ? boostSendSummary(
+          recipientStatuses.map((recipient) => ({
+            amountSats: recipient.final_amount,
+            id: recipient.id,
+            phase:
+              recipient.status === 'success' || recipient.status === 'failed'
+                ? recipient.status
+                : recipient.status === 'paying'
+                  ? 'paying'
+                  : undefined,
+          }))
+        )
+      : null;
+  const shownSummary = liveSummary ?? shownSummaryRef.current;
+  const summaryOpen = shownSummary !== null;
+  const isSuccess = shownSummary?.outcome === 'success';
 
   const onDonationSuccessCalledRef = useRef(false);
   useEffect(() => {
@@ -526,13 +554,43 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     }
   }, [isSuccess, onDonationSuccess]);
 
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = (): void => {
+      setReduceMotion(media.matches);
+    };
+    sync();
+    media.addEventListener('change', sync);
+    return () => {
+      media.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (liveSummary !== null) {
+      shownSummaryRef.current = liveSummary;
+    }
+    if (recipientStatuses.length === 0) {
+      shownSummaryRef.current = null;
+      celebratedSuccessRef.current = false;
+      setFireworksVisible(false);
+      sentSnapshotRef.current = null;
+    }
+  }, [liveSummary, recipientStatuses.length]);
+
+  useEffect(() => {
+    if (shownSummary?.outcome !== 'success' || celebratedSuccessRef.current) {
+      return;
+    }
+    celebratedSuccessRef.current = true;
+    if (!reduceMotion) {
+      setFireworksVisible(true);
+    }
+  }, [reduceMotion, shownSummary?.outcome]);
+
   if (paymentRecipients.length === 0) {
     return <>{noRecipientsFallback ?? null}</>;
   }
-
-  const goBackFromResults = (): void => {
-    setRecipientStatuses([]);
-  };
 
   const showKeysendWarning =
     showFormInputs &&
@@ -541,10 +599,42 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
       recipientTypes: keysendRecipientTypes,
     });
 
+  const snapshot = sentSnapshotRef.current;
+  const summaryAmount =
+    snapshot !== null
+      ? snapshot.amount
+      : boostPaymentScope === 'app_only'
+        ? totalAmountToApp
+        : totalAmountToCreator;
+  const denominationKey = boostRailDenominationKey(
+    boostPaymentScope === 'app_only' ? 'lightning' : (selectedValueKey ?? 'lightning')
+  );
+  const denomination =
+    denominationKey === null ? '' : tValue(denominationKey.replace(/^value\./, ''));
+  const selectedMethodLabel =
+    paymentMethods.selected !== null ? t(paymentMethods.selected.labelKey) : '';
+
+  const onSubmitBoost = (): void => {
+    sentSnapshotRef.current = {
+      amount: effectiveTotal,
+      message: paymentFields.message,
+      senderName: paymentFields.yourName,
+    };
+    void handleSubmitBoost();
+  };
+
   return (
-    <div>
+    <div className={styles.donateSuccessWrapper}>
+      {fireworksVisible ? (
+        <BoostFireworks
+          onFinished={() => {
+            setFireworksVisible(false);
+          }}
+        />
+      ) : null}
       <FormStack className={styles.formWrapper}>
         <>
+          {showMediaHeader && channel ? <MediaHeaderMini channel={channel} item={item} /> : null}
           {agreementBlocked && showFormInputs ? (
             <>
               <p>{t('boosts_agreement.stopped')}</p>
@@ -560,7 +650,6 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
           ) : null}
           {showFormInputs && (
             <>
-              {showMediaHeader && channel && <MediaHeaderMini channel={channel} item={item} />}
               {buttonTabs.length > 0 && (
                 <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
               )}
@@ -625,20 +714,37 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
               </div>
             </>
           )}
+          {summaryOpen && shownSummary !== null ? (
+            <BoostSendSummary
+              amount={summaryAmount}
+              denomination={denomination}
+              message={snapshot?.message ?? paymentFields.message}
+              methodLabel={selectedMethodLabel}
+              senderName={snapshot?.senderName ?? paymentFields.yourName}
+              summary={shownSummary}
+              tMisc={tMisc}
+              tValue={tValue}
+            />
+          ) : null}
           <BoostRecipientStatusList
+            onRetryRecipient={
+              summaryOpen && shownSummary !== null && shownSummary.outcome !== 'success'
+                ? (recipientId) => {
+                    void handleRetryBoost(recipientId);
+                  }
+                : undefined
+            }
             recipientStatuses={recipientStatuses}
-            tValue={tValue}
+            retryDisabled={isSubmitting}
             selectedValueKey={boostPaymentScope === 'app_only' ? 'lightning' : selectedValueKey}
+            tValue={tValue}
           />
           {isSuccess && hasSuccessOverride && (
-            <div className={styles.donateSuccessWrapper}>
-              <div className={styles.donateSuccessBlock}>
-                <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
-                <p className={styles.donateSuccessMessage}>
-                  {tDonate('success_message', { brand_name: config.public.brand.name })}
-                </p>
-              </div>
-              <DonateSuccessConfetti />
+            <div className={styles.donateSuccessBlock}>
+              <p className={styles.donateSuccessThankYou}>{tDonate('success_thank_you')}</p>
+              <p className={styles.donateSuccessMessage}>
+                {tDonate('success_message', { brand_name: config.public.brand.name })}
+              </p>
             </div>
           )}
           {showKeysendWarning ? (
@@ -650,25 +756,33 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
             <p data-testid="boost-skip-payment">{t('value.payment_methods.skip_label')}</p>
           ) : null}
           <ModalActions>
-            {hasResults ? (
-              allFailed ? (
-                <>
-                  <Button variant="secondary" onClick={goBackFromResults}>
-                    {tMisc('go_back')}
+            {summaryOpen && shownSummary !== null ? (
+              shownSummary.outcome === 'success' ? (
+                hasSuccessOverride ? (
+                  <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
+                ) : (
+                  <Button onClick={() => setModalBoost({ channel: null, item: null })}>
+                    {tMisc('done')}
                   </Button>
+                )
+              ) : (
+                <>
                   <Button
                     variant="secondary"
                     onClick={() => setModalBoost({ channel: null, item: null })}
                   >
                     {tMisc('close')}
                   </Button>
+                  <Button
+                    disabled={isSubmitting}
+                    isLoading={isSubmitting}
+                    onClick={() => {
+                      void handleRetryBoost();
+                    }}
+                  >
+                    {tValue('boost_messages.retry_all_failed')}
+                  </Button>
                 </>
-              ) : hasSuccessOverride ? (
-                <Button onClick={successPrimaryButtonOnClick}>{successPrimaryButtonLabel}</Button>
-              ) : (
-                <Button onClick={() => setModalBoost({ channel: null, item: null })}>
-                  {tMisc('close')}
-                </Button>
               )
             ) : (
               <>
@@ -678,11 +792,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
                 >
                   {tMisc('cancel')}
                 </Button>
-                <Button
-                  onClick={handleSubmitBoost}
-                  isLoading={isSubmitting}
-                  disabled={submitDisabled}
-                >
+                <Button onClick={onSubmitBoost} isLoading={isSubmitting} disabled={submitDisabled}>
                   {tMisc('submit')}
                 </Button>
               </>

@@ -4,6 +4,12 @@ import { expect, test } from '@playwright/test';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_TASTE_PROFILE_EMAIL, E2E_TASTE_PROFILE_PASSWORD } from './helpers/legalConsent';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
+import {
+  E2E_WEBLN_ALIAS,
+  E2E_WEBLN_BALANCE,
+  E2E_WEBLN_PUBKEY,
+  installWeblnStub,
+} from './helpers/weblnStub';
 
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
@@ -113,6 +119,29 @@ test.describe('Boosts settings', () => {
       page,
       testInfo,
       'The Boosts page links to the agreement instead of replacing the wallets.',
+      webln
+    );
+  });
+
+  test('When a browser wallet is already allowed, Boosts shows the alias, balance, and public key.', async ({
+    page,
+  }, testInfo) => {
+    await installWeblnStub(page, { mode: 'success' });
+    await page.goto(BOOSTS_PATH);
+    await expect(page).toHaveURL(/\/boosts$/);
+    const webln = page.getByTestId('value-for-value-method-webln');
+    await expect(webln.getByText('Connected', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('value-for-value-webln-wallet')).toHaveText(E2E_WEBLN_ALIAS);
+    await expect(page.getByTestId('value-for-value-webln-balance')).toHaveText(
+      `${E2E_WEBLN_BALANCE} sats`
+    );
+    await expect(page.getByTestId('value-for-value-webln-public-key')).toHaveText(E2E_WEBLN_PUBKEY);
+    await expect(page.getByTestId('value-for-value-webln-address')).toHaveCount(0);
+
+    await capturePageLoad(
+      page,
+      testInfo,
+      'The connected WebLN card shows the alias, balance, and public key.',
       webln
     );
   });

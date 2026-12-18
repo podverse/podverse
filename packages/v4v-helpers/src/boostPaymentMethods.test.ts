@@ -20,6 +20,7 @@ const connected = (capabilities: readonly BoostPaymentCapability[]): BoostPaymen
   capabilities,
   balance: null,
   address: null,
+  publicKey: null,
 });
 
 describe('boostPaymentMethodsForRail', () => {

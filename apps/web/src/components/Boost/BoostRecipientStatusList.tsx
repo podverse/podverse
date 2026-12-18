@@ -1,3 +1,5 @@
+import { Button } from '@podverse/ui';
+
 import { WebLoadingSpinnerDecorativeSmall } from '../LoadingSpinner/WebLoadingSpinnerDecorative';
 import type { RecipientStatus } from './types.js';
 
@@ -9,12 +11,16 @@ type BoostRecipientStatusListProps = {
   recipientStatuses: RecipientStatus[];
   tValue: Translator;
   selectedValueKey?: string | null;
+  retryDisabled?: boolean;
+  onRetryRecipient?: (recipientId: string) => void;
 };
 
 export const BoostRecipientStatusList = ({
   recipientStatuses,
   tValue,
   selectedValueKey = null,
+  retryDisabled = false,
+  onRetryRecipient,
 }: BoostRecipientStatusListProps) => {
   if (recipientStatuses.length === 0) {
     return null;
@@ -71,6 +77,18 @@ export const BoostRecipientStatusList = ({
                       {recipient.errorProviderMessage}
                     </div>
                   )}
+                {onRetryRecipient !== undefined ? (
+                  <Button
+                    disabled={retryDisabled}
+                    onClick={() => {
+                      onRetryRecipient(recipient.id);
+                    }}
+                    type="button"
+                    variant="secondary"
+                  >
+                    {tValue('boost_messages.retry')}
+                  </Button>
+                ) : null}
               </>
             )}
             {recipient.status === 'paying' &&

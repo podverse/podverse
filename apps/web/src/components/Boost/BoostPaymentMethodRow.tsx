@@ -170,6 +170,14 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
           {tone === 'reconnect' ? <StatusBadge variant="warning">{text}</StatusBadge> : null}
           {tone === 'not_connected' ? <StatusBadge variant="neutral">{text}</StatusBadge> : null}
           {tone === 'pending' && text !== null ? <p>{text}</p> : null}
+          {tone === 'connected' &&
+          chip.state.status === 'connected' &&
+          chip.state.balance !== null ? (
+            <p data-testid="boost-payment-method-balance">
+              {t('value.nwc.balance')}:{' '}
+              {t('value.nwc.balance_sats', { count: chip.state.balance.amount })}
+            </p>
+          ) : null}
           {action === 'set_up' || action === 'reconnect' ? (
             <span data-testid="boost-payment-method-setup">
               <Button onClick={onSetup} type="button" variant="secondary">

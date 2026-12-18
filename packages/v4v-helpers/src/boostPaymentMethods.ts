@@ -93,13 +93,13 @@ export type BoostPaymentBalance = { amount: number; unit: string };
  * - `not_set_up`: nothing stored for this method. Setup can start.
  * - `connecting`: a connect is in flight.
  * - `connected`: ready to pay. `capabilities` is what this connection offers, which may be fewer
- *   than the descriptor's; `balance` and `address` (a Lightning Address) may be null.
+ *   than the descriptor's; `balance`, `address` (a Lightning Address), and `publicKey` may be null.
  * - `needs_reconnect`: was set up; the listener must act in the wallet or set up again. `reason`
  *   says why.
  * - `error`: the adapter could not learn the state (relay or wallet unreachable, timed out).
  *
- * No state carries a connection secret or connection string; `displayName` and `address` are
- * display-safe values only.
+ * No state carries a connection secret or connection string; `displayName`, `address`, and
+ * `publicKey` are display-safe values only.
  */
 export type BoostPaymentMethodState =
   | { status: 'checking' }
@@ -112,6 +112,7 @@ export type BoostPaymentMethodState =
       capabilities: readonly BoostPaymentCapability[];
       balance: BoostPaymentBalance | null;
       address: string | null;
+      publicKey: string | null;
     }
   | { status: 'needs_reconnect'; reason: BoostPaymentReconnectReason }
   | { status: 'error'; code: BoostPaymentMethodErrorCode };
@@ -180,6 +181,11 @@ export type BoostPaymentMethodAdapter<TProvider, K extends string = BoostPayment
    * connection was revoked. The provider fails each payment the way the rail's provider type does.
    */
   getPaymentProvider: () => Promise<TProvider | null>;
+  /**
+   * Re-reads display fields such as balance after a payment. Optional: a method that has
+   * nothing extra to read omits it.
+   */
+  refresh?: () => Promise<void>;
 };
 
 export type BoostPaymentMethodStateStore = {

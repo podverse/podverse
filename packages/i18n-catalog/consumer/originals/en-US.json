@@ -691,6 +691,7 @@
       "outcome_partial": "Partial Success",
       "outcome_failure": "Failed",
       "outcome_counts": "{succeeded} of {total} recipients received this boost. {sats} sats were sent.",
+      "outcome_counts_amount": "{succeeded} of {total} recipients received this boost. {amount} {denomination} were sent.",
       "retry": "Retry",
       "retry_all_failed": "Retry All Failed",
       "error_details_heading": "Error Details",
