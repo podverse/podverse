@@ -239,6 +239,7 @@ export default defineConfig({
       'src/lib/notifications/*.test.ts',
       'src/components/primitives/coverThumbnailCache.test.ts',
       'src/components/screen/headerBackChoice.test.ts',
+      'src/components/screen/keyboardOverlap.test.ts',
       'src/components/player/fullPlayerRows.test.ts',
       'src/config/customApiUrl.test.ts',
       'src/config/customApiClearLists.test.ts',

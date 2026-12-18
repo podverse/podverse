@@ -25,6 +25,7 @@ import { PlaylistListRow, ProfileListRow } from '../../components/content';
 import { ListSearchHeader, SectionChip } from '../../components/form';
 import { PersonListRow } from '../../components/person/PersonListRow';
 import { FillList } from '../../components/primitives';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { DirectoryGlobalSearchPrompt } from '../../components/state/DirectoryGlobalSearchPrompt';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -1502,12 +1503,12 @@ export function BrowseScreen() {
 
   if (offlineModeEnabled) {
     return (
-      <View style={styles.container} testID="browse-screen">
+      <KeyboardAwareView style={styles.container} testID="browse-screen">
         <ListEmpty
           messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}
           testID="browse-offline-unavailable"
         />
-      </View>
+      </KeyboardAwareView>
     );
   }
 
@@ -1524,7 +1525,7 @@ export function BrowseScreen() {
     });
 
   return (
-    <View style={styles.container} testID="browse-screen">
+    <KeyboardAwareView style={styles.container} testID="browse-screen">
       <View style={styles.selectorSection}>
         {isHydrated ? (
           <MediaTypeSelector
@@ -1589,6 +1590,6 @@ export function BrowseScreen() {
         ) : null}
       </View>
       {addToPlaylistSheet}
-    </View>
+    </KeyboardAwareView>
   );
 }

@@ -13,6 +13,7 @@ import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import { ListSearchField, ListSearchHeader, MenuSelectChip } from '../../components/form';
 import { FillList, SwipeActionRow } from '../../components/primitives';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -1943,7 +1944,7 @@ export function HomeScreen() {
   }, [feedRows, hasCompletedFeedRead, isSwitchPending]);
 
   return (
-    <View style={styles.container} testID="home-screen">
+    <KeyboardAwareView style={styles.container} testID="home-screen">
       <View style={styles.selectorSection}>
         {isMediaTypeHydrated ? (
           <MediaTypeSelector
@@ -2003,6 +2004,6 @@ export function HomeScreen() {
       {addToPlaylistSheet}
       {addByRssAddToPlaylistSheet}
       {artistUnsubscribeDialog}
-    </View>
+    </KeyboardAwareView>
   );
 }

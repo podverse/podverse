@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { OptionChipGroup } from '../../components/form/OptionChipGroup';
 import { SearchField } from '../../components/form/SearchField';
 import { FillList } from '../../components/primitives';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -526,19 +527,19 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
 
   if (offlineModeEnabled) {
     return (
-      <View style={styles.container} testID="search-screen">
+      <KeyboardAwareView style={styles.container} testID="search-screen">
         <SlideUpDismissContent>
           <ListEmpty
             messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}
             testID="search-offline-unavailable"
           />
         </SlideUpDismissContent>
-      </View>
+      </KeyboardAwareView>
     );
   }
 
   return (
-    <View style={styles.container} testID="search-screen">
+    <KeyboardAwareView style={styles.container} testID="search-screen">
       <SlideUpDismissContent>
         <View style={styles.headerSection}>
           <OptionChipGroup
@@ -573,6 +574,6 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
           />
         </GestureDetector>
       </SlideUpDismissContent>
-    </View>
+    </KeyboardAwareView>
   );
 }

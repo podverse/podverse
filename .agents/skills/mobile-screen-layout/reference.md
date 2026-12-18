@@ -122,6 +122,12 @@ caret or focus ring across a tab switch. Focus again only when the user taps or 
 explicitly requests it (`autoFocus`). The same contract applies to other painted controls you
 touch: the visible shape is what the finger can press.
 
+A screen, sheet, or list that can focus a text field uses **`KeyboardAwareView`**. That host
+shrinks by the keyboard overlap on iOS and Android so the field and the actions under it stay
+visible. `MobileScreenContainer` already wraps with it. A form scroller uses
+**`KeyboardAwareScrollView`** so the focused field stays in the remaining viewport. Do not add a
+per-screen `KeyboardAvoidingView` or an iOS-only keyboard inset flag.
+
 Two or three filters under a field use **`OptionChipGroup`**. Selected chip = `buttonPrimary` fill.
 Settings density (2–3 chips vs option-list screen) is **mobile-settings-option-density**.
 

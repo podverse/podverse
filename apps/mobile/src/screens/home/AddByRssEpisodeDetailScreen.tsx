@@ -28,6 +28,7 @@ import type { SectionChipItem } from '../../components/form';
 import { SectionChipRow } from '../../components/form';
 import { FillList } from '../../components/primitives';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -600,7 +601,7 @@ export function AddByRssEpisodeDetailScreen({
 
   return (
     <>
-      <View style={styles.container} testID="add-by-rss-episode-detail-screen">
+      <KeyboardAwareView style={styles.container} testID="add-by-rss-episode-detail-screen">
         {isLoading ? <LoadingSection testID="add-by-rss-episode-detail-loading" /> : null}
         {!isLoading && errorKey !== null ? (
           <ListError
@@ -643,7 +644,7 @@ export function AddByRssEpisodeDetailScreen({
           )
         ) : null}
         {addToPlaylistSheet}
-      </View>
+      </KeyboardAwareView>
       {boostSheet}
     </>
   );

@@ -39,6 +39,7 @@ import { MenuSelectChip, SectionChipRow } from '../../components/form';
 import { FillList } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarActions } from '../../components/screen/HeaderBarActions';
+import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
@@ -1133,7 +1134,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
 
   return (
     <>
-      <View style={styles.container} testID="episode-detail-screen">
+      <KeyboardAwareView style={styles.container} testID="episode-detail-screen">
         {isLoading ? <LoadingSection testID="episode-detail-loading" /> : null}
         {!isLoading && offlineModeEnabled && episode === null ? (
           <ListEmpty
@@ -1191,7 +1192,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
           )
         ) : null}
         {addToPlaylistSheet}
-      </View>
+      </KeyboardAwareView>
       {boostSheet}
     </>
   );
