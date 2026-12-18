@@ -1,11 +1,21 @@
 import type { PropsWithChildren } from 'react';
 import { createContext, useContext, useMemo } from 'react';
-import type { ViewProps } from 'react-native';
+import { StyleSheet, type ViewProps } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, { makeMutable, useAnimatedStyle } from 'react-native-reanimated';
 
-import type { OverlayTransitionKind } from './overlayTransitions';
-import { OVERLAY_SHEET_TRAVEL } from './overlayTransitions';
+import {
+  OVERLAY_SCRIM_COLOR,
+  OVERLAY_SHEET_TRAVEL,
+  type OverlayTransitionKind,
+} from './overlayTransitions';
+
+const overlayScrimFill = StyleSheet.create({
+  fill: {
+    backgroundColor: OVERLAY_SCRIM_COLOR,
+    flex: 1,
+  },
+});
 
 type OverlayTransitionValue = {
   kind: OverlayTransitionKind;
@@ -38,8 +48,8 @@ export const useOverlayTransition = (): OverlayTransitionValue =>
   useContext(OverlayTransitionContext);
 
 /**
- * Dim backdrop, or a whole-layer fade when the overlay has no separate panel. Opacity follows the
- * overlay's progress; this role never slides.
+ * Dim backdrop, or a whole-layer fade when the overlay has no separate panel. The fill is the
+ * shared popup dim. Opacity follows the overlay's progress; this role never slides.
  */
 export function OverlayScrim({ children, style, ...rest }: ViewProps) {
   const { progress } = useOverlayTransition();
@@ -48,7 +58,7 @@ export function OverlayScrim({ children, style, ...rest }: ViewProps) {
   }));
 
   return (
-    <Animated.View style={[style, animatedStyle]} {...rest}>
+    <Animated.View style={[overlayScrimFill.fill, style, animatedStyle]} {...rest}>
       {children}
     </Animated.View>
   );

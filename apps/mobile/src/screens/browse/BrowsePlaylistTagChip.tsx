@@ -11,7 +11,7 @@ import {
   chipLabelTypography,
   filterChipChrome,
 } from '../../components/form/chipChrome';
-import { AppOverlay } from '../../components/overlay';
+import { AppOverlay, OverlayScrim } from '../../components/overlay';
 import { KeyboardAwareView } from '../../components/screen/KeyboardAwareView';
 import { chipRowGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -45,7 +45,6 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) => {
 
   return StyleSheet.create({
     backdrop: {
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
       flex: 1,
       justifyContent: 'flex-end',
     },
@@ -291,110 +290,112 @@ export function BrowsePlaylistTagChip({ onChange, onSearch, tag }: BrowsePlaylis
         </Text>
       </Pressable>
       <AppOverlay animation="none" onRequestClose={closeSheet} visible={isOpen}>
-        <KeyboardAwareView style={styles.backdrop}>
-          <Pressable
-            accessible={false}
-            onPress={closeSheet}
-            style={StyleSheet.absoluteFill}
-            testID="browse-playlist-tag-backdrop"
-          />
-          <View
-            accessibilityViewIsModal
-            style={[styles.sheet, sheetInset]}
-            testID="browse-playlist-tag-sheet"
-          >
-            <View style={styles.body}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {t('filters.tag.tag')}
-              </Text>
+        <OverlayScrim>
+          <KeyboardAwareView style={styles.backdrop}>
+            <Pressable
+              accessible={false}
+              onPress={closeSheet}
+              style={StyleSheet.absoluteFill}
+              testID="browse-playlist-tag-backdrop"
+            />
+            <View
+              accessibilityViewIsModal
+              style={[styles.sheet, sheetInset]}
+              testID="browse-playlist-tag-sheet"
+            >
+              <View style={styles.body}>
+                <Text accessibilityRole="header" style={styles.title}>
+                  {t('filters.tag.tag')}
+                </Text>
+                {tag !== null ? (
+                  <Text style={styles.selected}>{t('filters.tag.selected', { tag })}</Text>
+                ) : null}
+                <TextField
+                  accessibilityLabel={t('filters.tag.tag')}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  clearAccessibilityLabel={t('filters.tag.clear_text')}
+                  clearTestID="browse-playlist-tag-input-clear"
+                  onChangeText={handleDraftChange}
+                  onSubmitEditing={submitDraft}
+                  placeholder={t('filters.tag.placeholder')}
+                  returnKeyType="done"
+                  testID="browse-playlist-tag-input"
+                  value={draft}
+                />
+                {notice === 'searching' ? (
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={styles.searching}
+                    testID="browse-playlist-tag-searching"
+                  >
+                    {t('filters.tag.searching')}
+                  </Text>
+                ) : null}
+                {errorMessage !== null ? (
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={styles.error}
+                    testID="browse-playlist-tag-error"
+                  >
+                    {errorMessage}
+                  </Text>
+                ) : null}
+                {visibleSuggestions.length > 0 ? (
+                  <ScrollView
+                    accessibilityLabel={t('filters.tag.suggestions')}
+                    keyboardShouldPersistTaps="handled"
+                    style={styles.suggestions}
+                    testID="browse-playlist-tag-suggestions"
+                  >
+                    {visibleSuggestions.map((suggestion, index) => (
+                      <Pressable
+                        accessibilityRole="button"
+                        key={`${suggestion}-${index}`}
+                        onPress={() => {
+                          applyTag(suggestion);
+                        }}
+                        style={({ pressed }) => [
+                          styles.suggestion,
+                          pressed ? styles.suggestionPressed : null,
+                        ]}
+                        testID={`browse-playlist-tag-suggestion-${index}`}
+                      >
+                        <Text ellipsizeMode="tail" numberOfLines={1} style={styles.suggestionLabel}>
+                          {suggestion}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                ) : null}
+              </View>
               {tag !== null ? (
-                <Text style={styles.selected}>{t('filters.tag.selected', { tag })}</Text>
-              ) : null}
-              <TextField
-                accessibilityLabel={t('filters.tag.tag')}
-                autoCapitalize="none"
-                autoCorrect={false}
-                clearAccessibilityLabel={t('filters.tag.clear_text')}
-                clearTestID="browse-playlist-tag-input-clear"
-                onChangeText={handleDraftChange}
-                onSubmitEditing={submitDraft}
-                placeholder={t('filters.tag.placeholder')}
-                returnKeyType="done"
-                testID="browse-playlist-tag-input"
-                value={draft}
-              />
-              {notice === 'searching' ? (
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={styles.searching}
-                  testID="browse-playlist-tag-searching"
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    applyTag(null);
+                  }}
+                  style={({ pressed }) => [styles.clear, pressed ? styles.pressed : null]}
+                  testID="browse-playlist-tag-clear"
                 >
-                  {t('filters.tag.searching')}
-                </Text>
+                  <Text numberOfLines={1} style={styles.cancelLabel}>
+                    {t('misc.clear_filter')}
+                  </Text>
+                </Pressable>
               ) : null}
-              {errorMessage !== null ? (
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={styles.error}
-                  testID="browse-playlist-tag-error"
-                >
-                  {errorMessage}
-                </Text>
-              ) : null}
-              {visibleSuggestions.length > 0 ? (
-                <ScrollView
-                  accessibilityLabel={t('filters.tag.suggestions')}
-                  keyboardShouldPersistTaps="handled"
-                  style={styles.suggestions}
-                  testID="browse-playlist-tag-suggestions"
-                >
-                  {visibleSuggestions.map((suggestion, index) => (
-                    <Pressable
-                      accessibilityRole="button"
-                      key={`${suggestion}-${index}`}
-                      onPress={() => {
-                        applyTag(suggestion);
-                      }}
-                      style={({ pressed }) => [
-                        styles.suggestion,
-                        pressed ? styles.suggestionPressed : null,
-                      ]}
-                      testID={`browse-playlist-tag-suggestion-${index}`}
-                    >
-                      <Text ellipsizeMode="tail" numberOfLines={1} style={styles.suggestionLabel}>
-                        {suggestion}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              ) : null}
-            </View>
-            {tag !== null ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => {
-                  applyTag(null);
-                }}
-                style={({ pressed }) => [styles.clear, pressed ? styles.pressed : null]}
-                testID="browse-playlist-tag-clear"
+                onPress={closeSheet}
+                style={({ pressed }) => [styles.cancel, pressed ? styles.pressed : null]}
+                testID="browse-playlist-tag-cancel"
               >
                 <Text numberOfLines={1} style={styles.cancelLabel}>
-                  {t('misc.clear_filter')}
+                  {t('misc.cancel')}
                 </Text>
               </Pressable>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              onPress={closeSheet}
-              style={({ pressed }) => [styles.cancel, pressed ? styles.pressed : null]}
-              testID="browse-playlist-tag-cancel"
-            >
-              <Text numberOfLines={1} style={styles.cancelLabel}>
-                {t('misc.cancel')}
-              </Text>
-            </Pressable>
-          </View>
-        </KeyboardAwareView>
+            </View>
+          </KeyboardAwareView>
+        </OverlayScrim>
       </AppOverlay>
     </>
   );
