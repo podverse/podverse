@@ -101,6 +101,8 @@ import { MoreRemovedContentScreen } from '../screens/more/MoreRemovedContentScre
 import { MoreSettingsAppearanceScreen } from '../screens/more/MoreSettingsAppearanceScreen';
 import { MoreSettingsAutoDownloadBackfillScreen } from '../screens/more/MoreSettingsAutoDownloadBackfillScreen';
 import { MoreSettingsAutoDownloadCatchUpScreen } from '../screens/more/MoreSettingsAutoDownloadCatchUpScreen';
+import { MoreSettingsAutoDownloadScreen } from '../screens/more/MoreSettingsAutoDownloadScreen';
+import { MoreSettingsAutoFreeSpaceScreen } from '../screens/more/MoreSettingsAutoFreeSpaceScreen';
 import { MoreSettingsChangePasswordScreen } from '../screens/more/MoreSettingsChangePasswordScreen';
 import { MoreSettingsDeveloperCreateScreen } from '../screens/more/MoreSettingsDeveloperCreateScreen';
 import { MoreSettingsDeveloperExpirationScreen } from '../screens/more/MoreSettingsDeveloperExpirationScreen';
@@ -109,7 +111,10 @@ import { MoreSettingsDownloadLimitScreen } from '../screens/more/MoreSettingsDow
 import { MoreSettingsDownloadsScreen } from '../screens/more/MoreSettingsDownloadsScreen';
 import { MoreSettingsLocaleScreen } from '../screens/more/MoreSettingsLocaleScreen';
 import { MoreSettingsLockScreenScreen } from '../screens/more/MoreSettingsLockScreenScreen';
+import { MoreSettingsNotificationMediaScreen } from '../screens/more/MoreSettingsNotificationMediaScreen';
 import { MoreSettingsNotificationsScreen } from '../screens/more/MoreSettingsNotificationsScreen';
+import { MoreSettingsNotificationSystemScreen } from '../screens/more/MoreSettingsNotificationSystemScreen';
+import { MoreSettingsNotificationTypesScreen } from '../screens/more/MoreSettingsNotificationTypesScreen';
 import { MoreSettingsPlaybackScreen } from '../screens/more/MoreSettingsPlaybackScreen';
 import { MoreSettingsScreen } from '../screens/more/MoreSettingsScreen';
 import { MoreSettingsSecondFactorScreen } from '../screens/more/MoreSettingsSecondFactorScreen';
@@ -305,8 +310,10 @@ export const MORE_STACK_ROUTES = {
   MoreValueProviders: 'MoreValueProviders',
   MoreNwcConnect: 'MoreNwcConnect',
   MoreSettingsAppearance: 'MoreSettingsAppearance',
+  MoreSettingsAutoDownload: 'MoreSettingsAutoDownload',
   MoreSettingsAutoDownloadBackfill: 'MoreSettingsAutoDownloadBackfill',
   MoreSettingsAutoDownloadCatchUp: 'MoreSettingsAutoDownloadCatchUp',
+  MoreSettingsAutoFreeSpace: 'MoreSettingsAutoFreeSpace',
   MoreSettingsChangePassword: 'MoreSettingsChangePassword',
   MoreSettingsSecondFactor: 'MoreSettingsSecondFactor',
   MoreSettingsDownloadLimit: 'MoreSettingsDownloadLimit',
@@ -314,6 +321,9 @@ export const MORE_STACK_ROUTES = {
   MoreSettingsLocale: 'MoreSettingsLocale',
   MoreSettingsLockScreen: 'MoreSettingsLockScreen',
   MoreSettingsNotifications: 'MoreSettingsNotifications',
+  MoreSettingsNotificationMedia: 'MoreSettingsNotificationMedia',
+  MoreSettingsNotificationSystem: 'MoreSettingsNotificationSystem',
+  MoreSettingsNotificationTypes: 'MoreSettingsNotificationTypes',
   MoreSettingsPlayback: 'MoreSettingsPlayback',
   MoreSettingsTasteProfile: 'MoreSettingsTasteProfile',
   MoreSettingsSessions: 'MoreSettingsSessions',
@@ -405,8 +415,10 @@ const moreTabLinkScreens = {
   MoreValueProviders: 'more/value-providers',
   MoreNwcConnect: 'more/value-providers/nwc',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
+  MoreSettingsAutoDownload: `more${APP_ROUTES.SETTINGS}/downloads/auto-download`,
   MoreSettingsAutoDownloadBackfill: `more${APP_ROUTES.SETTINGS}/downloads/backfill`,
   MoreSettingsAutoDownloadCatchUp: `more${APP_ROUTES.SETTINGS}/downloads/catch-up`,
+  MoreSettingsAutoFreeSpace: `more${APP_ROUTES.SETTINGS}/downloads/auto-free`,
   MoreSettingsChangePassword: `more${APP_ROUTES.SETTINGS}/change-password`,
   MoreSettingsSecondFactor: `more${APP_ROUTES.SETTINGS}/authenticator`,
   MoreSettingsDownloadLimit: `more${APP_ROUTES.SETTINGS}/downloads/limit`,
@@ -414,6 +426,9 @@ const moreTabLinkScreens = {
   MoreSettingsLocale: `more${APP_ROUTES.SETTINGS}/locale`,
   MoreSettingsLockScreen: `more${APP_ROUTES.SETTINGS}/lock-screen`,
   MoreSettingsNotifications: `more${APP_ROUTES.SETTINGS}/notifications`,
+  MoreSettingsNotificationMedia: `more${APP_ROUTES.SETTINGS}/notifications/media`,
+  MoreSettingsNotificationSystem: `more${APP_ROUTES.SETTINGS}/notifications/system`,
+  MoreSettingsNotificationTypes: `more${APP_ROUTES.SETTINGS}/notifications/types`,
   MoreSettingsPlayback: `more${APP_ROUTES.SETTINGS}/playback`,
   MoreSettingsSessions: `more${APP_ROUTES.SETTINGS}/sessions`,
   MoreSettingsDeveloper: `more${APP_ROUTES.SETTINGS}/developer`,
@@ -689,8 +704,10 @@ export type MoreStackParamList = {
   MoreValueProviders: undefined;
   MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
+  MoreSettingsAutoDownload: undefined;
   MoreSettingsAutoDownloadBackfill: undefined;
   MoreSettingsAutoDownloadCatchUp: undefined;
+  MoreSettingsAutoFreeSpace: undefined;
   MoreSettingsChangePassword: undefined;
   MoreSettingsSecondFactor: undefined;
   MoreSettingsDownloadLimit: undefined;
@@ -698,6 +715,9 @@ export type MoreStackParamList = {
   MoreSettingsLocale: undefined;
   MoreSettingsLockScreen: undefined;
   MoreSettingsNotifications: undefined;
+  MoreSettingsNotificationMedia: undefined;
+  MoreSettingsNotificationSystem: undefined;
+  MoreSettingsNotificationTypes: undefined;
   MoreSettingsPlayback: undefined;
   MoreSettingsTasteProfile: undefined;
   MoreSettingsSessions: undefined;
@@ -1945,6 +1965,16 @@ function MoreStackNavigator({
         options={{ title: t('nav.tab.downloads') }}
       />
       <MoreStack.Screen
+        component={MoreSettingsAutoDownloadScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsAutoDownload}
+        options={{ title: t('settings.downloads.auto_download_heading') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsAutoFreeSpaceScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsAutoFreeSpace}
+        options={{ title: t('settings.downloads.auto_free_heading') }}
+      />
+      <MoreStack.Screen
         component={MoreSettingsAutoDownloadCatchUpScreen}
         name={MORE_STACK_ROUTES.MoreSettingsAutoDownloadCatchUp}
         options={{ title: t('settings.downloads.auto_download_catch_up_label') }}
@@ -2018,6 +2048,21 @@ function MoreStackNavigator({
         component={MoreSettingsNotificationsScreen}
         name={MORE_STACK_ROUTES.MoreSettingsNotifications}
         options={{ title: t('settings.notifications.notifications') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsNotificationTypesScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsNotificationTypes}
+        options={{ title: t('settings.notifications.type_defaults_section') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsNotificationMediaScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsNotificationMedia}
+        options={{ title: t('settings.notifications.media_notifications_section') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsNotificationSystemScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsNotificationSystem}
+        options={{ title: t('settings.notifications.system_notifications_section') }}
       />
       <MoreStack.Screen
         component={MoreSettingsThemeScreen}

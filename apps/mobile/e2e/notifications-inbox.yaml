@@ -108,12 +108,26 @@ name: Notifications Inbox
 - assertVisible:
     id: more-settings-notification-auto-enable-on-subscribe
 - assertVisible:
+    id: more-settings-notification-types
+- assertVisible:
+    id: more-settings-notification-media
+- assertVisible:
+    id: more-settings-notification-system
+- takeScreenshot: more-settings-notification-subscribe-defaults
+- tapOn:
+    id: more-settings-notification-types
+- assertVisible:
+    id: more-settings-notification-types-screen
+- assertVisible:
     id: more-settings-notification-type-default-new-item
 - assertVisible:
     id: more-settings-notification-type-default-livestream-scheduled
 - assertVisible:
     id: more-settings-notification-type-default-livestream-started
-- takeScreenshot: more-settings-notification-subscribe-defaults
+- takeScreenshot: more-settings-notification-type-defaults
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-notifications-screen
 
 # Toggle the subscribe default. When the account already follows podcasts, the apply dialog
 # appears; keep existing rows (Only new) so the rest of the suite stays deterministic.
@@ -139,13 +153,15 @@ name: Notifications Inbox
 # default on, so their Banner rows are visible. Product Updates defaults off, so its Banner stays
 # hidden. Locked system categories always show Banner. Toggle Livestream Banner twice so the
 # device preference ends where it started.
+- tapOn:
+    id: more-settings-notification-media
+- assertVisible:
+    id: more-settings-notification-media-screen
 - scrollUntilVisible:
     element:
       id: more-settings-banner-notification-livestream-switch
     direction: DOWN
     timeout: ${TIMEOUT_SLOW}
-- assertVisible:
-    id: more-settings-media-notifications-card
 - assertVisible:
     id: more-settings-notification-new-content
 - assertVisible:
@@ -158,15 +174,19 @@ name: Notifications Inbox
     id: more-settings-banner-notification-livestream-switch
 - tapOn:
     id: more-settings-banner-notification-livestream-switch
-- assertNotVisible:
-    id: more-settings-notifications-apply-dialog
+- takeScreenshot: more-settings-banner-notifications
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-notifications-screen
+- tapOn:
+    id: more-settings-notification-system
+- assertVisible:
+    id: more-settings-notification-system-screen
 - scrollUntilVisible:
     element:
       id: more-settings-notification-product-update
     direction: DOWN
     timeout: ${TIMEOUT_SLOW}
-- assertVisible:
-    id: more-settings-system-notifications-card
 - assertNotVisible:
     id: more-settings-banner-notification-product-update-switch
 - scrollUntilVisible:
@@ -176,7 +196,10 @@ name: Notifications Inbox
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: more-settings-banner-notification-general-switch
-- takeScreenshot: more-settings-banner-notifications
+- takeScreenshot: more-settings-system-notifications
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-notifications-screen
 
 # Denied notifications on this device, with Push on for the account's media categories by default
 # and a push device registered elsewhere on the account: notification settings opens with the

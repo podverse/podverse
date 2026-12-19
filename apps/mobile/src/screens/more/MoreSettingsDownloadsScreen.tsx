@@ -5,28 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
-import {
-  OptionChipGroup,
-  SettingsDependentGroup,
-  SettingsRowDescription,
-  SettingsSwitchRow,
-} from '../../components/form';
+import { SettingsNavRow, SettingsRowDescription, SettingsSwitchRow } from '../../components/form';
 import { Button } from '../../components/primitives/Button';
 import { Card } from '../../components/primitives/Card';
-import { ListRow } from '../../components/primitives/ListRow';
 import { ProgressTrack } from '../../components/primitives/ProgressTrack';
 import { MobileScreenContainer } from '../../components/screen/MobileScreenContainer';
-import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
-import {
-  applyAutoDownloadGlobalSideEffects,
-  previouslyEnabledAutoDownloadIds,
-} from '../../downloads/autoDownloadGlobalChange';
-import { DEFAULT_AUTO_DOWNLOAD_CATCH_UP_LIMIT } from '../../downloads/autoDownloadPlanner';
-import type {
-  AutoDownloadGlobals,
-  AutoDownloadPreferredFormat,
-} from '../../downloads/autoDownloadSettings';
-import { countInheritedAutoDownloadChanges } from '../../downloads/autoDownloadSettings';
 import { downloadManager } from '../../downloads/downloadManager';
 import { formatDownloadBytes } from '../../downloads/downloadQuota';
 import {
@@ -39,21 +22,9 @@ import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 import {
   isDownloadQuotaUnlimited,
-  readAutoDownloadCatchUpLimit,
   readAutoDownloadGlobals,
   readChosenDownloadFolderSwitch,
-  writeAutoDownloadAlbumOnSubscribe,
-  writeAutoDownloadAllowAudio,
-  writeAutoDownloadAllowVideo,
-  writeAutoDownloadBackfillEnabled,
-  writeAutoDownloadCellularDefaultEnabled,
-  writeAutoDownloadDefaultEnabled,
-  writeAutoDownloadMusicEnabled,
-  writeAutoDownloadPodcastsEnabled,
-  writeAutoDownloadPreferredFormat,
   writeChosenDownloadFolderEnabled,
-  writeDownloadAutoDeleteOnDeviceLowEnabled,
-  writeDownloadAutoDeleteOnLimitEnabled,
 } from '../../prefs/downloadPrefs';
 import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -104,19 +75,6 @@ function StorageMeter({ label, usedLabel, ratio, testID }: StorageMeterProps) {
   );
 }
 
-const DEFAULT_GLOBALS: AutoDownloadGlobals = {
-  allowAudio: true,
-  allowCellular: false,
-  allowVideo: false,
-  backfillCount: 1,
-  backfillEnabled: true,
-  downloadAlbumOnSubscribe: true,
-  masterEnabled: false,
-  musicEnabled: false,
-  podcastsEnabled: true,
-  preferredFormat: 'audio',
-};
-
 export function MoreSettingsDownloadsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<MoreStackParamList>>();
@@ -124,12 +82,7 @@ export function MoreSettingsDownloadsScreen() {
   const storage = useDownloadStorage();
   const [breakdown, setBreakdown] = useState<DownloadStorageBreakdown | null>(null);
   const [confirmVisible, setConfirmVisible] = useState(false);
-  const [globals, setGlobals] = useState<AutoDownloadGlobals>(DEFAULT_GLOBALS);
-  const [catchUpLimit, setCatchUpLimit] = useState(DEFAULT_AUTO_DOWNLOAD_CATCH_UP_LIMIT);
-  const [pendingGlobals, setPendingGlobals] = useState<AutoDownloadGlobals | null>(null);
-  const [pendingWrite, setPendingWrite] = useState<(() => Promise<void>) | null>(null);
-  const [affectedPodcasts, setAffectedPodcasts] = useState(0);
-  const [affectedAlbums, setAffectedAlbums] = useState(0);
+  const [autoDownloadOn, setAutoDownloadOn] = useState(false);
   const [chosenFolder, setChosenFolder] = useState({ enabled: false, visible: false });
   const [chosenFolderError, setChosenFolderError] = useState<string | null>(null);
   const chosenFolderWriteInFlightRef = useRef(false);
@@ -139,13 +92,13 @@ export function MoreSettingsDownloadsScreen() {
     setBreakdown(next);
   }, []);
 
-  const reloadGlobals = useCallback(async () => {
+  const reloadAutoDownload = useCallback(async () => {
     const next = await readAutoDownloadGlobals();
-    setGlobals(next);
+    setAutoDownloadOn(next.masterEnabled);
   }, []);
 
   useEffect(() => {
-    void reloadGlobals();
+    void reloadAutoDownload();
     void readChosenDownloadFolderSwitch()
       .then((next) => {
         setChosenFolder(next);
@@ -153,13 +106,12 @@ export function MoreSettingsDownloadsScreen() {
       .catch(() => {
         // A failed read leaves the switch hidden.
       });
-  }, [reloadGlobals]);
+  }, [reloadAutoDownload]);
 
   useFocusEffect(
     useCallback(() => {
-      void reloadGlobals();
-      void readAutoDownloadCatchUpLimit().then(setCatchUpLimit);
-    }, [reloadGlobals])
+      void reloadAutoDownload();
+    }, [reloadAutoDownload])
   );
 
   useEffect(() => {
@@ -186,26 +138,13 @@ export function MoreSettingsDownloadsScreen() {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        cardHeading: {
-          paddingHorizontal: tokens.spacing.lg,
-          paddingTop: tokens.spacing.lg,
-        },
         cardStack: {
           gap: settingsCardGap(tokens.spacing),
-        },
-        catchUp: {
-          gap: tokens.spacing.xs,
-          paddingBottom: tokens.spacing.lg,
-          paddingHorizontal: tokens.spacing.lg,
         },
         chosenFolderError: {
           ...typography.body,
           color: themeStyles.textSecondary.color,
           paddingBottom: tokens.spacing.lg,
-          paddingHorizontal: tokens.spacing.lg,
-        },
-        formatRow: {
-          paddingBottom: tokens.spacing.md,
           paddingHorizontal: tokens.spacing.lg,
         },
         packedCard: {
@@ -237,32 +176,6 @@ export function MoreSettingsDownloadsScreen() {
         },
       }),
     [themeStyles, tokens]
-  );
-
-  const commitGlobals = useCallback(
-    async (next: AutoDownloadGlobals, write: () => Promise<void>) => {
-      const previouslyEnabled = await previouslyEnabledAutoDownloadIds();
-      await write();
-      setGlobals(next);
-      await applyAutoDownloadGlobalSideEffects(previouslyEnabled);
-    },
-    []
-  );
-
-  const requestGlobalChange = useCallback(
-    async (next: AutoDownloadGlobals, write: () => Promise<void>) => {
-      const records = await autoDownloadRepository.listResolved();
-      const counts = countInheritedAutoDownloadChanges(records, globals, next);
-      if (counts.podcasts + counts.albums === 0) {
-        await commitGlobals(next, write);
-        return;
-      }
-      setPendingGlobals(next);
-      setPendingWrite(() => write);
-      setAffectedPodcasts(counts.podcasts);
-      setAffectedAlbums(counts.albums);
-    },
-    [commitGlobals, globals]
   );
 
   const handleChosenFolderChange = useCallback(
@@ -366,7 +279,8 @@ export function MoreSettingsDownloadsScreen() {
                 </View>
               ) : null}
             </View>
-            <ListRow
+            <SettingsNavRow
+              inset={false}
               onPress={() => {
                 navigation.navigate(MORE_STACK_ROUTES.MoreSettingsDownloadLimit);
               }}
@@ -403,209 +317,24 @@ export function MoreSettingsDownloadsScreen() {
         ) : null}
 
         <Card padded={false} testID="more-settings-downloads-auto-download-card">
-          <Text style={[styles.sectionHeading, styles.cardHeading]}>
-            {t('settings.downloads.auto_download_heading')}
-          </Text>
-          <SettingsDependentGroup
-            parent={
-              <SettingsSwitchRow
-                onValueChange={(next) => {
-                  void requestGlobalChange({ ...globals, masterEnabled: next }, () =>
-                    writeAutoDownloadDefaultEnabled(next)
-                  );
-                }}
-                switchTestID="more-settings-downloads-auto-download-default-switch"
-                testID="more-settings-downloads-auto-download-default"
-                title={t('settings.downloads.auto_download_default')}
-                value={globals.masterEnabled}
-              >
-                <SettingsRowDescription>
-                  {t('settings.downloads.auto_download_default_description')}
-                </SettingsRowDescription>
-              </SettingsSwitchRow>
-            }
-            parentLabel={t('settings.downloads.auto_download_default')}
-            testID="more-settings-downloads-auto-download-options"
-          >
-            {globals.masterEnabled ? (
-              <>
-                <SettingsSwitchRow
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, podcastsEnabled: next }, () =>
-                      writeAutoDownloadPodcastsEnabled(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-podcasts"
-                  title={t('settings.downloads.auto_download_podcasts')}
-                  value={globals.podcastsEnabled}
-                />
-                <SettingsSwitchRow
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, musicEnabled: next }, () =>
-                      writeAutoDownloadMusicEnabled(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-music"
-                  title={t('settings.downloads.auto_download_music')}
-                  value={globals.musicEnabled}
-                />
-                <View style={styles.formatRow}>
-                  <OptionChipGroup
-                    onChange={(preferred: AutoDownloadPreferredFormat) => {
-                      const next = {
-                        ...globals,
-                        allowAudio: preferred === 'audio' ? true : globals.allowAudio,
-                        allowVideo: preferred === 'video' ? true : globals.allowVideo,
-                        preferredFormat: preferred,
-                      };
-                      void requestGlobalChange(next, async () => {
-                        await writeAutoDownloadPreferredFormat(preferred);
-                        if (preferred === 'audio') {
-                          await writeAutoDownloadAllowAudio(true);
-                        } else {
-                          await writeAutoDownloadAllowVideo(true);
-                        }
-                      });
-                    }}
-                    options={[
-                      {
-                        label: t('settings.downloads.auto_download_format_audio'),
-                        testID: 'more-settings-downloads-auto-download-format-audio',
-                        value: 'audio',
-                      },
-                      {
-                        label: t('settings.downloads.auto_download_format_video'),
-                        testID: 'more-settings-downloads-auto-download-format-video',
-                        value: 'video',
-                      },
-                    ]}
-                    testID="more-settings-downloads-auto-download-format"
-                    value={globals.preferredFormat}
-                  />
-                </View>
-                <SettingsSwitchRow
-                  disabled={globals.preferredFormat === 'audio'}
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, allowAudio: next }, () =>
-                      writeAutoDownloadAllowAudio(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-audio"
-                  title={t('settings.downloads.auto_download_allow_audio')}
-                  value={globals.allowAudio}
-                />
-                <SettingsSwitchRow
-                  disabled={globals.preferredFormat === 'video'}
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, allowVideo: next }, () =>
-                      writeAutoDownloadAllowVideo(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-video"
-                  title={t('settings.downloads.auto_download_allow_video')}
-                  value={globals.allowVideo}
-                />
-                <SettingsSwitchRow
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, allowCellular: next }, () =>
-                      writeAutoDownloadCellularDefaultEnabled(next)
-                    );
-                  }}
-                  switchTestID="more-settings-downloads-cellular-default-switch"
-                  testID="more-settings-downloads-cellular-default"
-                  title={t('settings.downloads.auto_download_cellular_default')}
-                  value={globals.allowCellular}
-                >
-                  <SettingsRowDescription>
-                    {t('settings.downloads.auto_download_cellular_default_description')}
-                  </SettingsRowDescription>
-                </SettingsSwitchRow>
-                <SettingsSwitchRow
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, backfillEnabled: next }, () =>
-                      writeAutoDownloadBackfillEnabled(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-backfill"
-                  title={t('settings.downloads.auto_download_backfill')}
-                  value={globals.backfillEnabled}
-                >
-                  <SettingsRowDescription>
-                    {t('settings.downloads.auto_download_backfill_description')}
-                  </SettingsRowDescription>
-                </SettingsSwitchRow>
-                {globals.backfillEnabled ? (
-                  <View style={styles.catchUp}>
-                    <ListRow
-                      onPress={() => {
-                        navigation.navigate(MORE_STACK_ROUTES.MoreSettingsAutoDownloadBackfill);
-                      }}
-                      subtitle={t('settings.downloads.auto_download_catch_up_count', {
-                        count: globals.backfillCount,
-                      })}
-                      testID="more-settings-downloads-backfill-count"
-                      title={t('settings.downloads.auto_download_backfill_count_label')}
-                    />
-                  </View>
-                ) : null}
-                <SettingsSwitchRow
-                  onValueChange={(next) => {
-                    void requestGlobalChange({ ...globals, downloadAlbumOnSubscribe: next }, () =>
-                      writeAutoDownloadAlbumOnSubscribe(next)
-                    );
-                  }}
-                  testID="more-settings-downloads-auto-download-album"
-                  title={t('settings.downloads.auto_download_album_on_subscribe')}
-                  value={globals.downloadAlbumOnSubscribe}
-                />
-                <View style={styles.catchUp}>
-                  <ListRow
-                    onPress={() => {
-                      navigation.navigate(MORE_STACK_ROUTES.MoreSettingsAutoDownloadCatchUp);
-                    }}
-                    subtitle={t('settings.downloads.auto_download_catch_up_count', {
-                      count: catchUpLimit,
-                    })}
-                    testID="more-settings-downloads-catch-up-limit"
-                    title={t('settings.downloads.auto_download_catch_up_label')}
-                  />
-                  <SettingsRowDescription>
-                    {t('settings.downloads.auto_download_catch_up_description')}
-                  </SettingsRowDescription>
-                </View>
-              </>
-            ) : null}
-          </SettingsDependentGroup>
+          <SettingsNavRow
+            onPress={() => {
+              navigation.navigate(MORE_STACK_ROUTES.MoreSettingsAutoDownload);
+            }}
+            subtitle={autoDownloadOn ? t('misc.on') : t('misc.off')}
+            testID="more-settings-downloads-auto-download"
+            title={t('settings.downloads.auto_download_heading')}
+          />
         </Card>
 
         <Card padded={false} testID="more-settings-downloads-auto-free-card">
-          <Text style={[styles.sectionHeading, styles.cardHeading]}>
-            {t('settings.downloads.auto_free_heading')}
-          </Text>
-          <SettingsSwitchRow
-            onValueChange={(next) => {
-              void writeDownloadAutoDeleteOnLimitEnabled(next).then(() => storage.reload());
+          <SettingsNavRow
+            onPress={() => {
+              navigation.navigate(MORE_STACK_ROUTES.MoreSettingsAutoFreeSpace);
             }}
-            testID="more-settings-downloads-auto-limit"
-            title={t('settings.downloads.auto_delete_on_limit')}
-            value={storage.autoDeleteOnLimitEnabled}
-          >
-            <SettingsRowDescription>
-              {t('settings.downloads.auto_delete_on_limit_description')}
-            </SettingsRowDescription>
-          </SettingsSwitchRow>
-          <SettingsSwitchRow
-            onValueChange={(next) => {
-              void writeDownloadAutoDeleteOnDeviceLowEnabled(next).then(() => storage.reload());
-            }}
-            testID="more-settings-downloads-auto-device-low"
-            title={t('settings.downloads.auto_delete_on_device_low')}
-            value={storage.autoDeleteOnDeviceLowEnabled}
-          >
-            <SettingsRowDescription>
-              {t('settings.downloads.auto_delete_on_device_low_description')}
-            </SettingsRowDescription>
-          </SettingsSwitchRow>
+            testID="more-settings-downloads-auto-free"
+            title={t('settings.downloads.auto_free_heading')}
+          />
         </Card>
 
         <Card padded={false} testID="more-settings-downloads-delete-all-card">
@@ -644,34 +373,6 @@ export function MoreSettingsDownloadsScreen() {
         testID="more-settings-downloads-delete-all-dialog"
         title={t('settings.downloads.delete_all_confirm_title')}
         visible={confirmVisible}
-      />
-
-      <ConfirmDialog
-        body={t('settings.downloads.auto_download_inherit_confirm_body', {
-          albums: affectedAlbums,
-          podcasts: affectedPodcasts,
-        })}
-        cancelLabel={t('misc.cancel')}
-        cancelTestID="more-settings-downloads-inherit-cancel"
-        confirmLabel={t('misc.continue')}
-        confirmTestID="more-settings-downloads-inherit-continue"
-        onCancel={() => {
-          setPendingGlobals(null);
-          setPendingWrite(null);
-        }}
-        onConfirm={() => {
-          const next = pendingGlobals;
-          const write = pendingWrite;
-          setPendingGlobals(null);
-          setPendingWrite(null);
-          if (next === null || write === null) {
-            return;
-          }
-          void commitGlobals(next, write);
-        }}
-        testID="more-settings-downloads-inherit-dialog"
-        title={t('settings.downloads.auto_download_inherit_confirm_title')}
-        visible={pendingGlobals !== null}
       />
     </MobileScreenContainer>
   );
