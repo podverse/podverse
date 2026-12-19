@@ -110,7 +110,7 @@ export function splitBoostsAgreementMarkdown(markdown: string): BoostsAgreementS
 }
 
 /**
- * I Agree stays off until the listener checks the terms box and both agreement sections loaded.
+ * Accept stays off until the listener checks the terms box and both agreement sections loaded.
  */
 export function isBoostsAgreementAcceptReady(input: {
   checkboxChecked: boolean;

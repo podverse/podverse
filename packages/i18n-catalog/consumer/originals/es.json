@@ -846,7 +846,6 @@
       "agreement": {
         "accepted": "Aceptaste el acuerdo de Boosts actual.",
         "link": "Enlace al acuerdo",
-        "declined": "No aceptaste el acuerdo de Boosts actual.",
         "review": "Revisar el acuerdo"
       }
     }
@@ -932,6 +931,7 @@
     "yes": "Sí, crear mi perfil de gustos",
     "no": "No, gracias",
     "how_it_works": "Cómo funciona",
+    "checkbox_label": "He leído y acepto cómo funciona el perfil de gustos.",
     "retry": "Reintentar",
     "already_agreed": "Ya activaste esto para la explicación actual.",
     "error": "No se pudo guardar tu elección del perfil de gustos. Inténtalo de nuevo.",
@@ -984,13 +984,13 @@
     "action_error": "No se pudo actualizar tu perfil de gustos. Inténtalo de nuevo."
   },
   "boosts_agreement": {
-    "title": "Boosts",
+    "title": "Acuerdo de Boosts",
     "yes": "Sí",
     "no": "No",
     "how_it_works": "Cómo funciona",
     "terms_and_conditions": "Términos y condiciones",
     "checkbox_label": "Acepto estos términos.",
-    "accept": "Acepto",
+    "accept": "Aceptar",
     "load_error": "No se pudo cargar el acuerdo. Inténtalo de nuevo.",
     "error": "No se pudo guardar tu elección. Inténtalo de nuevo.",
     "retry": "Reintentar",
@@ -1242,8 +1242,8 @@
     "message": "Lee y acepta los términos de servicio para seguir usando tu cuenta.",
     "checkbox_label": "He leído y acepto los términos de servicio.",
     "accept": "Aceptar",
-    "reject": "Rechazar",
-    "agreement_date": "Válido desde {agreement_date}",
+    "reject": "Cancelar",
+    "agreement_date": "En vigor desde {agreement_date}",
     "full_agreement": "Ver términos del servicio",
     "load_error": "No se pudieron cargar los términos de servicio. Inténtalo de nuevo.",
     "retry": "Reintentar"
@@ -1815,7 +1815,7 @@
     "none_help": "Sin cookies opcionales del dispositivo; el inicio de sesión sigue funcionando."
   },
   "terms": {
-    "terms": "Términos"
+    "terms": "Términos de servicio"
   },
   "socials": {
     "discord": "Discord",
@@ -2028,7 +2028,7 @@
         "description": "Contacta con {brand_name} para soporte, solicitudes y comentarios."
       },
       "terms": {
-        "title": "Términos",
+        "title": "Términos de servicio",
         "description": "Lee los términos de servicio de {brand_name}."
       },
       "faq": {

@@ -10,6 +10,7 @@ import { useTheme } from '../../theme/useTheme';
 type CopyMarkdownProps = {
   markdown: string;
   surface?: 'web' | 'mobile';
+  variant?: 'legal';
 };
 
 function InlineSpans({
@@ -63,7 +64,7 @@ function InlineSpans({
   );
 }
 
-export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
+export function CopyMarkdown({ markdown, surface, variant }: CopyMarkdownProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const blocks = parseCopyMarkdown(markdown, surface !== undefined ? { surface } : {});
   const textColor = themeStyles.textPrimary.color;
@@ -80,7 +81,12 @@ export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
     <View>
       {blocks.map((block, blockIndex) => {
         if (block.type === 'heading') {
-          const headingType = block.level > 1 ? typography.heading : typography.title;
+          const headingType =
+            variant === 'legal'
+              ? typography.subheading
+              : block.level > 1
+                ? typography.heading
+                : typography.title;
           return (
             <Text
               accessibilityRole="header"

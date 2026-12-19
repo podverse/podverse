@@ -513,6 +513,7 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
                     <TasteProfileAgreementBody
                       accordionTestID="taste-profile-consent-full-agreement"
                       agreement={tasteProfileAgreement}
+                      checkboxTestID="taste-profile-consent-checkbox"
                       errorKey={tasteProfileConsentErrorKey}
                       isLoading={tasteProfileAgreementBodyLoading}
                       noTestID="taste-profile-consent-no"

@@ -164,6 +164,7 @@ export function MoreSettingsTasteProfileScreen() {
           <TasteProfileAgreementBody
             accordionTestID="taste-profile-consent-settings-full-agreement"
             agreement={agreement}
+            checkboxTestID="taste-profile-consent-settings-checkbox"
             errorKey={errorKey}
             isLoading={isLoading}
             noTestID="taste-profile-consent-settings-no"
@@ -193,7 +194,7 @@ export function MoreSettingsTasteProfileScreen() {
             />
           ) : null}
           {!isLoading && errorKey === null && agreement !== null ? (
-            <CopyMarkdown markdown={agreement.markdown} />
+            <CopyMarkdown markdown={agreement.markdown} variant="legal" />
           ) : null}
         </View>
       ) : null}

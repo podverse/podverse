@@ -77,7 +77,7 @@ that must not offer Bitcoin sets `BOOST_LIGHTNING_ENABLED=0`.
 1. Sign in.
 2. Open **More → Boosts**. Until the current agreement is accepted, Boosts explains the feature
    and asks the listener to read the agreement. Wallet setup stays hidden.
-3. Open the agreement, check **I agree to these terms.**, then tap **I Agree**. **Cancel**
+3. Open the agreement, check **I agree to these terms.**, then tap **Accept**. **Cancel**
    leaves without saving. The agreement is `/boosts/agreement` on the website, and a screen
    opened from Boosts or the boost sheet on the phone.
 4. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.

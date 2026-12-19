@@ -61,9 +61,9 @@ export function MoreTermsOfServiceScreen() {
 
   const styles = StyleSheet.create({
     date: {
-      ...typography.heading,
-      color: tokens.text.link,
-      marginBottom: tokens.spacing.lg,
+      ...typography.caption,
+      color: tokens.text.secondary,
+      marginBottom: tokens.spacing['2xl'],
     },
   });
 
@@ -84,7 +84,7 @@ export function MoreTermsOfServiceScreen() {
           <Text style={styles.date}>
             {t('terms_acceptance.agreement_date', { agreement_date: agreement.version })}
           </Text>
-          <CopyMarkdown markdown={agreement.markdown} />
+          <CopyMarkdown markdown={agreement.markdown} variant="legal" />
         </>
       ) : null}
     </MobileScreenContainer>

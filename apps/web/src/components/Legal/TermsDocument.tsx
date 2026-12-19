@@ -4,11 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { DTOTermsAgreement } from '@podverse/helpers';
-import { Button } from '@podverse/ui';
+import { Button, FormStack } from '@podverse/ui';
 
 import { getApiRequestService } from '../../factories/apiRequestService';
 import { WebLoadingSpinnerOverlay } from '../LoadingSpinner/WebLoadingSpinnerOverlay';
 import { CopyMarkdown } from '../Markdown/CopyMarkdown';
+
+import styles from './TermsDocument.module.scss';
 
 export function TermsDocument() {
   const t = useTranslations('terms_acceptance');
@@ -51,20 +53,22 @@ export function TermsDocument() {
   }, [locale, retryCounter]);
 
   return (
-    <section style={{ minHeight: 240, position: 'relative' }}>
+    <section className={styles.section}>
       {agreement !== null && !hasError ? (
-        <>
-          <p>{t('agreement_date', { agreement_date: agreement.version })}</p>
-          <CopyMarkdown markdown={agreement.markdown} />
-        </>
+        <FormStack>
+          <p className={styles.date}>
+            {t('agreement_date', { agreement_date: agreement.version })}
+          </p>
+          <CopyMarkdown markdown={agreement.markdown} variant="legal" />
+        </FormStack>
       ) : null}
       {hasError ? (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <FormStack>
           <p>{t('load_error')}</p>
           <Button onClick={retry} type="button" variant="secondary">
             {t('retry')}
           </Button>
-        </div>
+        </FormStack>
       ) : null}
       <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </section>

@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Terms Account Access
 ---
-# Stale-terms seeded account: Reject opens Account Access; Review Terms returns to the gate.
+# Stale-terms seeded account: Cancel opens Account Access; Review Terms returns to the gate.
 # Accept keeps the same modal until the Taste Profile agreement version is known. This account
 # already accepted the current version, so the tab shell follows.
 

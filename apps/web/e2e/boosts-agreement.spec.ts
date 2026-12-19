@@ -68,29 +68,33 @@ test.describe('Boosts agreement', () => {
     await expect(page.locator('#sidebar')).toBeVisible();
   });
 
-  test('When the terms checkbox is unchecked, I Agree stays disabled.', async ({ page }) => {
+  test('When the terms checkbox is unchecked, Accept stays disabled.', async ({ page }) => {
     await loginViaApi(page, E2E_V4V_AGREE_STALE_YES_EMAIL);
     await page.goto('/boosts/agreement');
-    await expect(page.getByRole('heading', { name: 'Boosts', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Boosts Agreement', exact: true })
+    ).toBeVisible();
     await expect(page.getByText('How It Works', { exact: true })).toBeVisible();
     await expect(page.getByText('Terms and Conditions', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'I Agree', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeDisabled();
   });
 
-  test('I Agree on the agreement page saves the current version and returns to Boosts.', async ({
+  test('Accept on the agreement page saves the current version and returns to Boosts.', async ({
     page,
   }, testInfo) => {
     await loginViaApi(page, E2E_V4V_AGREE_STALE_YES_EMAIL);
     await page.goto('/boosts/agreement');
-    await expect(page.getByRole('heading', { name: 'Boosts', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Boosts Agreement', exact: true })
+    ).toBeVisible();
 
     await actionAndCapture(
       page,
       testInfo,
-      'I Agree records the current Boosts agreement.',
+      'Accept records the current Boosts agreement.',
       async () => {
         await page.getByRole('checkbox', { name: 'I agree to these terms.', exact: true }).check();
-        await page.getByRole('button', { name: 'I Agree', exact: true }).click();
+        await page.getByRole('button', { name: 'Accept', exact: true }).click();
         await expect(page).toHaveURL(/\/boosts$/);
         const decision = await valueForValueDecision(page);
         expect(decision.value_for_value_accepted).toBe(true);
@@ -105,7 +109,9 @@ test.describe('Boosts agreement', () => {
   }, testInfo) => {
     await loginViaApi(page, E2E_V4V_AGREE_STALE_NO_EMAIL);
     await page.goto('/boosts/agreement');
-    await expect(page.getByRole('heading', { name: 'Boosts', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Boosts Agreement', exact: true })
+    ).toBeVisible();
     const before = await valueForValueDecision(page);
 
     await actionAndCapture(

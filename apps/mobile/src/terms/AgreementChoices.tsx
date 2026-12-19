@@ -82,7 +82,7 @@ export function AgreementChoices({
           marginTop: formActionsTopGap(tokens.spacing),
         },
         date: {
-          ...typography.prose,
+          ...typography.caption,
           color: themeStyles.textSecondary.color,
         },
       }),
@@ -96,7 +96,7 @@ export function AgreementChoices({
         {!isLoading && errorKey !== null ? (
           <RetryableError errorKey={errorKey} onRetry={onRetry} testID="agreement-error" />
         ) : null}
-        {canAccept && intro !== null ? <CopyMarkdown markdown={intro} /> : null}
+        {canAccept && intro !== null ? <CopyMarkdown markdown={intro} variant="legal" /> : null}
         {dateLabel !== null && !showAccordion ? <Text style={styles.date}>{dateLabel}</Text> : null}
       </View>
       {showAccordion ? (
@@ -106,7 +106,7 @@ export function AgreementChoices({
             testID={accordionTestID}
             title={accordionTitle}
           >
-            <CopyMarkdown markdown={details} />
+            <CopyMarkdown markdown={details} variant="legal" />
           </Accordion>
         </View>
       ) : null}

@@ -846,7 +846,6 @@
       "agreement": {
         "accepted": "You accepted the current Boosts agreement.",
         "link": "Link to Agreement",
-        "declined": "You have not accepted the current Boosts agreement.",
         "review": "Review Agreement"
       }
     }
@@ -932,6 +931,7 @@
     "yes": "Yes, Build My Taste Profile",
     "no": "No Thanks",
     "how_it_works": "How It Works",
+    "checkbox_label": "I have read and agree to how Taste Profile works.",
     "retry": "Try Again",
     "already_agreed": "You already turned this on for the current explanation.",
     "error": "Could not save your Taste Profile choice. Please try again.",
@@ -984,13 +984,13 @@
     "action_error": "Could not update your Taste Profile. Please try again."
   },
   "boosts_agreement": {
-    "title": "Boosts",
+    "title": "Boosts Agreement",
     "yes": "Yes",
     "no": "No",
     "how_it_works": "How It Works",
     "terms_and_conditions": "Terms and Conditions",
     "checkbox_label": "I agree to these terms.",
-    "accept": "I Agree",
+    "accept": "Accept",
     "load_error": "Could not load the agreement. Try again.",
     "error": "Could not save your choice. Try again.",
     "retry": "Try Again",
@@ -1242,8 +1242,8 @@
     "message": "Read and accept the Terms of Service to continue using your account.",
     "checkbox_label": "I have read and agree to the Terms of Service.",
     "accept": "Accept",
-    "reject": "Reject",
-    "agreement_date": "Valid since {agreement_date}",
+    "reject": "Cancel",
+    "agreement_date": "In effect as of {agreement_date}",
     "full_agreement": "View Terms of Service",
     "load_error": "Could not load the Terms of Service. Please try again.",
     "retry": "Try Again"
@@ -1815,7 +1815,7 @@
     "none_help": "No optional device cookies; sign-in still works."
   },
   "terms": {
-    "terms": "Terms"
+    "terms": "Terms of Service"
   },
   "socials": {
     "discord": "Discord",
@@ -2028,7 +2028,7 @@
         "description": "Contact {brand_name} for support, requests, and feedback."
       },
       "terms": {
-        "title": "Terms",
+        "title": "Terms of Service",
         "description": "Read the {brand_name} terms of service."
       },
       "faq": {
