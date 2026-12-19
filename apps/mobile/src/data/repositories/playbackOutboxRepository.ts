@@ -1108,6 +1108,7 @@ export const playbackOutboxRepository = {
     }
 
     await dropHistoryPagesAfterMeaningfulPlay(event.queueIdText);
+    await queueRepository.refreshAfterNowPlayingWrite(context, event.queueIdText);
     return true;
   },
 
