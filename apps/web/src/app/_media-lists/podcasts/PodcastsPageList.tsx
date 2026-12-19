@@ -13,6 +13,7 @@ import type { PodcastListItem } from '../../../components/Common/Podcast/types';
 import { CorePodcasts } from '../../../components/Core/Podcast/CorePodcasts';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
 import { SignedOutHomeEmpty } from '../../../components/HowToStartInfo/SignedOutHomeEmpty';
+import { WebListLoadingSpinner } from '../../../components/LoadingSpinner/WebListLoadingSpinner';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { ROUTES } from '../../../constants/routes';
@@ -92,11 +93,10 @@ export const PodcastsPageList: React.FC = () => {
     fullListWasReadyRef.current = fullList.isReady;
   }, [fullList.isReady]);
 
-  // The server page paints immediately. Stored feeds mix into that page when the read
-  // returns, and the full subscribed walk re-sorts in the background. The spinner covers
-  // only an empty server page whose stored feeds are still unknown. A non-empty filter
-  // term narrows those rows before the full list is ready. The results count and the
-  // no-matches message wait for that list.
+  // Subscribed lists that may mix Add by RSS wait until the stored read and, when feeds
+  // exist, the full subscribed walk finish. Then the merged list paints once. A non-empty
+  // filter term still waits for that list. The results count and the no-matches message
+  // wait for it too.
   const paint = channelListPaint({
     subscribed: isSubscribedScope,
     serverRowCount: channels.length,
@@ -276,7 +276,9 @@ export const PodcastsPageList: React.FC = () => {
             onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
           />
         )
-      ) : showSubscribeMessage || paint === 'empty-wait' ? null : (
+      ) : showSubscribeMessage ? null : paint === 'empty-wait' ? (
+        <WebListLoadingSpinner isLoading />
+      ) : (
         <>
           <CorePodcasts
             page={listPage}
@@ -299,7 +301,7 @@ export const PodcastsPageList: React.FC = () => {
           ) : null}
         </>
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </>
   );
 };

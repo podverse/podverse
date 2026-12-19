@@ -156,6 +156,10 @@ vi.mock('../../factories/apiRequestService', () => ({
   }),
 }));
 
+vi.mock('../../utils/addByRSS/loadAddByRSSPlayerChapters', () => ({
+  loadAddByRSSPlayerChapters: async () => [],
+}));
+
 vi.mock('../../utils/addByRSS/playFromQueueResource', () => ({
   resolveAddByRSSIndexItemFromResourceData: hoisted.resolveAddByRSSIndexItemFromResourceData,
   getAddByRSSResourceDataFeedUrl: (resourceData: Record<string, unknown> | null) =>

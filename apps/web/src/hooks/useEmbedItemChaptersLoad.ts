@@ -30,9 +30,15 @@ export function useEmbedItemChaptersLoad(): void {
     let cancelled = false;
 
     const fetchItemChapters = async () => {
-      const response = await getApiRequestService().reqItemParseAndGetChapters(itemIdText);
-      if (!cancelled) {
-        setMPItemChapters(response.data);
+      try {
+        const response = await getApiRequestService().reqItemParseAndGetChapters(itemIdText);
+        if (!cancelled) {
+          setMPItemChapters(response.data);
+        }
+      } catch {
+        if (!cancelled) {
+          setMPItemChapters([]);
+        }
       }
     };
 
