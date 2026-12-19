@@ -183,6 +183,11 @@
   flex-shrink: 0;
 }
 
+.recipientStatusBlock {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
 .recipientStatusList {
   display: grid;
   gap: var(--spacing-md);

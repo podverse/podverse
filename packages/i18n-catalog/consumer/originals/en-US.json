@@ -658,7 +658,19 @@
     "recipient": {
       "creator_recipient": "Recipient",
       "creator_recipients": "Recipients",
-      "app_recipient": "App Recipient"
+      "app_recipient": "App Recipient",
+      "show_more_info": "Show More Info",
+      "show_less_info": "Show Less Info",
+      "address": "Address",
+      "type": "Type",
+      "type_node": "Node",
+      "type_lightning_address": "Lightning Address",
+      "fee": "Fee",
+      "fee_yes": "Yes",
+      "fee_no": "No",
+      "custom_key": "Custom Key",
+      "custom_value": "Custom Value",
+      "split": "Split"
     },
     "total": "Total",
     "message": "Message",

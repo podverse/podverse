@@ -31,6 +31,7 @@ import {
   boostSendSummary,
   buildBoostPaymentMethodRow,
   buildBoostRailTabs,
+  compactBoostRecipientLabel,
   isBoostPaymentMethodRailSupported,
   isBoostRailSupported,
   lightningKeysendWarningApplies,
@@ -85,7 +86,11 @@ import { BoostFireworks } from './BoostFireworks';
 import type { BoostRecipientTableRow } from './BoostRecipientTable';
 import { BoostRecipientTable } from './BoostRecipientTable';
 import type { BoostSheetNotice, BoostSheetRecipientStatus } from './useBoostSheetSend';
-import { manualLightningRowsForTarget, useBoostSheetSend } from './useBoostSheetSend';
+import {
+  lightningValueRecipientsForTarget,
+  manualLightningRowsForTarget,
+  useBoostSheetSend,
+} from './useBoostSheetSend';
 
 export type BoostSheetItem = {
   guid?: string | null;
@@ -125,9 +130,13 @@ type SheetTranslate = (key: string, values?: Record<string, string | number>) =>
 
 type ShareRecipient = {
   address: string;
+  custom_key?: string | null;
+  custom_value?: string | null;
+  fee?: boolean;
   id: number;
   name?: string | null;
   split: number;
+  type: string;
 };
 
 const DEFAULT_AMOUNT = '1';
@@ -238,14 +247,19 @@ const shareRows = (
   const totalSplit = recipients.reduce((sum, recipient) => sum + recipient.split, 0);
   return recipients.map((recipient, index) => {
     const share = totalSplit > 0 ? recipient.split / totalSplit : 0;
-    const name = recipient.name ?? '';
     return {
+      address: recipient.address,
       amount: share * totalAmount,
+      customKey: recipient.custom_key ?? null,
+      customValue: recipient.custom_value ?? null,
+      fee: recipient.fee === true,
       id: `${recipient.id}-${index}`,
-      label: name.length > 0 ? name : recipient.address,
+      label: compactBoostRecipientLabel(recipient.name, recipient.address),
       percent: Math.round(share * 100),
       retry: null,
+      split: recipient.split,
       status: null,
+      type: recipient.type,
     };
   });
 };
@@ -526,17 +540,22 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     target !== null && activeKey === 'lightning'
       ? manualLightningRowsForTarget(target, amountForRows)
       : null;
+  const lightningSources =
+    target !== null && activeKey === 'lightning' ? lightningValueRecipientsForTarget(target) : null;
   const recipientRows: BoostRecipientTableRow[] =
     lightningRows !== null
-      ? lightningRows.map((recipient) => {
-          const trimmedName = recipient.name?.trim() ?? '';
-          const label = trimmedName !== '' ? trimmedName : recipient.address;
+      ? lightningRows.map((recipient, index) => {
+          const source = lightningSources?.[index];
           const status = send.statuses[recipient.id];
           const canRetry = send.summaryOpen && status?.phase === 'failed';
           return {
+            address: recipient.address,
             amount: recipient.finalAmountSats,
+            customKey: recipient.customKey,
+            customValue: recipient.customValue,
+            fee: source?.fee === true,
             id: recipient.id,
-            label,
+            label: compactBoostRecipientLabel(recipient.name, recipient.address),
             percent: recipient.normalizedSplit,
             retry: canRetry
               ? {
@@ -547,7 +566,9 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                   },
                 }
               : null,
+            split: recipient.split,
             status: status !== undefined ? lightningStatusCopy(status, bindTranslate(t)) : null,
+            type: recipient.recipientType ?? source?.type ?? recipient.valueType,
           };
         })
       : shareRows(boostRailTabRecipients(activeTab), totalAmount);

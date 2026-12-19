@@ -658,7 +658,19 @@
     "recipient": {
       "creator_recipient": "Παραλήπτης",
       "creator_recipients": "Παραλήπτες",
-      "app_recipient": "Παραλήπτης εφαρμογής"
+      "app_recipient": "Παραλήπτης εφαρμογής",
+      "show_more_info": "Εμφάνιση περισσότερων πληροφοριών",
+      "show_less_info": "Εμφάνιση λιγότερων πληροφοριών",
+      "address": "Διεύθυνση",
+      "type": "Τύπος",
+      "type_node": "Κόμβος",
+      "type_lightning_address": "Διεύθυνση Lightning",
+      "fee": "Χρέωση",
+      "fee_yes": "Ναι",
+      "fee_no": "Όχι",
+      "custom_key": "Προσαρμοσμένο κλειδί",
+      "custom_value": "Προσαρμοσμένη τιμή",
+      "split": "Κατανομή"
     },
     "total": "Σύνολο",
     "message": "Μήνυμα",

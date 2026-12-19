@@ -5,6 +5,7 @@ export type MobileBoostValueRecipient = {
   address: string;
   customKey: string | null;
   customValue: string | null;
+  fee: boolean;
   name: string | null;
   split: number;
   type: string;

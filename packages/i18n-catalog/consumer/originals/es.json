@@ -658,7 +658,19 @@
     "recipient": {
       "creator_recipient": "Destinatario",
       "creator_recipients": "Destinatarios",
-      "app_recipient": "Destinatario de la app"
+      "app_recipient": "Destinatario de la app",
+      "show_more_info": "Mostrar más información",
+      "show_less_info": "Mostrar menos información",
+      "address": "Dirección",
+      "type": "Tipo",
+      "type_node": "Nodo",
+      "type_lightning_address": "Dirección Lightning",
+      "fee": "Comisión",
+      "fee_yes": "Sí",
+      "fee_no": "No",
+      "custom_key": "Clave personalizada",
+      "custom_value": "Valor personalizado",
+      "split": "Reparto"
     },
     "total": "Total",
     "message": "Mensaje",

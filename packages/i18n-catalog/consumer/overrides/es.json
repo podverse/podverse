@@ -658,7 +658,19 @@
     "recipient": {
       "creator_recipient": "",
       "creator_recipients": "",
-      "app_recipient": ""
+      "app_recipient": "",
+      "show_more_info": "",
+      "show_less_info": "",
+      "address": "",
+      "type": "",
+      "type_node": "",
+      "type_lightning_address": "",
+      "fee": "",
+      "fee_yes": "",
+      "fee_no": "",
+      "custom_key": "",
+      "custom_value": "",
+      "split": ""
     },
     "total": "",
     "message": "",

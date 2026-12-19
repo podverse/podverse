@@ -139,6 +139,7 @@ const toValueRecipient = (recipient: {
   address: string;
   custom_key?: string | null;
   custom_value?: string | null;
+  fee?: boolean;
   name?: string | null;
   split: number;
   type: string;
@@ -146,6 +147,7 @@ const toValueRecipient = (recipient: {
   address: recipient.address,
   customKey: recipient.custom_key ?? null,
   customValue: recipient.custom_value ?? null,
+  fee: recipient.fee === true,
   name: recipient.name ?? null,
   split: recipient.split,
   type: recipient.type,

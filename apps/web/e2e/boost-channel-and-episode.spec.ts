@@ -6,6 +6,7 @@ import {
   E2E_BOOST_EPISODE_CHANNEL_TITLE,
   E2E_BOOST_EPISODE_ITEM_ID_TEXT,
   E2E_BOOST_EPISODE_ITEM_TITLE,
+  E2E_ITEM_VALUE_RECIPIENT_ADDRESS,
   E2E_PODCAST_CHANNEL_ID_TEXT,
   E2E_PODCAST_CHANNEL_TITLE,
 } from './helpers/seedConstants';
@@ -88,6 +89,61 @@ test.describe('Boost on channel and episode pages', () => {
         await boostButton.click();
         await expect(dialog).toBeVisible();
         await expect(dialog).toContainText(E2E_BOOST_EPISODE_ITEM_TITLE);
+      },
+      dialog
+    );
+  });
+
+  test('When a visitor opens Boost, the recipient table hides the address until Show More Info.', async ({
+    page,
+  }, testInfo) => {
+    await page.goto(`/podcast/${E2E_BOOST_EPISODE_CHANNEL_ID_TEXT}`);
+    await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_EPISODE_CHANNEL_ID_TEXT}`));
+    const heading = page.getByRole('heading', {
+      name: E2E_BOOST_EPISODE_CHANNEL_TITLE,
+      level: 1,
+    });
+    await expect(heading).toBeVisible();
+    const boostButton = headerBoostButton(page);
+    await expect(boostButton).toBeVisible();
+
+    const dialog = page.getByRole('dialog', { name: 'Boost' });
+    await actionAndCapture(
+      page,
+      testInfo,
+      'The compact recipient table hides the address.',
+      async () => {
+        await boostButton.click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByText('E2E Boost Host')).toBeVisible();
+        await expect(dialog.getByText(E2E_ITEM_VALUE_RECIPIENT_ADDRESS)).toHaveCount(0);
+        await expect(dialog.getByRole('button', { name: 'Show More Info' })).toBeVisible();
+      },
+      dialog
+    );
+
+    const moreInfo = dialog.getByRole('button', { name: 'Show More Info' });
+    await actionAndCapture(
+      page,
+      testInfo,
+      'Show More Info reveals the recipient address and type.',
+      async () => {
+        await moreInfo.click();
+        await expect(dialog.getByText(E2E_ITEM_VALUE_RECIPIENT_ADDRESS)).toBeVisible();
+        await expect(dialog.getByText('Node')).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Show Less Info' })).toBeVisible();
+      },
+      dialog.getByText(E2E_ITEM_VALUE_RECIPIENT_ADDRESS)
+    );
+
+    await actionAndCapture(
+      page,
+      testInfo,
+      'Show Less Info hides the recipient address again.',
+      async () => {
+        await dialog.getByRole('button', { name: 'Show Less Info' }).click();
+        await expect(dialog.getByText(E2E_ITEM_VALUE_RECIPIENT_ADDRESS)).toHaveCount(0);
+        await expect(dialog.getByRole('button', { name: 'Show More Info' })).toBeVisible();
       },
       dialog
     );
