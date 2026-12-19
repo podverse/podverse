@@ -32,7 +32,7 @@ patches:
       group: batch
       version: v1
       kind: CronJob
-      name: "^worker-"
+      name: "^worker-.*"
   - path: wait-management-migrations.patch.yaml
     target:
       group: batch
@@ -44,4 +44,4 @@ patches:
       group: batch
       version: v1
       kind: CronJob
-      name: "^worker-"
+      name: "^worker-.*"
