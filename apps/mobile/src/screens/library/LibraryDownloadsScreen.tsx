@@ -7,8 +7,10 @@ import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import type { DTOItem } from '@podverse/helpers/dto';
 
+import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { Button } from '../../components/primitives/Button';
 import { CoverImage } from '../../components/primitives/CoverImage';
+import { LIST_REMOVE_CLIPPED_SUBVIEWS } from '../../components/primitives/listVirtualization';
 import { ProgressTrack } from '../../components/primitives/ProgressTrack';
 import { SwipeActionRow } from '../../components/primitives/SwipeActionRow';
 import { SectionHeading } from '../../components/section/SectionHeading';
@@ -16,6 +18,12 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { playableItemRepository } from '../../data/repositories/playableItemRepository';
+import {
+  COMPLETED_DOWNLOADS_CHIPS,
+  COMPLETED_DOWNLOADS_PAGE_SIZE,
+  type CompletedDownloadsChip,
+  pageCompletedDownloads,
+} from '../../downloads/completedDownloadsPage';
 import { downloadManager } from '../../downloads/downloadManager';
 import type { DownloadRowIdentity } from '../../downloads/downloadRowIdentity';
 import { downloadRowIdentity } from '../../downloads/downloadRowIdentity';
@@ -23,8 +31,15 @@ import type { DownloadRecord } from '../../downloads/downloadTypes';
 import { formatDownloadByteProgress } from '../../downloads/formatDownloadByteProgress';
 import { useDownloadsList, useItemDownload } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
+import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
+import { LIST_END_REACHED_THRESHOLD } from '../../lib/pagination/pagedList';
 import type { LibraryStackParamList } from '../../navigation';
 import { buildEpisodeDetailParams, LIBRARY_STACK_ROUTES } from '../../navigation';
+import {
+  DEFAULT_COMPLETED_DOWNLOADS_CHIP,
+  readCompletedDownloadsChip,
+  writeCompletedDownloadsChip,
+} from '../../prefs/downloadsListPrefs';
 import {
   BottomChromeScrollSpacer,
   useBottomChromeScrollIndicatorInsets,
@@ -37,6 +52,7 @@ import {
 } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
+import { MediaTypeSelector } from '../home/MediaTypeSelector';
 
 type DownloadSectionKey = 'in_progress' | 'failed' | 'completed';
 
@@ -44,6 +60,12 @@ type DownloadSection = {
   key: DownloadSectionKey;
   title: string;
   data: DownloadRecord[];
+};
+
+const COMPLETED_CHIP_LABEL_KEYS: Record<CompletedDownloadsChip, string> = {
+  all: 'filters.type.all',
+  music: 'media.music.music',
+  podcast: 'media.podcast.podcasts',
 };
 
 /** Title line box. Matches `HomeFeedRow` item titles so Downloads sits on the same ramp. */
@@ -259,10 +281,54 @@ export function LibraryDownloadsScreen() {
   const [downloadItemsById, setDownloadItemsById] = useState<ReadonlyMap<string, DTOItem>>(
     () => new Map()
   );
+  const [completedChip, setCompletedChip] = useState<CompletedDownloadsChip>(
+    DEFAULT_COMPLETED_DOWNLOADS_CHIP
+  );
+  const [visibleCompletedCount, setVisibleCompletedCount] = useState(COMPLETED_DOWNLOADS_PAGE_SIZE);
+  const [cancelAllConfirmVisible, setCancelAllConfirmVisible] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    void playableItemRepository.listBySource('download').then((items) => {
+    void readCompletedDownloadsChip().then((chip) => {
+      if (!cancelled) {
+        setCompletedChip(chip);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const inProgress = useMemo(() => downloads.filter(isInProgressDownload), [downloads]);
+  const failed = useMemo(() => downloads.filter((row) => row.status === 'failed'), [downloads]);
+  const hasCompletedDownloads = useMemo(
+    () => downloads.some((row) => row.status === 'complete'),
+    [downloads]
+  );
+  const completedPage = useMemo(
+    () => pageCompletedDownloads(downloads, completedChip, visibleCompletedCount),
+    [completedChip, downloads, visibleCompletedCount]
+  );
+
+  const listedItemIdTexts = useMemo(() => {
+    const ids: string[] = [];
+    for (const row of inProgress) {
+      ids.push(row.itemIdText);
+    }
+    for (const row of failed) {
+      ids.push(row.itemIdText);
+    }
+    for (const row of completedPage.rows) {
+      ids.push(row.itemIdText);
+    }
+    return ids;
+  }, [completedPage.rows, failed, inProgress]);
+  const listedItemIdKey = listedItemIdTexts.join('\0');
+
+  useEffect(() => {
+    let cancelled = false;
+    const itemIdTexts = listedItemIdKey.length === 0 ? [] : listedItemIdKey.split('\0');
+    void playableItemRepository.listByItemIdTexts('download', itemIdTexts).then((items) => {
       if (cancelled) {
         return;
       }
@@ -275,11 +341,14 @@ export function LibraryDownloadsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [downloads]);
+  }, [listedItemIdKey]);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        chips: {
+          paddingBottom: tokens.spacing.sm,
+        },
         content: {
           ...screenBodyInsets(tokens.spacing),
           paddingBottom: tokens.spacing['2xl'],
@@ -356,10 +425,6 @@ export function LibraryDownloadsScreen() {
   );
 
   const sections = useMemo((): DownloadSection[] => {
-    const inProgress = downloads.filter(isInProgressDownload);
-    const failed = downloads.filter((row) => row.status === 'failed');
-    const completed = downloads.filter((row) => row.status === 'complete');
-
     const next: DownloadSection[] = [];
     if (inProgress.length > 0) {
       next.push({
@@ -375,17 +440,17 @@ export function LibraryDownloadsScreen() {
         title: t('features.download.section_failed'),
       });
     }
-    if (completed.length > 0) {
+    if (hasCompletedDownloads) {
       next.push({
-        data: completed,
+        data: completedPage.rows,
         key: 'completed',
         title: t('features.download.section_completed'),
       });
     }
     return next;
-  }, [downloads, t]);
+  }, [completedPage.rows, failed, hasCompletedDownloads, inProgress, t]);
 
-  const hasControllableJobs = useMemo(() => downloads.some(isInProgressDownload), [downloads]);
+  const hasControllableJobs = inProgress.length > 0;
 
   const handleRowPress = useCallback(
     (record: DownloadRecord) => {
@@ -420,7 +485,20 @@ export function LibraryDownloadsScreen() {
     void downloadManager.remove(itemIdText);
   }, []);
 
-  const removeLabel = t('features.download.remove');
+  const handleChipChange = useCallback((chip: CompletedDownloadsChip) => {
+    setCompletedChip(chip);
+    setVisibleCompletedCount(COMPLETED_DOWNLOADS_PAGE_SIZE);
+    void writeCompletedDownloadsChip(chip);
+  }, []);
+
+  const loadMoreCompleted = useCallback(() => {
+    setVisibleCompletedCount((count) => count + COMPLETED_DOWNLOADS_PAGE_SIZE);
+  }, []);
+
+  const handleEndReached = useLoadMoreOnEndReached({
+    canLoadMore: completedPage.hasMore,
+    loadMore: loadMoreCompleted,
+  });
 
   const downloadRowStyles = useMemo<LibraryDownloadRowStyles>(
     () => ({
@@ -460,11 +538,13 @@ export function LibraryDownloadsScreen() {
         onPress={handleRowPress}
         onRemove={handleRemove}
         record={item}
-        removeLabel={removeLabel}
+        removeLabel={
+          item.status === 'complete' ? t('features.download.delete') : t('features.download.remove')
+        }
         styles={downloadRowStyles}
       />
     ),
-    [downloadItemsById, downloadRowStyles, handleRemove, handleRowPress, i18n.language, removeLabel]
+    [downloadItemsById, downloadRowStyles, handleRemove, handleRowPress, i18n.language, t]
   );
 
   const listHeader = useMemo(() => {
@@ -488,6 +568,15 @@ export function LibraryDownloadsScreen() {
           testID="library-downloads-pause-resume-all"
           variant="secondary"
         />
+        <Button
+          label={t('features.download.cancel_all')}
+          onPress={() => {
+            setCancelAllConfirmVisible(true);
+          }}
+          size="sm"
+          testID="library-downloads-cancel-all"
+          variant="secondary"
+        />
       </View>
     );
   }, [hasControllableJobs, pauseAllActive, styles.masterRow, t]);
@@ -499,10 +588,35 @@ export function LibraryDownloadsScreen() {
 
   const renderSectionHeader = useCallback(
     ({ section }: { section: DownloadSection }) => (
-      <SectionHeading style={styles.sectionHeader}>{section.title}</SectionHeading>
+      <View>
+        <SectionHeading style={styles.sectionHeader}>{section.title}</SectionHeading>
+        {section.key === 'completed' ? (
+          <View style={styles.chips}>
+            <MediaTypeSelector
+              labelKeys={COMPLETED_CHIP_LABEL_KEYS}
+              onChange={handleChipChange}
+              selectedMediaType={completedChip}
+              testIDPrefix="library-downloads"
+              types={COMPLETED_DOWNLOADS_CHIPS}
+            />
+          </View>
+        ) : null}
+      </View>
     ),
-    [styles.sectionHeader]
+    [completedChip, handleChipChange, styles.chips, styles.sectionHeader]
   );
+
+  const renderSectionFooter = useCallback(({ section }: { section: DownloadSection }) => {
+    if (section.key !== 'completed' || section.data.length > 0) {
+      return null;
+    }
+    return (
+      <ListEmpty
+        messageKey="features.download.empty_completed_filter"
+        testID="library-downloads-completed-filter-empty"
+      />
+    );
+  }, []);
 
   if (isLoading) {
     return (
@@ -532,11 +646,32 @@ export function LibraryDownloadsScreen() {
         ListEmptyComponent={listEmpty}
         ListFooterComponent={<BottomChromeScrollSpacer />}
         ListHeaderComponent={listHeader}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+        removeClippedSubviews={LIST_REMOVE_CLIPPED_SUBVIEWS}
         scrollIndicatorInsets={scrollIndicatorInsets}
         renderItem={renderRow}
+        renderSectionFooter={renderSectionFooter}
         renderSectionHeader={renderSectionHeader}
         sections={sections}
         stickySectionHeadersEnabled={false}
+      />
+      <ConfirmDialog
+        body={t('features.download.cancel_all_confirm_body')}
+        cancelLabel={t('misc.cancel')}
+        cancelTestID="library-downloads-cancel-all-cancel"
+        confirmLabel={t('features.download.cancel_all')}
+        confirmTestID="library-downloads-cancel-all-confirm"
+        onCancel={() => {
+          setCancelAllConfirmVisible(false);
+        }}
+        onConfirm={() => {
+          setCancelAllConfirmVisible(false);
+          void downloadManager.cancelAll();
+        }}
+        testID="library-downloads-cancel-all-dialog"
+        title={t('features.download.cancel_all_confirm_title')}
+        visible={cancelAllConfirmVisible}
       />
     </View>
   );

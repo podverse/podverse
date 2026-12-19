@@ -53,7 +53,8 @@ import { defineConfig } from 'vitest/config';
  * removing the native constructors), the ICU plural expansion that lets i18next render the
  * catalog's next-intl plural strings (`src/i18n/icuPlurals.ts`), share URL mapping
  * (`src/lib/share/shareUrl.ts`),
- * prefs storage guards/hydration (`src/prefs/prefsStore.ts`), Home's remembered filter, sort, and
+ * prefs storage guards/hydration (`src/prefs/prefsStore.ts`), Downloads Completed chip
+ * (`src/prefs/downloadsListPrefs.ts` — AsyncStorage mocked), Home's remembered filter, sort, and
  * view-mode selections (`src/prefs/homeListPrefs.ts` — AsyncStorage-backed and mockable in node,
  * covering per-media-type scoping, the list-not-grid default, one control's write leaving the
  * others alone, the carry-over of the pre-existing chip value, and the change notification Home
@@ -368,6 +369,7 @@ export default defineConfig({
       'src/playback/playbackTransport.test.ts',
       'src/playback/playingChapter.test.ts',
       'src/prefs/bannerNotificationPrefs.test.ts',
+      'src/prefs/downloadsListPrefs.test.ts',
       'src/prefs/homeListPrefs.test.ts',
       'src/prefs/prefsStore.test.ts',
       'src/prefs/errorLogShareWarning.test.ts',

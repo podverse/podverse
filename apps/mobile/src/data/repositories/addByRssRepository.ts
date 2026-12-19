@@ -31,6 +31,10 @@ import {
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
 import { isAddByRssInsecureCredentialsAllowedFromEnv } from '../../config/env';
 import { isItemDownloadable } from '../../downloads/downloadEligibility';
+import {
+  downloadKindFromAddByRssResourceType,
+  downloadKindFromItem,
+} from '../../downloads/downloadKind';
 import { hashEnclosureUri } from '../../downloads/downloadStorage';
 import { downloadStore } from '../../downloads/downloadStore';
 import type { DownloadMediaType, DownloadRecord } from '../../downloads/downloadTypes';
@@ -1426,6 +1430,10 @@ const writeAdoptedDownload = async (input: {
     fileExtension: source === null ? extensionFromFileName(input.fileName) : source.fileExtension,
     filePath: input.fileName,
     itemIdText: input.downloadIdText,
+    kind:
+      item === null
+        ? downloadKindFromAddByRssResourceType(input.feed.resourceType)
+        : downloadKindFromItem(item),
     mediaType: source === null ? mediaTypeFromMime(input.episode.mimeType) : source.mediaType,
     status: 'complete',
     title: input.itemBundle.item.title,

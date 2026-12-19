@@ -21,6 +21,7 @@ const baseRecord = (overrides: Partial<DownloadRecord> = {}): DownloadRecord => 
   fileExtension: 'mp3',
   filePath: null,
   itemIdText: 'item-1',
+  kind: 'podcast',
   mediaType: 'audio',
   status: 'complete',
   title: 'Item Title',
@@ -106,6 +107,23 @@ describe('downloadRowIdentity', () => {
       kind: 'podcast',
       secondaryTitle: null,
       title: 'Item Title',
+    });
+  });
+
+  it('uses the stored music kind when the playable item is missing', () => {
+    const identity = downloadRowIdentity(
+      baseRecord({ channelTitle: 'The Album', kind: 'music', title: 'Track One' }),
+      null,
+      'en-US'
+    );
+
+    expect(identity).toEqual({
+      accessibilityParts: ['The Album', 'Track One'],
+      contextTitle: 'The Album',
+      dateLabel: null,
+      kind: 'music',
+      secondaryTitle: null,
+      title: 'Track One',
     });
   });
 

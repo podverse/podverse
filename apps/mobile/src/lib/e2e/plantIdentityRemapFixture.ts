@@ -42,6 +42,7 @@ export const plantIdentityRemapFixture = async (): Promise<void> => {
     fileExtension: 'mp3',
     filePath: E2E_IDENTITY_REMAP_FILE_PATH,
     itemIdText: E2E_MERGED_OLD_ITEM_ID_TEXT,
+    kind: 'podcast',
     mediaType: 'audio',
     status: 'complete',
     title: 'E2E Merged Episode',

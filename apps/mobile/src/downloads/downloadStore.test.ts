@@ -26,6 +26,7 @@ const record = (
   fileExtension: 'mp3',
   filePath: null,
   itemIdText,
+  kind: 'podcast',
   mediaType: 'audio',
   status,
   title: itemIdText,

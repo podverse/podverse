@@ -14,6 +14,7 @@ const record = (overrides: Partial<DownloadRecord>): DownloadRecord => ({
   enclosureUri: 'https://x/ep.mp3',
   enclosureUrlHash: 'abcd1234',
   enclosureMime: 'audio/mpeg',
+  kind: 'podcast',
   mediaType: 'audio',
   fileExtension: 'mp3',
   filePath: 'file:///docs/downloads/item-1.mp3',
