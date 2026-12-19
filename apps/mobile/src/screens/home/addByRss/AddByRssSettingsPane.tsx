@@ -92,6 +92,7 @@ export function AddByRssSettingsPane({
 
   const feedNotice =
     feedCheck.noticeKey === null ? null : feedCheckNoticeText(feedCheck.noticeKey, t);
+  const channelKind = subscriptionChannelKindFromResourceType(detail.feed.resourceType);
 
   return (
     <KeyboardAwareScrollView
@@ -110,11 +111,13 @@ export function AddByRssSettingsPane({
         statusLines={statusLines}
         testIDPrefix="add-by-rss-home"
       />
-      <ChannelDownloadFormatSettings
-        channelIdText={detail.feed.feedUrl}
-        channelNoun="feed"
-        testIDPrefix="add-by-rss-home"
-      />
+      {channelKind !== 'artists' ? (
+        <ChannelDownloadFormatSettings
+          channelIdText={detail.feed.feedUrl}
+          channelNoun="feed"
+          testIDPrefix="add-by-rss-home"
+        />
+      ) : null}
       <SettingsGroup
         spaced
         testID="add-by-rss-home-settings-credentials-card"
@@ -147,7 +150,7 @@ export function AddByRssSettingsPane({
       </SettingsGroup>
       <ChannelDownloadSettingsSection
         channelIdText={detail.feed.feedUrl}
-        channelKind={subscriptionChannelKindFromResourceType(detail.feed.resourceType)}
+        channelKind={channelKind}
         source="add_by_rss"
         testIDPrefix="add-by-rss-home"
       />

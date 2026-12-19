@@ -54,6 +54,11 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       ...typography.body,
       color: themeStyles.textPrimary.color,
     },
+    optionUri: {
+      ...typography.caption,
+      color: themeStyles.textSecondary.color,
+      marginTop: tokens.spacing.xs,
+    },
     remember: {
       marginTop: tokens.spacing.md,
     },
@@ -90,6 +95,8 @@ export function DownloadFormatPickerDialog({
         <View style={styles.list} testID={`${testID}-list`}>
           {formats.map((format, index) => {
             const selectedOption = index === selectedIndex;
+            const showUri =
+              formats.filter((candidate) => candidate.labeled === format.labeled).length > 1;
             return (
               <Pressable
                 accessibilityRole="button"
@@ -104,6 +111,7 @@ export function DownloadFormatPickerDialog({
                 <Text style={styles.optionTitle}>
                   {buildEnclosureLabel(format.labeled, bindTranslate(t))}
                 </Text>
+                {showUri ? <Text style={styles.optionUri}>{format.uri}</Text> : null}
               </Pressable>
             );
           })}

@@ -63,6 +63,24 @@ const video = enclosureWithSource('https://x/ep.mp4', {
   title: 'Video',
   type: 'video/mp4',
 });
+const audioTwoSources = buildEnclosure({
+  bitrate: 128000,
+  item_enclosure_default: true,
+  item_enclosure_sources: [
+    { id: 0, item_enclosure_id: 0, uri: 'https://cdn-a/ep.mp3', content_type: 'audio/mpeg' },
+    { id: 1, item_enclosure_id: 0, uri: 'https://cdn-b/ep.mp3', content_type: 'audio/mpeg' },
+  ],
+  title: 'Mirror',
+  type: 'audio/mpeg',
+});
+const audioHlsThenFile = buildEnclosure({
+  item_enclosure_sources: [
+    { id: 0, item_enclosure_id: 0, uri: 'https://x/stream.m3u8', content_type: 'audio/mpeg' },
+    { id: 1, item_enclosure_id: 0, uri: 'https://x/ep.mp3', content_type: 'audio/mpeg' },
+  ],
+  title: 'Progressive',
+  type: 'audio/mpeg',
+});
 
 describe('downloadFormatsMatch', () => {
   it('matches when remembered fields that exist are equal', () => {
@@ -144,6 +162,46 @@ describe('resolveManualDownload', () => {
     const decision = resolveManualDownload(buildItem([audioLow, video]), remembered);
     expect(decision.kind).toBe('pick');
   });
+
+  it('asks when one format has more than one progressive source', () => {
+    const decision = resolveManualDownload(buildItem([audioTwoSources]), null);
+    expect(decision.kind).toBe('pick');
+    if (decision.kind === 'pick') {
+      expect(decision.formats.map((format) => format.uri)).toEqual([
+        'https://cdn-a/ep.mp3',
+        'https://cdn-b/ep.mp3',
+      ]);
+      expect(decision.formats.map((format) => format.selectedParams.sourceRowSelected)).toEqual([
+        0, 1,
+      ]);
+    }
+  });
+
+  it('asks which source to save when the remembered format has several URIs', () => {
+    const item = buildItem([audioTwoSources, video]);
+    const remembered = listSaveableDownloadFormats(item).find(
+      (format) => format.identity.title === 'Mirror'
+    );
+    const decision = resolveManualDownload(item, remembered?.identity ?? null);
+    expect(decision.kind).toBe('pick');
+    if (decision.kind === 'pick') {
+      expect(decision.formats).toHaveLength(2);
+      expect(decision.formats.every((format) => format.identity.title === 'Mirror')).toBe(true);
+    }
+  });
+
+  it('keeps the original source index when an HLS playlist sits ahead of the file', () => {
+    const formats = listSaveableDownloadFormats(buildItem([audioHlsThenFile]));
+    expect(formats).toHaveLength(1);
+    expect(formats[0]?.uri).toBe('https://x/ep.mp3');
+    expect(formats[0]?.selectedParams.sourceRowSelected).toBe(1);
+  });
+
+  it('selects the second audio enclosure by its type index', () => {
+    const formats = listSaveableDownloadFormats(buildItem([audioLow, audioHigh]));
+    const high = formats.find((format) => format.identity.title === 'High');
+    expect(high?.selectedParams.enclosureRowSelected).toBe(1);
+  });
 });
 
 describe('resolveBulkDownload', () => {
@@ -187,5 +245,16 @@ describe('resolveBulkDownload', () => {
   it('skips a video-only item when audio is wanted', () => {
     const decision = resolveBulkDownload(buildItem([video]), null, 'audio');
     expect(decision).toEqual({ kind: 'skip', reason: 'format_not_allowed' });
+  });
+
+  it('keeps the first source when the remembered format has several URIs', () => {
+    const item = buildItem([audioTwoSources]);
+    const remembered = listSaveableDownloadFormats(item)[0]?.identity ?? null;
+    const decision = resolveBulkDownload(item, remembered, 'audio');
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://cdn-a/ep.mp3');
+      expect(decision.format.selectedParams.sourceRowSelected).toBe(0);
+    }
   });
 });

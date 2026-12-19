@@ -106,24 +106,36 @@ const enclosureTypeIndex = (
 
 export const listSaveableDownloadFormats = (item: DTOItem): SaveableDownloadFormat[] => {
   const labeled = buildLabeledItemEnclosures(item.item_enclosures ?? []);
-  const saveable = labeledItemEnclosuresForDirectDownload(labeled);
   const formats: SaveableDownloadFormat[] = [];
-  for (const entry of saveable) {
-    const uri = entry.enclosure.item_enclosure_sources[0]?.uri?.trim() ?? '';
-    if (uri === '') {
+  for (let absoluteIndex = 0; absoluteIndex < labeled.length; absoluteIndex += 1) {
+    const original = labeled[absoluteIndex];
+    if (original === undefined) {
       continue;
     }
-    const absoluteIndex = labeled.findIndex((candidate) => candidate.enclosure === entry.enclosure);
-    formats.push({
-      identity: downloadFormatIdentityFromLabeled(entry),
-      labeled: entry,
-      selectedParams: {
-        enclosureRowSelected: enclosureTypeIndex(labeled, absoluteIndex < 0 ? 0 : absoluteIndex),
-        sourceRowSelected: 0,
-        type: entry.mediaType,
-      },
-      uri,
-    });
+    const saveableEntry = labeledItemEnclosuresForDirectDownload([original])[0];
+    if (saveableEntry === undefined) {
+      continue;
+    }
+    const saveableUris = new Set(
+      saveableEntry.enclosure.item_enclosure_sources.map((source) => source.uri?.trim() ?? '')
+    );
+    const originalSources = original.enclosure.item_enclosure_sources ?? [];
+    for (let sourceIndex = 0; sourceIndex < originalSources.length; sourceIndex += 1) {
+      const uri = originalSources[sourceIndex]?.uri?.trim() ?? '';
+      if (uri === '' || !saveableUris.has(uri)) {
+        continue;
+      }
+      formats.push({
+        identity: downloadFormatIdentityFromLabeled(saveableEntry),
+        labeled: saveableEntry,
+        selectedParams: {
+          enclosureRowSelected: enclosureTypeIndex(labeled, absoluteIndex),
+          sourceRowSelected: sourceIndex,
+          type: original.mediaType,
+        },
+        uri,
+      });
+    }
   }
   return formats;
 };
@@ -138,9 +150,20 @@ const findExactMatch = (
   return formats.find((format) => downloadFormatsMatch(remembered, format.identity)) ?? null;
 };
 
+const formatsMatchingIdentity = (
+  formats: readonly SaveableDownloadFormat[],
+  remembered: DownloadFormatIdentity | null
+): SaveableDownloadFormat[] => {
+  if (remembered === null) {
+    return [];
+  }
+  return formats.filter((format) => downloadFormatsMatch(remembered, format.identity));
+};
+
 /**
- * A Download tap. One saveable file downloads immediately. Several files ask unless the channel
- * already remembered an exact match. A remembered miss asks again.
+ * A Download tap. One saveable URI downloads immediately. Several URIs ask unless the channel
+ * already remembered an exact format with one URI. A remembered format with several sources
+ * asks which URI to save. A remembered miss asks again.
  */
 export const resolveManualDownload = (
   item: DTOItem,
@@ -150,13 +173,19 @@ export const resolveManualDownload = (
   if (formats.length === 0) {
     return { kind: 'ineligible' };
   }
+  const rememberedMatches = formatsMatchingIdentity(formats, remembered);
+  if (rememberedMatches.length === 1) {
+    const onlyMatch = rememberedMatches[0];
+    return onlyMatch === undefined
+      ? { kind: 'ineligible' }
+      : { kind: 'download', format: onlyMatch };
+  }
+  if (rememberedMatches.length > 1) {
+    return { kind: 'pick', formats: rememberedMatches };
+  }
   if (formats.length === 1) {
     const only = formats[0];
     return only === undefined ? { kind: 'ineligible' } : { kind: 'download', format: only };
-  }
-  const match = findExactMatch(formats, remembered);
-  if (match !== null) {
-    return { kind: 'download', format: match };
   }
   return { kind: 'pick', formats };
 };

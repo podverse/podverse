@@ -64,6 +64,8 @@ name: Add By RSS Artist Flow
     id: add-by-rss-home-settings-delete-all-downloads
 - assertNotVisible:
     id: add-by-rss-home-settings-auto-download
+- assertNotVisible:
+    id: add-by-rss-home-settings-download-format-card
 - takeScreenshot: add-by-rss-artist-settings-downloads
 - tapOn:
     id: add-by-rss-home-header-settings
