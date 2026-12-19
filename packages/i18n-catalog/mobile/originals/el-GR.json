@@ -69,7 +69,13 @@
       "auto_download_apply_all": "Εφαρμογή σε όλα",
       "auto_download_apply_new_only": "Μόνο νέες συνδρομές",
       "auto_download_cellular_apply_title": "Ενημέρωση podcast με αυτόματη λήψη;",
-      "auto_download_cellular_apply_body": "Εφαρμογή αυτής της ρύθμισης δεδομένων σε όλα τα {count} podcast με αυτόματη λήψη ή μόνο σε όσα ενεργοποιήσετε αργότερα;"
+      "auto_download_cellular_apply_body": "Εφαρμογή αυτής της ρύθμισης δεδομένων σε όλα τα {count} podcast με αυτόματη λήψη ή μόνο σε όσα ενεργοποιήσετε αργότερα;",
+      "download": "Λήψη",
+      "choose_format_title": "Επιλέξτε μορφή",
+      "choose_format_body": "Αυτό το επεισόδιο έχει περισσότερα από ένα αρχεία. Επιλέξτε ποιο θα αποθηκευτεί σε αυτή τη συσκευή.",
+      "remember_format_podcast": "Απομνημόνευση αυτής της επιλογής για αυτό το podcast",
+      "remember_format_album": "Απομνημόνευση αυτής της επιλογής για αυτό το άλμπουμ",
+      "remember_format_feed": "Απομνημόνευση αυτής της επιλογής για αυτή τη ροή"
     },
     "search": {
       "add_podcast": "Προσθήκη podcast",
@@ -148,7 +154,7 @@
       "auto_download_for": "Αυτόματη λήψη για",
       "auto_download_for_help": "Τα νέα podcast και άλμπουμ κληρονομούν αυτές τις προεπιλογές. Ένα κανάλι μπορεί ακόμα να οριστεί ξεχωριστά.",
       "auto_download_preferred_format": "Προτιμώμενη μορφή",
-      "auto_download_preferred_format_help": "Όταν ένα επεισόδιο έχει και τα δύο αρχεία, αυτό είναι που κατεβαίνει. Αυτή η μορφή μένει ενεργή.",
+      "auto_download_preferred_format_help": "Όταν ένα επεισόδιο έχει και τα δύο αρχεία, αυτό είναι που κατεβαίνει. Το βίντεο πέφτει στον ήχο όταν το επεισόδιο δεν έχει βίντεο. Ο ήχος δεν κατεβάζει ποτέ βίντεο.",
       "auto_download_format_audio": "Ήχος",
       "auto_download_format_video": "Βίντεο",
       "auto_download_allow_audio": "Λήψη ήχου",
@@ -173,7 +179,11 @@
       "download_all_confirm_body_skipped": "Λήψη {count} στοιχείων από αυτό το κανάλι. {skipped} στοιχεία δεν μπορούν να ληφθούν.",
       "delete_all_channel": "Διαγραφή όλων των λήψεων",
       "delete_all_channel_confirm_title": "Διαγραφή όλων των λήψεων αυτού του καναλιού;",
-      "delete_all_channel_confirm_body": "Αυτό διαγράφει τα τοπικά αρχεία αυτού του καναλιού. Η αυτόματη λήψη δεν θα ξαναφέρει αυτά τα στοιχεία."
+      "delete_all_channel_confirm_body": "Αυτό διαγράφει τα τοπικά αρχεία αυτού του καναλιού. Η αυτόματη λήψη δεν θα ξαναφέρει αυτά τα στοιχεία.",
+      "download_format": "Μορφή λήψης",
+      "download_format_none": "Ερώτηση όταν ένα επεισόδιο έχει περισσότερα από ένα αρχεία",
+      "download_format_change": "Αλλαγή",
+      "download_format_remove": "Αφαίρεση"
     },
     "notifications": {
       "login_required_title": "Απαιτείται σύνδεση",

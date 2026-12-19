@@ -69,7 +69,13 @@
       "auto_download_apply_all": "",
       "auto_download_apply_new_only": "",
       "auto_download_cellular_apply_title": "",
-      "auto_download_cellular_apply_body": ""
+      "auto_download_cellular_apply_body": "",
+      "download": "",
+      "choose_format_title": "",
+      "choose_format_body": "",
+      "remember_format_podcast": "",
+      "remember_format_album": "",
+      "remember_format_feed": ""
     },
     "search": {
       "add_podcast": "",
@@ -173,7 +179,11 @@
       "download_all_confirm_body_skipped": "",
       "delete_all_channel": "",
       "delete_all_channel_confirm_title": "",
-      "delete_all_channel_confirm_body": ""
+      "delete_all_channel_confirm_body": "",
+      "download_format": "",
+      "download_format_none": "",
+      "download_format_change": "",
+      "download_format_remove": ""
     },
     "notifications": {
       "login_required_title": "",

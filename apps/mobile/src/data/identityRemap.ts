@@ -121,6 +121,16 @@ export type IdentityAutoDownloadItem = {
   status: string;
 };
 
+export type IdentityDownloadFormat = {
+  bitrate: number | null;
+  channelIdText: string;
+  fileExtension: string | null;
+  height: number | null;
+  mediaType: string;
+  mime: string | null;
+  title: string | null;
+};
+
 export type IdentityJsonRow = {
   id: string;
   json: string;
@@ -150,6 +160,7 @@ export type IdentityRemapSnapshot = {
   sectionChrome: IdentitySectionChrome[];
   autoDownloadChannels: IdentityAutoDownload[];
   autoDownloadItems: IdentityAutoDownloadItem[];
+  downloadFormats: IdentityDownloadFormat[];
   channelItemChannelIds: string[];
   playlistPayloads: IdentityJsonRow[];
   playlistResourcePayloads: IdentityJsonRow[];
@@ -493,6 +504,18 @@ const moveAutoDownload = (
   );
 };
 
+const moveDownloadFormats = (
+  rows: readonly IdentityDownloadFormat[],
+  channelMoves: ReadonlyMap<string, string>
+): IdentityDownloadFormat[] => {
+  return claimStableThenMoved(
+    rows,
+    (row) => row.channelIdText,
+    (row) => ({ ...row, channelIdText: mapId(row.channelIdText, channelMoves) }),
+    (row) => row.channelIdText
+  );
+};
+
 const moveAutoDownloadItems = (
   rows: readonly IdentityAutoDownloadItem[],
   channelMoves: ReadonlyMap<string, string>,
@@ -674,6 +697,7 @@ export const remapIdentity = (
       applied,
       autoDownloadChannels: moveAutoDownload(snapshot.autoDownloadChannels, channelMoves),
       autoDownloadItems: moveAutoDownloadItems(snapshot.autoDownloadItems, channelMoves, itemMoves),
+      downloadFormats: moveDownloadFormats(snapshot.downloadFormats, channelMoves),
       channelItemChannelIds: snapshot.channelItemChannelIds.filter(
         (idText) => !channelMoves.has(idText)
       ),

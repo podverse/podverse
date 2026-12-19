@@ -482,6 +482,21 @@ export const MIGRATIONS: Migration[] = [
         ON channel_auto_download (enabled);`,
     ],
   },
+  {
+    version: 13,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS channel_download_format (
+        channel_id_text TEXT PRIMARY KEY NOT NULL,
+        media_type TEXT NOT NULL,
+        mime TEXT,
+        file_extension TEXT,
+        bitrate INTEGER,
+        height INTEGER,
+        title TEXT,
+        updated_at INTEGER NOT NULL
+      );`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

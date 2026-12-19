@@ -57,11 +57,18 @@ name: Library Downloads Offline Play
     timeout: ${TIMEOUT_SLOW}
 
 # Download the episode that is streaming. Completion swaps the engine onto the local file
-# without stopping playback.
+# without stopping playback. Cosmos Classroom episodes have more than one saveable file, so
+# the tap opens the format picker; confirm the default row without remembering.
 - assertVisible:
     id: episode-detail-download
 - tapOn:
     id: episode-detail-download
+- extendedWaitUntil:
+    visible:
+      id: download-format-picker
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: download-format-picker-confirm
 - extendedWaitUntil:
     visible:
       id: episode-detail-download-complete

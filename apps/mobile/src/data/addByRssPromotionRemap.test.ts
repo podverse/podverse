@@ -29,6 +29,7 @@ const move: AddByRssPromotionMove = {
 const emptySnapshot = (): AddByRssPromotionSnapshot => ({
   autoDownloadCandidates: [],
   autoDownloadChannels: [],
+  downloadFormats: [],
   channelLive: [],
   channelSeen: [],
   downloads: [],

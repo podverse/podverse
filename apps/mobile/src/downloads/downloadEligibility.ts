@@ -13,6 +13,8 @@ import {
   isProgressiveDownloadUri,
 } from '@podverse/helpers/item/mediaSourceClassification';
 
+import type { DownloadFormatIdentity } from './downloadFormat';
+import { resolveBulkDownload } from './downloadFormat';
 import type { DownloadMediaType } from './downloadTypes';
 
 export { isHlsSource };
@@ -39,8 +41,6 @@ export type DownloadIneligibleReason =
 
 export type DownloadFormatPreference = {
   preferred: 'audio' | 'video';
-  allowAudio: boolean;
-  allowVideo: boolean;
 };
 
 /** The selected progressive source to fetch when an item is downloadable. */
@@ -99,13 +99,16 @@ const candidateFromExplicitSelection = (
  * Decide whether an item can be downloaded for offline playback and, if so, which progressive
  * source to fetch. Rejects livestreams, HLS-only items, non-http(s) URIs, and obvious non-media
  * documents. An explicit enclosure selection wins when it resolves to a saveable source; otherwise
- * the default path prefers audio among saveable candidates. Pure and unit-tested — screens, the
- * download manager, and the auto-download planner call this before creating a downloads row.
+ * auto-download and Download all pick by remembered channel format and the Audio/Video setting.
+ * A manual tap resolves through `resolveManualDownload` and then passes the chosen source here.
+ * Pure and unit-tested — screens, the download manager, and the auto-download planner call this
+ * before creating a downloads row.
  */
 export const isItemDownloadable = (
   item: DTOItem,
   selectedParams?: EnclosureSelectedParams | null,
-  format?: DownloadFormatPreference | null
+  format?: DownloadFormatPreference | null,
+  remembered?: DownloadFormatIdentity | null
 ): DownloadEligibility => {
   if (item.live_item !== null && item.live_item !== undefined) {
     return { ok: false, reason: 'livestream' };
@@ -154,20 +157,28 @@ export const isItemDownloadable = (
     }
   }
 
-  const allowed =
-    format === undefined || format === null
-      ? saveable
-      : saveable.filter((candidate) =>
-          candidate.mediaType === 'audio' ? format.allowAudio : format.allowVideo
-        );
-  if (allowed.length === 0) {
-    return { ok: false, reason: 'format_not_allowed' };
+  if (format !== undefined && format !== null) {
+    const bulk = resolveBulkDownload(item, remembered ?? null, format.preferred);
+    if (bulk.kind === 'skip') {
+      return {
+        ok: false,
+        reason: bulk.reason === 'format_not_allowed' ? 'format_not_allowed' : 'no_enclosure',
+      };
+    }
+    return {
+      ok: true,
+      source: {
+        fileExtension: bulk.format.identity.fileExtension,
+        mediaType: bulk.format.identity.mediaType,
+        mime: bulk.format.identity.mime,
+        uri: bulk.format.uri,
+      },
+    };
   }
 
-  // Prefer the requested format, then the other allowed type. Manual downloads omit format and
-  // keep the audio-first default. Labeled entries are already default-first ordered.
-  const preferredType = format?.preferred ?? 'audio';
-  const chosen = allowed.find((candidate) => candidate.mediaType === preferredType) ?? allowed[0];
+  // Manual downloads omit format and keep the audio-first default when the caller has not already
+  // chosen a source. Labeled entries are already default-first ordered.
+  const chosen = saveable.find((candidate) => candidate.mediaType === 'audio') ?? saveable[0];
   const uri = chosen?.enclosure.item_enclosure_sources[0]?.uri?.trim() ?? '';
 
   if (chosen === undefined || uri === '') {

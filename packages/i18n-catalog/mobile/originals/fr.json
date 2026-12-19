@@ -69,7 +69,13 @@
       "auto_download_apply_all": "Appliquer à tous",
       "auto_download_apply_new_only": "Nouveaux abonnements seulement",
       "auto_download_cellular_apply_title": "Mettre à jour les podcasts en téléchargement auto ?",
-      "auto_download_cellular_apply_body": "Appliquer ce réglage cellulaire aux {count} podcasts avec téléchargement auto, ou seulement à ceux que vous activerez plus tard ?"
+      "auto_download_cellular_apply_body": "Appliquer ce réglage cellulaire aux {count} podcasts avec téléchargement auto, ou seulement à ceux que vous activerez plus tard ?",
+      "download": "Télécharger",
+      "choose_format_title": "Choisir un format",
+      "choose_format_body": "Cet épisode a plus d'un fichier. Choisissez celui à enregistrer sur cet appareil.",
+      "remember_format_podcast": "Mémoriser ce choix pour ce podcast",
+      "remember_format_album": "Mémoriser ce choix pour cet album",
+      "remember_format_feed": "Mémoriser ce choix pour ce flux"
     },
     "search": {
       "add_podcast": "Ajouter le podcast",
@@ -148,7 +154,7 @@
       "auto_download_for": "Téléchargement auto pour",
       "auto_download_for_help": "Les nouveaux podcasts et albums héritent de ces valeurs. Un canal peut encore être réglé à part.",
       "auto_download_preferred_format": "Format préféré",
-      "auto_download_preferred_format_help": "Quand un épisode a les deux fichiers, c'est celui-ci qui est téléchargé. Ce format reste activé.",
+      "auto_download_preferred_format_help": "Quand un épisode a les deux fichiers, c'est celui-ci qui est téléchargé. La vidéo passe à l'audio si l'épisode n'a pas de vidéo. L'audio ne télécharge jamais la vidéo.",
       "auto_download_format_audio": "Audio",
       "auto_download_format_video": "Vidéo",
       "auto_download_allow_audio": "Télécharger l'audio",
@@ -173,7 +179,11 @@
       "download_all_confirm_body_skipped": "Télécharger {count} éléments de cette chaîne. {skipped} éléments ne peuvent pas être téléchargés.",
       "delete_all_channel": "Supprimer tous les téléchargements",
       "delete_all_channel_confirm_title": "Supprimer tous les téléchargements de cette chaîne ?",
-      "delete_all_channel_confirm_body": "Ceci supprime les fichiers locaux de cette chaîne. Le téléchargement auto ne récupérera pas ces éléments à nouveau."
+      "delete_all_channel_confirm_body": "Ceci supprime les fichiers locaux de cette chaîne. Le téléchargement auto ne récupérera pas ces éléments à nouveau.",
+      "download_format": "Format de téléchargement",
+      "download_format_none": "Demander quand un épisode a plus d'un fichier",
+      "download_format_change": "Modifier",
+      "download_format_remove": "Retirer"
     },
     "notifications": {
       "login_required_title": "Connexion requise",

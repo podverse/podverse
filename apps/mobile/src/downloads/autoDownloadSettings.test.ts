@@ -14,8 +14,6 @@ const globals = (overrides: Partial<AutoDownloadGlobals> = {}): AutoDownloadGlob
   podcastsEnabled: true,
   musicEnabled: false,
   preferredFormat: 'audio',
-  allowAudio: true,
-  allowVideo: false,
   allowCellular: false,
   backfillEnabled: true,
   backfillCount: DEFAULT_AUTO_DOWNLOAD_BACKFILL_COUNT,
@@ -51,14 +49,13 @@ describe('resolveAutoDownloadSettings', () => {
     expect(album.inherited.enabled).toBe(false);
   });
 
-  it('locks the preferred format on and uses the other format as fallback', () => {
+  it('keeps the preferred format from the global default', () => {
     const resolved = resolveAutoDownloadSettings(
-      globals({ preferredFormat: 'video', allowAudio: true, allowVideo: false }),
+      globals({ preferredFormat: 'video' }),
       null,
       'podcasts'
     );
-    expect(resolved.allowVideo).toBe(true);
-    expect(resolved.allowAudio).toBe(true);
+    expect(resolved.preferredFormat).toBe('video');
   });
 
   it('never enables auto download for an artist channel', () => {

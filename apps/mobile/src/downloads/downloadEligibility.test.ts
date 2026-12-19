@@ -258,38 +258,30 @@ describe('isItemDownloadable', () => {
     }
   });
 
-  it('picks the preferred format and falls back only when that format is allowed', () => {
+  it('picks the preferred format, falls back from video to audio, and skips audio-only video', () => {
     const both = buildItem([
       enclosureWithSource('https://x/ep.mp3', { type: 'audio/mpeg' }),
       enclosureWithSource('https://x/ep.mp4', { type: 'video/mp4' }),
     ]);
-    const audioPreferred = isItemDownloadable(both, null, {
-      preferred: 'audio',
-      allowAudio: true,
-      allowVideo: false,
-    });
+    const audioPreferred = isItemDownloadable(both, null, { preferred: 'audio' });
     expect(audioPreferred.ok).toBe(true);
     if (audioPreferred.ok) {
       expect(audioPreferred.source.mediaType).toBe('audio');
     }
 
     const videoOnly = buildItem([enclosureWithSource('https://x/ep.mp4', { type: 'video/mp4' })]);
-    const skipped = isItemDownloadable(videoOnly, null, {
-      preferred: 'audio',
-      allowAudio: true,
-      allowVideo: false,
-    });
+    const skipped = isItemDownloadable(videoOnly, null, { preferred: 'audio' });
     expect(skipped.ok).toBe(false);
     expect(skipped.ok === false && skipped.reason).toBe('format_not_allowed');
 
-    const fallback = isItemDownloadable(videoOnly, null, {
-      preferred: 'audio',
-      allowAudio: true,
-      allowVideo: true,
-    });
+    const fallback = isItemDownloadable(
+      buildItem([enclosureWithSource('https://x/ep.mp3', { type: 'audio/mpeg' })]),
+      null,
+      { preferred: 'video' }
+    );
     expect(fallback.ok).toBe(true);
     if (fallback.ok) {
-      expect(fallback.source.mediaType).toBe('video');
+      expect(fallback.source.mediaType).toBe('audio');
     }
   });
 

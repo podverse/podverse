@@ -528,6 +528,25 @@ export type ChannelAutoDownloadRow = typeof channelAutoDownload.$inferSelect;
 export type ChannelAutoDownloadInsert = typeof channelAutoDownload.$inferInsert;
 
 /**
+ * Device-local remembered download format for one channel. Kept on sign-out. Remapped when an
+ * Add by RSS feed is promoted or a directory id moves. Cleared with the rest of the local library
+ * on an API-host switch.
+ */
+export const channelDownloadFormat = sqliteTable('channel_download_format', {
+  channelIdText: text('channel_id_text').primaryKey(),
+  mediaType: text('media_type').notNull(),
+  mime: text('mime'),
+  fileExtension: text('file_extension'),
+  bitrate: integer('bitrate'),
+  height: integer('height'),
+  title: text('title'),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export type ChannelDownloadFormatRow = typeof channelDownloadFormat.$inferSelect;
+export type ChannelDownloadFormatInsert = typeof channelDownloadFormat.$inferInsert;
+
+/**
  * Idempotent auto-download ledger. An item is decided once so sync/push retries and user deletes
  * do not re-enqueue the same episode.
  */

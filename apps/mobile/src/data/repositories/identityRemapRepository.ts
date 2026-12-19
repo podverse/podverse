@@ -35,6 +35,7 @@ import {
   reprojectLibraryIndex,
 } from '../nativeCache/carCacheReproject';
 import { isWatermarkStale, writeSyncWatermark } from '../sync/syncMetadata';
+import { channelDownloadFormatRepository } from './channelDownloadFormatRepository';
 import { downloadsRepository } from './downloadsRepository';
 import { subscriptionsRepository } from './subscriptionsRepository';
 
@@ -85,6 +86,7 @@ const loadSnapshot = async (): Promise<IdentityRemapSnapshot> => {
     sectionRows,
     autoDownloadRows,
     autoDownloadItemRows,
+    downloadFormatRows,
     channelItemRows,
     playlistRows,
     playlistResourceRows,
@@ -102,6 +104,7 @@ const loadSnapshot = async (): Promise<IdentityRemapSnapshot> => {
     db.select().from(schema.sectionChromeFlags),
     db.select().from(schema.channelAutoDownload),
     db.select().from(schema.autoDownloadCandidate),
+    db.select().from(schema.channelDownloadFormat),
     db.select({ channelIdText: schema.channelItem.channelIdText }).from(schema.channelItem),
     db
       .select({ idText: schema.playlist.idText, payloadJson: schema.playlist.payloadJson })
@@ -151,6 +154,15 @@ const loadSnapshot = async (): Promise<IdentityRemapSnapshot> => {
       channelIdText: row.channelIdText,
       itemIdText: row.itemIdText,
       status: row.status,
+    })),
+    downloadFormats: downloadFormatRows.map((row) => ({
+      bitrate: row.bitrate,
+      channelIdText: row.channelIdText,
+      fileExtension: row.fileExtension,
+      height: row.height,
+      mediaType: row.mediaType,
+      mime: row.mime,
+      title: row.title,
     })),
     channelItemChannelIds,
     channelLive: liveRows.map((row) => ({
@@ -407,6 +419,22 @@ const persistSnapshot = async (
       );
     }
 
+    await tx.delete(schema.channelDownloadFormat);
+    if (after.downloadFormats.length > 0) {
+      await tx.insert(schema.channelDownloadFormat).values(
+        after.downloadFormats.map((row) => ({
+          bitrate: row.bitrate,
+          channelIdText: row.channelIdText,
+          fileExtension: row.fileExtension,
+          height: row.height,
+          mediaType: row.mediaType,
+          mime: row.mime,
+          title: row.title,
+          updatedAt: Date.now(),
+        }))
+      );
+    }
+
     await tx.delete(schema.autoDownloadCandidate);
     if (after.autoDownloadItems.length > 0) {
       await tx.insert(schema.autoDownloadCandidate).values(
@@ -596,6 +624,7 @@ const persistDeviceKeys = async (
     persisted: parsePersistedChannelActionChrome(parseChromeJson(chromeRows[0]?.value ?? 'null')),
     subscribedIdTexts: subscribed.map((channel) => channel.idText),
   });
+  await channelDownloadFormatRepository.rehydrate();
 };
 
 const projectCaches = async (moves: IdentityRemapMoves): Promise<void> => {
