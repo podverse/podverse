@@ -74,8 +74,12 @@ name: V4V Providers
       id: nwc-connect-screen
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    id: nwc-connect-hub
-- assertVisible:
     id: nwc-connect-wallet
+- assertVisible:
+    id: nwc-connect-paste
+- assertVisible:
+    id: nwc-connect-hub-divider
+- assertVisible:
+    id: nwc-connect-hub
 - assertNotVisible:
     id: nwc-connect-sign-in

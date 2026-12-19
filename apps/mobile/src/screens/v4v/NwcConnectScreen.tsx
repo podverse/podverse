@@ -66,6 +66,10 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
     groups: {
       gap: settingsCardGap(tokens.spacing),
     },
+    divider: {
+      borderTopColor: themeStyles.border.borderColor,
+      borderTopWidth: 1,
+    },
     error: {
       ...typography.body,
       color: tokens.text.danger,
@@ -504,7 +508,6 @@ export function NwcConnectScreen() {
           <Text style={styles.sentence} testID="nwc-connect-intro">
             {t('value.nwc.intro')}
           </Text>
-          <Text style={styles.sentence}>{t('value.nwc.budget_request')}</Text>
           {state.status === 'connecting' ? (
             <Text style={styles.sentence}>{t('value.nwc.waiting')}</Text>
           ) : null}
@@ -532,27 +535,6 @@ export function NwcConnectScreen() {
                     runConnect('wallet', () => getMobileNwcController().connect());
                   },
                   'nwc-connect-wallet'
-                ),
-              ]}
-            />
-          </View>
-        </SectionCard>
-        <SectionCard
-          heading={t('value.nwc.hub_heading')}
-          style={styles.group}
-          testID="nwc-connect-option-hub"
-        >
-          <View style={styles.stack}>
-            <Text style={styles.sentence}>{t('value.nwc.hub_body')}</Text>
-            <FormActions
-              actions={[
-                connectAction(
-                  'hub',
-                  t('value.nwc.hub'),
-                  () => {
-                    runConnect('hub', () => getMobileNwcController().openAlbyHub());
-                  },
-                  'nwc-connect-hub'
                 ),
               ]}
             />
@@ -601,6 +583,28 @@ export function NwcConnectScreen() {
                     );
                   },
                   'nwc-connect-paste-submit'
+                ),
+              ]}
+            />
+          </View>
+        </SectionCard>
+        <View style={styles.divider} testID="nwc-connect-hub-divider" />
+        <SectionCard
+          heading={t('value.nwc.hub_heading')}
+          style={styles.group}
+          testID="nwc-connect-option-hub"
+        >
+          <View style={styles.stack}>
+            <Text style={styles.sentence}>{t('value.nwc.hub_body')}</Text>
+            <FormActions
+              actions={[
+                connectAction(
+                  'hub',
+                  t('value.nwc.hub'),
+                  () => {
+                    runConnect('hub', () => getMobileNwcController().openAlbyHub());
+                  },
+                  'nwc-connect-hub'
                 ),
               ]}
             />

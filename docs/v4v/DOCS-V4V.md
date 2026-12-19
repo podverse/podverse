@@ -199,10 +199,8 @@ MetaBoost may post after a reported keysend.
 
 ### Lightning budget and confirmation
 
-The NWC approval link and the Alby Hub link ask the wallet for 50,000 sats, renewed monthly
-(`nwcConnectBudget` in `packages/v4v-btc-ln/src/nwcApproval.ts`). The wallet shows that limit and
-the person can change it there. Podverse does not store the number and does not apply it to any
-other rail. A spending limit lives on the method that can enforce it.
+The NWC approval link and the Alby Hub link do not request a spending limit. Any limit is the
+wallet's. Podverse does not store a budget and does not apply one to any other rail.
 
 Before the phone pays, a Lightning amount of 10,000 sats or more asks for confirmation
 (`largeBoostConfirmation` in `apps/mobile/src/lib/boost/mobileBoostRecipients.ts`). Another rail

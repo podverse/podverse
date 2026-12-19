@@ -20,7 +20,6 @@ import {
   NWC_APPROVAL_TIMEOUT_MS,
   NWC_SIGN_IN_REQUIRED_RESULT,
   NWC_WALLET_OWNER_MISMATCH_TRACE,
-  nwcConnectBudget,
   nwcReconnectReason,
 } from './nwcApproval.js';
 
@@ -223,12 +222,6 @@ const SAVED_DISPLAY: NwcDisplayRecord = {
   capabilities: ['invoice', 'keysend'],
 };
 
-describe('nwcConnectBudget', () => {
-  it('asks for 50000 sats renewed monthly', () => {
-    expect(nwcConnectBudget()).toEqual({ amountSats: 50_000, renewal: 'monthly' });
-  });
-});
-
 describe('createNwcController wallet link', () => {
   it('saves the connection from a verified approval and keeps the secret out of the link', async () => {
     const t = setup();
@@ -247,9 +240,8 @@ describe('createNwcController wallet link', () => {
     expect(url).toContain('request_methods=pay_invoice%20pay_keysend%20get_balance%20get_info');
     expect(url).not.toContain('make_invoice');
     expect(url).not.toContain('list_transactions');
-    const budget = nwcConnectBudget();
-    expect(url).toContain(`max_amount=${budget.amountSats * 1000}`);
-    expect(url).toContain(`budget_renewal=${budget.renewal}`);
+    expect(url).not.toContain('max_amount');
+    expect(url).not.toContain('budget_renewal');
     expect(url).not.toContain(APP_SECRET_HEX);
     expect(url).not.toContain('secret=');
     expect(t.controller.getState()).toEqual({ status: 'connecting' });
@@ -543,9 +535,8 @@ describe('createNwcController Alby Hub link', () => {
     expect(url.searchParams.get('request_methods')).not.toContain('make_invoice');
     expect(url.searchParams.get('request_methods')).not.toContain('list_transactions');
     expect(url.searchParams.get('relay')).toBe(RELAY);
-    const budget = nwcConnectBudget();
-    expect(url.searchParams.get('max_amount')).toBe(String(budget.amountSats * 1000));
-    expect(url.searchParams.get('budget_renewal')).toBe(budget.renewal);
+    expect(url.searchParams.get('max_amount')).toBeNull();
+    expect(url.searchParams.get('budget_renewal')).toBeNull();
     expect(href).not.toContain(APP_SECRET_HEX);
     expect(href).not.toContain('secret=');
 
