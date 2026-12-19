@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Boost send
 ---
-# Signed-out boost sheet locks the amount, name, and message, and offers Set Up above a hairline. Do not tap Set Up or Reconnect.
+# Signed-out boost sheet locks the amount, name, and message, and offers Set Up above a hairline. A locked field does not take focus. Do not tap Set Up or Reconnect.
 
 - runFlow: shared/launch-and-connect.yaml
 
