@@ -1,4 +1,5 @@
 import { sendMergedInto } from '@api/controllers/helpers/mergedInto.js';
+import { attachCanShowBoostAction } from '@api/lib/canShowBoostAction.js';
 import { getParamRequired } from '@api/lib/params.js';
 import { buildRemoteItemsFinalResult } from '@api/lib/remoteItems.js';
 import { idOrIdTextParamSchema, validateParamsObject } from '@api/lib/validation/index.js';
@@ -28,6 +29,10 @@ export class PublisherFeedController {
         );
       await attachVerifiedPublishers({
         channels: result.verifiedAlbums,
+        items: result.tracks,
+      });
+      await attachCanShowBoostAction({
+        channels: [result.channel, ...result.verifiedAlbums],
         items: result.tracks,
       });
 

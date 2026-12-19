@@ -4,6 +4,7 @@ import { getChannelActionChrome } from '../lib/channelActionChrome';
 
 export type ArtistDetailRouteParams = {
   artistId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -12,6 +13,7 @@ export type ArtistDetailRouteParams = {
 
 export type BuildArtistDetailParamsInput = {
   artistId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -63,6 +65,12 @@ export const buildArtistDetailParams = (
     input.previewNotificationsEnabled ?? cached?.notificationsEnabled ?? undefined;
   if (notificationsEnabled !== undefined) {
     params.previewNotificationsEnabled = notificationsEnabled;
+  }
+
+  const canShowBoostAction =
+    input.previewCanShowBoostAction ?? cached?.canShowBoostAction ?? undefined;
+  if (canShowBoostAction !== undefined) {
+    params.previewCanShowBoostAction = canShowBoostAction;
   }
 
   return params;

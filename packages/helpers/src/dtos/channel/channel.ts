@@ -59,4 +59,9 @@ export interface DTOChannel {
    * when the response did not include it.
    */
   verified_publishers?: DTOVerifiedPublisher[];
+  /**
+   * True when the channel Boost action should show. Present on channel reads that attach it.
+   * Absent on older stored payloads.
+   */
+  can_show_boost_action?: boolean;
 }

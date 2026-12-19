@@ -175,6 +175,14 @@ describe('boostTargetFromRecords', () => {
     expect(target?.item).toBeNull();
   });
 
+  it('returns a target when values are missing and the list flag is true', () => {
+    const show = { ...channel(), can_show_boost_action: true };
+    const target = boostTargetFromRecords(show, null);
+
+    expect(target?.channel).toBe(show);
+    expect(target?.item).toBeNull();
+  });
+
   it('returns a target when the channel value list is empty and the item has a lightning node recipient', () => {
     const show = channel([]);
     const episodeItem = item([itemLightningValue()]);

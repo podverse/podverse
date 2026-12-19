@@ -170,6 +170,12 @@ export class Channel {
    */
   verified_publishers?: DTOVerifiedPublisher[];
 
+  /**
+   * Filled by API reads from channel values and MetaBoost; not a column. True when the Boost
+   * action should show for this channel.
+   */
+  can_show_boost_action?: boolean;
+
   @OneToMany('ChannelSeason', (channel_season: ChannelSeason) => channel_season.channel)
   channel_seasons!: ChannelSeason[];
 

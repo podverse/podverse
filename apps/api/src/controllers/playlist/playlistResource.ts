@@ -3,6 +3,7 @@ import {
   getAuthenticatedUser,
   optionalEnsureAuthenticated,
 } from '@api/lib/auth/index.js';
+import { attachCanShowBoostAction } from '@api/lib/canShowBoostAction.js';
 import { getParamRequired } from '@api/lib/params.js';
 import {
   pageDefaultQuerySchema,
@@ -43,6 +44,9 @@ class PlaylistResourceController {
                   account_id
                 );
               await attachVerifiedPublishers({
+                items: itemsOfMediaResources(playlistResources),
+              });
+              await attachCanShowBoostAction({
                 items: itemsOfMediaResources(playlistResources),
               });
               res.status(200).json(playlistResources);
@@ -108,6 +112,9 @@ class PlaylistResourceController {
               await attachVerifiedPublishers({
                 items: itemsOfMediaResources(playlistResources),
               });
+              await attachCanShowBoostAction({
+                items: itemsOfMediaResources(playlistResources),
+              });
               res.json({ data: playlistResources });
             } catch (err) {
               handleGenericErrorResponse(res, err);
@@ -156,6 +163,9 @@ class PlaylistResourceController {
                 await attachVerifiedPublishers({
                   items: itemsOfMediaResources(playlistResources),
                 });
+                await attachCanShowBoostAction({
+                  items: itemsOfMediaResources(playlistResources),
+                });
 
                 res.status(200).json({
                   data: playlistResources,
@@ -198,6 +208,9 @@ class PlaylistResourceController {
                   playlist_id_text
                 );
               await attachVerifiedPublishers({
+                items: itemsOfMediaResources(playlistResources),
+              });
+              await attachCanShowBoostAction({
                 items: itemsOfMediaResources(playlistResources),
               });
 

@@ -7,6 +7,7 @@ import {
 } from '../../auth';
 import type { MobileAuthRequestContext } from '../../data/repositories';
 import { listResponseHasMore } from '../../lib/pagination/pagedList';
+import { rememberChannelsBoostActionFromUnknown } from '../../lib/rememberChannelBoostAction';
 import type { HomeFeedRowData } from '../home/homeFeedData';
 import {
   mapItemsToHomeFeedRows,
@@ -228,6 +229,7 @@ export const fetchBrowseFeedRows = async (
       ...categoryAwareTerm,
     })
   );
+  rememberChannelsBoostActionFromUnknown(response.data);
   return browseFeedPage(
     {
       kind: 'media',

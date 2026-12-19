@@ -4,6 +4,7 @@ import { getChannelActionChrome } from '../lib/channelActionChrome';
 
 export type AlbumDetailRouteParams = {
   albumId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -12,6 +13,7 @@ export type AlbumDetailRouteParams = {
 
 export type BuildAlbumDetailParamsInput = {
   albumId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -56,6 +58,12 @@ export const buildAlbumDetailParams = (
     input.previewNotificationsEnabled ?? cached?.notificationsEnabled ?? undefined;
   if (notificationsEnabled !== undefined) {
     params.previewNotificationsEnabled = notificationsEnabled;
+  }
+
+  const canShowBoostAction =
+    input.previewCanShowBoostAction ?? cached?.canShowBoostAction ?? undefined;
+  if (canShowBoostAction !== undefined) {
+    params.previewCanShowBoostAction = canShowBoostAction;
   }
 
   return params;

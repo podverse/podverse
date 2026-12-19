@@ -33,10 +33,13 @@ export const boostTargetFromRecords = (
     item,
     ...(item !== null && item !== undefined ? { itemValues: item.item_values } : {}),
   });
-  if (!canShowBoostAction) {
-    return null;
+  if (canShowBoostAction) {
+    return { channel, item };
   }
-  return { channel, item };
+  if (databaseChannelNeedsFetch(channel) && channel.can_show_boost_action === true) {
+    return { channel, item };
+  }
+  return null;
 };
 
 export const boostTargetFromAddByRss = (
