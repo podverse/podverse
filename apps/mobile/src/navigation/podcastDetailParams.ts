@@ -8,6 +8,7 @@ import { getChannelActionChrome } from '../lib/channelActionChrome';
  */
 export type PodcastDetailRouteParams = {
   podcastId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -16,6 +17,7 @@ export type PodcastDetailRouteParams = {
 
 export type BuildPodcastDetailParamsInput = {
   podcastId: string;
+  previewCanShowBoostAction?: boolean;
   previewImageUrl?: string | null;
   previewIsSubscribed?: boolean;
   previewNotificationsEnabled?: boolean;
@@ -67,6 +69,12 @@ export const buildPodcastDetailParams = (
     input.previewNotificationsEnabled ?? cached?.notificationsEnabled ?? undefined;
   if (notificationsEnabled !== undefined) {
     params.previewNotificationsEnabled = notificationsEnabled;
+  }
+
+  const canShowBoostAction =
+    input.previewCanShowBoostAction ?? cached?.canShowBoostAction ?? undefined;
+  if (canShowBoostAction !== undefined) {
+    params.previewCanShowBoostAction = canShowBoostAction;
   }
 
   return params;

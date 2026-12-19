@@ -4,6 +4,10 @@ export { addByRssRepository } from './addByRssRepository';
 export { ADD_BY_RSS_PROMOTED_CODE, addByRssPromotion } from './addByRssPromotion';
 export { autoQueueRepository } from './autoQueueRepository';
 export {
+  persistRememberedChannelBoostAction,
+  persistRememberedChannelBoostActions,
+  persistRememberedChannelBoostActionsFromUnknown,
+  rememberChannelCanShowBoostAction,
   rememberChannelIdentity,
   rememberChannelNotifications,
   rememberChannelSubscribed,

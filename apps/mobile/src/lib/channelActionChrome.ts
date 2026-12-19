@@ -1,17 +1,20 @@
 export const CHANNEL_ACTION_CHROME_KEY = 'channel_action_chrome';
 
 export type ChannelActionChrome = {
+  canShowBoostAction: boolean | null;
   channelId: number | null;
   isSubscribed: boolean;
   notificationsEnabled: boolean | null;
 };
 
 export type PersistedChannelActionChrome = {
+  canShowBoostAction: boolean | null;
   channelId: number | null;
   notificationsEnabled: boolean | null;
 };
 
 const EMPTY_CHROME: ChannelActionChrome = {
+  canShowBoostAction: null,
   channelId: null,
   isSubscribed: false,
   notificationsEnabled: null,
@@ -46,6 +49,20 @@ export const resolveInitialSubscribed = (
   return getChannelActionChrome(idText)?.isSubscribed === true;
 };
 
+/**
+ * First-frame Boost header state. Unknown stays hidden until the channel DTO arrives, so a
+ * deep link cannot flash Boost on a show that does not accept payment.
+ */
+export const resolveInitialCanShowBoostAction = (
+  idText: string,
+  previewCanShowBoostAction?: boolean
+): boolean => {
+  if (previewCanShowBoostAction !== undefined) {
+    return previewCanShowBoostAction;
+  }
+  return getChannelActionChrome(idText)?.canShowBoostAction === true;
+};
+
 export const rememberChannelSubscribed = (idText: string, isSubscribed: boolean): void => {
   const current = readChrome(idText);
   writeChrome(idText, { ...current, isSubscribed });
@@ -61,6 +78,14 @@ export const rememberChannelNotifications = (idText: string, enabled: boolean): 
   writeChrome(idText, { ...current, notificationsEnabled: enabled });
 };
 
+export const rememberChannelCanShowBoostAction = (
+  idText: string,
+  canShowBoostAction: boolean
+): void => {
+  const current = readChrome(idText);
+  writeChrome(idText, { ...current, canShowBoostAction });
+};
+
 export const hydrateChannelActionChrome = (params: {
   persisted?: Readonly<Record<string, PersistedChannelActionChrome>>;
   subscribedIdTexts: readonly string[];
@@ -69,6 +94,7 @@ export const hydrateChannelActionChrome = (params: {
   const persisted = params.persisted ?? {};
   for (const [idText, entry] of Object.entries(persisted)) {
     writeChrome(idText, {
+      canShowBoostAction: entry.canShowBoostAction,
       channelId: entry.channelId,
       isSubscribed: false,
       notificationsEnabled: entry.notificationsEnabled,
@@ -86,10 +112,15 @@ export const snapshotPersistedChannelActionChrome = (): Record<
 > => {
   const snapshot: Record<string, PersistedChannelActionChrome> = {};
   for (const [idText, chrome] of memory) {
-    if (chrome.channelId === null && chrome.notificationsEnabled === null) {
+    if (
+      chrome.channelId === null &&
+      chrome.notificationsEnabled === null &&
+      chrome.canShowBoostAction === null
+    ) {
       continue;
     }
     snapshot[idText] = {
+      canShowBoostAction: chrome.canShowBoostAction,
       channelId: chrome.channelId,
       notificationsEnabled: chrome.notificationsEnabled,
     };
@@ -112,7 +143,9 @@ export const parsePersistedChannelActionChrome = (
     const channelIdValue = 'channelId' in record ? record.channelId : undefined;
     const notificationsValue =
       'notificationsEnabled' in record ? record.notificationsEnabled : undefined;
+    const boostValue = 'canShowBoostAction' in record ? record.canShowBoostAction : undefined;
     snapshot[idText] = {
+      canShowBoostAction: typeof boostValue === 'boolean' ? boostValue : null,
       channelId: typeof channelIdValue === 'number' ? channelIdValue : null,
       notificationsEnabled: typeof notificationsValue === 'boolean' ? notificationsValue : null,
     };

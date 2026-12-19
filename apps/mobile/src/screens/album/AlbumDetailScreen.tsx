@@ -6,7 +6,6 @@ import { RefreshControl, StyleSheet, Text } from 'react-native';
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '@podverse/helpers';
 import type { ApiRequestService } from '@podverse/helpers-requests';
-import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
@@ -39,6 +38,7 @@ import { channelItemsRepository } from '../../data/repositories/channelItemsRepo
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
+import { useChannelBoostHeader } from '../../hooks/useChannelBoostHeader';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
@@ -203,6 +203,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const {
     albumId,
+    previewCanShowBoostAction,
     previewImageUrl,
     previewIsSubscribed,
     previewNotificationsEnabled,
@@ -819,21 +820,19 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
 
   const notificationsEnabled = notifications.isEnabled;
   const toggleNotifications = notifications.toggleEnabled;
-  const canShowBoost = getBoostEligibilityForContent({
+  const { canShowBoost, onBoostPress } = useChannelBoostHeader(
     channel,
-  }).canShowBoostAction;
+    albumId,
+    openBoost,
+    previewCanShowBoostAction
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <HeaderBarActions>
-          {canShowBoost && channel !== null ? (
-            <BoostHeaderAction
-              onPress={() => {
-                openBoost({ addByRss: null, channel, item: null });
-              }}
-              testID="album-detail-boost"
-            />
+          {canShowBoost ? (
+            <BoostHeaderAction onPress={onBoostPress} testID="album-detail-boost" />
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
@@ -844,7 +843,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         </HeaderBarActions>
       ),
     });
-  }, [canShowBoost, channel, handleShare, navigation, openBoost, t]);
+  }, [canShowBoost, handleShare, navigation, onBoostPress, t]);
 
   const handleGoToChannel = useCallback(
     (nextRow: HomeFeedRowData) => {

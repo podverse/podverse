@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { DTOChannel } from '@podverse/helpers';
 import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '@podverse/helpers';
-import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
@@ -32,6 +31,7 @@ import { downloadsRepository } from '../../data/repositories/downloadsRepository
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
+import { useChannelBoostHeader } from '../../hooks/useChannelBoostHeader';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
 import { resolveSupportedLocale } from '../../i18n/locale';
@@ -151,6 +151,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const {
     podcastId,
+    previewCanShowBoostAction,
     previewImageUrl,
     previewIsSubscribed,
     previewNotificationsEnabled,
@@ -515,9 +516,12 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
   });
 
   const isSignedIn = status === 'authenticated';
-  const canShowBoost = getBoostEligibilityForContent({
+  const { canShowBoost, onBoostPress } = useChannelBoostHeader(
     channel,
-  }).canShowBoostAction;
+    podcastId,
+    openBoost,
+    previewCanShowBoostAction
+  );
   const notificationsEnabled = notifications.isEnabled;
   const toggleNotifications = notifications.toggleEnabled;
 
@@ -529,13 +533,8 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
     navigation.setOptions({
       headerRight: () => (
         <HeaderBarActions>
-          {canShowBoost && channel !== null ? (
-            <BoostHeaderAction
-              onPress={() => {
-                openBoost({ addByRss: null, channel, item: null });
-              }}
-              testID="podcast-detail-boost"
-            />
+          {canShowBoost ? (
+            <BoostHeaderAction onPress={onBoostPress} testID="podcast-detail-boost" />
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
@@ -546,7 +545,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
         </HeaderBarActions>
       ),
     });
-  }, [canShowBoost, channel, handleShare, navigation, openBoost, t]);
+  }, [canShowBoost, handleShare, navigation, onBoostPress, t]);
 
   /**
    * Signed out, the local write is the subscription. Signed in, the follow goes to the server

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  rememberChannelCanShowBoostAction,
   rememberChannelNotifications,
   rememberChannelSubscribed,
   resetChannelActionChromeForTests,
@@ -16,9 +17,11 @@ describe('buildPodcastDetailParams', () => {
     resetChannelActionChromeForTests();
     rememberChannelSubscribed('abc', true);
     rememberChannelNotifications('abc', true);
+    rememberChannelCanShowBoostAction('abc', true);
 
     expect(buildPodcastDetailParams({ podcastId: 'abc' })).toEqual({
       podcastId: 'abc',
+      previewCanShowBoostAction: true,
       previewIsSubscribed: true,
       previewNotificationsEnabled: true,
     });

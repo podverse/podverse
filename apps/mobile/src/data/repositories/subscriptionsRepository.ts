@@ -21,7 +21,10 @@ import { getDb, initializeDatabase, schema } from '../db';
 import type { SubscribedChannelRow } from '../db/schema';
 import { addByRssRepository } from './addByRssRepository';
 import { autoDownloadRepository } from './autoDownloadRepository';
-import { rememberChannelSubscribed } from './channelActionChromeRepository';
+import {
+  persistRememberedChannelBoostActions,
+  rememberChannelSubscribed,
+} from './channelActionChromeRepository';
 import { channelItemsRepository } from './channelItemsRepository';
 import { channelLiveStatusRepository } from './channelLiveStatusRepository';
 import { channelSeenRepository } from './channelSeenRepository';
@@ -511,6 +514,7 @@ export const subscriptionsRepository = {
       })
     );
 
+    persistRememberedChannelBoostActions(response.data);
     const entries: SubscribedChannel[] = [];
     for (const channel of response.data) {
       const mapped = mapDirectoryChannelToSubscribed(channel);
@@ -606,6 +610,7 @@ export const subscriptionsRepository = {
         })
       );
 
+      persistRememberedChannelBoostActions(response.data);
       for (const channel of response.data) {
         const idText = channel.id_text.trim();
         if (idText.length > 0) {

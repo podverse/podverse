@@ -4,11 +4,13 @@ import {
   getChannelActionChrome,
   hydrateChannelActionChrome,
   parsePersistedChannelActionChrome,
+  rememberChannelCanShowBoostAction,
   rememberChannelIdentity,
   rememberChannelNotifications,
   rememberChannelSubscribed,
   resetChannelActionChromeForTests,
   resolveChannelNotificationsEnabled,
+  resolveInitialCanShowBoostAction,
   resolveInitialSubscribed,
   snapshotPersistedChannelActionChrome,
 } from './channelActionChrome';
@@ -34,18 +36,20 @@ describe('hydrateChannelActionChrome', () => {
     resetChannelActionChromeForTests();
     hydrateChannelActionChrome({
       persisted: {
-        abc: { channelId: 12, notificationsEnabled: true },
-        gone: { channelId: 99, notificationsEnabled: false },
+        abc: { canShowBoostAction: null, channelId: 12, notificationsEnabled: true },
+        gone: { canShowBoostAction: null, channelId: 99, notificationsEnabled: false },
       },
       subscribedIdTexts: ['abc'],
     });
 
     expect(getChannelActionChrome('abc')).toEqual({
+      canShowBoostAction: null,
       channelId: 12,
       isSubscribed: true,
       notificationsEnabled: true,
     });
     expect(getChannelActionChrome('gone')).toEqual({
+      canShowBoostAction: null,
       channelId: 99,
       isSubscribed: false,
       notificationsEnabled: false,
@@ -108,15 +112,25 @@ describe('persisted channel action chrome', () => {
     rememberChannelNotifications('abc', true);
     const parsed = parsePersistedChannelActionChrome(snapshotPersistedChannelActionChrome());
     expect(parsed).toEqual({
-      abc: { channelId: 12, notificationsEnabled: true },
+      abc: { canShowBoostAction: null, channelId: 12, notificationsEnabled: true },
     });
+  });
+
+  it('round-trips a learned Boost header flag', () => {
+    resetChannelActionChromeForTests();
+    rememberChannelCanShowBoostAction('abc', true);
+    const parsed = parsePersistedChannelActionChrome(snapshotPersistedChannelActionChrome());
+    expect(parsed).toEqual({
+      abc: { canShowBoostAction: true, channelId: null, notificationsEnabled: null },
+    });
+    expect(resolveInitialCanShowBoostAction('abc')).toBe(true);
+    expect(resolveInitialCanShowBoostAction('abc', false)).toBe(false);
+    expect(resolveInitialCanShowBoostAction('missing')).toBe(false);
   });
 
   it('ignores a malformed persist payload', () => {
     expect(parsePersistedChannelActionChrome(null)).toEqual({});
     expect(parsePersistedChannelActionChrome('nope')).toEqual({});
-    expect(parsePersistedChannelActionChrome({ abc: 'nope' })).toEqual({
-      abc: { channelId: null, notificationsEnabled: null },
-    });
+    expect(parsePersistedChannelActionChrome({ abc: 'nope' })).toEqual({});
   });
 });

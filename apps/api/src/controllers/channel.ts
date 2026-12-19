@@ -9,6 +9,7 @@ import {
   getActiveSessionAccountId,
   getAuthenticatedUser,
 } from '@api/lib/auth/index.js';
+import { attachCanShowBoostAction } from '@api/lib/canShowBoostAction.js';
 import {
   DIRECTORY_FILTER_INDEX,
   mediumIdClauses,
@@ -178,6 +179,16 @@ export class ChannelController {
     return Boolean(channel?.channel_about);
   }
 
+  private static async sendChannelList(
+    res: Response,
+    data: Channel[],
+    meta: ApiListResponse<Channel>['meta']
+  ): Promise<void> {
+    await attachCanShowBoostAction({ channels: data });
+    const response: ApiListResponse<Channel> = { data, meta };
+    res.json(response);
+  }
+
   /**
    * Channel ids the active session hid from Browse and Recommendations. Undefined when anonymous
    * or when the account has none, so callers can omit the exclude filter.
@@ -286,6 +297,7 @@ export class ChannelController {
         const parsedReadyChannel = ChannelController.isParsedReadyChannel(data) ? data : null;
         if (parsedReadyChannel) {
           await attachVerifiedPublishers({ channels: [parsedReadyChannel] });
+          await attachCanShowBoostAction({ channels: [parsedReadyChannel] });
         }
         handleReturnDataOrNotFound(res, parsedReadyChannel, 'Channel');
       } catch (error) {
@@ -327,6 +339,9 @@ export class ChannelController {
               channelGetOneRelations
             );
         const parsedReadyChannel = ChannelController.isParsedReadyChannel(data) ? data : null;
+        if (parsedReadyChannel) {
+          await attachCanShowBoostAction({ channels: [parsedReadyChannel] });
+        }
         res.json(parsedReadyChannel || null);
       } catch (error) {
         handleGenericErrorResponse(res, error);
@@ -467,11 +482,11 @@ export class ChannelController {
                 }
               )
             ).filter(Boolean);
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count: resolution.estimatedTotal, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, {
+              page,
+              count: resolution.estimatedTotal,
+              limit,
+            });
             return;
           }
 
@@ -495,11 +510,11 @@ export class ChannelController {
           ).filter(Boolean);
           const lookahead = resolvePageLookahead(channels, limit, offset);
 
-          const response: ApiListResponse<Channel> = {
-            data: lookahead.rows,
-            meta: { page, count: lookahead.count, limit },
-          };
-          res.json(response);
+          await ChannelController.sendChannelList(res, lookahead.rows, {
+            page,
+            count: lookahead.count,
+            limit,
+          });
         } catch (error) {
           handleGenericErrorResponse(res, error);
         }
@@ -546,11 +561,11 @@ export class ChannelController {
                 }
               )
             ).filter(Boolean);
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count: resolution.estimatedTotal, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, {
+              page,
+              count: resolution.estimatedTotal,
+              limit,
+            });
             return;
           }
 
@@ -566,11 +581,11 @@ export class ChannelController {
           });
           const lookahead = resolvePageLookahead(channels, limit, offset);
 
-          const response: ApiListResponse<Channel> = {
-            data: lookahead.rows,
-            meta: { page, count: lookahead.count, limit },
-          };
-          res.json(response);
+          await ChannelController.sendChannelList(res, lookahead.rows, {
+            page,
+            count: lookahead.count,
+            limit,
+          });
         } catch (error) {
           handleGenericErrorResponse(res, error);
         }
@@ -618,11 +633,11 @@ export class ChannelController {
                 { idTexts: resolution.ids }
               )
             ).filter(Boolean);
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count: resolution.estimatedTotal, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, {
+              page,
+              count: resolution.estimatedTotal,
+              limit,
+            });
             return;
           }
         }
@@ -632,11 +647,7 @@ export class ChannelController {
           offset,
           limit,
         });
-        const response: ApiListResponse<Channel> = {
-          data: channels,
-          meta: { page, count, limit },
-        };
-        res.json(response);
+        await ChannelController.sendChannelList(res, channels, { page, count, limit });
       } catch (error) {
         handleGenericErrorResponse(res, error);
       }
@@ -668,11 +679,11 @@ export class ChannelController {
         );
         const lookahead = resolvePageLookahead(recentResults.filter(Boolean), limit, offset);
 
-        const response: ApiListResponse<Channel> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
-        res.json(response);
+        await ChannelController.sendChannelList(res, lookahead.rows, {
+          page,
+          count: lookahead.count,
+          limit,
+        });
       } catch (error) {
         handleGenericErrorResponse(res, error);
       }
@@ -702,11 +713,11 @@ export class ChannelController {
         });
         const lookahead = resolvePageLookahead(channels, limit, offset);
 
-        const response: ApiListResponse<Channel> = {
-          data: lookahead.rows,
-          meta: { page, count: lookahead.count, limit },
-        };
-        res.json(response);
+        await ChannelController.sendChannelList(res, lookahead.rows, {
+          page,
+          count: lookahead.count,
+          limit,
+        });
       } catch (error) {
         handleGenericErrorResponse(res, error);
       }
@@ -755,11 +766,7 @@ export class ChannelController {
                 .filter(Boolean);
             }
 
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, { page, count, limit });
           } catch (error) {
             handleGenericErrorResponse(res, error);
           }
@@ -814,11 +821,7 @@ export class ChannelController {
                 .filter(Boolean);
             }
 
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, { page, count, limit });
           } catch (error) {
             handleGenericErrorResponse(res, error);
           }
@@ -859,11 +862,7 @@ export class ChannelController {
                 })
               : [];
 
-            const response: ApiListResponse<Channel> = {
-              data: channels,
-              meta: { page, count, limit },
-            };
-            res.json(response);
+            await ChannelController.sendChannelList(res, channels, { page, count, limit });
           } catch (error) {
             handleGenericErrorResponse(res, error);
           }

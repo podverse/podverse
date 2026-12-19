@@ -7,6 +7,7 @@ import {
   getActiveSessionAccountId,
   getAuthenticatedUser,
 } from '@api/lib/auth/index.js';
+import { attachCanShowBoostAction } from '@api/lib/canShowBoostAction.js';
 import {
   DIRECTORY_FILTER_INDEX,
   liveClause,
@@ -406,6 +407,7 @@ export class ItemController {
         );
         if (!channelMerged) {
           await attachVerifiedPublishers({ items: [data] });
+          await attachCanShowBoostAction({ items: [data] });
           handleReturnDataOrNotFound(res, data, 'Item');
           return;
         }
@@ -415,10 +417,12 @@ export class ItemController {
         );
         if (channel) {
           await attachVerifiedPublishers({ channels: [channel], items: [data] });
+          await attachCanShowBoostAction({ channels: [channel], items: [data] });
           handleReturnDataOrNotFound(res, { ...data, channel }, 'Item');
           return;
         }
         await attachVerifiedPublishers({ items: [data] });
+        await attachCanShowBoostAction({ items: [data] });
         handleReturnDataOrNotFound(res, data, 'Item');
       } catch (error) {
         handleGenericErrorResponse(res, error);
@@ -514,6 +518,7 @@ export class ItemController {
             )
           ).filter(Boolean);
           await attachVerifiedPublishers({ items });
+          await attachCanShowBoostAction({ items });
           const response: ApiListResponse<Item> = {
             data: items,
             meta: { page, count: resolution.estimatedTotal, limit },
@@ -543,6 +548,7 @@ export class ItemController {
         );
         const lookahead = resolvePageLookahead(items.filter(Boolean), limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });
+        await attachCanShowBoostAction({ items: lookahead.rows });
 
         const response: ApiListResponse<Item> = {
           data: lookahead.rows,
@@ -608,6 +614,7 @@ export class ItemController {
             )
           ).filter(Boolean);
           await attachVerifiedPublishers({ items });
+          await attachCanShowBoostAction({ items });
           const response: ApiListResponse<Item> = {
             data: items,
             meta: { page, count: resolution.estimatedTotal, limit },
@@ -645,6 +652,7 @@ export class ItemController {
               });
         const lookahead = resolvePageLookahead(loaded, limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });
+        await attachCanShowBoostAction({ items: lookahead.rows });
         const response: ApiListResponse<Item> = {
           data: lookahead.rows,
           meta: { page, count: lookahead.count, limit },
@@ -698,6 +706,7 @@ export class ItemController {
         );
         const lookahead = resolvePageLookahead(recentResults.filter(Boolean), limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });
+        await attachCanShowBoostAction({ items: lookahead.rows });
 
         const response: ApiListResponse<Item> = {
           data: lookahead.rows,
@@ -763,6 +772,7 @@ export class ItemController {
               });
         const lookahead = resolvePageLookahead(loaded, limit, offset);
         await attachVerifiedPublishers({ items: lookahead.rows });
+        await attachCanShowBoostAction({ items: lookahead.rows });
         const response: ApiListResponse<Item> = {
           data: lookahead.rows,
           meta: { page, count: lookahead.count, limit },
@@ -820,6 +830,7 @@ export class ItemController {
             );
             const lookahead = resolvePageLookahead(items, limit, offset);
             await attachVerifiedPublishers({ items: lookahead.rows });
+            await attachCanShowBoostAction({ items: lookahead.rows });
 
             const response: ApiListResponse<Item> = {
               data: lookahead.rows,
@@ -886,6 +897,7 @@ export class ItemController {
             });
             const lookahead = resolvePageLookahead(items, limit, offset);
             await attachVerifiedPublishers({ items: lookahead.rows });
+            await attachCanShowBoostAction({ items: lookahead.rows });
 
             const response: ApiListResponse<Item> = {
               data: lookahead.rows,
@@ -928,6 +940,7 @@ export class ItemController {
           };
           const items = await ItemController.itemService.getManyByChannel(channel, config);
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -964,6 +977,7 @@ export class ItemController {
           };
           const items = await ItemController.itemService.getManyByChannel(channel, config);
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -1012,6 +1026,7 @@ export class ItemController {
             recentByChannel: channel,
           });
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -1050,6 +1065,7 @@ export class ItemController {
             config
           );
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -1088,6 +1104,7 @@ export class ItemController {
             config
           );
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -1131,6 +1148,7 @@ export class ItemController {
             config
           );
           await attachChannelListVerifiedPublishers({ channel, items });
+          await attachCanShowBoostAction({ items });
 
           res.json({
             data: items,
@@ -1163,6 +1181,7 @@ export class ItemController {
             direction
           );
           await attachVerifiedPublishers({ items });
+          await attachCanShowBoostAction({ items });
 
           res.json(items);
         } catch (error) {
@@ -1192,6 +1211,7 @@ export class ItemController {
             direction
           );
           await attachVerifiedPublishers({ items });
+          await attachCanShowBoostAction({ items });
           res.json(items);
         } catch (error) {
           handleGenericErrorResponse(res, error);

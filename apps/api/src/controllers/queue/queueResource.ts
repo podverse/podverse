@@ -5,6 +5,7 @@ import {
 } from '@api/controllers/queue/queuePlaybackMembership.js';
 import { normalizeAddByRSSResourceData } from '@api/lib/addByRSSResourceData.js';
 import { ensureAuthenticated, getAuthenticatedUser } from '@api/lib/auth/index.js';
+import { attachCanShowBoostAction } from '@api/lib/canShowBoostAction.js';
 import { getParamRequired } from '@api/lib/params.js';
 import type { QueuePlaybackReplayBodyEvent } from '@api/lib/validation/index.js';
 import {
@@ -69,6 +70,9 @@ class QueueResourceController {
               await attachVerifiedPublishers({
                 items: itemsOfMediaResources([queueResources]),
               });
+              await attachCanShowBoostAction({
+                items: itemsOfMediaResources([queueResources]),
+              });
               res.status(200).json(queueResources);
             } catch (err) {
               handleGenericErrorResponse(res, err);
@@ -97,6 +101,9 @@ class QueueResourceController {
               await attachVerifiedPublishers({
                 items: itemsOfMediaResources([queueResource]),
               });
+              await attachCanShowBoostAction({
+                items: itemsOfMediaResources([queueResource]),
+              });
               res.status(200).json(queueResource);
             } catch (err) {
               handleGenericErrorResponse(res, err);
@@ -123,6 +130,9 @@ class QueueResourceController {
                   queue_id_text
                 );
               await attachVerifiedPublishers({
+                items: itemsOfMediaResources(queueResources),
+              });
+              await attachCanShowBoostAction({
                 items: itemsOfMediaResources(queueResources),
               });
               res.status(200).json(queueResources);
@@ -157,6 +167,9 @@ class QueueResourceController {
                 );
 
               await attachVerifiedPublishers({
+                items: itemsOfMediaResources(queueResources[0]),
+              });
+              await attachCanShowBoostAction({
                 items: itemsOfMediaResources(queueResources[0]),
               });
 
@@ -213,6 +226,9 @@ class QueueResourceController {
                     allowCreate
                   );
                 await attachVerifiedPublishers({
+                  items: itemsOfMediaResources(queueResources),
+                });
+                await attachCanShowBoostAction({
                   items: itemsOfMediaResources(queueResources),
                 });
                 res.status(200).json({ data: queueResources });

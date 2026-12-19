@@ -44,6 +44,7 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { persistRememberedChannelBoostAction } from '../../data/repositories/channelActionChromeRepository';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import { downloadsRepository } from '../../data/repositories/downloadsRepository';
@@ -296,6 +297,12 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         const flags = { ...nextFlags, hasBoosts: nextHasBoosts };
         setPreviewFlags(flags);
         void sectionChromeFlagsRepository.mergeItem(episodeId, flags);
+        persistRememberedChannelBoostAction({
+          can_show_boost_action:
+            nextChannel.can_show_boost_action ??
+            getBoostEligibilityForContent({ channel: nextChannel }).canShowBoostAction,
+          id_text: nextChannel.id_text,
+        });
         setChannel((current) =>
           shouldReplaceCachedValue(current, nextChannel) ? nextChannel : current
         );

@@ -5,7 +5,6 @@ import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import type { DTOChannel, DTOItem, DTORemoteChannelStub } from '@podverse/helpers';
 import { primaryChannelLightboxArtworkUrl, primaryChannelListArtworkUrl } from '@podverse/helpers';
-import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, requestWithoutMobileAuth } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
@@ -34,10 +33,12 @@ import { SectionHeading } from '../../components/section/SectionHeading';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
+import { persistRememberedChannelBoostActions } from '../../data/repositories/channelActionChromeRepository';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
+import { useChannelBoostHeader } from '../../hooks/useChannelBoostHeader';
 import { useChannelNotifications } from '../../hooks/useChannelNotifications';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
 import { useOpenRemoteItemListEntry } from '../../hooks/useOpenRemoteItemListEntry';
@@ -215,6 +216,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const {
     artistId,
+    previewCanShowBoostAction,
     previewImageUrl,
     previewIsSubscribed,
     previewNotificationsEnabled,
@@ -397,6 +399,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         );
 
         setChannel(response.channel);
+        persistRememberedChannelBoostActions([response.channel, ...response.channelsAdded]);
         setArtistTitle(response.channel.title);
         setArtistArtwork(primaryChannelListArtworkUrl(response.channel.channel_images));
         setTracksAdded(response.itemsAdded);
@@ -674,21 +677,19 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
 
   const notificationsEnabled = notifications.isEnabled;
   const toggleNotifications = notifications.toggleEnabled;
-  const canShowBoost = getBoostEligibilityForContent({
+  const { canShowBoost, onBoostPress } = useChannelBoostHeader(
     channel,
-  }).canShowBoostAction;
+    artistId,
+    openBoost,
+    previewCanShowBoostAction
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <HeaderBarActions>
-          {canShowBoost && channel !== null ? (
-            <BoostHeaderAction
-              onPress={() => {
-                openBoost({ addByRss: null, channel, item: null });
-              }}
-              testID="artist-detail-boost"
-            />
+          {canShowBoost ? (
+            <BoostHeaderAction onPress={onBoostPress} testID="artist-detail-boost" />
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
@@ -699,7 +700,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         </HeaderBarActions>
       ),
     });
-  }, [canShowBoost, channel, handleShare, navigation, openBoost, t]);
+  }, [canShowBoost, handleShare, navigation, onBoostPress, t]);
 
   const handleGoToChannel = useCallback(
     (nextRow: HomeFeedRowData) => {
