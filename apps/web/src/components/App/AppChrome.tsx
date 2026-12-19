@@ -3,6 +3,7 @@
 import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 
 import { AppBarTitleProvider, AppWrapper, PageWrapper, PageWrapperMain } from '@podverse/ui';
 
@@ -34,20 +35,6 @@ import { SideBar } from '../SideBar/SideBar';
 import { WindowWrapper } from '../Window/WindowWrapper';
 
 import styles from '../../styles/components/App/AppChrome.module.scss';
-
-function SidebarTabMark() {
-  return (
-    <svg aria-hidden className={styles.mark} viewBox="0 0 10 18">
-      <path
-        d="M1.5 3.5h7M1.5 9h7M1.5 14.5h7"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.15"
-      />
-    </svg>
-  );
-}
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -98,13 +85,17 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
                 aria-controls="sidebar"
                 aria-expanded={!sidebarCollapsed}
                 aria-label={sidebarCollapsed ? tMisc('sidebar_show') : tMisc('sidebar_hide')}
-                className={styles.toggle}
+                className={classNames(styles.toggle, sidebarCollapsed && styles.toggleCollapsed)}
                 type="button"
                 onClick={() => {
                   setSidebarCollapsed((collapsed) => !collapsed);
                 }}
               >
-                <SidebarTabMark />
+                {sidebarCollapsed ? (
+                  <FaChevronRight aria-hidden className={styles.caret} />
+                ) : (
+                  <FaChevronLeft aria-hidden className={styles.caret} />
+                )}
               </button>
               <PageWrapper>
                 <NavBar />
