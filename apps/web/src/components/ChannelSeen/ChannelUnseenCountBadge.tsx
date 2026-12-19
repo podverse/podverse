@@ -8,7 +8,7 @@ import { CountBadge } from '@podverse/ui';
 
 interface ChannelUnseenCountBadgeProps {
   badge: ChannelUnseenBadge | null | undefined;
-  /** Placement for the surrounding list, which differs between a row and a grid node. */
+  /** Placement on the artwork, shared by the row and the grid node. */
   className?: string;
 }
 

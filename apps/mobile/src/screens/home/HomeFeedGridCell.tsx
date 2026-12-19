@@ -2,16 +2,17 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { CHANNEL_UNSEEN_COUNT_CAP } from '@podverse/helpers';
+
 import { shouldMountRowMoreMenu } from '../../components/player/rowMoreMenuMount';
 import type { MoreMenuSection } from '../../components/primitives';
 import {
   Badge,
+  COUNT_BADGE_SIZE,
   CountBadge,
   CoverImage,
   MoreMenu,
   ParseFailureIcon,
-  UNSEEN_INDICATOR_SIZE,
-  UnseenIndicator,
 } from '../../components/primitives';
 import { showsAddByRssParseFailureIcon } from '../../lib/addByRss/lastParseFailure';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
@@ -59,7 +60,7 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
       top: tokens.spacing.xs,
     },
     parseFailureBesideUnseen: {
-      right: tokens.spacing.xs + UNSEEN_INDICATOR_SIZE + tokens.spacing.xs,
+      right: tokens.spacing.xs + COUNT_BADGE_SIZE + tokens.spacing.sm,
     },
     parseFailureIcon: {
       bottom: tokens.spacing.xs,
@@ -70,7 +71,7 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
       position: 'relative',
       width: '100%',
     },
-    unseenIndicator: {
+    unseenBadge: {
       bottom: tokens.spacing.xs,
       position: 'absolute',
       right: tokens.spacing.xs,
@@ -80,8 +81,8 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
 /**
  * One artwork tile in the Home grid.
  *
- * Live sits top-right, unseen is a presence dot bottom-right, and a last-parse failure sits
- * beside that dot. The downloaded count sits bottom-left so the marks can show together. Titles
+ * Live sits top-right, the unseen count sits bottom-right, and a last-parse failure sits
+ * beside that count. The downloaded count sits bottom-left so the marks can show together. Titles
  * stay off the tile — the list view is where full metadata lives — but each marker folds into
  * the accessible name so a
  * screen reader is not left with blank squares. With `removeAction`, holding the tile opens the
@@ -101,7 +102,12 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
 
   const liveLabel = row.metadata?.isLive === true ? t('media.livestream.live') : null;
   const unseenBadge = row.metadata?.unseenBadge ?? null;
-  const unseenLabel = unseenBadge === null ? null : t('subscriptions.row.unseen_indicator_aria');
+  const unseenLabel =
+    unseenBadge === null
+      ? null
+      : unseenBadge.isCapped
+        ? t('subscriptions.row.unseen_count_capped_aria', { count: unseenBadge.count })
+        : t('subscriptions.row.unseen_count_aria', { count: unseenBadge.count });
   const showParseFailure = showsAddByRssParseFailureIcon(row.metadata?.lastParseFailure);
   const parseFailureLabel = showParseFailure
     ? t('features.add_by_rss.last_parse_failed_aria')
@@ -215,8 +221,10 @@ export const HomeFeedGridCell = memo(function HomeFeedGridCell({
             />
           ) : null}
           {unseenBadge !== null ? (
-            <UnseenIndicator
-              style={styles.unseenIndicator}
+            <CountBadge
+              count={unseenBadge.isCapped ? CHANNEL_UNSEEN_COUNT_CAP + 1 : unseenBadge.count}
+              max={CHANNEL_UNSEEN_COUNT_CAP}
+              style={styles.unseenBadge}
               testID={`home-feed-cell-unseen-${row.id}`}
             />
           ) : null}

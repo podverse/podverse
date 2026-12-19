@@ -150,12 +150,34 @@ name: Home Media Types
     timeout: ${TIMEOUT_FAST}
 - takeScreenshot: home-overflow-menu
 
-# The seeded account has one subscription with unseen items, so Mark all as seen is enabled and
-# closes the sheet after applying the local seen-state update.
+# Close the overflow menu so the list badge is on screen. The seeded account has one
+# subscription with unseen items, so the list row shows the count badge.
+- tapOn:
+    id: home-overflow-trigger
+- assertVisible:
+    id: "home-feed-row-unseen-.*"
+- takeScreenshot: home-row-unseen-count
+- tapOn:
+    id: home-overflow-trigger
+- tapOn:
+    id: home-overflow-view-grid
+- assertVisible:
+    id: home-screen
+- assertVisible:
+    id: "home-feed-cell-unseen-.*"
+- takeScreenshot: home-view-grid-unseen-count
+- tapOn:
+    id: home-overflow-trigger
+- tapOn:
+    id: home-overflow-view-list
+- tapOn:
+    id: home-overflow-trigger
 - tapOn:
     id: home-overflow-mark-all-seen
 - assertVisible:
     id: home-screen
+- assertNotVisible:
+    id: "home-feed-row-unseen-.*"
 
 - tapOn:
     id: home-overflow-trigger

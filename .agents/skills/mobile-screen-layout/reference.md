@@ -220,10 +220,9 @@ has the date and the title and no download count, and it does not reserve that l
 
 Home subscription markers stay on those shared row/cell components: list live is centered on
 a channel row's artwork, the downloaded count is the line under the title, and unseen on a
-channel row is a numberless `UnseenIndicator` in a slim full-height rail at the far right of
-the row (dot centered on the whole row height). On a channel-detail item row the same
-indicator sits at the trailing top of the title line. Grid is live top-right, unseen
-bottom-right, downloaded bottom-left. A livestream item row states its status in the play
+channel row is a numbered `CountBadge` on the artwork's bottom-right corner. On a
+channel-detail item row the presence indicator sits at the trailing top of the title line.
+Grid is live top-right, unseen count bottom-right, downloaded bottom-left. A livestream item row states its status in the play
 band, in the slot where an episode row shows its duration: the Live badge while on the air
 and a neutral Scheduled or Ended badge otherwise. The badge replaces the duration. Only a
 Live row has Play, with the badge beside it. A Scheduled or Ended row has no Play: the badge

@@ -25,14 +25,16 @@ export const CommonPodcastListGridNode: React.FC<CommonPodcastListGridNodeProps>
   return (
     <Link href={item.href} className={styles.link}>
       <div className={styles.gridNode}>
-        <SkeletonFlashImage
-          candidates={listItemImageCandidates(item)}
-          alt={item.title || tMedia('podcast.podcast_image')}
-          width={IMAGES.LIST.GRID.SIZE}
-          height={IMAGES.LIST.GRID.SIZE}
-          className={styles.image}
-        />
-        <ChannelUnseenCountBadge badge={item.unseenBadge} className={styles.unseenBadge} />
+        <div className={styles.artwork}>
+          <SkeletonFlashImage
+            candidates={listItemImageCandidates(item)}
+            alt={item.title || tMedia('podcast.podcast_image')}
+            width={IMAGES.LIST.GRID.SIZE}
+            height={IMAGES.LIST.GRID.SIZE}
+            className={styles.image}
+          />
+          <ChannelUnseenCountBadge badge={item.unseenBadge} className={styles.unseenBadge} />
+        </div>
         <div className={styles.title}>{item.title}</div>
         {item.lastPubDate && (
           <span className={styles.lastPubDate}>{formatDateAbbrev(item.lastPubDate, locale)}</span>

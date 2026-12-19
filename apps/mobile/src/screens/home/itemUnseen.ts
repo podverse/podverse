@@ -28,7 +28,7 @@ export const epochMsFromRowUpdatedAt = (
 /**
  * Whether an item row shows the new-content dot.
  *
- * Channel rows never do: their dot is the side rail. Undefined or null last-seen means this
+ * Channel rows never do: their unseen count sits on the artwork. Undefined or null last-seen means this
  * visit has not read a timestamp, or the subscription was never opened, and neither case is new.
  * An item id in `engagedItemIds` was played or opened during this visit and drops its dot.
  */

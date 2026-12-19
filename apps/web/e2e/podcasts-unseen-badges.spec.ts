@@ -108,6 +108,25 @@ test.describe('Subscribed podcasts unseen badges', () => {
 
       await capturePageLoad(page, testInfo, 'Caught-up subscribed row carries no badge.');
     });
+
+    await test.step('Grid view shows the same unseen count on the artwork', async () => {
+      state = { ...state, unseen_count: 3, has_more_unseen: false };
+      await page.goto(SUBSCRIBED_PODCASTS_URL);
+      await page.getByRole('button', { name: 'Change Layout View' }).click();
+      await page.getByRole('menuitemradio', { name: 'Grid View', exact: true }).click();
+      await expect(page.getByText(E2E_PODCAST_CHANNEL_TITLE).first()).toBeVisible();
+
+      const badge = unseenBadge(page, '3 new episodes');
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText('3');
+
+      await captureVerifiedElement(
+        page,
+        testInfo,
+        seededChannelRow(page),
+        'Subscribed grid node badges three unseen episodes.'
+      );
+    });
   });
 
   test('opening a channel marks it seen so other devices stop badging it', async ({
