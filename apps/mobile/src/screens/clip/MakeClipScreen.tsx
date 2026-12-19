@@ -416,6 +416,7 @@ export function MakeClipScreen({ navigation, route }: MakeClipScreenProps) {
               ) : (
                 <GestureDetector gesture={dismissScroll.gesture}>
                   <KeyboardAwareScrollView
+                    collapsable={false}
                     contentContainerStyle={styles.body}
                     keyboardShouldPersistTaps="handled"
                     onScroll={dismissScroll.onScroll}

@@ -636,6 +636,7 @@ function FullPlayerScrubberTrack({
         <View
           accessibilityLabel={t('media_player.seek')}
           accessibilityRole="adjustable"
+          collapsable={false}
           accessibilityValue={{
             max: Math.round(durationSeconds),
             min: 0,

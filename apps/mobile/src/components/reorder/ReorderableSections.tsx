@@ -222,7 +222,7 @@ function ReorderableRow<T>({
     >
       {usesBodyGesture ? (
         <GestureDetector gesture={pan}>
-          <View accessible={false} style={styles.body}>
+          <View accessible={false} collapsable={false} style={styles.body}>
             {renderItem(item, context)}
           </View>
         </GestureDetector>
@@ -236,7 +236,9 @@ function ReorderableRow<T>({
           <ReorderHandle testID={handleTestID} />
         ) : (
           <GestureDetector gesture={pan}>
-            <ReorderHandle testID={handleTestID} />
+            <View collapsable={false}>
+              <ReorderHandle testID={handleTestID} />
+            </View>
           </GestureDetector>
         )
       ) : null}

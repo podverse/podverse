@@ -24,7 +24,7 @@ import {
   SettingsRowDescription,
   SettingsSwitchRow,
 } from '../../components/form';
-import { Button, CoverImage, FillList, ListRow } from '../../components/primitives';
+import { Button, Card, CoverImage, FillList, ListRow } from '../../components/primitives';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
@@ -47,7 +47,7 @@ import { buildEpisodeDetailParams } from '../../navigation/episodeDetailParams';
 import { buildPodcastDetailParams } from '../../navigation/podcastDetailParams';
 import { buildTrackDetailParams } from '../../navigation/trackDetailParams';
 import { readSortPref, writeSortPref } from '../../prefs/sortPrefs';
-import { LIST_ROW_ARTWORK_SIZE, screenBodyInsets } from '../../theme/screenLayout';
+import { LIST_ROW_ARTWORK_SIZE, screenBodyInsets, settingsCardGap } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import {
   BROWSE_RANGE_MENU_LABEL_KEYS,
@@ -596,6 +596,7 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
         },
         settings: {
           flexGrow: 1,
+          gap: settingsCardGap(tokens.spacing),
           paddingBottom: tokens.spacing.lg,
           paddingHorizontal: screenBodyInsets(tokens.spacing).paddingHorizontal,
         },
@@ -678,33 +679,37 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
     <ScrollView contentContainerStyle={styles.settings} style={styles.list}>
       <SettingsDependentGroup
         parent={
-          <SettingsSwitchRow
-            disabled={notifications.isSaving}
-            onValueChange={(next) => {
-              void notifications.setAllow(next);
-            }}
-            testID="person-notification-allow"
-            title={t('settings.notifications.allow')}
-            value={notifications.allow}
-          />
+          <Card padded={false}>
+            <SettingsSwitchRow
+              disabled={notifications.isSaving}
+              onValueChange={(next) => {
+                void notifications.setAllow(next);
+              }}
+              testID="person-notification-allow"
+              title={t('settings.notifications.allow')}
+              value={notifications.allow}
+            />
+          </Card>
         }
         parentLabel={t('settings.notifications.allow')}
         testID="person-notification-settings"
       >
         {notifications.allow ? (
-          <SettingsSwitchRow
-            disabled={notifications.isSaving}
-            onValueChange={(next) => {
-              void notifications.setTheirShows(next);
-            }}
-            testID="person-notification-hosted"
-            title={t('settings.notifications.their_shows')}
-            value={notifications.theirShows}
-          >
-            <SettingsRowDescription>
-              {t('settings.notifications.their_shows_help')}
-            </SettingsRowDescription>
-          </SettingsSwitchRow>
+          <Card padded={false}>
+            <SettingsSwitchRow
+              disabled={notifications.isSaving}
+              onValueChange={(next) => {
+                void notifications.setTheirShows(next);
+              }}
+              testID="person-notification-hosted"
+              title={t('settings.notifications.their_shows')}
+              value={notifications.theirShows}
+            >
+              <SettingsRowDescription>
+                {t('settings.notifications.their_shows_help')}
+              </SettingsRowDescription>
+            </SettingsSwitchRow>
+          </Card>
         ) : null}
       </SettingsDependentGroup>
     </ScrollView>

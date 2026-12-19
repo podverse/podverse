@@ -2,8 +2,9 @@ appId: com.podverse.app.next
 name: Settings Downloads Storage
 ---
 # More → Settings → Downloads: storage sizes (track only when a cap exists; fill is the used
-# portion and can be zero-width), limit row, auto-free toggles, and danger Delete all with confirm.
-# Storage management lives here rather than on the Downloads list.
+# portion and can be zero-width), limit row, Auto Download and Automatically Free Space as
+# child screens, and danger Delete all with confirm. Storage management lives here rather than
+# on the Downloads list.
 #
 # Needs flow_needs_e2e_api (login + Settings hub).
 
@@ -48,14 +49,33 @@ name: Settings Downloads Storage
 - assertVisible:
     id: more-settings-downloads-limit
 - assertVisible:
+    id: more-settings-downloads-auto-download
+- assertVisible:
+    id: more-settings-downloads-auto-free
+- takeScreenshot: settings-downloads-storage
+
+- tapOn:
+    id: more-settings-downloads-auto-download
+- assertVisible:
+    id: more-settings-auto-download-screen
+- assertVisible:
     id: more-settings-downloads-auto-download-default
 - assertNotVisible:
-    id: more-settings-downloads-cellular-default
+    id: more-settings-downloads-auto-download-format
+- takeScreenshot: settings-downloads-auto-download-off
 - tapOn:
     id: more-settings-downloads-auto-download-default-switch
 - tapOn:
     id: more-settings-downloads-inherit-continue
     optional: true
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-auto-download-format
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- assertVisible:
+    id: more-settings-downloads-auto-download-format
 - scrollUntilVisible:
     element:
       id: more-settings-downloads-cellular-default
@@ -64,31 +84,39 @@ name: Settings Downloads Storage
     waitToSettleTimeoutMs: 1000
 - assertVisible:
     id: more-settings-downloads-cellular-default
+- takeScreenshot: settings-downloads-auto-download-on
 - scrollUntilVisible:
     element:
       id: more-settings-downloads-catch-up-limit
     direction: DOWN
     timeout: ${TIMEOUT_FAST}
     waitToSettleTimeoutMs: 1000
-- assertVisible:
+- tapOn:
     id: more-settings-downloads-catch-up-limit
-# The auto-free rows sit below the fold once the mini player is up. The second row stays
-# under that bar after the first row is on screen, so each row is scrolled in on its own.
-- scrollUntilVisible:
-    element:
-      id: more-settings-downloads-auto-limit
-    direction: DOWN
-    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: more-settings-auto-download-catch-up-screen
+- assertVisible:
+    id: more-settings-auto-download-catch-up-20
+- takeScreenshot: settings-downloads-catch-up
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-auto-download-screen
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-downloads-screen
+
+- tapOn:
+    id: more-settings-downloads-auto-free
+- assertVisible:
+    id: more-settings-auto-free-space-screen
 - assertVisible:
     id: more-settings-downloads-auto-limit
-- scrollUntilVisible:
-    element:
-      id: more-settings-downloads-auto-device-low
-    direction: DOWN
-    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: more-settings-downloads-auto-device-low
-- takeScreenshot: settings-downloads-storage
+- takeScreenshot: settings-downloads-auto-free
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-downloads-screen
 
 # Delete All is the last row, so the list cannot scroll it to the center. The sliver that
 # first appears sits under the mini player, and a tap there misses the button. A short swipe
@@ -131,22 +159,6 @@ name: Settings Downloads Storage
 - assertVisible:
     id: more-settings-download-limit-10gb
 - takeScreenshot: settings-downloads-limit
-- runFlow: shared/stack-back.yaml
-- assertVisible:
-    id: more-settings-downloads-screen
-- scrollUntilVisible:
-    element:
-      id: more-settings-downloads-catch-up-limit
-    direction: DOWN
-    timeout: ${TIMEOUT_FAST}
-    waitToSettleTimeoutMs: 1000
-- tapOn:
-    id: more-settings-downloads-catch-up-limit
-- assertVisible:
-    id: more-settings-auto-download-catch-up-screen
-- assertVisible:
-    id: more-settings-auto-download-catch-up-20
-- takeScreenshot: settings-downloads-catch-up
 - runFlow: shared/stack-back.yaml
 - assertVisible:
     id: more-settings-downloads-screen

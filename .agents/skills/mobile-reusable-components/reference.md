@@ -34,7 +34,7 @@ Consistency and DRYness across tabs/screens matter as much as on web. Rebuilding
 | Playback row actions / mini player          | `components/player/`                                                                                                                                                                                                                                     |
 | Membership / gate feedback                  | `components/feedback/` (`ConfirmDialog` via `openGate`, `HelperNote`, `GatedFeatureNotice` only when there is no action to attach)                                                                                                                       |
 | Overlay dim                                 | `components/overlay/` (`OverlayScrim` paints the shared popup dim; `AppOverlay` hosts the overlay)                                                                                                                                                       |
-| Form / settings selects                     | `components/form/` (`TextField`, `FormField`, `FormActions`, `SearchField`, `ListSearchField`, `OptionChipGroup`, `SettingsSwitchRow`, `SettingsDependentGroup`, `SettingsOptionNavRow`, `OptionListScreen`)                                             |
+| Form / settings selects                     | `components/form/` (`TextField`, `FormField`, `FormActions`, `SearchField`, `ListSearchField`, `OptionChipGroup`, `SettingsSwitchRow`, `SettingsDependentGroup`, `SettingsNavRow`, `SettingsOptionNavRow`, `OptionListScreen`)                           |
 | Auth sheet forms                            | `components/auth/` (`AuthSlideUpSheet`, `AuthFieldStack`, `AuthFormActions`, `AuthFormError`, `AuthAccountSwitch`, `AuthTextLink`)                                                                                                                       |
 | Domain controls (download, filters)         | `components/download/`, `components/subscriptions/`                                                                                                                                                                                                      |
 | Chapter list rows                           | `components/content/ChapterListRow` — full player and episode detail; images only when the section has any (**mobile-chapter-artwork**)                                                                                                                  |
@@ -87,12 +87,15 @@ Appearance, Tab bar, Playback, and Notifications. 2–3 choices → `OptionChipG
 option-list screen (not bottom sheet). Selected chip uses `buttonPrimary` fill. Option rows
 stack label / description / current value (not trailing). See **mobile-settings-option-density**.
 
-**Dependent settings:** A parent switch that owns child switches uses `SettingsDependentGroup`.
-A thin rail lines up with the parent title; children indent past it (no fill). Prefer
-`ToggleSwitch` over a raw React Native `Switch` so iOS 26 layout matches the drawn control.
-`SettingsSwitchRow` is the label beside a switch, at the menu title size (19), and centers the
-title ink on the switch. Card gaps, the hairline between groups, and option-list rows live in
-**mobile-screen-layout**.
+**Dependent settings:** A parent switch that owns other options sits alone in its own card while
+it is off. Turning it on reveals further cards of the same width. `SettingsDependentGroup` keeps
+the spoken hint `settings.dependent_of`. Do not use a vertical rail or a parent-to-children
+hairline. Global screens that hold several groups push each group from a `›` row
+(`SettingsNavRow`). Channel and person panes stay in place. Prefer `ToggleSwitch` over a raw
+React Native `Switch` so iOS 26 layout matches the drawn control. `SettingsSwitchRow` is the
+label beside a switch, at the menu title size (19), and centers the title ink on the switch.
+Card gaps, the hairline between groups, and option-list rows live in **mobile-screen-layout**.
+See **mobile-settings-option-density**.
 
 **Bottom chrome strips:** Offline Mode, chapter/clip, and activity-label rows above the mini
 player share `bottomChromeStrip*` helpers in `theme/bottomChromeStrip.ts` (same height, size, and

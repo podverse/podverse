@@ -3,11 +3,9 @@ import { Children, createContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { settingsCardGap } from '../../theme/screenLayout';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
-
-/** Thin vertical line that lines up with the parent setting title. */
-const SETTINGS_DEPENDENT_RAIL_WIDTH = StyleSheet.hairlineWidth;
 
 export type SettingsDependentContextValue = {
   accessibilityHint: string;
@@ -32,31 +30,17 @@ export type SettingsDependentGroupProps = {
   testID?: string;
 };
 
-const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
+const createStyles = ({ tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
-    childrenColumn: {
-      flex: 1,
-    },
-    gutter: {
-      width: tokens.spacing.lg,
-    },
-    nest: {
-      flexDirection: 'row',
-    },
-    rail: {
-      alignSelf: 'stretch',
-      backgroundColor: themeStyles.border.borderColor,
-      width: SETTINGS_DEPENDENT_RAIL_WIDTH,
-    },
-    railGap: {
-      width: tokens.spacing.base,
+    stack: {
+      gap: settingsCardGap(tokens.spacing),
     },
   });
 
 /**
- * Parent switch plus the switches that apply only while it is on. A thin rail sits under the
- * parent title; children indent past it and their switches stay in the parent's column. With no
- * children, only the parent renders.
+ * Parent switch plus the cards that apply only while it is on. Children stay the same width as
+ * the parent. Callers put revealed groups in further cards. With no children, only the parent
+ * renders.
  */
 export function SettingsDependentGroup({
   children,
@@ -74,15 +58,12 @@ export function SettingsDependentGroup({
   );
 
   return (
-    <View>
+    <View style={styles.stack}>
       {parent}
       {childList.length > 0 ? (
         <SettingsDependentContext.Provider value={contextValue}>
-          <View style={styles.nest} testID={testID}>
-            <View style={styles.gutter} />
-            <View style={styles.rail} />
-            <View style={styles.railGap} />
-            <View style={styles.childrenColumn}>{childList}</View>
+          <View style={styles.stack} testID={testID}>
+            {childList}
           </View>
         </SettingsDependentContext.Provider>
       ) : null}

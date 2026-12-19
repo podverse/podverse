@@ -613,6 +613,8 @@ name: Browse Tab And Tab Bar Pref
     id: more-settings-tab-bar-select
 - assertVisible:
     id: more-settings-tab-bar-screen
+- assertVisible:
+    id: more-settings-tab-bar-handle-home
 - takeScreenshot: browse-tab-bar-settings
 - assertNotVisible:
     id: more-settings-tab-bar-add-notifications
