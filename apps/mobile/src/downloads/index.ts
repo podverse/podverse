@@ -29,6 +29,7 @@ export {
 export {
   countInProgressDownloads,
   isInProgressDownloadStatus,
+  selectDownloadsToCancelAll,
   sumBadgeCounts,
 } from './inProgressDownloadCount';
 export {

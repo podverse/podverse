@@ -35,6 +35,12 @@ export type DownloadMediaType = 'audio' | 'video';
 export const isDownloadMediaType = (value: string): value is DownloadMediaType =>
   value === 'audio' || value === 'video';
 
+/** Podcast vs music bucket for the Downloads Completed chips. */
+export type DownloadKind = 'podcast' | 'music';
+
+export const isDownloadKind = (value: string): value is DownloadKind =>
+  value === 'podcast' || value === 'music';
+
 /**
  * The download index row (source of truth for the phone Downloads library). Mirrors the SQLite
  * `downloads` table; `filePath` / `byteSize` populate as the transfer progresses. Never holds a
@@ -50,6 +56,8 @@ export interface DownloadRecord {
   /** Enclosure MIME (`audio/mpeg`, `video/mp4`, …) when the feed provided one. */
   enclosureMime: string | null;
   mediaType: DownloadMediaType;
+  /** Podcast episode or music track. Stamped at enqueue from the channel medium. */
+  kind: DownloadKind;
   /** Lowercase progressive extension (`mp3`, `m4a`, `mp4`, …) when derivable. */
   fileExtension: string | null;
   /** Absolute on-disk path once the file exists; `null` while queued/downloading. */

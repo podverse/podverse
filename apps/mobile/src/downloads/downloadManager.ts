@@ -31,6 +31,7 @@ import type {
   DownloadSourceSelection,
 } from './downloadEligibility';
 import { isItemDownloadable } from './downloadEligibility';
+import { downloadKindFromItem } from './downloadKind';
 import {
   DEVICE_LOW_FREE_BYTES,
   selectAutoDeleteVictims,
@@ -52,6 +53,7 @@ import {
 } from './downloadTransferValidation';
 import type { DownloadPatch, DownloadRecord } from './downloadTypes';
 import { DOWNLOAD_MAX_CONCURRENCY } from './downloadTypes';
+import { selectDownloadsToCancelAll } from './inProgressDownloadCount';
 
 /** Resolved URL for a stored download path: a private file name or a document URI. */
 const absoluteDownloadPath = (storedPath: string): string | null => {
@@ -742,6 +744,7 @@ export const downloadManager = {
       fileExtension: eligibility.source.fileExtension,
       filePath: null,
       itemIdText: item.id_text,
+      kind: downloadKindFromItem(item),
       mediaType: eligibility.source.mediaType,
       status: pauseAllActive ? 'paused' : 'queued',
       title: item.title ?? null,
@@ -834,6 +837,7 @@ export const downloadManager = {
       fileExtension: input.fileExtension ?? source.fileExtension,
       filePath: input.fileName,
       itemIdText: input.item.id_text,
+      kind: downloadKindFromItem(input.item),
       mediaType: source.mediaType,
       status: 'complete',
       title: input.item.title ?? null,
@@ -1005,6 +1009,42 @@ export const downloadManager = {
       filePath: null,
       status: 'failed',
     });
+  },
+
+  /**
+   * Cancel every queued, downloading, and paused job. Completed and failed rows stay.
+   */
+  cancelAll: async (): Promise<void> => {
+    await ensureHydrated();
+    pauseAllActive = false;
+    const affected = selectDownloadsToCancelAll(downloadStore.getAll());
+    downloadStore.batch(() => {
+      for (const record of affected) {
+        downloadStore.deleteRecord(record.itemIdText);
+      }
+      downloadStore.notify();
+    });
+
+    for (const record of affected) {
+      networkPausedItemIdTexts.delete(record.itemIdText);
+      lastProgressPersistAt.delete(record.itemIdText);
+      activeTransfers.delete(record.itemIdText);
+      const resumable = inFlight.get(record.itemIdText);
+      inFlight.delete(record.itemIdText);
+      if (resumable !== undefined) {
+        try {
+          await resumable.cancelAsync();
+        } catch {
+          // Best-effort cancel; the row and file still go below.
+        }
+      }
+      await eraseDownload(record, record.itemIdText);
+      void autoDownloadRepository.markUserRemoved(record.itemIdText).catch(() => {
+        // Ledger update is best-effort; missing rows are fine.
+      });
+    }
+
+    pumpQueue();
   },
 
   /**

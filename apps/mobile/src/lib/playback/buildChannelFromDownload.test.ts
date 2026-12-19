@@ -20,6 +20,7 @@ const record = (overrides: Partial<DownloadRecord>): DownloadRecord => ({
   fileExtension: 'mp3',
   filePath: 'file:///downloads/ep.mp3',
   itemIdText: 'e2ePodResume02',
+  kind: 'podcast',
   mediaType: 'audio',
   status: 'complete',
   title: 'E2E Podcast Resume Near End',

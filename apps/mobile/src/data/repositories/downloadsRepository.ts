@@ -5,12 +5,17 @@ import type { DTOItem, DTOVerifiedPublisher } from '@podverse/helpers/dto';
 
 import { resolveStoredDownloadFilePath } from '../../downloads/downloadStorage';
 import type {
+  DownloadKind,
   DownloadMediaType,
   DownloadPatch,
   DownloadRecord,
   DownloadStatus,
 } from '../../downloads/downloadTypes';
-import { isDownloadMediaType, isDownloadStatus } from '../../downloads/downloadTypes';
+import {
+  isDownloadKind,
+  isDownloadMediaType,
+  isDownloadStatus,
+} from '../../downloads/downloadTypes';
 import {
   groupUnsubscribedDownloadChannels,
   type UnsubscribedDownloadChannel,
@@ -24,6 +29,7 @@ import { playableItemRepository } from './playableItemRepository';
 
 const rowToRecord = (row: DownloadRow): DownloadRecord => {
   const mediaType: DownloadMediaType = isDownloadMediaType(row.mediaType) ? row.mediaType : 'audio';
+  const kind: DownloadKind = isDownloadKind(row.kind) ? row.kind : 'podcast';
   const status: DownloadStatus = isDownloadStatus(row.status) ? row.status : 'queued';
   return {
     itemIdText: row.itemIdText,
@@ -31,6 +37,7 @@ const rowToRecord = (row: DownloadRow): DownloadRecord => {
     enclosureUrlHash: row.enclosureUrlHash,
     enclosureMime: row.enclosureMime,
     mediaType,
+    kind,
     fileExtension: row.fileExtension,
     filePath: row.filePath,
     byteSize: row.byteSize,
@@ -53,6 +60,7 @@ const recordToRow = (record: DownloadRecord): DownloadRow => ({
   enclosureUrlHash: record.enclosureUrlHash,
   enclosureMime: record.enclosureMime,
   mediaType: record.mediaType,
+  kind: record.kind,
   fileExtension: record.fileExtension,
   filePath: record.filePath,
   byteSize: record.byteSize,
