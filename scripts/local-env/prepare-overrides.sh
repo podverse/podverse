@@ -75,7 +75,14 @@ migrate_value_for_value_override() {
   if [ -f "$metaboost" ]; then
     line="$(grep -E '^EXPO_PUBLIC_MOBILE_V4V_ENABLED=' "$metaboost" | head -n 1 || true)"
     if [ -n "$line" ]; then
-      printf '%s\n' "VALUE_FOR_VALUE_ENABLED=${line#EXPO_PUBLIC_MOBILE_V4V_ENABLED=}" >>"$dest"
+      old="${line#EXPO_PUBLIC_MOBILE_V4V_ENABLED=}"
+      old="${old#\"}"
+      old="${old%\"}"
+      if [ "$old" = "1" ]; then
+        printf '%s\n' 'BOOST_LIGHTNING_ENABLED=' >>"$dest"
+      else
+        printf '%s\n' 'BOOST_LIGHTNING_ENABLED=0' >>"$dest"
+      fi
     fi
   fi
   if [ -f "$lightning" ]; then
@@ -99,7 +106,7 @@ migrate_value_for_value_override() {
       printf '%s\n' "$line" >>"$dest"
     fi
     tmp="${metaboost}.tmp"
-    grep -v -E '^(LOCAL_BOOST_SKIP_PAYMENT|EXPO_PUBLIC_MOBILE_V4V_ENABLED)=' "$metaboost" >"$tmp"
+    grep -v -E '^(LOCAL_BOOST_SKIP_PAYMENT|EXPO_PUBLIC_MOBILE_V4V_ENABLED|EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED)=' "$metaboost" >"$tmp"
     mv "$tmp" "$metaboost"
   fi
   echo "Created $dest from lightning.env and metaboost.env"

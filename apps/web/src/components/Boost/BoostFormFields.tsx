@@ -49,10 +49,12 @@ type BoostFormFieldsProps = {
   brandName: string;
   metaBoost?: MetaBoost | null;
   /**
-   * A signed-out visitor can edit the amount, and the name and message stay read-only until
-   * Podverse login, including when there is no MetaBoost post.
+   * A signed-out visitor sees the amount, name, and message. Those fields stay locked until
+   * the selected payment method can pay, or local skip is on.
    */
   isLoggedIn: boolean;
+  /** Amount, name, and message stay visible and not editable. */
+  previewLocked: boolean;
   showMetaBoostInfo?: boolean;
   onToggleMetaBoostInfo?: () => void;
 };
@@ -167,12 +169,14 @@ export const BoostFormFields = ({
   brandName,
   metaBoost = null,
   isLoggedIn,
+  previewLocked,
   showMetaBoostInfo = false,
   onToggleMetaBoostInfo,
 }: BoostFormFieldsProps) => {
   const denominationTypeKey = denominationTypeKeyOverride ?? selectedValueKey;
+  const amountFieldsDisabled = isSubmitting || hasStatusUpdates || previewLocked;
   const nameMessageFieldsDisabled =
-    isSubmitting || hasStatusUpdates || !isLoggedIn || mbrssV1MessageFieldBlocked;
+    isSubmitting || hasStatusUpdates || !isLoggedIn || mbrssV1MessageFieldBlocked || previewLocked;
   const boostCurrencyFormatMetadata =
     metaBoost !== null && sourceCurrencyCode !== null
       ? getBoostCurrencyInputFormatMetadata(sourceCurrencyCode)
@@ -300,7 +304,7 @@ export const BoostFormFields = ({
                 }
                 prefix={boostCurrencyFormatMetadata?.symbolPrefix ?? undefined}
                 infoError={creatorAmountInputError}
-                disabled={isSubmitting || hasStatusUpdates}
+                disabled={amountFieldsDisabled}
               />
             </div>
             {creatorBaselineEstimate ? (
@@ -370,7 +374,7 @@ export const BoostFormFields = ({
                 }
                 prefix={boostCurrencyFormatMetadata?.symbolPrefix ?? undefined}
                 infoError={appAmountInputError}
-                disabled={isSubmitting || hasStatusUpdates}
+                disabled={amountFieldsDisabled}
               />
             </div>
             {appBaselineEstimate ? (

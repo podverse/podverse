@@ -1,4 +1,5 @@
 import type { DTOChannel } from '@podverse/helpers';
+import { boostRailKey, isKnownBoostRailKey } from '@podverse/v4v-helpers';
 
 import type { MetaBoost } from './metaBoost.js';
 import { resolveMetaBoostFromApiValueMetadata } from './metaBoostStandard.js';
@@ -13,14 +14,11 @@ export type BoostEligibilityItem = {
   guid?: string | null;
 };
 
-export type BoostEligibilityRecipient = {
-  type: string;
-};
-
 export type BoostEligibilityValueBlock = {
   type: string;
-  channel_value_recipients?: readonly BoostEligibilityRecipient[] | null;
-  item_value_recipients?: readonly BoostEligibilityRecipient[] | null;
+  method: string;
+  channel_value_recipients?: readonly { type: string }[] | null;
+  item_value_recipients?: readonly { type: string }[] | null;
 };
 
 type BoostEligibilityInput = {
@@ -28,12 +26,10 @@ type BoostEligibilityInput = {
   item?: BoostEligibilityItem | null;
   itemGuid?: string | null;
   /**
-   * Non-empty: the lightning check uses this list.
-   * Empty or omitted: the lightning check uses channel_values.
+   * Non-empty: rail detection uses this list.
+   * Empty or omitted: rail detection uses channel_values.
    */
   itemValues?: readonly BoostEligibilityValueBlock[] | null;
-  /** False hides the boost action and the public message list for this build. */
-  valueForValueEnabled: boolean;
 };
 
 export type MbrssMessagesScope =
@@ -47,56 +43,24 @@ export type BoostEligibility = {
   mbrssMessagesScope: MbrssMessagesScope | null;
 };
 
-const normalizedType = (value: string): string => value.trim().toLowerCase();
-
-const recipientsOf = (block: BoostEligibilityValueBlock): readonly BoostEligibilityRecipient[] => {
-  if (block.channel_value_recipients !== null && block.channel_value_recipients !== undefined) {
-    return block.channel_value_recipients;
-  }
-  if (block.item_value_recipients !== null && block.item_value_recipients !== undefined) {
-    return block.item_value_recipients;
-  }
-  return [];
-};
-
-const listHasLightningNodeOrLnaddress = (
+const listHasKnownBoostRail = (
   blocks: readonly BoostEligibilityValueBlock[] | null | undefined
-): boolean =>
-  (blocks ?? []).some((block) => {
-    if (normalizedType(block.type) !== 'lightning') {
-      return false;
-    }
-    return recipientsOf(block).some((recipient) => {
-      const recipientType = normalizedType(recipient.type);
-      return recipientType === 'node' || recipientType === 'lnaddress';
-    });
-  });
+): boolean => (blocks ?? []).some((block) => isKnownBoostRailKey(boostRailKey(block)));
 
 /**
- * The boost action shows when the effective value list has a lightning recipient
- * of type `node` or `lnaddress`, or when the channel has any value row and a
- * MetaBoost standard of `mbrss-v1` or `mb-v1`.
+ * The boost action shows when the effective value list has a known payment rail,
+ * or when the channel has any value row and a MetaBoost standard of `mbrss-v1` or `mb-v1`.
  * The effective list is `itemValues` when that array is non-empty, and the channel
  * value rows otherwise.
  * The public message list still requires `mbrss-v1`.
- * `valueForValueEnabled` false hides both, including when the feed qualifies.
+ * A rail this app does not support still shows Boost, so the listener can see the show accepts payment.
  */
 export const getBoostEligibilityForContent = ({
   channel,
   item = null,
   itemGuid = null,
   itemValues = null,
-  valueForValueEnabled,
 }: BoostEligibilityInput): BoostEligibility => {
-  if (!valueForValueEnabled) {
-    return {
-      canShowBoostAction: false,
-      canShowBoostMessagesTab: false,
-      resolvedStandard: null,
-      resolvedMetaBoost: null,
-      mbrssMessagesScope: null,
-    };
-  }
   const resolvedMetaBoost = resolveMetaBoostFromApiValueMetadata(
     channel?.channel_meta_boost ?? null
   );
@@ -105,7 +69,7 @@ export const getBoostEligibilityForContent = ({
   const itemList = itemValues ?? [];
   const channelList = channel?.channel_values ?? [];
   const effectiveList = itemList.length > 0 ? itemList : channelList;
-  const hasLightningRecipient = listHasLightningNodeOrLnaddress(effectiveList);
+  const hasKnownBoostRail = listHasKnownBoostRail(effectiveList);
   const hasChannelValueRow = channelList.length > 0;
   const hasSupportedMetaBoost = resolvedStandard === 'mbrss-v1' || resolvedStandard === 'mb-v1';
   const resolvedItemGuid = item?.guid ?? itemGuid;
@@ -119,7 +83,7 @@ export const getBoostEligibilityForContent = ({
         : { type: 'item', itemGuid: resolvedItemGuid };
 
   return {
-    canShowBoostAction: hasLightningRecipient || (hasChannelValueRow && hasSupportedMetaBoost),
+    canShowBoostAction: hasKnownBoostRail || (hasChannelValueRow && hasSupportedMetaBoost),
     canShowBoostMessagesTab: mbrssMessagesScope !== null,
     resolvedStandard,
     resolvedMetaBoost: resolvedMetaBoost?.metaBoost ?? null,

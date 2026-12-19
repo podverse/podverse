@@ -797,7 +797,8 @@
     "payment_methods": {
       "methods_label": "",
       "rail_not_available": "",
-      "skip_label": "",
+      "not_supported": "",
+      "developer_skip": "",
       "draft_error": "",
       "back_to_boost": "",
       "default_error": "",

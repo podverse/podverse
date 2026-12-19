@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
 import {
   BOOST_PAYMENT_METHODS,
+  BOOST_PAYMENT_STATE_UNAVAILABLE_HERE,
   type BoostPaymentMethodDescriptor,
   boostPaymentMethodDisplay,
   type BoostPaymentMethodPreferences,
@@ -14,6 +15,7 @@ import {
   type BoostPaymentMethodTone,
   boostRailLabelKey,
   boostsSupportedMethodsText,
+  isBoostPaymentMethodRailSupported,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
@@ -138,14 +140,18 @@ function NwcMethodCard({
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const navigation = useNavigation<ValueProvidersNavigation>();
-  const state = useSyncExternalStore(
+  const adapterState = useSyncExternalStore(
     nwcPaymentMethodAdapter.subscribe,
     nwcPaymentMethodAdapter.getState
   );
+  const methodRailOn = isBoostPaymentMethodRailSupported(method.key, getMobileConfig().boostRails);
+  const state = methodRailOn ? adapterState : BOOST_PAYMENT_STATE_UNAVAILABLE_HERE;
   const display = boostPaymentMethodDisplay(state);
-  const balanceText = nwcConnectedBalanceText(state, t('value.nwc.balance_unavailable'), (count) =>
-    t('value.nwc.balance_sats', { count })
-  );
+  const balanceText = methodRailOn
+    ? nwcConnectedBalanceText(adapterState, t('value.nwc.balance_unavailable'), (count) =>
+        t('value.nwc.balance_sats', { count })
+      )
+    : null;
   useNwcBalanceWhileShown(screenFocused && balanceText !== null);
   const translate = bindTranslate(t);
   const isDefault = preferredBoostPaymentMethodKey(prefs, rail) === method.key;

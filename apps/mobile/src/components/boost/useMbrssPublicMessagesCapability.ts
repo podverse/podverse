@@ -13,8 +13,6 @@ import {
   getBoostEligibilityForContent,
 } from '@podverse/v4v-metaboost';
 
-import { getMobileConfig } from '../../config';
-
 export type MbrssPublicMessagesCapability = {
   publicMessagesUrl: string | null;
   status: PublicBoostMessagesCapabilityStatus;
@@ -91,7 +89,6 @@ export const usePublicBoostMessagesFetchState = (input: {
   const eligibility = useMemo(
     () =>
       getBoostEligibilityForContent({
-        valueForValueEnabled: getMobileConfig().isV4vEnabled,
         channel: input.channel,
         itemGuid,
       }),

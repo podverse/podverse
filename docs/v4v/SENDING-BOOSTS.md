@@ -63,13 +63,16 @@ Keep the wallet's recovery phrase in the wallet's own backup. Do not put it, or 
 
 ## Connect the phone
 
-Boost and Boosts show on the website and the phone only when the switch is on.
-The home file is `value-for-value.env` and the key is `VALUE_FOR_VALUE_ENABLED=1`. `make local_env_setup`
-writes `NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED` for the website and `EXPO_PUBLIC_MOBILE_V4V_ENABLED`
-for the phone. Expo reads the phone value when the bundle is built. Changing it later does not
-change an already installed build. A build that leaves it unset hides Boost and Boosts,
-including a free-software Android build that leaves it unset. The website hides them when
-the sidecar value is empty.
+Boost shows when the feed has a known payment rail. The home file is `value-for-value.env`.
+Unset leaves a rail on. `0` turns that rail off. `make local_env_setup` writes
+`NEXT_PUBLIC_BOOST_LIGHTNING_ENABLED`, `NEXT_PUBLIC_BOOST_PAYPAL_ENABLED`,
+`NEXT_PUBLIC_BOOST_PATREON_ENABLED`, and `NEXT_PUBLIC_BOOST_BUYMEACOFFEE_ENABLED` for the
+website, and the matching `EXPO_PUBLIC_*` keys for the phone. Expo reads the phone values when
+the bundle is built. A rail that is off still appears on the Boost form, with a sentence that
+the payment is not supported on this app, and the amount stays locked. Value for Value stays
+on while any rail is on. Boosts, Donate, and the account menu stay available while any rail is
+on. A payment method whose rail is off stays listed as not supported on this app. A store build
+that must not offer Bitcoin sets `BOOST_LIGHTNING_ENABLED=0`.
 
 1. Sign in.
 2. Open **More → Boosts**. Until the current agreement is accepted, Boosts explains the feature
@@ -182,13 +185,13 @@ wallet payment against those feeds does not settle. Details are in
 
 ## Where the code lives
 
-| Piece                           | Path                                                                               |
-| ------------------------------- | ---------------------------------------------------------------------------------- |
-| Phone Boosts and wallet connect | `apps/mobile/src/screens/v4v/`                                                     |
-| Phone boost sheet               | `apps/mobile/src/components/boost/`                                                |
-| Website Boosts page             | `apps/web/src/app/boosts/`                                                         |
-| Website boost form              | `apps/web/src/components/Boost/`                                                   |
-| Website WebLN                   | `apps/web/src/utils/value/webln.ts`                                                |
-| Nostr Wallet Connect            | `packages/v4v-btc-ln/src/nwcApproval.ts`                                           |
-| Boosts switch                   | `VALUE_FOR_VALUE_ENABLED` in `dev/env-overrides/local/value-for-value.env.example` |
-| Approval relay override         | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`                          |
+| Piece                           | Path                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Phone Boosts and wallet connect | `apps/mobile/src/screens/v4v/`                                                                                          |
+| Phone boost sheet               | `apps/mobile/src/components/boost/`                                                                                     |
+| Website Boosts page             | `apps/web/src/app/boosts/`                                                                                              |
+| Website boost form              | `apps/web/src/components/Boost/`                                                                                        |
+| Website WebLN                   | `apps/web/src/utils/value/webln.ts`                                                                                     |
+| Nostr Wallet Connect            | `packages/v4v-btc-ln/src/nwcApproval.ts`                                                                                |
+| Boost rail flags                | `BOOST_LIGHTNING_ENABLED` and the other `BOOST_*_ENABLED` keys in `dev/env-overrides/local/value-for-value.env.example` |
+| Approval relay override         | `EXPO_PUBLIC_NWC_RELAY_URL` in `apps/mobile/.env.example`                                                               |

@@ -40,6 +40,9 @@ test.describe('Boost payment methods', () => {
       await expect(status).toBeVisible();
       const setup = dialog.getByRole('button', { name: 'Set Up' });
       await expect(setup).toBeVisible();
+      await expect(dialog.getByTestId('boost-payment-setup-explanation')).toBeVisible();
+      await expect(dialog.getByTestId('boost-payment-method-hairline')).toBeVisible();
+      await expect(dialog.getByRole('spinbutton', { name: 'Send to Creator' })).toBeDisabled();
       await expect(
         status
           .getByText('Checking the wallet.', { exact: true })

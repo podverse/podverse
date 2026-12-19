@@ -58,12 +58,17 @@ export const selectMobileApiBaseUrl = (): SelectedMobileApiBaseUrl => {
 };
 
 /**
- * Value-for-value (boost) entry is opt-in and hidden by default. Store-restricted builds (e.g.
- * F-Droid / Google Play where bitcoin UX is not permitted) simply never set the flag, so the entry
- * stays hidden unless a build explicitly enables it.
+ * Unset leaves the rail on. `0` turns that rail off.
  */
-export const isMobileV4vEnabledFromEnv = (): boolean =>
-  process.env.EXPO_PUBLIC_MOBILE_V4V_ENABLED === '1';
+export const isMobileBoostRailEnabledFromEnv = (flag: string | undefined): boolean =>
+  flag?.trim() !== '0';
+
+export const getMobileBoostRailFlagsFromEnv = () => ({
+  lightning: process.env.EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED,
+  paypal_send: process.env.EXPO_PUBLIC_BOOST_PAYPAL_ENABLED,
+  patreon_send: process.env.EXPO_PUBLIC_BOOST_PATREON_ENABLED,
+  buymeacoffee_send: process.env.EXPO_PUBLIC_BOOST_BUYMEACOFFEE_ENABLED,
+});
 
 /** Raw local skip flag. `getMobileConfig` applies the production guard. */
 export const getLocalBoostSkipPaymentFlagFromEnv = (): string | null =>

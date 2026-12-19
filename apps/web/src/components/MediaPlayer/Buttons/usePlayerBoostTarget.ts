@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { AddByRSSResourceData, DTOChannel, DTOItem } from '@podverse/helpers';
 import type { AddByRSSResourceDataPayload } from '@podverse/parser-mapping';
 
-import { useConfig } from '../../../contexts/Config';
 import type { MediaPlayerAddByRSSState } from '../../../contexts/MediaPlayer';
 import { useMediaPlayer } from '../../../contexts/MediaPlayer';
 import { getApiRequestService } from '../../../factories/apiRequestService';
@@ -63,10 +62,7 @@ const playbackIdentity = ({
     mpItem?.id_text ?? '',
   ].join('\n');
 
-const synchronousBoostTarget = (
-  snapshot: PlaybackSnapshot,
-  valueForValueEnabled: boolean
-): SyncBoostTarget => {
+const synchronousBoostTarget = (snapshot: PlaybackSnapshot): SyncBoostTarget => {
   const { mpAddByRSS, mpChannel, mpItem, remote, remoteResource } = snapshot;
 
   if (remote !== null) {
@@ -78,8 +74,7 @@ const synchronousBoostTarget = (
         kind: 'sync',
         target: boostTargetFromRecords(
           remoteResource.resource.channel,
-          remoteResource.resource.item,
-          valueForValueEnabled
+          remoteResource.resource.item
         ),
       };
     }
@@ -94,7 +89,7 @@ const synchronousBoostTarget = (
     if (!databaseChannelNeedsFetch(mpChannel) && !databaseItemNeedsFetch(mpItem)) {
       return {
         kind: 'sync',
-        target: boostTargetFromRecords(mpChannel, mpItem, valueForValueEnabled),
+        target: boostTargetFromRecords(mpChannel, mpItem),
       };
     }
     return { kind: 'async' };
@@ -122,25 +117,19 @@ const resolveStoredFeed = async (
 };
 
 const resolveAddByRssTarget = async (
-  resourceData: BoostResourceData,
-  valueForValueEnabled: boolean
+  resourceData: BoostResourceData
 ): Promise<PlayerBoostTarget | null> => {
   const feed = await resolveStoredFeed(resourceData);
   if (feed === null) {
     return null;
   }
   const resolved = await resolveAddByRSSIndexItemFromResourceData(resourceData);
-  return boostTargetFromAddByRss(
-    feed,
-    resolved === null ? null : resolved.indexItem,
-    valueForValueEnabled
-  );
+  return boostTargetFromAddByRss(feed, resolved === null ? null : resolved.indexItem);
 };
 
 const resolveDatabaseTarget = async (
   channel: DTOChannel,
-  item: DTOItem | null,
-  valueForValueEnabled: boolean
+  item: DTOItem | null
 ): Promise<PlayerBoostTarget | null> => {
   let resolvedChannel = channel;
   if (databaseChannelNeedsFetch(channel)) {
@@ -160,13 +149,10 @@ const resolveDatabaseTarget = async (
     }
   }
 
-  return boostTargetFromRecords(resolvedChannel, resolvedItem, valueForValueEnabled);
+  return boostTargetFromRecords(resolvedChannel, resolvedItem);
 };
 
-const resolveSnapshot = async (
-  snapshot: PlaybackSnapshot,
-  valueForValueEnabled: boolean
-): Promise<PlayerBoostTarget | null> => {
+const resolveSnapshot = async (snapshot: PlaybackSnapshot): Promise<PlayerBoostTarget | null> => {
   const { mpAddByRSS, mpChannel, mpItem, remote, remoteResource } = snapshot;
 
   if (remote !== null) {
@@ -174,21 +160,17 @@ const resolveSnapshot = async (
       return null;
     }
     if (remoteResource.resource.kind === 'database') {
-      return boostTargetFromRecords(
-        remoteResource.resource.channel,
-        remoteResource.resource.item,
-        valueForValueEnabled
-      );
+      return boostTargetFromRecords(remoteResource.resource.channel, remoteResource.resource.item);
     }
-    return resolveAddByRssTarget(remoteResource.resource.resourceData, valueForValueEnabled);
+    return resolveAddByRssTarget(remoteResource.resource.resourceData);
   }
 
   if (mpAddByRSS !== null) {
-    return resolveAddByRssTarget(mpAddByRSS.resourceData, valueForValueEnabled);
+    return resolveAddByRssTarget(mpAddByRSS.resourceData);
   }
 
   if (mpChannel !== null) {
-    return resolveDatabaseTarget(mpChannel, mpItem, valueForValueEnabled);
+    return resolveDatabaseTarget(mpChannel, mpItem);
   }
 
   return null;
@@ -198,9 +180,8 @@ export const usePlayerBoostTarget = (): PlayerBoostTarget | null => {
   const { mpAddByRSS, mpChannel, mpItem } = useMediaPlayer();
   const remote = useRemotePlayerDisplay();
   const remoteResource = useRemotePlayerResource();
-  const valueForValueEnabled = useConfig().public.valueForValue.enabled;
   const snapshot: PlaybackSnapshot = { mpAddByRSS, mpChannel, mpItem, remote, remoteResource };
-  const sync = synchronousBoostTarget(snapshot, valueForValueEnabled);
+  const sync = synchronousBoostTarget(snapshot);
   const identity = playbackIdentity(snapshot);
   const isSync = sync.kind === 'sync';
 
@@ -221,7 +202,7 @@ export const usePlayerBoostTarget = (): PlayerBoostTarget | null => {
     }
 
     const started = playbackRef.current;
-    void resolveSnapshot(started, valueForValueEnabled)
+    void resolveSnapshot(started)
       .then((target) => {
         if (generationRef.current !== generation) {
           return;
@@ -238,7 +219,7 @@ export const usePlayerBoostTarget = (): PlayerBoostTarget | null => {
     return () => {
       generationRef.current += 1;
     };
-  }, [identity, isSync, valueForValueEnabled]);
+  }, [identity, isSync]);
 
   if (sync.kind === 'sync') {
     return sync.target;

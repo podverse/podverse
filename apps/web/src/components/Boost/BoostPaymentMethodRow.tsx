@@ -12,12 +12,16 @@ import type {
 import {
   BOOST_PAYMENT_STATE_CHECKING,
   BOOST_PAYMENT_STATE_NOT_SET_UP,
+  BOOST_PAYMENT_STATE_UNAVAILABLE_HERE,
   boostPaymentMethodsForRail,
   boostRailLabelKey,
   buildBoostPaymentMethodRow,
+  isBoostPaymentMethodRailSupported,
+  isBoostRailSupported,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
+import { useConfig } from '../../contexts/Config';
 import {
   getServerBoostPaymentMethodPreferences,
   readBoostPaymentMethodPreferences,
@@ -28,16 +32,21 @@ import { weblnPaymentMethodAdapter } from '../../utils/value/webln';
 import { showToast } from '../Toast/Toast';
 import { DONATE_APP_BOOST_VALUE_KEY } from './boostPaymentScope';
 
+import styles from '../../styles/components/Boost/BoostForm.module.scss';
+
 export type BoostPaymentMethodRowModel = {
   chips: BoostPaymentMethodChip<BoostPaymentMethodKey>[];
   onSelect: (key: BoostPaymentMethodKey) => void;
   onUnavailable: () => void;
+  rail: string;
   railLabel: string;
+  railSupported: boolean;
   selected: BoostPaymentMethodChip<BoostPaymentMethodKey> | null;
 };
 
 export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowModel => {
   const t = useTranslations();
+  const config = useConfig();
   const weblnState = useSyncExternalStore(
     weblnPaymentMethodAdapter.subscribe,
     weblnPaymentMethodAdapter.getState,
@@ -49,11 +58,14 @@ export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowMod
     getServerBoostPaymentMethodPreferences
   );
   const preferenceWriteInFlightRef = useRef(false);
+  const railSupported = isBoostRailSupported(rail, config.public.valueForValue.rails);
 
   const stateOf = (key: BoostPaymentMethodKey): BoostPaymentMethodState => {
     switch (key) {
       case 'webln':
-        return weblnState;
+        return isBoostPaymentMethodRailSupported(key, config.public.valueForValue.rails)
+          ? weblnState
+          : BOOST_PAYMENT_STATE_UNAVAILABLE_HERE;
       case 'nwc':
         return BOOST_PAYMENT_STATE_NOT_SET_UP;
       default: {
@@ -91,14 +103,21 @@ export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowMod
   };
 
   const onUnavailable = (): void => {
-    showToast(t('value.payment_methods.rail_not_available'), 'warning');
+    showToast(
+      railSupported
+        ? t('value.payment_methods.rail_not_available')
+        : t('value.payment_methods.not_supported', { rail: railLabel }),
+      'warning'
+    );
   };
 
   return {
     chips: row.chips,
     onSelect,
     onUnavailable,
+    rail,
     railLabel,
+    railSupported,
     selected: row.selected,
   };
 };
@@ -126,16 +145,42 @@ const statusText = (
   }
 };
 
+const methodDescriptionKey = (key: BoostPaymentMethodKey): string =>
+  `value.payment_methods.${key}.description`;
+
 export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowProps) {
   const t = useTranslations();
+  const config = useConfig();
+  const skipPayment = config.public.localBoostSkipPayment;
+  const notSupported =
+    model.railLabel === ''
+      ? null
+      : t('value.payment_methods.not_supported', { rail: model.railLabel });
 
   if (model.selected === null) {
     return (
-      <span data-testid="boost-payment-method-unavailable">
-        <Button onClick={model.onUnavailable} type="button" variant="secondary">
-          {model.railLabel}
-        </Button>
-      </span>
+      <div className={styles.paymentMethodBlock}>
+        <span data-testid="boost-payment-method-unavailable">
+          <Button onClick={model.onUnavailable} type="button" variant="secondary">
+            {model.railLabel}
+          </Button>
+        </span>
+        {skipPayment ? (
+          <p className={styles.developerSkip} data-testid="boost-skip-payment">
+            {t('value.payment_methods.developer_skip')}
+          </p>
+        ) : null}
+        {!model.railSupported && notSupported !== null ? (
+          <p className={styles.paymentMethodCopy} data-testid="boost-payment-not-supported">
+            {notSupported}
+          </p>
+        ) : (
+          <p className={styles.paymentMethodCopy} data-testid="boost-payment-rail-unavailable">
+            {t('value.payment_methods.rail_not_available')}
+          </p>
+        )}
+        <hr className={styles.paymentMethodHairline} data-testid="boost-payment-method-hairline" />
+      </div>
     );
   }
 
@@ -146,9 +191,10 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
     action === 'reconnect'
       ? t('value.payment_methods.action.reconnect')
       : t('value.payment_methods.action.set_up');
+  const showSetup = model.railSupported && (action === 'set_up' || action === 'reconnect');
 
   return (
-    <>
+    <div className={styles.paymentMethodBlock}>
       <ChipRow
         ariaLabel={t('value.payment_methods.methods_label')}
         items={model.chips.map((item) => ({
@@ -162,6 +208,7 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
       <div
         aria-busy={tone === 'pending' ? true : undefined}
         aria-live="polite"
+        className={styles.paymentMethodStatus}
         data-testid="boost-payment-method-status"
       >
         <FormStack>
@@ -178,15 +225,31 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
               {t('value.nwc.balance_sats', { count: chip.state.balance.amount })}
             </p>
           ) : null}
-          {action === 'set_up' || action === 'reconnect' ? (
-            <span data-testid="boost-payment-method-setup">
-              <Button onClick={onSetup} type="button" variant="secondary">
-                {setupLabel}
-              </Button>
-            </span>
-          ) : null}
         </FormStack>
       </div>
-    </>
+      {skipPayment ? (
+        <p className={styles.developerSkip} data-testid="boost-skip-payment">
+          {t('value.payment_methods.developer_skip')}
+        </p>
+      ) : null}
+      {!model.railSupported && notSupported !== null ? (
+        <p className={styles.paymentMethodCopy} data-testid="boost-payment-not-supported">
+          {notSupported}
+        </p>
+      ) : null}
+      {showSetup ? (
+        <p className={styles.paymentMethodCopy} data-testid="boost-payment-setup-explanation">
+          {t(methodDescriptionKey(chip.key))}
+        </p>
+      ) : null}
+      {showSetup ? (
+        <span data-testid="boost-payment-method-setup">
+          <Button onClick={onSetup} type="button" variant="secondary">
+            {setupLabel}
+          </Button>
+        </span>
+      ) : null}
+      <hr className={styles.paymentMethodHairline} data-testid="boost-payment-method-hairline" />
+    </div>
   );
 }

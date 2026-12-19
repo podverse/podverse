@@ -431,10 +431,10 @@ albums and artists credit people, and podcast categories repeat. Shows that
 warns and skips them. Browse a corpus show that has both a lightning value block and a MetaBoost
 URL to send a boost. Those value blocks use stand-in keysend addresses, so a wallet payment does
 not settle. Set `LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override, then run
-`make local_env_setup`, to post the MetaBoost message without opening a wallet. Set
-`VALUE_FOR_VALUE_ENABLED=1` in that same file to show Boost, Boosts, and Value for Value on the
-website and the phone. Empty hides them. The phone reads that switch as
-`EXPO_PUBLIC_MOBILE_V4V_ENABLED` when the bundle is built.
+`make local_env_setup`, to post the MetaBoost message without opening a wallet.
+Leave the `BOOST_*_ENABLED` keys empty in that same file to keep each Boost rail on. `0` turns
+that rail off. The phone reads those flags as `EXPO_PUBLIC_BOOST_*_ENABLED` when the bundle is
+built.
 `make unlink`, then `make local_env_setup`, restores the public directory. The skip flag stays as
 it is in `value-for-value.env`.
 

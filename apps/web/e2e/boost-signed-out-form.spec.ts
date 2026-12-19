@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_BOOST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
-import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
+import { capturePageLoad } from './helpers/stepScreenshots';
 
 const API_BASE_URL = 'http://localhost:4030/api/v2';
 const API_LOGIN_URL = `${API_BASE_URL}/auth/login`;
@@ -40,7 +40,7 @@ async function routeMetaboost(page: Page): Promise<string[]> {
 }
 
 test.describe('Boost form without sign-in', () => {
-  test('When a signed-out visitor opens a channel boost, the amount stays editable, the name and message stay locked, and Submit asks them to log in.', async ({
+  test('When a signed-out visitor opens a channel boost, the amount, name, and message stay locked, Submit stays disabled, and Set Up stays available.', async ({
     page,
   }, testInfo) => {
     const metaboostUrls = await routeMetaboost(page);
@@ -51,7 +51,7 @@ test.describe('Boost form without sign-in', () => {
       await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
     });
 
-    await test.step('Open the boost dialog and verify the amount is editable, the name and message are locked and empty, and the login sentence is absent.', async () => {
+    await test.step('Open the boost dialog and verify the preview is locked, Set Up sits above the hairline, and the login sentence is absent.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
@@ -60,42 +60,30 @@ test.describe('Boost form without sign-in', () => {
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });
       const submit = dialog.getByRole('button', { name: 'Submit' });
+      const setup = dialog.getByRole('button', { name: 'Set Up' });
+      const hairline = dialog.getByTestId('boost-payment-method-hairline');
 
-      await expect(amount).toBeEnabled();
+      await expect(setup).toBeVisible();
+      await expect(hairline).toBeVisible();
+      await expect(amount).toBeDisabled();
       await expect(name).toBeDisabled();
       await expect(name).toHaveValue('');
       await expect(message).toBeDisabled();
       await expect(message).toHaveValue('');
-      await expect(submit).toBeEnabled();
+      await expect(submit).toBeDisabled();
       await expect(page.getByText('Log in to use this feature.', { exact: true })).toHaveCount(0);
       expect(metaboostUrls).toEqual([]);
 
       await capturePageLoad(
         page,
         testInfo,
-        'The signed-out boost form keeps Submit available and locks the name and message.',
-        submit
-      );
-    });
-
-    await test.step('Submit asks the visitor to log in.', async () => {
-      const dialog = page.getByRole('dialog', { name: 'Boost' });
-      const loginMessage = page.getByText('Log in to use this feature.', { exact: true });
-      await actionAndCapture(
-        page,
-        testInfo,
-        'Submit asks the signed-out visitor to log in.',
-        async () => {
-          await dialog.getByRole('button', { name: 'Submit' }).click();
-          await expect(loginMessage).toBeVisible();
-          expect(metaboostUrls).toEqual([]);
-        },
-        loginMessage
+        'The signed-out boost form locks the preview and keeps Set Up available.',
+        setup
       );
     });
   });
 
-  test('When a signed-in listener opens a channel boost, the name starts empty, the capability request carries the sender id, and a typed name and amount are remembered.', async ({
+  test('When a signed-in listener opens a channel boost before wallet setup, the name starts empty, the capability request carries the sender id, and the preview stays locked.', async ({
     page,
   }, testInfo) => {
     const metaboostUrls = await routeMetaboost(page);
@@ -110,40 +98,29 @@ test.describe('Boost form without sign-in', () => {
       await expect(page.getByRole('button', { name: 'Boost' })).toBeVisible();
     });
 
-    await test.step('Open the boost dialog and remember a typed name.', async () => {
+    await test.step('Open the boost dialog and verify the locked preview.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });
+      const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
 
-      await expect(name).toBeEnabled();
+      await expect(name).toBeDisabled();
       await expect(name).toHaveValue('');
       await expect(name).toHaveAttribute('placeholder', 'Anonymous');
-      await expect(message).toBeEnabled();
+      await expect(message).toBeDisabled();
+      await expect(amount).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: 'Set Up' })).toBeVisible();
       expect(metaboostUrls.length).toBeGreaterThan(0);
       for (const url of metaboostUrls) {
         expect(url).toContain(`sender_guid=${E2E_BOOST_SENDER_GUID}`);
       }
 
-      const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
-      await amount.fill('21');
-      await name.fill('Ada');
-      await dialog.getByRole('button', { name: 'Cancel' }).click();
-      await expect(page.getByRole('dialog', { name: 'Boost' })).toHaveCount(0);
-
-      await page.getByRole('button', { name: 'Boost' }).click();
-      const reopened = page.getByRole('dialog', { name: 'Boost' });
-      const rememberedName = reopened.getByRole('textbox', { name: 'Your Name' });
-      const rememberedAmount = reopened.getByRole('spinbutton', { name: 'Send to Creator' });
-      await expect(rememberedName).toBeEnabled();
-      await expect(rememberedName).toHaveValue('Ada');
-      await expect(rememberedAmount).toHaveValue('21');
-
       await capturePageLoad(
         page,
         testInfo,
-        'The reopened boost form shows the remembered name Ada and amount 21.',
-        rememberedAmount
+        'The signed-in boost form keeps the preview locked until wallet setup.',
+        name
       );
     });
   });

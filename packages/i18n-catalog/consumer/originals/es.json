@@ -797,14 +797,15 @@
     "payment_methods": {
       "methods_label": "Método de pago",
       "rail_not_available": "El envío con este tipo de pago aún no está disponible.",
-      "skip_label": "El pago Lightning se omite en esta compilación.",
+      "not_supported": "Los pagos de {rail} no son compatibles con esta aplicación.",
+      "developer_skip": "Modo de desarrollador. Los pagos no se enviarán.",
       "draft_error": "No se pudo volver a abrir el aumento. Ábrelo de nuevo desde el programa.",
       "back_to_boost": "Volver al aumento",
       "default_error": "No se pudo guardar la billetera predeterminada. Inténtalo de nuevo.",
       "keysend_warning": "Esta billetera no puede pagar direcciones de nodo. Los destinatarios con dirección Lightning todavía pueden recibir el pago.",
       "webln": {
         "label": "WebLN",
-        "description": "Usa una extensión de billetera Lightning en este navegador, como Alby.",
+        "description": "Configura una extensión de billetera Lightning en este navegador, como Alby, para que este sitio pueda enviar el aumento.",
         "unavailable": "No hay una billetera del navegador disponible. Instala una y vuelve a intentarlo.",
         "permission_denied": "La billetera del navegador no permitió los pagos. Conéctate de nuevo.",
         "timed_out": "La billetera del navegador no respondió. Inténtalo de nuevo.",
@@ -813,7 +814,7 @@
       },
       "nwc": {
         "label": "NWC",
-        "description": "Conecta una billetera Lightning, como Alby Go o Alby Hub, a este teléfono."
+        "description": "Configura una billetera Lightning, como Alby Go o Alby Hub, para que este teléfono pueda enviar el aumento."
       },
       "status": {
         "connected": "Conectado",

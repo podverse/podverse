@@ -2,6 +2,7 @@ export * from './providerResult.js';
 export * from './recipients.js';
 export * from './boostFormRules.js';
 export * from './boostRails.js';
+export * from './boostRailSupport.js';
 export * from './boostPaymentMethods.js';
 export * from './boostsSupportedMethods.js';
 export * from './boostPaymentMethodSelection.js';

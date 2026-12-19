@@ -8,7 +8,11 @@ import { AppState, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
 import type { NwcConnectFailure } from '@podverse/v4v-btc-ln';
-import type { BoostPaymentMethodState, BoostPaymentReconnectReason } from '@podverse/v4v-helpers';
+import {
+  type BoostPaymentMethodState,
+  type BoostPaymentReconnectReason,
+  isBoostPaymentMethodRailSupported,
+} from '@podverse/v4v-helpers';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
@@ -137,12 +141,12 @@ export function NwcConnectScreen() {
   const navigation = useNavigation<NwcConnectNavigation>();
   const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
-  const v4vEnabled = getMobileConfig().isV4vEnabled;
+  const nwcRailOn = isBoostPaymentMethodRailSupported('nwc', getMobileConfig().boostRails);
   const signedIn = status === 'authenticated';
   const accountReady = signedIn && account !== null;
   const accountId = accountReady && account !== null ? account.id_text : null;
   const hasAccessToken = accessToken !== null && accessToken !== '';
-  const walletActive = v4vEnabled && signedIn;
+  const walletActive = nwcRailOn && signedIn;
   const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
   const [agreementVersion, setAgreementVersion] = useState('');
   const [agreementReloadKey, setAgreementReloadKey] = useState(0);
@@ -309,7 +313,7 @@ export function NwcConnectScreen() {
     />
   );
 
-  if (!v4vEnabled) {
+  if (!nwcRailOn) {
     return (
       <MobileScreenContainer testID="nwc-connect-screen">
         <Text style={styles.sentence}>{t('value.nwc.build_unavailable')}</Text>

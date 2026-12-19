@@ -797,14 +797,15 @@
     "payment_methods": {
       "methods_label": "Mode de paiement",
       "rail_not_available": "L'envoi avec ce type de paiement n'est pas encore disponible.",
-      "skip_label": "Le paiement Lightning est ignoré sur cette version.",
+      "not_supported": "Les paiements {rail} ne sont pas pris en charge dans cette application.",
+      "developer_skip": "Mode développeur. Les paiements ne seront pas envoyés.",
       "draft_error": "Impossible de rouvrir l'amplification. Ouvrez-la à nouveau depuis l'émission.",
       "back_to_boost": "Retour à l'amplification",
       "default_error": "Impossible d'enregistrer le portefeuille par défaut. Veuillez réessayer.",
       "keysend_warning": "Ce portefeuille ne peut pas payer les adresses de nœud. Les destinataires avec une adresse Lightning peuvent encore être payés.",
       "webln": {
         "label": "WebLN",
-        "description": "Utilise une extension de portefeuille Lightning dans ce navigateur, comme Alby.",
+        "description": "Configurez une extension de portefeuille Lightning dans ce navigateur, comme Alby, pour que ce site puisse envoyer l'amplification.",
         "unavailable": "Aucun portefeuille de navigateur n'est disponible. Installez-en un, puis réessayez.",
         "permission_denied": "Le portefeuille du navigateur n'a pas autorisé les paiements. Connectez-vous à nouveau.",
         "timed_out": "Le portefeuille du navigateur n'a pas répondu. Veuillez réessayer.",
@@ -813,7 +814,7 @@
       },
       "nwc": {
         "label": "NWC",
-        "description": "Connecte un portefeuille Lightning, comme Alby Go ou Alby Hub, à ce téléphone."
+        "description": "Configurez un portefeuille Lightning, comme Alby Go ou Alby Hub, pour que ce téléphone puisse envoyer l'amplification."
       },
       "status": {
         "connected": "Connecté",

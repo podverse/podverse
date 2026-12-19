@@ -92,7 +92,6 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { getMobileConfig } from '../../config';
 import { useAutoQueue } from '../../contexts/AutoQueueProvider';
 import { addByRssRepository } from '../../data/repositories/addByRssRepository';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
@@ -547,7 +546,6 @@ export function FullPlayerScreen({
   const addByRssCanShow =
     addByRssBoostTarget !== null &&
     getBoostEligibilityForContent({
-      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel: addByRssBoostTarget.channel,
       item: addByRssBoostTarget.item,
       itemValues: addByRssBoostTarget.item?.item_values,
@@ -556,7 +554,6 @@ export function FullPlayerScreen({
     directoryBoost.ready &&
     directoryBoost.channel !== null &&
     getBoostEligibilityForContent({
-      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel: directoryBoost.channel,
       item: directoryBoost.item,
       itemValues: directoryBoost.item?.item_values,

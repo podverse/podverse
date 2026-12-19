@@ -52,7 +52,7 @@ test.describe('Boost action without a MetaBoost tag', () => {
       );
     });
 
-    await test.step('Open the boost dialog and verify the amount is editable and the name and message stay locked.', async () => {
+    await test.step('Open the boost dialog and verify the amount, name, and message stay locked.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
@@ -61,7 +61,7 @@ test.describe('Boost action without a MetaBoost tag', () => {
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });
 
-      await expect(amount).toBeEnabled();
+      await expect(amount).toBeDisabled();
       await expect(name).toBeDisabled();
       await expect(message).toBeDisabled();
       await expect(page.getByText('Log in to use this feature.', { exact: true })).toHaveCount(0);
@@ -76,7 +76,7 @@ test.describe('Boost action without a MetaBoost tag', () => {
     });
   });
 
-  test('When a signed-in listener opens a channel with a lightning node and no MetaBoost tag, the name and message stay editable.', async ({
+  test('When a signed-in listener opens a channel with a lightning node and no MetaBoost tag, the name and message stay locked until wallet setup.', async ({
     page,
   }, testInfo) => {
     await test.step('Log in as the seeded E2E user.', async () => {
@@ -89,7 +89,7 @@ test.describe('Boost action without a MetaBoost tag', () => {
       await expect(page.getByRole('button', { name: 'Boost' })).toBeVisible();
     });
 
-    await test.step('Open the boost dialog and verify the name and message are editable.', async () => {
+    await test.step('Open the boost dialog and verify the name and message stay locked until wallet setup.', async () => {
       await page.getByRole('button', { name: 'Boost' }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
@@ -97,34 +97,53 @@ test.describe('Boost action without a MetaBoost tag', () => {
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });
 
-      await expect(name).toBeEnabled();
-      await expect(message).toBeEnabled();
+      await expect(name).toBeDisabled();
+      await expect(message).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: 'Set Up' })).toBeVisible();
 
       await capturePageLoad(
         page,
         testInfo,
-        'The signed-in node boost form keeps the name and message editable.',
+        'The signed-in node boost form keeps the name and message locked.',
         name
       );
     });
   });
 
-  test('When a visitor opens a PayPal-only channel with no MetaBoost tag, the page has no Boost button and no Boost chip.', async ({
+  test('When a visitor opens a PayPal-only channel with no MetaBoost tag, Boost opens and sending with PayPal is not available yet.', async ({
     page,
   }, testInfo) => {
     await test.step('Open the seeded PayPal channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
       const chips = page.getByTestId('podcast-detail-chips');
       await expect(chips).toBeVisible();
-      await expect(chips.getByText('Boost', { exact: true })).toHaveCount(0);
 
       await capturePageLoad(
         page,
         testInfo,
-        'The PayPal channel has no Boost button and no Boost chip.',
-        chips
+        'The PayPal channel shows Boost.',
+        page.getByRole('button', { name: 'Boost' })
+      );
+    });
+
+    await test.step('Open the boost dialog and see that PayPal sending is not available yet.', async () => {
+      await page.getByRole('button', { name: 'Boost' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'PayPal' })).toBeVisible();
+      await expect(
+        dialog.getByText('Sending with this payment type is not available yet.', { exact: true })
+      ).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Set Up' })).toHaveCount(0);
+      await expect(dialog.getByRole('spinbutton', { name: 'Send to Creator' })).toBeDisabled();
+
+      await capturePageLoad(
+        page,
+        testInfo,
+        'The PayPal boost dialog says sending is not available yet.',
+        dialog.getByTestId('boost-payment-rail-unavailable')
       );
     });
   });

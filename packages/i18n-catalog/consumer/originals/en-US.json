@@ -797,14 +797,15 @@
     "payment_methods": {
       "methods_label": "Payment Method",
       "rail_not_available": "Sending with this payment type is not available yet.",
-      "skip_label": "Lightning payment is skipped on this build.",
+      "not_supported": "{rail} payments are not supported on this app.",
+      "developer_skip": "Developer mode. Payments will not be sent.",
       "draft_error": "Could not reopen the boost. Open it again from the show.",
       "back_to_boost": "Back to Boost",
       "default_error": "Could not save the default wallet. Try again.",
       "keysend_warning": "This wallet cannot pay node addresses. Lightning Address recipients can still be paid.",
       "webln": {
         "label": "WebLN",
-        "description": "Uses a Lightning wallet extension in this browser, such as Alby.",
+        "description": "Set up a Lightning wallet extension in this browser, such as Alby, so this site can send the boost.",
         "unavailable": "No browser wallet is available. Install one, then try again.",
         "permission_denied": "The browser wallet did not allow payments. Connect again.",
         "timed_out": "The browser wallet did not respond. Try again.",
@@ -813,7 +814,7 @@
       },
       "nwc": {
         "label": "NWC",
-        "description": "Connects a Lightning wallet, such as Alby Go or Alby Hub, to this phone."
+        "description": "Set up a Lightning wallet, such as Alby Go or Alby Hub, so this phone can send the boost."
       },
       "status": {
         "connected": "Connected",

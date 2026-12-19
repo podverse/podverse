@@ -9,6 +9,7 @@ import {
 } from '@podverse/helpers';
 import { buildCatalogConfigFromEnv, optionalEnvString } from '@podverse/helpers-config';
 import { buildObservabilityConfigFromEnv } from '@podverse/observability/config';
+import { anyBoostRailSupported, boostRailSupportFromFlags } from '@podverse/v4v-helpers';
 import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
 
 import { ASSETS } from '../constants/assets';
@@ -26,6 +27,12 @@ const parsePositiveIntWithDefault = (raw: string | undefined, defaultValue: numb
 const buildConfig = () => {
   const runtimeConfig = getRuntimeConfig();
   const { env } = runtimeConfig;
+  const boostRails = boostRailSupportFromFlags({
+    lightning: env.NEXT_PUBLIC_BOOST_LIGHTNING_ENABLED,
+    paypal_send: env.NEXT_PUBLIC_BOOST_PAYPAL_ENABLED,
+    patreon_send: env.NEXT_PUBLIC_BOOST_PATREON_ENABLED,
+    buymeacoffee_send: env.NEXT_PUBLIC_BOOST_BUYMEACOFFEE_ENABLED,
+  });
 
   return {
     observability: buildObservabilityConfigFromEnv(process.env),
@@ -83,7 +90,8 @@ const buildConfig = () => {
         },
       },
       valueForValue: {
-        enabled: env.NEXT_PUBLIC_VALUE_FOR_VALUE_ENABLED === '1',
+        enabled: anyBoostRailSupported(boostRails),
+        rails: boostRails,
       },
       localBoostSkipPayment: isLocalBoostPaymentSkipped(
         process.env.NODE_ENV,
