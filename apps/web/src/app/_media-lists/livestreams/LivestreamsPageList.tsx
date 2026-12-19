@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 
 import { CoreLivestreams } from '../../../components/Core/Livestream/CoreLivestreams';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
+import { WebListLoadingSpinner } from '../../../components/LoadingSpinner/WebListLoadingSpinner';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { useAccount } from '../../../contexts/Account';
 import { useUpcomingAddByRSSLivestreams } from '../../../hooks/useUpcomingAddByRSSLivestreams';
@@ -16,8 +17,8 @@ export const LivestreamsPageList: React.FC = () => {
   const addByRSS = useUpcomingAddByRSSLivestreams(scope === 'subscribed' && !!loggedInAccount);
   const pageMixesStoredItems =
     scope === 'subscribed' && loggedInAccount !== null && filterParams.page === 1;
-  // Server rows stay on screen while the stored read is in flight. The spinner covers only an
-  // empty mixing page.
+  // Mixing pages wait until the stored read finishes, even when the server page already has
+  // rows, so Add by RSS items do not insert after the first paint.
   const emptyWait = itemListEmptyWait({
     subscribed: scope === 'subscribed',
     serverRowCount: items.length,
@@ -41,7 +42,9 @@ export const LivestreamsPageList: React.FC = () => {
       {scope === 'subscribed' && !loggedInAccount && (
         <HowToStartInfo rows={entries ?? items} totalPages={totalPages} />
       )}
-      {emptyWait ? null : (
+      {emptyWait ? (
+        <WebListLoadingSpinner isLoading />
+      ) : (
         <CoreLivestreams
           page={filterParams.page}
           setPage={(page) => setFilterParams({ page })}
@@ -54,7 +57,7 @@ export const LivestreamsPageList: React.FC = () => {
           entries={entries}
         />
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || emptyWait} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </>
   );
 };

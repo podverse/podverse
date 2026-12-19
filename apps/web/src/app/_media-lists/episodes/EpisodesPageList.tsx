@@ -8,6 +8,7 @@ import { BrowseEmptyResults } from '../../../components/Browse/BrowseEmptyResult
 import { CategoriesList } from '../../../components/Category/CategoriesList';
 import { CoreEpisodes } from '../../../components/Core/Podcast/Episodes/CoreEpisodes';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
+import { WebListLoadingSpinner } from '../../../components/LoadingSpinner/WebListLoadingSpinner';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { useLocalSettings } from '../../../contexts/LocalSettings';
 import { useSubscribedAddByRSSItems } from '../../../hooks/useSubscribedAddByRSSItems';
@@ -59,8 +60,8 @@ export const EpisodesPageList: React.FC = () => {
   }, [addByRSS.items, items, page, sort, totalPages]);
   const pageMixesStoredItems =
     sort !== null && ((sort === 'recent' && page === 1) || (sort === 'top' && page === totalPages));
-  // Server rows stay on screen while the stored read is in flight. The spinner covers only an
-  // empty mixing page.
+  // Mixing pages wait until the stored read finishes, even when the server page already has
+  // rows, so Add by RSS items do not insert after the first paint.
   const emptyWait = itemListEmptyWait({
     subscribed: scope === 'subscribed',
     serverRowCount: items.length,
@@ -117,7 +118,9 @@ export const EpisodesPageList: React.FC = () => {
           message={tMedia('podcast.no_episodes_found')}
           onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
         />
-      ) : emptyWait ? null : (
+      ) : emptyWait ? (
+        <WebListLoadingSpinner isLoading />
+      ) : (
         <CoreEpisodes
           page={page}
           setPage={(nextPage) => setFilterParams({ ...filterParams, page: nextPage })}
@@ -130,7 +133,7 @@ export const EpisodesPageList: React.FC = () => {
           entries={entries}
         />
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || emptyWait} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </>
   );
 };

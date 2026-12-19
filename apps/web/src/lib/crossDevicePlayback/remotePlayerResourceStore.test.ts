@@ -20,6 +20,7 @@ function resource(idText: string): RemotePlayerResource {
     idText,
     resourceData: { title: idText },
     hashId: idText,
+    itemChapters: null,
   };
 }
 

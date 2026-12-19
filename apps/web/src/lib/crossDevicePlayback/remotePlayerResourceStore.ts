@@ -3,6 +3,7 @@ import type { AddByRSSResourceDataPayload } from '@podverse/parser-mapping';
 import { buildAddByRSSResourceData, getAddByRSSHashId } from '@podverse/parser-mapping';
 
 import { getApiRequestService } from '../../factories/apiRequestService';
+import { loadAddByRSSPlayerChapters } from '../../utils/addByRSS/loadAddByRSSPlayerChapters';
 import { resolveAddByRSSIndexItemFromResourceData } from '../../utils/addByRSS/playFromQueueResource';
 import { findAddByRSSResourceDataForHash } from './addByRSSResourceDataForHash';
 import type { PlaybackResourceDtos } from './fetchPlaybackResourceDtos';
@@ -21,6 +22,7 @@ export type RemotePlayerResource =
       resourceData: AddByRSSResourceDataPayload;
       /** `getAddByRSSHashId(indexItem)`. */
       hashId: string | null;
+      itemChapters: DTOItemChapter[] | null;
     };
 
 export type RemotePlayerResourceState =
@@ -103,11 +105,23 @@ export async function loadRemotePlayerResource(
       if (typeof idText !== 'string' || idText === '') {
         return null;
       }
+      const resourceData = buildAddByRSSResourceData(resolved.indexItem);
+      let itemChapters: DTOItemChapter[];
+      try {
+        itemChapters = await loadAddByRSSPlayerChapters({
+          accountId: null,
+          idText,
+          resourceData,
+        });
+      } catch {
+        itemChapters = [];
+      }
       return {
         kind: 'add_by_rss',
         idText,
-        resourceData: buildAddByRSSResourceData(resolved.indexItem),
+        resourceData,
         hashId: getAddByRSSHashId(resolved.indexItem),
+        itemChapters: itemChapters.length === 0 ? null : itemChapters,
       };
     }
     default: {

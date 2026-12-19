@@ -8,6 +8,7 @@ import { getSelectedLabeledItemEnclosureAndSource } from '@podverse/helpers';
 import { useMediaPlayer } from '../../../../contexts/MediaPlayer';
 import { useFloatingVideoPortalClick } from '../../../../hooks/useFloatingVideoPortalClick';
 import { useFloatingVideoTransform } from '../../../../hooks/useFloatingVideoTransform';
+import { useMediaPlayerBarVisible } from '../../../../hooks/useRemotePlayerDisplay';
 import { cssClass } from '../../../../utils/cssModule';
 import { useMediaPlayerSegmentStripVisible } from '../../SegmentStrip/mediaPlayerSegmentStripPresence';
 
@@ -31,9 +32,10 @@ export const MediaPlayerLivestreamVideoPortalFloating: React.FC<{ children: Reac
     consumeClickAfterDrag,
   } = useFloatingVideoTransform(portalRef);
   const segmentStripVisible = useMediaPlayerSegmentStripVisible();
+  const isBarVisible = useMediaPlayerBarVisible();
   const { handlePortalClick } = useFloatingVideoPortalClick({ consumeClickAfterDrag });
 
-  if (!mounted || typeof document === 'undefined') {
+  if (!mounted || typeof document === 'undefined' || !isBarVisible) {
     return null;
   }
 

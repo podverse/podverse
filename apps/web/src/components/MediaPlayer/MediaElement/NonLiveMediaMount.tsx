@@ -11,6 +11,7 @@ import { useMediaPlayerClearNowPlaying } from '../../../hooks/useMediaPlayerClea
 import { useNonLivePlaybackAvProps } from '../../../hooks/useNonLivePlaybackAvProps';
 import { useOptimisticQueueLeave } from '../../../hooks/useOptimisticQueueLeave';
 import { useQueueResourcesMoveNowPlayingToHistory } from '../../../hooks/useQueueResourceMoveNowPlayingToHistory';
+import { useMediaPlayerBarVisible } from '../../../hooks/useRemotePlayerDisplay';
 import { isNonLiveVideoPlaying } from '../../../utils/mediaPlayer/isNonLiveVideoPlaying';
 import { resolveVideoTeleportTarget } from '../../../utils/mediaPlayer/resolveVideoTeleportTarget';
 import { NonLiveMediaOrchestrator } from '../Controller/NonLiveMediaOrchestrator';
@@ -45,6 +46,7 @@ export function NonLiveMediaMount() {
   useOptimisticQueueLeave();
   const { handleClose: handleAddByRSSClose } = useAddByRSSPositionSave();
   const clearNowPlaying = useMediaPlayerClearNowPlaying();
+  const isBarVisible = useMediaPlayerBarVisible();
 
   const isVideoPlaying = isNonLiveVideoPlaying({
     mpItem,
@@ -209,13 +211,14 @@ export function NonLiveMediaMount() {
     />
   );
 
+  const showFloatingVideo = videoLocation !== 'floating' || isBarVisible;
   const videoPortal =
-    hostReady && hostRef.current !== null && isVideoPlaying && currentVideoKey
+    hostReady && hostRef.current !== null && isVideoPlaying && currentVideoKey && showFloatingVideo
       ? ReactDOM.createPortal(videoEngine, hostRef.current)
       : null;
 
   const floatingChrome =
-    isVideoPlaying && currentVideoKey && videoLocation === 'floating' ? (
+    isVideoPlaying && currentVideoKey && videoLocation === 'floating' && isBarVisible ? (
       <MediaPlayerVideoPortalFloating onClose={handleCloseFloating} />
     ) : null;
 

@@ -10,6 +10,7 @@ import { useDirectoryGlobalSearchOffer } from '../../../components/Browse/Direct
 import type { AlbumListItem } from '../../../components/Common/Artist/Album/types';
 import { CoreAlbums } from '../../../components/Core/Artist/Album/CoreAlbums';
 import { HowToStartInfo } from '../../../components/HowToStartInfo/HowToStartInfo';
+import { WebListLoadingSpinner } from '../../../components/LoadingSpinner/WebListLoadingSpinner';
 import { WebLoadingSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
 import { useFullSubscribedChannels } from '../../../hooks/useFullSubscribedChannels';
 import { useListViewMode } from '../../../hooks/useListViewMode';
@@ -68,9 +69,8 @@ export const AlbumsPageList: React.FC = () => {
     fullListWasReadyRef.current = fullList.isReady;
   }, [fullList.isReady]);
 
-  // The server page paints immediately. Stored feeds mix into that page when the read
-  // returns, and the full subscribed walk re-sorts in the background. The spinner covers
-  // only an empty server page whose stored feeds are still unknown.
+  // Subscribed lists that may mix Add by RSS wait until the stored read and, when feeds
+  // exist, the full subscribed walk finish. Then the merged list paints once.
   const paint = channelListPaint({
     subscribed: isSubscribedScope,
     serverRowCount: channels.length,
@@ -151,7 +151,9 @@ export const AlbumsPageList: React.FC = () => {
             onBrowseByRecent={showBrowseByRecent ? handleBrowseByRecent : undefined}
           />
         )
-      ) : paint === 'empty-wait' ? null : (
+      ) : paint === 'empty-wait' ? (
+        <WebListLoadingSpinner isLoading />
+      ) : (
         <>
           <CoreAlbums
             page={showLocalList ? slice.page : page}
@@ -172,7 +174,7 @@ export const AlbumsPageList: React.FC = () => {
           ) : null}
         </>
       )}
-      <WebLoadingSpinnerOverlay isLoading={isLoading || paint === 'empty-wait'} />
+      <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </>
   );
 };

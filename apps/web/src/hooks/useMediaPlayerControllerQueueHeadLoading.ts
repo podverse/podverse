@@ -37,6 +37,7 @@ import {
   queueHeadAfterRefresh,
   readQueueResourcesLoadedAtMs,
 } from '../lib/queue/queueHeadAdoptFreshness';
+import { loadAddByRSSPlayerChapters } from '../utils/addByRSS/loadAddByRSSPlayerChapters';
 import {
   getAddByRSSResourceDataFeedUrl,
   resolveAddByRSSIndexItemFromResourceData,
@@ -312,8 +313,13 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
   useEffect(() => {
     const fetchItemChapters = async () => {
       if (mpItem?.id_text) {
-        const response = await apiRequestService.reqItemParseAndGetChapters(mpItem.id_text);
-        setMPItemChapters(response.data);
+        setMPItemChapters(null);
+        try {
+          const response = await apiRequestService.reqItemParseAndGetChapters(mpItem.id_text);
+          setMPItemChapters(response.data);
+        } catch {
+          setMPItemChapters([]);
+        }
       }
     };
 
@@ -360,6 +366,34 @@ export function useMediaPlayerControllerQueueHeadLoading(): QueueHeadLoadingStat
     void fetchAutoQueueResources();
     void fetchItemLabeledItemEnclosures();
   }, [mpItem]);
+
+  useEffect(() => {
+    if (mpAddByRSS === null) {
+      return;
+    }
+    let cancelled = false;
+    const idText = mpAddByRSS.idText;
+    const resourceData = mpAddByRSS.resourceData;
+    void (async () => {
+      try {
+        const chapters = await loadAddByRSSPlayerChapters({
+          accountId: loggedInAccount?.id_text ?? null,
+          idText,
+          resourceData,
+        });
+        if (!cancelled) {
+          setMPItemChapters(chapters);
+        }
+      } catch {
+        if (!cancelled) {
+          setMPItemChapters([]);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loggedInAccount?.id_text, mpAddByRSS, setMPItemChapters]);
 
   async function handleLoadAutoQueueItem(
     nextResource: AutoQueueResourcesMapRow,

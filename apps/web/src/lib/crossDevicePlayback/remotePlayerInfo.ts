@@ -105,7 +105,7 @@ function resolutionForResource(
         mpClip: null,
         mpItemSoundbite: null,
         mpItemChapter: null,
-        mpItemChapters: null,
+        mpItemChapters: resource.itemChapters,
         currentTimeSeconds,
       });
     default: {

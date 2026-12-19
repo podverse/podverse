@@ -250,6 +250,7 @@ describe('resolveRemotePlayerInfo', () => {
         idText: 'rss-item-1',
         resourceData: { title: 'Feed episode' },
         hashId: 'abr-1',
+        itemChapters: null,
       },
       positionSeconds: 10,
     });
