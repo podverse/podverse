@@ -1,4 +1,5 @@
 import { useLocale } from 'next-intl';
+import type { ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button, FormTextArea, StackForm, TextInput, TextInputNumber } from '@podverse/ui';
@@ -55,8 +56,9 @@ type BoostFormFieldsProps = {
   isLoggedIn: boolean;
   /** Amount, name, and message stay visible and not editable. */
   previewLocked: boolean;
-  showMetaBoostInfo?: boolean;
-  onToggleMetaBoostInfo?: () => void;
+  showHowThisWorks?: boolean;
+  onToggleHowThisWorks?: () => void;
+  howThisWorksContent?: ReactNode;
 };
 
 type EstimateWithTooltipProps = {
@@ -170,8 +172,9 @@ export const BoostFormFields = ({
   metaBoost = null,
   isLoggedIn,
   previewLocked,
-  showMetaBoostInfo = false,
-  onToggleMetaBoostInfo,
+  showHowThisWorks = false,
+  onToggleHowThisWorks,
+  howThisWorksContent,
 }: BoostFormFieldsProps) => {
   const denominationTypeKey = denominationTypeKeyOverride ?? selectedValueKey;
   const amountFieldsDisabled = isSubmitting || hasStatusUpdates || previewLocked;
@@ -181,6 +184,9 @@ export const BoostFormFields = ({
     metaBoost !== null && sourceCurrencyCode !== null
       ? getBoostCurrencyInputFormatMetadata(sourceCurrencyCode)
       : null;
+  const amountUnit =
+    boostCurrencyFormatMetadata?.canonicalAmountUnit ??
+    (denominationTypeKey ? tValue(`types.${denominationTypeKey}.denomination`) : undefined);
   const locale = useLocale();
   const sourceCurrency = boostCurrencyFormatMetadata?.currency ?? null;
   const sourceAmountUnit = boostCurrencyFormatMetadata?.canonicalAmountUnit ?? null;
@@ -296,17 +302,14 @@ export const BoostFormFields = ({
                     )
                   );
                 }}
-                sideText={
-                  boostCurrencyFormatMetadata?.canonicalAmountUnit ??
-                  (denominationTypeKey
-                    ? tValue(`types.${denominationTypeKey}.denomination`)
-                    : undefined)
-                }
                 prefix={boostCurrencyFormatMetadata?.symbolPrefix ?? undefined}
                 infoError={creatorAmountInputError}
                 disabled={amountFieldsDisabled}
               />
             </div>
+            {amountUnit !== undefined ? (
+              <span className={styles.boostAmountDenomination}>{amountUnit}</span>
+            ) : null}
             {creatorBaselineEstimate ? (
               <EstimateWithTooltip
                 estimateText={creatorBaselineEstimate}
@@ -366,17 +369,14 @@ export const BoostFormFields = ({
                     )
                   );
                 }}
-                sideText={
-                  boostCurrencyFormatMetadata?.canonicalAmountUnit ??
-                  (denominationTypeKey
-                    ? tValue(`types.${denominationTypeKey}.denomination`)
-                    : undefined)
-                }
                 prefix={boostCurrencyFormatMetadata?.symbolPrefix ?? undefined}
                 infoError={appAmountInputError}
                 disabled={amountFieldsDisabled}
               />
             </div>
+            {amountUnit !== undefined ? (
+              <span className={styles.boostAmountDenomination}>{amountUnit}</span>
+            ) : null}
             {appBaselineEstimate ? (
               <EstimateWithTooltip
                 estimateText={appBaselineEstimate}
@@ -418,19 +418,21 @@ export const BoostFormFields = ({
             showLoadingOverlay={mbrssV1MessageLoading}
             loadingOverlayStatusText={tValue('boost_messages.mbrssV1_capability_loading_status')}
             footerLeftContent={
-              metaBoost && onToggleMetaBoostInfo ? (
+              onToggleHowThisWorks ? (
                 <Button
                   type="button"
                   variant="link"
                   className={styles.metaBoostInfoToggle}
-                  onClick={onToggleMetaBoostInfo}
-                  disabled={nameMessageFieldsDisabled}
+                  onClick={onToggleHowThisWorks}
                 >
-                  {showMetaBoostInfo ? tMisc('hide_info') : tMisc('more_info')}
+                  {showHowThisWorks
+                    ? tValue('boost_messages.hide_how_this_works')
+                    : tValue('boost_messages.how_this_works')}
                 </Button>
               ) : undefined
             }
           />
+          {showHowThisWorks ? howThisWorksContent : null}
         </>
       )}
     </StackForm>

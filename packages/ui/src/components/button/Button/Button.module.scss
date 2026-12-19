@@ -170,6 +170,11 @@ a.button {
   min-width: auto;
 }
 
+/* Org link buttons use line-height 1, which lets 1px of the glyphs spill out of a 16px box. */
+.orgLink {
+  line-height: var(--text-line-height);
+}
+
 .link:hover,
 .link:focus-visible {
   color: var(--text-color-link-hover);

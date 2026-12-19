@@ -192,9 +192,10 @@ optional absolute close when there is no header title, and theme tokens (`--shad
 **`closeButtonAriaLabel`** is required for the dismiss control(s). The content panel receives **`--modal-content-max-width`** from **`Modal`** (default **580px** via **`MODAL_CONTENT_MAX_WIDTH`**); override with **`modalContentMaxWidth`** only when needed. SCSS references **`var(--modal-content-max-width)`** without a fallback — the component always sets the variable when open.
 
 Use **`Modal.Body`** for stacked modal content (column gap **`--spacing-3xl`**) and **`Modal.Actions`**
-for primary/secondary controls: **right-aligned**, **`flex-wrap: wrap`**, gap **`--spacing-2xl`** (web
-and management-web standard). Do not use **`formButtonsWrapper`** or a left-aligned action row inside
-modals.
+for primary/secondary controls: **right-aligned**, **`flex-wrap: wrap`**, gap **`--spacing-2xl`**, footer
+buttons **`min-height: 2.75rem`** (web and management-web standard). Do not use **`formButtonsWrapper`**
+for that Cancel/Submit row. Secondary text links under the footer use **`FormLinkActions`**, which
+defaults to left alignment and the same gap.
 
 The **`.modalChildren`** scroll host uses **`scrollbar-gutter: stable`** so vertical scroll does not compress body content horizontally; the header row stays full width inside the padded panel.
 **`.modalChildren > *`** enforces **`min-width: 0`** / **`max-width: 100%`** on direct children; shared form

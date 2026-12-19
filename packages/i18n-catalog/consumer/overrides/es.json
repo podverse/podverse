@@ -739,7 +739,12 @@
       "public_messages_loading": "",
       "public_messages_unavailable": "",
       "public_messages_empty": "",
-      "public_amount_btc_token": ""
+      "public_amount_btc_token": "",
+      "how_this_works": "",
+      "hide_how_this_works": "",
+      "how_this_works_metaboost": "",
+      "how_this_works_lightning_node": "",
+      "how_this_works_lightning_address": ""
     },
     "types": {
       "lightning": {

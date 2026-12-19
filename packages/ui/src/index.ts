@@ -381,6 +381,8 @@ export type {
 } from './components/form/TagField/index';
 export { FormGroup } from './components/form/FormGroup/FormGroup';
 export type { FormGroupProps } from './components/form/FormGroup/FormGroup';
+export { FormLinkActions } from './components/form/FormLinkActions/FormLinkActions';
+export type { FormLinkActionsProps } from './components/form/FormLinkActions/FormLinkActions';
 export { FormPrimaryActions } from './components/form/FormPrimaryActions/FormPrimaryActions';
 export type { FormPrimaryActionsProps } from './components/form/FormPrimaryActions/FormPrimaryActions';
 export { FormStack } from './components/form/FormStack/FormStack';

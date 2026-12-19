@@ -659,8 +659,8 @@
       "creator_recipient": "Destinataire",
       "creator_recipients": "Destinataires",
       "app_recipient": "Destinataire de l'application",
-      "show_more_info": "Afficher plus d'infos",
-      "show_less_info": "Afficher moins d'infos",
+      "show_more_info": "Afficher plus",
+      "show_less_info": "Afficher moins",
       "address": "Adresse",
       "type": "Type",
       "type_node": "Nœud",
@@ -739,7 +739,12 @@
       "public_messages_loading": "Chargement des messages…",
       "public_messages_unavailable": "les messages de ce serveur ne sont pas accessibles publiquement pour le moment",
       "public_messages_empty": "Aucun message n'est encore disponible.",
-      "public_amount_btc_token": "BTC"
+      "public_amount_btc_token": "BTC",
+      "how_this_works": "Comment ça marche",
+      "hide_how_this_works": "Masquer comment ça marche",
+      "how_this_works_metaboost": "Votre nom et votre message sont envoyés au créateur après le paiement.",
+      "how_this_works_lightning_node": "Votre nom et votre message accompagnent un paiement vers un nœud Lightning.",
+      "how_this_works_lightning_address": "Un paiement vers une adresse Lightning n'emporte pas votre nom ni votre message."
     },
     "types": {
       "lightning": {

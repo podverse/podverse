@@ -28,6 +28,10 @@ button {
   border-radius: var(--border-radius);
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
 button:focus-visible {
   @include focus.focus-ring;
 }

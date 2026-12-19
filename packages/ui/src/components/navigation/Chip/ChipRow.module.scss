@@ -2,6 +2,7 @@
 
 .chipRow {
   min-width: 0;
+  overflow: hidden;
 }
 
 // The padding equals the 4px focus ring, so a ring stays inside the clip on every side; the

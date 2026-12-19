@@ -12,7 +12,7 @@ import {
   type DTOItemValueRecipient,
   isValueForValueAgreementAllowed,
 } from '@podverse/helpers';
-import { Button, ButtonTabs, Callout, FormStack, ModalActions } from '@podverse/ui';
+import { Button, ChipRow, FormStack, ModalActions } from '@podverse/ui';
 import { isLnaddressRecipient } from '@podverse/v4v-btc-ln/web';
 import type { BoostSendSummary as BoostSendSummaryModel } from '@podverse/v4v-helpers';
 import {
@@ -47,8 +47,8 @@ import {
   serializeBoostFormDraft,
 } from './boostFormDraft';
 import { BoostFormFields } from './BoostFormFields';
+import { BoostHowThisWorks } from './BoostHowThisWorks';
 import { BoostMessageNotice } from './BoostMessageNotice';
-import { BoostMetaBoostInfo } from './BoostMetaBoostInfo';
 import { BoostPaymentMethodRow, useBoostPaymentMethodRow } from './BoostPaymentMethodRow';
 import type { BoostPaymentScope } from './boostPaymentScope';
 import { BoostRecipientInfo } from './BoostRecipientInfo';
@@ -188,7 +188,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
   });
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showMetaBoostInfo, setShowMetaBoostInfo] = useState(false);
+  const [showHowThisWorks, setShowHowThisWorks] = useState(false);
   const [fireworksVisible, setFireworksVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const shownSummaryRef = useRef<BoostSendSummaryModel | null>(null);
@@ -659,10 +659,26 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
           ) : null}
           {showFormInputs && (
             <>
-              {buttonTabs.length > 0 && (
-                <ButtonTabs buttonTabs={buttonTabs} selectedKey={selectedKey} />
+              {buttonTabs.length > 1 && (
+                <ChipRow
+                  ariaLabel={tValue('payment_methods.methods_label')}
+                  items={buttonTabs.map((tab) => ({
+                    key: tab.key,
+                    label: tab.label,
+                  }))}
+                  onSelect={(key) => {
+                    const tab = buttonTabs.find((item) => item.key === key);
+                    tab?.onClick();
+                  }}
+                  selectedKey={selectedKey}
+                  testId="boost-rail-services"
+                />
               )}
-              <BoostPaymentMethodRow model={paymentMethods} onSetup={openValueForValueSetup} />
+              <BoostPaymentMethodRow
+                hideMethodChips={buttonTabs.length > 1}
+                model={paymentMethods}
+                onSetup={openValueForValueSetup}
+              />
               <BoostFormFields
                 totalAmountToCreator={totalAmountToCreator}
                 totalAmountToApp={totalAmountToApp}
@@ -693,8 +709,20 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
                 metaBoost={metaBoost}
                 isLoggedIn={loggedInAccount !== null}
                 previewLocked={previewLocked}
-                showMetaBoostInfo={showMetaBoostInfo}
-                onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
+                showHowThisWorks={showHowThisWorks}
+                onToggleHowThisWorks={
+                  showNameAndMessage ? () => setShowHowThisWorks((s) => !s) : undefined
+                }
+                howThisWorksContent={
+                  <BoostHowThisWorks
+                    hasLnaddressRecipient={hasLnaddressRecipient}
+                    hasNodeRecipient={hasNodeRecipient}
+                    metaBoost={metaBoost}
+                    termsOfServiceUrl={
+                      mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
+                    }
+                  />
+                }
               />
               {!showNameAndMessage && (
                 <BoostMessageNotice
@@ -703,16 +731,6 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
                 />
               )}
               <div className={styles.moreInfo}>
-                {metaBoost && showMetaBoostInfo && (
-                  <Callout>
-                    <BoostMetaBoostInfo
-                      boostNodeUrl={metaBoost.node}
-                      termsOfServiceUrl={
-                        mbrssV1CapabilityStatus === 'success' ? mbrssV1TermsOfServiceUrl : null
-                      }
-                    />
-                  </Callout>
-                )}
                 <BoostRecipientInfo
                   channel_value_recipients={channelValueRecipients}
                   item_value_recipients={itemValueRecipients}

@@ -56,7 +56,7 @@ export const BoostAppDonateForm: React.FC<BoostAppDonateFormProps> = ({ onDonati
   const buttonTabs = [
     {
       key: DONATE_APP_BOOST_VALUE_KEY,
-      label: tValue('types.lightning.label'),
+      label: tValue('payment_methods.webln.label'),
       onClick: () => setSelectedKey(DONATE_APP_BOOST_VALUE_KEY),
     },
   ];

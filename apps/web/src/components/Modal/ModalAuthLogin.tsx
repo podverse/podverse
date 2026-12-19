@@ -16,6 +16,7 @@ import {
   Button,
   FormErrorMessageText,
   FormInfoMessageText,
+  FormLinkActions,
   Modal,
   ModalActions,
   StackForm,
@@ -288,22 +289,24 @@ export const ModalAuthLogin: React.FC = () => {
               {tMisc('submit')}
             </Button>
           </ModalActions>
-          <div className={styles.links}>
-            {capabilities.canUseEmailVerificationFlows && (
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => handleNavAndClose('/forgot-password')}
-              >
-                {tAuthentication('forgot_password')}
-              </Button>
-            )}
-            {capabilities.canPublicSignup && (
-              <Button type="button" variant="link" onClick={() => handleNavAndClose('/sign-up')}>
-                {tAuthentication('sign_up')}
-              </Button>
-            )}
-          </div>
+          {capabilities.canUseEmailVerificationFlows || capabilities.canPublicSignup ? (
+            <FormLinkActions>
+              {capabilities.canUseEmailVerificationFlows && (
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => handleNavAndClose('/forgot-password')}
+                >
+                  {tAuthentication('forgot_password')}
+                </Button>
+              )}
+              {capabilities.canPublicSignup && (
+                <Button type="button" variant="link" onClick={() => handleNavAndClose('/sign-up')}>
+                  {tAuthentication('sign_up')}
+                </Button>
+              )}
+            </FormLinkActions>
+          ) : null}
         </StackForm>
       </Modal>
       <VerificationEmailNotSentModal

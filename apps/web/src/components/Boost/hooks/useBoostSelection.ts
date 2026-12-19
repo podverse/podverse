@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import {
   boostRailCurrencyCode,
-  boostRailLabelKey,
+  boostRailServiceLabelKey,
   boostRailTabRecipientTypes,
   buildBoostRailTabs,
   resolveBoostRailTab,
@@ -26,12 +26,12 @@ export const useBoostSelection = ({ channel, item, t }: UseBoostSelectionParams)
     () => buildBoostRailTabs(channel.channel_values ?? [], item?.item_values ?? []),
     [channel, item]
   );
-  const labeledTabs = railTabs.filter((tab) => boostRailLabelKey(tab.key) !== null);
+  const labeledTabs = railTabs.filter((tab) => boostRailServiceLabelKey(tab.key, 'web') !== null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const resolved = resolveBoostRailTab(labeledTabs, selectedKey);
 
   const buttonTabs = labeledTabs.flatMap((tab) => {
-    const labelKey = boostRailLabelKey(tab.key);
+    const labelKey = boostRailServiceLabelKey(tab.key, 'web');
     if (labelKey === null) {
       return [];
     }

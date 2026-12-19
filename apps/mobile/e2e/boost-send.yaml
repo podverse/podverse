@@ -117,7 +117,7 @@ name: Boost send
       id: boost-sheet-recipients-expanded
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    text: "Show Less Info"
+    text: "Show Less"
 - assertVisible:
     text: "Address"
 - assertVisible:
@@ -130,7 +130,7 @@ name: Boost send
       id: boost-sheet-recipients-compact
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
-    text: "Show More Info"
+    text: "Show More"
 - tapOn:
     id: boost-sheet-close
 - assertNotVisible:

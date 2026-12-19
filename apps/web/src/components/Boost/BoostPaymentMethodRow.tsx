@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useSyncExternalStore } from 'react';
 
-import { Button, ChipRow, FormStack, LoadingSpinner, StatusBadge } from '@podverse/ui';
+import { Button, ChipRow, FormStack, LoadingSpinner } from '@podverse/ui';
 import type {
   BoostPaymentMethodChip,
   BoostPaymentMethodKey,
@@ -125,6 +125,7 @@ export const useBoostPaymentMethodRow = (rail: string): BoostPaymentMethodRowMod
 };
 
 type BoostPaymentMethodRowProps = {
+  hideMethodChips?: boolean;
   model: BoostPaymentMethodRowModel;
   onSetup: () => void;
 };
@@ -165,7 +166,11 @@ const developerNoticeText = (
   }
 };
 
-export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowProps) {
+export function BoostPaymentMethodRow({
+  hideMethodChips = false,
+  model,
+  onSetup,
+}: BoostPaymentMethodRowProps) {
   const t = useTranslations();
   const config = useConfig();
   const developerNotice = developerNoticeText(t, config.public.localBoostDeveloperMode);
@@ -178,11 +183,13 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
   if (model.selected === null) {
     return (
       <div className={styles.paymentMethodBlock}>
-        <span data-testid="boost-payment-method-unavailable">
-          <Button onClick={model.onUnavailable} type="button" variant="secondary">
-            {model.railLabel}
-          </Button>
-        </span>
+        {hideMethodChips ? null : (
+          <span data-testid="boost-payment-method-unavailable">
+            <Button onClick={model.onUnavailable} type="button" variant="secondary">
+              {model.railLabel}
+            </Button>
+          </span>
+        )}
         {skipPayment ? (
           <p className={styles.developerSkip} data-testid="boost-skip-payment">
             {developerNotice}
@@ -213,16 +220,18 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
 
   return (
     <div className={styles.paymentMethodBlock}>
-      <ChipRow
-        ariaLabel={t('value.payment_methods.methods_label')}
-        items={model.chips.map((item) => ({
-          key: item.key,
-          label: t(item.labelKey),
-        }))}
-        onSelect={model.onSelect}
-        selectedKey={chip.key}
-        testId="boost-payment-methods"
-      />
+      {hideMethodChips ? null : (
+        <ChipRow
+          ariaLabel={t('value.payment_methods.methods_label')}
+          items={model.chips.map((item) => ({
+            key: item.key,
+            label: t(item.labelKey),
+          }))}
+          onSelect={model.onSelect}
+          selectedKey={chip.key}
+          testId="boost-payment-methods"
+        />
+      )}
       <div
         aria-busy={tone === 'pending' ? true : undefined}
         aria-live="polite"
@@ -231,9 +240,14 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
       >
         <FormStack>
           {tone === 'pending' ? <LoadingSpinner decorative size="small" /> : null}
-          {tone === 'connected' ? <StatusBadge variant="success">{text}</StatusBadge> : null}
-          {tone === 'reconnect' ? <StatusBadge variant="warning">{text}</StatusBadge> : null}
-          {tone === 'not_connected' ? <StatusBadge variant="neutral">{text}</StatusBadge> : null}
+          {tone === 'connected' && text !== null ? (
+            <p className={styles.paymentMethodConnected}>
+              <span aria-hidden="true" className={styles.paymentMethodConnectedDot} />
+              {text}
+            </p>
+          ) : null}
+          {tone === 'reconnect' && text !== null ? <p>{text}</p> : null}
+          {tone === 'not_connected' && text !== null ? <p>{text}</p> : null}
           {tone === 'pending' && text !== null ? <p>{text}</p> : null}
           {tone === 'connected' &&
           chip.state.status === 'connected' &&
@@ -262,7 +276,7 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
       ) : null}
       {showSetup ? (
         <span data-testid="boost-payment-method-setup">
-          <Button onClick={onSetup} type="button" variant="secondary">
+          <Button block onClick={onSetup} type="button" variant="secondary">
             {setupLabel}
           </Button>
         </span>

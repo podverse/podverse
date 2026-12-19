@@ -659,8 +659,8 @@
       "creator_recipient": "Παραλήπτης",
       "creator_recipients": "Παραλήπτες",
       "app_recipient": "Παραλήπτης εφαρμογής",
-      "show_more_info": "Εμφάνιση περισσότερων πληροφοριών",
-      "show_less_info": "Εμφάνιση λιγότερων πληροφοριών",
+      "show_more_info": "Εμφάνιση περισσότερων",
+      "show_less_info": "Εμφάνιση λιγότερων",
       "address": "Διεύθυνση",
       "type": "Τύπος",
       "type_node": "Κόμβος",
@@ -739,7 +739,12 @@
       "public_messages_loading": "Φόρτωση μηνυμάτων…",
       "public_messages_unavailable": "τα μηνύματα από αυτόν τον διακομιστή δεν είναι δημόσια διαθέσιμα αυτή τη στιγμή",
       "public_messages_empty": "Δεν υπάρχουν ακόμα διαθέσιμα μηνύματα.",
-      "public_amount_btc_token": "BTC"
+      "public_amount_btc_token": "BTC",
+      "how_this_works": "Πώς λειτουργεί",
+      "hide_how_this_works": "Απόκρυψη του πώς λειτουργεί",
+      "how_this_works_metaboost": "Το όνομα και το μήνυμά σας αποστέλλονται στον δημιουργό μετά την πληρωμή.",
+      "how_this_works_lightning_node": "Το όνομα και το μήνυμά σας ταξιδεύουν με μια πληρωμή σε έναν κόμβο Lightning.",
+      "how_this_works_lightning_address": "Μια πληρωμή σε διεύθυνση Lightning δεν μεταφέρει το όνομα ή το μήνυμά σας."
     },
     "types": {
       "lightning": {

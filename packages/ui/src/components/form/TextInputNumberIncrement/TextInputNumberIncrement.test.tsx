@@ -59,4 +59,22 @@ describe('TextInputNumberIncrement', () => {
     const event = lastCall?.[0];
     expect(event?.target.value).toBe('5');
   });
+
+  it('exposes disabled on the increment and decrement buttons', () => {
+    render(
+      <TextInputNumberIncrement
+        decrementAriaLabel="Decrement"
+        disabled
+        incrementAriaLabel="Increment"
+        max={10}
+        min={0}
+        readOnly={false}
+        step={1}
+        value="1"
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Increment' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Decrement' }).hasAttribute('disabled')).toBe(true);
+  });
 });
