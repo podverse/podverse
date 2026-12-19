@@ -5,6 +5,7 @@ import {
   boostRailDenominationKey,
   boostRailKey,
   boostRailLabelKey,
+  boostRailServiceLabelKey,
   boostRailTabRecipients,
   boostRailTabRecipientTypes,
   buildBoostRailTabs,
@@ -45,6 +46,13 @@ describe('boost rail keys', () => {
   it('has no catalog keys for an unknown rail', () => {
     expect(boostRailLabelKey('ethereum_send')).toBeNull();
     expect(boostRailDenominationKey('ethereum_send')).toBeNull();
+  });
+
+  it('names the lightning payment service for each surface', () => {
+    expect(boostRailServiceLabelKey('lightning', 'web')).toBe('value.payment_methods.webln.label');
+    expect(boostRailServiceLabelKey('lightning', 'mobile')).toBe('value.payment_methods.nwc.label');
+    expect(boostRailServiceLabelKey('paypal_send', 'web')).toBe('value.types.paypal_send.label');
+    expect(boostRailServiceLabelKey('ethereum_send', 'web')).toBeNull();
   });
 
   it('names btc only for lightning', () => {

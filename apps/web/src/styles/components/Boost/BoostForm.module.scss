@@ -77,6 +77,20 @@
   font-size: var(--font-size-md);
 }
 
+.paymentMethodConnected {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+}
+
+.paymentMethodConnectedDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--border-radius-round);
+  background: var(--button-success-bg);
+}
+
 .paymentMethodCopy {
   margin: 0;
   color: var(--text-color-secondary);
@@ -106,12 +120,20 @@
 
 .boostAmountInputRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-lg);
+  min-width: 0;
 }
 
 .boostAmountInputControl {
-  width: 220px;
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.boostAmountDenomination {
+  color: var(--text-color-secondary);
 }
 
 .boostAmountEstimateContainer {
@@ -156,6 +178,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xl);
+}
+
+.howThisWorks {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.howThisWorks p {
+  margin: 0;
 }
 
 .metaBoostInfo {

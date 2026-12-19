@@ -26,6 +26,7 @@ import {
   boostPaymentMethodsForRail,
   boostRailDenominationKey,
   boostRailLabelKey,
+  boostRailServiceLabelKey,
   boostRailTabRecipients,
   boostRailTabRecipientTypes,
   boostSendSummary,
@@ -888,48 +889,46 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                             ) : (
                               <>
                                 {tabs.length > 1 ? (
-                                  <View style={styles.tabs}>
-                                    {tabs.map((tab) => {
-                                      const labelKey = boostRailLabelKey(tab.key);
-                                      const label = labelKey !== null ? t(labelKey) : tab.key;
-                                      const selected = tab.key === activeKey;
-                                      return (
-                                        <Pressable
-                                          accessibilityRole="button"
-                                          accessibilityState={{ selected }}
-                                          key={tab.key}
-                                          onPress={() => {
-                                            setSelectedKey(tab.key);
-                                          }}
-                                          style={[styles.tab, selected ? styles.tabSelected : null]}
-                                          testID={`boost-sheet-value-${tab.key}`}
-                                        >
-                                          <Text style={styles.tabLabel}>{label}</Text>
-                                        </Pressable>
-                                      );
+                                  <OptionChipGroup
+                                    onChange={(key) => {
+                                      setSelectedKey(key);
+                                    }}
+                                    options={tabs.map((tab) => {
+                                      const labelKey = boostRailServiceLabelKey(tab.key, 'mobile');
+                                      return {
+                                        label: labelKey !== null ? t(labelKey) : tab.key,
+                                        testID: `boost-sheet-value-${tab.key}`,
+                                        value: tab.key,
+                                      };
                                     })}
-                                  </View>
+                                    testID="boost-sheet-rails"
+                                    value={activeKey}
+                                  />
                                 ) : null}
                                 {activeKey !== '' || showSkipPayment ? (
                                   <View style={styles.methodBlock}>
                                     {selectedMethodKey !== null ? (
                                       <>
-                                        <Text
-                                          accessibilityRole="header"
-                                          style={styles.methodsLabel}
-                                        >
-                                          {t('value.payment_methods.methods_label')}
-                                        </Text>
-                                        <OptionChipGroup
-                                          onChange={onMethodChange}
-                                          options={row.chips.map((chip) => ({
-                                            label: t(chip.labelKey),
-                                            testID: `boost-sheet-method-${chip.key}`,
-                                            value: chip.key,
-                                          }))}
-                                          testID="boost-sheet-methods"
-                                          value={selectedMethodKey}
-                                        />
+                                        {tabs.length > 1 ? null : (
+                                          <>
+                                            <Text
+                                              accessibilityRole="header"
+                                              style={styles.methodsLabel}
+                                            >
+                                              {t('value.payment_methods.methods_label')}
+                                            </Text>
+                                            <OptionChipGroup
+                                              onChange={onMethodChange}
+                                              options={row.chips.map((chip) => ({
+                                                label: t(chip.labelKey),
+                                                testID: `boost-sheet-method-${chip.key}`,
+                                                value: chip.key,
+                                              }))}
+                                              testID="boost-sheet-methods"
+                                              value={selectedMethodKey}
+                                            />
+                                          </>
+                                        )}
                                         {preferenceError ? (
                                           <Text
                                             accessibilityLiveRegion="polite"

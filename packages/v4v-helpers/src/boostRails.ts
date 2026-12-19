@@ -28,6 +28,19 @@ export const isKnownBoostRailKey = (key: string): key is KnownBoostRailKey =>
 export const boostRailLabelKey = (key: string): string | null =>
   isKnownBoostRailKey(key) ? `value.types.${key}.label` : null;
 
+/**
+ * Chip label for one payment service. Lightning uses the wallet name on that surface.
+ * Other rails keep the rail label.
+ */
+export const boostRailServiceLabelKey = (key: string, surface: 'web' | 'mobile'): string | null => {
+  if (key === LIGHTNING_RAIL_KEY) {
+    return surface === 'web'
+      ? 'value.payment_methods.webln.label'
+      : 'value.payment_methods.nwc.label';
+  }
+  return boostRailLabelKey(key);
+};
+
 /** `value.types.<key>.denomination`, or null for a key the catalog does not carry. */
 export const boostRailDenominationKey = (key: string): string | null =>
   isKnownBoostRailKey(key) ? `value.types.${key}.denomination` : null;

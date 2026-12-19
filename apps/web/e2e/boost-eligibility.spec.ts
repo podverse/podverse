@@ -6,7 +6,7 @@ import {
   E2E_BOOST_NODE_CHANNEL_ID_TEXT,
   E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT,
 } from './helpers/seedConstants';
-import { capturePageLoad } from './helpers/stepScreenshots';
+import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 const LOGIN_EMAIL = 'e2e-user@example.com';
@@ -72,6 +72,24 @@ test.describe('Boost action without a MetaBoost tag', () => {
         testInfo,
         'The signed-out node boost form locks the name and message.',
         name
+      );
+    });
+
+    await test.step('How This Works explains that a node payment carries the name and message.', async () => {
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      const howThisWorks = dialog.getByRole('button', { name: 'How This Works' });
+      await expect(howThisWorks).toBeVisible();
+      await actionAndCapture(
+        page,
+        testInfo,
+        'How This Works shows the Lightning node explanation.',
+        async () => {
+          await howThisWorks.click();
+          await expect(
+            dialog.getByText('Your name and message travel with a payment to a Lightning node.')
+          ).toBeVisible();
+        },
+        dialog.getByTestId('boost-how-this-works')
       );
     });
   });

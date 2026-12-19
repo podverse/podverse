@@ -17,9 +17,12 @@ inside modals in **apps/web**, **apps/management-web**, or **`packages/ui`** she
 - **`Modal.Body`** — optional wrapper for stacked modal content: column flex, **`gap: var(--spacing-3xl)`**,
   **`min-width: 0`** so children cannot widen the panel.
 - **`Modal.Actions`** — **the** standard footer for cancel/submit (and similar) inside **`Modal`**:
-  **`justify-content: flex-end`**, **`flex-wrap: wrap`**, **`gap: var(--spacing-2xl)`**. Use in **both** web and
+  **`justify-content: flex-end`**, **`flex-wrap: wrap`**, **`gap: var(--spacing-2xl)`**. Footer buttons use
+  **`min-height: 2.75rem`**. Use in **both** web and
   management-web so confirm dialogs match the web baseline (right-aligned group). The same rules live in
   **`formButtonsWrapper`**, which **`FormPrimaryActions`** uses for page forms.
+- **`FormLinkActions`** — secondary text links under that footer (Forgot Password, Sign Up). Defaults to
+  **`justify-content: flex-start`**, **`flex-wrap: wrap`**, and **`gap: var(--spacing-2xl)`**.
 - **Narrow viewports** (the `mobile` mixin, max-width 767px) stack that footer into a full-width column.
   Secondary stays above primary, matching DOM order. Wider viewports keep the horizontal row.
 - **`stack`** on **`Modal.Actions`** forces that full-width column at every width. Use it when a row of

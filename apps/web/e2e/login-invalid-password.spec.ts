@@ -34,6 +34,24 @@ test.describe('Login invalid password', () => {
 
     const dialog = await test.step('Open the login dialog from the Account menu.', async () => {
       const loginDialog = await openLoginDialog(page);
+      const overflowY = await loginDialog.evaluate((root) => {
+        const scroller = root.querySelector('[class*="modalChildren"]');
+        if (!(scroller instanceof HTMLElement)) {
+          return -1;
+        }
+        return scroller.scrollHeight - scroller.clientHeight;
+      });
+      expect(overflowY).toBe(0);
+      const forgot = loginDialog.getByRole('button', { name: 'Forgot Password?' });
+      await expect(forgot).toBeVisible();
+      const dialogBox = await loginDialog.boundingBox();
+      const forgotBox = await forgot.boundingBox();
+      expect(dialogBox).not.toBeNull();
+      expect(forgotBox).not.toBeNull();
+      if (dialogBox !== null && forgotBox !== null) {
+        expect(forgotBox.x).toBeLessThan(dialogBox.x + dialogBox.width / 2);
+      }
+      await expect(loginDialog.getByRole('button', { name: 'Sign Up' })).toHaveCount(0);
       await capturePageLoad(page, testInfo, 'Login dialog is open.', loginDialog);
       return loginDialog;
     });

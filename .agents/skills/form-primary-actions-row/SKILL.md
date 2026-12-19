@@ -11,7 +11,10 @@ version: 1.0.0
 ## Pattern
 
 - Use **`FormPrimaryActions`** from `@podverse/ui` (or **`FormActions`** in Metaboost). It uses
-  **`formButtonsWrapper`**: right-aligned, **`gap: var(--spacing-2xl)`**.
+  **`formButtonsWrapper`**: right-aligned, **`gap: var(--spacing-2xl)`**, footer buttons
+  **`min-height: 2.75rem`**.
+- Secondary text links under that footer use **`FormLinkActions`**: left-aligned by default, with the
+  same gap.
 - **DOM order:** put the secondary action (**Cancel**) **first**, then the primary (**Submit** /
   **Create**). On a wide viewport: Cancel on the left, primary on the **right**, both grouped at the
   **right** edge of the form.

@@ -12,3 +12,15 @@
   display: flex;
   margin-top: var(--spacing-xs);
 }
+
+.incrementButton:disabled,
+.decrementButton:disabled {
+  cursor: not-allowed;
+  color: var(--text-color-secondary);
+  opacity: 0.6;
+}
+
+.incrementButton:disabled:hover,
+.decrementButton:disabled:hover {
+  color: var(--text-color-secondary);
+}

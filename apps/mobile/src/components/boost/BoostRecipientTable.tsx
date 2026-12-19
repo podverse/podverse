@@ -138,10 +138,10 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       color: themeStyles.textSecondary.color,
     },
     detailLine: {
-      gap: tokens.spacing.xs,
+      gap: tokens.spacing.sm,
     },
     details: {
-      gap: tokens.spacing.sm,
+      gap: tokens.spacing.lg,
     },
     detailsToggle: {
       alignItems: 'center',
@@ -208,7 +208,7 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
 
 /**
  * Recipient, percent, and amount in columns. The name wraps. The numbers stay on one line.
- * Address and the other value-tag fields stay hidden until Show More Info.
+ * Address and the other value-tag fields stay hidden until Show More.
  */
 export function BoostRecipientTable({ denomination, rows }: BoostRecipientTableProps) {
   const { t } = useTranslation();

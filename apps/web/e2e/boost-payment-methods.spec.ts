@@ -36,19 +36,56 @@ test.describe('Boost payment methods', () => {
       const webln = dialog.getByRole('button', { name: 'WebLN' });
       await expect(webln).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'NWC' })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Bitcoin Lightning' })).toHaveCount(0);
+      const overflowX = await dialog.evaluate((root) => {
+        const scroller = root.querySelector('[class*="modalChildren"]');
+        if (!(scroller instanceof HTMLElement)) {
+          return -1;
+        }
+        return scroller.scrollWidth - scroller.clientWidth;
+      });
+      expect(overflowX).toBe(0);
+      const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
+      await expect(amount).toBeDisabled();
+      await expect(dialog.getByText('satoshis', { exact: true })).toBeVisible();
+      const amountBox = await amount.boundingBox();
+      const unitBox = await dialog.getByText('satoshis', { exact: true }).boundingBox();
+      expect(amountBox).not.toBeNull();
+      expect(unitBox).not.toBeNull();
+      if (amountBox !== null && unitBox !== null) {
+        expect(unitBox.x).toBeGreaterThan(amountBox.x + amountBox.width - 1);
+      }
       const status = dialog.getByTestId('boost-payment-method-status');
       await expect(status).toBeVisible();
       const setup = dialog.getByRole('button', { name: 'Set Up' });
       await expect(setup).toBeVisible();
       await expect(dialog.getByTestId('boost-payment-setup-explanation')).toBeVisible();
       await expect(dialog.getByTestId('boost-payment-method-hairline')).toBeVisible();
-      await expect(dialog.getByRole('spinbutton', { name: 'Send to Creator' })).toBeDisabled();
       await expect(
         status
           .getByText('Checking the wallet.', { exact: true })
           .or(status.getByText('Not Connected', { exact: true }))
       ).toBeVisible();
       await capturePageLoad(page, testInfo, 'The boost dialog shows WebLN and Set Up.', setup);
+    });
+
+    await test.step('How This Works explains that MetaBoost sends the name and message.', async () => {
+      const dialog = page.getByRole('dialog', { name: 'Boost' });
+      const howThisWorks = dialog.getByRole('button', { name: 'How This Works' });
+      await expect(howThisWorks).toBeVisible();
+      await actionAndCapture(
+        page,
+        testInfo,
+        'How This Works shows the MetaBoost name and message explanation.',
+        async () => {
+          await howThisWorks.click();
+          await expect(dialog.getByRole('button', { name: 'Hide How This Works' })).toBeVisible();
+          await expect(
+            dialog.getByText('Your name and message are sent to the creator after the payment.')
+          ).toBeVisible();
+        },
+        dialog.getByTestId('boost-how-this-works')
+      );
     });
 
     await test.step('Set Up opens Value for Value settings and closes the boost dialog.', async () => {

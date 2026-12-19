@@ -659,8 +659,8 @@
       "creator_recipient": "Recipient",
       "creator_recipients": "Recipients",
       "app_recipient": "App Recipient",
-      "show_more_info": "Show More Info",
-      "show_less_info": "Show Less Info",
+      "show_more_info": "Show More",
+      "show_less_info": "Show Less",
       "address": "Address",
       "type": "Type",
       "type_node": "Node",
@@ -739,7 +739,12 @@
       "public_messages_loading": "Loading Messages…",
       "public_messages_unavailable": "messages from this server are not publicly available at this time",
       "public_messages_empty": "No messages are available yet.",
-      "public_amount_btc_token": "BTC"
+      "public_amount_btc_token": "BTC",
+      "how_this_works": "How This Works",
+      "hide_how_this_works": "Hide How This Works",
+      "how_this_works_metaboost": "Your name and message are sent to the creator after the payment.",
+      "how_this_works_lightning_node": "Your name and message travel with a payment to a Lightning node.",
+      "how_this_works_lightning_address": "A Lightning Address payment does not carry your name or message."
     },
     "types": {
       "lightning": {

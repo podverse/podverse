@@ -12,13 +12,13 @@
 
 .details {
   display: grid;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-lg);
   margin: var(--spacing-base) 0 0;
 }
 
 .detailLine {
   display: grid;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 .detailLine dt {

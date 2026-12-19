@@ -206,7 +206,11 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
           aria-label={ariaLabel}
           aria-pressed={ariaPressed}
           autoFocus={autoFocus}
-          className={classNames(block ? cssClass(styles, 'block') : undefined, className)}
+          className={classNames(
+            block ? cssClass(styles, 'block') : undefined,
+            variant === 'link' ? cssClass(styles, 'orgLink') : undefined,
+            className
+          )}
           disabled={disabled}
           id={id}
           loading={isLoading}
