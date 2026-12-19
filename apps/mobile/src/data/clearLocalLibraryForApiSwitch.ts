@@ -8,6 +8,7 @@ import { nativePlaybackBridge } from '../bridge/nativePlaybackBridge';
 import { writeCustomApiBaseUrl } from '../config/customApiEndpoint';
 import { clearPublicClientConfig } from '../config/publicClientConfig';
 import { debugTrace } from '../debug/debugTraceRuntime';
+import { channelDownloadFormatStore } from '../downloads/channelDownloadFormatStore';
 import { downloadManager } from '../downloads/downloadManager';
 import { DOWNLOADS_SUBDIRECTORY } from '../downloads/downloadStorage';
 import { downloadStore } from '../downloads/downloadStore';
@@ -111,6 +112,7 @@ export const clearLocalLibraryForApiSwitch = async (
 
   hydrateChannelActionChrome({ subscribedIdTexts: [] });
   downloadStore.hydrate([]);
+  channelDownloadFormatStore.clear();
   clearSectionChromeFlagsMemory();
   await reprojectCarCacheAll();
 

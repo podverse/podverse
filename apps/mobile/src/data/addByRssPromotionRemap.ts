@@ -9,6 +9,7 @@ import type {
   IdentityAutoDownload,
   IdentityAutoDownloadItem,
   IdentityDownload,
+  IdentityDownloadFormat,
   IdentityLiveStatus,
   IdentityPlayableItem,
   IdentityPlayback,
@@ -68,6 +69,7 @@ export type PromotionOutbox = {
 export type AddByRssPromotionSnapshot = {
   autoDownloadCandidates: IdentityAutoDownloadItem[];
   autoDownloadChannels: IdentityAutoDownload[];
+  downloadFormats: IdentityDownloadFormat[];
   channelLive: IdentityLiveStatus[];
   channelSeen: IdentitySeen[];
   downloads: IdentityDownload[];
@@ -334,6 +336,25 @@ const nextLive = (
   );
 };
 
+const nextDownloadFormats = (
+  rows: readonly IdentityDownloadFormat[],
+  move: AddByRssPromotionMove
+): IdentityDownloadFormat[] => {
+  const tagged = rows.map((row) => ({
+    originalChannelIdText: row.channelIdText,
+    row: row.channelIdText === move.feedUrl ? { ...row, channelIdText: move.channelIdText } : row,
+  }));
+  const next: IdentityDownloadFormat[] = [];
+  for (const group of groupBy(tagged, (entry) => entry.row.channelIdText).values()) {
+    const preferred = preferUnmovedRow(
+      group,
+      (entry) => entry.originalChannelIdText === entry.row.channelIdText
+    );
+    next.push(preferred.row);
+  }
+  return next;
+};
+
 const nextAutoDownloadChannels = (
   rows: readonly IdentityAutoDownload[],
   move: AddByRssPromotionMove
@@ -540,6 +561,7 @@ export const addByRssPromotionRemap = (
         hashToItem
       ),
       autoDownloadChannels: nextAutoDownloadChannels(snapshot.autoDownloadChannels, move),
+      downloadFormats: nextDownloadFormats(snapshot.downloadFormats, move),
       channelLive: nextLive(snapshot.channelLive, move),
       channelSeen: nextSeen(snapshot.channelSeen, move),
       downloads: downloads.rows,

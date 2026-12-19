@@ -3,6 +3,7 @@ import type { DTOItem } from '@podverse/helpers/dto';
 import type { AutoDownloadChannelKind } from './autoDownloadSettings';
 import type { DownloadEligibility, DownloadFormatPreference } from './downloadEligibility';
 import { isItemDownloadable } from './downloadEligibility';
+import type { DownloadFormatIdentity } from './downloadFormat';
 
 /**
  * Pure auto-download planning. Decides what to do with candidate items given channel settings and
@@ -31,6 +32,7 @@ export type AutoDownloadChannelSettings = {
   enabledAtMs: number;
   enabled: boolean;
   format: DownloadFormatPreference;
+  rememberedFormat: DownloadFormatIdentity | null;
   backfillCount: number;
   downloadAlbumOnSubscribe: boolean;
 };
@@ -211,7 +213,12 @@ export const planAutoDownloads = (input: PlanAutoDownloadsInput): AutoDownloadPl
       continue;
     }
 
-    const eligibility: DownloadEligibility = isItemDownloadable(item, null, channel.format);
+    const eligibility: DownloadEligibility = isItemDownloadable(
+      item,
+      null,
+      channel.format,
+      channel.rememberedFormat
+    );
     if (!eligibility.ok) {
       actions.push({
         kind: 'skip_ineligible',

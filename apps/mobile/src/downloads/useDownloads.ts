@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DTOItem } from '@podverse/helpers/dto';
 import type { EnclosureSelectedParams } from '@podverse/helpers/item/itemEnclosure';
 
+import { initializeDatabase } from '../data/db';
+import { channelDownloadFormatRepository } from '../data/repositories/channelDownloadFormatRepository';
 import { perfCount } from '../lib/perf/perfSpans';
 import {
   isDownloadQuotaUnlimited,
@@ -11,7 +13,11 @@ import {
   readDownloadQuotaBytes,
   writeDownloadAutoDeleteOnLimitEnabled,
 } from '../prefs/downloadPrefs';
+import { channelDownloadFormatStore } from './channelDownloadFormatStore';
 import { isItemDownloadable } from './downloadEligibility';
+import { resolveManualDownload } from './downloadFormat';
+import { downloadFormatChannelIdText, downloadFormatChannelNoun } from './downloadFormatChannel';
+import { downloadFormatPickerStore } from './downloadFormatPickerStore';
 import { downloadManager } from './downloadManager';
 import { sumCompletedBytes } from './downloadQuota';
 import { downloadStore } from './downloadStore';
@@ -171,14 +177,26 @@ export type DownloadAction = {
   remove: () => void;
 };
 
-export const isDownloadActionDownloadable = (
-  item: DTOItem | undefined,
-  explicitSelectedParams?: EnclosureSelectedParams | null
-): boolean => item !== undefined && isItemDownloadable(item, explicitSelectedParams).ok;
+export const isDownloadActionDownloadable = (item: DTOItem | undefined): boolean =>
+  item !== undefined && isItemDownloadable(item).ok;
+
+const enqueueChosen = async (
+  item: DTOItem,
+  selectedParams: EnclosureSelectedParams,
+  setNoticeKey: (key: string | null) => void
+): Promise<void> => {
+  const result = await downloadManager.enqueue(item, selectedParams);
+  if (!result.ok) {
+    setNoticeKey(
+      result.reason === 'offline_mode'
+        ? 'settings.offline_mode.unavailable'
+        : 'features.download.not_downloadable'
+    );
+  }
+};
 
 export const startDownloadAction = (
   item: DTOItem | undefined,
-  explicitSelectedParams: EnclosureSelectedParams | null | undefined,
   setNoticeKey: (key: string | null) => void
 ): void => {
   if (item === undefined) {
@@ -187,14 +205,38 @@ export const startDownloadAction = (
   setNoticeKey(null);
   void (async () => {
     try {
-      const result = await downloadManager.enqueue(item, explicitSelectedParams);
-      if (!result.ok) {
-        setNoticeKey(
-          result.reason === 'offline_mode'
-            ? 'settings.offline_mode.unavailable'
-            : 'features.download.not_downloadable'
-        );
+      await initializeDatabase();
+      const channelIdText = downloadFormatChannelIdText(item);
+      const remembered =
+        channelIdText === null ? null : channelDownloadFormatStore.get(channelIdText);
+      const decision = resolveManualDownload(item, remembered);
+      if (decision.kind === 'ineligible') {
+        setNoticeKey('features.download.not_downloadable');
+        return;
       }
+      if (decision.kind === 'download') {
+        await enqueueChosen(item, decision.format.selectedParams, setNoticeKey);
+        return;
+      }
+      downloadFormatPickerStore.open({
+        channelNoun:
+          channelIdText === null ? 'podcast' : downloadFormatChannelNoun(channelIdText, item),
+        formats: decision.formats,
+        item,
+        onCancel: () => undefined,
+        onConfirm: (format, remember) => {
+          void (async () => {
+            try {
+              if (remember && channelIdText !== null) {
+                await channelDownloadFormatRepository.save(channelIdText, format.identity);
+              }
+              await enqueueChosen(item, format.selectedParams, setNoticeKey);
+            } catch {
+              setNoticeKey('errors.generic');
+            }
+          })();
+        },
+      });
     } catch {
       setNoticeKey('errors.generic');
     }
@@ -212,19 +254,17 @@ export const startDownloadAction = (
  */
 export const useDownloadAction = (
   item: DTOItem | undefined,
-  includeProgress = false,
-  options?: { explicitSelectedParams?: EnclosureSelectedParams | null }
+  includeProgress = false
 ): DownloadAction => {
   const record = useItemDownload(item?.id_text ?? '', includeProgress);
   useEffect(() => {
     perfCount('download.action.read');
   }, []);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
-  const explicitSelectedParams = options?.explicitSelectedParams;
 
   const start = useCallback(() => {
-    startDownloadAction(item, explicitSelectedParams, setNoticeKey);
-  }, [explicitSelectedParams, item]);
+    startDownloadAction(item, setNoticeKey);
+  }, [item]);
 
   const remove = useCallback(() => {
     if (item === undefined) {
@@ -246,7 +286,7 @@ export const useDownloadAction = (
       : null;
 
   return {
-    isDownloadable: isDownloadActionDownloadable(item, explicitSelectedParams),
+    isDownloadable: isDownloadActionDownloadable(item),
     errorReason: record?.errorReason ?? null,
     noticeKey,
     percentComplete,

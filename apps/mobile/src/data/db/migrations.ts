@@ -500,6 +500,21 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX IF NOT EXISTS idx_download_status_kind ON download (status, kind);`,
     ],
   },
+  {
+    version: 14,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS channel_download_format (
+        channel_id_text TEXT PRIMARY KEY NOT NULL,
+        media_type TEXT NOT NULL,
+        mime TEXT,
+        file_extension TEXT,
+        bitrate INTEGER,
+        height INTEGER,
+        title TEXT,
+        updated_at INTEGER NOT NULL
+      );`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

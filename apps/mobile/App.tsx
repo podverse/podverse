@@ -10,6 +10,7 @@ import splashBanner from './assets/splash/banner.png';
 import splashIcon from './assets/splash/icon.png';
 import { AuthPromptProvider, AuthProvider, useAuth } from './src/auth';
 import { SignInLibraryOfferHost } from './src/auth/SignInLibraryOfferHost';
+import { DownloadFormatPickerHost } from './src/components/download/DownloadFormatPickerHost';
 import { CrossDevicePlaybackNotice } from './src/components/feedback/CrossDevicePlaybackNotice';
 import { ForcedLogoutNotice } from './src/components/feedback/ForcedLogoutNotice';
 import { QueueHistoryLimitNotice } from './src/components/feedback/QueueHistoryLimitNotice';
@@ -460,6 +461,7 @@ function AppBody({ onConsumePendingDeepLink, pendingDeepLinkUrl }: AppBodyProps)
               <CrossDevicePlaybackNotice />
               <SignInLibraryOfferHost />
               <SignInPushPromptHost />
+              <DownloadFormatPickerHost />
               <OverlayA11yShield>
                 <MobileTabNavigator
                   onConsumePendingDeepLink={onConsumePendingDeepLink}

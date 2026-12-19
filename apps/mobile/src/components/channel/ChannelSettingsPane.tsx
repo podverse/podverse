@@ -40,6 +40,7 @@ import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../t
 import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
+import { ChannelDownloadFormatSettings } from '../download/ChannelDownloadFormatSettings';
 import { ConfirmDialog } from '../feedback/ConfirmDialog';
 import { OptionChipGroup, SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
 import { Button } from '../primitives/Button';
@@ -300,6 +301,13 @@ export function ChannelSettingsPane({
           </View>
         ) : null}
 
+        {channelKind !== 'artists' && channelIdText !== null ? (
+          <ChannelDownloadFormatSettings
+            channelIdText={channelIdText}
+            channelNoun={channelKind === 'albums' ? 'album' : 'podcast'}
+            testIDPrefix={testIDPrefix}
+          />
+        ) : null}
         {showAutoDownload && record !== null ? (
           <SettingsGroup
             spaced
@@ -403,38 +411,6 @@ export function ChannelSettingsPane({
                   value={record.resolved.preferredFormat}
                 />
               </View>
-              <SettingsSwitchRow
-                accessibilityHint={t('settings.dependent_of', {
-                  parent: t('features.download.auto_download'),
-                })}
-                disabled={record.resolved.preferredFormat === 'audio'}
-                onValueChange={(nextValue) => {
-                  void writeOverride({ ...record.override, allowAudio: nextValue });
-                }}
-                testID={`${testIDPrefix}-settings-auto-download-audio`}
-                title={t('settings.downloads.auto_download_allow_audio')}
-                value={record.resolved.allowAudio}
-              >
-                <SettingsRowDescription>
-                  {t('settings.downloads.auto_download_allow_audio_description')}
-                </SettingsRowDescription>
-              </SettingsSwitchRow>
-              <SettingsSwitchRow
-                accessibilityHint={t('settings.dependent_of', {
-                  parent: t('features.download.auto_download'),
-                })}
-                disabled={record.resolved.preferredFormat === 'video'}
-                onValueChange={(nextValue) => {
-                  void writeOverride({ ...record.override, allowVideo: nextValue });
-                }}
-                testID={`${testIDPrefix}-settings-auto-download-video`}
-                title={t('settings.downloads.auto_download_allow_video')}
-                value={record.resolved.allowVideo}
-              >
-                <SettingsRowDescription>
-                  {t('settings.downloads.auto_download_allow_video_description')}
-                </SettingsRowDescription>
-              </SettingsSwitchRow>
             </Card>
             <Card padded={false}>
               <SettingsSwitchRow

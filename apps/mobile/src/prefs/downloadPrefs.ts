@@ -13,15 +13,12 @@ import type {
 import {
   clampAutoDownloadBackfillCount,
   DEFAULT_AUTO_DOWNLOAD_ALBUM_ON_SUBSCRIBE,
-  DEFAULT_AUTO_DOWNLOAD_ALLOW_AUDIO,
-  DEFAULT_AUTO_DOWNLOAD_ALLOW_VIDEO,
   DEFAULT_AUTO_DOWNLOAD_BACKFILL_COUNT,
   DEFAULT_AUTO_DOWNLOAD_BACKFILL_ENABLED,
   DEFAULT_AUTO_DOWNLOAD_MASTER,
   DEFAULT_AUTO_DOWNLOAD_MUSIC,
   DEFAULT_AUTO_DOWNLOAD_PODCASTS,
   DEFAULT_AUTO_DOWNLOAD_PREFERRED_FORMAT,
-  normalizeFormatToggles,
 } from '../downloads/autoDownloadSettings';
 import type { ChosenFolderKind } from '../downloads/chosenDownloadFolder';
 import { chosenFolderSwitchState } from '../downloads/chosenDownloadFolder';
@@ -47,8 +44,6 @@ const DOWNLOAD_AUTO_DOWNLOAD_CATCH_UP_LIMIT_KEY = 'downloads.auto_download_catch
 const DOWNLOAD_AUTO_DOWNLOAD_PODCASTS_KEY = 'downloads.auto_download_podcasts';
 const DOWNLOAD_AUTO_DOWNLOAD_MUSIC_KEY = 'downloads.auto_download_music';
 const DOWNLOAD_AUTO_DOWNLOAD_PREFERRED_FORMAT_KEY = 'downloads.auto_download_preferred_format';
-const DOWNLOAD_AUTO_DOWNLOAD_ALLOW_AUDIO_KEY = 'downloads.auto_download_allow_audio';
-const DOWNLOAD_AUTO_DOWNLOAD_ALLOW_VIDEO_KEY = 'downloads.auto_download_allow_video';
 const DOWNLOAD_AUTO_DOWNLOAD_BACKFILL_ENABLED_KEY = 'downloads.auto_download_backfill_enabled';
 const DOWNLOAD_AUTO_DOWNLOAD_BACKFILL_COUNT_KEY = 'downloads.auto_download_backfill_count';
 const DOWNLOAD_AUTO_DOWNLOAD_ALBUM_ON_SUBSCRIBE_KEY = 'downloads.auto_download_album_on_subscribe';
@@ -192,8 +187,6 @@ export const readAutoDownloadGlobals = async (): Promise<AutoDownloadGlobals> =>
     podcastsEnabled,
     musicEnabled,
     preferredStored,
-    allowAudio,
-    allowVideo,
     allowCellular,
     backfillEnabled,
     backfillStored,
@@ -203,8 +196,6 @@ export const readAutoDownloadGlobals = async (): Promise<AutoDownloadGlobals> =>
     readStoredBoolean(DOWNLOAD_AUTO_DOWNLOAD_PODCASTS_KEY, DEFAULT_AUTO_DOWNLOAD_PODCASTS),
     readStoredBoolean(DOWNLOAD_AUTO_DOWNLOAD_MUSIC_KEY, DEFAULT_AUTO_DOWNLOAD_MUSIC),
     AsyncStorage.getItem(DOWNLOAD_AUTO_DOWNLOAD_PREFERRED_FORMAT_KEY),
-    readStoredBoolean(DOWNLOAD_AUTO_DOWNLOAD_ALLOW_AUDIO_KEY, DEFAULT_AUTO_DOWNLOAD_ALLOW_AUDIO),
-    readStoredBoolean(DOWNLOAD_AUTO_DOWNLOAD_ALLOW_VIDEO_KEY, DEFAULT_AUTO_DOWNLOAD_ALLOW_VIDEO),
     readAutoDownloadCellularDefaultEnabled(),
     readStoredBoolean(
       DOWNLOAD_AUTO_DOWNLOAD_BACKFILL_ENABLED_KEY,
@@ -219,7 +210,6 @@ export const readAutoDownloadGlobals = async (): Promise<AutoDownloadGlobals> =>
   const preferredFormat = isPreferredFormat(preferredStored)
     ? preferredStored
     : DEFAULT_AUTO_DOWNLOAD_PREFERRED_FORMAT;
-  const formats = normalizeFormatToggles({ preferredFormat, allowAudio, allowVideo });
   const parsedCount =
     backfillStored === null ? DEFAULT_AUTO_DOWNLOAD_BACKFILL_COUNT : Number(backfillStored);
 
@@ -228,8 +218,6 @@ export const readAutoDownloadGlobals = async (): Promise<AutoDownloadGlobals> =>
     podcastsEnabled,
     musicEnabled,
     preferredFormat,
-    allowAudio: formats.allowAudio,
-    allowVideo: formats.allowVideo,
     allowCellular,
     backfillEnabled,
     backfillCount: clampAutoDownloadBackfillCount(parsedCount),
@@ -249,14 +237,6 @@ export const writeAutoDownloadPreferredFormat = async (
   format: AutoDownloadPreferredFormat
 ): Promise<void> => {
   await AsyncStorage.setItem(DOWNLOAD_AUTO_DOWNLOAD_PREFERRED_FORMAT_KEY, format);
-};
-
-export const writeAutoDownloadAllowAudio = async (enabled: boolean): Promise<void> => {
-  await AsyncStorage.setItem(DOWNLOAD_AUTO_DOWNLOAD_ALLOW_AUDIO_KEY, enabled ? 'true' : 'false');
-};
-
-export const writeAutoDownloadAllowVideo = async (enabled: boolean): Promise<void> => {
-  await AsyncStorage.setItem(DOWNLOAD_AUTO_DOWNLOAD_ALLOW_VIDEO_KEY, enabled ? 'true' : 'false');
 };
 
 export const writeAutoDownloadBackfillEnabled = async (enabled: boolean): Promise<void> => {

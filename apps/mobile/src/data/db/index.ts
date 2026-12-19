@@ -1,5 +1,8 @@
 import { eq } from 'drizzle-orm';
 
+import { channelDownloadFormatStore } from '../../downloads/channelDownloadFormatStore';
+import type { DownloadFormatIdentity } from '../../downloads/downloadFormat';
+import type { DownloadMediaType } from '../../downloads/downloadTypes';
 import {
   CHANNEL_ACTION_CHROME_KEY,
   hydrateChannelActionChrome,
@@ -43,6 +46,27 @@ const initialize = async (): Promise<void> => {
     ),
     subscribedIdTexts: subscribedRows.map((row) => row.idText),
   });
+  const formatRows = await getDb().select().from(schema.channelDownloadFormat);
+  const hydrated: { channelIdText: string; identity: DownloadFormatIdentity }[] = [];
+  for (const row of formatRows) {
+    const mediaType: DownloadMediaType | null =
+      row.mediaType === 'audio' || row.mediaType === 'video' ? row.mediaType : null;
+    if (mediaType === null) {
+      continue;
+    }
+    hydrated.push({
+      channelIdText: row.channelIdText,
+      identity: {
+        bitrate: row.bitrate,
+        fileExtension: row.fileExtension,
+        height: row.height,
+        mediaType,
+        mime: row.mime,
+        title: row.title,
+      },
+    });
+  }
+  channelDownloadFormatStore.hydrate(hydrated);
 };
 
 /**

@@ -11,8 +11,6 @@ import type { DownloadStatus } from '../../downloads/downloadTypes';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { stopPropagation } from '../../lib/gesture/stopPropagation';
-import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
-import { usePlaybackRow } from '../../playback/PlaybackProvider';
 import { LIST_ROW_ACTION_ICON_SIZE, LIST_ROW_ACTION_SIZE } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
@@ -80,13 +78,7 @@ export const DownloadRowControl = memo(function DownloadRowControl({
 }: DownloadRowControlProps) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
-  const { activeTarget, enclosureSelectedParams } = usePlaybackRow();
-  const activeItemId = activeTarget !== null ? playbackTargetRowMediaId(activeTarget) : null;
-  const explicitSelectedParams =
-    activeItemId === item.id_text ? enclosureSelectedParams : undefined;
-  const { isDownloadable, errorReason, remove, start, status } = useDownloadAction(item, false, {
-    explicitSelectedParams,
-  });
+  const { isDownloadable, errorReason, remove, start, status } = useDownloadAction(item, false);
   const { openDownloadError } = useActionError();
   const styles = useThemedStyles(createStyles);
 

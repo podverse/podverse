@@ -270,6 +270,7 @@ npm run mobile:e2e:test -- --platform ios add-by-rss-sign-in
 npm run mobile:e2e:test -- --platform ios add-by-rss-track
 npm run mobile:e2e:test -- --platform ios album
 npm run mobile:e2e:test -- --platform ios alternate-enclosure
+npm run mobile:e2e:test -- --platform ios download-format
 npm run mobile:e2e:test -- --platform ios api-health
 npm run mobile:e2e:test -- --platform ios archived-clip
 npm run mobile:e2e:test -- --platform ios artist
@@ -368,6 +369,7 @@ npm run mobile:e2e:test -- --platform android add-by-rss-sign-in
 npm run mobile:e2e:test -- --platform android add-by-rss-track
 npm run mobile:e2e:test -- --platform android album
 npm run mobile:e2e:test -- --platform android alternate-enclosure
+npm run mobile:e2e:test -- --platform android download-format
 npm run mobile:e2e:test -- --platform android api-health
 npm run mobile:e2e:test -- --platform android archived-clip
 npm run mobile:e2e:test -- --platform android artist
@@ -553,6 +555,7 @@ about
 add-by-rss-remote-items
 album
 alternate-enclosure
+download-format
 api-health
 archived-clip
 artist

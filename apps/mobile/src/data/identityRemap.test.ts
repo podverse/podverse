@@ -7,6 +7,7 @@ const emptySnapshot = (): IdentityRemapSnapshot => ({
   applied: [],
   autoDownloadChannels: [],
   autoDownloadItems: [],
+  downloadFormats: [],
   channelItemChannelIds: [],
   channelLive: [],
   channelSeen: [],

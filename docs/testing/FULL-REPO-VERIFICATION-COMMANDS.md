@@ -185,6 +185,7 @@ npm run mobile:e2e:test -- add-by-rss-sign-in
 npm run mobile:e2e:test -- add-by-rss-track
 npm run mobile:e2e:test -- album
 npm run mobile:e2e:test -- alternate-enclosure
+npm run mobile:e2e:test -- download-format
 npm run mobile:e2e:test -- api-health
 npm run mobile:e2e:test -- archived-clip
 npm run mobile:e2e:test -- artist
