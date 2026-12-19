@@ -2141,6 +2141,7 @@ export function FullPlayerScreen({
             <ScrollView
               alwaysBounceVertical={false}
               bounces={false}
+              collapsable={false}
               nestedScrollEnabled
               onScroll={dismissScroll.onScroll}
               overScrollMode="never"

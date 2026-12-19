@@ -507,6 +507,7 @@ export function useAddToPlaylist(): UseAddToPlaylist {
                       <GestureDetector gesture={dismissScroll.gesture}>
                         <FlatList
                           ListFooterComponent={playlistListFooter}
+                          collapsable={false}
                           data={playlists}
                           keyExtractor={(playlist) => playlist.id_text}
                           onEndReached={handleEndReached}
