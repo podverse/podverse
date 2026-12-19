@@ -127,6 +127,8 @@ const E2E_BOOST_EPISODE_FEED_PI_ID = 876543247;
 // channel.podcast_guid is unique. 555555555501 is the music album fixture.
 const E2E_BOOST_EPISODE_PODCAST_GUID = '11111111-2222-4333-8444-555555555506';
 const E2E_BOOST_EPISODE_METABOOST_NODE = 'https://example.com/v1/s/mbrss-v1/boost/e2e/';
+const E2E_BOOST_EPISODE_CLIP_ID_TEXT = 'e2eBoostClip01';
+const E2E_BOOST_EPISODE_CLIP_TITLE = 'E2E Boost Clip';
 const E2E_BOOST_NODE_RECIPIENT_ADDRESS =
   '03e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
 const E2E_BOOST_NODE_RECIPIENT_ADDRESS_B =
@@ -3419,7 +3421,8 @@ async function seedBoostRecipientChannelFixture(client, fixture) {
   console.log(`Seeded boost E2E channel ${fixture.channelIdText}`);
 }
 
-async function seedBoostEpisodeChannelFixture(client) {
+async function seedBoostEpisodeChannelFixture(client, accountId) {
+  await client.query(`DELETE FROM clip WHERE id_text = $1`, [E2E_BOOST_EPISODE_CLIP_ID_TEXT]);
   await client.query(`DELETE FROM feed WHERE podcast_index_id = $1 OR url = $2`, [
     E2E_BOOST_EPISODE_FEED_PI_ID,
     E2E_BOOST_EPISODE_FEED_URL,
@@ -3538,6 +3541,29 @@ async function seedBoostEpisodeChannelFixture(client) {
     `INSERT INTO item_value_recipient (item_value_id, type, address, split, name, fee)
      VALUES ($1, 'node', $2, 100, 'E2E Podcast Host', false)`,
     [itemValueResult.rows[0].id, E2E_ITEM_VALUE_RECIPIENT_ADDRESS]
+  );
+
+  await client.query(
+    `INSERT INTO clip (
+       id_text,
+       account_id,
+       item_id,
+       start_time,
+       end_time,
+       title,
+       description,
+       sharable_status_id
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 1)`,
+    [
+      E2E_BOOST_EPISODE_CLIP_ID_TEXT,
+      accountId,
+      itemId,
+      5,
+      12,
+      E2E_BOOST_EPISODE_CLIP_TITLE,
+      'Deterministic E2E boost clip.',
+    ]
   );
 
   console.log(
@@ -4864,7 +4890,7 @@ async function main() {
   await clearOpmlImportKeyvalState(accountId);
   await clearPlaybackKeyvalState(accountId);
   await seedMediaPlayerAndEmbedFixtures(client, accountId);
-  await seedBoostEpisodeChannelFixture(client);
+  await seedBoostEpisodeChannelFixture(client, accountId);
   await seedDirectoryMatchChannel(client);
   await seedPodcasting20CarryoverChannel(client);
   await seedRemoteStubListFixtures(client);

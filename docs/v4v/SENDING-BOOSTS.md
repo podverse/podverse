@@ -138,9 +138,11 @@ Open a show whose feed has a Lightning recipient (`podcast:value` with a node ad
 Lightning Address). The boost action stays hidden when the show has neither that recipient nor
 a supported MetaBoost tag.
 
-On the phone, Boost is on the player and on podcast, episode, album, track, and artist pages,
-including Add by RSS. On the website, Boost is on the player and on the channel and item pages
-that render the boost form.
+On the phone, Boost is on the full player, including while another device is playing, and on
+podcast, episode, clip, album, track, and artist pages, including Add by RSS. A clip page
+boosts the parent episode. On the website, Boost is on the desktop player bar, the full-screen
+player, and the channel and item pages that render the boost form. The narrow website bar does
+not show Boost. Opening Boost keeps that destination if playback later moves to another item.
 
 1. Open Boost.
 2. Enter a small amount in satoshis. A name and a message are optional.
