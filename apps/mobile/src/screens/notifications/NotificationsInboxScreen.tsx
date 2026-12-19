@@ -18,10 +18,6 @@ import { useAuthPrompt } from '../../auth/AuthPromptContext';
 import { useAuth } from '../../auth/AuthProvider';
 import { CoverImage } from '../../components/primitives/CoverImage';
 import { FillList } from '../../components/primitives/FillList';
-import {
-  UNSEEN_INDICATOR_SIZE,
-  UnseenIndicator,
-} from '../../components/primitives/UnseenIndicator';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
@@ -93,6 +89,11 @@ const createInboxRowStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme
       borderRadius: 0,
       flexDirection: 'row',
       gap: tokens.spacing.sm,
+      paddingHorizontal: tokens.spacing.sm,
+      paddingVertical: tokens.spacing.xs,
+    },
+    entryUnread: {
+      backgroundColor: tokens.background.opaque,
     },
     copy: {
       flex: 1,
@@ -120,11 +121,6 @@ const createInboxRowStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme
     time: {
       ...typography.caption,
       color: themeStyles.textSecondary.color,
-    },
-    unreadRail: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: UNSEEN_INDICATOR_SIZE,
     },
   });
 
@@ -157,8 +153,12 @@ function InboxNotificationRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       onPress={handlePress}
-      style={styles.entry}
-      testID={`notifications-inbox-row-${item.id}`}
+      style={[styles.entry, item.is_unread ? styles.entryUnread : null]}
+      testID={
+        item.is_unread
+          ? `notifications-inbox-unread-${item.id}`
+          : `notifications-inbox-row-${item.id}`
+      }
     >
       <View style={styles.row}>
         <CoverImage
@@ -178,11 +178,6 @@ function InboxNotificationRow({
           ) : null}
         </View>
       </View>
-      {item.is_unread ? (
-        <View pointerEvents="none" style={styles.unreadRail}>
-          <UnseenIndicator testID={`notifications-inbox-unread-${item.id}`} />
-        </View>
-      ) : null}
     </Pressable>
   );
 }

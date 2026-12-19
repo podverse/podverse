@@ -83,6 +83,8 @@ name: Notifications Inbox
     timeout: ${TIMEOUT_SLOW}
 - assertNotVisible:
     id: premium-gate-modal
+# Unread rows use a background wash and the notifications-inbox-unread testID.
+# The seed may have no unread rows, so this flow does not require that testID.
 - takeScreenshot: notifications-inbox-initial
 - tapOn:
     id: notifications-inbox-dismiss

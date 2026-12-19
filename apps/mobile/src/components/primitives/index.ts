@@ -4,7 +4,7 @@ export { CaretDisclosure } from './CaretDisclosure';
 export type { CaretDisclosureProps } from './CaretDisclosure';
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeSize, BadgeTone } from './Badge';
-export { CountBadge } from './CountBadge';
+export { COUNT_BADGE_SIZE, CountBadge } from './CountBadge';
 export type { CountBadgeProps, CountBadgeTone } from './CountBadge';
 export { Button } from './Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';

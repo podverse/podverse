@@ -6,7 +6,8 @@ import { useThemedStyles } from '../../theme/useThemedStyles';
 import { formatCountBadgeFace } from './countBadgeFace';
 
 /** Edge length of a one-digit badge, so `minWidth === height` and `borderRadius` make a circle. */
-const BADGE_SIZE = 20;
+export const COUNT_BADGE_SIZE = 20;
+const BADGE_SIZE = COUNT_BADGE_SIZE;
 
 const createStyles = ({ tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
@@ -53,7 +54,7 @@ export type CountBadgeProps = {
   max?: number;
   /**
    * `accent` is the default list-row / tab count. `muted` is the gray overlay on artwork
-   * (downloaded count) so it does not compete with the unseen indicator on the same tile.
+   * (downloaded count) so it does not compete with the unseen count on the same tile.
    */
   tone?: CountBadgeTone;
   style?: StyleProp<ViewStyle>;
@@ -63,8 +64,7 @@ export type CountBadgeProps = {
 /**
  * Circular numeric badge that widens horizontally when the count needs more than one digit.
  * Hidden at zero. Decorative on its own — the parent row or tile folds the count into its
- * accessibility label. Unseen presence uses `UnseenIndicator`, not this chip. An optional `max`
- * replaces a higher count with that max followed by "+".
+ * accessibility label. An optional `max` replaces a higher count with that max followed by "+".
  */
 export function CountBadge({ count, max, style, testID, tone = 'accent' }: CountBadgeProps) {
   const styles = useThemedStyles(createStyles);

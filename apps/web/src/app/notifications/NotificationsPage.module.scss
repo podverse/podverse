@@ -21,28 +21,14 @@
   position: relative;
   display: flex;
   align-items: center;
+  padding: var(--spacing-sm);
   color: inherit;
   text-decoration: none;
   border-radius: 0;
 }
 
-.unreadSlot {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: 1;
-  width: var(--spacing-md);
-  height: var(--spacing-md);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.unreadDot {
-  display: block;
-  width: var(--spacing-md);
-  height: var(--spacing-md);
-  border-radius: 50%;
-  background-color: var(--text-color-accent);
+.entryUnread {
+  background-color: var(--background-color-opaque);
 }
 
 .unreadAnnouncer {

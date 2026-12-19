@@ -277,14 +277,15 @@ export function NotificationsPageClient() {
     const timeLabel = formatRelativeTimeLabel(row.created_at, undefined);
 
     return (
-      <Link className={styles.entry} href={linkPath}>
+      <Link
+        className={row.is_unread ? `${styles.entry} ${styles.entryUnread}` : styles.entry}
+        data-unread={row.is_unread ? 'true' : undefined}
+        href={linkPath}
+      >
         {row.is_unread ? (
           <span className={styles.unreadAnnouncer}>{tNotifications('unread')}</span>
         ) : null}
         <span className={styles.row}>
-          <span aria-hidden="true" className={styles.unreadSlot}>
-            {row.is_unread ? <span className={styles.unreadDot} data-unread="true" /> : null}
-          </span>
           <span className={styles.artwork}>
             <Image
               alt=""

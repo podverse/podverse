@@ -157,14 +157,12 @@ gap stays `spacing.sm`, and its default vertical padding is `spacing.base`. A nu
 `badgeCount` renders `CountBadge` left of `trailing` (chevron) and hides at 0; do not invent a
 second count chip. See **mobile-screen-layout**.
 
-**Home subscription markers:** live, unseen, and downloaded each have one home. Do not reuse the
-count chip for unseen presence.
+**Home subscription markers:** live, unseen, and downloaded each have one home.
 
 - **List (`HomeFeedRow`):** a channel row's live `Badge` is centered on the artwork; downloaded
-  count is the line under the title; unseen on a channel row is `UnseenIndicator` (accent
-  circle, no number) in a slim full-height rail at the far right of the row, with the dot
-  vertically centered on the whole row. On a channel-detail item row the same indicator sits
-  at the trailing top of the title line. A livestream item row states its status in the play
+  count is the line under the title; unseen on a channel row is a numbered `CountBadge` on the
+  artwork's bottom-right corner, capped at 20+. On a channel-detail item row the presence
+  indicator sits at the trailing top of the title line. A livestream item row states its status in the play
   band, in the slot where an episode row shows its duration: the Live badge while on the air
   and a neutral Scheduled or Ended badge otherwise. The badge replaces the duration. Only a
   Live row has Play, with the badge beside it. A Scheduled or Ended row has no Play: the
@@ -172,7 +170,7 @@ count chip for unseen presence.
   livestream page. The date stays on the date line under the title, and the context line
   carries only the show name. A livestream inside an album uses this same episode row, never
   the compact track row. Channel rows keep Live on the artwork.
-- **Grid (`HomeFeedGridCell`):** live top-right, unseen indicator bottom-right, downloaded
+- **Grid (`HomeFeedGridCell`):** live top-right, unseen `CountBadge` bottom-right, downloaded
   `CountBadge` bottom-left.
 
 **Grid long press:** a tile whose list row has a swipe action passes it as `removeAction`;
@@ -183,8 +181,8 @@ holding the tile opens `MoreMenu` with that action and Cancel, and screen reader
 rows pass `badgeCount` on `MenuListItem` / `ListRow`. Bottom tabs use React Navigation
 `tabBarBadge` with the shared `tabBarBadgeStyle` (same accent circle). Hide at 0. A tab badge
 is the **sum** of the in-progress row counts on that tab (`sumBadgeCounts`). Do not reuse
-`Badge` (text pill) for numeric counts. Do not put a number on unseen — that is
-`UnseenIndicator`.
+`Badge` (text pill) for numeric counts. Channel unseen uses `CountBadge`. Per-item unseen
+on a title line stays `UnseenIndicator`.
 
 **Action gates:** keep the gated control; on press `openGate(reason)` (`ConfirmDialog`). Do not
 inline `GatedFeatureNotice` next to an untapped button. A title-bar action that needs an account
