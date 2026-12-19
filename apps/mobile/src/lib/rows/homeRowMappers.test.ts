@@ -394,6 +394,7 @@ describe('clipToHomeRow', () => {
     expect(row.duration).toBeNull();
     expect(row.clipStartTime).toBe('65');
     expect(row.clipEndTime).toBe('125');
+    expect(row.parentItemIdText).toBe('clip-item-1');
   });
 
   it('names only the episode when the screen is already a podcast', () => {

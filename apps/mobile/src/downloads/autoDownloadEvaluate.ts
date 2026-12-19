@@ -2,9 +2,11 @@ import NetInfo from '@react-native-community/netinfo';
 
 import type { DTOItem } from '@podverse/helpers/dto';
 
+import { addByRssCredentialStore } from '../data/repositories/addByRssCredentialStore';
 import { addByRssRepository } from '../data/repositories/addByRssRepository';
 import { autoDownloadRepository } from '../data/repositories/autoDownloadRepository';
 import { channelItemsRepository } from '../data/repositories/channelItemsRepository';
+import { shouldSkipAddByRssAutoDownload } from '../lib/addByRss/credentials';
 import { addByRssDownloadItem } from '../lib/addByRss/downloadItem';
 import { readAutoDownloadCatchUpLimit } from '../prefs/downloadPrefs';
 import { isOfflineModeEnabled } from '../prefs/offlineMode';
@@ -35,6 +37,11 @@ const loadItemsForChannels = async (channelIdTexts: readonly string[]): Promise<
   for (const channelIdText of channelIdTexts) {
     const settings = await autoDownloadRepository.getByChannelIdText(channelIdText);
     if (settings?.source === 'add_by_rss') {
+      const feed = await addByRssRepository.getFeedByUrl(channelIdText);
+      const credentials = await addByRssCredentialStore.getForCurrentAccount(channelIdText);
+      if (feed !== null && shouldSkipAddByRssAutoDownload(feed, credentials !== null)) {
+        continue;
+      }
       const mapped = await addByRssRepository.getMappedFeedByUrl(channelIdText);
       if (mapped === null) {
         continue;

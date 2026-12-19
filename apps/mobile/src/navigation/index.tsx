@@ -158,6 +158,8 @@ import type { AlbumDetailRouteParams } from './albumDetailParams';
 import { buildAlbumDetailParams } from './albumDetailParams';
 import type { ArtistDetailRouteParams } from './artistDetailParams';
 import { buildArtistDetailParams } from './artistDetailParams';
+import type { ClipDetailRouteParams } from './clipDetailParams';
+import { buildClipDetailParams } from './clipDetailParams';
 import { mapScopedPathToFlatPath } from './deepLinking';
 import type { EpisodeDetailRouteParams } from './episodeDetailParams';
 import { buildEpisodeDetailParams } from './episodeDetailParams';
@@ -594,6 +596,8 @@ export type { AlbumDetailRouteParams };
 export { buildAlbumDetailParams };
 export type { ArtistDetailRouteParams };
 export { buildArtistDetailParams };
+export type { ClipDetailRouteParams };
+export { buildClipDetailParams };
 export type { EpisodeDetailRouteParams };
 export { buildEpisodeDetailParams };
 export type { PodcastDetailRouteParams };
@@ -613,7 +617,7 @@ export type PersonDetailRouteParams = {
 export type ChannelBrowseStackParamList = {
   AlbumDetail: AlbumDetailRouteParams;
   ArtistDetail: ArtistDetailRouteParams;
-  ClipDetail: { clipId: string };
+  ClipDetail: ClipDetailRouteParams;
   EpisodeDetail: EpisodeDetailRouteParams;
   PlaylistCreate: undefined;
   PodcastDetail: PodcastDetailRouteParams;
@@ -648,7 +652,7 @@ export type LibraryStackParamList = AddByRssDetailStackParamList & {
   AlbumDetail: AlbumDetailRouteParams;
   ArtistDetail: ArtistDetailRouteParams;
   EpisodeDetail: EpisodeDetailRouteParams;
-  LibraryClipDetail: { clipId: string };
+  LibraryClipDetail: ClipDetailRouteParams;
   LibraryDownloads: undefined;
   LibraryHistory: undefined;
   LibraryHub: undefined;
@@ -694,7 +698,7 @@ export type MoreStackParamList = {
   MoreProfile: undefined;
   MoreProfileEdit: undefined;
   AlbumDetail: AlbumDetailRouteParams;
-  ClipDetail: { clipId: string };
+  ClipDetail: ClipDetailRouteParams;
   PlaylistDetail: { playlistId: string };
   PodcastDetail: PodcastDetailRouteParams;
   PersonDetail: PersonDetailRouteParams;
@@ -957,7 +961,10 @@ const playerItemRoute = (item: FullPlayerContentTarget): PlayerStackRoute | null
         }),
       };
     case 'clip':
-      return { name: HOME_STACK_ROUTES.ClipDetail, params: { clipId: item.idText } };
+      return {
+        name: HOME_STACK_ROUTES.ClipDetail,
+        params: buildClipDetailParams({ clipId: item.idText }),
+      };
     case 'track':
       return {
         name: HOME_STACK_ROUTES.TrackDetail,
@@ -1051,7 +1058,11 @@ const homeContentParams = (
         screen: 'EpisodeDetail',
       };
     case 'clip':
-      return { initial: false, params: { clipId: request.idText }, screen: 'ClipDetail' };
+      return {
+        initial: false,
+        params: buildClipDetailParams({ clipId: request.idText }),
+        screen: 'ClipDetail',
+      };
     case 'track':
       return {
         initial: false,
@@ -1132,7 +1143,11 @@ const catalogContentParams = (
         screen: 'EpisodeDetail',
       };
     case 'clip':
-      return { initial: false, params: { clipId: request.idText }, screen: 'ClipDetail' };
+      return {
+        initial: false,
+        params: buildClipDetailParams({ clipId: request.idText }),
+        screen: 'ClipDetail',
+      };
     case 'track':
       return {
         initial: false,

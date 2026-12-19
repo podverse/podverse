@@ -33,7 +33,7 @@ import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
-import { LIBRARY_STACK_ROUTES } from '../../navigation';
+import { buildClipDetailParams, LIBRARY_STACK_ROUTES } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useTheme } from '../../theme/useTheme';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -692,7 +692,13 @@ export function PlaylistDetailScreen({ navigation, route }: PlaylistDetailScreen
         clip !== null && clip !== undefined && (isRemovedSource(resource) || isRemovedSource(clip));
       if (isRemovedSource(resource) || clipRemoved) {
         if (clipRemoved && clip.id_text.length > 0) {
-          navigation.navigate(LIBRARY_STACK_ROUTES.LibraryClipDetail, { clipId: clip.id_text });
+          navigation.navigate(
+            LIBRARY_STACK_ROUTES.LibraryClipDetail,
+            buildClipDetailParams({
+              clipId: clip.id_text,
+              episodeId: clip.item?.id_text,
+            })
+          );
         }
         return;
       }

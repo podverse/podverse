@@ -144,6 +144,29 @@ name: Add By RSS Flow
 - assertVisible:
     id: add-by-rss-home-play-first
 - takeScreenshot: add-by-rss-library-detail
+- tapOn:
+    id: add-by-rss-home-header-settings
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-settings
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: add-by-rss-home-settings-check-feed
+- assertVisible:
+    id: add-by-rss-home-settings-credentials-username
+- assertVisible:
+    id: add-by-rss-home-settings-auto-download
+- assertVisible:
+    id: add-by-rss-home-settings-download-all
+- assertVisible:
+    id: add-by-rss-home-settings-delete-all-downloads
+- takeScreenshot: add-by-rss-settings-downloads
+- tapOn:
+    id: add-by-rss-home-header-settings
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-play-first
+    timeout: ${TIMEOUT_FAST}
 
 # Tapping the row opens the episode page; only the play button plays.
 - tapOn:

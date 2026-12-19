@@ -17,6 +17,7 @@ import {
   resolveAddByRssCredentialWriteOwner,
   serializeAddByRssCredentials,
   settleSignedOutAddByRssCredentials,
+  shouldSkipAddByRssAutoDownload,
   SIGNED_OUT_CREDENTIAL_OWNER,
   splitAddByRssPastedUrl,
   toAddByRssCredentialFeedUrl,
@@ -110,6 +111,15 @@ describe('getAddByRssCredentialsNeed and partition', () => {
     expect(getAddByRssCredentialsNeed(feed(FEED_URL, false, 'credentials_required'), true)).toBe(
       'missing'
     );
+  });
+
+  it('skips auto download when credentials are missing or rejected', () => {
+    expect(shouldSkipAddByRssAutoDownload(feed(FEED_URL, true), false)).toBe(true);
+    expect(shouldSkipAddByRssAutoDownload(feed(FEED_URL, true, 'credentials_rejected'), true)).toBe(
+      true
+    );
+    expect(shouldSkipAddByRssAutoDownload(feed(FEED_URL, true), true)).toBe(false);
+    expect(shouldSkipAddByRssAutoDownload(feed(FEED_URL, false), false)).toBe(false);
   });
 
   it('splits feeds against the canonical URLs that have credentials, keeping order', () => {

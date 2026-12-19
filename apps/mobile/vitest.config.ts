@@ -333,6 +333,7 @@ export default defineConfig({
       'src/membership/membershipDenial.test.ts',
       'src/membership/storeCheckout.test.ts',
       'src/navigation/deepLinking.test.ts',
+      'src/navigation/clipDetailParams.test.ts',
       'src/navigation/episodeDetailParams.test.ts',
       'src/navigation/podcastDetailParams.test.ts',
       'src/navigation/focusedTabPop.test.ts',

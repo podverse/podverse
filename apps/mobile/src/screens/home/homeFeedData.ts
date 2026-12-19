@@ -97,6 +97,8 @@ export type HomeFeedRowData = {
   /** Clip segment bounds in seconds. The row formats these as a start–end label. */
   clipStartTime?: string | null;
   clipEndTime?: string | null;
+  /** Parent episode id for a clip row, when the list payload already includes it. */
+  parentItemIdText?: string;
   /**
    * False when this row must not start playback. Omitted rows stay playable.
    */
