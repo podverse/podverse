@@ -881,6 +881,17 @@ export const queueRepository = {
   },
 
   /**
+   * After a now-playing write, rewrite now-playing and upcoming from the server and drop cached
+   * history pages so Library Queue and cold start read the row that was just saved.
+   */
+  refreshAfterNowPlayingWrite: async (
+    context: MobileAuthRequestContext,
+    queueIdText: string
+  ): Promise<void> => {
+    await refreshQueueViewsAfterMutation(context, queueIdText, queueCacheGeneration);
+  },
+
+  /**
    * Refresh queue cache rows from authoritative server state after playback reconcile and re-project
    * the native cache snapshot for car/watch surfaces. The queue list is refreshed first: a reconcile
    * can be the moment a queue first appears or takes over as active, and screens choose their queue
