@@ -146,6 +146,8 @@ that render the boost form.
 2. Enter a small amount in satoshis. A name and a message are optional.
 3. Submit, and approve the payment in the wallet.
 
+The recipient table lists each payee by name, with the percent and amount. The address and the other value-tag fields stay hidden until **Show More Info**. **Show Less Info** hides them again.
+
 The form remembers the last valid amount for the payment method currently selected, and the
 sender name, on this device or in this browser. Opening Boost again shows that method's amount
 and the saved name. A method with nothing stored starts at 1. The message stays for that visit

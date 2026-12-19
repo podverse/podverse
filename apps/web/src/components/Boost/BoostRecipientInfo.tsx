@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import type {
   AppValueRecipient,
@@ -9,6 +10,7 @@ import type {
 } from '@podverse/helpers';
 import { calculateRecipientAmounts } from '@podverse/v4v-helpers';
 
+import { BoostRecipientDetailsToggle } from './BoostRecipientDetailsToggle';
 import { BoostRecipientInfoRow } from './BoostRecipientInfoRow';
 
 import styles from '../../styles/components/Boost/BoostRecipientInfo.module.scss';
@@ -31,6 +33,7 @@ export const BoostRecipientInfo = ({
   showAppRecipient = true,
 }: BoostRecipientInfoProps) => {
   const tValue = useTranslations('value');
+  const [showDetails, setShowDetails] = useState(false);
 
   const normalized_channel_value_recipients = channel_value_recipients
     ? calculateRecipientAmounts(channel_value_recipients, totalAmountToCreator)
@@ -61,6 +64,7 @@ export const BoostRecipientInfo = ({
     <BoostRecipientInfoRow
       key={index}
       recipient={recipient}
+      showDetails={showDetails}
       showPercentColumn={showCreatorPercentColumn}
     />
   ));
@@ -88,10 +92,19 @@ export const BoostRecipientInfo = ({
             </tr>
           </thead>
           <tbody>
-            <BoostRecipientInfoRow recipient={app_value_recipient} showPercentColumn={false} />
+            <BoostRecipientInfoRow
+              recipient={app_value_recipient}
+              showDetails={showDetails}
+              showPercentColumn={false}
+            />
           </tbody>
         </table>
       )}
+      <BoostRecipientDetailsToggle
+        onToggle={() => setShowDetails((current) => !current)}
+        showDetails={showDetails}
+        tValue={tValue}
+      />
     </div>
   );
 };

@@ -8,3 +8,4 @@ export * from './boostsSupportedMethods.js';
 export * from './boostPaymentMethodSelection.js';
 export * from './boostAmountByMethod.js';
 export * from './boostSendSummary.js';
+export * from './boostRecipientDetails.js';

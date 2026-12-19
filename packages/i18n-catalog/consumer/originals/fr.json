@@ -658,7 +658,19 @@
     "recipient": {
       "creator_recipient": "Destinataire",
       "creator_recipients": "Destinataires",
-      "app_recipient": "Destinataire de l'application"
+      "app_recipient": "Destinataire de l'application",
+      "show_more_info": "Afficher plus d'infos",
+      "show_less_info": "Afficher moins d'infos",
+      "address": "Adresse",
+      "type": "Type",
+      "type_node": "Nœud",
+      "type_lightning_address": "Adresse Lightning",
+      "fee": "Frais",
+      "fee_yes": "Oui",
+      "fee_no": "Non",
+      "custom_key": "Clé personnalisée",
+      "custom_value": "Valeur personnalisée",
+      "split": "Répartition"
     },
     "total": "Total",
     "message": "Message",

@@ -13,12 +13,13 @@ const recipient = (
   address: string,
   type: string,
   split: number,
-  extras?: Partial<Pick<MobileBoostValueRecipient, 'customKey' | 'customValue' | 'name'>>
+  extras?: Partial<Pick<MobileBoostValueRecipient, 'customKey' | 'customValue' | 'fee' | 'name'>>
 ): MobileBoostValueRecipient => {
   return {
     address,
     customKey: extras?.customKey ?? null,
     customValue: extras?.customValue ?? null,
+    fee: extras?.fee ?? false,
     name: extras?.name ?? null,
     split,
     type,
@@ -73,6 +74,16 @@ describe('lightningRecipientsForBoost', () => {
     type RecipientKey = keyof MobileBoostValueRecipient;
     const methodAbsent: 'method' extends RecipientKey ? never : true = true;
     expect(methodAbsent).toBe(true);
+  });
+
+  it('keeps the fee flag on a lightning recipient', () => {
+    const recipients = lightningRecipientsForBoost({
+      channelValues: [
+        block('lightning', [recipient('fee@example.com', 'node', 100, { fee: true })]),
+      ],
+      itemValues: null,
+    });
+    expect(recipients[0]?.fee).toBe(true);
   });
 });
 

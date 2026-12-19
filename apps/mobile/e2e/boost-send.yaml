@@ -89,6 +89,39 @@ name: Boost send
 - assertVisible:
     id: boost-sheet-setup-hairline
 - takeScreenshot: boost-sheet-signed-in
+- scrollUntilVisible:
+    element:
+      id: boost-sheet-recipient-more-info
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: boost-sheet-recipient-more-info
+- assertVisible:
+    id: boost-sheet-recipients-compact
+- assertVisible:
+    text: "E2E Podcast Host"
+- takeScreenshot: boost-sheet-recipients-compact
+- tapOn:
+    id: boost-sheet-recipient-more-info
+- extendedWaitUntil:
+    visible:
+      id: boost-sheet-recipients-expanded
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    text: "Show Less Info"
+- assertVisible:
+    text: "Address"
+- assertVisible:
+    text: "Node"
+- takeScreenshot: boost-sheet-recipients-expanded
+- tapOn:
+    id: boost-sheet-recipient-more-info
+- extendedWaitUntil:
+    visible:
+      id: boost-sheet-recipients-compact
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    text: "Show More Info"
 - tapOn:
     id: boost-sheet-close
 - assertNotVisible:

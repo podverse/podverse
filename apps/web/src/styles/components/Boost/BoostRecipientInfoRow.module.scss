@@ -10,8 +10,26 @@
   border-right: none;
 }
 
-.address {
-  margin-top: var(--spacing-base);
+.details {
+  display: grid;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-base) 0 0;
+}
+
+.detailLine {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.detailLine dt {
+  color: var(--text-color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.detailLine dd {
+  margin: 0;
+  overflow-wrap: break-word;
+  word-break: break-all;
 }
 
 .percent {
