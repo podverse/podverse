@@ -321,12 +321,19 @@ test.describe('Main layout navbar chrome', () => {
       await expect(browse).toBeVisible();
       await expect(sidebarBrand).toBeVisible();
       await expect(brand).toBeHidden();
+      const hideSidebar = page.getByRole('button', { name: 'Hide Sidebar' });
+      const hideBox = await hideSidebar.boundingBox();
+      if (hideBox === null) {
+        throw new Error('Hide Sidebar has no box');
+      }
+      expect(hideBox.x).toBeLessThan(48);
+      expect(hideBox.y).toBeGreaterThan(360);
       await actionAndCapture(
         page,
         testInfo,
         'Hide Sidebar removes the side nav and leaves the top bar without the wordmark.',
         async () => {
-          await page.getByRole('button', { name: 'Hide Sidebar' }).click();
+          await hideSidebar.click();
           await expect(browse).toBeHidden();
           await expect(sidebarBrand).toBeHidden();
           await expect(brand).toBeHidden();
@@ -336,8 +343,10 @@ test.describe('Main layout navbar chrome', () => {
           if (box === null) {
             throw new Error('Show Sidebar has no box');
           }
-          expect(box.x).toBeLessThan(1);
-          expect(box.height).toBeGreaterThan(box.width);
+          expect(Math.abs(box.x - hideBox.x)).toBeLessThan(2);
+          expect(Math.abs(box.y - hideBox.y)).toBeLessThan(2);
+          expect(box.width).toBeLessThan(48);
+          expect(Math.abs(box.width - box.height)).toBeLessThan(4);
         },
         page.getByRole('button', { name: 'Show Sidebar' })
       );
@@ -376,8 +385,10 @@ test.describe('Main layout navbar chrome', () => {
           if (box === null) {
             throw new Error('Show Sidebar has no box');
           }
-          expect(box.x).toBeLessThan(1);
-          expect(box.height).toBeGreaterThan(box.width);
+          expect(box.x).toBeLessThan(48);
+          expect(box.y).toBeGreaterThan(360);
+          expect(box.width).toBeLessThan(48);
+          expect(Math.abs(box.width - box.height)).toBeLessThan(4);
         },
         showSidebar
       );
