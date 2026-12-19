@@ -6,9 +6,8 @@
  * a second wallet key in that window refuses the attempt. A callback URL is never proof of
  * approval: it can only make the app wait, then time out.
  *
- * The approval link and the Alby Hub link ask for a monthly spending limit. `max_amount` is
- * millisatoshis, the unit NIP-47 wallet auth and Alby Hub's `/apps/new` page both use. The
- * wallet shows the limit and the person can change it. This app does not store or enforce it.
+ * The approval link and the Alby Hub link do not request a spending limit. Any limit is the
+ * wallet's.
  *
  * A saved connection names the account that stored it. Paying, refreshing, and asking the wallet
  * for info require that same account. A missing or different account clears the connection.
@@ -68,26 +67,6 @@ const NWC_INFO_EVENT_KIND = 13194;
 const NWC_KEY_BYTES = 32;
 const NWC_REQUEST_METHODS = ['pay_invoice', 'pay_keysend', 'get_balance', 'get_info'] as const;
 const NWA_SCHEME = 'nostr+walletauth://';
-/** NIP-47 wallet auth and Alby Hub `/apps/new` both read `max_amount` as millisatoshis. */
-const MSATS_PER_SAT = 1000;
-
-export type NwcConnectBudget = {
-  readonly amountSats: number;
-  readonly renewal: 'monthly';
-};
-
-const NWC_CONNECT_BUDGET: NwcConnectBudget = Object.freeze({
-  amountSats: 50_000,
-  renewal: 'monthly',
-});
-
-/**
- * The monthly limit the connect links ask the wallet to show. The wallet can change it.
- * This app does not store or enforce the number.
- */
-export function nwcConnectBudget(): NwcConnectBudget {
-  return NWC_CONNECT_BUDGET;
-}
 
 /** Other Alby hosts redirect `/apps/new` to a marketing page and drop the path. */
 const ALBY_HUB_NEW_APP_URL = 'https://my.albyhub.com/apps/new';
@@ -299,12 +278,6 @@ const notConnected = (
 
 const ENCODED_REQUEST_METHODS = encodeURIComponent(NWC_REQUEST_METHODS.join(' '));
 
-/** `max_amount` in millisatoshis, then `budget_renewal`. */
-const connectBudgetQuery = (): string => {
-  const budget = nwcConnectBudget();
-  return `max_amount=${budget.amountSats * MSATS_PER_SAT}&budget_renewal=${budget.renewal}`;
-};
-
 const bytesToHex = (bytes: Uint8Array): string =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
@@ -337,8 +310,7 @@ const createNwcWalletClient: NwcWalletClientFactory = (options) => new NWCClient
 
 const buildWalletAuthUrl = (pending: NwcPendingRecord, relayUrl: string): string =>
   `${NWA_SCHEME}${pending.appPubkey}?relay=${encodeURIComponent(relayUrl)}` +
-  `&state=${pending.state}&request_methods=${ENCODED_REQUEST_METHODS}` +
-  `&${connectBudgetQuery()}`;
+  `&state=${pending.state}&request_methods=${ENCODED_REQUEST_METHODS}`;
 
 /** The return page with `nwc_state` added, or null when it is not an `http:` or `https:` URL. */
 const returnToWithState = (returnTo: string | null, state: string): string | null => {
@@ -366,8 +338,7 @@ const buildAlbyHubUrl = (
     `${ALBY_HUB_NEW_APP_URL}?pubkey=${pending.appPubkey}` +
     `&name=${encodeURIComponent(input.appName)}` +
     `&request_methods=${ENCODED_REQUEST_METHODS}` +
-    `&relay=${encodeURIComponent(input.relayUrl)}` +
-    `&${connectBudgetQuery()}`;
+    `&relay=${encodeURIComponent(input.relayUrl)}`;
   const returnTo = returnToWithState(input.returnTo, pending.state);
   return returnTo === null ? base : `${base}&return_to=${encodeURIComponent(returnTo)}`;
 };

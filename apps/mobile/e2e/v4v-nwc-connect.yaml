@@ -18,6 +18,8 @@ name: V4V NWC Connect
 - assertNotVisible:
     id: nwc-connect-paste
 - assertNotVisible:
+    id: nwc-connect-hub-divider
+- assertNotVisible:
     id: nwc-connect-hub
 - assertNotVisible:
     id: nwc-connect-disconnect
@@ -61,6 +63,10 @@ name: V4V NWC Connect
     id: nwc-connect-screen
 - assertVisible:
     id: nwc-connect-paste
+- assertVisible:
+    id: nwc-connect-hub-divider
+- assertVisible:
+    id: nwc-connect-hub
 - assertNotVisible:
     id: nwc-connect-sign-in
 - takeScreenshot: v4v-nwc-connect

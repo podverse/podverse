@@ -83,18 +83,17 @@ that must not offer Bitcoin sets `BOOST_LIGHTNING_ENABLED=0`.
 4. On **NWC**, tap **Set Up**. The screen title is **Lightning Wallet**.
 5. Connect in one of these ways:
    - **On This Phone**, then **Connect a Wallet**, opens `nostr+walletauth://` for an installed
-     Nostr Wallet Connect app, such as Alby Go. Approve the connection in that app, including a
-     monthly spending limit. The link asks for 50,000 sats, renewed monthly. The wallet shows the
-     limit and you can change it there. This app does not store the number.
-   - **Alby Hub**, then **Open Alby Hub**, opens `https://my.albyhub.com/apps/new` for a Hub you
-     can sign into in the browser. Approve the app there, then return to this app and wait. The
-     phone learns about the approval from the relay. It does not treat the browser's return as
-     proof.
+     Nostr Wallet Connect app, such as Alby Go. Approve the connection in that app. Any spending
+     limit is the wallet's.
    - **Paste a Link**, then **Use This Link**, sends a `nostr+walletconnect://` link from any
      Nostr Wallet Connect wallet. When no app opens, the message is **No wallet opened. Paste a
      connection link instead.**
+   - A divider, then **Alby Hub**, then **Open Alby Hub**, opens `https://my.albyhub.com/apps/new`
+     for a Hub you can sign into in the browser. Approve the app there, then return to this app
+     and wait. The phone learns about the approval from the relay. It does not treat the browser's
+     return as proof.
 
-   The screen shows these as three equal cards, in that order.
+   The screen shows the wallet app, then the pasted link, then Alby Hub after the divider.
 
 6. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
    wallet shares them. Either one can be missing.

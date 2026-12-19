@@ -785,7 +785,6 @@
       "hub_body": "Alby Hub est un portefeuille Lightning que vous utilisez dans un navigateur web. Connectez-vous, approuvez cette application, puis revenez ici.",
       "hub": "Ouvrir Alby Hub",
       "waiting": "En attente de l'approbation du portefeuille.",
-      "budget_request": "Votre portefeuille vous demandera d'approuver une limite mensuelle. Vous pouvez la modifier dans votre portefeuille.",
       "checking": "Vérification du portefeuille.",
       "build_unavailable": "Les boosts ne sont pas disponibles dans cette version.",
       "unavailable": "Aucun portefeuille ne s'est ouvert. Collez un lien de connexion à la place.",

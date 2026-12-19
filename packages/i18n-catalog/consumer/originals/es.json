@@ -785,7 +785,6 @@
       "hub_body": "Alby Hub es una billetera Lightning que usas en un navegador web. Inicia sesión, aprueba esta app y luego vuelve aquí.",
       "hub": "Abrir Alby Hub",
       "waiting": "Esperando a que la billetera apruebe.",
-      "budget_request": "Tu billetera te pedirá que apruebes un límite mensual. Puedes cambiarlo en tu billetera.",
       "checking": "Comprobando la billetera.",
       "build_unavailable": "Boosts no está disponible en esta compilación.",
       "unavailable": "No se abrió ninguna billetera. Pega un enlace de conexión.",
