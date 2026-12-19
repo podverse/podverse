@@ -388,16 +388,34 @@ describe('runMobileManualBoost', () => {
     expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
   });
 
-  it('still pays when skip is set and this send would not post MetaBoost', async () => {
+  it('simulates the payment when skip is set and this send would not post MetaBoost', async () => {
     const { deps, postBoost } = buildDeps();
-    await runMobileManualBoost(
+    const onRecipientEvent = vi.fn();
+    const result = await runMobileManualBoost(
       deps,
       buildInput({
+        onRecipientEvent,
+        recipients: [
+          {
+            address: 'pubkey',
+            customKey: null,
+            customValue: null,
+            finalAmountSats: 50,
+            id: 'split-a',
+            name: 'Host',
+            normalizedSplit: 100,
+            recipientType: 'node',
+            split: 100,
+            valueType: 'lightning',
+          },
+        ],
         skipLightningPayment: true,
         skipTotalMsat: 50_000,
       })
     );
-    expect(sendManualBoost).toHaveBeenCalledTimes(1);
+    expect(sendManualBoost).not.toHaveBeenCalled();
     expect(postBoost).not.toHaveBeenCalled();
+    expect(onRecipientEvent).toHaveBeenCalledWith({ id: 'split-a', type: 'success' });
+    expect(result).toEqual({ anyRecipientFailed: false, outcome: 'sent', postError: null });
   });
 });

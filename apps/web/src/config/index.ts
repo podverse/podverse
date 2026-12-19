@@ -10,7 +10,7 @@ import {
 import { buildCatalogConfigFromEnv, optionalEnvString } from '@podverse/helpers-config';
 import { buildObservabilityConfigFromEnv } from '@podverse/observability/config';
 import { anyBoostRailSupported, boostRailSupportFromFlags } from '@podverse/v4v-helpers';
-import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
+import { parseLocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
 
 import { ASSETS } from '../constants/assets';
 import { parseDelimitedList } from '../lib/mobileAppLinks';
@@ -93,7 +93,7 @@ const buildConfig = () => {
         enabled: anyBoostRailSupported(boostRails),
         rails: boostRails,
       },
-      localBoostSkipPayment: isLocalBoostPaymentSkipped(
+      localBoostDeveloperMode: parseLocalBoostDeveloperMode(
         process.env.NODE_ENV,
         optionalEnvString(env.NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT)
       ),

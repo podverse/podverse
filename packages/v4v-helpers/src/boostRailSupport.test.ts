@@ -97,23 +97,23 @@ describe('isBoostPaymentMethodRailSupported', () => {
 
 describe('boostFormPreviewLocked', () => {
   it('locks the preview until the method can pay', () => {
-    expect(boostFormPreviewLocked({ skipPayment: false, railSupported: true, canPay: false })).toBe(
-      true
-    );
-    expect(boostFormPreviewLocked({ skipPayment: false, railSupported: true, canPay: true })).toBe(
-      false
-    );
+    expect(
+      boostFormPreviewLocked({ walletOptional: false, railSupported: true, canPay: false })
+    ).toBe(true);
+    expect(
+      boostFormPreviewLocked({ walletOptional: false, railSupported: true, canPay: true })
+    ).toBe(false);
   });
 
   it('locks the preview when the rail is not supported', () => {
     expect(
-      boostFormPreviewLocked({ skipPayment: false, railSupported: false, canPay: false })
+      boostFormPreviewLocked({ walletOptional: false, railSupported: false, canPay: false })
     ).toBe(true);
   });
 
-  it('leaves the preview editable when local skip is on', () => {
-    expect(boostFormPreviewLocked({ skipPayment: true, railSupported: true, canPay: false })).toBe(
-      false
-    );
+  it('leaves the preview editable when skip-wallet is on', () => {
+    expect(
+      boostFormPreviewLocked({ walletOptional: true, railSupported: true, canPay: false })
+    ).toBe(false);
   });
 });

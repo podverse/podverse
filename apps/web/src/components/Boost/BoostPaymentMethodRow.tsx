@@ -20,6 +20,8 @@ import {
   isBoostRailSupported,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
+import type { LocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
+import { localBoostDeveloperNoticeKey } from '@podverse/v4v-metaboost';
 
 import { useConfig } from '../../contexts/Config';
 import {
@@ -148,10 +150,26 @@ const statusText = (
 const methodDescriptionKey = (key: BoostPaymentMethodKey): string =>
   `value.payment_methods.${key}.description`;
 
+const developerNoticeText = (
+  t: ReturnType<typeof useTranslations>,
+  mode: LocalBoostDeveloperMode
+): string | null => {
+  const key = localBoostDeveloperNoticeKey(mode);
+  switch (key) {
+    case 'developer_skip_require_wallet':
+      return t('value.payment_methods.developer_skip_require_wallet');
+    case 'developer_skip_skip_wallet':
+      return t('value.payment_methods.developer_skip_skip_wallet');
+    case null:
+      return null;
+  }
+};
+
 export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowProps) {
   const t = useTranslations();
   const config = useConfig();
-  const skipPayment = config.public.localBoostSkipPayment;
+  const developerNotice = developerNoticeText(t, config.public.localBoostDeveloperMode);
+  const skipPayment = developerNotice !== null;
   const notSupported =
     model.railLabel === ''
       ? null
@@ -167,7 +185,7 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
         </span>
         {skipPayment ? (
           <p className={styles.developerSkip} data-testid="boost-skip-payment">
-            {t('value.payment_methods.developer_skip')}
+            {developerNotice}
           </p>
         ) : null}
         {!model.railSupported && notSupported !== null ? (
@@ -229,7 +247,7 @@ export function BoostPaymentMethodRow({ model, onSetup }: BoostPaymentMethodRowP
       </div>
       {skipPayment ? (
         <p className={styles.developerSkip} data-testid="boost-skip-payment">
-          {t('value.payment_methods.developer_skip')}
+          {developerNotice}
         </p>
       ) : null}
       {!model.railSupported && notSupported !== null ? (

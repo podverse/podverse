@@ -430,8 +430,9 @@ albums and artists credit people, and podcast categories repeat. Shows that
 `workers:seed_local_user_content` names by Podcast Index id are not in the corpus, so that command
 warns and skips them. Browse a corpus show that has both a lightning value block and a MetaBoost
 URL to send a boost. Those value blocks use stand-in keysend addresses, so a wallet payment does
-not settle. Set `LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override, then run
-`make local_env_setup`, to post the MetaBoost message without opening a wallet.
+not settle. Set `LOCAL_BOOST_SKIP_PAYMENT=skip-wallet` in the home `value-for-value.env` override, then run
+`make local_env_setup`, to post the MetaBoost message without opening a wallet. Use
+`require-wallet` when the wallet still has to be connected and payments still must not be sent.
 Leave the `BOOST_*_ENABLED` keys empty in that same file to keep each Boost rail on. `0` turns
 that rail off. The phone reads those flags as `EXPO_PUBLIC_BOOST_*_ENABLED` when the bundle is
 built.

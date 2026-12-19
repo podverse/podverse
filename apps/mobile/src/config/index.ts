@@ -2,7 +2,8 @@ import type { AccountSignupMode, ListScreenDefaults } from '@podverse/helpers';
 import { parseListScreenDefaults } from '@podverse/helpers/listScreenDefaults';
 import type { BoostRailSupport } from '@podverse/v4v-helpers';
 import { anyBoostRailSupported, boostRailSupportFromFlags } from '@podverse/v4v-helpers';
-import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
+import type { LocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
+import { parseLocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
 
 import { getMobileAccountSignupModeFromEnv } from './accountSignupModeEnv';
 import { readCustomApiBaseUrlOverride, readCustomApiWebOrigin } from './customApiEndpoint';
@@ -58,10 +59,10 @@ export type MobileConfig = {
   /** Known Boost rails. Unset leaves a rail on. `0` turns that rail off. */
   boostRails: BoostRailSupport;
   /**
-   * Local builds can record a MetaBoost boost without opening a wallet.
-   * Production builds keep this false.
+   * Local builds can simulate a boost without sending Lightning.
+   * Production builds keep this `off`.
    */
-  localBoostSkipPayment: boolean;
+  localBoostDeveloperMode: LocalBoostDeveloperMode;
   /** Relay for the NWC wallet approval link and the Alby Hub link. Never empty. */
   nwcRelayUrl: string;
   /** Opening chip, sort, and view. Null fields keep that screen's own opening choice. */
@@ -108,7 +109,7 @@ export const getMobileConfig = (): MobileConfig => {
   const unifiedPushAuthKey = getMobileUnifiedPushAuthKeyFromEnv();
   const boostRails = boostRailSupportFromFlags(getMobileBoostRailFlagsFromEnv());
   const isV4vEnabled = anyBoostRailSupported(boostRails);
-  const localBoostSkipPayment = isLocalBoostPaymentSkipped(
+  const localBoostDeveloperMode = parseLocalBoostDeveloperMode(
     getMobileNodeEnvFromEnv(),
     getLocalBoostSkipPaymentFlagFromEnv()
   );
@@ -136,7 +137,7 @@ export const getMobileConfig = (): MobileConfig => {
     isE2e,
     isV4vEnabled,
     listScreens,
-    localBoostSkipPayment,
+    localBoostDeveloperMode,
     nwcRelayUrl,
     pushProvider,
     socialLinks,
