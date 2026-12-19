@@ -218,8 +218,11 @@ export function TextField({
   );
 
   const focusInput = useCallback(() => {
+    if (!editable) {
+      return;
+    }
     localRef.current?.focus();
-  }, []);
+  }, [editable]);
 
   useEffect(() => {
     if (navigation === undefined) {
@@ -233,14 +236,19 @@ export function TextField({
   }, [navigation]);
 
   return (
-    <View style={[styles.field, isFocused && !invalid ? styles.fieldFocused : null, style]}>
-      <Pressable
-        accessibilityElementsHidden
-        accessible={false}
-        importantForAccessibility="no"
-        onPress={focusInput}
-        style={StyleSheet.absoluteFill}
-      />
+    <View
+      pointerEvents={editable ? 'auto' : 'none'}
+      style={[styles.field, isFocused && !invalid ? styles.fieldFocused : null, style]}
+    >
+      {editable ? (
+        <Pressable
+          accessibilityElementsHidden
+          accessible={false}
+          importantForAccessibility="no"
+          onPress={focusInput}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       {leading !== undefined ? (
         <View pointerEvents="none" style={styles.leading}>
           {leading}
@@ -254,9 +262,11 @@ export function TextField({
         ) : null}
         <TextInput
           accessibilityLabel={accessibilityLabel}
+          accessibilityState={{ disabled: !editable }}
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete ?? 'off'}
           autoCorrect={autoCorrect}
+          caretHidden={!editable}
           editable={editable}
           importantForAutofill={
             importantForAutofill ??
@@ -281,6 +291,7 @@ export function TextField({
           ref={setInputRef}
           returnKeyType={returnKeyType}
           secureTextEntry={secureTextEntry}
+          showSoftInputOnFocus={editable}
           spellCheck={spellCheck}
           style={styles.input}
           testID={testID}
