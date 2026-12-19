@@ -69,6 +69,13 @@ spec:
             runAsGroup: 1001
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "768Mi"
+            limits:
+              cpu: "500m"
+              memory: "1536Mi"
 
       volumes:
         - name: mq-data

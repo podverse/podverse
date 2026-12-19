@@ -39,6 +39,13 @@ spec:
             runAsGroup: 999
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
           livenessProbe:
             exec:
               command: ["/opt/keyvaldb/valkey-healthcheck.sh"]
