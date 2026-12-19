@@ -19,6 +19,18 @@
   "kubernetes": {
     "managerFilePatterns": ["/^infra/k8s/.+\\.ya?ml$/"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Kustomize JSON6902 patches omit apiVersion and kind, so the Kubernetes manager skips their image lines. Match tagged image pins in those patch files.",
+      "managerFilePatterns": ["/^infra/k8s/.+\\.patch\\.ya?ml$/"],
+      "matchStrings": [
+        "(?:^|\\n)[ \\t]*image:[ \\t]+(?<depName>[A-Za-z0-9._/-]+):(?<currentValue>[A-Za-z0-9._-]+)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 5am on the first day of the month"]
