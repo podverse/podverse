@@ -6,12 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { DTOValueForValueAgreement } from '@podverse/helpers';
-import {
-  getValueForValueAgreementChoice,
-  isBoostsAgreementAcceptReady,
-  splitBoostsAgreementMarkdown,
-} from '@podverse/helpers';
-import { Accordion, Button, CheckboxField, FormStack } from '@podverse/ui';
+import { isBoostsAgreementAcceptReady, splitBoostsAgreementMarkdown } from '@podverse/helpers';
+import { Accordion, Button, CheckboxField, FormPrimaryActions, FormStack } from '@podverse/ui';
 
 import { ROUTES } from '../../constants/routes';
 import { useAccount } from '../../contexts/Account';
@@ -20,11 +16,12 @@ import { WebLoadingSpinnerOverlay } from '../LoadingSpinner/WebLoadingSpinnerOve
 import { CopyMarkdown } from '../Markdown/CopyMarkdown';
 import { showToast } from '../Toast/Toast';
 
+import styles from './BoostsAgreementDocument.module.scss';
+
 export function BoostsAgreementDocument() {
   const t = useTranslations('boosts_agreement');
   const tMisc = useTranslations('misc');
   const tTerms = useTranslations('terms_acceptance');
-  const tAgreement = useTranslations('value.payment_methods.agreement');
   const locale = useLocale();
   const router = useRouter();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
@@ -67,10 +64,6 @@ export function BoostsAgreementDocument() {
     };
   }, [locale, retryCounter]);
 
-  const choice =
-    loggedInAccount !== null && agreement !== null
-      ? getValueForValueAgreementChoice(loggedInAccount.account_settings, agreement.version)
-      : null;
   const sections = agreement === null ? null : splitBoostsAgreementMarkdown(agreement.markdown);
   const acceptReady = isBoostsAgreementAcceptReady({ checkboxChecked, sections });
 
@@ -99,21 +92,23 @@ export function BoostsAgreementDocument() {
   };
 
   return (
-    <section style={{ minHeight: 240, position: 'relative' }}>
+    <section className={styles.section}>
       {agreement !== null && !hasError ? (
         <FormStack>
-          <p>{tTerms('agreement_date', { agreement_date: agreement.version })}</p>
+          <p className={styles.date}>
+            {tTerms('agreement_date', { agreement_date: agreement.version })}
+          </p>
           {sections !== null ? (
             <>
               <Accordion header={t('how_it_works')}>
-                <CopyMarkdown markdown={sections.howItWorks} />
+                <CopyMarkdown markdown={sections.howItWorks} variant="legal" />
               </Accordion>
               <Accordion header={t('terms_and_conditions')}>
-                <CopyMarkdown markdown={sections.terms} />
+                <CopyMarkdown markdown={sections.terms} variant="legal" />
               </Accordion>
             </>
           ) : (
-            <CopyMarkdown markdown={agreement.markdown} />
+            <CopyMarkdown markdown={agreement.markdown} variant="legal" />
           )}
           {loggedInAccount === null ? (
             <p>
@@ -121,17 +116,13 @@ export function BoostsAgreementDocument() {
             </p>
           ) : (
             <>
-              {choice === 'allowed' ? <p>{tAgreement('accepted')}</p> : null}
-              {choice === 'opted_out' || choice === 'stale_acceptance' ? (
-                <p>{tAgreement('declined')}</p>
-              ) : null}
               <CheckboxField
                 checked={checkboxChecked}
                 id="boosts-agreement-checkbox"
                 label={t('checkbox_label')}
                 onChange={setCheckboxChecked}
               />
-              <div style={{ display: 'flex', gap: 12 }}>
+              <FormPrimaryActions>
                 <Button
                   disabled={pending}
                   onClick={leaveWithoutSaving}
@@ -150,18 +141,18 @@ export function BoostsAgreementDocument() {
                 >
                   {t('accept')}
                 </Button>
-              </div>
+              </FormPrimaryActions>
             </>
           )}
         </FormStack>
       ) : null}
       {hasError ? (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <FormStack>
           <p>{t('load_error')}</p>
           <Button onClick={retry} type="button" variant="secondary">
             {t('retry')}
           </Button>
-        </div>
+        </FormStack>
       ) : null}
       <WebLoadingSpinnerOverlay isLoading={isLoading} />
     </section>

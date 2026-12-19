@@ -224,7 +224,7 @@ The mailer is automatically disabled when `ACCOUNT_SIGNUP_MODE` is not `'user_si
 
 - **`LEGAL_NAME`** (Required when signup mode is 'user_signup_email') - Legal or display business name (e.g. Podverse LLC). `config.legal.name` (e.g. HTML email footer, other call sites).
 - **`LEGAL_ADDRESS`** (Required when signup mode is 'user_signup_email') - Legal or mailing address. `config.legal.address`.
-- **`TERMS_OF_SERVICE_VERSION`** (Required when signup mode is 'user_signup_email') - Date-shaped id of the current terms (for example `2026-10-15`). Stored when an account accepts. A different stored value blocks authenticated routes until the account accepts again. The same value is shown as "Valid since".
+- **`TERMS_OF_SERVICE_VERSION`** (Required when signup mode is 'user_signup_email') - Date-shaped id of the current terms (for example `2026-10-15`). Stored when an account accepts. A different stored value blocks authenticated routes until the account accepts again. The same value is shown as "In effect as of".
 - **`TERMS_OF_SERVICE_CONTENT_DIR`** (Optional) - Directory of localized `<locale>.md` terms files. Empty uses the Markdown bundled at `apps/api/legal/terms`.
 - **`CONTACT_EMAIL`** (Optional) - Address interpolated into the terms document. Empty leaves that sentence without an address.
 - **`STATS_TRACK_EVENT_RETENTION_DAYS`** (Optional) - Days listen and open events are kept, interpolated into the terms document. Empty uses 90 days. Must be at least `STATS_ALL_TIME_RECOUNT_DAYS`, or the API does not start. Set it to the same value as the workers' `STATS_TRACK_EVENT_RETENTION_DAYS`, which drops the events.

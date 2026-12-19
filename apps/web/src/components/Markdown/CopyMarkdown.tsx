@@ -1,5 +1,6 @@
 'use client';
 
+import classNames from 'classnames';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -21,6 +22,7 @@ import styles from './CopyMarkdown.module.scss';
 type CopyMarkdownProps = {
   markdown: string;
   surface?: 'web' | 'mobile';
+  variant?: 'legal';
 };
 
 const STORE_BADGE_SRC: Record<
@@ -111,7 +113,7 @@ function InlineSpans({
   );
 }
 
-export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
+export function CopyMarkdown({ markdown, surface, variant }: CopyMarkdownProps) {
   const tAbout = useTranslations('about');
   const apiBaseUrl = getClientApiBaseUrl();
   const blocks = parseCopyMarkdown(markdown, surface !== undefined ? { surface } : {});
@@ -230,5 +232,7 @@ export function CopyMarkdown({ markdown, surface }: CopyMarkdownProps) {
 
   flushImages('images-trailing');
 
-  return <div className={styles.prose}>{nodes}</div>;
+  return (
+    <div className={classNames(styles.prose, variant === 'legal' && styles.legal)}>{nodes}</div>
+  );
 }

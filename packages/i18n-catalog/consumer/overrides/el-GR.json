@@ -846,7 +846,6 @@
       "agreement": {
         "accepted": "",
         "link": "",
-        "declined": "",
         "review": ""
       }
     }
@@ -932,6 +931,7 @@
     "yes": "",
     "no": "",
     "how_it_works": "",
+    "checkbox_label": "",
     "retry": "",
     "already_agreed": "",
     "error": "",

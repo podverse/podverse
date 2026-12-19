@@ -450,7 +450,7 @@ first CTA look like another paragraph.
   option. It sits `spacing.md` above `OptionChipGroup` or a locked value.
 - **Actions** use **`FormActions`**, a column in its own block. Every action is full width.
   Array order is top to bottom. On a page, sheet, or consent prompt the way out sits above the
-  action that continues: Reject above Accept, Cancel above Save. The continuing button is the
+  action that continues: Cancel above Accept, Cancel above Save. The continuing button is the
   last one, where the thumb rests after reading. `ConfirmDialog` is the exception: confirm then
   cancel, so a slip toward the bottom does not commit. Playlist create and playlist edit are the
   exception that keeps Cancel and Save on one row: Cancel on the left, Save on the right
@@ -467,8 +467,8 @@ first CTA look like another paragraph.
   paragraph. The control is not a second block of reading text.
 - Help, a warning, and a feed status line such as "Last Parsed" use **`typography.body`**
   (15 / 21). A menu-row subtitle uses body too. **`caption`** stays for a count, or for the
-  agreement date under an accordion title. The Terms of Service "Valid since" line is
-  **`typography.heading`** in **`tokens.text.link`**.
+  agreement date under an accordion title. The Terms of Service "In effect as of" line is
+  **`typography.caption`** in **`tokens.text.secondary`**.
 - **`proseDisclosureGap`** (`spacing.lg`) is the extra margin above a disclosure that follows
   prose. The last paragraph already has `spacing.lg` below it, so the seam opens to
   `spacing['4xl']`. Do not put `formActionsTopGap` on that card; it stacks on the paragraph

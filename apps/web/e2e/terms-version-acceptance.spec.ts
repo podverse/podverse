@@ -13,7 +13,7 @@ import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
 const TERMS_SCREEN_NAME = 'Terms of Service';
 const TERMS_CHECKBOX_NAME = 'I have read and agree to the Terms of Service.';
-const TERMS_DATE = `Valid since ${E2E_CONFIGURED_TERMS_VERSION}`;
+const TERMS_DATE = `In effect as of ${E2E_CONFIGURED_TERMS_VERSION}`;
 
 async function loginStaleTermsUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {
@@ -61,13 +61,13 @@ test.describe('Terms version acceptance', () => {
       );
     });
 
-    await test.step('Reject the terms and open Account Access while still signed in', async () => {
+    await test.step('Cancel the terms and open Account Access while still signed in', async () => {
       await actionAndCapture(
         page,
         testInfo,
-        'Rejecting the Terms of Service opens Account Access without signing out.',
+        'Canceling the Terms of Service opens Account Access without signing out.',
         async () => {
-          await page.getByRole('button', { name: 'Reject' }).click();
+          await page.getByRole('button', { name: 'Cancel' }).click();
           await expect(page).toHaveURL('/account-access');
           const accessScreen = page.getByRole('main', { name: 'Account Access' });
           await expect(accessScreen).toBeVisible();
@@ -100,11 +100,13 @@ test.describe('Terms version acceptance', () => {
           await page.goto('/settings?tab=account');
           await page.getByRole('link', { name: TERMS_DATE }).click();
           await expect(page).toHaveURL('/terms');
-          await expect(page.getByRole('heading', { name: 'Terms', level: 1 })).toBeVisible();
+          await expect(
+            page.getByRole('heading', { name: 'Terms of Service', level: 1 })
+          ).toBeVisible();
           await expect(page.getByText(TERMS_DATE)).toBeVisible();
           await expect(page.getByRole('heading', { name: 'The Service' })).toBeVisible();
         },
-        page.getByRole('heading', { name: 'Terms', level: 1 })
+        page.getByRole('heading', { name: 'Terms of Service', level: 1 })
       );
     });
 

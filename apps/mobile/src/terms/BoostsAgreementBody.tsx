@@ -83,11 +83,11 @@ export function BoostsAgreementBody({
         {sections !== null && !isLoading && errorKey === null ? (
           <>
             <Accordion testID={howItWorksTestID} title={t('boosts_agreement.how_it_works')}>
-              <CopyMarkdown markdown={sections.howItWorks} />
+              <CopyMarkdown markdown={sections.howItWorks} variant="legal" />
             </Accordion>
             <View style={styles.terms}>
               <Accordion testID={termsTestID} title={t('boosts_agreement.terms_and_conditions')}>
-                <CopyMarkdown markdown={sections.terms} />
+                <CopyMarkdown markdown={sections.terms} variant="legal" />
               </Accordion>
             </View>
             <CheckboxRow

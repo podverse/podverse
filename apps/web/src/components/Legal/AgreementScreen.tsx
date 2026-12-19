@@ -67,15 +67,6 @@ export function AgreementScreen({
 }: AgreementScreenProps) {
   const showCopy = introMarkdown !== null && errorMessage === null;
   const showAccordion = showCopy && fullMarkdown !== null;
-  const accordionHeader =
-    dateLabel === null ? (
-      accordionTitle
-    ) : (
-      <span className={styles.accordionHeading}>
-        <span>{accordionTitle}</span>
-        <span className={styles.date}>{dateLabel}</span>
-      </span>
-    );
   let checkbox: ReactNode = null;
   if (checkboxLabel !== undefined && onCheckboxChange !== undefined) {
     checkbox = (
@@ -103,9 +94,10 @@ export function AgreementScreen({
       ) : (
         <div className={styles.panel}>
           <h1 className={styles.title}>{title}</h1>
+          {dateLabel !== null ? <p className={styles.date}>{dateLabel}</p> : null}
           {showCopy && introMarkdown !== null ? (
             <div className={styles.intro}>
-              <CopyMarkdown markdown={introMarkdown} />
+              <CopyMarkdown markdown={introMarkdown} variant="legal" />
             </div>
           ) : null}
           {errorMessage !== null ? (
@@ -117,11 +109,10 @@ export function AgreementScreen({
             </div>
           ) : null}
           {showAccordion && fullMarkdown !== null ? (
-            <Accordion header={accordionHeader}>
-              <CopyMarkdown markdown={fullMarkdown} />
+            <Accordion header={accordionTitle}>
+              <CopyMarkdown markdown={fullMarkdown} variant="legal" />
             </Accordion>
           ) : null}
-          {!showAccordion && dateLabel !== null ? <p className={styles.date}>{dateLabel}</p> : null}
           {checkbox}
           {actionsLayout === 'row' ? (
             <div className={styles.actionsRow}>

@@ -112,9 +112,9 @@ export function MoreBoostsAgreementScreen() {
 
   const styles = StyleSheet.create({
     date: {
-      ...typography.heading,
-      color: tokens.text.link,
-      marginBottom: tokens.spacing.lg,
+      ...typography.caption,
+      color: tokens.text.secondary,
+      marginBottom: tokens.spacing['2xl'],
     },
     signIn: {
       ...typography.prose,
@@ -167,17 +167,17 @@ export function MoreBoostsAgreementScreen() {
                     testID="boosts-agreement-how-it-works"
                     title={t('boosts_agreement.how_it_works')}
                   >
-                    <CopyMarkdown markdown={signedOutSections.howItWorks} />
+                    <CopyMarkdown markdown={signedOutSections.howItWorks} variant="legal" />
                   </Accordion>
                   <Accordion
                     testID="boosts-agreement-terms"
                     title={t('boosts_agreement.terms_and_conditions')}
                   >
-                    <CopyMarkdown markdown={signedOutSections.terms} />
+                    <CopyMarkdown markdown={signedOutSections.terms} variant="legal" />
                   </Accordion>
                 </>
               ) : (
-                <CopyMarkdown markdown={agreement.markdown} />
+                <CopyMarkdown markdown={agreement.markdown} variant="legal" />
               )}
               <Text style={styles.signIn}>{t('boosts_agreement.sign_in')}</Text>
               <CallToActionSection

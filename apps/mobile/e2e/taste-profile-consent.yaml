@@ -34,6 +34,8 @@ name: Taste Profile Consent Gate
 - assertVisible:
     id: taste-profile-consent-yes
 - tapOn:
+    id: taste-profile-consent-checkbox
+- tapOn:
     id: taste-profile-consent-yes
 
 - extendedWaitUntil:

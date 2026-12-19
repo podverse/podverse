@@ -846,7 +846,6 @@
       "agreement": {
         "accepted": "Vous avez accepté l'accord Boosts actuel.",
         "link": "Lien vers l'accord",
-        "declined": "Vous n'avez pas accepté l'accord Boosts actuel.",
         "review": "Examiner l'accord"
       }
     }
@@ -932,6 +931,7 @@
     "yes": "Oui, créer mon profil de goûts",
     "no": "Non merci",
     "how_it_works": "Comment ça marche",
+    "checkbox_label": "J'ai lu et j'accepte le fonctionnement du profil de goûts.",
     "retry": "Réessayer",
     "already_agreed": "Vous avez déjà activé ceci pour l'explication actuelle.",
     "error": "Impossible d'enregistrer votre choix pour le profil de goûts. Veuillez réessayer.",
@@ -984,13 +984,13 @@
     "action_error": "Impossible de mettre à jour votre profil de goûts. Veuillez réessayer."
   },
   "boosts_agreement": {
-    "title": "Boosts",
+    "title": "Accord Boosts",
     "yes": "Oui",
     "no": "Non",
     "how_it_works": "Comment ça marche",
     "terms_and_conditions": "Conditions générales",
     "checkbox_label": "J'accepte ces conditions.",
-    "accept": "J'accepte",
+    "accept": "Accepter",
     "load_error": "Impossible de charger l'accord. Veuillez réessayer.",
     "error": "Impossible d'enregistrer votre choix. Veuillez réessayer.",
     "retry": "Réessayer",
@@ -1242,8 +1242,8 @@
     "message": "Lisez et acceptez les conditions d'utilisation pour continuer à utiliser votre compte.",
     "checkbox_label": "J'ai lu et j'accepte les conditions d'utilisation.",
     "accept": "Accepter",
-    "reject": "Refuser",
-    "agreement_date": "Valable depuis {agreement_date}",
+    "reject": "Annuler",
+    "agreement_date": "En vigueur depuis le {agreement_date}",
     "full_agreement": "Voir les conditions d'utilisation",
     "load_error": "Impossible de charger les conditions d'utilisation. Veuillez réessayer.",
     "retry": "Réessayer"
@@ -1815,7 +1815,7 @@
     "none_help": "Aucun cookie optionnel sur l'appareil ; la connexion reste possible."
   },
   "terms": {
-    "terms": "Conditions"
+    "terms": "Conditions d'utilisation"
   },
   "socials": {
     "discord": "Discord",
@@ -2028,7 +2028,7 @@
         "description": "Contactez {brand_name} pour obtenir de l'aide, des demandes et des retours."
       },
       "terms": {
-        "title": "Conditions",
+        "title": "Conditions d'utilisation",
         "description": "Lisez les conditions de service de {brand_name}."
       },
       "faq": {

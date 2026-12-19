@@ -251,7 +251,7 @@ export function SignUpScreen({ onDismiss, onDragDismiss, onSwitchToLogin }: Sign
             testID="signup-terms-full"
             title={t('terms_acceptance.full_agreement')}
           >
-            <CopyMarkdown markdown={agreement.markdown} />
+            <CopyMarkdown markdown={agreement.markdown} variant="legal" />
           </Accordion>
         </View>
       ) : null}

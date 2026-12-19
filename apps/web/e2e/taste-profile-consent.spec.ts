@@ -16,6 +16,7 @@ const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
 const DECIDED_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const TASTE_PROFILE_SCREEN_NAME = 'Taste Profile';
+const TASTE_PROFILE_CHECKBOX_NAME = 'I have read and agree to how Taste Profile works.';
 const TERMS_SCREEN_NAME = 'Terms of Service';
 const TERMS_CHECKBOX_NAME = 'I have read and agree to the Terms of Service.';
 
@@ -122,6 +123,9 @@ test.describe('Taste Profile consent', () => {
         await disclosure.click();
         await expect(page).toHaveURL('/');
         await expect(screen.getByRole('heading', { name: 'What We Store' })).toBeVisible();
+        await expect(
+          screen.getByRole('button', { name: 'Yes, Build My Taste Profile' })
+        ).toBeDisabled();
       },
       screen.getByRole('heading', { name: 'What We Store' })
     );
@@ -131,6 +135,7 @@ test.describe('Taste Profile consent', () => {
       testInfo,
       'Yes records accept and closes the Taste Profile screen.',
       async () => {
+        await screen.getByRole('checkbox', { name: TASTE_PROFILE_CHECKBOX_NAME }).check();
         await screen.getByRole('button', { name: 'Yes, Build My Taste Profile' }).click();
         await expect(page).toHaveURL('/');
         await expect(page.getByRole('main', { name: TASTE_PROFILE_SCREEN_NAME })).toHaveCount(0);
@@ -249,6 +254,7 @@ test.describe('Taste Profile consent', () => {
       async () => {
         await tasteProfileSwitch(page).click();
         await expect(page).toHaveURL('/taste-profile');
+        await page.getByRole('checkbox', { name: TASTE_PROFILE_CHECKBOX_NAME }).check();
         await page.getByRole('button', { name: 'Yes, Build My Taste Profile' }).click();
         await expect(page).toHaveURL(/\/settings\?tab=recommendations/);
         await expect(tasteProfileSwitch(page)).toBeChecked();
