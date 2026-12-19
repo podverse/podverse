@@ -72,14 +72,16 @@ payments still send, without message metadata. See
 After the largest split succeeds, one mbrss-v1 boost is posted when the channel has that
 MetaBoost URL.
 
-A local switch can skip the wallet and still post that message. Set
-`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override. `make local_env_setup`
-writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website. When that value is `true` and
-`NODE_ENV` is not `production`, the form shows `Developer mode. Payments will not be sent.`
-and leaves the amount editable. When a MetaBoost post would have followed a successful largest
-split, Submit does not open WebLN and posts the message with the sats typed in the form. Donate
-uses the same path and posts mb-v1. A boost with no MetaBoost URL still uses the wallet. A
-production build ignores the switch.
+A local switch can simulate a boost without sending sats. Set `LOCAL_BOOST_SKIP_PAYMENT` in
+the home `value-for-value.env` override. `make local_env_setup` writes
+`NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website. When the value is `require-wallet`,
+`skip-wallet`, or `true`, and `NODE_ENV` is not `production`, the form names that developer
+mode and says payments will not be sent. `require-wallet` still locks the form until a wallet
+is connected. `skip-wallet` and `true` leave the amount editable without a wallet. Submit does
+not open WebLN. When a MetaBoost post would have followed a successful largest split, it posts
+the message with the sats typed in the form. Donate uses the same path and posts mb-v1. A
+boost with no MetaBoost URL still simulates success and does not open the wallet. A production
+build ignores the switch.
 
 Until the selected method can pay, the amount, name, and message stay visible and locked.
 Set Up stays available.
@@ -95,12 +97,14 @@ lightning.
 message. Submit sends the boost through the connected Lightning wallet, then posts the MetaBoost
 message when the largest split succeeded.
 
-The same home switch skips that wallet step on mobile. `make local_env_setup` writes
+The same home switch simulates that payment on mobile. `make local_env_setup` writes
 `EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` from `LOCAL_BOOST_SKIP_PAYMENT`. When that value is
-`true` and the build is not production, and the sheet would post an mbrss-v1 message after a
-successful largest split, Submit does not open the wallet and posts the message with the sats typed
-in the sheet. The person must be signed in and the MetaBoost capability check must already have
-succeeded. A channel with no MetaBoost URL still uses the wallet.
+`require-wallet`, `skip-wallet`, or `true`, and the build is not production, Submit does not
+open the wallet. `require-wallet` still needs a connected wallet. `skip-wallet` and `true` let
+Submit proceed without a wallet. When the sheet would post an mbrss-v1 message, it posts with
+the sats typed in the sheet. The person must be signed in. A MetaBoost capability check must
+already have succeeded when the show has that URL. A channel with no MetaBoost URL still
+simulates success and does not open the wallet.
 
 Boost buttons call `useBoostSheet` from the full player and from podcast, episode, artist,
 album, and track detail, including the Add by RSS home, episode, track, and livestream screens.

@@ -24,10 +24,10 @@ import {
   fetchMbrssV1BoostCapability,
   fetchMbV1BoostCapability,
   localBoostSkipTotalMsat,
+  localBoostWalletOptional,
   postMbrssV1BoostAfterLargestSplit,
-  resolveBoostExecutionStrategy,
   resolveMetaBoostFromApiValueMetadata,
-  shouldSkipLightningForMetaboostPost,
+  shouldSkipLightningPayment,
 } from '@podverse/v4v-metaboost';
 
 import { requestWithMobileAuthRefresh, useAuth } from '../../auth';
@@ -364,15 +364,9 @@ export function useBoostSheetSend(target: BoostSheetTarget | null, payment: Boos
     capabilityStatus !== 'unavailable' &&
     capabilityStatus !== 'sender_blocked';
   const hasMetaBoost = metaBoost !== null;
-  const skipsLightningPayment = shouldSkipLightningForMetaboostPost({
-    paymentSkipped: getMobileConfig().localBoostSkipPayment,
-    shouldPost:
-      capabilityStatus === 'ready' &&
-      metaBoost !== null &&
-      resolveBoostExecutionStrategy(metaBoost).shouldUseMbrssV1,
-    hasMetaBoostTarget: metaBoost !== null,
-    senderGuid,
-  });
+  const developerMode = getMobileConfig().localBoostDeveloperMode;
+  const skipsLightningPayment = shouldSkipLightningPayment(developerMode !== 'off');
+  const walletOptional = localBoostWalletOptional(developerMode);
   const accountReady = status === 'authenticated' && account !== null;
   const accountPresent = account !== null;
   const agreementChoice =
@@ -725,7 +719,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null, payment: Boos
       loginDenied: !evaluateFeature('boost').allowed,
       offline: isOfflineModeEnabled(),
       railCanPay: payment.railCanPay,
-      skipPayment: skipsLightningPayment,
+      skipPayment: walletOptional,
       tierKnown: isTierKnown,
       walletCanPay: payment.walletCanPay,
     });

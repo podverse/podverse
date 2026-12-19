@@ -55,6 +55,7 @@ export function boostSheetSubmitStop(input: {
   loginDenied: boolean;
   offline: boolean;
   railCanPay: boolean;
+  /** True when skip-wallet lets Submit proceed without a connected wallet. */
   skipPayment: boolean;
   tierKnown: boolean;
   walletCanPay: boolean;

@@ -51,14 +51,15 @@ export const isBoostPaymentMethodRailSupported = (
 
 /**
  * Preview stays locked until the selected method can pay.
- * Local skip leaves the fields editable so MetaBoost can be tested without a wallet.
+ * skip-wallet leaves the fields editable so a simulated boost can be tested without a wallet.
+ * require-wallet keeps the same lock as a real payment.
  */
 export const boostFormPreviewLocked = (input: {
-  skipPayment: boolean;
+  walletOptional: boolean;
   railSupported: boolean;
   canPay: boolean;
 }): boolean => {
-  if (input.skipPayment) {
+  if (input.walletOptional) {
     return false;
   }
   if (!input.railSupported) {

@@ -2,41 +2,62 @@ import { describe, expect, it } from 'vitest';
 
 import {
   isLocalBoostPaymentSkipped,
+  localBoostDeveloperNoticeKey,
   localBoostSkipTotalMsat,
-  shouldSkipLightningForMetaboostPost,
+  localBoostWalletOptional,
+  parseLocalBoostDeveloperMode,
+  shouldSkipLightningPayment,
 } from './localBoostSkipPayment.js';
 
-describe('isLocalBoostPaymentSkipped', () => {
-  it('is on only for the exact flag outside production', () => {
-    expect(isLocalBoostPaymentSkipped('development', 'true')).toBe(true);
-    expect(isLocalBoostPaymentSkipped('test', 'true')).toBe(true);
-    expect(isLocalBoostPaymentSkipped(undefined, 'true')).toBe(true);
-    expect(isLocalBoostPaymentSkipped('production', 'true')).toBe(false);
-    expect(isLocalBoostPaymentSkipped('development', '1')).toBe(false);
-    expect(isLocalBoostPaymentSkipped('development', 'TRUE')).toBe(false);
-    expect(isLocalBoostPaymentSkipped('development', '')).toBe(false);
-    expect(isLocalBoostPaymentSkipped('development', null)).toBe(false);
-    expect(isLocalBoostPaymentSkipped('development', undefined)).toBe(false);
+describe('parseLocalBoostDeveloperMode', () => {
+  it('reads the two modes and treats true as skip-wallet outside production', () => {
+    expect(parseLocalBoostDeveloperMode('development', 'require-wallet')).toBe('require-wallet');
+    expect(parseLocalBoostDeveloperMode('test', 'skip-wallet')).toBe('skip-wallet');
+    expect(parseLocalBoostDeveloperMode(undefined, 'true')).toBe('skip-wallet');
+    expect(parseLocalBoostDeveloperMode('development', ' true ')).toBe('skip-wallet');
+  });
+
+  it('stays off in production and for empty or unknown values', () => {
+    expect(parseLocalBoostDeveloperMode('production', 'require-wallet')).toBe('off');
+    expect(parseLocalBoostDeveloperMode('production', 'true')).toBe('off');
+    expect(parseLocalBoostDeveloperMode('development', '1')).toBe('off');
+    expect(parseLocalBoostDeveloperMode('development', 'TRUE')).toBe('off');
+    expect(parseLocalBoostDeveloperMode('development', '')).toBe('off');
+    expect(parseLocalBoostDeveloperMode('development', null)).toBe('off');
+    expect(parseLocalBoostDeveloperMode('development', undefined)).toBe('off');
   });
 });
 
-describe('shouldSkipLightningForMetaboostPost', () => {
-  const ready = {
-    paymentSkipped: true,
-    shouldPost: true,
-    hasMetaBoostTarget: true,
-    senderGuid: '11111111-1111-4111-8111-111111111111',
-  };
+describe('isLocalBoostPaymentSkipped', () => {
+  it('is on for either developer mode outside production', () => {
+    expect(isLocalBoostPaymentSkipped('development', 'require-wallet')).toBe(true);
+    expect(isLocalBoostPaymentSkipped('development', 'skip-wallet')).toBe(true);
+    expect(isLocalBoostPaymentSkipped('development', 'true')).toBe(true);
+    expect(isLocalBoostPaymentSkipped('production', 'true')).toBe(false);
+    expect(isLocalBoostPaymentSkipped('development', '')).toBe(false);
+  });
+});
 
-  it('skips only when a MetaBoost post would follow the largest split', () => {
-    expect(shouldSkipLightningForMetaboostPost(ready)).toBe(true);
-    expect(shouldSkipLightningForMetaboostPost({ ...ready, paymentSkipped: false })).toBe(false);
-    expect(shouldSkipLightningForMetaboostPost({ ...ready, shouldPost: false })).toBe(false);
-    expect(shouldSkipLightningForMetaboostPost({ ...ready, hasMetaBoostTarget: false })).toBe(
-      false
-    );
-    expect(shouldSkipLightningForMetaboostPost({ ...ready, senderGuid: null })).toBe(false);
-    expect(shouldSkipLightningForMetaboostPost({ ...ready, senderGuid: '   ' })).toBe(false);
+describe('localBoostWalletOptional', () => {
+  it('is optional only in skip-wallet', () => {
+    expect(localBoostWalletOptional('skip-wallet')).toBe(true);
+    expect(localBoostWalletOptional('require-wallet')).toBe(false);
+    expect(localBoostWalletOptional('off')).toBe(false);
+  });
+});
+
+describe('localBoostDeveloperNoticeKey', () => {
+  it('names the selected mode', () => {
+    expect(localBoostDeveloperNoticeKey('require-wallet')).toBe('developer_skip_require_wallet');
+    expect(localBoostDeveloperNoticeKey('skip-wallet')).toBe('developer_skip_skip_wallet');
+    expect(localBoostDeveloperNoticeKey('off')).toBeNull();
+  });
+});
+
+describe('shouldSkipLightningPayment', () => {
+  it('skips the wallet whenever a developer mode is on', () => {
+    expect(shouldSkipLightningPayment(true)).toBe(true);
+    expect(shouldSkipLightningPayment(false)).toBe(false);
   });
 });
 
