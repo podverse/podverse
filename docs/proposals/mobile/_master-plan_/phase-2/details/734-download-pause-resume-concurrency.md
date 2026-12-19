@@ -1,7 +1,7 @@
 # 734-download-pause-resume-concurrency
 
 **Master step:** P2.1.5
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

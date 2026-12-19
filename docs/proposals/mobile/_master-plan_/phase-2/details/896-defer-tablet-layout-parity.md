@@ -1,7 +1,7 @@
 # 896-defer-tablet-layout-parity
 
 **Master step:** P2.3.12
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** partially done — the mini player is mounted on tablet (`tabletBottomChrome` in
 `apps/mobile/src/navigation/index.tsx`); the left-rail tab bar is still deferred until the phone
 UX is settled. Line numbers below describe the code when this doc was written.

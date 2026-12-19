@@ -35,7 +35,6 @@ for how phases are detailed and implemented.
 ```text
 docs/proposals/mobile/_master-plan_/
   PHASES.md                        # this file
-  _draft-tracks/                   # Phase 1 assembly fragments (historical)
   phase-1/
     001-MASTER-PLAN.md             # closed; 376 done, 22 carried forward
     details/                       # 374 detail docs (historical)

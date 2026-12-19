@@ -1,7 +1,7 @@
 # 342-mini-player-video-placeholder
 
 **Master step:** 11.3
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 **Implementation deferral (PG-7b audio-first):** Detail now; implement after PG-5 / Track 2 video

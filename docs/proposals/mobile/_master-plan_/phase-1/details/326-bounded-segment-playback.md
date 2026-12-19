@@ -1,7 +1,7 @@
 # 326-bounded-segment-playback
 
 **Master step:** 10.17
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

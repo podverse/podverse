@@ -1,7 +1,7 @@
 # 719-sync-event-log
 
 **Master step:** P2.4.10
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 **Depends on:** [717-fast-startup-and-sync-queue](/docs/proposals/mobile/_master-plan_/phase-2/details/717-fast-startup-and-sync-queue.md)
 

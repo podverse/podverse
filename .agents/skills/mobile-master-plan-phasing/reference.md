@@ -258,7 +258,7 @@ Respond with:
 - **Recommended PG** and human-readable phase name (e.g. `PG-0 — foundation / abcmemory`).
 - **Tracks and step ranges** (e.g. 0.1–0.19, detail IDs 001–019).
 - **Prerequisites** satisfied / outstanding.
-- **Model mix** (count of Cursor Grok 4.7 / Opus 5.5 steps; eligible models and
+- **Model mix** (count of Cursor Grok 4.7 / Gemini 4 Neon steps; eligible models and
   selection rules live in **copy-pasta-recommend-model**).
 - **Risk notes** (spike gates, open decisions).
 - **Do not** create files until operator confirms (unless they already asked to detail this phase).
@@ -307,7 +307,7 @@ Use Appendix D template from master plan:
 | Model           | Minimum content                                                                                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cursor Grok 4.7 | Scope + acceptance bullets + exact file paths + tests to add; every either/or resolved; web parity links and the vendor or security contract when the change has one |
-| Opus 5.5        | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                             |
+| Gemini 4 Neon   | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                             |
 
 Cheaper models get **more explicit** plans, not thinner ones: a Cursor Grok 4.7 plan transcribes
 decisions instead of making them.
@@ -333,7 +333,7 @@ COPY-PASTA prompts are 3–8 lines; full instructions live in numbered plan file
 Each COPY-PASTA prompt must include:
 
 - Outside the paste fence (operator reads these; selects them in the Cursor UI):
-  **Cursor model:** Cursor Grok 4.7 | Opus 5.5 (per **copy-pasta-recommend-model**)
+  **Cursor model:** Cursor Grok 4.7 | Gemini 4 Neon (per **copy-pasta-recommend-model**)
   and **Reasoning:** low | medium | high | extra high
   (see **copy-pasta-recommend-model** — never put these lines inside the fence)
 - Inside the paste fence: `Read and execute .llm/plans/active/mobile-<phase-slug>/<NN-plan>.md`

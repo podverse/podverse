@@ -92,7 +92,7 @@ Prompts under one heading run one at a time in the launch checkout. To run them 
 time, each prompt has a `**Worktree:**` branch and the command includes `--worktrees`. Two
 agents do not share one checkout. A prompt with no model line runs as Cursor Grok 4.7 at
 medium reasoning. Write the line anyway: **low** for a mechanical edit, **high** for judgment,
-and Opus 5.5 only when that prompt needs it.
+and Gemini 4 Neon only when that prompt needs it.
 - `- [ ] **NN — Title**`, then `**Cursor model:** <model> · **Reasoning:** <level>`, then the
   fence.
 - `**Worktree:** <branch>` on a prompt, `**Setup:** <command>` when that worktree must install
@@ -139,7 +139,7 @@ Most to least expensive:
 
 | Model | Cost | Use for |
 | ----- | ---- | ------- |
-| **Opus 5.5** | highest | Design the plan leaves open; money, entitlement, or auth correctness logic; destructive schema or data migrations; native / engine work; concurrency and idempotency; architecture other prompts build on |
+| **Gemini 4 Neon** | highest | Design the plan leaves open; money, entitlement, or auth correctness logic; destructive schema or data migrations; native / engine work; concurrency and idempotency; architecture other prompts build on |
 | **Cursor Grok 4.7** | lowest — **default** | Pattern-following features, UI, CRUD and admin screens, E2E and test scaffolding, config, docs, mechanical edits, archiving. Also a clear spec: signature verification, webhook auth, a third-party SDK call, a multi-package contract, a tricky test suite |
 
 **Pick the least expensive model that can reliably complete the prompt.** Start from Cursor Grok
@@ -170,20 +170,20 @@ model that offers it, and any pin with `params` lists `fast=false` itself. Befor
 run command for a set that uses a model not yet seen in a run, confirm with
 `node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <set> --dry-run` that each step reads
 `fast=false`.
-Opus 5.5 → **high**, **extra high** only for billing, concurrency, or safety-critical design.
+Gemini 4 Neon → **high**, **extra high** only for billing, concurrency, or safety-critical design.
 
 **Plans written for a cheaper model are more explicit.** When a prompt goes to Cursor Grok 4.7,
 its numbered plan resolves every either/or choice and names exact paths, so the model transcribes
 decisions instead of making them.
 
-**Plans written for Opus 5.5 can be shorter.** They fix the product decisions, what must stay
+**Plans written for Gemini 4 Neon can be shorter.** They fix the product decisions, what must stay
 true, the files, and the tests. They may leave line-level anchors and step-by-step edits to the
 implementer, who researches the code anyway. Choose the model by what kind of change it is, not by
 how detailed the plan is.
 
 **Escalation:** if a Cursor Grok 4.7 prompt stalls or produces the same wrong result twice, rerun
 it one reasoning level higher. If it already ran at extra high, make the plan more explicit and
-rerun Cursor Grok 4.7 at extra high. Rerun on Opus 5.5 only when the failure is a design question.
+rerun Cursor Grok 4.7 at extra high. Rerun on Gemini 4 Neon only when the failure is a design question.
 Record the change on the prompt in COPY-PASTA.
 
 Do not recommend Auto or any model outside the eligible models table. When the operator changes the eligible

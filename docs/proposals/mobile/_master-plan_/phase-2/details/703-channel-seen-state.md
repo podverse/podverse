@@ -1,7 +1,7 @@
 # 703-channel-seen-state
 
 **Master step:** P2.4.4
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

@@ -1,7 +1,7 @@
 # 401-car-library-directory-follows
 
 **Master step:** 12.22
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 **Depends on:** 9b.8 / [600 unified subscriptions repository](/docs/proposals/mobile/_master-plan_/phase-1/details/600-unified-subscriptions-repository.md)
 

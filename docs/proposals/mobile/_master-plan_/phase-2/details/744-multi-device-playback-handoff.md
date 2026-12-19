@@ -1,7 +1,7 @@
 # 744-multi-device-playback-handoff
 
 **Master step:** P2.4.12
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

@@ -1,7 +1,7 @@
 # 701-anonymous-subscriptions
 
 **Master step:** P2.4.2
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

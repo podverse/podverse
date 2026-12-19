@@ -1,7 +1,7 @@
 # 899-defer-accessibility-audit
 
 **Master step:** P2.3.10
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** deferred to a future phase
 
 ## Why deferred

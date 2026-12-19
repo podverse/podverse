@@ -18,7 +18,7 @@ finishes. `--clear` drops every waiting step, so use it only after finishing the
 
 - [ ] **01 — Split the request into areas**
 
-**Cursor model:** Opus 5.5 · **Reasoning:** high
+**Cursor model:** Gemini 4 Neon · **Reasoning:** high
 
 ```
 You are step 01 of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning steps and
@@ -43,7 +43,7 @@ and the dependencies you chose.
 
 - [ ] **Review — Planner decisions**
 
-**Cursor model:** Opus 5.5 · **Reasoning:** high
+**Cursor model:** Gemini 4 Neon · **Reasoning:** high
 
 ```
 You are the review step of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning
@@ -63,7 +63,7 @@ steps under "## Second pass after the first review" above the "Assemble" heading
 
 - [ ] **Close — Assemble the plan set**
 
-**Cursor model:** Opus 5.5 · **Reasoning:** high
+**Cursor model:** Gemini 4 Neon · **Reasoning:** high
 
 ```
 You are the last step of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning steps

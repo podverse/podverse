@@ -1,7 +1,7 @@
 # 100-rn-mini-player-surface-target
 
 **Master step:** 2.21
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

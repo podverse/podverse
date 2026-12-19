@@ -1,7 +1,7 @@
 # 702-offline-content-sync
 
 **Master step:** P2.4.3
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

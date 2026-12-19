@@ -1,7 +1,7 @@
 # 319-auto-queue-channel-sources
 
 **Master step:** 10.10
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

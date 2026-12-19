@@ -1,7 +1,7 @@
 # 715-web-filter-sort-persistence
 
 **Master step:** P2.5.3
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done — detail instances in a bounded LRU bucket, global lists on the shared key builder, home SSR merge fixed
 
 Web half of [714-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/714-filter-sort-persistence.md).

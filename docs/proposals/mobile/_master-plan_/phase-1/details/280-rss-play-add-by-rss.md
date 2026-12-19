@@ -1,7 +1,7 @@
 # 280-rss-play-add-by-rss
 
 **Master step:** 9.21
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

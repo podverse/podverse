@@ -1,7 +1,7 @@
 # 700-access-tiers-and-membership-gating
 
 **Master step:** P2.4.1
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

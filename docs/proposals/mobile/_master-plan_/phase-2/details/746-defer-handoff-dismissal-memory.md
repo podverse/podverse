@@ -1,7 +1,7 @@
 # 746-defer-handoff-dismissal-memory
 
 **Master step:** P2.3.18
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** deferred
 
 ## Scope

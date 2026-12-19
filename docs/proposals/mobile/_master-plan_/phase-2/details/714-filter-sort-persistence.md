@@ -1,7 +1,7 @@
 # 714-filter-sort-persistence
 
 **Master step:** P2.4.6
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done — shared contract, mobile module, Home, detail screens, and Library all on it
 
 ## What the operator asked for

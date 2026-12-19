@@ -1,7 +1,7 @@
 # 712-web-unseen-episode-indicator
 
 **Master step:** P2.5.1
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope
