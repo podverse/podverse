@@ -1,6 +1,6 @@
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +12,8 @@ import type { PlaybackTarget } from '@podverse/playback-core';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
+import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
+import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { DescriptionText } from '../../components/content';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { FormActions } from '../../components/form';
@@ -19,6 +21,7 @@ import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import { clipRepository } from '../../data/repositories/clipRepository';
+import { useItemBoostHeader } from '../../hooks/useItemBoostHeader';
 import { useItemDescription } from '../../hooks/useItemDescription';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
 import { mobileBrandName } from '../../lib/mobileBrandName';
@@ -80,6 +83,7 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const { styles: themeStyles, tokens } = useTheme();
   const scrollIndicatorInsets = useBottomChromeScrollIndicatorInsets();
   const { account, accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
+  const { boostSheet, openBoost } = useBoostSheet();
   const { playbackNoticeKey, runBoundedClipPlay } = useClipPlayback();
   const { runQueueAction } = useHomeRowPlayback();
   const { activeTarget, loadItemPausedAt } = usePlaybackSession();
@@ -204,14 +208,10 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
       setItem(itemResponse);
       void cacheItemDescriptionFromDetail(itemResponse);
 
-      if (itemResponse.channel) {
-        setChannel(itemResponse.channel);
-      } else {
-        const channelResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
-          api.reqChannelGetByIdOrIdText(itemResponse.channel_id)
-        );
-        setChannel(channelResponse);
-      }
+      const channelResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
+        api.reqChannelGetByIdOrIdText(itemResponse.channel_id)
+      );
+      setChannel(channelResponse);
     } catch (error) {
       if (isVisitorRemovedClip(error)) {
         setVisitorRemoved(true);
@@ -255,6 +255,21 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const ownerRemoved = clip !== null && isRemovedSource(clip);
   const removedSentence = t('info.removed.clip_source_removed', { brand_name: mobileBrandName() });
   const ownerSnapshot = clip !== null ? snapshotTitles(clip) : null;
+  const { canShowBoost, onBoostPress } = useItemBoostHeader(
+    channel,
+    item,
+    item?.id_text ?? clipId,
+    openBoost
+  );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () =>
+        canShowBoost ? (
+          <BoostHeaderAction onPress={onBoostPress} testID="clip-detail-boost" />
+        ) : null,
+    });
+  }, [canShowBoost, navigation, onBoostPress]);
 
   const handleOpenEdit = useCallback(() => {
     if (clip === null || item === null || channel === null) {
@@ -323,100 +338,47 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   }, [accessToken, clearSession, clip, handleGateError, navigation, refreshToken, setTokens]);
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      scrollIndicatorInsets={scrollIndicatorInsets}
-      style={{ backgroundColor: themeStyles.screen.backgroundColor }}
-      testID="clip-detail-screen"
-    >
-      {visitorRemoved ? null : (
-        <Text style={styles.heading}>{clip?.title ?? t('features.clip.clip')}</Text>
-      )}
-      {isLoading ? <ListLoading testID="clip-detail-loading" /> : null}
-      {!isLoading && errorKey !== null ? (
-        <ListError
-          messageKey={errorKey}
-          onRetry={() => {
-            void loadClip();
-          }}
-          testID="clip-detail-error"
-        />
-      ) : null}
-      {!isLoading && errorKey === null && visitorRemoved ? (
-        <Text style={styles.cardText} testID="clip-detail-removed">
-          {removedSentence}
-        </Text>
-      ) : null}
-      {!isLoading && errorKey === null && ownerRemoved && clip !== null ? (
-        <View style={styles.card}>
-          <Text style={styles.cardHeading}>{clip.title ?? t('features.clip.clip')}</Text>
-          {ownerSnapshot !== null ? <Text style={styles.cardText}>{ownerSnapshot}</Text> : null}
-          <Text style={styles.cardText}>
-            {t('features.clip.clip_time_range', {
-              hhmmssEnd: formatHHMMSS(Number(clip.end_time)),
-              hhmmssStart: formatHHMMSS(Number(clip.start_time)),
-            })}
-          </Text>
+    <>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        scrollIndicatorInsets={scrollIndicatorInsets}
+        style={{ backgroundColor: themeStyles.screen.backgroundColor }}
+        testID="clip-detail-screen"
+      >
+        {visitorRemoved ? null : (
+          <Text style={styles.heading}>{clip?.title ?? t('features.clip.clip')}</Text>
+        )}
+        {isLoading ? <ListLoading testID="clip-detail-loading" /> : null}
+        {!isLoading && errorKey !== null ? (
+          <ListError
+            messageKey={errorKey}
+            onRetry={() => {
+              void loadClip();
+            }}
+            testID="clip-detail-error"
+          />
+        ) : null}
+        {!isLoading && errorKey === null && visitorRemoved ? (
           <Text style={styles.cardText} testID="clip-detail-removed">
             {removedSentence}
           </Text>
-          {isOwnedClip ? (
-            <FormActions
-              actions={[
-                {
-                  label: t('features.clip.delete_clip'),
-                  onPress: () => {
-                    setShowDeleteConfirm(true);
-                  },
-                  testID: 'clip-detail-delete',
-                  variant: 'danger',
-                },
-              ]}
-              style={styles.ownerActions}
-            />
-          ) : null}
-        </View>
-      ) : null}
-      {!isLoading && errorKey === null && !ownerRemoved && clip !== null && item !== null ? (
-        <>
+        ) : null}
+        {!isLoading && errorKey === null && ownerRemoved && clip !== null ? (
           <View style={styles.card}>
             <Text style={styles.cardHeading}>{clip.title ?? t('features.clip.clip')}</Text>
-            <Text style={styles.cardText}>
-              {item.title ?? t('media.podcast.episode')} •{' '}
-              {channel?.title ?? t('media.podcast.podcast')}
-            </Text>
+            {ownerSnapshot !== null ? <Text style={styles.cardText}>{ownerSnapshot}</Text> : null}
             <Text style={styles.cardText}>
               {t('features.clip.clip_time_range', {
                 hhmmssEnd: formatHHMMSS(Number(clip.end_time)),
                 hhmmssStart: formatHHMMSS(Number(clip.start_time)),
               })}
             </Text>
-            <Pressable
-              onPress={() => {
-                runBoundedClipPlay({
-                  clipId: clip.id_text,
-                  endTime: clip.end_time ?? null,
-                  itemId: item.id_text,
-                  startTime: clip.start_time,
-                });
-              }}
-              style={styles.boundedButton}
-              testID="clip-detail-bounded-play"
-            >
-              <Text style={styles.boundedButtonLabel}>{t('media_player.play')}</Text>
-            </Pressable>
-            {playbackNoticeKey !== null ? (
-              <Text style={styles.notice}>{t(playbackNoticeKey)}</Text>
-            ) : null}
+            <Text style={styles.cardText} testID="clip-detail-removed">
+              {removedSentence}
+            </Text>
             {isOwnedClip ? (
               <FormActions
                 actions={[
-                  {
-                    label: t('features.clip.edit_clip'),
-                    onPress: handleOpenEdit,
-                    testID: 'clip-detail-edit',
-                    variant: 'secondary',
-                  },
                   {
                     label: t('features.clip.delete_clip'),
                     onPress: () => {
@@ -430,82 +392,138 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
               />
             ) : null}
           </View>
+        ) : null}
+        {!isLoading && errorKey === null && !ownerRemoved && clip !== null && item !== null ? (
+          <>
+            <View style={styles.card}>
+              <Text style={styles.cardHeading}>{clip.title ?? t('features.clip.clip')}</Text>
+              <Text style={styles.cardText}>
+                {item.title ?? t('media.podcast.episode')} •{' '}
+                {channel?.title ?? t('media.podcast.podcast')}
+              </Text>
+              <Text style={styles.cardText}>
+                {t('features.clip.clip_time_range', {
+                  hhmmssEnd: formatHHMMSS(Number(clip.end_time)),
+                  hhmmssStart: formatHHMMSS(Number(clip.start_time)),
+                })}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  runBoundedClipPlay({
+                    clipId: clip.id_text,
+                    endTime: clip.end_time ?? null,
+                    itemId: item.id_text,
+                    startTime: clip.start_time,
+                  });
+                }}
+                style={styles.boundedButton}
+                testID="clip-detail-bounded-play"
+              >
+                <Text style={styles.boundedButtonLabel}>{t('media_player.play')}</Text>
+              </Pressable>
+              {playbackNoticeKey !== null ? (
+                <Text style={styles.notice}>{t(playbackNoticeKey)}</Text>
+              ) : null}
+              {isOwnedClip ? (
+                <FormActions
+                  actions={[
+                    {
+                      label: t('features.clip.edit_clip'),
+                      onPress: handleOpenEdit,
+                      testID: 'clip-detail-edit',
+                      variant: 'secondary',
+                    },
+                    {
+                      label: t('features.clip.delete_clip'),
+                      onPress: () => {
+                        setShowDeleteConfirm(true);
+                      },
+                      testID: 'clip-detail-delete',
+                      variant: 'danger',
+                    },
+                  ]}
+                  style={styles.ownerActions}
+                />
+              ) : null}
+            </View>
 
-          <View style={styles.card}>
-            <Text style={styles.cardHeading}>{t('info.summary.summary')}</Text>
-            <DescriptionText
-              collapseLength={null}
-              emptyLabel={t('info.summary.no_summary')}
-              html={clipDescriptionHtml}
-              linkStyle={styles.cardLink}
-              onDescriptionClock={clipHasOwnDescription ? undefined : onItemDescriptionClock}
-              resetKey={clipId}
-              showMoreStyle={styles.cardLink}
-              testID="clip-detail-description"
-              textStyle={styles.cardText}
-              truncation={
-                !clipHasOwnDescription && itemDescription?.isTruncated === true
-                  ? { kind: 'item', linkUrl: itemDescription.linkUrl }
-                  : undefined
-              }
-            />
-          </View>
+            <View style={styles.card}>
+              <Text style={styles.cardHeading}>{t('info.summary.summary')}</Text>
+              <DescriptionText
+                collapseLength={null}
+                emptyLabel={t('info.summary.no_summary')}
+                html={clipDescriptionHtml}
+                linkStyle={styles.cardLink}
+                onDescriptionClock={clipHasOwnDescription ? undefined : onItemDescriptionClock}
+                resetKey={clipId}
+                showMoreStyle={styles.cardLink}
+                testID="clip-detail-description"
+                textStyle={styles.cardText}
+                truncation={
+                  !clipHasOwnDescription && itemDescription?.isTruncated === true
+                    ? { kind: 'item', linkUrl: itemDescription.linkUrl }
+                    : undefined
+                }
+              />
+            </View>
 
-          <View style={styles.card}>
-            <HomeFeedRow
-              mediaType="clips"
-              style={styles.cardRow}
-              onPlayPress={() => {
-                runBoundedClipPlay({
-                  clipId: clip.id_text,
-                  endTime: clip.end_time ?? null,
-                  itemId: item.id_text,
-                  startTime: clip.start_time,
-                });
-              }}
-              onPress={() => {
-                navigation.navigate(
-                  CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
-                  buildEpisodeDetailParams({
-                    episodeId: item.id_text,
-                    previewImageUrl: getItemPrimaryImageUrl({
-                      channel: channel ?? undefined,
-                      item_images: item.item_images,
-                    }),
-                  })
-                );
-              }}
-              onQueuePress={(row, position) => {
-                runQueueAction(row, 'clips', position);
-              }}
-              row={{
-                id: clip.id_text,
-                imageUrl: getItemPrimaryImageUrl({
-                  channel: channel ?? undefined,
-                  item_images: item.item_images,
-                }),
-                subtitle: channel?.title ?? null,
-                title: clip.title ?? item.title ?? clip.id_text,
-              }}
-            />
-          </View>
-        </>
-      ) : null}
-      <ConfirmDialog
-        body={t('features.clip.delete_clip_confirm')}
-        cancelLabel={t('misc.cancel')}
-        cancelTestID="clip-detail-delete-cancel"
-        confirmLabel={t('features.clip.delete_clip')}
-        confirmTestID="clip-detail-delete-confirm"
-        onCancel={() => {
-          setShowDeleteConfirm(false);
-        }}
-        onConfirm={handleDelete}
-        testID="clip-detail-delete-dialog"
-        title={t('features.clip.delete_clip')}
-        visible={showDeleteConfirm}
-      />
-      <BottomChromeScrollSpacer />
-    </ScrollView>
+            <View style={styles.card}>
+              <HomeFeedRow
+                mediaType="clips"
+                style={styles.cardRow}
+                onPlayPress={() => {
+                  runBoundedClipPlay({
+                    clipId: clip.id_text,
+                    endTime: clip.end_time ?? null,
+                    itemId: item.id_text,
+                    startTime: clip.start_time,
+                  });
+                }}
+                onPress={() => {
+                  navigation.navigate(
+                    CHANNEL_BROWSE_STACK_ROUTES.EpisodeDetail,
+                    buildEpisodeDetailParams({
+                      episodeId: item.id_text,
+                      previewImageUrl: getItemPrimaryImageUrl({
+                        channel: channel ?? undefined,
+                        item_images: item.item_images,
+                      }),
+                    })
+                  );
+                }}
+                onQueuePress={(row, position) => {
+                  runQueueAction(row, 'clips', position);
+                }}
+                row={{
+                  id: clip.id_text,
+                  imageUrl: getItemPrimaryImageUrl({
+                    channel: channel ?? undefined,
+                    item_images: item.item_images,
+                  }),
+                  subtitle: channel?.title ?? null,
+                  title: clip.title ?? item.title ?? clip.id_text,
+                }}
+              />
+            </View>
+          </>
+        ) : null}
+        <ConfirmDialog
+          body={t('features.clip.delete_clip_confirm')}
+          cancelLabel={t('misc.cancel')}
+          cancelTestID="clip-detail-delete-cancel"
+          confirmLabel={t('features.clip.delete_clip')}
+          confirmTestID="clip-detail-delete-confirm"
+          onCancel={() => {
+            setShowDeleteConfirm(false);
+          }}
+          onConfirm={handleDelete}
+          testID="clip-detail-delete-dialog"
+          title={t('features.clip.delete_clip')}
+          visible={showDeleteConfirm}
+        />
+        <BottomChromeScrollSpacer />
+      </ScrollView>
+      {boostSheet}
+    </>
   );
 }
