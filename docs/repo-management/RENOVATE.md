@@ -18,6 +18,8 @@ once and 2 open per hour.
 - npm: the root workspace and the standalone `apps/mobile` install.
 - Docker: the `FROM` lines in each app's Dockerfile and the images in `infra/k8s`.
 - Kustomize and Kubernetes manifests under `infra/k8s`.
+- Image tags in kustomize JSON patches (`*.patch.yaml`) under `infra/k8s`. Those files omit
+  `apiVersion` and `kind`, so the Kubernetes manager does not see them.
 - GitHub Actions in `.github/workflows`.
 - `.nvmrc`, which carries the Node major.
 - Gradle in `apps/mobile/modules/podverse-media-engine/android/build.gradle`. AndroidX
