@@ -23,11 +23,13 @@ import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindo
 import { clipRepository } from '../../data/repositories/clipRepository';
 import { useItemBoostHeader } from '../../hooks/useItemBoostHeader';
 import { useItemDescription } from '../../hooks/useItemDescription';
+import { getClipEpisodeId, rememberClipEpisodeId } from '../../lib/clipEpisodeMemory';
 import { cacheItemDescriptionFromDetail } from '../../lib/content/itemDescriptionAccess';
 import { mobileBrandName } from '../../lib/mobileBrandName';
 import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useMembership } from '../../membership/useMembership';
+import type { ClipDetailRouteParams } from '../../navigation';
 import { buildEpisodeDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
 import { navigateToMakeClipScreen } from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
@@ -45,7 +47,7 @@ import { useClipPlayback } from './useClipPlayback';
 
 type ClipDetailScreenProps = {
   navigation: NativeStackNavigationProp<Record<string, object | undefined>>;
-  route: { params: { clipId: string } };
+  route: { params: ClipDetailRouteParams };
 };
 
 const parseSeconds = (value: string): number => {
@@ -90,7 +92,7 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const { handleGateError, openGate } = useMembershipGate();
   const { evaluateFeature, isTierKnown } = useAccessTier();
   const membership = useMembership();
-  const { clipId } = route.params;
+  const { clipId, episodeId: routeEpisodeId, previewCanShowBoostAction } = route.params;
   const [clip, setClip] = useState<DTOClip | null>(null);
   const [item, setItem] = useState<DTOItem | null>(null);
   const [channel, setChannel] = useState<DTOChannel | null>(null);
@@ -202,9 +204,11 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
       }
 
       const itemId = clipResponse.item?.id_text ?? String(clipResponse.item_id);
+      rememberClipEpisodeId(clipId, itemId);
       const itemResponse = await requestWithMobileAuthRefresh(auth, async (api) =>
         api.reqItemGetByIdOrIdText(itemId)
       );
+      rememberClipEpisodeId(clipId, itemResponse.id_text);
       setItem(itemResponse);
       void cacheItemDescriptionFromDetail(itemResponse);
 
@@ -255,11 +259,13 @@ export function ClipDetailScreen({ navigation, route }: ClipDetailScreenProps) {
   const ownerRemoved = clip !== null && isRemovedSource(clip);
   const removedSentence = t('info.removed.clip_source_removed', { brand_name: mobileBrandName() });
   const ownerSnapshot = clip !== null ? snapshotTitles(clip) : null;
+  const boostItemIdText = item?.id_text ?? routeEpisodeId ?? getClipEpisodeId(clipId) ?? '';
   const { canShowBoost, onBoostPress } = useItemBoostHeader(
     channel,
     item,
-    item?.id_text ?? clipId,
-    openBoost
+    boostItemIdText,
+    openBoost,
+    previewCanShowBoostAction
   );
 
   useLayoutEffect(() => {

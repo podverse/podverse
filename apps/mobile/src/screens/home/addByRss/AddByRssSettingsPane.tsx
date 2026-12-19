@@ -2,11 +2,16 @@ import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { ChannelFeedSettingsGroup, useFeedParseStatusLines } from '../../../components/channel';
+import {
+  ChannelDownloadSettingsSection,
+  ChannelFeedSettingsGroup,
+  useFeedParseStatusLines,
+} from '../../../components/channel';
 import { ChannelDownloadFormatSettings } from '../../../components/download/ChannelDownloadFormatSettings';
 import { SettingsGroup, SettingsRowDescription } from '../../../components/form';
 import { Button } from '../../../components/primitives/Button';
 import { KeyboardAwareScrollView } from '../../../components/screen/KeyboardAwareScrollView';
+import { subscriptionChannelKindFromResourceType } from '../../../data/repositories/subscriptionsMerge';
 import { useAddByRssParsePath } from '../../../hooks/useAddByRssParsePath';
 import {
   BottomChromeScrollSpacer,
@@ -50,10 +55,9 @@ const feedCheckNoticeText = (noticeKey: string, translate: (key: string) => stri
   noticeKey.includes(' ') ? noticeKey : translate(noticeKey);
 
 /**
- * Settings for one add-by-RSS feed: the feed check, then username and password.
- *
- * Both fields are always shown and filled from the copy stored on this device. Notifications
- * and auto-download are keyed to a server channel, so they are not on this pane.
+ * Settings for one add-by-RSS feed: the feed check, username and password, then the same
+ * download controls a directory channel of that kind uses. The feed URL stands in for
+ * `channel_id_text`. Notifications stay off; there is no server channel.
  */
 export function AddByRssSettingsPane({
   detail,
@@ -141,6 +145,12 @@ export function AddByRssSettingsPane({
           />
         </View>
       </SettingsGroup>
+      <ChannelDownloadSettingsSection
+        channelIdText={detail.feed.feedUrl}
+        channelKind={subscriptionChannelKindFromResourceType(detail.feed.resourceType)}
+        source="add_by_rss"
+        testIDPrefix="add-by-rss-home"
+      />
       <BottomChromeScrollSpacer />
     </KeyboardAwareScrollView>
   );

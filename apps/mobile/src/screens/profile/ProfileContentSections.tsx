@@ -118,7 +118,11 @@ function ProfileClipRow({
 
   const handlePress = useCallback(
     (pressed: HomeFeedRowData) => {
-      onContentPress({ id: pressed.id, kind: 'clip' });
+      onContentPress({
+        episodeId: pressed.parentItemIdText,
+        id: pressed.id,
+        kind: 'clip',
+      });
     },
     [onContentPress]
   );

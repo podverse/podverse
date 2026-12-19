@@ -1,32 +1,12 @@
-import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { DTOChannel } from '@podverse/helpers';
 
 import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuth } from '../../auth/AuthProvider';
-import type { ChannelAutoDownloadRecord } from '../../data/repositories/autoDownloadRepository';
-import { autoDownloadRepository } from '../../data/repositories/autoDownloadRepository';
-import { runAutoDownloadBackfill } from '../../downloads/autoDownloadEvaluate';
-import { syncAutoDownloadRegistrationNow } from '../../downloads/autoDownloadRegistrationSync';
-import type {
-  AutoDownloadChannelKind,
-  AutoDownloadChannelOverride,
-  AutoDownloadPreferredFormat,
-} from '../../downloads/autoDownloadSettings';
-import {
-  autoDownloadOverrideIsCustom,
-  clampAutoDownloadBackfillCount,
-  EMPTY_AUTO_DOWNLOAD_OVERRIDE,
-} from '../../downloads/autoDownloadSettings';
-import {
-  enqueueChannelDownloadAll,
-  planChannelDownloadAll,
-  skippedDownloadAllTotal,
-} from '../../downloads/channelDownloadAll';
-import { downloadManager } from '../../downloads/downloadManager';
+import type { AutoDownloadChannelKind } from '../../downloads/autoDownloadSettings';
 import type { ChannelNotificationsState } from '../../hooks/useChannelNotifications';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { NOTIFICATION_TYPE_ROWS } from '../../lib/notifications/notificationTypeRows';
@@ -37,15 +17,12 @@ import {
   useBottomChromeScrollIndicatorInsets,
 } from '../../theme/bottomChromeOverlayInset';
 import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
-import { typography } from '../../theme/typography';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { ChannelDownloadFormatSettings } from '../download/ChannelDownloadFormatSettings';
-import { ConfirmDialog } from '../feedback/ConfirmDialog';
-import { OptionChipGroup, SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
-import { Button } from '../primitives/Button';
+import { SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
 import { Card } from '../primitives/Card';
-import { ListRow } from '../primitives/ListRow';
+import { ChannelDownloadSettingsSection } from './ChannelDownloadSettingsSection';
 import { ChannelFeedSettingsGroup } from './ChannelFeedSettingsGroup';
 import { useFeedParseStatusLines } from './useFeedParseStatusLines';
 
@@ -59,31 +36,11 @@ export type ChannelSettingsPaneProps = {
   testIDPrefix: string;
 };
 
-const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
+const createStyles = ({ tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
-    actions: {
-      gap: tokens.spacing.sm,
-      padding: tokens.spacing.lg,
-    },
-    cardIntro: {
-      gap: settingsCardInnerGap(tokens.spacing),
-      paddingHorizontal: tokens.spacing.lg,
-      paddingTop: tokens.spacing.lg,
-    },
-    cardStack: {
-      gap: settingsCardGap(tokens.spacing),
-    },
     feedInner: {
       gap: settingsCardInnerGap(tokens.spacing),
       padding: tokens.spacing.lg,
-    },
-    formatRow: {
-      paddingBottom: tokens.spacing.md,
-      paddingHorizontal: tokens.spacing.lg,
-      paddingTop: tokens.spacing.md,
-    },
-    listRowInset: {
-      paddingHorizontal: tokens.spacing.lg,
     },
     scroll: {
       flex: 1,
@@ -91,15 +48,6 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
     scrollContent: {
       ...screenBodyInsets(tokens.spacing),
       paddingBottom: tokens.spacing.xl,
-    },
-    sectionDescription: {
-      ...typography.body,
-      color: themeStyles.textSecondary.color,
-    },
-    sectionHeading: {
-      color: themeStyles.textPrimary.color,
-      fontSize: 16,
-      fontWeight: '700',
     },
     sectionSpaced: {
       marginTop: settingsCardGap(tokens.spacing),
@@ -134,11 +82,6 @@ export function ChannelSettingsPane({
   const scrollIndicatorInsets = useBottomChromeScrollIndicatorInsets();
   const [feedNotice, setFeedNotice] = useState<string | null>(null);
   const [isCheckingFeed, setIsCheckingFeed] = useState(false);
-  const [record, setRecord] = useState<ChannelAutoDownloadRecord | null>(null);
-  const [downloadAllVisible, setDownloadAllVisible] = useState(false);
-  const [downloadAllCount, setDownloadAllCount] = useState(0);
-  const [downloadAllSkipped, setDownloadAllSkipped] = useState(0);
-  const [deleteAllVisible, setDeleteAllVisible] = useState(false);
 
   const isSignedIn = status === 'authenticated';
   const feed = channel?.feed ?? null;
@@ -157,42 +100,6 @@ export function ChannelSettingsPane({
   const authContext = useMemo(
     () => ({ accessToken, clearSession, refreshToken, setTokens }),
     [accessToken, clearSession, refreshToken, setTokens]
-  );
-
-  const reloadAutoDownload = useCallback(async () => {
-    if (channelIdText === null) {
-      setRecord(null);
-      return;
-    }
-    const next = await autoDownloadRepository.getByChannelIdText(channelIdText);
-    setRecord(next);
-  }, [channelIdText]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void reloadAutoDownload();
-    }, [reloadAutoDownload])
-  );
-
-  const writeOverride = useCallback(
-    async (override: AutoDownloadChannelOverride) => {
-      if (channelIdText === null || record === null) {
-        return;
-      }
-      const wasEnabled = record.enabled;
-      const next = await autoDownloadRepository.upsertOverride({
-        channelIdText,
-        channelKind,
-        override,
-        source: record.source,
-      });
-      setRecord(next);
-      if (!wasEnabled && next.enabled) {
-        void runAutoDownloadBackfill(channelIdText);
-      }
-      void syncAutoDownloadRegistrationNow();
-    },
-    [channelIdText, channelKind, record]
   );
 
   const handleCheckFeedForUpdates = useCallback(async () => {
@@ -232,319 +139,86 @@ export function ChannelSettingsPane({
   }, [authContext, feed, handleGateError, isCheckingFeed, isSignedIn, openGate, t]);
 
   const showFeed = feed !== null;
-  const showAutoDownload = channelKind !== 'artists' && record !== null;
-  const custom = record !== null && autoDownloadOverrideIsCustom(record.override);
 
   return (
-    <>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        scrollIndicatorInsets={scrollIndicatorInsets}
-        style={styles.scroll}
-        testID={`${testIDPrefix}-settings`}
-      >
-        {showFeed ? (
-          <ChannelFeedSettingsGroup
-            isChecking={isCheckingFeed}
-            notice={feedNotice}
-            onCheck={() => {
-              void handleCheckFeedForUpdates();
-            }}
-            statusLines={feedStatusLines}
-            testIDPrefix={testIDPrefix}
-          />
-        ) : null}
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      scrollIndicatorInsets={scrollIndicatorInsets}
+      style={styles.scroll}
+      testID={`${testIDPrefix}-settings`}
+    >
+      {showFeed ? (
+        <ChannelFeedSettingsGroup
+          isChecking={isCheckingFeed}
+          notice={feedNotice}
+          onCheck={() => {
+            void handleCheckFeedForUpdates();
+          }}
+          statusLines={feedStatusLines}
+          testIDPrefix={testIDPrefix}
+        />
+      ) : null}
 
-        <SettingsGroup
-          spaced={showFeed}
-          testID={`${testIDPrefix}-settings-notifications-card`}
-          title={t('settings.notifications.notifications')}
-        >
-          <SettingsSwitchRow
-            accessibilityLabel={t('settings.notifications.allow')}
-            disabled={notifications.isSaving}
-            onValueChange={(nextValue) => {
-              void notifications.setEnabled(nextValue);
-            }}
-            testID={`${testIDPrefix}-settings-notifications`}
-            title={t('settings.notifications.allow')}
-            value={notifications.isEnabled}
-          />
-          {notifications.errorKey !== null ? (
-            <View style={styles.feedInner}>
-              <SettingsRowDescription testID={`${testIDPrefix}-settings-notifications-error`}>
-                {t(notifications.errorKey)}
-              </SettingsRowDescription>
-            </View>
-          ) : null}
-        </SettingsGroup>
-        {notifications.isEnabled ? (
-          <View style={styles.sectionSpaced}>
-            <Card padded={false} testID={`${testIDPrefix}-settings-notification-types`}>
-              {NOTIFICATION_TYPE_ROWS.map((row) => (
-                <SettingsSwitchRow
-                  accessibilityHint={t('settings.dependent_of', {
-                    parent: t('settings.notifications.allow'),
-                  })}
-                  accessibilityLabel={t(row.labelKey)}
-                  key={row.type}
-                  disabled={notifications.isSaving}
-                  onValueChange={(nextValue) => {
-                    void notifications.setTypeEnabled(row.type, nextValue);
-                  }}
-                  testID={`${testIDPrefix}-settings-notification-type-${row.type}`}
-                  title={t(row.labelKey)}
-                  value={notifications.isTypeEnabled(row.type)}
-                />
-              ))}
-            </Card>
+      <SettingsGroup
+        spaced={showFeed}
+        testID={`${testIDPrefix}-settings-notifications-card`}
+        title={t('settings.notifications.notifications')}
+      >
+        <SettingsSwitchRow
+          accessibilityLabel={t('settings.notifications.allow')}
+          disabled={notifications.isSaving}
+          onValueChange={(nextValue) => {
+            void notifications.setEnabled(nextValue);
+          }}
+          testID={`${testIDPrefix}-settings-notifications`}
+          title={t('settings.notifications.allow')}
+          value={notifications.isEnabled}
+        />
+        {notifications.errorKey !== null ? (
+          <View style={styles.feedInner}>
+            <SettingsRowDescription testID={`${testIDPrefix}-settings-notifications-error`}>
+              {t(notifications.errorKey)}
+            </SettingsRowDescription>
           </View>
         ) : null}
-
-        {channelKind !== 'artists' && channelIdText !== null ? (
-          <ChannelDownloadFormatSettings
-            channelIdText={channelIdText}
-            channelNoun={channelKind === 'albums' ? 'album' : 'podcast'}
-            testIDPrefix={testIDPrefix}
-          />
-        ) : null}
-        {showAutoDownload && record !== null ? (
-          <SettingsGroup
-            spaced
-            testID={`${testIDPrefix}-settings-auto-download-card`}
-            title={t('nav.tab.downloads')}
-          >
-            <SettingsSwitchRow
-              accessibilityLabel={t('features.download.auto_download')}
-              onValueChange={(nextValue) => {
-                void writeOverride({ ...record.override, enabled: nextValue });
-              }}
-              testID={`${testIDPrefix}-settings-auto-download`}
-              title={t('features.download.auto_download')}
-              value={record.enabled}
-            >
-              <SettingsRowDescription>
-                {custom
-                  ? t('settings.downloads.auto_download_custom')
-                  : t('settings.downloads.auto_download_using_default')}
-              </SettingsRowDescription>
-            </SettingsSwitchRow>
-          </SettingsGroup>
-        ) : (
-          <SettingsGroup spaced title={t('nav.tab.downloads')}>
-            <View style={styles.actions}>
-              <Button
-                fullWidth
-                label={t('settings.downloads.download_all')}
-                onPress={() => {
-                  if (channelIdText === null) {
-                    return;
-                  }
-                  void planChannelDownloadAll(channelIdText).then((plan) => {
-                    setDownloadAllCount(plan.downloadable.length);
-                    setDownloadAllSkipped(skippedDownloadAllTotal(plan.skipped));
-                    setDownloadAllVisible(true);
-                  });
-                }}
-                size="form"
-                testID={`${testIDPrefix}-settings-download-all`}
-                variant="secondary"
-              />
-              <Button
-                fullWidth
-                label={t('settings.downloads.delete_all_channel')}
-                onPress={() => {
-                  setDeleteAllVisible(true);
-                }}
-                size="form"
-                testID={`${testIDPrefix}-settings-delete-all-downloads`}
-                variant="danger"
-              />
-            </View>
-          </SettingsGroup>
-        )}
-        {showAutoDownload && record !== null && record.enabled ? (
-          <View
-            style={[styles.cardStack, styles.sectionSpaced]}
-            testID={`${testIDPrefix}-settings-auto-download-options`}
-          >
-            {custom ? (
-              <Card padded={false}>
-                <View style={styles.listRowInset}>
-                  <ListRow
-                    onPress={() => {
-                      void writeOverride(EMPTY_AUTO_DOWNLOAD_OVERRIDE);
-                    }}
-                    testID={`${testIDPrefix}-settings-auto-download-reset`}
-                    title={t('settings.downloads.auto_download_reset')}
-                  />
-                </View>
-              </Card>
-            ) : null}
-            <Card padded={false} testID={`${testIDPrefix}-settings-auto-download-format-card`}>
-              <View style={styles.cardIntro}>
-                <Text style={styles.sectionHeading}>
-                  {t('settings.downloads.auto_download_preferred_format')}
-                </Text>
-                <Text style={styles.sectionDescription}>
-                  {t('settings.downloads.auto_download_preferred_format_help')}
-                </Text>
-              </View>
-              <View style={styles.formatRow}>
-                <OptionChipGroup
-                  onChange={(preferred: AutoDownloadPreferredFormat) => {
-                    void writeOverride({ ...record.override, preferredFormat: preferred });
-                  }}
-                  options={[
-                    {
-                      label: t('settings.downloads.auto_download_format_audio'),
-                      testID: `${testIDPrefix}-settings-auto-download-format-audio`,
-                      value: 'audio',
-                    },
-                    {
-                      label: t('settings.downloads.auto_download_format_video'),
-                      testID: `${testIDPrefix}-settings-auto-download-format-video`,
-                      value: 'video',
-                    },
-                  ]}
-                  testID={`${testIDPrefix}-settings-auto-download-format`}
-                  value={record.resolved.preferredFormat}
-                />
-              </View>
-            </Card>
-            <Card padded={false}>
+      </SettingsGroup>
+      {notifications.isEnabled ? (
+        <View style={styles.sectionSpaced}>
+          <Card padded={false} testID={`${testIDPrefix}-settings-notification-types`}>
+            {NOTIFICATION_TYPE_ROWS.map((row) => (
               <SettingsSwitchRow
                 accessibilityHint={t('settings.dependent_of', {
-                  parent: t('features.download.auto_download'),
+                  parent: t('settings.notifications.allow'),
                 })}
+                accessibilityLabel={t(row.labelKey)}
+                key={row.type}
+                disabled={notifications.isSaving}
                 onValueChange={(nextValue) => {
-                  void writeOverride({ ...record.override, allowCellular: nextValue });
+                  void notifications.setTypeEnabled(row.type, nextValue);
                 }}
-                testID={`${testIDPrefix}-settings-auto-download-cellular`}
-                title={t('features.download.auto_download_cellular')}
-                value={record.resolved.allowCellular}
+                testID={`${testIDPrefix}-settings-notification-type-${row.type}`}
+                title={t(row.labelKey)}
+                value={notifications.isTypeEnabled(row.type)}
               />
-            </Card>
-            <Card padded={false}>
-              {channelKind === 'podcasts' ? (
-                <View style={styles.listRowInset}>
-                  <ListRow
-                    onPress={() => {
-                      const nextCount = clampAutoDownloadBackfillCount(
-                        record.resolved.backfillCount >= 20 ? 1 : record.resolved.backfillCount + 1
-                      );
-                      void writeOverride({ ...record.override, backfillCount: nextCount });
-                    }}
-                    subtitle={t('settings.downloads.auto_download_catch_up_count', {
-                      count: record.resolved.backfillCount,
-                    })}
-                    testID={`${testIDPrefix}-settings-auto-download-backfill`}
-                    title={t('settings.downloads.auto_download_backfill_count_label')}
-                  />
-                </View>
-              ) : (
-                <SettingsSwitchRow
-                  accessibilityHint={t('settings.dependent_of', {
-                    parent: t('features.download.auto_download'),
-                  })}
-                  onValueChange={(nextValue) => {
-                    void writeOverride({
-                      ...record.override,
-                      downloadAlbumOnSubscribe: nextValue,
-                    });
-                  }}
-                  testID={`${testIDPrefix}-settings-auto-download-album`}
-                  title={t('settings.downloads.auto_download_album_on_subscribe')}
-                  value={record.resolved.downloadAlbumOnSubscribe}
-                />
-              )}
-            </Card>
-          </View>
-        ) : null}
-        {showAutoDownload ? (
-          <View style={styles.sectionSpaced}>
-            <Card padded={false}>
-              <View style={styles.actions}>
-                <Button
-                  fullWidth
-                  label={t('settings.downloads.download_all')}
-                  onPress={() => {
-                    if (channelIdText === null) {
-                      return;
-                    }
-                    void planChannelDownloadAll(channelIdText).then((plan) => {
-                      setDownloadAllCount(plan.downloadable.length);
-                      setDownloadAllSkipped(skippedDownloadAllTotal(plan.skipped));
-                      setDownloadAllVisible(true);
-                    });
-                  }}
-                  size="form"
-                  testID={`${testIDPrefix}-settings-download-all`}
-                  variant="secondary"
-                />
-                <Button
-                  fullWidth
-                  label={t('settings.downloads.delete_all_channel')}
-                  onPress={() => {
-                    setDeleteAllVisible(true);
-                  }}
-                  size="form"
-                  testID={`${testIDPrefix}-settings-delete-all-downloads`}
-                  variant="danger"
-                />
-              </View>
-            </Card>
-          </View>
-        ) : null}
-        <BottomChromeScrollSpacer />
-      </ScrollView>
+            ))}
+          </Card>
+        </View>
+      ) : null}
 
-      <ConfirmDialog
-        body={
-          downloadAllSkipped > 0
-            ? t('settings.downloads.download_all_confirm_body_skipped', {
-                count: downloadAllCount,
-                skipped: downloadAllSkipped,
-              })
-            : t('settings.downloads.download_all_confirm_body', { count: downloadAllCount })
-        }
-        cancelLabel={t('misc.cancel')}
-        cancelTestID={`${testIDPrefix}-settings-download-all-cancel`}
-        confirmLabel={t('settings.downloads.download_all')}
-        confirmTestID={`${testIDPrefix}-settings-download-all-confirm`}
-        onCancel={() => {
-          setDownloadAllVisible(false);
-        }}
-        onConfirm={() => {
-          setDownloadAllVisible(false);
-          if (channelIdText !== null) {
-            void enqueueChannelDownloadAll(channelIdText);
-          }
-        }}
-        testID={`${testIDPrefix}-settings-download-all-dialog`}
-        title={t('settings.downloads.download_all_confirm_title')}
-        visible={downloadAllVisible}
+      {channelKind !== 'artists' && channelIdText !== null ? (
+        <ChannelDownloadFormatSettings
+          channelIdText={channelIdText}
+          channelNoun={channelKind === 'albums' ? 'album' : 'podcast'}
+          testIDPrefix={testIDPrefix}
+        />
+      ) : null}
+      <ChannelDownloadSettingsSection
+        channelIdText={channelIdText}
+        channelKind={channelKind}
+        source="directory"
+        testIDPrefix={testIDPrefix}
       />
-
-      <ConfirmDialog
-        body={t('settings.downloads.delete_all_channel_confirm_body')}
-        cancelLabel={t('misc.cancel')}
-        cancelTestID={`${testIDPrefix}-settings-delete-all-downloads-cancel`}
-        confirmLabel={t('settings.downloads.delete_all_channel')}
-        confirmTestID={`${testIDPrefix}-settings-delete-all-downloads-confirm`}
-        onCancel={() => {
-          setDeleteAllVisible(false);
-        }}
-        onConfirm={() => {
-          setDeleteAllVisible(false);
-          if (channelIdText !== null) {
-            void downloadManager.removeAllForChannel(channelIdText);
-          }
-        }}
-        testID={`${testIDPrefix}-settings-delete-all-downloads-dialog`}
-        title={t('settings.downloads.delete_all_channel_confirm_title')}
-        visible={deleteAllVisible}
-      />
-    </>
+      <BottomChromeScrollSpacer />
+    </ScrollView>
   );
 }

@@ -2,6 +2,8 @@ import type { ParamListBase } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { buildAlbumDetailParams } from '../../navigation/albumDetailParams';
+import type { ClipDetailRouteParams } from '../../navigation/clipDetailParams';
+import { buildClipDetailParams } from '../../navigation/clipDetailParams';
 import { buildPodcastDetailParams } from '../../navigation/podcastDetailParams';
 import type { HomeFeedRowData } from '../home/homeFeedData';
 
@@ -9,7 +11,7 @@ export type ProfileChannelRowInput = Pick<HomeFeedRowData, 'id' | 'imageUrl' | '
 
 export type ProfileStackContentRequest =
   | { kind: 'album'; row: ProfileChannelRowInput }
-  | { kind: 'clip'; id: string }
+  | { kind: 'clip'; id: string; episodeId?: string | null }
   | { kind: 'playlist'; id: string }
   | { kind: 'podcast'; row: ProfileChannelRowInput };
 
@@ -20,7 +22,7 @@ export type ProfileStackContentTarget =
     }
   | {
       name: 'ClipDetail';
-      params: { clipId: string };
+      params: ClipDetailRouteParams;
     }
   | {
       name: 'PlaylistDetail';
@@ -61,7 +63,7 @@ export function buildProfileStackContentTarget(
   if (request.kind === 'clip') {
     return {
       name: 'ClipDetail',
-      params: { clipId: request.id },
+      params: buildClipDetailParams({ clipId: request.id, episodeId: request.episodeId }),
     };
   }
   return {

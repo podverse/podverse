@@ -27,7 +27,11 @@ import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useMembership } from '../../membership/useMembership';
 import type { LibraryStackParamList } from '../../navigation';
-import { LIBRARY_STACK_ROUTES, navigateToMakeClipScreen } from '../../navigation';
+import {
+  buildClipDetailParams,
+  LIBRARY_STACK_ROUTES,
+  navigateToMakeClipScreen,
+} from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { useTheme } from '../../theme/useTheme';
@@ -256,9 +260,13 @@ export function LibraryMyClipsScreen({ navigation }: LibraryMyClipsScreenProps) 
   );
   const handleClipPress = useCallback(
     (clip: DTOClip) => {
-      navigation.navigate(LIBRARY_STACK_ROUTES.LibraryClipDetail, {
-        clipId: clip.id_text,
-      });
+      navigation.navigate(
+        LIBRARY_STACK_ROUTES.LibraryClipDetail,
+        buildClipDetailParams({
+          clipId: clip.id_text,
+          episodeId: clip.item?.id_text,
+        })
+      );
     },
     [navigation]
   );

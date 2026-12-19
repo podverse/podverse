@@ -75,7 +75,11 @@ import { getCachedItemSectionFlags } from '../../lib/sectionChromeFlags';
 import { SHARE_HEADER_ICON } from '../../lib/share/shareHeaderIcon';
 import { buildPublicShareUrl, shareResolvedUrl } from '../../lib/share/shareNowPlaying';
 import type { ChannelBrowseStackParamList } from '../../navigation';
-import { buildPodcastDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../navigation';
+import {
+  buildClipDetailParams,
+  buildPodcastDetailParams,
+  CHANNEL_BROWSE_STACK_ROUTES,
+} from '../../navigation';
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useItemDescriptionClock } from '../../playback/useItemDescriptionClock';
 import { usePlayingChapterIdText } from '../../playback/usePlayingChapterIdText';
@@ -773,7 +777,10 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
 
   const handleClipRowPress = useCallback(
     (clipId: string) => {
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.ClipDetail, { clipId });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.ClipDetail,
+        buildClipDetailParams({ clipId, episodeId })
+      );
     },
     [navigation]
   );

@@ -44,6 +44,7 @@ import {
   BROWSE_STACK_ROUTES,
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildClipDetailParams,
   buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
@@ -926,7 +927,13 @@ export function BrowseScreen() {
         return;
       }
       if (selectedMediaType === 'clips') {
-        navigation.navigate(BROWSE_STACK_ROUTES.ClipDetail, { clipId: row.id });
+        navigation.navigate(
+          BROWSE_STACK_ROUTES.ClipDetail,
+          buildClipDetailParams({
+            clipId: row.id,
+            episodeId: row.parentItemIdText,
+          })
+        );
         return;
       }
       if (selectedMediaType === 'artists') {

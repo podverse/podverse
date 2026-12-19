@@ -1,5 +1,7 @@
 export { ChannelDetailShell } from './ChannelDetailShell';
 export type { ChannelDetailShellProps } from './ChannelDetailShell';
+export { ChannelDownloadSettingsSection } from './ChannelDownloadSettingsSection';
+export type { ChannelDownloadSettingsSectionProps } from './ChannelDownloadSettingsSection';
 export { ChannelFeedSettingsGroup } from './ChannelFeedSettingsGroup';
 export type { ChannelFeedSettingsGroupProps } from './ChannelFeedSettingsGroup';
 export { ChannelHeader } from './ChannelHeader';

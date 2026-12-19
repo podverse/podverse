@@ -28,8 +28,10 @@ share the “apply this default to existing podcasts” popup; that popup is abo
 | Per-channel overrides              | Null means inherit  | SQLite `channel_auto_download`                            | Live inherit until the channel is set individually        |
 
 More → Settings → Downloads → Auto Download holds the globals. Nested settings hide while the
-master is off. Channel settings holds inherit, reset, download all, and delete all. Artist panes
-offer download all and delete all only.
+master is off. Channel settings holds inherit, reset, download all, and delete all. Add by RSS
+podcast and album settings use the same controls, keyed by the feed URL, and reuse those
+Podcasts and Music albums globals. Artist panes, including Add by RSS artists, offer download
+all and delete all only.
 
 Changing a global that would change an inherited channel opens Continue / Cancel with counts by
 kind. Count 0 skips the dialog. Channels set individually are not changed.
@@ -103,10 +105,10 @@ run while the network is unavailable still applies the cap: the newest N stay `p
 rest are `skipped_over_cap`.
 
 Directory channels use cached episode pages (newest 50). Add-by-RSS uses the mapped feed already
-on the device. The server does not parse add-by-RSS on its own schedule, and the background pass
-does not enqueue those parses (the parse route is limited to 20 an hour). Those feeds are included
-in the foreground catch-up from whatever is already stored, and they get an incremental evaluate
-after a foreground parse.
+on the device. A feed that needs a username and password is skipped unless this device holds a
+usable pair; missing or rejected credentials skip that feed. The server does not parse
+add-by-RSS on its own schedule. Those feeds are included in the foreground catch-up from
+whatever is already stored, and they get an incremental evaluate after a foreground parse.
 
 ### 2. Silent push (directory channels only)
 
@@ -137,10 +139,12 @@ registered; the server has no parse schedule for them.
 fetch is restricted or denied, registration is skipped.
 
 A periodic fetch runs only when the app is not already in the foreground (that visit's sync owns
-the catch-up). It refreshes up to five stale **directory** windows, one after another, then runs
-one capped catch-up. It does not refresh every enabled channel. A silent push still runs if the
-app is active: it refreshes only the named directory channel, then an incremental evaluate of the
-named item ids.
+the catch-up). It refreshes up to five stale **directory** windows, one after another, then up
+to five stale Add by RSS podcast or album feeds whose auto download is on, using the parse path
+the phone already uses (server refresh when membership allows it, otherwise a device parse).
+Then it runs one capped catch-up. It does not refresh every enabled channel. A silent push
+still runs if the app is active: it refreshes only the named directory channel, then an
+incremental evaluate of the named item ids. Add by RSS still has no silent push.
 
 Item-list reads and `PUT /account/auto-download/channels` are not rate-limited. The paced refresh
 is what keeps a wake from requesting every subscription's episodes beside the foreground queue.
@@ -254,15 +258,15 @@ Differences from FCM:
 
 ### Side-by-side
 
-|                               | iOS (APNs via FCM)                                          | Android FCM                       | Android UnifiedPush           |
-| ----------------------------- | ----------------------------------------------------------- | --------------------------------- | ----------------------------- |
-| Wake message                  | Background push, priority 5, `content-available`            | High-priority data message        | HTTP POST, `X-UnifiedPush: 1` |
-| User-visible banner           | No                                                          | No                                | No                            |
-| After force-quit / force-stop | No silent wake until next open                              | No FCM until next open            | Depends on the distributor    |
-| Periodic backstop             | `fetch` background mode, OS-timed                           | Scheduled fetch, boot-restartable | Same fetch task               |
-| Add-by-RSS                    | No server push; foreground parse, then incremental evaluate | Same                              | Same                          |
-| Download API                  | `expo-file-system` resumable, default session               | Same                              | Same                          |
-| Membership check              | Client gate, and again on the server before send            | Same                              | Same                          |
+|                               | iOS (APNs via FCM)                                                          | Android FCM                       | Android UnifiedPush           |
+| ----------------------------- | --------------------------------------------------------------------------- | --------------------------------- | ----------------------------- |
+| Wake message                  | Background push, priority 5, `content-available`                            | High-priority data message        | HTTP POST, `X-UnifiedPush: 1` |
+| User-visible banner           | No                                                                          | No                                | No                            |
+| After force-quit / force-stop | No silent wake until next open                                              | No FCM until next open            | Depends on the distributor    |
+| Periodic backstop             | `fetch` background mode, OS-timed                                           | Scheduled fetch, boot-restartable | Same fetch task               |
+| Add-by-RSS                    | No server push; background fetch refreshes a few stale feeds, then catch-up | Same                              | Same                          |
+| Download API                  | `expo-file-system` resumable, default session                               | Same                              | Same                          |
+| Membership check              | Client gate, and again on the server before send                            | Same                              | Same                          |
 
 ## What this is not
 

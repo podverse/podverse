@@ -254,6 +254,7 @@ export function clipToHomeRow(
   }
 
   const completion = clipPlayedCompletion(clip);
+  const parentItemIdText = toNonEmptyTrimmedString(item.id_text);
   return {
     clipEndTime,
     clipStartTime,
@@ -262,6 +263,7 @@ export function clipToHomeRow(
     duration: null,
     id: clip.id_text,
     imageUrl: getItemPrimaryImageUrl(item),
+    ...(parentItemIdText !== null ? { parentItemIdText } : {}),
     subtitle: clipContextSubtitle(channelTitle, itemTitle, options),
     title: toNonEmptyTrimmedString(clip.title) ?? itemTitle ?? clip.id_text,
     updatedAt: item.pub_date ?? null,

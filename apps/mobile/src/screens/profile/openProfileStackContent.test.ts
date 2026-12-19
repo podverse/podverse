@@ -57,6 +57,12 @@ describe('buildProfileStackContentTarget', () => {
       name: 'ClipDetail',
       params: { clipId: 'clip-1' },
     });
+    expect(
+      buildProfileStackContentTarget({ episodeId: 'ep-1', id: 'clip-1', kind: 'clip' })
+    ).toEqual({
+      name: 'ClipDetail',
+      params: { clipId: 'clip-1', episodeId: 'ep-1' },
+    });
   });
 
   it('opens a playlist on PlaylistDetail by id', () => {

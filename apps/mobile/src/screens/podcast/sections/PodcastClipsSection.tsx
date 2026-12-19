@@ -8,7 +8,7 @@ import type { ApiRequestService } from '@podverse/helpers-requests';
 import { listResponseHasMore } from '../../../lib/pagination/pagedList';
 import { clipToHomeRow } from '../../../lib/rows/homeRowMappers';
 import type { ChannelBrowseStackParamList } from '../../../navigation';
-import { CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
+import { buildClipDetailParams, CHANNEL_BROWSE_STACK_ROUTES } from '../../../navigation';
 import type { HomeFeedRowData } from '../../home/homeFeedData';
 import { HomeFeedRow } from '../../home/HomeFeedRow';
 import type { QueueActionPosition } from '../../home/useHomeRowPlayback';
@@ -84,7 +84,13 @@ export function PodcastClipsSection({
 
   const handleClipPress = useCallback(
     (clipRow: HomeFeedRowData) => {
-      navigation.navigate(CHANNEL_BROWSE_STACK_ROUTES.ClipDetail, { clipId: clipRow.id });
+      navigation.navigate(
+        CHANNEL_BROWSE_STACK_ROUTES.ClipDetail,
+        buildClipDetailParams({
+          clipId: clipRow.id,
+          episodeId: clipRow.parentItemIdText,
+        })
+      );
     },
     [navigation]
   );
