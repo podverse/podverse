@@ -30,7 +30,18 @@ export { isHlsSource };
  *                    by `isItemDownloadable`).
  */
 export type DownloadIneligibleReason =
-  'livestream' | 'hls_playlist' | 'no_enclosure' | 'unsupported_source' | 'offline_mode';
+  | 'livestream'
+  | 'hls_playlist'
+  | 'no_enclosure'
+  | 'unsupported_source'
+  | 'offline_mode'
+  | 'format_not_allowed';
+
+export type DownloadFormatPreference = {
+  preferred: 'audio' | 'video';
+  allowAudio: boolean;
+  allowVideo: boolean;
+};
 
 /** The selected progressive source to fetch when an item is downloadable. */
 export interface DownloadSourceSelection {
@@ -93,7 +104,8 @@ const candidateFromExplicitSelection = (
  */
 export const isItemDownloadable = (
   item: DTOItem,
-  selectedParams?: EnclosureSelectedParams | null
+  selectedParams?: EnclosureSelectedParams | null,
+  format?: DownloadFormatPreference | null
 ): DownloadEligibility => {
   if (item.live_item !== null && item.live_item !== undefined) {
     return { ok: false, reason: 'livestream' };
@@ -142,8 +154,20 @@ export const isItemDownloadable = (
     }
   }
 
-  // Prefer audio by default; labeled entries are already default-first ordered.
-  const chosen = saveable.find((candidate) => candidate.mediaType === 'audio') ?? saveable[0];
+  const allowed =
+    format === undefined || format === null
+      ? saveable
+      : saveable.filter((candidate) =>
+          candidate.mediaType === 'audio' ? format.allowAudio : format.allowVideo
+        );
+  if (allowed.length === 0) {
+    return { ok: false, reason: 'format_not_allowed' };
+  }
+
+  // Prefer the requested format, then the other allowed type. Manual downloads omit format and
+  // keep the audio-first default. Labeled entries are already default-first ordered.
+  const preferredType = format?.preferred ?? 'audio';
+  const chosen = allowed.find((candidate) => candidate.mediaType === preferredType) ?? allowed[0];
   const uri = chosen?.enclosure.item_enclosure_sources[0]?.uri?.trim() ?? '';
 
   if (chosen === undefined || uri === '') {

@@ -99,6 +99,7 @@ import { MoreMembershipScreen } from '../screens/more/MoreMembershipScreen';
 import { MoreOpmlScreen } from '../screens/more/MoreOpmlScreen';
 import { MoreRemovedContentScreen } from '../screens/more/MoreRemovedContentScreen';
 import { MoreSettingsAppearanceScreen } from '../screens/more/MoreSettingsAppearanceScreen';
+import { MoreSettingsAutoDownloadBackfillScreen } from '../screens/more/MoreSettingsAutoDownloadBackfillScreen';
 import { MoreSettingsAutoDownloadCatchUpScreen } from '../screens/more/MoreSettingsAutoDownloadCatchUpScreen';
 import { MoreSettingsChangePasswordScreen } from '../screens/more/MoreSettingsChangePasswordScreen';
 import { MoreSettingsDeveloperCreateScreen } from '../screens/more/MoreSettingsDeveloperCreateScreen';
@@ -304,6 +305,7 @@ export const MORE_STACK_ROUTES = {
   MoreValueProviders: 'MoreValueProviders',
   MoreNwcConnect: 'MoreNwcConnect',
   MoreSettingsAppearance: 'MoreSettingsAppearance',
+  MoreSettingsAutoDownloadBackfill: 'MoreSettingsAutoDownloadBackfill',
   MoreSettingsAutoDownloadCatchUp: 'MoreSettingsAutoDownloadCatchUp',
   MoreSettingsChangePassword: 'MoreSettingsChangePassword',
   MoreSettingsSecondFactor: 'MoreSettingsSecondFactor',
@@ -403,6 +405,7 @@ const moreTabLinkScreens = {
   MoreValueProviders: 'more/value-providers',
   MoreNwcConnect: 'more/value-providers/nwc',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
+  MoreSettingsAutoDownloadBackfill: `more${APP_ROUTES.SETTINGS}/downloads/backfill`,
   MoreSettingsAutoDownloadCatchUp: `more${APP_ROUTES.SETTINGS}/downloads/catch-up`,
   MoreSettingsChangePassword: `more${APP_ROUTES.SETTINGS}/change-password`,
   MoreSettingsSecondFactor: `more${APP_ROUTES.SETTINGS}/authenticator`,
@@ -686,6 +689,7 @@ export type MoreStackParamList = {
   MoreValueProviders: undefined;
   MoreNwcConnect: undefined;
   MoreSettingsAppearance: undefined;
+  MoreSettingsAutoDownloadBackfill: undefined;
   MoreSettingsAutoDownloadCatchUp: undefined;
   MoreSettingsChangePassword: undefined;
   MoreSettingsSecondFactor: undefined;
@@ -1944,6 +1948,11 @@ function MoreStackNavigator({
         component={MoreSettingsAutoDownloadCatchUpScreen}
         name={MORE_STACK_ROUTES.MoreSettingsAutoDownloadCatchUp}
         options={{ title: t('settings.downloads.auto_download_catch_up_label') }}
+      />
+      <MoreStack.Screen
+        component={MoreSettingsAutoDownloadBackfillScreen}
+        name={MORE_STACK_ROUTES.MoreSettingsAutoDownloadBackfill}
+        options={{ title: t('settings.downloads.auto_download_backfill_count_label') }}
       />
       <MoreStack.Screen
         component={MoreSettingsDownloadLimitScreen}

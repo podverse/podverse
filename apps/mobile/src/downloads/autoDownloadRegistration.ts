@@ -29,7 +29,7 @@ export const runAutoDownloadRegistration = async (params: {
   const account = await accountRepository.getSnapshot();
   const membershipAllows =
     account !== null &&
-    evaluateFeatureAccess('auto_download', deriveMembershipState(account)).allowed;
+    evaluateFeatureAccess('auto_download_push', deriveMembershipState(account)).allowed;
 
   const installationId = await getOrCreateInstallationId();
   const enabled = membershipAllows ? await autoDownloadRepository.listEnabled() : [];

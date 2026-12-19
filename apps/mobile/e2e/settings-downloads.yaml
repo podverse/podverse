@@ -49,10 +49,21 @@ name: Settings Downloads Storage
     id: more-settings-downloads-limit
 - assertVisible:
     id: more-settings-downloads-auto-download-default
+- assertNotVisible:
+    id: more-settings-downloads-cellular-default
+- tapOn:
+    id: more-settings-downloads-auto-download-default-switch
+- tapOn:
+    id: more-settings-downloads-inherit-continue
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-cellular-default
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
 - assertVisible:
     id: more-settings-downloads-cellular-default
-# Catch-up sits under the storage card. The mini player can push it below the fold, so scroll
-# it up before asserting rather than assuming the first screenful includes it.
 - scrollUntilVisible:
     element:
       id: more-settings-downloads-catch-up-limit

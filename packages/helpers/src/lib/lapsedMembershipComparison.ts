@@ -11,7 +11,7 @@ export type LapsedComparisonRowId =
   | 'playlists'
   | 'clips'
   | 'notifications'
-  | 'auto_download'
+  | 'auto_download_push'
   | 'api_keys';
 
 export type LapsedComparisonRow = {
@@ -37,6 +37,6 @@ export const LAPSED_MEMBERSHIP_COMPARISON_ROWS: readonly LapsedComparisonRow[] =
   { id: 'playlists', expired: false, active: true },
   { id: 'clips', expired: false, active: true },
   { id: 'notifications', expired: false, active: true },
-  { id: 'auto_download', expired: false, active: true },
+  { id: 'auto_download_push', expired: false, active: true },
   { id: 'api_keys', expired: false, active: true },
 ];

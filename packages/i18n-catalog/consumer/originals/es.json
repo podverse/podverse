@@ -1393,8 +1393,8 @@
         "playlists": "Crear y editar listas",
         "clips": "Crear y editar clips",
         "notifications": "Notificaciones",
-        "auto_download": "Descarga automática",
-        "api_keys": "Claves de API para desarrolladores"
+        "api_keys": "Claves de API para desarrolladores",
+        "auto_download_push": "Descarga automática instantánea (app móvil)"
       }
     },
     "manage": {

@@ -285,24 +285,12 @@ name: Podcast Episode Flow
     id: podcast-detail-settings-feed-card
 - assertVisible:
     id: podcast-detail-settings-check-feed
-# Auto-download explains itself on tap rather than showing a standing caption or a dead switch.
 - assertVisible:
     id: podcast-detail-settings-auto-download
-- tapOn:
-    id: podcast-detail-settings-auto-download
-- extendedWaitUntil:
-    visible:
-      id: podcast-detail-settings-auto-download-unavailable
-    timeout: ${TIMEOUT_FASTER}
-# The sheet groups its title, body, and Close into one accessible name.
 - assertVisible:
-    text: ".*Not available yet.*"
-- tapOn:
-    id: podcast-detail-settings-auto-download-close
-- extendedWaitUntil:
-    notVisible:
-      id: podcast-detail-settings-auto-download-unavailable
-    timeout: ${TIMEOUT_FASTER}
+    id: podcast-detail-settings-download-all
+- assertVisible:
+    id: podcast-detail-settings-delete-all-downloads
 # Notifications start off for this channel, so there are no types to configure yet.
 - assertNotVisible:
     id: podcast-detail-settings-notification-types

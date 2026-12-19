@@ -18,11 +18,10 @@ import { downloadManager } from './downloadManager';
  */
 
 export type AutoDownloadEvaluateOptions = {
-  /** When false, pending actions stay pending (membership gate). Default true. */
-  membershipAllows?: boolean;
   /**
    * `catch_up` applies the global newest-N limit. `incremental` does not.
    * `retry_pending` only retries rows already waiting on Wi‑Fi.
+   * `backfill` ignores the watermark for one channel.
    */
   mode?: AutoDownloadPlanMode;
   pushItemIdTexts?: ReadonlySet<string>;
@@ -62,9 +61,7 @@ const loadItemsForChannels = async (channelIdTexts: readonly string[]): Promise<
 export const runAutoDownloadEvaluate = async (
   options: AutoDownloadEvaluateOptions = {}
 ): Promise<{ enqueued: number; pending: number; skipped: number }> => {
-  const membershipAllows = options.membershipAllows !== false;
-  const offline = isOfflineModeEnabled();
-  const transfersAllowed = membershipAllows && !offline;
+  const transfersAllowed = !isOfflineModeEnabled();
 
   const enabled = await autoDownloadRepository.listEnabled();
   const filterChannels = options.channelIdTexts;
@@ -79,10 +76,18 @@ export const runAutoDownloadEvaluate = async (
   const channelsByIdText = new Map<string, AutoDownloadChannelSettings>();
   for (const row of channels) {
     channelsByIdText.set(row.channelIdText, {
-      allowCellular: row.allowCellular,
+      allowCellular: row.resolved.allowCellular,
+      backfillCount: row.resolved.backfillCount,
       channelIdText: row.channelIdText,
+      channelKind: row.channelKind,
+      downloadAlbumOnSubscribe: row.resolved.downloadAlbumOnSubscribe,
       enabled: row.enabled,
       enabledAtMs: row.enabledAtMs ?? 0,
+      format: {
+        allowAudio: row.resolved.allowAudio,
+        allowVideo: row.resolved.allowVideo,
+        preferred: row.resolved.preferredFormat,
+      },
     });
   }
 
@@ -156,7 +161,8 @@ export const runAutoDownloadEvaluate = async (
       continue;
     }
 
-    const result = await downloadManager.enqueue(item);
+    const channel = channelsByIdText.get(action.channelIdText);
+    const result = await downloadManager.enqueue(item, null, channel?.format ?? null);
     if (result.ok) {
       await autoDownloadRepository.setCandidateStatus({
         channelIdText: action.channelIdText,
@@ -175,4 +181,21 @@ export const runAutoDownloadEvaluate = async (
   }
 
   return { enqueued, pending, skipped };
+};
+
+export const runAutoDownloadBackfill = async (channelIdText: string): Promise<void> => {
+  const record = await autoDownloadRepository.getByChannelIdText(channelIdText);
+  if (record === null || !record.enabled) {
+    return;
+  }
+  if (record.channelKind === 'podcasts' && !record.resolved.backfillEnabled) {
+    return;
+  }
+  if (record.channelKind === 'albums' && !record.resolved.downloadAlbumOnSubscribe) {
+    return;
+  }
+  await runAutoDownloadEvaluate({
+    channelIdTexts: [channelIdText],
+    mode: 'backfill',
+  });
 };

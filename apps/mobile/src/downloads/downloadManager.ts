@@ -25,7 +25,11 @@ import { isOfflineModeEnabled, subscribeOfflineMode } from '../prefs/offlineMode
 import { safCreateMimeType } from './chosenDownloadFolder';
 import { copyCompletedDownloadToChosenFolder } from './chosenDownloadFolderWrite';
 import { mergeDownloadChannelIdentity, usableDownloadChannelText } from './downloadChannelIdentity';
-import type { DownloadIneligibleReason, DownloadSourceSelection } from './downloadEligibility';
+import type {
+  DownloadFormatPreference,
+  DownloadIneligibleReason,
+  DownloadSourceSelection,
+} from './downloadEligibility';
 import { isItemDownloadable } from './downloadEligibility';
 import {
   DEVICE_LOW_FREE_BYTES,
@@ -696,13 +700,14 @@ export const downloadManager = {
    */
   enqueue: async (
     item: DTOItem,
-    explicitSelectedParams?: EnclosureSelectedParams | null
+    explicitSelectedParams?: EnclosureSelectedParams | null,
+    format?: DownloadFormatPreference | null
   ): Promise<EnqueueResult> => {
     if (isOfflineModeEnabled()) {
       return { ok: false, reason: 'offline_mode' };
     }
 
-    const eligibility = isItemDownloadable(item, explicitSelectedParams);
+    const eligibility = isItemDownloadable(item, explicitSelectedParams, format);
     if (!eligibility.ok) {
       return { ok: false, reason: eligibility.reason };
     }

@@ -1393,8 +1393,8 @@
         "playlists": "",
         "clips": "",
         "notifications": "",
-        "auto_download": "",
-        "api_keys": ""
+        "api_keys": "",
+        "auto_download_push": ""
       }
     },
     "manage": {
