@@ -1,7 +1,7 @@
 # 114-engine-native-cache-hooks
 
 **Master step:** 2.35
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done (contract/stubs; storage 12.2–12.3 deferred)
 
 ## Scope (split)

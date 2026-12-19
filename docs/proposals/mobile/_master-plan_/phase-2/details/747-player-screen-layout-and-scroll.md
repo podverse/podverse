@@ -1,7 +1,7 @@
 # 747-player-screen-layout-and-scroll
 
 **Master step:** P2.1.4
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** planned
 
 ## Scope

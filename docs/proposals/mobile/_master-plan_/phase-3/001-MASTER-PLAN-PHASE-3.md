@@ -12,9 +12,9 @@ shipped only a **placeholder** — step 19.12 wired the full-player V4V button t
 
 ## Carried from Phase 1
 
-| Step | Carried from | What                                                                 | Model  |
-| ---- | ------------ | -------------------------------------------------------------------- | ------ |
-| P3.1 | 19.6         | V4V boost entry on full player with LNURL flow, mirroring web parity | Opus 5 |
+| Step | Carried from | What                                                                 | Model         |
+| ---- | ------------ | -------------------------------------------------------------------- | ------------- |
+| P3.1 | 19.6         | V4V boost entry on full player with LNURL flow, mirroring web parity | Gemini 4 Neon |
 
 ## Legacy reference screens
 

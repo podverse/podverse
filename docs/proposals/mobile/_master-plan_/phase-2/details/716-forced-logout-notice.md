@@ -1,7 +1,7 @@
 # 716-forced-logout-notice
 
 **Master step:** P2.4.7
-**Model (author + implement):** Claude Opus 4.5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

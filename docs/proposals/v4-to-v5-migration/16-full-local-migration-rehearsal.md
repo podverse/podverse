@@ -223,7 +223,7 @@ One plan set, after this doc is accepted:
 - The pilot pick rules.
 - The run folder files and the agent prompt. Every prompt in the set is
   Cursor Grok 4.7. Reasoning is the lowest level that can do that prompt.
-  Opus and Codex are not used.
+  Gemini 4 Neon and Codex are not used.
 
 ## Honest limits and risks
 

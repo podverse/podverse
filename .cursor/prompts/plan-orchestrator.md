@@ -17,7 +17,7 @@ medium, Fast off.
 2. For each unchecked prompt, in order, launch one `Task` subagent (`generalPurpose`, foreground)
    with:
    - **model** from the prompt's **Cursor model** and **Reasoning** line: Cursor Grok 4.7 → the
-     `grok-4.7` slug for that reasoning without Fast, Opus 5.5 → `claude-opus-5-5-high`. When the
+     `grok-4.7` slug for that reasoning without Fast, Gemini 4 Neon → `gemini-4-neon-high`. When the
      prompt names another model, or that slug is not in this session's subagent model list, stop
      and ask; do not substitute a Fast or higher-reasoning slug.
    - **prompt**: the fenced block verbatim, then: "You run under an orchestrator; nobody can

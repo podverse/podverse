@@ -1,7 +1,7 @@
 # 571-foss-unifiedpush
 
 **Master step:** 20.2
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

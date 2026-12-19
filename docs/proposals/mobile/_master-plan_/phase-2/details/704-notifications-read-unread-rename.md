@@ -1,7 +1,7 @@
 # 704-notifications-read-unread-rename
 
 **Master step:** P2.4.5
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done — column, endpoints, DTO, helpers, hooks, components, i18n and event renamed;
 retention env-configurable and applied to stored rows
 

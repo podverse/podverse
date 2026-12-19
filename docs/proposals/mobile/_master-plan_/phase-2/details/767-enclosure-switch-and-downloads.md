@@ -1,7 +1,7 @@
 # 767-enclosure-switch-and-downloads
 
 **Master step:** P2.1.4
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

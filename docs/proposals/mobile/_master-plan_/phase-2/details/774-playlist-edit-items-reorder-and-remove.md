@@ -1,7 +1,7 @@
 # 774-playlist-edit-items-reorder-and-remove
 
 **Master step:** P2.1.6
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** planned
 
 ## Scope

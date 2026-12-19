@@ -1,7 +1,7 @@
 # 894-schedule-cross-app-comments
 
 **Master step:** P2.3.13
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** scheduled — not started
 
 ## Scope

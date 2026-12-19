@@ -1,7 +1,7 @@
 # 089-native-to-js-events
 
 **Master step:** 2.10
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

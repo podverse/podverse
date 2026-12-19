@@ -1,7 +1,7 @@
 # 359-v4v-boost-entry-stub
 
 **Master step:** 11.14
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

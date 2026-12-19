@@ -1,7 +1,7 @@
 # 758-queue-play-and-remove
 
 **Master step:** P2.1.5
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

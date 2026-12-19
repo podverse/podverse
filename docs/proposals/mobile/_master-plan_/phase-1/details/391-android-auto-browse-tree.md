@@ -1,7 +1,7 @@
 # 391-android-auto-browse-tree
 
 **Master step:** 12.12
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

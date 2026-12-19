@@ -42,11 +42,11 @@ Full workflow and question checklist:
 
 ## LLM model guide
 
-| Model     | Tier     | Use when                                                                       |
-| --------- | -------- | ------------------------------------------------------------------------------ |
-| Auto      | Cheapest | Mechanical docs, operator-only steps, deferral stubs, checklist scaffolds      |
-| Codex 5.3 | Medium   | Standard RN screens, list/detail parity, E2E flows, settings surfaces          |
-| Opus 5    | Premium  | Player chrome, playback/queue behavior changes, cross-cutting IA, native paths |
+| Model         | Tier     | Use when                                                                       |
+| ------------- | -------- | ------------------------------------------------------------------------------ |
+| Auto          | Cheapest | Mechanical docs, operator-only steps, deferral stubs, checklist scaffolds      |
+| Codex 5.3     | Medium   | Standard RN screens, list/detail parity, E2E flows, settings surfaces          |
+| Gemini 4 Neon | Premium  | Player chrome, playback/queue behavior changes, cross-cutting IA, native paths |
 
 Reasoning levels (`low` / `medium` / `high` / `extra high`) are chosen independently of model — see
 [`copy-pasta-recommend-model`](/.cursor/rules/copy-pasta-recommend-model.mdc).
@@ -135,14 +135,14 @@ Second area detailed from operator screenshots of the previous-generation Podcas
 screen is implemented**; episode detail waits for its own screenshot batch. Cross-surface
 notification defaults (auto-enable on subscribe + type-default Settings UI) landed with this area.
 
-| Step   | Detail                                                                                                                                               | Model     | Status |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| P2.1.2 | [723-podcast-channel-header-and-section-chips](/docs/proposals/mobile/_master-plan_/phase-2/details/723-podcast-channel-header-and-section-chips.md) | Codex 5.3 | done   |
-| P2.1.2 | [724-podcast-section-lists](/docs/proposals/mobile/_master-plan_/phase-2/details/724-podcast-section-lists.md)                                       | Codex 5.3 | done   |
-| P2.1.2 | [725-podcast-row-actions-and-download](/docs/proposals/mobile/_master-plan_/phase-2/details/725-podcast-row-actions-and-download.md)                 | Codex 5.3 | done   |
-| P2.1.2 | [726-podcast-settings-and-header-bell](/docs/proposals/mobile/_master-plan_/phase-2/details/726-podcast-settings-and-header-bell.md)                 | Codex 5.3 | done   |
-| P2.1.2 | [727-notification-subscribe-defaults](/docs/proposals/mobile/_master-plan_/phase-2/details/727-notification-subscribe-defaults.md)                   | Opus 5    | done   |
-| P2.1.2 | [730-podcast-header-and-item-row-density](/docs/proposals/mobile/_master-plan_/phase-2/details/730-podcast-header-and-item-row-density.md)           | Codex 5.3 | done   |
+| Step   | Detail                                                                                                                                               | Model         | Status |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| P2.1.2 | [723-podcast-channel-header-and-section-chips](/docs/proposals/mobile/_master-plan_/phase-2/details/723-podcast-channel-header-and-section-chips.md) | Codex 5.3     | done   |
+| P2.1.2 | [724-podcast-section-lists](/docs/proposals/mobile/_master-plan_/phase-2/details/724-podcast-section-lists.md)                                       | Codex 5.3     | done   |
+| P2.1.2 | [725-podcast-row-actions-and-download](/docs/proposals/mobile/_master-plan_/phase-2/details/725-podcast-row-actions-and-download.md)                 | Codex 5.3     | done   |
+| P2.1.2 | [726-podcast-settings-and-header-bell](/docs/proposals/mobile/_master-plan_/phase-2/details/726-podcast-settings-and-header-bell.md)                 | Codex 5.3     | done   |
+| P2.1.2 | [727-notification-subscribe-defaults](/docs/proposals/mobile/_master-plan_/phase-2/details/727-notification-subscribe-defaults.md)                   | Gemini 4 Neon | done   |
+| P2.1.2 | [730-podcast-header-and-item-row-density](/docs/proposals/mobile/_master-plan_/phase-2/details/730-podcast-header-and-item-row-density.md)           | Codex 5.3     | done   |
 
 Locked decisions live in those detail docs. Subscribe stays notification-off unless the account
 opts into auto-enable; Share and Bell are always on the header; Gear is signed-in and subscribed
@@ -175,17 +175,17 @@ video stays on podcast/episode routes; no Home or Browse `videos` chip.
 
 Nextgen product feedback on the Downloads screen (not a legacy port).
 
-| Step    | Detail                                                                                                                                     | Model     | Status   |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- | -------- |
-| P2.1.5  | [731-redundant-screen-titles-sweep](/docs/proposals/mobile/_master-plan_/phase-2/details/731-redundant-screen-titles-sweep.md)             | Auto      | done     |
-| P2.1.10 | [732-downloads-settings-storage](/docs/proposals/mobile/_master-plan_/phase-2/details/732-downloads-settings-storage.md)                   | Codex 5.3 | done     |
-| P2.1.10 | [742-offline-mode](/docs/proposals/mobile/_master-plan_/phase-2/details/742-offline-mode.md)                                               | Auto      | done     |
-| P2.1.10 | [779-automatic-offline-detection](/docs/proposals/mobile/_master-plan_/phase-2/details/779-automatic-offline-detection.md)                 | Opus 5    | done     |
-| P2.1.5  | [733-download-list-sections-and-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/733-download-list-sections-and-rows.md)         | Codex 5.3 | done     |
-| P2.1.5  | [734-download-pause-resume-concurrency](/docs/proposals/mobile/_master-plan_/phase-2/details/734-download-pause-resume-concurrency.md)     | Opus 5    | done     |
-| P2.1.5  | [735-swipe-action-row](/docs/proposals/mobile/_master-plan_/phase-2/details/735-swipe-action-row.md)                                       | Codex 5.3 | done     |
-| P2.1.5  | [736-home-unsubscribed-downloads-section](/docs/proposals/mobile/_master-plan_/phase-2/details/736-home-unsubscribed-downloads-section.md) | Codex 5.3 | done     |
-| P2.3.16 | [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md)             | Auto      | deferred |
+| Step    | Detail                                                                                                                                     | Model         | Status   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------- |
+| P2.1.5  | [731-redundant-screen-titles-sweep](/docs/proposals/mobile/_master-plan_/phase-2/details/731-redundant-screen-titles-sweep.md)             | Auto          | done     |
+| P2.1.10 | [732-downloads-settings-storage](/docs/proposals/mobile/_master-plan_/phase-2/details/732-downloads-settings-storage.md)                   | Codex 5.3     | done     |
+| P2.1.10 | [742-offline-mode](/docs/proposals/mobile/_master-plan_/phase-2/details/742-offline-mode.md)                                               | Auto          | done     |
+| P2.1.10 | [779-automatic-offline-detection](/docs/proposals/mobile/_master-plan_/phase-2/details/779-automatic-offline-detection.md)                 | Gemini 4 Neon | done     |
+| P2.1.5  | [733-download-list-sections-and-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/733-download-list-sections-and-rows.md)         | Codex 5.3     | done     |
+| P2.1.5  | [734-download-pause-resume-concurrency](/docs/proposals/mobile/_master-plan_/phase-2/details/734-download-pause-resume-concurrency.md)     | Gemini 4 Neon | done     |
+| P2.1.5  | [735-swipe-action-row](/docs/proposals/mobile/_master-plan_/phase-2/details/735-swipe-action-row.md)                                       | Codex 5.3     | done     |
+| P2.1.5  | [736-home-unsubscribed-downloads-section](/docs/proposals/mobile/_master-plan_/phase-2/details/736-home-unsubscribed-downloads-section.md) | Codex 5.3     | done     |
+| P2.3.16 | [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md)             | Auto          | deferred |
 
 ### Implemented steps — P2.1.5 Library (Queue)
 
@@ -194,11 +194,11 @@ chips, tap play-and-remove, swipe remove, and long-press reorder with accessibil
 Web (`apps/web/src/app/queues/`) remained the behavior reference for this work. The implementation
 plan set is complete and removed from active planning.
 
-| Step   | Detail                                                                                                                               | Model     | Status |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------ |
-| P2.1.5 | [757-queue-screen-list-and-row-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/757-queue-screen-list-and-row-parity.md) | Codex 5.3 | done   |
-| P2.1.5 | [758-queue-play-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/758-queue-play-and-remove.md)                       | Opus 5    | done   |
-| P2.1.5 | [759-queue-reorder-long-press-drag](/docs/proposals/mobile/_master-plan_/phase-2/details/759-queue-reorder-long-press-drag.md)       | Opus 5    | done   |
+| Step   | Detail                                                                                                                               | Model         | Status |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------ |
+| P2.1.5 | [757-queue-screen-list-and-row-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/757-queue-screen-list-and-row-parity.md) | Codex 5.3     | done   |
+| P2.1.5 | [758-queue-play-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/758-queue-play-and-remove.md)                       | Gemini 4 Neon | done   |
+| P2.1.5 | [759-queue-reorder-long-press-drag](/docs/proposals/mobile/_master-plan_/phase-2/details/759-queue-reorder-long-press-drag.md)       | Gemini 4 Neon | done   |
 
 Locked decisions for this area are reflected in details 757, 758, and 759. History and a clear-queue
 affordance remain outside this set.
@@ -212,13 +212,13 @@ remain deferred under 599.
 
 Operator-dictated area. The steps are in the table below.
 
-| Step    | Detail                                                                                                                                 | Model     | Status   |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- |
-| P2.1.4  | [747-player-screen-layout-and-scroll](/docs/proposals/mobile/_master-plan_/phase-2/details/747-player-screen-layout-and-scroll.md)     | Opus 5    | done     |
-| P2.1.4  | [748-player-transport-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/748-player-transport-parity.md)                     | Opus 5    | done     |
-| P2.1.4  | [749-player-action-rows-and-more-sheet](/docs/proposals/mobile/_master-plan_/phase-2/details/749-player-action-rows-and-more-sheet.md) | Codex 5.3 | done     |
-| P2.1.4  | [750-player-section-chips-and-panes](/docs/proposals/mobile/_master-plan_/phase-2/details/750-player-section-chips-and-panes.md)       | Codex 5.3 | done     |
-| P2.3.19 | [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md)               | Auto      | deferred |
+| Step    | Detail                                                                                                                                 | Model         | Status   |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- |
+| P2.1.4  | [747-player-screen-layout-and-scroll](/docs/proposals/mobile/_master-plan_/phase-2/details/747-player-screen-layout-and-scroll.md)     | Gemini 4 Neon | done     |
+| P2.1.4  | [748-player-transport-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/748-player-transport-parity.md)                     | Gemini 4 Neon | done     |
+| P2.1.4  | [749-player-action-rows-and-more-sheet](/docs/proposals/mobile/_master-plan_/phase-2/details/749-player-action-rows-and-more-sheet.md) | Codex 5.3     | done     |
+| P2.1.4  | [750-player-section-chips-and-panes](/docs/proposals/mobile/_master-plan_/phase-2/details/750-player-section-chips-and-panes.md)       | Codex 5.3     | done     |
+| P2.3.19 | [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md)               | Auto          | deferred |
 
 Clip authoring was split out as its own area and is now planned below. Transcript **coupling** stays
 deferred (598); the Transcript chip itself is in 750.
@@ -230,13 +230,13 @@ previous-generation Make Clip screen. It brings a slice of P2.1.12 with it, beca
 generation's Make Clip screen links to How To and FAQ content and those documents have to exist
 somewhere.
 
-| Step    | Detail                                                                                                                             | Model     | Status |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| P2.1.4  | [752-mobile-make-clip-authoring](/docs/proposals/mobile/_master-plan_/phase-2/details/752-mobile-make-clip-authoring.md)           | Opus 5    | done   |
-| P2.1.4  | [753-clip-authoring-playback-hold](/docs/proposals/mobile/_master-plan_/phase-2/details/753-clip-authoring-playback-hold.md)       | Opus 5    | done   |
-| P2.1.12 | [754-server-managed-copy-endpoint](/docs/proposals/mobile/_master-plan_/phase-2/details/754-server-managed-copy-endpoint.md)       | Codex 5.3 | done   |
-| P2.1.12 | [755-mobile-faq-and-clip-how-to](/docs/proposals/mobile/_master-plan_/phase-2/details/755-mobile-faq-and-clip-how-to.md)           | Codex 5.3 | done   |
-| P2.5.4  | [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md) | Codex 5.3 | done   |
+| Step    | Detail                                                                                                                             | Model         | Status |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| P2.1.4  | [752-mobile-make-clip-authoring](/docs/proposals/mobile/_master-plan_/phase-2/details/752-mobile-make-clip-authoring.md)           | Gemini 4 Neon | done   |
+| P2.1.4  | [753-clip-authoring-playback-hold](/docs/proposals/mobile/_master-plan_/phase-2/details/753-clip-authoring-playback-hold.md)       | Gemini 4 Neon | done   |
+| P2.1.12 | [754-server-managed-copy-endpoint](/docs/proposals/mobile/_master-plan_/phase-2/details/754-server-managed-copy-endpoint.md)       | Codex 5.3     | done   |
+| P2.1.12 | [755-mobile-faq-and-clip-how-to](/docs/proposals/mobile/_master-plan_/phase-2/details/755-mobile-faq-and-clip-how-to.md)           | Codex 5.3     | done   |
+| P2.5.4  | [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md) | Codex 5.3     | done   |
 
 Locked decisions for this set are captured in the implemented details. The load-bearing ones: times
 are captured from the playhead and never typed; visibility is three chips matching the API's three
@@ -257,11 +257,11 @@ answers), the other P2.1.12 static screens, and any clip authoring on web beyond
 Mobile now matches web parity for preferred-type seeding, source picker, and enclosure-switch
 resume. The implementation plan set is complete and removed from active planning.
 
-| Step   | Detail                                                                                                                                 | Model     | Status |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| P2.1.4 | [765-enclosure-selection-session-state](/docs/proposals/mobile/_master-plan_/phase-2/details/765-enclosure-selection-session-state.md) | Opus 5    | done   |
-| P2.1.4 | [766-enclosure-source-picker](/docs/proposals/mobile/_master-plan_/phase-2/details/766-enclosure-source-picker.md)                     | Codex 5.3 | done   |
-| P2.1.4 | [767-enclosure-switch-and-downloads](/docs/proposals/mobile/_master-plan_/phase-2/details/767-enclosure-switch-and-downloads.md)       | Opus 5    | done   |
+| Step   | Detail                                                                                                                                 | Model         | Status |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| P2.1.4 | [765-enclosure-selection-session-state](/docs/proposals/mobile/_master-plan_/phase-2/details/765-enclosure-selection-session-state.md) | Gemini 4 Neon | done   |
+| P2.1.4 | [766-enclosure-source-picker](/docs/proposals/mobile/_master-plan_/phase-2/details/766-enclosure-source-picker.md)                     | Codex 5.3     | done   |
+| P2.1.4 | [767-enclosure-switch-and-downloads](/docs/proposals/mobile/_master-plan_/phase-2/details/767-enclosure-switch-and-downloads.md)       | Gemini 4 Neon | done   |
 
 Locked decisions were captured in the alternate-enclosures plan set before closeout.
 
@@ -270,10 +270,10 @@ Locked decisions were captured in the alternate-enclosures plan set before close
 Enclosure-driven video surface (web `isNonLiveVideoPlaying` parity) and music transport chrome are
 implemented. The plan set is complete and removed from active planning.
 
-| Step   | Detail                                                                                                                           | Model     | Status |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| P2.1.4 | [768-enclosure-driven-video-surface](/docs/proposals/mobile/_master-plan_/phase-2/details/768-enclosure-driven-video-surface.md) | Opus 5    | done   |
-| P2.1.4 | [769-music-player-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/769-music-player-chrome.md)                       | Codex 5.3 | done   |
+| Step   | Detail                                                                                                                           | Model         | Status |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| P2.1.4 | [768-enclosure-driven-video-surface](/docs/proposals/mobile/_master-plan_/phase-2/details/768-enclosure-driven-video-surface.md) | Gemini 4 Neon | done   |
+| P2.1.4 | [769-music-player-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/769-music-player-chrome.md)                       | Codex 5.3     | done   |
 
 Locked decisions were captured in the medium-player plan set before closeout. No video channel or
 video detail screens — Video medium stays on podcast/episode UX.
@@ -285,15 +285,15 @@ legacy screenshots were provided for this area. Executed after queue work (757�
 reorder reuses long-press drag on `ReorderableSections` and the drop → first / last / between
 resolver.
 
-| Step   | Detail                                                                                                                                           | Model     | Status |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------ |
-| P2.1.6 | [771-playlist-data-layer-and-offline-cache](/docs/proposals/mobile/_master-plan_/phase-2/details/771-playlist-data-layer-and-offline-cache.md)   | Codex 5.3 | done   |
-| P2.1.6 | [772-library-playlists-list](/docs/proposals/mobile/_master-plan_/phase-2/details/772-library-playlists-list.md)                                 | Codex 5.3 | done   |
-| P2.1.6 | [773-playlist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/773-playlist-detail-parity.md)                                 | Codex 5.3 | done   |
-| P2.1.6 | [774-playlist-edit-items-reorder-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/774-playlist-edit-items-reorder-and-remove.md) | Opus 5    | done   |
-| P2.1.6 | [775-playlist-form-parity-and-delete](/docs/proposals/mobile/_master-plan_/phase-2/details/775-playlist-form-parity-and-delete.md)               | Codex 5.3 | done   |
-| P2.1.6 | [776-add-to-playlist-sheet-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/776-add-to-playlist-sheet-parity.md)                     | Codex 5.3 | done   |
-| P2.1.6 | [783-playlist-and-user-directory-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/783-playlist-and-user-directory-rows.md)             | Codex 5.3 | done   |
+| Step   | Detail                                                                                                                                           | Model         | Status |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------ |
+| P2.1.6 | [771-playlist-data-layer-and-offline-cache](/docs/proposals/mobile/_master-plan_/phase-2/details/771-playlist-data-layer-and-offline-cache.md)   | Codex 5.3     | done   |
+| P2.1.6 | [772-library-playlists-list](/docs/proposals/mobile/_master-plan_/phase-2/details/772-library-playlists-list.md)                                 | Codex 5.3     | done   |
+| P2.1.6 | [773-playlist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/773-playlist-detail-parity.md)                                 | Codex 5.3     | done   |
+| P2.1.6 | [774-playlist-edit-items-reorder-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/774-playlist-edit-items-reorder-and-remove.md) | Gemini 4 Neon | done   |
+| P2.1.6 | [775-playlist-form-parity-and-delete](/docs/proposals/mobile/_master-plan_/phase-2/details/775-playlist-form-parity-and-delete.md)               | Codex 5.3     | done   |
+| P2.1.6 | [776-add-to-playlist-sheet-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/776-add-to-playlist-sheet-parity.md)                     | Codex 5.3     | done   |
+| P2.1.6 | [783-playlist-and-user-directory-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/783-playlist-and-user-directory-rows.md)             | Codex 5.3     | done   |
 
 Locked decisions: Library = My / Followed
 chips (existing endpoints); Browse keeps public discovery; membership for mutations; offline-first
@@ -326,29 +326,29 @@ Track 4 (CI/store safety) and Track 22 (release process).
 Low priority. Pulled in only when the operator asks. These carried over from Phase 1 with no detail
 doc written except where noted.
 
-| Step    | Carried from | What                                                                                                                                                                                                                                    | Model     |
-| ------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| P2.3.1  | 22.4         | Minimum-supported-client-version API signal for forced upgrade prompts (billing routes already enforce a per-channel `min_client_version`; no app-wide prompt)                                                                          | Opus 5    |
-| P2.3.2  | 20.7         | Submit to metaboost-registry or F-Droid request issue (operator step)                                                                                                                                                                   | Auto      |
-| P2.3.3  | 18.16        | CI tablet emulator matrix job (optional nightly, not a PR gate)                                                                                                                                                                         | Codex 5.3 |
-| P2.3.4  | 18.17        | Store listings: separate screenshots per form factor                                                                                                                                                                                    | Auto      |
-| P2.3.5  | 21.11        | [598-defer-player-transcript-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/598-defer-player-transcript-chrome.md) — player transcript chrome deferred                                                                    | Auto      |
-| P2.3.6  | 21.12        | [599-defer-pixel-dnd-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/599-defer-pixel-dnd-polish.md) — queue reopened and completed the functional reorder half; polish (haptics/springs/custom drag chrome) stays deferred | Auto      |
-| P2.3.7  | new          | [898-defer-theme-mode-grouping](/docs/proposals/mobile/_master-plan_/phase-2/details/898-defer-theme-mode-grouping.md) — group UI themes by mode                                                                                        | Codex 5.3 |
-| P2.3.8  | new          | [710-defer-filter-pull-down-reveal](/docs/proposals/mobile/_master-plan_/phase-2/details/710-defer-filter-pull-down-reveal.md)                                                                                                          | Codex 5.3 |
-| P2.3.10 | new          | [899-defer-accessibility-audit](/docs/proposals/mobile/_master-plan_/phase-2/details/899-defer-accessibility-audit.md) — full screen reader audit across all four surfaces                                                              | Opus 5    |
-| P2.3.11 | new          | [897-defer-mobile-schema-and-persistence-contract-checks](/docs/proposals/mobile/_master-plan_/phase-2/details/897-defer-mobile-schema-drift-checks.md) — evaluate after Phase 2 closes                                                 | Auto      |
-| P2.3.12 | new          | [896-defer-tablet-layout-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/896-defer-tablet-layout-parity.md) — tablet left rail (mini player is mounted)                                                                    | Opus 5    |
-| P2.3.13 | new          | [894-schedule-cross-app-comments](/docs/proposals/mobile/_master-plan_/phase-2/details/894-schedule-cross-app-comments.md) — Podcasting 2.0 cross-app comments                                                                          | Opus 5    |
-| P2.3.14 | new          | [728-defer-channel-auto-download](/docs/proposals/mobile/_master-plan_/phase-2/details/728-defer-channel-auto-download.md) — **done**: per-channel auto-download, catch-up, and background evaluation ship                              | Auto      |
-| P2.3.15 | new          | [729-defer-video-music-channel-visuals](/docs/proposals/mobile/_master-plan_/phase-2/details/729-defer-video-music-channel-visuals.md) — **music half superseded** by 762–764; video half stays deferred (podcast/episode UX)           | Auto      |
-| P2.3.16 | new          | [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md) — Clear cache / concurrency pref (expo-image is done)                                                    | Auto      |
-| P2.3.17 | new          | [745-defer-mobile-add-by-rss-playback-recording](/docs/proposals/mobile/_master-plan_/phase-2/details/745-defer-mobile-add-by-rss-playback-recording.md) — **done**: mobile records add-by-RSS playback by feed URL plus guid           | Opus 5    |
-| P2.3.18 | new          | [746-defer-handoff-dismissal-memory](/docs/proposals/mobile/_master-plan_/phase-2/details/746-defer-handoff-dismissal-memory.md) — one dismissal slot, re-prompts when the other device plays on                                        | Opus 5    |
-| P2.3.19 | new          | [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md) — device volume in the player More sheet needs a native module                                                 | Auto      |
-| P2.3.20 | new          | [777-defer-liked-playlist-and-row-likes](/docs/proposals/mobile/_master-plan_/phase-2/details/777-defer-liked-playlist-and-row-likes.md) — Liked playlists + per-row like toggles (cross-cutting)                                       | Codex 5.3 |
-| P2.3.21 | new          | [778-defer-playlist-medium-and-public-sort](/docs/proposals/mobile/_master-plan_/phase-2/details/778-defer-playlist-medium-and-public-sort.md) — public sorts beyond top; Library AV/Music filter                                       | Codex 5.3 |
-| P2.3.22 | new          | [car-ux-parity](/docs/proposals/mobile/car-ux-parity/000-OVERVIEW.md) proposal — CarPlay and Android Auto still ship the Library + Downloads scaffold, not the Podcasts / Music / Queue / History layout                                | Opus 5    |
+| Step    | Carried from | What                                                                                                                                                                                                                                    | Model         |
+| ------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| P2.3.1  | 22.4         | Minimum-supported-client-version API signal for forced upgrade prompts (billing routes already enforce a per-channel `min_client_version`; no app-wide prompt)                                                                          | Gemini 4 Neon |
+| P2.3.2  | 20.7         | Submit to metaboost-registry or F-Droid request issue (operator step)                                                                                                                                                                   | Auto          |
+| P2.3.3  | 18.16        | CI tablet emulator matrix job (optional nightly, not a PR gate)                                                                                                                                                                         | Codex 5.3     |
+| P2.3.4  | 18.17        | Store listings: separate screenshots per form factor                                                                                                                                                                                    | Auto          |
+| P2.3.5  | 21.11        | [598-defer-player-transcript-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/598-defer-player-transcript-chrome.md) — player transcript chrome deferred                                                                    | Auto          |
+| P2.3.6  | 21.12        | [599-defer-pixel-dnd-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/599-defer-pixel-dnd-polish.md) — queue reopened and completed the functional reorder half; polish (haptics/springs/custom drag chrome) stays deferred | Auto          |
+| P2.3.7  | new          | [898-defer-theme-mode-grouping](/docs/proposals/mobile/_master-plan_/phase-2/details/898-defer-theme-mode-grouping.md) — group UI themes by mode                                                                                        | Codex 5.3     |
+| P2.3.8  | new          | [710-defer-filter-pull-down-reveal](/docs/proposals/mobile/_master-plan_/phase-2/details/710-defer-filter-pull-down-reveal.md)                                                                                                          | Codex 5.3     |
+| P2.3.10 | new          | [899-defer-accessibility-audit](/docs/proposals/mobile/_master-plan_/phase-2/details/899-defer-accessibility-audit.md) — full screen reader audit across all four surfaces                                                              | Gemini 4 Neon |
+| P2.3.11 | new          | [897-defer-mobile-schema-and-persistence-contract-checks](/docs/proposals/mobile/_master-plan_/phase-2/details/897-defer-mobile-schema-drift-checks.md) — evaluate after Phase 2 closes                                                 | Auto          |
+| P2.3.12 | new          | [896-defer-tablet-layout-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/896-defer-tablet-layout-parity.md) — tablet left rail (mini player is mounted)                                                                    | Gemini 4 Neon |
+| P2.3.13 | new          | [894-schedule-cross-app-comments](/docs/proposals/mobile/_master-plan_/phase-2/details/894-schedule-cross-app-comments.md) — Podcasting 2.0 cross-app comments                                                                          | Gemini 4 Neon |
+| P2.3.14 | new          | [728-defer-channel-auto-download](/docs/proposals/mobile/_master-plan_/phase-2/details/728-defer-channel-auto-download.md) — **done**: per-channel auto-download, catch-up, and background evaluation ship                              | Auto          |
+| P2.3.15 | new          | [729-defer-video-music-channel-visuals](/docs/proposals/mobile/_master-plan_/phase-2/details/729-defer-video-music-channel-visuals.md) — **music half superseded** by 762–764; video half stays deferred (podcast/episode UX)           | Auto          |
+| P2.3.16 | new          | [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md) — Clear cache / concurrency pref (expo-image is done)                                                    | Auto          |
+| P2.3.17 | new          | [745-defer-mobile-add-by-rss-playback-recording](/docs/proposals/mobile/_master-plan_/phase-2/details/745-defer-mobile-add-by-rss-playback-recording.md) — **done**: mobile records add-by-RSS playback by feed URL plus guid           | Gemini 4 Neon |
+| P2.3.18 | new          | [746-defer-handoff-dismissal-memory](/docs/proposals/mobile/_master-plan_/phase-2/details/746-defer-handoff-dismissal-memory.md) — one dismissal slot, re-prompts when the other device plays on                                        | Gemini 4 Neon |
+| P2.3.19 | new          | [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md) — device volume in the player More sheet needs a native module                                                 | Auto          |
+| P2.3.20 | new          | [777-defer-liked-playlist-and-row-likes](/docs/proposals/mobile/_master-plan_/phase-2/details/777-defer-liked-playlist-and-row-likes.md) — Liked playlists + per-row like toggles (cross-cutting)                                       | Codex 5.3     |
+| P2.3.21 | new          | [778-defer-playlist-medium-and-public-sort](/docs/proposals/mobile/_master-plan_/phase-2/details/778-defer-playlist-medium-and-public-sort.md) — public sorts beyond top; Library AV/Music filter                                       | Codex 5.3     |
+| P2.3.22 | new          | [car-ux-parity](/docs/proposals/mobile/car-ux-parity/000-OVERVIEW.md) proposal — CarPlay and Android Auto still ship the Library + Downloads scaffold, not the Podcasts / Music / Queue / History layout                                | Gemini 4 Neon |
 
 **P2.3.10 is a deferral of the _existing_ surface area only.** All **new** screens and components must
 be screen reader accessible when they land, per
@@ -379,22 +379,22 @@ Not a legacy screen area. These emerged from the P2.1.1 screenshot review as pre
 screen work depends on, and they change contracts beyond `apps/mobile` (API, ORM, workers).
 **Sequence P2.4 before the P2.1.1 / P2.1.3 steps.**
 
-| Step    | Detail                                                                                                                                   | Model     | Status |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| P2.4.1  | [700-access-tiers-and-membership-gating](/docs/proposals/mobile/_master-plan_/phase-2/details/700-access-tiers-and-membership-gating.md) | Opus 5    | done   |
-| P2.4.2  | [701-anonymous-subscriptions](/docs/proposals/mobile/_master-plan_/phase-2/details/701-anonymous-subscriptions.md)                       | Opus 5    | done   |
-| P2.4.3  | [702-offline-content-sync](/docs/proposals/mobile/_master-plan_/phase-2/details/702-offline-content-sync.md)                             | Opus 5    | done   |
-| P2.4.4  | [703-channel-seen-state](/docs/proposals/mobile/_master-plan_/phase-2/details/703-channel-seen-state.md)                                 | Opus 5    | done   |
-| P2.4.5  | [704-notifications-read-unread-rename](/docs/proposals/mobile/_master-plan_/phase-2/details/704-notifications-read-unread-rename.md)     | Opus 5    | done   |
-| P2.4.6  | [714-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/714-filter-sort-persistence.md)                       | Opus 5    | done   |
-| P2.4.7  | [716-forced-logout-notice](/docs/proposals/mobile/_master-plan_/phase-2/details/716-forced-logout-notice.md)                             | Opus 5    | done   |
-| P2.4.8  | [717-fast-startup-and-sync-queue](/docs/proposals/mobile/_master-plan_/phase-2/details/717-fast-startup-and-sync-queue.md)               | Opus 5    | done   |
-| P2.4.9  | [718-sync-progress-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/718-sync-progress-indicator.md)                       | Opus 5    | done   |
-| P2.4.10 | [719-sync-event-log](/docs/proposals/mobile/_master-plan_/phase-2/details/719-sync-event-log.md)                                         | Opus 5    | done   |
-| P2.4.11 | [743-offline-playback-reconciliation](/docs/proposals/mobile/_master-plan_/phase-2/details/743-offline-playback-reconciliation.md)       | Opus 5    | done   |
-| P2.4.12 | [744-multi-device-playback-handoff](/docs/proposals/mobile/_master-plan_/phase-2/details/744-multi-device-playback-handoff.md)           | Opus 5    | done   |
-| P2.4.13 | [760-shared-medium-route-kind](/docs/proposals/mobile/_master-plan_/phase-2/details/760-shared-medium-route-kind.md)                     | Codex 5.3 | done   |
-| P2.4.13 | [761-channel-detail-shell-and-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/761-channel-detail-shell-and-prefs.md)         | Codex 5.3 | done   |
+| Step    | Detail                                                                                                                                   | Model         | Status |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| P2.4.1  | [700-access-tiers-and-membership-gating](/docs/proposals/mobile/_master-plan_/phase-2/details/700-access-tiers-and-membership-gating.md) | Gemini 4 Neon | done   |
+| P2.4.2  | [701-anonymous-subscriptions](/docs/proposals/mobile/_master-plan_/phase-2/details/701-anonymous-subscriptions.md)                       | Gemini 4 Neon | done   |
+| P2.4.3  | [702-offline-content-sync](/docs/proposals/mobile/_master-plan_/phase-2/details/702-offline-content-sync.md)                             | Gemini 4 Neon | done   |
+| P2.4.4  | [703-channel-seen-state](/docs/proposals/mobile/_master-plan_/phase-2/details/703-channel-seen-state.md)                                 | Gemini 4 Neon | done   |
+| P2.4.5  | [704-notifications-read-unread-rename](/docs/proposals/mobile/_master-plan_/phase-2/details/704-notifications-read-unread-rename.md)     | Gemini 4 Neon | done   |
+| P2.4.6  | [714-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/714-filter-sort-persistence.md)                       | Gemini 4 Neon | done   |
+| P2.4.7  | [716-forced-logout-notice](/docs/proposals/mobile/_master-plan_/phase-2/details/716-forced-logout-notice.md)                             | Gemini 4 Neon | done   |
+| P2.4.8  | [717-fast-startup-and-sync-queue](/docs/proposals/mobile/_master-plan_/phase-2/details/717-fast-startup-and-sync-queue.md)               | Gemini 4 Neon | done   |
+| P2.4.9  | [718-sync-progress-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/718-sync-progress-indicator.md)                       | Gemini 4 Neon | done   |
+| P2.4.10 | [719-sync-event-log](/docs/proposals/mobile/_master-plan_/phase-2/details/719-sync-event-log.md)                                         | Gemini 4 Neon | done   |
+| P2.4.11 | [743-offline-playback-reconciliation](/docs/proposals/mobile/_master-plan_/phase-2/details/743-offline-playback-reconciliation.md)       | Gemini 4 Neon | done   |
+| P2.4.12 | [744-multi-device-playback-handoff](/docs/proposals/mobile/_master-plan_/phase-2/details/744-multi-device-playback-handoff.md)           | Gemini 4 Neon | done   |
+| P2.4.13 | [760-shared-medium-route-kind](/docs/proposals/mobile/_master-plan_/phase-2/details/760-shared-medium-route-kind.md)                     | Codex 5.3     | done   |
+| P2.4.13 | [761-channel-detail-shell-and-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/761-channel-detail-shell-and-prefs.md)         | Codex 5.3     | done   |
 
 **P2.4.13 (medium foundations)** is complete and shares route-kind vocabulary across web and mobile.
 It remains the prerequisite for music detail.
@@ -468,15 +468,15 @@ deliberate parity choice rather than a correctness requirement.
 
 **Sequence P2.5 after the P2.4 foundations it depends on.**
 
-| Step   | Detail                                                                                                                                 | Model     | Status | Depends on |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ | ---------- |
-| P2.5.1 | [712-web-unseen-episode-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/712-web-unseen-episode-indicator.md)           | Opus 5    | done   | P2.4.4     |
-| P2.5.2 | [713-web-subscribed-filter-input](/docs/proposals/mobile/_master-plan_/phase-2/details/713-web-subscribed-filter-input.md)             | Codex 5.3 | done   | P2.1.1     |
-| P2.5.3 | [715-web-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/715-web-filter-sort-persistence.md)             | Opus 5    | done   | P2.4.6     |
-| P2.5.4 | [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md)     | Codex 5.3 | done   | P2.1.12    |
-| P2.5.5 | [770-web-medium-route-kind-counterpart](/docs/proposals/mobile/_master-plan_/phase-2/details/770-web-medium-route-kind-counterpart.md) | Codex 5.3 | done   | P2.4.13    |
-| P2.5.6 | [781-artist-list-row-dates](/docs/proposals/mobile/_master-plan_/phase-2/details/781-artist-list-row-dates.md)                         | Codex 5.3 | done   | P2.1.1     |
-| P2.5.7 | [782-per-type-channel-list-grid-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/782-per-type-channel-list-grid-prefs.md)   | Codex 5.3 | done   | P2.4.6     |
+| Step   | Detail                                                                                                                                 | Model         | Status | Depends on |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | ---------- |
+| P2.5.1 | [712-web-unseen-episode-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/712-web-unseen-episode-indicator.md)           | Gemini 4 Neon | done   | P2.4.4     |
+| P2.5.2 | [713-web-subscribed-filter-input](/docs/proposals/mobile/_master-plan_/phase-2/details/713-web-subscribed-filter-input.md)             | Codex 5.3     | done   | P2.1.1     |
+| P2.5.3 | [715-web-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/715-web-filter-sort-persistence.md)             | Gemini 4 Neon | done   | P2.4.6     |
+| P2.5.4 | [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md)     | Codex 5.3     | done   | P2.1.12    |
+| P2.5.5 | [770-web-medium-route-kind-counterpart](/docs/proposals/mobile/_master-plan_/phase-2/details/770-web-medium-route-kind-counterpart.md) | Codex 5.3     | done   | P2.4.13    |
+| P2.5.6 | [781-artist-list-row-dates](/docs/proposals/mobile/_master-plan_/phase-2/details/781-artist-list-row-dates.md)                         | Codex 5.3     | done   | P2.1.1     |
+| P2.5.7 | [782-per-type-channel-list-grid-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/782-per-type-channel-list-grid-prefs.md)   | Codex 5.3     | done   | P2.4.6     |
 
 Web changes also live inside two P2.4 steps rather than as separate entries: the shared tier resolver
 in P2.4.1 refactors web's `useMembershipGate`, and the notifications rename in P2.4.5 touches web's
@@ -497,98 +497,98 @@ has partly shipped; the cell names what is left). Keep this table in sync with t
 above whenever status changes, per
 [`mobile-master-plan-phasing`](/.cursor/skills/mobile-master-plan-phasing/SKILL.md).
 
-| Detail                                                                                                                                                   | Step    | Model     | Status                                               |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- | ---------------------------------------------------- |
-| [595-operator-polish-checklist](/docs/proposals/mobile/_master-plan_/phase-2/details/595-operator-polish-checklist.md)                                   | P2.2.1  | Auto      | superseded                                           |
-| [596-operator-polish-apply-briefs](/docs/proposals/mobile/_master-plan_/phase-2/details/596-operator-polish-apply-briefs.md)                             | P2.2.2  | Codex 5.3 | superseded                                           |
-| [597-list-virtualization-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/597-list-virtualization-polish.md)                                 | P2.2.3  | Codex 5.3 | part (a) done                                        |
-| [598-defer-player-transcript-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/598-defer-player-transcript-chrome.md)                         | P2.3.5  | Auto      | deferred                                             |
-| [599-defer-pixel-dnd-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/599-defer-pixel-dnd-polish.md)                                         | P2.3.6  | Auto      | deferred                                             |
-| [700-access-tiers-and-membership-gating](/docs/proposals/mobile/_master-plan_/phase-2/details/700-access-tiers-and-membership-gating.md)                 | P2.4.1  | Opus 5    | done                                                 |
-| [701-anonymous-subscriptions](/docs/proposals/mobile/_master-plan_/phase-2/details/701-anonymous-subscriptions.md)                                       | P2.4.2  | Opus 5    | done                                                 |
-| [702-offline-content-sync](/docs/proposals/mobile/_master-plan_/phase-2/details/702-offline-content-sync.md)                                             | P2.4.3  | Opus 5    | done                                                 |
-| [703-channel-seen-state](/docs/proposals/mobile/_master-plan_/phase-2/details/703-channel-seen-state.md)                                                 | P2.4.4  | Opus 5    | done                                                 |
-| [704-notifications-read-unread-rename](/docs/proposals/mobile/_master-plan_/phase-2/details/704-notifications-read-unread-rename.md)                     | P2.4.5  | Opus 5    | done                                                 |
-| [705-home-subscribed-list-and-filter](/docs/proposals/mobile/_master-plan_/phase-2/details/705-home-subscribed-list-and-filter.md)                       | P2.1.1  | Codex 5.3 | done                                                 |
-| [706-home-filter-sort-screen](/docs/proposals/mobile/_master-plan_/phase-2/details/706-home-filter-sort-screen.md)                                       | P2.1.3  | Codex 5.3 | done                                                 |
-| [707-home-row-metadata](/docs/proposals/mobile/_master-plan_/phase-2/details/707-home-row-metadata.md)                                                   | P2.1.1  | Codex 5.3 | done                                                 |
-| [708-home-view-toggle-and-overflow-menu](/docs/proposals/mobile/_master-plan_/phase-2/details/708-home-view-toggle-and-overflow-menu.md)                 | P2.1.1  | Codex 5.3 | done                                                 |
-| [709-search-tab-web-alignment](/docs/proposals/mobile/_master-plan_/phase-2/details/709-search-tab-web-alignment.md)                                     | P2.1.3  | Codex 5.3 | done                                                 |
-| [710-defer-filter-pull-down-reveal](/docs/proposals/mobile/_master-plan_/phase-2/details/710-defer-filter-pull-down-reveal.md)                           | P2.3.8  | Codex 5.3 | deferred                                             |
-| [712-web-unseen-episode-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/712-web-unseen-episode-indicator.md)                             | P2.5.1  | Opus 5    | done                                                 |
-| [713-web-subscribed-filter-input](/docs/proposals/mobile/_master-plan_/phase-2/details/713-web-subscribed-filter-input.md)                               | P2.5.2  | Codex 5.3 | done                                                 |
-| [714-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/714-filter-sort-persistence.md)                                       | P2.4.6  | Opus 5    | done                                                 |
-| [715-web-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/715-web-filter-sort-persistence.md)                               | P2.5.3  | Opus 5    | done                                                 |
-| [716-forced-logout-notice](/docs/proposals/mobile/_master-plan_/phase-2/details/716-forced-logout-notice.md)                                             | P2.4.7  | Opus 5    | done                                                 |
-| [717-fast-startup-and-sync-queue](/docs/proposals/mobile/_master-plan_/phase-2/details/717-fast-startup-and-sync-queue.md)                               | P2.4.8  | Opus 5    | done                                                 |
-| [718-sync-progress-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/718-sync-progress-indicator.md)                                       | P2.4.9  | Opus 5    | done                                                 |
-| [719-sync-event-log](/docs/proposals/mobile/_master-plan_/phase-2/details/719-sync-event-log.md)                                                         | P2.4.10 | Opus 5    | done                                                 |
-| [743-offline-playback-reconciliation](/docs/proposals/mobile/_master-plan_/phase-2/details/743-offline-playback-reconciliation.md)                       | P2.4.11 | Opus 5    | done                                                 |
-| [744-multi-device-playback-handoff](/docs/proposals/mobile/_master-plan_/phase-2/details/744-multi-device-playback-handoff.md)                           | P2.4.12 | Opus 5    | done                                                 |
-| [747-player-screen-layout-and-scroll](/docs/proposals/mobile/_master-plan_/phase-2/details/747-player-screen-layout-and-scroll.md)                       | P2.1.4  | Opus 5    | done                                                 |
-| [748-player-transport-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/748-player-transport-parity.md)                                       | P2.1.4  | Opus 5    | done                                                 |
-| [749-player-action-rows-and-more-sheet](/docs/proposals/mobile/_master-plan_/phase-2/details/749-player-action-rows-and-more-sheet.md)                   | P2.1.4  | Codex 5.3 | done                                                 |
-| [750-player-section-chips-and-panes](/docs/proposals/mobile/_master-plan_/phase-2/details/750-player-section-chips-and-panes.md)                         | P2.1.4  | Codex 5.3 | done                                                 |
-| [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md)                                 | P2.3.19 | Auto      | deferred                                             |
-| [757-queue-screen-list-and-row-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/757-queue-screen-list-and-row-parity.md)                     | P2.1.5  | Codex 5.3 | done                                                 |
-| [758-queue-play-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/758-queue-play-and-remove.md)                                           | P2.1.5  | Opus 5    | done                                                 |
-| [759-queue-reorder-long-press-drag](/docs/proposals/mobile/_master-plan_/phase-2/details/759-queue-reorder-long-press-drag.md)                           | P2.1.5  | Opus 5    | done                                                 |
-| [720-defer-home-media-type-sort-coverage](/docs/proposals/mobile/_master-plan_/phase-2/details/720-defer-home-media-type-sort-coverage.md)               | P2.1.3  | Codex 5.3 | partial (sort done; All chip deferred)               |
-| [721-home-combined-subscriptions-and-rss-detail](/docs/proposals/mobile/_master-plan_/phase-2/details/721-home-combined-subscriptions-and-rss-detail.md) | P2.1.1  | Auto      | done                                                 |
-| [723-podcast-channel-header-and-section-chips](/docs/proposals/mobile/_master-plan_/phase-2/details/723-podcast-channel-header-and-section-chips.md)     | P2.1.2  | Codex 5.3 | done                                                 |
-| [724-podcast-section-lists](/docs/proposals/mobile/_master-plan_/phase-2/details/724-podcast-section-lists.md)                                           | P2.1.2  | Codex 5.3 | done                                                 |
-| [725-podcast-row-actions-and-download](/docs/proposals/mobile/_master-plan_/phase-2/details/725-podcast-row-actions-and-download.md)                     | P2.1.2  | Codex 5.3 | done                                                 |
-| [726-podcast-settings-and-header-bell](/docs/proposals/mobile/_master-plan_/phase-2/details/726-podcast-settings-and-header-bell.md)                     | P2.1.2  | Codex 5.3 | done                                                 |
-| [727-notification-subscribe-defaults](/docs/proposals/mobile/_master-plan_/phase-2/details/727-notification-subscribe-defaults.md)                       | P2.1.2  | Opus 5    | done                                                 |
-| [730-podcast-header-and-item-row-density](/docs/proposals/mobile/_master-plan_/phase-2/details/730-podcast-header-and-item-row-density.md)               | P2.1.2  | Codex 5.3 | done                                                 |
-| [731-redundant-screen-titles-sweep](/docs/proposals/mobile/_master-plan_/phase-2/details/731-redundant-screen-titles-sweep.md)                           | P2.1.5  | Auto      | done                                                 |
-| [732-downloads-settings-storage](/docs/proposals/mobile/_master-plan_/phase-2/details/732-downloads-settings-storage.md)                                 | P2.1.10 | Codex 5.3 | done                                                 |
-| [742-offline-mode](/docs/proposals/mobile/_master-plan_/phase-2/details/742-offline-mode.md)                                                             | P2.1.10 | Auto      | done                                                 |
-| [779-automatic-offline-detection](/docs/proposals/mobile/_master-plan_/phase-2/details/779-automatic-offline-detection.md)                               | P2.1.10 | Opus 5    | done                                                 |
-| [733-download-list-sections-and-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/733-download-list-sections-and-rows.md)                       | P2.1.5  | Codex 5.3 | done                                                 |
-| [734-download-pause-resume-concurrency](/docs/proposals/mobile/_master-plan_/phase-2/details/734-download-pause-resume-concurrency.md)                   | P2.1.5  | Opus 5    | done                                                 |
-| [735-swipe-action-row](/docs/proposals/mobile/_master-plan_/phase-2/details/735-swipe-action-row.md)                                                     | P2.1.5  | Codex 5.3 | done                                                 |
-| [736-home-unsubscribed-downloads-section](/docs/proposals/mobile/_master-plan_/phase-2/details/736-home-unsubscribed-downloads-section.md)               | P2.1.5  | Codex 5.3 | done                                                 |
-| [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md)                           | P2.3.16 | Auto      | partial (expo-image done; rest deferred)             |
-| [738-browse-podcast-host-names](/docs/proposals/mobile/_master-plan_/phase-2/details/738-browse-podcast-host-names.md)                                   | P2.1.1  | Codex 5.3 | done                                                 |
-| [739-home-subscribed-channel-kind-and-loaders](/docs/proposals/mobile/_master-plan_/phase-2/details/739-home-subscribed-channel-kind-and-loaders.md)     | P2.1.1  | Codex 5.3 | done                                                 |
-| [740-home-empty-discovery-ctas](/docs/proposals/mobile/_master-plan_/phase-2/details/740-home-empty-discovery-ctas.md)                                   | P2.1.1  | Codex 5.3 | done                                                 |
-| [741-home-filter-channel-lists-only](/docs/proposals/mobile/_master-plan_/phase-2/details/741-home-filter-channel-lists-only.md)                         | P2.1.1  | Codex 5.3 | done                                                 |
-| [728-defer-channel-auto-download](/docs/proposals/mobile/_master-plan_/phase-2/details/728-defer-channel-auto-download.md)                               | P2.3.14 | Auto      | done                                                 |
-| [728-auto-download-background-spike](/docs/proposals/mobile/_master-plan_/phase-2/details/728-auto-download-background-spike.md)                         | P2.3.14 | Auto      | done (verdict GO)                                    |
-| [729-defer-video-music-channel-visuals](/docs/proposals/mobile/_master-plan_/phase-2/details/729-defer-video-music-channel-visuals.md)                   | P2.3.15 | Auto      | music half superseded (762–764); video half deferred |
-| [896-defer-tablet-layout-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/896-defer-tablet-layout-parity.md)                                 | P2.3.12 | Opus 5    | partial (mini player done; left rail deferred)       |
-| [898-defer-theme-mode-grouping](/docs/proposals/mobile/_master-plan_/phase-2/details/898-defer-theme-mode-grouping.md)                                   | P2.3.7  | Codex 5.3 | deferred                                             |
-| [899-defer-accessibility-audit](/docs/proposals/mobile/_master-plan_/phase-2/details/899-defer-accessibility-audit.md)                                   | P2.3.10 | Opus 5    | deferred                                             |
-| [897-defer-mobile-schema-and-persistence-contract-checks](/docs/proposals/mobile/_master-plan_/phase-2/details/897-defer-mobile-schema-drift-checks.md)  | P2.3.11 | Auto      | deferred                                             |
-| [752-mobile-make-clip-authoring](/docs/proposals/mobile/_master-plan_/phase-2/details/752-mobile-make-clip-authoring.md)                                 | P2.1.4  | Opus 5    | done                                                 |
-| [753-clip-authoring-playback-hold](/docs/proposals/mobile/_master-plan_/phase-2/details/753-clip-authoring-playback-hold.md)                             | P2.1.4  | Opus 5    | done                                                 |
-| [754-server-managed-copy-endpoint](/docs/proposals/mobile/_master-plan_/phase-2/details/754-server-managed-copy-endpoint.md)                             | P2.1.12 | Codex 5.3 | done                                                 |
-| [755-mobile-faq-and-clip-how-to](/docs/proposals/mobile/_master-plan_/phase-2/details/755-mobile-faq-and-clip-how-to.md)                                 | P2.1.12 | Codex 5.3 | done                                                 |
-| [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md)                       | P2.5.4  | Codex 5.3 | done                                                 |
-| [760-shared-medium-route-kind](/docs/proposals/mobile/_master-plan_/phase-2/details/760-shared-medium-route-kind.md)                                     | P2.4.13 | Codex 5.3 | done                                                 |
-| [761-channel-detail-shell-and-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/761-channel-detail-shell-and-prefs.md)                         | P2.4.13 | Codex 5.3 | done                                                 |
-| [762-album-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/762-album-detail-parity.md)                                               | P2.1.2  | Codex 5.3 | done                                                 |
-| [763-artist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/763-artist-detail-parity.md)                                             | P2.1.2  | Codex 5.3 | done                                                 |
-| [764-track-detail-and-library-routes](/docs/proposals/mobile/_master-plan_/phase-2/details/764-track-detail-and-library-routes.md)                       | P2.1.2  | Codex 5.3 | done                                                 |
-| [765-enclosure-selection-session-state](/docs/proposals/mobile/_master-plan_/phase-2/details/765-enclosure-selection-session-state.md)                   | P2.1.4  | Opus 5    | done                                                 |
-| [766-enclosure-source-picker](/docs/proposals/mobile/_master-plan_/phase-2/details/766-enclosure-source-picker.md)                                       | P2.1.4  | Codex 5.3 | done                                                 |
-| [767-enclosure-switch-and-downloads](/docs/proposals/mobile/_master-plan_/phase-2/details/767-enclosure-switch-and-downloads.md)                         | P2.1.4  | Opus 5    | done                                                 |
-| [768-enclosure-driven-video-surface](/docs/proposals/mobile/_master-plan_/phase-2/details/768-enclosure-driven-video-surface.md)                         | P2.1.4  | Opus 5    | done                                                 |
-| [769-music-player-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/769-music-player-chrome.md)                                               | P2.1.4  | Codex 5.3 | done                                                 |
-| [770-web-medium-route-kind-counterpart](/docs/proposals/mobile/_master-plan_/phase-2/details/770-web-medium-route-kind-counterpart.md)                   | P2.5.5  | Codex 5.3 | done                                                 |
-| [771-playlist-data-layer-and-offline-cache](/docs/proposals/mobile/_master-plan_/phase-2/details/771-playlist-data-layer-and-offline-cache.md)           | P2.1.6  | Codex 5.3 | done                                                 |
-| [772-library-playlists-list](/docs/proposals/mobile/_master-plan_/phase-2/details/772-library-playlists-list.md)                                         | P2.1.6  | Codex 5.3 | done                                                 |
-| [773-playlist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/773-playlist-detail-parity.md)                                         | P2.1.6  | Codex 5.3 | done                                                 |
-| [774-playlist-edit-items-reorder-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/774-playlist-edit-items-reorder-and-remove.md)         | P2.1.6  | Opus 5    | done                                                 |
-| [775-playlist-form-parity-and-delete](/docs/proposals/mobile/_master-plan_/phase-2/details/775-playlist-form-parity-and-delete.md)                       | P2.1.6  | Codex 5.3 | done                                                 |
-| [776-add-to-playlist-sheet-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/776-add-to-playlist-sheet-parity.md)                             | P2.1.6  | Codex 5.3 | done                                                 |
-| [777-defer-liked-playlist-and-row-likes](/docs/proposals/mobile/_master-plan_/phase-2/details/777-defer-liked-playlist-and-row-likes.md)                 | P2.3.20 | Codex 5.3 | deferred                                             |
-| [778-defer-playlist-medium-and-public-sort](/docs/proposals/mobile/_master-plan_/phase-2/details/778-defer-playlist-medium-and-public-sort.md)           | P2.3.21 | Codex 5.3 | deferred                                             |
-| [780-artist-feed-last-pub-date](/docs/proposals/mobile/_master-plan_/phase-2/details/780-artist-feed-last-pub-date.md)                                   | P2.1.1  | Codex 5.3 | done                                                 |
-| [781-artist-list-row-dates](/docs/proposals/mobile/_master-plan_/phase-2/details/781-artist-list-row-dates.md)                                           | P2.5.6  | Codex 5.3 | done                                                 |
-| [782-per-type-channel-list-grid-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/782-per-type-channel-list-grid-prefs.md)                     | P2.1.1  | Codex 5.3 | done                                                 |
-| [783-playlist-and-user-directory-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/783-playlist-and-user-directory-rows.md)                     | P2.1.1  | Codex 5.3 | done                                                 |
+| Detail                                                                                                                                                   | Step    | Model         | Status                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | ---------------------------------------------------- |
+| [595-operator-polish-checklist](/docs/proposals/mobile/_master-plan_/phase-2/details/595-operator-polish-checklist.md)                                   | P2.2.1  | Auto          | superseded                                           |
+| [596-operator-polish-apply-briefs](/docs/proposals/mobile/_master-plan_/phase-2/details/596-operator-polish-apply-briefs.md)                             | P2.2.2  | Codex 5.3     | superseded                                           |
+| [597-list-virtualization-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/597-list-virtualization-polish.md)                                 | P2.2.3  | Codex 5.3     | part (a) done                                        |
+| [598-defer-player-transcript-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/598-defer-player-transcript-chrome.md)                         | P2.3.5  | Auto          | deferred                                             |
+| [599-defer-pixel-dnd-polish](/docs/proposals/mobile/_master-plan_/phase-2/details/599-defer-pixel-dnd-polish.md)                                         | P2.3.6  | Auto          | deferred                                             |
+| [700-access-tiers-and-membership-gating](/docs/proposals/mobile/_master-plan_/phase-2/details/700-access-tiers-and-membership-gating.md)                 | P2.4.1  | Gemini 4 Neon | done                                                 |
+| [701-anonymous-subscriptions](/docs/proposals/mobile/_master-plan_/phase-2/details/701-anonymous-subscriptions.md)                                       | P2.4.2  | Gemini 4 Neon | done                                                 |
+| [702-offline-content-sync](/docs/proposals/mobile/_master-plan_/phase-2/details/702-offline-content-sync.md)                                             | P2.4.3  | Gemini 4 Neon | done                                                 |
+| [703-channel-seen-state](/docs/proposals/mobile/_master-plan_/phase-2/details/703-channel-seen-state.md)                                                 | P2.4.4  | Gemini 4 Neon | done                                                 |
+| [704-notifications-read-unread-rename](/docs/proposals/mobile/_master-plan_/phase-2/details/704-notifications-read-unread-rename.md)                     | P2.4.5  | Gemini 4 Neon | done                                                 |
+| [705-home-subscribed-list-and-filter](/docs/proposals/mobile/_master-plan_/phase-2/details/705-home-subscribed-list-and-filter.md)                       | P2.1.1  | Codex 5.3     | done                                                 |
+| [706-home-filter-sort-screen](/docs/proposals/mobile/_master-plan_/phase-2/details/706-home-filter-sort-screen.md)                                       | P2.1.3  | Codex 5.3     | done                                                 |
+| [707-home-row-metadata](/docs/proposals/mobile/_master-plan_/phase-2/details/707-home-row-metadata.md)                                                   | P2.1.1  | Codex 5.3     | done                                                 |
+| [708-home-view-toggle-and-overflow-menu](/docs/proposals/mobile/_master-plan_/phase-2/details/708-home-view-toggle-and-overflow-menu.md)                 | P2.1.1  | Codex 5.3     | done                                                 |
+| [709-search-tab-web-alignment](/docs/proposals/mobile/_master-plan_/phase-2/details/709-search-tab-web-alignment.md)                                     | P2.1.3  | Codex 5.3     | done                                                 |
+| [710-defer-filter-pull-down-reveal](/docs/proposals/mobile/_master-plan_/phase-2/details/710-defer-filter-pull-down-reveal.md)                           | P2.3.8  | Codex 5.3     | deferred                                             |
+| [712-web-unseen-episode-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/712-web-unseen-episode-indicator.md)                             | P2.5.1  | Gemini 4 Neon | done                                                 |
+| [713-web-subscribed-filter-input](/docs/proposals/mobile/_master-plan_/phase-2/details/713-web-subscribed-filter-input.md)                               | P2.5.2  | Codex 5.3     | done                                                 |
+| [714-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/714-filter-sort-persistence.md)                                       | P2.4.6  | Gemini 4 Neon | done                                                 |
+| [715-web-filter-sort-persistence](/docs/proposals/mobile/_master-plan_/phase-2/details/715-web-filter-sort-persistence.md)                               | P2.5.3  | Gemini 4 Neon | done                                                 |
+| [716-forced-logout-notice](/docs/proposals/mobile/_master-plan_/phase-2/details/716-forced-logout-notice.md)                                             | P2.4.7  | Gemini 4 Neon | done                                                 |
+| [717-fast-startup-and-sync-queue](/docs/proposals/mobile/_master-plan_/phase-2/details/717-fast-startup-and-sync-queue.md)                               | P2.4.8  | Gemini 4 Neon | done                                                 |
+| [718-sync-progress-indicator](/docs/proposals/mobile/_master-plan_/phase-2/details/718-sync-progress-indicator.md)                                       | P2.4.9  | Gemini 4 Neon | done                                                 |
+| [719-sync-event-log](/docs/proposals/mobile/_master-plan_/phase-2/details/719-sync-event-log.md)                                                         | P2.4.10 | Gemini 4 Neon | done                                                 |
+| [743-offline-playback-reconciliation](/docs/proposals/mobile/_master-plan_/phase-2/details/743-offline-playback-reconciliation.md)                       | P2.4.11 | Gemini 4 Neon | done                                                 |
+| [744-multi-device-playback-handoff](/docs/proposals/mobile/_master-plan_/phase-2/details/744-multi-device-playback-handoff.md)                           | P2.4.12 | Gemini 4 Neon | done                                                 |
+| [747-player-screen-layout-and-scroll](/docs/proposals/mobile/_master-plan_/phase-2/details/747-player-screen-layout-and-scroll.md)                       | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [748-player-transport-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/748-player-transport-parity.md)                                       | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [749-player-action-rows-and-more-sheet](/docs/proposals/mobile/_master-plan_/phase-2/details/749-player-action-rows-and-more-sheet.md)                   | P2.1.4  | Codex 5.3     | done                                                 |
+| [750-player-section-chips-and-panes](/docs/proposals/mobile/_master-plan_/phase-2/details/750-player-section-chips-and-panes.md)                         | P2.1.4  | Codex 5.3     | done                                                 |
+| [751-defer-player-volume-slider](/docs/proposals/mobile/_master-plan_/phase-2/details/751-defer-player-volume-slider.md)                                 | P2.3.19 | Auto          | deferred                                             |
+| [757-queue-screen-list-and-row-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/757-queue-screen-list-and-row-parity.md)                     | P2.1.5  | Codex 5.3     | done                                                 |
+| [758-queue-play-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/758-queue-play-and-remove.md)                                           | P2.1.5  | Gemini 4 Neon | done                                                 |
+| [759-queue-reorder-long-press-drag](/docs/proposals/mobile/_master-plan_/phase-2/details/759-queue-reorder-long-press-drag.md)                           | P2.1.5  | Gemini 4 Neon | done                                                 |
+| [720-defer-home-media-type-sort-coverage](/docs/proposals/mobile/_master-plan_/phase-2/details/720-defer-home-media-type-sort-coverage.md)               | P2.1.3  | Codex 5.3     | partial (sort done; All chip deferred)               |
+| [721-home-combined-subscriptions-and-rss-detail](/docs/proposals/mobile/_master-plan_/phase-2/details/721-home-combined-subscriptions-and-rss-detail.md) | P2.1.1  | Auto          | done                                                 |
+| [723-podcast-channel-header-and-section-chips](/docs/proposals/mobile/_master-plan_/phase-2/details/723-podcast-channel-header-and-section-chips.md)     | P2.1.2  | Codex 5.3     | done                                                 |
+| [724-podcast-section-lists](/docs/proposals/mobile/_master-plan_/phase-2/details/724-podcast-section-lists.md)                                           | P2.1.2  | Codex 5.3     | done                                                 |
+| [725-podcast-row-actions-and-download](/docs/proposals/mobile/_master-plan_/phase-2/details/725-podcast-row-actions-and-download.md)                     | P2.1.2  | Codex 5.3     | done                                                 |
+| [726-podcast-settings-and-header-bell](/docs/proposals/mobile/_master-plan_/phase-2/details/726-podcast-settings-and-header-bell.md)                     | P2.1.2  | Codex 5.3     | done                                                 |
+| [727-notification-subscribe-defaults](/docs/proposals/mobile/_master-plan_/phase-2/details/727-notification-subscribe-defaults.md)                       | P2.1.2  | Gemini 4 Neon | done                                                 |
+| [730-podcast-header-and-item-row-density](/docs/proposals/mobile/_master-plan_/phase-2/details/730-podcast-header-and-item-row-density.md)               | P2.1.2  | Codex 5.3     | done                                                 |
+| [731-redundant-screen-titles-sweep](/docs/proposals/mobile/_master-plan_/phase-2/details/731-redundant-screen-titles-sweep.md)                           | P2.1.5  | Auto          | done                                                 |
+| [732-downloads-settings-storage](/docs/proposals/mobile/_master-plan_/phase-2/details/732-downloads-settings-storage.md)                                 | P2.1.10 | Codex 5.3     | done                                                 |
+| [742-offline-mode](/docs/proposals/mobile/_master-plan_/phase-2/details/742-offline-mode.md)                                                             | P2.1.10 | Auto          | done                                                 |
+| [779-automatic-offline-detection](/docs/proposals/mobile/_master-plan_/phase-2/details/779-automatic-offline-detection.md)                               | P2.1.10 | Gemini 4 Neon | done                                                 |
+| [733-download-list-sections-and-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/733-download-list-sections-and-rows.md)                       | P2.1.5  | Codex 5.3     | done                                                 |
+| [734-download-pause-resume-concurrency](/docs/proposals/mobile/_master-plan_/phase-2/details/734-download-pause-resume-concurrency.md)                   | P2.1.5  | Gemini 4 Neon | done                                                 |
+| [735-swipe-action-row](/docs/proposals/mobile/_master-plan_/phase-2/details/735-swipe-action-row.md)                                                     | P2.1.5  | Codex 5.3     | done                                                 |
+| [736-home-unsubscribed-downloads-section](/docs/proposals/mobile/_master-plan_/phase-2/details/736-home-unsubscribed-downloads-section.md)               | P2.1.5  | Codex 5.3     | done                                                 |
+| [737-defer-storage-cache-precision](/docs/proposals/mobile/_master-plan_/phase-2/details/737-defer-storage-cache-precision.md)                           | P2.3.16 | Auto          | partial (expo-image done; rest deferred)             |
+| [738-browse-podcast-host-names](/docs/proposals/mobile/_master-plan_/phase-2/details/738-browse-podcast-host-names.md)                                   | P2.1.1  | Codex 5.3     | done                                                 |
+| [739-home-subscribed-channel-kind-and-loaders](/docs/proposals/mobile/_master-plan_/phase-2/details/739-home-subscribed-channel-kind-and-loaders.md)     | P2.1.1  | Codex 5.3     | done                                                 |
+| [740-home-empty-discovery-ctas](/docs/proposals/mobile/_master-plan_/phase-2/details/740-home-empty-discovery-ctas.md)                                   | P2.1.1  | Codex 5.3     | done                                                 |
+| [741-home-filter-channel-lists-only](/docs/proposals/mobile/_master-plan_/phase-2/details/741-home-filter-channel-lists-only.md)                         | P2.1.1  | Codex 5.3     | done                                                 |
+| [728-defer-channel-auto-download](/docs/proposals/mobile/_master-plan_/phase-2/details/728-defer-channel-auto-download.md)                               | P2.3.14 | Auto          | done                                                 |
+| [728-auto-download-background-spike](/docs/proposals/mobile/_master-plan_/phase-2/details/728-auto-download-background-spike.md)                         | P2.3.14 | Auto          | done (verdict GO)                                    |
+| [729-defer-video-music-channel-visuals](/docs/proposals/mobile/_master-plan_/phase-2/details/729-defer-video-music-channel-visuals.md)                   | P2.3.15 | Auto          | music half superseded (762–764); video half deferred |
+| [896-defer-tablet-layout-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/896-defer-tablet-layout-parity.md)                                 | P2.3.12 | Gemini 4 Neon | partial (mini player done; left rail deferred)       |
+| [898-defer-theme-mode-grouping](/docs/proposals/mobile/_master-plan_/phase-2/details/898-defer-theme-mode-grouping.md)                                   | P2.3.7  | Codex 5.3     | deferred                                             |
+| [899-defer-accessibility-audit](/docs/proposals/mobile/_master-plan_/phase-2/details/899-defer-accessibility-audit.md)                                   | P2.3.10 | Gemini 4 Neon | deferred                                             |
+| [897-defer-mobile-schema-and-persistence-contract-checks](/docs/proposals/mobile/_master-plan_/phase-2/details/897-defer-mobile-schema-drift-checks.md)  | P2.3.11 | Auto          | deferred                                             |
+| [752-mobile-make-clip-authoring](/docs/proposals/mobile/_master-plan_/phase-2/details/752-mobile-make-clip-authoring.md)                                 | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [753-clip-authoring-playback-hold](/docs/proposals/mobile/_master-plan_/phase-2/details/753-clip-authoring-playback-hold.md)                             | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [754-server-managed-copy-endpoint](/docs/proposals/mobile/_master-plan_/phase-2/details/754-server-managed-copy-endpoint.md)                             | P2.1.12 | Codex 5.3     | done                                                 |
+| [755-mobile-faq-and-clip-how-to](/docs/proposals/mobile/_master-plan_/phase-2/details/755-mobile-faq-and-clip-how-to.md)                                 | P2.1.12 | Codex 5.3     | done                                                 |
+| [756-web-faq-and-clip-preview-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/756-web-faq-and-clip-preview-parity.md)                       | P2.5.4  | Codex 5.3     | done                                                 |
+| [760-shared-medium-route-kind](/docs/proposals/mobile/_master-plan_/phase-2/details/760-shared-medium-route-kind.md)                                     | P2.4.13 | Codex 5.3     | done                                                 |
+| [761-channel-detail-shell-and-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/761-channel-detail-shell-and-prefs.md)                         | P2.4.13 | Codex 5.3     | done                                                 |
+| [762-album-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/762-album-detail-parity.md)                                               | P2.1.2  | Codex 5.3     | done                                                 |
+| [763-artist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/763-artist-detail-parity.md)                                             | P2.1.2  | Codex 5.3     | done                                                 |
+| [764-track-detail-and-library-routes](/docs/proposals/mobile/_master-plan_/phase-2/details/764-track-detail-and-library-routes.md)                       | P2.1.2  | Codex 5.3     | done                                                 |
+| [765-enclosure-selection-session-state](/docs/proposals/mobile/_master-plan_/phase-2/details/765-enclosure-selection-session-state.md)                   | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [766-enclosure-source-picker](/docs/proposals/mobile/_master-plan_/phase-2/details/766-enclosure-source-picker.md)                                       | P2.1.4  | Codex 5.3     | done                                                 |
+| [767-enclosure-switch-and-downloads](/docs/proposals/mobile/_master-plan_/phase-2/details/767-enclosure-switch-and-downloads.md)                         | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [768-enclosure-driven-video-surface](/docs/proposals/mobile/_master-plan_/phase-2/details/768-enclosure-driven-video-surface.md)                         | P2.1.4  | Gemini 4 Neon | done                                                 |
+| [769-music-player-chrome](/docs/proposals/mobile/_master-plan_/phase-2/details/769-music-player-chrome.md)                                               | P2.1.4  | Codex 5.3     | done                                                 |
+| [770-web-medium-route-kind-counterpart](/docs/proposals/mobile/_master-plan_/phase-2/details/770-web-medium-route-kind-counterpart.md)                   | P2.5.5  | Codex 5.3     | done                                                 |
+| [771-playlist-data-layer-and-offline-cache](/docs/proposals/mobile/_master-plan_/phase-2/details/771-playlist-data-layer-and-offline-cache.md)           | P2.1.6  | Codex 5.3     | done                                                 |
+| [772-library-playlists-list](/docs/proposals/mobile/_master-plan_/phase-2/details/772-library-playlists-list.md)                                         | P2.1.6  | Codex 5.3     | done                                                 |
+| [773-playlist-detail-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/773-playlist-detail-parity.md)                                         | P2.1.6  | Codex 5.3     | done                                                 |
+| [774-playlist-edit-items-reorder-and-remove](/docs/proposals/mobile/_master-plan_/phase-2/details/774-playlist-edit-items-reorder-and-remove.md)         | P2.1.6  | Gemini 4 Neon | done                                                 |
+| [775-playlist-form-parity-and-delete](/docs/proposals/mobile/_master-plan_/phase-2/details/775-playlist-form-parity-and-delete.md)                       | P2.1.6  | Codex 5.3     | done                                                 |
+| [776-add-to-playlist-sheet-parity](/docs/proposals/mobile/_master-plan_/phase-2/details/776-add-to-playlist-sheet-parity.md)                             | P2.1.6  | Codex 5.3     | done                                                 |
+| [777-defer-liked-playlist-and-row-likes](/docs/proposals/mobile/_master-plan_/phase-2/details/777-defer-liked-playlist-and-row-likes.md)                 | P2.3.20 | Codex 5.3     | deferred                                             |
+| [778-defer-playlist-medium-and-public-sort](/docs/proposals/mobile/_master-plan_/phase-2/details/778-defer-playlist-medium-and-public-sort.md)           | P2.3.21 | Codex 5.3     | deferred                                             |
+| [780-artist-feed-last-pub-date](/docs/proposals/mobile/_master-plan_/phase-2/details/780-artist-feed-last-pub-date.md)                                   | P2.1.1  | Codex 5.3     | done                                                 |
+| [781-artist-list-row-dates](/docs/proposals/mobile/_master-plan_/phase-2/details/781-artist-list-row-dates.md)                                           | P2.5.6  | Codex 5.3     | done                                                 |
+| [782-per-type-channel-list-grid-prefs](/docs/proposals/mobile/_master-plan_/phase-2/details/782-per-type-channel-list-grid-prefs.md)                     | P2.1.1  | Codex 5.3     | done                                                 |
+| [783-playlist-and-user-directory-rows](/docs/proposals/mobile/_master-plan_/phase-2/details/783-playlist-and-user-directory-rows.md)                     | P2.1.1  | Codex 5.3     | done                                                 |
 
 New Phase 2 detail docs use the **700–899** ID band (see
 [PHASES.md](/docs/proposals/mobile/_master-plan_/PHASES.md) § Detail ID bands).

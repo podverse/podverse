@@ -1,7 +1,7 @@
 # 380-native-cache-schema
 
 **Master step:** 12.1
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

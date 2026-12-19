@@ -1,7 +1,7 @@
 # 091-spike-background-audio
 
 **Master step:** 2.12
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

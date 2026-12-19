@@ -1,7 +1,7 @@
 # 717-fast-startup-and-sync-queue
 
 **Master step:** P2.4.8
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 **Runs before:** [702-offline-content-sync](/docs/proposals/mobile/_master-plan_/phase-2/details/702-offline-content-sync.md)
 

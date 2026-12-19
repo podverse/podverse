@@ -1,7 +1,7 @@
 # 328-anonymous-login-reconcile
 
 **Master step:** 10.19
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

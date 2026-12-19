@@ -1,7 +1,7 @@
 # 208-anonymous-mode
 
 **Master step:** 6.9
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done (shell completion 2026-07 — anonymous mounts the same tab navigator)
 
 ## Scope

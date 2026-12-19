@@ -1,7 +1,7 @@
 # 490-data-layer-db-scaffold
 
 **Master step:** 9b.1
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

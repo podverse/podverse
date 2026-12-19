@@ -1,7 +1,7 @@
 # 318-auto-queue-playlist-sources
 
 **Master step:** 10.9
-**Model (author + implement):** Opus 4.8
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

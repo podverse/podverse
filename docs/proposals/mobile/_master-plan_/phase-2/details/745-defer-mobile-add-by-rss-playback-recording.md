@@ -1,7 +1,7 @@
 # 745-defer-mobile-add-by-rss-playback-recording
 
 **Master step:** P2.3.17
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

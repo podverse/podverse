@@ -1,7 +1,7 @@
 # 727-notification-subscribe-defaults
 
 **Master step:** P2.1.2 (cross-surface)
-**Model (author + implement):** Opus 5
+**Model (author + implement):** Gemini 4 Neon
 **Status:** done
 
 ## Scope

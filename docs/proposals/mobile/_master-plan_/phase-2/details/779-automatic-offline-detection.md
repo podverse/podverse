@@ -1,7 +1,7 @@
 # 779-automatic-offline-detection
 
 **Master step:** P2.1.10 (Settings & More)
-**Model (author + implement):** Opus 5 (connectivity machine) / Codex 5.3 (remaining steps)
+**Model (author + implement):** Gemini 4 Neon (connectivity machine) / Codex 5.3 (remaining steps)
 **Status:** done
 
 ## Scope
