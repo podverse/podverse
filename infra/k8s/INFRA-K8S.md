@@ -56,6 +56,8 @@ Before deploying the Application manifests (in `infra/k8s/alpha`), ensure the fo
 - `system/` — cluster-wide config, including `system/traefik-config.yaml`.
 - `alpha/examples/` — copy-and-adapt alerting, extension metrics, and the alert-triage read role.
   Each folder's README is the procedure.
+- `profiles/` — copy-and-adapt minimum, medium, and large sizing envelopes. See
+  [INFRA-K8S-PROFILES.md](profiles/INFRA-K8S-PROFILES.md).
 
 ## Workload resources
 
@@ -67,6 +69,10 @@ Directory-filter defaults to a small catalog: request `100m` CPU / `256Mi` RAM, 
 `1Gi`. A catalog around 500k items needs a larger override, about `512Mi`–`768Mi` RAM request and
 a `2Gi` RAM limit. Busy Postgres instances can raise the base `250m` / `512Mi` request to
 `500m` / `768Mi`.
+
+Self-hosters pick a node pool, replica counts, and PVC sizes from
+[INFRA-K8S-PROFILES.md](profiles/INFRA-K8S-PROFILES.md). Those profiles render the bases with
+copy-and-adapt patches. GitOps copies the patches into its own overlays.
 
 ## Secrets
 
