@@ -60,6 +60,7 @@ test.describe('Boost form without sign-in', () => {
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });
       const submit = dialog.getByRole('button', { name: 'Submit' });
+      const cancel = dialog.getByRole('button', { name: 'Cancel' });
       const setup = dialog.getByRole('button', { name: 'Set Up' });
       const hairline = dialog.getByTestId('boost-payment-method-hairline');
 
@@ -71,6 +72,7 @@ test.describe('Boost form without sign-in', () => {
       await expect(message).toBeDisabled();
       await expect(message).toHaveValue('');
       await expect(submit).toBeDisabled();
+      await expect(cancel).toBeDisabled();
       await expect(page.getByText('Log in to use this feature.', { exact: true })).toHaveCount(0);
       expect(metaboostUrls).toEqual([]);
 
@@ -110,6 +112,8 @@ test.describe('Boost form without sign-in', () => {
       await expect(name).toHaveAttribute('placeholder', 'Anonymous');
       await expect(message).toBeDisabled();
       await expect(amount).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: 'Submit' })).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
       await expect(dialog.getByRole('button', { name: 'Set Up' })).toBeVisible();
       expect(metaboostUrls.length).toBeGreaterThan(0);
       for (const url of metaboostUrls) {

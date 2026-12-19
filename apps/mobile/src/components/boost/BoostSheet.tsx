@@ -38,10 +38,13 @@ import {
   resolveBoostRailTab,
   showBoostNameAndMessageFields,
 } from '@podverse/v4v-helpers';
+import type { LocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
+import { localBoostDeveloperNoticeKey } from '@podverse/v4v-metaboost';
 
 import { useAuthPrompt } from '../../auth';
 import { getMobileConfig } from '../../config';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
+import type { BoundTranslate } from '../../i18n/bindTranslate';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import type { MobileBoostFailureCopy } from '../../lib/boost/mobileBoostFailureCopy';
 import { parseBoostSatsAmount } from '../../lib/boost/mobileBoostRecipients';
@@ -245,6 +248,18 @@ const shareRows = (
       status: null,
     };
   });
+};
+
+const developerNoticeText = (t: BoundTranslate, mode: LocalBoostDeveloperMode): string | null => {
+  const key = localBoostDeveloperNoticeKey(mode);
+  switch (key) {
+    case 'developer_skip_require_wallet':
+      return t('value.payment_methods.developer_skip_require_wallet');
+    case 'developer_skip_skip_wallet':
+      return t('value.payment_methods.developer_skip_skip_wallet');
+    case null:
+      return null;
+  }
 };
 
 /**
@@ -551,10 +566,13 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const walletCanPay =
     row.selected !== null && boostPaymentMethodDisplay(row.selected.state).canPay;
   const selectedMethodKey = row.selectedKey;
-  const showSkipPayment = getMobileConfig().localBoostSkipPayment;
+  const developerMode = getMobileConfig().localBoostDeveloperMode;
+  const developerNotice = developerNoticeText(bindTranslate(t), developerMode);
+  const showSkipPayment = developerNotice !== null;
+  const walletOptional = developerMode === 'skip-wallet';
   const railSupported = isBoostRailSupported(activeKey, getMobileConfig().boostRails);
   const previewLocked = boostFormPreviewLocked({
-    skipPayment: showSkipPayment,
+    walletOptional,
     railSupported,
     canPay: walletCanPay,
   });
@@ -564,7 +582,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     : submitStaysEnabled
       ? false
       : selectedMethodKey !== null &&
-        (send.submitBusy || parsedSats === null || (!send.skipsLightningPayment && !walletCanPay));
+        (send.submitBusy || parsedSats === null || (!walletOptional && !walletCanPay));
   const methodTone: BoostPaymentMethodTone | null = row.selected?.display.tone ?? null;
   const methodKey = row.selected?.key ?? null;
   const balanceText =
@@ -713,6 +731,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
           ]
       : [
           {
+            disabled: previewLocked,
             label: t('misc.cancel'),
             onPress: onClose,
             testID: 'boost-sheet-cancel',
@@ -840,7 +859,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                     style={styles.developerSkip}
                                     testID="boost-sheet-skip-payment"
                                   >
-                                    {t('value.payment_methods.developer_skip')}
+                                    {developerNotice}
                                   </Text>
                                 ) : null}
                               </View>
@@ -964,7 +983,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                         style={styles.developerSkip}
                                         testID="boost-sheet-skip-payment"
                                       >
-                                        {t('value.payment_methods.developer_skip')}
+                                        {developerNotice}
                                       </Text>
                                     ) : null}
                                     {!railSupported && railLabel !== '' ? (

@@ -175,11 +175,13 @@ own tabs and are not Lightning.
 
 ## Try the form without spending
 
-A local switch can post the MetaBoost message and skip the wallet. Set
-`LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override, then run
+A local switch can simulate a boost without sending sats. Set
+`LOCAL_BOOST_SKIP_PAYMENT` in the home `value-for-value.env` override, then run
 `make local_env_setup`. That writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website and
-`EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the phone. Production builds ignore it. A show with
-no MetaBoost URL still uses the wallet. Local seed feeds use stand-in node addresses, so a real
+`EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the phone. Production builds ignore it.
+`require-wallet` still needs a connected wallet, then Submit simulates the payment.
+`skip-wallet` lets a simulated boost go through without a wallet. `true` is an alias of
+`skip-wallet`. Empty keeps the wallet. Local seed feeds use stand-in node addresses, so a real
 wallet payment against those feeds does not settle. Details are in
 [DOCS-V4V.md](DOCS-V4V.md) and [QUICKSTART.md](/docs/QUICKSTART.md).
 
