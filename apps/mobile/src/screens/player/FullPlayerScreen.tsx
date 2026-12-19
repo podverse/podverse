@@ -45,6 +45,7 @@ import { nativePlaybackBridge } from '../../bridge/nativePlaybackBridge';
 import type { BoostSheetTarget } from '../../components/boost/BoostSheet';
 import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { useDirectoryBoostTarget } from '../../components/boost/useDirectoryBoostTarget';
+import { useRemoteDirectoryBoostRecords } from '../../components/boost/useRemoteDirectoryBoostRecords';
 import {
   ArtistChooserSheet,
   ChapterListRow,
@@ -538,10 +539,17 @@ export function FullPlayerScreen({
   const previewFlags = episodeForPanes === null ? null : itemSectionFlagsFromDto(episodeForPanes);
   const channel = channelFromTarget(activeTarget);
   const onDescriptionClock = useItemDescriptionClock(currentItem, channel);
+  const remoteDirectoryRecords = useRemoteDirectoryBoostRecords(display);
+  const directoryBoostChannel = isRemoteDisplay ? remoteDirectoryRecords.channel : channel;
+  const directoryBoostItem = isRemoteDisplay ? remoteDirectoryRecords.item : currentItem;
   const directoryBoost = useDirectoryBoostTarget({
-    channel,
-    enabled: !isRemoteDisplay && activeTarget?.kind !== 'add-by-rss',
-    item: currentItem,
+    channel: directoryBoostChannel,
+    enabled:
+      directoryBoostChannel !== null &&
+      (isRemoteDisplay
+        ? remoteDisplay.resource.ref.kind !== 'add_by_rss'
+        : activeTarget?.kind !== 'add-by-rss'),
+    item: directoryBoostItem,
   });
   const hasSections = !isRemoteDisplay && hasSectionsForTarget(activeTarget);
   const addByRssSections = useNowPlayingAddByRssSections(addByRssItemResourceData);
@@ -562,7 +570,9 @@ export function FullPlayerScreen({
     () => resolveQueueMutationTarget(activeTarget),
     [activeTarget]
   );
-  const addByRssPlayback = activeTarget?.kind === 'add-by-rss';
+  const addByRssPlayback = isRemoteDisplay
+    ? remoteDisplay.resource.ref.kind === 'add_by_rss'
+    : activeTarget?.kind === 'add-by-rss';
   const resolvedAddByRssBoostTarget =
     addByRssBoostTarget ??
     (addByRssResourceData === null ? null : addByRssBoostTargetFromCache(addByRssResourceData));
@@ -574,7 +584,9 @@ export function FullPlayerScreen({
       itemValues: resolvedAddByRssBoostTarget.item?.item_values,
     }).canShowBoostAction;
   const directoryFlagCanShow =
-    currentItem !== null ? currentItem.can_show_boost_action : channel?.can_show_boost_action;
+    directoryBoostItem !== null
+      ? directoryBoostItem.can_show_boost_action
+      : directoryBoostChannel?.can_show_boost_action;
   const directoryCanShow =
     directoryFlagCanShow === true ||
     (directoryFlagCanShow !== false &&
@@ -2101,7 +2113,7 @@ export function FullPlayerScreen({
           onOpenMakeClip({ mode: 'create' });
         }}
         onOpenBoost={() => {
-          if (activeTarget?.kind === 'add-by-rss') {
+          if (addByRssPlayback) {
             if (resolvedAddByRssBoostTarget === null) {
               return;
             }
@@ -2119,7 +2131,7 @@ export function FullPlayerScreen({
         }}
         onOpenQueue={onOpenQueue}
         onShare={handleShare}
-        showBoost={!isRemoteDisplay && (addByRssPlayback ? addByRssCanShow : directoryCanShow)}
+        showBoost={addByRssPlayback ? addByRssCanShow : directoryCanShow}
         showCreateClip={!isRemoteDisplay && !nowPlayingOmitsClips}
       />
 

@@ -263,7 +263,7 @@ describe('runMobileManualBoost', () => {
     expect(result.anyRecipientFailed).toBe(false);
   });
 
-  it('does not post an mb-v1 channel and still describes the keysend', async () => {
+  it('posts an mb-v1 channel after the largest split and still describes the keysend', async () => {
     const { deps, postBoost, rateLimitStatus } = buildDeps();
     await runMobileManualBoost(
       deps,
@@ -277,8 +277,8 @@ describe('runMobileManualBoost', () => {
     const params = readSendParams();
     expect(params.allowBlipFallback).toBe(false);
     expect(params.paymentDescription).toBe('thanks');
-    expect(rateLimitStatus).not.toHaveBeenCalled();
-    expect(postBoost).not.toHaveBeenCalled();
+    expect(rateLimitStatus).toHaveBeenCalledTimes(1);
+    expect(postBoost).toHaveBeenCalledTimes(1);
   });
 
   it('skips the rate limit and the post when http messaging is off', async () => {

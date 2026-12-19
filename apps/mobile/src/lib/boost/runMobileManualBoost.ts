@@ -71,7 +71,7 @@ export async function runMobileManualBoost(
   const shouldPost =
     inMetaboostBranch &&
     input.httpMessagingEnabled &&
-    strategy.shouldUseMbrssV1 &&
+    (strategy.shouldUseMbrssV1 || strategy.shouldUseMbV1) &&
     senderGuid !== '';
 
   const skipMessagePost = input.skipMessagePost === true;

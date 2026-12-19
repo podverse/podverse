@@ -26,6 +26,7 @@ import {
   localBoostSkipTotalMsat,
   localBoostWalletOptional,
   postMbrssV1BoostAfterLargestSplit,
+  postMbV1BoostAfterLargestSplit,
   resolveMetaBoostFromApiValueMetadata,
   shouldSkipLightningPayment,
 } from '@podverse/v4v-metaboost';
@@ -884,46 +885,76 @@ export function useBoostSheetSend(target: BoostSheetTarget | null, payment: Boos
               if (capturedMetaBoost === null) {
                 return;
               }
-              await postMbrssV1BoostAfterLargestSplit({
-                largestSplitSucceeded,
-                metaBoost: capturedMetaBoost,
-                senderGuid: capturedSenderGuid,
-                totalMsat,
-                appName,
-                ...(appVersion === null ? {} : { appVersion }),
-                feedGuid,
-                feedTitle,
-                ...(itemGuid === null ? {} : { itemGuid }),
-                ...(itemTitle === null ? {} : { itemTitle }),
-                message: paymentFields.message,
-                yourName: paymentFields.yourName,
-                onMetaboostUnreachable,
-                transport: {
-                  mintAppAssertion: async ({ ingestUrl, bodyJson }) => {
-                    const mint = await requestWithMobileAuthRefresh(authDeps, (api) =>
-                      api.reqMetaboostMbrssV1MintAppAssertion({
-                        ingest_url: ingestUrl,
-                        body_json: bodyJson,
-                      })
-                    );
-                    return {
-                      authorization: mint.authorization,
-                      ingestUrl: mint.ingest_url,
-                    };
-                  },
-                  postIngest: async ({ ingestUrl, authorization, bodyJson }) => {
-                    const res = await request<unknown>(ingestUrl, {
-                      method: 'POST',
-                      data: bodyJson,
-                      headers: {
-                        Authorization: authorization,
-                        'Content-Type': 'application/json',
-                      },
-                    });
-                    return res.data;
-                  },
+              const transport = {
+                mintAppAssertion: async ({
+                  ingestUrl,
+                  bodyJson,
+                }: {
+                  ingestUrl: string;
+                  bodyJson: string;
+                }) => {
+                  const mint = await requestWithMobileAuthRefresh(authDeps, (api) =>
+                    api.reqMetaboostMbrssV1MintAppAssertion({
+                      ingest_url: ingestUrl,
+                      body_json: bodyJson,
+                    })
+                  );
+                  return {
+                    authorization: mint.authorization,
+                    ingestUrl: mint.ingest_url,
+                  };
                 },
-              });
+                postIngest: async ({
+                  ingestUrl,
+                  authorization,
+                  bodyJson,
+                }: {
+                  ingestUrl: string;
+                  authorization: string;
+                  bodyJson: string;
+                }) => {
+                  const res = await request<unknown>(ingestUrl, {
+                    method: 'POST',
+                    data: bodyJson,
+                    headers: {
+                      Authorization: authorization,
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  return res.data;
+                },
+              };
+              if (usesMbV1Capability(capturedMetaBoost)) {
+                await postMbV1BoostAfterLargestSplit({
+                  largestSplitSucceeded,
+                  metaBoost: capturedMetaBoost,
+                  senderGuid: capturedSenderGuid,
+                  totalMsat,
+                  appName,
+                  ...(appVersion === null ? {} : { appVersion }),
+                  message: paymentFields.message,
+                  yourName: paymentFields.yourName,
+                  onMetaboostUnreachable,
+                  transport,
+                });
+              } else {
+                await postMbrssV1BoostAfterLargestSplit({
+                  largestSplitSucceeded,
+                  metaBoost: capturedMetaBoost,
+                  senderGuid: capturedSenderGuid,
+                  totalMsat,
+                  appName,
+                  ...(appVersion === null ? {} : { appVersion }),
+                  feedGuid,
+                  feedTitle,
+                  ...(itemGuid === null ? {} : { itemGuid }),
+                  ...(itemTitle === null ? {} : { itemTitle }),
+                  message: paymentFields.message,
+                  yourName: paymentFields.yourName,
+                  onMetaboostUnreachable,
+                  transport,
+                });
+              }
               messagePostedRef.current = true;
             },
           },

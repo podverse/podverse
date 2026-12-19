@@ -14,9 +14,9 @@ exchange withdrawal, and connecting Nostr Wallet Connect on the phone or WebLN o
   - Run and troubleshoot the Nigiri stack: [LOCAL-LIGHTNING.md](bitcoin/lnd/LOCAL-LIGHTNING.md)
   - MetaBoost, LNURL, and keysend behavior: [V4V-METABOOST-LNURL.md](bitcoin/lnd/V4V-METABOOST-LNURL.md)
   - Pipeline diagrams: [V4V-BITCOIN-LN-SETUP-DIAGRAM.md](bitcoin/lnd/V4V-BITCOIN-LN-SETUP-DIAGRAM.md)
-- **Donate (`/donate`) vs channel/item MetaBoost:** The **Donate** app flow uses MetaBoost **mb-v1** only, not
-  mbrss-v1; mbrss-v1 applies to channel/item boosts. See [apps/web/ENV.md](/apps/web/ENV.md) for `NEXT_PUBLIC_APP_VALUE_METABOOST_*` on `/donate`.
-- **mbrss-v1 boost messages:** After split payments, Podverse posts one mbrss-v1 boost to the channel’s
+- **Donate (`/donate`) vs channel/item MetaBoost:** The **Donate** app flow uses MetaBoost **mb-v1** only.
+  Channel and item boosts post `mbrss-v1` or `mb-v1` to match the show. See [apps/web/ENV.md](/apps/web/ENV.md) for `NEXT_PUBLIC_APP_VALUE_METABOOST_*` on `/donate`.
+- **MetaBoost boost messages:** After split payments, Podverse posts one boost message to the channel’s
   `metaBoost` URL once the largest split recipient’s payment succeeds.
 
 ## Boostagram support status
@@ -69,8 +69,9 @@ With no channel MetaBoost URL, keysend still sends and attaches bLIP-0010. Light
 payments still send, without message metadata. See
 [bitcoin/lnd/V4V-METABOOST-LNURL.md](bitcoin/lnd/V4V-METABOOST-LNURL.md).
 
-After the largest split succeeds, one mbrss-v1 boost is posted when the channel has that
-MetaBoost URL.
+After the largest split succeeds, one MetaBoost message is posted when the channel has a
+MetaBoost URL: `mbrss-v1` for a channel or item boost, and `mb-v1` when the show uses that
+standard.
 
 A local switch can simulate a boost without sending sats. Set `LOCAL_BOOST_SKIP_PAYMENT` in
 the home `value-for-value.env` override. `make local_env_setup` writes
@@ -101,13 +102,14 @@ The same home switch simulates that payment on mobile. `make local_env_setup` wr
 `EXPO_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` from `LOCAL_BOOST_SKIP_PAYMENT`. When that value is
 `require-wallet`, `skip-wallet`, or `true`, and the build is not production, Submit does not
 open the wallet. `require-wallet` still needs a connected wallet. `skip-wallet` and `true` let
-Submit proceed without a wallet. When the sheet would post an mbrss-v1 message, it posts with
-the sats typed in the sheet. The person must be signed in. A MetaBoost capability check must
-already have succeeded when the show has that URL. A channel with no MetaBoost URL still
-simulates success and does not open the wallet.
+Submit proceed without a wallet. When the sheet would post an mbrss-v1 or mb-v1 message, it
+posts with the sats typed in the sheet. The person must be signed in. A MetaBoost capability
+check must already have succeeded when the show has that URL. A channel with no MetaBoost URL
+still simulates success and does not open the wallet.
 
-Boost buttons call `useBoostSheet` from the full player and from podcast, episode, artist,
-album, and track detail, including the Add by RSS home, episode, track, and livestream screens.
+Boost buttons call `useBoostSheet` from the full player, including while another device is
+playing, and from podcast, episode, clip, artist, album, and track detail, including the Add by
+RSS home, episode, track, and livestream screens. A clip page boosts the parent episode.
 
 `getBoostEligibilityForContent` is what shows the boost action on those screens.
 `canShowBoostAction` is true when the effective value list has a known payment rail, or when

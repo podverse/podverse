@@ -4,6 +4,7 @@ import { useMediaPlayer } from '../../../contexts/MediaPlayer';
 import { useQueues } from '../../../contexts/Queue';
 import { useRemotePlayerDisplay } from '../../../hooks/useRemotePlayerDisplay';
 import { AlternateEnclosureButton } from '../Buttons/AlternateEnclosureButton';
+import { BoostButton } from '../Buttons/BoostButton';
 import { ClipButton } from '../Buttons/ClipButton';
 import { MuteButton } from '../Buttons/MuteButton';
 import { PlaybackDevicesButton } from '../Buttons/PlaybackDevicesButton';
@@ -27,6 +28,7 @@ export const MediaPlayerButtonsDesktop = () => {
         {remote === null ? (
           <>
             <AlternateEnclosureButton />
+            <BoostButton />
             <PlaylistAddToButton />
             {medium_id === MediumEnum.AV && !mpAddByRSS && <ClipButton />}
             <RepeatButton />
@@ -35,6 +37,7 @@ export const MediaPlayerButtonsDesktop = () => {
           </>
         ) : (
           <>
+            <BoostButton />
             <PlaylistAddToButton />
             <SettingsButton />
           </>

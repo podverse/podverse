@@ -70,6 +70,8 @@ export const E2E_BOOST_EPISODE_FEED_URL = 'https://e2e-seed-boost-episode.exampl
 export const E2E_BOOST_EPISODE_FEED_PI_ID = 876543247;
 export const E2E_BOOST_EPISODE_PODCAST_GUID = '11111111-2222-4333-8444-555555555506';
 export const E2E_BOOST_EPISODE_METABOOST_NODE = 'https://example.com/v1/s/mbrss-v1/boost/e2e/';
+export const E2E_BOOST_EPISODE_CLIP_ID_TEXT = 'e2eBoostClip01';
+export const E2E_BOOST_EPISODE_CLIP_TITLE = 'E2E Boost Clip';
 
 /** Sync with tools/web/seed-e2e.mjs (SEO profile specs). */
 export const E2E_SEO_PUBLIC_PROFILE_ID_TEXT = 'e2eSeoPublic01';
