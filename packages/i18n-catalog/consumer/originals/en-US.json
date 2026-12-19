@@ -681,7 +681,9 @@
       "license_label": "License:",
       "node_label": "Node:",
       "message_receive": "The content creator will receive their message at <link>{domain}</link>.",
+      "message_receive_plain": "The content creator will receive their message at {domain}.",
       "terms_message": "<link>Click here</link> to review their Terms of Service.",
+      "terms_message_plain": "Click here to review their Terms of Service.",
       "no_terms": "The content creator did not provide a Terms of Service document."
     },
     "boost_messages": {

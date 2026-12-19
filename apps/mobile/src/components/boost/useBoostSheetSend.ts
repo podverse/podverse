@@ -1077,6 +1077,7 @@ export function useBoostSheetSend(target: BoostSheetTarget | null, payment: Boos
     dismissNotAvailable,
     hasMetaBoost,
     holdBoostSetupDraft,
+    metaBoostNode,
     largeBoostPrompt,
     loginRequiredVisible,
     message,

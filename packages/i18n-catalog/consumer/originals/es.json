@@ -681,7 +681,9 @@
       "license_label": "Licencia:",
       "node_label": "Nodo:",
       "message_receive": "El creador de contenido recibirá su mensaje en <link>{domain}</link>.",
+      "message_receive_plain": "El creador de contenido recibirá su mensaje en {domain}.",
       "terms_message": "<link>Haga clic aquí</link> para revisar sus términos de servicio.",
+      "terms_message_plain": "Haga clic aquí para revisar sus términos de servicio.",
       "no_terms": "El creador de contenido no proporcionó un documento de términos de servicio."
     },
     "boost_messages": {

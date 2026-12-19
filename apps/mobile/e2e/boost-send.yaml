@@ -100,6 +100,34 @@ name: Boost send
 - takeScreenshot: boost-sheet-signed-in
 - scrollUntilVisible:
     element:
+      id: boost-sheet-how-this-works
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: boost-sheet-how-this-works
+- assertVisible:
+    text: "How This Works"
+- assertNotVisible:
+    id: boost-how-this-works
+- tapOn:
+    id: boost-sheet-how-this-works
+- extendedWaitUntil:
+    visible:
+      id: boost-how-this-works
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    text: "Hide How This Works"
+- assertVisible:
+    text: "Your name and message are sent to the creator after the payment."
+- takeScreenshot: boost-sheet-how-this-works
+- tapOn:
+    id: boost-sheet-how-this-works
+- extendedWaitUntil:
+    notVisible:
+      id: boost-how-this-works
+    timeout: ${TIMEOUT_FAST}
+- scrollUntilVisible:
+    element:
       id: boost-sheet-recipient-more-info
     direction: DOWN
     timeout: ${TIMEOUT_FAST}
