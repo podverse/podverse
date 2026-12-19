@@ -64,7 +64,7 @@ touches on that same thread:
 | `subscribe`           | set + status changes | leading edge, then one trailing pass (100 ms) | everything             |
 | `subscribeToProgress` | byte movement        | trailing only (500 ms)                        | My Library → Downloads |
 
-`batch(fn)` collapses a bulk operation (pause all, resume all, clear finished) into one notification.
+`batch(fn)` collapses a bulk operation (pause all, resume all, cancel all) into one notification.
 
 **Never on a byte tick:** a SQLite write, a native-cache projection, a filesystem walk, or a
 full-table read. Byte counts reach SQLite through `downloadsRepository.patchProgress` at most once
@@ -117,9 +117,13 @@ optional unlimited, `sumCompletedBytes` (only `complete` rows), and oldest-compl
 **1 GB**), and danger **Delete all** with confirm (deletes local media files and index rows). Prefs
 live in `prefs/downloadPrefs.ts` (AsyncStorage, mobile-only).
 
-**My Library → Downloads** is a monitor: Pause all / Resume all, sectioned list, swipe Remove.
-Completed rows stay until the file is deleted (Settings → Delete all, or swipe Remove). No storage
-chrome and no Play on that screen.
+**My Library → Downloads** is a monitor: Pause all / Resume all, Cancel all for queued, downloading,
+and paused jobs (confirm; completed and failed stay), sectioned list, swipe Remove on in-progress
+and failed rows, swipe Delete on completed rows. Completed has All / Podcasts / Music chips
+(remembered, default All) and loads in pages of 60. Each download row stores `kind` (`podcast` or
+`music`) so the chips can filter without loading every playable item. Completed rows stay until the
+file is deleted (Settings → Delete all, or swipe Delete). No storage chrome, no Play, and no Clear
+All on that screen.
 
 ## Native cache projection
 
@@ -142,7 +146,9 @@ Run: `npm run mobile:e2e:test -- library-downloads,settings-downloads` (see
 ## Files
 
 - `downloadEligibility.ts` — `isItemDownloadable`, `isHlsSource` (pure, unit-tested).
-- `downloadTypes.ts` — `DownloadStatus`, `DownloadRecord`, `DownloadPatch` + guards.
+- `downloadTypes.ts` — `DownloadStatus`, `DownloadKind`, `DownloadRecord`, `DownloadPatch` + guards.
+- `downloadKind.ts` — podcast vs music from a channel medium or Add by RSS resource type.
+- `completedDownloadsPage.ts` — Completed chip filter and page window.
 - `downloadStore.ts` — in-memory mirror, split status / progress channels (pure, unit-tested).
 - `downloadStorage.ts` — on-disk naming/paths + URI hash (pure, unit-tested).
 - `chosenDownloadFolder.ts` — Android chosen-folder switch rules, document MIME type, and the

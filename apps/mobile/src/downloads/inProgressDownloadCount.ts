@@ -20,6 +20,13 @@ export const countActiveDownloading = (records: readonly { status: DownloadStatu
   return records.filter((record) => record.status === 'downloading').length;
 };
 
+/** Queued, downloading, and paused jobs. Completed and failed rows stay. */
+export const selectDownloadsToCancelAll = <T extends { status: DownloadStatus }>(
+  records: readonly T[]
+): T[] => {
+  return records.filter((record) => isInProgressDownloadStatus(record.status));
+};
+
 /** Tab badges show the sum of every in-progress row count on that tab. */
 export const sumBadgeCounts = (counts: readonly number[]): number => {
   return counts.reduce((total, count) => total + Math.max(0, count), 0);

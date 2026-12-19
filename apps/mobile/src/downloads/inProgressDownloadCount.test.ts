@@ -4,6 +4,7 @@ import type { DownloadStatus } from './downloadTypes';
 import {
   countInProgressDownloads,
   isInProgressDownloadStatus,
+  selectDownloadsToCancelAll,
   sumBadgeCounts,
 } from './inProgressDownloadCount';
 
@@ -28,6 +29,17 @@ describe('inProgressDownloadCount', () => {
     expect(isInProgressDownloadStatus('paused')).toBe(true);
     expect(countInProgressDownloads([row('failed')])).toBe(0);
     expect(countInProgressDownloads([row('queued')])).toBe(1);
+  });
+
+  it('selects in-progress jobs for Cancel All and leaves completed and failed rows', () => {
+    const selected = selectDownloadsToCancelAll([
+      row('queued'),
+      row('downloading'),
+      row('paused'),
+      row('complete'),
+      row('failed'),
+    ]);
+    expect(selected.map((record) => record.status)).toEqual(['queued', 'downloading', 'paused']);
   });
 
   it('sums row badges for a tab, ignoring zeros and negatives', () => {

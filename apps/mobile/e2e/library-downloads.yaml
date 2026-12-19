@@ -78,8 +78,9 @@ name: Library Downloads Offline Play
 - takeScreenshot: library-downloads-offline-now-playing
 
 # The completed download appears in My Library -> Downloads. Finished jobs are not in-progress,
-# so the Downloads row and My Library tab badges stay hidden. Storage chrome is not on this screen.
-# Search covers the tab bar until the card is dismissed.
+# so the Downloads row and My Library tab badges stay hidden. Storage chrome, Cancel All, and
+# Clear All are not on this screen when nothing is in progress. Completed shows All / Podcasts /
+# Music chips. Search covers the tab bar until the card is dismissed.
 - runFlow: shared/dismiss-search-drill.yaml
 - tapOn:
     id: tab-my-library
@@ -95,12 +96,47 @@ name: Library Downloads Offline Play
     id: "download-row-.*"
 - assertVisible:
     id: "download-row-channel-.*"
+- assertVisible:
+    id: library-downloads-media-type-selector
+- assertVisible:
+    id: library-downloads-media-type-all
+- assertVisible:
+    id: library-downloads-media-type-podcast
+- assertVisible:
+    id: library-downloads-media-type-music
+- assertNotVisible:
+    id: library-downloads-cancel-all
 - assertNotVisible:
     id: library-downloads-clear-finished
 - assertNotVisible:
     id: library-downloads-usage
-# Resting screenshot: Remove stays under the opaque row until a left swipe.
+- tapOn:
+    id: library-downloads-media-type-all
+# Resting screenshot: Delete stays under the opaque completed row until a left swipe.
 - takeScreenshot: library-downloads-list
+- tapOn:
+    id: library-downloads-media-type-music
+- assertVisible:
+    id: library-downloads-completed-filter-empty
+- takeScreenshot: library-downloads-music-filter-empty
+- tapOn:
+    id: library-downloads-media-type-all
+- assertVisible:
+    id: "download-row-.*"
+- swipe:
+    from:
+      id: "download-row-.*"
+    direction: LEFT
+- extendedWaitUntil:
+    visible:
+      id: "download-row-.*-remove"
+      text: Delete
+    timeout: ${TIMEOUT_FASTEST}
+- takeScreenshot: library-downloads-swipe-delete
+- swipe:
+    from:
+      id: "download-row-.*"
+    direction: RIGHT
 
 # Cosmos Classroom is not a follow, so the completed file is only on Home under Downloaded only.
 # Swipe-left Delete all removes that show's files and the footer row.

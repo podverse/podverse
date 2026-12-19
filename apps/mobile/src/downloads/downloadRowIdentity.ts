@@ -42,7 +42,10 @@ const musicMediumId = (item: DTOItem | null): number | null => {
   return item.channel?.medium_id ?? null;
 };
 
-const isMusicDownload = (item: DTOItem | null): boolean => {
+const isMusicDownload = (record: DownloadRecord, item: DTOItem | null): boolean => {
+  if (item === null) {
+    return record.kind === 'music';
+  }
   const mediumId = musicMediumId(item);
   return isAlbumMediumId(mediumId) || isArtistMediumId(mediumId);
 };
@@ -79,7 +82,7 @@ export const downloadRowIdentity = (
   const title = usableText(record.title) ?? record.itemIdText;
   const channelTitle = usableDownloadChannelText(record.channelTitle);
 
-  if (!isMusicDownload(item)) {
+  if (!isMusicDownload(record, item)) {
     const dateLabel = podcastDateLabel(item, language);
     return {
       accessibilityParts: [channelTitle, title, dateLabel].filter(

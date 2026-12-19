@@ -482,6 +482,24 @@ export const MIGRATIONS: Migration[] = [
         ON channel_auto_download (enabled);`,
     ],
   },
+  {
+    version: 13,
+    statements: [
+      // Podcast vs music for My Library → Downloads Completed chips. Existing rows default to
+      // podcast, then music is stamped from the stored playable-item channel medium (album 3/12,
+      // artist 22) and from Add by RSS album/artist feeds.
+      `ALTER TABLE download ADD COLUMN kind TEXT NOT NULL DEFAULT 'podcast';`,
+      `UPDATE download SET kind = 'music' WHERE item_id_text IN (
+        SELECT item_id_text FROM playable_item
+        WHERE source = 'download'
+          AND CAST(json_extract(payload_json, '$.channel.medium_id') AS INTEGER) IN (3, 12, 22)
+      );`,
+      `UPDATE download SET kind = 'music' WHERE channel_id_text IN (
+        SELECT feed_url FROM add_by_rss_feed WHERE resource_type IN ('albums', 'artists')
+      );`,
+      `CREATE INDEX IF NOT EXISTS idx_download_status_kind ON download (status, kind);`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(

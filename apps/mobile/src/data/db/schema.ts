@@ -260,6 +260,8 @@ export const download = sqliteTable('download', {
   enclosureUrlHash: text('enclosure_url_hash').notNull(),
   enclosureMime: text('enclosure_mime'),
   mediaType: text('media_type').notNull(),
+  /** Podcast vs music for the Downloads Completed chips. */
+  kind: text('kind').notNull().default('podcast'),
   fileExtension: text('file_extension'),
   filePath: text('file_path'),
   byteSize: integer('byte_size'),

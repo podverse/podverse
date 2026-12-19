@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DTOItem } from '@podverse/helpers/dto';
 
@@ -48,6 +48,30 @@ export const playableItemRepository = {
       .select({ payloadJson: schema.playableItem.payloadJson })
       .from(schema.playableItem)
       .where(eq(schema.playableItem.source, source));
+    return rows.flatMap((row) => {
+      const item = parseItem(row.payloadJson);
+      return item === null ? [] : [item];
+    });
+  },
+
+  /** Playable items for the given ids. Missing ids are omitted. */
+  listByItemIdTexts: async (
+    source: PlayableItemSource,
+    itemIdTexts: readonly string[]
+  ): Promise<DTOItem[]> => {
+    if (itemIdTexts.length === 0) {
+      return [];
+    }
+    await initializeDatabase();
+    const rows = await getDb()
+      .select({ payloadJson: schema.playableItem.payloadJson })
+      .from(schema.playableItem)
+      .where(
+        and(
+          eq(schema.playableItem.source, source),
+          inArray(schema.playableItem.itemIdText, [...itemIdTexts])
+        )
+      );
     return rows.flatMap((row) => {
       const item = parseItem(row.payloadJson);
       return item === null ? [] : [item];
