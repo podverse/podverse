@@ -27,6 +27,10 @@ import {
 import { getItemPrimaryImageUrl } from '../../data/repositories/channelItemWindow';
 import type { AddByRssLiveTarget } from '../../lib/addByRss/liveRows';
 import {
+  rememberItemBoostActionFromDto,
+  rememberItemBoostActionFromUnknown,
+} from '../../lib/rememberItemBoostAction';
+import {
   clipHomeRowSourceFromUnknown,
   clipToHomeRow,
   MIXED_SOURCE_CLIP_ROW_OPTIONS,
@@ -341,6 +345,8 @@ export const normalizeItemRows = (
       continue;
     }
 
+    rememberItemBoostActionFromUnknown(item);
+
     if (kind === 'track') {
       const subtitle =
         readStringFromNestedRecord(item, 'channel', 'title') ?? readFlatItemSubtitle(item);
@@ -426,6 +432,7 @@ const channelKindFromItem = (item: DTOItem): HomeFeedRowData['channelKind'] | un
  * stay off so Home / Browse / in-channel music lists stay dense.
  */
 export const mapTrackToHomeFeedRow = (item: DTOItem): HomeFeedRowData => {
+  rememberItemBoostActionFromDto(item);
   const channelId = item.channel?.id_text?.trim() ?? '';
   const channelKind = channelKindFromItem(item);
   const row: HomeFeedRowData = {
@@ -455,6 +462,7 @@ export const mapItemToHomeFeedRow = (
     return mapTrackToHomeFeedRow(item);
   }
 
+  rememberItemBoostActionFromDto(item);
   const plainDescription = getDescriptionPreviewText(item.item_description);
   const duration = item.item_about?.duration?.trim() ?? '';
   const isLive = item.live_item !== null && item.live_item !== undefined;

@@ -3,6 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 
 import { addByRssRepository } from '../../../data/repositories';
+import {
+  getAddByRssFeedMemory,
+  rememberAddByRssFeedMemory,
+} from '../../../lib/addByRss/addByRssFeedMemory';
 import type { AddByRssLiveItemDetail } from '../../../lib/addByRss/liveItemDetail';
 import { findAddByRssLiveItemDetail } from '../../../lib/addByRss/liveItemDetail';
 import type { MobileAddByRSSFeedRecord } from '../../../prefs/addByRSSFeeds';
@@ -41,6 +45,33 @@ const selectAddByRssLiveItem = (
  * A missing feed or selection is `errors.generic`. A feed that has not been parsed yet is
  * `features.add_by_rss.status_processing`. A newer request ignores a slower one.
  */
+const cachedAddByRssSelection = <T>(
+  feedIdText: string,
+  key: string,
+  select: (feed: MobileAddByRSSFeedRecord, mappedFeed: AddByRSSMappedFeed, key: string) => T | null
+): {
+  feed: MobileAddByRSSFeedRecord | null;
+  isLoading: boolean;
+  mappedFeed: AddByRSSMappedFeed | null;
+  selected: T | null;
+} => {
+  const cached = getAddByRssFeedMemory(feedIdText);
+  if (cached === null || cached.mappedFeed === null) {
+    return {
+      feed: cached?.feed ?? null,
+      isLoading: true,
+      mappedFeed: cached?.mappedFeed ?? null,
+      selected: null,
+    };
+  }
+  return {
+    feed: cached.feed,
+    isLoading: false,
+    mappedFeed: cached.mappedFeed,
+    selected: select(cached.feed, cached.mappedFeed, key),
+  };
+};
+
 function useAddByRssFeedSelection<T>(input: {
   feedIdText: string;
   key: string;
@@ -49,22 +80,24 @@ function useAddByRssFeedSelection<T>(input: {
   const feedIdText = input.feedIdText;
   const key = input.key;
   const select = input.select;
-  const [feed, setFeed] = useState<MobileAddByRSSFeedRecord | null>(null);
-  const [mappedFeed, setMappedFeed] = useState<AddByRSSMappedFeed | null>(null);
-  const [selected, setSelected] = useState<T | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const cached = cachedAddByRssSelection(feedIdText, key, select);
+  const [feed, setFeed] = useState<MobileAddByRSSFeedRecord | null>(cached.feed);
+  const [mappedFeed, setMappedFeed] = useState<AddByRSSMappedFeed | null>(cached.mappedFeed);
+  const [selected, setSelected] = useState<T | null>(cached.selected);
+  const [isLoading, setIsLoading] = useState<boolean>(cached.isLoading);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const requestIdRef = useRef(0);
   const selectedRef = useRef<T | null>(selected);
   const routeKey = `${feedIdText}\n${key}`;
   const [loadedKey, setLoadedKey] = useState(routeKey);
   if (loadedKey !== routeKey) {
-    selectedRef.current = null;
+    const nextCached = cachedAddByRssSelection(feedIdText, key, select);
+    selectedRef.current = nextCached.selected;
     setLoadedKey(routeKey);
-    setFeed(null);
-    setMappedFeed(null);
-    setSelected(null);
-    setIsLoading(true);
+    setFeed(nextCached.feed);
+    setMappedFeed(nextCached.mappedFeed);
+    setSelected(nextCached.selected);
+    setIsLoading(nextCached.isLoading);
     setErrorKey(null);
   } else {
     selectedRef.current = selected;
@@ -94,6 +127,7 @@ function useAddByRssFeedSelection<T>(input: {
       if (requestId !== requestIdRef.current) {
         return;
       }
+      rememberAddByRssFeedMemory({ feed: nextFeed, mappedFeed: nextMappedFeed });
       if (nextMappedFeed === null) {
         setFeed(nextFeed);
         setMappedFeed(null);

@@ -92,6 +92,15 @@ const synchronousBoostTarget = (snapshot: PlaybackSnapshot): SyncBoostTarget => 
         target: boostTargetFromRecords(mpChannel, mpItem),
       };
     }
+    if (mpItem?.can_show_boost_action === true) {
+      return {
+        kind: 'sync',
+        target: boostTargetFromRecords(mpChannel, mpItem),
+      };
+    }
+    if (mpItem?.can_show_boost_action === false) {
+      return { kind: 'sync', target: null };
+    }
     if (mpChannel.can_show_boost_action === true) {
       return {
         kind: 'sync',

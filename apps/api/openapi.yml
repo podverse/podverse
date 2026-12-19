@@ -5657,6 +5657,9 @@ components:
           description: Publishers verified on this item's whole channel, primary first. Present only on by-channel item lists, whose items have no embedded channel.
           items:
             $ref: "#/components/schemas/VerifiedPublisher"
+        can_show_boost_action:
+          type: boolean
+          description: True when the item Boost action should show. Present on item reads that attach it. List payloads carry this flag without value recipient rows.
     ItemListResponse:
       type: object
       properties:

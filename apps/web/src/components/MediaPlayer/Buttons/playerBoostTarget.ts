@@ -36,7 +36,14 @@ export const boostTargetFromRecords = (
   if (canShowBoostAction) {
     return { channel, item };
   }
-  if (databaseChannelNeedsFetch(channel) && channel.can_show_boost_action === true) {
+  if (item !== null && item.can_show_boost_action === true) {
+    return { channel, item };
+  }
+  if (
+    (item === null || item.can_show_boost_action === undefined) &&
+    databaseChannelNeedsFetch(channel) &&
+    channel.can_show_boost_action === true
+  ) {
     return { channel, item };
   }
   return null;

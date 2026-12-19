@@ -68,6 +68,12 @@ export class Item {
   /** Filled by by-channel list reads; not a column. The channel's channel-wide publishers. */
   channel_wide_verified_publishers?: DTOVerifiedPublisher[];
 
+  /**
+   * Filled by API reads from item values and the parent channel; not a column. True when the
+   * Boost action should show for this item.
+   */
+  can_show_boost_action?: boolean;
+
   @Column({ type: 'varchar', name: 'guid', nullable: true, length: DATABASE_CONSTANTS.varchar_uri })
   guid?: string | null;
 
