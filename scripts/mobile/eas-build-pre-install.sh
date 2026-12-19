@@ -20,12 +20,12 @@ MOBILE_PACKAGES=(
   packages/helpers
   packages/playback-core
   packages/helpers-validation
+  packages/v4v-helpers
   packages/v4v-metaboost
   packages/parser-mapping
   packages/http-request-core
   packages/observability
   packages/helpers-requests
-  packages/v4v-helpers
   packages/v4v-btc-ln
 )
 

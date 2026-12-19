@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatDateAbbrev } from '@podverse/helpers';
+import { CHANNEL_UNSEEN_COUNT_CAP, formatDateAbbrev } from '@podverse/helpers';
 import type { DTOItem } from '@podverse/helpers/dto';
 
 import { DownloadRowControl } from '../../components/download/DownloadRowControl';
@@ -15,6 +15,7 @@ import {
 } from '../../components/player/MediaRowActions';
 import {
   Badge,
+  CountBadge,
   CoverImage,
   PARSE_FAILURE_ICON_SIZE,
   ParseFailureIcon,
@@ -82,7 +83,7 @@ type HomeFeedRowProps = {
   /**
    * Timestamp stored before this visit marked the subscription seen. Undefined or null shows no
    * item dots. A number shows the new-content dot on items published after it. Channel rows
-   * ignore it; their dot stays in the side rail.
+   * ignore it; their unseen count sits on the artwork.
    */
   itemLastSeenAtMs?: number | null;
   /**
@@ -120,6 +121,7 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
     artworkWrap: {
       height: LIST_ROW_ARTWORK_SIZE,
+      position: 'relative',
       width: LIST_ROW_ARTWORK_SIZE,
     },
     channelTitle: {
@@ -196,10 +198,10 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       justifyContent: 'center',
       width: PARSE_FAILURE_ICON_SIZE,
     },
-    unseenRail: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: UNSEEN_INDICATOR_SIZE,
+    unseenBadge: {
+      bottom: tokens.spacing.xs,
+      position: 'absolute',
+      right: tokens.spacing.xs,
     },
     showDate: {
       color: tokens.text.link,
@@ -287,7 +289,7 @@ const channelListFooter = (
  *
  * Built once and folded into the row's `accessibilityLabel`, so a screen reader hears the same
  * facts a sighted user reads — rather than unattached fragments announced with no idea what they
- * belong to. The unseen face is a presence dot; the spoken form names that there is new content.
+ * belong to. The unseen face is a numbered count; the spoken form names how many episodes are new.
  */
 const useMetadataAnnouncements = (
   metadata: HomeRowMetadata | undefined
@@ -303,13 +305,18 @@ const useMetadataAnnouncements = (
       return { liveLabel: null, parseFailureSpoken: null, unseenSpoken: null };
     }
 
+    const unseenBadge = metadata.unseenBadge;
     return {
       liveLabel: metadata.isLive ? t('media.livestream.live') : null,
       parseFailureSpoken: showsAddByRssParseFailureIcon(metadata.lastParseFailure)
         ? t('features.add_by_rss.last_parse_failed_aria')
         : null,
       unseenSpoken:
-        metadata.unseenBadge === null ? null : t('subscriptions.row.unseen_indicator_aria'),
+        unseenBadge === null
+          ? null
+          : unseenBadge.isCapped
+            ? t('subscriptions.row.unseen_count_capped_aria', { count: unseenBadge.count })
+            : t('subscriptions.row.unseen_count_aria', { count: unseenBadge.count }),
     };
   }, [metadata, t]);
 };
@@ -648,6 +655,14 @@ export const HomeFeedRow = memo(function HomeFeedRow({
                     />
                   </View>
                 ) : null}
+                {isChannelList && unseenBadge !== null ? (
+                  <CountBadge
+                    count={unseenBadge.isCapped ? CHANNEL_UNSEEN_COUNT_CAP + 1 : unseenBadge.count}
+                    max={CHANNEL_UNSEEN_COUNT_CAP}
+                    style={styles.unseenBadge}
+                    testID={`home-feed-row-unseen-${row.id}`}
+                  />
+                ) : null}
               </View>
             ) : null}
             <View style={styles.identityText}>
@@ -784,11 +799,6 @@ export const HomeFeedRow = memo(function HomeFeedRow({
       {showParseFailure ? (
         <View pointerEvents="none" style={styles.parseFailureRail}>
           <ParseFailureIcon testID={`home-feed-row-parse-failure-${row.id}`} />
-        </View>
-      ) : null}
-      {isChannelList && unseenBadge !== null ? (
-        <View pointerEvents="none" style={styles.unseenRail}>
-          <UnseenIndicator testID={`home-feed-row-unseen-${row.id}`} />
         </View>
       ) : null}
       {trailing !== undefined ? <View style={styles.trailing}>{trailing}</View> : null}

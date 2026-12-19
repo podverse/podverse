@@ -7,8 +7,8 @@ export type NotificationVisitUnreadResult = {
 
 /**
  * Opening the inbox marks every notification seen on the server, so a reload during the same
- * visit reports those rows read. An inbox visit keeps the unseen indicator on every row that was
- * unseen at any point in the visit. Records the ids `rows` reports unread, then returns `rows`
+ * visit reports those rows read. An inbox visit keeps the unread wash on every row that was
+ * unread at any point in the visit. Records the ids `rows` reports unread, then returns `rows`
  * with every recorded id unread. Returns the same set and the same array when nothing changes.
  */
 export function applyNotificationVisitUnread(

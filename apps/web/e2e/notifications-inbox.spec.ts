@@ -232,8 +232,8 @@ test.describe('Notifications inbox', () => {
     await expect(
       page.getByText('Recent activity. Older notifications are cleared automatically.')
     ).toHaveCount(0);
-    await expect(rowHeading.locator('[data-unread="true"]')).toBeVisible();
-    await expect(seenRowHeading.locator('[data-unread="true"]')).toHaveCount(0);
+    await expect(rowHeading).toHaveAttribute('data-unread', 'true');
+    await expect(seenRowHeading).not.toHaveAttribute('data-unread', 'true');
 
     await expect(page.getByRole('status', { name: '2 unread notifications' })).toHaveCount(0);
 
@@ -573,7 +573,7 @@ test.describe('Notifications inbox', () => {
         async () => {
           gate.open();
           await expect(newHeading).toBeVisible();
-          await expect(newHeading.locator('[data-unread="true"]')).toBeVisible();
+          await expect(newHeading).toHaveAttribute('data-unread', 'true');
           expect(
             await newHeading.evaluate((heading, existingTitle) => {
               const rows = [...document.querySelectorAll('a')].filter((item) =>
@@ -655,7 +655,7 @@ test.describe('Notifications inbox', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
       const rowHeading = page.getByRole('link', { name: mockNotificationLine });
       await expect(rowHeading).toBeVisible();
-      await expect(rowHeading.locator('[data-unread="true"]')).toBeVisible();
+      await expect(rowHeading).toHaveAttribute('data-unread', 'true');
 
       await actionAndCapture(
         page,
@@ -664,7 +664,7 @@ test.describe('Notifications inbox', () => {
         async () => {
           gate.open();
           await expect.poll(() => listRequests).toBe(2);
-          await expect(rowHeading.locator('[data-unread="true"]')).toBeVisible();
+          await expect(rowHeading).toHaveAttribute('data-unread', 'true');
         },
         rowHeading
       );

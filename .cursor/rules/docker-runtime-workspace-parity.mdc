@@ -1,0 +1,19 @@
+---
+description: Runtime Docker images must copy every @podverse package the process loads, including packages imported by another copied workspace package.
+globs:
+  - "apps/api/Dockerfile"
+  - "apps/management-api/Dockerfile"
+  - "apps/workers/Dockerfile"
+  - "apps/api/package.json"
+  - "apps/management-api/package.json"
+  - "apps/workers/package.json"
+  - "packages/*/package.json"
+alwaysApply: false
+---
+
+# Docker runtime workspace parity
+
+Read the **docker-runtime-workspace-parity** skill. The runner stage copies `package.json` and
+`dist/` for every `@podverse/*` package the process loads. That set includes packages imported
+by another copied workspace package, not only the app's direct dependencies. A missing copy
+still builds, then the container fails with `ERR_MODULE_NOT_FOUND`.
