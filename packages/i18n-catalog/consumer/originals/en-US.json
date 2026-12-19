@@ -1630,7 +1630,7 @@
       "livestream_scheduled": "Livestream Scheduled",
       "livestream_started": "Livestream Started",
       "auto_enable_on_subscribe": "Enable Notifications When I Subscribe",
-      "auto_enable_on_subscribe_help": "When on, subscribing to a podcast also turns on notifications for it, using the notification types selected below.",
+      "auto_enable_on_subscribe_help": "When on, subscribing to a podcast also turns on notifications for it, using the default notification types.",
       "auto_enable_apply_title": "Update Followed Podcasts?",
       "auto_enable_apply_body": "Apply this to all {count} followed podcasts, or only to podcasts you subscribe to later?",
       "auto_enable_apply_all": "Apply to All",

@@ -25,6 +25,17 @@ When a **user-configurable setting** presents a fixed list of choices:
   **not** use a bottom-sheet modal with a sliding scrim for primary preference pickers.
 - The Settings root is a **group list** (`MenuListScreen`): Appearance, Tab bar, Playback,
   Notifications. Each row pushes a group screen. Do not put every control on the root.
+- On a **global** settings screen that holds several conceptual groups, or one crowded group,
+  turn each multi-option group into a row with `›` that pushes a dedicated screen. Downloads and
+  Notifications are the examples. Do **not** split a screen that is already short. Playback is
+  the example: preferred media, lock screen, and auto-queue stay on one page.
+- A parent switch that owns other options sits alone in its own card while it is off. Turning it
+  on reveals further cards of the same style and width, each with a heading and explainer.
+  Turning it off hides those cards. Do **not** use a vertical rail. Do **not** use a hairline
+  between a parent switch and the options it reveals.
+- Channel settings and person settings stay on those panes. Apply the same reveal there. Do not
+  add another stack level for those panes.
+- Rows that push a screen show `›`.
 - On a settings option row (`SettingsOptionNavRow`), stack **label → description → current value +
   chevron** vertically. Do **not** put the current value in a trailing/right column (it squeezes
   the description).

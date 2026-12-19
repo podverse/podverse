@@ -1618,7 +1618,7 @@
       "livestream_scheduled": "Diffusion en direct programmée",
       "livestream_started": "Diffusion en direct démarrée",
       "auto_enable_on_subscribe": "Activer les notifications lorsque je m'abonne",
-      "auto_enable_on_subscribe_help": "Lorsque c'est activé, s'abonner à un podcast active aussi ses notifications, avec les types sélectionnés ci-dessous.",
+      "auto_enable_on_subscribe_help": "Lorsque c'est activé, s'abonner à un podcast active aussi ses notifications, avec les types de notification par défaut.",
       "auto_enable_apply_title": "Mettre à jour les podcasts suivis ?",
       "auto_enable_apply_body": "Appliquer ceci aux {count} podcasts suivis, ou seulement aux podcasts auxquels vous vous abonnerez plus tard ?",
       "auto_enable_apply_all": "Appliquer à tous",
