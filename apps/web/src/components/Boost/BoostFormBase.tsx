@@ -522,8 +522,9 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
 
   const totalAmountZeroOrLess = effectiveTotal <= 0;
   const selectedCanPay = paymentMethods.selected?.display.canPay === true;
+  const walletOptional = config.public.localBoostDeveloperMode === 'skip-wallet';
   const previewLocked = boostFormPreviewLocked({
-    skipPayment: config.public.localBoostSkipPayment,
+    walletOptional,
     railSupported: isBoostRailSupported(paymentRail, config.public.valueForValue.rails),
     canPay: selectedCanPay,
   });
@@ -533,7 +534,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
       previewLocked ||
       totalAmountZeroOrLess ||
       agreementBlocked ||
-      (!selectedCanPay && !config.public.localBoostSkipPayment);
+      (!selectedCanPay && !walletOptional);
   const showFormInputs = recipientStatuses.length === 0;
   const liveSummary =
     recipientStatuses.length > 0
@@ -794,6 +795,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
               <>
                 <Button
                   variant="secondary"
+                  disabled={previewLocked}
                   onClick={() => setModalBoost({ channel: null, item: null })}
                 >
                   {tMisc('cancel')}

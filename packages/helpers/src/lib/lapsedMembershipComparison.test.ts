@@ -15,7 +15,7 @@ const EXPECTED_ROWS = [
   { id: 'playlists', expired: false, active: true },
   { id: 'clips', expired: false, active: true },
   { id: 'notifications', expired: false, active: true },
-  { id: 'auto_download', expired: false, active: true },
+  { id: 'auto_download_push', expired: false, active: true },
   { id: 'api_keys', expired: false, active: true },
 ] as const;
 

@@ -105,8 +105,13 @@ export type IdentitySectionChrome = {
 export type IdentityAutoDownload = {
   channelIdText: string;
   source: string;
-  enabled: number;
-  allowCellular: number;
+  enabled: number | null;
+  allowCellular: number | null;
+  preferredFormat: string | null;
+  allowAudio: number | null;
+  allowVideo: number | null;
+  backfillCount: number | null;
+  downloadAlbumOnSubscribe: number | null;
   enabledAt: number | null;
 };
 

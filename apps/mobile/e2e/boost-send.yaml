@@ -62,6 +62,9 @@ name: Boost send
 - assertVisible:
     id: boost-sheet-submit
     enabled: false
+- assertVisible:
+    id: boost-sheet-cancel
+    enabled: false
 - assertNotVisible:
     id: boost-not-available
 - takeScreenshot: boost-sheet-signed-out
@@ -83,6 +86,12 @@ name: Boost send
     enabled: false
 - assertVisible:
     id: boost-sheet-amount
+    enabled: false
+- assertVisible:
+    id: boost-sheet-submit
+    enabled: false
+- assertVisible:
+    id: boost-sheet-cancel
     enabled: false
 - assertVisible:
     id: boost-sheet-set-up

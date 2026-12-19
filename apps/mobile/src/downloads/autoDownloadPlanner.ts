@@ -1,6 +1,7 @@
 import type { DTOItem } from '@podverse/helpers/dto';
 
-import type { DownloadEligibility } from './downloadEligibility';
+import type { AutoDownloadChannelKind } from './autoDownloadSettings';
+import type { DownloadEligibility, DownloadFormatPreference } from './downloadEligibility';
 import { isItemDownloadable } from './downloadEligibility';
 
 /**
@@ -18,16 +19,20 @@ export const AUTO_DOWNLOAD_CATCH_UP_LIMIT_PRESETS = [10, 20, 50] as const;
 
 export type AutoDownloadCatchUpLimit = (typeof AUTO_DOWNLOAD_CATCH_UP_LIMIT_PRESETS)[number];
 
-export type AutoDownloadPlanMode = 'catch_up' | 'incremental' | 'retry_pending';
+export type AutoDownloadPlanMode = 'catch_up' | 'incremental' | 'retry_pending' | 'backfill';
 
 export type AutoDownloadNetworkKind = 'wifi' | 'cellular' | 'none' | 'unknown';
 
 export type AutoDownloadChannelSettings = {
   allowCellular: boolean;
   channelIdText: string;
-  /** Epoch ms watermark; items at or before this are ignored (no backfill). */
+  channelKind: AutoDownloadChannelKind;
+  /** Epoch ms watermark; items at or before this are ignored except in backfill mode. */
   enabledAtMs: number;
   enabled: boolean;
+  format: DownloadFormatPreference;
+  backfillCount: number;
+  downloadAlbumOnSubscribe: boolean;
 };
 
 export type AutoDownloadPlanAction =
@@ -52,6 +57,8 @@ export type PlanAutoDownloadsInput = {
    * `catch_up` keeps the newest `catchUpLimit` eligible episodes and permanently skips the rest.
    * `incremental` enqueues eligible episodes with no cap (a push names only those ids).
    * `retry_pending` only retries rows already waiting on the network.
+   * `backfill` ignores the watermark and keeps the newest `backfillCount` podcast episodes, or
+   * every eligible album track.
    */
   mode?: AutoDownloadPlanMode;
   network: AutoDownloadNetworkKind;
@@ -187,7 +194,7 @@ export const planAutoDownloads = (input: PlanAutoDownloadsInput): AutoDownloadPl
     }
 
     const fromPush = pushIds.has(itemIdText);
-    if (!fromPush) {
+    if (!fromPush && mode !== 'backfill') {
       const pubMs = itemPubDateMs(item);
       if (pubMs === null || pubMs <= channel.enabledAtMs) {
         actions.push({ kind: 'skip_before_watermark', itemIdText });
@@ -204,7 +211,7 @@ export const planAutoDownloads = (input: PlanAutoDownloadsInput): AutoDownloadPl
       continue;
     }
 
-    const eligibility: DownloadEligibility = isItemDownloadable(item);
+    const eligibility: DownloadEligibility = isItemDownloadable(item, null, channel.format);
     if (!eligibility.ok) {
       actions.push({
         kind: 'skip_ineligible',
@@ -223,13 +230,73 @@ export const planAutoDownloads = (input: PlanAutoDownloadsInput): AutoDownloadPl
     actions.push({ kind: 'enqueue', itemIdText, channelIdText });
   }
 
+  const itemsById = new Map(scopedItems.map((item) => [item.id_text, item]));
+
+  if (mode === 'backfill' && input.transfersAllowed) {
+    return applyBackfillLimit(actions, itemsById, input.channelsByIdText);
+  }
+
   if (mode !== 'catch_up' || !input.transfersAllowed) {
     return actions;
   }
 
-  const itemsById = new Map(scopedItems.map((item) => [item.id_text, item]));
   const limit = input.catchUpLimit ?? DEFAULT_AUTO_DOWNLOAD_CATCH_UP_LIMIT;
   return applyCatchUpLimit(actions, itemsById, limit);
+};
+
+const applyBackfillLimit = (
+  actions: AutoDownloadPlanAction[],
+  itemsById: ReadonlyMap<string, DTOItem>,
+  channelsByIdText: ReadonlyMap<string, AutoDownloadChannelSettings>
+): AutoDownloadPlanAction[] => {
+  const byChannel = new Map<string, number[]>();
+  actions.forEach((action, index) => {
+    if (action.kind !== 'enqueue' && action.kind !== 'pending_network') {
+      return;
+    }
+    const list = byChannel.get(action.channelIdText) ?? [];
+    list.push(index);
+    byChannel.set(action.channelIdText, list);
+  });
+
+  const overCap = new Set<number>();
+  for (const [channelIdText, indexes] of byChannel) {
+    const channel = channelsByIdText.get(channelIdText);
+    if (channel === undefined) {
+      continue;
+    }
+    if (channel.channelKind === 'albums') {
+      if (!channel.downloadAlbumOnSubscribe) {
+        indexes.forEach((index) => overCap.add(index));
+      }
+      continue;
+    }
+    const limit = channel.backfillCount;
+    indexes.sort((leftIndex, rightIndex) => {
+      const left = actions[leftIndex];
+      const right = actions[rightIndex];
+      const leftMs =
+        left === undefined ? Number.NEGATIVE_INFINITY : pubMsForAction(left, itemsById);
+      const rightMs =
+        right === undefined ? Number.NEGATIVE_INFINITY : pubMsForAction(right, itemsById);
+      return rightMs - leftMs;
+    });
+    indexes.slice(Math.max(0, limit)).forEach((index) => overCap.add(index));
+  }
+
+  return actions.map((action, index) => {
+    if (!overCap.has(index)) {
+      return action;
+    }
+    if (action.kind !== 'enqueue' && action.kind !== 'pending_network') {
+      return action;
+    }
+    return {
+      kind: 'skip_over_cap',
+      itemIdText: action.itemIdText,
+      channelIdText: action.channelIdText,
+    };
+  });
 };
 
 /** Map NetInfo-style type strings into the planner's network kind. */

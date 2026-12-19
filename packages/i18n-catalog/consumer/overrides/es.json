@@ -810,7 +810,8 @@
       "methods_label": "",
       "rail_not_available": "",
       "not_supported": "",
-      "developer_skip": "",
+      "developer_skip_require_wallet": "",
+      "developer_skip_skip_wallet": "",
       "draft_error": "",
       "back_to_boost": "",
       "default_error": "",
@@ -1404,8 +1405,8 @@
         "playlists": "",
         "clips": "",
         "notifications": "",
-        "auto_download": "",
-        "api_keys": ""
+        "api_keys": "",
+        "auto_download_push": ""
       }
     },
     "manage": {

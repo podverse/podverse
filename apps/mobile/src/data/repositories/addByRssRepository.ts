@@ -144,6 +144,7 @@ import { channelSeenRepository } from './channelSeenRepository';
 import { downloadsRepository } from './downloadsRepository';
 import { playableItemRepository } from './playableItemRepository';
 import { playbackContentRepository } from './playbackContentRepository';
+import { subscriptionChannelKindFromResourceType } from './subscriptionsMerge';
 import { syncEventLogRepository } from './syncEventLogRepository';
 import type { MobileAuthRequestContext } from './types';
 
@@ -321,11 +322,21 @@ const otherAccountParseBlock = (): {
   result: null,
 });
 
-const seedAutoDownloadRule = (feedUrl: string): void => {
+const seedAutoDownloadRule = (
+  feedUrl: string,
+  resourceType: MobileAddByRSSFeedRecord['resourceType']
+): void => {
   void autoDownloadRepository
     .seedFromGlobalDefaults({
       channelIdText: feedUrl,
+      channelKind: subscriptionChannelKindFromResourceType(resourceType),
       source: 'add_by_rss',
+    })
+    .then(async (record) => {
+      if (record?.enabled) {
+        const { runAutoDownloadBackfill } = await import('../../downloads/autoDownloadEvaluate');
+        await runAutoDownloadBackfill(feedUrl);
+      }
     })
     .catch(() => undefined);
 };
@@ -1945,7 +1956,7 @@ export const addByRssRepository = {
       await copyPhoneFollowCredentials(phoneFollowCopyAccountId, record.feedUrl);
       await channelLiveStatusRepository.setFromAddByRssBundle(record.feedUrl, mappedFeed);
       if (seedsAutoDownload) {
-        seedAutoDownloadRule(record.feedUrl);
+        seedAutoDownloadRule(record.feedUrl, record.resourceType);
       }
       if (mappedFeed !== null || record.followed !== undefined) {
         await afterArtistRelationsChanged();
@@ -1973,7 +1984,7 @@ export const addByRssRepository = {
       });
     await copyPhoneFollowCredentials(phoneFollowCopyAccountId, record.feedUrl);
     if (seedsAutoDownload) {
-      seedAutoDownloadRule(record.feedUrl);
+      seedAutoDownloadRule(record.feedUrl, record.resourceType);
     }
     if (record.followed !== undefined) {
       await afterArtistRelationsChanged();
@@ -1998,6 +2009,7 @@ export const addByRssRepository = {
         .select({
           followed: schema.addByRssFeed.followed,
           ownerAccountIdText: schema.addByRssFeed.ownerAccountIdText,
+          resourceType: schema.addByRssFeed.resourceType,
           signedOutOwned: schema.addByRssFeed.signedOutOwned,
         })
         .from(schema.addByRssFeed)
@@ -2032,7 +2044,7 @@ export const addByRssRepository = {
         ),
         feedUrl
       );
-      seedAutoDownloadRule(feedUrl);
+      seedAutoDownloadRule(feedUrl, toAddByRSSResourceType(existing?.resourceType ?? 'podcasts'));
     } else {
       await getDb()
         .update(schema.addByRssFeed)

@@ -28,7 +28,7 @@ import {
   MetaboostOwnerTermsNotAcceptedPostError,
   MetaboostSenderBlockedPostError,
   resolveBoostExecutionStrategy,
-  shouldSkipLightningForMetaboostPost,
+  shouldSkipLightningPayment,
 } from '@podverse/v4v-metaboost';
 
 import { useAccount } from '../../../contexts/Account';
@@ -57,7 +57,7 @@ type BoostPaymentAppConfig = {
         version: string;
       };
     };
-    localBoostSkipPayment: boolean;
+    localBoostDeveloperMode: 'off' | 'require-wallet' | 'skip-wallet';
   };
 };
 
@@ -306,30 +306,29 @@ export const useBoostPayments = ({
           : paymentRecipients.filter((recipient) => retryPlan.recipientIds.includes(recipient.id));
       const skipMessagePost = retryPlan?.skipMessagePost === true;
 
-      const skipLightning = shouldSkipLightningForMetaboostPost({
-        paymentSkipped: config.public.localBoostSkipPayment,
-        shouldPost: shouldPostMetaboostStandard,
-        hasMetaBoostTarget: metaBoost !== null,
-        senderGuid: mbrssV1SenderGuid,
-      });
+      const skipLightning = shouldSkipLightningPayment(
+        config.public.localBoostDeveloperMode !== 'off'
+      );
       if (skipLightning) {
         const totalSats = paymentRecipients.reduce(
           (sum, recipient) => sum + recipient.final_amount,
           0
         );
         const totalMsat = localBoostSkipTotalMsat(totalSats);
-        if (totalMsat === null) {
-          return;
-        }
         setRecipientStatuses(
           toRecipientStatuses(paymentRecipients).map((recipient) => ({
             ...recipient,
             status: 'success',
           }))
         );
-        const anyMetaboostPostFailed = skipMessagePost
-          ? false
-          : await postStandardMessage(totalMsat);
+        if (!shouldPostMetaboostStandard || skipMessagePost) {
+          onBoostSuccess?.();
+          return;
+        }
+        if (totalMsat === null) {
+          return;
+        }
+        const anyMetaboostPostFailed = await postStandardMessage(totalMsat);
         if (!anyMetaboostPostFailed) {
           onBoostSuccess?.();
         }

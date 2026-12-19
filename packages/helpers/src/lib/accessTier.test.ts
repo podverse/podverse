@@ -69,6 +69,7 @@ describe('accessTierSatisfies', () => {
 const ANONYMOUS_FEATURES: GatedFeature[] = [
   'add_by_rss_view',
   'downloads',
+  'auto_download',
   'offline_playback',
   'queue_history_local',
   'seen_state_local',
@@ -80,7 +81,7 @@ const ANONYMOUS_FEATURES: GatedFeature[] = [
 const MEMBERSHIP_FEATURES: GatedFeature[] = [
   'add_by_rss_add',
   'add_by_rss_refresh',
-  'auto_download',
+  'auto_download_push',
   'clip_authoring',
   'directory_add_by_rss',
   'notifications',

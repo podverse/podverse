@@ -69,10 +69,15 @@ describe('addByRssPromotionRemap', () => {
       ],
       autoDownloadChannels: [
         {
+          allowAudio: null,
           allowCellular: 0,
+          allowVideo: null,
+          backfillCount: null,
           channelIdText: FEED,
+          downloadAlbumOnSubscribe: null,
           enabled: 1,
           enabledAt: 3,
+          preferredFormat: null,
           source: 'add_by_rss',
         },
       ],
@@ -170,10 +175,15 @@ describe('addByRssPromotionRemap', () => {
     ]);
     expect(result.snapshot.autoDownloadChannels).toEqual([
       {
+        allowAudio: null,
         allowCellular: 0,
+        allowVideo: null,
+        backfillCount: null,
         channelIdText: CHANNEL,
+        downloadAlbumOnSubscribe: null,
         enabled: 1,
         enabledAt: 3,
+        preferredFormat: null,
         source: 'directory',
       },
     ]);
@@ -308,17 +318,27 @@ describe('addByRssPromotionRemap', () => {
         ...emptySnapshot(),
         autoDownloadChannels: [
           {
+            allowAudio: null,
             allowCellular: 1,
+            allowVideo: null,
+            backfillCount: null,
             channelIdText: CHANNEL,
+            downloadAlbumOnSubscribe: null,
             enabled: 1,
             enabledAt: 2,
+            preferredFormat: null,
             source: 'directory',
           },
           {
+            allowAudio: null,
             allowCellular: 0,
+            allowVideo: null,
+            backfillCount: null,
             channelIdText: FEED,
+            downloadAlbumOnSubscribe: null,
             enabled: 0,
             enabledAt: 1,
+            preferredFormat: null,
             source: 'add_by_rss',
           },
         ],
@@ -327,10 +347,15 @@ describe('addByRssPromotionRemap', () => {
     );
     expect(result.snapshot.autoDownloadChannels).toEqual([
       {
+        allowAudio: null,
         allowCellular: 1,
+        allowVideo: null,
+        backfillCount: null,
         channelIdText: CHANNEL,
+        downloadAlbumOnSubscribe: null,
         enabled: 1,
         enabledAt: 2,
+        preferredFormat: null,
         source: 'directory',
       },
     ]);

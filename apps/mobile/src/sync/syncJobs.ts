@@ -137,13 +137,8 @@ const createAutoDownloadEvaluateJob = (
       ? 'auto-download-evaluate'
       : `auto-download-evaluate:${[...channelIdTexts].sort().join(',')}`;
   return buildJob('auto-download-evaluate', priority, dedupe, async () => {
-    const account = await accountRepository.getSnapshot();
-    const membershipAllows =
-      account !== null &&
-      evaluateFeatureAccess('auto_download', deriveMembershipState(account)).allowed;
     await runAutoDownloadEvaluate({
       channelIdTexts,
-      membershipAllows,
       mode: 'incremental',
     });
   });

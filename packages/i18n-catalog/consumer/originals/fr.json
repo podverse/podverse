@@ -810,7 +810,8 @@
       "methods_label": "Mode de paiement",
       "rail_not_available": "L'envoi avec ce type de paiement n'est pas encore disponible.",
       "not_supported": "Les paiements {rail} ne sont pas pris en charge dans cette application.",
-      "developer_skip": "Mode développeur. Les paiements ne seront pas envoyés.",
+      "developer_skip_require_wallet": "Mode développeur : portefeuille requis. Connectez un portefeuille pour utiliser le montant, le nom et le message. Les paiements ne seront pas envoyés.",
+      "developer_skip_skip_wallet": "Mode développeur : portefeuille non requis. Vous pouvez envoyer un boost simulé sans connecter de portefeuille. Les paiements ne seront pas envoyés.",
       "draft_error": "Impossible de rouvrir l'amplification. Ouvrez-la à nouveau depuis l'émission.",
       "back_to_boost": "Retour à l'amplification",
       "default_error": "Impossible d'enregistrer le portefeuille par défaut. Veuillez réessayer.",
@@ -1404,8 +1405,8 @@
         "playlists": "Créer et modifier des playlists",
         "clips": "Créer et modifier des extraits",
         "notifications": "Notifications",
-        "auto_download": "Téléchargement automatique",
-        "api_keys": "Clés d'API pour les développeurs"
+        "api_keys": "Clés d'API pour les développeurs",
+        "auto_download_push": "Téléchargement automatique instantané (application mobile)"
       }
     },
     "manage": {

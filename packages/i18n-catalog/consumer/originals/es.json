@@ -810,7 +810,8 @@
       "methods_label": "Método de pago",
       "rail_not_available": "El envío con este tipo de pago aún no está disponible.",
       "not_supported": "Los pagos de {rail} no son compatibles con esta aplicación.",
-      "developer_skip": "Modo de desarrollador. Los pagos no se enviarán.",
+      "developer_skip_require_wallet": "Modo de desarrollador: se requiere billetera. Conecta una billetera para usar el importe, el nombre y el mensaje. Los pagos no se enviarán.",
+      "developer_skip_skip_wallet": "Modo de desarrollador: no se requiere billetera. Puedes enviar un impulso simulado sin conectar una billetera. Los pagos no se enviarán.",
       "draft_error": "No se pudo volver a abrir el aumento. Ábrelo de nuevo desde el programa.",
       "back_to_boost": "Volver al aumento",
       "default_error": "No se pudo guardar la billetera predeterminada. Inténtalo de nuevo.",
@@ -1404,8 +1405,8 @@
         "playlists": "Crear y editar listas",
         "clips": "Crear y editar clips",
         "notifications": "Notificaciones",
-        "auto_download": "Descarga automática",
-        "api_keys": "Claves de API para desarrolladores"
+        "api_keys": "Claves de API para desarrolladores",
+        "auto_download_push": "Descarga automática instantánea (app móvil)"
       }
     },
     "manage": {

@@ -1,13 +1,24 @@
 import { and, eq, inArray } from 'drizzle-orm';
 
+import { toAddByRSSResourceType } from '@podverse/parser-mapping';
+
 import type { AutoDownloadCandidateStatus } from '../../downloads/autoDownloadPlanner';
+import type {
+  AutoDownloadChannelKind,
+  AutoDownloadChannelOverride,
+  AutoDownloadPreferredFormat,
+  ResolvedAutoDownloadSettings,
+} from '../../downloads/autoDownloadSettings';
 import {
-  DEFAULT_AUTO_DOWNLOAD_ALLOW_CELLULAR,
-  DEFAULT_AUTO_DOWNLOAD_ON_SUBSCRIBE,
-  readAutoDownloadCellularDefaultEnabled,
-  readAutoDownloadDefaultEnabled,
-} from '../../prefs/downloadPrefs';
+  EMPTY_AUTO_DOWNLOAD_OVERRIDE,
+  resolveAutoDownloadSettings,
+} from '../../downloads/autoDownloadSettings';
+import { readAutoDownloadGlobals } from '../../prefs/downloadPrefs';
 import { getDb, initializeDatabase, schema } from '../db';
+import {
+  isSubscriptionChannelKind,
+  subscriptionChannelKindFromResourceType,
+} from './subscriptionsMerge';
 
 /**
  * Device-local auto-download settings and candidate ledger. Screens and the evaluate job read
@@ -19,87 +30,210 @@ export type ChannelAutoDownloadSource = 'directory' | 'add_by_rss';
 export type ChannelAutoDownloadRecord = {
   allowCellular: boolean;
   channelIdText: string;
+  channelKind: AutoDownloadChannelKind;
   enabled: boolean;
   enabledAtMs: number | null;
+  override: AutoDownloadChannelOverride;
+  resolved: ResolvedAutoDownloadSettings;
   source: ChannelAutoDownloadSource;
   updatedAtMs: number;
 };
 
-const toRecord = (
-  row: typeof schema.channelAutoDownload.$inferSelect
-): ChannelAutoDownloadRecord => ({
-  allowCellular: row.allowCellular === 1,
-  channelIdText: row.channelIdText,
-  enabled: row.enabled === 1,
-  enabledAtMs: row.enabledAt,
-  source: row.source === 'add_by_rss' ? 'add_by_rss' : 'directory',
-  updatedAtMs: row.updatedAt,
-});
+const intToBool = (value: number | null): boolean | null => {
+  if (value === null) {
+    return null;
+  }
+  return value === 1;
+};
+
+const boolToInt = (value: boolean | null): number | null => {
+  if (value === null) {
+    return null;
+  }
+  return value ? 1 : 0;
+};
+
+const formatFromStored = (value: string | null): AutoDownloadPreferredFormat | null => {
+  if (value === 'audio' || value === 'video') {
+    return value;
+  }
+  return null;
+};
+
+const overrideFromRow = (
+  row: typeof schema.channelAutoDownload.$inferSelect | undefined
+): AutoDownloadChannelOverride => {
+  if (row === undefined) {
+    return EMPTY_AUTO_DOWNLOAD_OVERRIDE;
+  }
+  return {
+    enabled: intToBool(row.enabled),
+    allowCellular: intToBool(row.allowCellular),
+    preferredFormat: formatFromStored(row.preferredFormat),
+    allowAudio: intToBool(row.allowAudio),
+    allowVideo: intToBool(row.allowVideo),
+    backfillCount: row.backfillCount,
+    downloadAlbumOnSubscribe: intToBool(row.downloadAlbumOnSubscribe),
+  };
+};
+
+const kindFromDirectory = (kind: string): AutoDownloadChannelKind => {
+  if (isSubscriptionChannelKind(kind)) {
+    return kind;
+  }
+  return 'podcasts';
+};
+
+type FollowedChannel = {
+  channelIdText: string;
+  channelKind: AutoDownloadChannelKind;
+  source: ChannelAutoDownloadSource;
+};
+
+const listFollowedChannels = async (): Promise<FollowedChannel[]> => {
+  await initializeDatabase();
+  const [directory, feeds] = await Promise.all([
+    getDb().select().from(schema.subscribedChannel),
+    getDb()
+      .select({
+        feedUrl: schema.addByRssFeed.feedUrl,
+        resourceType: schema.addByRssFeed.resourceType,
+      })
+      .from(schema.addByRssFeed)
+      .where(eq(schema.addByRssFeed.followed, 1)),
+  ]);
+  const followed: FollowedChannel[] = directory.map((row) => ({
+    channelIdText: row.idText,
+    channelKind: kindFromDirectory(row.kind),
+    source: 'directory',
+  }));
+  for (const feed of feeds) {
+    followed.push({
+      channelIdText: feed.feedUrl,
+      channelKind: subscriptionChannelKindFromResourceType(
+        toAddByRSSResourceType(feed.resourceType)
+      ),
+      source: 'add_by_rss',
+    });
+  }
+  return followed;
+};
+
+const toRecord = async (
+  followed: FollowedChannel,
+  row: typeof schema.channelAutoDownload.$inferSelect | undefined
+): Promise<ChannelAutoDownloadRecord> => {
+  const globals = await readAutoDownloadGlobals();
+  const override = overrideFromRow(row);
+  const resolved = resolveAutoDownloadSettings(globals, override, followed.channelKind);
+  return {
+    allowCellular: resolved.allowCellular,
+    channelIdText: followed.channelIdText,
+    channelKind: followed.channelKind,
+    enabled: resolved.enabled,
+    enabledAtMs: row?.enabledAt ?? null,
+    override,
+    resolved,
+    source: row?.source === 'add_by_rss' ? 'add_by_rss' : followed.source,
+    updatedAtMs: row?.updatedAt ?? 0,
+  };
+};
+
+const loadRow = async (
+  channelIdText: string
+): Promise<typeof schema.channelAutoDownload.$inferSelect | undefined> => {
+  const rows = await getDb()
+    .select()
+    .from(schema.channelAutoDownload)
+    .where(eq(schema.channelAutoDownload.channelIdText, channelIdText))
+    .limit(1);
+  return rows[0];
+};
 
 export const autoDownloadRepository = {
+  listResolved: async (): Promise<ChannelAutoDownloadRecord[]> => {
+    const followed = await listFollowedChannels();
+    const rows = await getDb().select().from(schema.channelAutoDownload);
+    const byId = new Map(rows.map((row) => [row.channelIdText, row]));
+    const records: ChannelAutoDownloadRecord[] = [];
+    for (const channel of followed) {
+      records.push(await toRecord(channel, byId.get(channel.channelIdText)));
+    }
+    return records;
+  },
+
   listEnabled: async (): Promise<ChannelAutoDownloadRecord[]> => {
-    await initializeDatabase();
-    const rows = await getDb()
-      .select()
-      .from(schema.channelAutoDownload)
-      .where(eq(schema.channelAutoDownload.enabled, 1));
-    return rows.map(toRecord);
+    const records = await autoDownloadRepository.listResolved();
+    return records.filter((row) => row.enabled);
   },
 
   listAll: async (): Promise<ChannelAutoDownloadRecord[]> => {
-    await initializeDatabase();
-    const rows = await getDb().select().from(schema.channelAutoDownload);
-    return rows.map(toRecord);
+    return autoDownloadRepository.listResolved();
   },
 
   getByChannelIdText: async (channelIdText: string): Promise<ChannelAutoDownloadRecord | null> => {
     await initializeDatabase();
-    const rows = await getDb()
-      .select()
-      .from(schema.channelAutoDownload)
-      .where(eq(schema.channelAutoDownload.channelIdText, channelIdText))
-      .limit(1);
-    const row = rows[0];
-    return row === undefined ? null : toRecord(row);
+    const followed = (await listFollowedChannels()).find(
+      (channel) => channel.channelIdText === channelIdText
+    );
+    const row = await loadRow(channelIdText);
+    if (followed === undefined && row === undefined) {
+      return null;
+    }
+    const channel: FollowedChannel = followed ?? {
+      channelIdText,
+      channelKind: 'podcasts',
+      source: row?.source === 'add_by_rss' ? 'add_by_rss' : 'directory',
+    };
+    return toRecord(channel, row);
   },
 
   /**
-   * Create or update a channel's auto-download row. Setting enabled true stamps `enabled_at` when
-   * it was previously off or missing, so the watermark does not move on every toggle bounce.
+   * Write override columns for one channel. Null keeps inherit. Turning the effective value on
+   * stamps `enabled_at` when it was previously off or missing.
    */
-  upsertChannel: async (params: {
-    allowCellular: boolean;
+  upsertOverride: async (params: {
     channelIdText: string;
-    enabled: boolean;
     source: ChannelAutoDownloadSource;
+    channelKind: AutoDownloadChannelKind;
+    override: AutoDownloadChannelOverride;
   }): Promise<ChannelAutoDownloadRecord> => {
     await initializeDatabase();
     const now = Date.now();
     const existing = await autoDownloadRepository.getByChannelIdText(params.channelIdText);
+    const globals = await readAutoDownloadGlobals();
+    const nextResolved = resolveAutoDownloadSettings(globals, params.override, params.channelKind);
     let enabledAt: number | null = existing?.enabledAtMs ?? null;
-    if (params.enabled && (existing === null || !existing.enabled)) {
+    if (nextResolved.enabled && (existing === null || !existing.enabled)) {
       enabledAt = now;
-    }
-    if (!params.enabled) {
-      enabledAt = existing?.enabledAtMs ?? null;
     }
 
     await getDb()
       .insert(schema.channelAutoDownload)
       .values({
-        allowCellular: params.allowCellular ? 1 : 0,
+        allowCellular: boolToInt(params.override.allowCellular),
+        allowAudio: boolToInt(params.override.allowAudio),
+        allowVideo: boolToInt(params.override.allowVideo),
+        backfillCount: params.override.backfillCount,
         channelIdText: params.channelIdText,
-        enabled: params.enabled ? 1 : 0,
+        downloadAlbumOnSubscribe: boolToInt(params.override.downloadAlbumOnSubscribe),
+        enabled: boolToInt(params.override.enabled),
         enabledAt,
+        preferredFormat: params.override.preferredFormat,
         source: params.source,
         updatedAt: now,
       })
       .onConflictDoUpdate({
         target: schema.channelAutoDownload.channelIdText,
         set: {
-          allowCellular: params.allowCellular ? 1 : 0,
-          enabled: params.enabled ? 1 : 0,
+          allowCellular: boolToInt(params.override.allowCellular),
+          allowAudio: boolToInt(params.override.allowAudio),
+          allowVideo: boolToInt(params.override.allowVideo),
+          backfillCount: params.override.backfillCount,
+          downloadAlbumOnSubscribe: boolToInt(params.override.downloadAlbumOnSubscribe),
+          enabled: boolToInt(params.override.enabled),
           enabledAt,
+          preferredFormat: params.override.preferredFormat,
           source: params.source,
           updatedAt: now,
         },
@@ -112,65 +246,46 @@ export const autoDownloadRepository = {
     return next;
   },
 
-  /** Snapshot global defaults into a new subscription's row when the global default is on. */
+  /** Stamp a watermark when a newly followed channel inherits auto download on. */
   seedFromGlobalDefaults: async (params: {
     channelIdText: string;
     source: ChannelAutoDownloadSource;
+    channelKind: AutoDownloadChannelKind;
   }): Promise<ChannelAutoDownloadRecord | null> => {
-    const [defaultEnabled, cellularDefault] = await Promise.all([
-      readAutoDownloadDefaultEnabled(),
-      readAutoDownloadCellularDefaultEnabled(),
-    ]);
-    if (!defaultEnabled) {
-      return null;
-    }
-    return autoDownloadRepository.upsertChannel({
-      allowCellular: cellularDefault,
+    const record = await autoDownloadRepository.upsertOverride({
       channelIdText: params.channelIdText,
-      enabled: true,
+      channelKind: params.channelKind,
+      override: EMPTY_AUTO_DOWNLOAD_OVERRIDE,
       source: params.source,
     });
+    return record.enabled ? record : record;
   },
 
-  applyEnabledToAllSubscribed: async (params: {
-    allowCellular: boolean;
-    channelIdTexts: readonly string[];
-    enabled: boolean;
-    sourceForUnknown?: ChannelAutoDownloadSource;
-  }): Promise<number> => {
-    let count = 0;
-    for (const channelIdText of params.channelIdTexts) {
-      const existing = await autoDownloadRepository.getByChannelIdText(channelIdText);
-      await autoDownloadRepository.upsertChannel({
-        allowCellular: existing?.allowCellular ?? params.allowCellular,
-        channelIdText,
-        enabled: params.enabled,
-        source: existing?.source ?? params.sourceForUnknown ?? 'directory',
-      });
-      count += 1;
-    }
-    return count;
-  },
-
-  applyCellularToEnabled: async (params: {
-    allowCellular: boolean;
-    channelIdTexts: readonly string[];
-  }): Promise<number> => {
-    let count = 0;
-    for (const channelIdText of params.channelIdTexts) {
-      const existing = await autoDownloadRepository.getByChannelIdText(channelIdText);
-      if (existing === null || !existing.enabled) {
+  stampEnabledAtForNewlyEnabled: async (
+    previouslyEnabledIds: ReadonlySet<string>
+  ): Promise<string[]> => {
+    const records = await autoDownloadRepository.listResolved();
+    const stamped: string[] = [];
+    const now = Date.now();
+    for (const record of records) {
+      if (!record.enabled || previouslyEnabledIds.has(record.channelIdText)) {
         continue;
       }
-      await autoDownloadRepository.upsertChannel({
-        allowCellular: params.allowCellular,
-        channelIdText,
-        enabled: true,
-        source: existing.source,
-      });
-      count += 1;
+      await getDb()
+        .insert(schema.channelAutoDownload)
+        .values({
+          channelIdText: record.channelIdText,
+          enabledAt: now,
+          source: record.source,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: schema.channelAutoDownload.channelIdText,
+          set: { enabledAt: now, updatedAt: now },
+        });
+      stamped.push(record.channelIdText);
     }
-    return count;
+    return stamped;
   },
 
   removeChannel: async (channelIdText: string): Promise<void> => {
@@ -253,6 +368,12 @@ export const autoDownloadRepository = {
       .limit(1);
     const row = existing[0];
     if (row === undefined) {
+      await getDb().insert(schema.autoDownloadCandidate).values({
+        channelIdText: '',
+        itemIdText,
+        status: 'user_removed',
+        updatedAt: now,
+      });
       return;
     }
     await getDb()
@@ -264,11 +385,5 @@ export const autoDownloadRepository = {
           eq(schema.autoDownloadCandidate.status, row.status)
         )
       );
-  },
-
-  /** Defaults used when seeding without reading storage (tests). */
-  defaults: {
-    allowCellular: DEFAULT_AUTO_DOWNLOAD_ALLOW_CELLULAR,
-    enabled: DEFAULT_AUTO_DOWNLOAD_ON_SUBSCRIBE,
   },
 };

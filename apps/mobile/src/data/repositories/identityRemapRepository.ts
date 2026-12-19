@@ -136,10 +136,15 @@ const loadSnapshot = async (): Promise<IdentityRemapSnapshot> => {
   return {
     applied: appliedRows.map((row) => ({ fromIdText: row.fromIdText, toIdText: row.toIdText })),
     autoDownloadChannels: autoDownloadRows.map((row) => ({
+      allowAudio: row.allowAudio,
       allowCellular: row.allowCellular,
+      allowVideo: row.allowVideo,
+      backfillCount: row.backfillCount,
       channelIdText: row.channelIdText,
+      downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe,
       enabled: row.enabled,
       enabledAt: row.enabledAt,
+      preferredFormat: row.preferredFormat,
       source: row.source,
     })),
     autoDownloadItems: autoDownloadItemRows.map((row) => ({
@@ -387,10 +392,15 @@ const persistSnapshot = async (
     if (after.autoDownloadChannels.length > 0) {
       await tx.insert(schema.channelAutoDownload).values(
         after.autoDownloadChannels.map((row) => ({
+          allowAudio: row.allowAudio,
           allowCellular: row.allowCellular,
+          allowVideo: row.allowVideo,
+          backfillCount: row.backfillCount,
           channelIdText: row.channelIdText,
+          downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe,
           enabled: row.enabled,
           enabledAt: row.enabledAt,
+          preferredFormat: row.preferredFormat,
           source: row.source,
           updatedAt: Date.now(),
         }))

@@ -162,6 +162,9 @@ export function TextField({
           fontWeight: '700',
           marginBottom: tokens.spacing.sm,
         },
+        eyebrowDisabled: {
+          color: themeStyles.textSecondary.color,
+        },
         field: {
           alignItems: hasEyebrow ? 'flex-start' : 'stretch',
           backgroundColor: tokens.background.tertiary,
@@ -171,6 +174,9 @@ export function TextField({
           flexDirection: 'row',
           paddingHorizontal: tokens.spacing.md,
           paddingVertical: hasEyebrow ? tokens.spacing.md : tokens.spacing.sm,
+        },
+        fieldDisabled: {
+          backgroundColor: tokens.background.secondary,
         },
         fieldFocused: {
           borderColor: tokens.border.primary,
@@ -184,6 +190,9 @@ export function TextField({
           padding: 0,
           textAlignVertical: multiline ? 'top' : 'center',
           width: '100%',
+        },
+        inputDisabled: {
+          color: themeStyles.textSecondary.color,
         },
         leading: {
           alignItems: 'center',
@@ -238,7 +247,12 @@ export function TextField({
   return (
     <View
       pointerEvents={editable ? 'auto' : 'none'}
-      style={[styles.field, isFocused && !invalid ? styles.fieldFocused : null, style]}
+      style={[
+        styles.field,
+        !editable ? styles.fieldDisabled : null,
+        isFocused && !invalid ? styles.fieldFocused : null,
+        style,
+      ]}
     >
       {editable ? (
         <Pressable
@@ -257,7 +271,9 @@ export function TextField({
       <View pointerEvents="box-none" style={styles.column}>
         {hasEyebrow ? (
           <View accessibilityElementsHidden importantForAccessibility="no" pointerEvents="none">
-            <Text style={styles.eyebrow}>{eyebrow}</Text>
+            <Text style={[styles.eyebrow, !editable ? styles.eyebrowDisabled : null]}>
+              {eyebrow}
+            </Text>
           </View>
         ) : null}
         <TextInput
@@ -287,13 +303,16 @@ export function TextField({
           onSubmitEditing={onSubmitEditing}
           submitBehavior={submitBehavior}
           placeholder={placeholder}
-          placeholderTextColor={placeholderTextColor ?? themeStyles.textPlaceholder.color}
+          placeholderTextColor={
+            placeholderTextColor ??
+            (editable ? themeStyles.textPlaceholder.color : themeStyles.textSecondary.color)
+          }
           ref={setInputRef}
           returnKeyType={returnKeyType}
           secureTextEntry={secureTextEntry}
           showSoftInputOnFocus={editable}
           spellCheck={spellCheck}
-          style={styles.input}
+          style={[styles.input, !editable ? styles.inputDisabled : null]}
           testID={testID}
           textContentType={textContentType ?? 'none'}
           value={value}
