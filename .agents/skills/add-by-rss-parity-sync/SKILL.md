@@ -42,8 +42,8 @@ description: >-
 The Add by RSS channel detail (`screens/home/AddByRssHomeDetailScreen.tsx`) mirrors
 `PodcastDetailScreen` and uses `ChannelDetailShell`, `ChannelHeader`, a `MenuSelectChip` sort,
 and `PodcastSectionList`. Chips are the device-supported subset (no Clips, Official Clips, or
-Podroll). Settings holds the feed check and always-visible credentials. There is no share action
-and no bell.
+Podroll). Settings holds the feed check, always-visible credentials, and the same download
+controls as a directory channel of that kind. There is no share action and no bell.
 
 ## Examples
 

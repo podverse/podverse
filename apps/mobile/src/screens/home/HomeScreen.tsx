@@ -46,6 +46,7 @@ import {
   BROWSE_STACK_ROUTES,
   buildAlbumDetailParams,
   buildArtistDetailParams,
+  buildClipDetailParams,
   buildEpisodeDetailParams,
   buildPodcastDetailParams,
   buildTrackDetailParams,
@@ -1188,9 +1189,13 @@ export function HomeScreen() {
       }
 
       if (selectedMediaType === 'clips') {
-        navigation.navigate(HOME_STACK_ROUTES.ClipDetail, {
-          clipId: row.id,
-        });
+        navigation.navigate(
+          HOME_STACK_ROUTES.ClipDetail,
+          buildClipDetailParams({
+            clipId: row.id,
+            episodeId: row.parentItemIdText,
+          })
+        );
         return;
       }
 

@@ -204,6 +204,15 @@ export const getAddByRssCredentialsNeed = (
   return null;
 };
 
+/**
+ * Auto download skips a feed whose username and password are missing or were rejected.
+ * A usable pair on this device is required before mapped items are considered.
+ */
+export const shouldSkipAddByRssAutoDownload = (
+  feed: CredentialFlags,
+  hasLocalCredentials: boolean
+): boolean => getAddByRssCredentialsNeed(feed, hasLocalCredentials) !== null;
+
 /** Splits feeds into the normal list and the needs-credentials section at the end of it. */
 export const partitionAddByRssFeedsByCredentials = <T extends PartitionableFeed>(
   feeds: readonly T[],
