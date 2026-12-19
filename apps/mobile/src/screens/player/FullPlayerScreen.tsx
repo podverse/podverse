@@ -110,6 +110,10 @@ import { getReduceMotionSnapshot } from '../../hooks/useReduceMotion';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
 import { resolveSupportedLocale } from '../../i18n/locale';
+import {
+  getAddByRssFeedMemory,
+  rememberAddByRssFeedMemory,
+} from '../../lib/addByRss/addByRssFeedMemory';
 import { boostTargetFromMappedFeed } from '../../lib/addByRss/boostTarget';
 import {
   findAddByRssLiveItemDetail,
@@ -379,6 +383,22 @@ const addByRssPlaybackBoostTarget = (
   });
 };
 
+const addByRssBoostTargetFromCache = (
+  resourceData: AddByRSSResourceData
+): BoostSheetTarget | null => {
+  if (!('channel_id_text' in resourceData) || typeof resourceData.channel_id_text !== 'string') {
+    return null;
+  }
+  const cached = getAddByRssFeedMemory(resourceData.channel_id_text);
+  if (cached === null || cached.mappedFeed === null) {
+    return null;
+  }
+  const itemKey = isAddByRssLivestreamResourceData(resourceData)
+    ? resolveAddByRssLiveItemKey(cached.mappedFeed, resourceData, cached.feed.idText)
+    : addByRssEpisodeItemKey(cached.mappedFeed, resourceData);
+  return addByRssPlaybackBoostTarget(cached.feed, cached.mappedFeed, resourceData, itemKey);
+};
+
 const hasSectionsForTarget = (target: PlaybackTarget | null): boolean => {
   if (target === null) {
     return false;
@@ -543,21 +563,28 @@ export function FullPlayerScreen({
     [activeTarget]
   );
   const addByRssPlayback = activeTarget?.kind === 'add-by-rss';
+  const resolvedAddByRssBoostTarget =
+    addByRssBoostTarget ??
+    (addByRssResourceData === null ? null : addByRssBoostTargetFromCache(addByRssResourceData));
   const addByRssCanShow =
-    addByRssBoostTarget !== null &&
+    resolvedAddByRssBoostTarget !== null &&
     getBoostEligibilityForContent({
-      channel: addByRssBoostTarget.channel,
-      item: addByRssBoostTarget.item,
-      itemValues: addByRssBoostTarget.item?.item_values,
+      channel: resolvedAddByRssBoostTarget.channel,
+      item: resolvedAddByRssBoostTarget.item,
+      itemValues: resolvedAddByRssBoostTarget.item?.item_values,
     }).canShowBoostAction;
+  const directoryFlagCanShow =
+    currentItem !== null ? currentItem.can_show_boost_action : channel?.can_show_boost_action;
   const directoryCanShow =
-    directoryBoost.ready &&
-    directoryBoost.channel !== null &&
-    getBoostEligibilityForContent({
-      channel: directoryBoost.channel,
-      item: directoryBoost.item,
-      itemValues: directoryBoost.item?.item_values,
-    }).canShowBoostAction;
+    directoryFlagCanShow === true ||
+    (directoryFlagCanShow !== false &&
+      directoryBoost.ready &&
+      directoryBoost.channel !== null &&
+      getBoostEligibilityForContent({
+        channel: directoryBoost.channel,
+        item: directoryBoost.item,
+        itemValues: directoryBoost.item?.item_values,
+      }).canShowBoostAction);
   const activePaneNoticeKey = actionNoticeKey ?? playbackNoticeKey;
   const summaryView = useItemDescriptionView(currentItem, {
     addByRss: activeTarget?.kind === 'add-by-rss',
@@ -649,9 +676,14 @@ export function FullPlayerScreen({
       return;
     }
     let isCurrent = true;
-    setAddByRssFeedIdText(null);
+    const cachedTarget = addByRssBoostTargetFromCache(resourceData);
+    setAddByRssFeedIdText(
+      'channel_id_text' in resourceData && typeof resourceData.channel_id_text === 'string'
+        ? resourceData.channel_id_text
+        : null
+    );
     setAddByRssItemKey(null);
-    setAddByRssBoostTarget(null);
+    setAddByRssBoostTarget(cachedTarget);
     void resolveLocalAddByRssFeedIdText(resourceData, {
       getFeedByIdText: (idText) => addByRssRepository.getFeedByIdText(idText),
       getFeedByUrl: (feedUrl) => addByRssRepository.getFeedByUrl(feedUrl),
@@ -672,6 +704,7 @@ export function FullPlayerScreen({
         if (!isCurrent || mappedFeed === null) {
           return;
         }
+        rememberAddByRssFeedMemory({ feed: record, mappedFeed });
         const itemKey = isAddByRssLivestreamResourceData(resourceData)
           ? resolveAddByRssLiveItemKey(mappedFeed, resourceData, feedIdText)
           : addByRssEpisodeItemKey(mappedFeed, resourceData);
@@ -2069,13 +2102,13 @@ export function FullPlayerScreen({
         }}
         onOpenBoost={() => {
           if (activeTarget?.kind === 'add-by-rss') {
-            if (addByRssBoostTarget === null) {
+            if (resolvedAddByRssBoostTarget === null) {
               return;
             }
-            openBoost(addByRssBoostTarget);
+            openBoost(resolvedAddByRssBoostTarget);
             return;
           }
-          if (directoryBoost.channel === null) {
+          if (!directoryBoost.ready || directoryBoost.channel === null) {
             return;
           }
           openBoost({

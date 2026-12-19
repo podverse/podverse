@@ -52,6 +52,7 @@ import { playableItemRepository } from '../../data/repositories/playableItemRepo
 import { playbackContentRepository } from '../../data/repositories/playbackContentRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
+import { useItemBoostHeader } from '../../hooks/useItemBoostHeader';
 import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
@@ -206,7 +207,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
   const { boostSheet, openBoost } = useBoostSheet();
-  const { episodeId } = route.params;
+  const { episodeId, previewCanShowBoostAction } = route.params;
   const previewImageUrl = route.params.previewImageUrl;
   const listRef = useRef<FlatList<EpisodePaneRow>>(null);
   const [previewFlags, setPreviewFlags] = useState<ItemSectionChromeFlags | null>(() =>
@@ -456,26 +457,20 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     shareResolvedUrl(buildPublicShareUrl('episode', episodeId));
   }, [episodeId]);
 
-  const canShowBoost =
-    channel !== null &&
-    episode !== null &&
-    getBoostEligibilityForContent({
-      channel,
-      item: episode,
-      itemValues: episode.item_values,
-    }).canShowBoostAction;
+  const { canShowBoost, onBoostPress } = useItemBoostHeader(
+    channel,
+    episode,
+    episodeId,
+    openBoost,
+    previewCanShowBoostAction
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <HeaderBarActions>
-          {canShowBoost && channel !== null && episode !== null ? (
-            <BoostHeaderAction
-              onPress={() => {
-                openBoost({ addByRss: null, channel, item: episode });
-              }}
-              testID="episode-detail-boost"
-            />
+          {canShowBoost ? (
+            <BoostHeaderAction onPress={onBoostPress} testID="episode-detail-boost" />
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
@@ -486,7 +481,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
         </HeaderBarActions>
       ),
     });
-  }, [canShowBoost, channel, episode, handleShare, navigation, openBoost, t]);
+  }, [canShowBoost, handleShare, navigation, onBoostPress, t]);
 
   const descriptionView = useItemDescriptionView(episode);
   const description = descriptionView.resolved;

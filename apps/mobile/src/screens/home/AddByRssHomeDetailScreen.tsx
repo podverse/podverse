@@ -34,6 +34,10 @@ import {
 import type { AddByRssFollowIntent } from '../../data/repositories/addByRssDevicePath';
 import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
 import { useAddByRssParsePath } from '../../hooks/useAddByRssParsePath';
+import {
+  getAddByRssFeedMemory,
+  rememberAddByRssFeedMemory,
+} from '../../lib/addByRss/addByRssFeedMemory';
 import { resolveDeviceAccountIdForPhoneFollow } from '../../lib/addByRss/parsePath';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
@@ -217,8 +221,11 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   const parsePath = useAddByRssParsePath();
   const feedIdText = route.params.feedIdText;
   const [activeFeedId, setActiveFeedId] = useState(feedIdText);
-  const [detail, setDetail] = useState<AddByRssHomeDetailData | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const cachedFeed = getAddByRssFeedMemory(feedIdText);
+  const [detail, setDetail] = useState<AddByRssHomeDetailData | null>(() =>
+    cachedFeed === null ? null : buildAddByRssHomeDetailData(cachedFeed.feed, cachedFeed.mappedFeed)
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(cachedFeed === null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [removeErrorKey, setRemoveErrorKey] = useState<string | null>(null);
   const [isRemoving, setIsRemoving] = useState<boolean>(false);
@@ -236,9 +243,14 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
   feedIdTextRef.current = feedIdText;
 
   if (activeFeedId !== feedIdText) {
+    const nextCached = getAddByRssFeedMemory(feedIdText);
     setActiveFeedId(feedIdText);
-    setDetail(null);
-    setIsLoading(true);
+    setDetail(
+      nextCached === null
+        ? null
+        : buildAddByRssHomeDetailData(nextCached.feed, nextCached.mappedFeed)
+    );
+    setIsLoading(nextCached === null);
     setErrorKey(null);
     setRemoveErrorKey(null);
     setSettingsOpen(false);
@@ -281,6 +293,7 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
         if (generation !== loadGenerationRef.current) {
           return;
         }
+        rememberAddByRssFeedMemory({ feed, mappedFeed });
         setDetail(buildAddByRssHomeDetailData(feed, mappedFeed, { hasParsedBundle }));
       } catch {
         if (generation !== loadGenerationRef.current) {

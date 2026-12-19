@@ -50,6 +50,7 @@ import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChr
 import { downloadActionLabelKey, runDownloadAction } from '../../downloads/downloadAction';
 import { useDownloadAction } from '../../downloads/useDownloads';
 import { useActionError } from '../../feedback/ActionErrorProvider';
+import { useItemBoostHeader } from '../../hooks/useItemBoostHeader';
 import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowControls';
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
@@ -288,7 +289,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   const { enabled: offlineModeEnabled } = useOfflineMode();
   const { addToPlaylistSheet, requestAddToPlaylist } = useAddToPlaylist();
   const { boostSheet, openBoost } = useBoostSheet();
-  const { previewImageUrl, previewTitle, trackId } = route.params;
+  const { previewCanShowBoostAction, previewImageUrl, previewTitle, trackId } = route.params;
   const cachedItemChrome = getCachedItemSectionFlags(trackId);
   const listRef = useRef<FlatList<TrackTabRow>>(null);
   const [track, setTrack] = useState<DTOItem | null>(null);
@@ -623,26 +624,20 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     shareResolvedUrl(buildPublicShareUrl('track', trackId));
   }, [trackId]);
 
-  const canShowBoost =
-    channel !== null &&
-    track !== null &&
-    getBoostEligibilityForContent({
-      channel,
-      item: track,
-      itemValues: track.item_values,
-    }).canShowBoostAction;
+  const { canShowBoost, onBoostPress } = useItemBoostHeader(
+    channel,
+    track,
+    trackId,
+    openBoost,
+    previewCanShowBoostAction
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <HeaderBarActions>
-          {canShowBoost && channel !== null && track !== null ? (
-            <BoostHeaderAction
-              onPress={() => {
-                openBoost({ addByRss: null, channel, item: track });
-              }}
-              testID="track-detail-boost"
-            />
+          {canShowBoost ? (
+            <BoostHeaderAction onPress={onBoostPress} testID="track-detail-boost" />
           ) : null}
           <HeaderBarAction
             accessibilityLabel={t('features.share')}
@@ -653,7 +648,7 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
         </HeaderBarActions>
       ),
     });
-  }, [canShowBoost, channel, handleShare, navigation, openBoost, t, track]);
+  }, [canShowBoost, handleShare, navigation, onBoostPress, t]);
 
   const handleAddToPlaylist = useCallback(() => {
     if (trackRow === null) {

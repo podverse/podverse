@@ -55,11 +55,20 @@ export const HeaderButtons: React.FC<HeaderButtonsProps> = ({
   const directoryRemoved = useDirectoryRemoved();
 
   const { item = null, clip = null, item_chapter = null, item_soundbite = null } = shareArgs;
-  const { canShowBoostAction } = getBoostEligibilityForContent({
+  const itemValuesReady = item === null || item === undefined || Array.isArray(item.item_values);
+  const channelValuesReady = Array.isArray(channel.channel_values);
+  const { canShowBoostAction: eligibleFromValues } = getBoostEligibilityForContent({
     channel,
     item,
     ...(item !== null && item !== undefined ? { itemValues: item.item_values } : {}),
   });
+  const canShowBoostAction =
+    itemValuesReady && channelValuesReady
+      ? eligibleFromValues
+      : eligibleFromValues ||
+        (item !== null && item !== undefined
+          ? item.can_show_boost_action === true
+          : channel.can_show_boost_action === true);
 
   return (
     <div className={styles.buttons}>

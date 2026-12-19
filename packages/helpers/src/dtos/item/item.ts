@@ -49,6 +49,11 @@ export interface DTOItem {
   item_values: DTOItemValue[];
   channel?: DTOChannel;
   /**
+   * True when the item Boost action should show. Present on item reads that attach it.
+   * Absent on older stored payloads.
+   */
+  can_show_boost_action?: boolean;
+  /**
    * Publishers credited on this item alone, primary first. Channel-wide publishers live on the
    * channel; read both through `resolveVerifiedPublishers`.
    */
