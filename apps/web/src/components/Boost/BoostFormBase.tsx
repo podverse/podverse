@@ -18,8 +18,10 @@ import type { BoostSendSummary as BoostSendSummaryModel } from '@podverse/v4v-he
 import {
   BOOST_PAYMENT_STATE_CHECKING,
   boostFieldsForPayment,
+  boostFormPreviewLocked,
   boostRailDenominationKey,
   boostSendSummary,
+  isBoostRailSupported,
   lightningKeysendWarningApplies,
   showBoostNameAndMessageFields,
 } from '@podverse/v4v-helpers';
@@ -520,9 +522,15 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
 
   const totalAmountZeroOrLess = effectiveTotal <= 0;
   const selectedCanPay = paymentMethods.selected?.display.canPay === true;
+  const previewLocked = boostFormPreviewLocked({
+    skipPayment: config.public.localBoostSkipPayment,
+    railSupported: isBoostRailSupported(paymentRail, config.public.valueForValue.rails),
+    canPay: selectedCanPay,
+  });
   const submitDisabled = signedOutCreatorBoost
-    ? isSubmitting
+    ? isSubmitting || previewLocked
     : isSubmitting ||
+      previewLocked ||
       totalAmountZeroOrLess ||
       agreementBlocked ||
       (!selectedCanPay && !config.public.localBoostSkipPayment);
@@ -683,6 +691,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
                 brandName={config.public.brand.name}
                 metaBoost={metaBoost}
                 isLoggedIn={loggedInAccount !== null}
+                previewLocked={previewLocked}
                 showMetaBoostInfo={showMetaBoostInfo}
                 onToggleMetaBoostInfo={() => setShowMetaBoostInfo((s) => !s)}
               />
@@ -751,9 +760,6 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
             <p data-testid="boost-keysend-warning" role="status">
               {t('value.payment_methods.keysend_warning')}
             </p>
-          ) : null}
-          {config.public.localBoostSkipPayment ? (
-            <p data-testid="boost-skip-payment">{t('value.payment_methods.skip_label')}</p>
           ) : null}
           <ModalActions>
             {summaryOpen && shownSummary !== null ? (

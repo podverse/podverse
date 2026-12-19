@@ -14,7 +14,6 @@ describe('resolvePodcastSections', () => {
   it('omits About when the channel has no prose and no links', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
         includeAbout: false,
@@ -24,7 +23,6 @@ describe('resolvePodcastSections', () => {
   it('offers the always-on chips in row order before any evidence chips', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
       })
@@ -34,7 +32,6 @@ describe('resolvePodcastSections', () => {
   it('keeps Official clips and Podroll at the end when evidence exists', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: channelWithPodroll,
         hasSoundbites: true,
       })
@@ -44,7 +41,6 @@ describe('resolvePodcastSections', () => {
   it('seeds People from cache before the channel DTO arrives', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
         previewHasPeople: true,
@@ -55,7 +51,6 @@ describe('resolvePodcastSections', () => {
   it('seeds Podroll from cache before the channel DTO arrives', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
         previewHasPodroll: true,
@@ -66,7 +61,6 @@ describe('resolvePodcastSections', () => {
   it('puts Funding after evidence chips', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: {
           channel_fundings: [{ url: 'https://example.com/support' }],
           channel_podroll: { channel_podroll_remote_items: [{ feed_guid: 'guid-1' }] },
@@ -79,7 +73,6 @@ describe('resolvePodcastSections', () => {
   it('puts People after Funding when the channel has people', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: {
           channel_fundings: [{ url: 'https://example.com/support' }],
           channel_persons: [{ id: 1 }],
@@ -92,7 +85,6 @@ describe('resolvePodcastSections', () => {
   it('lets the channel DTO override a cached Podroll flag', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: { channel_podroll: { channel_podroll_remote_items: [] } },
         hasSoundbites: false,
         previewHasPodroll: true,
@@ -103,7 +95,6 @@ describe('resolvePodcastSections', () => {
   it('offers Remote Items after Podroll and before Funding when the channel lists one', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: {
           channel_fundings: [{ url: 'https://example.com/support' }],
           channel_podroll: { channel_podroll_remote_items: [{ feed_guid: 'guid-1' }] },
@@ -117,14 +108,12 @@ describe('resolvePodcastSections', () => {
   it('hides Remote Items when the list is empty or missing', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: { channel_remote_items: [] },
         hasSoundbites: false,
       })
     ).toEqual([...ALWAYS_ON]);
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: {},
         hasSoundbites: false,
       })
@@ -134,7 +123,6 @@ describe('resolvePodcastSections', () => {
   it('seeds Remote Items from cache before the channel DTO arrives', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
         previewHasRemoteItems: true,
@@ -145,7 +133,6 @@ describe('resolvePodcastSections', () => {
   it('places Boosts immediately before Funding when the channel publishes a public list', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: {
           channel_fundings: [{ id: 1 }],
           channel_meta_boost: {
@@ -162,10 +149,9 @@ describe('resolvePodcastSections', () => {
     ).toEqual(['episodes', 'downloaded', 'about', 'clips', 'podroll', 'boosts', 'funding']);
   });
 
-  it('hides Boosts when Value for Value is off, including a cached Boosts flag', () => {
+  it('shows Boosts from the channel MetaBoost tag and from a cached Boosts flag', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: false,
         channel: {
           channel_meta_boost: {
             node: 'https://api.example.com/v1/s/mbrss-v1/boost/abc/',
@@ -176,21 +162,19 @@ describe('resolvePodcastSections', () => {
         hasSoundbites: false,
         previewHasBoosts: true,
       })
-    ).toEqual([...ALWAYS_ON]);
+    ).toEqual(['episodes', 'downloaded', 'about', 'clips', 'boosts']);
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: false,
         channel: null,
         hasSoundbites: false,
         previewHasBoosts: true,
       })
-    ).toEqual([...ALWAYS_ON]);
+    ).toEqual(['episodes', 'downloaded', 'about', 'clips', 'boosts']);
   });
 
   it('seeds Boosts from cache before the channel DTO arrives', () => {
     expect(
       resolvePodcastSections({
-        valueForValueEnabled: true,
         channel: null,
         hasSoundbites: false,
         previewHasBoosts: true,

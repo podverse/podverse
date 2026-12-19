@@ -45,7 +45,6 @@ describe('getBoostEligibilityForContent', () => {
   it('shows the boost action when a channel value row has MetaBoost standard mbrss-v1', () => {
     expect(
       getBoostEligibilityForContent({
-        valueForValueEnabled: true,
         channel: {
           channel_meta_boost: mbrssV1,
           channel_values: [
@@ -63,9 +62,8 @@ describe('getBoostEligibilityForContent', () => {
     ).toBe(true);
   });
 
-  it('keeps the boost action and the public message list hidden when a lightning value has no node or lnaddress recipient and no MetaBoost tag', () => {
+  it('shows the boost action when a lightning value has no node or lnaddress recipient and no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [
           {
@@ -79,13 +77,12 @@ describe('getBoostEligibilityForContent', () => {
       },
     });
 
-    expect(result.canShowBoostAction).toBe(false);
+    expect(result.canShowBoostAction).toBe(true);
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
   it('shows the boost action for a lightning node recipient when the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [channelValue('lightning', 'node')],
       },
@@ -97,7 +94,6 @@ describe('getBoostEligibilityForContent', () => {
 
   it('shows the boost action for a lightning LNAddress recipient when the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [channelValue('lightning', 'LNAddress')],
       },
@@ -107,23 +103,21 @@ describe('getBoostEligibilityForContent', () => {
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
-  it('hides the boost action when a lightning value recipient is PayPal and the channel has no MetaBoost tag', () => {
+  it('shows the boost action when a lightning value recipient is PayPal and the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [channelValue('lightning', 'paypal')],
       },
     });
 
-    expect(result.canShowBoostAction).toBe(false);
+    expect(result.canShowBoostAction).toBe(true);
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
-  it('hides the boost action when a PayPal value has a node recipient and the channel has no MetaBoost tag', () => {
+  it('hides the boost action when the only value row is an unknown rail and the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
-        channel_values: [channelValue('paypal', 'node')],
+        channel_values: [channelValue('ethereum', 'address')],
       },
     });
 
@@ -131,9 +125,19 @@ describe('getBoostEligibilityForContent', () => {
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
+  it('shows the boost action when a PayPal value has a recipient and the channel has no MetaBoost tag', () => {
+    const result = getBoostEligibilityForContent({
+      channel: {
+        channel_values: [channelValue('paypal', 'node')],
+      },
+    });
+
+    expect(result.canShowBoostAction).toBe(true);
+    expect(result.canShowBoostMessagesTab).toBe(false);
+  });
+
   it('shows the boost action and the public message list when a PayPal value row has MetaBoost standard mbrss-v1 and a podcast guid', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_meta_boost: mbrssV1,
         channel_values: [channelValue('paypal', 'paypal')],
@@ -147,7 +151,6 @@ describe('getBoostEligibilityForContent', () => {
 
   it('shows the boost action for an item lightning node recipient when the channel is missing', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: null,
       itemValues: [itemValue('lightning', 'node')],
     });
@@ -158,7 +161,6 @@ describe('getBoostEligibilityForContent', () => {
 
   it('hides the boost action when that item list is omitted and the channel value list is empty', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [],
       },
@@ -170,7 +172,6 @@ describe('getBoostEligibilityForContent', () => {
 
   it('shows the boost action from the channel lightning node when itemValues is empty and the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [channelValue('lightning', 'node')],
       },
@@ -181,22 +182,20 @@ describe('getBoostEligibilityForContent', () => {
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
-  it('hides the boost action when a non-empty PayPal item list replaces a channel lightning node and the channel has no MetaBoost tag', () => {
+  it('shows the boost action when a non-empty PayPal item list replaces a channel lightning node and the channel has no MetaBoost tag', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_values: [channelValue('lightning', 'node')],
       },
       itemValues: [itemValue('paypal', 'paypal')],
     });
 
-    expect(result.canShowBoostAction).toBe(false);
+    expect(result.canShowBoostAction).toBe(true);
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
   it('shows the boost action from a channel value row and MetaBoost standard mb-v1 when the item list is PayPal, and keeps the public message list hidden', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: true,
       channel: {
         channel_meta_boost: mbV1,
         channel_values: [channelValue('paypal', 'paypal')],
@@ -209,9 +208,8 @@ describe('getBoostEligibilityForContent', () => {
     expect(result.canShowBoostMessagesTab).toBe(false);
   });
 
-  it('hides the boost action and the public message list when Value for Value is off, including when the feed qualifies', () => {
+  it('shows the boost action and the public message list when the feed qualifies, including when Lightning is off for this app', () => {
     const result = getBoostEligibilityForContent({
-      valueForValueEnabled: false,
       channel: {
         channel_meta_boost: mbrssV1,
         channel_values: [channelValue('lightning', 'node')],
@@ -220,10 +218,8 @@ describe('getBoostEligibilityForContent', () => {
       itemValues: [itemValue('lightning', 'node')],
     });
 
-    expect(result.canShowBoostAction).toBe(false);
-    expect(result.canShowBoostMessagesTab).toBe(false);
-    expect(result.resolvedStandard).toBeNull();
-    expect(result.resolvedMetaBoost).toBeNull();
-    expect(result.mbrssMessagesScope).toBeNull();
+    expect(result.canShowBoostAction).toBe(true);
+    expect(result.canShowBoostMessagesTab).toBe(true);
+    expect(result.resolvedStandard).toBe('mbrss-v1');
   });
 });

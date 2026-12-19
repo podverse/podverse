@@ -35,7 +35,6 @@ import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { getMobileConfig } from '../../config';
 import { channelItemsRepository } from '../../data/repositories/channelItemsRepository';
 import { sectionChromeFlagsRepository } from '../../data/repositories/sectionChromeFlagsRepository';
 import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscriptionsMerge';
@@ -603,9 +602,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
     const hasRemoteItems =
       channel !== null ? channelHasRemoteItems(channel) : previewHasRemoteItems;
     const hasFunding = channel !== null ? channelHasFunding(channel) : previewHasFunding;
-    const hasBoosts =
-      getMobileConfig().isV4vEnabled &&
-      (channel !== null ? channelHasBoosts(channel) : previewHasBoosts);
+    const hasBoosts = channel !== null ? channelHasBoosts(channel) : previewHasBoosts;
     const hasPeople = channel !== null ? channelHasPeople(channel) : previewHasPeople;
     return ALBUM_TABS.filter((tab) => {
       if (tab === 'about') {
@@ -824,7 +821,6 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
   const toggleNotifications = notifications.toggleEnabled;
   const canShowBoost = getBoostEligibilityForContent({
     channel,
-    valueForValueEnabled: getMobileConfig().isV4vEnabled,
   }).canShowBoostAction;
 
   useLayoutEffect(() => {

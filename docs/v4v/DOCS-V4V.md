@@ -75,10 +75,14 @@ MetaBoost URL.
 A local switch can skip the wallet and still post that message. Set
 `LOCAL_BOOST_SKIP_PAYMENT=true` in the home `value-for-value.env` override. `make local_env_setup`
 writes `NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT` for the website. When that value is `true` and
-`NODE_ENV` is not `production`, and a MetaBoost post would have followed a successful largest
+`NODE_ENV` is not `production`, the form shows `Developer mode. Payments will not be sent.`
+and leaves the amount editable. When a MetaBoost post would have followed a successful largest
 split, Submit does not open WebLN and posts the message with the sats typed in the form. Donate
 uses the same path and posts mb-v1. A boost with no MetaBoost URL still uses the wallet. A
 production build ignores the switch.
+
+Until the selected method can pay, the amount, name, and message stay visible and locked.
+Set Up stays available.
 
 The public message list is on the web channel and item pages that render `BoostMessagesSection`.
 
@@ -102,11 +106,10 @@ Boost buttons call `useBoostSheet` from the full player and from podcast, episod
 album, and track detail, including the Add by RSS home, episode, track, and livestream screens.
 
 `getBoostEligibilityForContent` is what shows the boost action on those screens.
-`canShowBoostAction` is true when the effective value list has a lightning recipient of type
-`node` or `lnaddress`, or when the channel has a value row and the MetaBoost standard is
-`mbrss-v1` or `mb-v1`. The effective list is the item value rows when that list is non-empty,
-and the channel value rows otherwise. `canShowBoostMessagesTab` needs `mbrss-v1`. PayPal-only
-channels with no supported MetaBoost standard stay hidden.
+`canShowBoostAction` is true when the effective value list has a known payment rail, or when
+the channel has a value row and the MetaBoost standard is `mbrss-v1` or `mb-v1`. The effective
+list is the item value rows when that list is non-empty, and the channel value rows otherwise.
+`canShowBoostMessagesTab` needs `mbrss-v1`. A PayPal-only channel shows Boost.
 
 Mobile depends on `@podverse/v4v-metaboost` and `@podverse/v4v-btc-ln`. Connect lives on the
 value screen and uses Nostr Wallet Connect. See [Wallet security](#wallet-security).

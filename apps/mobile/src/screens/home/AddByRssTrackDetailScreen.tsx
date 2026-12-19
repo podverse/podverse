@@ -34,7 +34,6 @@ import { CallToActionSection } from '../../components/state/CallToActionSection'
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
-import { getMobileConfig } from '../../config';
 import { useAddByRssArtistIndexVersion } from '../../hooks/useAddByRssArtistIndexVersion';
 import { useAddByRssArtworkHeaders } from '../../hooks/useAddByRssArtworkHeaders';
 import { useAddByRssPlayback } from '../../hooks/useAddByRssPlayback';
@@ -195,7 +194,6 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
   const canShowBoost =
     boostTarget !== null &&
     getBoostEligibilityForContent({
-      valueForValueEnabled: getMobileConfig().isV4vEnabled,
       channel: boostTarget.channel,
       item: boostTarget.item,
       itemValues: boostTarget.item?.item_values,

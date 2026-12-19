@@ -7,7 +7,6 @@ import { CorePodcastHeader } from '../../../../components/Core/Podcast/CorePodca
 import { MainChipColumn } from '../../../../components/Main/MainChipColumn';
 import { MainWrapper } from '../../../../components/Main/MainWrapper';
 import { LivestreamHeader } from '../../../../components/Media/Livestream/LivestreamHeader';
-import { getConfig } from '../../../../config';
 import { LivestreamPageContextProvider } from './LivestreamPageContext';
 import { LivestreamPageList } from './LivestreamPageList';
 import { LivestreamPageListHeader } from './LivestreamPageListHeader';
@@ -22,7 +21,6 @@ interface LivestreamPageClientProps {
 export function LivestreamPageClient(props: LivestreamPageClientProps) {
   const { initialQueryParams, ssrItem, ssrChannel, medium } = props;
   const { canShowBoostMessagesTab: ssrCanShowBoosts } = getBoostEligibilityForContent({
-    valueForValueEnabled: getConfig().public.valueForValue.enabled,
     channel: ssrChannel,
     item: ssrItem,
   });

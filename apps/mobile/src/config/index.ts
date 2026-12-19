@@ -1,5 +1,7 @@
 import type { AccountSignupMode, ListScreenDefaults } from '@podverse/helpers';
 import { parseListScreenDefaults } from '@podverse/helpers/listScreenDefaults';
+import type { BoostRailSupport } from '@podverse/v4v-helpers';
+import { anyBoostRailSupported, boostRailSupportFromFlags } from '@podverse/v4v-helpers';
 import { isLocalBoostPaymentSkipped } from '@podverse/v4v-metaboost';
 
 import { getMobileAccountSignupModeFromEnv } from './accountSignupModeEnv';
@@ -7,6 +9,7 @@ import { readCustomApiBaseUrlOverride, readCustomApiWebOrigin } from './customAp
 import {
   getLocalBoostSkipPaymentFlagFromEnv,
   getMobileBillingModeFromEnv,
+  getMobileBoostRailFlagsFromEnv,
   getMobileContactEmailFromEnv,
   getMobileDeepLinkSchemesFromEnv,
   getMobileListScreenEnv,
@@ -17,7 +20,6 @@ import {
   getMobileUnifiedPushEndpointFromEnv,
   getNwcRelayUrlFromEnv,
   isMobileE2eFromEnv,
-  isMobileV4vEnabledFromEnv,
   selectMobileApiBaseUrl,
 } from './env';
 import type { MobileApiConnection } from './parseApiConnection';
@@ -51,8 +53,10 @@ export type MobileConfig = {
   pushProvider: 'fcm' | 'none' | 'unifiedpush';
   unifiedPushAuthKey: string | null;
   unifiedPushEndpoint: string | null;
-  /** Value-for-value boost entry enabled; hidden by default. */
+  /** Value for Value is on when at least one known Boost rail is on. */
   isV4vEnabled: boolean;
+  /** Known Boost rails. Unset leaves a rail on. `0` turns that rail off. */
+  boostRails: BoostRailSupport;
   /**
    * Local builds can record a MetaBoost boost without opening a wallet.
    * Production builds keep this false.
@@ -102,7 +106,8 @@ export const getMobileConfig = (): MobileConfig => {
   const pushProvider = getMobilePushProviderFromEnv();
   const unifiedPushEndpoint = getMobileUnifiedPushEndpointFromEnv();
   const unifiedPushAuthKey = getMobileUnifiedPushAuthKeyFromEnv();
-  const isV4vEnabled = isMobileV4vEnabledFromEnv();
+  const boostRails = boostRailSupportFromFlags(getMobileBoostRailFlagsFromEnv());
+  const isV4vEnabled = anyBoostRailSupported(boostRails);
   const localBoostSkipPayment = isLocalBoostPaymentSkipped(
     getMobileNodeEnvFromEnv(),
     getLocalBoostSkipPaymentFlagFromEnv()
@@ -127,6 +132,7 @@ export const getMobileConfig = (): MobileConfig => {
     customApiBaseUrl,
     customApiWebOrigin,
     deepLinkSchemes,
+    boostRails,
     isE2e,
     isV4vEnabled,
     listScreens,

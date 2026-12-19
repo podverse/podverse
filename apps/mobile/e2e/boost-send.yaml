@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 name: Boost send
 ---
-# Signed-out boost sheet locks the name and message and offers Set Up. A Lightning amount of 10000 asks for confirmation; Cancel sends nothing. Do not tap Set Up or Reconnect.
+# Signed-out boost sheet locks the amount, name, and message, and offers Set Up above a hairline. Do not tap Set Up or Reconnect.
 
 - runFlow: shared/launch-and-connect.yaml
 
@@ -45,58 +45,26 @@ name: Boost send
 - assertNotVisible:
     id: boost-sheet-connect
 - assertVisible:
+    id: boost-sheet-status-nwc
+- assertVisible:
+    id: boost-sheet-setup-explanation
+- assertVisible:
+    id: boost-sheet-setup-hairline
+- assertVisible:
+    id: boost-sheet-amount
+    enabled: false
+- assertVisible:
     id: boost-sheet-name
     enabled: false
 - assertVisible:
     id: boost-sheet-message
     enabled: false
 - assertVisible:
-    id: boost-sheet-amount
-    enabled: true
+    id: boost-sheet-submit
+    enabled: false
 - assertNotVisible:
     id: boost-not-available
 - takeScreenshot: boost-sheet-signed-out
-- tapOn:
-    id: boost-sheet-amount
-- eraseText: 12
-- inputText: "10000"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- assertVisible:
-    id: boost-sheet-submit
-    enabled: true
-- tapOn:
-    id: boost-sheet-submit
-- extendedWaitUntil:
-    visible:
-      id: boost-large-confirm
-    timeout: ${TIMEOUT_FASTEST}
-- takeScreenshot: boost-large-confirm
-- tapOn:
-    id: boost-large-confirm-cancel
-- assertNotVisible:
-    id: boost-large-confirm
-- assertNotVisible:
-    id: boost-login-required
-- assertVisible:
-    id: boost-sheet
-- tapOn:
-    id: boost-sheet-close
-- assertNotVisible:
-    id: boost-sheet
-- tapOn:
-    id: episode-detail-boost
-- extendedWaitUntil:
-    visible:
-      id: boost-sheet
-    timeout: ${TIMEOUT_FAST}
-- assertVisible:
-    id: boost-sheet-amount
-    text: "10000"
-- takeScreenshot: boost-sheet-remembered-amount
 - tapOn:
     id: boost-sheet-close
 - assertNotVisible:
@@ -112,11 +80,14 @@ name: Boost send
     timeout: ${TIMEOUT_FAST}
 - assertVisible:
     id: boost-sheet-name
+    enabled: false
 - assertVisible:
     id: boost-sheet-amount
-    text: "10000"
+    enabled: false
 - assertVisible:
     id: boost-sheet-set-up
+- assertVisible:
+    id: boost-sheet-setup-hairline
 - takeScreenshot: boost-sheet-signed-in
 - tapOn:
     id: boost-sheet-close

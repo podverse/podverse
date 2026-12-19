@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_TASTE_PROFILE_EMAIL, E2E_TASTE_PROFILE_PASSWORD } from './helpers/legalConsent';
-import { capturePageLoad } from './helpers/stepScreenshots';
+import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 import {
   E2E_WEBLN_ALIAS,
   E2E_WEBLN_BALANCE,
@@ -52,6 +52,27 @@ test.describe('Boosts settings', () => {
       testInfo,
       'The Boosts page asks a signed-out visitor to sign in.',
       login
+    );
+  });
+
+  test('When a signed-in listener opens the account menu, Boosts is listed.', async ({
+    page,
+  }, testInfo) => {
+    await loginViaApi(page);
+    const chrome = page.locator('[data-appearance="web"]');
+    const boosts = chrome.getByRole('link', { name: 'Boosts', exact: true });
+    await actionAndCapture(
+      page,
+      testInfo,
+      'The signed-in account menu lists Boosts.',
+      async () => {
+        await page.goto('/');
+        await expect(page).toHaveURL(/\/$/);
+        await chrome.getByRole('button', { name: 'Account' }).click();
+        await expect(boosts).toBeVisible();
+        await expect(boosts).toHaveAttribute('href', BOOSTS_PATH);
+      },
+      boosts
     );
   });
 

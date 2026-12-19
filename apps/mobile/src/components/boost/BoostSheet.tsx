@@ -13,6 +13,7 @@ import type {
 } from '@podverse/v4v-helpers';
 import {
   BOOST_PAYMENT_STATE_UNAVAILABLE_HERE,
+  boostFormPreviewLocked,
   boostPaymentMethodDisplay,
   boostPaymentMethodsForRail,
   boostRailDenominationKey,
@@ -22,6 +23,8 @@ import {
   boostSendSummary,
   buildBoostPaymentMethodRow,
   buildBoostRailTabs,
+  isBoostPaymentMethodRailSupported,
+  isBoostRailSupported,
   lightningKeysendWarningApplies,
   preferredBoostPaymentMethodKey,
   resolveBoostRailTab,
@@ -340,8 +343,17 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
           fontWeight: '700',
         },
         denomination: {
+          ...typography.prose,
           color: themeStyles.textSecondary.color,
           flexShrink: 0,
+        },
+        developerSkip: {
+          ...typography.prose,
+          color: tokens.text.warning,
+        },
+        hairline: {
+          backgroundColor: themeStyles.border.borderColor,
+          height: StyleSheet.hairlineWidth,
         },
         link: {
           color: tokens.text.link,
@@ -363,7 +375,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
           flex: 1,
         },
         methodBlock: {
-          gap: tokens.spacing.sm,
+          gap: settingsCardInnerGap(tokens.spacing),
         },
         methodsLabel: {
           ...typography.prose,
@@ -384,6 +396,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
           gap: settingsCardInnerGap(tokens.spacing),
         },
         status: {
+          ...typography.prose,
           color: themeStyles.textSecondary.color,
         },
         tabLabel: {
@@ -427,7 +440,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const activeTab = resolveBoostRailTab(tabs, selectedKey.length > 0 ? selectedKey : null);
   const activeKey = activeTab?.key ?? '';
   const stateOf = (key: BoostPaymentMethodKey): BoostPaymentMethodState => {
-    if (key === 'nwc' && getMobileConfig().isV4vEnabled) {
+    if (key === 'nwc' && isBoostPaymentMethodRailSupported(key, getMobileConfig().boostRails)) {
       return nwcState;
     }
     return BOOST_PAYMENT_STATE_UNAVAILABLE_HERE;
@@ -529,12 +542,20 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const walletCanPay =
     row.selected !== null && boostPaymentMethodDisplay(row.selected.state).canPay;
   const selectedMethodKey = row.selectedKey;
-  const submitStaysEnabled = isTierKnown && !evaluateFeature('boost').allowed;
-  const submitDisabled = submitStaysEnabled
-    ? false
-    : selectedMethodKey !== null &&
-      (send.submitBusy || parsedSats === null || (!send.skipsLightningPayment && !walletCanPay));
   const showSkipPayment = getMobileConfig().localBoostSkipPayment;
+  const railSupported = isBoostRailSupported(activeKey, getMobileConfig().boostRails);
+  const previewLocked = boostFormPreviewLocked({
+    skipPayment: showSkipPayment,
+    railSupported,
+    canPay: walletCanPay,
+  });
+  const submitStaysEnabled = isTierKnown && !evaluateFeature('boost').allowed;
+  const submitDisabled = previewLocked
+    ? true
+    : submitStaysEnabled
+      ? false
+      : selectedMethodKey !== null &&
+        (send.submitBusy || parsedSats === null || (!send.skipsLightningPayment && !walletCanPay));
   const methodTone: BoostPaymentMethodTone | null = row.selected?.display.tone ?? null;
   const methodKey = row.selected?.key ?? null;
   const balanceText =
@@ -545,6 +566,9 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
       : null;
   useNwcBalanceWhileShown(target !== null && balanceText !== null);
   const setupAction = row.selected?.display.action ?? null;
+  const railLabelKey = boostRailLabelKey(activeKey);
+  const railLabel = railLabelKey !== null ? t(railLabelKey) : '';
+  const showSetup = railSupported && (setupAction === 'set_up' || setupAction === 'reconnect');
   const showKeysendWarning =
     row.selected !== null &&
     lightningKeysendWarningApplies({
@@ -787,10 +811,10 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                               {showSkipPayment ? (
                                 <Text
                                   accessibilityLiveRegion="polite"
-                                  style={styles.status}
+                                  style={styles.developerSkip}
                                   testID="boost-sheet-skip-payment"
                                 >
-                                  {t('value.payment_methods.skip_label')}
+                                  {t('value.payment_methods.developer_skip')}
                                 </Text>
                               ) : null}
                             </View>
@@ -819,7 +843,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                   })}
                                 </View>
                               ) : null}
-                              {selectedMethodKey !== null || showSkipPayment ? (
+                              {activeKey !== '' || showSkipPayment ? (
                                 <View style={styles.methodBlock}>
                                   {selectedMethodKey !== null ? (
                                     <>
@@ -876,7 +900,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                       {methodTone === 'reconnect' ? (
                                         <Text
                                           accessibilityLiveRegion="polite"
-                                          style={styles.danger}
+                                          style={styles.status}
                                           testID={statusTestId}
                                         >
                                           {t('value.payment_methods.status.reconnect')}
@@ -892,16 +916,77 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                         </Text>
                                       ) : null}
                                     </>
+                                  ) : activeKey !== '' ? (
+                                    <>
+                                      <Text accessibilityRole="header" style={styles.methodsLabel}>
+                                        {t('value.payment_methods.methods_label')}
+                                      </Text>
+                                      <Text style={styles.status} testID="boost-sheet-rail-label">
+                                        {railLabel}
+                                      </Text>
+                                    </>
                                   ) : null}
                                   {showSkipPayment ? (
                                     <Text
                                       accessibilityLiveRegion="polite"
-                                      style={styles.status}
+                                      style={styles.developerSkip}
                                       testID="boost-sheet-skip-payment"
                                     >
-                                      {t('value.payment_methods.skip_label')}
+                                      {t('value.payment_methods.developer_skip')}
                                     </Text>
                                   ) : null}
+                                  {!railSupported && railLabel !== '' ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-not-supported"
+                                    >
+                                      {t('value.payment_methods.not_supported', {
+                                        rail: railLabel,
+                                      })}
+                                    </Text>
+                                  ) : null}
+                                  {railSupported &&
+                                  selectedMethodKey === null &&
+                                  activeKey !== '' ? (
+                                    <Text
+                                      accessibilityLiveRegion="polite"
+                                      style={styles.status}
+                                      testID="boost-sheet-rail-unavailable"
+                                    >
+                                      {t('value.payment_methods.rail_not_available')}
+                                    </Text>
+                                  ) : null}
+                                  {showSetup && methodKey !== null ? (
+                                    <Text
+                                      style={styles.status}
+                                      testID="boost-sheet-setup-explanation"
+                                    >
+                                      {t(`value.payment_methods.${methodKey}.description`)}
+                                    </Text>
+                                  ) : null}
+                                  {showSetup ? (
+                                    <Button
+                                      fullWidth
+                                      label={
+                                        setupAction === 'reconnect'
+                                          ? t('value.payment_methods.action.reconnect')
+                                          : t('value.payment_methods.action.set_up')
+                                      }
+                                      onPress={onLeaveForSetup}
+                                      size="form"
+                                      testID={
+                                        setupAction === 'reconnect'
+                                          ? 'boost-sheet-reconnect'
+                                          : 'boost-sheet-set-up'
+                                      }
+                                      variant="secondary"
+                                    />
+                                  ) : null}
+                                  <View
+                                    style={styles.hairline}
+                                    testID="boost-sheet-setup-hairline"
+                                  />
                                 </View>
                               ) : null}
                               <View
@@ -932,7 +1017,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                 </Text>
                                 <TextField
                                   accessibilityLabel={sendToCreatorLabel}
-                                  editable={!send.submitBusy}
+                                  editable={!send.submitBusy && !previewLocked}
                                   eyebrow={sendToCreatorLabel}
                                   invalid={send.amountInvalid}
                                   keyboardType="decimal-pad"
@@ -969,7 +1054,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                 <>
                                   <TextField
                                     accessibilityLabel={t('value.your_name')}
-                                    editable={send.messageEditable}
+                                    editable={send.messageEditable && !previewLocked}
                                     eyebrow={t('value.your_name')}
                                     onChangeText={send.setSenderName}
                                     placeholder={t('misc.anonymous')}
@@ -978,7 +1063,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                   />
                                   <TextField
                                     accessibilityLabel={t('value.message')}
-                                    editable={send.messageEditable}
+                                    editable={send.messageEditable && !previewLocked}
                                     eyebrow={t('value.message')}
                                     maxLength={
                                       typeof send.messageMaxLength === 'number'
@@ -1088,24 +1173,6 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                     variant="secondary"
                                   />
                                 </View>
-                              ) : null}
-                              {setupAction === 'set_up' || setupAction === 'reconnect' ? (
-                                <Button
-                                  fullWidth
-                                  label={
-                                    setupAction === 'reconnect'
-                                      ? t('value.payment_methods.action.reconnect')
-                                      : t('value.payment_methods.action.set_up')
-                                  }
-                                  onPress={onLeaveForSetup}
-                                  size="form"
-                                  testID={
-                                    setupAction === 'reconnect'
-                                      ? 'boost-sheet-reconnect'
-                                      : 'boost-sheet-set-up'
-                                  }
-                                  variant="secondary"
-                                />
                               ) : null}
                               {showKeysendWarning ? (
                                 <Text

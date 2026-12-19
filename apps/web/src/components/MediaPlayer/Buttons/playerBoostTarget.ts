@@ -26,11 +26,9 @@ export const databaseItemNeedsFetch = (item: DTOItem | null): boolean => {
 
 export const boostTargetFromRecords = (
   channel: DTOChannel,
-  item: DTOItem | null,
-  valueForValueEnabled: boolean
+  item: DTOItem | null
 ): PlayerBoostTarget | null => {
   const { canShowBoostAction } = getBoostEligibilityForContent({
-    valueForValueEnabled,
     channel,
     item,
     ...(item !== null && item !== undefined ? { itemValues: item.item_values } : {}),
@@ -43,8 +41,7 @@ export const boostTargetFromRecords = (
 
 export const boostTargetFromAddByRss = (
   feed: AddByRSSFeedRecordWithMapped | null,
-  indexItem: AddByRSSItemIndexItem | AddByRSSLivestreamIndexItem | null,
-  valueForValueEnabled: boolean
+  indexItem: AddByRSSItemIndexItem | AddByRSSLivestreamIndexItem | null
 ): PlayerBoostTarget | null => {
   if (feed === null) {
     return null;
@@ -54,5 +51,5 @@ export const boostTargetFromAddByRss = (
     return null;
   }
   const item = indexItem === null ? null : buildAddByRssBoostItem(indexItem);
-  return boostTargetFromRecords(channel, item, valueForValueEnabled);
+  return boostTargetFromRecords(channel, item);
 };

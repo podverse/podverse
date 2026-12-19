@@ -150,7 +150,7 @@ npm run mobile:dev:e2e
 ```
 
 That injects iOS `http://localhost:4230/api/v2` and Android `http://10.0.2.2:4230/api/v2`,
-plus `EXPO_PUBLIC_MOBILE_E2E=1` and `EXPO_PUBLIC_MOBILE_V4V_ENABLED=1`. After changing
+plus `EXPO_PUBLIC_MOBILE_E2E=1` and `EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED=1`. After changing
 those flags, reload or reinstall the E2E app so Metro rebundles.
 
 **Mobile E2E API** (leave running):
@@ -545,7 +545,7 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 `EXPO_PUBLIC_MOBILE_E2E=1`); a release build does not select that client.
 
 `v4v-nwc-connect`, `v4v-player-setup`, and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
-They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_MOBILE_V4V_ENABLED`.
+They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED`.
 Do not tap Connect a Wallet, Alby Hub, or Connect.
 
 ```text

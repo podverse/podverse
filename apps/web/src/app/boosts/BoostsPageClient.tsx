@@ -22,6 +22,7 @@ import {
 import {
   BOOST_PAYMENT_METHODS,
   BOOST_PAYMENT_STATE_CHECKING,
+  BOOST_PAYMENT_STATE_UNAVAILABLE_HERE,
   type BoostPaymentMethodDescriptor,
   type BoostPaymentMethodDisplay,
   boostPaymentMethodDisplay,
@@ -29,6 +30,7 @@ import {
   type BoostPaymentMethodState,
   boostRailLabelKey,
   boostsSupportedMethodsText,
+  isBoostPaymentMethodRailSupported,
   preferredBoostPaymentMethodKey,
 } from '@podverse/v4v-helpers';
 
@@ -201,11 +203,17 @@ function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): Rea
 
 function WeblnMethod({ method, setupAllowed }: MethodSectionProps & { setupAllowed: boolean }) {
   const t = useTranslations();
-  const state = useSyncExternalStore(
+  const config = useConfig();
+  const adapterState = useSyncExternalStore(
     weblnPaymentMethodAdapter.subscribe,
     weblnPaymentMethodAdapter.getState,
     () => BOOST_PAYMENT_STATE_CHECKING
   );
+  const methodRailOn = isBoostPaymentMethodRailSupported(
+    method.key,
+    config.public.valueForValue.rails
+  );
+  const state = methodRailOn ? adapterState : BOOST_PAYMENT_STATE_UNAVAILABLE_HERE;
   const [unavailableNotice, setUnavailableNotice] = useState(false);
   const connectInFlight = useRef(false);
   const display = boostPaymentMethodDisplay(state);

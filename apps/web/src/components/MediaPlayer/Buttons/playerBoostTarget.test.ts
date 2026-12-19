@@ -161,22 +161,24 @@ describe('databaseItemNeedsFetch', () => {
 describe('boostTargetFromRecords', () => {
   it('returns a target for a lightning node recipient when the channel has no MetaBoost tag', () => {
     const show = channel([lightningChannelValue('node')]);
-    const target = boostTargetFromRecords(show, null, true);
+    const target = boostTargetFromRecords(show, null);
 
     expect(target?.channel).toBe(show);
     expect(target?.item).toBeNull();
   });
 
-  it('returns null when that lightning value has an empty recipient list and no MetaBoost tag', () => {
+  it('returns a target when that lightning value has an empty recipient list and no MetaBoost tag', () => {
     const show = channel([lightningChannelValue(null)]);
+    const target = boostTargetFromRecords(show, null);
 
-    expect(boostTargetFromRecords(show, null, true)).toBeNull();
+    expect(target?.channel).toBe(show);
+    expect(target?.item).toBeNull();
   });
 
   it('returns a target when the channel value list is empty and the item has a lightning node recipient', () => {
     const show = channel([]);
     const episodeItem = item([itemLightningValue()]);
-    const target = boostTargetFromRecords(show, episodeItem, true);
+    const target = boostTargetFromRecords(show, episodeItem);
 
     expect(target?.channel).toBe(show);
     expect(target?.item).toBe(episodeItem);
@@ -186,7 +188,7 @@ describe('boostTargetFromRecords', () => {
 describe('boostTargetFromAddByRss', () => {
   it('returns a target whose item guid is the index item guid when the feed has a lightning node recipient', () => {
     const { feed, indexItem } = addByRssEpisode();
-    const target = boostTargetFromAddByRss(feed, indexItem, true);
+    const target = boostTargetFromAddByRss(feed, indexItem);
 
     expect(target?.item?.guid).toBe(indexItem.itemGuid);
   });
@@ -194,6 +196,6 @@ describe('boostTargetFromAddByRss', () => {
   it('returns null for a null feed', () => {
     const { indexItem } = addByRssEpisode();
 
-    expect(boostTargetFromAddByRss(null, indexItem, true)).toBeNull();
+    expect(boostTargetFromAddByRss(null, indexItem)).toBeNull();
   });
 });

@@ -12,7 +12,6 @@ import {
   getBoostEligibilityForContent,
 } from '@podverse/v4v-metaboost';
 
-import { useConfig } from '../../../contexts/Config';
 import { useModals } from '../../../contexts/Modals';
 import { useMbrssV1BoostCapability } from '../hooks/useMbrssV1BoostCapability';
 import { createMbrssBoostBreadcrumbLinkResolver } from './createMbrssBoostBreadcrumbLinkResolver';
@@ -47,15 +46,13 @@ export const useBoostMessagesView = ({
   resolveItemHref,
 }: UseBoostMessagesViewParams): UseBoostMessagesViewResult => {
   const { publicBoostMessagesRefreshTrigger } = useModals();
-  const valueForValueEnabled = useConfig().public.valueForValue.enabled;
   const { resolvedMetaBoost, mbrssMessagesScope } = useMemo(
     () =>
       getBoostEligibilityForContent({
-        valueForValueEnabled,
         channel,
         itemGuid,
       }),
-    [channel, itemGuid, valueForValueEnabled]
+    [channel, itemGuid]
   );
   const mbrssMetaBoost = resolvedMetaBoost?.standard === 'mbrss-v1' ? resolvedMetaBoost : null;
   const { status: capabilityStatus, publicMessagesUrl } = useMbrssV1BoostCapability(
