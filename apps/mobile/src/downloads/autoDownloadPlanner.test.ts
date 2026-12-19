@@ -16,7 +16,8 @@ const channel = (
   channelKind: 'podcasts',
   enabled: true,
   enabledAtMs: Date.parse('2026-01-01T00:00:00.000Z'),
-  format: { preferred: 'audio', allowAudio: true, allowVideo: false },
+  format: { preferred: 'audio' },
+  rememberedFormat: null,
   backfillCount: 1,
   downloadAlbumOnSubscribe: true,
   ...overrides,
@@ -311,7 +312,51 @@ describe('planAutoDownloads', () => {
     ]);
   });
 
-  it('skips a video-only episode when video is not allowed', () => {
+  it('enqueues a mixed episode when the remembered format is video', () => {
+    const channels = new Map([
+      [
+        'ch1',
+        channel({
+          channelIdText: 'ch1',
+          format: { preferred: 'audio' },
+          rememberedFormat: {
+            bitrate: null,
+            fileExtension: 'mp4',
+            height: null,
+            mediaType: 'video',
+            mime: 'video/mp4',
+            title: null,
+          },
+        }),
+      ],
+    ]);
+    const mixed: DTOItem = {
+      id_text: 'mix',
+      pub_date: '2026-02-01T00:00:00.000Z',
+      live_item: null,
+      channel: { id_text: 'ch1' },
+      item_enclosures: [
+        {
+          type: 'audio/mpeg',
+          item_enclosure_sources: [{ uri: 'https://example.com/ep.mp3' }],
+        },
+        {
+          type: 'video/mp4',
+          item_enclosure_sources: [{ uri: 'https://example.com/ep.mp4' }],
+        },
+      ],
+    } as DTOItem;
+    const actions = planAutoDownloads({
+      channelsByIdText: channels,
+      existingStatuses: new Map(),
+      items: [mixed],
+      network: 'wifi',
+      transfersAllowed: true,
+    });
+    expect(actions).toEqual([{ kind: 'enqueue', itemIdText: 'mix', channelIdText: 'ch1' }]);
+  });
+
+  it('skips a video-only episode when audio is preferred', () => {
     const channels = new Map([['ch1', channel({ channelIdText: 'ch1' })]]);
     const actions = planAutoDownloads({
       channelsByIdText: channels,

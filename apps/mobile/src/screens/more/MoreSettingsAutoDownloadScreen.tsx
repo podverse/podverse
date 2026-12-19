@@ -31,8 +31,6 @@ import {
   readAutoDownloadCatchUpLimit,
   readAutoDownloadGlobals,
   writeAutoDownloadAlbumOnSubscribe,
-  writeAutoDownloadAllowAudio,
-  writeAutoDownloadAllowVideo,
   writeAutoDownloadBackfillEnabled,
   writeAutoDownloadCellularDefaultEnabled,
   writeAutoDownloadDefaultEnabled,
@@ -45,9 +43,7 @@ import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 const DEFAULT_GLOBALS: AutoDownloadGlobals = {
-  allowAudio: true,
   allowCellular: false,
-  allowVideo: false,
   backfillCount: 1,
   backfillEnabled: true,
   downloadAlbumOnSubscribe: true,
@@ -216,17 +212,10 @@ export function MoreSettingsAutoDownloadScreen() {
                   onChange={(preferred: AutoDownloadPreferredFormat) => {
                     const next = {
                       ...globals,
-                      allowAudio: preferred === 'audio' ? true : globals.allowAudio,
-                      allowVideo: preferred === 'video' ? true : globals.allowVideo,
                       preferredFormat: preferred,
                     };
                     void requestGlobalChange(next, async () => {
                       await writeAutoDownloadPreferredFormat(preferred);
-                      if (preferred === 'audio') {
-                        await writeAutoDownloadAllowAudio(true);
-                      } else {
-                        await writeAutoDownloadAllowVideo(true);
-                      }
                     });
                   }}
                   options={[
@@ -245,36 +234,6 @@ export function MoreSettingsAutoDownloadScreen() {
                   value={globals.preferredFormat}
                 />
               </View>
-              <SettingsSwitchRow
-                disabled={globals.preferredFormat === 'audio'}
-                onValueChange={(next) => {
-                  void requestGlobalChange({ ...globals, allowAudio: next }, () =>
-                    writeAutoDownloadAllowAudio(next)
-                  );
-                }}
-                testID="more-settings-downloads-auto-download-audio"
-                title={t('settings.downloads.auto_download_allow_audio')}
-                value={globals.allowAudio}
-              >
-                <SettingsRowDescription>
-                  {t('settings.downloads.auto_download_allow_audio_description')}
-                </SettingsRowDescription>
-              </SettingsSwitchRow>
-              <SettingsSwitchRow
-                disabled={globals.preferredFormat === 'video'}
-                onValueChange={(next) => {
-                  void requestGlobalChange({ ...globals, allowVideo: next }, () =>
-                    writeAutoDownloadAllowVideo(next)
-                  );
-                }}
-                testID="more-settings-downloads-auto-download-video"
-                title={t('settings.downloads.auto_download_allow_video')}
-                value={globals.allowVideo}
-              >
-                <SettingsRowDescription>
-                  {t('settings.downloads.auto_download_allow_video_description')}
-                </SettingsRowDescription>
-              </SettingsSwitchRow>
             </Card>
 
             <Card padded={false} testID="more-settings-downloads-auto-download-network-card">

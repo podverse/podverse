@@ -1,0 +1,66 @@
+appId: com.podverse.app.next
+name: Download Format Picker
+---
+# A multi-enclosure episode asks which file to save. Remember stores that choice on the
+# podcast. Settings can remove it so the next tap asks again.
+# Fixture: embSmpEpAud1 on embSmpPodAud1 (Heavenly Bodies / Cosmos Classroom). The embed
+# sample episode carries four saveable enclosures whose URIs are on the test-assets server.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+- openLink: podverse-next://podcast/embSmpPodAud1/episode/embSmpEpAud1
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: episode-detail-download
+- tapOn:
+    id: episode-detail-download
+- extendedWaitUntil:
+    visible:
+      id: download-format-picker
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: download-format-picker-option-0
+- assertVisible:
+    id: download-format-picker-option-1
+- takeScreenshot: download-format-picker
+- tapOn:
+    id: download-format-picker-remember-toggle
+- tapOn:
+    id: download-format-picker-confirm
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-download-complete
+    timeout: ${TIMEOUT_SLOWEST}
+- takeScreenshot: download-format-remembered-download
+
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: podcast-detail-header-settings
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-settings
+    timeout: ${TIMEOUT_FAST}
+- scrollUntilVisible:
+    element:
+      id: podcast-detail-settings-download-format-remove
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- assertVisible:
+    id: podcast-detail-settings-download-format
+- takeScreenshot: download-format-settings-remembered
+- tapOn:
+    id: podcast-detail-settings-download-format-remove
+- assertNotVisible:
+    id: podcast-detail-settings-download-format-remove
+- takeScreenshot: download-format-settings-removed

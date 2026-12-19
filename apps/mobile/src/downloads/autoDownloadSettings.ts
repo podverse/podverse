@@ -12,8 +12,6 @@ export type AutoDownloadGlobals = {
   podcastsEnabled: boolean;
   musicEnabled: boolean;
   preferredFormat: AutoDownloadPreferredFormat;
-  allowAudio: boolean;
-  allowVideo: boolean;
   allowCellular: boolean;
   backfillEnabled: boolean;
   backfillCount: number;
@@ -34,8 +32,6 @@ export type ResolvedAutoDownloadSettings = {
   enabled: boolean;
   allowCellular: boolean;
   preferredFormat: AutoDownloadPreferredFormat;
-  allowAudio: boolean;
-  allowVideo: boolean;
   backfillEnabled: boolean;
   backfillCount: number;
   downloadAlbumOnSubscribe: boolean;
@@ -43,8 +39,6 @@ export type ResolvedAutoDownloadSettings = {
     enabled: boolean;
     allowCellular: boolean;
     preferredFormat: boolean;
-    allowAudio: boolean;
-    allowVideo: boolean;
     backfillCount: boolean;
     downloadAlbumOnSubscribe: boolean;
   };
@@ -54,8 +48,6 @@ export const DEFAULT_AUTO_DOWNLOAD_MASTER = false;
 export const DEFAULT_AUTO_DOWNLOAD_PODCASTS = true;
 export const DEFAULT_AUTO_DOWNLOAD_MUSIC = false;
 export const DEFAULT_AUTO_DOWNLOAD_PREFERRED_FORMAT: AutoDownloadPreferredFormat = 'audio';
-export const DEFAULT_AUTO_DOWNLOAD_ALLOW_AUDIO = true;
-export const DEFAULT_AUTO_DOWNLOAD_ALLOW_VIDEO = false;
 export const DEFAULT_AUTO_DOWNLOAD_BACKFILL_ENABLED = true;
 export const DEFAULT_AUTO_DOWNLOAD_BACKFILL_COUNT = 1;
 export const AUTO_DOWNLOAD_BACKFILL_COUNT_MIN = 1;
@@ -86,23 +78,13 @@ export const clampAutoDownloadBackfillCount = (value: number): number => {
   return rounded;
 };
 
-export const normalizeFormatToggles = (params: {
-  preferredFormat: AutoDownloadPreferredFormat;
-  allowAudio: boolean;
-  allowVideo: boolean;
-}): { allowAudio: boolean; allowVideo: boolean } => {
-  if (params.preferredFormat === 'audio') {
-    return { allowAudio: true, allowVideo: params.allowVideo };
-  }
-  return { allowAudio: params.allowAudio, allowVideo: true };
-};
-
 const inheritBoolean = (override: boolean | null, globalValue: boolean): boolean =>
   override === null ? globalValue : override;
 
 /**
  * Effective settings for one channel. Artists never auto-download; their pane only offers
  * download-all and delete-all. When the master switch is off, inherited channels stay off.
+ * Allow audio / allow video columns stay on the override row and are not read.
  */
 export const resolveAutoDownloadSettings = (
   globals: AutoDownloadGlobals,
@@ -111,11 +93,6 @@ export const resolveAutoDownloadSettings = (
 ): ResolvedAutoDownloadSettings => {
   const row = override ?? EMPTY_AUTO_DOWNLOAD_OVERRIDE;
   const preferredFormat = row.preferredFormat ?? globals.preferredFormat;
-  const formats = normalizeFormatToggles({
-    preferredFormat,
-    allowAudio: inheritBoolean(row.allowAudio, globals.allowAudio),
-    allowVideo: inheritBoolean(row.allowVideo, globals.allowVideo),
-  });
   const kindDefault =
     channelKind === 'podcasts'
       ? globals.podcastsEnabled
@@ -133,8 +110,6 @@ export const resolveAutoDownloadSettings = (
     enabled,
     allowCellular: inheritBoolean(row.allowCellular, globals.allowCellular),
     preferredFormat,
-    allowAudio: formats.allowAudio,
-    allowVideo: formats.allowVideo,
     backfillEnabled: globals.backfillEnabled,
     backfillCount,
     downloadAlbumOnSubscribe: inheritBoolean(
@@ -145,8 +120,6 @@ export const resolveAutoDownloadSettings = (
       enabled: row.enabled === null,
       allowCellular: row.allowCellular === null,
       preferredFormat: row.preferredFormat === null,
-      allowAudio: row.allowAudio === null,
-      allowVideo: row.allowVideo === null,
       backfillCount: row.backfillCount === null,
       downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe === null,
     },
@@ -181,8 +154,6 @@ export const countInheritedAutoDownloadChanges = (
       before.enabled === after.enabled &&
       before.allowCellular === after.allowCellular &&
       before.preferredFormat === after.preferredFormat &&
-      before.allowAudio === after.allowAudio &&
-      before.allowVideo === after.allowVideo &&
       before.backfillCount === after.backfillCount &&
       before.downloadAlbumOnSubscribe === after.downloadAlbumOnSubscribe
     ) {
@@ -207,8 +178,6 @@ export const autoDownloadOverrideIsCustom = (
     override.enabled !== null ||
     override.allowCellular !== null ||
     override.preferredFormat !== null ||
-    override.allowAudio !== null ||
-    override.allowVideo !== null ||
     override.backfillCount !== null ||
     override.downloadAlbumOnSubscribe !== null
   );

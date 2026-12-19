@@ -31,9 +31,7 @@ import {
   formatPlaybackDurationLabel,
 } from '../../lib/formatPlaybackDurationLabel';
 import { perfCount } from '../../lib/perf/perfSpans';
-import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
 import { clipListTimeRangeLabel } from '../../lib/rows/homeRowMappers';
-import { usePlaybackRow } from '../../playback/PlaybackProvider';
 import {
   LIST_ROW_ARTWORK_SIZE,
   LIST_ROW_SHOW_VERTICAL_INSET,
@@ -449,19 +447,13 @@ export const HomeFeedRow = memo(function HomeFeedRow({
     itemLiveStatus !== null
   );
   const durationLabel = itemLiveStatus !== null ? null : (clipRangeLabel ?? episodeDurationLabel);
-  const { activeTarget, enclosureSelectedParams } = usePlaybackRow();
   const download = resolveHomeFeedRowDownload(downloadItem, downloadTestID);
-  const activeMediaId = activeTarget !== null ? playbackTargetRowMediaId(activeTarget) : null;
-  const explicitSelectedParams =
-    download !== undefined && activeMediaId === download.item.id_text
-      ? enclosureSelectedParams
-      : undefined;
   const {
     isDownloadable,
     remove: removeDownload,
     start: startDownload,
     status: downloadStatus,
-  } = useDownloadAction(download?.item, false, { explicitSelectedParams });
+  } = useDownloadAction(download?.item, false);
   const description =
     row.description !== undefined && row.description !== null && row.description.length > 0
       ? row.description

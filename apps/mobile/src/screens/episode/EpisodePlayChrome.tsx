@@ -19,8 +19,6 @@ import {
   formatFinishedTimeRemainingLabel,
   formatPlaybackDurationLabel,
 } from '../../lib/formatPlaybackDurationLabel';
-import { playbackTargetRowMediaId } from '../../lib/playback/buildPlaybackTarget';
-import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { itemDetailArtworkEdge } from '../../theme/screenLayout';
 import { useResponsive } from '../../theme/useResponsive';
 import type { HomeFeedRowData } from '../home/homeFeedData';
@@ -104,17 +102,13 @@ export function EpisodePlayChrome({
   const { stored } = useEpisodeStoredProgress(episode);
   const completed = useQueueResourceCompleted(episodeRow.completion ?? null);
   const savedProgressRatio = useQueueResourceProgress(episodeRow.completion ?? null);
-  const { activeTarget, enclosureSelectedParams } = usePlaybackSession();
-  const activeMediaId = activeTarget !== null ? playbackTargetRowMediaId(activeTarget) : null;
-  const explicitSelectedParams =
-    activeMediaId === episode.id_text ? enclosureSelectedParams : undefined;
   const {
     errorReason,
     isDownloadable,
     remove: removeDownload,
     start: startDownload,
     status: downloadStatus,
-  } = useDownloadAction(episode, false, { explicitSelectedParams });
+  } = useDownloadAction(episode, false);
   const { openDownloadError } = useActionError();
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);
   const listArtworkUri =

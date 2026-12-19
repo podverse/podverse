@@ -80,7 +80,6 @@ import {
   buildArtistDetailParams,
   CHANNEL_BROWSE_STACK_ROUTES,
 } from '../../navigation';
-import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useItemDescriptionClock } from '../../playback/useItemDescriptionClock';
 import { usePlayingTranscriptIndex } from '../../playback/usePlayingTranscriptIndex';
 import type { TrackTab } from '../../prefs/detailListPrefs';
@@ -171,25 +170,15 @@ function TrackPlayChrome({
 }) {
   const { t, i18n } = useTranslation();
   const { isTablet, width } = useResponsive();
-  const { activeTarget, enclosureSelectedParams } = usePlaybackSession();
   const { stored } = useEpisodeStoredProgress(item);
 
-  const activeMediaId =
-    activeTarget !== null &&
-    activeTarget.kind !== 'clip' &&
-    'item' in activeTarget &&
-    activeTarget.item !== null
-      ? activeTarget.item.id_text
-      : null;
-  const explicitSelectedParams =
-    activeMediaId === item.id_text ? enclosureSelectedParams : undefined;
   const {
     errorReason,
     isDownloadable,
     remove: removeDownload,
     start: startDownload,
     status: downloadStatus,
-  } = useDownloadAction(item, false, { explicitSelectedParams });
+  } = useDownloadAction(item, false);
   const { openDownloadError } = useActionError();
 
   const artworkEdge = itemDetailArtworkEdge(width, isTablet);

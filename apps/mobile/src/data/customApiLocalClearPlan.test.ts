@@ -32,6 +32,7 @@ const SCHEMA_TABLE_NAMES = [
   'playlist',
   'playlist_resource',
   'channel_auto_download',
+  'channel_download_format',
   'auto_download_candidate',
   'playable_item',
   'identity_remap_applied',

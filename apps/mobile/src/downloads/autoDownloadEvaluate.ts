@@ -12,6 +12,7 @@ import { readAutoDownloadCatchUpLimit } from '../prefs/downloadPrefs';
 import { isOfflineModeEnabled } from '../prefs/offlineMode';
 import type { AutoDownloadChannelSettings, AutoDownloadPlanMode } from './autoDownloadPlanner';
 import { autoDownloadNetworkFromNetInfoType, planAutoDownloads } from './autoDownloadPlanner';
+import { channelDownloadFormatStore } from './channelDownloadFormatStore';
 import { downloadManager } from './downloadManager';
 
 /**
@@ -91,10 +92,9 @@ export const runAutoDownloadEvaluate = async (
       enabled: row.enabled,
       enabledAtMs: row.enabledAtMs ?? 0,
       format: {
-        allowAudio: row.resolved.allowAudio,
-        allowVideo: row.resolved.allowVideo,
         preferred: row.resolved.preferredFormat,
       },
+      rememberedFormat: channelDownloadFormatStore.get(row.channelIdText),
     });
   }
 

@@ -19,6 +19,7 @@ import {
 import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
+import { ChannelDownloadFormatSettings } from '../download/ChannelDownloadFormatSettings';
 import { SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
 import { Card } from '../primitives/Card';
 import { ChannelDownloadSettingsSection } from './ChannelDownloadSettingsSection';
@@ -204,6 +205,13 @@ export function ChannelSettingsPane({
         </View>
       ) : null}
 
+      {channelKind !== 'artists' && channelIdText !== null ? (
+        <ChannelDownloadFormatSettings
+          channelIdText={channelIdText}
+          channelNoun={channelKind === 'albums' ? 'album' : 'podcast'}
+          testIDPrefix={testIDPrefix}
+        />
+      ) : null}
       <ChannelDownloadSettingsSection
         channelIdText={channelIdText}
         channelKind={channelKind}

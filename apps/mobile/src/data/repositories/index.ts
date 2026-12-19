@@ -45,6 +45,7 @@ export type {
 } from './itemDescriptionCacheRepository';
 export { downloadsRepository } from './downloadsRepository';
 export type { UnsubscribedDownloadChannel } from './downloadsRepository';
+export { channelDownloadFormatRepository } from './channelDownloadFormatRepository';
 export { autoDownloadRepository } from './autoDownloadRepository';
 export type {
   ChannelAutoDownloadRecord,

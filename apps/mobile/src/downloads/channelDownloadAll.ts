@@ -4,6 +4,8 @@ import { addByRssRepository } from '../data/repositories/addByRssRepository';
 import { autoDownloadRepository } from '../data/repositories/autoDownloadRepository';
 import { channelItemsRepository } from '../data/repositories/channelItemsRepository';
 import { addByRssDownloadItem } from '../lib/addByRss/downloadItem';
+import { readAutoDownloadGlobals } from '../prefs/downloadPrefs';
+import { channelDownloadFormatStore } from './channelDownloadFormatStore';
 import { isItemDownloadable } from './downloadEligibility';
 import { downloadManager } from './downloadManager';
 
@@ -30,34 +32,54 @@ const emptySkipCounts = (): ChannelDownloadAllSkipCounts => ({
   unsupported_source: 0,
 });
 
-const loadChannelItems = async (channelIdText: string): Promise<DTOItem[]> => {
+const loadAddByRssDownloadItems = async (channelIdText: string): Promise<DTOItem[]> => {
+  const mapped = await addByRssRepository.getMappedFeedByUrl(channelIdText);
+  if (mapped === null) {
+    return [];
+  }
+  const items: DTOItem[] = [];
+  mapped.items.forEach((itemBundle, index) => {
+    const dto = addByRssDownloadItem(channelIdText, itemBundle, index);
+    if (dto !== null) {
+      items.push(dto);
+    }
+  });
+  return items;
+};
+
+export const loadChannelDownloadItems = async (channelIdText: string): Promise<DTOItem[]> => {
+  if (/^https?:\/\//i.test(channelIdText)) {
+    return loadAddByRssDownloadItems(channelIdText);
+  }
   const settings = await autoDownloadRepository.getByChannelIdText(channelIdText);
   if (settings?.source === 'add_by_rss') {
-    const mapped = await addByRssRepository.getMappedFeedByUrl(channelIdText);
-    if (mapped === null) {
-      return [];
-    }
-    const items: DTOItem[] = [];
-    mapped.items.forEach((itemBundle, index) => {
-      const dto = addByRssDownloadItem(channelIdText, itemBundle, index);
-      if (dto !== null) {
-        items.push(dto);
-      }
-    });
-    return items;
+    return loadAddByRssDownloadItems(channelIdText);
   }
   return channelItemsRepository.listByChannel(channelIdText, { sort: 'recent' });
 };
 
-/** Manual download-all ignores auto-download format rules and reports why items were skipped. */
+const bulkFormatForChannel = async (
+  channelIdText: string
+): Promise<{ preferred: 'audio' | 'video' }> => {
+  const settings = await autoDownloadRepository.getByChannelIdText(channelIdText);
+  if (settings !== null) {
+    return { preferred: settings.resolved.preferredFormat };
+  }
+  const globals = await readAutoDownloadGlobals();
+  return { preferred: globals.preferredFormat };
+};
+
+/** Download all uses the same format rules as auto-download and reports why items were skipped. */
 export const planChannelDownloadAll = async (
   channelIdText: string
 ): Promise<ChannelDownloadAllPlan> => {
-  const items = await loadChannelItems(channelIdText);
+  const items = await loadChannelDownloadItems(channelIdText);
+  const format = await bulkFormatForChannel(channelIdText);
+  const remembered = channelDownloadFormatStore.get(channelIdText);
   const downloadable: DTOItem[] = [];
   const skipped = emptySkipCounts();
   for (const item of items) {
-    const eligibility = isItemDownloadable(item);
+    const eligibility = isItemDownloadable(item, null, format, remembered);
     if (eligibility.ok) {
       downloadable.push(item);
       continue;
@@ -71,9 +93,10 @@ export const enqueueChannelDownloadAll = async (
   channelIdText: string
 ): Promise<{ enqueued: number; skipped: ChannelDownloadAllSkipCounts }> => {
   const plan = await planChannelDownloadAll(channelIdText);
+  const format = await bulkFormatForChannel(channelIdText);
   let enqueued = 0;
   for (const item of plan.downloadable) {
-    const result = await downloadManager.enqueue(item);
+    const result = await downloadManager.enqueue(item, null, format);
     if (result.ok) {
       enqueued += 1;
     }

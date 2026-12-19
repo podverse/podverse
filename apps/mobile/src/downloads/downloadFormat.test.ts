@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+
+import type { DTOItem, DTOItemEnclosure } from '@podverse/helpers/dto';
+
+import {
+  downloadFormatsMatch,
+  listSaveableDownloadFormats,
+  resolveBulkDownload,
+  resolveManualDownload,
+} from './downloadFormat';
+
+const buildEnclosure = (overrides: Partial<DTOItemEnclosure>): DTOItemEnclosure => ({
+  id: 0,
+  item_id: 0,
+  type: 'audio/mpeg',
+  length: null,
+  bitrate: null,
+  height: null,
+  language: null,
+  title: null,
+  rel: null,
+  codecs: null,
+  item_enclosure_default: false,
+  item_enclosure_integrity: null,
+  item_enclosure_sources: [],
+  ...overrides,
+});
+
+const enclosureWithSource = (uri: string, overrides: Partial<DTOItemEnclosure> = {}) =>
+  buildEnclosure({
+    ...overrides,
+    item_enclosure_sources: [
+      { id: 0, item_enclosure_id: 0, uri, content_type: overrides.type ?? null },
+    ],
+  });
+
+const buildItem = (enclosures: DTOItemEnclosure[]): DTOItem => {
+  const item: Partial<DTOItem> = {
+    id: 1,
+    id_text: 'itemABC',
+    channel_id: 1,
+    item_flag_status_id: 1,
+    live_item: null,
+    item_enclosures: enclosures,
+  };
+  // Only the fields exercised by format resolution are populated; cast documents the partial fixture.
+  return item as DTOItem;
+};
+
+const audioLow = enclosureWithSource('https://x/ep-64.mp3', {
+  bitrate: 64000,
+  item_enclosure_default: true,
+  title: 'Low',
+  type: 'audio/mpeg',
+});
+const audioHigh = enclosureWithSource('https://x/ep-192.mp3', {
+  bitrate: 192000,
+  title: 'High',
+  type: 'audio/mpeg',
+});
+const video = enclosureWithSource('https://x/ep.mp4', {
+  height: 720,
+  title: 'Video',
+  type: 'video/mp4',
+});
+
+describe('downloadFormatsMatch', () => {
+  it('matches when remembered fields that exist are equal', () => {
+    expect(
+      downloadFormatsMatch(
+        {
+          bitrate: 192000,
+          fileExtension: 'mp3',
+          height: null,
+          mediaType: 'audio',
+          mime: 'audio/mpeg',
+          title: 'High',
+        },
+        {
+          bitrate: 192000,
+          fileExtension: 'mp3',
+          height: null,
+          mediaType: 'audio',
+          mime: 'audio/mpeg',
+          title: 'High',
+        }
+      )
+    ).toBe(true);
+  });
+
+  it('does not treat a closer bitrate as a match', () => {
+    expect(
+      downloadFormatsMatch(
+        {
+          bitrate: 192000,
+          fileExtension: 'mp3',
+          height: null,
+          mediaType: 'audio',
+          mime: 'audio/mpeg',
+          title: null,
+        },
+        {
+          bitrate: 128000,
+          fileExtension: 'mp3',
+          height: null,
+          mediaType: 'audio',
+          mime: 'audio/mpeg',
+          title: null,
+        }
+      )
+    ).toBe(false);
+  });
+});
+
+describe('resolveManualDownload', () => {
+  it('downloads the only saveable file without asking', () => {
+    const decision = resolveManualDownload(buildItem([audioLow]), null);
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep-64.mp3');
+    }
+  });
+
+  it('asks when several files exist and nothing is remembered', () => {
+    const decision = resolveManualDownload(buildItem([audioLow, audioHigh, video]), null);
+    expect(decision.kind).toBe('pick');
+  });
+
+  it('downloads the exact remembered file', () => {
+    const item = buildItem([audioLow, audioHigh, video]);
+    const high = listSaveableDownloadFormats(item).find(
+      (format) => format.identity.title === 'High'
+    );
+    expect(high).toBeDefined();
+    const decision = resolveManualDownload(item, high?.identity ?? null);
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep-192.mp3');
+    }
+  });
+
+  it('asks again when the remembered file is missing', () => {
+    const remembered = listSaveableDownloadFormats(buildItem([audioHigh]))[0]?.identity ?? null;
+    const decision = resolveManualDownload(buildItem([audioLow, video]), remembered);
+    expect(decision.kind).toBe('pick');
+  });
+});
+
+describe('resolveBulkDownload', () => {
+  it('uses the exact remembered file when it exists', () => {
+    const item = buildItem([audioLow, audioHigh, video]);
+    const high = listSaveableDownloadFormats(item).find(
+      (format) => format.identity.title === 'High'
+    );
+    const decision = resolveBulkDownload(item, high?.identity ?? null, 'audio');
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep-192.mp3');
+    }
+  });
+
+  it('falls back to the first file of the remembered type when the exact file is missing', () => {
+    const remembered = listSaveableDownloadFormats(buildItem([audioHigh]))[0]?.identity ?? null;
+    const decision = resolveBulkDownload(buildItem([audioLow, video]), remembered, 'video');
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep-64.mp3');
+    }
+  });
+
+  it('uses the auto-download type when nothing is remembered', () => {
+    const decision = resolveBulkDownload(buildItem([audioLow, video]), null, 'video');
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep.mp4');
+    }
+  });
+
+  it('falls back from video to audio', () => {
+    const decision = resolveBulkDownload(buildItem([audioLow]), null, 'video');
+    expect(decision.kind).toBe('download');
+    if (decision.kind === 'download') {
+      expect(decision.format.uri).toBe('https://x/ep-64.mp3');
+    }
+  });
+
+  it('skips a video-only item when audio is wanted', () => {
+    const decision = resolveBulkDownload(buildItem([video]), null, 'audio');
+    expect(decision).toEqual({ kind: 'skip', reason: 'format_not_allowed' });
+  });
+});

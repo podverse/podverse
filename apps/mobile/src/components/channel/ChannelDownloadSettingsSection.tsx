@@ -248,38 +248,6 @@ export function ChannelDownloadSettingsSection({
                 value={record.resolved.preferredFormat}
               />
             </View>
-            <SettingsSwitchRow
-              accessibilityHint={t('settings.dependent_of', {
-                parent: t('features.download.auto_download'),
-              })}
-              disabled={record.resolved.preferredFormat === 'audio'}
-              onValueChange={(nextValue) => {
-                void writeOverride({ ...record.override, allowAudio: nextValue });
-              }}
-              testID={`${testIDPrefix}-settings-auto-download-audio`}
-              title={t('settings.downloads.auto_download_allow_audio')}
-              value={record.resolved.allowAudio}
-            >
-              <SettingsRowDescription>
-                {t('settings.downloads.auto_download_allow_audio_description')}
-              </SettingsRowDescription>
-            </SettingsSwitchRow>
-            <SettingsSwitchRow
-              accessibilityHint={t('settings.dependent_of', {
-                parent: t('features.download.auto_download'),
-              })}
-              disabled={record.resolved.preferredFormat === 'video'}
-              onValueChange={(nextValue) => {
-                void writeOverride({ ...record.override, allowVideo: nextValue });
-              }}
-              testID={`${testIDPrefix}-settings-auto-download-video`}
-              title={t('settings.downloads.auto_download_allow_video')}
-              value={record.resolved.allowVideo}
-            >
-              <SettingsRowDescription>
-                {t('settings.downloads.auto_download_allow_video_description')}
-              </SettingsRowDescription>
-            </SettingsSwitchRow>
           </Card>
           <Card padded={false}>
             <SettingsSwitchRow

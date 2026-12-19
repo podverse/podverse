@@ -22,6 +22,7 @@ import {
   readDownloadQuotaBytes,
 } from '../prefs/downloadPrefs';
 import { isOfflineModeEnabled, subscribeOfflineMode } from '../prefs/offlineMode';
+import { channelDownloadFormatStore } from './channelDownloadFormatStore';
 import { safCreateMimeType } from './chosenDownloadFolder';
 import { copyCompletedDownloadToChosenFolder } from './chosenDownloadFolderWrite';
 import { mergeDownloadChannelIdentity, usableDownloadChannelText } from './downloadChannelIdentity';
@@ -31,6 +32,7 @@ import type {
   DownloadSourceSelection,
 } from './downloadEligibility';
 import { isItemDownloadable } from './downloadEligibility';
+import { downloadFormatChannelIdText } from './downloadFormatChannel';
 import { downloadKindFromItem } from './downloadKind';
 import {
   DEVICE_LOW_FREE_BYTES,
@@ -709,7 +711,12 @@ export const downloadManager = {
       return { ok: false, reason: 'offline_mode' };
     }
 
-    const eligibility = isItemDownloadable(item, explicitSelectedParams, format);
+    const channelIdText = downloadFormatChannelIdText(item);
+    const remembered =
+      format === undefined || format === null || channelIdText === null
+        ? null
+        : channelDownloadFormatStore.get(channelIdText);
+    const eligibility = isItemDownloadable(item, explicitSelectedParams, format, remembered);
     if (!eligibility.ok) {
       return { ok: false, reason: eligibility.reason };
     }

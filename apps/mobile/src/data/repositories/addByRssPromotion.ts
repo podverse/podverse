@@ -39,6 +39,7 @@ import { reprojectLibraryChildrenForChannel, reprojectLibraryIndex } from '../na
 import { rowToListedFeedRecord } from './addByRssListedFeeds';
 import { addByRssLocalEpisodeRepository } from './addByRssLocalEpisodeRepository';
 import { addByRssRepository } from './addByRssRepository';
+import { channelDownloadFormatRepository } from './channelDownloadFormatRepository';
 import { channelItemsRepository } from './channelItemsRepository';
 import { formatDirectoryChannelGoneDetail } from './directoryChannelGone';
 import { downloadsRepository } from './downloadsRepository';
@@ -104,6 +105,7 @@ const loadSnapshot = async (feedUrl: string): Promise<AddByRssPromotionSnapshot>
     chrome,
     autoChannels,
     autoItems,
+    downloadFormats,
     playable,
     listed,
     subscribed,
@@ -118,6 +120,7 @@ const loadSnapshot = async (feedUrl: string): Promise<AddByRssPromotionSnapshot>
     db.select().from(schema.sectionChromeFlags),
     db.select().from(schema.channelAutoDownload),
     db.select().from(schema.autoDownloadCandidate),
+    db.select().from(schema.channelDownloadFormat),
     db.select().from(schema.playableItem),
     db.select().from(schema.addByRssListedFeed),
     db.select({ idText: schema.subscribedChannel.idText }).from(schema.subscribedChannel),
@@ -152,6 +155,15 @@ const loadSnapshot = async (feedUrl: string): Promise<AddByRssPromotionSnapshot>
       enabledAt: row.enabledAt,
       preferredFormat: row.preferredFormat,
       source: row.source,
+    })),
+    downloadFormats: downloadFormats.map((row) => ({
+      bitrate: row.bitrate,
+      channelIdText: row.channelIdText,
+      fileExtension: row.fileExtension,
+      height: row.height,
+      mediaType: row.mediaType,
+      mime: row.mime,
+      title: row.title,
     })),
     channelLive: live.map((row) => ({
       at: row.updatedAt,
@@ -635,6 +647,60 @@ const persistAutoChannels = async (
   }
 };
 
+const persistDownloadFormats = async (
+  transaction: PromotionTransaction,
+  before: AddByRssPromotionSnapshot['downloadFormats'],
+  after: AddByRssPromotionSnapshot['downloadFormats']
+): Promise<void> => {
+  const afterIds = new Set(after.map((row) => row.channelIdText));
+  for (const row of before) {
+    if (!afterIds.has(row.channelIdText)) {
+      await transaction
+        .delete(schema.channelDownloadFormat)
+        .where(eq(schema.channelDownloadFormat.channelIdText, row.channelIdText));
+    }
+  }
+  for (const row of after) {
+    const previous = before.find((candidate) => candidate.channelIdText === row.channelIdText);
+    if (
+      previous !== undefined &&
+      previous.bitrate === row.bitrate &&
+      previous.fileExtension === row.fileExtension &&
+      previous.height === row.height &&
+      previous.mediaType === row.mediaType &&
+      previous.mime === row.mime &&
+      previous.title === row.title
+    ) {
+      continue;
+    }
+    const updatedAt = Date.now();
+    await transaction
+      .insert(schema.channelDownloadFormat)
+      .values({
+        bitrate: row.bitrate,
+        channelIdText: row.channelIdText,
+        fileExtension: row.fileExtension,
+        height: row.height,
+        mediaType: row.mediaType,
+        mime: row.mime,
+        title: row.title,
+        updatedAt,
+      })
+      .onConflictDoUpdate({
+        set: {
+          bitrate: row.bitrate,
+          fileExtension: row.fileExtension,
+          height: row.height,
+          mediaType: row.mediaType,
+          mime: row.mime,
+          title: row.title,
+          updatedAt,
+        },
+        target: schema.channelDownloadFormat.channelIdText,
+      });
+  }
+};
+
 const persistAutoItems = async (
   transaction: PromotionTransaction,
   before: AddByRssPromotionSnapshot['autoDownloadCandidates'],
@@ -1088,6 +1154,11 @@ export const addByRssPromotion = {
         before.autoDownloadChannels,
         result.snapshot.autoDownloadChannels
       );
+      await persistDownloadFormats(
+        transaction,
+        before.downloadFormats,
+        result.snapshot.downloadFormats
+      );
       await persistAutoItems(
         transaction,
         before.autoDownloadCandidates,
@@ -1108,6 +1179,7 @@ export const addByRssPromotion = {
     ) {
       downloadStore.hydrate(await downloadsRepository.list());
     }
+    await channelDownloadFormatRepository.rehydrate();
     await refreshMovedPlayables(result.movedDownloadItemIds);
     for (const kept of keptEpisodes) {
       if (kept.outcome === 'kept') {

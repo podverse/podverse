@@ -16,8 +16,6 @@ const globals = (overrides: Partial<AutoDownloadGlobals> = {}): AutoDownloadGlob
   podcastsEnabled: true,
   musicEnabled: false,
   preferredFormat: 'audio',
-  allowAudio: true,
-  allowVideo: false,
   allowCellular: false,
   backfillEnabled: true,
   backfillCount: 1,

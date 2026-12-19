@@ -7,6 +7,7 @@ import {
   ChannelFeedSettingsGroup,
   useFeedParseStatusLines,
 } from '../../../components/channel';
+import { ChannelDownloadFormatSettings } from '../../../components/download/ChannelDownloadFormatSettings';
 import { SettingsGroup, SettingsRowDescription } from '../../../components/form';
 import { Button } from '../../../components/primitives/Button';
 import { KeyboardAwareScrollView } from '../../../components/screen/KeyboardAwareScrollView';
@@ -107,6 +108,11 @@ export function AddByRssSettingsPane({
           void feedCheck.checkFeed('interactive');
         }}
         statusLines={statusLines}
+        testIDPrefix="add-by-rss-home"
+      />
+      <ChannelDownloadFormatSettings
+        channelIdText={detail.feed.feedUrl}
+        channelNoun="feed"
         testIDPrefix="add-by-rss-home"
       />
       <SettingsGroup
