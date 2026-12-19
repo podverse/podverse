@@ -4,6 +4,7 @@ import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh'
 import { dropHistoryPagesAfterMeaningfulPlay } from './historyPagesAfterPlay';
 import type { PlaybackOutboxEnqueueEvent } from './playbackOutbox';
 import { playbackOutboxRepository } from './playbackOutboxRepository';
+import { queueRepository } from './queueRepository';
 import type { MobileAuthRequestContext } from './types';
 
 const api = vi.hoisted(() => ({
@@ -47,7 +48,9 @@ vi.mock('../queueProgressStore', () => ({
 }));
 
 vi.mock('./queueRepository', () => ({
-  queueRepository: {},
+  queueRepository: {
+    refreshAfterNowPlayingWrite: vi.fn(),
+  },
 }));
 
 const context = {} as MobileAuthRequestContext;
@@ -73,6 +76,8 @@ describe('postNowPlayingEvent history reload', () => {
     api.reqQueueUpdateIsActiveQueue.mockReset();
     vi.mocked(dropHistoryPagesAfterMeaningfulPlay).mockReset();
     vi.mocked(dropHistoryPagesAfterMeaningfulPlay).mockResolvedValue(undefined);
+    vi.mocked(queueRepository.refreshAfterNowPlayingWrite).mockReset();
+    vi.mocked(queueRepository.refreshAfterNowPlayingWrite).mockResolvedValue(undefined);
   });
 
   it('drops history pages after a catalog play is saved', async () => {
@@ -80,6 +85,7 @@ describe('postNowPlayingEvent history reload', () => {
 
     expect(posted).toBe(true);
     expect(dropHistoryPagesAfterMeaningfulPlay).toHaveBeenCalledWith('queue-1');
+    expect(queueRepository.refreshAfterNowPlayingWrite).toHaveBeenCalledWith(context, 'queue-1');
   });
 
   it('drops history pages after an Add by RSS play that includes resource data', async () => {
@@ -101,6 +107,7 @@ describe('postNowPlayingEvent history reload', () => {
     expect(posted).toBe(true);
     expect(api.reqQueueResourceItemAddByRSSAddNowPlaying).toHaveBeenCalledOnce();
     expect(dropHistoryPagesAfterMeaningfulPlay).toHaveBeenCalledWith('queue-1');
+    expect(queueRepository.refreshAfterNowPlayingWrite).toHaveBeenCalledWith(context, 'queue-1');
   });
 
   it('does not drop history pages when an Add by RSS play has no resource data', async () => {
@@ -115,6 +122,7 @@ describe('postNowPlayingEvent history reload', () => {
     expect(posted).toBe(false);
     expect(requestWithMobileAuthRefresh).toHaveBeenCalled();
     expect(dropHistoryPagesAfterMeaningfulPlay).not.toHaveBeenCalled();
+    expect(queueRepository.refreshAfterNowPlayingWrite).not.toHaveBeenCalled();
   });
 
   it('leaves history pages in place unless the saved event is a play', async () => {
@@ -127,6 +135,7 @@ describe('postNowPlayingEvent history reload', () => {
 
       expect(posted).toBe(true);
       expect(dropHistoryPagesAfterMeaningfulPlay).not.toHaveBeenCalled();
+      expect(queueRepository.refreshAfterNowPlayingWrite).not.toHaveBeenCalled();
     }
   });
 
@@ -137,5 +146,6 @@ describe('postNowPlayingEvent history reload', () => {
       playbackOutboxRepository.postNowPlayingEvent(context, playEvent({}))
     ).rejects.toThrow('offline');
     expect(dropHistoryPagesAfterMeaningfulPlay).not.toHaveBeenCalled();
+    expect(queueRepository.refreshAfterNowPlayingWrite).not.toHaveBeenCalled();
   });
 });

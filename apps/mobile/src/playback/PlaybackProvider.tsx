@@ -1401,6 +1401,9 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
             is_active_queue: true,
           });
         }
+        if (posted && outboxEvent.eventKind === 'play') {
+          await loadActive(mediumId);
+        }
         return true;
       } catch (error) {
         if (getErrorCode(error) === 'ERR_OFFLINE_MODE') {
@@ -2882,7 +2885,10 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
           });
         if (historyTarget !== null && sendPlaybackToAccountQueue) {
           try {
-            await moveNowPlayingToHistory({ ...historyTarget, completed });
+            await moveNowPlayingToHistory(
+              { ...historyTarget, completed },
+              target !== null ? playbackMediumIdFromTarget(target) : undefined
+            );
           } catch (error) {
             if (getErrorCode(error) !== 'ERR_OFFLINE_MODE' && mapMembershipDenial(error) === null) {
               throw error;
@@ -3610,7 +3616,9 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
         queueIdText: string
       ): Promise<DTOQueueResource | null> => {
         try {
-          const nowPlayingResource = await queueRepository.getNowPlaying(context, queueIdText);
+          const nowPlayingResource = await queueRepository.getNowPlaying(context, queueIdText, {
+            skipCache: true,
+          });
           if (nowPlayingResource !== null) {
             return nowPlayingResource;
           }

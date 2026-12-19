@@ -240,6 +240,47 @@ name: Add By RSS Flow
       E2E_ADD_BY_RSS_FEED_URL: https://e2e-seed-addbyrss.example/podcast.xml
       E2E_ADD_BY_RSS_TITLE: E2E Add-by-RSS Episode
 
+# Library Queue shows the Add by RSS episode as now playing. The swipe row is the queue
+# resource; a player-only fallback would show the title without that row.
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_FAST}
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-hub-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: library-nav-queue
+- assertVisible:
+    id: library-queue-screen
+- extendedWaitUntil:
+    visible:
+      id: library-queue-now-playing
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: E2E Add-by-RSS Episode
+- assertVisible:
+    id: "queue-now-playing-row-.*-swipe"
+- takeScreenshot: add-by-rss-library-queue-now-playing
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-hub-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: library-nav-add-by-rss
+- assertVisible:
+    id: rss-root-screen
+- tapOn:
+    text: E2E Add-by-RSS Channel
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_FAST}
+
 # The episode title opens that episode on Home, with the feed under it. This library detail
 # stays on My Library, which Remove expects.
 - tapOn:
@@ -286,6 +327,42 @@ name: Add By RSS Flow
     timeout: ${TIMEOUT_FAST}
 - tapOn:
     id: tab-my-library
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_FAST}
+
+# Mark as Played writes History for the Add by RSS episode.
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_FAST}
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-hub-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: library-nav-history
+- assertVisible:
+    id: library-history-screen
+- extendedWaitUntil:
+    visible:
+      text: E2E Add-by-RSS Episode
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: add-by-rss-library-history
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-hub-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: library-nav-add-by-rss
+- assertVisible:
+    id: rss-root-screen
+- tapOn:
+    text: E2E Add-by-RSS Channel
 - extendedWaitUntil:
     visible:
       id: add-by-rss-home-detail-screen

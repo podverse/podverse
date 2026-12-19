@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useQueues } from '../contexts/QueuesProvider';
 import type { MobileAuthRequestContext, MoveNowPlayingToHistoryTarget } from '../data';
 import { queueRepository } from '../data';
+import { queueForHistoryMove } from '../lib/queue/queueForHistoryMove';
 import { createInFlightGuard } from '../lib/rateLimit/createInFlightGuard';
 import { useQueueResourcesLoadActive } from './useQueueResourcesLoadActive';
 
@@ -202,16 +203,21 @@ export function useQueueMutations() {
   );
 
   const moveNowPlayingToHistory = useCallback(
-    async (target: MoveNowPlayingToHistoryTarget): Promise<boolean> => {
-      if (status !== 'authenticated' || activeQueue === null) {
+    async (target: MoveNowPlayingToHistoryTarget, mediumId?: number): Promise<boolean> => {
+      if (status !== 'authenticated') {
         return false;
       }
 
-      await queueRepository.moveNowPlayingToHistory(buildContext(), activeQueue.id_text, target);
-      await loadActive(activeQueue.medium_id);
+      const queue = queueForHistoryMove(queues, activeQueue, mediumId);
+      if (queue === null) {
+        return false;
+      }
+
+      await queueRepository.moveNowPlayingToHistory(buildContext(), queue.id_text, target);
+      await loadActive(queue.medium_id);
       return true;
     },
-    [activeQueue, buildContext, loadActive, status]
+    [activeQueue, buildContext, loadActive, queues, status]
   );
 
   return {

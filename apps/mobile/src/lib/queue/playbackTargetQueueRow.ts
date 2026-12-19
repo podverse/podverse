@@ -28,7 +28,9 @@ export function queueMediumIdForPlaybackTarget(target: PlaybackTarget): number |
   }
   if (target.kind === 'add-by-rss') {
     const mediumId = target.resourceData.medium_id;
-    return typeof mediumId === 'number' ? getQueueMediumIdFromMediumId(mediumId) : null;
+    return getQueueMediumIdFromMediumId(
+      typeof mediumId === 'number' ? mediumId : MediumEnum.Podcast
+    );
   }
   if (target.kind === 'livestream') {
     return getQueueMediumIdFromMediumId(target.channel.medium_id);
