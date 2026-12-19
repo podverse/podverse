@@ -1392,8 +1392,8 @@
         "playlists": "Créer et modifier des playlists",
         "clips": "Créer et modifier des extraits",
         "notifications": "Notifications",
-        "auto_download": "Téléchargement automatique",
-        "api_keys": "Clés d'API pour les développeurs"
+        "api_keys": "Clés d'API pour les développeurs",
+        "auto_download_push": "Téléchargement automatique instantané (application mobile)"
       }
     },
     "manage": {

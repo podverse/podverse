@@ -512,8 +512,14 @@ export type PlaylistResourceInsert = typeof playlistResource.$inferInsert;
 export const channelAutoDownload = sqliteTable('channel_auto_download', {
   channelIdText: text('channel_id_text').primaryKey(),
   source: text('source').notNull(),
-  enabled: integer('enabled').notNull(),
-  allowCellular: integer('allow_cellular').notNull(),
+  /** Null means inherit the matching global. 0/1 is a channel override. */
+  enabled: integer('enabled'),
+  allowCellular: integer('allow_cellular'),
+  preferredFormat: text('preferred_format'),
+  allowAudio: integer('allow_audio'),
+  allowVideo: integer('allow_video'),
+  backfillCount: integer('backfill_count'),
+  downloadAlbumOnSubscribe: integer('download_album_on_subscribe'),
   enabledAt: integer('enabled_at'),
   updatedAt: integer('updated_at').notNull(),
 });

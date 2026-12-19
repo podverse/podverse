@@ -258,6 +258,41 @@ describe('isItemDownloadable', () => {
     }
   });
 
+  it('picks the preferred format and falls back only when that format is allowed', () => {
+    const both = buildItem([
+      enclosureWithSource('https://x/ep.mp3', { type: 'audio/mpeg' }),
+      enclosureWithSource('https://x/ep.mp4', { type: 'video/mp4' }),
+    ]);
+    const audioPreferred = isItemDownloadable(both, null, {
+      preferred: 'audio',
+      allowAudio: true,
+      allowVideo: false,
+    });
+    expect(audioPreferred.ok).toBe(true);
+    if (audioPreferred.ok) {
+      expect(audioPreferred.source.mediaType).toBe('audio');
+    }
+
+    const videoOnly = buildItem([enclosureWithSource('https://x/ep.mp4', { type: 'video/mp4' })]);
+    const skipped = isItemDownloadable(videoOnly, null, {
+      preferred: 'audio',
+      allowAudio: true,
+      allowVideo: false,
+    });
+    expect(skipped.ok).toBe(false);
+    expect(skipped.ok === false && skipped.reason).toBe('format_not_allowed');
+
+    const fallback = isItemDownloadable(videoOnly, null, {
+      preferred: 'audio',
+      allowAudio: true,
+      allowVideo: true,
+    });
+    expect(fallback.ok).toBe(true);
+    if (fallback.ok) {
+      expect(fallback.source.mediaType).toBe('video');
+    }
+  });
+
   it('rejects explicit selected HLS source even when a progressive fallback exists', () => {
     const item = buildItem([
       enclosureWithSource('https://x/audio.mp3', { type: 'audio/mpeg' }),

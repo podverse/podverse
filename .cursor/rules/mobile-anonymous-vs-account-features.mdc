@@ -82,7 +82,7 @@ Expiry is surfaced **in-app only**, derived on demand — never push, email, or 
 | **Add by RSS on the website, and on the phone when `add_by_rss_add` is allowed** | Membership | Server parse. The website cannot fetch another site's RSS. A free account on the website does not add or refresh. Feeds already saved stay visible. |
 | **Directory Add by RSS**                                      | Membership | Client floor is `directory_add_by_rss`. Premium only is `allowDirectoryAddByRSS` on the server. A Trial passes the client check and can still get a 403.                                  |
 | **Notifications** (inbox and push)                            | Membership | Requires server-side storage and push delivery                                                                                                                                            |
-| **Auto download** (new episodes)                              | Membership | Needs silent push / background wake on iOS; device prefs stay local                                                                                                                       |
+| **Auto download** (new episodes)                              | Anonymous  | Device-local planner, OS background fetch, and foreground catch-up. Silent push wakes are `auto_download_push` and stay membership.                                                         |
 
 `add_by_rss_add` and `add_by_rss_refresh` stay membership keys. The phone parse does not call them.
 
@@ -202,8 +202,8 @@ with the login modal still dismissing and wedges both, leaving a black screen ov
   action** (`openGate`), not as a persistent inline card. Queue and history are the exception named
   above: `QueueHistoryMembershipBanner` stays at the top of those screens.
 - Keep the channel settings gear on podcast, album, and artist `ChannelHeader` when signed out.
-  Check feed, notifications, and auto-download open `openGate('needs_account')` on press.
-  Auto-download, once signed in, still explains that it is not available yet.
+  Check feed and notifications open `openGate('needs_account')` on press.
+  Auto download works signed out.
 - When a feature has both a local and a server-backed form, ship the local form signed out and use
   the server form to add cross-device sync (for example, per-channel "seen" state).
 

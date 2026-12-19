@@ -314,7 +314,14 @@ export const subscriptionsRepository = {
     void autoDownloadRepository
       .seedFromGlobalDefaults({
         channelIdText: entry.idText,
+        channelKind: entry.kind,
         source: entry.source === 'addByRss' ? 'add_by_rss' : 'directory',
+      })
+      .then(async (record) => {
+        if (record?.enabled) {
+          const { runAutoDownloadBackfill } = await import('../../downloads/autoDownloadEvaluate');
+          await runAutoDownloadBackfill(entry.idText);
+        }
       })
       .catch(() => {
         // Seeding is best-effort; the user can toggle podcast settings later.

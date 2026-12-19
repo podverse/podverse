@@ -1,9 +1,6 @@
 import { AppState } from 'react-native';
 
-import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
-
 import { createBackgroundAuthDeps } from '../auth/backgroundAuthDeps';
-import { accountRepository } from '../data/repositories/accountRepository';
 import { autoDownloadRepository } from '../data/repositories/autoDownloadRepository';
 import { channelItemsRepository } from '../data/repositories/channelItemsRepository';
 import { syncDirectoryChannelOrDropGone } from '../data/repositories/directoryChannelGone';
@@ -24,14 +21,6 @@ export const runAutoDownloadBackgroundPass = async (params?: {
 }): Promise<void> => {
   const isPush = params?.pushItemIdTexts !== undefined && params.pushItemIdTexts.size > 0;
   if (!isPush && AppState.currentState === 'active') {
-    return;
-  }
-
-  const account = await accountRepository.getSnapshot();
-  const membershipAllows =
-    account !== null &&
-    evaluateFeatureAccess('auto_download', deriveMembershipState(account)).allowed;
-  if (!membershipAllows) {
     return;
   }
 
@@ -69,7 +58,6 @@ export const runAutoDownloadBackgroundPass = async (params?: {
   if (isPush && params?.pushItemIdTexts !== undefined) {
     await runAutoDownloadEvaluate({
       ...(named !== undefined ? { channelIdTexts: named } : {}),
-      membershipAllows: true,
       mode: 'incremental',
       pushItemIdTexts: params.pushItemIdTexts,
     });
@@ -77,7 +65,6 @@ export const runAutoDownloadBackgroundPass = async (params?: {
   }
 
   await runAutoDownloadEvaluate({
-    membershipAllows: true,
     mode: 'catch_up',
   });
 };

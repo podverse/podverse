@@ -30,6 +30,7 @@ export type GatedFeature =
   | 'directory_add_by_rss'
   | 'downloads'
   | 'auto_download'
+  | 'auto_download_push'
   | 'follow_account'
   | 'follow_person'
   | 'follow_playlist'
@@ -51,6 +52,8 @@ export const FEATURE_REQUIRED_TIER: Readonly<Record<GatedFeature, AccessTier>> =
   unsubscribe: 'anonymous',
   subscription_list: 'anonymous',
   downloads: 'anonymous',
+  // Device-local: the phone fetches new episodes on open and from the OS background fetch.
+  auto_download: 'anonymous',
   offline_playback: 'anonymous',
   queue_history_local: 'anonymous',
   seen_state_local: 'anonymous',
@@ -74,8 +77,8 @@ export const FEATURE_REQUIRED_TIER: Readonly<Record<GatedFeature, AccessTier>> =
   add_by_rss_add: 'membership',
   add_by_rss_refresh: 'membership',
   notifications: 'membership',
-  // Silent push / background wake for new episodes; settings stay device-local.
-  auto_download: 'membership',
+  // Silent push wake when the parser finds a new episode. The download itself stays anonymous.
+  auto_download_push: 'membership',
   // Adding a feed to the public directory triggers server-side parsing. Membership tier is the
   // floor, not the whole answer: the server also applies per-tier capability flags a client cannot
   // predict (Trial cannot add to the directory), so a 403 is still possible after this allows.

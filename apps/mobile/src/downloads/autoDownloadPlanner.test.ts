@@ -13,8 +13,12 @@ const channel = (
     Pick<AutoDownloadChannelSettings, 'channelIdText'>
 ): AutoDownloadChannelSettings => ({
   allowCellular: false,
+  channelKind: 'podcasts',
   enabled: true,
   enabledAtMs: Date.parse('2026-01-01T00:00:00.000Z'),
+  format: { preferred: 'audio', allowAudio: true, allowVideo: false },
+  backfillCount: 1,
+  downloadAlbumOnSubscribe: true,
   ...overrides,
 });
 
@@ -286,6 +290,49 @@ describe('planAutoDownloads', () => {
       transfersAllowed: true,
     });
     expect(actions).toEqual([{ kind: 'enqueue', itemIdText: 'waiting', channelIdText: 'ch1' }]);
+  });
+
+  it('backfill ignores the watermark and keeps the newest podcast episodes', () => {
+    const channels = new Map([['ch1', channel({ channelIdText: 'ch1', backfillCount: 1 })]]);
+    const actions = planAutoDownloads({
+      channelsByIdText: channels,
+      existingStatuses: new Map(),
+      items: [
+        item({ id_text: 'older', channelIdText: 'ch1', pub_date: '2025-12-01T00:00:00.000Z' }),
+        item({ id_text: 'newer', channelIdText: 'ch1', pub_date: '2025-12-15T00:00:00.000Z' }),
+      ],
+      mode: 'backfill',
+      network: 'wifi',
+      transfersAllowed: true,
+    });
+    expect(actions).toEqual([
+      { kind: 'skip_over_cap', itemIdText: 'older', channelIdText: 'ch1' },
+      { kind: 'enqueue', itemIdText: 'newer', channelIdText: 'ch1' },
+    ]);
+  });
+
+  it('skips a video-only episode when video is not allowed', () => {
+    const channels = new Map([['ch1', channel({ channelIdText: 'ch1' })]]);
+    const actions = planAutoDownloads({
+      channelsByIdText: channels,
+      existingStatuses: new Map(),
+      items: [
+        item({
+          id_text: 'vid',
+          channelIdText: 'ch1',
+          pub_date: '2026-02-01T00:00:00.000Z',
+          enclosureType: 'video/mp4',
+          enclosureUri: 'https://example.com/ep.mp4',
+        }),
+      ],
+      network: 'wifi',
+      transfersAllowed: true,
+    });
+    expect(actions[0]).toMatchObject({
+      kind: 'skip_ineligible',
+      itemIdText: 'vid',
+      reason: 'format_not_allowed',
+    });
   });
 
   it('does not re-decide episodes already skipped for the cap', () => {

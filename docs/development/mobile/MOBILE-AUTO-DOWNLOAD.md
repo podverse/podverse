@@ -1,8 +1,9 @@
 # Auto download
 
 How new episodes get onto a phone without the user opening each one. Auto download is a
-**mobile** feature and requires **Membership**. The phone keeps an offline library and decides
-what to fetch. Postgres only stores which directory channels should wake which installation.
+**mobile** feature and works **signed out**. Instant silent-push wakes require **Membership**.
+The phone keeps an offline library and decides what to fetch. Postgres only stores which
+directory channels should wake which installation.
 
 Web has a separate **Download** action on an episode, track, or clip. That saves the one file the
 person chose, through the browser (`downloadAndSaveFile` in `apps/web/src/utils/fileDownloader.ts`:
@@ -13,43 +14,49 @@ share the “apply this default to existing podcasts” popup; that popup is abo
 
 ## What the user controls
 
-| Setting                           | Default                     | Where it lives                                            | What it does                                            |
-| --------------------------------- | --------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
-| Auto download new subscriptions   | Off                         | AsyncStorage (`downloads.auto_download_default`)          | Copied onto a channel row at subscribe time             |
-| Download over cellular by default | Off (Wi‑Fi only)            | AsyncStorage (`downloads.auto_download_cellular_default`) | Copied onto that same row                               |
-| Catch-up limit                    | 20 (also 10 or 50)          | AsyncStorage (`downloads.auto_download_catch_up_limit`)   | Newest episodes kept on one open after the app was away |
-| Per-podcast auto download         | Inherited, then overridable | SQLite `channel_auto_download`                            | On/off for that podcast                                 |
-| Per-podcast allow cellular        | Inherited, then overridable | Same row                                                  | Whether that podcast may use cellular                   |
+| Setting                            | Default             | Where it lives                                            | What it does                                              |
+| ---------------------------------- | ------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| Auto download                      | Off                 | AsyncStorage (`downloads.auto_download_default`)          | Master switch. Nested settings hide while it is off       |
+| Podcasts                           | On                  | AsyncStorage (`downloads.auto_download_podcasts`)         | Inherited default for podcast channels                    |
+| Music (albums)                     | Off                 | AsyncStorage (`downloads.auto_download_music`)            | Inherited default for album channels                      |
+| Preferred format                   | Audio               | AsyncStorage                                              | Preferred file type; that type's toggle stays locked on   |
+| Download audio / video             | Audio on, video off | AsyncStorage                                              | Fallback when the preferred type is missing               |
+| Download over cellular by default  | Off (Wi‑Fi only)    | AsyncStorage (`downloads.auto_download_cellular_default`) | Inherited unless a channel overrides it                   |
+| On subscribe, last X episodes      | On, X = 1 (1–20)    | AsyncStorage                                              | Podcast backfill when subscribe or auto download turns on |
+| Download entire album on subscribe | On                  | AsyncStorage                                              | Album backfill                                            |
+| Catch-up limit                     | 20 (also 10 or 50)  | AsyncStorage (`downloads.auto_download_catch_up_limit`)   | Newest episodes kept on one open after the app was away   |
+| Per-channel overrides              | Null means inherit  | SQLite `channel_auto_download`                            | Live inherit until the channel is set individually        |
 
-More → Settings → Downloads holds the globals, including the catch-up limit. Podcast settings holds
-the per-podcast pair.
+More → Settings → Downloads holds the globals. Channel settings holds inherit, reset, download
+all, and delete all. Artist panes offer download all and delete all only.
 
-Toggling a global that already applies to existing podcasts opens a confirm dialog: **Apply to
-all** or **Only new subscriptions**. Count 0 skips the dialog. The same pattern covers notification
-defaults on web and mobile; see
-[`global-default-apply-to-existing`](/.cursor/rules/global-default-apply-to-existing.mdc).
+Changing a global that would change an inherited channel opens Continue / Cancel with counts by
+kind. Count 0 skips the dialog. Channels set individually are not changed.
 
-A lapsed membership keeps the local rows and any files already downloaded. New transfers stop.
-Turning auto download on while lapsed opens the renewal gate.
+A lapsed membership keeps auto download. Instant push wakes stop until membership is active.
 
 ## Device data
 
-- `channel_auto_download` — one row per podcast: `channel_id_text`, `source` (`directory` or
-  `add_by_rss`), `enabled`, `allow_cellular`, `enabled_at`.
+- `channel_auto_download` — one row per followed channel: `channel_id_text`, `source`
+  (`directory` or `add_by_rss`), nullable override columns (`enabled`, `allow_cellular`,
+  `preferred_format`, `allow_audio`, `allow_video`, `backfill_count`,
+  `download_album_on_subscribe`), `enabled_at`. Null means inherit the matching global.
 - `auto_download_candidate` — one row per item: `pending`, `enqueued`, `skipped_ineligible`,
   `skipped_over_cap`, or `user_removed`. The status column is text, so the extra value does not
   need a new SQLite migration.
 
-`enabled_at` is a watermark. Enabling auto download does not pull the back catalog. An item is
-considered only if its publish time is after that watermark, or if a silent push names its id.
+`enabled_at` is a watermark. Enabling auto download does not pull the whole back catalog. An item
+is considered only if its publish time is after that watermark, a silent push names its id, or a
+**backfill** pass runs. Backfill ignores the watermark: podcasts take the newest X eligible
+episodes, albums take every eligible track.
 
 The candidate ledger is decided once. A later sync or push does not enqueue an item already
 `enqueued`, `skipped_ineligible`, `skipped_over_cap`, or `user_removed`. Deleting a download marks
 the item `user_removed`, so it is not fetched again. `pending` is not decided: it retries when
 Wi‑Fi returns, or on the next catch-up if it is still among the newest episodes.
 
-Subscribe snapshots the globals into a new row when the global default is on. Unsubscribe deletes
-the channel row.
+Subscribe writes an inherit row. When the resolved value is on, `enabled_at` is stamped and
+backfill runs. Unsubscribe deletes the channel row.
 
 ## How a download starts
 
@@ -88,11 +95,11 @@ After that catch-up, a later `channel-items` or `add-by-rss-parse` in the same v
 that arrives while the app is open is not thrown away because older ones already filled the limit.
 A silent push is incremental too, and only for the item ids in the payload.
 
-The catch-up waits while Offline Mode is on or membership does not allow auto download. Running
-it in that state would mark the whole window `pending`, and a later Wi‑Fi retry would download
-that window without the cap. When transfers are allowed again, this visit's catch-up still runs
-and applies the limit. A catch-up that does run while the network is unavailable still applies
-the cap: the newest N stay `pending`, and the rest are `skipped_over_cap`.
+The catch-up waits while Offline Mode is on. Running it in that state would mark the whole window
+`pending`, and a later Wi‑Fi retry would download that window without the cap. When transfers
+are allowed again, this visit's catch-up still runs and applies the limit. A catch-up that does
+run while the network is unavailable still applies the cap: the newest N stay `pending`, and the
+rest are `skipped_over_cap`.
 
 Directory channels use cached episode pages (newest 50). Add-by-RSS uses the mapped feed already
 on the device. The server does not parse add-by-RSS on its own schedule, and the background pass
@@ -155,8 +162,8 @@ Pure function, no I/O. For each candidate item, in order:
 2. Already `enqueued`, `skipped_ineligible`, `skipped_over_cap`, or `user_removed` → leave it.
 3. Channel missing or auto download off → ignore.
 4. Not named by the push, and publish time missing or at/before `enabled_at` → skip (no ledger row).
-5. Membership lapsed or Offline Mode on → `pending` (retry later; not a permanent skip).
-6. Not downloadable (live item, HLS, no enclosure) → `skipped_ineligible`.
+5. Offline Mode on → `pending` (retry later; not a permanent skip).
+6. Not downloadable (live item, HLS, no enclosure, or format not allowed) → `skipped_ineligible`.
 7. Network is `none`, or `cellular` while that channel disallows cellular → `pending`.
 8. Otherwise → `enqueue` through `downloadManager`.
 9. Catch-up only, and only when transfers are allowed: sort the enqueue and pending results by

@@ -10,12 +10,9 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 
-import { deriveMembershipState, evaluateFeatureAccess } from '@podverse/helpers';
-
 import { useAuth } from '../auth/AuthProvider';
 import { useQueues } from '../contexts/QueuesProvider';
 import { resetQueueCompletionStore } from '../data/queueCompletionStore';
-import { accountRepository } from '../data/repositories/accountRepository';
 import { noteDebugTraceSync } from '../debug/debugTraceNotes';
 import { debugTrace } from '../debug/debugTraceRuntime';
 import {
@@ -99,18 +96,14 @@ const startAutoDownloadCatchUpIfIdle = (): void => {
   }
 
   void (async () => {
-    const account = await accountRepository.getSnapshot();
-    const membershipAllows =
-      account !== null &&
-      evaluateFeatureAccess('auto_download', deriveMembershipState(account)).allowed;
-    if (!membershipAllows || isOfflineModeEnabled() || syncQueue.getState().status !== 'idle') {
+    if (isOfflineModeEnabled() || syncQueue.getState().status !== 'idle') {
       return;
     }
     if (!takeAutoDownloadCatchUpIfReady(true)) {
       return;
     }
     try {
-      await runAutoDownloadEvaluate({ membershipAllows: true, mode: 'catch_up' });
+      await runAutoDownloadEvaluate({ mode: 'catch_up' });
     } catch (error: unknown) {
       if (__DEV__) {
         console.warn('[auto-download] catch-up failed', error);

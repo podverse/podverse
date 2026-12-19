@@ -142,10 +142,15 @@ const loadSnapshot = async (feedUrl: string): Promise<AddByRssPromotionSnapshot>
       status: row.status,
     })),
     autoDownloadChannels: autoChannels.map((row) => ({
+      allowAudio: row.allowAudio,
       allowCellular: row.allowCellular,
+      allowVideo: row.allowVideo,
+      backfillCount: row.backfillCount,
       channelIdText: row.channelIdText,
+      downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe,
       enabled: row.enabled,
       enabledAt: row.enabledAt,
+      preferredFormat: row.preferredFormat,
       source: row.source,
     })),
     channelLive: live.map((row) => ({
@@ -584,9 +589,14 @@ const persistAutoChannels = async (
     const previous = before.find((candidate) => candidate.channelIdText === row.channelIdText);
     if (
       previous !== undefined &&
+      previous.allowAudio === row.allowAudio &&
       previous.allowCellular === row.allowCellular &&
+      previous.allowVideo === row.allowVideo &&
+      previous.backfillCount === row.backfillCount &&
+      previous.downloadAlbumOnSubscribe === row.downloadAlbumOnSubscribe &&
       previous.enabled === row.enabled &&
       previous.enabledAt === row.enabledAt &&
+      previous.preferredFormat === row.preferredFormat &&
       previous.source === row.source
     ) {
       continue;
@@ -595,18 +605,28 @@ const persistAutoChannels = async (
     await transaction
       .insert(schema.channelAutoDownload)
       .values({
+        allowAudio: row.allowAudio,
         allowCellular: row.allowCellular,
+        allowVideo: row.allowVideo,
+        backfillCount: row.backfillCount,
         channelIdText: row.channelIdText,
+        downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe,
         enabled: row.enabled,
         enabledAt: row.enabledAt,
+        preferredFormat: row.preferredFormat,
         source: row.source,
         updatedAt,
       })
       .onConflictDoUpdate({
         set: {
+          allowAudio: row.allowAudio,
           allowCellular: row.allowCellular,
+          allowVideo: row.allowVideo,
+          backfillCount: row.backfillCount,
+          downloadAlbumOnSubscribe: row.downloadAlbumOnSubscribe,
           enabled: row.enabled,
           enabledAt: row.enabledAt,
+          preferredFormat: row.preferredFormat,
           source: row.source,
           updatedAt,
         },

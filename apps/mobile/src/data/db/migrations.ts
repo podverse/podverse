@@ -455,6 +455,33 @@ export const MIGRATIONS: Migration[] = [
       `ALTER TABLE add_by_rss_feed ADD COLUMN device_bundle_written_at INTEGER;`,
     ],
   },
+  {
+    version: 12,
+    statements: [
+      `CREATE TABLE channel_auto_download_v12 (
+        channel_id_text TEXT PRIMARY KEY NOT NULL,
+        source TEXT NOT NULL,
+        enabled INTEGER,
+        allow_cellular INTEGER,
+        preferred_format TEXT,
+        allow_audio INTEGER,
+        allow_video INTEGER,
+        backfill_count INTEGER,
+        download_album_on_subscribe INTEGER,
+        enabled_at INTEGER,
+        updated_at INTEGER NOT NULL
+      );`,
+      `INSERT INTO channel_auto_download_v12 (
+        channel_id_text, source, enabled, allow_cellular, enabled_at, updated_at
+      )
+      SELECT channel_id_text, source, enabled, allow_cellular, enabled_at, updated_at
+      FROM channel_auto_download;`,
+      `DROP TABLE channel_auto_download;`,
+      `ALTER TABLE channel_auto_download_v12 RENAME TO channel_auto_download;`,
+      `CREATE INDEX IF NOT EXISTS idx_channel_auto_download_enabled
+        ON channel_auto_download (enabled);`,
+    ],
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION: number = MIGRATIONS.reduce(
