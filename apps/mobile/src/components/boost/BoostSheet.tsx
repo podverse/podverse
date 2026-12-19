@@ -797,6 +797,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                   {(dismissScroll) => (
                     <GestureDetector gesture={dismissScroll.gesture}>
                       <KeyboardAwareScrollView
+                        collapsable={false}
                         contentContainerStyle={styles.body}
                         keyboardDismissMode="on-drag"
                         keyboardShouldPersistTaps="handled"

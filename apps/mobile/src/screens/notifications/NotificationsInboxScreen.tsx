@@ -604,6 +604,7 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
                 ItemSeparatorComponent={InboxNotificationSeparator}
                 ListEmptyComponent={listEmpty}
                 ListFooterComponent={listFooter}
+                collapsable={false}
                 contentContainerStyle={styles.content}
                 data={notifications}
                 keyExtractor={inboxRowKeyExtractor}

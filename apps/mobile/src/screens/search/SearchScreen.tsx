@@ -562,6 +562,7 @@ export function SearchScreen({ navigation, route }: SearchScreenProps) {
           <FillList
             ListEmptyComponent={listEmpty}
             ListFooterComponent={listFooter}
+            collapsable={false}
             contentContainerStyle={styles.resultsContent}
             data={showResultRows ? feeds : []}
             keyboardShouldPersistTaps="handled"

@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo } from 'react';
+import type { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { forwardRef, useMemo } from 'react';
+import type { ViewInstance } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../../theme/useTheme';
@@ -12,8 +14,11 @@ export type ReorderHandleProps = {
 
 /**
  * Visual drag grip. The parent owns the pan gesture and accessibility; this view is decorative.
+ * The root stays in the native tree so a GestureDetector can attach to it.
  */
-export function ReorderHandle({ testID }: ReorderHandleProps) {
+export const ReorderHandle: ForwardRefExoticComponent<
+  ReorderHandleProps & RefAttributes<ViewInstance>
+> = forwardRef<ViewInstance, ReorderHandleProps>(function ReorderHandle({ testID }, ref) {
   const { styles: themeStyles, tokens } = useTheme();
 
   const styles = useMemo(
@@ -30,7 +35,14 @@ export function ReorderHandle({ testID }: ReorderHandleProps) {
   );
 
   return (
-    <View accessible={false} importantForAccessibility="no" style={styles.handle} testID={testID}>
+    <View
+      accessible={false}
+      collapsable={false}
+      importantForAccessibility="no"
+      ref={ref}
+      style={styles.handle}
+      testID={testID}
+    >
       <Ionicons
         color={themeStyles.textSecondary.color}
         name="reorder-three"
@@ -38,4 +50,4 @@ export function ReorderHandle({ testID }: ReorderHandleProps) {
       />
     </View>
   );
-}
+});

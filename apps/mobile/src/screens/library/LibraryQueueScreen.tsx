@@ -943,6 +943,7 @@ export function QueueScreenBody() {
               ListEmptyComponent={listEmpty}
               ListFooterComponent={listFooter}
               ListHeaderComponent={listHeader}
+              collapsable={false}
               contentContainerStyle={styles.listContent}
               data={showQueueRows ? reorderData : []}
               keyExtractor={queueListKeyExtractor}

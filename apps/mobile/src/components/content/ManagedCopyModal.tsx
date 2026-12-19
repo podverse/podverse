@@ -95,6 +95,7 @@ export function ManagedCopyModal({
                   {markdownBody !== null ? (
                     <GestureDetector gesture={dismissScroll.gesture}>
                       <ScrollView
+                        collapsable={false}
                         contentContainerStyle={styles.body}
                         keyboardShouldPersistTaps="handled"
                         onScroll={dismissScroll.onScroll}
