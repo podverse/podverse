@@ -17,8 +17,8 @@ share the “apply this default to existing podcasts” popup; that popup is abo
 | Setting                            | Default             | Where it lives                                            | What it does                                              |
 | ---------------------------------- | ------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
 | Auto download                      | Off                 | AsyncStorage (`downloads.auto_download_default`)          | Master switch. Nested settings hide while it is off       |
-| Podcasts                           | On                  | AsyncStorage (`downloads.auto_download_podcasts`)         | Inherited default for podcast channels                    |
-| Music (albums)                     | Off                 | AsyncStorage (`downloads.auto_download_music`)            | Inherited default for album channels                      |
+| Auto Download Podcasts             | On                  | AsyncStorage (`downloads.auto_download_podcasts`)         | Inherited default for podcast channels                    |
+| Auto Download Albums               | Off                 | AsyncStorage (`downloads.auto_download_music`)            | Inherited default for album channels                      |
 | Preferred format                   | Audio               | AsyncStorage                                              | Preferred file type; that type's toggle stays locked on   |
 | Download audio / video             | Audio on, video off | AsyncStorage                                              | Fallback when the preferred type is missing               |
 | Download over cellular by default  | Off (Wi‑Fi only)    | AsyncStorage (`downloads.auto_download_cellular_default`) | Inherited unless a channel overrides it                   |
@@ -27,8 +27,9 @@ share the “apply this default to existing podcasts” popup; that popup is abo
 | Catch-up limit                     | 20 (also 10 or 50)  | AsyncStorage (`downloads.auto_download_catch_up_limit`)   | Newest episodes kept on one open after the app was away   |
 | Per-channel overrides              | Null means inherit  | SQLite `channel_auto_download`                            | Live inherit until the channel is set individually        |
 
-More → Settings → Downloads holds the globals. Channel settings holds inherit, reset, download
-all, and delete all. Artist panes offer download all and delete all only.
+More → Settings → Downloads → Auto Download holds the globals. Nested settings hide while the
+master is off. Channel settings holds inherit, reset, download all, and delete all. Artist panes
+offer download all and delete all only.
 
 Changing a global that would change an inherited channel opens Continue / Cancel with counts by
 kind. Count 0 skips the dialog. Channels set individually are not changed.

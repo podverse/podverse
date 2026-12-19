@@ -43,6 +43,8 @@ export { SettingsDependentGroup } from './SettingsDependentGroup';
 export type { SettingsDependentGroupProps } from './SettingsDependentGroup';
 export { SettingsGroup } from './SettingsGroup';
 export type { SettingsGroupProps } from './SettingsGroup';
+export { SettingsNavRow } from './SettingsNavRow';
+export type { SettingsNavRowProps } from './SettingsNavRow';
 export { SettingsOptionNavRow } from './SettingsOptionNavRow';
 export type { SettingsOptionNavRowProps } from './SettingsOptionNavRow';
 export { SettingsRowDescription, SettingsSwitchRow } from './SettingsSwitchRow';

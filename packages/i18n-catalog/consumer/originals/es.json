@@ -1618,7 +1618,7 @@
       "livestream_scheduled": "Transmisión en vivo programada",
       "livestream_started": "Transmisión en vivo iniciada",
       "auto_enable_on_subscribe": "Activar notificaciones al suscribirme",
-      "auto_enable_on_subscribe_help": "Si está activado, al suscribirte a un podcast también se activan sus notificaciones, usando los tipos seleccionados abajo.",
+      "auto_enable_on_subscribe_help": "Si está activado, al suscribirte a un podcast también se activan sus notificaciones, usando los tipos de notificación predeterminados.",
       "auto_enable_apply_title": "¿Actualizar los podcasts seguidos?",
       "auto_enable_apply_body": "¿Aplicar esto a los {count} podcasts seguidos, o solo a los podcasts a los que te suscribas más adelante?",
       "auto_enable_apply_all": "Aplicar a todos",
