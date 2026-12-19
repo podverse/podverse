@@ -299,6 +299,11 @@ Whatever follows the chips (filter field, episode list, about prose, podroll) in
 gap. A filter between the chips and the hairline then has equal space above the field and below
 it. Filter fields use **`listSearchFieldBottomMargin`** for the filter→row seam only.
 
+Recommendations is the exception. The first block under the chips is a section heading with no
+list-row top padding, so that screen's scroll content adds `paddingTop` of `spacing.base` on top
+of the chip row's `listChipRowBottomGap`. Home, Browse, and the other chip screens keep the
+shared seam alone.
+
 ## Filter field → content seam
 
 The gap from a **`ListSearchField`** bottom edge to the first list row or grid tile is

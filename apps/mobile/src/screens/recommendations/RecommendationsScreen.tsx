@@ -387,6 +387,7 @@ export function RecommendationsScreen() {
         gap: settingsCardGap(tokens.spacing),
         paddingBottom: tokens.spacing.lg,
         paddingHorizontal: bodyInsets.paddingHorizontal,
+        paddingTop: tokens.spacing.base,
       },
       note: {
         gap: tokens.spacing.md,
