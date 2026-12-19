@@ -131,6 +131,13 @@ spec:
             runAsUser: 999
             runAsGroup: 999
             runAsNonRoot: true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
 
       volumes:
         - name: app-db-init-scripts

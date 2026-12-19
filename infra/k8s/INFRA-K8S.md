@@ -57,6 +57,17 @@ Before deploying the Application manifests (in `infra/k8s/alpha`), ensure the fo
 - `alpha/examples/` — copy-and-adapt alerting, extension metrics, and the alert-triage read role.
   Each folder's README is the procedure.
 
+## Workload resources
+
+`infra/k8s/base` sets CPU and RAM requests and limits on the long-running workloads. Requests are
+the scheduling reservation. Limits stay high enough for bursts. A GitOps overlay may raise a
+value for a busy instance.
+
+Directory-filter defaults to a small catalog: request `100m` CPU / `256Mi` RAM, limit `500m` /
+`1Gi`. A catalog around 500k items needs a larger override, about `512Mi`–`768Mi` RAM request and
+a `2Gi` RAM limit. Busy Postgres instances can raise the base `250m` / `512Mi` request to
+`500m` / `768Mi`.
+
 ## Secrets
 
 How to generate each secret, including `create_all_secrets_auto_gen.sh`, is
