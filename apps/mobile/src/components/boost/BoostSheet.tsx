@@ -1,14 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  AccessibilityInfo,
-  Keyboard,
-  Linking,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -84,6 +76,7 @@ import { KeyboardAwareView } from '../screen/KeyboardAwareView';
 import { LoadingSection } from '../state/LoadingSection';
 import { RetryableError } from '../state/RetryableError';
 import { BoostFireworks } from './BoostFireworks';
+import { BoostHowThisWorks } from './BoostHowThisWorks';
 import type { BoostRecipientTableRow } from './BoostRecipientTable';
 import { BoostRecipientTable } from './BoostRecipientTable';
 import type { BoostSheetNotice, BoostSheetRecipientStatus } from './useBoostSheetSend';
@@ -288,6 +281,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const { styles: themeStyles, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [selectedKey, setSelectedKey] = useState('');
+  const [showHowThisWorks, setShowHowThisWorks] = useState(false);
   const prefs = useSyncExternalStore(
     subscribeBoostPaymentMethodPreferences,
     getBoostPaymentMethodPreferences
@@ -313,6 +307,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   useEffect(() => {
     setSelectedKey('');
     setPreferenceError(false);
+    setShowHowThisWorks(false);
   }, [channelId, itemId]);
 
   const styles = useMemo(
@@ -777,8 +772,10 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
     send.senderBlockMessage !== null && send.senderBlockMessage.trim() !== ''
       ? send.senderBlockMessage
       : t('value.boost_messages.sender_blocked_preflight_fallback');
-  const termsLabel = t('value.meta_boost.title');
   const statusTestId = methodKey === null ? undefined : `boost-sheet-status-${methodKey}`;
+  const howThisWorksLabel = showHowThisWorks
+    ? t('value.boost_messages.hide_how_this_works')
+    : t('value.boost_messages.how_this_works');
 
   return (
     <>
@@ -1177,33 +1174,25 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                         {senderBlockText}
                                       </Text>
                                     ) : null}
-                                    {send.termsUrl !== null ? (
-                                      <Pressable
-                                        accessibilityLabel={termsLabel}
-                                        accessibilityRole="link"
-                                        onPress={() => {
-                                          const termsUrl = send.termsUrl;
-                                          if (termsUrl === null) {
-                                            return;
-                                          }
-                                          void Linking.openURL(termsUrl).catch(() => {
-                                            // The sheet stays open when the OS refuses the link.
-                                          });
-                                        }}
-                                        testID="boost-sheet-terms"
-                                      >
-                                        <Text style={styles.link}>{termsLabel}</Text>
-                                      </Pressable>
-                                    ) : null}
-                                    {(send.capabilityStatus === 'ready' ||
-                                      send.capabilityStatus === 'sender_blocked') &&
-                                    send.termsUrl === null ? (
-                                      <Text
-                                        style={styles.status}
-                                        testID="boost-sheet-terms-missing"
-                                      >
-                                        {t('value.meta_boost.no_terms')}
-                                      </Text>
+                                    <Pressable
+                                      accessibilityLabel={howThisWorksLabel}
+                                      accessibilityRole="button"
+                                      accessibilityState={{ expanded: showHowThisWorks }}
+                                      onPress={() => {
+                                        setShowHowThisWorks((open) => !open);
+                                      }}
+                                      testID="boost-sheet-how-this-works"
+                                    >
+                                      <Text style={styles.link}>{howThisWorksLabel}</Text>
+                                    </Pressable>
+                                    {showHowThisWorks ? (
+                                      <BoostHowThisWorks
+                                        hasLnaddressRecipient={hasLnaddressRecipient}
+                                        hasMetaBoost={send.hasMetaBoost}
+                                        hasNodeRecipient={hasNodeRecipient}
+                                        metaBoostNodeUrl={send.metaBoostNode}
+                                        termsOfServiceUrl={send.termsUrl}
+                                      />
                                     ) : null}
                                   </>
                                 ) : target !== null ? (

@@ -681,7 +681,9 @@
       "license_label": "Licence :",
       "node_label": "Nœud :",
       "message_receive": "Le créateur de contenu recevra son message à <link>{domain}</link>.",
+      "message_receive_plain": "Le créateur de contenu recevra son message à {domain}.",
       "terms_message": "<link>Cliquez ici</link> pour consulter leurs conditions d'utilisation.",
+      "terms_message_plain": "Cliquez ici pour consulter leurs conditions d'utilisation.",
       "no_terms": "Le créateur de contenu n'a pas fourni de document de conditions d'utilisation."
     },
     "boost_messages": {

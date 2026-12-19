@@ -681,7 +681,9 @@
       "license_label": "",
       "node_label": "",
       "message_receive": "",
+      "message_receive_plain": "",
       "terms_message": "",
+      "terms_message_plain": "",
       "no_terms": ""
     },
     "boost_messages": {

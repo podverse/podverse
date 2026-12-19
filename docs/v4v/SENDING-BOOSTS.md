@@ -149,6 +149,8 @@ not show Boost. Opening Boost keeps that destination if playback later moves to 
 
 The recipient table lists each payee by name, with the percent and amount. The address and the other value-tag fields stay hidden until **Show More**. **Show Less** hides them again.
 
+When the name and message fields are shown, **How This Works** sits under the message. Opening it explains whether the name and message travel with MetaBoost, a Lightning node payment, or a Lightning Address payment. MetaBoost also shows where the creator receives the message, and the Terms of Service when the creator published one.
+
 The form remembers the last valid amount for the payment method currently selected, and the
 sender name, on this device or in this browser. Opening Boost again shows that method's amount
 and the saved name. A method with nothing stored starts at 1. The message stays for that visit
