@@ -60,3 +60,4 @@ Operator and platform runbooks for Podverse deployments, data stores, and platfo
 
 - [Remote Kubernetes (GitOps)](/docs/development/k8s/REMOTE-K8S-GITOPS.md)
 - [INFRA-K8S.md](/infra/k8s/INFRA-K8S.md)
+- [Kubernetes sizing profiles](/infra/k8s/profiles/INFRA-K8S-PROFILES.md)

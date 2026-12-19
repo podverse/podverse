@@ -1,0 +1,6 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-parser-add-by-rss-ondemand
+spec:
+  replicas: 2

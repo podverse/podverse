@@ -287,7 +287,7 @@ In the Podverse monorepo, [`infra/k8s/alpha/`](/infra/k8s/alpha) per-component `
 2. **ConfigMap vs Secret:** put non-sensitive values in **ConfigMap** / `configMapGenerator` with `envs:` (small `source/*.env` files merged into base or alpha). Put passwords and API keys in **SOPS Secrets** from the [`create_*` generator reference](/infra/k8s/scripts/secret-generators/INFRA-K8S-SCRIPTS-SECRET-GENERATORS.md).
 3. **Ingress and workload hostnames:** use the same hostnames in ingress TLS `host` rules and in workload env (cookie domain, link generation, server-side fetch URLs) for that environment.
 4. **Cluster issuer (cert-manager):** the monorepo’s [`infra/k8s/alpha/common/ingress-hosts-patch.yaml`](/infra/k8s/alpha/common/ingress-hosts-patch.yaml) defaults to `letsencrypt-staging`. In the **GitOps** repository, set `cert-manager.io/cluster-issuer` to `letsencrypt-prod` on the alpha ingress when you want production ACME certificates and the cluster has a `ClusterIssuer` with that name.
-5. **Workload resources:** base manifests already set CPU and RAM requests. Override them in the GitOps overlay when a workload needs more. Directory-filter’s base request is for a small catalog (`256Mi` RAM). A catalog around 500k items needs about `512Mi`–`768Mi` RAM request and a `2Gi` RAM limit. See [INFRA-K8S.md](/infra/k8s/INFRA-K8S.md#workload-resources).
+5. **Workload resources:** base manifests already set CPU and RAM requests. Override them in the GitOps overlay when a workload needs more. Directory-filter’s base request is for a small catalog (`256Mi` RAM). A catalog around 500k items needs about `512Mi`–`768Mi` RAM request and a `2Gi` RAM limit. See [INFRA-K8S.md](/infra/k8s/INFRA-K8S.md#workload-resources). Replica counts, PVC sizes, and node-pool envelopes are in [INFRA-K8S-PROFILES.md](/infra/k8s/profiles/INFRA-K8S-PROFILES.md). Copy those patches into the GitOps overlays; do not apply `infra/k8s/profiles/` as a live environment.
 6. **Cloudflare DNS01 token secret (when using Cloudflare-managed zones):** run the generator and apply
    the Secret per **§3 step 5** (upstream reference:
    [`infra/k8s/scripts/secret-generators/create_cloudflare_api_token_secret.sh`](/infra/k8s/scripts/secret-generators/create_cloudflare_api_token_secret.sh)).
@@ -415,6 +415,7 @@ Do not confuse:
 - [PUBLISH](/docs/operations/deploy/PUBLISH.md)
 - [ALPHA-DEPLOYMENT](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) (Docker Compose alpha host)
 - [infra/k8s/README](/infra/k8s/INFRA-K8S.md)
+- [Kubernetes sizing profiles](/infra/k8s/profiles/INFRA-K8S-PROFILES.md)
 
 ## Documentation guardrails (must pass)
 

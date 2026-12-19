@@ -1,0 +1,42 @@
+# Large sizing profile. Copy-and-adapt render of scaled app replicas and storage.
+# HA Postgres is a GitOps replacement of base/db; this render keeps the single StatefulSet.
+# GitOps keeps per-component overlays and copies patches from ../patches/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base/common
+  - ../../base/db
+  - ../../base/management-db
+  - ../../base/mq
+  - ../../base/keyvaldb
+  - ../../base/directory-filter
+  - ../../base/mcp
+  - ../../base/api
+  - ../../base/web
+  - ../../base/management-api
+  - ../../base/management-web
+  - ../../base/workers
+  - ../../base/cron
+  - ../../base/ops
+
+patches:
+  - path: ../patches/api-replicas-3.yaml
+  - path: ../patches/web-replicas-3.yaml
+  - path: ../patches/parser-normal-replicas-2.yaml
+  - path: ../patches/parser-ondemand-replicas-2.yaml
+  - path: ../patches/parser-live-replicas-2.yaml
+  - path: ../patches/parser-add-by-rss-ondemand-replicas-2.yaml
+  - path: ../patches/parser-add-by-rss-ondemand-background-replicas-2.yaml
+  - path: ../patches/db-storage-50gi.yaml
+    target:
+      group: apps
+      version: v1
+      kind: StatefulSet
+      name: podverse-db
+  - path: ../patches/directory-filter-storage-50gi.yaml
+    target:
+      group: apps
+      version: v1
+      kind: StatefulSet
+      name: podverse-directory-filter
