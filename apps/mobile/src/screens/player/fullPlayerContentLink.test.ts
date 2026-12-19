@@ -74,7 +74,7 @@ describe('resolveFullPlayerTitleLink', () => {
         'Clip',
         noAddByRssItem
       )
-    ).toMatchObject({ idText: 'clip-1', kind: 'clip' });
+    ).toMatchObject({ episodeId: 'ep-1', idText: 'clip-1', kind: 'clip' });
     expect(
       resolveFullPlayerTitleLink(
         { channel, intent: 'explicit_play', item, kind: 'item-music' } as PlaybackTarget,

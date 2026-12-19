@@ -31,7 +31,7 @@ More → Settings → Downloads → Auto Download holds the globals. Nested sett
 master is off. Channel settings holds inherit, reset, download all, and delete all. Add by RSS
 podcast and album settings use the same controls, keyed by the feed URL, and reuse those
 Podcasts and Music albums globals. Artist panes, including Add by RSS artists, offer download
-all and delete all only.
+all and delete all only, and they hide the download-format card.
 
 Changing a global that would change an inherited channel opens Continue / Cancel with counts by
 kind. Count 0 skips the dialog. Channels set individually are not changed.
@@ -91,7 +91,10 @@ Opening the app, or bringing it back to the foreground, asks for one **catch-up*
 visit's sync queue drains. Per-channel evaluate waits until then, so the newest episodes can be
 compared across podcasts. The catch-up keeps the newest N eligible episodes (default 20, also 10
 or 50) and marks the rest of that pass `skipped_over_cap`. Episodes already downloaded do not
-count toward N. A manual download is unchanged.
+count toward N. A manual download still asks when the episode has more than one saveable file or more than
+one progressive source. A remembered format with one URI downloads that file. A remembered
+format with several sources asks which URI to save. Auto download and Download all keep the
+first source of the chosen format.
 
 After that catch-up, a later `channel-items` or `add-by-rss-parse` in the same visit enqueues an
 **incremental** evaluate for that channel only. Incremental does not apply the cap, so an episode

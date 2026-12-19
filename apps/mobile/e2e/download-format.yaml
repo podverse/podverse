@@ -2,7 +2,8 @@ appId: com.podverse.app.next
 name: Download Format Picker
 ---
 # A multi-enclosure episode asks which file to save. Remember stores that choice on the
-# podcast. Settings can remove it so the next tap asks again.
+# podcast. Settings can remove it so the next tap asks again. A format with more than one
+# progressive source still asks which URI to save.
 # Fixture: embSmpEpAud1 on embSmpPodAud1 (Heavenly Bodies / Cosmos Classroom). The embed
 # sample episode carries four saveable enclosures whose URIs are on the test-assets server.
 # Needs flow_needs_e2e_api + flow_needs_test_assets.

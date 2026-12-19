@@ -157,6 +157,8 @@ name: Add By RSS Flow
 - assertVisible:
     id: add-by-rss-home-settings-auto-download
 - assertVisible:
+    id: add-by-rss-home-settings-download-format-card
+- assertVisible:
     id: add-by-rss-home-settings-download-all
 - assertVisible:
     id: add-by-rss-home-settings-delete-all-downloads

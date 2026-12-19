@@ -963,7 +963,7 @@ const playerItemRoute = (item: FullPlayerContentTarget): PlayerStackRoute | null
     case 'clip':
       return {
         name: HOME_STACK_ROUTES.ClipDetail,
-        params: buildClipDetailParams({ clipId: item.idText }),
+        params: buildClipDetailParams({ clipId: item.idText, episodeId: item.episodeId }),
       };
     case 'track':
       return {
@@ -1060,7 +1060,7 @@ const homeContentParams = (
     case 'clip':
       return {
         initial: false,
-        params: buildClipDetailParams({ clipId: request.idText }),
+        params: buildClipDetailParams({ clipId: request.idText, episodeId: request.episodeId }),
         screen: 'ClipDetail',
       };
     case 'track':
@@ -1145,7 +1145,7 @@ const catalogContentParams = (
     case 'clip':
       return {
         initial: false,
-        params: buildClipDetailParams({ clipId: request.idText }),
+        params: buildClipDetailParams({ clipId: request.idText, episodeId: request.episodeId }),
         screen: 'ClipDetail',
       };
     case 'track':

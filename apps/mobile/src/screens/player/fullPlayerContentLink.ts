@@ -17,6 +17,8 @@ export type FullPlayerContentTarget = {
    * For `add-by-rss-livestream` it is the live item key.
    */
   itemKey?: string;
+  /** Parent episode id when `kind` is `clip` and the source already knows it. */
+  episodeId?: string;
   kind:
     | 'add-by-rss'
     | 'add-by-rss-episode'
@@ -148,7 +150,10 @@ export const resolveFullPlayerTitleLink = (
       if (idText === null) {
         return null;
       }
-      return { idText, imageUrl: null, kind: 'clip', name };
+      const episodeId = nonEmpty(target.item.id_text);
+      return episodeId === null
+        ? { idText, imageUrl: null, kind: 'clip', name }
+        : { episodeId, idText, imageUrl: null, kind: 'clip', name };
     }
     case 'soundbite':
     case 'chapter':
