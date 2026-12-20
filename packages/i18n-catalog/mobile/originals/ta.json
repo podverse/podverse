@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "உலாவு",
+      "for_me": "எனக்காக",
+      "more": "மேலும்",
+      "downloads": "பதிவிறக்கங்கள்"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "முகப்பு",
+      "search_result": "தேடல் முடிவு",
+      "rss_feeds": "RSS ஊட்டங்கள்",
+      "podcast_settings": "வலையொலி அமைப்புகள்"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "அம்சங்கள்",
+      "section_other": "மற்றவை",
+      "view_rss_feeds": "RSS ஊட்டங்களைக் காண்"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "இந்தச் செயலி அவற்றை ஒலி, காணொளி மற்றும் படத்துடன் அனுப்புவது, அந்தக் கோப்புகள் ஊட்டத்தின் அதே தளத்தில் இருக்கும்போது மட்டுமே.",
+      "credentials_page_host_note": "உங்கள் பயனர்பெயரும் கடவுச்சொல்லும் இந்தச் சாதனத்தில் இருக்கும், எனவே நீங்கள் பயன்படுத்தும் ஒவ்வொரு சாதனத்திலும் அவற்றை மீண்டும் உள்ளிட வேண்டும். இந்தச் செயலி அவற்றை ஊட்டத்தின் தளத்திற்கு மட்டுமே அனுப்பும்.",
+      "credentials_remove_feed_confirm": "இந்த ஊட்டத்தை அகற்றவா? அதன் பயனர்பெயரும் கடவுச்சொல்லும் இந்தச் சாதனத்திலிருந்தும் நீக்கப்படும்.",
+      "last_parse_failed_aria": "கடைசி பகுப்பாய்வில் ஊட்டம் தோல்வியடைந்தது."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "இந்தப் பகுதிக்கு இணைப்பு தேவை. நீங்கள் மீண்டும் இணைப்பில் வந்ததும் முயலவும்."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "{name} துணைவகைகளை மறை",
+      "expand_category": "{name} துணைவகைகளைக் காட்டு",
+      "range_all_time": "எல்லாக் காலமும்",
+      "sort_popularity": "பிரபலம்"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "வரிசையில்",
+      "remove": "அகற்று",
+      "cancel_download": "பதிவிறக்கத்தை ரத்துசெய்",
+      "cancel_all": "அனைத்தையும் ரத்துசெய்",
+      "cancel_all_confirm_title": "அனைத்துப் பதிவிறக்கங்களையும் ரத்துசெய்யவா?",
+      "cancel_all_confirm_body": "வரிசையில் உள்ள, பதிவிறக்கப்படும் மற்றும் இடைநிறுத்தப்பட்ட பணிகள் அகற்றப்படும். முடிந்த மற்றும் தோல்வியடைந்த பதிவிறக்கங்கள் இருக்கும்.",
+      "remove_download": "பதிவிறக்கத்தை அகற்று",
+      "empty": "இன்னும் பதிவிறக்கங்கள் இல்லை",
+      "empty_completed_filter": "இந்த வடிப்பிக்குப் பொருந்தும் முடிந்த பதிவிறக்கங்கள் இல்லை",
+      "downloaded": "பதிவிறக்கப்பட்டது",
+      "not_downloadable": "இணைப்பில்லாமல் இயக்க இந்த இயலைப் பதிவிறக்க முடியாது",
+      "storage_used": "பயன்படுத்தப்பட்ட சேமிப்பிடம்",
+      "auto_delete_label": "சேமிப்பிடம் நிரம்பியதும் பழையவற்றைத் தானாக நீக்கு",
+      "delete_all_label": "அனைத்துப் பதிவிறக்கங்களையும் நீக்கு",
+      "delete_all": "அனைத்தையும் நீக்கு",
+      "auto_removed_notice": "இடத்தை விடுவிக்க பழைய பதிவிறக்கங்கள் அகற்றப்பட்டன",
+      "dismiss": "நிராகரி",
+      "in_progress_count": "{count} நடப்பில்",
+      "auto_download": "தானியங்கி பதிவிறக்கம்",
+      "auto_download_help": "இயக்கத்தில் இருக்கும்போது, தானியங்கி பதிவிறக்கம் இயக்கப்பட்ட சேனல்களின் புதிய இயல்கள் பின்னணியில் பதிவிறக்கப்படும்.",
+      "auto_download_cellular": "செல்லுலார் வழியாகப் பதிவிறக்கு",
+      "auto_download_cellular_help": "அணைக்கப்பட்டிருக்கும்போது, தானியங்கி பதிவிறக்கம் Wi‑Fi-க்காகக் காத்திருக்கும். இதை இயக்கினால் உங்கள் செல்லுலார் தரவுத் திட்டம் பயன்படும்.",
+      "auto_download_apply_title": "ஏற்கனவே உள்ள வலையொலிகளைப் புதுப்பிக்கவா?",
+      "auto_download_apply_body": "இதை நீங்கள் சந்தா செலுத்திய அனைத்து {count} வலையொலிகளுக்கும் பயன்படுத்தவா, அல்லது பின்னர் சந்தா செலுத்தும் வலையொலிகளுக்கு மட்டும் பயன்படுத்தவா?",
+      "auto_download_apply_new_only": "புதிய சந்தாக்கள் மட்டும்",
+      "auto_download_cellular_apply_title": "தானியங்கி பதிவிறக்க வலையொலிகளைப் புதுப்பிக்கவா?",
+      "auto_download_cellular_apply_body": "தானியங்கி பதிவிறக்கம் இயக்கத்தில் உள்ள அனைத்து {count} வலையொலிகளுக்கும் இந்தச் செல்லுலார் அமைப்பைப் பயன்படுத்தவா, அல்லது பின்னர் நீங்கள் இயக்கும் வலையொலிகளுக்கு மட்டும் பயன்படுத்தவா?",
+      "paused": "இடைநிறுத்தப்பட்டது",
+      "pause_all": "அனைத்தையும் இடைநிறுத்து",
+      "resume_all": "அனைத்தையும் தொடர்",
+      "clear_finished": "முடிந்த அனைத்தையும் அழி",
+      "section_in_progress": "நடப்பில்",
+      "section_failed": "தோல்வி",
+      "section_completed": "முடிந்தது",
+      "activity_progress": "{total} இல் {active} பதிவிறக்கப்படுகிறது",
+      "download": "பதிவிறக்கு",
+      "choose_format_title": "ஒரு வடிவத்தைத் தேர்ந்தெடு",
+      "choose_format_body": "இந்த இயலில் ஒன்றுக்கு மேற்பட்ட கோப்புகள் உள்ளன. இந்தச் சாதனத்தில் சேமிக்க வேண்டியதைத் தேர்ந்தெடுக்கவும்.",
+      "remember_format_podcast": "இந்த வலையொலிக்கு இந்தத் தேர்வை நினைவில் கொள்",
+      "remember_format_album": "இந்தத் தொகுப்புக்கு இந்தத் தேர்வை நினைவில் கொள்",
+      "remember_format_feed": "இந்த ஊட்டத்திற்கு இந்தத் தேர்வை நினைவில் கொள்"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "வலையொலியைச் சேர்",
+      "adding": "வலையொலி சேர்க்கப்படுகிறது…",
+      "not_available_yet": "இந்த வலையொலி இன்னும் எங்கள் அடைவில் இல்லை. கிடைக்கச் செய்ய அதைச் சேர்க்கவும்.",
+      "add_failed": "இந்த வலையொலியைச் சேர்க்க முடியவில்லை. பின்னர் மீண்டும் முயலவும்.",
+      "add_timed_out": "பல நிமிடங்களுக்குப் பிறகும் இன்னும் செயலாக்கப்படுகிறது. இந்த வலையொலியைத் திறக்க சிறிது நேரம் கழித்து மீண்டும் தேடவும் — சேர்ப்பது உங்களைத் தானாகச் சந்தா சேர்க்காது."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "{parent} இன் பகுதி",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "தோற்றம்",
+      "appearance_description": "தீம் மற்றும் மொழி",
+      "playback_description": "இயல்புநிலை ஊடக வகை மற்றும் தானியங்கி வரிசை",
+      "downloads_description": "சேமிப்பிட வரம்பு, தானாக இடம் விடுவித்தல் மற்றும் அனைத்துப் பதிவிறக்கங்களையும் நீக்குதல்",
+      "notifications_description": "செயலிக்குள் மற்றும் புஷ் எச்சரிக்கைகள்"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "ஸ்கிரிப்டுகள் மற்றும் முகவர்களுக்கான API விசைகள்",
+      "docs_unavailable": "இந்தச் செயலிக்கு சேவையக முகவரி இருக்கும் வரை API ஆவணங்கள் கிடைக்காது.",
+      "spec_copy_hint": "இந்தச் செயலி பயன்படுத்தும் சேவையகத்தின் OpenAPI ஆவண URL-ஐ நகலெடுக்கும்."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "இணைப்பில்லாத பயன்முறை",
+      "description": "இணைப்பில்லாத பயன்முறை இந்தச் சாதனத்தில் ஏற்கனவே சேமிக்கப்பட்ட பதிவிறக்கங்கள் மற்றும் பிற உள்ளடக்கத்தை மட்டுமே பயன்படுத்தும். தேடல், உலாவல், ஒத்திசைவு மற்றும் இணையம் தேவைப்படும் எதுவும் நீங்கள் அதை அணைக்கும் வரை கிடைக்காது.",
+      "unavailable": "இணைப்பில்லாத பயன்முறையில் இந்தத் திரை கிடைக்காது.",
+      "banner": "இணைப்பில்லாத பயன்முறை இயக்கத்தில் உள்ளது",
+      "banner_no_connection": "இணைய இணைப்பு இல்லை",
+      "banner_server_unreachable": "சேவையகத்தை அணுக முடியவில்லை"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
-      "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
-      "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "storage_heading": "சேமிப்பிடம்",
+      "device_storage": "சாதனம்",
+      "downloaded_media": "பதிவிறக்கப்பட்ட ஊடகம்",
+      "app_data": "செயலித் தரவு",
+      "cache": "தற்காலிகச் சேமிப்பு",
+      "limit_label": "பதிவிறக்க வரம்பு",
+      "unlimited": "வரம்பற்றது",
+      "auto_free_heading": "இடத்தைத் தானாக விடுவி",
+      "auto_download_heading": "தானியங்கி பதிவிறக்கம்",
+      "auto_download_default": "தானியங்கி பதிவிறக்கம்",
+      "auto_download_default_description": "இயக்கத்தில் இருக்கும்போது, புதிய இயல்கள் பின்னணியில் பதிவிறக்கப்படும். நீங்கள் ஒன்றை மாற்றும் வரை சேனல்கள் இந்த இயல்புநிலைகளைப் பின்பற்றும்.",
+      "auto_download_cellular_default": "இயல்பாக செல்லுலார் வழியாகப் பதிவிறக்கு",
+      "auto_download_cellular_default_description": "அணைக்கப்பட்டிருக்கும்போது, தானியங்கி பதிவிறக்கம் Wi-Fi-க்காகக் காத்திருக்கும். இயல்புநிலையைப் பயன்படுத்தும் சேனல்கள் இந்தத் தேர்வைப் பெறும்.",
+      "auto_download_apply_new_only": "புதிய சந்தாக்கள் மட்டும்",
+      "auto_download_catch_up_label": "ஈடுகட்டல் வரம்பு",
+      "auto_download_catch_up_description": "செயலி மூடப்பட்ட பிறகு, தானியங்கி பதிவிறக்கம் உங்கள் வலையொலிகளில் புதிய இயல்களை மட்டுமே வைத்து, அந்த ஈடுகட்டலின் மீதியைத் தவிர்க்கும். செயலி திறந்திருக்கும்போது வரும் இயல்களுக்கு இந்த வரம்பு இல்லை.",
+      "auto_download_catch_up_count": "{count} இயல்கள்",
+      "auto_delete_on_limit": "எனது பதிவிறக்க வரம்பு எட்டப்படும்போது",
+      "auto_delete_on_limit_description": "நீங்கள் மீண்டும் வரம்புக்குள் வரும் வரை முதலில் பழைய முடிந்த பதிவிறக்கங்களை நீக்கும்.",
+      "auto_delete_on_device_low": "தொலைபேசியில் காலி இடம் குறையும்போது",
+      "auto_delete_on_device_low_description": "பதிவிறக்க வரம்புக்குள் இருந்தாலும், காலி இடம் 1 GB-க்குக் கீழே குறையும்போது பழைய முடிந்த பதிவிறக்கங்களை நீக்கும்.",
+      "delete_all_description": "இந்தச் சாதனத்தில் உள்ள உள்ளூர் ஊடகக் கோப்புகளையும் பதிவிறக்க அட்டவணைப் பதிவுகளையும் நிரந்தரமாக நீக்கும். இதை மீளமைக்க முடியாது.",
+      "delete_all_confirm_title": "அனைத்துப் பதிவிறக்கங்களையும் நீக்கவா?",
+      "delete_all_confirm_body": "இது ஒவ்வொரு உள்ளூர் பதிவிறக்கக் கோப்பையும் நீக்கி, அவற்றைப் பதிவிறக்கங்கள் பட்டியலிலிருந்து அகற்றும். இணைப்பில்லாமல் இயக்க இயல்களை மீண்டும் பதிவிறக்க வேண்டும்.",
+      "chosen_folder": "தேர்ந்தெடுத்த பதிவிறக்கக் கோப்புறை",
+      "chosen_folder_description": "இயக்கத்தில் இருக்கும்போது, புதிய பதிவிறக்கங்கள் முந்தைய செயலியிலிருந்து சேமிக்கப்பட்ட கோப்புறைக்குச் செல்லும். அணைக்கப்பட்டிருக்கும்போது, புதிய பதிவிறக்கங்கள் இந்தச் செயலியின் தனிப்பட்ட கோப்புறைக்குச் செல்லும். அந்தக் கோப்புறையில் ஏற்கனவே உள்ள கோப்புகள் அங்கேயே இருக்கும், அவற்றை நீங்கள் இன்னும் இயக்கவும் நீக்கவும் முடியும்.",
+      "chosen_folder_save_failed": "அந்த அமைப்பைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+      "auto_download_podcasts": "வலையொலிகளைத் தானாகப் பதிவிறக்கு",
+      "auto_download_music": "தொகுப்புகளைத் தானாகப் பதிவிறக்கு",
+      "auto_download_for": "இதற்கான தானியங்கி பதிவிறக்கம்",
+      "auto_download_for_help": "புதிய வலையொலிகளும் தொகுப்புகளும் இந்த இயல்புநிலைகளைப் பெறும். ஒரு சேனலைத் தனியாகவும் அமைக்கலாம்.",
+      "auto_download_preferred_format": "விருப்ப வடிவம்",
+      "auto_download_preferred_format_help": "ஒரு இயலில் இரு கோப்புகளும் இருக்கும்போது, இதுவே பதிவிறக்கப்படும். இயலில் காணொளி இல்லாதபோது காணொளி ஒலிக்குத் திரும்பும். ஒலி ஒருபோதும் காணொளியைப் பதிவிறக்காது.",
+      "auto_download_format_audio": "ஒலி",
+      "auto_download_format_video": "காணொளி",
+      "auto_download_allow_audio": "ஒலியைப் பதிவிறக்கு",
+      "auto_download_allow_audio_description": "விருப்பக் கோப்பு இல்லையெனில், இயலில் ஒலி இருந்தால் அதைப் பதிவிறக்கு.",
+      "auto_download_allow_video": "காணொளியைப் பதிவிறக்கு",
+      "auto_download_allow_video_description": "விருப்பக் கோப்பு இல்லையெனில், இயலில் காணொளி இருந்தால் அதைப் பதிவிறக்கு.",
+      "auto_download_network_heading": "பிணையம்",
+      "auto_download_subscribe_heading": "நீங்கள் சந்தா செலுத்தும்போது",
+      "auto_download_subscribe_help": "நீங்கள் ஒரு வலையொலி அல்லது தொகுப்பைப் பின்தொடர்ந்த உடனே எது பதிவிறக்கப்படும்.",
+      "auto_download_backfill": "நான் சந்தா செலுத்தும்போது, சமீபத்திய இயல்களைப் பதிவிறக்கு",
+      "auto_download_backfill_description": "நீங்கள் சந்தா செலுத்தும்போது அல்லது தானியங்கி பதிவிறக்கம் இயங்கும்போது ஒரு வலையொலியின் புதிய இயல்களைப் பதிவிறக்கும்.",
+      "auto_download_backfill_count_label": "சந்தா செலுத்தும்போது பதிவிறக்க வேண்டிய இயல்கள்",
+      "auto_download_album_on_subscribe": "சந்தா செலுத்தும்போது முழுத் தொகுப்பையும் பதிவிறக்கு",
+      "auto_download_inherit_confirm_title": "இயல்புநிலையைப் பயன்படுத்தும் சேனல்களைப் புதுப்பிக்கவா?",
+      "auto_download_inherit_confirm_body": "இது {podcasts} வலையொலிகள் மற்றும் {albums} தொகுப்புகளுக்கான தானியங்கி பதிவிறக்கத்தை மாற்றும். தனியாக அமைக்கப்பட்ட சேனல்கள் மாற்றப்படாது.",
+      "auto_download_using_default": "இயல்புநிலையைப் பயன்படுத்துகிறது",
+      "auto_download_custom": "தனிப்பயன்",
+      "auto_download_reset": "இயல்புநிலைக்கு மீட்டமை",
+      "download_all": "அனைத்தையும் பதிவிறக்கு",
+      "download_all_confirm_title": "அனைத்தையும் பதிவிறக்கவா?",
+      "download_all_confirm_body": "இந்தச் சேனலிலிருந்து {count} உருப்படிகளைப் பதிவிறக்கு.",
+      "download_all_confirm_body_skipped": "இந்தச் சேனலிலிருந்து {count} உருப்படிகளைப் பதிவிறக்கு. {skipped} உருப்படிகளைப் பதிவிறக்க முடியாது.",
+      "delete_all_channel_confirm_title": "இந்தச் சேனலுக்கான அனைத்துப் பதிவிறக்கங்களையும் நீக்கவா?",
+      "delete_all_channel_confirm_body": "இது இந்தச் சேனலுக்கான உள்ளூர் கோப்புகளை நீக்கும். தானியங்கி பதிவிறக்கம் அந்த உருப்படிகளை மீண்டும் பெறாது.",
+      "download_format": "பதிவிறக்க வடிவம்",
+      "download_format_none": "ஒரு இயலில் ஒன்றுக்கு மேற்பட்ட கோப்புகள் இருக்கும்போது கேள்",
+      "download_format_change": "மாற்று",
+      "download_format_remove": "அகற்று"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "உள்நுழைவு தேவை",
+      "open_system_settings": "கணினி அமைப்புகளைத் திற",
+      "permission_required": "இந்த அமைப்பை இயக்க அறிவிப்பு அனுமதி தேவை.",
+      "device_push_blocked_mobile_body": "இந்தச் செயலிக்கான அறிவிப்புகள் உங்கள் சாதன அமைப்புகளில் அணைக்கப்பட்டுள்ளன. \"கணினி அமைப்புகளைத் திற\" என்பதைத் தட்டி, அறிவிப்புகளை இயக்கி, பிறகு இந்தத் திரைக்குத் திரும்பவும்.",
+      "preference_push_requirement_device": "முதலில் இந்தச் சாதனத்தில் அறிவிப்புகளை அனுமதிக்கவும், அல்லது Unified Push-ஐ இயக்கவும்.",
+      "preference_push_requirement_unified_push": "முதலில் Unified Push-ஐ இயக்கவும்.",
+      "up_endpoint_invalid": "ஒரு HTTPS முனைய URL-ஐ உள்ளிடவும்.",
+      "banner_section": "பதாகை அறிவிப்புகள்",
+      "banner_section_help": "செயலி திறந்திருக்கும்போது, நீங்கள் இயக்கும் ஒவ்வொரு வகைக்கும் மேலிருந்து ஒரு பதாகை கீழே நகரும்.",
+      "banner_dismiss": "நிராகரி",
+      "banner_open_hint": "இந்த அறிவிப்பைத் திறக்கும்."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "தாவல் பட்டி",
+      "description": "தாவல் பட்டியில் எந்தத் திரைகள் எந்த வரிசையில் தோன்றும் என்பதைத் தேர்ந்தெடுக்கவும். நீங்கள் மறைக்கும் திரைகள் மேலும் என்பதில் இருக்கும்.",
+      "visible_heading": "தாவல் பட்டியில்",
+      "more_heading": "மேலும் என்பதில்",
+      "move_up": "மேலே",
+      "move_down": "கீழே",
+      "move_to_more": "மேலும் என்பதற்கு நகர்த்து",
+      "add_to_bar": "தாவல் பட்டியில் சேர்",
+      "reorder_hint": "இந்தத் திரையைத் தாவல் பட்டியில் அல்லது மேலும் என்பதற்கு நகர்த்தும்"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "இந்தச் சாதனத்தில் நீங்கள் சந்தா செலுத்திய வலையொலிகளையும் RSS மூலம் சேர் ஊட்டங்களையும் ஒரு OPML கோப்பாக ஏற்றுமதி செய்.",
+      "export_device_empty": "ஏற்றுமதி செய்ய இந்தச் சாதனத்தில் சந்தாக்களோ RSS மூலம் சேர் ஊட்டங்களோ இல்லை.",
+      "export_device_looking_up": "வலையொலி ஊட்டங்களைத் தேடுகிறது: {total} இல் {done}",
+      "export_device_partial": "{count, plural, one {ஏற்றுமதி செய்யப்பட்டது, ஆனால் நீங்கள் சந்தா செலுத்திய # வலையொலி அதன் ஊட்ட URL-ஐ ஏற்ற முடியாததால் விடப்பட்டது. அதைச் சேர்க்க பின்னர் மீண்டும் ஏற்றுமதி செய்யவும்.} other {ஏற்றுமதி செய்யப்பட்டது, ஆனால் நீங்கள் சந்தா செலுத்திய # வலையொலிகள் அவற்றின் ஊட்ட URL-களை ஏற்ற முடியாததால் விடப்பட்டன. அவற்றைச் சேர்க்க பின்னர் மீண்டும் ஏற்றுமதி செய்யவும்.}}",
+      "export_device_offline_mode": "{count, plural, one {உங்கள் RSS மூலம் சேர் ஊட்டங்கள் ஏற்றுமதி செய்யப்பட்டன. இணைப்பில்லாத பயன்முறை இயக்கத்தில் உள்ளதால், நீங்கள் சந்தா செலுத்திய # வலையொலி விடப்பட்டது. அதைச் சேர்க்க இணைப்பில்லாத பயன்முறையை அணைத்து மீண்டும் ஏற்றுமதி செய்யவும்.} other {உங்கள் RSS மூலம் சேர் ஊட்டங்கள் ஏற்றுமதி செய்யப்பட்டன. இணைப்பில்லாத பயன்முறை இயக்கத்தில் உள்ளதால், நீங்கள் சந்தா செலுத்திய # வலையொலிகள் விடப்பட்டன. அவற்றைச் சேர்க்க இணைப்பில்லாத பயன்முறையை அணைத்து மீண்டும் ஏற்றுமதி செய்யவும்.}}",
+      "export_device_offline_mode_unavailable": "இணைப்பில்லாத பயன்முறை இயக்கத்தில் உள்ளது. நீங்கள் சந்தா செலுத்திய வலையொலிகளை ஏற்றுமதி செய்ய அதை அணைக்கவும், ஏனெனில் அவற்றின் ஊட்ட URL-கள் இணையத்தில் தேடப்படுகின்றன.",
+      "export_device_lookup_failed": "நீங்கள் சந்தா செலுத்திய வலையொலிகளின் ஊட்ட URL-களை ஏற்ற முடியவில்லை, எனவே எதுவும் ஏற்றுமதி செய்யப்படவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து, மீண்டும் முயலவும்."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "புகைச் சோதனை",
+    "playback_intro": "இந்தக் கட்டுப்பாடுகள் E2E சோதனை உருவாக்கங்களில் மட்டுமே உள்ளன. தயாரிப்புத் திரைகள் இன்னும் காட்டாத விதை ஊடகத்தை அவை தொடங்கும்.",
+    "play_video": "E2E காணொளியை இயக்கு",
+    "show_banner_notification": "பதாகை அறிவிப்பைக் காட்டு",
+    "play_hls": "E2E HLS-ஐ இயக்கு",
+    "skip_next": "அடுத்ததற்குத் தாவு",
+    "complete_now_playing": "இப்போது இயங்குவதை முடிந்ததாகக் குறி",
+    "quick_login": "E2E பயனராக உள்நுழை",
+    "quick_login_taste_profile_undecided": "முடிவு செய்யாத E2E பயனராக உள்நுழை",
+    "quick_login_stale_terms": "காலாவதியான விதிமுறை E2E பயனராக உள்நுழை",
+    "quick_login_perf": "செயல்திறன் E2E பயனராக உள்நுழை",
+    "session_ready": "E2E அமர்வு தயார்",
+    "identity_remap": "இணைக்கப்பட்ட நிகழ்ச்சி",
+    "identity_remap_prepare": "இணைக்கப்பட்ட நிகழ்ச்சியைத் தயார்செய்",
+    "identity_remap_intro": "ஒரு இணைக்கப்பட்ட நிகழ்ச்சிக்கான உள்ளூர் சந்தாவையும் முடிந்த பதிவிறக்கத்தையும் சேமித்து, பிறகு புதுப்பிக்கும்."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "பதிவிறக்கப்பட்டவை மட்டும்"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "உங்கள் கணக்கைப் புதுப்பிக்கிறது",
+      "subscriptions": "உங்கள் வலையொலிகளைப் புதுப்பிக்கிறது",
+      "playlists": "உங்கள் இயக்குபட்டியல்களைப் புதுப்பிக்கிறது",
+      "queue": "உங்கள் வரிசையைப் புதுப்பிக்கிறது",
+      "playback": "உங்கள் இயக்க முன்னேற்றத்தைச் சேமிக்கிறது",
+      "library": "உங்கள் இணைப்பில்லாத நூலகத்தைப் புதுப்பிக்கிறது",
+      "notifications": "அறிவிப்புகளை அமைக்கிறது",
+      "episodes": "உங்கள் இயல்களைப் புதுப்பிக்கிறது",
+      "auto_download": "புதிய இயல்களைப் பதிவிறக்குகிறது",
+      "seen_state": "புதியவற்றைப் புதுப்பிக்கிறது",
+      "live_status": "நேரலையில் உள்ளவற்றைச் சரிபார்க்கிறது",
+      "clips": "உங்கள் நறுக்குகளைப் புதுப்பிக்கிறது",
+      "home_feed": "இந்தச் சாதனத்திலிருந்து முகப்பைப் படிக்கிறது",
+      "identity_remap": "உங்கள் நிகழ்ச்சிகளைப் புதுப்பிக்கிறது",
+      "v4_carryover": "உங்கள் வலையொலிகளை நகர்த்துகிறது",
+      "v4_download_carryover": "உங்கள் பதிவிறக்கங்களை நகர்த்துகிறது"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
+    "menu_subtitle": "இந்தச் செயலியை வேறு சேவையகத்தை நோக்கி அமை",
+    "intro": "இந்தச் செயலி பேசும் சேவையகத்தை மாற்றவும். சேமி என்பது சேவையகம் நிலை 200 உடன் பதிலளிக்கிறதா எனச் சரிபார்த்து, இந்தத் தொலைபேசி அழிக்கப்போவதைப் பட்டியலிடும் திரையைத் திறக்கும். முகவரி ஏற்கனவே சேமிக்கப்பட்டிருந்தால் மீட்டமை அதே செயலைச் செய்யும். அழித்து மாற்று என்பது புதிய முகவரியைச் சேமிக்கும் முன் இந்தத் தொலைபேசியைத் தற்போதைய சேவையகத்திலிருந்து வெளியேற்றும், எனவே உள்நுழைவு மற்ற சேவையகத்திற்கு அனுப்பப்படாது.",
     "url_label": "API URL",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "அசல் API",
+    "original_missing": "இந்த உருவாக்கத்தில் API முகவரி அமைக்கப்படவில்லை.",
+    "using_original": "இந்தச் செயலி அசல் API-ஐப் பயன்படுத்துகிறது.",
+    "using_custom": "இந்தச் செயலி கீழே உள்ள புலத்தில் உள்ள தனிப்பயன் API-ஐப் பயன்படுத்துகிறது.",
+    "reset": "மீட்டமை",
+    "saved": "சேமிக்கப்பட்டது. இந்தச் செயலி இந்த API-ஐப் பயன்படுத்தும்.",
+    "reset_done": "அசல் API மீட்டமைக்கப்பட்டது.",
+    "invalid_url": "/api மற்றும் ஒரு பதிப்புடன் முடியும் http அல்லது https முகவரியை உள்ளிடவும், எடுத்துக்காட்டாக /api/v2.",
+    "unreachable": "அந்தச் சேவையகத்தை அணுக முடியவில்லை. எதுவும் சேமிக்கப்படவில்லை.",
+    "unexpected_status": "அந்தச் சேவையகம் நிலை {status} உடன் பதிலளித்தது. 200 எதிர்பார்க்கப்பட்டது. எதுவும் சேமிக்கப்படவில்லை.",
+    "unexpected_body": "அந்தச் சேவையகம் நிலை 200 உடன் பதிலளித்தது, ஆனால் நலச் சரிபார்ப்பு ok எனத் தெரிவிக்கவில்லை. எதுவும் சேமிக்கப்படவில்லை.",
+    "notice_label": "தனிப்பயன் API",
+    "notice_body": "இந்தச் செயலியில் உள்நுழைவு, பதிவு, ஊட்டக் கடவுச்சொற்கள் மற்றும் கடை வாங்குதல்கள் இந்தச் சேவையகத்திற்குச் செல்லும்.",
+    "notice_website": "பகிர்வு இணைப்புகளும் உலாவியில் திறக்கப்படும் பிற பக்கங்களும் இந்தச் சேவையகத்தின் இணையதளத்தைப் பயன்படுத்தும்.",
+    "notice_website_missing": "இந்தச் சேவையகம் ஒரு இணையதளத்தைத் தெரிவிக்கவில்லை, எனவே அந்த இணைப்புகள் கிடைக்காது.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "உள்ளூர் தரவை அழி",
+      "intro": "முந்தைய சேவையகத்தின் இந்தத் தொலைபேசி நகல் அழிக்கப்படும். அந்தச் சேவையகத்தில் உள்ள கணக்கு அப்படியே இருக்கும்.",
+      "export_body": "சந்தாக்களை மற்ற சேவையகத்திற்கு எடுத்துச் செல்ல ஒரு OPML கோப்பை ஏற்றுமதி செய்யவும். இங்கே சேமித்து, மாற்றிய பிறகு அங்கே இறக்குமதி செய்யவும்.",
+      "removed_heading": "அழிக்கப்படும்",
+      "kept_heading": "இந்தத் தொலைபேசியில் இருக்கும்",
+      "confirm": "அழித்து மாற்று",
+      "failed": "இந்தத் தொலைபேசியின் தரவை அழிக்க முடியவில்லை. API முகவரி மாற்றப்படவில்லை.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "இந்தத் தொலைபேசியில் நீங்கள் பின்தொடரும் நிகழ்ச்சிகள், முந்தைய சேவையகத்தின் ID-களின் கீழ் சேமிக்கப்பட்டவை."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "சேமித்த இயல்கள்",
+          "body": "அந்த நிகழ்ச்சிகளுக்காகச் சேமிக்கப்பட்ட இயல் பட்டியல்கள்."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "இந்தத் தொலைபேசியில் பதிவிறக்கப்பட்ட இயல்களும் அவற்றின் கோப்புகளும்."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "RSS மூலம் சேர் ஊட்டங்கள்",
+          "body": "இங்கே பகுக்கப்பட்டவை உட்பட இந்தத் தொலைபேசியில் சேமிக்கப்பட்ட ஊட்டங்கள்."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "வரிசை, வரலாறு மற்றும் இயக்குபட்டியல்கள்",
+          "body": "இந்தத் தொலைபேசியில் சேமிக்கப்பட்ட வரிசை, வரலாறு மற்றும் இயக்குபட்டியல்கள்."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "கேட்கும் நிலை",
+          "body": "இயக்கம் நின்ற இடம், கடைசியாக இயங்கியது, மற்றும் அனுப்பப்படாத கேட்பு அறிக்கைகள்."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "பார்த்த குறிகளும் பகுதி சில்லுகளும்",
+          "body": "ஒவ்வொரு நிகழ்ச்சிக்கான பார்த்த குறிகள், நேரலை பேட்ஜ்கள், மற்றும் ஒரு நிகழ்ச்சிக்கு எந்தப் பகுதிகள் உள்ளன."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "ஒவ்வொரு நிகழ்ச்சிக்கான தானியங்கி பதிவிறக்கம்",
+          "body": "இந்தத் தொலைபேசியில் எந்த நிகழ்ச்சிகள் புதிய இயல்களைப் பதிவிறக்கும்."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "ஒரு நிகழ்ச்சிக்கான வரிசைத் தேர்வுகள்",
+          "body": "ஒரு குறிப்பிட்ட நிகழ்ச்சி, இயல் அல்லது இயக்குபட்டியலுக்காகச் சேமிக்கப்பட்ட வரிசை மற்றும் வடிப்பித் தேர்வுகள்."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "முந்தைய செயலி எடுத்துவரல்",
+          "body": "முந்தைய செயலியிலிருந்து எடுத்துவரப்பட்டு இந்தத் தொலைபேசியில் இன்னும் காத்திருக்கும் வலையொலிகள்."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "சேமித்த உள்நுழைவு",
+          "body": "முந்தைய சேவையகத்திற்கான அணுகல் டோக்கனும் புதுப்பிப்பு டோக்கனும்."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "புஷ் பதிவு",
+          "body": "முந்தைய சேவையகத்தின் புஷ் உடன் இந்தத் தொலைபேசியின் பதிவு."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "முந்தைய சேவையகத்தின் ID-களைப் பெயரிடும் சாதனத்தில் உள்ள பிழைப் பதிவு."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "இந்தத் தொலைபேசியில் பதிவுசெய்யப்பட்ட தற்காலிக பிழைத்திருத்தத் தடம்."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "அறிவிப்பு கேள்விகள்",
+          "body": "முந்தைய கணக்கிற்கு ஏற்கனவே பதிலளிக்கப்பட்ட அறிவிப்பு கேள்விகள்."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "உறுப்பினர் நினைவூட்டலும் ஒப்படைப்பும்",
+          "body": "நிராகரிக்கப்பட்ட உறுப்பினர் நினைவூட்டல், மற்றும் முந்தைய சேவையகத்தின் ஒரு இயலுக்கான மறுக்கப்பட்ட இயக்க ஒப்படைப்பு."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "தீம், மொழி மற்றும் தாவல் பட்டி",
+          "body": "தீம், மொழி, மற்றும் பட்டியில் எந்தத் தாவல்கள் உள்ளன."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "இணைப்பில்லாத பயன்முறை சுவிட்ச்."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "பதிவிறக்க வரம்புகள்",
+          "body": "ஒரு நிகழ்ச்சியுடன் இணைக்கப்படாத பதிவிறக்க அளவு வரம்புகளும் இயல்புநிலைகளும்."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "கலக்கு, மீண்டும், மற்றும் ஊடக வகை",
+          "body": "கலக்கு, மீண்டும், மற்றும் எந்த ஊடக வகை முதலில் திறக்கும்."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "அறிவிப்பு பதாகைகள்",
+          "body": "எந்த அறிவிப்பு பதாகைகளைக் காட்ட வேண்டும்."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "RSS மூலம் சேர் கடவுச்சொற்கள்",
+          "body": "ஒரு ஊட்ட புரவலனுக்கான பயனர்பெயர்களும் கடவுச்சொற்களும்."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush மற்றும் இந்த நிறுவல்",
+          "body": "நீங்கள் தட்டச்சு செய்த UnifiedPush முகவரி அல்லது விநியோகஸ்தர் அங்கீகார விசை, மற்றும் இந்த நிறுவலின் ID."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API முகவரி",
+          "body": "நீங்கள் சேமிக்கும் API முகவரி."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "உங்கள் நூலகத்திலிருந்து அகற்றப்பட்ட நிகழ்ச்சிகளும் உருப்படிகளும்"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "பிழைப் பதிவு",
+    "menu_subtitle": "இந்தச் சாதனத்தில் பதிவுசெய்யப்பட்ட இயக்கம், RSS ஊட்டம் மற்றும் ஒத்திசைவு சிக்கல்கள்",
+    "intro": "ஒரு பதிவைத் திறந்து, அறிக்கையை {email}-க்கு அனுப்ப மின்னஞ்சல் விவரங்கள் என்பதைத் தட்டவும். விவரங்களை நகலெடு அதே அறிக்கையை நகலெடுக்கும்.",
+    "empty": "பதிவுசெய்யப்பட்ட பிழைகள் இல்லை",
+    "export": "அனைத்தையும் பகிர்",
+    "clear": "அழி",
+    "clear_confirm_title": "பிழைப் பதிவை அழிக்கவா?",
+    "clear_confirm_body": "இது இந்தச் சாதனத்திலிருந்து பதிவுசெய்யப்பட்ட ஒவ்வொரு பதிவையும் அகற்றும்.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "தனிப்பட்ட விவரங்கள்",
+      "body": "இந்த அறிக்கையில் தனிப்பட்ட ஊட்ட URL-கள், அணுகல் டோக்கனுடன் கூடிய முகவரி, மற்றும் இந்தச் சாதனத்தின் பிற விவரங்கள் இருக்கலாம். நீங்கள் நம்பும் ஒருவருடன் மட்டுமே இதைப் பகிரவும்.",
+      "do_not_show_again": "இந்த எச்சரிக்கையை மீண்டும் காட்ட வேண்டாம்.",
+      "confirm_share": "சரி, பகிர்",
+      "confirm_copy": "சரி, நகலெடு",
+      "confirm_email": "சரி, மின்னஞ்சல்"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "தோல்வி",
+    "outcome_reconciled": "அகற்றப்பட்டது",
+    "outcome_skipped": "தவிர்க்கப்பட்டது — இணைப்பில்லை",
+    "outcome_success": "வெற்றி",
+    "directory_channel_gone": "{channel} இந்தச் சாதனத்திலிருந்து அகற்றப்பட்டது. இது இனி அடைவில் இல்லை.",
+    "directory_channel_converted": "{channel} RSS மூலம் சேர் என்பதற்கு நகர்த்தப்பட்டது. இது இனி அடைவில் இல்லை.",
+    "add_by_rss_promoted_to_directory": "{channel} {brand_name} அடைவுக்கு நகர்த்தப்பட்டது",
+    "v4_carryover_done": "முந்தைய செயலியிலிருந்து வலையொலிகள் நகர்த்தப்பட்டன",
+    "v4_download_carryover_done": "முந்தைய செயலியிலிருந்து பதிவிறக்கங்கள் நகர்த்தப்பட்டன",
+    "row_a11y_hint": "முழு விவரங்களைத் திறக்கும்",
+    "saved_footnote": "முழு விவரங்கள் மேலும் › மேம்பட்ட › பிழைப் பதிவு என்பதில் சேமிக்கப்படும்.",
+    "view_in_log": "பிழைப் பதிவைக் காண்",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "ஊட்டம் சேமிக்கப்பட்டது, ஆனால் அதைப் படிக்க முடியவில்லை. விவரங்கள் மேலும் › மேம்பட்ட › பிழைப் பதிவு என்பதில் உள்ளன.",
+      "parse_pending_notice": "ஊட்டம் சேமிக்கப்பட்டது மற்றும் இன்னும் படிக்கப்படுகிறது. விரைவில் மீண்டும் பார்க்கவும்.",
+      "add_failed": "ஊட்டத்தைச் சேர்க்க முடியவில்லை. விவரங்கள் மேலும் › மேம்பட்ட › பிழைப் பதிவு என்பதில் உள்ளன."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "இந்தப் பதிவு இனி பிழைப் பதிவில் இல்லை",
+      "copy": "விவரங்களை நகலெடு",
+      "copy_failed": "நகலெடுக்க முடியவில்லை",
+      "email": "மின்னஞ்சல் விவரங்கள்",
+      "email_failed": "மின்னஞ்சலைத் திறக்க முடியவில்லை",
+      "email_subject": "பிழை அறிக்கை: {code}",
+      "email_overflow": "முழு அறிக்கை நகலகத்தில் உள்ளது. அதை இங்கே ஒட்டவும்.",
+      "device_heading": "சாதனம்",
       "device": {
         "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "device_type": "சாதன வகை",
+        "model": "மாதிரி",
+        "app_version": "செயலி பதிப்பு",
+        "app_build": "செயலி உருவாக்கம்",
+        "runtime": "இயக்கச் சூழல்",
+        "locale": "மொழிவட்டாரம்",
+        "screen": "திரை"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "நேரம் (UTC)",
+      "code": "குறியீடு",
+      "message": "செய்தி",
+      "hosted_media_note": "Podverse ஊடகத்தை வைத்திருப்பதில்லை. வலையொலியாளர்களும் கலைஞர்களும் தங்கள் சொந்தக் கோப்புகளையும் RSS ஊட்டங்களையும் வைத்திருக்கிறார்கள், எனவே அவர்களின் சேவையகத்திலிருந்து வரும் பிழையை அவர்களே சரிசெய்ய வேண்டியிருக்கலாம்.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "HTTP நிலை",
+        "media_url": "ஊடக URL",
+        "engine_url": "இயக்கி URL",
+        "item_title": "இயல் அல்லது தடம்",
+        "channel_title": "வலையொலி, தொகுப்பு அல்லது கலைஞர்",
+        "item_id_text": "உருப்படி ID",
+        "channel_id_text": "சேனல் ID",
+        "queue_id_text": "வரிசை ID",
+        "clip_id_text": "நறுக்கு ID",
+        "soundbite_id_text": "ஒலித்துணுக்கு ID",
+        "chapter_id_text": "அத்தியாய ID",
+        "add_by_rss_id_text": "RSS மூலம் சேர் உருப்படி ID",
+        "resource_kind": "வள வகை",
+        "event_count": "நிகழ்வு எண்ணிக்கை",
+        "source": "மூலம்",
+        "position_seconds": "நிலை (வினாடிகள்)",
+        "error_kind": "பிழை வகை",
+        "native_code": "இயக்கி பிழைக் குறியீடு",
+        "native_detail": "இயக்கி பிழை விவரம்",
+        "parse_status": "பகுப்பு நிலை",
+        "request_id": "கோரிக்கை ID",
+        "moved_items": "நகர்த்தப்பட்ட இயல்கள்",
+        "subscribed": "சந்தா செலுத்தப்பட்டது",
+        "add_by_rss": "RSS மூலம் சேர்",
+        "blocked": "விடப்பட்டது",
+        "waiting": "காத்திருக்கிறது",
+        "directory_episodes": "அடைவு இயல்கள்",
+        "add_by_rss_episodes": "RSS மூலம் சேர் இயல்கள்",
+        "already_downloaded": "ஏற்கனவே பதிவிறக்கப்பட்டது",
+        "deleted_files": "நீக்கப்பட்ட கோப்புகள்",
+        "missing_files": "கண்டுபிடிக்கப்படாத கோப்புகள்",
+        "unreadable_files": "படிக்க முடியாத கோப்புறையில் உள்ள கோப்புகள்",
+        "undeletable_files": "நீக்கப்படாத கோப்புகள்",
+        "waiting_files": "காத்திருக்கும் கோப்புகள்"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "பிழைத்திருத்தத் தடம்",
+    "description": "5 நிமிடங்களுக்கு கூடுதல் விவரத்தைப் பதிவுசெய்து, பிறகு நிறுத்தும். கடவுச்சொற்களும் வினவல் டோக்கன்களும் அகற்றப்பட்ட நிலையில், இந்தத் தொலைபேசியிலிருந்து ஊட்ட மற்றும் ஊடக முகவரிகள் இதில் இருக்கலாம். வெளியேறுவது இதை அழிக்கும்.",
+    "recording": "{time} நேரமாகப் பதிவுசெய்கிறது",
+    "recording_started": "பிழைத்திருத்தத் தடப் பதிவு தொடங்கியது.",
+    "recording_stopped": "பிழைத்திருத்தத் தடப் பதிவு நிறுத்தப்பட்டது.",
+    "open": "பிழைத்திருத்தத் தடத்தைக் காண்",
+    "open_subtitle": "சமீபத்திய பதிவிலிருந்து கூடுதல் விவரம்.",
+    "empty": "பதிவுசெய்யப்பட்ட பிழைத்திருத்தத் தடம் இல்லை",
+    "share": "தடத்தைப் பகிர்",
+    "clear": "தடத்தை அழி",
+    "cancel": "ரத்துசெய்",
+    "clear_confirm_title": "பிழைத்திருத்தத் தடத்தை அழிக்கவா?",
+    "clear_confirm_body": "இது இந்தத் தொலைபேசியில் பதிவுசெய்யப்பட்ட தடத்தை அகற்றும்.",
+    "share_warning_title": "பிழைத்திருத்தத் தடத்தைப் பகிரவா?",
+    "share_warning_body": "இந்த அறிக்கையில் இந்தத் தொலைபேசியிலிருந்து ஊட்ட மற்றும் ஊடக முகவரிகள் இருக்கலாம். கடவுச்சொற்களும் வினவல் டோக்கன்களும் அகற்றப்பட்டுள்ளன. நீங்கள் நம்பும் ஒருவருடன் மட்டுமே இதைப் பகிரவும்.",
+    "share_confirm": "பகிர்",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "அமர்வு",
+      "sync": "ஒத்திசைவு",
       "api": "API",
-      "playback": "Playback"
+      "playback": "இயக்கம்"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "முழுத்திரை",
+    "exit_video_full_screen": "முழுத்திரையிலிருந்து வெளியேறு"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "உங்களுக்கு ஒரு கணக்கு இருந்தால், உள்நுழைவது அவற்றை இந்தத் தொலைபேசியிலோ இணையதளத்திலோ நகலெடுக்கும், இந்தத் திரைக்காகக் காத்திருக்காது.",
+      "body_file": "இந்தக் கோப்பு இந்தத் தொலைபேசியில் உள்ள நிகழ்ச்சிகளின் பட்டியல். இதில் இயக்குபட்டியல்கள், நறுக்குகள், உங்கள் வரிசை, வரலாறு, இயக்க நிலைகள், பதிவிறக்கப்பட்ட கோப்புகள் அல்லது உங்கள் உறுப்பினர் நிலை இல்லை.",
+      "continue": "இடம்பெயர்வைத் தொடர்",
+      "continue_error": "தொடர முடியவில்லை. மீண்டும் முயலவும்.",
+      "export_error": "கோப்பை ஏற்றுமதி செய்ய முடியவில்லை. மீண்டும் முயலவும்.",
+      "saved_copy": "நான் ஒரு நகலைச் சேமித்தேன், அல்லது நகல் இல்லாமல் தொடர விரும்புகிறேன்",
+      "sign_in": "உள்நுழை",
+      "title": "உங்கள் வலையொலிப் பட்டியலைச் சேமி"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "அழி"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "பதிவிறக்கப் பிழை",
+    "download_credentials_withheld": "இந்தக் கோப்புக்கு ஊட்டத்தின் பயனர்பெயரும் கடவுச்சொல்லும் தேவை, இந்தச் சாதனத்தில் பதிவிறக்கங்கள் அவற்றை அனுப்பாது. பதிவிறக்காமலேயே நீங்கள் இதை இயக்கலாம்.",
+    "download_no_storage": "இந்தச் சாதனத்தில் போதுமான காலி இடம் இல்லை. சிறிது இடத்தை விடுவித்து, மீண்டும் முயலவும்.",
+    "download_transfer_failed": "பதிவிறக்கம் முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து, மீண்டும் முயலவும்.",
+    "download_file_missing": "பதிவிறக்கப்பட்ட கோப்பு இந்தச் சாதனத்தில் இல்லை.",
+    "download_unknown": "பதிவிறக்கம் தோல்வியடைந்தது. மீண்டும் முயலவும்."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "கணக்கு உருவாக்கப்பட்டது",
+    "account_created_body": "சரிபார்ப்பு இணைப்புக்கு உங்கள் மின்னஞ்சலைப் பார்க்கவும்.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "RSS மூலம் சேர் வரம்பு",
+      "summary": "புதிய கணக்குகள் {limit} RSS மூலம் சேர் ஊட்டங்கள் வரை வைத்திருக்கலாம், இந்தச் சாதனத்தில் {feed_count} உள்ளன. நீங்கள் பதிவு செய்தால், RSS மூலம் சேர் எதிர்பார்த்தபடி வேலை செய்யாமல் போகலாம், வரம்புக்கு மேல் உள்ள ஊட்ட URL-களை நீங்கள் இழக்கலாம்.",
+      "export_recommendation": "உங்கள் RSS மூலம் சேர் ஊட்டங்களின் நகலை வைத்திருக்க முதலில் OPML-ஐ ஏற்றுமதி செய்யவும். அவற்றை மீட்டெடுக்க பின்னர் கோப்பை இறக்குமதி செய்யலாம்.",
+      "details_title": "மேலும் விவரங்கள்",
+      "details_kept": "உங்கள் புதிய கணக்கு இந்தச் சாதனத்தில் நீங்கள் பின்தொடர்ந்த முதல் {limit} RSS மூலம் சேர் ஊட்டங்களை வைத்திருக்கும்.",
+      "details_removed": "மீதமுள்ளவை, அவற்றுக்காகச் சேமிக்கப்பட்ட பயனர்பெயர்கள் மற்றும் கடவுச்சொற்களுடன், நீங்கள் புதிய கணக்கில் முதல் முறை உள்நுழையும்போது இந்தச் சாதனத்திலிருந்து அகற்றப்படும். அவை பின்னர் சேர்க்கப்படாது.",
+      "details_server": "அதன் பிறகு, இந்தச் சாதனத்திற்குப் பதிலாக உங்கள் கணக்கு வைத்திருக்கும் ஊட்டங்களை சேவையகம் புதுப்பிப்புகளுக்காகச் சரிபார்க்கும், அவை நீங்கள் உள்நுழைந்துள்ள உங்கள் பிற சாதனங்களில் தோன்றும்.",
+      "details_subscriptions": "அடைவிலிருந்து நீங்கள் சந்தா செலுத்திய வலையொலிகள் அனைத்தும் வைக்கப்படும்.",
+      "details_restore": "ஊட்டங்களைப் பின்னர் மீட்டெடுக்க, உள்நுழைந்து மேலும் › OPML இலிருந்து உங்கள் OPML கோப்பை இறக்குமதி செய்யவும். உங்கள் கணக்கு இன்னும் {limit} RSS மூலம் சேர் ஊட்டங்களுக்கு மேல் வைத்திருக்காது.",
+      "details_alternatives": "ஒவ்வொரு ஊட்டத்தையும் இந்தச் சாதனத்தில் வைத்திருக்க, வெளியேறியே இருங்கள். ஏற்கனவே உள்ள கணக்கில் உள்நுழைவது இந்தச் சாதனத்திலிருந்து எந்த ஊட்டத்தையும் அகற்றாது.",
+      "contact": "கேள்விகளா? {email}-ஐத் தொடர்புகொள்ளவும்.",
+      "accept_label": "வரம்புக்கு மேல் உள்ள RSS மூலம் சேர் ஊட்டங்கள் இந்தச் சாதனத்திலிருந்து அகற்றப்படும் என்பதை நான் புரிந்துகொள்கிறேன்.",
+      "limit_unavailable": "RSS மூலம் சேர் வரம்பை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து, மீண்டும் முயலவும்."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "இலவச சோதனை",
+    "trial_limitations_missing_content": "உங்களுக்கு சோதனை உறுப்பினர் நிலை இருந்து, நீங்கள் விரும்பும் உள்ளடக்கம் இல்லையெனில், உதவிக்கு {email}-ஐத் தொடர்புகொள்ளவும்.",
+    "trial_limitations_only": "சோதனை வரம்புகள் மட்டும்"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "இணைக்கப்பட்டது",
+    "section_available": "கிடைக்கிறது",
+    "status_connected": "இணைக்கப்பட்டது",
+    "status_not_connected": "இணைக்கப்படவில்லை"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "ஊக்கத்தை உறுதிப்படுத்து",
+      "body": "{amount} {denomination}-ஐ {recipient}-க்கு அனுப்பவா?",
+      "confirm": "ஊக்கத்தை அனுப்பு",
+      "recipient_fallback": "இந்தப் படைப்பாளி"
     }
   }
 }

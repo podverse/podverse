@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# இது எவ்வாறு செயல்படுகிறது
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+ஊக்கங்கள் என்பது ஒரு நிகழ்ச்சி தனது ஊட்டத்தில் பட்டியலிடும் நபர்களுக்கு வழங்கப்படும் விருப்பப் பரிசு. நீங்கள் கட்டுப்படுத்தும் ஒரு லைட்னிங் பணப்பையிலிருந்து செலுத்துகிறீர்கள். கைபேசி Nostr Wallet Connect ஐப் பயன்படுத்துகிறது. இணையதளம் உலாவியில் ஒரு WebLN பணப்பையைப் பயன்படுத்துகிறது. தொகை சதோஷிகளில் உள்ளது. பெறுநர்களும் ஏதேனும் பிரிவும் நிகழ்ச்சியிலிருந்து வருகின்றன. நிகழ்ச்சி ஆதரிக்கும்போது, ஒரு பொதுச் செய்தியைச் சேர்க்கலாம்.
 
-# Terms and Conditions
+# விதிமுறைகள் மற்றும் நிபந்தனைகள்
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} கட்டணத்தை வைத்திருப்பதில்லை. கட்டணம் உங்கள் பணப்பையிலிருந்து நிகழ்ச்சியின் ஊட்டத்தில் உள்ள பெறுநர்களுக்குச் செல்கிறது. {brand_name} ஒரு பங்கை எடுப்பதில்லை.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+கட்டணம் ஒரு தன்னார்வப் பரிசு. {brand_name} இலிருந்து அதைத் திருப்ப முடியாது. இது {brand_name} இல் ஒரு அம்சம், உறுப்பினர் நிலை, பதக்கம் அல்லது வேறு எதையும் திறக்காது.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+முழுக் கட்டணமும் படைப்பாளரின் ஊட்டத்தில் உள்ள பெறுநர்களுக்குச் செல்கிறது. அந்தப் பெறுநர்களையும் அவர்களுக்கிடையேயான ஏதேனும் பிரிவையும் படைப்பாளர் தேர்வு செய்கிறார். {brand_name} அவர்களைத் தேர்வு செய்வதில்லை. ஊட்டத்தில் உள்ள பெறுநர் முகவரிகளும் பிரிவுகளும் நீங்கள் செலுத்த விரும்பும்படியே உள்ளனவா என்பதைச் சரிபார்க்க வேண்டும்.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+பணப்பையும் அது பயன்படுத்தும் ஏதேனும் ரிலேயும் {brand_name} அல்ல, வேறொருவருக்குச் சொந்தமானவை. உங்கள் பணப்பையின் சொந்த விதிமுறைகள் பொருந்தும். {brand_name} பணப்பையை இயக்குவதில்லை.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+ஒரு ஊக்கத்தில் ஒரு செய்தி இருக்கலாம். அந்தச் செய்தி பொதுவானது. {brand_name} அதை ஒரு தனி MetaBoost சேவையகத்திற்கு அனுப்புகிறது. செய்தியில் ஒரு ரகசியத்தை வைக்க வேண்டாம்.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+உங்கள் பணப்பைக்கான இணைப்பு ரகசியத்தை நீங்கள் வைத்திருக்கிறீர்கள். பணப்பையில் அதைத் திரும்பப் பெறலாம். கைபேசியில் {brand_name} இலிருந்து வெளியேறுவது அதை அந்தச் சாதனத்திலிருந்து அகற்றுகிறது. {brand_name} அந்த ரகசியத்தைச் சேமிப்பதில்லை.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+வரிகளுக்கும், நீங்கள் வாழும் இடத்தில் இந்தப் பரிசு சட்டபூர்வமா என்பதற்கும் நீங்கள் பொறுப்பு. நீங்கள் வாழும் இடத்தில் தேவையான வயதை நீங்கள் பூர்த்தி செய்ய வேண்டும்.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} ஒரு ஊக்கக் கட்டணத்தைத் திருப்பித் தராது. தவறான முகவரி, பணப்பைத் தோல்வி அல்லது நீங்கள் அனுப்பிய கட்டணத்திற்கு {brand_name} பொறுப்பல்ல.
 
-Questions about these terms: {contact_email}
+இந்த விதிமுறைகள் பற்றிய கேள்விகள்: {contact_email}
