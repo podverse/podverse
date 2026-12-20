@@ -30,7 +30,7 @@ Edit only:
 - `packages/i18n-catalog/archive/v4-human-translations/reports/el-GR.md`
 - this plan file, moved to `.llm/plans/completed/903-weblate-i18n/07-locale-el-gr.md`
 
-Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, or any other locale. Do not close or edit legacy PRs.
+Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, `apps/api/legal/`, or any other locale. Do not close or edit legacy PRs. Leave the existing Greek legal files unchanged. Legal agreements are not Weblate override files.
 
 Preserve existing human override media_player.auto_queue in packages/i18n-catalog/consumer/overrides/el-GR.json. Legacy v4 code is el.
 

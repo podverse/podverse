@@ -1,1 +1,48 @@
-{}
+{
+  "auth": {
+    "login": "Σύνδεση",
+    "logout": "Αποσύνδεση"
+  },
+  "common": {
+    "back": "Πίσω",
+    "cancel": "Άκυρο",
+    "next": "Επόμενο",
+    "search": "Αναζήτηση"
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Αφαίρεση",
+    "searchSubmit": "Αναζήτηση"
+  },
+  "feedFlagStatus": {
+    "lookupButton": "Αναζήτηση",
+    "sectionFindAria": "Αναζήτηση"
+  },
+  "feedMergeReview": {
+    "approve": "Έγκριση"
+  },
+  "feedRemoteStubs": {
+    "mediumPodcast": "Podcast"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "clip": "Κλιπ",
+      "playlist": "Λίστες αναπαραγωγής"
+    }
+  },
+  "storage": {
+    "download": "Λήψη",
+    "more": "Περισσότερα"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Άκυρο"
+    },
+    "searchPlaceholder": "Αναζήτηση",
+    "searchSubmitLabel": "Αναζήτηση"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  }
+}
