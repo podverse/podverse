@@ -1,1 +1,173 @@
-{}
+{
+  "account_access": {
+    "delete_button": "Slett konto",
+    "opml_button": "Eksporter OPML"
+  },
+  "authentication": {
+    "reset_password": "Tilbakestill passord",
+    "sign_up": "Registrer deg",
+    "verify_email": "Bekreft e-postadresse"
+  },
+  "boosts_agreement": {
+    "accept": "Godta"
+  },
+  "categories": {
+    "arts": "Kunst",
+    "comedy": "Humor",
+    "education": "Utdanning",
+    "fiction": "Fiksjon",
+    "news": "Nyheter",
+    "science": "Vitenskap",
+    "sports": "Sport",
+    "technology": "Teknologi",
+    "truecrime": "Sannkrim"
+  },
+  "contact": {
+    "email": "E-post",
+    "feature_request": "Funksjonsforespørsel",
+    "live_chat": "Sanntidssludring",
+    "podcast_request": "Nettradioopptaksforespørsel"
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "Nettadresse for RSS-informasjonskanal",
+      "status_processing": "Behandler …"
+    },
+    "clip": {
+      "clip": "Klipp",
+      "clip_created": "Klipp opprettet",
+      "clip_updated": "Klipp oppdatert",
+      "delete_clip": "Slett klipp",
+      "edit_clip": "Rediger klipp"
+    },
+    "copied": "Kopiert",
+    "copy": "Kopier",
+    "download": {
+      "downloading_episode": "Laster ned episode …"
+    },
+    "history": {
+      "mark_as_played": "Marker som avspilt",
+      "mark_as_unplayed": "Marker som uspilt"
+    },
+    "my_clips": "Mine klipp",
+    "my_library": "Mitt bibliotek",
+    "my_profile": "Min profil",
+    "playlist": {
+      "add_to_playlist": "Legg til i spilleliste",
+      "create_playlist": "Opprett spilleliste",
+      "edit_playlist": "Rediger spilleliste",
+      "my_playlists": "Mine spillelister",
+      "playlist": "Spilleliste"
+    },
+    "queue": {
+      "now_playing": "Spilles nå",
+      "queue": "Kø"
+    },
+    "unsubscribe": "Opphev abonnement"
+  },
+  "filters": {
+    "screen": {
+      "filter_heading": "Filter"
+    },
+    "sort": {
+      "a_z": "A-Å",
+      "random": "Tilfeldig"
+    },
+    "type": {
+      "all": "Alle"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Kapittel",
+      "chapters": "Kapitler"
+    },
+    "rss": "RSS",
+    "rss_feed": "RSS-informasjonskanal"
+  },
+  "layouts": {
+    "grid_view": "Rutenettsvisning",
+    "list_view": "Listevisning"
+  },
+  "media": {
+    "livestream": {
+      "live": "Direkte",
+      "pending": "Planlagt"
+    },
+    "music": {
+      "album": "Album",
+      "albums": "Album",
+      "track": "Spor",
+      "tracks": "Spor"
+    },
+    "podcast": {
+      "episode": "Episode",
+      "episodes": "Episoder",
+      "podcasts": "Nettradioopptak"
+    },
+    "video": {
+      "channel": "Kanal"
+    }
+  },
+  "media_player": {
+    "auto_queue": "Legg i kø automatisk",
+    "pause": "Pause",
+    "play": "Spill"
+  },
+  "membership": {
+    "checkout": {
+      "privacy": "Personvern"
+    },
+    "free": "Gratis",
+    "mobile_only_legend": "Åpne mobilprogrammet for å bruke denne funksjonen."
+  },
+  "misc": {
+    "anonymous": "Anonym",
+    "done": "Ferdig",
+    "more_info": "Mer info",
+    "ok": "OK",
+    "optional": "Valgfritt",
+    "sharable_status": {
+      "private": "Privat",
+      "public": "Offentlig"
+    },
+    "terms": "Vilkår"
+  },
+  "settings": {
+    "account": {
+      "account": "Konto",
+      "change_password": {
+        "new_password": "Nytt passord"
+      }
+    },
+    "advanced": {
+      "advanced": "Avansert"
+    },
+    "developer": {
+      "name": "Navn"
+    },
+    "opml": {
+      "import_button": "Importer OPML",
+      "outcome_added_by_rss": "Tillagt via RSS"
+    }
+  },
+  "value": {
+    "boost_messages": {
+      "outcome_success": "Vellykket",
+      "status_success": "Sendt"
+    },
+    "nwc": {
+      "balance": "Saldo",
+      "disconnect_title": "Koble fra lommebok"
+    },
+    "recipient": {
+      "type": "Type"
+    },
+    "types": {
+      "lightning": {
+        "denomination": "Sats"
+      }
+    },
+    "your_name": "Ditt navn"
+  }
+}

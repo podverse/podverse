@@ -1,1 +1,40 @@
-{}
+{
+  "language": {
+    "language": "Språk",
+    "languages": {
+      "da": "Dansk",
+      "de": "Tysk",
+      "el-GR": "Gresk",
+      "en-US": "Engelsk",
+      "es": "Spansk",
+      "fr": "Fransk",
+      "lt": "Litauisk",
+      "nb": "Norsk bokmål",
+      "oc": "Oksitansk",
+      "pt": "Portugisisk",
+      "ru": "Russisk",
+      "sv": "Svensk",
+      "tr": "Tyrkisk"
+    }
+  },
+  "misc": {
+    "category": "Kategori",
+    "close": "Lukk",
+    "confirm": "Bekreft",
+    "delete": "Slett",
+    "edit": "Rediger",
+    "no": "Nei",
+    "password": "Passord",
+    "profile": "Profil",
+    "save": "Lagre",
+    "settings": "Innstillinger",
+    "submit": "Send inn",
+    "username": "Brukernavn",
+    "yes": "Ja"
+  },
+  "settings": {
+    "ui_theme": {
+      "light": "Lys"
+    }
+  }
+}
