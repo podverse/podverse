@@ -108,11 +108,11 @@ const MOBILE_BOOST_RAILS = mobileBoostRails();
 const statusKey = (tone: BoostPaymentMethodTone): string => {
   switch (tone) {
     case 'pending':
-      return 'value.payment_methods.status.checking';
+      return 'value.nwc.checking';
     case 'connected':
       return 'value.payment_methods.status.connected';
     case 'reconnect':
-      return 'value.payment_methods.status.reconnect';
+      return 'value.nwc.reconnect';
     case 'not_connected':
       return 'value.payment_methods.status.not_connected';
     case 'unavailable':
@@ -176,7 +176,7 @@ function NwcMethodCard({
       : !setupAllowed
         ? null
         : display.tone === 'reconnect'
-          ? t('value.payment_methods.action.reconnect')
+          ? t('value.nwc.reconnect')
           : display.tone === 'not_connected'
             ? t('value.payment_methods.action.set_up')
             : null;

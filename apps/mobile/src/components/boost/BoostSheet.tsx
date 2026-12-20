@@ -202,25 +202,25 @@ const noticeCopy = (notice: BoostSheetNotice, t: SheetTranslate): NoticeCopy => 
       return {
         title: t('value.boost_messages.mbrss_offline_modal_title'),
         body: t('value.boost_messages.mbrss_offline_modal_body'),
-        button: t('value.boost_messages.mbrss_offline_continue'),
+        button: t('misc.continue'),
       };
     case 'sender_blocked':
       return {
-        title: t('value.boost_messages.sender_blocked_modal_title'),
+        title: t('value.boost_messages.metaboost_post_failed_modal_title'),
         body:
           notice.detail !== null && notice.detail.trim() !== ''
             ? notice.detail
             : t('value.boost_messages.sender_blocked_post_fallback'),
-        button: t('value.boost_messages.sender_blocked_modal_primary'),
+        button: t('misc.close'),
       };
     case 'owner_terms':
       return {
-        title: t('value.boost_messages.owner_terms_not_accepted_modal_title'),
+        title: t('value.boost_messages.metaboost_post_failed_modal_title'),
         body:
           notice.detail !== null && notice.detail.trim() !== ''
             ? notice.detail
             : t('value.boost_messages.owner_terms_not_accepted_post_fallback'),
-        button: t('value.boost_messages.owner_terms_not_accepted_modal_primary'),
+        button: t('misc.close'),
       };
     case 'post_failed':
       return {
@@ -229,7 +229,7 @@ const noticeCopy = (notice: BoostSheetNotice, t: SheetTranslate): NoticeCopy => 
           notice.detail !== null && notice.detail.trim() !== ''
             ? notice.detail
             : t('value.boost_messages.metaboost_post_failed_fallback'),
-        button: t('value.boost_messages.metaboost_post_failed_modal_primary'),
+        button: t('misc.close'),
       };
   }
 };
@@ -771,7 +771,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
   const senderBlockText =
     send.senderBlockMessage !== null && send.senderBlockMessage.trim() !== ''
       ? send.senderBlockMessage
-      : t('value.boost_messages.sender_blocked_preflight_fallback');
+      : t('value.boost_messages.sender_blocked_post_fallback');
   const statusTestId = methodKey === null ? undefined : `boost-sheet-status-${methodKey}`;
   const howThisWorksLabel = showHowThisWorks
     ? t('value.boost_messages.hide_how_this_works')
@@ -942,7 +942,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                               style={styles.status}
                                               testID={statusTestId}
                                             >
-                                              {t('value.payment_methods.status.checking')}
+                                              {t('value.nwc.checking')}
                                             </Text>
                                           </View>
                                         ) : null}
@@ -969,7 +969,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                             style={styles.status}
                                             testID={statusTestId}
                                           >
-                                            {t('value.payment_methods.status.reconnect')}
+                                            {t('value.nwc.reconnect')}
                                           </Text>
                                         ) : null}
                                         {methodTone === 'not_connected' ? (
@@ -1039,7 +1039,7 @@ export function BoostSheet({ leaveForSetup, onClose, target }: BoostSheetProps) 
                                         fullWidth
                                         label={
                                           setupAction === 'reconnect'
-                                            ? t('value.payment_methods.action.reconnect')
+                                            ? t('value.nwc.reconnect')
                                             : t('value.payment_methods.action.set_up')
                                         }
                                         onPress={onLeaveForSetup}

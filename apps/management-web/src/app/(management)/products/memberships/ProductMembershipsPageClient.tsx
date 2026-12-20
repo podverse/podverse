@@ -85,6 +85,7 @@ type EditingFieldKey = (typeof FIELD_ORDER)[number];
 
 export function ProductMembershipsPageClient() {
   const t = useTranslations('productMemberships');
+  const tEmbedDemoConfig = useTranslations('embedDemoConfig');
   const tt = useTranslations('tableShared');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
@@ -395,7 +396,9 @@ export function ProductMembershipsPageClient() {
               }}
               saveLabel={tc('saveChanges')}
               step={modalStep}
-              title={t('editModalTitle', { label: t(`fieldLabels.${editingField}`) })}
+              title={tEmbedDemoConfig('editModalTitle', {
+                label: t(`fieldLabels.${editingField}`),
+              })}
               type="number"
               onClose={closeModal}
               onSubmit={handleModalSubmit}
@@ -413,8 +416,8 @@ export function ProductMembershipsPageClient() {
                       <span className={styles.detailValue}>{data[key]}</span>
                       <IconButton
                         appearance="ghost"
-                        aria-label={t('editFieldAria', { fieldLabel })}
-                        title={t('editFieldAria', { fieldLabel })}
+                        aria-label={tEmbedDemoConfig('editFieldAria', { fieldLabel })}
+                        title={tEmbedDemoConfig('editFieldAria', { fieldLabel })}
                         onClick={() => {
                           setModalError(null);
                           setEditingField(key);

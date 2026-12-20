@@ -287,7 +287,7 @@ export function MoreCustomApiClearScreen({ navigation, route }: Props) {
               {
                 disabled:
                   isClearing || opmlExport.source === 'unavailable' || opmlExport.isExporting,
-                label: t('settings.opml.export_button'),
+                label: t('account_access.opml_button'),
                 loading: opmlExport.isExporting,
                 onPress: () => {
                   void opmlExport.exportOpml();

@@ -109,10 +109,7 @@
       "basic_auth_use": "Utiliser l'authentification de base",
       "basic_auth_requires": "Ce flux nécessite un nom d'utilisateur et un mot de passe",
       "basic_auth_description": "L'éditeur protège ce flux avec un nom d'utilisateur et un mot de passe. Saisissez ceux qu'il vous a donnés. Votre nom d'utilisateur et votre mot de passe restent sur cet appareil.",
-      "basic_auth_username": "Nom d'utilisateur",
-      "basic_auth_password": "Mot de passe",
       "basic_auth_required_both": "L'authentification de base nécessite un nom d'utilisateur et un mot de passe.",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité.",
       "needs_credentials_section_title": "Identifiant et mot de passe requis",
       "needs_credentials_missing": "Saisir l'identifiant et le mot de passe",
       "needs_credentials_rejected": "L'identifiant ou le mot de passe a été refusé",
@@ -137,7 +134,6 @@
     "browse": {
       "browse": "Parcourir",
       "category_all": "Toutes les catégories",
-      "users": "Utilisateurs",
       "no_users_found": "Aucun utilisateur trouvé",
       "browse_by_most_recent": "Parcourir par plus récents",
       "search_coming_soon": "Bientôt disponible",
@@ -192,7 +188,6 @@
       "empty_podcasts": "Rien dans votre file de podcasts pour le moment",
       "empty_music": "Rien dans votre file de musique pour le moment",
       "now_playing": "Lecture en cours",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité.",
       "membership_banner": "Vous pouvez lire et retirer ce qui est déjà ici. L'ajout reprend lorsque vous renouvelez votre abonnement Premium."
     },
     "history": {
@@ -205,8 +200,7 @@
       "mark_as_unplayed": "Marquer comme non joué",
       "marked_as_unplayed": "Marqué comme non joué",
       "mark_as_played_error": "Erreur lors du marquage comme joué",
-      "empty": "Rien dans votre historique pour le moment",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
+      "empty": "Rien dans votre historique pour le moment"
     },
     "sign_in_offer": {
       "subscriptions_title": "Ajouter des abonnements",
@@ -243,8 +237,7 @@
       "clear_tag_text": "Effacer le texte de l'étiquette",
       "remove_tag": "Retirer {tag}",
       "tag_searching": "Recherche d'étiquettes...",
-      "tag_limit": "Une playlist a au plus {count} étiquettes.",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
+      "tag_limit": "Une playlist a au plus {count} étiquettes."
     },
     "clip": {
       "clip": "Clip",
@@ -255,7 +248,6 @@
       "edit_clip": "Modifier le clip",
       "delete_clip": "Supprimer le clip",
       "delete_clip_confirm": "Êtes-vous sûr de vouloir supprimer ce clip ?",
-      "my_clips": "Mes clips",
       "end_must_be_after_start": "L'heure de fin doit être postérieure à l'heure de début",
       "clip_created": "Clip créé",
       "clip_updated": "Clip mis à jour",
@@ -267,13 +259,10 @@
       "end_time_aria": "Heure de fin en heures, minutes et secondes (hh:mm:ss)",
       "end_time_play_aria": "Jouer depuis l'heure de fin du clip",
       "remove_end_time": "Retirer l'heure de fin",
-      "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
-      "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité."
+      "clip_time_range": "{hhmmssStart} - {hhmmssEnd}"
     },
     "my_clips": "Mes clips",
     "my_profile": "Mon profil",
-    "profile_login_prompt": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "profile": "Profil",
     "profiles": "Profils",
     "embed": "Intégrer",
     "embed_not_found": "Cette intégration n'a pas pu être chargée.",
@@ -329,19 +318,14 @@
     "embed_list_items_visible_help": "Nombre de lignes visibles dans le lecteur de liste avant que les visiteurs ne fassent défiler pour en voir plus.",
     "embed_list_content_label": "Contenu de la liste",
     "embed_list_content_help": "Quel type d'éléments apparaît dans la liste lorsque quelqu'un ouvre l'intégration.",
-    "embed_list_content_episodes": "Épisodes",
     "embed_list_content_clips": "Clips",
-    "embed_list_content_tracks": "Pistes",
-    "embed_list_content_chapters": "Chapitres",
     "embed_list_sort_label": "Trier",
     "embed_list_sort_help": "L'ordre des éléments. Popularité les classe selon les écoutes pendant la période choisie ci-dessous.",
     "embed_list_sort_recent": "Récents",
     "embed_list_sort_oldest": "Les plus anciens",
     "embed_list_sort_popularity": "Popularité",
-    "embed_list_sort_forward": "Du premier au dernier",
     "embed_list_sort_backward": "Du dernier au premier",
     "embed_list_sort_asc": "Du premier au dernier",
-    "embed_list_sort_desc": "Du dernier au premier",
     "embed_list_range_label": "Plage horaire",
     "embed_list_range_help": "Lors d'un tri par popularité, jusqu'à quand remonter pour compter les écoutes.",
     "embed_list_range_day": "Aujourd'hui",
@@ -639,7 +623,6 @@
     "source": {
       "source": "Source",
       "source_with_format": "Source : {format}",
-      "select_source": "Sélectionner la source de médias",
       "video": "Vidéo",
       "video_with_resolution": "Vidéo {resolution}p",
       "video_with_ext": "Vidéo {ext}",
@@ -664,10 +647,7 @@
       "address": "Adresse",
       "type": "Type",
       "type_node": "Nœud",
-      "type_lightning_address": "Adresse Lightning",
       "fee": "Frais",
-      "fee_yes": "Oui",
-      "fee_no": "Non",
       "custom_key": "Clé personnalisée",
       "custom_value": "Valeur personnalisée",
       "split": "Répartition"
@@ -689,7 +669,6 @@
     "boost_messages": {
       "not_enabled": "Les messages boost ne sont pas activés pour ce podcast.",
       "not_enabled_app": "Les messages boost ne sont pas activés pour ce don.",
-      "more_info": "Plus d'infos",
       "server_error_title": "Erreur du serveur de messages boost",
       "server_error_message": "Il y a une erreur avec le serveur de messages. Un message ne peut pas être envoyé, mais vous pouvez continuer à envoyer votre paiement de toute façon.",
       "pay_anyway": "Payer de toute façon",
@@ -713,23 +692,15 @@
       "retry_attempt": "Réessai {number} : ",
       "mbrssV1_capability_loading_status": "Vérification de la disponibilité des messages boost",
       "mbrssV1_capability_unavailable": "Les messages boost ne sont pas disponibles pour ce créateur pour le moment en raison d'un problème de serveur, mais vous pouvez toujours utiliser le formulaire pour envoyer un don.",
-      "login_required_to_send_boosts": "Connectez-vous pour utiliser cette fonctionnalité.",
       "mbrss_offline_modal_title": "Collecte de messages indisponible",
       "mbrss_offline_modal_body": "Le serveur de collecte de messages semble hors ligne. Si vous souhaitez envoyer votre don sans message, appuyez sur Continuer.",
-      "mbrss_offline_continue": "Continuer",
       "mint_rate_limit_modal_title": "Limite de messages boost",
       "mint_rate_limit_wait_seconds": "Vous pourrez envoyer un autre boost avec un message dans {seconds, plural, one {# seconde} other {# secondes}}.",
       "mint_rate_limit_wait_minutes": "Vous pourrez envoyer un autre boost avec un message dans {minutes, plural, one {# minute} other {# minutes}}.",
       "mint_rate_limit_preflight_error": "Impossible de vérifier la limite d’envoi de messages. Veuillez réessayer.",
-      "sender_blocked_preflight_fallback": "Vous ne pouvez plus envoyer de messages à ce destinataire.",
-      "sender_blocked_modal_title": "Message refusé",
-      "sender_blocked_modal_primary": "Fermer",
       "sender_blocked_post_fallback": "Vous ne pouvez plus envoyer de messages à ce destinataire.",
-      "owner_terms_not_accepted_modal_title": "Message refusé",
-      "owner_terms_not_accepted_modal_primary": "Fermer",
       "owner_terms_not_accepted_post_fallback": "Ce créateur ne peut pas recevoir de métadonnées de message tant qu'il n'a pas accepté les derniers termes.",
       "metaboost_post_failed_modal_title": "Message refusé",
-      "metaboost_post_failed_modal_primary": "Fermer",
       "metaboost_post_failed_fallback": "Ce serveur n'a pas pu enregistrer le message.",
       "currency_minor_units": {
         "satoshis": "{count, plural, one {sat} other {sats}}"
@@ -753,13 +724,8 @@
         "label": "Bitcoin Lightning",
         "denomination": "satoshis"
       },
-      "paypal_send": {
-        "label": "PayPal",
-        "denomination": "USD"
-      },
       "patreon_send": {
-        "label": "Patreon",
-        "denomination": "USD"
+        "label": "Patreon"
       },
       "buymeacoffee_send": {
         "label": "Achetez-moi un café",
@@ -828,7 +794,6 @@
         "unavailable": "Aucun portefeuille de navigateur n'est disponible. Installez-en un, puis réessayez.",
         "permission_denied": "Le portefeuille du navigateur n'a pas autorisé les paiements. Connectez-vous à nouveau.",
         "timed_out": "Le portefeuille du navigateur n'a pas répondu. Veuillez réessayer.",
-        "failed": "Impossible de se connecter. Veuillez réessayer.",
         "disconnect_confirm": "Déconnecter ce portefeuille de navigateur sur cet appareil ? Le navigateur peut encore autoriser ce site."
       },
       "nwc": {
@@ -838,14 +803,10 @@
       "status": {
         "connected": "Connecté",
         "not_connected": "Non connecté",
-        "reconnect": "Reconnecter",
-        "checking": "Vérification du portefeuille.",
         "unavailable": "Ce mode de paiement n'est pas disponible ici."
       },
       "action": {
         "set_up": "Configurer",
-        "reconnect": "Reconnecter",
-        "disconnect": "Déconnecter",
         "set_default": "Définir par défaut",
         "default": "Par défaut"
       },
@@ -875,13 +836,11 @@
     "type": {
       "global": "Global",
       "all": "Tous",
-      "subscribed": "Abonnés",
-      "category": "Catégorie"
+      "subscribed": "Abonnés"
     },
     "tag": {
       "tag": "Étiquette",
       "placeholder": "Saisissez une étiquette",
-      "suggestions": "Suggestions d'étiquettes",
       "searching": "Recherche d'étiquettes.",
       "too_long": "Une étiquette compte au plus 50 caractères.",
       "selected": "Étiquette : {tag}",
@@ -897,15 +856,11 @@
       "backward": "Inverse"
     },
     "range": {
-      "day": "Jour",
-      "week": "Semaine",
-      "month": "Mois",
       "all_time": "Tout le temps"
     },
     "playlist_tag": {
       "label": "Étiquette",
       "placeholder": "Saisir une étiquette",
-      "suggestions": "Suggestions d'étiquettes",
       "clear_text": "Effacer le texte de l'étiquette",
       "clear": "Retirer l'étiquette",
       "selected": "Étiquette : {name}"
@@ -936,7 +891,6 @@
     "summary": "{brand_name} enregistre vos écoutes pour créer votre profil de goûts. Ces écoutes comptent aussi dans les classements publics de popularité, sans votre nom.",
     "yes": "Oui, créer mon profil de goûts",
     "no": "Non merci",
-    "how_it_works": "Comment ça marche",
     "checkbox_label": "J'ai lu et j'accepte le fonctionnement du profil de goûts.",
     "retry": "Réessayer",
     "already_agreed": "Vous avez déjà activé ceci pour l'explication actuelle.",
@@ -991,8 +945,6 @@
   },
   "boosts_agreement": {
     "title": "Accord Boosts",
-    "yes": "Oui",
-    "no": "Non",
     "how_it_works": "Comment ça marche",
     "terms_and_conditions": "Conditions générales",
     "checkbox_label": "J'accepte ces conditions.",
@@ -1016,11 +968,8 @@
     "anonymous": "Anonyme",
     "untitled": "Sans titre",
     "optional": "Optionnel",
-    "submit": "Soumettre",
-    "save": "Enregistrer",
     "saving": "En cours d'enregistrement...",
     "cancel": "Annuler",
-    "close": "Fermer",
     "go_back": "Retourner",
     "close_video_player": "Fermer le lecteur vidéo",
     "dismiss": "Fermer",
@@ -1029,16 +978,12 @@
     "ok": "OK",
     "available": "Disponible",
     "not_available_yet": "Pas encore disponible.",
-    "title": "Titre",
-    "description": "Description",
     "required": "Requis",
-    "edit": "Modifier",
     "done": "Fait",
     "move_up": "Monter",
     "move_down": "Descendre",
     "id": "ID",
     "loading_your_content": "Chargement de votre contenu...",
-    "continue": "Continuer",
     "i_have_read_and_agree": "J'ai lu et j'accepte les conditions.",
     "unknown_date": "Date inconnue",
     "redirecting": "Redirection...",
@@ -1110,23 +1055,8 @@
   },
   "instructions": {
     "login_required": "Connexion requise",
-    "login_for_subscriptions": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_create_playlists": "Connectez-vous pour utiliser cette fonctionnalité.",
     "no_playlists_created": "Vous n'avez pas encore de playlists. Créez-en une pour commencer.",
-    "no_followed_playlists": "Vous ne suivez encore aucune playlist.",
-    "login_to_create_clips": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_for_queues": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_for_history": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_for_playlists": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_add_feeds": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_refresh_feeds": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_subscribe": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_add_to_queue": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_add_to_playlist": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_like": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_mark_as_played": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_enable_notifications": "Connectez-vous pour utiliser cette fonctionnalité.",
-    "login_to_disable_notifications": "Connectez-vous pour utiliser cette fonctionnalité."
+    "no_followed_playlists": "Vous ne suivez encore aucune playlist."
   },
   "subscriptions": {
     "subscriptions": "Abonnements",
@@ -1136,7 +1066,6 @@
     "empty_message": "Vous n'avez encore aucun abonnement.",
     "no_filter_matches": "Aucun abonnement ne correspond à votre recherche.",
     "filter": {
-      "all": "Tous",
       "add_by_rss": "Ajouter par RSS",
       "label": "Rechercher",
       "placeholder": "Rechercher par titre...",
@@ -1157,26 +1086,7 @@
   },
   "authentication": {
     "login": "Connexion",
-    "second_factor_code": "Code de vérification",
-    "second_factor_code_help": "Saisissez le code de l'application d'authentification, un code de secours ou un code reçu par e-mail.",
-    "second_factor_email": "M'envoyer un code",
-    "second_factor_email_sent": "Un code est en route. Le code de l'application fonctionne encore.",
-    "second_factor_setup_help": "Scannez ce code avec une application qui affiche des codes de connexion, ou saisissez la clé. Puis entrez le code à 6 chiffres de cette application.",
-    "second_factor_manual_key": "Clé de configuration",
-    "second_factor_confirm": "Confirmer",
-    "second_factor_backup_title": "Codes de secours",
-    "second_factor_backup_help": "Conservez ces codes en lieu sûr. Chacun ne fonctionne qu'une fois si vous perdez l'application.",
-    "second_factor_continue": "Continuer",
-    "second_factor_required": "La connexion a besoin de l'authentification à deux facteurs avant de se terminer.",
-    "second_factor_settings": "Authentification à deux facteurs",
     "second_factor_settings_subtitle": "Un code en plus à la connexion",
-    "second_factor_intro": "Après votre mot de passe, la connexion demande un code court d'une autre application. Quelqu'un qui connaît votre mot de passe ne peut pas se connecter sans ce code. Vous la configurez une fois. Cette application affiche un nouveau code chaque minute.",
-    "second_factor_on": "L'authentification à deux facteurs est activée. La connexion demande un code de cette application, un code de secours ou un code envoyé à votre e-mail.",
-    "second_factor_enable": "Configurer l'authentification à deux facteurs",
-    "second_factor_disable": "Désactiver l'authentification à deux facteurs",
-    "second_factor_regenerate": "Nouveaux codes de secours",
-    "second_factor_expired": "Ce code a expiré. Saisissez de nouveau votre mot de passe.",
-    "second_factor_removed": "L'authentification à deux facteurs est désactivée.",
     "second_factor_action_error": "Impossible de mettre à jour l'authentification à deux facteurs. Veuillez réessayer.",
     "login_required": "Connectez-vous pour utiliser cette fonctionnalité.",
     "logout": "Déconnexion",
@@ -1191,7 +1101,6 @@
     "reset_password_complete_message": "Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
     "email": "E-mail",
     "email_example": "vous@exemple.com",
-    "password": "Mot de passe",
     "password_hint": "Au moins 8 caractères",
     "type_your_email": "Saisissez votre e-mail",
     "create_account": "Créer un compte",
@@ -1209,7 +1118,6 @@
     "forced_logout_body": "Vous utilisez Podverse en mode déconnecté. Tout ce que vous suivez ou modifiez à partir d'ici reste sur cet appareil et ne sera pas enregistré dans votre compte. Reconnectez-vous pour reprendre où vous en étiez.",
     "forced_logout_dismiss": "Pas maintenant",
     "session_ended": {
-      "title": "Vous avez été déconnecté",
       "signed_out_elsewhere": "Vous avez été déconnecté depuis un autre appareil.",
       "password_changed": "Votre mot de passe a été modifié.",
       "admin_force_logout": "Un administrateur vous a déconnecté.",
@@ -1232,7 +1140,6 @@
     "change_email_address_email_failed": "Échec du changement d'e-mail. Le lien de confirmation peut avoir expiré. Veuillez réessayer.",
     "change_email_address_email_success": "Adresse e-mail changée avec succès. Vous pouvez maintenant vous connecter avec votre nouvelle adresse e-mail.",
     "contact_only_text_before": "Pour créer un compte, veuillez contacter le support à",
-    "username": "Nom d'utilisateur",
     "email_or_username": "E-mail ou nom d'utilisateur",
     "set_password": "Définir le mot de passe",
     "set_password_complete_message": "Votre mot de passe a été défini avec succès. Vous pouvez maintenant vous connecter.",
@@ -1247,7 +1154,6 @@
     "header": "Conditions d'utilisation",
     "message": "Lisez et acceptez les conditions d'utilisation pour continuer à utiliser votre compte.",
     "checkbox_label": "J'ai lu et j'accepte les conditions d'utilisation.",
-    "accept": "Accepter",
     "reject": "Annuler",
     "agreement_date": "En vigueur depuis le {agreement_date}",
     "full_agreement": "Voir les conditions d'utilisation",
@@ -1263,10 +1169,8 @@
     "download_heading": "Télécharger mes données",
     "download_description": "Téléchargez toutes les données de votre compte sous forme de fichier zip.",
     "download_button": "Télécharger mes données",
-    "opml_heading": "Exporter OPML",
     "opml_description": "Exportez vos chaînes abonnées et Ajouter par RSS sous forme de fichier OPML.",
     "opml_button": "Exporter OPML",
-    "delete_heading": "Supprimer le compte",
     "delete_description": "Supprimez définitivement votre compte et toutes les données associées. Cette action est irréversible.",
     "delete_button": "Supprimer le compte",
     "delete_error": "Impossible de supprimer votre compte. Veuillez réessayer."
@@ -1323,7 +1227,6 @@
       "carplay": "CarPlay",
       "android_auto": "Android Auto",
       "boostagrams": "Boostagrams",
-      "chapters": "Chapitres",
       "comments": "Commentaires inter-apps",
       "transcripts": "Transcriptions",
       "add_rss": "Ajouter des flux RSS personnalisés",
@@ -1333,13 +1236,10 @@
       "sync": "Synchroniser entre appareils",
       "playback_handoff": "Transfert de lecture",
       "queue": "File d'attente et historique",
-      "notifications": "Notifications",
-      "taste_profile": "Profil de goûts",
       "clips": "Créer et partager des extraits",
       "playlists": "Créer et partager des playlists",
       "mark_played": "Marquer les épisodes comme lus",
       "profiles": "S'abonner aux profils d'auditeurs",
-      "recommendations": "Recommandations",
       "api_keys": "Clés d'API pour les développeurs",
       "support_foss": "Soutenir le logiciel libre"
     },
@@ -1375,9 +1275,7 @@
     "trial_limitations_stats_tracking": "Les écoutes pendant l'essai sont enregistrées pour les recommandations. Elles ne comptent pas dans les tendances. Les ouvertures de profils et de playlists comptent dans les tendances avec Premium.",
     "gate": {
       "cancel": "Annuler",
-      "sign_up": "S'inscrire",
       "email_support": "Écrire au support",
-      "title_expired": "Abonnement expiré",
       "title_premium": "Fonctionnalité Premium",
       "title_limit": "Limite atteinte",
       "title_needs_account": "Compte requis",
@@ -1399,19 +1297,14 @@
       "column_active": "Abonnement actif",
       "more_info": "Plus d'infos",
       "rows": {
-        "subscribe": "S'abonner à des podcasts",
         "follows": "Suivre des personnes, des listes et des profils",
-        "downloads": "Télécharger des épisodes",
         "queue_keep": "Voir, lire et retirer la file et l'historique",
         "add_by_rss_phone": "Ajouter par RSS sur le téléphone",
         "queue_add": "Ajouter à la file et à l'historique",
-        "mark_played": "Marquer les épisodes comme lus",
         "listening_sync": "Écoute sur plusieurs appareils",
         "add_by_rss_web": "Ajouter et actualiser des flux sur le site",
         "playlists": "Créer et modifier des playlists",
         "clips": "Créer et modifier des extraits",
-        "notifications": "Notifications",
-        "api_keys": "Clés d'API pour les développeurs",
         "auto_download_push": "Téléchargement automatique instantané (application mobile)"
       }
     },
@@ -1445,7 +1338,6 @@
     "page_intro": "Choisissez une formule Premium, puis finalisez le paiement ci-dessous. Le temps restant sur votre adhésion actuelle s'ajoute à votre achat.",
     "choose_a_plan": "Choisir une formule",
     "payment_processor": "Processeur de paiement",
-    "paypal": "PayPal",
     "bitcoin_lightning": "Bitcoin (Lightning)",
     "choose_a_payment_method": "Choisir un moyen de paiement",
     "lightning_invoice": "Facture Lightning",
@@ -1483,7 +1375,6 @@
     "list_view": "Vue liste"
   },
   "settings": {
-    "settings": "Paramètres",
     "preferred_media_type": {
       "label": "Type de média préféré",
       "description": "Lorsque qu'un épisode propose à la fois de l'audio et de la vidéo, lire ce type par défaut.",
@@ -1501,11 +1392,8 @@
     "feed": {
       "check_feed_for_updates": "Vérifier le flux pour les mises à jour",
       "check_feed_added_to_queue": "Flux ajouté à la file d'attente pour analyse. Cela peut prendre quelques minutes pour que le flux soit analysé. Veuillez vérifier la liste pour des mises à jour plus tard.",
-      "last_parsed": "Dernière analyse : {date}",
       "last_failed_parse": "Dernière analyse échouée : {date}",
-      "never_fully_parsed": "Jamais complètement analysé",
-      "wait_to_retry_minutes": "Vous devrez attendre jusqu'à {minutes} minutes pour recommencer.",
-      "wait_to_retry_minute": "Vous devrez attendre jusqu'à {minutes} minute pour recommencer."
+      "never_fully_parsed": "Jamais complètement analysé"
     },
     "account": {
       "account": "Compte",
@@ -1516,10 +1404,8 @@
         "message": "Entrez la nouvelle adresse e-mail que vous souhaitez utiliser. Un e-mail de vérification sera envoyé à cette adresse.",
         "email_sent": "Un e-mail de vérification a été envoyé à votre nouvelle adresse e-mail. Veuillez vérifier vos e-mails pour un lien de confirmation."
       },
-      "delete_account": "Supprimer le compte",
       "delete_account_description": "Supprimez définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.",
       "delete_account_modal": {
-        "title": "Supprimer le compte",
         "message": "Cette action ne peut pas être annulée. Pour confirmer que vous souhaitez supprimer votre compte, veuillez saisir votre adresse e-mail ci-dessous.",
         "email_mismatch": "L'adresse e-mail que vous avez saisie ne correspond pas à l'adresse e-mail de votre compte."
       },
@@ -1531,11 +1417,8 @@
       "sessions": {
         "heading": "Appareils connectés",
         "description": "Ces appareils sont connectés à votre compte. En déconnecter un met fin à sa session immédiatement.",
-        "this_device": "Cet appareil",
         "last_used": "Dernière utilisation : {date}",
-        "client_type_web": "Navigateur web",
         "client_type_mobile": "Application mobile",
-        "sign_out": "Se déconnecter",
         "sign_out_device_aria": "Déconnecter {device}",
         "sign_out_success": "Appareil déconnecté",
         "sign_out_error": "Impossible de déconnecter cet appareil. Veuillez réessayer.",
@@ -1552,18 +1435,13 @@
         "current_password": "Mot de passe actuel",
         "new_password": "Nouveau mot de passe",
         "current_password_placeholder": "Saisissez votre mot de passe actuel",
-        "submit": "Changer le mot de passe",
         "success": "Votre mot de passe a été changé. Tous les autres appareils connectés à ce compte ont été déconnectés.",
         "current_incorrect": "Le mot de passe actuel est incorrect.",
         "missing_field": "Saisissez votre mot de passe actuel et un nouveau mot de passe.",
         "error": "Impossible de changer votre mot de passe. Veuillez réessayer."
       }
     },
-    "recommendations": {
-      "recommendations": "Recommandations"
-    },
     "profile": {
-      "profile": "Profil",
       "display_name": "Nom d'affichage",
       "display_name_description": "Votre nom d'affichage est visible sur votre profil. S'il est laissé vide, il apparaîtra comme Anonyme.",
       "bio": "Bio",
@@ -1576,7 +1454,6 @@
       "update_success": "Profil mis à jour avec succès"
     },
     "notifications": {
-      "notifications": "Notifications",
       "web_push": "Notifications du navigateur",
       "web_push_help": "Recevez des notifications du navigateur pour les nouveaux épisodes et pistes des créateurs auxquels vous êtes abonné. Fonctionne dans les navigateurs pris en charge.",
       "unread_count_aria": "{count} notifications non lues",
@@ -1604,7 +1481,6 @@
       "media_notifications_section_help": "Alertes pour les nouveaux épisodes, morceaux, albums, vidéos et diffusions en direct des créateurs que vous suivez.",
       "system_notifications_section": "Notifications système",
       "system_notifications_section_help": "Améliorations de l'application, avis d'interruption, annonces juridiques et de politique obligatoires, et alertes liées au compte.",
-      "category_new_content": "Nouveau contenu",
       "category_new_content_description": "Alertes pour les nouveaux épisodes, morceaux, albums et vidéos des créateurs que vous suivez.",
       "category_livestream": "Diffusion en direct",
       "category_livestream_description": "Alertes lorsque des diffusions en direct sont programmées ou démarrent.",
@@ -1631,7 +1507,6 @@
       "auto_enable_apply_new_only": "Nouveaux abonnements seulement",
       "type_default_apply_title": "Mettre à jour les podcasts avec notifications ?",
       "type_default_apply_body": "Appliquer ceci aux {count} podcasts avec notifications activées, ou seulement lorsque les notifications seront activées plus tard ?",
-      "type_default_apply_all": "Appliquer à tous",
       "type_default_apply_new_only": "Nouveaux seulement",
       "type_defaults_section": "Types de notification",
       "type_defaults_section_help": "Choisissez quels types de notification s'appliquent lorsque les notifications sont activées pour un podcast.",
@@ -1641,7 +1516,6 @@
       "first_subscribe_in_app_only": "Dans l'application seulement",
       "sign_in_push_prompt_title": "Activer les notifications push sur cet appareil ?",
       "sign_in_push_prompt_body": "Les notifications push sont activées pour votre compte. Autorisez-les sur cet appareil pour recevoir aussi les alertes ici.",
-      "sign_in_push_prompt_enable": "Activer le push",
       "sign_in_push_prompt_not_now": "Plus tard",
       "device_push_banner_message": "Les notifications push sont activées pour votre compte, mais cet appareil n'a pas l'autorisation de les afficher.",
       "device_push_banner_action": "Autoriser sur cet appareil",
@@ -1650,13 +1524,10 @@
     },
     "opml": {
       "opml": "OPML",
-      "export_title": "Exporter OPML",
       "export_description": "Exportez vos chaînes abonnées et Ajouter par RSS sous forme de fichier OPML.",
-      "export_button": "Exporter OPML",
       "export_loading": "Préparation de l'export OPML...",
       "export_success": "Export OPML téléchargé avec succès.",
       "export_error": "Échec de l'export OPML.",
-      "import_title": "Importer OPML",
       "import_description": "Téléversez un fichier OPML pour restaurer vos abonnements podcast. Les flux déjà dans Podverse sont abonnés immédiatement ; les autres sont recherchés ou ajoutés par RSS.",
       "import_button": "Importer OPML",
       "import_loading": "Importation OPML...",
@@ -1711,7 +1582,6 @@
       "expires": "Expire {date}",
       "no_expiration": "Sans expiration",
       "expired": "Expirée",
-      "revoke": "Révoquer",
       "revoke_aria": "Révoquer {name}",
       "revoke_title": "Révoquer la clé d'API",
       "revoke_body": "Révoquer {name} ? Cette action est irréversible. Tout ce qui utilise cette clé cessera de fonctionner.",
@@ -1721,21 +1591,14 @@
       "preset_full_access": "Accès complet",
       "preset_custom": "Personnalisée",
       "resources": {
-        "account": "Compte",
-        "settings": "Paramètres",
-        "subscriptions": "Abonnements",
         "add_by_rss": "Ajouter par RSS",
         "playlists": "Playlists",
-        "queue": "File d'attente",
         "history": "Historique",
-        "clips": "Clips",
-        "notifications": "Notifications"
+        "clips": "Clips"
       },
       "actions": {
-        "create": "Créer",
         "read": "Lire",
-        "update": "Modifier",
-        "delete": "Supprimer"
+        "update": "Modifier"
       },
       "create": "Créer une clé d'API",
       "created_title": "Clé d'API créée",
@@ -1775,7 +1638,6 @@
       "intro": "Ces raccourcis fonctionnent sur tout le site lorsque le focus n'est pas dans un champ de texte, une zone de recherche ou un autre contrôle éditable.",
       "keys_space": "Espace",
       "keys_arrows_seek": "Flèche gauche / Flèche droite",
-      "keys_arrows_volume": "Flèche gauche / Flèche droite",
       "shortcut_play_pause_label": "Lecture ou pause",
       "shortcut_play_pause_detail": "Appuyez sur Espace pour lire ou mettre en pause l'épisode ou la piste en cours lorsque le lecteur contient un média. Espace est ignoré si le focus est dans un champ input, textarea, select ou contenteditable, et ne bascule pas la lecture sur un bouton ou un lien (ou dans un menu).",
       "shortcut_seek_label": "Reculer ou avancer de 10 secondes",
@@ -1958,10 +1820,8 @@
     "ariaNextPage": "Page suivante"
   },
   "notifications_page": {
-    "title": "Notifications",
     "recent_activity_note": "Activité récente. Les anciennes notifications sont supprimées automatiquement.",
     "loading": "Chargement des notifications…",
-    "login_prompt": "Connectez-vous pour utiliser cette fonctionnalité.",
     "empty": "Vous êtes à jour. Les alertes de nouveaux épisodes, directs et actualités apparaîtront ici.",
     "unread": "Non lues",
     "category_new_content": "Nouveau contenu",
@@ -1980,12 +1840,10 @@
     "line_new_track": "Nouveau morceau",
     "line_new_video": "Nouvelle vidéo",
     "line_new_video_channel": "Nouvelle chaîne vidéo",
-    "line_podcast_index_feed": "Nouveau podcast",
     "line_system_update": "Mise à jour du système",
     "no_body": "Ouvrir pour voir les détails."
   },
   "action_error": {
-    "playback_title": "Erreur de lecture",
     "playback_a11y": "Erreur de lecture",
     "report": "Détails : {detail}",
     "playback_host_http": "Le serveur qui héberge ce média a renvoyé une erreur. Les podcasteurs et artistes hébergent leurs propres fichiers : ils devront peut-être la corriger.",

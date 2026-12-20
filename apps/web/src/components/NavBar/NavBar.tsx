@@ -70,7 +70,7 @@ export const NavBar = () => {
     {
       href: ROUTES.SETTINGS,
       key: 'settings',
-      label: tSettings('settings'),
+      label: tMisc('settings'),
       type: 'link',
     },
     {

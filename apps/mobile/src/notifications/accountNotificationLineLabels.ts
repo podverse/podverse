@@ -14,7 +14,7 @@ export function accountNotificationLineLabels(
     'new-track': t('notifications_page.line_new_track'),
     'new-video': t('notifications_page.line_new_video'),
     'new-video-channel': t('notifications_page.line_new_video_channel'),
-    'podcast-index-feed': t('notifications_page.line_podcast_index_feed'),
+    'podcast-index-feed': t('notifications_page.line_new_podcast'),
     systemUpdate: t('notifications_page.line_system_update'),
   };
 }

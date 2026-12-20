@@ -79,7 +79,7 @@ export function EmbedAlternateEnclosureModal({
   isOpen,
   onClose,
 }: EmbedAlternateEnclosureModalProps) {
-  const tMediaPlayer = useTranslations('media_player');
+  const tMedia = useTranslations('media');
   const tMisc = useTranslations('misc');
   const {
     mpClip,
@@ -140,12 +140,12 @@ export function EmbedAlternateEnclosureModal({
       className={styles.overlay}
       data-testid="embed-alternate-enclosure-modal"
       role="dialog"
-      aria-label={tMediaPlayer('source.select_source')}
+      aria-label={tMedia('enclosure_modality.select_source')}
       aria-modal="true"
     >
       <div className={styles.panel}>
         <div className={styles.header}>
-          <h2 className={styles.title}>{tMediaPlayer('source.select_source')}</h2>
+          <h2 className={styles.title}>{tMedia('enclosure_modality.select_source')}</h2>
           <button
             className={styles.closeButton}
             aria-label={tMisc('close_modal')}

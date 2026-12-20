@@ -105,7 +105,7 @@ describe('getMembership403ModalProps', () => {
       tMembership,
     });
 
-    expect(modal?.title).toBe('gate.title_expired');
+    expect(modal?.title).toBe('gate.settings_row_title');
     expect(modal?.message).toBe('membership_expired');
     expect(modal?.messageNode).toBeNull();
     expect(modal?.actionLabel).toBe('extend_my_membership');

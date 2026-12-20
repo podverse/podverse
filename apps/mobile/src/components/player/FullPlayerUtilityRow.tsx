@@ -135,7 +135,7 @@ export function FullPlayerUtilityRow({
         return (
           <View key={slot} style={styles.slot}>
             <Button
-              accessibilityLabel={t('media_player.source.select_source')}
+              accessibilityLabel={t('media.enclosure_modality.select_source')}
               icon={
                 <FontAwesome6
                   color={iconColor}
@@ -145,7 +145,7 @@ export function FullPlayerUtilityRow({
                 />
               }
               iconOnly
-              label={t('media_player.source.select_source')}
+              label={t('media.enclosure_modality.select_source')}
               onPress={onOpenSource}
               size="lg"
               testID="full-player-source"

@@ -590,7 +590,7 @@ export function NotificationsInboxScreen({ navigation }: NotificationsInboxScree
           backIcon="chevron-down"
           backTestID="notifications-inbox-dismiss"
           onBack={requestDismiss}
-          title={t('nav.tab.notifications')}
+          title={t('misc.notifications')}
         />
         <SlideUpDismissFrame>
           {(dismissScroll) => (

@@ -23,9 +23,9 @@ describe('custom API clear screen rows', () => {
       'membership_reminder',
     ]);
     expect(CUSTOM_API_CLEAR_REMOVED_ROWS.map((entry) => entry.titleKey)).toEqual([
-      'custom_api.clear.removed.subscriptions.title',
+      'subscriptions.subscriptions',
       'custom_api.clear.removed.saved_episodes.title',
-      'custom_api.clear.removed.downloads.title',
+      'nav.tab.downloads',
       'custom_api.clear.removed.add_by_rss_feeds.title',
       'custom_api.clear.removed.queue_history_playlists.title',
       'custom_api.clear.removed.listening_position.title',
@@ -35,8 +35,8 @@ describe('custom API clear screen rows', () => {
       'custom_api.clear.removed.previous_app_carryover.title',
       'custom_api.clear.removed.saved_login.title',
       'custom_api.clear.removed.push_registration.title',
-      'custom_api.clear.removed.error_log.title',
-      'custom_api.clear.removed.debug_trace.title',
+      'error_log.title',
+      'debug_trace.title',
       'custom_api.clear.removed.notification_prompts.title',
       'custom_api.clear.removed.membership_reminder.title',
     ]);
@@ -73,7 +73,7 @@ describe('custom API clear screen rows', () => {
     ]);
     expect(CUSTOM_API_CLEAR_KEPT_ROWS.map((entry) => entry.titleKey)).toEqual([
       'custom_api.clear.kept.theme_language_tabs.title',
-      'custom_api.clear.kept.offline_mode.title',
+      'settings.offline_mode.title',
       'custom_api.clear.kept.download_limits.title',
       'custom_api.clear.kept.shuffle_repeat_media.title',
       'custom_api.clear.kept.notification_banners.title',

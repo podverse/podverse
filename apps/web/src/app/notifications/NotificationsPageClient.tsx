@@ -59,6 +59,7 @@ function mergeLiveRows(
 
 export function NotificationsPageClient() {
   const tNotifications = useTranslations('notifications_page');
+  const tMisc = useTranslations('misc');
   const lineLabels = useMemo<AccountNotificationLineLabels>(
     () => ({
       livestream: tNotifications('line_livestream'),
@@ -71,7 +72,7 @@ export function NotificationsPageClient() {
       'new-track': tNotifications('line_new_track'),
       'new-video': tNotifications('line_new_video'),
       'new-video-channel': tNotifications('line_new_video_channel'),
-      'podcast-index-feed': tNotifications('line_podcast_index_feed'),
+      'podcast-index-feed': tNotifications('line_new_podcast'),
       systemUpdate: tNotifications('line_system_update'),
     }),
     [tNotifications]
@@ -229,7 +230,7 @@ export function NotificationsPageClient() {
 
   return (
     <>
-      <MainHeader title={tNotifications('title')} />
+      <MainHeader title={tMisc('notifications')} />
       <MainWrapper>
         <MainSidebarLayout>
           <MainColumnStack>

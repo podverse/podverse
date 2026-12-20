@@ -95,16 +95,16 @@ export function getManagementAppRoutesForUser(
 }
 
 export type DashboardI18nTitleKey =
-  | 'feedFlagStatus.title'
-  | 'stats.title'
+  | 'dashboard.feedFlagStatus.title'
+  | 'statsPage.title'
   | 'database.title'
-  | 'products.title'
-  | 'billing.title'
-  | 'web.title'
-  | 'notifications.title'
-  | 'admins.title'
-  | 'users.title'
-  | 'workers.title'
+  | 'productMemberships.breadcrumbProducts'
+  | 'billing.pageTitle'
+  | 'webHub.pageTitle'
+  | 'misc.notifications'
+  | 'dashboard.admins.title'
+  | 'misc.users'
+  | 'dashboard.workers.title'
   | 'storage.title';
 
 export type DashboardI18nDescriptionKey =
@@ -121,16 +121,16 @@ export type DashboardI18nDescriptionKey =
   | 'storage.description';
 
 const titleKeys: Record<ManagementNavSection, DashboardI18nTitleKey> = {
-  feedFlagStatus: 'feedFlagStatus.title',
-  stats: 'stats.title',
+  feedFlagStatus: 'dashboard.feedFlagStatus.title',
+  stats: 'statsPage.title',
   database: 'database.title',
-  products: 'products.title',
-  billing: 'billing.title',
-  web: 'web.title',
-  notifications: 'notifications.title',
-  admins: 'admins.title',
-  users: 'users.title',
-  workers: 'workers.title',
+  products: 'productMemberships.breadcrumbProducts',
+  billing: 'billing.pageTitle',
+  web: 'webHub.pageTitle',
+  notifications: 'misc.notifications',
+  admins: 'dashboard.admins.title',
+  users: 'misc.users',
+  workers: 'dashboard.workers.title',
   storage: 'storage.title',
 };
 

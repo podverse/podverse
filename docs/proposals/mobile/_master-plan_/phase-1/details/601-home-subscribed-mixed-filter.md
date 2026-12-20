@@ -24,7 +24,7 @@ For the **Podcasts** subscribed view on Home:
 
 ## i18n
 
-- The existing shared/consumer filter labels `subscriptions.filter.all` and
+- The existing shared/consumer filter labels `filters.type.all` and
   `subscriptions.filter.addByRss` remain for Library's independent source-management view. Home
   has no source-filter copy. No hardcoded copy (see `i18n-user-facing-strings`).
 

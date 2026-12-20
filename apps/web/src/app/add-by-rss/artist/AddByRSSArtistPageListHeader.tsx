@@ -34,8 +34,8 @@ export function AddByRSSArtistPageListHeader({
   trailing,
 }: AddByRSSArtistPageListHeaderProps) {
   const tMedia = useTranslations('media');
+  const tMisc = useTranslations('misc');
   const tInfo = useTranslations('info');
-  const tSettings = useTranslations('settings');
   const tValue = useTranslations('value');
 
   const items: ChipRowItem<AddByRSSArtistPageTabKey>[] = [];
@@ -84,7 +84,7 @@ export function AddByRSSArtistPageListHeader({
 
   items.push({
     key: 'settings',
-    label: tSettings('settings'),
+    label: tMisc('settings'),
   });
 
   return (

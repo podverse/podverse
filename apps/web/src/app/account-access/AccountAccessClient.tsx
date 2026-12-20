@@ -175,7 +175,7 @@ export function AccountAccessClient() {
         <Divider withSpacing />
 
         <SettingsSection>
-          <h3>{t('opml_heading')}</h3>
+          <h3>{t('opml_button')}</h3>
           <Button
             type="button"
             onClick={() => {
@@ -193,7 +193,7 @@ export function AccountAccessClient() {
         <Divider withSpacing />
 
         <SettingsSection>
-          <h3>{t('delete_heading')}</h3>
+          <h3>{t('delete_button')}</h3>
           <Button
             type="button"
             onClick={() => setIsDeleteModalOpen(true)}

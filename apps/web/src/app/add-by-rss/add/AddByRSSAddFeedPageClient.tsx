@@ -28,7 +28,6 @@ import styles from '../../../styles/components/AddByRSS/AddByRSSAddFeed.module.s
 
 export const AddByRSSAddFeedPageClient: React.FC = () => {
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const { loggedInAccount } = useAccount();
@@ -133,7 +132,7 @@ export const AddByRSSAddFeedPageClient: React.FC = () => {
 
               {!loggedInAccount && (
                 <CallToActionMessage
-                  message={tInstructions('login_for_subscriptions')}
+                  message={tAuthentication('login_required')}
                   buttonLabel={tAuthentication('login')}
                   onButtonClick={() => setModalAuthLogin({ isOpen: true })}
                 />
@@ -179,9 +178,9 @@ export const AddByRSSAddFeedPageClient: React.FC = () => {
                         <TextInput
                           value={basicAuthUsername}
                           onChange={(event) => setBasicAuthUsername(event.target.value)}
-                          eyebrow={tFeatures('add_by_rss.basic_auth_username')}
+                          eyebrow={tMisc('username')}
                           placeholder={tMisc('required')}
-                          aria-label={tFeatures('add_by_rss.basic_auth_username')}
+                          aria-label={tMisc('username')}
                           type="text"
                           autoComplete="username"
                           maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}
@@ -193,9 +192,9 @@ export const AddByRSSAddFeedPageClient: React.FC = () => {
                         <TextInput
                           value={basicAuthPassword}
                           onChange={(event) => setBasicAuthPassword(event.target.value)}
-                          eyebrow={tFeatures('add_by_rss.basic_auth_password')}
+                          eyebrow={tMisc('password')}
                           placeholder={tMisc('required')}
-                          aria-label={tFeatures('add_by_rss.basic_auth_password')}
+                          aria-label={tMisc('password')}
                           type="password"
                           autoComplete="current-password"
                           maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}

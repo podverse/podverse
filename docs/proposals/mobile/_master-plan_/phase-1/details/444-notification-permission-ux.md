@@ -20,7 +20,7 @@
 
 ## Web parity references
 
-- i18n: `settings.notifications.*` (consumer), `authentication.login_to_enable_notifications`;
+- i18n: `settings.notifications.*` (consumer), `authentication.login_required`;
   add mobile-overlay keys for OS permission rationale / open-settings if missing
   (`packages/i18n-catalog/mobile/originals/en-US.json`).
 - Push module from 440.

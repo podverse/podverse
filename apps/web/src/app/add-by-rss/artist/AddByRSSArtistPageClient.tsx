@@ -147,7 +147,6 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
   const tFeatures = useTranslations('features');
   const tFilters = useTranslations('filters');
   const tMedia = useTranslations('media');
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tV4VBoostMessages = useTranslations('v4v.boost_messages');
   const pathname = usePathname();
@@ -686,7 +685,7 @@ export const AddByRSSArtistPageClient: React.FC<AddByRSSArtistPageClientProps> =
             loginPrompt={
               !loggedInAccount ? (
                 <CallToActionMessage
-                  message={tInstructions('login_for_subscriptions')}
+                  message={tAuthentication('login_required')}
                   buttonLabel={tAuthentication('login')}
                   onButtonClick={() => setModalAuthLogin({ isOpen: true })}
                 />

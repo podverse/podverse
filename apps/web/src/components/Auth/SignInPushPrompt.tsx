@@ -146,7 +146,7 @@ export function SignInPushPrompt() {
           type="button"
           variant="primary"
         >
-          {tSettings('notifications.sign_in_push_prompt_enable')}
+          {tSettings('notifications.first_subscribe_enable_push')}
         </Button>
       </Modal.Actions>
     </Modal>

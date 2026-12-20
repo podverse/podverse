@@ -215,23 +215,23 @@ export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) 
   const resourceLabel = (resource: ApiKeyResource): string => {
     switch (resource) {
       case 'account':
-        return t('settings.developer.resources.account');
+        return t('settings.account.account');
       case 'settings':
-        return t('settings.developer.resources.settings');
+        return t('misc.settings');
       case 'subscriptions':
-        return t('settings.developer.resources.subscriptions');
+        return t('subscriptions.subscriptions');
       case 'add_by_rss':
         return t('settings.developer.resources.add_by_rss');
       case 'playlists':
         return t('settings.developer.resources.playlists');
       case 'queue':
-        return t('settings.developer.resources.queue');
+        return t('features.queue.queue');
       case 'history':
         return t('settings.developer.resources.history');
       case 'clips':
         return t('settings.developer.resources.clips');
       case 'notifications':
-        return t('settings.developer.resources.notifications');
+        return t('misc.notifications');
     }
   };
 
@@ -261,13 +261,13 @@ export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) 
   const actionLabel = (action: CrudAction): string => {
     switch (action) {
       case 'create':
-        return t('settings.developer.actions.create');
+        return t('misc.create');
       case 'read':
         return t('settings.developer.actions.read');
       case 'update':
         return t('settings.developer.actions.update');
       case 'delete':
-        return t('settings.developer.actions.delete');
+        return t('misc.delete');
     }
   };
 
@@ -279,7 +279,7 @@ export function MoreSettingsDeveloperCreateScreen({ navigation, route }: Props) 
       case 'extend_my_membership':
         return t('membership.extend_my_membership');
       case 'gate.sign_up':
-        return t('membership.gate.sign_up');
+        return t('authentication.sign_up');
     }
   };
 

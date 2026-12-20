@@ -22,6 +22,7 @@ import { SettingsTerms } from './SettingsTerms';
 
 export function SettingsAccount() {
   const tSettings = useTranslations('settings');
+  const tAccountAccess = useTranslations('account_access');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
   const { loggedInAccount } = useAccount();
@@ -110,7 +111,7 @@ export function SettingsAccount() {
           variant="primary"
           description={tSettings('account.change_password.description')}
         >
-          {tSettings('account.change_password.submit')}
+          {tSettings('account.change_password.heading')}
         </Button>
         <ModalChangePassword
           isOpen={isChangePasswordModalOpen}
@@ -135,14 +136,14 @@ export function SettingsAccount() {
       <SettingsSessions />
       <Divider withSpacing />
       <SettingsSection>
-        <h3>{tSettings('account.delete_account')}</h3>
+        <h3>{tAccountAccess('delete_button')}</h3>
         <Button
           type="button"
           onClick={() => setIsDeleteModalOpen(true)}
           variant="danger"
           description={tSettings('account.delete_account_description')}
         >
-          {tSettings('account.delete_account')}
+          {tAccountAccess('delete_button')}
         </Button>
         <ModalDeleteAccount
           isOpen={isDeleteModalOpen}

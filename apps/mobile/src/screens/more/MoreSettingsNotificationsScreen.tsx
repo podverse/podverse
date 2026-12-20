@@ -66,7 +66,7 @@ export function MoreSettingsNotificationsScreen() {
         cancelTestID="more-settings-notifications-apply-new-only"
         confirmLabel={
           settings.applyDialog === 'type_default'
-            ? t('settings.notifications.type_default_apply_all')
+            ? t('settings.notifications.auto_enable_apply_all')
             : t('settings.notifications.auto_enable_apply_all')
         }
         confirmTestID="more-settings-notifications-apply-all"

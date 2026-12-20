@@ -160,7 +160,7 @@ export function SignUpAddByRssLimitScreen({
             <Button
               disabled={opmlExport.isExporting}
               fullWidth
-              label={t('settings.opml.export_button')}
+              label={t('account_access.opml_button')}
               loading={opmlExport.isExporting}
               onPress={() => {
                 void opmlExport.exportOpml();

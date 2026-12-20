@@ -1438,7 +1438,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen
         component={HomeScreen}
         name={HOME_STACK_ROUTES.HomeRoot}
-        options={{ title: t('nav.tab.home') }}
+        options={{ title: t('nav.stack.home') }}
       />
       <HomeStack.Screen
         component={AddByRssHomeDetailScreen}
@@ -1488,7 +1488,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen
         component={ProfileScreen}
         name={HOME_STACK_ROUTES.Profile}
-        options={{ title: t('features.profile') }}
+        options={{ title: t('misc.profile') }}
       />
       <HomeStack.Screen
         component={EpisodeDetailScreen}
@@ -1662,7 +1662,7 @@ function LibraryStackNavigator() {
       <LibraryStack.Screen
         component={LibraryHubScreen}
         name={LIBRARY_STACK_ROUTES.LibraryHub}
-        options={{ title: t('nav.tab.my_library') }}
+        options={{ title: t('features.my_library') }}
       />
       <LibraryStack.Screen
         component={AddByRssRootScreen}
@@ -1792,7 +1792,8 @@ function BrowseStackNavigator({ root = 'browse' }: { root?: 'browse' | 'recommen
   const { t } = useTranslation();
   const screenOptions = useThemedNativeStackScreenOptions();
   const rootScreen = root === 'recommendations' ? RecommendationsScreen : BrowseScreen;
-  const rootTitle = root === 'recommendations' ? t('nav.tab.recommendations') : t('nav.tab.browse');
+  const rootTitle =
+    root === 'recommendations' ? t('features.recommendations.title') : t('nav.tab.browse');
 
   return (
     <BrowseStack.Navigator screenOptions={screenOptions}>
@@ -1879,7 +1880,7 @@ function BrowseStackNavigator({ root = 'browse' }: { root?: 'browse' | 'recommen
       <BrowseStack.Screen
         component={ProfileScreen}
         name={BROWSE_STACK_ROUTES.Profile}
-        options={{ title: t('features.profile') }}
+        options={{ title: t('misc.profile') }}
       />
       <BrowseStack.Screen
         component={PlaylistFormScreen}
@@ -1957,7 +1958,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreSettingsScreen}
         name={MORE_STACK_ROUTES.MoreSettings}
-        options={{ title: t('settings.settings') }}
+        options={{ title: t('misc.settings') }}
       />
       <MoreStack.Screen
         component={ValueProvidersScreen}
@@ -2007,7 +2008,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreSettingsPlaybackScreen}
         name={MORE_STACK_ROUTES.MoreSettingsPlayback}
-        options={{ title: t('settings.groups.playback') }}
+        options={{ title: t('debug_trace.category.playback') }}
       />
       <MoreStack.Screen
         component={MoreSettingsLockScreenScreen}
@@ -2017,7 +2018,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreSettingsTasteProfileScreen}
         name={MORE_STACK_ROUTES.MoreSettingsTasteProfile}
-        options={{ title: t('settings.recommendations.recommendations') }}
+        options={{ title: t('features.recommendations.title') }}
       />
       <MoreStack.Screen
         component={MoreSettingsChangePasswordScreen}
@@ -2027,7 +2028,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreSettingsSecondFactorScreen}
         name={MORE_STACK_ROUTES.MoreSettingsSecondFactor}
-        options={{ title: t('authentication.second_factor_settings') }}
+        options={{ title: t('two_factor.second_factor_settings') }}
       />
       <MoreStack.Screen
         component={MoreSettingsSessionsScreen}
@@ -2062,7 +2063,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreSettingsNotificationsScreen}
         name={MORE_STACK_ROUTES.MoreSettingsNotifications}
-        options={{ title: t('settings.notifications.notifications') }}
+        options={{ title: t('misc.notifications') }}
       />
       <MoreStack.Screen
         component={MoreSettingsNotificationTypesScreen}
@@ -2107,12 +2108,12 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MyProfileScreen}
         name={MORE_STACK_ROUTES.MoreProfile}
-        options={{ title: t('features.profile') }}
+        options={{ title: t('misc.profile') }}
       />
       <MoreStack.Screen
         component={MyProfileEditScreen}
         name={MORE_STACK_ROUTES.MoreProfileEdit}
-        options={{ title: t('settings.profile.profile') }}
+        options={{ title: t('misc.profile') }}
       />
       <MoreStack.Screen
         component={PodcastDetailScreen}
@@ -2142,7 +2143,7 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={ProfileScreen}
         name={MORE_STACK_ROUTES.MorePublicProfile}
-        options={{ title: t('features.profile') }}
+        options={{ title: t('misc.profile') }}
       />
       <MoreStack.Screen
         component={MoreMembershipScreen}
@@ -2162,17 +2163,17 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreOpmlScreen}
         name={MORE_STACK_ROUTES.MoreOpml}
-        options={{ title: t('nav.stack.opml') }}
+        options={{ title: t('settings.opml.opml') }}
       />
       <MoreStack.Screen
         component={MoreAdvancedScreen}
         name={MORE_STACK_ROUTES.MoreAdvanced}
-        options={{ title: t('more_advanced.title') }}
+        options={{ title: t('settings.advanced.advanced') }}
       />
       <MoreStack.Screen
         component={MoreCustomApiScreen}
         name={MORE_STACK_ROUTES.MoreCustomApi}
-        options={{ title: t('custom_api.title') }}
+        options={{ title: t('custom_api.notice_label') }}
       />
       <MoreStack.Screen
         component={MoreCustomApiClearScreen}
@@ -2192,12 +2193,12 @@ function MoreStackNavigator({
       <MoreStack.Screen
         component={MoreRemovedContentScreen}
         name={MORE_STACK_ROUTES.MoreRemovedContent}
-        options={{ title: t('removed_content.title') }}
+        options={{ title: t('settings.advanced.removed_content') }}
       />
       <MoreStack.Screen
         component={MoreErrorLogDetailScreen}
         name={MORE_STACK_ROUTES.MoreErrorLogDetail}
-        options={{ title: t('error_log.detail.title') }}
+        options={{ title: t('value.boost_messages.error_details_heading') }}
       />
       {isMobileE2eHarnessEnabled() ? (
         <MoreStack.Screen name={MORE_STACK_ROUTES.MoreSmoke} options={{ title: t('e2e.smoke') }}>
@@ -2214,7 +2215,7 @@ function MoreStackNavigator({
         <MoreStack.Screen
           component={MoreE2ePlaybackScreen}
           name={MORE_STACK_ROUTES.MoreE2ePlayback}
-          options={{ title: t('e2e.playback') }}
+          options={{ title: t('debug_trace.category.playback') }}
         />
       ) : null}
       {isMobileE2eFromEnv() ? (
@@ -2392,7 +2393,7 @@ function MoreRootScreen({
             navigation.navigate(MORE_STACK_ROUTES.MoreProfile);
           },
           testID: 'more-nav-profile',
-          title: t('features.profile'),
+          title: t('misc.profile'),
         },
         {
           onPress: () => {
@@ -2404,7 +2405,7 @@ function MoreRootScreen({
         ...authItems,
       ],
       key: 'account',
-      title: t('nav.menu.section_account'),
+      title: t('settings.account.account'),
     },
     {
       header: <OfflineModeFeaturesHeader />,
@@ -2415,7 +2416,7 @@ function MoreRootScreen({
             navigation.navigate(MORE_STACK_ROUTES.MoreSettings);
           },
           testID: 'more-settings',
-          title: t('settings.settings'),
+          title: t('misc.settings'),
         },
         ...(getMobileConfig().isV4vEnabled
           ? [
@@ -2433,7 +2434,7 @@ function MoreRootScreen({
             navigation.navigate(MORE_STACK_ROUTES.MoreOpml);
           },
           testID: 'more-nav-opml',
-          title: t('nav.menu.opml'),
+          title: t('settings.opml.opml'),
         },
       ],
       key: 'features',
@@ -2467,7 +2468,7 @@ function MoreRootScreen({
             navigation.navigate(MORE_STACK_ROUTES.MoreAdvanced);
           },
           testID: 'more-nav-advanced',
-          title: t('more_advanced.title'),
+          title: t('settings.advanced.advanced'),
         },
       ],
       key: 'other',
@@ -2491,7 +2492,7 @@ function MoreRootScreen({
           navigation.navigate(MORE_STACK_ROUTES.MoreE2ePlayback);
         },
         testID: 'more-nav-e2e-playback',
-        title: t('e2e.playback'),
+        title: t('debug_trace.category.playback'),
       });
       e2eItems.push({
         onPress: () => {
@@ -2661,7 +2662,7 @@ function TabScaffold({
           tabBarButton: tabBarButtonFor('Home'),
           tabBarButtonTestID: visibleTabSet.has('Home') ? 'tab-home' : undefined,
           tabBarIcon: tabBarIcon('home'),
-          tabBarLabel: t('nav.tab.home'),
+          tabBarLabel: t('nav.stack.home'),
         }}
         component={HomeStackNavigator}
       />
@@ -2673,7 +2674,7 @@ function TabScaffold({
           tabBarButton: tabBarButtonFor('My Library'),
           tabBarButtonTestID: visibleTabSet.has('My Library') ? 'tab-my-library' : undefined,
           tabBarIcon: tabBarIcon('library'),
-          tabBarLabel: t('nav.tab.my_library'),
+          tabBarLabel: t('features.my_library'),
         }}
       />
       <Tab.Screen

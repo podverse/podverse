@@ -158,7 +158,7 @@ export function MoreOpmlScreen() {
     <MobileScreenContainer testID="more-opml-screen">
       <View style={styles.cardStack}>
         <Card style={styles.cardBody}>
-          <Text style={styles.sectionTitle}>{t('settings.opml.export_title')}</Text>
+          <Text style={styles.sectionTitle}>{t('account_access.opml_button')}</Text>
           <Text style={styles.description}>
             {opmlExport.source === 'account'
               ? t('settings.opml.export_description')
@@ -167,7 +167,7 @@ export function MoreOpmlScreen() {
           <Button
             disabled={opmlExport.source === 'unavailable' || opmlExport.isExporting}
             fullWidth
-            label={t('settings.opml.export_button')}
+            label={t('account_access.opml_button')}
             loading={opmlExport.isExporting}
             onPress={() => {
               void opmlExport.exportOpml();
@@ -196,7 +196,7 @@ export function MoreOpmlScreen() {
         </Card>
 
         <Card style={styles.cardBody}>
-          <Text style={styles.sectionTitle}>{t('settings.opml.import_title')}</Text>
+          <Text style={styles.sectionTitle}>{t('settings.opml.import_button')}</Text>
           {offlineModeEnabled ? (
             <ListEmpty
               messageKey={OFFLINE_UNAVAILABLE_MESSAGE_KEY}

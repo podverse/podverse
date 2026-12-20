@@ -29,7 +29,7 @@ export function usePushChannelControls() {
   const { loggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
   const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const tSettings = useTranslations('settings');
 
   const [showUPForm, setShowUPForm] = useState(false);
@@ -37,15 +37,13 @@ export function usePushChannelControls() {
   const [upAuthKeyInput, setUPAuthKeyInput] = useState('');
   const [upEndpointError, setUPEndpointError] = useState<string | undefined>(undefined);
 
-  const requireLogin = (enabling: boolean): boolean => {
+  const requireLogin = (): boolean => {
     if (loggedInAccount) {
       return false;
     }
     setModalLoginRequired({
       title: null,
-      message: tInstructions(
-        enabling ? 'login_to_enable_notifications' : 'login_to_disable_notifications'
-      ),
+      message: tAuthentication('login_required'),
     });
     return true;
   };
@@ -79,7 +77,7 @@ export function usePushChannelControls() {
 
   const disableWebPush = async () => {
     setLoadingFor('webpush', true);
-    if (requireLogin(false)) {
+    if (requireLogin()) {
       setLoadingFor('webpush', false);
       return;
     }
@@ -97,7 +95,7 @@ export function usePushChannelControls() {
 
   const enableWebPush = async () => {
     setLoadingFor('webpush', true);
-    if (requireLogin(true)) {
+    if (requireLogin()) {
       setLoadingFor('webpush', false);
       return;
     }
@@ -164,7 +162,7 @@ export function usePushChannelControls() {
   };
 
   const handleUPToggle = async (next: boolean) => {
-    if (requireLogin(next)) {
+    if (requireLogin()) {
       return;
     }
 

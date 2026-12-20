@@ -7,9 +7,15 @@ describe('getSyncLogLabelKey', () => {
     expect(getSyncLogLabelKey('popularity-ranks')).toBe('sync.job.subscriptions');
     expect(getSyncLogLabelKey('home-clips')).toBe('sync.job.clips');
     expect(getSyncLogLabelKey('home-livestreams')).toBe('sync.job.live_status');
-    expect(getSyncLogLabelKey('add-by-rss-listed-feeds')).toBe('sync.job.rss_feeds');
-    expect(getSyncLogLabelKey('add-by-rss-device-parse')).toBe('sync.job.rss_feeds');
-    expect(getSyncLogLabelKey('add-by-rss-listed-resolve')).toBe('sync.job.rss_feeds');
+    expect(getSyncLogLabelKey('add-by-rss-listed-feeds')).toBe(
+      'background_activity.add_by_rss_refresh'
+    );
+    expect(getSyncLogLabelKey('add-by-rss-device-parse')).toBe(
+      'background_activity.add_by_rss_refresh'
+    );
+    expect(getSyncLogLabelKey('add-by-rss-listed-resolve')).toBe(
+      'background_activity.add_by_rss_refresh'
+    );
     expect(getSyncLogLabelKey('v4-carryover')).toBe('sync.job.v4_carryover');
     expect(getSyncLogLabelKey('v4-download-carryover')).toBe('sync.job.v4_download_carryover');
   });

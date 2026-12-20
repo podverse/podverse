@@ -50,7 +50,7 @@ export function ModalRevokeApiKey({
             isLoading={isSubmitting}
             disabled={isSubmitting}
           >
-            {t('revoke')}
+            {tMisc('revoke')}
           </Button>
         </Modal.Actions>
       </Modal.Body>

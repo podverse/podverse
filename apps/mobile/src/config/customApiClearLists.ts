@@ -4,10 +4,18 @@ export type CustomApiClearCopyRow = {
   titleKey: string;
 };
 
+const TITLE_KEY_OVERRIDES: Record<string, string> = {
+  'removed.subscriptions': 'subscriptions.subscriptions',
+  'removed.downloads': 'nav.tab.downloads',
+  'removed.error_log': 'error_log.title',
+  'removed.debug_trace': 'debug_trace.title',
+  'kept.offline_mode': 'settings.offline_mode.title',
+};
+
 const row = (group: 'kept' | 'removed', id: string): CustomApiClearCopyRow => ({
   bodyKey: `custom_api.clear.${group}.${id}.body`,
   id,
-  titleKey: `custom_api.clear.${group}.${id}.title`,
+  titleKey: TITLE_KEY_OVERRIDES[`${group}.${id}`] ?? `custom_api.clear.${group}.${id}.title`,
 });
 
 /** What the clear screen says will be erased, in screen order. */

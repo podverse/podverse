@@ -27,6 +27,7 @@ type Props = {
 export function RedeemAdminInviteLinkPageClient({ token }: Props) {
   const router = useRouter();
   const t = useTranslations('admins.setAdminPassword');
+  const tAuth = useTranslations('auth');
   const ta = useTranslations('users');
   const tc = useTranslations('common');
   const [password, setPassword] = useState('');
@@ -104,7 +105,7 @@ export function RedeemAdminInviteLinkPageClient({ token }: Props) {
         <StackForm onSubmit={(e) => void handleSubmit(e)}>
           <TextInput
             autoComplete="new-password"
-            eyebrow={t('passwordLabel')}
+            eyebrow={tAuth('newPassword')}
             minLength={8}
             type="password"
             value={password}

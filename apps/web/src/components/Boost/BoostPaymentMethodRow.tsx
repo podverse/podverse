@@ -136,11 +136,11 @@ const statusText = (
 ): string | null => {
   switch (tone) {
     case 'pending':
-      return t('value.payment_methods.status.checking');
+      return t('value.nwc.checking');
     case 'connected':
       return t('value.payment_methods.status.connected');
     case 'reconnect':
-      return t('value.payment_methods.status.reconnect');
+      return t('value.nwc.reconnect');
     case 'not_connected':
       return t('value.payment_methods.status.not_connected');
     case 'unavailable':
@@ -213,9 +213,7 @@ export function BoostPaymentMethodRow({
   const { action, tone } = chip.display;
   const text = statusText(t, tone);
   const setupLabel =
-    action === 'reconnect'
-      ? t('value.payment_methods.action.reconnect')
-      : t('value.payment_methods.action.set_up');
+    action === 'reconnect' ? t('value.nwc.reconnect') : t('value.payment_methods.action.set_up');
   const showSetup = model.railSupported && (action === 'set_up' || action === 'reconnect');
 
   return (

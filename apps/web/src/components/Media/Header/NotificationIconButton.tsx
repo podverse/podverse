@@ -31,7 +31,7 @@ export const NotificationIconButton: React.FC<NotificationIconButtonProps> = ({
   }
 
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
   const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
@@ -46,7 +46,7 @@ export const NotificationIconButton: React.FC<NotificationIconButtonProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_enable_notifications'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

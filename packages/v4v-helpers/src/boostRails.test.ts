@@ -39,6 +39,16 @@ describe('boost rail keys', () => {
   });
 
   it.each(KNOWN_BOOST_RAIL_KEYS)('has catalog keys for %s', (key) => {
+    if (key === 'paypal_send') {
+      expect(boostRailLabelKey(key)).toBe('misc.paypal');
+      expect(boostRailDenominationKey(key)).toBe('value.types.buymeacoffee_send.denomination');
+      return;
+    }
+    if (key === 'patreon_send') {
+      expect(boostRailLabelKey(key)).toBe('value.types.patreon_send.label');
+      expect(boostRailDenominationKey(key)).toBe('value.types.buymeacoffee_send.denomination');
+      return;
+    }
     expect(boostRailLabelKey(key)).toBe(`value.types.${key}.label`);
     expect(boostRailDenominationKey(key)).toBe(`value.types.${key}.denomination`);
   });
@@ -51,7 +61,7 @@ describe('boost rail keys', () => {
   it('names the lightning payment service for each surface', () => {
     expect(boostRailServiceLabelKey('lightning', 'web')).toBe('value.payment_methods.webln.label');
     expect(boostRailServiceLabelKey('lightning', 'mobile')).toBe('value.payment_methods.nwc.label');
-    expect(boostRailServiceLabelKey('paypal_send', 'web')).toBe('value.types.paypal_send.label');
+    expect(boostRailServiceLabelKey('paypal_send', 'web')).toBe('misc.paypal');
     expect(boostRailServiceLabelKey('ethereum_send', 'web')).toBeNull();
   });
 

@@ -65,6 +65,7 @@ function isStatusFilter(value: string): value is StatsFlaggedListenerStatus {
 
 export function FlaggedListenersPageClient({ user }: FlaggedListenersPageClientProps) {
   const t = useTranslations('statsFlaggedListeners');
+  const tFeedFlagStatus = useTranslations('feedFlagStatus');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const tStats = useTranslations('statsPage');
@@ -208,7 +209,11 @@ export function FlaggedListenersPageClient({ user }: FlaggedListenersPageClientP
                       </Table.Cell>
                       <Table.Cell>{reasonLabel(row.reason)}</Table.Cell>
                       <Table.Cell>
-                        {formatDateTimeAbbrevOrFallback(row.flagged_at, locale, t('emptyValue'))}
+                        {formatDateTimeAbbrevOrFallback(
+                          row.flagged_at,
+                          locale,
+                          tFeedFlagStatus('emptyValue')
+                        )}
                       </Table.Cell>
                       <Table.Cell>{row.times_flagged.toLocaleString(locale)}</Table.Cell>
                       <Table.Cell>{row.listens_last_7_days.toLocaleString(locale)}</Table.Cell>
@@ -220,7 +225,7 @@ export function FlaggedListenersPageClient({ user }: FlaggedListenersPageClientP
                               date: formatDateTimeAbbrevOrFallback(
                                 row.cleared_at,
                                 locale,
-                                t('emptyValue')
+                                tFeedFlagStatus('emptyValue')
                               ),
                             })}
                       </Table.Cell>
@@ -258,9 +263,9 @@ export function FlaggedListenersPageClient({ user }: FlaggedListenersPageClientP
         ) : null}
       </FormStack>
       <Modal
-        ariaLabel={t('clearConfirmTitle')}
+        ariaLabel={t('clear')}
         closeButtonAriaLabel={tc('closeModalAria')}
-        header={t('clearConfirmTitle')}
+        header={t('clear')}
         isOpen={confirmRow !== null}
         onClose={() => {
           if (!pending) {

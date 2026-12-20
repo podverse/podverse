@@ -73,6 +73,7 @@ export function CheckoutChannelsPageClient({ initialUser }: CheckoutChannelsPage
   const [saveError, setSaveError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const t = useTranslations('billing');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const canUpdate = canUpdateBillingChannels(user);
@@ -160,11 +161,11 @@ export function CheckoutChannelsPageClient({ initialUser }: CheckoutChannelsPage
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
             { href: ROUTES.BILLING, label: t('pageTitle') },
-            { label: t('channels.title') },
+            { label: t('checkoutChannelsCardTitle') },
           ]}
         />
       }
-      title={t('channels.title')}
+      title={t('checkoutChannelsCardTitle')}
     >
       <ManagementLoadingSpinnerOverlay isLoading={loading} />
       <Alert>{loadError ?? saveError}</Alert>
@@ -177,10 +178,10 @@ export function CheckoutChannelsPageClient({ initialUser }: CheckoutChannelsPage
             <Table>
               <Table.Head>
                 <Table.Row>
-                  <Table.HeaderCell>{t('channels.table.processor')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('events.processorLabel')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('channels.table.platform')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('channels.table.enabled')}</Table.HeaderCell>
-                  <Table.HeaderCell>{t('channels.table.minVersion')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('channels.minVersionLabel')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('channels.table.storefronts')}</Table.HeaderCell>
                   {canUpdate ? <Table.HeaderCell>{tc('actions')}</Table.HeaderCell> : null}
                 </Table.Row>
@@ -247,7 +248,7 @@ export function CheckoutChannelsPageClient({ initialUser }: CheckoutChannelsPage
                             onClick={() => void save(channel)}
                             disabled={savingId === channel.id}
                           >
-                            {tc('save')}
+                            {tMisc('save')}
                           </Button>
                         </Table.Cell>
                       ) : null}

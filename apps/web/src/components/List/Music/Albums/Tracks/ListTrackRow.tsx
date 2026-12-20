@@ -72,9 +72,9 @@ export const ListTrackRow: React.FC<Props> = ({
     'lesser'
   );
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
-  const tInstructions = useTranslations('instructions');
   const { queues } = useQueues();
   const { loggedInAccount } = useAccount();
   const { mpItem, mpIsPlaying, setMPIsPlaying } = useMediaPlayer();
@@ -125,7 +125,7 @@ export const ListTrackRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -146,7 +146,7 @@ export const ListTrackRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -167,7 +167,7 @@ export const ListTrackRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_playlist'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -241,7 +241,7 @@ export const ListTrackRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_like'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

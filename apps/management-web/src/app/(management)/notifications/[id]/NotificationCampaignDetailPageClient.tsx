@@ -35,6 +35,7 @@ export function NotificationCampaignDetailPageClient({
 }: NotificationCampaignDetailPageClientProps) {
   const router = useRouter();
   const t = useTranslations('notifications');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const [campaign, setCampaign] = useState<NotificationCampaign | null>(null);
@@ -90,7 +91,7 @@ export function NotificationCampaignDetailPageClient({
           navAriaLabel={tc('breadcrumbNav')}
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-            { href: ROUTES.NOTIFICATIONS, label: t('title') },
+            { href: ROUTES.NOTIFICATIONS, label: tMisc('notifications') },
             { label: campaignIdText },
           ]}
         />
@@ -123,10 +124,10 @@ export function NotificationCampaignDetailPageClient({
       {!loading && campaign !== null ? (
         <DescriptionList variant="rows">
           <DescriptionListRow term={t('table.id')} detail={campaign.id_text} />
-          <DescriptionListRow term={t('table.title')} detail={campaign.title} />
+          <DescriptionListRow term={tMisc('title')} detail={campaign.title} />
           <DescriptionListRow term={t('fields.body')} detail={campaign.body ?? '-'} />
           <DescriptionListRow term={t('fields.linkPath')} detail={campaign.link_path ?? '-'} />
-          <DescriptionListRow term={t('table.category')} detail={campaign.category} />
+          <DescriptionListRow term={tMisc('category')} detail={campaign.category} />
           <DescriptionListRow term={t('table.status')} detail={campaign.status} />
           <DescriptionListRow
             term={t('table.scheduledAt')}
@@ -138,7 +139,7 @@ export function NotificationCampaignDetailPageClient({
           />
           <DescriptionListRow
             term={t('fields.sendPush')}
-            detail={campaign.send_push ? tc('yes') : tc('no')}
+            detail={campaign.send_push ? tMisc('yes') : tMisc('no')}
           />
         </DescriptionList>
       ) : null}

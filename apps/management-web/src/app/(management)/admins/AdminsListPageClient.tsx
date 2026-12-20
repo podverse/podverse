@@ -111,6 +111,8 @@ export function AdminsListPageClient({ initialUser }: AdminsListPageClientProps)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations('admins');
+  const tStatsPage = useTranslations('statsPage');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tsTable = useTranslations('tableShared');
   const tNav = useTranslations('nav');
@@ -194,10 +196,10 @@ export function AdminsListPageClient({ initialUser }: AdminsListPageClientProps)
         sortKey: 'email',
       },
       {
-        header: t('tableHeaders.username'),
+        header: tMisc('username'),
         id: 'username',
-        label: t('tableHeaders.username'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableHeaders.username'))),
+        label: tMisc('username'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tMisc('username'))),
         sortKey: 'username',
       },
       {
@@ -215,10 +217,10 @@ export function AdminsListPageClient({ initialUser }: AdminsListPageClientProps)
         sortKey: 'feeds',
       },
       {
-        header: t('tableHeaders.takedownReasons'),
+        header: t('permissions.takedownReasons'),
         id: 'takedownReasons',
-        label: t('tableHeaders.takedownReasons'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableHeaders.takedownReasons'))),
+        label: t('permissions.takedownReasons'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(t('permissions.takedownReasons'))),
         sortKey: 'takedownReasons',
       },
       {
@@ -229,10 +231,10 @@ export function AdminsListPageClient({ initialUser }: AdminsListPageClientProps)
         sortKey: 'admins_perm',
       },
       {
-        header: t('tableHeaders.stats'),
+        header: tStatsPage('title'),
         id: 'stats_perm',
-        label: t('tableHeaders.stats'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableHeaders.stats'))),
+        label: tStatsPage('title'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tStatsPage('title'))),
         sortKey: 'stats_perm',
       },
       {
@@ -286,8 +288,8 @@ export function AdminsListPageClient({ initialUser }: AdminsListPageClientProps)
               editHref: (adminRow) => buildAdminEditPath(adminRow.id),
               viewHref: (adminRow) => buildAdminPath(adminRow.id),
               labels: {
-                delete: tc('delete'),
-                edit: tc('edit'),
+                delete: tMisc('delete'),
+                edit: tMisc('edit'),
                 view: tc('view'),
               },
             }}

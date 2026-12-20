@@ -40,7 +40,6 @@ export const ListPlaylists: React.FC<Props> = ({
   containedPlaylistIdTexts,
   busyPlaylistIdTexts,
 }) => {
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const { setModalAuthLogin } = useModals();
 
@@ -63,7 +62,7 @@ export const ListPlaylists: React.FC<Props> = ({
     <>
       {showCallToAction && (
         <CallToActionMessage
-          message={tInstructions('login_for_playlists')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />

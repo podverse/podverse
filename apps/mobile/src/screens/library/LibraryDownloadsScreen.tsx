@@ -538,9 +538,7 @@ export function LibraryDownloadsScreen() {
         onPress={handleRowPress}
         onRemove={handleRemove}
         record={item}
-        removeLabel={
-          item.status === 'complete' ? t('features.download.delete') : t('features.download.remove')
-        }
+        removeLabel={item.status === 'complete' ? t('misc.delete') : t('features.download.remove')}
         styles={downloadRowStyles}
       />
     ),

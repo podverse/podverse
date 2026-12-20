@@ -28,7 +28,7 @@ export function BillingHelpArticleClient({ slug }: BillingHelpArticleClientProps
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
             { href: ROUTES.BILLING, label: t('pageTitle') },
-            { href: ROUTES.BILLING_HELP, label: t('help.title') },
+            { href: ROUTES.BILLING_HELP, label: t('helpCardTitle') },
             { label: title },
           ]}
         />

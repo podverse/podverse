@@ -52,6 +52,7 @@ const formatRetryAfterTime = (
 
 export function SettingsOpml() {
   const tSettings = useTranslations('settings');
+  const tAccountAccess = useTranslations('account_access');
   const tMembership = useTranslations('membership');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
@@ -172,7 +173,7 @@ export function SettingsOpml() {
   return (
     <>
       <SettingsSection>
-        <h3>{tSettings('opml.import_title')}</h3>
+        <h3>{tSettings('opml.import_button')}</h3>
         <input
           ref={fileInputRef}
           type="file"
@@ -253,7 +254,7 @@ export function SettingsOpml() {
       <Divider withSpacing />
 
       <SettingsSection>
-        <h3>{tSettings('opml.export_title')}</h3>
+        <h3>{tAccountAccess('opml_button')}</h3>
         <Button
           type="button"
           onClick={handleExport}
@@ -262,7 +263,7 @@ export function SettingsOpml() {
           isLoading={isExporting}
           disabled={isExporting}
         >
-          {tSettings('opml.export_button')}
+          {tAccountAccess('opml_button')}
         </Button>
       </SettingsSection>
 

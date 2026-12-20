@@ -809,7 +809,7 @@ export function PodcastDetailScreen({ navigation, route }: PodcastDetailScreenPr
         testID: 'podcast-detail-notifications-toggle',
       }}
       settings={{
-        accessibilityLabel: t('settings.settings'),
+        accessibilityLabel: t('misc.settings'),
         onPress: handleSettingsPress,
         selected: settingsOpen,
         testID: 'podcast-detail-header-settings',

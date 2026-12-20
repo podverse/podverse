@@ -135,6 +135,8 @@ type EmbedBuilderPanelProps = {
 
 export function EmbedBuilderPanel({ initialParams }: EmbedBuilderPanelProps) {
   const tFeatures = useTranslations('features');
+  const tInfo = useTranslations('info');
+  const tMedia = useTranslations('media');
   const tMisc = useTranslations('misc');
   const config = useConfig();
   const router = useRouter();
@@ -374,20 +376,20 @@ export function EmbedBuilderPanel({ initialParams }: EmbedBuilderPanelProps) {
         : 'embed_list_help';
 
   const listContentLabels: Record<EmbedBuilderListContentType, string> = {
-    episodes: tFeatures('embed_list_content_episodes'),
+    episodes: tMedia('podcast.episodes'),
     clips: tFeatures('embed_list_content_clips'),
-    tracks: tFeatures('embed_list_content_tracks'),
-    chapters: tFeatures('embed_list_content_chapters'),
+    tracks: tMedia('music.tracks'),
+    chapters: tInfo('chapter.chapters'),
   };
 
   const listSortLabels: Record<EmbedBuilderListSort, string> = {
     recent: tFeatures('embed_list_sort_recent'),
     oldest: tFeatures('embed_list_sort_oldest'),
     top: tFeatures('embed_list_sort_popularity'),
-    forward: tFeatures('embed_list_sort_forward'),
+    forward: tFeatures('embed_list_sort_asc'),
     backward: tFeatures('embed_list_sort_backward'),
     asc: tFeatures('embed_list_sort_asc'),
-    desc: tFeatures('embed_list_sort_desc'),
+    desc: tFeatures('embed_list_sort_backward'),
   };
 
   const listRangeLabels: Record<QueryParamsStatsRange, string> = {

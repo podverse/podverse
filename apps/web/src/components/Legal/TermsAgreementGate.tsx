@@ -15,6 +15,7 @@ import { AgreementScreen } from './AgreementScreen';
 
 export function TermsAgreementGate() {
   const t = useTranslations('terms_acceptance');
+  const tBoostsAgreement = useTranslations('boosts_agreement');
   const locale = useLocale();
   const router = useRouter();
   const { setLoggedInAccount } = useAccount();
@@ -88,7 +89,7 @@ export function TermsAgreementGate() {
   return (
     <AgreementScreen
       acceptDisabled={agreement === null || !checked}
-      acceptLabel={t('accept')}
+      acceptLabel={tBoostsAgreement('accept')}
       accordionTitle={t('full_agreement')}
       checkboxChecked={checked}
       checkboxLabel={t('checkbox_label')}

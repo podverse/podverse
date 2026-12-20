@@ -12,7 +12,7 @@ export const MEDIA_NOTIFICATION_PREFERENCE_ROWS: readonly NotificationPreference
     category: NotificationCategoryEnum.NewContent,
     descriptionKey: 'settings.notifications.category_new_content_description',
     forceInAppEnabled: false,
-    labelKey: 'settings.notifications.category_new_content',
+    labelKey: 'notifications_page.category_new_content',
   },
   {
     category: NotificationCategoryEnum.Livestream,

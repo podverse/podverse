@@ -25,6 +25,7 @@ export const ModalDeleteAccount: React.FC<ModalDeleteAccountProps> = ({
   userEmail,
 }) => {
   const tSettings = useTranslations('settings');
+  const tAccountAccess = useTranslations('account_access');
   const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
@@ -106,8 +107,8 @@ export const ModalDeleteAccount: React.FC<ModalDeleteAccountProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       closeButtonAriaLabel={tMisc('close_modal')}
-      header={tSettings('account.delete_account_modal.title')}
-      ariaLabel={tSettings('account.delete_account_modal.title')}
+      header={tAccountAccess('delete_button')}
+      ariaLabel={tAccountAccess('delete_button')}
     >
       <Modal.Body>
         <p className={styles.message}>{tSettings('account.delete_account_modal.message')}</p>
@@ -133,7 +134,7 @@ export const ModalDeleteAccount: React.FC<ModalDeleteAccountProps> = ({
             variant="primary"
             disabled={!emailMatches || isSubmitting}
           >
-            {tSettings('account.delete_account')}
+            {tAccountAccess('delete_button')}
           </Button>
         </Modal.Actions>
       </Modal.Body>

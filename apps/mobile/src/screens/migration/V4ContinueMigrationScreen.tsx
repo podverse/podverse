@@ -177,7 +177,7 @@ export function V4ContinueMigrationScreen() {
         <View style={styles.decision}>
           <Button
             fullWidth
-            label={t('settings.opml.export_button')}
+            label={t('account_access.opml_button')}
             loading={isExporting}
             onPress={onExport}
             size="form"

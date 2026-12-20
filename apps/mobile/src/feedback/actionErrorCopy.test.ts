@@ -28,7 +28,7 @@ describe('playbackErrorMessageKeys', () => {
 
     for (const kind of PLAYBACK_KINDS) {
       const keys = playbackErrorMessageKeys(kind);
-      expect(keys.titleKey).toBe('action_error.playback_title');
+      expect(keys.titleKey).toBe('action_error.playback_a11y');
       expect(keys.confirmLabelKey).toBe('misc.try_again');
       expect(keys.bodyKey.startsWith('action_error.playback_')).toBe(true);
     }
@@ -74,7 +74,7 @@ describe('downloadErrorMessageKeys', () => {
 
     for (const reason of ['no_storage', 'transfer_failed', 'file_missing', null, ''] as const) {
       const keys = downloadErrorMessageKeys(reason);
-      expect(keys.titleKey).toBe('action_error.download_title');
+      expect(keys.titleKey).toBe('action_error.download_a11y');
       expect(keys.confirmLabelKey).toBe('misc.try_again');
     }
   });

@@ -1097,7 +1097,7 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         testID: 'album-detail-notifications-toggle',
       }}
       settings={{
-        accessibilityLabel: t('settings.settings'),
+        accessibilityLabel: t('misc.settings'),
         onPress: handleSettingsPress,
         selected: settingsOpen,
         testID: 'album-detail-header-settings',

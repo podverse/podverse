@@ -116,7 +116,7 @@ label as its name, and `accessibilityValue={{ min, max, now, text }}`. Announcem
 forty-page subscription walk announces once. `accessibilityLiveRegion` would have announced every
 count change, and is Android-only.
 
-**i18n.** `sync.progress` (`{completed} of {total}`) plus the `sync.job.*` labels, in the `mobile`
+**i18n.** `background_activity.progress` (`{completed} of {total}`) plus the `sync.job.*` labels, in the `mobile`
 layer. Shipping the counts required fixing i18next's interpolation delimiters in
 `apps/mobile/src/i18n/index.ts` — the catalog is authored `{name}` for next-intl on web, while
 i18next defaulted to `{{name}}`, so every mobile placeholder was rendering verbatim.

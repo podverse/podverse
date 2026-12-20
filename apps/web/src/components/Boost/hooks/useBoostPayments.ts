@@ -160,7 +160,7 @@ export const useBoostPayments = ({
       setModalBoostMessageError({
         title: tValue('boost_messages.mbrss_offline_modal_title'),
         message: tValue('boost_messages.mbrss_offline_modal_body'),
-        primaryActionI18nKey: 'boost_messages.mbrss_offline_continue',
+        primaryActionI18nKey: 'misc.continue',
         onSendAnyway: () => resolve(),
         onCancel: () => resolve(),
       });
@@ -240,23 +240,23 @@ export const useBoostPayments = ({
             // Offline prompt has already been shown by request metadata helper.
           } else if (error instanceof MetaboostSenderBlockedPostError) {
             setModalBoostMessageError({
-              title: tValue('boost_messages.sender_blocked_modal_title'),
+              title: tValue('boost_messages.metaboost_post_failed_modal_title'),
               message:
                 error.detailMessage.trim() !== ''
                   ? error.detailMessage
                   : tValue('boost_messages.sender_blocked_post_fallback'),
-              primaryActionI18nKey: 'boost_messages.sender_blocked_modal_primary',
+              primaryActionI18nKey: 'misc.close',
               onSendAnyway: () => {},
               onCancel: () => {},
             });
           } else if (error instanceof MetaboostOwnerTermsNotAcceptedPostError) {
             setModalBoostMessageError({
-              title: tValue('boost_messages.owner_terms_not_accepted_modal_title'),
+              title: tValue('boost_messages.metaboost_post_failed_modal_title'),
               message:
                 error.detailMessage.trim() !== ''
                   ? error.detailMessage
                   : tValue('boost_messages.owner_terms_not_accepted_post_fallback'),
-              primaryActionI18nKey: 'boost_messages.owner_terms_not_accepted_modal_primary',
+              primaryActionI18nKey: 'misc.close',
               onSendAnyway: () => {},
               onCancel: () => {},
             });
@@ -276,7 +276,7 @@ export const useBoostPayments = ({
             setModalBoostMessageError({
               title: tValue('boost_messages.metaboost_post_failed_modal_title'),
               message,
-              primaryActionI18nKey: 'boost_messages.metaboost_post_failed_modal_primary',
+              primaryActionI18nKey: 'misc.close',
               onSendAnyway: () => {},
               onCancel: () => {},
             });

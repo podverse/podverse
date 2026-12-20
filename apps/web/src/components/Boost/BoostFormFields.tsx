@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button, FormTextArea, StackForm, TextInput, TextInputNumber } from '@podverse/ui';
+import { boostRailDenominationKey } from '@podverse/v4v-helpers';
 import type { MetaBoost } from '@podverse/v4v-metaboost';
 import {
   getBoostCurrencyInputFormatMetadata,
@@ -184,9 +185,13 @@ export const BoostFormFields = ({
     metaBoost !== null && sourceCurrencyCode !== null
       ? getBoostCurrencyInputFormatMetadata(sourceCurrencyCode)
       : null;
+  const denominationCatalogKey =
+    denominationTypeKey === null ? null : boostRailDenominationKey(denominationTypeKey);
   const amountUnit =
     boostCurrencyFormatMetadata?.canonicalAmountUnit ??
-    (denominationTypeKey ? tValue(`types.${denominationTypeKey}.denomination`) : undefined);
+    (denominationCatalogKey === null
+      ? undefined
+      : tValue(denominationCatalogKey.replace(/^value\./, '')));
   const locale = useLocale();
   const sourceCurrency = boostCurrencyFormatMetadata?.currency ?? null;
   const sourceAmountUnit = boostCurrencyFormatMetadata?.canonicalAmountUnit ?? null;

@@ -18,6 +18,7 @@ export function ModalSignOutOtherDevices({
   onConfirm,
 }: ModalSignOutOtherDevicesProps) {
   const t = useTranslations('settings.account.sessions');
+  const tAccountAccess = useTranslations('account_access');
   const tMisc = useTranslations('misc');
 
   const requestClose = () => {
@@ -48,7 +49,7 @@ export function ModalSignOutOtherDevices({
             isLoading={isSubmitting}
             disabled={isSubmitting}
           >
-            {t('sign_out')}
+            {tAccountAccess('sign_out')}
           </Button>
         </Modal.Actions>
       </Modal.Body>

@@ -15,11 +15,11 @@ import styles from './ManagementSettingsGeneralFields.module.scss';
  * (order: language, divider, theme; `FormDropdown` `eyebrow` prop; constrained width).
  */
 export function ManagementSettingsGeneralFields() {
-  const t = useTranslations('settings');
+  const tLanguage = useTranslations('language');
 
   return (
     <div className={styles.content}>
-      <ManagementLocaleSelector id="settings-locale" eyebrow={t('language.label')} />
+      <ManagementLocaleSelector id="settings-locale" eyebrow={tLanguage('language')} />
       <Divider withSpacing />
       <ManagementThemeSwitcher id="settings-ui-theme" />
       <ManagementSettingsSecondFactor />

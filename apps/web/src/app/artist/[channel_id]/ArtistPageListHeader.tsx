@@ -40,8 +40,8 @@ export const ArtistPageListHeader: React.FC<ArtistPageListHeaderProps> = ({
   const { filterParams, setFilterParams } = useArtistPageContext();
   const { type } = filterParams;
   const tMedia = useTranslations('media');
+  const tMisc = useTranslations('misc');
   const tInfo = useTranslations('info');
-  const tSettings = useTranslations('settings');
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
@@ -78,7 +78,7 @@ export const ArtistPageListHeader: React.FC<ArtistPageListHeaderProps> = ({
       case 'people':
         return tInfo('people.people');
       case 'settings':
-        return tSettings('settings');
+        return tMisc('settings');
       default: {
         const unexpected: never = key;
         return unexpected;

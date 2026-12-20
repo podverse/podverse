@@ -79,6 +79,7 @@ export function WorkersPageClient({ initialUser }: WorkersPageClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('workers');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const chrome = useManagementTableChrome();
@@ -221,7 +222,7 @@ export function WorkersPageClient({ initialUser }: WorkersPageClientProps) {
   const filterBarColumns = useMemo(
     () => [
       { id: 'command', label: t('tableHeaders.command') },
-      { id: 'description', label: t('tableHeaders.description') },
+      { id: 'description', label: tMisc('description') },
       { id: 'risk', label: t('tableHeaders.risk') },
       { id: 'actions', label: tc('actions') },
     ],
@@ -236,7 +237,7 @@ export function WorkersPageClient({ initialUser }: WorkersPageClientProps) {
         sortable: false,
       },
       {
-        header: t('tableHeaders.description'),
+        header: tMisc('description'),
         key: 'description',
         sortable: false,
       },

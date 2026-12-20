@@ -70,7 +70,7 @@ export function AdvancedUnifiedPush() {
   const showLoginAlert = useCallback(() => {
     Alert.alert(
       t('settings.notifications.login_required_title'),
-      t('settings.notifications.login_required_message'),
+      t('authentication.login_required'),
       [{ text: t('misc.ok') }]
     );
   }, [t]);

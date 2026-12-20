@@ -15,7 +15,7 @@ Hidden content tabs stay registered in the navigator and appear as rows on More.
 
 Factory visible order is **Home, Browse, For Me, My Library** (`DEFAULT_VISIBLE_TABS`).
 The For Me tab is Recommendations. Its bar label is `nav.tab.for_me` ("For Me"). The screen
-title stays `nav.tab.recommendations` ("Recommendations").
+title stays `features.recommendations.title` ("Recommendations").
 
 Search is not a content tab. It is not in `CONTENT_TAB_IDS`, not a More overflow row, and not a
 row on Settings > Tab Bar. A stored bar that still lists Search is read as Recommendations in
@@ -31,7 +31,7 @@ and not a row on Settings > Tab Bar. The Home title-bar bell is the in-app contr
 the inbox. A link or push whose path is `notifications` opens root route `NotificationsInbox`.
 The unread count is that bell's badge, not a tab badge.
 
-English bottom-tab labels follow **ui-copy-casing** (`nav.tab.my_library` → `My Library`), the
+English bottom-tab labels follow **ui-copy-casing** (`features.my_library` → `My Library`), the
 same title case as other chrome. Stack body copy stays sentence case.
 
 ## Do

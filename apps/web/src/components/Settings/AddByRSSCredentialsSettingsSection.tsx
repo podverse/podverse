@@ -189,10 +189,10 @@ export const AddByRSSCredentialsSettingsSection: React.FC<
       <StackForm className={styles.form} onSubmit={(event) => void handleSaveAndCheck(event)}>
         <TextInput
           aria-invalid={fieldsError !== null && !username.trim() ? true : undefined}
-          aria-label={tFeatures('add_by_rss.basic_auth_username')}
+          aria-label={tMisc('username')}
           autoComplete="username"
           disabled={isChecking}
-          eyebrow={tFeatures('add_by_rss.basic_auth_username')}
+          eyebrow={tMisc('username')}
           maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}
           onChange={(event) => setUsername(event.target.value)}
           placeholder={tMisc('required')}
@@ -201,10 +201,10 @@ export const AddByRSSCredentialsSettingsSection: React.FC<
         />
         <TextInput
           aria-invalid={fieldsError !== null && !password ? true : undefined}
-          aria-label={tFeatures('add_by_rss.basic_auth_password')}
+          aria-label={tMisc('password')}
           autoComplete="current-password"
           disabled={isChecking}
-          eyebrow={tFeatures('add_by_rss.basic_auth_password')}
+          eyebrow={tMisc('password')}
           infoError={fieldsError ?? undefined}
           maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}
           onChange={(event) => setPassword(event.target.value)}

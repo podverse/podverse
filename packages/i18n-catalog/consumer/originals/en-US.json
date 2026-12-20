@@ -109,8 +109,6 @@
       "basic_auth_use": "Use Basic Auth",
       "basic_auth_requires": "This feed requires username and password",
       "basic_auth_description": "The publisher protects this feed with a username and password. Enter the ones they gave you. Your username and password stay on this device.",
-      "basic_auth_username": "Username",
-      "basic_auth_password": "Password",
       "basic_auth_required_both": "Basic Auth requires both username and password.",
       "needs_credentials_section_title": "Needs Username and Password",
       "needs_credentials_missing": "Enter Username and Password",
@@ -128,7 +126,6 @@
       "credentials_not_saved_on_device": "This browser could not save your username and password, so they were used for this check only.",
       "media_other_domain": "This media is hosted on a different domain than its password-protected feed, which is not supported.",
       "media_needs_credentials": "This media may require a username and password, which browsers cannot send to audio and video files. Try our mobile app instead. The feed itself still updates on the web.",
-      "login_prompt": "Log in to use this feature.",
       "remote_feed_explanation": "This feed is not in our directory or the Podcast Index. Add it by RSS to follow it in your Add by RSS library.",
       "remote_item_lookup_failed": "Could not look up this feed. Please try again later.",
       "remote_item_directory_unavailable": "This feed is not available right now.",
@@ -138,7 +135,6 @@
       "browse": "Browse",
       "browse_by_most_recent": "Browse by Most Recent",
       "category_all": "All Categories",
-      "users": "Users",
       "no_users_found": "No Users Found",
       "search_coming_soon": "Coming Soon",
       "search_global": "Search Global",
@@ -192,7 +188,6 @@
       "empty_podcasts": "Nothing in Your Podcast Queue Yet",
       "empty_music": "Nothing in Your Music Queue Yet",
       "now_playing": "Now Playing",
-      "login_prompt": "Log in to use this feature.",
       "membership_banner": "You can play and remove what is already here. Adding resumes when you renew your Premium membership."
     },
     "history": {
@@ -205,8 +200,7 @@
       "mark_as_unplayed": "Mark as Unplayed",
       "marked_as_unplayed": "Marked as Unplayed",
       "mark_as_played_error": "Error Marking as Played",
-      "empty": "Nothing in Your History Yet",
-      "login_prompt": "Log in to use this feature."
+      "empty": "Nothing in Your History Yet"
     },
     "sign_in_offer": {
       "subscriptions_title": "Add Subscriptions",
@@ -243,8 +237,7 @@
       "clear_tag_text": "Clear Tag Text",
       "remove_tag": "Remove {tag}",
       "tag_searching": "Searching tags...",
-      "tag_limit": "A playlist has at most {count} tags.",
-      "login_prompt": "Log in to use this feature."
+      "tag_limit": "A playlist has at most {count} tags."
     },
     "clip": {
       "clip": "Clip",
@@ -255,7 +248,6 @@
       "edit_clip": "Edit Clip",
       "delete_clip": "Delete Clip",
       "delete_clip_confirm": "Are you sure you want to delete this clip?",
-      "my_clips": "My Clips",
       "end_must_be_after_start": "End time must be after start time",
       "clip_created": "Clip Created",
       "clip_updated": "Clip Updated",
@@ -267,13 +259,10 @@
       "end_time_aria": "End Time in Hours, Minutes, and Seconds (hh:mm:ss)",
       "end_time_play_aria": "Play from Clip End Time",
       "remove_end_time": "Remove End Time",
-      "clip_time_range": "{hhmmssStart} - {hhmmssEnd}",
-      "login_prompt": "Log in to use this feature."
+      "clip_time_range": "{hhmmssStart} - {hhmmssEnd}"
     },
     "my_clips": "My Clips",
     "my_profile": "My Profile",
-    "profile_login_prompt": "Log in to use this feature.",
-    "profile": "Profile",
     "profiles": "Profiles",
     "embed": "Embed",
     "embed_not_found": "This embed could not be loaded.",
@@ -329,19 +318,14 @@
     "embed_list_items_visible_help": "How many rows fit in the list player before visitors scroll to see more.",
     "embed_list_content_label": "List Content",
     "embed_list_content_help": "Which kind of items appear in the list when someone opens the embed.",
-    "embed_list_content_episodes": "Episodes",
     "embed_list_content_clips": "Clips",
-    "embed_list_content_tracks": "Tracks",
-    "embed_list_content_chapters": "Chapters",
     "embed_list_sort_label": "Sort",
     "embed_list_sort_help": "The order items are listed. Popularity ranks by listens during the time range you choose below.",
     "embed_list_sort_recent": "Recent",
     "embed_list_sort_oldest": "Oldest",
     "embed_list_sort_popularity": "Popularity",
-    "embed_list_sort_forward": "First to Last",
     "embed_list_sort_backward": "Last to First",
     "embed_list_sort_asc": "First to Last",
-    "embed_list_sort_desc": "Last to First",
     "embed_list_range_label": "Time Range",
     "embed_list_range_help": "When sorting by popularity, how far back to count listens.",
     "embed_list_range_day": "Today",
@@ -639,7 +623,6 @@
     "source": {
       "source": "Source",
       "source_with_format": "Source: {format}",
-      "select_source": "Select Media Source",
       "video": "Video",
       "video_with_resolution": "Video {resolution}p",
       "video_with_ext": "Video {ext}",
@@ -664,10 +647,7 @@
       "address": "Address",
       "type": "Type",
       "type_node": "Node",
-      "type_lightning_address": "Lightning Address",
       "fee": "Fee",
-      "fee_yes": "Yes",
-      "fee_no": "No",
       "custom_key": "Custom Key",
       "custom_value": "Custom Value",
       "split": "Split"
@@ -689,7 +669,6 @@
     "boost_messages": {
       "not_enabled": "Boost messages are not enabled for this podcast.",
       "not_enabled_app": "Boost messages are not enabled for this donation.",
-      "more_info": "More Info",
       "server_error_title": "Boost Message Server Error",
       "server_error_message": "There is an error with the message server. A message cannot be sent, but you can continue to send your payment anyway.",
       "pay_anyway": "Pay Anyway",
@@ -713,23 +692,15 @@
       "retry_attempt": "Retry {number}: ",
       "mbrssV1_capability_loading_status": "Checking Boost Message Availability",
       "mbrssV1_capability_unavailable": "Boost messages are not available for this creator at this time due to a server issue, but you can still use the form to send a donation.",
-      "login_required_to_send_boosts": "Log in to use this feature.",
       "mbrss_offline_modal_title": "Message Collection Unavailable",
       "mbrss_offline_modal_body": "The message collection server appears to be offline. If you would like to send your donation without a message, press Continue.",
-      "mbrss_offline_continue": "Continue",
       "mint_rate_limit_modal_title": "Boost Message Limit",
       "mint_rate_limit_wait_seconds": "You can send another boost with a message in {seconds, plural, one {# second} other {# seconds}}.",
       "mint_rate_limit_wait_minutes": "You can send another boost with a message in {minutes, plural, one {# minute} other {# minutes}}.",
       "mint_rate_limit_preflight_error": "Could not check message send limit. Please try again.",
-      "sender_blocked_preflight_fallback": "You have been blocked from sending messages to this recipient.",
-      "sender_blocked_modal_title": "Message Not Accepted",
-      "sender_blocked_modal_primary": "Close",
       "sender_blocked_post_fallback": "You have been blocked from sending messages to this recipient.",
-      "owner_terms_not_accepted_modal_title": "Message Not Accepted",
-      "owner_terms_not_accepted_modal_primary": "Close",
       "owner_terms_not_accepted_post_fallback": "This creator cannot receive message metadata until they accept the latest terms.",
       "metaboost_post_failed_modal_title": "Message Not Accepted",
-      "metaboost_post_failed_modal_primary": "Close",
       "metaboost_post_failed_fallback": "The message could not be recorded by this server.",
       "currency_minor_units": {
         "satoshis": "{count, plural, one {sat} other {sats}}"
@@ -753,13 +724,8 @@
         "label": "Bitcoin Lightning",
         "denomination": "satoshis"
       },
-      "paypal_send": {
-        "label": "PayPal",
-        "denomination": "USD"
-      },
       "patreon_send": {
-        "label": "Patreon",
-        "denomination": "USD"
+        "label": "Patreon"
       },
       "buymeacoffee_send": {
         "label": "Buy Me a Coffee",
@@ -828,7 +794,6 @@
         "unavailable": "No browser wallet is available. Install one, then try again.",
         "permission_denied": "The browser wallet did not allow payments. Connect again.",
         "timed_out": "The browser wallet did not respond. Try again.",
-        "failed": "Could not connect. Try again.",
         "disconnect_confirm": "Disconnect this browser wallet on this device? The browser may still allow this site."
       },
       "nwc": {
@@ -838,14 +803,10 @@
       "status": {
         "connected": "Connected",
         "not_connected": "Not Connected",
-        "reconnect": "Reconnect",
-        "checking": "Checking the wallet.",
         "unavailable": "This payment method is not available here."
       },
       "action": {
         "set_up": "Set Up",
-        "reconnect": "Reconnect",
-        "disconnect": "Disconnect",
         "set_default": "Set as Default",
         "default": "Default"
       },
@@ -875,13 +836,11 @@
     "type": {
       "global": "Global",
       "all": "All",
-      "subscribed": "Subscribed",
-      "category": "Category"
+      "subscribed": "Subscribed"
     },
     "tag": {
       "tag": "Tag",
       "placeholder": "Type a tag",
-      "suggestions": "Tag Suggestions",
       "searching": "Searching tags.",
       "too_long": "A tag is at most 50 characters.",
       "selected": "Tag: {tag}",
@@ -897,15 +856,11 @@
       "backward": "Reverse"
     },
     "range": {
-      "day": "Day",
-      "week": "Week",
-      "month": "Month",
       "all_time": "All Time"
     },
     "playlist_tag": {
       "label": "Tag",
       "placeholder": "Type a tag",
-      "suggestions": "Tag Suggestions",
       "clear_text": "Clear Tag Text",
       "clear": "Clear Tag",
       "selected": "Tag: {name}"
@@ -936,7 +891,6 @@
     "summary": "{brand_name} tracks your listens to build your Taste Profile. Those listens also count toward public popularity rankings, without your name.",
     "yes": "Yes, Build My Taste Profile",
     "no": "No Thanks",
-    "how_it_works": "How It Works",
     "checkbox_label": "I have read and agree to how Taste Profile works.",
     "retry": "Try Again",
     "already_agreed": "You already turned this on for the current explanation.",
@@ -991,8 +945,6 @@
   },
   "boosts_agreement": {
     "title": "Boosts Agreement",
-    "yes": "Yes",
-    "no": "No",
     "how_it_works": "How It Works",
     "terms_and_conditions": "Terms and Conditions",
     "checkbox_label": "I agree to these terms.",
@@ -1016,11 +968,8 @@
     "anonymous": "Anonymous",
     "untitled": "Untitled",
     "optional": "Optional",
-    "submit": "Submit",
-    "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
-    "close": "Close",
     "go_back": "Go Back",
     "close_video_player": "Close Video Player",
     "dismiss": "Dismiss",
@@ -1029,16 +978,12 @@
     "ok": "OK",
     "available": "Available",
     "not_available_yet": "Not Available Yet.",
-    "title": "Title",
-    "description": "Description",
     "required": "Required",
-    "edit": "Edit",
     "done": "Done",
     "move_up": "Move Up",
     "move_down": "Move Down",
     "id": "ID",
     "loading_your_content": "Loading Your Content...",
-    "continue": "Continue",
     "i_have_read_and_agree": "I have read and agree to the terms.",
     "unknown_date": "Unknown Date",
     "redirecting": "Redirecting...",
@@ -1110,23 +1055,8 @@
   },
   "instructions": {
     "login_required": "Login Required",
-    "login_for_subscriptions": "Log in to use this feature.",
-    "login_to_create_playlists": "Log in to use this feature.",
     "no_playlists_created": "You do not have any playlists yet. Create one to get started.",
-    "no_followed_playlists": "You are not following any playlists yet.",
-    "login_to_create_clips": "Log in to use this feature.",
-    "login_for_queues": "Log in to use this feature.",
-    "login_for_history": "Log in to use this feature.",
-    "login_for_playlists": "Log in to use this feature.",
-    "login_to_add_feeds": "Log in to use this feature.",
-    "login_to_refresh_feeds": "Log in to use this feature.",
-    "login_to_subscribe": "Log in to use this feature.",
-    "login_to_add_to_queue": "Log in to use this feature.",
-    "login_to_add_to_playlist": "Log in to use this feature.",
-    "login_to_like": "Log in to use this feature.",
-    "login_to_mark_as_played": "Log in to use this feature.",
-    "login_to_enable_notifications": "Log in to use this feature.",
-    "login_to_disable_notifications": "Log in to use this feature."
+    "no_followed_playlists": "You are not following any playlists yet."
   },
   "subscriptions": {
     "subscriptions": "Subscriptions",
@@ -1136,7 +1066,6 @@
     "empty_message": "You are not subscribed to anything yet.",
     "no_filter_matches": "No subscriptions match your search.",
     "filter": {
-      "all": "All",
       "add_by_rss": "Add by RSS",
       "label": "Search",
       "placeholder": "Search by Title...",
@@ -1157,26 +1086,7 @@
   },
   "authentication": {
     "login": "Login",
-    "second_factor_code": "Verification Code",
-    "second_factor_code_help": "Enter the code from your authenticator app, a backup code, or a code from email.",
-    "second_factor_email": "Email Me a Code",
-    "second_factor_email_sent": "A code is on its way. An authenticator app code still works.",
-    "second_factor_setup_help": "Scan this code with an app that shows sign-in codes, or type the key. Then enter the 6-digit code from that app.",
-    "second_factor_manual_key": "Setup Key",
-    "second_factor_confirm": "Confirm",
-    "second_factor_backup_title": "Backup Codes",
-    "second_factor_backup_help": "Save these codes somewhere safe. Each one works once if you lose the app.",
-    "second_factor_continue": "Continue",
-    "second_factor_required": "Sign-in needs two-factor authentication before it can finish.",
-    "second_factor_settings": "Two-Factor Authentication",
     "second_factor_settings_subtitle": "An extra code when you sign in",
-    "second_factor_intro": "After your password, sign-in asks for a short code from another app. Someone who learns your password still cannot sign in without that code. You set it up once. That app shows a new code every minute.",
-    "second_factor_on": "Two-factor authentication is on. Sign-in asks for a code from that app, a backup code, or a code sent to your email.",
-    "second_factor_enable": "Set Up Two-Factor Authentication",
-    "second_factor_disable": "Turn Off Two-Factor Authentication",
-    "second_factor_regenerate": "New Backup Codes",
-    "second_factor_expired": "That code expired. Enter your password again.",
-    "second_factor_removed": "Two-factor authentication is off.",
     "second_factor_action_error": "Could not update two-factor authentication. Please try again.",
     "login_required": "Log in to use this feature.",
     "logout": "Logout",
@@ -1191,7 +1101,6 @@
     "reset_password_complete_message": "Your password has been reset successfully. You can now login with your new password.",
     "email": "Email",
     "email_example": "you@example.com",
-    "password": "Password",
     "password_hint": "At least 8 characters",
     "type_your_email": "Type your email",
     "create_account": "Create Account",
@@ -1209,7 +1118,6 @@
     "forced_logout_body": "You're now using Podverse signed out. Anything you subscribe to or change from here stays on this device and won't be saved to your account. Log back in to pick up where you left off.",
     "forced_logout_dismiss": "Not Now",
     "session_ended": {
-      "title": "You've Been Signed Out",
       "signed_out_elsewhere": "You were signed out from another device.",
       "password_changed": "Your password was changed.",
       "admin_force_logout": "An administrator signed you out.",
@@ -1232,7 +1140,6 @@
     "change_email_address_email_failed": "Change email failed. The confirmation link may have expired. Please try again.",
     "change_email_address_email_success": "Email address changed successfully. You may now login with your new email address.",
     "contact_only_text_before": "To create an account, please contact support at",
-    "username": "Username",
     "email_or_username": "Email or Username",
     "set_password": "Set Password",
     "set_password_complete_message": "Your password has been set successfully. You can now login.",
@@ -1247,7 +1154,6 @@
     "header": "Terms of Service",
     "message": "Read and accept the Terms of Service to continue using your account.",
     "checkbox_label": "I have read and agree to the Terms of Service.",
-    "accept": "Accept",
     "reject": "Cancel",
     "agreement_date": "In effect as of {agreement_date}",
     "full_agreement": "View Terms of Service",
@@ -1263,10 +1169,8 @@
     "download_heading": "Download My Data",
     "download_description": "Download all of your account data as a zip file.",
     "download_button": "Download My Data",
-    "opml_heading": "Export OPML",
     "opml_description": "Export your subscribed and Add by RSS channels as an OPML file.",
     "opml_button": "Export OPML",
-    "delete_heading": "Delete Account",
     "delete_description": "Permanently delete your account and all associated data. This action cannot be undone.",
     "delete_button": "Delete Account",
     "delete_error": "Could not delete your account. Please try again."
@@ -1323,7 +1227,6 @@
       "carplay": "CarPlay",
       "android_auto": "Android Auto",
       "boostagrams": "Boostagrams",
-      "chapters": "Chapters",
       "comments": "Cross-App Comments",
       "transcripts": "Transcripts",
       "add_rss": "Add Custom RSS Feeds",
@@ -1333,13 +1236,10 @@
       "sync": "Sync Across Devices",
       "playback_handoff": "Playback Handoff",
       "queue": "Queue and History",
-      "notifications": "Notifications",
-      "taste_profile": "Taste Profile",
       "clips": "Create and Share Clips",
       "playlists": "Create and Share Playlists",
       "mark_played": "Mark Episodes as Played",
       "profiles": "Subscribe to Listener Profiles",
-      "recommendations": "Recommendations",
       "api_keys": "Developer API Keys",
       "support_foss": "Support Open Source Software"
     },
@@ -1375,9 +1275,7 @@
     "trial_limitations_stats_tracking": "Listens during Trial are saved for Recommendations. They do not count toward trending. Profile and playlist opens count toward trending on Premium.",
     "gate": {
       "cancel": "Cancel",
-      "sign_up": "Sign Up",
       "email_support": "Email Support",
-      "title_expired": "Membership Expired",
       "title_premium": "Premium Feature",
       "title_limit": "Limit Reached",
       "title_needs_account": "Account Required",
@@ -1399,19 +1297,14 @@
       "column_active": "Active membership",
       "more_info": "More info",
       "rows": {
-        "subscribe": "Subscribe to Podcasts",
         "follows": "Follow People, Playlists, and Profiles",
-        "downloads": "Download Episodes",
         "queue_keep": "See, Play, and Remove Queue and History",
         "add_by_rss_phone": "Add by RSS on the Phone",
         "queue_add": "Add to Queue and History",
-        "mark_played": "Mark Episodes as Played",
         "listening_sync": "Listening Across Devices",
         "add_by_rss_web": "Add and Refresh Feeds on the Website",
         "playlists": "Create and Edit Playlists",
         "clips": "Create and Edit Clips",
-        "notifications": "Notifications",
-        "api_keys": "Developer API Keys",
         "auto_download_push": "Instant Auto-Download (Mobile App)"
       }
     },
@@ -1445,7 +1338,6 @@
     "page_intro": "Choose a Premium plan, then complete payment below. Time left on your current membership is added to your purchase.",
     "choose_a_plan": "Choose a Plan",
     "payment_processor": "Payment Processor",
-    "paypal": "PayPal",
     "bitcoin_lightning": "Bitcoin (Lightning)",
     "choose_a_payment_method": "Choose a Payment Method",
     "lightning_invoice": "Lightning Invoice",
@@ -1483,7 +1375,6 @@
     "list_view": "List View"
   },
   "settings": {
-    "settings": "Settings",
     "preferred_media_type": {
       "label": "Preferred Media Type",
       "description": "When an episode offers both audio and video, play this type by default.",
@@ -1501,11 +1392,8 @@
     "feed": {
       "check_feed_for_updates": "Check Feed for Updates",
       "check_feed_added_to_queue": "Feed added to queue for parsing. It may take a few minutes for the feed to be parsed. Please check the list for updates later.",
-      "last_parsed": "Last Parsed: {date}",
       "last_failed_parse": "Last Failed Parse: {date}",
-      "never_fully_parsed": "Never Fully Parsed",
-      "wait_to_retry_minutes": "You will need to wait up to {minutes} minutes to do that again.",
-      "wait_to_retry_minute": "You will need to wait up to {minutes} minute to do that again."
+      "never_fully_parsed": "Never Fully Parsed"
     },
     "account": {
       "account": "Account",
@@ -1516,10 +1404,8 @@
         "message": "Enter the new email address you want to use. A verification email will be sent to that address.",
         "email_sent": "A verification email has been sent to your new email address. Please check your email for a confirmation link."
       },
-      "delete_account": "Delete Account",
       "delete_account_description": "Permanently delete your account and all associated data. This action cannot be undone.",
       "delete_account_modal": {
-        "title": "Delete Account",
         "message": "This action cannot be undone. To confirm you want to delete your account, please type your email address below.",
         "email_mismatch": "The email address you entered does not match your account email."
       },
@@ -1531,11 +1417,8 @@
       "sessions": {
         "heading": "Signed-In Devices",
         "description": "These devices are signed in to your account. Signing one out ends its session right away.",
-        "this_device": "This Device",
         "last_used": "Last Used {date}",
-        "client_type_web": "Web Browser",
         "client_type_mobile": "Mobile App",
-        "sign_out": "Sign Out",
         "sign_out_device_aria": "Sign Out {device}",
         "sign_out_success": "Device Signed Out",
         "sign_out_error": "Could not sign out that device. Please try again.",
@@ -1552,7 +1435,6 @@
         "current_password": "Current Password",
         "new_password": "New Password",
         "current_password_placeholder": "Type your current password",
-        "submit": "Change Password",
         "success": "Your password was changed. Every other device signed in to this account was signed out.",
         "current_incorrect": "Current password is incorrect.",
         "missing_field": "Enter your current password and a new password.",
@@ -1571,11 +1453,7 @@
       "load_failed": "Membership billing could not be loaded.",
       "buy_more_time": "Extend Membership"
     },
-    "recommendations": {
-      "recommendations": "Recommendations"
-    },
     "profile": {
-      "profile": "Profile",
       "display_name": "Display Name",
       "display_name_description": "Your display name is shown on your profile. If left empty, it will show as Anonymous.",
       "bio": "Bio",
@@ -1588,7 +1466,6 @@
       "update_success": "Profile Updated Successfully"
     },
     "notifications": {
-      "notifications": "Notifications",
       "web_push": "Web Browser Notifications",
       "web_push_help": "Receive browser notifications for new episodes and tracks for creators you subscribe to. Works in supported browsers.",
       "unread_count_aria": "{count} unread notifications",
@@ -1616,7 +1493,6 @@
       "media_notifications_section_help": "Alerts for new episodes, tracks, albums, videos, and livestreams from creators you follow.",
       "system_notifications_section": "System Notifications",
       "system_notifications_section_help": "App improvements, downtime notices, required legal and policy announcements, and account-level alerts.",
-      "category_new_content": "New Content",
       "category_new_content_description": "Alerts for new episodes, tracks, albums, and videos from followed creators.",
       "category_livestream": "Livestream",
       "category_livestream_description": "Alerts when livestreams are scheduled or go live.",
@@ -1643,7 +1519,6 @@
       "auto_enable_apply_new_only": "Only New Subscriptions",
       "type_default_apply_title": "Update Podcasts with Notifications?",
       "type_default_apply_body": "Apply this to all {count} podcasts with notifications on, or only when notifications are turned on later?",
-      "type_default_apply_all": "Apply to All",
       "type_default_apply_new_only": "Only New",
       "type_defaults_section": "Notification Types",
       "type_defaults_section_help": "Choose which notification types apply when notifications are turned on for a podcast.",
@@ -1653,7 +1528,6 @@
       "first_subscribe_in_app_only": "In-App Only",
       "sign_in_push_prompt_title": "Turn On Push Notifications on This Device?",
       "sign_in_push_prompt_body": "Push notifications are turned on for your account. Allow them on this device to get alerts here too.",
-      "sign_in_push_prompt_enable": "Enable Push",
       "sign_in_push_prompt_not_now": "Not Now",
       "device_push_banner_message": "Push notifications are turned on for your account, but this device doesn't have permission to show them.",
       "device_push_banner_action": "Allow on This Device",
@@ -1662,13 +1536,10 @@
     },
     "opml": {
       "opml": "OPML",
-      "export_title": "Export OPML",
       "export_description": "Export your subscribed and Add by RSS channels as an OPML file.",
-      "export_button": "Export OPML",
       "export_loading": "Preparing OPML Export...",
       "export_success": "OPML Export Downloaded Successfully.",
       "export_error": "Failed to Export OPML.",
-      "import_title": "Import OPML",
       "import_description": "Upload an OPML file to restore podcast subscriptions. Feeds already in Podverse are subscribed immediately; others are looked up or added by RSS.",
       "import_button": "Import OPML",
       "import_loading": "Importing OPML...",
@@ -1723,7 +1594,6 @@
       "expires": "Expires {date}",
       "no_expiration": "No Expiration",
       "expired": "Expired",
-      "revoke": "Revoke",
       "revoke_aria": "Revoke {name}",
       "revoke_title": "Revoke API Key",
       "revoke_body": "Revoke {name}? This cannot be undone. Anything using this key will stop working.",
@@ -1733,21 +1603,14 @@
       "preset_full_access": "Full Access",
       "preset_custom": "Custom",
       "resources": {
-        "account": "Account",
-        "settings": "Settings",
-        "subscriptions": "Subscriptions",
         "add_by_rss": "Add by RSS",
         "playlists": "Playlists",
-        "queue": "Queue",
         "history": "History",
-        "clips": "Clips",
-        "notifications": "Notifications"
+        "clips": "Clips"
       },
       "actions": {
-        "create": "Create",
         "read": "Read",
-        "update": "Update",
-        "delete": "Delete"
+        "update": "Update"
       },
       "create": "Create API Key",
       "created_title": "API Key Created",
@@ -1787,7 +1650,6 @@
       "intro": "These shortcuts work across the site when focus is not inside a text field, search box, or other editable control.",
       "keys_space": "Space",
       "keys_arrows_seek": "Arrow Left / Arrow Right",
-      "keys_arrows_volume": "Arrow Left / Arrow Right",
       "shortcut_play_pause_label": "Play or Pause",
       "shortcut_play_pause_detail": "Press Space to play or pause the current episode or track when the player has media loaded. Space is ignored while focus is in an input, textarea, select, or contenteditable field, and does not toggle play when focus is on a button or link (or inside a menu).",
       "shortcut_seek_label": "Seek Backward or Forward 10 Seconds",
@@ -1958,10 +1820,8 @@
     "ariaNextPage": "Next Page"
   },
   "notifications_page": {
-    "title": "Notifications",
     "recent_activity_note": "Recent activity. Older notifications are cleared automatically.",
     "loading": "Loading Notifications…",
-    "login_prompt": "Log in to use this feature.",
     "empty": "You're all caught up. Alerts for new episodes, livestreams, and product updates will show up here.",
     "unread": "Unread",
     "category_new_content": "New Content",
@@ -1980,12 +1840,10 @@
     "line_new_track": "New track",
     "line_new_video": "New video",
     "line_new_video_channel": "New video channel",
-    "line_podcast_index_feed": "New podcast",
     "line_system_update": "System update",
     "no_body": "Open to view details."
   },
   "action_error": {
-    "playback_title": "Playback Error",
     "playback_a11y": "Playback Error",
     "report": "Details: {detail}",
     "playback_host_http": "The server hosting this media returned an error. Podcasters and artists host their own files, so they may need to fix it.",

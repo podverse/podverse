@@ -9,13 +9,15 @@ type Translator = (key: string) => string;
 type BoostRecipientDetailLinesProps = {
   recipient: BoostRecipientDetailSource;
   tValue: Translator;
+  tMisc: Translator;
 };
 
 export const BoostRecipientDetailLines = ({
   recipient,
   tValue,
+  tMisc,
 }: BoostRecipientDetailLinesProps) => {
-  const lines = boostRecipientDetailLines(recipient, tValue);
+  const lines = boostRecipientDetailLines(recipient, tValue, tMisc);
   return (
     <dl className={styles.details}>
       {lines.map((line) => (

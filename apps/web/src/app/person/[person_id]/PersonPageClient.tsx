@@ -91,7 +91,6 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
   const tMedia = useTranslations('media');
   const tMisc = useTranslations('misc');
   const tErrors = useTranslations('errors');
-  const tSettings = useTranslations('settings');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalAuthLogin } = useModals();
   const { tryHandleMembershipGateError } = useMembershipGate();
@@ -254,7 +253,7 @@ export function PersonPageClient({ person }: { person: DTOPerson }) {
   const tabletHeader = headerParts(tabletStyles.title);
   const chipItems: ChipRowItem<PersonSection>[] = [
     ...chips.map(([key, , label]) => ({ key, label })),
-    ...(signedIn ? [{ key: 'settings' as const, label: tSettings('settings') }] : []),
+    ...(signedIn ? [{ key: 'settings' as const, label: tMisc('settings') }] : []),
   ];
   const sortChip =
     selected === null || selected === 'settings' ? undefined : (

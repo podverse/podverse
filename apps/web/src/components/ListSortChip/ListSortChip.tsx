@@ -34,6 +34,7 @@ export function ListSortChip<TSort extends string>({
   testId,
 }: ListSortChipProps<TSort>) {
   const tFilters = useTranslations('filters');
+  const t = useTranslations();
 
   return (
     <SortChip
@@ -48,7 +49,7 @@ export function ListSortChip<TSort extends string>({
               heading: tFilters('screen.range_heading'),
               options: QUERY_PARAMS_STATS_RANGE_VALUES.map((statsRange) => ({
                 value: statsRange,
-                label: tFilters(STATS_RANGE_LABEL_KEYS[statsRange]),
+                label: t(STATS_RANGE_LABEL_KEYS[statsRange]),
               })),
               value: range,
             }

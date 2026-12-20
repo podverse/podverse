@@ -6,17 +6,17 @@ import { getValidQueryParam, QUERY_PARAMS_STATS_RANGE_VALUES } from '@podverse/h
 
 import type { MediaListScope } from './mediaListChips';
 
-/** `filters` catalog key for each popularity range. */
+/** Catalog key for each popularity range. Day, week, and month live under `misc`. */
 export const STATS_RANGE_LABEL_KEYS = {
-  day: 'range.day',
-  week: 'range.week',
-  month: 'range.month',
-  'all-time': 'range.all_time',
+  day: 'misc.day',
+  week: 'misc.week',
+  month: 'misc.month',
+  'all-time': 'filters.range.all_time',
 } as const satisfies Record<QueryParamsStatsRange, string>;
 
-export function getRangeDropdownItems(tFilters: (key: string) => string) {
+export function getRangeDropdownItems(t: (key: string) => string) {
   return QUERY_PARAMS_STATS_RANGE_VALUES.map((value) => ({
-    label: tFilters(STATS_RANGE_LABEL_KEYS[value]),
+    label: t(STATS_RANGE_LABEL_KEYS[value]),
     param: 'range',
     value,
   }));

@@ -49,7 +49,7 @@ export const PlaybackErrorAnnouncer = () => {
       return;
     }
     announcedSignatureRef.current = signature;
-    const title = tActionError('playback_title');
+    const title = tActionError('playback_a11y');
     const body = playbackErrorBody(mpPlaybackError, tActionError, brandName);
     setAnnouncement(`${title}. ${body}`);
   }, [mpPlaybackError, tActionError, brandName]);
@@ -106,7 +106,7 @@ export const PlaybackErrorModal = () => {
       isOpen={playbackErrorDialogOpen}
       onClose={closeDialog}
       closeButtonAriaLabel={tMisc('close_modal')}
-      header={tActionError('playback_title')}
+      header={tActionError('playback_a11y')}
       ariaLabel={tActionError('playback_a11y')}
     >
       <Modal.Body>

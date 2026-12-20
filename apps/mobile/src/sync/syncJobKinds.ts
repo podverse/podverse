@@ -57,11 +57,11 @@ export const SYNC_JOB_LABEL_KEYS: Record<SyncJobKind, string> = {
   'channel-items-scan': 'sync.job.episodes',
   'channel-items': 'sync.job.episodes',
   'identity-remap': 'sync.job.identity_remap',
-  'add-by-rss-refresh': 'sync.job.rss_feeds',
-  'add-by-rss-parse': 'sync.job.rss_feeds',
-  'add-by-rss-device-parse': 'sync.job.rss_feeds',
-  'add-by-rss-listed-feeds': 'sync.job.rss_feeds',
-  'add-by-rss-listed-resolve': 'sync.job.rss_feeds',
+  'add-by-rss-refresh': 'background_activity.add_by_rss_refresh',
+  'add-by-rss-parse': 'background_activity.add_by_rss_refresh',
+  'add-by-rss-device-parse': 'background_activity.add_by_rss_refresh',
+  'add-by-rss-listed-feeds': 'background_activity.add_by_rss_refresh',
+  'add-by-rss-listed-resolve': 'background_activity.add_by_rss_refresh',
   'auto-download-evaluate': 'sync.job.auto_download',
   'auto-download-registration': 'sync.job.auto_download',
   'channel-seen': 'sync.job.seen_state',
@@ -80,9 +80,9 @@ export const SYNC_JOB_LABEL_KEYS: Record<SyncJobKind, string> = {
  * so the entry is what lets support say where the fault lies.
  */
 export const SYNC_DIAGNOSTIC_LOG_KIND_LABEL_KEYS = {
-  'add-by-rss-add': 'sync.job.rss_feeds',
+  'add-by-rss-add': 'background_activity.add_by_rss_refresh',
   'home-feed-read': 'sync.job.home_feed',
-  playback: 'error_log.kind.playback',
+  playback: 'debug_trace.category.playback',
 } as const;
 
 export const PLAYBACK_LOG_KIND = 'playback';

@@ -54,6 +54,7 @@ function sortUsers(rows: User[], sortKey: string, order: SortDirection): User[] 
 
 export function UsersListPageClient() {
   const t = useTranslations('users');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const chrome = useManagementTableChrome();
@@ -163,10 +164,10 @@ export function UsersListPageClient() {
         sortKey: 'email',
       },
       {
-        header: t('tableHeaders.username'),
+        header: tMisc('username'),
         id: 'username',
-        label: t('tableHeaders.username'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableHeaders.username'))),
+        label: tMisc('username'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tMisc('username'))),
         sortKey: 'username',
       },
       {
@@ -214,10 +215,10 @@ export function UsersListPageClient() {
         <Breadcrumbs
           LinkComponent={Link}
           navAriaLabel={tc('breadcrumbNav')}
-          items={[{ href: ROUTES.DASHBOARD, label: tNav('dashboard') }, { label: t('title') }]}
+          items={[{ href: ROUTES.DASHBOARD, label: tNav('dashboard') }, { label: tMisc('users') }]}
         />
       }
-      title={t('title')}
+      title={tMisc('users')}
       headerChildren={
         <PageHeaderActions>
           <ActionLink href="/users/new" variant="primary" LinkComponent={Link}>
@@ -239,8 +240,8 @@ export function UsersListPageClient() {
                 LinkComponent: ManagementIconButtonLink,
                 editHref: (userRow) => buildUserEditPath(userRow.id),
                 labels: {
-                  delete: tc('delete'),
-                  edit: tc('edit'),
+                  delete: tMisc('delete'),
+                  edit: tMisc('edit'),
                   view: tc('view'),
                 },
                 onDelete: async (userRow) => {
@@ -288,7 +289,7 @@ export function UsersListPageClient() {
                   <Table.Cell>{userRow.username ?? '-'}</Table.Cell>
                   <Table.Cell>
                     <StatusBadge variant={userRow.verified ? 'success' : 'warning'}>
-                      {userRow.verified ? tc('yes') : tc('no')}
+                      {userRow.verified ? tMisc('yes') : tMisc('no')}
                     </StatusBadge>
                   </Table.Cell>
                   <Table.Cell>

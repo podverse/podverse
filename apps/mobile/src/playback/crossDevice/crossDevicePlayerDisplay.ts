@@ -231,7 +231,7 @@ export function playerStatusLineKey(
 }
 
 export type PlaybackDeviceLabelKey =
-  | 'settings.account.sessions.client_type_web'
+  | 'media_player.cross_device.unnamed_web_device'
   | 'settings.account.sessions.client_type_mobile'
   | 'media_player.devices.same_label_number'
   | 'media_player.devices.another_device';
@@ -246,7 +246,7 @@ const clientTypeLabelKey = (
 ): PlaybackDeviceLabelKey => {
   switch (clientType) {
     case 'web':
-      return 'settings.account.sessions.client_type_web';
+      return 'media_player.cross_device.unnamed_web_device';
     case 'mobile':
       return 'settings.account.sessions.client_type_mobile';
   }

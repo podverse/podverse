@@ -32,7 +32,6 @@ export const ListProfiles: React.FC<Props> = ({
   totalPages,
   showSubscribeMessage,
 }) => {
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const { setModalAuthLogin } = useModals();
 
@@ -55,7 +54,7 @@ export const ListProfiles: React.FC<Props> = ({
     <>
       {showCallToAction && (
         <CallToActionMessage
-          message={tInstructions('login_for_subscriptions')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />

@@ -10,6 +10,7 @@ import { ROUTES } from '../../../lib/routes';
 
 export function ProductsPageClient() {
   const t = useTranslations('products');
+  const tProductMemberships = useTranslations('productMemberships');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -27,10 +28,13 @@ export function ProductsPageClient() {
         <Breadcrumbs
           LinkComponent={Link}
           navAriaLabel={tc('breadcrumbNav')}
-          items={[{ href: ROUTES.DASHBOARD, label: tNav('dashboard') }, { label: t('pageTitle') }]}
+          items={[
+            { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
+            { label: tProductMemberships('breadcrumbProducts') },
+          ]}
         />
       }
-      title={t('pageTitle')}
+      title={tProductMemberships('breadcrumbProducts')}
     >
       <NavCardGrid cards={cards} LinkComponent={Link} />
     </ManagementPageShell>

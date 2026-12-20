@@ -176,7 +176,7 @@ export function MoreSettingsSessionsScreen() {
     }
     switch (row.clientType) {
       case 'web':
-        return t('settings.account.sessions.client_type_web');
+        return t('media_player.cross_device.unnamed_web_device');
       case 'mobile':
         return t('settings.account.sessions.client_type_mobile');
     }
@@ -246,7 +246,7 @@ export function MoreSettingsSessionsScreen() {
                 key={row.idText}
                 subtitle={
                   row.isCurrent
-                    ? t('settings.account.sessions.this_device')
+                    ? t('media_player.cross_device.this_device')
                     : t('settings.account.sessions.last_used', {
                         date: formatDateAbbrev(row.lastSeenAt, i18n.language),
                       })
@@ -262,7 +262,7 @@ export function MoreSettingsSessionsScreen() {
                     accessibilityLabel={t('settings.account.sessions.sign_out_device_aria', {
                       device: title,
                     })}
-                    label={t('settings.account.sessions.sign_out')}
+                    label={t('account_access.sign_out')}
                     loading={endingIds.has(row.idText)}
                     onPress={() => {
                       void handleSignOut(row);
@@ -300,7 +300,7 @@ export function MoreSettingsSessionsScreen() {
         body={t('settings.account.sessions.sign_out_all_other_body')}
         cancelLabel={t('misc.cancel')}
         cancelTestID="more-settings-sessions-sign-out-others-cancel"
-        confirmLabel={t('settings.account.sessions.sign_out')}
+        confirmLabel={t('account_access.sign_out')}
         confirmTestID="more-settings-sessions-sign-out-others-confirm"
         onCancel={() => {
           setSignOutOthersOpen(false);

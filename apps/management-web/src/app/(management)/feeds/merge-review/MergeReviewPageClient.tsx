@@ -99,6 +99,7 @@ function showLabel(row: FeedMergeListRow): string {
 
 export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
   const t = useTranslations('feedMergeReview');
+  const tFeedFlagStatus = useTranslations('feedFlagStatus');
   const tc = useTranslations('common');
   const tHub = useTranslations('feedsHub');
   const tNav = useTranslations('nav');
@@ -178,7 +179,7 @@ export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
     if (mode === 'absorb') {
       return t('modeAbsorb');
     }
-    return t('emptyValue');
+    return tFeedFlagStatus('emptyValue');
   }
 
   function tierLabel(tier: FeedMergeDetail['item_pairs'][number]['match_tier']): string {
@@ -191,12 +192,12 @@ export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
     if (tier === 'fuzzy') {
       return t('tierFuzzy');
     }
-    return t('emptyValue');
+    return tFeedFlagStatus('emptyValue');
   }
 
   function lifecycleLabel(key: string | null): string {
     if (key === null || key === '') {
-      return t('emptyValue');
+      return tFeedFlagStatus('emptyValue');
     }
     if (key === 'active') {
       return t('lifecycleActive');
@@ -319,12 +320,18 @@ export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
                   const label = showLabel(row);
                   return (
                     <Table.Row key={row.id}>
-                      <Table.Cell>{row.from_channel_title ?? t('emptyValue')}</Table.Cell>
-                      <Table.Cell>{row.to_channel_title ?? t('emptyValue')}</Table.Cell>
+                      <Table.Cell>
+                        {row.from_channel_title ?? tFeedFlagStatus('emptyValue')}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {row.to_channel_title ?? tFeedFlagStatus('emptyValue')}
+                      </Table.Cell>
                       <Table.Cell>
                         {row.from_podcast_index_id} → {row.to_podcast_index_id}
                       </Table.Cell>
-                      <Table.Cell>{formatConfidence(row.confidence, t('emptyValue'))}</Table.Cell>
+                      <Table.Cell>
+                        {formatConfidence(row.confidence, tFeedFlagStatus('emptyValue'))}
+                      </Table.Cell>
                       <Table.Cell>{modeLabel(row.mode)}</Table.Cell>
                       <Table.Cell>{statusLabel(row.status)}</Table.Cell>
                       <Table.Cell>
@@ -386,8 +393,8 @@ export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
           {detail !== null ? (
             <FormStack>
               <p>
-                {detail.from_channel_title ?? t('emptyValue')} →{' '}
-                {detail.to_channel_title ?? t('emptyValue')}
+                {detail.from_channel_title ?? tFeedFlagStatus('emptyValue')} →{' '}
+                {detail.to_channel_title ?? tFeedFlagStatus('emptyValue')}
               </p>
               <p>{statusLabel(detail.status)}</p>
               <p>
@@ -414,8 +421,12 @@ export function MergeReviewPageClient({ user }: MergeReviewPageClientProps) {
                           <Table.Row
                             key={`${pair.from_title ?? ''}-${pair.to_title ?? ''}-${index}`}
                           >
-                            <Table.Cell>{pair.from_title ?? t('emptyValue')}</Table.Cell>
-                            <Table.Cell>{pair.to_title ?? t('emptyValue')}</Table.Cell>
+                            <Table.Cell>
+                              {pair.from_title ?? tFeedFlagStatus('emptyValue')}
+                            </Table.Cell>
+                            <Table.Cell>
+                              {pair.to_title ?? tFeedFlagStatus('emptyValue')}
+                            </Table.Cell>
                             <Table.Cell>{tierLabel(pair.match_tier)}</Table.Cell>
                           </Table.Row>
                         ))}

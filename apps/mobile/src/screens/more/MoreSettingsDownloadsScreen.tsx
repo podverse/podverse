@@ -339,13 +339,13 @@ export function MoreSettingsDownloadsScreen() {
 
         <Card padded={false} testID="more-settings-downloads-delete-all-card">
           <View style={styles.packedCard}>
-            <Text style={styles.sectionHeading}>{t('settings.downloads.delete_all_heading')}</Text>
+            <Text style={styles.sectionHeading}>{t('features.download.delete_all_label')}</Text>
             <Text style={styles.sectionDescription}>
               {t('settings.downloads.delete_all_description')}
             </Text>
             <Button
               fullWidth
-              label={t('settings.downloads.delete_all')}
+              label={t('features.download.delete_all')}
               onPress={() => {
                 setConfirmVisible(true);
               }}
@@ -361,7 +361,7 @@ export function MoreSettingsDownloadsScreen() {
         body={t('settings.downloads.delete_all_confirm_body')}
         cancelLabel={t('misc.cancel')}
         cancelTestID="more-settings-downloads-delete-all-cancel"
-        confirmLabel={t('settings.downloads.delete_all')}
+        confirmLabel={t('features.download.delete_all')}
         confirmTestID="more-settings-downloads-delete-all-confirm"
         onCancel={() => {
           setConfirmVisible(false);

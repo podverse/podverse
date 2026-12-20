@@ -35,7 +35,7 @@ import dataSurfaceBusyStyles from '../../../../styles/managementDataSurfaceBusy.
 
 const TABLE_LABEL_KEYS: Record<string, string> = {
   feed: 'tables.feed.label',
-  feed_takedown_reason: 'tables.feed_takedown_reason.label',
+  feed_takedown_reason: 'admins.permissions.takedownReasons',
 };
 
 export type TableBrowserPageClientProps = {
@@ -61,6 +61,7 @@ export function TableBrowserPageClient({ tableName }: TableBrowserPageClientProp
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations('database');
+  const tRoot = useTranslations();
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const tsTable = useTranslations('tableShared');
@@ -206,7 +207,13 @@ export function TableBrowserPageClient({ tableName }: TableBrowserPageClientProp
       ? t('paginationSummarySingular', { total, page, totalPages })
       : t('paginationSummary', { total, page, totalPages });
 
-  const tableLabel = TABLE_LABEL_KEYS[tableName] ? t(TABLE_LABEL_KEYS[tableName]) : tableName;
+  const tableLabelKey = TABLE_LABEL_KEYS[tableName];
+  const tableLabel =
+    tableLabelKey === undefined
+      ? tableName
+      : tableName === 'feed'
+        ? t(tableLabelKey)
+        : tRoot(tableLabelKey);
 
   const browserTableEmptyState = resolveManagementTableEmptyState({
     filteredEmptyMessage: tsTable('noResults'),

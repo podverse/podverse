@@ -40,6 +40,7 @@ export function CreateRowPageClient({ tableName }: CreateRowPageClientProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations('database');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -150,7 +151,7 @@ export function CreateRowPageClient({ tableName }: CreateRowPageClientProps) {
                 {tc('cancel')}
               </Button>
               <Button type="submit" disabled={loading}>
-                {loading ? tc('creating') : tc('create')}
+                {loading ? tc('creating') : tMisc('create')}
               </Button>
             </FormPrimaryActions>
           </StackForm>

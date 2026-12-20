@@ -45,7 +45,7 @@ export const MEDIA_TYPE_LABEL_KEYS: Record<BrowseMediaType, string> = {
   playlists: 'features.playlist.playlists',
   podcasts: 'media.podcast.podcasts',
   tracks: 'media.music.tracks',
-  users: 'features.browse.users',
+  users: 'misc.users',
   people: 'info.people.people',
 };
 
@@ -154,16 +154,16 @@ export const browseSortToApiRange = (
 
 export const BROWSE_RANGE_LABEL_KEYS: Record<BrowseRangeOption, string> = {
   'all-time': 'features.browse.range_all_time',
-  day: 'filters.range.day',
-  month: 'filters.range.month',
-  week: 'filters.range.week',
+  day: 'misc.day',
+  month: 'misc.month',
+  week: 'misc.week',
 };
 
 export const BROWSE_RANGE_MENU_LABEL_KEYS: Record<BrowseRangeOption, string> = {
   'all-time': 'filters.range.all_time',
-  day: 'filters.range.day',
-  month: 'filters.range.month',
-  week: 'filters.range.week',
+  day: 'misc.day',
+  month: 'misc.month',
+  week: 'misc.week',
 };
 
 export const isPlayableDirectoryMediaType = (mediaType: DirectoryMediaType): boolean => {

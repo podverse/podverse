@@ -52,10 +52,10 @@ export const AddByRSSAlbumHeader: React.FC<AddByRSSAlbumHeaderProps> = ({
   boostItem = null,
 }) => {
   const tMedia = useTranslations('media');
+  const tAuthentication = useTranslations('authentication');
   const tInfo = useTranslations('info');
   const tValue = useTranslations('value');
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
@@ -92,7 +92,7 @@ export const AddByRSSAlbumHeader: React.FC<AddByRSSAlbumHeaderProps> = ({
 
   const toggleSubscribe = async () => {
     if (!loggedInAccount) {
-      setModalLoginRequired({ title: null, message: tInstructions('login_to_subscribe') });
+      setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
       return;
     }
 

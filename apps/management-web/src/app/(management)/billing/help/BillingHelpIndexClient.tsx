@@ -22,11 +22,11 @@ export function BillingHelpIndexClient() {
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
             { href: ROUTES.BILLING, label: t('pageTitle') },
-            { label: t('help.title') },
+            { label: t('helpCardTitle') },
           ]}
         />
       }
-      title={t('help.title')}
+      title={t('helpCardTitle')}
     >
       <p>{t('help.indexIntro')}</p>
       <ul>

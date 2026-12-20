@@ -148,11 +148,11 @@ export function ProcessorProductsPageClient({ initialUser }: ProcessorProductsPa
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
             { href: ROUTES.BILLING, label: t('pageTitle') },
-            { label: t('products.title') },
+            { label: t('processorProductsCardTitle') },
           ]}
         />
       }
-      title={t('products.title')}
+      title={t('processorProductsCardTitle')}
     >
       <ManagementLoadingSpinnerOverlay isLoading={loading} />
       <Alert>{error}</Alert>
@@ -163,9 +163,9 @@ export function ProcessorProductsPageClient({ initialUser }: ProcessorProductsPa
             <Table>
               <Table.Head>
                 <Table.Row>
-                  <Table.HeaderCell>{t('products.table.processor')}</Table.HeaderCell>
-                  <Table.HeaderCell>{t('products.table.externalId')}</Table.HeaderCell>
-                  <Table.HeaderCell>{t('products.table.basePlan')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('events.processorLabel')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('products.externalIdLabel')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('products.basePlanLabel')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('products.table.catalogProduct')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('products.table.cadence')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('products.table.active')}</Table.HeaderCell>
@@ -207,7 +207,7 @@ export function ProcessorProductsPageClient({ initialUser }: ProcessorProductsPa
               <StackForm onSubmit={(event) => void create(event)}>
                 <FormDropdown
                   id="processor-product-processor"
-                  eyebrow={t('products.processorLabel')}
+                  eyebrow={t('events.processorLabel')}
                   options={processorOptions}
                   value={processor}
                   onChange={setProcessor}

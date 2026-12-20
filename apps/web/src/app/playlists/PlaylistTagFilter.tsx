@@ -21,6 +21,7 @@ type PanelBox = {
 export function PlaylistTagFilter() {
   const { filterParams, setFilterParams } = usePlaylistsPageContext();
   const tFilters = useTranslations('filters');
+  const tFeatures = useTranslations('features');
   const wrapperRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -129,7 +130,7 @@ export function PlaylistTagFilter() {
               clearQueryLabel={tFilters('playlist_tag.clear_text')}
               id="playlists-tag-filter-input"
               inputLabel={label}
-              listLabel={tFilters('playlist_tag.suggestions')}
+              listLabel={tFeatures('playlist.tag_suggestions')}
               maxLength={PLAYLIST_TAG_NAME_MAX_LENGTH}
               placeholder={tFilters('playlist_tag.placeholder')}
               query={query}

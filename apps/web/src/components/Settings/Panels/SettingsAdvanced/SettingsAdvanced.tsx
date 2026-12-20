@@ -11,12 +11,12 @@ import { SettingsUnifiedPush } from './SettingsUnifiedPush';
 import styles from '../../../../styles/components/Settings/Panels/SettingsAdvanced/SettingsAdvanced.module.scss';
 
 export function SettingsAdvanced() {
-  const tSettings = useTranslations('settings');
+  const tMisc = useTranslations('misc');
 
   return (
     <>
       <SettingsSection>
-        <h3 className={styles.heading}>{tSettings('notifications.notifications')}</h3>
+        <h3 className={styles.heading}>{tMisc('notifications')}</h3>
         <SettingsUnifiedPush />
       </SettingsSection>
       <Divider withSpacing />

@@ -21,7 +21,7 @@ export const MediaPlayerVtsOverrideLikeButton: React.FC<Props> = ({ likeTarget }
   const { loggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const { isLiked, toggle } = useLikesItemBatch([likeTarget.id_text]);
   const liked = isLiked(likeTarget.id_text);
 
@@ -32,7 +32,7 @@ export const MediaPlayerVtsOverrideLikeButton: React.FC<Props> = ({ likeTarget }
       className={styles.heart}
       onClick={() => {
         if (!loggedInAccount) {
-          setModalLoginRequired({ title: null, message: tInstructions('login_to_like') });
+          setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
           return;
         }
         void toggle(likeTarget.id_text);

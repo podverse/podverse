@@ -13,6 +13,9 @@ import { ROUTES } from '../../../lib/routes';
 
 export function FeedsPageClient() {
   const t = useTranslations('feedsHub');
+  const tFeedCatalogAllowlist = useTranslations('feedCatalogAllowlist');
+  const tFeedRemoteStubs = useTranslations('feedRemoteStubs');
+  const tFeedMergeReview = useTranslations('feedMergeReview');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const [showAllowed, setShowAllowed] = useState(false);
@@ -41,12 +44,12 @@ export function FeedsPageClient() {
     },
     {
       href: ROUTES.FEEDS_MERGE_REVIEW,
-      title: t('mergeReviewCardTitle'),
+      title: tFeedMergeReview('pageTitle'),
       description: t('mergeReviewCardDescription'),
     },
     {
       href: ROUTES.FEEDS_REMOTE_STUBS,
-      title: t('remoteStubsCardTitle'),
+      title: tFeedRemoteStubs('pageTitle'),
       description: t('remoteStubsCardDescription', {
         brand_name: getConfig().public.brand.name ?? 'Management',
       }),
@@ -55,7 +58,7 @@ export function FeedsPageClient() {
   if (showAllowed) {
     cards.push({
       href: ROUTES.FEEDS_ALLOWED,
-      title: t('allowedFeedsCardTitle'),
+      title: tFeedCatalogAllowlist('pageTitle'),
       description: t('allowedFeedsCardDescription'),
     });
   }

@@ -30,9 +30,9 @@ export const PodcastIndexFeedInfo: React.FC<PodcastIndexFeedInfoProps> = ({ podc
   const directoryAddEnabled = config.public.catalog.podcastIndexIdAllowlist === null;
   const apiRequestService = getApiRequestService();
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const tMisc = useTranslations('misc');
-  const tInstructions = useTranslations('instructions');
   const [isLoading, setIsLoading] = useState(false);
   const [pollTimedOut, setPollTimedOut] = useState(false);
   const feedImageCandidates = dedupedTrimmedUrlCandidates([
@@ -107,7 +107,7 @@ export const PodcastIndexFeedInfo: React.FC<PodcastIndexFeedInfoProps> = ({ podc
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_feeds'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

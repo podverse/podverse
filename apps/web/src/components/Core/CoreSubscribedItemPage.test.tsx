@@ -126,7 +126,7 @@ function lockSubscribedItemPage(options: {
     it('shows the login message and opens the login modal', () => {
       render(<Page {...itemPageProps(itemsOne, { showSubscribeMessage: true })} />);
 
-      expect(screen.getByText('login_for_subscriptions')).toBeTruthy();
+      expect(screen.getByText('login_required')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'login' }));
 
       expect(hoisted.setModalAuthLogin).toHaveBeenCalledWith({ isOpen: true });

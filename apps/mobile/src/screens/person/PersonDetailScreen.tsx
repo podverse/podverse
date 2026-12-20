@@ -633,7 +633,7 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
       settings={
         status === 'authenticated'
           ? {
-              accessibilityLabel: t('settings.settings'),
+              accessibilityLabel: t('misc.settings'),
               onPress: () => {
                 setSettingsOpen((open) => !open);
               },

@@ -22,6 +22,7 @@ type TasteProfileAgreementGateProps = {
 
 export function TasteProfileAgreementGate({ onDecided }: TasteProfileAgreementGateProps) {
   const t = useTranslations('taste_profile_consent');
+  const tBoostsAgreement = useTranslations('boosts_agreement');
   const tTasteProfile = useTranslations('taste_profile');
   const tTerms = useTranslations('terms_acceptance');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
@@ -95,7 +96,7 @@ export function TasteProfileAgreementGate({ onDecided }: TasteProfileAgreementGa
       <AgreementScreen
         acceptDisabled={agreement === null || !checked}
         acceptLabel={t('yes')}
-        accordionTitle={t('how_it_works')}
+        accordionTitle={tBoostsAgreement('how_it_works')}
         checkboxChecked={checked}
         checkboxLabel={t('checkbox_label')}
         dateLabel={

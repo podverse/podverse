@@ -134,6 +134,7 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
   const [endConfirmIso, setEndConfirmIso] = useState<string | null>(null);
   const [revokeGrantId, setRevokeGrantId] = useState<number | null>(null);
   const t = useTranslations('billing');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const locale = useLocale();
@@ -354,7 +355,7 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
           navAriaLabel={tc('breadcrumbNav')}
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-            { href: ROUTES.USERS, label: tNav('users') },
+            { href: ROUTES.USERS, label: tMisc('users') },
             { href: buildUserEditPath(accountId), label: String(accountId) },
             { label: t('account.title') },
           ]}
@@ -508,8 +509,8 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
             <Table>
               <Table.Head>
                 <Table.Row>
-                  <Table.HeaderCell>{t('account.table.processor')}</Table.HeaderCell>
-                  <Table.HeaderCell>{t('account.table.externalId')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('events.processorLabel')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('products.externalIdLabel')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('account.table.amount')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('account.table.settledAt')}</Table.HeaderCell>
                   <Table.HeaderCell>{t('account.table.revoked')}</Table.HeaderCell>
@@ -579,7 +580,7 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
                               setRevokeGrantId(grantRow.id);
                             }}
                           >
-                            {t('account.revoke.action')}
+                            {tMisc('revoke')}
                           </Button>
                         ) : null}
                       </Table.Cell>
@@ -629,7 +630,7 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
                 type="button"
                 onClick={() => void confirmEnd()}
               >
-                {tc('confirm')}
+                {tMisc('confirm')}
               </Button>
             </Modal.Actions>
           </Modal>
@@ -664,7 +665,7 @@ export function UserBillingPageClient({ initialUser, accountId }: UserBillingPag
                 type="button"
                 onClick={() => void confirmRevoke()}
               >
-                {tc('confirm')}
+                {tMisc('confirm')}
               </Button>
             </Modal.Actions>
           </Modal>

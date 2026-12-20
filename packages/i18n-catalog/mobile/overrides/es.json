@@ -3,24 +3,16 @@
     "tab": {
       "browse": "",
       "for_me": "",
-      "home": "",
       "more": "",
-      "my_library": "",
-      "notifications": "",
-      "recommendations": "",
-      "rss": "",
       "downloads": ""
     },
     "stack": {
       "home": "",
-      "opml": "",
       "search_result": "",
       "rss_feeds": "",
       "podcast_settings": ""
     },
     "menu": {
-      "opml": "",
-      "section_account": "",
       "section_features": "",
       "section_other": "",
       "view_rss_feeds": ""
@@ -44,7 +36,6 @@
       "cancel_all_confirm_title": "",
       "cancel_all_confirm_body": "",
       "remove_download": "",
-      "delete": "",
       "empty": "",
       "empty_completed_filter": "",
       "downloaded": "",
@@ -70,7 +61,6 @@
       "auto_download_cellular_help": "",
       "auto_download_apply_title": "",
       "auto_download_apply_body": "",
-      "auto_download_apply_all": "",
       "auto_download_apply_new_only": "",
       "auto_download_cellular_apply_title": "",
       "auto_download_cellular_apply_body": "",
@@ -100,7 +90,6 @@
     "groups": {
       "appearance": "",
       "appearance_description": "",
-      "playback": "",
       "playback_description": "",
       "downloads_description": "",
       "notifications_description": ""
@@ -134,9 +123,7 @@
       "auto_delete_on_limit_description": "",
       "auto_delete_on_device_low": "",
       "auto_delete_on_device_low_description": "",
-      "delete_all_heading": "",
       "delete_all_description": "",
-      "delete_all": "",
       "delete_all_confirm_title": "",
       "delete_all_confirm_body": "",
       "chosen_folder": "",
@@ -147,12 +134,7 @@
       "auto_download_default_description": "",
       "auto_download_cellular_default": "",
       "auto_download_cellular_default_description": "",
-      "auto_download_apply_title": "",
-      "auto_download_apply_body": "",
-      "auto_download_apply_all": "",
       "auto_download_apply_new_only": "",
-      "auto_download_cellular_apply_title": "",
-      "auto_download_cellular_apply_body": "",
       "auto_download_podcasts": "",
       "auto_download_music": "",
       "auto_download_for": "",
@@ -181,7 +163,6 @@
       "download_all_confirm_title": "",
       "download_all_confirm_body": "",
       "download_all_confirm_body_skipped": "",
-      "delete_all_channel": "",
       "delete_all_channel_confirm_title": "",
       "delete_all_channel_confirm_body": "",
       "download_format": "",
@@ -191,7 +172,6 @@
     },
     "notifications": {
       "login_required_title": "",
-      "login_required_message": "",
       "open_system_settings": "",
       "permission_required": "",
       "device_push_blocked_mobile_body": "",
@@ -227,7 +207,6 @@
   "e2e": {
     "section": "",
     "smoke": "",
-    "playback": "",
     "playback_intro": "",
     "play_video": "",
     "show_banner_notification": "",
@@ -256,7 +235,6 @@
       "library": "",
       "notifications": "",
       "episodes": "",
-      "rss_feeds": "",
       "seen_state": "",
       "live_status": "",
       "clips": "",
@@ -265,20 +243,10 @@
       "identity_remap": "",
       "v4_carryover": "",
       "v4_download_carryover": ""
-    },
-    "progress": ""
+    }
   },
   "removed_content": {
-    "title": "",
-    "menu_subtitle": "",
-    "explanation": "",
-    "empty": "",
-    "load_error": "",
-    "left_directory": "",
-    "taken_down": "",
-    "moved_to_add_by_rss": "",
-    "follow_ended": "",
-    "unknown_show": ""
+    "menu_subtitle": ""
   },
   "error_log": {
     "intro": "",
@@ -299,9 +267,7 @@
         "locale": "",
         "screen": ""
       },
-      "title": "",
       "not_found": "",
-      "copied": "",
       "copy_failed": "",
       "time": "",
       "code": "",
@@ -311,7 +277,6 @@
         "http_status": "",
         "media_url": "",
         "engine_url": "",
-        "feed_url": "",
         "item_title": "",
         "channel_title": "",
         "item_id_text": "",
@@ -321,7 +286,6 @@
         "soundbite_id_text": "",
         "chapter_id_text": "",
         "add_by_rss_id_text": "",
-        "item_guid": "",
         "resource_kind": "",
         "event_count": "",
         "source": "",
@@ -331,7 +295,6 @@
         "native_detail": "",
         "parse_status": "",
         "request_id": "",
-        "basic_auth": "",
         "moved_items": "",
         "subscribed": "",
         "add_by_rss": "",
@@ -374,9 +337,6 @@
     "row_a11y_hint": "",
     "saved_footnote": "",
     "view_in_log": "",
-    "kind": {
-      "playback": ""
-    },
     "add_by_rss": {
       "parse_failed_notice": "",
       "parse_pending_notice": "",
@@ -408,7 +368,6 @@
     }
   },
   "media_player": {
-    "chapter_tooltip": "",
     "enter_video_full_screen": "",
     "exit_video_full_screen": ""
   },
@@ -428,7 +387,6 @@
     "clear": ""
   },
   "action_error": {
-    "download_title": "",
     "download_a11y": "",
     "download_no_storage": "",
     "download_transfer_failed": "",
@@ -460,11 +418,7 @@
     "trial_limitations_missing_content": "",
     "trial_limitations_only": ""
   },
-  "more_advanced": {
-    "title": ""
-  },
   "custom_api": {
-    "title": "",
     "menu_subtitle": "",
     "intro": "",
     "url_label": "",
@@ -494,7 +448,6 @@
       "failed": "",
       "removed": {
         "subscriptions": {
-          "title": "",
           "body": ""
         },
         "saved_episodes": {
@@ -502,7 +455,6 @@
           "body": ""
         },
         "downloads": {
-          "title": "",
           "body": ""
         },
         "add_by_rss_feeds": {
@@ -542,11 +494,9 @@
           "body": ""
         },
         "error_log": {
-          "title": "",
           "body": ""
         },
         "debug_trace": {
-          "title": "",
           "body": ""
         },
         "notification_prompts": {
@@ -564,7 +514,6 @@
           "body": ""
         },
         "offline_mode": {
-          "title": "",
           "body": ""
         },
         "download_limits": {

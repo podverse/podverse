@@ -175,7 +175,7 @@ export function ModalChangePassword({ isOpen, onClose }: ModalChangePasswordProp
               isLoading={isSubmitting}
               disabled={isSubmitDisabled}
             >
-              {tSettings('account.change_password.submit')}
+              {tSettings('account.change_password.heading')}
             </Button>
           </Modal.Actions>
         </StackForm>

@@ -71,6 +71,8 @@ function httpStatus(error: unknown): number | null {
 
 export function SettingsSessions() {
   const t = useTranslations('settings.account.sessions');
+  const tAccountAccess = useTranslations('account_access');
+  const tMediaPlayer = useTranslations('media_player');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
   const { loggedInAccount } = useAccount();
@@ -220,7 +222,7 @@ export function SettingsSessions() {
                       <span className={styles.name}>{name}</span>
                       <span className={styles.meta}>
                         {row.is_current
-                          ? t('this_device')
+                          ? tMediaPlayer('cross_device.this_device')
                           : t('last_used', { date: formatDateAbbrev(row.last_seen_at, locale) })}
                       </span>
                     </div>
@@ -234,7 +236,7 @@ export function SettingsSessions() {
                         void handleSignOut(row);
                       }}
                     >
-                      {t('sign_out')}
+                      {tAccountAccess('sign_out')}
                     </Button>
                   </li>
                 );

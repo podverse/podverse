@@ -40,7 +40,7 @@ export function membershipRequiredModalProps(params: {
     const actionHref =
       typeof renewPath === 'string' && renewPath !== '' ? renewPath : APP_ROUTES.MEMBERSHIP_RENEW;
     return {
-      title: tMembership('gate.title_expired'),
+      title: tMembership('gate.settings_row_title'),
       message: tMembership('membership_expired'),
       messageNode: null,
       actionLabel: tMembership('extend_my_membership'),

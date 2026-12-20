@@ -101,6 +101,8 @@ function rateLimitMessageFromError(error: unknown, copy: RateLimitCopy): string 
 
 export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPageClientProps) {
   const t = useTranslations('feedRemoteStubs');
+  const tMisc = useTranslations('misc');
+  const tFeedFlagStatus = useTranslations('feedFlagStatus');
   const tc = useTranslations('common');
   const tHub = useTranslations('feedsHub');
   const tNav = useTranslations('nav');
@@ -324,7 +326,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
 
   const mediumText = (value: string | null): string => {
     if (value === null || value === '') {
-      return t('emptyValue');
+      return tFeedFlagStatus('emptyValue');
     }
     switch (value) {
       case 'podcast':
@@ -383,7 +385,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
 
   const textOrEmpty = (value: string | null): string => {
     if (value === null || value === '') {
-      return t('emptyValue');
+      return tFeedFlagStatus('emptyValue');
     }
     return value;
   };
@@ -462,7 +464,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                 <FormStack>
                   <SectionHeading level={2}>{t('sectionSummary')}</SectionHeading>
                   <DescriptionList variant="rows">
-                    <DescriptionListRow detail={displayTitle} term={t('columnTitle')} />
+                    <DescriptionListRow detail={displayTitle} term={tMisc('title')} />
                     <DescriptionListRow detail={textOrEmpty(stub.author)} term={t('fieldAuthor')} />
                     <DescriptionListRow
                       detail={providerText(stub.index_provider)}
@@ -508,10 +510,11 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                     <p>{t('itemsNewestNote', { count: stub.item_stub_count })}</p>
                   ) : null}
                   <ItemTable
-                    emptyValue={t('emptyValue')}
+                    emptyValue={tFeedFlagStatus('emptyValue')}
                     items={stub.item_stubs}
                     locale={locale}
                     t={t}
+                    tMisc={tMisc}
                   />
                 </FormStack>
               </PageSection>
@@ -519,7 +522,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                 <FormStack>
                   <SectionHeading level={2}>{t('sectionJobs')}</SectionHeading>
                   <JobTable
-                    emptyValue={t('emptyValue')}
+                    emptyValue={tFeedFlagStatus('emptyValue')}
                     jobActionText={jobActionText}
                     jobStatusText={jobStatusText}
                     jobs={stub.jobs}
@@ -540,7 +543,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                       type="button"
                       variant="danger"
                     >
-                      {t('actionDelete')}
+                      {tMisc('delete')}
                     </Button>
                   ) : null}
                   {canUpdate ? (
@@ -636,9 +639,9 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                 </form>
               </Modal>
               <Modal
-                ariaLabel={t('promoteTitle')}
+                ariaLabel={t('actionPromote')}
                 closeButtonAriaLabel={tc('closeModalAria')}
-                header={t('promoteTitle')}
+                header={t('actionPromote')}
                 isOpen={promoteOpen}
                 onClose={() => {
                   if (!busy) {
@@ -673,14 +676,14 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                     type="button"
                     variant="primary"
                   >
-                    {tc('confirm')}
+                    {tMisc('confirm')}
                   </Button>
                 </ModalActions>
               </Modal>
               <Modal
                 ariaLabel={t('deleteConfirmAria')}
                 closeButtonAriaLabel={tc('closeModalAria')}
-                header={t('deleteTitle')}
+                header={t('deleteConfirmAria')}
                 isOpen={deleteOpen}
                 onClose={() => {
                   if (!busy) {
@@ -716,7 +719,7 @@ export function RemoteStubDetailPageClient({ stubId, user }: RemoteStubDetailPag
                     type="button"
                     variant="danger"
                   >
-                    {tc('confirm')}
+                    {tMisc('confirm')}
                   </Button>
                 </ModalActions>
               </Modal>
@@ -766,19 +769,21 @@ function ItemTable({
   items,
   locale,
   t,
+  tMisc,
 }: {
   emptyValue: string;
   items: RemoteStubItemStub[];
   locale: string;
   t: Copy;
+  tMisc: ReturnType<typeof useTranslations<'misc'>>;
 }) {
   return (
     <Table.ScrollContainer>
       <Table>
         <Table.Head>
           <Table.Row>
-            <Table.HeaderCell>{t('columnTitle')}</Table.HeaderCell>
-            <Table.HeaderCell>{t('columnItemGuid')}</Table.HeaderCell>
+            <Table.HeaderCell>{tMisc('title')}</Table.HeaderCell>
+            <Table.HeaderCell>{tMisc('item_guid')}</Table.HeaderCell>
             <Table.HeaderCell>{t('columnPublished')}</Table.HeaderCell>
             <Table.HeaderCell>{t('columnDuration')}</Table.HeaderCell>
             <Table.HeaderCell>{t('columnLastResolved')}</Table.HeaderCell>

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 export function useManagementTableChrome() {
   const t = useTranslations('tableShared');
+  const tStorage = useTranslations('storage');
   const tc = useTranslations('common');
   const tMisc = useTranslations('misc');
 
@@ -17,8 +18,8 @@ export function useManagementTableChrome() {
     deleteConfirmLabels: {
       cancelLabel: tc('cancel'),
       closeButtonAriaLabel: tc('closeModalAria'),
-      confirmLabel: tc('confirm'),
-      modalAriaLabel: t('confirmDelete.aria'),
+      confirmLabel: tMisc('confirm'),
+      modalAriaLabel: tStorage('deleteConfirmAria'),
     },
     filterLabels: {
       clearFilterAriaLabel: tMisc('clear_filter'),

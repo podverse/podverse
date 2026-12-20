@@ -118,7 +118,10 @@ export function GlobalActivityBar({ bottomInset = 0 }: GlobalActivityBarProps) {
     return null;
   }
 
-  const syncCountText = t('sync.progress', { completed: completedCount, total: totalCount });
+  const syncCountText = t('background_activity.progress', {
+    completed: completedCount,
+    total: totalCount,
+  });
 
   return (
     <View style={styles.container} testID="global-activity-bar">

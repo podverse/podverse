@@ -57,6 +57,7 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
   const searchParams = useSearchParams();
   const locale = useLocale();
   const t = useTranslations('storage');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tsTable = useTranslations('tableShared');
   const tNav = useTranslations('nav');
@@ -299,8 +300,8 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
                 ? {
                     LinkComponent: ManagementIconButtonLink,
                     labels: {
-                      delete: tc('delete'),
-                      edit: tc('edit'),
+                      delete: tMisc('delete'),
+                      edit: tMisc('edit'),
                       view: t('view'),
                     },
                     onDelete: async (row) => {
@@ -312,8 +313,8 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
                 : {
                     LinkComponent: ManagementIconButtonLink,
                     labels: {
-                      delete: tc('delete'),
-                      edit: tc('edit'),
+                      delete: tMisc('delete'),
+                      edit: tMisc('edit'),
                       view: t('view'),
                     },
                     viewHref: (row) => buildStorageObjectPath(row.key),
@@ -347,11 +348,11 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
               hasNext: pagination.hasNext,
               hasPrev: pagination.hasPrev,
               isLoading: pagination.isLoading,
-              nextLabel: t('paginationNext'),
+              nextLabel: tc('paginationNextButton'),
               onNext: pagination.goNext,
               onPrev: pagination.goPrev,
               pageLabel: t('paginationPage', { page: pagination.pageNumber }),
-              prevLabel: t('paginationPrev'),
+              prevLabel: tc('paginationPrevButton'),
             }}
             deleteConfirm={{
               ...chrome.deleteConfirmLabels,
@@ -374,7 +375,7 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
             initialSearch={initialSearch}
             labels={{
               ...chrome.filterLabels,
-              actionsColumn: t('table.actions'),
+              actionsColumn: tc('actions'),
               searchPlaceholder: t('prefixPlaceholder'),
             }}
             paginationMode="cursor"
@@ -447,7 +448,7 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
             type="button"
             variant="primary"
           >
-            {tc('confirm')}
+            {tMisc('confirm')}
           </Button>
         </ModalActions>
       </Modal>
@@ -493,7 +494,7 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
             type="button"
             variant="primary"
           >
-            {tc('confirm')}
+            {tMisc('confirm')}
           </Button>
         </ModalActions>
       </Modal>

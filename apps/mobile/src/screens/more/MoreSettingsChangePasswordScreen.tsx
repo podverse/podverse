@@ -258,7 +258,7 @@ export function MoreSettingsChangePasswordScreen() {
         actions={[
           {
             disabled: isSubmitDisabled,
-            label: t('settings.account.change_password.submit'),
+            label: t('settings.account.change_password.heading'),
             loading: isSubmitting,
             onPress: () => {
               void handleSubmit();

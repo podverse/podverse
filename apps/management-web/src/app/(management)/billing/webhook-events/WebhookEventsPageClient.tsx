@@ -118,11 +118,11 @@ export function WebhookEventsPageClient({ initialUser }: WebhookEventsPageClient
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
             { href: ROUTES.BILLING, label: t('pageTitle') },
-            { label: t('events.title') },
+            { label: t('webhookEventsCardTitle') },
           ]}
         />
       }
-      title={t('events.title')}
+      title={t('webhookEventsCardTitle')}
     >
       <ManagementLoadingSpinnerOverlay isLoading={loading} />
       <Alert>{error}</Alert>
@@ -147,7 +147,7 @@ export function WebhookEventsPageClient({ initialUser }: WebhookEventsPageClient
             <Table.Head>
               <Table.Row>
                 <Table.HeaderCell>{t('events.table.received')}</Table.HeaderCell>
-                <Table.HeaderCell>{t('events.table.processor')}</Table.HeaderCell>
+                <Table.HeaderCell>{t('events.processorLabel')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('events.table.event')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('events.table.status')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('events.table.attempts')}</Table.HeaderCell>

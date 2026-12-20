@@ -64,7 +64,7 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
   const tFeatures = useTranslations('features');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const { loggedInAccount } = useAccount();
   const { setModalPlaylistAddTo, setModalLoginRequired, setModalSourceSelector } = useModals();
   const { queues } = useQueues();
@@ -121,9 +121,9 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
         ? getQueueForMedium(queues, mediumId)
         : null;
 
-    const ensureLoggedIn = (action: () => void, messageKey: string) => () => {
+    const ensureLoggedIn = (action: () => void) => () => {
       if (!loggedInAccount) {
-        setModalLoginRequired({ title: null, message: tInstructions(messageKey) });
+        setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
         return;
       }
       action();
@@ -253,19 +253,19 @@ export const ListPlaylistResourceRow: React.FC<Props> = ({
           : []),
         {
           label: tFeatures('queue.queue_next'),
-          onClick: ensureLoggedIn(addToQueueNext, 'login_to_add_to_queue'),
+          onClick: ensureLoggedIn(addToQueueNext),
         },
         {
           label: tFeatures('queue.queue_last'),
-          onClick: ensureLoggedIn(addToQueueLast, 'login_to_add_to_queue'),
+          onClick: ensureLoggedIn(addToQueueLast),
         },
         {
           label: tFeatures('playlist.add_to_playlist'),
-          onClick: ensureLoggedIn(addToPlaylist, 'login_to_add_to_playlist'),
+          onClick: ensureLoggedIn(addToPlaylist),
         },
         {
           label: tFeatures('history.mark_as_played'),
-          onClick: ensureLoggedIn(markAsPlayed, 'login_to_mark_as_played'),
+          onClick: ensureLoggedIn(markAsPlayed),
         },
         {
           label: isMusic

@@ -36,7 +36,7 @@ export function TasteProfileAgreementBody({
       acceptLabel={t('taste_profile_consent.yes')}
       acceptTestID={yesTestID}
       accordionTestID={accordionTestID}
-      accordionTitle={t('taste_profile_consent.how_it_works')}
+      accordionTitle={t('boosts_agreement.how_it_works')}
       checkboxChecked={checkboxChecked}
       checkboxLabel={t('taste_profile_consent.checkbox_label')}
       checkboxTestID={checkboxTestID}

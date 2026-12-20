@@ -3,24 +3,16 @@
     "tab": {
       "browse": "Parcourir",
       "for_me": "Pour moi",
-      "home": "Accueil",
       "more": "Plus",
-      "my_library": "Ma bibliothèque",
-      "notifications": "Notifications",
-      "recommendations": "Recommandations",
-      "rss": "RSS",
       "downloads": "Téléchargements"
     },
     "stack": {
       "home": "Accueil",
-      "opml": "OPML",
       "search_result": "Résultat de recherche",
       "rss_feeds": "Flux RSS",
       "podcast_settings": "Paramètres du podcast"
     },
     "menu": {
-      "opml": "OPML",
-      "section_account": "Compte",
       "section_features": "Fonctionnalités",
       "section_other": "Autre",
       "view_rss_feeds": "Voir les flux RSS"
@@ -44,7 +36,6 @@
       "cancel_all_confirm_title": "Annuler tous les téléchargements ?",
       "cancel_all_confirm_body": "Les tâches en file, en cours et en pause seront retirées. Les téléchargements terminés et échoués restent.",
       "remove_download": "Retirer le téléchargement",
-      "delete": "Supprimer",
       "empty": "Aucun téléchargement pour le moment",
       "empty_completed_filter": "Aucun téléchargement terminé ne correspond à ce filtre",
       "downloaded": "Téléchargés",
@@ -70,7 +61,6 @@
       "auto_download_cellular_help": "Si l'option est désactivée, le téléchargement auto attend le Wi‑Fi. L'activer utilise votre forfait mobile.",
       "auto_download_apply_title": "Mettre à jour les podcasts existants ?",
       "auto_download_apply_body": "Appliquer ceci aux {count} podcasts auxquels vous êtes abonné, ou seulement aux podcasts auxquels vous vous abonnerez plus tard ?",
-      "auto_download_apply_all": "Appliquer à tous",
       "auto_download_apply_new_only": "Nouveaux abonnements seulement",
       "auto_download_cellular_apply_title": "Mettre à jour les podcasts en téléchargement auto ?",
       "auto_download_cellular_apply_body": "Appliquer ce réglage cellulaire aux {count} podcasts avec téléchargement auto, ou seulement à ceux que vous activerez plus tard ?",
@@ -100,7 +90,6 @@
     "groups": {
       "appearance": "Apparence",
       "appearance_description": "Thème et langue",
-      "playback": "Lecture",
       "playback_description": "Type de média par défaut et file automatique",
       "downloads_description": "Limite de stockage, libération automatique et suppression de tous les téléchargements",
       "notifications_description": "Alertes dans l'app et push"
@@ -134,9 +123,7 @@
       "auto_delete_on_limit_description": "Supprime d'abord les téléchargements terminés les plus anciens jusqu'à revenir sous la limite.",
       "auto_delete_on_device_low": "Lorsque le téléphone manque d'espace libre",
       "auto_delete_on_device_low_description": "Supprime les téléchargements terminés les plus anciens lorsque l'espace libre passe sous 1 Go, même si vous êtes encore sous votre limite.",
-      "delete_all_heading": "Supprimer tous les téléchargements",
       "delete_all_description": "Supprime définitivement les fichiers multimédias locaux et les entrées d'index de téléchargement sur cet appareil. Cette action est irréversible.",
-      "delete_all": "Tout supprimer",
       "delete_all_confirm_title": "Supprimer tous les téléchargements ?",
       "delete_all_confirm_body": "Cela supprime tous les fichiers de téléchargement locaux et les retire de la liste Téléchargements. Les épisodes devront être téléchargés à nouveau pour une écoute hors ligne.",
       "chosen_folder": "Dossier de téléchargement choisi",
@@ -147,12 +134,7 @@
       "auto_download_default_description": "Si l'option est activée, les nouveaux épisodes se téléchargent en arrière-plan. Les chaînes suivent ces réglages jusqu'à ce que vous en changiez une.",
       "auto_download_cellular_default": "Télécharger en données cellulaires par défaut",
       "auto_download_cellular_default_description": "Si l'option est désactivée, le téléchargement auto attend le Wi-Fi. Les chaînes qui utilisent le réglage par défaut héritent de ce choix.",
-      "auto_download_apply_title": "Mettre à jour les podcasts existants ?",
-      "auto_download_apply_body": "Appliquer ceci aux {count} podcasts auxquels vous êtes abonné, ou seulement aux podcasts auxquels vous vous abonnerez plus tard ?",
-      "auto_download_apply_all": "Appliquer à tous",
       "auto_download_apply_new_only": "Nouveaux abonnements seulement",
-      "auto_download_cellular_apply_title": "Mettre à jour les podcasts en téléchargement auto ?",
-      "auto_download_cellular_apply_body": "Appliquer ce réglage cellulaire aux {count} podcasts avec téléchargement auto, ou seulement à ceux que vous activerez plus tard ?",
       "auto_download_podcasts": "Téléchargement auto des podcasts",
       "auto_download_music": "Téléchargement auto des albums",
       "auto_download_for": "Téléchargement auto pour",
@@ -181,7 +163,6 @@
       "download_all_confirm_title": "Tout télécharger ?",
       "download_all_confirm_body": "Télécharger {count} éléments de cette chaîne.",
       "download_all_confirm_body_skipped": "Télécharger {count} éléments de cette chaîne. {skipped} éléments ne peuvent pas être téléchargés.",
-      "delete_all_channel": "Supprimer tous les téléchargements",
       "delete_all_channel_confirm_title": "Supprimer tous les téléchargements de cette chaîne ?",
       "delete_all_channel_confirm_body": "Ceci supprime les fichiers locaux de cette chaîne. Le téléchargement auto ne récupérera pas ces éléments à nouveau.",
       "download_format": "Format de téléchargement",
@@ -191,7 +172,6 @@
     },
     "notifications": {
       "login_required_title": "Connexion requise",
-      "login_required_message": "Connectez-vous pour utiliser cette fonctionnalité.",
       "open_system_settings": "Ouvrir les paramètres du système",
       "permission_required": "L'autorisation de notification est requise pour activer ce paramètre.",
       "device_push_blocked_mobile_body": "Les notifications de cette application sont désactivées dans les paramètres de l'appareil. Touchez « Ouvrir les paramètres du système », activez les notifications, puis revenez à cet écran.",
@@ -227,7 +207,6 @@
   "e2e": {
     "section": "E2E",
     "smoke": "Test",
-    "playback": "Lecture",
     "playback_intro": "Ces commandes n'existent que dans les builds de test E2E. Elles lancent le média de seed que les écrans produit n'exposent pas encore.",
     "play_video": "Lire la vidéo E2E",
     "show_banner_notification": "Afficher la notification de bannière",
@@ -256,7 +235,6 @@
       "library": "Mise à jour de votre bibliothèque hors ligne",
       "notifications": "Configuration des notifications",
       "episodes": "Mise à jour de vos épisodes",
-      "rss_feeds": "Mise à jour de vos flux RSS",
       "seen_state": "Mise à jour des nouveautés",
       "live_status": "Vérification des directs",
       "clips": "Mise à jour de vos extraits",
@@ -265,20 +243,10 @@
       "identity_remap": "Mise à jour de vos émissions",
       "v4_carryover": "Déplacement de vos podcasts",
       "v4_download_carryover": "Déplacement de vos téléchargements"
-    },
-    "progress": "{completed} sur {total}"
+    }
   },
   "removed_content": {
-    "title": "Contenu supprimé",
-    "menu_subtitle": "Programmes et éléments retirés de votre bibliothèque",
-    "explanation": "Cette liste indique les programmes retirés sur le serveur. Se désabonner, ou supprimer vos propres clips et playlists, n'apparaît pas ici.",
-    "empty": "Rien n'a été supprimé au cours des 30 derniers jours.",
-    "load_error": "Impossible de charger le contenu supprimé.",
-    "left_directory": "{title} n'est plus dans le répertoire.",
-    "taken_down": "{title} a été retiré.",
-    "moved_to_add_by_rss": "Votre abonnement a été déplacé vers Ajouter par RSS.",
-    "follow_ended": "Votre abonnement a pris fin.",
-    "unknown_show": "Un programme"
+    "menu_subtitle": "Programmes et éléments retirés de votre bibliothèque"
   },
   "error_log": {
     "intro": "Ouvrez une entrée, puis touchez Envoyer les détails par e-mail pour envoyer le rapport à {email}. Copier les détails copie le même rapport.",
@@ -299,9 +267,7 @@
         "locale": "Paramètres régionaux",
         "screen": "Écran"
       },
-      "title": "Détails de l'erreur",
       "not_found": "Cette entrée n'est plus dans le journal d'erreurs",
-      "copied": "Copié",
       "copy_failed": "Impossible de copier",
       "time": "Heure (UTC)",
       "code": "Code",
@@ -311,7 +277,6 @@
         "http_status": "Statut HTTP",
         "media_url": "URL du média",
         "engine_url": "URL du lecteur",
-        "feed_url": "URL du flux RSS",
         "item_title": "Épisode ou piste",
         "channel_title": "Podcast, album ou artiste",
         "item_id_text": "ID de l'élément",
@@ -321,7 +286,6 @@
         "soundbite_id_text": "ID de l'extrait",
         "chapter_id_text": "ID du chapitre",
         "add_by_rss_id_text": "ID d'élément ajouté par RSS",
-        "item_guid": "GUID de l'élément",
         "resource_kind": "Type de ressource",
         "event_count": "Nombre d'événements",
         "source": "Source",
@@ -331,7 +295,6 @@
         "native_detail": "Détail d'erreur du lecteur",
         "parse_status": "Statut d'analyse",
         "request_id": "ID de requête",
-        "basic_auth": "Identifiant et mot de passe du flux",
         "moved_items": "Épisodes déplacés",
         "subscribed": "Abonnements",
         "add_by_rss": "Ajouter par RSS",
@@ -374,9 +337,6 @@
     "row_a11y_hint": "Ouvre les détails complets",
     "saved_footnote": "Les détails complets sont enregistrés dans Plus › Avancé › Journal d'erreurs.",
     "view_in_log": "Voir le journal des erreurs",
-    "kind": {
-      "playback": "Lecture"
-    },
     "add_by_rss": {
       "parse_failed_notice": "Le flux a été enregistré, mais n'a pas pu être lu. Les détails sont dans Plus › Avancé › Journal d'erreurs.",
       "parse_pending_notice": "Le flux a été enregistré et est encore en cours de lecture. Revenez bientôt.",
@@ -408,7 +368,6 @@
     }
   },
   "media_player": {
-    "chapter_tooltip": "Chapitre : {title}",
     "enter_video_full_screen": "Plein écran",
     "exit_video_full_screen": "Quitter le plein écran"
   },
@@ -428,7 +387,6 @@
     "clear": "Effacer"
   },
   "action_error": {
-    "download_title": "Erreur de téléchargement",
     "download_a11y": "Erreur de téléchargement",
     "download_no_storage": "Il n'y a pas assez d'espace libre sur cet appareil. Libérez de l'espace, puis réessayez.",
     "download_transfer_failed": "Le téléchargement ne s'est pas terminé. Vérifiez la connexion, puis réessayez.",
@@ -460,11 +418,7 @@
     "trial_limitations_missing_content": "Si vous avez un abonnement d'essai et qu'il manque un contenu que vous aimeriez, contactez {email} pour obtenir de l'aide.",
     "trial_limitations_only": "Uniquement les limitations de l'essai"
   },
-  "more_advanced": {
-    "title": "Avancé"
-  },
   "custom_api": {
-    "title": "API personnalisée",
     "menu_subtitle": "Diriger cette app vers un autre serveur",
     "intro": "Remplace le serveur auquel cette app parle. Enregistrer vérifie que le serveur répond avec le statut 200, puis ouvre un écran qui liste ce que ce téléphone effacera. Réinitialiser fait de même lorsqu'une adresse est déjà enregistrée. Effacer et changer déconnecte ce téléphone du serveur actuel avant d'enregistrer la nouvelle adresse, afin que la session ne soit pas envoyée à l'autre serveur.",
     "url_label": "URL de l'API",
@@ -494,7 +448,6 @@
       "failed": "Impossible d'effacer les données de ce téléphone. L'adresse de l'API n'a pas été changée.",
       "removed": {
         "subscriptions": {
-          "title": "Abonnements",
           "body": "Émissions que vous suivez sur ce téléphone, enregistrées sous les ID du serveur précédent."
         },
         "saved_episodes": {
@@ -502,7 +455,6 @@
           "body": "Listes d'épisodes enregistrées pour ces émissions."
         },
         "downloads": {
-          "title": "Téléchargements",
           "body": "Épisodes téléchargés et leurs fichiers sur ce téléphone."
         },
         "add_by_rss_feeds": {
@@ -542,11 +494,9 @@
           "body": "L'inscription de ce téléphone auprès du push du serveur précédent."
         },
         "error_log": {
-          "title": "Journal d'erreurs",
           "body": "Le journal d'erreurs de l'appareil, qui nomme les ID du serveur précédent."
         },
         "debug_trace": {
-          "title": "Trace de débogage",
           "body": "La trace de débogage temporaire enregistrée sur ce téléphone."
         },
         "notification_prompts": {
@@ -564,7 +514,6 @@
           "body": "Thème, langue et quels onglets sont sur la barre."
         },
         "offline_mode": {
-          "title": "Mode hors ligne",
           "body": "L'interrupteur Mode hors ligne."
         },
         "download_limits": {

@@ -271,7 +271,7 @@ export function AccountAccessPanel({ onReviewTerms }: AccountAccessPanelProps) {
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('account_access.opml_heading')}</Text>
+        <Text style={styles.sectionTitle}>{t('account_access.opml_button')}</Text>
         <Text style={styles.description}>{t('account_access.opml_description')}</Text>
         <Button
           disabled={opmlExport.isExporting}
@@ -289,7 +289,7 @@ export function AccountAccessPanel({ onReviewTerms }: AccountAccessPanelProps) {
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('account_access.delete_heading')}</Text>
+        <Text style={styles.sectionTitle}>{t('account_access.delete_button')}</Text>
         <Text style={styles.description}>{t('account_access.delete_description')}</Text>
         <Button
           disabled={isDeleting || account === null}
@@ -313,7 +313,7 @@ export function AccountAccessPanel({ onReviewTerms }: AccountAccessPanelProps) {
           void handleDelete();
         }}
         testID="account-access-delete-dialog"
-        title={t('account_access.delete_heading')}
+        title={t('account_access.delete_button')}
         visible={deleteConfirmVisible}
       />
     </View>

@@ -32,8 +32,8 @@ export function AddByRSSAlbumPageListHeader({
   trailing,
 }: AddByRSSAlbumPageListHeaderProps) {
   const tMedia = useTranslations('media');
+  const tMisc = useTranslations('misc');
   const tInfo = useTranslations('info');
-  const tSettings = useTranslations('settings');
   const tValue = useTranslations('value');
 
   const items: ChipRowItem<AddByRSSAlbumPageTabKey>[] = [
@@ -63,7 +63,7 @@ export function AddByRSSAlbumPageListHeader({
     },
     {
       key: 'settings',
-      label: tSettings('settings'),
+      label: tMisc('settings'),
     },
   ];
   const visibleItems = items.filter((item) => {

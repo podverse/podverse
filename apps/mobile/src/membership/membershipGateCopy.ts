@@ -49,7 +49,7 @@ export function membershipGateMessageKeys(
     case 'membership_expired':
       return {
         bodyKey: 'membership.membership_expired',
-        titleKey: 'membership.gate.title_expired',
+        titleKey: 'membership.gate.settings_row_title',
       };
     case 'needs_account':
       return {
@@ -73,7 +73,11 @@ export function stripMailTags(body: string): string {
 }
 
 function purchaseLabelKey(membership: PurchaseLabelMembership): string {
-  return `membership.${membershipPurchaseMessageKey(membershipPurchaseAction(membership))}`;
+  const messageKey = membershipPurchaseMessageKey(membershipPurchaseAction(membership));
+  if (messageKey === 'gate.sign_up') {
+    return 'authentication.sign_up';
+  }
+  return `membership.${messageKey}`;
 }
 
 /**
