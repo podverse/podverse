@@ -1,10 +1,16 @@
+const ICU_TYPE_VALUES = ['plural', 'select', 'selectordinal'] as const;
+type IcuType = (typeof ICU_TYPE_VALUES)[number];
+
 export type MessageSignature = {
   placeholders: string[];
   icuVariables: string[];
   icuCategories: Record<string, string[]>;
+  icuTypes: Record<string, IcuType>;
 };
 
-const ICU_TYPES = new Set(['plural', 'select', 'selectordinal']);
+function isIcuType(value: string): value is IcuType {
+  return ICU_TYPE_VALUES.some((type) => type === value);
+}
 
 function skipWhitespace(source: string, index: number): number {
   let cursor = index;
@@ -67,10 +73,31 @@ function parseIcuCategories(body: string): string[] {
   return categories;
 }
 
+function copyNestedSignature(
+  nested: MessageSignature,
+  placeholders: Set<string>,
+  icuVariables: Set<string>,
+  icuCategories: Record<string, string[]>,
+  icuTypes: Record<string, IcuType>
+): void {
+  for (const placeholder of nested.placeholders) {
+    placeholders.add(placeholder);
+  }
+  for (const variable of nested.icuVariables) {
+    icuVariables.add(variable);
+    icuCategories[variable] = nested.icuCategories[variable] ?? [];
+    const nestedType = nested.icuTypes[variable];
+    if (nestedType !== undefined) {
+      icuTypes[variable] = nestedType;
+    }
+  }
+}
+
 export function extractMessageSignature(message: string): MessageSignature {
   const placeholders = new Set<string>();
   const icuVariables = new Set<string>();
   const icuCategories: Record<string, string[]> = {};
+  const icuTypes: Record<string, IcuType> = {};
 
   let cursor = 0;
   while (cursor < message.length) {
@@ -89,19 +116,19 @@ export function extractMessageSignature(message: string): MessageSignature {
       const afterIdent = skipWhitespace(inner, ident.next);
       if (inner[afterIdent] === ',') {
         const typeIdent = readIdentifier(inner, afterIdent + 1);
-        if (typeIdent !== null && ICU_TYPES.has(typeIdent.value)) {
+        if (typeIdent !== null && isIcuType(typeIdent.value)) {
           icuVariables.add(ident.value);
+          icuTypes[ident.value] = typeIdent.value;
           const afterType = skipWhitespace(inner, typeIdent.next);
           const categoryBody = inner[afterType] === ',' ? inner.slice(afterType + 1) : '';
           icuCategories[ident.value] = parseIcuCategories(categoryBody);
-          const nested = extractMessageSignature(categoryBody);
-          for (const placeholder of nested.placeholders) {
-            placeholders.add(placeholder);
-          }
-          for (const variable of nested.icuVariables) {
-            icuVariables.add(variable);
-            icuCategories[variable] = nested.icuCategories[variable] ?? [];
-          }
+          copyNestedSignature(
+            extractMessageSignature(categoryBody),
+            placeholders,
+            icuVariables,
+            icuCategories,
+            icuTypes
+          );
           cursor = close + 1;
           continue;
         }
@@ -110,14 +137,13 @@ export function extractMessageSignature(message: string): MessageSignature {
       }
     }
 
-    const nested = extractMessageSignature(inner);
-    for (const placeholder of nested.placeholders) {
-      placeholders.add(placeholder);
-    }
-    for (const variable of nested.icuVariables) {
-      icuVariables.add(variable);
-      icuCategories[variable] = nested.icuCategories[variable] ?? [];
-    }
+    copyNestedSignature(
+      extractMessageSignature(inner),
+      placeholders,
+      icuVariables,
+      icuCategories,
+      icuTypes
+    );
     cursor = close + 1;
   }
 
@@ -125,6 +151,7 @@ export function extractMessageSignature(message: string): MessageSignature {
     placeholders: [...placeholders].sort(),
     icuVariables: [...icuVariables].sort(),
     icuCategories,
+    icuTypes,
   };
 }
 
@@ -135,7 +162,64 @@ function sameStringList(left: string[], right: string[]): boolean {
   return left.every((value, index) => value === right[index]);
 }
 
-export function signaturesMatch(source: MessageSignature, candidate: MessageSignature): boolean {
+function sortedCategories(categories: string[] | undefined): string[] {
+  return [...(categories ?? [])].sort();
+}
+
+function localePluralCategories(locale: string, icuType: IcuType): string[] {
+  const ruleType = icuType === 'selectordinal' ? 'ordinal' : 'cardinal';
+  return [...new Intl.PluralRules(locale, { type: ruleType }).resolvedOptions().pluralCategories];
+}
+
+function allowedPluralCategories(
+  locale: string,
+  sourceCategories: string[],
+  icuType: IcuType
+): Set<string> {
+  const allowed = new Set(sourceCategories);
+  for (const category of localePluralCategories(locale, icuType)) {
+    allowed.add(category);
+  }
+  return allowed;
+}
+
+function pluralCategoriesMatch(
+  sourceCategories: string[],
+  candidateCategories: string[],
+  locale: string,
+  icuType: IcuType
+): boolean {
+  if (!candidateCategories.includes('other')) {
+    return false;
+  }
+  const allowed = allowedPluralCategories(locale, sourceCategories, icuType);
+  return candidateCategories.every((category) => allowed.has(category));
+}
+
+function categoriesMatch(
+  source: MessageSignature,
+  candidate: MessageSignature,
+  variable: string,
+  locale: string | undefined
+): boolean {
+  const sourceCategories = sortedCategories(source.icuCategories[variable]);
+  const candidateCategories = sortedCategories(candidate.icuCategories[variable]);
+  const sourceType = source.icuTypes[variable];
+  const candidateType = candidate.icuTypes[variable];
+  if (sourceType !== candidateType) {
+    return false;
+  }
+  if (locale === undefined || sourceType === undefined || sourceType === 'select') {
+    return sameStringList(sourceCategories, candidateCategories);
+  }
+  return pluralCategoriesMatch(sourceCategories, candidateCategories, locale, sourceType);
+}
+
+export function signaturesMatch(
+  source: MessageSignature,
+  candidate: MessageSignature,
+  locale?: string
+): boolean {
   if (!sameStringList(source.placeholders, candidate.placeholders)) {
     return false;
   }
@@ -143,9 +227,7 @@ export function signaturesMatch(source: MessageSignature, candidate: MessageSign
     return false;
   }
   for (const variable of source.icuVariables) {
-    const sourceCategories = [...(source.icuCategories[variable] ?? [])].sort();
-    const candidateCategories = [...(candidate.icuCategories[variable] ?? [])].sort();
-    if (!sameStringList(sourceCategories, candidateCategories)) {
+    if (!categoriesMatch(source, candidate, variable, locale)) {
       return false;
     }
   }
