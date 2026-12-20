@@ -1,1 +1,179 @@
-{}
+{
+  "about": {
+    "download_app_store": "Descargar en la App Store"
+  },
+  "account_access": {
+    "delete_button": "Borrar cuenta",
+    "opml_button": "Exportar OPML"
+  },
+  "authentication": {
+    "reset_password": "Restablecer la contraseña",
+    "sign_up": "Inscribirse",
+    "verify_email": "Verificar correo electrónico"
+  },
+  "boosts_agreement": {
+    "accept": "Aceptar"
+  },
+  "categories": {
+    "arts": "Artes",
+    "business": "Economía y empresa",
+    "comedy": "Comedia",
+    "education": "Educación",
+    "fiction": "Ficción",
+    "government": "Gobierno",
+    "leisure": "Ocio",
+    "news": "Noticias",
+    "science": "Ciencia",
+    "sports": "Deportes",
+    "technology": "Tecnología",
+    "truecrime": "Crímenes reales"
+  },
+  "contact": {
+    "email": "Correo electrónico",
+    "feature_request": "Solicitud de función",
+    "live_chat": "Chat en vivo",
+    "podcast_request": "Solicitud de pódcast"
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "URL Feed RSS"
+    },
+    "clip": {
+      "clip_created": "Clip Creado",
+      "clip_updated": "Clip actualizado",
+      "delete_clip": "Borrar Clip",
+      "edit_clip": "Editar Clip"
+    },
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "download": {
+      "download_episode": "Descargar el episodio"
+    },
+    "embed": "Incrustar",
+    "history": {
+      "mark_as_played": "Marcar como reproducido",
+      "mark_as_unplayed": "Marcar como NO reproducido"
+    },
+    "my_clips": "Mis Clips",
+    "my_library": "Mi biblioteca",
+    "my_profile": "Mi perfil",
+    "playlist": {
+      "add_to_playlist": "Agregar a la lista de reproducción",
+      "create_playlist": "Crear lista de reproducción",
+      "edit_playlist": "Editar lista de reproducción",
+      "my_playlists": "Mis Listas de reproducción",
+      "playlist": "Lista de reproducción"
+    },
+    "queue": {
+      "now_playing": "Reproduciendo ahora",
+      "queue": "Cola",
+      "queue_last": "Cola: Última",
+      "queue_next": "Cola: Siguiente"
+    },
+    "unsubscribe": "Darse de baja"
+  },
+  "filters": {
+    "screen": {
+      "filter_heading": "Filtrar"
+    },
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Al azar"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Capítulo",
+      "chapters": "Capítulos"
+    },
+    "funding": "Fondos",
+    "rss": "RSS",
+    "rss_feed": "Feed RSS",
+    "transcript": {
+      "transcript": "Transcripción"
+    }
+  },
+  "layouts": {
+    "grid_view": "Vista en cuadrícula",
+    "list_view": "Vista de lista"
+  },
+  "media": {
+    "livestream": {
+      "pending": "Programado"
+    },
+    "music": {
+      "album": "Álbum",
+      "album_go_to": "Ir al álbum",
+      "albums": "Álbumes",
+      "track": "Pista",
+      "track_go_to": "Ir a la Pista",
+      "tracks": "Pistas"
+    },
+    "podcast": {
+      "episode": "Episodio",
+      "episodes": "Episodios",
+      "podcasts": "Podcasts"
+    },
+    "video": {
+      "channel": "Canal"
+    }
+  },
+  "media_player": {
+    "auto_queue": "Cola automática",
+    "pause": "Pausa",
+    "play": "Reproducir"
+  },
+  "membership": {
+    "checkout": {
+      "privacy": "Privacidad"
+    },
+    "free": "Gratis"
+  },
+  "misc": {
+    "anonymous": "Anónimo",
+    "done": "Hecho",
+    "more_info": "Más información",
+    "ok": "OK",
+    "open_source": "Código abierto",
+    "optional": "Opcional",
+    "sharable_status": {
+      "private": "Privado",
+      "public": "Público"
+    },
+    "terms": "Condiciones"
+  },
+  "settings": {
+    "account": {
+      "account": "Cuenta",
+      "change_password": {
+        "new_password": "Nueva contraseña"
+      }
+    },
+    "advanced": {
+      "advanced": "Avanzado"
+    },
+    "developer": {
+      "name": "Nombre"
+    },
+    "opml": {
+      "import_button": "Importar OPML",
+      "outcome_added_by_rss": "Añadido por RSS"
+    }
+  },
+  "taste_profile_consent": {
+    "no": "No, gracias"
+  },
+  "value": {
+    "boost_messages": {
+      "outcome_success": "Éxito",
+      "status_success": "Enviado"
+    },
+    "nwc": {
+      "disconnect_title": "Desconectar Cartera"
+    },
+    "recipient": {
+      "type": "Tipo"
+    },
+    "your_name": "Tu nombre"
+  }
+}

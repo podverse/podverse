@@ -1,1 +1,18 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Descargado",
+      "paused": "En pausa"
+    }
+  },
+  "nav": {
+    "tab": {
+      "downloads": "Descargas"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "Modo sin conexión"
+    }
+  }
+}
