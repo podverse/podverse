@@ -1,1 +1,21 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Nedladdat",
+      "paused": "Pausad"
+    }
+  },
+  "nav": {
+    "tab": {
+      "downloads": "Nedladdningar"
+    },
+    "menu": {
+      "section_other": "Annan"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "Offline-läge"
+    }
+  }
+}
