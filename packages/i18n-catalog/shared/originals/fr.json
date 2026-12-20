@@ -7,7 +7,22 @@
       "en-US": "Anglais",
       "es": "Espagnol",
       "fr": "Français",
-      "el-GR": "Grec"
+      "el-GR": "Grec",
+      "da": "Danois",
+      "de": "Allemand",
+      "ia": "Interlingua",
+      "it": "Italien",
+      "ja": "Japonais",
+      "lt": "Lituanien",
+      "nb": "Norvégien bokmål",
+      "nl": "Néerlandais",
+      "oc": "Occitan",
+      "pt": "Portugais",
+      "pt-BR": "Portugais brésilien",
+      "ru": "Russe",
+      "sv": "Suédois",
+      "ta": "Tamoul",
+      "tr": "Turc"
     }
   },
   "settings": {

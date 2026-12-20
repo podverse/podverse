@@ -24,18 +24,7 @@ function getSupportedLocaleCodesFromConfig(): string[] {
 }
 
 function getLanguageLabel(t: (key: string) => string, code: string): string {
-  switch (code) {
-    case 'en-US':
-      return t('languages.en-US');
-    case 'es':
-      return t('languages.es');
-    case 'fr':
-      return t('languages.fr');
-    case 'el-GR':
-      return t('languages.el-GR');
-    default:
-      return code;
-  }
+  return t(`languages.${code}`);
 }
 
 type ManagementLocaleSelectorProps = {

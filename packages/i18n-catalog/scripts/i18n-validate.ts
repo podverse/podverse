@@ -1,109 +1,211 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-type JsonValue = string | number | boolean | null | JsonObject | JsonValue[];
-type JsonObject = { [key: string]: JsonValue };
-type LayerName = 'shared' | 'consumer' | 'management' | 'mobile';
-
-const REQUIRED_LOCALES = ['en-US', 'es', 'fr', 'el-GR'] as const;
-const SOURCE_LOCALE = 'en-US';
-const LAYERS: LayerName[] = ['shared', 'consumer', 'management', 'mobile'];
+import {
+  getLeafEntries,
+  getLeafKeys,
+  isJsonObject,
+  type JsonObject,
+  type JsonValue,
+  parseJsonObject,
+  valueAtPath,
+} from './catalog-json.js';
+import { isCliEntry } from './cli.js';
+import { type LayerName, LAYERS, REQUIRED_LOCALES, SOURCE_LOCALE } from './locales.js';
+import {
+  describeSignatureMismatch,
+  extractMessageSignature,
+  signaturesMatch,
+} from './placeholders.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PACKAGE_ROOT = path.resolve(__dirname, '..');
+const DEFAULT_PACKAGE_ROOT = path.resolve(__dirname, '..');
 
-type ValidationError = {
+export type ValidationError = {
   type: string;
   message: string;
 };
 
-const errors: ValidationError[] = [];
-
-function isJsonObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function layerPath(
+  packageRoot: string,
+  layer: LayerName,
+  section: 'originals' | 'overrides',
+  locale: string
+): string {
+  return path.join(packageRoot, layer, section, `${locale}.json`);
 }
 
-function parseJsonObject(filePath: string): JsonObject {
-  const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  if (!isJsonObject(parsed)) {
-    throw new Error(`Expected JSON object at ${filePath}`);
+function collectNonStringLeaves(
+  obj: JsonObject,
+  fileLabel: string,
+  errors: ValidationError[]
+): void {
+  for (const entry of getLeafEntries(obj)) {
+    if (typeof entry.value !== 'string') {
+      errors.push({
+        type: 'non_string_value',
+        message: `${fileLabel} has a non-string value at ${entry.key}`,
+      });
+    }
   }
-  return parsed;
 }
 
-function getLeafKeys(obj: JsonObject, prefix = ''): string[] {
-  const keys: string[] = [];
-  for (const key of Object.keys(obj)) {
+function validateOverrideTree(
+  originals: JsonValue,
+  overrides: JsonValue,
+  fileLabel: string,
+  errors: ValidationError[],
+  prefix = ''
+): void {
+  if (!isJsonObject(overrides)) {
+    if (typeof overrides !== 'string') {
+      errors.push({
+        type: 'non_string_value',
+        message: `${fileLabel} has a non-string value at ${prefix || '(root)'}`,
+      });
+      return;
+    }
+    if (overrides === '') {
+      errors.push({
+        type: 'empty_override',
+        message: `${fileLabel} has an empty string at ${prefix}`,
+      });
+    }
+    if (typeof originals !== 'string' && prefix !== '') {
+      errors.push({
+        type: 'override_key_mismatch',
+        message: `${fileLabel} has extra key ${prefix}`,
+      });
+    }
+    return;
+  }
+
+  if (!isJsonObject(originals) && prefix !== '') {
+    errors.push({
+      type: 'override_key_mismatch',
+      message: `${fileLabel} has extra key ${prefix}`,
+    });
+  }
+
+  for (const key of Object.keys(overrides)) {
     const fullKey = prefix ? `${prefix}.${key}` : key;
-    const value = obj[key];
-    if (isJsonObject(value)) {
-      keys.push(...getLeafKeys(value, fullKey));
-    } else {
-      keys.push(fullKey);
+    const overrideValue = overrides[key];
+    const originalValue = isJsonObject(originals) ? originals[key] : undefined;
+    if (originalValue === undefined) {
+      errors.push({
+        type: 'override_key_mismatch',
+        message: `${fileLabel} has extra key ${fullKey}`,
+      });
+      continue;
+    }
+    if (overrideValue === undefined) {
+      continue;
+    }
+    validateOverrideTree(originalValue, overrideValue, fileLabel, errors, fullKey);
+  }
+}
+
+function validatePlaceholderParity(
+  source: JsonObject,
+  candidate: JsonObject,
+  fileLabel: string,
+  errors: ValidationError[]
+): void {
+  for (const entry of getLeafEntries(candidate)) {
+    if (typeof entry.value !== 'string' || entry.value === '') {
+      continue;
+    }
+    const sourceValue = valueAtPath(source, entry.key);
+    if (typeof sourceValue !== 'string') {
+      continue;
+    }
+    const sourceSignature = extractMessageSignature(sourceValue);
+    const candidateSignature = extractMessageSignature(entry.value);
+    if (!signaturesMatch(sourceSignature, candidateSignature)) {
+      errors.push({
+        type: 'placeholder_mismatch',
+        message: `${fileLabel} ${describeSignatureMismatch(entry.key, sourceSignature, candidateSignature)}`,
+      });
     }
   }
-  return keys;
 }
 
-function valueAtPath(obj: JsonObject, keyPath: string): JsonValue | undefined {
-  const parts = keyPath.split('.');
-  let current: JsonValue = obj;
-  for (const part of parts) {
-    if (!isJsonObject(current) || !(part in current)) {
-      return undefined;
-    }
-    current = current[part];
-  }
-  return current;
-}
-
-function layerPath(layer: LayerName, section: 'originals' | 'overrides', locale: string): string {
-  return path.join(PACKAGE_ROOT, layer, section, `${locale}.json`);
-}
-
-function validateLayerLocaleStructure(layer: LayerName, locale: string): void {
-  const originalsPath = layerPath(layer, 'originals', locale);
+function validateLayerLocaleStructure(
+  packageRoot: string,
+  layer: LayerName,
+  locale: string,
+  errors: ValidationError[]
+): void {
+  const originalsPath = layerPath(packageRoot, layer, 'originals', locale);
   if (!fs.existsSync(originalsPath)) {
     errors.push({ type: 'missing_file', message: `${layer}/originals/${locale}.json is missing` });
     return;
   }
 
-  const originals = parseJsonObject(originalsPath);
-  if (locale !== SOURCE_LOCALE) {
-    const overridesPath = layerPath(layer, 'overrides', locale);
-    if (!fs.existsSync(overridesPath)) {
-      errors.push({
-        type: 'missing_file',
-        message: `${layer}/overrides/${locale}.json is missing`,
-      });
-      return;
-    }
-
-    const overrides = parseJsonObject(overridesPath);
-    const originalKeys = getLeafKeys(originals);
-    const overrideKeys = getLeafKeys(overrides);
-    const missingOverrideKeys = originalKeys.filter((key) => !overrideKeys.includes(key));
-    const extraOverrideKeys = overrideKeys.filter((key) => !originalKeys.includes(key));
-
-    if (missingOverrideKeys.length > 0) {
-      errors.push({
-        type: 'override_key_mismatch',
-        message: `${layer}/overrides/${locale}.json missing ${missingOverrideKeys.length} keys`,
-      });
-    }
-    if (extraOverrideKeys.length > 0) {
-      errors.push({
-        type: 'override_key_mismatch',
-        message: `${layer}/overrides/${locale}.json has ${extraOverrideKeys.length} extra keys`,
-      });
-    }
+  let originals: JsonObject;
+  try {
+    originals = parseJsonObject(originalsPath);
+  } catch (error) {
+    errors.push({
+      type: 'invalid_json',
+      message:
+        error instanceof Error ? error.message : `${layer}/originals/${locale}.json is invalid`,
+    });
+    return;
   }
+
+  collectNonStringLeaves(originals, `${layer}/originals/${locale}.json`, errors);
+
+  if (locale === SOURCE_LOCALE) {
+    const sourceOverridePath = layerPath(packageRoot, layer, 'overrides', SOURCE_LOCALE);
+    if (fs.existsSync(sourceOverridePath)) {
+      errors.push({
+        type: 'unexpected_file',
+        message: `${layer}/overrides/${SOURCE_LOCALE}.json must not exist`,
+      });
+    }
+    return;
+  }
+
+  const overridesPath = layerPath(packageRoot, layer, 'overrides', locale);
+  if (!fs.existsSync(overridesPath)) {
+    errors.push({
+      type: 'missing_file',
+      message: `${layer}/overrides/${locale}.json is missing`,
+    });
+    return;
+  }
+
+  let overrides: JsonObject;
+  try {
+    overrides = parseJsonObject(overridesPath);
+  } catch (error) {
+    errors.push({
+      type: 'invalid_json',
+      message:
+        error instanceof Error ? error.message : `${layer}/overrides/${locale}.json is invalid`,
+    });
+    return;
+  }
+
+  collectNonStringLeaves(overrides, `${layer}/overrides/${locale}.json`, errors);
+
+  const sourcePath = layerPath(packageRoot, layer, 'originals', SOURCE_LOCALE);
+  if (!fs.existsSync(sourcePath)) {
+    return;
+  }
+  const sourceOriginals = parseJsonObject(sourcePath);
+  validateOverrideTree(sourceOriginals, overrides, `${layer}/overrides/${locale}.json`, errors);
 }
 
-function validateLayerTranslations(layer: LayerName): void {
-  const sourcePath = layerPath(layer, 'originals', SOURCE_LOCALE);
+function validateLayerTranslations(
+  packageRoot: string,
+  layer: LayerName,
+  errors: ValidationError[]
+): void {
+  const sourcePath = layerPath(packageRoot, layer, 'originals', SOURCE_LOCALE);
   if (!fs.existsSync(sourcePath)) {
     errors.push({
       type: 'missing_file',
@@ -129,7 +231,7 @@ function validateLayerTranslations(layer: LayerName): void {
       continue;
     }
 
-    const localePath = layerPath(layer, 'originals', locale);
+    const localePath = layerPath(packageRoot, layer, 'originals', locale);
     if (!fs.existsSync(localePath)) {
       errors.push({
         type: 'missing_file',
@@ -155,19 +257,31 @@ function validateLayerTranslations(layer: LayerName): void {
         message: `${layer}/originals/${locale}.json has ${extraKeys.length} extra keys not in en-US`,
       });
     }
+
+    validatePlaceholderParity(source, localeData, `${layer}/originals/${locale}.json`, errors);
+
+    const overridesPath = layerPath(packageRoot, layer, 'overrides', locale);
+    if (fs.existsSync(overridesPath)) {
+      try {
+        const overrides = parseJsonObject(overridesPath);
+        validatePlaceholderParity(source, overrides, `${layer}/overrides/${locale}.json`, errors);
+      } catch {
+        // Structure validation already recorded invalid JSON.
+      }
+    }
   }
 }
 
-function collectKeysByLayer(locale: string): Record<LayerName, Set<string>> {
-  const result = {
+function collectKeysByLayer(packageRoot: string, locale: string): Record<LayerName, Set<string>> {
+  const result: Record<LayerName, Set<string>> = {
     shared: new Set<string>(),
     consumer: new Set<string>(),
     management: new Set<string>(),
     mobile: new Set<string>(),
-  } as Record<LayerName, Set<string>>;
+  };
 
   for (const layer of LAYERS) {
-    const originalsPath = layerPath(layer, 'originals', locale);
+    const originalsPath = layerPath(packageRoot, layer, 'originals', locale);
     if (!fs.existsSync(originalsPath)) {
       continue;
     }
@@ -180,9 +294,9 @@ function collectKeysByLayer(locale: string): Record<LayerName, Set<string>> {
   return result;
 }
 
-function validateLayerDuplicates(): void {
+function validateLayerDuplicates(packageRoot: string, errors: ValidationError[]): void {
   for (const locale of REQUIRED_LOCALES) {
-    const keySets = collectKeysByLayer(locale);
+    const keySets = collectKeysByLayer(packageRoot, locale);
 
     const sharedConsumerDupes = [...keySets.shared].filter((key) => keySets.consumer.has(key));
     const sharedManagementDupes = [...keySets.shared].filter((key) => keySets.management.has(key));
@@ -209,15 +323,22 @@ function validateLayerDuplicates(): void {
   }
 }
 
-function main(): void {
+export function validateCatalog(packageRoot = DEFAULT_PACKAGE_ROOT): ValidationError[] {
+  const errors: ValidationError[] = [];
+
   for (const layer of LAYERS) {
     for (const locale of REQUIRED_LOCALES) {
-      validateLayerLocaleStructure(layer, locale);
+      validateLayerLocaleStructure(packageRoot, layer, locale, errors);
     }
-    validateLayerTranslations(layer);
+    validateLayerTranslations(packageRoot, layer, errors);
   }
 
-  validateLayerDuplicates();
+  validateLayerDuplicates(packageRoot, errors);
+  return errors;
+}
+
+function main(): void {
+  const errors = validateCatalog();
 
   if (errors.length > 0) {
     console.error(`❌ i18n-catalog validation failed (${errors.length} errors)`);
@@ -230,4 +351,6 @@ function main(): void {
   console.info('✅ i18n-catalog validation passed');
 }
 
-main();
+if (isCliEntry(import.meta.url)) {
+  main();
+}
