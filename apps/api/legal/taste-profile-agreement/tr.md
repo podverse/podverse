@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Zevk Profili isteğe bağlıdır. Premium üyelikle kullanılabilir. Açık olduğunda {brand_name}, önerilerin dinlediğiniz programları yansıtabilmesi için Zevk Profilinizi oluşturmak üzere dinlemelerinizi izler. Bu dinlemeler adınız olmadan genel popülerlik sıralamalarına da sayılır; bu, dinleyicilerin insanların keyif aldığı programları bulmasına ve içerik üreticilerinin çalışmalarının insanlara ne zaman ulaştığını görmesine yardımcı olur.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Açarsanız {brand_name} sizi bir dinleyici olarak sayar. Adınız bu sayının parçası değildir. Ayarlar'dan istediğiniz zaman kapatabilirsiniz. Kapatmak Zevk Profilinizi ve saklanan dinleme kayıtlarınızı siler. Genel listelerde zaten bulunan tüm zamanların sayıları kalır.
 
-# How a Listen Is Counted
+# Bir Dinleme Nasıl Sayılır
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Bir dinleme, 60 saniye dinlediğinizde veya bölümün ya da parçanın %25'ini dinlediğinizde, hangisi önce gelirse, sayılır. Sayılan her dinleme kendi kaydıdır: bölüm veya parça, bir klip oynattıysanız klip ve ait olduğu program. Yeniden dinlemek yeniden sayılabilir. Son kaydedilen dinlemenizden çok kısa süre sonra gelen yeni bir dinleme kaydedilmez. Kaydedilen dinleme sayısı için günlük bir sınır vardır. Daha düşük bir günlük sınır, bunların kaçının genel listelere sayılacağını belirler; bu sınırı aşan dinlemeler Zevk Profilinizi güncellemeye devam eder. Otomatik görünen dinlemeler genel listelerin dışında bırakılabilir; Zevk Profilinizi yine de günceller.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+Web sitesinde yalnızca genel listeler için iki şey daha kaydedilir: başka birinin profilini açmak ve bir çalma listesini açmak. Bu açılışlar Zevk Profilinizi güncellemez. Bu açılışların kaçının kaydedileceği için günlük bir sınır vardır. Kendi profilinizi açmak kaydedilmez. Mobil uygulamalar bu açılışları kaydetmez.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Oturum kapalıyken dinlemek sayılmaz. Zevk Profili kapalıysa yeni dinlemeler kaydedilmez.
 
-# What We Store
+# Ne Saklarız
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Her dinleme kaydında hesabınız için rastgele bir kimlik, ne oynattığınız, kaç saniye dinlediğiniz, bitirip bitirmediğiniz ve ne zaman olduğu bulunur. Web sitesindeki bir açılış kimliği, ne açtığınızı ve ne zaman olduğunu kaydeder. Dinleme otomatik görünüyorsa kimliğe nedeni ve zamanı olan bir işaret de konur. İşaret durduğu sürece kimliğin dinlemeleri ve açılışları genel listelerin dışında bırakılır. İşaret dururken kaydedilen dinlemeler ve açılışlar, işaret kaldırıldıktan sonra da dışarıda kalır. Yeni bir dinlemenin çok erken geldiği son dakikaların sayısını ve sonuncusunun ne zaman olduğunu da tutarız. İşaret ve bu sayı, Zevk Profilini kapattığınızda kimlikle kalır ve hesabınızı sildiğinizde silinir. Bir kayıt adınızı, e-postanızı veya kullanıcı adınızı içermez. Bu kimlik hesabınızla birlikte kalır. Genel profilinizde gösterilmez.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Kimliği yine de hesabınıza bağlayabiliriz. Bunu kapatmanın ve hesabınızı silmenin size uygulanması böyle olur. Bu anonim değildir. Kimliği başka kimseye vermeyiz.
 
-# Your Taste Profile
+# Zevk Profiliniz
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Zevk Profiliniz, dinlediğiniz her program için bir satırdır: bir podcast, bir albüm veya bir sanatçı. Bölümler ve parçalar kendi satırları değildir. Bir bölüme, parçaya veya klibe yapılan dinleme, ait olduğu programı günceller. Satır; kaç kez dinlediğinizi, kaçını bitirdiğinizi ve ilk ve son dinleme zamanınızı tutar. Son zamanlarda neler dinlediğinizin ve daha uzun bir sürede neler dinlediğinizin bir resmini de tutar.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Zevk Profilinizi Ayarlar'da görebilirsiniz. Ondan bir programı kaldırabilirsiniz. O program Önerilerde Sayılmayanlar listesine geçer ve zevk verileri silinir. O listedeki bir programa yapılan sonraki dinlemeler genel listelerde sayılmaya devam eder ve programı geri eklemez.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Önerilerde Sayılmayanlar listesini görebilirsiniz. Bir programı o listeden çıkarmak size seçim yaptırır: onu Zevk Profilinize baştan eklemek veya yalnızca listeden çıkarmak. Yalnızca listeden çıkarırsanız, sonraki bir dinleme onu yeniden ekleyebilir.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Bir profili veya çalma listesini açmak Zevk Profilinizi güncellemez.
 
-# What the Lists Show
+# Listeler Ne Gösterir
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Genel listeler sayıları gösterir. Kimin dinlediğini göstermezler. Bu sayılar hesabınıza bağlı değildir. Her liste sizi bölüm, program, klip, profil veya çalma listesi başına en fazla bir kez sayar. Gün, hafta ve ay listeleri saklanan kayıtlardan sayılır; kayıtlarınız silindiğinde dinlemeniz bu listelerden çıkar. Tüm zamanların sayısı sizi yalnızca belirli bir süreden sonra yeniden ekler.
 
-# What We Do Not Do
+# Yapmadıklarımız
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Bu bilgileri satmayız.
+- Zevk Profilinizi başka kimseyle paylaşmayız.
+- Size reklam göstermek için kullanmayız.
 
-# How Long We Keep It
+# Ne Kadar Süre Saklarız
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Dinleme kayıtları {retention_days} gün tutulur. Ardından bir aylık kayıtları bir kerede sileriz; bu yüzden bir kayıt, ayı kaldırılana kadar kalabilir. Zevk Profiliniz bu takvimde değildir. Zevk Profilini kapatana veya hesabınızı silene kadar kalır.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Bir kayıt silindikten sonra genel listelere daha önce eklenmiş tüm zamanların sayıları kalır. Bu sayılar sayıdır, dinleyici listesi değildir.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Hesabınızı silmek rastgele kimliği, dinleme kayıtlarınızı, Zevk Profilinizi ve Önerilerde Sayılmayanlar listenizi siler. Genel tüm zamanların sayıları kalır.
 
-# Changing Your Mind
+# Fikrinizi Değiştirmek
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Bunu Ayarlar'dan açın veya kapatın. Kapatmak onay ister, çünkü ardından Zevk Profilinizi, Önerilerde Sayılmayanlar listenizi ve saklanan dinleme kayıtlarınızı hemen sileriz. Genel listelerde zaten bulunan tüm zamanların sayıları kalır. Daha sonra yeniden açarsanız öneriler sıfırdan başlar. Yeniden açarsanız günlük sınırlar baştan başlamaz ve kapattıktan sonraki belirli bir süre boyunca yeni dinlemeleriniz Zevk Profilinizi günceller ama genel listelere sayılmaz; bir profili veya çalma listesini açmak da kaydedilmez.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Üyeliğiniz sona ererse veya bu açıklama değişir ve henüz onaylamadıysanız, yeni kayıtları durdurur ve Zevk Profilinizi duraklatılmış tutarız. Önerilerde Sayılmayanlar listeniz kalır. Daha önce saklanan dinleme kayıtları yukarıdaki takvimde eskimeye devam eder. İzleme açık olduğunda Zevk Profili yeniden güncellenmeye başlar. Bu durumlarda onu silmeyiz.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Kapatırsanız, bu açıklama değiştiğinde yeniden sormayız. Açarsanız ve daha sonra ne kaydettiğimizi veya ne kadar süre sakladığımızı değiştirirsek, yeniden sorarız. O güncellemeye evet diyene kadar izleme kapalı kalır.

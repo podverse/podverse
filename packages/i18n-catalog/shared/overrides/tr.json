@@ -1,1 +1,7 @@
-{}
+{
+  "misc": {
+    "close": "Kapat",
+    "delete": "Sil",
+    "edit": "Düzenle"
+  }
+}

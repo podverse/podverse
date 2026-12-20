@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "Göz at",
+      "for_me": "Benim için",
+      "more": "Daha fazla",
+      "downloads": "İndirmeler"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Ana sayfa",
+      "search_result": "Arama sonucu",
+      "rss_feeds": "RSS akışları",
+      "podcast_settings": "Podcast ayarları"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Özellikler",
+      "section_other": "Diğer",
+      "view_rss_feeds": "RSS akışlarını görüntüle"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Bu uygulama bunları ses, video ve kapak görselleriyle yalnızca o dosyalar akışla aynı sitedeyse gönderir.",
+      "credentials_page_host_note": "Kullanıcı adı ve parola bu cihazda kalır, bu yüzden kullanılan her cihazda yeniden girilmeleri gerekir. Bu uygulama bunları yalnızca akışın sitesine gönderir.",
+      "credentials_remove_feed_confirm": "Bu akış kaldırılsın mı? Kullanıcı adı ve parolası da bu cihazdan silinir.",
+      "last_parse_failed_aria": "Akış son okumada başarısız oldu."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Bu kısmın bağlantıya ihtiyacı var. Çevrimiçi olunca yeniden deneyin."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "{name} alt kategorilerini gizle",
+      "expand_category": "{name} alt kategorilerini göster",
+      "range_all_time": "Tüm zamanlar",
+      "sort_popularity": "Popülerlik"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "Sırada",
+      "remove": "Kaldır",
+      "cancel_download": "İndirmeyi iptal et",
+      "cancel_all": "Tümünü iptal et",
+      "cancel_all_confirm_title": "Tüm indirmeler iptal edilsin mi?",
+      "cancel_all_confirm_body": "Sıradaki, indirilen ve duraklatılmış işler kaldırılır. Tamamlanan ve başarısız indirmeler kalır.",
+      "remove_download": "İndirmeyi kaldır",
+      "empty": "Henüz indirme yok",
+      "empty_completed_filter": "Bu filtreyle eşleşen tamamlanmış indirme yok",
+      "downloaded": "İndirildi",
+      "not_downloadable": "Bu bölüm çevrimdışı oynatma için indirilemez",
+      "storage_used": "Kullanılan depolama",
+      "auto_delete_label": "Depolama dolunca en eskileri otomatik sil",
+      "delete_all_label": "Tüm indirmeleri sil",
+      "delete_all": "Tümünü sil",
+      "auto_removed_notice": "Yer açmak için en eski indirmeler kaldırıldı",
+      "dismiss": "Kapat",
+      "in_progress_count": "{count} devam ediyor",
+      "auto_download": "Otomatik indirme",
+      "auto_download_help": "Açıkken, otomatik indirme etkin kanalların yeni bölümleri arka planda indirilir.",
+      "auto_download_cellular": "Mobil veri üzerinden indir",
+      "auto_download_cellular_help": "Kapalıyken otomatik indirme Wi‑Fi bekler. Bunu açmak mobil veri planını kullanır.",
+      "auto_download_apply_title": "Mevcut podcast'ler güncellensin mi?",
+      "auto_download_apply_body": "Bu, abone olunan {count} podcast'in tümüne mi uygulansın, yoksa yalnızca sonra abone olunacak podcast'lere mi?",
+      "auto_download_apply_new_only": "Yalnızca yeni abonelikler",
+      "auto_download_cellular_apply_title": "Otomatik indirmeli podcast'ler güncellensin mi?",
+      "auto_download_cellular_apply_body": "Bu mobil veri ayarı, otomatik indirmesi açık {count} podcast'in tümüne mi uygulansın, yoksa yalnızca sonra açılacak podcast'lere mi?",
+      "paused": "Duraklatıldı",
+      "pause_all": "Tümünü duraklat",
+      "resume_all": "Tümünü sürdür",
+      "clear_finished": "Bitmiş olanların tümünü temizle",
+      "section_in_progress": "Devam ediyor",
+      "section_failed": "Başarısız",
+      "section_completed": "Tamamlandı",
+      "activity_progress": "{total} içinden {active} indiriliyor",
+      "download": "İndir",
+      "choose_format_title": "Bir biçim seçin",
+      "choose_format_body": "Bu bölümün birden fazla dosyası var. Bu cihaza kaydedilecek olanı seçin.",
+      "remember_format_podcast": "Bu seçimi bu podcast için hatırla",
+      "remember_format_album": "Bu seçimi bu albüm için hatırla",
+      "remember_format_feed": "Bu seçimi bu akış için hatırla"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Podcast ekle",
+      "adding": "Podcast ekleniyor…",
+      "not_available_yet": "Bu podcast henüz dizinimizde yok. Kullanılabilir olması için ekleyin.",
+      "add_failed": "Bu podcast eklenemedi. Lütfen daha sonra yeniden deneyin.",
+      "add_timed_out": "Birkaç dakika sonra hâlâ işleniyor. Bu podcast'i açmak için kısa süre sonra yeniden arayın — eklemek otomatik olarak abone yapmaz."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "{parent} parçası",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Görünüm",
+      "appearance_description": "Tema ve dil",
+      "playback_description": "Varsayılan medya türü ve otomatik sıra",
+      "downloads_description": "Depolama sınırı, otomatik yer açma ve tüm indirmeleri silme",
+      "notifications_description": "Uygulama içi ve anlık uyarılar"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "Betikler ve ajanlar için API anahtarları",
+      "docs_unavailable": "Bu uygulamanın bir sunucu adresi olana kadar API belgeleri kullanılamaz.",
+      "spec_copy_hint": "Bu uygulamanın kullandığı sunucunun OpenAPI belgesi URL'sini kopyalar."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Çevrimdışı mod",
+      "description": "Çevrimdışı mod yalnızca indirmeleri ve bu cihazda zaten depolanan diğer içeriği kullanır. Arama, Göz at, eşitleme ve internet gerektiren her şey kapatılana kadar kullanılamaz.",
+      "unavailable": "Bu ekran çevrimdışı modda kullanılamaz.",
+      "banner": "Çevrimdışı mod açık",
+      "banner_no_connection": "İnternet bağlantısı yok",
+      "banner_server_unreachable": "Sunucuya ulaşılamıyor"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
-      "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
+      "storage_heading": "Depolama",
+      "device_storage": "Cihaz",
+      "downloaded_media": "İndirilen medya",
+      "app_data": "Uygulama verileri",
+      "cache": "Önbellek",
+      "limit_label": "İndirme sınırı",
+      "unlimited": "Sınırsız",
+      "auto_free_heading": "Otomatik yer açma",
+      "auto_download_heading": "Otomatik indirme",
+      "auto_download_default": "Otomatik indirme",
+      "auto_download_default_description": "Açıkken yeni bölümler arka planda indirilir. Kanallar, biri değiştirilene kadar bu varsayılanları izler.",
+      "auto_download_cellular_default": "Varsayılan olarak mobil veri üzerinden indir",
+      "auto_download_cellular_default_description": "Kapalıyken otomatik indirme Wi-Fi bekler. Varsayılanı kullanan kanallar bu seçimi devralır.",
+      "auto_download_apply_new_only": "Yalnızca yeni abonelikler",
+      "auto_download_catch_up_label": "Kaçırılanları indirme sınırı",
+      "auto_download_catch_up_description": "Uygulama kapatıldıktan sonra otomatik indirme, podcast'ler genelinde yalnızca en yeni bölümleri tutar ve kaçırılanların geri kalanını atlar. Uygulama açıkken gelen bölümler bu sınırla kısıtlanmaz.",
+      "auto_download_catch_up_count": "{count} bölüm",
+      "auto_delete_on_limit": "İndirme sınırına ulaşıldığında",
+      "auto_delete_on_limit_description": "Sınırın altına dönülene kadar önce en eski bitmiş indirmeleri siler.",
+      "auto_delete_on_device_low": "Telefonda boş alan azaldığında",
+      "auto_delete_on_device_low_description": "Boş alan 1 GB'ın altına düştüğünde, indirme sınırının altında olunsa bile en eski bitmiş indirmeleri siler.",
+      "delete_all_description": "Bu cihazdaki yerel medya dosyalarını ve indirme dizini kayıtlarını kalıcı olarak siler. Bu işlem geri alınamaz.",
+      "delete_all_confirm_title": "Tüm indirmeler silinsin mi?",
+      "delete_all_confirm_body": "Bu, her yerel indirme dosyasını siler ve bunları İndirmeler listesinden kaldırır. Çevrimdışı oynatma için bölümlerin yeniden indirilmesi gerekir.",
+      "chosen_folder": "Seçilen indirme klasörü",
+      "chosen_folder_description": "Açıkken yeni indirmeler önceki uygulamadan kaydedilen klasöre gider. Kapalıyken yeni indirmeler bu uygulamanın özel klasörüne gider. O klasördeki dosyalar orada kalır ve hâlâ oynatılıp silinebilir.",
+      "chosen_folder_save_failed": "Bu ayar kaydedilemedi. Yeniden deneyin.",
+      "auto_download_podcasts": "Podcast'leri otomatik indir",
+      "auto_download_music": "Albümleri otomatik indir",
+      "auto_download_for": "Otomatik indirme hedefi",
+      "auto_download_for_help": "Yeni podcast'ler ve albümler bu varsayılanları devralır. Bir kanal yine de kendi başına ayarlanabilir.",
+      "auto_download_preferred_format": "Tercih edilen biçim",
+      "auto_download_preferred_format_help": "Bir bölümün her iki dosyası da varsa indirilen budur. Bölümde video yoksa video sese düşer. Ses asla video indirmez.",
+      "auto_download_format_audio": "Ses",
       "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "auto_download_allow_audio": "Sesi indir",
+      "auto_download_allow_audio_description": "Tercih edilen dosya yoksa, bölümde varsa sesi indir.",
+      "auto_download_allow_video": "Videoyu indir",
+      "auto_download_allow_video_description": "Tercih edilen dosya yoksa, bölümde varsa videoyu indir.",
+      "auto_download_network_heading": "Ağ",
+      "auto_download_subscribe_heading": "Abone olunca",
+      "auto_download_subscribe_help": "Bir podcast veya albüm takip edildikten hemen sonra neyin indirileceği.",
+      "auto_download_backfill": "Abone olunca son bölümleri indir",
+      "auto_download_backfill_description": "Abone olunca veya otomatik indirme açılınca bir podcast'in en yeni bölümlerini indirir.",
+      "auto_download_backfill_count_label": "Abone olunca indirilecek bölümler",
+      "auto_download_album_on_subscribe": "Abone olunca albümün tamamını indir",
+      "auto_download_inherit_confirm_title": "Varsayılanı kullanan kanallar güncellensin mi?",
+      "auto_download_inherit_confirm_body": "Bu, {podcasts} podcast ve {albums} albüm için otomatik indirmeyi değiştirir. Tek tek ayarlanan kanallar değişmez.",
+      "auto_download_using_default": "Varsayılan kullanılıyor",
+      "auto_download_custom": "Özel",
+      "auto_download_reset": "Varsayılana sıfırla",
+      "download_all": "Tümünü indir",
+      "download_all_confirm_title": "Tümü indirilsin mi?",
+      "download_all_confirm_body": "Bu kanaldan {count} öğe indirilsin.",
+      "download_all_confirm_body_skipped": "Bu kanaldan {count} öğe indirilsin. {skipped} öğe indirilemez.",
+      "delete_all_channel_confirm_title": "Bu kanalın tüm indirmeleri silinsin mi?",
+      "delete_all_channel_confirm_body": "Bu, bu kanalın yerel dosyalarını siler. Otomatik indirme o öğeleri yeniden getirmez.",
+      "download_format": "İndirme biçimi",
+      "download_format_none": "Bir bölümün birden fazla dosyası olduğunda sor",
+      "download_format_change": "Değiştir",
+      "download_format_remove": "Kaldır"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Oturum açma gerekli",
+      "open_system_settings": "Sistem ayarlarını aç",
+      "permission_required": "Bu ayarı açmak için bildirim izni gerekir.",
+      "device_push_blocked_mobile_body": "Bu uygulamanın bildirimleri cihaz ayarlarında kapalı. \"Sistem ayarlarını aç\" öğesine dokunun, bildirimleri açın, sonra bu ekrana dönün.",
+      "preference_push_requirement_device": "Önce bu cihazda bildirimlere izin verin veya Unified Push'u açın.",
+      "preference_push_requirement_unified_push": "Önce Unified Push'u açın.",
+      "up_endpoint_invalid": "Bir HTTPS uç nokta URL'si girin.",
+      "banner_section": "Şerit bildirimleri",
+      "banner_section_help": "Uygulama açıkken, açılan her tür için üstten bir şerit iner.",
+      "banner_dismiss": "Kapat",
+      "banner_open_hint": "Bu bildirimi açar."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Sekme çubuğu",
+      "description": "Sekme çubuğunda hangi ekranların görüneceğini ve hangi sırada olacağını seçin. Gizlenen ekranlar Daha fazla içinde kalır.",
+      "visible_heading": "Sekme çubuğunda",
+      "more_heading": "Daha fazla içinde",
+      "move_up": "Yukarı",
+      "move_down": "Aşağı",
+      "move_to_more": "Daha fazla'ya taşı",
+      "add_to_bar": "Sekme çubuğuna ekle",
+      "reorder_hint": "Bu ekranı sekme çubuğunda taşır veya Daha fazla içine alır"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Bu cihazdaki abone olunan podcast'leri ve Add by RSS akışlarını bir OPML dosyası olarak dışa aktarın.",
+      "export_device_empty": "Bu cihazda dışa aktarılacak abonelik veya Add by RSS akışı yok.",
+      "export_device_looking_up": "Podcast akışları aranıyor: {total} içinden {done}",
+      "export_device_partial": "{count, plural, one {Dışa aktarıldı, ancak akış URL'si yüklenemediği için abone olunan # podcast dışarıda bırakıldı. Dahil etmek için daha sonra yeniden dışa aktarın.} other {Dışa aktarıldı, ancak akış URL'leri yüklenemediği için abone olunan # podcast dışarıda bırakıldı. Dahil etmek için daha sonra yeniden dışa aktarın.}}",
+      "export_device_offline_mode": "{count, plural, one {Add by RSS akışları dışa aktarıldı. Çevrimdışı mod açık, bu yüzden abone olunan # podcast dışarıda bırakıldı. Dahil etmek için çevrimdışı modu kapatıp yeniden dışa aktarın.} other {Add by RSS akışları dışa aktarıldı. Çevrimdışı mod açık, bu yüzden abone olunan # podcast dışarıda bırakıldı. Dahil etmek için çevrimdışı modu kapatıp yeniden dışa aktarın.}}",
+      "export_device_offline_mode_unavailable": "Çevrimdışı mod açık. Abone olunan podcast'leri dışa aktarmak için kapatın, çünkü akış URL'leri çevrimiçi aranır.",
+      "export_device_lookup_failed": "Abone olunan podcast'lerin akış URL'leri yüklenemedi, bu yüzden hiçbir şey dışa aktarılmadı. Bağlantıyı kontrol edip yeniden deneyin."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "Duman testi",
+    "playback_intro": "Bu denetimler yalnızca E2E test derlemelerinde vardır. Ürün ekranlarının henüz göstermediği önceden yüklenmiş medyayı başlatırlar.",
+    "play_video": "E2E videosunu oynat",
+    "show_banner_notification": "Şerit bildirimini göster",
+    "play_hls": "E2E HLS oynat",
+    "skip_next": "Sonrakine geç",
+    "complete_now_playing": "Şimdi oynatılanı tamamlandı işaretle",
+    "quick_login": "E2E kullanıcısı olarak oturum aç",
+    "quick_login_taste_profile_undecided": "Kararsız E2E kullanıcısı olarak oturum aç",
+    "quick_login_stale_terms": "Eski koşullu E2E kullanıcısı olarak oturum aç",
+    "quick_login_perf": "Performans E2E kullanıcısı olarak oturum aç",
+    "session_ready": "E2E oturumu hazır",
+    "identity_remap": "Birleştirilmiş program",
+    "identity_remap_prepare": "Birleştirilmiş programı hazırla",
+    "identity_remap_intro": "Birleştirilmiş bir program için yerel bir abonelik ve bitmiş bir indirme kaydeder, sonra yeniler."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Yalnızca indirilenler"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "Hesap güncelleniyor",
+      "subscriptions": "Podcast'ler güncelleniyor",
+      "playlists": "Çalma listeleri güncelleniyor",
+      "queue": "Sıra güncelleniyor",
+      "playback": "Oynatma ilerlemesi kaydediliyor",
+      "library": "Çevrimdışı kitaplık güncelleniyor",
+      "notifications": "Bildirimler kuruluyor",
+      "episodes": "Bölümler güncelleniyor",
+      "auto_download": "Yeni bölümler indiriliyor",
+      "seen_state": "Yenilikler güncelleniyor",
+      "live_status": "Canlı olanlar denetleniyor",
+      "clips": "Klipler güncelleniyor",
+      "home_feed": "Ana sayfa bu cihazdan okunuyor",
+      "identity_remap": "Programlar güncelleniyor",
+      "v4_carryover": "Podcast'ler taşınıyor",
+      "v4_download_carryover": "İndirmeler taşınıyor"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "Bu uygulamayı farklı bir sunucuya yönlendirin",
+    "intro": "Bu uygulamanın konuştuğu sunucuyu değiştirir. Kaydet, sunucunun 200 durumuyla yanıt verdiğini denetler, sonra bu telefonun sileceği öğeleri listeleyen ekranı açar. Sıfırla, bir adres zaten kayıtlıysa aynı işlemi yapar. Temizle ve geç, yeni adresi kaydetmeden önce bu telefonun oturumunu geçerli sunucudan kapatır, böylece oturum diğer sunucuya gönderilmez.",
+    "url_label": "API URL'si",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "Özgün API",
+    "original_missing": "Bu derlemede yapılandırılmış bir API adresi yok.",
+    "using_original": "Bu uygulama özgün API'yi kullanıyor.",
+    "using_custom": "Bu uygulama aşağıdaki alandaki özel API'yi kullanıyor.",
+    "reset": "Sıfırla",
+    "saved": "Kaydedildi. Bu uygulama bu API'yi kullanacak.",
+    "reset_done": "Özgün API geri yüklendi.",
+    "invalid_url": "/api ve bir sürümle biten, örneğin /api/v2 gibi, bir http veya https adresi girin.",
+    "unreachable": "O sunucuya ulaşılamadı. Hiçbir şey kaydedilmedi.",
+    "unexpected_status": "O sunucu {status} durumuyla yanıt verdi. 200 bekleniyordu. Hiçbir şey kaydedilmedi.",
+    "unexpected_body": "O sunucu 200 durumuyla yanıt verdi, ancak sağlık denetimi ok bildirmedi. Hiçbir şey kaydedilmedi.",
+    "notice_label": "Özel API",
+    "notice_body": "Bu uygulamadaki oturum açma, kayıt, akış parolaları ve mağaza satın almaları bu sunucuya gider.",
+    "notice_website": "Paylaşım bağlantıları ve tarayıcıda açılan diğer sayfalar bu sunucunun web sitesini kullanır.",
+    "notice_website_missing": "Bu sunucu bir web sitesi bildirmedi, bu yüzden o bağlantılar kullanılamaz.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Yerel verileri temizle",
+      "intro": "Bu telefonun önceki sunucuya ait kopyası silinir. O sunucudaki bir hesap olduğu gibi kalır.",
+      "export_body": "Abonelikleri diğer sunucuya taşımak için bir OPML dosyası dışa aktarın. Burada kaydedin, sonra geçişten sonra orada içe aktarın.",
+      "removed_heading": "Silinecek",
+      "kept_heading": "Bu telefonda kalır",
+      "confirm": "Temizle ve geç",
+      "failed": "Bu telefonun verileri silinemedi. API adresi değiştirilmedi.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Bu telefonda takip edilen programlar, önceki sunucunun kimlikleri altında saklanır."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Kaydedilen bölümler",
+          "body": "O programlar için kaydedilen bölüm listeleri."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Bu telefondaki indirilen bölümler ve dosyaları."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Add by RSS akışları",
+          "body": "Bu telefonda kaydedilen akışlar, burada okunanlar dahil."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Sıra, geçmiş ve çalma listeleri",
+          "body": "Bu telefonda kaydedilen sıra, geçmiş ve çalma listeleri."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Dinleme konumu",
+          "body": "Oynatmanın durduğu yer, en son çalan öğe ve henüz gönderilmemiş dinleme raporları."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Görüldü işaretleri ve kısım çipleri",
+          "body": "Programa özel görüldü işaretleri, canlı rozetleri ve bir programın hangi kısımları olduğu."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Programa özel otomatik indirme",
+          "body": "Bu telefonda yeni bölümleri hangi programların indirdiği."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Tek program için sıralama seçimleri",
+          "body": "Belirli bir program, bölüm veya çalma listesi için kaydedilen sıralama ve filtre seçimleri."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Önceki uygulama aktarımı",
+          "body": "Önceki uygulamadan aktarılan ve bu telefonda hâlâ bekleyen podcast'ler."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Kaydedilen oturum",
+          "body": "Önceki sunucunun erişim jetonu ve yenileme jetonu."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Anlık bildirim kaydı",
+          "body": "Bu telefonun önceki sunucunun anlık bildirimine kaydı."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "Önceki sunucunun kimliklerini adlandıran cihaz içi hata günlüğü."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "Bu telefonda kaydedilen geçici hata ayıklama izi."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Bildirim istemleri",
+          "body": "Önceki hesap için zaten yanıtlanmış bildirim istemleri."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Üyelik anımsatıcısı ve aktarım",
+          "body": "Kapatılmış bir üyelik anımsatıcısı ve önceki sunucudan bir bölüm için reddedilmiş oynatma aktarımı."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Tema, dil ve sekme çubuğu",
+          "body": "Tema, dil ve çubukta hangi sekmelerin olduğu."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "Çevrimdışı mod anahtarı."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "İndirme sınırları",
+          "body": "Tek bir programa bağlı olmayan indirme boyutu sınırları ve varsayılanlar."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Karıştır, yinele ve medya türü",
+          "body": "Karıştırma, yineleme ve önce hangi medya türünün açılacağı."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Bildirim şeritleri",
+          "body": "Hangi bildirim şeritlerinin gösterileceği."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Add by RSS parolaları",
+          "body": "Bir akış sunucusu için kullanıcı adları ve parolalar."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush ve bu kurulum",
+          "body": "Yazılan bir UnifiedPush adresi veya dağıtıcı kimlik doğrulama anahtarı ve bu kurulumun kimliği."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API adresi",
+          "body": "Kaydedilen API adresi."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Kitaplıktan kaldırılan programlar ve öğeler"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Hata günlüğü",
+    "menu_subtitle": "Bu cihazda kaydedilen oynatma, RSS akışı ve eşitleme sorunları",
+    "intro": "Bir kaydı açın, sonra raporu {email} adresine göndermek için Ayrıntıları e-postala öğesine dokunun. Ayrıntıları kopyala aynı raporu kopyalar.",
+    "empty": "Kayıtlı hata yok",
+    "export": "Tümünü paylaş",
+    "clear": "Temizle",
+    "clear_confirm_title": "Hata günlüğü temizlensin mi?",
+    "clear_confirm_body": "Bu, bu cihazdaki her kayıtlı girdiyi kaldırır.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Özel ayrıntılar",
+      "body": "Bu rapor, erişim jetonu içeren bir adres dahil özel akış URL'lerini ve bu cihazdan diğer ayrıntıları içerebilir. Yalnızca güvenilen biriyle paylaşın.",
+      "do_not_show_again": "Bu uyarıyı bir daha gösterme.",
+      "confirm_share": "Tamam, paylaş",
+      "confirm_copy": "Tamam, kopyala",
+      "confirm_email": "Tamam, e-postala"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Başarısız",
+    "outcome_reconciled": "Kaldırıldı",
+    "outcome_skipped": "Atlandı — çevrimdışı",
+    "outcome_success": "Başarılı",
+    "directory_channel_gone": "{channel} bu cihazdan kaldırıldı. Artık dizinde yok.",
+    "directory_channel_converted": "{channel} Add by RSS'e taşındı. Artık dizinde yok.",
+    "add_by_rss_promoted_to_directory": "{channel}, {brand_name} dizinine taşındı",
+    "v4_carryover_done": "Podcast'ler önceki uygulamadan taşındı",
+    "v4_download_carryover_done": "İndirmeler önceki uygulamadan taşındı",
+    "row_a11y_hint": "Tam ayrıntıları açar",
+    "saved_footnote": "Tam ayrıntılar Daha fazla › Gelişmiş › Hata günlüğü içinde kaydedilir.",
+    "view_in_log": "Hata günlüğünü görüntüle",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "Akış kaydedildi, ancak okunamadı. Ayrıntılar Daha fazla › Gelişmiş › Hata günlüğü içindedir.",
+      "parse_pending_notice": "Akış kaydedildi ve hâlâ okunuyor. Kısa süre sonra yeniden bakın.",
+      "add_failed": "Akış eklenemedi. Ayrıntılar Daha fazla › Gelişmiş › Hata günlüğü içindedir."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Bu girdi artık hata günlüğünde yok",
+      "copy": "Ayrıntıları kopyala",
+      "copy_failed": "Kopyalanamadı",
+      "email": "Ayrıntıları e-postala",
+      "email_failed": "E-posta açılamadı",
+      "email_subject": "Hata raporu: {code}",
+      "email_overflow": "Tam rapor panoda. Buraya yapıştırın.",
+      "device_heading": "Cihaz",
       "device": {
-        "os": "OS",
-        "device_type": "Device Type",
+        "os": "İşletim sistemi",
+        "device_type": "Cihaz türü",
         "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "app_version": "Uygulama sürümü",
+        "app_build": "Uygulama derlemesi",
+        "runtime": "Çalışma ortamı",
+        "locale": "Yerel ayar",
+        "screen": "Ekran"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "Saat (UTC)",
+      "code": "Kod",
+      "message": "İleti",
+      "hosted_media_note": "Podverse medya barındırmaz. Podcast yayıncıları ve sanatçılar kendi dosyalarını ve RSS akışlarını barındırır, bu yüzden onların sunucusundan gelen bir hatanın onlar tarafından düzeltilmesi gerekebilir.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "HTTP durumu",
+        "media_url": "Medya URL'si",
+        "engine_url": "Oynatıcı URL'si",
+        "item_title": "Bölüm veya parça",
+        "channel_title": "Podcast, albüm veya sanatçı",
+        "item_id_text": "Öğe kimliği",
+        "channel_id_text": "Kanal kimliği",
+        "queue_id_text": "Sıra kimliği",
+        "clip_id_text": "Klip kimliği",
+        "soundbite_id_text": "Soundbite kimliği",
+        "chapter_id_text": "Fasıl kimliği",
+        "add_by_rss_id_text": "Add by RSS öğe kimliği",
+        "resource_kind": "Kaynak türü",
+        "event_count": "Olay sayısı",
+        "source": "Kaynak",
+        "position_seconds": "Konum (saniye)",
+        "error_kind": "Hata türü",
+        "native_code": "Oynatıcı hata kodu",
+        "native_detail": "Oynatıcı hata ayrıntısı",
+        "parse_status": "Okuma durumu",
+        "request_id": "İstek kimliği",
+        "moved_items": "Taşınan bölümler",
+        "subscribed": "Abone olunan",
+        "add_by_rss": "RSS ile ekle",
+        "blocked": "Dışarıda bırakılan",
+        "waiting": "Bekleyen",
+        "directory_episodes": "Dizin bölümleri",
+        "add_by_rss_episodes": "Add by RSS bölümleri",
+        "already_downloaded": "Zaten indirilmiş",
+        "deleted_files": "Silinen dosyalar",
+        "missing_files": "Bulunamayan dosyalar",
+        "unreadable_files": "Okunamayan klasördeki dosyalar",
+        "undeletable_files": "Silinemeyen dosyalar",
+        "waiting_files": "Bekleyen dosyalar"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Hata ayıklama izi",
+    "description": "5 dakika boyunca ek ayrıntı kaydeder, sonra durur. Bu telefondan akış ve medya adreslerini içerebilir; parolalar ve sorgu jetonları çıkarılır. Oturumu kapatmak izi siler.",
+    "recording": "{time} boyunca kaydediliyor",
+    "recording_started": "Hata ayıklama izi kaydı başladı.",
+    "recording_stopped": "Hata ayıklama izi kaydı durdu.",
+    "open": "Hata ayıklama izini görüntüle",
+    "open_subtitle": "Son kayıttan ek ayrıntı.",
+    "empty": "Kayıtlı hata ayıklama izi yok",
+    "share": "İzi paylaş",
+    "clear": "İzi temizle",
+    "cancel": "İptal",
+    "clear_confirm_title": "Hata ayıklama izi temizlensin mi?",
+    "clear_confirm_body": "Bu, bu telefonda kaydedilen izi kaldırır.",
+    "share_warning_title": "Hata ayıklama izi paylaşılsın mı?",
+    "share_warning_body": "Bu rapor bu telefondan akış ve medya adreslerini içerebilir. Parolalar ve sorgu jetonları çıkarılır. Yalnızca güvenilen biriyle paylaşın.",
+    "share_confirm": "Paylaş",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "Oturum",
+      "sync": "Eşitleme",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Oynatma"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Tam ekran",
+    "exit_video_full_screen": "Tam ekrandan çık"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "Bir hesap varsa oturum açmak bunları bu telefonda veya web sitesinde kopyalar ve bu ekranı beklemez.",
+      "body_file": "Bu dosya bu telefondaki program listesidir. Çalma listelerini, klipleri, sırayı, geçmişi, oynatma konumlarını, indirilen dosyaları veya üyeliği içermez.",
+      "continue": "Geçişe devam et",
+      "continue_error": "Devam edilemedi. Lütfen yeniden deneyin.",
+      "export_error": "Dosya dışa aktarılamadı. Lütfen yeniden deneyin.",
+      "saved_copy": "Bir kopya kaydedildi veya kopya olmadan devam edilecek",
+      "sign_in": "Oturum aç",
+      "title": "Podcast listesini kaydedin"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Temizle"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "İndirme hatası",
+    "download_credentials_withheld": "Bu dosya akışın kullanıcı adı ve parolasını ister ve bu cihazdaki indirmeler bunları göndermez. İndirmeden yine de oynatılabilir.",
+    "download_no_storage": "Bu cihazda yeterli boş alan yok. Biraz yer açın, sonra yeniden deneyin.",
+    "download_transfer_failed": "İndirme bitmedi. Bağlantıyı kontrol edip yeniden deneyin.",
+    "download_file_missing": "İndirilen dosya bu cihazda yok.",
+    "download_unknown": "İndirme başarısız oldu. Yeniden deneyin."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Hesap oluşturuldu",
+    "account_created_body": "Doğrulama bağlantısı için e-postayı kontrol edin.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Add by RSS sınırı",
+      "summary": "Yeni hesaplar en fazla {limit} Add by RSS akışı tutabilir ve bu cihazda {feed_count} tane var. Kayıt olunursa Add by RSS beklendiği gibi çalışmayabilir ve sınırın üzerindeki akış URL'leri kaybolabilir.",
+      "export_recommendation": "Add by RSS akışlarının bir kopyasını tutmak için önce OPML dışa aktarın. Dosya daha sonra içe aktarılarak geri yüklenebilir.",
+      "details_title": "Daha fazla ayrıntı",
+      "details_kept": "Yeni hesap, bu cihazda takip edilen ilk {limit} Add by RSS akışını tutar.",
+      "details_removed": "Geri kalanlar, yeni hesaba ilk kez oturum açıldığında, onlar için kaydedilen kullanıcı adları ve parolalarla birlikte bu cihazdan kaldırılır. Daha sonra eklenmezler.",
+      "details_server": "Bundan sonra sunucu, hesabın tuttuğu akışları bu cihaz yerine güncellemeler için denetler ve bunlar oturum açılmış diğer cihazlarda görünür.",
+      "details_subscriptions": "Dizinden abone olunan podcast'lerin tümü tutulur.",
+      "details_restore": "Akışları daha sonra geri yüklemek için oturum açın ve OPML dosyasını Daha fazla › OPML içinden içe aktarın. Hesap yine de en fazla {limit} Add by RSS akışı tutar.",
+      "details_alternatives": "Bu cihazdaki her akışı tutmak için oturum kapalı kalsın. Zaten sahip olunan bir hesaba oturum açmak bu cihazdan hiçbir akışı kaldırmaz.",
+      "contact": "Sorularınız mı var? {email} ile iletişime geçin.",
+      "accept_label": "Sınırın üzerindeki Add by RSS akışlarının bu cihazdan kaldırılacağını anlıyorum.",
+      "limit_unavailable": "Add by RSS sınırı yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Ücretsiz deneme",
+    "trial_limitations_missing_content": "Deneme üyeliği varsa ve istenen içerik eksikse yardım için {email} ile iletişime geçin.",
+    "trial_limitations_only": "Yalnızca deneme sınırlamaları"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Bağlı",
+    "section_available": "Kullanılabilir",
+    "status_connected": "Bağlı",
+    "status_not_connected": "Bağlı değil"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Boost'u onayla",
+      "body": "{amount} {denomination}, {recipient} alıcısına gönderilsin mi?",
+      "confirm": "Boost gönder",
+      "recipient_fallback": "bu içerik üreticisi"
     }
   }
 }
