@@ -6,13 +6,7 @@ Run this set from the **Podverse Root** tab. Always pass `--worktrees`. The runn
 
 This set can run at the same time as MetaBoost `160-weblate-i18n`. They are different repos.
 
-Dry-run first:
-
-```bash
-node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs 903-weblate-i18n --worktrees --dry-run
-```
-
-Then run:
+Run:
 
 ```bash
 node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs 903-weblate-i18n --worktrees

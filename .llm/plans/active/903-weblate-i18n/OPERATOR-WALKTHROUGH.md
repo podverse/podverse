@@ -32,13 +32,7 @@ git status
 
 `develop` must be clean except for the untracked plan directory `.llm/plans/active/903-weblate-i18n/`. Leave that directory in this launch checkout. The runner copies the needed plan files into each worktree.
 
-Dry-run:
-
-```bash
-node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs 903-weblate-i18n --worktrees --dry-run
-```
-
-Confirm every prompt is Cursor Grok 4.7 and `fast=false`. Then start Group 1:
+Start Group 1:
 
 ```bash
 node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs 903-weblate-i18n --worktrees
