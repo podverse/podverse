@@ -1,1 +1,34 @@
-{}
+{
+  "features": {
+    "playlist": {
+      "add_to_playlist": "Tilføj til afspilningsliste"
+    }
+  },
+  "filters": {
+    "type": {
+      "all": "Alle"
+    },
+    "sort": {
+      "a_z": "A-Å"
+    }
+  },
+  "misc": {
+    "anonymous": "Anonym"
+  },
+  "categories": {
+    "comedy": "Komedie",
+    "fiction": "Fiktion",
+    "news": "Nyheder"
+  },
+  "value": {
+    "your_name": "Dit navn"
+  },
+  "settings": {
+    "advanced": {
+      "advanced": "Avanceret"
+    },
+    "opml": {
+      "outcome_added_by_rss": "Tilføjet af RSS"
+    }
+  }
+}
