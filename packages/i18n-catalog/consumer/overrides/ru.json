@@ -1,1 +1,179 @@
-{}
+{
+  "about": {
+    "download_app_store": "Скачать в App Store"
+  },
+  "account_access": {
+    "delete_button": "Удалить аккаунт",
+    "opml_button": "Экспорт OPML"
+  },
+  "authentication": {
+    "resend_verification_email": "Отправить еще раз",
+    "reset_password": "Сбросить пароль",
+    "verify_email": "Проверка адреса электронной почты"
+  },
+  "boosts_agreement": {
+    "accept": "Принять"
+  },
+  "categories": {
+    "arts": "Искусства",
+    "business": "Бизнес",
+    "comedy": "Комедии",
+    "education": "Образование",
+    "government": "Правительство",
+    "leisure": "Досуг",
+    "news": "Новости",
+    "science": "Наука",
+    "sports": "Спорт",
+    "technology": "Технологии",
+    "truecrime": "Детективы"
+  },
+  "contact": {
+    "email": "Электронная почта",
+    "feature_request": "Запросить функцию",
+    "live_chat": "Онлайн чат",
+    "podcast_request": "Запросить подкаст"
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "URL RSS-канала",
+      "status_processing": "Обработка…"
+    },
+    "clip": {
+      "clip": "Клип",
+      "clip_created": "Клип успешно создан",
+      "clip_updated": "Клип обновлён",
+      "delete_clip": "Удалить клип",
+      "edit_clip": "Редактировать клип"
+    },
+    "copied": "Скопировано",
+    "copy": "Копировать",
+    "download": {
+      "download_episode": "Скачать выпуск",
+      "downloading_episode": "Скачивание выпуска…"
+    },
+    "embed": "Код для встраивания",
+    "history": {
+      "mark_as_played": "Отметить прослушанным",
+      "mark_as_unplayed": "Отметить как непрослушанный"
+    },
+    "my_clips": "Мои клипы",
+    "my_library": "Моя библиотека",
+    "my_profile": "Мой профиль",
+    "playlist": {
+      "add_to_playlist": "Добавить в плейлист",
+      "create_playlist": "Создать плейлист",
+      "edit_playlist": "Редактировать плейлист",
+      "my_playlists": "Мои плейлисты",
+      "playlist": "Плейлист"
+    },
+    "queue": {
+      "now_playing": "Сейчас играет",
+      "queue": "Очередь",
+      "queue_last": "Очередь: Последний",
+      "queue_next": "Очередь: Следующий"
+    },
+    "sign_in_offer": {
+      "select": "Выбор…"
+    },
+    "unsubscribe": "Отписаться"
+  },
+  "filters": {
+    "screen": {
+      "filter_heading": "Фильтр"
+    },
+    "sort": {
+      "a_z": "А-Я",
+      "random": "Случайно"
+    },
+    "type": {
+      "all": "Все"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Глава",
+      "chapters": "Главы"
+    },
+    "funding": "Финансирование",
+    "rss": "RSS",
+    "rss_feed": "RSS-лента",
+    "transcript": {
+      "transcript": "Транскрипт"
+    }
+  },
+  "layouts": {
+    "grid_view": "Вид сетки",
+    "list_view": "Вид списком"
+  },
+  "media": {
+    "livestream": {
+      "live": "В эфире"
+    },
+    "music": {
+      "album": "Альбом",
+      "album_go_to": "Перейти в альбом",
+      "albums": "Альбомы",
+      "track_go_to": "Перейти на трек"
+    },
+    "podcast": {
+      "episode": "Выпуск",
+      "episodes": "Выпуски",
+      "podcasts": "Подкасты"
+    },
+    "video": {
+      "channel": "Канал"
+    }
+  },
+  "media_player": {
+    "auto_queue": "Автоочередь",
+    "pause": "Пауза"
+  },
+  "membership": {
+    "free": "Бесплатно"
+  },
+  "misc": {
+    "anonymous": "Аноним",
+    "done": "Готово",
+    "more_info": "Больше информации",
+    "optional": "Опционально",
+    "sharable_status": {
+      "private": "Приватный",
+      "public": "Публичный"
+    },
+    "terms": "Условия"
+  },
+  "settings": {
+    "account": {
+      "account": "Аккаунт",
+      "change_password": {
+        "new_password": "Новый пароль"
+      }
+    },
+    "advanced": {
+      "advanced": "Расширенные"
+    },
+    "developer": {
+      "name": "Имя"
+    },
+    "opml": {
+      "import_button": "Импорт OPML",
+      "outcome_added_by_rss": "Добавлено по RSS"
+    }
+  },
+  "taste_profile_consent": {
+    "no": "Нет, спасибо"
+  },
+  "value": {
+    "boost_messages": {
+      "outcome_success": "Успех"
+    },
+    "nwc": {
+      "balance": "Баланс",
+      "disconnect_title": "Отключить кошелек"
+    },
+    "recipient": {
+      "type": "Тип"
+    },
+    "your_name": "Ваше имя"
+  }
+}
