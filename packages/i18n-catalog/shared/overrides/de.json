@@ -1,1 +1,42 @@
-{}
+{
+  "misc": {
+    "category": "Kategorie",
+    "close": "Schließen",
+    "confirm": "Bestätigen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "no": "Nein",
+    "notifications": "Benachrichtigungen",
+    "password": "Passwort",
+    "profile": "Profil",
+    "save": "Speichern",
+    "settings": "Einstellungen",
+    "submit": "Absenden",
+    "username": "Benutzername",
+    "yes": "Ja"
+  },
+  "language": {
+    "languages": {
+      "da": "Dänisch",
+      "de": "Deutsch",
+      "el-GR": "Griechisch",
+      "en-US": "Englisch",
+      "es": "Spanisch",
+      "fr": "Französisch",
+      "lt": "Litauisch",
+      "nb": "Norwegisch (Bokmål)",
+      "oc": "Okzitanisch",
+      "pt": "Portugiesisch",
+      "ru": "Russisch",
+      "sv": "Schwedisch",
+      "nl": "Niederländisch",
+      "tr": "Türkisch"
+    },
+    "language": "Sprache"
+  },
+  "settings": {
+    "ui_theme": {
+      "light": "Hell"
+    }
+  }
+}

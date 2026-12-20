@@ -1,1 +1,31 @@
-{}
+{
+  "common": {
+    "back": "Zurück",
+    "new": "Neu",
+    "next": "Nächster"
+  },
+  "feedRemoteStubs": {
+    "statusCancelled": "Abgebrochen",
+    "columnDuration": "Dauer"
+  },
+  "feedMergeReview": {
+    "columnFrom": "Von",
+    "columnMode": "Modus"
+  },
+  "auth": {
+    "invalidCredentialsDefault": "Nutzername oder Passwort ist falsch"
+  },
+  "billing": {
+    "events": {
+      "replay": "Erneut abspielen"
+    },
+    "account": {
+      "table": {
+        "ends": "Endet"
+      }
+    },
+    "products": {
+      "inactive": "Inaktiv"
+    }
+  }
+}
