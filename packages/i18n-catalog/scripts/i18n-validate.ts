@@ -111,6 +111,7 @@ function validatePlaceholderParity(
   source: JsonObject,
   candidate: JsonObject,
   fileLabel: string,
+  locale: string,
   errors: ValidationError[]
 ): void {
   for (const entry of getLeafEntries(candidate)) {
@@ -123,7 +124,7 @@ function validatePlaceholderParity(
     }
     const sourceSignature = extractMessageSignature(sourceValue);
     const candidateSignature = extractMessageSignature(entry.value);
-    if (!signaturesMatch(sourceSignature, candidateSignature)) {
+    if (!signaturesMatch(sourceSignature, candidateSignature, locale)) {
       errors.push({
         type: 'placeholder_mismatch',
         message: `${fileLabel} ${describeSignatureMismatch(entry.key, sourceSignature, candidateSignature)}`,
@@ -258,13 +259,25 @@ function validateLayerTranslations(
       });
     }
 
-    validatePlaceholderParity(source, localeData, `${layer}/originals/${locale}.json`, errors);
+    validatePlaceholderParity(
+      source,
+      localeData,
+      `${layer}/originals/${locale}.json`,
+      locale,
+      errors
+    );
 
     const overridesPath = layerPath(packageRoot, layer, 'overrides', locale);
     if (fs.existsSync(overridesPath)) {
       try {
         const overrides = parseJsonObject(overridesPath);
-        validatePlaceholderParity(source, overrides, `${layer}/overrides/${locale}.json`, errors);
+        validatePlaceholderParity(
+          source,
+          overrides,
+          `${layer}/overrides/${locale}.json`,
+          locale,
+          errors
+        );
       } catch {
         // Structure validation already recorded invalid JSON.
       }
