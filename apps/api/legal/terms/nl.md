@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} wordt beheerd door {legal_name}. Deze voorwaarden beschrijven hoe we met je gegevens en onze dienst omgaan.
 
-{brand_name} will never sell or share private user data.
+{brand_name} zal nooit privégegevens van gebruikers verkopen of delen.
 
-# The Service
+# De dienst
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+We plaatsen nooit advertenties naast of in de inhoud van een podcast zonder toestemming van die podcast.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Alle audio- of videobestanden op {brand_domain} worden geladen vanaf de eigen openbare server van de podcaster. We hosten zelf geen audio- of videobestanden van podcasts.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+We hosten podcastlinks en inhoud van feeds en sites van derden. Die hebben hun eigen onafhankelijke privacybeleid, en wij zijn niet verantwoordelijk voor hun inhoud of activiteiten.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Alle clips op {brand_domain} zijn door de gemeenschap verzameld en niet officieel, tenzij de podcaster zelf anders aangeeft.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Clips worden geladen binnen het mediabestand van de volledige aflevering, zodat de gebruiker altijd toegang heeft tot de volledige opname.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+We hosten ook verkleinde podcastafbeeldingen uit de feeds van podcasters, om netwerkgegevens van gebruikers te besparen en pagina's sneller te laden.
 
-# Your Data
+# Jouw gegevens
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Wachtrij-, aanmeld- en accountafspeelgegevens zijn nodig om {brand_name} te laten werken. We vragen geen aparte toestemming voor deze kernfunctionaliteit. Afspelen onthouden terwijl je bent uitgelogd is optioneel en wordt geregeld via de cookiebanner.
 
-## Taste Profile
+## Smaakprofiel
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Smaakprofiel is een optionele functie. Die is beschikbaar met een Premium-lidmaatschap. Het wordt opgebouwd uit je luisterbeurten, en die luisterbeurten tellen ook mee voor openbare populariteitslijsten zonder je naam. Het blijft uit tot je het aanzet, en je kunt het uitzetten in accountinstellingen. Uitzetten beperkt het afspelen, je account of een lidmaatschap niet.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Als het aanstaat, legt {legal_name} een luisterbeurt vast zodra je 60 seconden hebt gehoord, of 25% van de aflevering of het nummer, wat het eerst komt. Elke getelde luisterbeurt is een eigen record. Het record bevat de aflevering of het nummer, de clip als je een clip hebt afgespeeld, het programma waar die bij hoort, hoeveel seconden je hebt gehoord, of je het hebt afgemaakt, en het tijdstip. Opnieuw horen kan opnieuw meetellen. Een nieuwe luisterbeurt die te snel na je laatst vastgelegde luisterbeurt komt, wordt niet vastgelegd. Er is een dagelijkse limiet op hoeveel luisterbeurten worden vastgelegd. Een lagere dagelijkse limiet bepaalt hoeveel daarvan meetellen voor de openbare lijsten; luisterbeurten daarboven werken je Smaakprofiel nog steeds bij. Luisteren dat geautomatiseerd lijkt, kan buiten de openbare lijsten blijven; het werkt je Smaakprofiel nog steeds bij. Op de website wordt het openen van iemands anders profiel vastgelegd, en het openen van een afspeellijst wordt vastgelegd. Die openingen tellen alleen mee voor openbare lijsten. Ze werken je Smaakprofiel niet bij. Er is een dagelijkse limiet op hoeveel van die openingen worden vastgelegd. Het openen van je eigen profiel wordt niet vastgelegd. De mobiele apps leggen die openingen niet vast. Luisteren terwijl je bent uitgelogd wordt op deze manier niet vastgelegd.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Elk record slaat een willekeurige id van je account op. De id blijft bij je account. Het is niet je naam, je e-mailadres of je openbare gebruikersnaam. {legal_name} kan die id terugkoppelen aan je account, zodat je keuze en een verwijderverzoek op jou van toepassing zijn. Het record is niet anoniem.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} houdt ook een Smaakprofiel bij: één rij per programma waarnaar je luistert (een podcast, een album of een artiest). Afleveringen en nummers zijn geen eigen rijen. Een luisterbeurt naar een aflevering, een nummer of een clip werkt het programma bij waar die bij hoort. Een rij bewaart hoe vaak je hebt geluisterd, hoe vaak je iets hebt afgemaakt, wanneer je voor het eerst en voor het laatst hebt geluisterd, en een beeld van wat je de laatste tijd en over een langere periode hebt beluisterd. Je kunt deze lijst zien in accountinstellingen. Je kunt een programma ervan verwijderen. Het programma gaat dan naar Niet meegeteld in aanbevelingen, en de smaakgegevens ervan worden verwijderd. Latere luisterbeurten naar een programma op die lijst tellen nog steeds mee op de openbare lijsten, en ze voegen het programma niet opnieuw toe. Een programma van Niet meegeteld in aanbevelingen halen vraagt of je het terug wilt zetten op je Smaakprofiel, opnieuw beginnend, of het alleen van die lijst wilt halen. Als je het alleen van de lijst haalt, kan een latere luisterbeurt het opnieuw toevoegen. Het openen van een profiel of een afspeellijst werkt je Smaakprofiel niet bij.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+De records en het Smaakprofiel worden gebruikt om luisteraars te tellen voor ontdekkingslijsten, zodat makers kunnen zien dat hun werk mensen bereikt, en zodat aanbevelingen de programma's kunnen weerspiegelen waarnaar je luistert. Ze worden niet verkocht, je Smaakprofiel wordt met niemand anders gedeeld, en ze worden niet gebruikt om je advertenties te tonen. Openbare lijsten tonen aantallen. Ze tonen niet wie er heeft geluisterd, en die aantallen zijn niet aan je account gekoppeld. Elke lijst telt je hoogstens één keer per aflevering, programma, clip, profiel of afspeellijst. De dag-, week- en maandlijsten worden geteld uit opgeslagen records, dus wanneer je records worden verwijderd, verdwijnt je luistergedrag van die lijsten. De telling aller tijden voegt je pas na een vaste periode opnieuw toe.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Luisterrecords worden {retention_days} dagen bewaard. {legal_name} verwijdert daarna een hele maand records tegelijk, dus een record kan blijven tot de maand ervan wordt verwijderd. Je Smaakprofiel volgt dat schema niet. Het blijft tot je Smaakprofiel uitzet of je account verwijdert. Reeds gepubliceerde tellingen aller tijden blijven als getallen, zonder een lijst van wie er heeft geluisterd.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Smaakprofiel uitzetten vraagt om bevestiging. Bij bevestiging verwijdert {legal_name} meteen je Smaakprofiel, je lijst Niet meegeteld in aanbevelingen en je opgeslagen luisterrecords. Reeds gepubliceerde openbare tellingen aller tijden blijven. Als je het later aanzet, beginnen aanbevelingen opnieuw. Als je het opnieuw aanzet, beginnen de dagelijkse limieten niet opnieuw, en gedurende een vaste periode nadat je het hebt uitgezet werken je nieuwe luisterbeurten je Smaakprofiel bij maar tellen ze niet mee voor de openbare lijsten, en het openen van een profiel of een afspeellijst wordt niet vastgelegd. Als je lidmaatschap eindigt, of als deze uitleg verandert en je die nog niet hebt bevestigd, stoppen nieuwe records en blijft je Smaakprofiel gepauzeerd tot tracking weer aanstaat. Je lijst Niet meegeteld in aanbevelingen blijft. Al opgeslagen luisterrecords verlopen nog steeds volgens dat schema. Het Smaakprofiel wordt in die gevallen niet verwijderd. Als je het uitzet, vraagt {legal_name} niet opnieuw wanneer de uitleg verandert. Als je het aanzet, en later verandert wat er wordt vastgelegd of hoe lang het wordt bewaard, word je opnieuw gevraagd. Tot je ja zegt, blijft tracking uit.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Je account verwijderen verwijdert de id, je luisterrecords, je Smaakprofiel en je lijst Niet meegeteld in aanbevelingen. De openbare tellingen aller tijden blijven.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Om eerder een kopie, een correctie of verwijdering te vragen, mail je naar {contact_email}. Als we weigeren, antwoord dan op die e-mail en we bekijken het verzoek opnieuw.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+Anonieme webanalytics (Cloudflare) laden alleen als je analyticscookies accepteert in de toestemmingsbanner.
 
-# Cookie Choices
+# Cookiekeuzes
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Alles accepteren** — Analytics en afspelen onthouden terwijl je bent uitgelogd.
+- **Alleen essentieel** — Afspelen onthouden terwijl je bent uitgelogd; geen analytics.
+- **Geen** — Geen optionele apparaatcookies; aanmelden en accountafspelen blijven werken.
 
-# The Company
+# Het bedrijf
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} beheert {brand_name} vanuit de Verenigde Staten. Deze voorwaarden vallen onder het recht van de staat waar {legal_name} is gevestigd, en onder het federale recht van de Verenigde Staten.
 
 {legal_address}

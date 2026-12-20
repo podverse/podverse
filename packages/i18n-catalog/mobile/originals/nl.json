@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
+      "browse": "Bladeren",
+      "for_me": "Voor mij",
+      "more": "Meer",
       "downloads": "Downloads"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Start",
+      "search_result": "Zoekresultaat",
+      "rss_feeds": "RSS-feeds",
+      "podcast_settings": "Podcastinstellingen"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Functies",
+      "section_other": "Overig",
+      "view_rss_feeds": "RSS-feeds bekijken"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Deze app stuurt ze alleen mee met audio, video en artwork wanneer die bestanden op dezelfde site staan als de feed.",
+      "credentials_page_host_note": "Je gebruikersnaam en wachtwoord blijven op dit apparaat, dus je moet ze opnieuw invoeren op elk apparaat dat je gebruikt. Deze app stuurt ze alleen naar de site van de feed.",
+      "credentials_remove_feed_confirm": "Deze feed verwijderen? De gebruikersnaam en het wachtwoord worden ook van dit apparaat verwijderd.",
+      "last_parse_failed_aria": "De feed is mislukt bij de laatste parse."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Deze sectie heeft een verbinding nodig. Probeer het opnieuw wanneer je weer online bent."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "Subcategorieën van {name} verbergen",
+      "expand_category": "Subcategorieën van {name} tonen",
+      "range_all_time": "Aller tijden",
+      "sort_popularity": "Populariteit"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "In wachtrij",
+      "remove": "Verwijderen",
+      "cancel_download": "Download annuleren",
+      "cancel_all": "Alles annuleren",
+      "cancel_all_confirm_title": "Alle downloads annuleren?",
+      "cancel_all_confirm_body": "Taken in de wachtrij, die downloaden en die gepauzeerd zijn, worden verwijderd. Voltooide en mislukte downloads blijven.",
+      "remove_download": "Download verwijderen",
+      "empty": "Nog geen downloads",
+      "empty_completed_filter": "Geen voltooide downloads komen overeen met dit filter",
+      "downloaded": "Gedownload",
+      "not_downloadable": "Deze aflevering kan niet worden gedownload om offline af te spelen",
+      "storage_used": "Gebruikte opslag",
+      "auto_delete_label": "Oudste automatisch verwijderen wanneer opslag vol is",
+      "delete_all_label": "Alle downloads verwijderen",
+      "delete_all": "Alles verwijderen",
+      "auto_removed_notice": "De oudste downloads verwijderd om ruimte vrij te maken",
+      "dismiss": "Sluiten",
+      "in_progress_count": "{count} bezig",
+      "auto_download": "Automatisch downloaden",
+      "auto_download_help": "Als dit aanstaat, downloaden nieuwe afleveringen voor kanalen met automatisch downloaden op de achtergrond.",
+      "auto_download_cellular": "Downloaden via mobiel netwerk",
+      "auto_download_cellular_help": "Als dit uitstaat, wacht automatisch downloaden op wifi. Dit aanzetten gebruikt je mobiele databundel.",
+      "auto_download_apply_title": "Bestaande podcasts bijwerken?",
+      "auto_download_apply_body": "Dit toepassen op alle {count} gevolgde podcasts, of alleen op podcasts die je later volgt?",
+      "auto_download_apply_new_only": "Alleen nieuwe abonnementen",
+      "auto_download_cellular_apply_title": "Podcasts met automatisch downloaden bijwerken?",
+      "auto_download_cellular_apply_body": "Deze mobiele instelling toepassen op alle {count} podcasts met automatisch downloaden aan, of alleen op podcasts die je later inschakelt?",
+      "paused": "Gepauzeerd",
+      "pause_all": "Alles pauzeren",
+      "resume_all": "Alles hervatten",
+      "clear_finished": "Alle voltooide wissen",
+      "section_in_progress": "Bezig",
+      "section_failed": "Mislukt",
+      "section_completed": "Voltooid",
+      "activity_progress": "{active} van {total} downloaden",
+      "download": "Downloaden",
+      "choose_format_title": "Kies een formaat",
+      "choose_format_body": "Deze aflevering heeft meer dan één bestand. Kies welk bestand op dit apparaat wordt opgeslagen.",
+      "remember_format_podcast": "Deze keuze onthouden voor deze podcast",
+      "remember_format_album": "Deze keuze onthouden voor dit album",
+      "remember_format_feed": "Deze keuze onthouden voor deze feed"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Podcast toevoegen",
+      "adding": "Podcast toevoegen…",
+      "not_available_yet": "Deze podcast staat nog niet in onze directory. Voeg die toe om die beschikbaar te maken.",
+      "add_failed": "Deze podcast kon niet worden toegevoegd. Probeer het later opnieuw.",
+      "add_timed_out": "Na enkele minuten nog steeds bezig. Zoek zo opnieuw om deze podcast te openen — toevoegen volgt je niet automatisch."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "Onderdeel van {parent}",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Weergave",
+      "appearance_description": "Thema en taal",
+      "playback_description": "Standaard mediatype en automatische wachtrij",
+      "downloads_description": "Opslaglimiet, automatisch vrijmaken en alle downloads verwijderen",
+      "notifications_description": "Meldingen in de app en push"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "API-sleutels voor scripts en agents",
+      "docs_unavailable": "API-documentatie is niet beschikbaar tot deze app een serveradres heeft.",
+      "spec_copy_hint": "Kopieert de URL van het OpenAPI-document voor de server die deze app gebruikt."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Offlinemodus",
+      "description": "Offlinemodus gebruikt alleen downloads en andere inhoud die al op dit apparaat staat. Zoeken, Bladeren, synchroniseren en alles wat internet nodig heeft, blijven niet beschikbaar tot je het uitzet.",
+      "unavailable": "Dit scherm is niet beschikbaar in offlinemodus.",
+      "banner": "Offlinemodus staat aan",
+      "banner_no_connection": "Geen internetverbinding",
+      "banner_server_unreachable": "Kan de server niet bereiken"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
+      "storage_heading": "Opslag",
+      "device_storage": "Apparaat",
+      "downloaded_media": "Gedownloade media",
+      "app_data": "Appgegevens",
       "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
+      "limit_label": "Downloadlimiet",
+      "unlimited": "Onbeperkt",
+      "auto_free_heading": "Automatisch ruimte vrijmaken",
+      "auto_download_heading": "Automatisch downloaden",
+      "auto_download_default": "Automatisch downloaden",
+      "auto_download_default_description": "Als dit aanstaat, downloaden nieuwe afleveringen op de achtergrond. Kanalen volgen deze standaarden tot je er één wijzigt.",
+      "auto_download_cellular_default": "Standaard downloaden via mobiel netwerk",
+      "auto_download_cellular_default_description": "Als dit uitstaat, wacht automatisch downloaden op wifi. Kanalen die de standaard gebruiken, nemen deze keuze over.",
+      "auto_download_apply_new_only": "Alleen nieuwe abonnementen",
+      "auto_download_catch_up_label": "Inhaallimiet",
+      "auto_download_catch_up_description": "Nadat de app is gesloten, houdt automatisch downloaden alleen de nieuwste afleveringen van je podcasts en slaat de rest van die inhaalslag over. Afleveringen die binnenkomen terwijl de app open is, worden hierdoor niet beperkt.",
+      "auto_download_catch_up_count": "{count} afleveringen",
+      "auto_delete_on_limit": "Wanneer mijn downloadlimiet is bereikt",
+      "auto_delete_on_limit_description": "Verwijdert eerst de oudste voltooide downloads tot je weer onder de limiet zit.",
+      "auto_delete_on_device_low": "Wanneer de telefoon weinig vrije ruimte heeft",
+      "auto_delete_on_device_low_description": "Verwijdert de oudste voltooide downloads wanneer de vrije ruimte onder 1 GB zakt, ook als je nog onder je downloadlimiet zit.",
+      "delete_all_description": "Verwijdert de lokale mediabestanden en downloadindexvermeldingen op dit apparaat permanent. Dit kan niet ongedaan worden gemaakt.",
+      "delete_all_confirm_title": "Alle downloads verwijderen?",
+      "delete_all_confirm_body": "Dit verwijdert elk lokaal downloadbestand en haalt ze uit de downloadlijst. Afleveringen moeten opnieuw worden gedownload om offline af te spelen.",
+      "chosen_folder": "Gekozen downloadmap",
+      "chosen_folder_description": "Als dit aanstaat, gaan nieuwe downloads naar de map die vanuit de vorige app is opgeslagen. Als dit uitstaat, gaan nieuwe downloads naar de privémap van deze app. Bestanden die al in die map staan, blijven daar, en je kunt ze nog steeds afspelen en verwijderen.",
+      "chosen_folder_save_failed": "Die instelling kon niet worden opgeslagen. Probeer het opnieuw.",
+      "auto_download_podcasts": "Podcasts automatisch downloaden",
+      "auto_download_music": "Albums automatisch downloaden",
+      "auto_download_for": "Automatisch downloaden voor",
+      "auto_download_for_help": "Nieuwe podcasts en albums nemen deze standaarden over. Een kanaal kan nog steeds apart worden ingesteld.",
+      "auto_download_preferred_format": "Voorkeursformaat",
+      "auto_download_preferred_format_help": "Als een aflevering beide bestanden heeft, is dit het bestand dat wordt gedownload. Video valt terug op audio wanneer de aflevering geen video heeft. Audio downloadt nooit video.",
       "auto_download_format_audio": "Audio",
       "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "auto_download_allow_audio": "Audio downloaden",
+      "auto_download_allow_audio_description": "Als het voorkeursbestand ontbreekt, download audio wanneer de aflevering die heeft.",
+      "auto_download_allow_video": "Video downloaden",
+      "auto_download_allow_video_description": "Als het voorkeursbestand ontbreekt, download video wanneer de aflevering die heeft.",
+      "auto_download_network_heading": "Netwerk",
+      "auto_download_subscribe_heading": "Wanneer je volgt",
+      "auto_download_subscribe_help": "Wat meteen wordt gedownload nadat je een podcast of album volgt.",
+      "auto_download_backfill": "Wanneer ik volg, recente afleveringen downloaden",
+      "auto_download_backfill_description": "Downloadt de nieuwste afleveringen van een podcast wanneer je volgt, of wanneer automatisch downloaden aangaat.",
+      "auto_download_backfill_count_label": "Afleveringen om te downloaden bij volgen",
+      "auto_download_album_on_subscribe": "Het hele album downloaden bij volgen",
+      "auto_download_inherit_confirm_title": "Kanalen bijwerken die de standaard gebruiken?",
+      "auto_download_inherit_confirm_body": "Dit wijzigt automatisch downloaden voor {podcasts} podcasts en {albums} albums. Kanalen die apart zijn ingesteld, worden niet gewijzigd.",
+      "auto_download_using_default": "Standaard gebruiken",
+      "auto_download_custom": "Aangepast",
+      "auto_download_reset": "Terugzetten naar standaard",
+      "download_all": "Alles downloaden",
+      "download_all_confirm_title": "Alles downloaden?",
+      "download_all_confirm_body": "{count} items van dit kanaal downloaden.",
+      "download_all_confirm_body_skipped": "{count} items van dit kanaal downloaden. {skipped} items kunnen niet worden gedownload.",
+      "delete_all_channel_confirm_title": "Alle downloads voor dit kanaal verwijderen?",
+      "delete_all_channel_confirm_body": "Dit verwijdert de lokale bestanden voor dit kanaal. Automatisch downloaden haalt die items niet opnieuw op.",
+      "download_format": "Downloadformaat",
+      "download_format_none": "Vragen wanneer een aflevering meer dan één bestand heeft",
+      "download_format_change": "Wijzigen",
+      "download_format_remove": "Verwijderen"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Inloggen vereist",
+      "open_system_settings": "Systeeminstellingen openen",
+      "permission_required": "Meldingstoestemming is vereist om deze instelling in te schakelen.",
+      "device_push_blocked_mobile_body": "Meldingen voor deze app staan uit in de apparaatinstellingen. Tik op \"Systeeminstellingen openen\", zet meldingen aan en keer terug naar dit scherm.",
+      "preference_push_requirement_device": "Sta eerst meldingen toe op dit apparaat, of schakel Unified Push in.",
+      "preference_push_requirement_unified_push": "Schakel eerst Unified Push in.",
+      "up_endpoint_invalid": "Voer een HTTPS-eindpunt-URL in.",
+      "banner_section": "Bannermeldingen",
+      "banner_section_help": "Terwijl de app open is, schuift er voor elk soort dat je aanzet een banner van boven naar beneden.",
+      "banner_dismiss": "Sluiten",
+      "banner_open_hint": "Opent deze melding."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Tabbalk",
+      "description": "Kies welke schermen op de tabbalk verschijnen en in welke volgorde. Schermen die je verbergt, blijven in Meer.",
+      "visible_heading": "Op de tabbalk",
+      "more_heading": "In Meer",
+      "move_up": "Omhoog",
+      "move_down": "Omlaag",
+      "move_to_more": "Naar Meer verplaatsen",
+      "add_to_bar": "Toevoegen aan tabbalk",
+      "reorder_hint": "Verplaatst dit scherm op de tabbalk of naar Meer"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Exporteer de podcasts die je volgt en de feeds via RSS toevoegen op dit apparaat als OPML-bestand.",
+      "export_device_empty": "Er zijn geen abonnementen of feeds via RSS toevoegen op dit apparaat om te exporteren.",
+      "export_device_looking_up": "Podcastfeeds opzoeken: {done} van {total}",
+      "export_device_partial": "{count, plural, one {Geëxporteerd, maar # podcast die je volgt is weggelaten omdat de feed-URL niet kon worden geladen. Exporteer later opnieuw om die op te nemen.} other {Geëxporteerd, maar # podcasts die je volgt zijn weggelaten omdat hun feed-URL's niet konden worden geladen. Exporteer later opnieuw om ze op te nemen.}}",
+      "export_device_offline_mode": "{count, plural, one {Je feeds via RSS toevoegen zijn geëxporteerd. Offlinemodus staat aan, dus # podcast die je volgt is weggelaten. Zet offlinemodus uit en exporteer opnieuw om die op te nemen.} other {Je feeds via RSS toevoegen zijn geëxporteerd. Offlinemodus staat aan, dus # podcasts die je volgt zijn weggelaten. Zet offlinemodus uit en exporteer opnieuw om ze op te nemen.}}",
+      "export_device_offline_mode_unavailable": "Offlinemodus staat aan. Zet die uit om de podcasts te exporteren die je volgt, omdat hun feed-URL's online worden opgezocht.",
+      "export_device_lookup_failed": "De feed-URL's van de podcasts die je volgt konden niet worden geladen, dus er is niets geëxporteerd. Controleer je verbinding en probeer het opnieuw."
     }
   },
   "e2e": {
     "section": "E2E",
     "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "playback_intro": "Deze besturingselementen bestaan alleen in E2E-testbuilds. Ze starten geseede media die de productschermen nog niet tonen.",
+    "play_video": "E2E-video afspelen",
+    "show_banner_notification": "Bannermelding tonen",
+    "play_hls": "E2E HLS afspelen",
+    "skip_next": "Naar volgende",
+    "complete_now_playing": "Nu-spelend als voltooid markeren",
+    "quick_login": "Aanmelden als E2E-gebruiker",
+    "quick_login_taste_profile_undecided": "Aanmelden als onbesliste E2E-gebruiker",
+    "quick_login_stale_terms": "Aanmelden als E2E-gebruiker met verouderde voorwaarden",
+    "quick_login_perf": "Aanmelden als Perf-E2E-gebruiker",
+    "session_ready": "E2E-sessie gereed",
+    "identity_remap": "Samengevoegd programma",
+    "identity_remap_prepare": "Samengevoegd programma voorbereiden",
+    "identity_remap_intro": "Slaat een lokaal abonnement en een voltooide download op voor een samengevoegd programma, en vernieuwt daarna."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Alleen gedownload"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "Je account bijwerken",
+      "subscriptions": "Je podcasts bijwerken",
+      "playlists": "Je afspeellijsten bijwerken",
+      "queue": "Je wachtrij bijwerken",
+      "playback": "Je afspeelvoortgang opslaan",
+      "library": "Je offlinebibliotheek bijwerken",
+      "notifications": "Meldingen instellen",
+      "episodes": "Je afleveringen bijwerken",
+      "auto_download": "Nieuwe afleveringen downloaden",
+      "seen_state": "Wat is nieuw bijwerken",
+      "live_status": "Controleren wat live is",
+      "clips": "Je clips bijwerken",
+      "home_feed": "Start lezen van dit apparaat",
+      "identity_remap": "Je programma's bijwerken",
+      "v4_carryover": "Je podcasts verplaatsen",
+      "v4_download_carryover": "Je downloads verplaatsen"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "Deze app naar een andere server laten wijzen",
+    "intro": "Vervang de server waarmee deze app praat. Opslaan controleert of de server antwoordt met status 200 en opent daarna het scherm dat toont wat deze telefoon wist. Resetten doet hetzelfde wanneer er al een adres is opgeslagen. Wissen en wisselen logt deze telefoon uit bij de huidige server voordat het nieuwe adres wordt opgeslagen, zodat de aanmelding niet naar de andere server wordt gestuurd.",
+    "url_label": "API-URL",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "Oorspronkelijke API",
+    "original_missing": "Deze build heeft geen API-adres geconfigureerd.",
+    "using_original": "Deze app gebruikt de oorspronkelijke API.",
+    "using_custom": "Deze app gebruikt de aangepaste API in het veld hieronder.",
+    "reset": "Resetten",
+    "saved": "Opgeslagen. Deze app gebruikt deze API.",
+    "reset_done": "De oorspronkelijke API is hersteld.",
+    "invalid_url": "Voer een http- of https-adres in dat eindigt op /api en een versie, zoals /api/v2.",
+    "unreachable": "Die server kon niet worden bereikt. Er is niets opgeslagen.",
+    "unexpected_status": "Die server antwoordde met status {status}. Verwacht 200. Er is niets opgeslagen.",
+    "unexpected_body": "Die server antwoordde met status 200, maar de health check meldde geen ok. Er is niets opgeslagen.",
+    "notice_label": "Aangepaste API",
+    "notice_body": "Aanmelden, registreren, feedwachtwoorden en winkelaankopen in deze app gaan naar deze server.",
+    "notice_website": "Deellinks en andere pagina's die in de browser worden geopend, gebruiken de website van deze server.",
+    "notice_website_missing": "Deze server heeft geen website gemeld, dus die links zijn niet beschikbaar.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Lokale gegevens wissen",
+      "intro": "De kopie van de vorige server op deze telefoon wordt gewist. Een account op die server blijft zoals het is.",
+      "export_body": "Exporteer een OPML-bestand om abonnementen naar de andere server mee te nemen. Sla het hier op en importeer het daar na de wissel.",
+      "removed_heading": "Wordt gewist",
+      "kept_heading": "Blijft op deze telefoon",
+      "confirm": "Wissen en wisselen",
+      "failed": "De gegevens van deze telefoon konden niet worden gewist. Het API-adres is niet gewijzigd.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Programma's die je op deze telefoon volgt, opgeslagen onder de id's van de vorige server."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Opgeslagen afleveringen",
+          "body": "Afleveringslijsten opgeslagen voor die programma's."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Gedownloade afleveringen en hun bestanden op deze telefoon."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Feeds via RSS toevoegen",
+          "body": "Feeds opgeslagen op deze telefoon, inclusief feeds die hier zijn geparsed."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Wachtrij, geschiedenis en afspeellijsten",
+          "body": "Wachtrij, geschiedenis en afspeellijsten opgeslagen op deze telefoon."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Luisterpositie",
+          "body": "Waar het afspelen stopte, wat het laatst speelde, en luisterrapporten die nog niet zijn verzonden."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Gezien-markeringen en sectiechips",
+          "body": "Gezien-markeringen per programma, livebadges en welke secties een programma heeft."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Automatisch downloaden per programma",
+          "body": "Welke programma's nieuwe afleveringen op deze telefoon downloaden."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Sorteerkeuzes voor één programma",
+          "body": "Sorteer- en filterkeuzes opgeslagen voor een specifiek programma, aflevering of afspeellijst."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Overname uit vorige app",
+          "body": "Podcasts overgenomen uit de vorige app die nog op deze telefoon wachten."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Opgeslagen aanmelding",
+          "body": "Het toegangstoken en vernieuwingstoken voor de vorige server."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Pushregistratie",
+          "body": "De registratie van deze telefoon bij de push van de vorige server."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "Het foutenlogboek op het apparaat, dat de id's van de vorige server noemt."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "De tijdelijke debugtrace die op deze telefoon is vastgelegd."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Meldingsvragen",
+          "body": "Meldingsvragen die al zijn beantwoord voor het vorige account."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Lidmaatschapsherinnering en overdracht",
+          "body": "Een weggeklikte lidmaatschapsherinnering, en een geweigerde afspeeloverdracht voor een aflevering van de vorige server."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Thema, taal en tabbalk",
+          "body": "Thema, taal en welke tabbladen op de balk staan."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "De schakelaar voor offlinemodus."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "Downloadlimieten",
+          "body": "Limieten voor downloadgrootte en standaarden die niet aan één programma zijn gekoppeld."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Shuffle, herhalen en mediatype",
+          "body": "Shuffle, herhalen en welk mediatype eerst opent."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Meldingsbanners",
+          "body": "Welke meldingsbanners worden getoond."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Wachtwoorden voor Toevoegen via RSS",
+          "body": "Gebruikersnamen en wachtwoorden voor een feedhost."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush en deze installatie",
+          "body": "Een UnifiedPush-adres of authenticatiesleutel van de distributeur die je hebt getypt, en de id van deze installatie."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API-adres",
+          "body": "Het API-adres dat je opslaat."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Programma's en items verwijderd uit je bibliotheek"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Foutenlogboek",
+    "menu_subtitle": "Problemen met afspelen, RSS-feeds en synchronisatie vastgelegd op dit apparaat",
+    "intro": "Open een vermelding en tik daarna op Details e-mailen om het rapport naar {email} te sturen. Details kopiëren kopieert hetzelfde rapport.",
+    "empty": "Geen fouten vastgelegd",
+    "export": "Alles delen",
+    "clear": "Wissen",
+    "clear_confirm_title": "Foutenlogboek wissen?",
+    "clear_confirm_body": "Dit verwijdert elke vastgelegde vermelding van dit apparaat.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Privégegevens",
+      "body": "Dit rapport kan privé feed-URL's bevatten, inclusief een adres met een toegangstoken, en andere details van dit apparaat. Deel het alleen met iemand die je vertrouwt.",
+      "do_not_show_again": "Deze waarschuwing niet opnieuw tonen.",
+      "confirm_share": "OK, delen",
+      "confirm_copy": "OK, kopiëren",
+      "confirm_email": "OK, e-mailen"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Mislukt",
+    "outcome_reconciled": "Verwijderd",
+    "outcome_skipped": "Overgeslagen — offline",
+    "outcome_success": "Geslaagd",
+    "directory_channel_gone": "{channel} is van dit apparaat verwijderd. Het staat niet meer in de directory.",
+    "directory_channel_converted": "{channel} is verplaatst naar Toevoegen via RSS. Het staat niet meer in de directory.",
+    "add_by_rss_promoted_to_directory": "{channel} verplaatst naar de directory van {brand_name}",
+    "v4_carryover_done": "Podcasts verplaatst vanuit de vorige app",
+    "v4_download_carryover_done": "Downloads verplaatst vanuit de vorige app",
+    "row_a11y_hint": "Opent volledige details",
+    "saved_footnote": "Volledige details zijn opgeslagen in Meer › Geavanceerd › Foutenlogboek.",
+    "view_in_log": "Foutenlogboek bekijken",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "De feed is opgeslagen, maar kon niet worden gelezen. Details staan in Meer › Geavanceerd › Foutenlogboek.",
+      "parse_pending_notice": "De feed is opgeslagen en wordt nog gelezen. Kom zo terug.",
+      "add_failed": "De feed kon niet worden toegevoegd. Details staan in Meer › Geavanceerd › Foutenlogboek."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Deze vermelding staat niet meer in het foutenlogboek",
+      "copy": "Details kopiëren",
+      "copy_failed": "Kopiëren mislukt",
+      "email": "Details e-mailen",
+      "email_failed": "E-mail kon niet worden geopend",
+      "email_subject": "Foutrapport: {code}",
+      "email_overflow": "Het volledige rapport staat op het klembord. Plak het hier.",
+      "device_heading": "Apparaat",
       "device": {
         "os": "OS",
-        "device_type": "Device Type",
+        "device_type": "Apparaattype",
         "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
+        "app_version": "Appversie",
+        "app_build": "Appbuild",
         "runtime": "Runtime",
         "locale": "Locale",
-        "screen": "Screen"
+        "screen": "Scherm"
       },
-      "time": "Time (UTC)",
+      "time": "Tijd (UTC)",
       "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "message": "Bericht",
+      "hosted_media_note": "Podverse host geen media. Podcasters en artiesten hosten hun eigen bestanden en RSS-feeds, dus een fout van hun server moet mogelijk door hen worden hersteld.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "HTTP-status",
+        "media_url": "Media-URL",
+        "engine_url": "Speler-URL",
+        "item_title": "Aflevering of nummer",
+        "channel_title": "Podcast, album of artiest",
+        "item_id_text": "Item-ID",
+        "channel_id_text": "Kanaal-ID",
+        "queue_id_text": "Wachtrij-ID",
+        "clip_id_text": "Clip-ID",
+        "soundbite_id_text": "Soundbite-ID",
+        "chapter_id_text": "Hoofdstuk-ID",
+        "add_by_rss_id_text": "Item-ID van Toevoegen via RSS",
+        "resource_kind": "Brontype",
+        "event_count": "Aantal gebeurtenissen",
+        "source": "Bron",
+        "position_seconds": "Positie (seconden)",
+        "error_kind": "Fouttype",
+        "native_code": "Foutcode van speler",
+        "native_detail": "Foutdetail van speler",
+        "parse_status": "Parseerstatus",
+        "request_id": "Verzoek-ID",
+        "moved_items": "Afleveringen verplaatst",
+        "subscribed": "Gevolgd",
+        "add_by_rss": "Toevoegen via RSS",
+        "blocked": "Weggelaten",
+        "waiting": "Wachten",
+        "directory_episodes": "Directory-afleveringen",
+        "add_by_rss_episodes": "Afleveringen via RSS toevoegen",
+        "already_downloaded": "Al gedownload",
+        "deleted_files": "Bestanden verwijderd",
+        "missing_files": "Bestanden niet gevonden",
+        "unreadable_files": "Bestanden in een onleesbare map",
+        "undeletable_files": "Bestanden niet verwijderd",
+        "waiting_files": "Bestanden in wachtrij"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Debugtrace",
+    "description": "Legt 5 minuten extra details vast en stopt daarna. Het kan feed- en media-adressen van deze telefoon bevatten, met wachtwoorden en querytokens verwijderd. Uitloggen wist het.",
+    "recording": "Opnemen gedurende {time}",
+    "recording_started": "Opname van debugtrace gestart.",
+    "recording_stopped": "Opname van debugtrace gestopt.",
+    "open": "Debugtrace bekijken",
+    "open_subtitle": "Extra details van de laatste opname.",
+    "empty": "Geen debugtrace vastgelegd",
+    "share": "Trace delen",
+    "clear": "Trace wissen",
+    "cancel": "Annuleren",
+    "clear_confirm_title": "Debugtrace wissen?",
+    "clear_confirm_body": "Dit verwijdert de trace die op deze telefoon is vastgelegd.",
+    "share_warning_title": "Debugtrace delen?",
+    "share_warning_body": "Dit rapport kan feed- en media-adressen van deze telefoon bevatten. Wachtwoorden en querytokens zijn verwijderd. Deel het alleen met iemand die je vertrouwt.",
+    "share_confirm": "Delen",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "Sessie",
+      "sync": "Synchroniseren",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Afspelen"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Volledig scherm",
+    "exit_video_full_screen": "Volledig scherm verlaten"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "Als je een account had, kopieert aanmelden die, op deze telefoon of op de website, en wacht niet op dit scherm.",
+      "body_file": "Dit bestand is de lijst met programma's op deze telefoon. Het bevat geen afspeellijsten, clips, je wachtrij, geschiedenis, afspeelposities, gedownloade bestanden of je lidmaatschap.",
+      "continue": "Migratie voortzetten",
+      "continue_error": "Doorgaan is mislukt. Probeer het opnieuw.",
+      "export_error": "Het bestand kon niet worden geëxporteerd. Probeer het opnieuw.",
+      "saved_copy": "Ik heb een kopie opgeslagen, of ik wil doorgaan zonder kopie",
+      "sign_in": "Aanmelden",
+      "title": "Je podcastlijst opslaan"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Wissen"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "Downloadfout",
+    "download_credentials_withheld": "Dit bestand heeft de gebruikersnaam en het wachtwoord van de feed nodig, en downloads op dit apparaat sturen die niet mee. Je kunt het nog steeds afspelen zonder te downloaden.",
+    "download_no_storage": "Er is niet genoeg vrije ruimte op dit apparaat. Maak ruimte vrij en probeer het opnieuw.",
+    "download_transfer_failed": "De download is niet voltooid. Controleer je verbinding en probeer het opnieuw.",
+    "download_file_missing": "Het gedownloade bestand ontbreekt op dit apparaat.",
+    "download_unknown": "De download is mislukt. Probeer het opnieuw."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Account aangemaakt",
+    "account_created_body": "Controleer je e-mail voor een verificatielink.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Limiet voor Toevoegen via RSS",
+      "summary": "Nieuwe accounts kunnen tot {limit} feeds via RSS toevoegen bewaren, en dit apparaat heeft er {feed_count}. Als je je registreert, werkt Toevoegen via RSS mogelijk niet zoals verwacht, en je kunt de feed-URL's boven de limiet kwijtraken.",
+      "export_recommendation": "Exporteer eerst OPML om een kopie van je feeds via RSS toevoegen te bewaren. Je kunt het bestand later importeren om ze te herstellen.",
+      "details_title": "Meer details",
+      "details_kept": "Je nieuwe account bewaart de eerste {limit} feeds via RSS toevoegen die je op dit apparaat volgde.",
+      "details_removed": "De rest wordt van dit apparaat verwijderd de eerste keer dat je inlogt op het nieuwe account, samen met eventuele gebruikersnamen en wachtwoorden die ervoor zijn opgeslagen. Ze worden later niet toegevoegd.",
+      "details_server": "Daarna controleert de server de feeds die je account bewaart op updates in plaats van dit apparaat, en ze verschijnen op je andere aangemelde apparaten.",
+      "details_subscriptions": "Podcasts waarop je je vanuit de directory hebt geabonneerd, blijven allemaal bewaard.",
+      "details_restore": "Om feeds later te herstellen, log je in en importeer je je OPML-bestand via Meer › OPML. Je account houdt nog steeds niet meer dan {limit} feeds via RSS toevoegen.",
+      "details_alternatives": "Om elke feed op dit apparaat te houden, blijf je uitgelogd. Inloggen op een account dat je al hebt, verwijdert geen feeds van dit apparaat.",
+      "contact": "Vragen? Neem contact op via {email}.",
+      "accept_label": "Ik begrijp dat feeds via RSS toevoegen boven de limiet van dit apparaat worden verwijderd.",
+      "limit_unavailable": "De limiet voor Toevoegen via RSS kon niet worden geladen. Controleer je verbinding en probeer het opnieuw."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Gratis proef",
+    "trial_limitations_missing_content": "Als je een proeflidmaatschap hebt en inhoud die je wilt ontbreekt, neem dan contact op met {email} voor hulp.",
+    "trial_limitations_only": "Alleen beperkingen van de proef"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Verbonden",
+    "section_available": "Beschikbaar",
+    "status_connected": "Verbonden",
+    "status_not_connected": "Niet verbonden"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Boost bevestigen",
+      "body": "{amount} {denomination} naar {recipient} sturen?",
+      "confirm": "Boost versturen",
+      "recipient_fallback": "deze maker"
     }
   }
 }
