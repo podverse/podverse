@@ -1,1 +1,129 @@
-{}
+{
+  "about": {
+    "download_app_store": "Baixar na App Store"
+  },
+  "account_access": {
+    "delete_button": "Apagar Conta",
+    "opml_button": "Exportar OPML"
+  },
+  "authentication": {
+    "reset_password": "Redefinir Senha",
+    "sign_up": "Cadastrar",
+    "verify_email": "Verificar endereço de e-mail"
+  },
+  "categories": {
+    "arts": "Artes",
+    "business": "Negócios",
+    "comedy": "Comédia",
+    "education": "Educação",
+    "fiction": "Ficcção",
+    "government": "Governo",
+    "leisure": "Lazer",
+    "news": "Notícias",
+    "science": "Ciência",
+    "sports": "Esportes",
+    "technology": "Tecnologia",
+    "truecrime": "Crimes"
+  },
+  "contact": {
+    "email": "E-mail",
+    "feature_request": "Pedir recurso",
+    "live_chat": "Bate-papo ao vivo"
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "URL do Feed RSS"
+    },
+    "clip": {
+      "clip": "Clipe",
+      "delete_clip": "Apagar Clique",
+      "edit_clip": "Editar Clipe"
+    },
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "embed": "Incorporar",
+    "history": {
+      "mark_as_played": "Marcar como Reproduzido",
+      "mark_as_unplayed": "Marcar como Não reproduzido"
+    },
+    "my_clips": "Meus clipes",
+    "my_library": "Minha Biblioteca",
+    "my_profile": "Meu Perfil",
+    "playlist": {
+      "add_to_playlist": "Adicionar a Playlist",
+      "create_playlist": "Criar Playlist",
+      "playlist": "Playlist"
+    },
+    "queue": {
+      "queue": "Fila",
+      "queue_last": "Fila: Último",
+      "queue_next": "Fila: Próximo"
+    },
+    "unsubscribe": "Deixar de seguir"
+  },
+  "filters": {
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Aleatório"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapters": "Capítulos"
+    },
+    "funding": "Financiamento",
+    "rss_feed": "Feed RSS",
+    "transcript": {
+      "transcript": "Transcrição"
+    }
+  },
+  "media": {
+    "livestream": {
+      "ended": "Terminou: ",
+      "live": "Ao vivo",
+      "pending": "Agendado"
+    },
+    "podcast": {
+      "episode": "Episódio",
+      "podcasts": "Podcasts"
+    }
+  },
+  "media_player": {
+    "auto_queue": "Fila automática",
+    "play": "Reproduzir"
+  },
+  "membership": {
+    "mobile_only_legend": "Abra o app para dispositivo móvel para usar esse recurso."
+  },
+  "misc": {
+    "anonymous": "Anônimo",
+    "done": "Pronto",
+    "open_source": "Código Aberto",
+    "optional": "Opcional",
+    "sharable_status": {
+      "private": "Privado",
+      "public": "Público"
+    },
+    "terms": "Termos"
+  },
+  "settings": {
+    "account": {
+      "account": "Conta",
+      "change_password": {
+        "new_password": "Nova Senha"
+      }
+    },
+    "advanced": {
+      "advanced": "Avançado"
+    },
+    "opml": {
+      "outcome_added_by_rss": "Adicionado via RSS"
+    }
+  },
+  "value": {
+    "recipient": {
+      "type": "Tipo"
+    },
+    "your_name": "Seu Nome"
+  }
+}

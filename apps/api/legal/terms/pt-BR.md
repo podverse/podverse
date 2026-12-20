@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} é operado por {legal_name}. Estes termos descrevem como tratamos seus dados e nosso serviço.
 
-{brand_name} will never sell or share private user data.
+{brand_name} nunca venderá nem compartilhará dados privados de usuários.
 
-# The Service
+# O serviço
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Nunca colocaremos anúncios ao lado ou dentro do conteúdo de um podcast sem a permissão desse podcast.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Todos os arquivos de áudio ou vídeo encontrados em {brand_domain} são carregados do próprio servidor público do podcaster. Não hospedamos arquivos de áudio ou vídeo de podcasts.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Hospedamos links e conteúdo de podcasts de feeds e sites de terceiros. Eles têm suas próprias políticas de privacidade independentes, e não temos responsabilidade pelo conteúdo ou pelas atividades deles.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Todos os clipes hospedados em {brand_domain} são colaborativos e não oficiais, a menos que o próprio podcaster indique o contrário.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Os clipes são carregados dentro do arquivo de mídia do episódio completo, para que o usuário sempre tenha acesso à gravação completa.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Também hospedamos imagens de podcasts em tamanho reduzido dos feeds dos podcasters, para economizar dados de rede do usuário e acelerar o carregamento das páginas.
 
-# Your Data
+# Seus dados
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Os dados de fila, login e reprodução da conta são necessários para executar o {brand_name}. Não pedimos consentimento separado para essa funcionalidade básica. Lembrar a reprodução sem estar conectado é opcional e controlado pelo banner de cookies.
 
-## Taste Profile
+## Perfil de gostos
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+O Perfil de gostos é um recurso opcional. Ele está disponível com uma assinatura Premium. É montado a partir das suas escutas, e essas escutas também entram nas classificações públicas de popularidade sem o seu nome. Ele permanece desligado até você ativá-lo, e você pode desativá-lo nas configurações da conta. Desativá-lo não limita a reprodução, sua conta nem uma assinatura.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Quando está ativado, {legal_name} registra uma escuta depois que você ouviu 60 segundos, ou 25% do episódio ou da faixa, o que ocorrer primeiro. Cada escuta contada é um registro próprio. O registro inclui o episódio ou a faixa, o clipe quando você reproduziu um clipe, o programa ao qual pertence, quantos segundos você ouviu, se você terminou e o horário. Ouvir de novo pode contar de novo. Uma escuta nova que chega cedo demais depois da última registrada não é registrada. Há um limite diário de quantas escutas são registradas. Um limite diário menor define quantas delas entram nas listas públicas; as escutas além desse limite ainda atualizam seu Perfil de gostos. Escutas que parecem automatizadas podem ficar de fora das listas públicas; elas ainda atualizam seu Perfil de gostos. No site, abrir o perfil de outra pessoa é registrado, e abrir uma playlist é registrado. Essas aberturas entram só nas listas públicas. Elas não atualizam seu Perfil de gostos. Há um limite diário de quantas dessas aberturas são registradas. Abrir o próprio perfil não é registrado. Os aplicativos móveis não registram essas aberturas. Ouvir sem estar conectado não é registrado dessa forma.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Cada registro guarda um id aleatório da sua conta. O id permanece com a sua conta. Não é o seu nome, o seu e-mail nem o seu nome de usuário público. {legal_name} pode ligar esse id de volta à sua conta, para que a sua escolha e um pedido de exclusão se apliquem a você. O registro não é anônimo.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} também mantém um Perfil de gostos: uma linha por programa que você escuta (um podcast, um álbum ou um artista). Episódios e faixas não têm linhas próprias. Uma escuta de um episódio, de uma faixa ou de um clipe atualiza o programa ao qual pertence. Uma linha guarda quantas vezes você escutou, quantas você terminou, quando escutou pela primeira e pela última vez, e um retrato do que você tem escutado recentemente e ao longo de um período mais longo. Você pode ver essa lista nas configurações da conta. Você pode remover um programa dela. O programa então passa para Não contados nas recomendações, e os dados de gosto dele são excluídos. Escutas posteriores de um programa nessa lista ainda entram nas listas públicas e não recolocam o programa. Tirar um programa de Não contados nas recomendações pergunta se você quer adicioná-lo de volta ao Perfil de gostos, começando do zero, ou só tirá-lo dessa lista. Se você só tirá-lo da lista, uma escuta posterior pode adicioná-lo de novo. Abrir um perfil ou uma playlist não atualiza seu Perfil de gostos.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Os registros e o Perfil de gostos são usados para contar ouvintes nas listas de descoberta, para que os criadores vejam que o trabalho deles está chegando às pessoas, e para que as recomendações possam refletir os programas que você escuta. Eles não são vendidos, seu Perfil de gostos não é compartilhado com mais ninguém, e eles não são usados para anunciar para você. As listas públicas mostram contagens. Elas não mostram quem escutou, e essas contagens não estão ligadas à sua conta. Cada lista conta você no máximo uma vez por episódio, programa, clipe, perfil ou playlist. As listas do dia, da semana e do mês são contadas a partir dos registros armazenados, então, quando seus registros são excluídos, suas escutas saem dessas listas. A contagem de todos os tempos só volta a incluir você depois de um período definido.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Os registros de escuta são mantidos por {retention_days} dias. {legal_name} então exclui um mês inteiro de registros de uma vez, então um registro pode permanecer até o mês dele ser removido. Seu Perfil de gostos não segue esse calendário. Ele permanece até você desativar o Perfil de gostos ou excluir sua conta. As contagens de todos os tempos já publicadas permanecem como números, sem uma lista de quem escutou.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Desativar o Perfil de gostos pede confirmação. Ao confirmar, {legal_name} exclui na hora seu Perfil de gostos, sua lista Não contados nas recomendações e seus registros de escuta armazenados. As contagens públicas de todos os tempos já publicadas permanecem. Se você ativar depois, as recomendações começam do zero. Se você ativar de novo, os limites diários não recomeçam, e por um período definido depois de desativar, suas escutas novas atualizam seu Perfil de gostos mas não entram nas listas públicas, e abrir um perfil ou uma playlist não é registrado. Se sua assinatura terminar, ou se esta explicação mudar e você ainda não a tiver confirmado, os registros novos param e seu Perfil de gostos fica pausado até o acompanhamento voltar a ficar ativo. Sua lista Não contados nas recomendações permanece. Os registros de escuta já armazenados ainda expiram nesse calendário. O Perfil de gostos não é excluído nesses casos. Se você desativar, {legal_name} não perguntará de novo quando a explicação mudar. Se você ativar, e depois mudar o que é registrado ou por quanto tempo é mantido, você será perguntado de novo. Até você dizer que sim, o acompanhamento permanece desligado.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Excluir sua conta exclui o id, seus registros de escuta, seu Perfil de gostos e sua lista Não contados nas recomendações. As contagens públicas de todos os tempos permanecem.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Para pedir uma cópia, uma correção ou a exclusão antes desse prazo, escreva para {contact_email}. Se recusarmos, responda a esse e-mail e revisaremos o pedido de novo.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+A análise anônima da web (Cloudflare) só carrega se você aceitar cookies de análise no banner de consentimento.
 
-# Cookie Choices
+# Opções de cookies
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Aceitar tudo** — Análise e lembrar a reprodução sem estar conectado.
+- **Somente essenciais** — Lembrar a reprodução sem estar conectado; sem análise.
+- **Nenhuma** — Sem cookies opcionais do dispositivo; o login e a reprodução da conta continuam funcionando.
 
-# The Company
+# A empresa
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} opera o {brand_name} a partir dos Estados Unidos. Estes termos são regidos pelas leis do estado em que {legal_name} está organizada e pela legislação federal dos Estados Unidos.
 
 {legal_address}

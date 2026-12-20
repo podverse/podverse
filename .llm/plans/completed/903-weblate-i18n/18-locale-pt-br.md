@@ -35,18 +35,18 @@ Edit only:
 
 - `packages/i18n-catalog/{shared,consumer,management,mobile}/originals/pt-BR.json`
 - `packages/i18n-catalog/{shared,consumer,management,mobile}/overrides/pt-BR.json`
+- `packages/i18n-catalog/archive/v4-human-translations/reports/pt-BR.md`
 - `apps/api/legal/terms/pt-BR.md`
 - `apps/api/legal/boosts-agreement/pt-BR.md`
 - `apps/api/legal/taste-profile-agreement/pt-BR.md`
-- `packages/i18n-catalog/archive/v4-human-translations/reports/pt-BR.md`
 - this plan file, moved to `.llm/plans/completed/903-weblate-i18n/18-locale-pt-br.md`
 
-Do **not** edit `SUPPORTED_LOCALES`, `personAppearanceNotification.ts`, `i18nNotifications.ts`, `locales.ts`, `resources.ts`, `icuPlurals.test.ts`, `docs/localization/I18N.md`, `.cursor/rules/i18n-management.mdc`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, or any other locale. PR 4 already registered those shared files.
+Do **not** edit `SUPPORTED_LOCALES`, `personAppearanceNotification.ts`, `i18nNotifications.ts`, `locales.ts`, `resources.ts`, `icuPlurals.test.ts`, `docs/localization/I18N.md`, `.cursor/rules/i18n-management.mdc`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, or any other locale. PR 4 already registered those shared files. AI-translate this locale's legal markdown in this PR. Those files are not Weblate override files, and this PR must not add them to Weblate.
 
 ## Step-by-Step
 
 1. Run `./org-shared/llm/scripts/check-submodule.sh` first. Stop if it fails.
-2. Replace the English stub legal markdown with Portuguese (Brazil) translations. Keep all `{brand_name}`, `{legal_name}`, `{legal_address}`, `{contact_email}`, and draft comments intact.
+2. Replace the English stub legal markdown with Portuguese (Brazil) translations. Keep all `{brand_name}`, `{legal_name}`, `{legal_address}`, `{contact_email}`, and draft comments intact. These files are AI translations, not Weblate overrides.
 3. Replace the English stub `originals/pt-BR.json` files across all 4 layers with full AI-translated Portuguese (Brazil). Match every key in `originals/en-US.json`; preserve `{placeholders}`, next-intl XML tags, and Portuguese (Brazil) ICU plural forms (`one, other`). Never hardcode `Podverse` or `podverse.fm`.
 4. Run `packages/i18n-catalog/scripts/v4-map-locale.ts --locale pt-BR` and write verified human matches into sparse `overrides/pt-BR.json` (`{}` for layers with no matches). Leave unmatched strings in the archive. Do not promote legacy Weblate `fuzzy` strings without explicit review.
 5. Generate `packages/i18n-catalog/archive/v4-human-translations/reports/pt-BR.md` listing every v4 Portuguese (Brazil) string with its cited source, legacy key, and NextGen override key (or `Preserved in archive`). Do not edit the shared migration index; PR 23 fills that table after every locale PR merges.
