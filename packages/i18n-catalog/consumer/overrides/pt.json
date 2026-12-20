@@ -1,1 +1,123 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Aleatório"
+    },
+    "type": {
+      "all": "Todos"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Conta",
+      "change_password": {
+        "new_password": "Nova Palavra-passe"
+      }
+    },
+    "opml": {
+      "outcome_added_by_rss": "Adicionado via RSS"
+    },
+    "advanced": {
+      "advanced": "Avançado"
+    }
+  },
+  "features": {
+    "playlist": {
+      "add_to_playlist": "Adicionar a Playlist",
+      "playlist": "Playlist",
+      "create_playlist": "Criar Playlist"
+    },
+    "clip": {
+      "clip": "Clipe",
+      "edit_clip": "Editar Clipe"
+    },
+    "history": {
+      "mark_as_unplayed": "Marcar como Não reproduzido",
+      "mark_as_played": "Marcar como Reproduzido"
+    },
+    "queue": {
+      "queue": "Fila",
+      "queue_last": "Fila: Último",
+      "queue_next": "Fila: Próximo"
+    },
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "embed": "Incorporar",
+    "my_clips": "Os meus clipes",
+    "my_profile": "O meu perfil",
+    "add_by_rss": {
+      "feed_url": "URL do Feed RSS"
+    },
+    "unsubscribe": "Deixar de seguir"
+  },
+  "misc": {
+    "anonymous": "Anónimo",
+    "done": "Pronto",
+    "sharable_status": {
+      "private": "Privado",
+      "public": "Público"
+    },
+    "open_source": "Código Aberto",
+    "optional": "Opcional",
+    "terms": "Termos"
+  },
+  "info": {
+    "chapter": {
+      "chapters": "Capítulos",
+      "chapter": "Capítulo"
+    },
+    "transcript": {
+      "transcript": "Transcrição"
+    },
+    "funding": "Financiamento",
+    "rss_feed": "Feed RSS"
+  },
+  "media": {
+    "video": {
+      "channel": "Canal"
+    },
+    "podcast": {
+      "episodes": "Episódios",
+      "podcasts": "Podcasts",
+      "episode": "Episódio"
+    },
+    "livestream": {
+      "live": "Ao vivo",
+      "pending": "Agendado"
+    }
+  },
+  "account_access": {
+    "opml_button": "Exportar OPML",
+    "delete_button": "Apagar Conta"
+  },
+  "authentication": {
+    "reset_password": "Redefinir Palavra-passe"
+  },
+  "categories": {
+    "arts": "Artes",
+    "business": "Negócios",
+    "comedy": "Comédia",
+    "education": "Educação",
+    "government": "Governo",
+    "leisure": "Lazer",
+    "news": "Notícias",
+    "science": "Ciência",
+    "technology": "Tecnologia"
+  },
+  "about": {
+    "download_app_store": "Descarregar na App Store"
+  },
+  "contact": {
+    "email": "E-mail"
+  },
+  "media_player": {
+    "play": "Reproduzir"
+  },
+  "value": {
+    "recipient": {
+      "type": "Tipo"
+    },
+    "your_name": "O seu Nome"
+  }
+}
