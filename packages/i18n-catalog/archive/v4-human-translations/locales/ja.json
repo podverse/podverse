@@ -1,0 +1,817 @@
+{
+  "locale": "ja",
+  "snapshotDate": "2026-12-19",
+  "legacyCodes": ["ja"],
+  "entries": [
+    {
+      "component": "podverse-rn",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:45:53.152579+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour",
+      "englishSource": "1 hour",
+      "value": "1時間",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:29:45.181725+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour 30 minutes",
+      "englishSource": "1 hour 30 minutes",
+      "value": "1時間30分",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:29:54.536389+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "15 minutes",
+      "englishSource": "15 minutes",
+      "value": "15分",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:29:59.896977+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "2 hours",
+      "englishSource": "2 hours",
+      "value": "2時間",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:30:08.603209+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "3 months free",
+      "englishSource": "3 month free trial",
+      "value": "3ヶ月無料",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:30:18.122997+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "30 minutes",
+      "englishSource": "30 minutes",
+      "value": "30分",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:30:23.459169+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "45 minutes",
+      "englishSource": "45 minutes",
+      "value": "45分",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:30:29.383290+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "A-Z",
+      "englishSource": "A-Z",
+      "value": "A-Z",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:30:45.057634+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "概要",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:44:26.744842+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About Premium",
+      "englishSource": "About Podverse Premium",
+      "value": "Podverse Premiumについて",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:31:34.155358+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Account",
+      "englishSource": "Account",
+      "value": "アカウント",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:32:00.415737+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Active Downloads",
+      "englishSource": "Active Downloads",
+      "value": "実行中のダウンロード",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:32:49.426590+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add Custom RSS Feed",
+      "englishSource": "Add RSS feed",
+      "value": "RSSフィードを追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:33:20.214248+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add custom RSS feeds",
+      "englishSource": "Add RSS feeds",
+      "value": "RSSフィードを複数追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:33:39.230279+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "プレイリストに追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:45:40.484789+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add Wallet",
+      "englishSource": "Add Wallet",
+      "value": "ウォレットを追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:34:23.449193+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Added by RSS",
+      "englishSource": "Added by RSS",
+      "value": "RSSで追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:33:49.458665+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All",
+      "englishSource": "All",
+      "value": "すべて",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:35:50.497863+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All downloaded episodes will be deleted from External Storage.",
+      "englishSource": "All downloaded episode files will be deleted.",
+      "value": "ダウンロードされたエピソードファイルはすべて削除されます。",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:36:27.111914+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Episodes",
+      "englishSource": "All",
+      "value": "すべて",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:37:31.727960+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All episodes in this podcast will be marked as played.",
+      "englishSource": "All episodes in this podcast will be marked as played.",
+      "value": "このポッドキャストのエピソードはすべて再生済みと記録されます。",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:37:21.526997+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Podcasts",
+      "englishSource": "All",
+      "value": "すべて",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:37:37.783466+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Analytics Tracking",
+      "englishSource": "Popularity Tracking",
+      "value": "人気の追跡",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:38:15.259536+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "anonymous",
+      "englishSource": "Anonymous",
+      "value": "匿名",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:38:20.865447+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "App",
+      "englishSource": "App",
+      "value": "アプリ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:38:26.778902+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "App killed continue playback subtext",
+      "englishSource": "If you find the app closes too quickly while paused in the background, or the app pauses when it returns to the foreground, you can enable this setting to ensure it stays open in the background. This may increase battery usage by the app.",
+      "value": "バックグラウンドで一時停止中にアプリがすぐに閉じてしまう、またはフォアグラウンドに戻ったときにアプリが一時停止してしまう場合は、この設定を有効にしてバックグラウンドで開いたままにすることができます。これにより、アプリのバッテリー使用量が増える可能性があります。",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:39:08.313584+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Approve",
+      "englishSource": "Approve",
+      "value": "承認",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:39:21.062026+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure",
+      "englishSource": "Sure?",
+      "value": "よろしいですか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:39:39.268680+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to clear your history",
+      "englishSource": "Clear history?",
+      "value": "履歴を削除しますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:39:52.887613+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete all of your downloaded episodes",
+      "englishSource": "Delete all your downloaded episodes?",
+      "value": "ダウンロードしたエピソードをすべて削除しますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:40:14.252511+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete all of your downloaded episodes from this podcast",
+      "englishSource": "Delete all downloaded episodes from this podcast?",
+      "value": "このポッドキャストからダウンロードしたエピソードをすべて削除しますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:40:30.035131+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete the cache",
+      "englishSource": "Delete the cache?",
+      "value": "キャッシュを削除しますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:40:03.568329+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete your account",
+      "englishSource": "Delete your account?",
+      "value": "アカウントを削除しますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:40:42.122001+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add a podcast by its RSS feed",
+      "englishSource": "Add a podcast by its RSS feed",
+      "value": "RSSフィードでポッドキャストを追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:43:17.305758+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode last in your queue",
+      "englishSource": "Add this episode to queue",
+      "value": "このエピソードをキューに追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:44:02.462216+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode next in your queue",
+      "englishSource": "Play this episode next",
+      "value": "このエピソードを次に再生",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:44:16.015111+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode to a playlist",
+      "englishSource": "Add this episode to a playlist",
+      "value": "このエピソードをプレイリストに追加",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:44:35.631619+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - auto download new episodes from this podcast when they are released",
+      "englishSource": "Auto-download new episodes from this podcast when released",
+      "value": "このポッドキャストの新しいエピソードがリリースされたら自動ダウンロードする",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:45:19.055364+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - change the colors of the user interface",
+      "englishSource": "Change the colours of the user interface",
+      "value": "ユーザーインターフェースの色を変更",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:47:12.689424+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Ask to sync local podcasts with server",
+      "englishSource": "Save the local subscriptions to Podverse Premium so they are available on all devices?",
+      "value": "ローカルの購読リストをPodverse Premiumに保存して、すべてのデバイスで利用できるようにしますか？",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:42:02.647709+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Auto queue new episodes position",
+      "englishSource": "Auto-enqueue episodes …",
+      "value": "エピソードを自動でキューに追加…",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:43:02.001405+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Auto-enqueue downloaded episodes",
+      "englishSource": "Auto-enqueue downloaded episodes",
+      "value": "ダウンロードしたエピソードを自動でキューに追加する",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:42:37.055298+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:45:53.127211+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "3 months free",
+      "englishSource": "3 months free",
+      "value": "3ヶ月無料",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:41:18.408076+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "概要",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:44:26.764869+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add or update feed from Podcast Index",
+      "englishSource": "Add or update feed from the Podcast Index",
+      "value": "Podcast Indexからフィードを追加または更新",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:45:30.499331+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "プレイリストに追加",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:45:40.500772+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Admin Tools",
+      "englishSource": "Admin Tools",
+      "value": "管理者ツール",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:46:03.987075+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Anonymous",
+      "englishSource": "Anonymous",
+      "value": "匿名",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:47:57.538405+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to delete this clip",
+      "englishSource": "Delete clip?",
+      "value": "クリップを削除しますか？",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:49:01.028500+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to delete this playlist",
+      "englishSource": "Delete playlist?",
+      "value": "プレイリストを削除しますか？",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:48:54.255052+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to remove all of your history items",
+      "englishSource": "Remove all history?",
+      "value": "すべての履歴を削除しますか？",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:48:48.965911+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to remove all of your queue items",
+      "englishSource": "Remove queue?",
+      "value": "キューを削除しますか？",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:48:41.531424+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ARIA - Toggle UI theme change",
+      "englishSource": "UI theme change",
+      "value": "UIテーマ変更",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:49:20.526571+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ARIA - Toggle video only mode",
+      "englishSource": "Video only",
+      "value": "動画のみ",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:49:31.662583+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Auto Queue",
+      "englishSource": "Auto-queue",
+      "value": "自動キュー",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:49:37.442365+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Auto-scroll button - off",
+      "englishSource": "Auto-scroll: Off",
+      "value": "自動スクロール: オフ",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:49:47.623872+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Auto-scroll button - on",
+      "englishSource": "Auto-scroll: On",
+      "value": "自動スクロール: オン",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:50:11.858774+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Below are a few ways you can support the project",
+      "englishSource": "Below are a few ways you can support the project.",
+      "value": "以下はこのプロジェクトを支援するいくつかの方法です。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:51:19.476522+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Below is a table comparing free and premium features",
+      "englishSource": "Below is a table comparing the free and premium features.",
+      "value": "以下は無料とプレミアム機能を比較する表です。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:55:10.892210+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Boostagram all failed",
+      "englishSource": "Boostagram failed to send. Click for more info.",
+      "value": "Boostagramの送信に失敗しました。クリックして詳細を表示。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:56:17.449183+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Boostagram some failed",
+      "englishSource": "Could not send Boostagram to some recipients. Click for more info.",
+      "value": "一部の受信者にBoostagramを送信できませんでした。クリックして詳細を表示。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:57:28.104585+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Claim free premium membership",
+      "englishSource": "To claim your free premium membership, please log into your Podverse account, then click the \"Claim Token\" button below.",
+      "value": "無料のプレミアム会員資格を申請するには、Podverseアカウントにログインし、下の「トークンを申請」ボタンをクリックしてください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:58:06.709541+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ConfirmDeleteModalLine2",
+      "englishSource": "Type the word \"delete\" to delete your account, then click \"Delete Account\".",
+      "value": "アカウントを削除するには「delete」と入力し、「アカウントを削除」をクリックします。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:59:16.910539+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ContactSupport",
+      "englishSource": "If it still doesn't appear, please e-mail <1>contact@podverse.fm</1> for help.",
+      "value": "それでも表示されない場合は、<1>contact@podverse.fm</1>までメールでお問い合わせください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T17:59:49.593709+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ContactXMPPText1",
+      "englishSource": "XMPP is free and open technology letting anyone create and host their own universal chat platform.",
+      "value": "XMPPは誰でも独自のユニバーサルチャットプラットフォームを作成しホストすることができるフリーでオープンな技術です。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:02:27.398249+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Contribute info",
+      "englishSource": "Help Podverse in any capacity. Please reach out using one of the options on the \"Contact\" page.",
+      "value": "Podverseの活動にご協力ください。「お問い合わせ」ページのいずれかの方法でご連絡ください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:03:11.153806+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Download my data explanation",
+      "englishSource": "Download a full copy of your data.",
+      "value": "あなたのデータをすべてダウンロード。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:08:14.694302+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "DownloadDataBackup",
+      "englishSource": "Download a backup of your data.",
+      "value": "データのバックアップをダウンロード。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:08:02.770505+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Email verified redirecting to home page",
+      "englishSource": "E-mail verified. Redirecting to the landing page…",
+      "value": "メールが認証されました。ランディングページにリダイレクト中…",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:11:58.146612+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed",
+      "englishSource": "Embed",
+      "value": "埋め込み",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:22:49.490882+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed custom CSS instructions",
+      "englishSource": "Use JavaScript to override the style of the embeddable player. Copy the script below, change it if you want, then paste it into (the bottom of) your website.",
+      "value": "JavaScriptを使用して、埋め込み可能なプレーヤーのスタイルを上書きします。以下のスクリプトをコピーし、必要であれば変更してから、あなたのウェブサイト（の下部）に貼り付けてください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:18:53.523610+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed custom CSS intro instructions",
+      "englishSource": "Override the style of the embedded Podverse player with a script on your website.",
+      "value": "埋め込みPodverseプレーヤーのスタイルを、あなたのウェブサイト上のスクリプトでオーバーライド。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:18:23.005893+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed episode only instructions",
+      "englishSource": "Embed a single episode by pressing the \"Share\" icon in Podverse, copy the \"Embed\" code, and paste it into your webpage.",
+      "value": "1つのエピソードを埋め込むには、Podverseの「共有」アイコンを押して「埋め込み」コードをコピーしてウェブページに貼り付けます。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:20:29.922723+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed player overrides error email body",
+      "englishSource": "Please provide a link to the RSS feed for your podcast so the embeddable player override feature can be turned on for you.",
+      "value": "埋め込み可能なプレーヤーのオーバーライド機能を有効にするため、あなたのポッドキャストのRSSフィードへのリンクを提供してください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:15:38.912230+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed player overrides error info",
+      "englishSource": "To use the embeddable Podverse web player with custom overrides, first add a list of \"approved media URLs\" for this podcast. (Required to prevent use of the embeddable player to pirate or misrepresent podcasts.) Please get in contact to have this feature turned on for you.",
+      "value": "埋め込み可能なPodverseウェブプレーヤーをカスタムオーバーライドで使用するには、まずこのポッドキャストの「承認済みメディアURL」のリストを追加してください。(埋め込み可能なプレーヤーを使ってポッドキャストを海賊版にしたり、不正に表示したりするのを防ぐために必要です)。この機能を有効にするには、こちらまでご連絡ください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:15:14.145763+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed podcast with episodes instructions",
+      "englishSource": "Include an episode list with the embeddedable player by pressing the \"Share\" icon in Podverse, copying the \"Embed\" code, and pasting it into your webpage.",
+      "value": "Podverseの 「共有 」アイコンを押し、「埋め込み 」コードをコピーしてウェブページに貼り付けると、埋め込み可能なプレーヤーでエピソードリストを含めることができます。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:23:17.003712+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Export OPML Description",
+      "englishSource": "Export your subscriptions as an OPML file to import them in other podcast apps.",
+      "value": "購読リストをOPMLファイルとしてエクスポートして、他のポッドキャストアプリにインポートできます。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:23:50.780776+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Extend Membership Text",
+      "englishSource": "Please log in on the website, select \"Membership\" from the upper-right dropdown, then click the \"Extend Membership\" button to checkout with PayPal.",
+      "value": "ウェブサイトでログインし、右上のドロップダウンから「メンバーシップ」を選択し、「メンバーシップの延長」ボタンをクリックしてPayPalで決済をしてください。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:24:50.664444+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Extend Membership Text 2",
+      "englishSource": "Apple and Google payments are also accepted.",
+      "value": "AppleやGoogle支払いも可能です。",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/ja/",
+      "weblateState": "translated",
+      "changedAt": "2024-09-02T18:25:31.883958+02:00"
+    }
+  ]
+}

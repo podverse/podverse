@@ -1,0 +1,1397 @@
+{
+  "locale": "tr",
+  "snapshotDate": "2026-12-19",
+  "legacyCodes": ["tr"],
+  "entries": [
+    {
+      "component": "podverse-rn",
+      "legacyKey": "_translatorsField",
+      "englishSource": "",
+      "value": "metezd",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour",
+      "englishSource": "1 hour",
+      "value": "1 saat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour 30 minutes",
+      "englishSource": "1 hour 30 minutes",
+      "value": "1 saat 30 dakika",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "15 minutes",
+      "englishSource": "15 minutes",
+      "value": "15 dakika",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "18 per year after that",
+      "englishSource": "Renew for $18/year thereafter",
+      "value": "Sonrasında 18 $/yıl",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "2 hours",
+      "englishSource": "2 hours",
+      "value": "2 saat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "3 months free",
+      "englishSource": "3 month free trial",
+      "value": "3 ay ücretsiz",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "30 minutes",
+      "englishSource": "30 minutes",
+      "value": "30 dakika",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "45 minutes",
+      "englishSource": "45 minutes",
+      "value": "45 dakika",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "A-Z",
+      "englishSource": "A-Z",
+      "value": "A-Z",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "Hakkında",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About Premium",
+      "englishSource": "About Podverse Premium",
+      "value": "Podverse Premium Hakkında",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Account",
+      "englishSource": "Account",
+      "value": "Hesap",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Active Downloads",
+      "englishSource": "Active Downloads",
+      "value": "Aktif İndirmeler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Actual amount will be higher due to network fees",
+      "englishSource": "may be higher due to network fees",
+      "value": "Gerçek tutara ağ ücretleri de dahildir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-11-21T10:49:33.375945+01:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add current item next in queue when playing a new item",
+      "englishSource": "Add current item to queue when playing a new item",
+      "value": "Yeni bir bölüm oynatırken sıradaki mevcut öğeyi ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add Custom RSS Feed",
+      "englishSource": "Add RSS feed",
+      "value": "Özel RSS akışı ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add custom RSS feeds",
+      "englishSource": "Add RSS feeds",
+      "value": "Özel RSS akışları ekleyin",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Çalma listesine ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add Wallet",
+      "englishSource": "Add Wallet",
+      "value": "Cüzdan ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "AddPodcastByRSSScreenText1",
+      "englishSource": "Note: Clips, playlists, and sharing are not supported for feeds added here.",
+      "value": "Not: Klipler, çalma listeleri ve paylaşım özel RSS akışları için desteklenmez.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "AddPodcastByRSSScreenText2",
+      "englishSource": "Add a podcast with support for clips and playlists to our database.",
+      "value": "Veritabanımıza klip ve çalma listesi desteği olan bir podcast ekleyin.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Advanced",
+      "englishSource": "Advanced",
+      "value": "Gelişmiş",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All",
+      "englishSource": "All",
+      "value": "Tümü",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All brandName software is provided free and open source under the AGPLv3 license",
+      "englishSource": "Copy, inspect, change and share — with all.\nAll Podverse software is licensed AGPLv3+.",
+      "value": "Kopyalayın, inceleyin, değiştirin ve herkesle paylaşın. Tüm Podverse yazılımları AGPLv3+ lisanslıdır.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Channels",
+      "englishSource": "All Channels",
+      "value": "Tüm Kanallar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All downloaded episodes will be deleted from External Storage.",
+      "englishSource": "All downloaded episode files will be deleted.",
+      "value": "İndirilen tüm bölümler harici depolama kartından silinecektir.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Episodes",
+      "englishSource": "All",
+      "value": "Tüm Bölümler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Podcasts",
+      "englishSource": "All",
+      "value": "Tüm Podcast'ler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "amount paid",
+      "englishSource": "amount paid",
+      "value": "ödenen tutar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Analytics Tracking",
+      "englishSource": "Popularity Tracking",
+      "value": "Popülerlik Takibi",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "anonymous",
+      "englishSource": "Anonymous",
+      "value": "anonim",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "App",
+      "englishSource": "App",
+      "value": "Uygulama",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:07:07.359113+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "App Mode",
+      "englishSource": "App Mode",
+      "value": "Uygulama Modu",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Approve",
+      "englishSource": "Approve",
+      "value": "Onayla",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure",
+      "englishSource": "Sure?",
+      "value": "Emin misin?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to clear your history",
+      "englishSource": "Clear history?",
+      "value": "Geçmiş temizlensin mi?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete all of your downloaded episodes",
+      "englishSource": "Delete all your downloaded episodes?",
+      "value": "İndirdiğiniz tüm bölümler silinsin mi?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete all of your downloaded episodes from this podcast",
+      "englishSource": "Delete all downloaded episodes from this podcast?",
+      "value": "Bu podcast'ten indirilen tüm bölümler silinsin mi?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete the cache",
+      "englishSource": "Delete the cache?",
+      "value": "Önbelleği silmek istediğinize emin misiniz?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:09:40.308561+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to delete your account",
+      "englishSource": "Delete your account?",
+      "value": "Hesabını silmek istiyor musun?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add a podcast by its RSS feed",
+      "englishSource": "Add a podcast by its RSS feed",
+      "value": "RSS akışına göre podcast ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this chapter last in your queue",
+      "englishSource": "Add this chapter to your queue",
+      "value": "Bu bölümü sıraya ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this chapter next in your queue",
+      "englishSource": "Play this chapter next",
+      "value": "Bu bölümü sonraki olarak oynat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this chapter to a playlist",
+      "englishSource": "Add this chapter to a playlist",
+      "value": "Bu bölümü çalma listesine ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this clip last in your queue",
+      "englishSource": "Add this clip to queue",
+      "value": "Bu klibi sıraya ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this clip next in your queue",
+      "englishSource": "Play this clip next",
+      "value": "Bu klibi sonraki olarak oynat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this clip to a playlist",
+      "englishSource": "Add this clip to a playlist",
+      "value": "Bu klibi bir çalma listesine ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode last in your queue",
+      "englishSource": "Add this episode to queue",
+      "value": "Bu bölümü sıraya ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode next in your queue",
+      "englishSource": "Play this episode next",
+      "value": "Bu bölümü bir sonraki bölüm olarak oynat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this episode to a playlist",
+      "englishSource": "Add this episode to a playlist",
+      "value": "Bu bölümü bir çalma listesine ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - add this item to a playlist",
+      "englishSource": "Add this item to a playlist",
+      "value": "Bu öğeyi bir çalma listesine ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - auto download new episodes from this podcast when they are released",
+      "englishSource": "Auto-download new episodes from this podcast when released",
+      "value": "Bu podcast'in yeni bölümü yayınlandığında otomatik olarak indir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - auto queue new episodes position",
+      "englishSource": "Auto-enqueue to the start or end of playlists?",
+      "value": "Çalma listesinin başına mı yoksa sonuna mı otomatik sıraya alınacağını seçin.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - change the colors of the user interface",
+      "englishSource": "Change the colours of the user interface",
+      "value": "Kullanıcı arayüzünün renklerini değiştir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - change the privacy setting for your clip",
+      "englishSource": "Require a link to view your clip, or make it public for anyone browsing the app.",
+      "value": "Klibinizi görüntülemek için bir bağlantı isteyin veya uygulamada gezinen kişiler için herkese açık hale getirin.",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - create a new playlist",
+      "englishSource": "Create a new playlist",
+      "value": "Yeni bir çalma listesi oluştur",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:13:21.207036+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - dismiss this menu",
+      "englishSource": "Dismiss",
+      "value": "Yoksay",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:14:23.569421+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - dismiss this screen",
+      "englishSource": "Dismiss",
+      "value": "Yoksay",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:14:32.364230+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - download this album",
+      "englishSource": "Download album",
+      "value": "Albümü indir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:14:58.721276+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - download this episode",
+      "englishSource": "Download episode",
+      "value": "Bölümü indir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:15:07.435229+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - edit this playlist",
+      "englishSource": "Edit this playlist",
+      "value": "Bu çalma listesini düzenle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:15:27.627002+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - edit this playlist title",
+      "englishSource": "Edit this playlist title",
+      "value": "Bu çalma listesinin başlığını düzenle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:15:49.959028+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - go to the FAQ page",
+      "englishSource": "Go to the FAQ page",
+      "value": "SSS sayfasına git",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:17:19.664839+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - remove this item",
+      "englishSource": "Remove this item",
+      "value": "Bu ögeyi kaldır",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:24:35.196340+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - save these changes to your profile",
+      "englishSource": "Save these changes to your profile",
+      "value": "Bu değişiklikleri profilinize kaydedin",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:25:09.735926+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - share this playlist",
+      "englishSource": "Share playlist",
+      "value": "Çalma listesini paylaş",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:35:29.121044+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Ask to sync local podcasts with server",
+      "englishSource": "Save the local subscriptions to Podverse Premium so they are available on all devices?",
+      "value": "Cihazın premium hesabınıza kaydedilmemiş podcast'lere abone. Bunları kaydetmek istiyor musun?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Auto queue new episodes position",
+      "englishSource": "Auto-enqueue episodes …",
+      "value": "Yeni bölüm konumlarını otomatik sıraya ekle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "İptal",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:04:56.507836+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapters",
+      "englishSource": "Chapters",
+      "value": "Bölümler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:10:17.917744+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chat Room",
+      "englishSource": "Chat Room",
+      "value": "Sohbet Odası",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:10:29.058887+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Close",
+      "englishSource": "Close",
+      "value": "Kapat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:10:54.926984+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Comments",
+      "englishSource": "Comments",
+      "value": "Yorumlar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:11:00.568729+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Contribute",
+      "englishSource": "Contribute",
+      "value": "Katıkıda Bulun",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:12:24.236064+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Sil",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:13:51.802997+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Tamamlandı",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:14:40.115197+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Düzenle",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:17:57.278641+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Bölümler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:25:31.805393+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Features",
+      "englishSource": "Features",
+      "value": "Özellikler",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:32:17.623225+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "_translatorsField",
+      "englishSource": "",
+      "value": "metezd",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "18 per year after that",
+      "englishSource": "$18/year thereafter.",
+      "value": "Sonrasında yılda 18 dolar.",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "3 months free",
+      "englishSource": "3 months free",
+      "value": "3 ay ücretsiz",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "Hakkında",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add or update feed from Podcast Index",
+      "englishSource": "Add or update feed from the Podcast Index",
+      "value": "Podcast dizininnden yayın ekle veya güncelle",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Çalma listesine ekle",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Admin Tools",
+      "englishSource": "Admin Tools",
+      "value": "Yönetici Araçları",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Anonymous",
+      "englishSource": "Anonymous",
+      "value": "Anonim",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to delete this clip",
+      "englishSource": "Delete clip?",
+      "value": "Klip silinsin mi?",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to delete this playlist",
+      "englishSource": "Delete playlist?",
+      "value": "Çalma listesi silinsin mi?",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Are you sure you want to remove all of your history items",
+      "englishSource": "Remove all history?",
+      "value": "Tüm geçmiş silinsin mi?",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ARIA - Toggle UI theme change",
+      "englishSource": "UI theme change",
+      "value": "Kullanıcı arayüzü tema değişikliği",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "ARIA - Toggle video only mode",
+      "englishSource": "Video only",
+      "value": "Yalnızca video",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Below are a few ways you can support the project",
+      "englishSource": "Below are a few ways you can support the project.",
+      "value": "Aşağıda projeyi destekleyebileceğiniz birkaç farklı metot yer almaktadır.",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Below is a table comparing free and premium features",
+      "englishSource": "Below is a table comparing the free and premium features.",
+      "value": "Aşağıda ücretsiz ve premium özellikleri karşılaştıran bir tablo bulunmaktadır.",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Bitcoin wallet address",
+      "englishSource": "Bitcoin wallet address",
+      "value": "Bitcoin cüzdan adresi",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:04:28.098927+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "brandName chat is powered by",
+      "englishSource": "Podverse live chat is powered by these open source libraries",
+      "value": "Podverse canlı sohbet, bu açık kaynak kitaplıkları tarafından desteklenmektedir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Bug Report",
+      "englishSource": "Report a bug",
+      "value": "Bir hata bildir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-09-27T06:00:12.814936+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Buy a Podverse premium membership",
+      "englishSource": "Purchase Podverse Premium",
+      "value": "Podverse Premium satın alın",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "İptal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:04:56.533912+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - comedy",
+      "englishSource": "Comedy",
+      "value": "Komedi",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:05:12.620055+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - education",
+      "englishSource": "Education",
+      "value": "Eğitim",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:05:26.960492+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - fiction",
+      "englishSource": "Fiction",
+      "value": "Kurgu",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:05:55.437073+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - healthfitness",
+      "englishSource": "Health and Fitness",
+      "value": "Sağlık ve Fitness",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:06:36.740278+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - history",
+      "englishSource": "History",
+      "value": "Tarih",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:06:51.367230+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - music",
+      "englishSource": "Music",
+      "value": "Müzik",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:07:41.826259+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - news",
+      "englishSource": "News",
+      "value": "Haberler",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:07:57.901890+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - religionspirituality",
+      "englishSource": "Religion and Spirituality",
+      "value": "Din ve Maneviyat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:08:29.623909+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - science",
+      "englishSource": "Science",
+      "value": "Bilim",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:08:50.946930+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - societyculture",
+      "englishSource": "Society and Culture",
+      "value": "Toplum ve Kültür",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:09:07.951660+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - technology",
+      "englishSource": "Technology",
+      "value": "Teknoloji",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:09:47.118263+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Chapters",
+      "englishSource": "Chapters",
+      "value": "Bölümler",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:10:17.957177+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Chat Room",
+      "englishSource": "Chat Room",
+      "value": "Sohbet Odası",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:10:29.072319+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Close",
+      "englishSource": "Close",
+      "value": "Kapat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:10:54.947459+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Comments",
+      "englishSource": "Comments",
+      "value": "Yorumlar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:11:00.583315+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Confirm Password",
+      "englishSource": "Confirm Password",
+      "value": "Şifreyi Onayla",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:11:12.296312+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "confirmed",
+      "englishSource": "confirmed",
+      "value": "onaylandı",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:11:28.529126+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Contribute",
+      "englishSource": "Contribute",
+      "value": "Katıkıda Bulun",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:12:24.251217+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Copied",
+      "englishSource": "Copied",
+      "value": "Kopyalandı",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:12:38.962581+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Create Playlist",
+      "englishSource": "Create Playlist",
+      "value": "Çalma Listesi Oluştur",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:13:05.728622+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "delete",
+      "englishSource": "delete",
+      "value": "sil",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:13:41.664337+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Sil",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:13:51.816751+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Delete my account",
+      "englishSource": "Delete my account",
+      "value": "Hesabımı sil",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:15:15.467709+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "DeleteAccount",
+      "englishSource": "Delete Account",
+      "value": "Hesabı Sil",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:14:03.987950+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Demo",
+      "englishSource": "Demo",
+      "value": "Demo",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:14:16.065441+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Tamamlandı",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:14:40.130487+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Download",
+      "englishSource": "Download my data",
+      "value": "Verilerimi indir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:14:51.868301+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Download on the App Store",
+      "englishSource": "Download on the App Store",
+      "value": "App Store'da İndirin",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:16:27.905008+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Download on the F-Droid Store",
+      "englishSource": "Download on F-Droid",
+      "value": "F-Droid'den İndirin",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:16:50.547966+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Download on the Google Play Store",
+      "englishSource": "Download on Google Play",
+      "value": "Google Play'den İndirin",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "fuzzy",
+      "changedAt": "2024-07-20T10:17:32.191042+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Düzenle",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:17:57.294825+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Email",
+      "englishSource": "E-mail",
+      "value": "E-posta",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:18:15.331279+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "End livestream",
+      "englishSource": "End livestream",
+      "value": "Canlı yayını bitir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:24:18.081726+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episode Summary",
+      "englishSource": "Episode Summary",
+      "value": "Bölüm Özeti",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:25:22.732947+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Bölümler",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:25:31.819676+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Feature is only available in the mobile app",
+      "englishSource": "Open the mobile app to make use of this feature.",
+      "value": "BU özelliği kullanmak için mobil uygulamayı açın.",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:35:00.442733+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Features",
+      "englishSource": "Features",
+      "value": "Özellikler",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/tr/",
+      "weblateState": "translated",
+      "changedAt": "2024-07-20T10:32:17.643230+02:00"
+    }
+  ]
+}

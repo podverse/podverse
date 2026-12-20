@@ -1,0 +1,1837 @@
+{
+  "locale": "el-GR",
+  "snapshotDate": "2026-12-19",
+  "legacyCodes": ["el"],
+  "entries": [
+    {
+      "component": "podverse-rn",
+      "legacyKey": "A-Z",
+      "englishSource": "A-Z",
+      "value": "Α-Ω",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "Σχετικά",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Account",
+      "englishSource": "Account",
+      "value": "Λογαριασμός",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Active Downloads",
+      "englishSource": "Active Downloads",
+      "value": "Ενεργές λήψεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Προσθήκη στη λίστα αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add Wallet",
+      "englishSource": "Add Wallet",
+      "value": "Προσθήκη πορτοφολιού",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Advanced",
+      "englishSource": "Advanced",
+      "value": "Περισσότερα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All",
+      "englishSource": "All",
+      "value": "Όλα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Podcasts",
+      "englishSource": "All",
+      "value": "Όλα τα Επεισόδια",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "anonymous",
+      "englishSource": "Anonymous",
+      "value": "ανώνυμος",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Approve",
+      "englishSource": "Approve",
+      "value": "Έγκριση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - create a new playlist",
+      "englishSource": "Create a new playlist",
+      "value": "Δημιουργία νέας λίστας αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - dismiss this menu",
+      "englishSource": "Dismiss",
+      "value": "Κλείσιμο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - dismiss this screen",
+      "englishSource": "Dismiss",
+      "value": "Κλείσιμο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - remove this item",
+      "englishSource": "Remove this item",
+      "value": "Αφαίρεση προϊόντος",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - resume playing",
+      "englishSource": "Resume",
+      "value": "Βιογραφικό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - This is the episode publication date",
+      "englishSource": "Episode publication date",
+      "value": "Ημερομηνία δημοσίευσης επεισοδίου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "ARIA HINT - This is the episode title",
+      "englishSource": "Episode title",
+      "value": "Τίτλος επεισοδίου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Auto",
+      "englishSource": "Auto",
+      "value": "Αυτόματα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Back",
+      "englishSource": "Back",
+      "value": "Πίσω",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Back To App",
+      "englishSource": "Back To App",
+      "value": "Επιστροφή στην εφαρμογή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Back To Login",
+      "englishSource": "Back To Login",
+      "value": "Επιστροφή στην σελίδα εισόδου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Balance",
+      "englishSource": "Balance",
+      "value": "Υπόλοιπο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Bitcoin Wallet",
+      "englishSource": "Bitcoin wallet",
+      "value": "Πορτοφόλι Bitcoin",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Boost",
+      "englishSource": "Boost",
+      "value": "Ενισχύστε",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Bug Report",
+      "englishSource": "Report a bug",
+      "value": "Αναφορά σφάλματος",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "by",
+      "englishSource": "by:",
+      "value": "από:",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "By",
+      "englishSource": "By:",
+      "value": "Από:",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "cancel",
+      "englishSource": "cancel",
+      "value": "άκυρο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "Άκυρο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Category",
+      "englishSource": "Category",
+      "value": "Κατηγορία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "chapter",
+      "englishSource": "chapter",
+      "value": "κεφάλαιο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapter",
+      "englishSource": "Chapter",
+      "value": "Κεφάλαιο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapter Info",
+      "englishSource": "Chapter Info",
+      "value": "Πληροφορίες κεφαλαίου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapters",
+      "englishSource": "Chapters",
+      "value": "Κεφάλαια",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Clear History",
+      "englishSource": "Clear History",
+      "value": "Καθαρισμός ιστορικού",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Clip",
+      "englishSource": "Clip",
+      "value": "Συνδετήρας",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Clips",
+      "englishSource": "Clips",
+      "value": "Κλιπ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Close",
+      "englishSource": "Close",
+      "value": "Κλείσιμο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Contact",
+      "englishSource": "Contact",
+      "value": "Επικοινωνία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Contributors",
+      "englishSource": "Contributors",
+      "value": "Συνεισφορείς",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Dark Mode",
+      "englishSource": "Dark",
+      "value": "Σκοτεινό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Διαγραφή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete Account",
+      "englishSource": "Delete account",
+      "value": "Διαγραφή Λογαριασμού",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete Clip",
+      "englishSource": "Delete Clip",
+      "value": "Διαγραφή κλιπ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete Episode",
+      "englishSource": "Delete Episode",
+      "value": "Διαγραφή Επεισοδίου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Έτοιμο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Download",
+      "englishSource": "Download",
+      "value": "Λήψη",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Download limit",
+      "englishSource": "Download limit",
+      "value": "Λήψη ορίου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "downloaded",
+      "englishSource": "downloaded",
+      "value": "ληφθέντα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Downloaded",
+      "englishSource": "Downloaded",
+      "value": "Ληφθέντα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Downloads",
+      "englishSource": "Downloads",
+      "value": "Λήψεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Επεξεργασία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit Clip",
+      "englishSource": "Edit Clip",
+      "value": "Επεξεργασία Κλιπ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit My Profile",
+      "englishSource": "Edit Profile",
+      "value": "Επεξεργασία Προφίλ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit Playlist",
+      "englishSource": "Edit Playlist",
+      "value": "Επεξεργασία λίστας αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Email",
+      "englishSource": "E-mail address",
+      "value": "Ηλεκτρονικό ταχυδρομείο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "End time",
+      "englishSource": "End time",
+      "value": "Χρόνος λήξης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episode",
+      "englishSource": "Episode",
+      "value": "Επεισόδιο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episode Summary",
+      "englishSource": "Summary",
+      "value": "Περίληψη",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Επεισόδια",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Expires",
+      "englishSource": "Expires",
+      "value": "Λήγει",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "FAQ",
+      "englishSource": "FAQ",
+      "value": "Συχνές ερωτήσεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Features",
+      "englishSource": "Features",
+      "value": "Χαρακτηριστικά",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Filter",
+      "englishSource": "Filter",
+      "value": "Φίλτρο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "From",
+      "englishSource": "From",
+      "value": "Από",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "General",
+      "englishSource": "General",
+      "value": "Γενικές ρυθμίσεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Global Update",
+      "englishSource": "Update all",
+      "value": "Ενημέρωση όλων",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Go to Settings",
+      "englishSource": "Go to Settings",
+      "value": "Μετάβαση στις ρυθμίσεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Got It",
+      "englishSource": "OK",
+      "value": "Εντάξει",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "History",
+      "englishSource": "History",
+      "value": "Ιστορικό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Host",
+      "englishSource": "Host",
+      "value": "Κόμβος",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "hours",
+      "englishSource": "hours",
+      "value": "ώρες",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "How To",
+      "englishSource": "How To",
+      "value": "Πως να",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "I Accept",
+      "englishSource": "Accept",
+      "value": "Δέχομαι",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Invalid username or password",
+      "englishSource": "Wrong username or password",
+      "value": "Λάθος όνομα χρήστη ή κωδικός",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Latest",
+      "englishSource": "Latest",
+      "value": "Τελευταία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Light Mode",
+      "englishSource": "Light",
+      "value": "Φωτεινό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Live Chat",
+      "englishSource": "Live chat",
+      "value": "Ζωντανή Συνομιλία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Log out",
+      "englishSource": "Log out",
+      "value": "Αποσύνδεση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Login",
+      "englishSource": "Log in",
+      "value": "Σύνδεση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Media Type",
+      "englishSource": "Media Type",
+      "value": "Τύπος Πολυμέσου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Membership",
+      "englishSource": "Membership",
+      "value": "Συνδρομή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "minutes",
+      "englishSource": "minutes",
+      "value": "λεπτά",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "More",
+      "englishSource": "More",
+      "value": "Περισσότερα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "More Info",
+      "englishSource": "More Info",
+      "value": "Περισσότερες Πληροφορίες",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "My Profile",
+      "englishSource": "My Profile",
+      "value": "Το προφίλ μου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Name",
+      "englishSource": "Name",
+      "value": "Όνομα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "New",
+      "englishSource": "New",
+      "value": "Νέο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "New Playlist",
+      "englishSource": "New Playlist",
+      "value": "Νέα λίστα αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Next",
+      "englishSource": "Next",
+      "value": "Επόμενο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "No",
+      "englishSource": "No",
+      "value": "Όχι",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "No thanks",
+      "englishSource": "No thanks",
+      "value": "Όχι, ευχαριστώ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "No Thanks",
+      "englishSource": "No Thanks",
+      "value": "Όχι, Ευχαριστώ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Now Playing",
+      "englishSource": "Now Playing",
+      "value": "Τώρα παίζει",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "optional",
+      "englishSource": "optional",
+      "value": "προαιρετικό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Other",
+      "englishSource": "Other",
+      "value": "Άλλα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Password",
+      "englishSource": "Password",
+      "value": "Κωδικός",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Pause",
+      "englishSource": "Pause",
+      "value": "Παύση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Permission Denied",
+      "englishSource": "Permission Denied",
+      "value": "Άρνηση Δικαιώματος",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Player",
+      "englishSource": "Player",
+      "value": "Αναπαραγωγός πολυμέσων",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Playlist",
+      "englishSource": "Playlist",
+      "value": "Λίστα αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Playlists",
+      "englishSource": "Playlists",
+      "value": "Λίστες αναπαραγωγής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Podcast",
+      "englishSource": "Podcast",
+      "value": "Podcast",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Podcasts",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Premium",
+      "englishSource": "Premium",
+      "value": "Premium",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Privacy Policy",
+      "englishSource": "Privacy Policy",
+      "value": "Πολιτική απορρήτου",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Private",
+      "englishSource": "Private",
+      "value": "Ιδιωτικό",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Processing",
+      "englishSource": "Processing…",
+      "value": "Σε επεξεργασία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Profile",
+      "englishSource": "Profile",
+      "value": "Προφίλ",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Profiles",
+      "englishSource": "Profiles",
+      "value": "Προφίλς",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Public",
+      "englishSource": "Public",
+      "value": "Δημόσιο",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Public API Key",
+      "englishSource": "Public API Key",
+      "value": "Δημόσιο Κλειδί API",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Queue",
+      "englishSource": "Queue",
+      "value": "Ουρά",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Remove",
+      "englishSource": "Remove",
+      "value": "Αφαίρεση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Renew Membership",
+      "englishSource": "Renew",
+      "value": "Ανανέωση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Replay Clip",
+      "englishSource": "Replay",
+      "value": "Επανάληψη",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Reset Password",
+      "englishSource": "Reset Password",
+      "value": "Επαναφορά κωδικού",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Reset Password Sent",
+      "englishSource": "Sent",
+      "value": "Αποστολή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "RSS Feed",
+      "englishSource": "RSS Feed",
+      "value": "RSS τροφοδοσία",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Save",
+      "englishSource": "Save",
+      "value": "Αποθήκευση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Save Password",
+      "englishSource": "Save Password",
+      "value": "Αποθήκευση Κωδικού Πρόσβασης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Scan QR Code",
+      "englishSource": "Scan QR Code",
+      "value": "Σάρωση κωδικό QR",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Search",
+      "englishSource": "Search",
+      "value": "Αναζήτηση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "seconds",
+      "englishSource": "seconds",
+      "value": "δευτερόλεπτα",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Select",
+      "englishSource": "Select…",
+      "value": "Επιλογή…",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Send Email",
+      "englishSource": "Send e-mail",
+      "value": "Να στείλετε e-mail",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Send Password Reset",
+      "englishSource": "Send",
+      "value": "Αποστολή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Settings",
+      "englishSource": "Settings",
+      "value": "Ρυθμίσεις",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Social Media - Twitter",
+      "englishSource": "Follow us on Twitter",
+      "value": "Aκολουθήστε μας στο Twitter",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Sort",
+      "englishSource": "Sort",
+      "value": "Ταξινόμηση",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "start time",
+      "englishSource": "start time",
+      "value": "ώρα έναρξης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Start time",
+      "englishSource": "Start time",
+      "value": "Ώρα έναρξης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Start Timer",
+      "englishSource": "Start Timer",
+      "value": "Έναρξη χρονομέτρησης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Status",
+      "englishSource": "Status:",
+      "value": "Κατάσταση:",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Stream",
+      "englishSource": "Stream",
+      "value": "Κανάλι",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Subscribe",
+      "englishSource": "Subscribe",
+      "value": "Εγγραφή",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Subscribe to podcasts",
+      "englishSource": "Subscribe to podcasts",
+      "value": "- Εγγραφείτε σε podcasts",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Subscribed",
+      "englishSource": "Subscribed",
+      "value": "Είστε συνδρομητής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Support",
+      "englishSource": "Support",
+      "value": "Υποστήριξη",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Terms of Service",
+      "englishSource": "Terms of Service",
+      "value": "Όροι Υπηρεσίας",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Transfer",
+      "englishSource": "Transfer",
+      "value": "Μεταφορά",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Unsubscribe",
+      "englishSource": "Unsubscribe",
+      "value": "Κατάργηση εγγραφής",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Username",
+      "englishSource": "Username",
+      "value": "Όνομα χρήστη",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Verify Password",
+      "englishSource": "Verify Password",
+      "value": "Επαλήθευση κωδικού πρόσβασης",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Yes",
+      "englishSource": "Yes",
+      "value": "Ναι",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "Σχετικά",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Προσθήκη στη λίστα αναπαραγωγής",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "Άκυρο",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Clip",
+      "englishSource": "Clip",
+      "value": "Συνδετήρας",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Clips",
+      "englishSource": "Clips",
+      "value": "Κλιπ",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Contact",
+      "englishSource": "Contact",
+      "value": "Επικοινωνία",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Διαγραφή",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Έτοιμο",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Επεξεργασία",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Edit Clip",
+      "englishSource": "Edit Clip",
+      "value": "Επεξεργασία Κλιπ",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episode",
+      "englishSource": "Episode",
+      "value": "Επεισόδιο",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Επεισόδια",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "General",
+      "englishSource": "General",
+      "value": "Γενικές ρυθμίσεις",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "History",
+      "englishSource": "History",
+      "value": "Ιστορικό",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Live Chat",
+      "englishSource": "Live chat",
+      "value": "Ζωντανή Συνομιλία",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Login",
+      "englishSource": "Log in",
+      "value": "Σύνδεση",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "optional",
+      "englishSource": "Optional",
+      "value": "προαιρετικό",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Password",
+      "englishSource": "Password",
+      "value": "Κωδικός",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Playlist",
+      "englishSource": "Playlist",
+      "value": "Λίστα αναπαραγωγής",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Playlists",
+      "englishSource": "Playlists",
+      "value": "Λίστες αναπαραγωγής",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Podcast",
+      "englishSource": "Podcast",
+      "value": "Podcast",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Podcasts",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Premium",
+      "englishSource": "Premium",
+      "value": "Premium",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Private",
+      "englishSource": "Private",
+      "value": "Ιδιωτικό",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Profile",
+      "englishSource": "Profile",
+      "value": "Προφίλ",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Profiles",
+      "englishSource": "Profiles",
+      "value": "Προφίλς",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Public",
+      "englishSource": "Public",
+      "value": "Δημόσιο",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Queue",
+      "englishSource": "Queue",
+      "value": "Ουρά",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Reset Password",
+      "englishSource": "Reset Password",
+      "value": "Επαναφορά κωδικού",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "RSS Feed",
+      "englishSource": "RSS Feed",
+      "value": "RSS τροφοδοσία",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Save",
+      "englishSource": "Save",
+      "value": "Αποθήκευση",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Search",
+      "englishSource": "Search",
+      "value": "Αναζήτηση",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Settings",
+      "englishSource": "Settings",
+      "value": "Ρυθμίσεις",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Start time",
+      "englishSource": "Start-time",
+      "value": "Ώρα έναρξης",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Subscribe",
+      "englishSource": "Subscribe",
+      "value": "Εγγραφή",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Subscribed",
+      "englishSource": "Subscribed",
+      "value": "Είστε συνδρομητής",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Unsubscribe",
+      "englishSource": "Unsubscribe",
+      "value": "Κατάργηση εγγραφής",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/el/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    }
+  ]
+}

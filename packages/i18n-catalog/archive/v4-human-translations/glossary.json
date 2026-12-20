@@ -1,0 +1,565 @@
+{
+  "snapshotDate": "2026-12-19",
+  "source": "Hosted Weblate glossary",
+  "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/",
+  "terms": [
+    {
+      "term": "Clip",
+      "explanation": "Clip"
+    },
+    {
+      "term": "Chapter",
+      "explanation": "Chapter"
+    },
+    {
+      "term": "Episode",
+      "explanation": "Episode"
+    },
+    {
+      "term": "Now playing",
+      "explanation": "Now playing"
+    },
+    {
+      "term": "Podcast",
+      "explanation": "Podcast"
+    },
+    {
+      "term": "Title",
+      "explanation": "Title"
+    },
+    {
+      "term": "Profile",
+      "explanation": "Profile"
+    },
+    {
+      "term": "Save",
+      "explanation": "Save"
+    },
+    {
+      "term": "RSS feed",
+      "explanation": "RSS feed"
+    },
+    {
+      "term": "Queue",
+      "explanation": "Queue"
+    },
+    {
+      "term": "Playlist",
+      "explanation": "Playlist"
+    },
+    {
+      "term": "Playback speed",
+      "explanation": "Playback speed"
+    },
+    {
+      "term": "Save",
+      "explanation": "Save"
+    },
+    {
+      "term": "Player",
+      "explanation": "Player"
+    },
+    {
+      "term": "History",
+      "explanation": "History"
+    },
+    {
+      "term": "Podcaster",
+      "explanation": "Podcaster"
+    },
+    {
+      "term": "Podverse",
+      "explanation": "Podverse"
+    },
+    {
+      "term": "LNPay",
+      "explanation": "LNPay"
+    },
+    {
+      "term": "Podverse Premium",
+      "explanation": "Podverse Premium"
+    },
+    {
+      "term": "Track",
+      "explanation": "Track"
+    },
+    {
+      "term": "NSFW",
+      "explanation": "NSFW"
+    },
+    {
+      "term": "livestream",
+      "explanation": "livestream"
+    },
+    {
+      "term": "Membership",
+      "explanation": "Membership"
+    },
+    {
+      "term": "Transcript",
+      "explanation": "Transcript"
+    },
+    {
+      "term": "Transcripts",
+      "explanation": "Transcripts"
+    },
+    {
+      "term": "embed",
+      "explanation": "embed"
+    },
+    {
+      "term": "Share",
+      "explanation": "Share"
+    },
+    {
+      "term": "Podverse",
+      "explanation": "Podverse"
+    },
+    {
+      "term": "value-for-value",
+      "explanation": "value-for-value"
+    },
+    {
+      "term": "Podverse Premium",
+      "explanation": "Podverse Premium"
+    },
+    {
+      "term": "Account",
+      "explanation": "Account"
+    },
+    {
+      "term": "Wallet",
+      "explanation": "Wallet"
+    },
+    {
+      "term": "Alby",
+      "explanation": "Alby"
+    },
+    {
+      "term": "episodes",
+      "explanation": "episodes"
+    },
+    {
+      "term": "transcript",
+      "explanation": "transcript"
+    },
+    {
+      "term": "download",
+      "explanation": "download"
+    },
+    {
+      "term": "played",
+      "explanation": "played"
+    }
+  ],
+  "translations": {
+    "fr": [
+      {
+        "component": "glossary",
+        "legacyKey": "Clip",
+        "englishSource": "Clip",
+        "value": "Extrait",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Chapter",
+        "englishSource": "Chapter",
+        "value": "Chapitre",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Episode",
+        "englishSource": "Episode",
+        "value": "Épisode",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Now playing",
+        "englishSource": "Now playing",
+        "value": "Lecture en cours",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podcast",
+        "englishSource": "Podcast",
+        "value": "Podcast",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Title",
+        "englishSource": "Title",
+        "value": "Titre",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Profile",
+        "englishSource": "Profile",
+        "value": "Profil",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Save",
+        "englishSource": "Save",
+        "value": "Enregistrer",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "RSS feed",
+        "englishSource": "RSS feed",
+        "value": "flux RSS",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Queue",
+        "englishSource": "Queue",
+        "value": "File d'attente",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Playlist",
+        "englishSource": "Playlist",
+        "value": "Liste de lecture",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Playback speed",
+        "englishSource": "Playback speed",
+        "value": "Vitesse de lecture",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Save",
+        "englishSource": "Save",
+        "value": "Sauvegarder",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Player",
+        "englishSource": "Player",
+        "value": "Lecteur",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "History",
+        "englishSource": "History",
+        "value": "Historique",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podcaster",
+        "englishSource": "Podcaster",
+        "value": "Diffuseur",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podverse",
+        "englishSource": "Podverse",
+        "value": "Podverse",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "LNPay",
+        "englishSource": "LNPay",
+        "value": "LNPay",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podverse Premium",
+        "englishSource": "Podverse Premium",
+        "value": "Podverse Premium",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Track",
+        "englishSource": "Track",
+        "value": "Piste",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "NSFW",
+        "englishSource": "NSFW",
+        "value": "Explicite",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/fr/",
+        "weblateState": "translated",
+        "changedAt": "2023-05-23T12:28:47.723593+02:00"
+      }
+    ],
+    "de": [
+      {
+        "component": "glossary",
+        "legacyKey": "livestream",
+        "englishSource": "livestream",
+        "value": "Liveübertragung",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/de/",
+        "weblateState": "translated",
+        "changedAt": "2024-06-22T19:20:38.206630+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Membership",
+        "englishSource": "Membership",
+        "value": "Mitgliedschaft",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/de/",
+        "weblateState": "translated",
+        "changedAt": "2024-06-23T12:22:43.640775+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Transcript",
+        "englishSource": "Transcript",
+        "value": "Abschrift",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/de/",
+        "weblateState": "translated",
+        "changedAt": "2024-06-23T12:36:20.501261+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Transcripts",
+        "englishSource": "Transcripts",
+        "value": "Abschriften",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/de/",
+        "weblateState": "translated",
+        "changedAt": "2024-06-23T12:37:24.117939+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Queue",
+        "englishSource": "Queue",
+        "value": "Warteschlange",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/de/",
+        "weblateState": "translated",
+        "changedAt": "2024-06-23T14:50:58.399509+02:00"
+      }
+    ],
+    "ru": [
+      {
+        "component": "glossary",
+        "legacyKey": "Episode",
+        "englishSource": "Episode",
+        "value": "Выпуск",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:31:54.778684+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "episodes",
+        "englishSource": "episodes",
+        "value": "выпуски",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:33:17.442341+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "transcript",
+        "englishSource": "transcript",
+        "value": "субтитры",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:39:03.396270+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "download",
+        "englishSource": "download",
+        "value": "скачать",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:42:40.359329+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Clip",
+        "englishSource": "Clip",
+        "value": "Отрывок",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:45:00.770954+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "played",
+        "englishSource": "played",
+        "value": "прослушанный",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ru/",
+        "weblateState": "translated",
+        "changedAt": "2025-06-06T12:53:05.746420+02:00"
+      }
+    ],
+    "ja": [
+      {
+        "component": "glossary",
+        "legacyKey": "embed",
+        "englishSource": "embed",
+        "value": "埋め込み",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:17:20.107669+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Share",
+        "englishSource": "Share",
+        "value": "共有",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:20:58.907621+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podverse",
+        "englishSource": "Podverse",
+        "value": "Podverse",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:21:13.775332+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "value-for-value",
+        "englishSource": "value-for-value",
+        "value": "value-for-value",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:27:12.572469+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Podverse Premium",
+        "englishSource": "Podverse Premium",
+        "value": "Podverse Premium",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:31:22.161200+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Account",
+        "englishSource": "Account",
+        "value": "アカウント",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:31:57.764973+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Wallet",
+        "englishSource": "Wallet",
+        "value": "ウォレット",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:34:13.441777+02:00"
+      },
+      {
+        "component": "glossary",
+        "legacyKey": "Alby",
+        "englishSource": "Alby",
+        "value": "Alby",
+        "source": "Hosted Weblate glossary",
+        "sourceUrl": "https://hosted.weblate.org/projects/podverse/glossary/ja/",
+        "weblateState": "translated",
+        "changedAt": "2024-09-02T18:35:10.268120+02:00"
+      }
+    ]
+  }
+}
