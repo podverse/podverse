@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+O Perfil de gostos é opcional. Está disponível com uma adesão Premium. Quando está ativado, {brand_name} acompanha as suas audições para construir o seu Perfil de gostos, para que as recomendações possam refletir os programas que ouve. Essas audições também contam para as classificações públicas de popularidade sem o seu nome, o que ajuda os ouvintes a encontrar programas de que as pessoas estão a gostar e ajuda os criadores a ver quando o seu trabalho está a chegar às pessoas.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Se o ativar, {brand_name} conta-o como um ouvinte. O seu nome não faz parte dessa contagem. Pode desativá-lo a qualquer momento nas Definições. Desativá-lo elimina o seu Perfil de gostos e os seus registos de audição guardados. As contagens de sempre que já estão nas listas públicas permanecem.
 
-# How a Listen Is Counted
+# Como se conta uma audição
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Uma audição conta quando tiver ouvido 60 segundos, ou 25% do episódio ou da faixa, o que ocorrer primeiro. Cada audição contada é o seu próprio registo: o episódio ou a faixa, o clipe quando reproduziu um clipe, e o programa a que pertence. Ouvi-lo outra vez pode contar outra vez. Uma audição nova que chega demasiado cedo depois da última registada não é registada. Há um limite diário de quantas audições são registadas. Um limite diário mais baixo define quantas delas contam para as listas públicas; as audições que o ultrapassam continuam a atualizar o seu Perfil de gostos. As audições que parecem automatizadas podem ficar de fora das listas públicas; continuam a atualizar o seu Perfil de gostos.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+No sítio web, são registadas mais duas coisas, apenas para as listas públicas: abrir o perfil de outra pessoa e abrir uma lista de reprodução. Essas aberturas não atualizam o seu Perfil de gostos. Há um limite diário de quantas dessas aberturas são registadas. Abrir o seu próprio perfil não é registado. As aplicações móveis não registam essas aberturas.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Ouvir sem sessão iniciada não é contado. Se o Perfil de gostos estiver desativado, as audições novas não são registadas.
 
-# What We Store
+# O que guardamos
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Cada registo de audição tem um identificador aleatório da sua conta, o que reproduziu, quantos segundos ouviu, se o terminou e quando. Uma abertura no sítio web regista o identificador, o que abriu e quando. Se as audições parecerem automatizadas, o identificador também recebe uma marca com o motivo e a hora. Enquanto a marca estiver colocada, as audições e aberturas do identificador ficam de fora das listas públicas. As audições e aberturas registadas enquanto a marca estava colocada continuam de fora depois de ser removida. Também guardamos uma contagem dos minutos recentes em que uma audição nova chegou demasiado cedo, e quando foi a última. A marca e essa contagem permanecem com o identificador quando desativa o Perfil de gostos, e são eliminadas quando elimina a sua conta. Um registo não inclui o seu nome, o seu email nem o seu nome de utilizador. Esse identificador permanece com a sua conta. Não é mostrado no seu perfil público.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Ainda assim podemos associar o identificador à sua conta. É assim que desativar isto, e eliminar a sua conta, se aplica a si. Isto não é anónimo. Não damos o identificador a mais ninguém.
 
-# Your Taste Profile
+# O seu Perfil de gostos
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+O seu Perfil de gostos é uma linha por cada programa que ouve: um podcast, um álbum ou um artista. Os episódios e as faixas não têm a sua própria linha. Uma audição de um episódio, de uma faixa ou de um clipe atualiza o programa a que pertence. A linha guarda quantas vezes ouviu, quantas terminou, e quando ouviu pela primeira e pela última vez. Também guarda uma imagem do que tem estado a ouvir ultimamente e do que ouviu ao longo de um período mais longo.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Pode ver o seu Perfil de gostos nas Definições. Pode remover um programa. Esse programa passa para Não contados nas recomendações, e os respetivos dados de gostos são eliminados. As audições posteriores de um programa nessa lista continuam a contar nas listas públicas e não voltam a adicionar o programa.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Pode ver Não contados nas recomendações. Retirar um programa dessa lista pede-lhe que escolha: voltar a adicioná-lo ao seu Perfil de gostos, a começar do zero, ou apenas retirá-lo da lista. Se apenas o retirar da lista, uma audição posterior pode adicioná-lo de novo.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Abrir um perfil ou uma lista de reprodução não atualiza o seu Perfil de gostos.
 
-# What the Lists Show
+# O que as listas mostram
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+As listas públicas mostram contagens. Não mostram quem ouviu. Essas contagens não estão ligadas à sua conta. Cada lista conta-o no máximo uma vez por episódio, programa, clipe, perfil ou lista de reprodução. As listas do dia, da semana e do mês são contadas a partir dos registos guardados, pelo que, quando os seus registos são eliminados, as suas audições saem dessas listas. A contagem de sempre volta a adicioná-lo apenas após um período definido.
 
-# What We Do Not Do
+# O que não fazemos
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Não vendemos esta informação.
+- Não partilhamos o seu Perfil de gostos com mais ninguém.
+- Não a usamos para lhe fazer publicidade.
 
-# How Long We Keep It
+# Durante quanto tempo a conservamos
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Os registos de audição são conservados durante {retention_days} dias. Depois eliminamos um mês inteiro de registos de uma só vez, pelo que um registo pode permanecer até o respetivo mês ser removido. O seu Perfil de gostos não segue esse calendário. Permanece até desativar o Perfil de gostos ou eliminar a sua conta.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+As contagens de sempre já adicionadas às listas públicas permanecem depois de um registo ser eliminado. Essas contagens são números, não uma lista de ouvintes.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Eliminar a sua conta elimina o identificador aleatório, os seus registos de audição, o seu Perfil de gostos e a sua lista Não contados nas recomendações. As contagens públicas de sempre permanecem.
 
-# Changing Your Mind
+# Se mudar de ideias
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Ative ou desative isto nas Definições. Desativá-lo pede confirmação, porque então eliminamos de imediato o seu Perfil de gostos, a sua lista Não contados nas recomendações e os seus registos de audição guardados. As contagens de sempre que já estão nas listas públicas permanecem. Se o ativar mais tarde, as recomendações começam do zero. Se o voltar a ativar, os limites diários não recomeçam, e durante um período definido depois de o ter desativado, as suas audições novas atualizam o seu Perfil de gostos mas não contam para as listas públicas, e abrir um perfil ou uma lista de reprodução não é registado.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Se a sua adesão terminar, ou se esta explicação mudar e ainda não a tiver confirmado, deixamos de criar registos novos e mantemos o seu Perfil de gostos em pausa. A sua lista Não contados nas recomendações permanece. Os registos de audição já guardados continuam a expirar segundo o calendário acima. O Perfil de gostos volta a atualizar-se quando o acompanhamento está ativado. Não o eliminamos nesses casos.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Se o desativar, não voltaremos a perguntar quando esta explicação mudar. Se o ativar, e mais tarde alterarmos o que registamos ou durante quanto tempo o conservamos, voltaremos a perguntar. Até aceitar essa atualização, o acompanhamento permanece desativado.

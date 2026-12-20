@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "Explorar",
+      "for_me": "Para mim",
+      "more": "Mais",
+      "downloads": "Descargas"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Início",
+      "search_result": "Resultado da pesquisa",
+      "rss_feeds": "Feeds RSS",
+      "podcast_settings": "Definições do podcast"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Funcionalidades",
+      "section_other": "Outros",
+      "view_rss_feeds": "Ver feeds RSS"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Esta aplicação envia-os com áudio, vídeo e imagens apenas quando esses ficheiros estão no mesmo sítio que o feed.",
+      "credentials_page_host_note": "O seu nome de utilizador e a palavra-passe ficam neste dispositivo, pelo que tem de os introduzir novamente em cada dispositivo que usar. Esta aplicação envia-os apenas para o sítio do feed.",
+      "credentials_remove_feed_confirm": "Remover este feed? O nome de utilizador e a palavra-passe também são eliminados deste dispositivo.",
+      "last_parse_failed_aria": "O feed falhou na última análise."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Esta secção precisa de ligação. Tente novamente quando voltar a ter ligação."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "Ocultar subcategorias de {name}",
+      "expand_category": "Mostrar subcategorias de {name}",
+      "range_all_time": "Desde sempre",
+      "sort_popularity": "Popularidade"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "Em fila",
+      "remove": "Remover",
+      "cancel_download": "Cancelar descarga",
+      "cancel_all": "Cancelar tudo",
+      "cancel_all_confirm_title": "Cancelar todas as descargas?",
+      "cancel_all_confirm_body": "As tarefas em fila, a descarregar e em pausa serão removidas. As descargas concluídas e falhadas permanecem.",
+      "remove_download": "Remover descarga",
+      "empty": "Ainda não há descargas",
+      "empty_completed_filter": "Nenhuma descarga concluída corresponde a este filtro",
+      "downloaded": "Descarregado",
+      "not_downloadable": "Este episódio não pode ser descarregado para reprodução offline",
+      "storage_used": "Armazenamento usado",
+      "auto_delete_label": "Eliminar automaticamente as mais antigas quando o armazenamento estiver cheio",
+      "delete_all_label": "Eliminar todas as descargas",
+      "delete_all": "Eliminar tudo",
+      "auto_removed_notice": "As descargas mais antigas foram removidas para libertar espaço",
+      "dismiss": "Dispensar",
+      "in_progress_count": "{count} em curso",
+      "auto_download": "Descarga automática",
+      "auto_download_help": "Quando está ativada, os novos episódios dos canais com descarga automática ativada são descarregados em segundo plano.",
+      "auto_download_cellular": "Descarregar por dados móveis",
+      "auto_download_cellular_help": "Quando está desativada, a descarga automática espera por Wi‑Fi. Ativar isto usa o seu plano de dados móveis.",
+      "auto_download_apply_title": "Atualizar os podcasts existentes?",
+      "auto_download_apply_body": "Aplicar isto aos {count} podcasts subscritos, ou apenas aos podcasts que subscrever mais tarde?",
+      "auto_download_apply_new_only": "Apenas novas subscrições",
+      "auto_download_cellular_apply_title": "Atualizar os podcasts com descarga automática?",
+      "auto_download_cellular_apply_body": "Aplicar esta definição de dados móveis aos {count} podcasts com descarga automática ativada, ou apenas aos podcasts que ativar mais tarde?",
+      "paused": "Em pausa",
+      "pause_all": "Pausar tudo",
+      "resume_all": "Retomar tudo",
+      "clear_finished": "Limpar todas as concluídas",
+      "section_in_progress": "Em curso",
+      "section_failed": "Falhadas",
+      "section_completed": "Concluídas",
+      "activity_progress": "A descarregar {active} de {total}",
+      "download": "Descarregar",
+      "choose_format_title": "Escolher um formato",
+      "choose_format_body": "Este episódio tem mais do que um ficheiro. Escolha o que pretende guardar neste dispositivo.",
+      "remember_format_podcast": "Memorizar esta escolha para este podcast",
+      "remember_format_album": "Memorizar esta escolha para este álbum",
+      "remember_format_feed": "Memorizar esta escolha para este feed"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Adicionar podcast",
+      "adding": "A adicionar podcast…",
+      "not_available_yet": "Este podcast ainda não está no nosso diretório. Adicione-o para o tornar disponível.",
+      "add_failed": "Não foi possível adicionar este podcast. Tente novamente mais tarde.",
+      "add_timed_out": "Ainda está a ser processado após vários minutos. Pesquise novamente daqui a pouco para abrir este podcast — adicionar não o subscreve automaticamente."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "Parte de {parent}",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Aspeto",
+      "appearance_description": "Tema e idioma",
+      "playback_description": "Tipo de multimédia predefinido e fila automática",
+      "downloads_description": "Limite de armazenamento, libertação automática e eliminar todas as descargas",
+      "notifications_description": "Alertas na aplicação e push"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "Chaves de API para scripts e agentes",
+      "docs_unavailable": "A documentação da API não está disponível até esta aplicação ter um endereço de servidor.",
+      "spec_copy_hint": "Copia o URL do documento OpenAPI do servidor que esta aplicação está a usar."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Modo offline",
+      "description": "O modo offline usa apenas descargas e outro conteúdo já guardado neste dispositivo. A pesquisa, Explorar, a sincronização e tudo o que precisa de internet ficam indisponíveis até o desativar.",
+      "unavailable": "Este ecrã não está disponível no modo offline.",
+      "banner": "O modo offline está ativado",
+      "banner_no_connection": "Sem ligação à internet",
+      "banner_server_unreachable": "Não é possível contactar o servidor"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
+      "storage_heading": "Armazenamento",
+      "device_storage": "Dispositivo",
+      "downloaded_media": "Multimédia descarregada",
+      "app_data": "Dados da aplicação",
       "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
-      "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "limit_label": "Limite de descargas",
+      "unlimited": "Ilimitado",
+      "auto_free_heading": "Libertar espaço automaticamente",
+      "auto_download_heading": "Descarga automática",
+      "auto_download_default": "Descarga automática",
+      "auto_download_default_description": "Quando está ativada, os novos episódios são descarregados em segundo plano. Os canais seguem estas predefinições até alterar uma.",
+      "auto_download_cellular_default": "Descarregar por dados móveis por predefinição",
+      "auto_download_cellular_default_description": "Quando está desativada, a descarga automática espera por Wi-Fi. Os canais que usam a predefinição herdam esta escolha.",
+      "auto_download_apply_new_only": "Apenas novas subscrições",
+      "auto_download_catch_up_label": "Limite de recuperação",
+      "auto_download_catch_up_description": "Depois de a aplicação ter estado fechada, a descarga automática mantém apenas os episódios mais recentes de todos os seus podcasts e ignora o resto dessa recuperação. Os episódios que chegam enquanto a aplicação está aberta não são limitados por isto.",
+      "auto_download_catch_up_count": "{count} episódios",
+      "auto_delete_on_limit": "Quando o meu limite de descargas é atingido",
+      "auto_delete_on_limit_description": "Elimina primeiro as descargas concluídas mais antigas até voltar a ficar abaixo do limite.",
+      "auto_delete_on_device_low": "Quando o telemóvel tem pouco espaço livre",
+      "auto_delete_on_device_low_description": "Elimina as descargas concluídas mais antigas quando o espaço livre desce abaixo de 1 GB, mesmo que ainda esteja abaixo do seu limite de descargas.",
+      "delete_all_description": "Elimina permanentemente os ficheiros de multimédia locais e as entradas do índice de descargas neste dispositivo. Esta ação não pode ser anulada.",
+      "delete_all_confirm_title": "Eliminar todas as descargas?",
+      "delete_all_confirm_body": "Isto elimina todos os ficheiros de descarga locais e remove-os da lista de descargas. Os episódios terão de ser descarregados novamente para reprodução offline.",
+      "chosen_folder": "Pasta de descargas escolhida",
+      "chosen_folder_description": "Quando está ativada, as novas descargas vão para a pasta guardada da aplicação anterior. Quando está desativada, as novas descargas vão para a pasta privada desta aplicação. Os ficheiros que já estão nessa pasta permanecem lá, e ainda os pode reproduzir e eliminar.",
+      "chosen_folder_save_failed": "Não foi possível guardar essa definição. Tente novamente.",
+      "auto_download_podcasts": "Descarga automática de podcasts",
+      "auto_download_music": "Descarga automática de álbuns",
+      "auto_download_for": "Descarga automática para",
+      "auto_download_for_help": "Os novos podcasts e álbuns herdam estas predefinições. Um canal ainda pode ser definido individualmente.",
+      "auto_download_preferred_format": "Formato preferido",
+      "auto_download_preferred_format_help": "Quando um episódio tem ambos os ficheiros, este é o que é descarregado. O vídeo recorre ao áudio quando o episódio não tem vídeo. O áudio nunca descarrega vídeo.",
+      "auto_download_format_audio": "Áudio",
+      "auto_download_format_video": "Vídeo",
+      "auto_download_allow_audio": "Descarregar áudio",
+      "auto_download_allow_audio_description": "Se o ficheiro preferido estiver em falta, descarregar áudio quando o episódio o tiver.",
+      "auto_download_allow_video": "Descarregar vídeo",
+      "auto_download_allow_video_description": "Se o ficheiro preferido estiver em falta, descarregar vídeo quando o episódio o tiver.",
+      "auto_download_network_heading": "Rede",
+      "auto_download_subscribe_heading": "Quando subscreve",
+      "auto_download_subscribe_help": "O que é descarregado logo após seguir um podcast ou álbum.",
+      "auto_download_backfill": "Quando subscrevo, descarregar episódios recentes",
+      "auto_download_backfill_description": "Descarrega os episódios mais recentes de um podcast quando subscreve, ou quando a descarga automática é ativada.",
+      "auto_download_backfill_count_label": "Episódios a descarregar ao subscrever",
+      "auto_download_album_on_subscribe": "Descarregar o álbum completo ao subscrever",
+      "auto_download_inherit_confirm_title": "Atualizar os canais que usam a predefinição?",
+      "auto_download_inherit_confirm_body": "Isto altera a descarga automática de {podcasts} podcasts e {albums} álbuns. Os canais definidos individualmente não são alterados.",
+      "auto_download_using_default": "A usar a predefinição",
+      "auto_download_custom": "Personalizado",
+      "auto_download_reset": "Repor a predefinição",
+      "download_all": "Descarregar tudo",
+      "download_all_confirm_title": "Descarregar tudo?",
+      "download_all_confirm_body": "Descarregar {count} itens deste canal.",
+      "download_all_confirm_body_skipped": "Descarregar {count} itens deste canal. {skipped} itens não podem ser descarregados.",
+      "delete_all_channel_confirm_title": "Eliminar todas as descargas deste canal?",
+      "delete_all_channel_confirm_body": "Isto elimina os ficheiros locais deste canal. A descarga automática não voltará a obter esses itens.",
+      "download_format": "Formato de descarga",
+      "download_format_none": "Perguntar quando um episódio tem mais do que um ficheiro",
+      "download_format_change": "Alterar",
+      "download_format_remove": "Remover"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Início de sessão necessário",
+      "open_system_settings": "Abrir definições do sistema",
+      "permission_required": "É necessária permissão de notificações para ativar esta definição.",
+      "device_push_blocked_mobile_body": "As notificações desta aplicação estão desativadas nas definições do dispositivo. Toque em \"Abrir definições do sistema\", ative as notificações e, em seguida, volte a este ecrã.",
+      "preference_push_requirement_device": "Permita primeiro as notificações neste dispositivo, ou ative o Unified Push.",
+      "preference_push_requirement_unified_push": "Ative primeiro o Unified Push.",
+      "up_endpoint_invalid": "Introduza um URL de endpoint HTTPS.",
+      "banner_section": "Notificações em banner",
+      "banner_section_help": "Enquanto a aplicação está aberta, um banner desce do topo para cada tipo que ativar.",
+      "banner_dismiss": "Dispensar",
+      "banner_open_hint": "Abre esta notificação."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Barra de separadores",
+      "description": "Escolha que ecrãs aparecem na barra de separadores e por que ordem. Os ecrãs que ocultar ficam em Mais.",
+      "visible_heading": "Na barra de separadores",
+      "more_heading": "Em Mais",
+      "move_up": "Para cima",
+      "move_down": "Para baixo",
+      "move_to_more": "Mover para Mais",
+      "add_to_bar": "Adicionar à barra de separadores",
+      "reorder_hint": "Move este ecrã na barra de separadores ou para Mais"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Exporte os podcasts que subscreveu e os feeds Add by RSS neste dispositivo como um ficheiro OPML.",
+      "export_device_empty": "Não há subscrições nem feeds Add by RSS neste dispositivo para exportar.",
+      "export_device_looking_up": "A procurar feeds de podcasts: {done} de {total}",
+      "export_device_partial": "{count, plural, one {Exportado, mas # podcast que subscreveu foi omitido porque não foi possível carregar o URL do feed. Exporte novamente mais tarde para o incluir.} other {Exportado, mas # podcasts que subscreveu foram omitidos porque não foi possível carregar os URL dos feeds. Exporte novamente mais tarde para os incluir.}}",
+      "export_device_offline_mode": "{count, plural, one {Os feeds Add by RSS foram exportados. O Modo offline está ativado, pelo que # podcast que subscreveu foi omitido. Desative o Modo offline e exporte novamente para o incluir.} other {Os feeds Add by RSS foram exportados. O Modo offline está ativado, pelo que # podcasts que subscreveu foram omitidos. Desative o Modo offline e exporte novamente para os incluir.}}",
+      "export_device_offline_mode_unavailable": "O Modo offline está ativado. Desative-o para exportar os podcasts que subscreveu, porque os URL dos feeds são procurados online.",
+      "export_device_lookup_failed": "Não foi possível carregar os URL dos feeds dos podcasts que subscreveu, pelo que nada foi exportado. Verifique a ligação e tente novamente."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "Fumo",
+    "playback_intro": "Estes controlos existem apenas em compilações de teste E2E. Iniciam multimédia de semente que os ecrãs do produto ainda não expõem.",
+    "play_video": "Reproduzir vídeo E2E",
+    "show_banner_notification": "Mostrar notificação em banner",
+    "play_hls": "Reproduzir HLS E2E",
+    "skip_next": "Saltar para o seguinte",
+    "complete_now_playing": "Marcar a reprodução atual como concluída",
+    "quick_login": "Iniciar sessão como utilizador E2E",
+    "quick_login_taste_profile_undecided": "Iniciar sessão como utilizador E2E indeciso",
+    "quick_login_stale_terms": "Iniciar sessão como utilizador E2E com termos desatualizados",
+    "quick_login_perf": "Iniciar sessão como utilizador E2E de desempenho",
+    "session_ready": "Sessão E2E pronta",
+    "identity_remap": "Programa unificado",
+    "identity_remap_prepare": "Preparar programa unificado",
+    "identity_remap_intro": "Guarda uma subscrição local e uma descarga concluída de um programa unificado e, em seguida, atualiza."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Apenas descarregados"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "A atualizar a sua conta",
+      "subscriptions": "A atualizar os seus podcasts",
+      "playlists": "A atualizar as suas listas de reprodução",
+      "queue": "A atualizar a sua fila",
+      "playback": "A guardar o progresso de reprodução",
+      "library": "A atualizar a sua biblioteca offline",
+      "notifications": "A configurar as notificações",
+      "episodes": "A atualizar os seus episódios",
+      "auto_download": "A descarregar novos episódios",
+      "seen_state": "A atualizar as novidades",
+      "live_status": "A verificar o que está em direto",
+      "clips": "A atualizar os seus clipes",
+      "home_feed": "A ler o início a partir deste dispositivo",
+      "identity_remap": "A atualizar os seus programas",
+      "v4_carryover": "A mover os seus podcasts",
+      "v4_download_carryover": "A mover as suas transferências"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "Aponte esta aplicação para um servidor diferente",
+    "intro": "Substitua o servidor com que esta aplicação comunica. Guardar verifica se o servidor responde com o estado 200 e, em seguida, abre o ecrã que lista o que este telemóvel irá eliminar. Repor faz o mesmo quando já existe um endereço guardado. Limpar e mudar termina a sessão deste telemóvel no servidor atual antes de guardar o novo endereço, para que o início de sessão não seja enviado para o outro servidor.",
+    "url_label": "URL da API",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "API original",
+    "original_missing": "Esta compilação não tem um endereço de API configurado.",
+    "using_original": "Esta aplicação está a usar a API original.",
+    "using_custom": "Esta aplicação está a usar a API personalizada no campo abaixo.",
+    "reset": "Repor",
+    "saved": "Guardado. Esta aplicação usará esta API.",
+    "reset_done": "A API original foi restaurada.",
+    "invalid_url": "Introduza um endereço http ou https que termine com /api e uma versão, como /api/v2.",
+    "unreachable": "Não foi possível contactar esse servidor. Nada foi guardado.",
+    "unexpected_status": "Esse servidor respondeu com o estado {status}. Era esperado 200. Nada foi guardado.",
+    "unexpected_body": "Esse servidor respondeu com o estado 200, mas a verificação de estado não indicou ok. Nada foi guardado.",
+    "notice_label": "API personalizada",
+    "notice_body": "O início de sessão, o registo, as palavras-passe dos feeds e as compras na loja nesta aplicação vão para este servidor.",
+    "notice_website": "As ligações de partilha e outras páginas abertas no navegador usam o sítio web deste servidor.",
+    "notice_website_missing": "Este servidor não indicou um sítio web, pelo que essas ligações estão indisponíveis.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Limpar dados locais",
+      "intro": "A cópia deste telemóvel do servidor anterior será eliminada. Uma conta nesse servidor permanece como está.",
+      "export_body": "Exporte um ficheiro OPML para levar as subscrições para o outro servidor. Guarde-o aqui e, depois da mudança, importe-o lá.",
+      "removed_heading": "Serão eliminados",
+      "kept_heading": "Permanece neste telemóvel",
+      "confirm": "Limpar e mudar",
+      "failed": "Não foi possível eliminar os dados deste telemóvel. O endereço da API não foi alterado.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Programas que segue neste telemóvel, guardados com os identificadores do servidor anterior."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Episódios guardados",
+          "body": "Listas de episódios guardadas para esses programas."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Episódios transferidos e os respetivos ficheiros neste telemóvel."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Feeds Add by RSS",
+          "body": "Feeds guardados neste telemóvel, incluindo os analisados aqui."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Fila, histórico e listas de reprodução",
+          "body": "Fila, histórico e listas de reprodução guardados neste telemóvel."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Posição de audição",
+          "body": "Onde a reprodução parou, o último conteúdo em reprodução e os relatórios de audição que ainda não foram enviados."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Marcas de visto e etiquetas de secção",
+          "body": "Marcas de visto por programa, distintivos de direto e as secções que um programa tem."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Transferência automática por programa",
+          "body": "Que programas transferem episódios novos neste telemóvel."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Opções de ordenação de um programa",
+          "body": "Opções de ordenação e filtro guardadas para um programa, episódio ou lista de reprodução específicos."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Transporte da aplicação anterior",
+          "body": "Podcasts transportados da aplicação anterior que ainda estão à espera neste telemóvel."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Início de sessão guardado",
+          "body": "O token de acesso e o token de atualização do servidor anterior."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Registo de push",
+          "body": "O registo deste telemóvel no push do servidor anterior."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "O registo de erros no dispositivo, que indica os identificadores do servidor anterior."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "O rastreio de depuração temporário gravado neste telemóvel."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Pedidos de notificação",
+          "body": "Pedidos de notificação já respondidos para a conta anterior."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Lembrete de adesão e passagem",
+          "body": "Um lembrete de adesão dispensado e uma passagem de reprodução recusada para um episódio do servidor anterior."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Tema, idioma e barra de separadores",
+          "body": "Tema, idioma e os separadores que estão na barra."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "O interruptor do Modo offline."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "Limites de transferência",
+          "body": "Limites de tamanho de transferência e predefinições que não estão associados a um programa."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Aleatório, repetição e tipo de multimédia",
+          "body": "Aleatório, repetição e o tipo de multimédia que abre primeiro."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Faixas de notificação",
+          "body": "Que faixas de notificação mostrar."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Palavras-passe de Add by RSS",
+          "body": "Nomes de utilizador e palavras-passe de um anfitrião de feed."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush e esta instalação",
+          "body": "Um endereço UnifiedPush ou uma chave de autenticação do distribuidor que escreveu, e o identificador desta instalação."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "Endereço da API",
+          "body": "O endereço da API que está a guardar."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Programas e itens removidos da sua biblioteca"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Registo de erros",
+    "menu_subtitle": "Problemas de reprodução, de feed RSS e de sincronização registados neste dispositivo",
+    "intro": "Abra uma entrada e, em seguida, toque em Enviar detalhes por email para enviar o relatório para {email}. Copiar detalhes copia o mesmo relatório.",
+    "empty": "Nenhum erro registado",
+    "export": "Partilhar tudo",
+    "clear": "Limpar",
+    "clear_confirm_title": "Limpar o registo de erros?",
+    "clear_confirm_body": "Isto remove todas as entradas registadas deste dispositivo.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Detalhes privados",
+      "body": "Este relatório pode incluir URL privados de feeds, incluindo um endereço com um token de acesso, e outros detalhes deste dispositivo. Partilhe-o apenas com alguém em quem confie.",
+      "do_not_show_again": "Não mostrar este aviso novamente.",
+      "confirm_share": "OK, partilhar",
+      "confirm_copy": "OK, copiar",
+      "confirm_email": "OK, enviar email"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Falhou",
+    "outcome_reconciled": "Removido",
+    "outcome_skipped": "Ignorado — offline",
+    "outcome_success": "Concluído",
+    "directory_channel_gone": "Removeu {channel} deste dispositivo. Já não está no diretório.",
+    "directory_channel_converted": "Moveu {channel} para Add by RSS. Já não está no diretório.",
+    "add_by_rss_promoted_to_directory": "Moveu {channel} para o diretório {brand_name}",
+    "v4_carryover_done": "Podcasts movidos da aplicação anterior",
+    "v4_download_carryover_done": "Transferências movidas da aplicação anterior",
+    "row_a11y_hint": "Abre os detalhes completos",
+    "saved_footnote": "Os detalhes completos estão guardados em Mais › Avançado › Registo de erros.",
+    "view_in_log": "Ver registo de erros",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "O feed foi guardado, mas não foi possível lê-lo. Os detalhes estão em Mais › Avançado › Registo de erros.",
+      "parse_pending_notice": "O feed foi guardado e ainda está a ser lido. Volte a verificar em breve.",
+      "add_failed": "Não foi possível adicionar o feed. Os detalhes estão em Mais › Avançado › Registo de erros."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Esta entrada já não está no registo de erros",
+      "copy": "Copiar detalhes",
+      "copy_failed": "Não foi possível copiar",
+      "email": "Enviar detalhes por email",
+      "email_failed": "Não foi possível abrir o email",
+      "email_subject": "Relatório de erro: {code}",
+      "email_overflow": "O relatório completo está na área de transferência. Cole-o aqui.",
+      "device_heading": "Dispositivo",
       "device": {
-        "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "os": "SO",
+        "device_type": "Tipo de dispositivo",
+        "model": "Modelo",
+        "app_version": "Versão da aplicação",
+        "app_build": "Compilação da aplicação",
+        "runtime": "Ambiente de execução",
+        "locale": "Definição regional",
+        "screen": "Ecrã"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "Hora (UTC)",
+      "code": "Código",
+      "message": "Mensagem",
+      "hosted_media_note": "O Podverse não aloja conteúdos multimédia. Os podcasters e artistas alojam os próprios ficheiros e feeds RSS, pelo que um erro do servidor deles pode ter de ser corrigido por eles.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
+        "http_status": "Estado HTTP",
+        "media_url": "URL de multimédia",
+        "engine_url": "URL do leitor",
+        "item_title": "Episódio ou faixa",
+        "channel_title": "Podcast, álbum ou artista",
+        "item_id_text": "ID do item",
+        "channel_id_text": "ID do canal",
+        "queue_id_text": "ID da fila",
+        "clip_id_text": "ID do clipe",
+        "soundbite_id_text": "ID do clipe oficial",
+        "chapter_id_text": "ID do capítulo",
+        "add_by_rss_id_text": "ID do item Add by RSS",
+        "resource_kind": "Tipo de recurso",
+        "event_count": "Número de eventos",
+        "source": "Origem",
+        "position_seconds": "Posição (segundos)",
+        "error_kind": "Tipo de erro",
+        "native_code": "Código de erro do leitor",
+        "native_detail": "Detalhe do erro do leitor",
+        "parse_status": "Estado da análise",
+        "request_id": "ID do pedido",
+        "moved_items": "Episódios movidos",
+        "subscribed": "Subscritos",
         "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "blocked": "Deixados de fora",
+        "waiting": "Em espera",
+        "directory_episodes": "Episódios do diretório",
+        "add_by_rss_episodes": "Episódios Add by RSS",
+        "already_downloaded": "Já transferidos",
+        "deleted_files": "Ficheiros eliminados",
+        "missing_files": "Ficheiros não encontrados",
+        "unreadable_files": "Ficheiros numa pasta ilegível",
+        "undeletable_files": "Ficheiros não eliminados",
+        "waiting_files": "Ficheiros em espera"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Rastreio de depuração",
+    "description": "Regista detalhes extra durante 5 minutos e depois para. Pode incluir endereços de feeds e de multimédia deste telemóvel, com as palavras-passe e os tokens da consulta removidos. Terminar sessão apaga-o.",
+    "recording": "A gravar durante {time}",
+    "recording_started": "A gravação do rastreio de depuração começou.",
+    "recording_stopped": "A gravação do rastreio de depuração parou.",
+    "open": "Ver rastreio de depuração",
+    "open_subtitle": "Detalhes extra da gravação mais recente.",
+    "empty": "Nenhum rastreio de depuração gravado",
+    "share": "Partilhar rastreio",
+    "clear": "Limpar rastreio",
+    "cancel": "Cancelar",
+    "clear_confirm_title": "Limpar o rastreio de depuração?",
+    "clear_confirm_body": "Isto remove o rastreio gravado neste telemóvel.",
+    "share_warning_title": "Partilhar o rastreio de depuração?",
+    "share_warning_body": "Este relatório pode incluir endereços de feeds e de multimédia deste telemóvel. As palavras-passe e os tokens da consulta são removidos. Partilhe-o apenas com alguém em quem confie.",
+    "share_confirm": "Partilhar",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "Sessão",
+      "sync": "Sincronização",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Reprodução"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Ecrã inteiro",
+    "exit_video_full_screen": "Sair do ecrã inteiro"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "Se tinha uma conta, iniciar sessão copia esses dados, neste telemóvel ou no sítio web, e não espera por este ecrã.",
+      "body_file": "Este ficheiro é a lista de programas neste telemóvel. Não inclui listas de reprodução, clipes, a sua fila, o histórico, as posições de reprodução, os ficheiros transferidos nem a sua adesão.",
+      "continue": "Continuar migração",
+      "continue_error": "Não foi possível continuar. Tente novamente.",
+      "export_error": "Não foi possível exportar o ficheiro. Tente novamente.",
+      "saved_copy": "Guardei uma cópia, ou quero continuar sem uma",
+      "sign_in": "Iniciar sessão",
+      "title": "Guarde a sua lista de podcasts"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Limpar"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "Erro de transferência",
+    "download_credentials_withheld": "Este ficheiro precisa do nome de utilizador e da palavra-passe do feed, e as transferências neste dispositivo não os enviam. Ainda pode reproduzi-lo sem transferir.",
+    "download_no_storage": "Não há espaço livre suficiente neste dispositivo. Liberte algum espaço e tente novamente.",
+    "download_transfer_failed": "A transferência não terminou. Verifique a ligação e tente novamente.",
+    "download_file_missing": "O ficheiro transferido não está neste dispositivo.",
+    "download_unknown": "A transferência falhou. Tente novamente."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Conta criada",
+    "account_created_body": "Verifique o seu email para obter uma ligação de verificação.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Limite de Add by RSS",
+      "summary": "As contas novas podem manter até {limit} feeds Add by RSS, e este dispositivo tem {feed_count}. Se se registar, o Add by RSS pode não funcionar como esperado, e pode perder os URL dos feeds acima do limite.",
+      "export_recommendation": "Exporte primeiro um OPML para guardar uma cópia dos seus feeds Add by RSS. Pode importar o ficheiro mais tarde para os restaurar.",
+      "details_title": "Mais detalhes",
+      "details_kept": "A sua conta nova mantém os primeiros {limit} feeds Add by RSS que seguiu neste dispositivo.",
+      "details_removed": "Os restantes são removidos deste dispositivo da primeira vez que iniciar sessão na conta nova, juntamente com quaisquer nomes de utilizador e palavras-passe guardados para eles. Não são adicionados mais tarde.",
+      "details_server": "Depois disso, o servidor verifica se os feeds que a sua conta mantém têm atualizações, em vez de ser este dispositivo a fazê-lo, e esses feeds aparecem nos seus outros dispositivos com sessão iniciada.",
+      "details_subscriptions": "Os podcasts que subscreveu a partir do diretório são todos mantidos.",
+      "details_restore": "Para restaurar os feeds mais tarde, inicie sessão e importe o seu ficheiro OPML a partir de Mais › OPML. A sua conta continua a não ter mais de {limit} feeds Add by RSS.",
+      "details_alternatives": "Para manter todos os feeds neste dispositivo, permaneça sem sessão iniciada. Iniciar sessão numa conta que já tem não remove quaisquer feeds deste dispositivo.",
+      "contact": "Dúvidas? Contacte {email}.",
+      "accept_label": "Compreendo que os feeds Add by RSS acima do limite serão removidos deste dispositivo.",
+      "limit_unavailable": "Não foi possível carregar o limite de Add by RSS. Verifique a ligação e tente novamente."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Trial gratuito",
+    "trial_limitations_missing_content": "Se tiver uma adesão Trial e faltar conteúdo que gostaria de ter, contacte {email} para obter ajuda.",
+    "trial_limitations_only": "Apenas limitações do Trial"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Ligado",
+    "section_available": "Disponível",
+    "status_connected": "Ligado",
+    "status_not_connected": "Não ligado"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Confirmar Boost",
+      "body": "Enviar {amount} {denomination} para {recipient}?",
+      "confirm": "Enviar Boost",
+      "recipient_fallback": "este criador"
     }
   }
 }

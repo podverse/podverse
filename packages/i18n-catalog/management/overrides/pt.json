@@ -1,1 +1,17 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "Aprovar"
+  },
+  "common": {
+    "back": "Voltar"
+  },
+  "feedRemoteStubs": {
+    "statusCancelled": "Cancelado",
+    "columnDuration": "Duração"
+  },
+  "billing": {
+    "products": {
+      "inactive": "Inativo"
+    }
+  }
+}
