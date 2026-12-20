@@ -123,7 +123,7 @@ export const MEDIA_LIST_CHIP_LABEL_KEYS = {
   tracks: 'media.music.tracks',
   livestreams: 'media.livestream.livestreams',
   playlists: 'features.playlist.playlists',
-  users: 'features.browse.users',
+  users: 'misc.users',
   people: 'info.people.people',
 } as const satisfies Record<MediaListChip, string>;
 

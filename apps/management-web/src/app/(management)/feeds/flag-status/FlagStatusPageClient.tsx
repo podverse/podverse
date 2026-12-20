@@ -134,6 +134,7 @@ function buildConditionChecked(
 
 export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
   const t = useTranslations('feedFlagStatus');
+  const tMisc = useTranslations('misc');
   const locale = useLocale();
   const tc = useTranslations('common');
   const td = useTranslations('database');
@@ -538,7 +539,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
   const feedLookupSearchModeOptions = useMemo<FormDropdownOption[]>(
     () => [
       { value: 'podcast_index_id', label: t('searchModePodcastIndexId') },
-      { value: 'feed_id', label: t('searchModeFeedId') },
+      { value: 'feed_id', label: t('dtInternalFeedId') },
       { value: 'url', label: t('searchModeUrl') },
     ],
     [t]
@@ -700,10 +701,10 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
         sortKey: 'id',
       },
       {
-        header: t('tableChannelTitle'),
+        header: tMisc('title'),
         id: 'channel_title',
-        label: t('tableChannelTitle'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableChannelTitle'))),
+        label: tMisc('title'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tMisc('title'))),
         sortKey: 'channel_title',
       },
       {
@@ -721,17 +722,17 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
         sortKey: 'lifecycle_state_key',
       },
       {
-        header: t('tableUrl'),
+        header: t('dtUrl'),
         id: 'url',
-        label: t('tableUrl'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableUrl'))),
+        label: t('dtUrl'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(t('dtUrl'))),
         sortKey: 'url',
       },
       {
-        header: t('tableLongestDescription'),
+        header: t('dtDescriptionLongestSource'),
         id: 'description_longest_source_length',
-        label: t('tableLongestDescription'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('tableLongestDescription'))),
+        label: t('dtDescriptionLongestSource'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(t('dtDescriptionLongestSource'))),
         sortKey: 'description_longest_source_length',
       },
     ],
@@ -764,7 +765,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
       },
       {
         key: 'findFeed',
-        label: t('sectionTabFindFeed'),
+        label: t('findFeedHeading'),
         onClick: () => {
           setSelectedSection('findFeed');
         },
@@ -827,8 +828,8 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
                       actions={{
                         LinkComponent: ManagementIconButtonLink,
                         labels: {
-                          delete: tc('delete'),
-                          edit: tc('edit'),
+                          delete: tMisc('delete'),
+                          edit: tMisc('edit'),
                           view: t('openFeedRow'),
                         },
                         viewHref: (row) => {
@@ -971,7 +972,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
                 aria-label={t('sectionFindAria')}
                 id={FEED_FLAG_STATUS_SECTION_IDS.findFeed}
               >
-                <SectionHeading level={2}>{t('sectionTabFindFeed')}</SectionHeading>
+                <SectionHeading level={2}>{t('findFeedHeading')}</SectionHeading>
                 <LookupFieldGrid variant="inlineEyebrow">
                   <div className={lookupFieldGridControlClass}>
                     <FormDropdown
@@ -989,9 +990,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
                   <TextInput
                     autoComplete="off"
                     className={lookupFieldGridControlClass}
-                    eyebrow={
-                      searchMode === 'url' ? t('searchValueLabelUrl') : t('searchValueLabel')
-                    }
+                    eyebrow={searchMode === 'url' ? t('dtUrl') : t('searchValueLabel')}
                     id="feed-flag-lookup-value"
                     name="q"
                     placeholder={
@@ -1239,7 +1238,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
                               }}
                               variant="primary"
                             >
-                              {applyLoading ? t('confirmApplying') : tc('confirm')}
+                              {applyLoading ? t('confirmApplying') : tMisc('confirm')}
                             </Button>
                           </Modal.Actions>
                         </Modal.Body>

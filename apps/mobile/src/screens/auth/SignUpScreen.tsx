@@ -222,11 +222,11 @@ export function SignUpScreen({ onDismiss, onDragDismiss, onSwitchToLogin }: Sign
           value={email}
         />
         <TextField
-          accessibilityLabel={t('authentication.password')}
+          accessibilityLabel={t('misc.password')}
           autoCapitalize="none"
           autoComplete={isE2e ? 'off' : 'new-password'}
           autoCorrect={false}
-          eyebrow={t('authentication.password')}
+          eyebrow={t('misc.password')}
           onChangeText={setPassword}
           placeholder={t('authentication.password_hint')}
           secureTextEntry={!isE2e}

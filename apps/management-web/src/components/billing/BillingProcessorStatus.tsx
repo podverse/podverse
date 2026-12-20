@@ -32,8 +32,9 @@ function processorLabel(
 
 export function BillingProcessorStatus({ rows }: BillingProcessorStatusProps) {
   const t = useTranslations('billing');
+  const tMisc = useTranslations('misc');
   const labels = {
-    paypal: t('processors.paypal'),
+    paypal: tMisc('paypal'),
     apple: t('processors.apple'),
     google_play: t('processors.google_play'),
     strike: t('processors.strike'),

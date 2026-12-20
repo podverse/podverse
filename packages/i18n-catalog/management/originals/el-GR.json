@@ -5,21 +5,13 @@
   },
   "common": {
     "error": "Παρουσιάστηκε σφάλμα",
-    "save": "Αποθήκευση",
     "saveChanges": "Αποθήκευση αλλαγών",
     "saving": "Αποθήκευση...",
     "cancel": "Ακύρωση",
-    "delete": "Διαγραφή",
-    "edit": "Επεξεργασία",
-    "create": "Δημιουργία",
     "creating": "Δημιουργία...",
     "search": "Αναζήτηση",
     "back": "Πίσω",
     "breadcrumbNav": "Διαδρομή πλοήγησης",
-    "submit": "Υποβολή",
-    "confirm": "Επιβεβαίωση",
-    "yes": "Ναι",
-    "no": "Όχι",
     "actions": "Ενέργειες",
     "view": "Προβολή",
     "none": "Καμία",
@@ -36,7 +28,6 @@
     "closeModalAria": "Κλείσιμο παραθύρου διαλόγου"
   },
   "tableOfContents": {
-    "navAriaLabel": "Πίνακας περιεχομένων",
     "heading": "Πίνακας περιεχομένων"
   },
   "tableShared": {
@@ -60,21 +51,11 @@
       "clearSelection": "Εκκαθάριση επιλογής",
       "actionsLabel": "Μαζικές ενέργειες"
     },
-    "cursor": {
-      "prev": "Προηγούμενο",
-      "next": "Επόμενο"
-    },
     "confirmDelete": {
-      "title": "Διαγραφή",
       "message": "Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
-      "cancel": "Ακύρωση",
-      "confirm": "Επιβεβαίωση",
-      "aria": "Επιβεβαίωση διαγραφής"
+      "cancel": "Ακύρωση"
     },
     "pagination": {
-      "pageOf": "Σελίδα {currentPage} από {totalPages}",
-      "prev": "Προηγούμενο",
-      "next": "Επόμενο",
       "goToPageLabel": "Μετάβαση στη σελίδα",
       "goToPageAria": "Άνοιγμα διαλόγου μετάβασης σε σελίδα",
       "goToPageSubmit": "Μετάβαση"
@@ -84,31 +65,11 @@
     "login": "Σύνδεση",
     "logout": "Αποσύνδεση",
     "email": "Ηλεκτρονικό ταχυδρομείο",
-    "password": "Κωδικός πρόσβασης",
     "newPassword": "Νέος κωδικός",
     "leaveBlankToKeepCurrent": "Αφήστε κενό για διατήρηση του τρέχοντος",
     "defaultBrandName": "Management",
     "invalidCredentialsDefault": "Μη έγκυρο όνομα χρήστη ή κωδικός πρόσβασης",
     "signIn": "Σύνδεση",
-    "secondFactorCode": "Κωδικός επαλήθευσης",
-    "secondFactorCodeHelp": "Πληκτρολογήστε τον κωδικό από την εφαρμογή ελέγχου ταυτότητας, έναν εφεδρικό κωδικό ή έναν κωδικό από το email.",
-    "secondFactorEmail": "Στείλτε μου κωδικό",
-    "secondFactorEmailSent": "Ο κωδικός είναι καθ' οδόν. Ο κωδικός της εφαρμογής εξακολουθεί να ισχύει.",
-    "secondFactorSetupHelp": "Σαρώστε αυτόν τον κωδικό με μια εφαρμογή που δείχνει κωδικούς σύνδεσης ή πληκτρολογήστε το κλειδί. Έπειτα εισάγετε τον 6ψήφιο κωδικό αυτής της εφαρμογής.",
-    "secondFactorManualKey": "Κλειδί ρύθμισης",
-    "secondFactorConfirm": "Επιβεβαίωση",
-    "secondFactorBackupTitle": "Εφεδρικοί κωδικοί",
-    "secondFactorBackupHelp": "Φυλάξτε αυτούς τους κωδικούς σε ασφαλές μέρος. Ο καθένας ισχύει μία φορά αν χάσετε την εφαρμογή.",
-    "secondFactorContinue": "Συνέχεια",
-    "secondFactorRequired": "Η σύνδεση χρειάζεται έλεγχο ταυτότητας δύο παραγόντων για να ολοκληρωθεί.",
-    "secondFactorSettings": "Έλεγχος ταυτότητας δύο παραγόντων",
-    "secondFactorIntro": "Μετά τον κωδικό πρόσβασης, η σύνδεση ζητά έναν σύντομο κωδικό από μια άλλη εφαρμογή. Κάποιος που γνωρίζει τον κωδικό πρόσβασής σας δεν μπορεί να συνδεθεί χωρίς αυτόν τον κωδικό. Τον ρυθμίζετε μία φορά. Αυτή η εφαρμογή δείχνει έναν νέο κωδικό κάθε λεπτό.",
-    "secondFactorOn": "Ο έλεγχος ταυτότητας δύο παραγόντων είναι ενεργός. Η σύνδεση ζητά έναν κωδικό από αυτή την εφαρμογή, έναν εφεδρικό κωδικό ή έναν κωδικό στο email σας.",
-    "secondFactorEnable": "Ρύθμιση ελέγχου ταυτότητας δύο παραγόντων",
-    "secondFactorDisable": "Απενεργοποίηση ελέγχου ταυτότητας δύο παραγόντων",
-    "secondFactorRegenerate": "Νέοι εφεδρικοί κωδικοί",
-    "secondFactorExpired": "Ο κωδικός έληξε. Πληκτρολογήστε ξανά τον κωδικό πρόσβασης.",
-    "secondFactorRemoved": "Ο έλεγχος ταυτότητας δύο παραγόντων είναι ανενεργός.",
     "signInSubtitle": "Συνδεθείτε για να συνεχίσετε",
     "signingIn": "Γίνεται σύνδεση…",
     "usernameOrEmail": "Όνομα χρήστη / email",
@@ -119,10 +80,7 @@
   },
   "nav": {
     "dashboard": "Πίνακας ελέγχου",
-    "users": "Χρήστες",
     "content": "Περιεχόμενο",
-    "notifications": "Ειδοποιήσεις",
-    "settings": "Ρυθμίσεις",
     "userMenu": "Μενού λογαριασμού",
     "userRole": "Ρόλος: {role}",
     "mySettings": "Ρυθμίσεις μου"
@@ -135,23 +93,18 @@
       "description": "Εργαλεία ροών: κύκλος ζωής, συνθήκες και κατάσταση σημαίας (ξεχωριστά από τον περιηγητή πινάκων)"
     },
     "stats": {
-      "title": "Στατιστικά",
       "description": "Δείτε στατιστικά δημοτικότητας και προβολών για podcast, επεισόδια, clips, playlists και προφίλ"
     },
     "database": {
-      "title": "Βάση δεδομένων",
       "description": "Περιήγηση και διαχείριση δεδομένων τροφοδοσίας, καταστάσεων και λόγων"
     },
     "products": {
-      "title": "Προϊόντα",
       "description": "Περιοχές προϊόντων, συμπεριλαμβανομένης ρύθμισης συνδρομών"
     },
     "web": {
-      "title": "Ιστός",
       "description": "Ρυθμίστε δημόσιες επιφάνειες ιστού όπως η σελίδα επίδειξης ενσωμάτωσης"
     },
     "notifications": {
-      "title": "Ειδοποιήσεις",
       "description": "Συνθέστε και προγραμματίστε καμπάνιες ειδοποιήσεων λογαριασμών"
     },
     "admins": {
@@ -163,15 +116,12 @@
       "description": "Διαχείριση παρασκηνιακών εργασιών"
     },
     "users": {
-      "title": "Χρήστες",
       "description": "Δημιουργία και διαχείριση λογαριασμών χρηστών εφαρμογής"
     },
     "storage": {
-      "title": "Αποθήκευση αντικειμένων",
       "description": "Περιήγηση, λήψη και διαγραφή αντικειμένων στο ρυθμισμένο bucket"
     },
     "billing": {
-      "title": "Χρεώσεις",
       "description": "Κανάλια αγοράς, προϊόντα επεξεργαστή και εισερχόμενα webhook"
     }
   },
@@ -179,11 +129,8 @@
     "pageTitle": "Ροές",
     "flagStatusCardTitle": "Κατάσταση σημαίας",
     "flagStatusCardDescription": "Ρύθμιση λήψης, spam και άλλων καταστάσεων με λόγο και σημείωση (όχι ο περιηγητής πίνακα)",
-    "mergeReviewCardTitle": "Έλεγχος συγχωνεύσεων",
     "mergeReviewCardDescription": "Έγκριση, απόρριψη ή αναίρεση ζευγών διπλότυπων ροών",
-    "remoteStubsCardTitle": "Απομακρυσμένα stubs",
     "remoteStubsCardDescription": "Ροές που αναφέρονται από άλλες ροές και που το {brand_name} εμφανίζει από το ευρετήριο χωρίς να τις αναλύει.",
-    "allowedFeedsCardTitle": "Επιτρεπόμενες ροές",
     "allowedFeedsCardDescription": "Προβολή της λίστας και προσθήκη ροών Podcast Index"
   },
   "feedCatalogAllowlist": {
@@ -193,14 +140,12 @@
     "searchPlaceholder": "Τίτλος εκπομπής",
     "searchSubmit": "Αναζήτηση",
     "searchEmpty": "Δεν βρέθηκαν αποτελέσματα στον κατάλογο.",
-    "columnTitle": "Τίτλος",
     "columnListedId": "Καταχωρισμένο ID",
     "columnCurrentId": "Τρέχον ID",
     "columnOrigin": "Προέλευση",
     "originDeployment": "Ανάπτυξη",
     "originAdmin": "Διαχείριση",
     "columnStored": "Αποθηκευμένο",
-    "storedYes": "Ναι",
     "storedNo": "Όχι ακόμα",
     "add": "Προσθήκη",
     "alreadyAllowed": "Επιτρέπεται",
@@ -211,8 +156,7 @@
     "addFailed": "Δεν ήταν δυνατή η προσθήκη αυτής της ροής.",
     "directoryUnavailable": "Η αναζήτηση Podcast Index δεν είναι διαθέσιμη.",
     "sortByTitle": "Ταξινόμηση κατά τίτλο",
-    "sortByListedId": "Ταξινόμηση κατά καταχωρισμένο ID",
-    "close": "Κλείσιμο"
+    "sortByListedId": "Ταξινόμηση κατά καταχωρισμένο ID"
   },
   "feedMergeReview": {
     "pageTitle": "Έλεγχος συγχωνεύσεων",
@@ -258,8 +202,7 @@
     "lifecycleOther": "{state}",
     "loadError": "Δεν ήταν δυνατή η φόρτωση των ζευγών συγχώνευσης.",
     "actionError": "Δεν ήταν δυνατή η ενημέρωση αυτού του ζεύγους.",
-    "empty": "Κανένα ζεύγος δεν ταιριάζει με αυτή την κατάσταση.",
-    "emptyValue": "—"
+    "empty": "Κανένα ζεύγος δεν ταιριάζει με αυτή την κατάσταση."
   },
   "feedRemoteStubs": {
     "pageTitle": "Απομακρυσμένα stubs",
@@ -271,7 +214,6 @@
     "actionError": "Δεν ήταν δυνατή η τοποθέτηση αυτής της ενέργειας σε ουρά.",
     "notFound": "Αυτό το απομακρυσμένο stub δεν υπάρχει πλέον.",
     "backToList": "Επιστροφή στα απομακρυσμένα stubs",
-    "columnTitle": "Τίτλος",
     "columnProviderFeedId": "Αναγνωριστικό ροής παρόχου",
     "columnMedium": "Μέσο",
     "columnFeedUrl": "URL ροής",
@@ -288,7 +230,6 @@
     "sectionJobs": "Εργασίες",
     "columnKind": "Είδος",
     "columnValue": "Τιμή",
-    "columnItemGuid": "GUID στοιχείου",
     "columnPublished": "Δημοσιεύτηκε",
     "columnDuration": "Διάρκεια",
     "itemsNewestNote": "Εμφάνιση των 50 νεότερων από {count} στοιχεία.",
@@ -300,7 +241,6 @@
     "actionRecheck": "Έλεγχος ξανά τώρα",
     "actionRepoint": "Επαναστόχευση",
     "actionPromote": "Προαγωγή σε πλήρη ανάλυση",
-    "actionDelete": "Διαγραφή",
     "pendingRecheck": "Έλεγχος σε ουρά",
     "pendingRepoint": "Επαναστόχευση σε ουρά",
     "pendingPromote": "Προαγωγή σε ουρά",
@@ -310,9 +250,7 @@
     "repointTitle": "Επαναστόχευση",
     "repointHelp": "Χρησιμοποιήστε το όταν ο πάροχος συγχώνευσε αυτή τη ροή σε άλλο αναγνωριστικό ροής.",
     "repointPlaceholder": "Πληκτρολογήστε το νέο αναγνωριστικό ροής του παρόχου",
-    "promoteTitle": "Προαγωγή σε πλήρη ανάλυση",
     "promoteBody": "Προσθέτει αυτή τη ροή στο {brand_name} και την αναλύει. Το stub αφαιρείται όταν η ανάλυση πετύχει.",
-    "deleteTitle": "Διαγραφή απομακρυσμένου stub",
     "deleteBody": "Διαγράφει το stub, τα ψευδώνυμά του και τις γραμμές στοιχείων. Το stub γράφεται ξανά την επόμενη φορά που αναλύεται μια ροή που το αναφέρει, αν ο πάροχος το περιλαμβάνει ακόμη.",
     "deleteConfirmAria": "Διαγραφή απομακρυσμένου stub",
     "providerPodcastIndex": "Podcast Index",
@@ -324,7 +262,6 @@
     "statusCompleted": "Ολοκληρώθηκε",
     "statusCancelled": "Ακυρώθηκε",
     "statusFailed": "Απέτυχε",
-    "emptyValue": "—",
     "rateLimitGeneric": "Όριο ρυθμού: δοκιμάστε ξανά αργότερα.",
     "rateLimitMinute": "Όριο ρυθμού: {minutes} λεπτό μέχρι να μπορείτε να χρησιμοποιήσετε ξανά αυτή την ενέργεια.",
     "rateLimitMinutes": "Όριο ρυθμού: {minutes} λεπτά μέχρι να μπορείτε να χρησιμοποιήσετε ξανά αυτή την ενέργεια."
@@ -347,11 +284,9 @@
     "table": {
       "key": "Κλειδί",
       "size": "Μέγεθος",
-      "lastModified": "Τελευταία τροποποίηση",
-      "actions": "Ενέργειες"
+      "lastModified": "Τελευταία τροποποίηση"
     },
     "view": "Προβολή",
-    "delete": "Διαγραφή",
     "bulkDelete": "Μαζική διαγραφή",
     "selectedCount": "{count, plural, one {# επιλεγμένο αντικείμενο} other {# επιλεγμένα αντικείμενα}}",
     "bulkConfirmAria": "Επιβεβαίωση μαζικής διαγραφής",
@@ -379,15 +314,12 @@
     "deleteAllPartialError": "{deleted}/{requested} διαγράφηκαν· {failed} απέτυχαν.",
     "download": "Λήψη",
     "backToList": "Πίσω στη λίστα αντικειμένων",
-    "paginationPrev": "« Προηγούμενο",
-    "paginationNext": "Επόμενο »",
     "paginationPage": "Σελίδα {page}",
     "detail": {
       "fields": {
         "key": "Κλειδί",
         "contentType": "Τύπος περιεχομένου",
         "contentLength": "Μέγεθος",
-        "lastModified": "Τελευταία τροποποίηση",
         "etag": "ETag"
       }
     }
@@ -399,8 +331,6 @@
     "views": "Προβολές",
     "loadingDetail": "Φόρτωση λεπτομερειών...",
     "loadingChart": "Φόρτωση διαγράμματος...",
-    "close": "Κλείσιμο",
-    "flaggedListenersLink": "Επισημασμένοι ακροατές",
     "idValue": "ID {id}",
     "searchPlaceholder": "Αναζήτηση {entity} με βάση τον τίτλο...",
     "topChartHeading": "Top 10 {entity} ({range})",
@@ -415,13 +345,9 @@
       "account": "Λογαριασμοί"
     },
     "ranges": {
-      "day": "Ημέρα",
-      "week": "Εβδομάδα",
-      "month": "Μήνας",
       "allTime": "Συνολικά"
     },
     "table": {
-      "title": "Τίτλος",
       "rangeViews": "{range} προβολές"
     },
     "detail": {
@@ -447,21 +373,17 @@
     "clearedOn": "Άρση {date}",
     "clear": "Άρση επισήμανσης",
     "clearNamed": "Άρση επισήμανσης για {listener}",
-    "clearConfirmTitle": "Άρση επισήμανσης",
     "clearConfirmBody": "Η νέα ακρόαση αυτού του ακροατή, και η ακρόαση πριν από την επισήμανση, μετρά ξανά στις δημόσιες λίστες. Η ακρόαση που καταγράφηκε όσο ήταν επισημασμένος μένει εκτός. Ένα νέο σήμα σε επόμενη ημέρα τον επισημαίνει ξανά.",
     "loadError": "Δεν ήταν δυνατή η φόρτωση των επισημασμένων ακροατών.",
     "actionError": "Δεν ήταν δυνατή η άρση αυτής της επισήμανσης.",
-    "empty": "Κανένας επισημασμένος ακροατής δεν ταιριάζει με αυτήν την κατάσταση.",
-    "emptyValue": "—"
+    "empty": "Κανένας επισημασμένος ακροατής δεν ταιριάζει με αυτήν την κατάσταση."
   },
   "products": {
-    "pageTitle": "Προϊόντα",
     "membershipsCardTitle": "Συνδρομές",
     "membershipsCardDescription": "Προβολή επιλυμένων τιμών συνδρομής (περιβάλλον και βάση δεδομένων)."
   },
   "webHub": {
     "pageTitle": "Ιστός",
-    "embedDemoCardTitle": "Ενσωμάτωσε επίδειξη",
     "embedDemoCardDescription": "Επιλέξτε ποιο περιεχόμενο θα εμφανίζεται στην δημόσια σελίδα επίδειξης /embed."
   },
   "embedDemoConfig": {
@@ -502,9 +424,7 @@
     "loadError": "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων προϊόντος συνδρομής.",
     "saveSuccess": "Οι ρυθμίσεις ενημερώθηκαν επιτυχώς.",
     "saveError": "Δεν ήταν δυνατή η αποθήκευση αυτής της ρύθμισης.",
-    "editFieldAria": "Επεξεργασία {fieldLabel}",
     "editValueModalAria": "Επεξεργασία ρύθμισης συνδρομής",
-    "editModalTitle": "Επεξεργασία {label}",
     "numberStepDecrement": "Μείωση τιμής",
     "numberStepIncrement": "Αύξηση τιμής",
     "pricingScheduleHint": "Η αλλαγή του μηνιαίου ή ετήσιου premium ποσού δημιουργεί νέα ενεργή γραμμή τιμής (η προηγούμενη ανοιχτή γραμμή κλείνει κατά τον χρόνο ισχύος).",
@@ -538,7 +458,6 @@
     "breadcrumbFeeds": "Ροές",
     "breadcrumbCurrent": "Κατάσταση σημαίας",
     "sectionTabSearchFeeds": "Αναζήτηση τροφοδοσιών",
-    "sectionTabFindFeed": "Εύρεση τροφοδοσίας",
     "directoryHeading": "Τροφοδοσίες",
     "directoryLoadError": "Δεν ήταν δυνατή η φόρτωση της λίστας τροφοδοσιών.",
     "directoryEmpty": "Καμία τροφοδοσία δεν ταιριάζει με τα τρέχοντα φίλτρα.",
@@ -547,19 +466,15 @@
     "directorySearchPlaceholder": "Φιλτράρισμα κατά τίτλο, URL ή id…",
     "directorySearchButton": "Εφαρμογή φίλτρου",
     "tableFeedId": "ID",
-    "tableChannelTitle": "Τίτλος",
     "tablePodcastIndexId": "Podcast Index ID",
     "tableLifecycle": "Κύκλος ζωής",
-    "tableUrl": "URL",
     "openFeedRow": "Άνοιγμα",
     "sectionDirectoryAria": "Κατάλογος τροφοδοσιών",
     "sectionFindAria": "Αναζήτηση",
     "findFeedHeading": "Εύρεση τροφοδοσίας",
     "searchByLabel": "Αναζήτηση κατά",
-    "searchValueLabelUrl": "URL",
     "searchValueLabel": "Τιμή",
     "searchModePodcastIndexId": "ID Podcast Index",
-    "searchModeFeedId": "Εσωτερικό id τροφοδοσίας",
     "searchModeUrl": "URL τροφοδοσίας (ακριβής αντιστοίχιση)",
     "placeholderUrl": "https://…",
     "placeholderNumber": "π.χ. 12345",
@@ -620,7 +535,6 @@
     "dtDescriptionTierSuggested": "Προτεινόμενο επίπεδο",
     "characterCount": "{count} χαρακτήρες",
     "filterDescriptionTruncatedOnly": "Μόνο συντομευμένες περιγραφές",
-    "tableLongestDescription": "Μεγαλύτερη περιγραφή",
     "applySuccess": "Η κατάσταση της τροφοδοσίας ενημερώθηκε",
     "applyErrorSelectLifecycle": "Επιλέξτε κατάσταση κύκλου ζωής",
     "applyErrorTakedownDoc": "Η κατάργηση απαιτεί προκαθορισμένο λόγο και/ή σημείωση μετάβασης",
@@ -659,26 +573,20 @@
     "emailOptional": "Email (προαιρετικό)",
     "usernameOptional": "Όνομα χρήστη (προαιρετικό)",
     "emailOrUsernameHint": "Δώστε τουλάχιστον ένα email ή ένα όνομα χρήστη.",
-    "emailOrUsernameRequired": "Δώστε τουλάχιστον ένα email ή ένα όνομα χρήστη.",
     "invalidAdminUsername": "Το όνομα χρήστη πρέπει να είναι 1–64 χαρακτήρες και μπορεί να περιέχει μόνο γράμματα, αριθμούς, τελείες, κάτω παύλες και παύλες.",
     "updatedSuccessfully": "Διαχειριστής ενημερώθηκε με επιτυχία.",
     "tableHeaders": {
       "id": "ID",
       "email": "Email",
-      "username": "Όνομα χρήστη",
       "role": "Ρόλος",
       "createdAt": "Δημιουργήθηκε",
       "feeds": "Τροφοδοσίες",
-      "takedownReasons": "Λόγοι αποδέσμευσης",
       "admins": "Διαχειριστές",
-      "stats": "Στατιστικά",
-      "bucket": "Bucket",
-      "actions": "Ενέργειες"
+      "bucket": "Bucket"
     },
     "setAdminPassword": {
       "title": "Ορισμός κωδικού διαχειριστή",
       "subtitle": "Επιλέξτε κωδικό για αυτόν τον λογαριασμό διαχείρισης.",
-      "passwordLabel": "Νέος κωδικός",
       "submit": "Αποθήκευση κωδικού",
       "success": "Ο κωδικός αποθηκεύτηκε. Μπορείτε να συνδεθείτε.",
       "backToSignIn": "Πίσω στη σύνδεση",
@@ -688,18 +596,12 @@
     "permissions": {
       "legend": "Δικαιώματα",
       "resource": "Πόρος",
-      "create": "Δημιουργία",
       "read": "Ανάγνωση",
       "update": "Ενημέρωση",
-      "deletePerm": "Διαγραφή",
       "feeds": "Ροές",
       "takedownReasons": "Λόγοι αποδέσμευσης",
       "admins": "Διαχειριστές",
-      "stats": "Στατιστικά",
       "billingPrices": "Τιμές χρέωσης",
-      "bucket": "Αποθήκευση αντικειμένων",
-      "embedDemo": "Ενσωμάτωσε επίδειξη",
-      "notifications": "Ειδοποιήσεις",
       "roleTemplateLabel": "Πρότυπο άδειας",
       "roleTemplateHint": "Επιλέξτε ένα αποθηκευμένο πρότυπο για να συμπληρώσετε το πλέγμα. Μπορείτε να προσαρμόσετε μεμονωμένα πεδία αργότερα.",
       "roleCustom": "Προσαρμοσμένο (χειροκίνητο)",
@@ -737,7 +639,6 @@
     }
   },
   "notifications": {
-    "title": "Ειδοποιήσεις",
     "newTitle": "Νέα καμπάνια ειδοποιήσεων",
     "detailTitle": "Λεπτομέρειες καμπάνιας ειδοποιήσεων",
     "create": "Δημιουργία καμπάνιας",
@@ -749,17 +650,13 @@
     "empty": "Δεν βρέθηκαν καμπάνιες ειδοποιήσεων.",
     "table": {
       "id": "Αναγνωριστικό",
-      "title": "Τίτλος",
-      "category": "Κατηγορία",
       "status": "Κατάσταση",
       "scheduledAt": "Προγραμματισμένη για",
       "sentAt": "Εστάλη στις"
     },
     "fields": {
-      "title": "Τίτλος",
       "body": "Κείμενο",
       "linkPath": "Διαδρομή συνδέσμου",
-      "category": "Κατηγορία",
       "sendPush": "Αποστολή push ειδοποίησης",
       "sendAt": "Αποστολή στις (αφήστε κενό για άμεση αποστολή)"
     },
@@ -768,7 +665,6 @@
     }
   },
   "users": {
-    "title": "Χρήστες",
     "createUser": "Δημιουργία χρήστη",
     "failedToCreate": "Αποτυχία στη δημιουργία χρήστη",
     "failedToLoad": "Αποτυχία στην φόρτωση χρηστών",
@@ -787,12 +683,10 @@
     "copyLink": "Αντιγραφή συνδέσμου",
     "linkCopied": "Αντιγράφηκε!",
     "backToList": "Επιστροφή στους χρήστες",
-    "usernameOptional": "Όνομα χρήστη (προαιρετικό)",
     "emailOptional": "Ηλεκτρονικό ταχυδρομείο (προαιρετικό)",
     "passwordOptional": "Κωδικός πρόσβασης (προαιρετικός)",
     "passwordInviteHint": "Αν το αφήσετε κενό, θα λάβετε σύνδεσμο πρόσκλησης που μπορείτε να στείλετε ώστε να ορίσουν τον κωδικό τους.",
     "emailOrUsernameHint": "Είναι απαραίτητο τουλάχιστον ένα από το όνομα χρήστη ή το email.",
-    "emailOrUsernameRequired": "Είναι απαραίτητο τουλάχιστον ένα από το όνομα χρήστη ή το email.",
     "invalidUsername": "Το όνομα χρήστη πρέπει να είναι 3-32 χαρακτήρες, μόνο γράμματα, αριθμοί, κάτω παύλες και παύλες.",
     "invalidEmail": "Μη έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου.",
     "passwordMinLength": "Ο κωδικός πρόσβασης πρέπει να είναι τουλάχιστον 8 χαρακτήρες.",
@@ -805,7 +699,6 @@
     "editUser": "Επεξεργασία χρήστη",
     "verified": "Επαληθευμένο",
     "unverified": "Μη επαληθευμένο",
-    "profile": "Προφίλ",
     "changePassword": "Αλλαγή κωδικού πρόσβασης",
     "passwordChanged": "Ο κωδικός άλλαξε. Αυτός ο χρήστης αποσυνδέθηκε από όλες τις συσκευές.",
     "inviteLinks": "Σύνδεσμοι πρόσκλησης",
@@ -868,12 +761,9 @@
     "tableHeaders": {
       "id": "ID",
       "email": "Ηλεκτρονικό ταχυδρομείο",
-      "username": "Όνομα χρήστη",
       "verified": "Επαληθευμένο",
-      "createdAt": "Δημιουργήθηκε",
-      "actions": "Ενέργειες"
-    },
-    "billingLink": "Χρεώσεις"
+      "createdAt": "Δημιουργήθηκε"
+    }
   },
   "database": {
     "title": "Βάση δεδομένων",
@@ -900,7 +790,6 @@
         "description": "Διευθύνσεις URL ροών RSS και κατάσταση ανάλυσης"
       },
       "feed_takedown_reason": {
-        "label": "Λόγοι αποδέσμευσης",
         "labelSingular": "Λόγος αποδέσμευσης",
         "description": "Προκαθορισμένοι λόγοι όταν μια ροή είναι σε αποδέσμευση"
       }
@@ -923,10 +812,7 @@
     "noMatchingCommands": "Δεν υπάρχουν εντολές που να ταιριάζουν με το φίλτρο.",
     "tableHeaders": {
       "command": "Εντολή",
-      "description": "Περιγραφή",
-      "category": "Κατηγορία",
-      "risk": "Κίνδυνος",
-      "actions": "Ενέργειες"
+      "risk": "Κίνδυνος"
     },
     "copyExample": "Αντιγραφή παραδείγματος",
     "openRelatedTool": "Άνοιγμα σχετικού εργαλείου",
@@ -948,11 +834,7 @@
     }
   },
   "settings": {
-    "title": "Ρυθμίσεις",
-    "subtitle": "Επιλέξτε τη γλώσσα και το θέμα σας",
-    "language": {
-      "label": "Γλώσσα"
-    }
+    "subtitle": "Επιλέξτε τη γλώσσα και το θέμα σας"
   },
   "billing": {
     "account": {
@@ -983,7 +865,6 @@
         "failed": "Αποτυχία τερματισμού της πρόσβασης στη συνδρομή."
       },
       "revoke": {
-        "action": "Ανάκληση",
         "actionName": "Ανάκληση {source} που λήγει στις {date}",
         "confirmTitle": "Ανάκληση παραχώρησης",
         "confirmBody": "Ο χρόνος αυτής της παραχώρησης αφαιρείται και η λήξη της συνδρομής υπολογίζεται ξανά.",
@@ -1009,8 +890,6 @@
       "events": "Συμβάντα webhook",
       "empty": "Κανένα.",
       "table": {
-        "processor": "Επεξεργαστής",
-        "externalId": "Εξωτερικό ID",
         "amount": "Ποσό",
         "settledAt": "Εξοφλήθηκε",
         "source": "Πηγή",
@@ -1027,13 +906,11 @@
       "enabled": "Ενεργός",
       "disabled": "Ανενεργός",
       "offNotice": "Οι επεξεργαστές που εμφανίζονται ως ανενεργοί δεν είναι ενεργοποιημένοι σε αυτή την εγκατάσταση. Τα κανάλια πληρωμής τους δεν προσφέρουν τίποτα μέχρι να τους ενεργοποιήσει ένας χειριστής. Παρατείνετε τις συνδρομές χειροκίνητα από τη σελίδα χρέωσης κάθε χρήστη.",
-      "paypal": "PayPal",
       "apple": "Apple App Store",
       "google_play": "Google Play",
       "strike": "Strike"
     },
     "help": {
-      "title": "Βοήθεια χρεώσεων",
       "indexIntro": "Σημειώσεις διόρθωσης για χρέωση συνδρομών. Η διαχείριση δεν χρεώνει ποτέ μέσο πληρωμής.",
       "giftingTitle": "Δώρο χρόνου σε μέλος",
       "giftingBody": "Μια παραχώρηση διαχειριστή προσθέτει χρόνο μετά από αυτόν που έχει ήδη το μέλος. Δεν χρειάζεται προηγούμενος έλεγχος.",
@@ -1056,22 +933,18 @@
     "helpCardTitle": "Βοήθεια χρεώσεων",
     "helpCardDescription": "Δώρα, επιστροφές Apple, επιστροφές Strike, επανασυγχρονισμός και μια αγορά σε λάθος λογαριασμό.",
     "channels": {
-      "title": "Κανάλια αγοράς",
       "failedToLoad": "Αποτυχία φόρτωσης καναλιών αγοράς.",
       "failedToUpdate": "Αποτυχία ενημέρωσης καναλιού αγοράς.",
       "updated": "Το κανάλι αγοράς ενημερώθηκε.",
       "cacheNote": "Μια αλλαγή φτάνει στην αγορά μέσα σε ένα λεπτό. Στην ανάπτυξη, επανεκκινήστε το API για να τη δείτε νωρίτερα.",
       "table": {
-        "processor": "Επεξεργαστής",
         "platform": "Πλατφόρμα",
         "storefronts": "Storefronts",
-        "enabled": "Ενεργό",
-        "minVersion": "Ελάχ. έκδοση"
+        "enabled": "Ενεργό"
       },
       "enabled": "Ενεργό",
       "disabled": "Ανενεργό",
       "allStorefronts": "Όλα τα storefronts",
-      "edit": "Επεξεργασία",
       "editTitle": "Επεξεργασία καναλιού αγοράς",
       "minVersionLabel": "Ελάχ. έκδοση",
       "minVersionPlaceholder": "5.5.0",
@@ -1081,7 +954,6 @@
       "storeLinkHelp": "Μια έκδοση καταστήματος ανοίγει την πληρωμή στον ιστό, και αυτή η γραμμή δεν μπορεί να ενεργοποιηθεί μέχρι να οριστεί τουλάχιστον μία χώρα storefront."
     },
     "products": {
-      "title": "Προϊόντα επεξεργαστή",
       "failedToLoad": "Αποτυχία φόρτωσης προϊόντων επεξεργαστή.",
       "failedToCreate": "Αποτυχία δημιουργίας προϊόντος επεξεργαστή.",
       "failedToUpdate": "Αποτυχία ενημέρωσης προϊόντος επεξεργαστή.",
@@ -1090,16 +962,12 @@
       "empty": "Δεν υπάρχουν ακόμη προϊόντα επεξεργαστή.",
       "create": "Προσθήκη προϊόντος επεξεργαστή",
       "table": {
-        "processor": "Επεξεργαστής",
-        "externalId": "Εξωτερικό ID",
-        "basePlan": "Βασικό πλάνο",
         "cadence": "Ρυθμός",
         "active": "Ενεργό",
         "catalogProduct": "Προϊόν καταλόγου"
       },
       "active": "Ενεργό",
       "inactive": "Ανενεργό",
-      "processorLabel": "Επεξεργαστής",
       "externalIdLabel": "Εξωτερικό ID",
       "externalIdPlaceholder": "P-123",
       "basePlanLabel": "Βασικό πλάνο",
@@ -1107,12 +975,10 @@
       "cadenceLabel": "Ρυθμός",
       "cadenceMonthly": "Μηνιαίο",
       "cadenceAnnual": "Ετήσιο",
-      "edit": "Επεξεργασία",
       "editTitle": "Επεξεργασία προϊόντος επεξεργαστή",
       "activeLabel": "Ενεργό"
     },
     "events": {
-      "title": "Εισερχόμενα webhook",
       "failedToLoad": "Αποτυχία φόρτωσης συμβάντων webhook.",
       "failedToReplay": "Αποτυχία επανάληψης συμβάντος webhook.",
       "replayed": "Το συμβάν webhook επαναλήφθηκε.",
@@ -1127,7 +993,6 @@
       "replay": "Επανάληψη",
       "table": {
         "received": "Ελήφθη",
-        "processor": "Επεξεργαστής",
         "event": "Συμβάν",
         "status": "Κατάσταση",
         "attempts": "Προσπάθειες",

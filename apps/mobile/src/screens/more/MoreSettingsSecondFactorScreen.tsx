@@ -161,7 +161,7 @@ export function MoreSettingsSecondFactorScreen() {
       setBackupCodes(null);
       setPassword('');
       setCode('');
-      setNotice(t('authentication.second_factor_removed'));
+      setNotice(t('two_factor.second_factor_removed'));
     } catch (actionError: unknown) {
       if (getErrorResponseStatus(actionError) === 401) {
         return;
@@ -199,10 +199,10 @@ export function MoreSettingsSecondFactorScreen() {
 
   const explanation =
     manualKey !== null
-      ? t('authentication.second_factor_setup_help')
+      ? t('two_factor.second_factor_setup_help')
       : enrolled
-        ? t('authentication.second_factor_on')
-        : t('authentication.second_factor_intro');
+        ? t('two_factor.second_factor_on')
+        : t('two_factor.second_factor_intro');
   const showDisable = enrolled && mode === 'optional' && manualKey === null;
   const showCodeField = manualKey !== null || showDisable;
   const action =
@@ -249,9 +249,7 @@ export function MoreSettingsSecondFactorScreen() {
             ) : null}
             {backupCodes !== null ? (
               <>
-                <Text style={styles.description}>
-                  {t('authentication.second_factor_backup_help')}
-                </Text>
+                <Text style={styles.description}>{t('two_factor.second_factor_backup_help')}</Text>
                 <Text selectable style={styles.codeBlock} testID="second-factor-backup-codes">
                   {backupCodes.join('\n')}
                 </Text>
@@ -259,11 +257,11 @@ export function MoreSettingsSecondFactorScreen() {
             ) : null}
             {showDisable ? (
               <TextField
-                accessibilityLabel={t('authentication.password')}
+                accessibilityLabel={t('misc.password')}
                 autoCapitalize="none"
                 autoComplete={isE2e ? 'off' : 'current-password'}
                 autoCorrect={false}
-                eyebrow={t('authentication.password')}
+                eyebrow={t('misc.password')}
                 onChangeText={setPassword}
                 placeholder={t('authentication.password_hint')}
                 secureTextEntry={!isE2e}
@@ -274,12 +272,12 @@ export function MoreSettingsSecondFactorScreen() {
             ) : null}
             {showCodeField ? (
               <TextField
-                accessibilityLabel={t('authentication.second_factor_code')}
+                accessibilityLabel={t('two_factor.second_factor_code')}
                 autoCapitalize="none"
                 autoCorrect={false}
-                eyebrow={t('authentication.second_factor_code')}
+                eyebrow={t('two_factor.second_factor_code')}
                 onChangeText={setCode}
-                placeholder={t('authentication.second_factor_code_help')}
+                placeholder={t('two_factor.second_factor_code_help')}
                 testID="second-factor-code"
                 value={code}
               />
@@ -310,10 +308,10 @@ export function MoreSettingsSecondFactorScreen() {
                   disabled: actionDisabled,
                   label:
                     action === 'begin'
-                      ? t('authentication.second_factor_enable')
+                      ? t('two_factor.second_factor_enable')
                       : action === 'confirm'
-                        ? t('authentication.second_factor_confirm')
-                        : t('authentication.second_factor_disable'),
+                        ? t('misc.confirm')
+                        : t('two_factor.second_factor_disable'),
                   loading: isSubmitting,
                   onPress: () => {
                     void runAction(action);

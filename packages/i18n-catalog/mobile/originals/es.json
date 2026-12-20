@@ -3,24 +3,16 @@
     "tab": {
       "browse": "Explorar",
       "for_me": "Para mí",
-      "home": "Inicio",
       "more": "Más",
-      "my_library": "Mi biblioteca",
-      "notifications": "Notificaciones",
-      "recommendations": "Recomendaciones",
-      "rss": "RSS",
       "downloads": "Descargas"
     },
     "stack": {
       "home": "Inicio",
-      "opml": "OPML",
       "search_result": "Resultado de búsqueda",
       "rss_feeds": "Feeds RSS",
       "podcast_settings": "Configuración del podcast"
     },
     "menu": {
-      "opml": "OPML",
-      "section_account": "Cuenta",
       "section_features": "Funciones",
       "section_other": "Otros",
       "view_rss_feeds": "Ver feeds RSS"
@@ -44,7 +36,6 @@
       "cancel_all_confirm_title": "¿Cancelar todas las descargas?",
       "cancel_all_confirm_body": "Se quitarán los trabajos en cola, en descarga y en pausa. Las descargas completadas y fallidas se quedan.",
       "remove_download": "Eliminar descarga",
-      "delete": "Eliminar",
       "empty": "Aún no hay descargas",
       "empty_completed_filter": "Ninguna descarga completada coincide con este filtro",
       "downloaded": "Descargados",
@@ -70,7 +61,6 @@
       "auto_download_cellular_help": "Si está desactivada, la descarga automática espera al Wi‑Fi. Activarla usa tu plan de datos.",
       "auto_download_apply_title": "¿Actualizar los podcasts existentes?",
       "auto_download_apply_body": "¿Aplicar esto a los {count} podcasts a los que estás suscrito o solo a los que te suscribas más adelante?",
-      "auto_download_apply_all": "Aplicar a todos",
       "auto_download_apply_new_only": "Solo suscripciones nuevas",
       "auto_download_cellular_apply_title": "¿Actualizar los podcasts con descarga automática?",
       "auto_download_cellular_apply_body": "¿Aplicar este ajuste de datos móviles a los {count} podcasts con descarga automática o solo a los que actives más adelante?",
@@ -100,7 +90,6 @@
     "groups": {
       "appearance": "Apariencia",
       "appearance_description": "Tema e idioma",
-      "playback": "Reproducción",
       "playback_description": "Tipo de medio predeterminado y cola automática",
       "downloads_description": "Límite de almacenamiento, liberar espacio y eliminar todas las descargas",
       "notifications_description": "Alertas en la app y push"
@@ -134,9 +123,7 @@
       "auto_delete_on_limit_description": "Elimina primero las descargas finalizadas más antiguas hasta volver a estar por debajo del límite.",
       "auto_delete_on_device_low": "Cuando el teléfono tiene poco espacio libre",
       "auto_delete_on_device_low_description": "Elimina las descargas finalizadas más antiguas cuando el espacio libre baja de 1 GB, aunque aún estés por debajo de tu límite.",
-      "delete_all_heading": "Eliminar todas las descargas",
       "delete_all_description": "Elimina de forma permanente los archivos multimedia locales y las entradas del índice de descargas en este dispositivo. No se puede deshacer.",
-      "delete_all": "Eliminar todo",
       "delete_all_confirm_title": "¿Eliminar todas las descargas?",
       "delete_all_confirm_body": "Esto elimina todos los archivos de descarga locales y los quita de la lista Descargas. Habrá que volver a descargar los episodios para reproducirlos sin conexión.",
       "chosen_folder": "Carpeta de descarga elegida",
@@ -147,12 +134,7 @@
       "auto_download_default_description": "Si está activada, los episodios nuevos se descargan en segundo plano. Los canales siguen estos valores hasta que cambies uno.",
       "auto_download_cellular_default": "Descargar por datos móviles de forma predeterminada",
       "auto_download_cellular_default_description": "Si está desactivada, la descarga automática espera al Wi-Fi. Los canales que usan el valor predeterminado heredan esta opción.",
-      "auto_download_apply_title": "¿Actualizar los podcasts existentes?",
-      "auto_download_apply_body": "¿Aplicar esto a los {count} podcasts a los que estás suscrito o solo a los que te suscribas más adelante?",
-      "auto_download_apply_all": "Aplicar a todos",
       "auto_download_apply_new_only": "Solo suscripciones nuevas",
-      "auto_download_cellular_apply_title": "¿Actualizar los podcasts con descarga automática?",
-      "auto_download_cellular_apply_body": "¿Aplicar este ajuste de datos móviles a los {count} podcasts con descarga automática o solo a los que actives más adelante?",
       "auto_download_podcasts": "Descarga automática de pódcasts",
       "auto_download_music": "Descarga automática de álbumes",
       "auto_download_for": "Descarga automática para",
@@ -181,7 +163,6 @@
       "download_all_confirm_title": "¿Descargar todo?",
       "download_all_confirm_body": "Descargar {count} elementos de este canal.",
       "download_all_confirm_body_skipped": "Descargar {count} elementos de este canal. {skipped} elementos no se pueden descargar.",
-      "delete_all_channel": "Eliminar todas las descargas",
       "delete_all_channel_confirm_title": "¿Eliminar todas las descargas de este canal?",
       "delete_all_channel_confirm_body": "Esto elimina los archivos locales de este canal. La descarga automática no volverá a obtener esos elementos.",
       "download_format": "Formato de descarga",
@@ -191,7 +172,6 @@
     },
     "notifications": {
       "login_required_title": "Inicio de sesión necesario",
-      "login_required_message": "Inicia sesión para usar esta función.",
       "open_system_settings": "Abrir los ajustes del sistema",
       "permission_required": "Se necesita permiso de notificaciones para activar este ajuste.",
       "device_push_blocked_mobile_body": "Las notificaciones de esta aplicación están desactivadas en los ajustes del dispositivo. Toca «Abrir los ajustes del sistema», activa las notificaciones y vuelve a esta pantalla.",
@@ -227,7 +207,6 @@
   "e2e": {
     "section": "E2E",
     "smoke": "Prueba",
-    "playback": "Reproducción",
     "playback_intro": "Estos controles existen solo en compilaciones de prueba E2E. Inician el audio o vídeo de prueba que las pantallas del producto aún no exponen.",
     "play_video": "Reproducir vídeo E2E",
     "show_banner_notification": "Mostrar notificación de banner",
@@ -256,7 +235,6 @@
       "library": "Actualizando tu biblioteca sin conexión",
       "notifications": "Configurando las notificaciones",
       "episodes": "Actualizando tus episodios",
-      "rss_feeds": "Actualizando tus fuentes RSS",
       "seen_state": "Actualizando las novedades",
       "live_status": "Comprobando qué está en directo",
       "clips": "Actualizando tus clips",
@@ -265,20 +243,10 @@
       "identity_remap": "Actualizando tus programas",
       "v4_carryover": "Moviendo tus podcasts",
       "v4_download_carryover": "Moviendo tus descargas"
-    },
-    "progress": "{completed} de {total}"
+    }
   },
   "removed_content": {
-    "title": "Contenido eliminado",
-    "menu_subtitle": "Programas y elementos eliminados de tu biblioteca",
-    "explanation": "Esta lista muestra programas eliminados en el servidor. Darte de baja, o eliminar tus propios clips y listas de reproducción, no aparece aquí.",
-    "empty": "No se ha eliminado nada en los últimos 30 días.",
-    "load_error": "No se pudo cargar el contenido eliminado.",
-    "left_directory": "{title} ya no está en el directorio.",
-    "taken_down": "{title} fue retirado.",
-    "moved_to_add_by_rss": "Tu suscripción se movió a Añadir por RSS.",
-    "follow_ended": "Tu suscripción terminó.",
-    "unknown_show": "Un programa"
+    "menu_subtitle": "Programas y elementos eliminados de tu biblioteca"
   },
   "error_log": {
     "intro": "Abre una entrada y toca Enviar detalles por correo para enviar el informe a {email}. Copiar detalles copia el mismo informe.",
@@ -299,9 +267,7 @@
         "locale": "Configuración regional",
         "screen": "Pantalla"
       },
-      "title": "Detalles del error",
       "not_found": "Esta entrada ya no está en el registro de errores",
-      "copied": "Copiado",
       "copy_failed": "No se pudo copiar",
       "time": "Hora (UTC)",
       "code": "Código",
@@ -311,7 +277,6 @@
         "http_status": "Estado HTTP",
         "media_url": "URL del contenido",
         "engine_url": "URL del reproductor",
-        "feed_url": "URL del feed RSS",
         "item_title": "Episodio o pista",
         "channel_title": "Podcast, álbum o artista",
         "item_id_text": "ID del elemento",
@@ -321,7 +286,6 @@
         "soundbite_id_text": "ID del fragmento",
         "chapter_id_text": "ID del capítulo",
         "add_by_rss_id_text": "ID de elemento añadido por RSS",
-        "item_guid": "GUID del elemento",
         "resource_kind": "Tipo de recurso",
         "event_count": "Cantidad de eventos",
         "source": "Origen",
@@ -331,7 +295,6 @@
         "native_detail": "Detalle del error del reproductor",
         "parse_status": "Estado del análisis",
         "request_id": "ID de solicitud",
-        "basic_auth": "Usuario y contraseña del feed",
         "moved_items": "Episodios movidos",
         "subscribed": "Suscritos",
         "add_by_rss": "Añadir por RSS",
@@ -374,9 +337,6 @@
     "row_a11y_hint": "Abre los detalles completos",
     "saved_footnote": "Los detalles completos se guardan en Más › Avanzado › Registro de errores.",
     "view_in_log": "Ver registro de errores",
-    "kind": {
-      "playback": "Reproducción"
-    },
     "add_by_rss": {
       "parse_failed_notice": "El feed se guardó, pero no se pudo leer. Los detalles están en Más › Avanzado › Registro de errores.",
       "parse_pending_notice": "El feed se guardó y aún se está leyendo. Vuelve a comprobarlo pronto.",
@@ -408,7 +368,6 @@
     }
   },
   "media_player": {
-    "chapter_tooltip": "Capítulo: {title}",
     "enter_video_full_screen": "Pantalla completa",
     "exit_video_full_screen": "Salir de pantalla completa"
   },
@@ -428,7 +387,6 @@
     "clear": "Borrar"
   },
   "action_error": {
-    "download_title": "Error de descarga",
     "download_a11y": "Error de descarga",
     "download_no_storage": "No hay suficiente espacio libre en este dispositivo. Libera espacio e inténtalo de nuevo.",
     "download_transfer_failed": "La descarga no terminó. Revisa tu conexión e inténtalo de nuevo.",
@@ -460,11 +418,7 @@
     "trial_limitations_missing_content": "Si tienes una membresía de prueba y falta contenido que te gustaría, escribe a {email} para pedir ayuda.",
     "trial_limitations_only": "Solo limitaciones de la prueba"
   },
-  "more_advanced": {
-    "title": "Avanzado"
-  },
   "custom_api": {
-    "title": "API personalizada",
     "menu_subtitle": "Apuntar esta app a otro servidor",
     "intro": "Sustituye el servidor con el que habla esta app. Guardar comprueba que el servidor responda con el estado 200 y luego abre una pantalla que lista lo que este teléfono borrará. Restablecer hace lo mismo cuando ya hay una dirección guardada. Borrar y cambiar cierra la sesión de este teléfono en el servidor actual antes de guardar la nueva dirección, para que el acceso no se envíe al otro servidor.",
     "url_label": "URL de la API",
@@ -494,7 +448,6 @@
       "failed": "No se pudieron borrar los datos de este teléfono. No se cambió la dirección de la API.",
       "removed": {
         "subscriptions": {
-          "title": "Suscripciones",
           "body": "Programas que sigues en este teléfono, guardados con los ID del servidor anterior."
         },
         "saved_episodes": {
@@ -502,7 +455,6 @@
           "body": "Listas de episodios guardadas para esos programas."
         },
         "downloads": {
-          "title": "Descargas",
           "body": "Episodios descargados y sus archivos en este teléfono."
         },
         "add_by_rss_feeds": {
@@ -542,11 +494,9 @@
           "body": "El registro de este teléfono con el push del servidor anterior."
         },
         "error_log": {
-          "title": "Registro de errores",
           "body": "El registro de errores del dispositivo, que nombra los ID del servidor anterior."
         },
         "debug_trace": {
-          "title": "Traza de depuración",
           "body": "La traza de depuración temporal grabada en este teléfono."
         },
         "notification_prompts": {
@@ -564,7 +514,6 @@
           "body": "Tema, idioma y qué pestañas están en la barra."
         },
         "offline_mode": {
-          "title": "Modo sin conexión",
           "body": "El interruptor de Modo sin conexión."
         },
         "download_limits": {

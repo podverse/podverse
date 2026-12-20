@@ -50,10 +50,10 @@ export const isContentTabId = (value: string): value is ContentTabId => {
 
 export const tabLabelKey = (tabId: ContentTabId | 'More'): string => {
   if (tabId === 'Home') {
-    return 'nav.tab.home';
+    return 'nav.stack.home';
   }
   if (tabId === 'My Library') {
-    return 'nav.tab.my_library';
+    return 'features.my_library';
   }
   if (tabId === 'Browse') {
     return 'nav.tab.browse';

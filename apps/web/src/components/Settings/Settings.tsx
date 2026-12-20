@@ -57,6 +57,8 @@ function tabFromQueryParam(value: string | null): TabKey | null {
 
 export function Settings() {
   const tSettings = useTranslations('settings');
+  const tMisc = useTranslations('misc');
+  const tFeatures = useTranslations('features');
   const tContact = useTranslations('contact');
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -141,21 +143,21 @@ export function Settings() {
       z -= 1;
       rows.push({
         key: 'recommendations',
-        label: tSettings('recommendations.recommendations'),
+        label: tFeatures('recommendations.title'),
         onClick: () => handleTabChange('recommendations'),
         zIndex: z,
       });
       z -= 1;
       rows.push({
         key: 'profile',
-        label: tSettings('profile.profile'),
+        label: tMisc('profile'),
         onClick: () => handleTabChange('profile'),
         zIndex: z,
       });
       z -= 1;
       rows.push({
         key: 'notifications',
-        label: tSettings('notifications.notifications'),
+        label: tMisc('notifications'),
         onClick: () => handleTabChange('notifications'),
         zIndex: z,
       });

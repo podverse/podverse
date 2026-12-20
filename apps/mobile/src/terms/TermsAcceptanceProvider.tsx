@@ -448,7 +448,7 @@ export function TermsAcceptanceProvider({ children }: PropsWithChildren) {
                     {t('terms_acceptance.header')}
                   </Text>
                   <AgreementChoices
-                    acceptLabel={t('terms_acceptance.accept')}
+                    acceptLabel={t('boosts_agreement.accept')}
                     acceptTestID="terms-acceptance-accept"
                     accordionTestID="terms-acceptance-full-agreement"
                     accordionTitle={t('terms_acceptance.full_agreement')}

@@ -33,6 +33,7 @@ function isNotificationCategoryValue(value: string): value is NotificationCatego
 export function NewNotificationCampaignPageClient() {
   const router = useRouter();
   const t = useTranslations('notifications');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const [title, setTitle] = useState('');
@@ -91,7 +92,7 @@ export function NewNotificationCampaignPageClient() {
           navAriaLabel={tc('breadcrumbNav')}
           items={[
             { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-            { href: ROUTES.NOTIFICATIONS, label: t('title') },
+            { href: ROUTES.NOTIFICATIONS, label: tMisc('notifications') },
             { label: tc('new') },
           ]}
         />
@@ -103,7 +104,7 @@ export function NewNotificationCampaignPageClient() {
           <FormStack>
             <TextInput
               id="notification-title"
-              eyebrow={t('fields.title')}
+              eyebrow={tMisc('title')}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
             />
@@ -122,7 +123,7 @@ export function NewNotificationCampaignPageClient() {
             <FormGroup layout="inStack">
               <FormDropdown
                 id="notification-category"
-                eyebrow={t('fields.category')}
+                eyebrow={tMisc('category')}
                 options={categoryOptions}
                 value={category}
                 onChange={(value) => {

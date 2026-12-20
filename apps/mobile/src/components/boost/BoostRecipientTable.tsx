@@ -78,7 +78,7 @@ const typeLabel = (
 ): string => {
   switch (kind) {
     case 'lightningAddress':
-      return t('value.recipient.type_lightning_address');
+      return t('value.nwc.lightning_address');
     case 'node':
       return t('value.recipient.type_node');
     case 'other':
@@ -114,7 +114,7 @@ const detailValue = (
     case 'type':
       return typeLabel(boostRecipientTypeKind(row.type), row.type, t);
     case 'fee':
-      return row.fee ? t('value.recipient.fee_yes') : t('value.recipient.fee_no');
+      return row.fee ? t('misc.yes') : t('misc.no');
     case 'customKey':
       return row.customKey?.trim() ?? '';
     case 'customValue':

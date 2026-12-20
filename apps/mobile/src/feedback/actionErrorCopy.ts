@@ -14,8 +14,8 @@ export type ActionErrorMessageKeys = {
 
 const RETRY_LABEL_KEY = 'misc.try_again' as const;
 
-const playbackTitleKey = 'action_error.playback_title';
-const downloadTitleKey = 'action_error.download_title';
+const playbackTitleKey = 'action_error.playback_a11y';
+const downloadTitleKey = 'action_error.download_a11y';
 
 /**
  * One title and body per playback kind. Exhaustive so a new kind cannot ship without copy.

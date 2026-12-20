@@ -74,7 +74,6 @@ export const AddByRSSCredentialsPageClient: React.FC<AddByRSSCredentialsPageClie
   idText,
 }) => {
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const router = useRouter();
@@ -278,7 +277,7 @@ export const AddByRSSCredentialsPageClient: React.FC<AddByRSSCredentialsPageClie
     if (!loggedInAccount) {
       return (
         <CallToActionMessage
-          message={tInstructions('login_for_subscriptions')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />
@@ -306,10 +305,10 @@ export const AddByRSSCredentialsPageClient: React.FC<AddByRSSCredentialsPageClie
             id="add-by-rss-credentials-username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            eyebrow={tFeatures('add_by_rss.basic_auth_username')}
+            eyebrow={tMisc('username')}
             eyebrowPlacement="field"
             placeholder={tMisc('required')}
-            aria-label={tFeatures('add_by_rss.basic_auth_username')}
+            aria-label={tMisc('username')}
             autoComplete="username"
             maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}
             aria-invalid={fieldsError && !username.trim() ? true : undefined}
@@ -319,10 +318,10 @@ export const AddByRSSCredentialsPageClient: React.FC<AddByRSSCredentialsPageClie
             id="add-by-rss-credentials-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            eyebrow={tFeatures('add_by_rss.basic_auth_password')}
+            eyebrow={tMisc('password')}
             eyebrowPlacement="field"
             placeholder={tMisc('required')}
-            aria-label={tFeatures('add_by_rss.basic_auth_password')}
+            aria-label={tMisc('password')}
             type="password"
             autoComplete="current-password"
             maxLength={ADD_BY_RSS_CREDENTIAL_MAX_LENGTH}

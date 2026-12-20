@@ -43,7 +43,7 @@ describe('membershipGateMessageKeys', () => {
     for (const featureContext of FEATURE_CONTEXTS) {
       expect(membershipGateMessageKeys('membership_expired', featureContext)).toEqual({
         bodyKey: 'membership.membership_expired',
-        titleKey: 'membership.gate.title_expired',
+        titleKey: 'membership.gate.settings_row_title',
       });
     }
 
@@ -139,7 +139,7 @@ describe('membershipGateConfirmLabelKey', () => {
 
   it('keeps the purchase label on limit_reached', () => {
     expect(membershipGateConfirmLabelKey('limit_reached', signedOut)).toBe(
-      'membership.gate.sign_up'
+      'authentication.sign_up'
     );
     expect(membershipGateConfirmLabelKey('limit_reached', premium)).toBe(
       'membership.extend_my_membership'
@@ -187,7 +187,7 @@ describe('membershipGateNoticeActionKey', () => {
       'membership.extend_my_membership'
     );
     expect(membershipGateNoticeActionKey('limit_reached', signedOut)).toBe(
-      'membership.gate.sign_up'
+      'authentication.sign_up'
     );
   });
 });

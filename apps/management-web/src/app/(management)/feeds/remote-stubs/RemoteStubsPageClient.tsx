@@ -105,6 +105,8 @@ function rateLimitMessageFromError(error: unknown, copy: RateLimitCopy): string 
 
 export function RemoteStubsPageClient({ user }: RemoteStubsPageClientProps) {
   const t = useTranslations('feedRemoteStubs');
+  const tMisc = useTranslations('misc');
+  const tFeedFlagStatus = useTranslations('feedFlagStatus');
   const tc = useTranslations('common');
   const tHub = useTranslations('feedsHub');
   const tNav = useTranslations('nav');
@@ -272,7 +274,7 @@ export function RemoteStubsPageClient({ user }: RemoteStubsPageClientProps) {
   const mediumText = useCallback(
     (value: string | null): string => {
       if (value === null || value === '') {
-        return t('emptyValue');
+        return tFeedFlagStatus('emptyValue');
       }
       switch (value) {
         case 'podcast':
@@ -292,10 +294,10 @@ export function RemoteStubsPageClient({ user }: RemoteStubsPageClientProps) {
     () => [
       {
         defaultSortOrder: 'asc' as const,
-        header: t('columnTitle'),
+        header: tMisc('title'),
         id: 'title',
-        label: t('columnTitle'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(t('columnTitle'))),
+        label: tMisc('title'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tMisc('title'))),
         sortKey: 'title',
       },
       {
@@ -395,8 +397,8 @@ export function RemoteStubsPageClient({ user }: RemoteStubsPageClientProps) {
               actions={{
                 LinkComponent: ManagementIconButtonLink,
                 labels: {
-                  delete: tc('delete'),
-                  edit: tc('edit'),
+                  delete: tMisc('delete'),
+                  edit: tMisc('edit'),
                   view: tc('view'),
                 },
                 viewHref: (row) => buildFeedRemoteStubPath(row.id),
@@ -474,7 +476,7 @@ export function RemoteStubsPageClient({ user }: RemoteStubsPageClientProps) {
                         {row.feed_url}
                       </EllipsisText>
                     ) : (
-                      t('emptyValue')
+                      tFeedFlagStatus('emptyValue')
                     )}
                   </Table.Cell>
                   <Table.Cell>{row.item_stub_count}</Table.Cell>

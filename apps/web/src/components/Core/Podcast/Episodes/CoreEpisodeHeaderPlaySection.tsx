@@ -48,9 +48,9 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
   const apiRequestService = getApiRequestService();
   const { runQueueAdd } = useQueueAddWithGate();
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
-  const tInstructions = useTranslations('instructions');
   const { queues } = useQueues();
   const { setModalPlaylistAddTo, setModalSourceSelector, setModalLoginRequired } = useModals();
   const { mpItem, mpClip, mpItemSoundbite, mpIsPlaying, setMPIsPlaying } = useMediaPlayer();
@@ -66,7 +66,7 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_like'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -116,7 +116,7 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -137,7 +137,7 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -158,7 +158,7 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_playlist'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -175,7 +175,7 @@ export const CoreEpisodeHeaderPlaySection: React.FC<CoreEpisodeHeaderPlaySection
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_mark_as_played'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

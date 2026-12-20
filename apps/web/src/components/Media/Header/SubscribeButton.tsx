@@ -41,7 +41,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
 }) => {
   const apiRequestService = getApiRequestService();
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const tSettings = useTranslations('settings');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
@@ -99,7 +99,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
 
     const toggleSubscribe = async () => {
       if (!loggedInAccount) {
-        setModalLoginRequired({ title: null, message: tInstructions('login_to_subscribe') });
+        setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
         return;
       }
 
@@ -275,7 +275,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
 
     const toggleSubscribePlaylist = async () => {
       if (!loggedInAccount) {
-        setModalLoginRequired({ title: null, message: tInstructions('login_to_subscribe') });
+        setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
         return;
       }
 
@@ -321,7 +321,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
 
     const toggleFollowAccount = async () => {
       if (!loggedInAccount) {
-        setModalLoginRequired({ title: null, message: tInstructions('login_to_subscribe') });
+        setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
         return;
       }
 

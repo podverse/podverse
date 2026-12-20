@@ -5,21 +5,13 @@
   },
   "common": {
     "error": "Ocurrió un error",
-    "save": "Guardar",
     "saveChanges": "Guardar cambios",
     "saving": "Guardando...",
     "cancel": "Cancelar",
-    "delete": "Eliminar",
-    "edit": "Editar",
-    "create": "Crear",
     "creating": "Creando...",
     "search": "Buscar",
     "back": "Atrás",
     "breadcrumbNav": "Ruta de navegación",
-    "submit": "Enviar",
-    "confirm": "Confirmar",
-    "yes": "Sí",
-    "no": "No",
     "actions": "Acciones",
     "view": "Ver",
     "none": "Ninguno",
@@ -36,7 +28,6 @@
     "closeModalAria": "Cerrar modal"
   },
   "tableOfContents": {
-    "navAriaLabel": "Tabla de contenidos",
     "heading": "Tabla de contenidos"
   },
   "tableShared": {
@@ -60,21 +51,11 @@
       "clearSelection": "Borrar selección",
       "actionsLabel": "Acciones en bloque"
     },
-    "cursor": {
-      "prev": "Anterior",
-      "next": "Siguiente"
-    },
     "confirmDelete": {
-      "title": "Eliminar",
       "message": "Esta acción no se puede deshacer.",
-      "cancel": "Cancelar",
-      "confirm": "Confirmar",
-      "aria": "Confirmar eliminación"
+      "cancel": "Cancelar"
     },
     "pagination": {
-      "pageOf": "Página {currentPage} de {totalPages}",
-      "prev": "Anterior",
-      "next": "Siguiente",
       "goToPageLabel": "Ir a la página",
       "goToPageAria": "Abrir diálogo para ir a la página",
       "goToPageSubmit": "Ir"
@@ -84,31 +65,11 @@
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
     "email": "Correo electrónico",
-    "password": "Contraseña",
     "newPassword": "Nueva contraseña",
     "leaveBlankToKeepCurrent": "Deje en blanco para mantener la actual",
     "defaultBrandName": "Management",
     "invalidCredentialsDefault": "Usuario o contraseña no válidos",
     "signIn": "Iniciar sesión",
-    "secondFactorCode": "Código de verificación",
-    "secondFactorCodeHelp": "Introduce el código de la app de autenticación, un código de respaldo o un código del correo.",
-    "secondFactorEmail": "Enviarme un código",
-    "secondFactorEmailSent": "El código va en camino. El código de la app sigue sirviendo.",
-    "secondFactorSetupHelp": "Escanea este código con una app que muestra códigos de inicio de sesión, o escribe la clave. Luego introduce el código de 6 dígitos de esa app.",
-    "secondFactorManualKey": "Clave de configuración",
-    "secondFactorConfirm": "Confirmar",
-    "secondFactorBackupTitle": "Códigos de respaldo",
-    "secondFactorBackupHelp": "Guarda estos códigos en un lugar seguro. Cada uno sirve una vez si pierdes la app.",
-    "secondFactorContinue": "Continuar",
-    "secondFactorRequired": "El inicio de sesión necesita la autenticación de dos factores antes de terminar.",
-    "secondFactorSettings": "Autenticación de dos factores",
-    "secondFactorIntro": "Después de tu contraseña, el inicio de sesión pide un código corto de otra app. Alguien que sepa tu contraseña no puede iniciar sesión sin ese código. La configuras una vez. Esa app muestra un código nuevo cada minuto.",
-    "secondFactorOn": "La autenticación de dos factores está activada. El inicio de sesión pide un código de esa app, un código de respaldo o un código enviado a tu correo.",
-    "secondFactorEnable": "Configurar la autenticación de dos factores",
-    "secondFactorDisable": "Desactivar la autenticación de dos factores",
-    "secondFactorRegenerate": "Nuevos códigos de respaldo",
-    "secondFactorExpired": "Ese código caducó. Vuelve a escribir tu contraseña.",
-    "secondFactorRemoved": "La autenticación de dos factores está desactivada.",
     "signInSubtitle": "Inicie sesión para continuar",
     "signingIn": "Iniciando sesión...",
     "usernameOrEmail": "Usuario / correo electrónico",
@@ -119,10 +80,7 @@
   },
   "nav": {
     "dashboard": "Tablero",
-    "users": "Usuarios",
     "content": "Contenido",
-    "notifications": "Notificaciones",
-    "settings": "Configuraciones",
     "userMenu": "Menú de la cuenta",
     "userRole": "Rol: {role}",
     "mySettings": "Mis configuraciones"
@@ -135,23 +93,18 @@
       "description": "Herramientas de feeds: ciclo de vida, condiciones y estado de marca (aparte del navegador de tablas)"
     },
     "stats": {
-      "title": "Estadísticas",
       "description": "Ver estadísticas de popularidad y recuento de vistas en podcasts, episodios, clips, playlists y perfiles"
     },
     "database": {
-      "title": "Base de datos",
       "description": "Navegar y gestionar datos del feed, estados y motivos"
     },
     "products": {
-      "title": "Productos",
       "description": "Áreas de producto, incluida la configuración de membresía"
     },
     "web": {
-      "title": "Web",
       "description": "Configurar superficies web públicas como la página de demostración integrada"
     },
     "notifications": {
-      "title": "Notificaciones",
       "description": "Redacta y programa campañas de notificaciones para las cuentas"
     },
     "admins": {
@@ -163,15 +116,12 @@
       "description": "Gestión de trabajos en segundo plano"
     },
     "users": {
-      "title": "Usuarios",
       "description": "Crear y gestionar cuentas de usuario de la aplicación"
     },
     "storage": {
-      "title": "Almacenamiento de objetos",
       "description": "Examinar, descargar y eliminar objetos del depósito configurado"
     },
     "billing": {
-      "title": "Facturación",
       "description": "Canales de pago, productos del procesador y bandeja de webhooks"
     }
   },
@@ -179,11 +129,8 @@
     "pageTitle": "Feeds",
     "flagStatusCardTitle": "Estado del feed",
     "flagStatusCardDescription": "Establecer eliminación, spam y otros estados con un motivo y nota (no el navegador de tablas)",
-    "mergeReviewCardTitle": "Revisión de fusiones",
     "mergeReviewCardDescription": "Aprobar, rechazar o revertir pares de feeds duplicados",
-    "remoteStubsCardTitle": "Stubs remotos",
     "remoteStubsCardDescription": "Feeds a los que hacen referencia otros feeds y que {brand_name} muestra desde el índice sin analizarlos.",
-    "allowedFeedsCardTitle": "Feeds permitidos",
     "allowedFeedsCardDescription": "Ver la lista permitida y añadir feeds de Podcast Index"
   },
   "feedCatalogAllowlist": {
@@ -193,14 +140,12 @@
     "searchPlaceholder": "Título del programa",
     "searchSubmit": "Buscar",
     "searchEmpty": "No hay coincidencias en el directorio.",
-    "columnTitle": "Título",
     "columnListedId": "ID listado",
     "columnCurrentId": "ID actual",
     "columnOrigin": "Origen",
     "originDeployment": "Despliegue",
     "originAdmin": "Administración",
     "columnStored": "Guardado",
-    "storedYes": "Sí",
     "storedNo": "Aún no",
     "add": "Añadir",
     "alreadyAllowed": "Permitido",
@@ -211,8 +156,7 @@
     "addFailed": "No se pudo añadir este feed.",
     "directoryUnavailable": "La búsqueda de Podcast Index no está disponible.",
     "sortByTitle": "Ordenar por título",
-    "sortByListedId": "Ordenar por ID listado",
-    "close": "Cerrar"
+    "sortByListedId": "Ordenar por ID listado"
   },
   "feedMergeReview": {
     "pageTitle": "Revisión de fusiones",
@@ -258,8 +202,7 @@
     "lifecycleOther": "{state}",
     "loadError": "No se pudieron cargar los pares de fusión.",
     "actionError": "No se pudo actualizar este par.",
-    "empty": "Ningún par coincide con este estado.",
-    "emptyValue": "—"
+    "empty": "Ningún par coincide con este estado."
   },
   "feedRemoteStubs": {
     "pageTitle": "Stubs remotos",
@@ -271,7 +214,6 @@
     "actionError": "No se pudo poner esta acción en cola.",
     "notFound": "Este stub remoto ya no existe.",
     "backToList": "Volver a stubs remotos",
-    "columnTitle": "Título",
     "columnProviderFeedId": "ID de feed del proveedor",
     "columnMedium": "Medio",
     "columnFeedUrl": "URL del feed",
@@ -288,7 +230,6 @@
     "sectionJobs": "Trabajos",
     "columnKind": "Tipo",
     "columnValue": "Valor",
-    "columnItemGuid": "GUID del elemento",
     "columnPublished": "Publicado",
     "columnDuration": "Duración",
     "itemsNewestNote": "Se muestran los 50 más recientes de {count} elementos.",
@@ -300,7 +241,6 @@
     "actionRecheck": "Volver a comprobar ahora",
     "actionRepoint": "Reapuntar",
     "actionPromote": "Promover al análisis completo",
-    "actionDelete": "Eliminar",
     "pendingRecheck": "Comprobación en cola",
     "pendingRepoint": "Reapuntado en cola",
     "pendingPromote": "Promoción en cola",
@@ -310,9 +250,7 @@
     "repointTitle": "Reapuntar",
     "repointHelp": "Úsalo cuando el proveedor haya fusionado este feed en otro id de feed.",
     "repointPlaceholder": "Escribe el nuevo id de feed del proveedor",
-    "promoteTitle": "Promover al análisis completo",
     "promoteBody": "Añade este feed a {brand_name} y lo analiza. El stub se elimina cuando el análisis termina bien.",
-    "deleteTitle": "Eliminar stub remoto",
     "deleteBody": "Elimina el stub, sus alias y sus filas de elementos. El stub se vuelve a escribir la próxima vez que se analice un feed que lo referencia, si el proveedor aún lo incluye.",
     "deleteConfirmAria": "Eliminar stub remoto",
     "providerPodcastIndex": "Podcast Index",
@@ -324,7 +262,6 @@
     "statusCompleted": "Completado",
     "statusCancelled": "Cancelado",
     "statusFailed": "Fallido",
-    "emptyValue": "—",
     "rateLimitGeneric": "Límite de solicitudes: inténtalo de nuevo más tarde.",
     "rateLimitMinute": "Límite de solicitudes: falta {minutes} minuto para poder usar esta acción de nuevo.",
     "rateLimitMinutes": "Límite de solicitudes: faltan {minutes} minutos para poder usar esta acción de nuevo."
@@ -347,11 +284,9 @@
     "table": {
       "key": "Clave",
       "size": "Tamaño",
-      "lastModified": "Última modificación",
-      "actions": "Acciones"
+      "lastModified": "Última modificación"
     },
     "view": "Ver",
-    "delete": "Eliminar",
     "bulkDelete": "Eliminación masiva",
     "selectedCount": "{count, plural, one {# objeto seleccionado} other {# objetos seleccionados}}",
     "bulkConfirmAria": "Confirmar eliminación masiva",
@@ -379,15 +314,12 @@
     "deleteAllPartialError": "{deleted}/{requested} eliminados; {failed} fallidos.",
     "download": "Descargar",
     "backToList": "Volver a la lista de objetos",
-    "paginationPrev": "« Anterior",
-    "paginationNext": "Siguiente »",
     "paginationPage": "Página {page}",
     "detail": {
       "fields": {
         "key": "Clave",
         "contentType": "Tipo de contenido",
         "contentLength": "Tamaño",
-        "lastModified": "Última modificación",
         "etag": "ETag"
       }
     }
@@ -399,8 +331,6 @@
     "views": "Vistas",
     "loadingDetail": "Cargando detalle...",
     "loadingChart": "Cargando gráfico...",
-    "close": "Cerrar",
-    "flaggedListenersLink": "Oyentes marcados",
     "idValue": "ID {id}",
     "searchPlaceholder": "Buscar {entity} por título...",
     "topChartHeading": "Top 10 {entity} ({range})",
@@ -415,13 +345,9 @@
       "account": "Cuentas"
     },
     "ranges": {
-      "day": "Día",
-      "week": "Semana",
-      "month": "Mes",
       "allTime": "Todo el tiempo"
     },
     "table": {
-      "title": "Título",
       "rangeViews": "{range} vistas"
     },
     "detail": {
@@ -447,21 +373,17 @@
     "clearedOn": "Retirado {date}",
     "clear": "Retirar marca",
     "clearNamed": "Retirar la marca de {listener}",
-    "clearConfirmTitle": "Retirar marca",
     "clearConfirmBody": "La escucha nueva de este oyente, y la de antes de la marca, vuelve a contar para las listas públicas. La escucha registrada mientras estaba marcado sigue fuera. Una nueva señal en un día posterior lo vuelve a marcar.",
     "loadError": "No se pudieron cargar los oyentes marcados.",
     "actionError": "No se pudo retirar esta marca.",
-    "empty": "Ningún oyente marcado coincide con este estado.",
-    "emptyValue": "—"
+    "empty": "Ningún oyente marcado coincide con este estado."
   },
   "products": {
-    "pageTitle": "Productos",
     "membershipsCardTitle": "Membresías",
     "membershipsCardDescription": "Ver valores de membresía resueltos (entorno y base de datos)."
   },
   "webHub": {
     "pageTitle": "Web",
-    "embedDemoCardTitle": "Demostración integrada",
     "embedDemoCardDescription": "Elige qué contenido aparece en la página pública de demostración /embed."
   },
   "embedDemoConfig": {
@@ -502,9 +424,7 @@
     "loadError": "No se pudo cargar la configuración del producto de membresía.",
     "saveSuccess": "Configuración actualizada correctamente.",
     "saveError": "No se pudo guardar este ajuste.",
-    "editFieldAria": "Editar {fieldLabel}",
     "editValueModalAria": "Editar ajuste de membresía",
-    "editModalTitle": "Editar {label}",
     "numberStepDecrement": "Disminuir valor",
     "numberStepIncrement": "Aumentar valor",
     "pricingScheduleHint": "Al cambiar el importe mensual o anual premium se crea una nueva fila de precio activa (la fila abierta anterior se cierra en el momento efectivo).",
@@ -538,7 +458,6 @@
     "breadcrumbFeeds": "Feeds",
     "breadcrumbCurrent": "Estado de la bandera",
     "sectionTabSearchFeeds": "Buscar feeds",
-    "sectionTabFindFeed": "Buscar un feed",
     "directoryHeading": "Feeds",
     "directoryLoadError": "No se pudo cargar la lista de feeds.",
     "directoryEmpty": "Ningún feed coincide con los filtros actuales.",
@@ -547,19 +466,15 @@
     "directorySearchPlaceholder": "Filtrar por título, URL o id…",
     "directorySearchButton": "Aplicar filtro",
     "tableFeedId": "ID",
-    "tableChannelTitle": "Título",
     "tablePodcastIndexId": "ID de Podcast Index",
     "tableLifecycle": "Ciclo de vida",
-    "tableUrl": "URL",
     "openFeedRow": "Abrir",
     "sectionDirectoryAria": "Directorio de feeds",
     "sectionFindAria": "Buscar",
     "findFeedHeading": "Buscar un feed",
     "searchByLabel": "Buscar por",
-    "searchValueLabelUrl": "URL",
     "searchValueLabel": "Valor",
     "searchModePodcastIndexId": "ID de Podcast Index",
-    "searchModeFeedId": "Id interno del feed",
     "searchModeUrl": "URL del feed (coincidencia exacta)",
     "placeholderUrl": "https://…",
     "placeholderNumber": "p. ej. 12345",
@@ -620,7 +535,6 @@
     "dtDescriptionTierSuggested": "Nivel sugerido",
     "characterCount": "{count} caracteres",
     "filterDescriptionTruncatedOnly": "Solo descripciones acortadas",
-    "tableLongestDescription": "Descripción más larga",
     "applySuccess": "El estado del feed se actualizó",
     "applyErrorSelectLifecycle": "Seleccione un estado del ciclo de vida",
     "applyErrorTakedownDoc": "La eliminación requiere un motivo predefinido y/o una nota de transición",
@@ -659,26 +573,20 @@
     "emailOptional": "Correo electrónico (opcional)",
     "usernameOptional": "Nombre de usuario (opcional)",
     "emailOrUsernameHint": "Indica al menos un correo electrónico o un nombre de usuario.",
-    "emailOrUsernameRequired": "Indica al menos un correo electrónico o un nombre de usuario.",
     "invalidAdminUsername": "El nombre de usuario debe tener entre 1 y 64 caracteres y solo puede contener letras, números, puntos, guiones bajos y guiones.",
     "updatedSuccessfully": "Administrador actualizado con éxito.",
     "tableHeaders": {
       "id": "ID",
       "email": "Correo electrónico",
-      "username": "Nombre de usuario",
       "role": "Rol",
       "createdAt": "Creado",
       "feeds": "Feeds",
-      "takedownReasons": "Motivos de retirada",
       "admins": "Administradores",
-      "stats": "Estadísticas",
-      "bucket": "Bucket",
-      "actions": "Acciones"
+      "bucket": "Bucket"
     },
     "setAdminPassword": {
       "title": "Establecer contraseña de administrador",
       "subtitle": "Elige una contraseña para esta cuenta de administración.",
-      "passwordLabel": "Nueva contraseña",
       "submit": "Guardar contraseña",
       "success": "Contraseña guardada. Ya puedes iniciar sesión.",
       "backToSignIn": "Volver al inicio de sesión",
@@ -688,18 +596,12 @@
     "permissions": {
       "legend": "Permisos",
       "resource": "Recurso",
-      "create": "Crear",
       "read": "Leer",
       "update": "Actualizar",
-      "deletePerm": "Eliminar",
       "feeds": "Fuentes",
       "takedownReasons": "Motivos de retirada",
       "admins": "Administradores",
-      "stats": "Estadísticas",
       "billingPrices": "Precios de facturación",
-      "bucket": "Almacenamiento de objetos",
-      "embedDemo": "Demostración integrada",
-      "notifications": "Notificaciones",
       "roleTemplateLabel": "Plantilla de permisos",
       "roleTemplateHint": "Elige una plantilla guardada para llenar la cuadrícula. Aún puedes ajustar las casillas individuales después.",
       "roleCustom": "Personalizado (manual)",
@@ -737,7 +639,6 @@
     }
   },
   "notifications": {
-    "title": "Notificaciones",
     "newTitle": "Nueva campaña de notificaciones",
     "detailTitle": "Detalles de la campaña de notificaciones",
     "create": "Crear campaña",
@@ -749,17 +650,13 @@
     "empty": "No se han encontrado campañas de notificaciones.",
     "table": {
       "id": "ID",
-      "title": "Título",
-      "category": "Categoría",
       "status": "Estado",
       "scheduledAt": "Programada para",
       "sentAt": "Enviada el"
     },
     "fields": {
-      "title": "Título",
       "body": "Cuerpo",
       "linkPath": "Ruta del enlace",
-      "category": "Categoría",
       "sendPush": "Enviar notificación push",
       "sendAt": "Enviar el (déjalo en blanco para enviarla ahora)"
     },
@@ -768,7 +665,6 @@
     }
   },
   "users": {
-    "title": "Usuarios",
     "createUser": "Crear usuario",
     "failedToCreate": "Error al crear el usuario",
     "failedToLoad": "Error al cargar los usuarios",
@@ -787,12 +683,10 @@
     "copyLink": "Copiar enlace",
     "linkCopied": "¡Copiado!",
     "backToList": "Regresar a usuarios",
-    "usernameOptional": "Nombre de usuario (opcional)",
     "emailOptional": "Correo electrónico (opcional)",
     "passwordOptional": "Contraseña (opcional)",
     "passwordInviteHint": "Si dejas esto en blanco, recibirás un enlace de invitación que puedes enviar para que establezcan su contraseña.",
     "emailOrUsernameHint": "Se requiere al menos uno de nombre de usuario o correo electrónico.",
-    "emailOrUsernameRequired": "Se requiere al menos uno de nombre de usuario o correo electrónico.",
     "invalidUsername": "El nombre de usuario debe tener entre 3 y 32 caracteres, solo letras, números, guiones bajos y guiones.",
     "invalidEmail": "Dirección de correo electrónico inválida.",
     "passwordMinLength": "La contraseña debe tener al menos 8 caracteres.",
@@ -805,7 +699,6 @@
     "editUser": "Editar usuario",
     "verified": "Verificado",
     "unverified": "No verificado",
-    "profile": "Perfil",
     "changePassword": "Cambiar contraseña",
     "passwordChanged": "Contraseña cambiada. Se cerró la sesión de este usuario en todos los dispositivos.",
     "inviteLinks": "Enlaces de invitación",
@@ -868,12 +761,9 @@
     "tableHeaders": {
       "id": "ID",
       "email": "Correo electrónico",
-      "username": "Nombre de usuario",
       "verified": "Verificado",
-      "createdAt": "Creado",
-      "actions": "Acciones"
-    },
-    "billingLink": "Facturación"
+      "createdAt": "Creado"
+    }
   },
   "database": {
     "title": "Base de datos",
@@ -900,7 +790,6 @@
         "description": "URLs de feeds RSS y estado de análisis"
       },
       "feed_takedown_reason": {
-        "label": "Motivos de retirada",
         "labelSingular": "Motivo de retirada",
         "description": "Motivos predefinidos cuando un feed está retirado"
       }
@@ -923,10 +812,7 @@
     "noMatchingCommands": "No hay comandos que coincidan con el filtro.",
     "tableHeaders": {
       "command": "Comando",
-      "description": "Descripción",
-      "category": "Categoría",
-      "risk": "Riesgo",
-      "actions": "Acciones"
+      "risk": "Riesgo"
     },
     "copyExample": "Copiar ejemplo",
     "openRelatedTool": "Abrir herramienta relacionada",
@@ -948,11 +834,7 @@
     }
   },
   "settings": {
-    "title": "Configuraciones",
-    "subtitle": "Elige tu idioma y tema",
-    "language": {
-      "label": "Idioma"
-    }
+    "subtitle": "Elige tu idioma y tema"
   },
   "billing": {
     "account": {
@@ -983,7 +865,6 @@
         "failed": "No se pudo finalizar el acceso a la membresía."
       },
       "revoke": {
-        "action": "Revocar",
         "actionName": "Revocar {source} que termina el {date}",
         "confirmTitle": "Revocar concesión",
         "confirmBody": "Se elimina el tiempo de esta concesión y se recalcula el vencimiento de la membresía.",
@@ -1009,8 +890,6 @@
       "events": "Eventos webhook",
       "empty": "Ninguno.",
       "table": {
-        "processor": "Procesador",
-        "externalId": "ID externo",
         "amount": "Importe",
         "settledAt": "Liquidado",
         "source": "Origen",
@@ -1027,13 +906,11 @@
       "enabled": "Activado",
       "disabled": "Desactivado",
       "offNotice": "Los procesadores marcados como desactivados no están habilitados en esta instalación. Sus canales de pago no ofrecen nada hasta que un operador los active. Amplía las membresías manualmente desde la página de facturación de cada usuario.",
-      "paypal": "PayPal",
       "apple": "App Store de Apple",
       "google_play": "Google Play",
       "strike": "Strike"
     },
     "help": {
-      "title": "Ayuda de facturación",
       "indexIntro": "Notas de corrección para la facturación de membresías. La administración nunca cobra un método de pago.",
       "giftingTitle": "Regalar tiempo a un miembro",
       "giftingBody": "Una concesión de administrador añade tiempo después del que el miembro ya tiene. No hay nada que comprobar antes.",
@@ -1056,22 +933,18 @@
     "helpCardTitle": "Ayuda de facturación",
     "helpCardDescription": "Regalos, reembolsos de Apple, reembolsos de Strike, resincronización y una compra en la cuenta equivocada.",
     "channels": {
-      "title": "Canales de pago",
       "failedToLoad": "No se pudieron cargar los canales de pago.",
       "failedToUpdate": "No se pudo actualizar el canal de pago.",
       "updated": "Canal de pago actualizado.",
       "cacheNote": "Un cambio llega al pago en un minuto. En desarrollo, reinicia la API para verlo antes.",
       "table": {
-        "processor": "Procesador",
         "platform": "Plataforma",
         "storefronts": "Tiendas",
-        "enabled": "Activado",
-        "minVersion": "Versión mínima"
+        "enabled": "Activado"
       },
       "enabled": "Activado",
       "disabled": "Desactivado",
       "allStorefronts": "Todas las tiendas",
-      "edit": "Editar",
       "editTitle": "Editar canal de pago",
       "minVersionLabel": "Versión mínima",
       "minVersionPlaceholder": "5.5.0",
@@ -1081,7 +954,6 @@
       "storeLinkHelp": "Una versión de la tienda abre el pago en la web, y esta fila no se puede activar hasta que se indique al menos un país."
     },
     "products": {
-      "title": "Productos del procesador",
       "failedToLoad": "No se pudieron cargar los productos del procesador.",
       "failedToCreate": "No se pudo crear el producto del procesador.",
       "failedToUpdate": "No se pudo actualizar el producto del procesador.",
@@ -1090,16 +962,12 @@
       "empty": "Aún no hay productos del procesador.",
       "create": "Añadir producto del procesador",
       "table": {
-        "processor": "Procesador",
-        "externalId": "ID externo",
-        "basePlan": "Plan base",
         "cadence": "Cadencia",
         "active": "Activo",
         "catalogProduct": "Producto del catálogo"
       },
       "active": "Activo",
       "inactive": "Inactivo",
-      "processorLabel": "Procesador",
       "externalIdLabel": "ID externo",
       "externalIdPlaceholder": "P-123",
       "basePlanLabel": "Plan base",
@@ -1107,12 +975,10 @@
       "cadenceLabel": "Cadencia",
       "cadenceMonthly": "Mensual",
       "cadenceAnnual": "Anual",
-      "edit": "Editar",
       "editTitle": "Editar producto del procesador",
       "activeLabel": "Activo"
     },
     "events": {
-      "title": "Bandeja de webhooks",
       "failedToLoad": "No se pudieron cargar los eventos webhook.",
       "failedToReplay": "No se pudo reenviar el evento webhook.",
       "replayed": "Evento webhook reenviado.",
@@ -1127,7 +993,6 @@
       "replay": "Reenviar",
       "table": {
         "received": "Recibido",
-        "processor": "Procesador",
         "event": "Evento",
         "status": "Estado",
         "attempts": "Intentos",

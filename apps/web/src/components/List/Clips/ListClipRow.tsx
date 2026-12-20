@@ -89,11 +89,11 @@ export const ListClipRow: React.FC<Props> = ({
   );
 
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tInfo = useTranslations('info');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
   const tMisc = useTranslations('misc');
-  const tInstructions = useTranslations('instructions');
   const sourceRemoved = isRemovedSource(clip);
   const snapshotTitles = [
     clip.removed_source?.item_title,
@@ -158,7 +158,7 @@ export const ListClipRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -181,7 +181,7 @@ export const ListClipRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -204,7 +204,7 @@ export const ListClipRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_playlist'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -267,7 +267,7 @@ export const ListClipRow: React.FC<Props> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_like'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

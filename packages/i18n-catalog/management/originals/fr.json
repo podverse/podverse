@@ -5,21 +5,13 @@
   },
   "common": {
     "error": "Une erreur est survenue",
-    "save": "Enregistrer",
     "saveChanges": "Enregistrer les modifications",
     "saving": "Enregistrement...",
     "cancel": "Annuler",
-    "delete": "Supprimer",
-    "edit": "Modifier",
-    "create": "Créer",
     "creating": "Création...",
     "search": "Rechercher",
     "back": "Retour",
     "breadcrumbNav": "Fil d'Ariane",
-    "submit": "Soumettre",
-    "confirm": "Confirmer",
-    "yes": "Oui",
-    "no": "Non",
     "actions": "Actions",
     "view": "Vue",
     "none": "Aucun",
@@ -36,7 +28,6 @@
     "closeModalAria": "Fermer la fenêtre modale"
   },
   "tableOfContents": {
-    "navAriaLabel": "Table des matières",
     "heading": "Table des matières"
   },
   "tableShared": {
@@ -60,21 +51,11 @@
       "clearSelection": "Effacer la sélection",
       "actionsLabel": "Actions groupées"
     },
-    "cursor": {
-      "prev": "Précédent",
-      "next": "Suivant"
-    },
     "confirmDelete": {
-      "title": "Supprimer",
       "message": "Cette action est irréversible.",
-      "cancel": "Annuler",
-      "confirm": "Confirmer",
-      "aria": "Confirmer la suppression"
+      "cancel": "Annuler"
     },
     "pagination": {
-      "pageOf": "Page {currentPage} sur {totalPages}",
-      "prev": "Précédent",
-      "next": "Suivant",
       "goToPageLabel": "Aller à la page",
       "goToPageAria": "Ouvrir la boîte de dialogue d'accès à la page",
       "goToPageSubmit": "Aller"
@@ -84,31 +65,11 @@
     "login": "Se connecter",
     "logout": "Se déconnecter",
     "email": "Email",
-    "password": "Mot de passe",
     "newPassword": "Nouveau mot de passe",
     "leaveBlankToKeepCurrent": "Laissez vide pour garder l'actuel",
     "defaultBrandName": "Management",
     "invalidCredentialsDefault": "Identifiant ou mot de passe incorrect",
     "signIn": "Se connecter",
-    "secondFactorCode": "Code de vérification",
-    "secondFactorCodeHelp": "Saisissez le code de l'application d'authentification, un code de secours ou un code reçu par e-mail.",
-    "secondFactorEmail": "M'envoyer un code",
-    "secondFactorEmailSent": "Un code est en route. Le code de l'application fonctionne encore.",
-    "secondFactorSetupHelp": "Scannez ce code avec une application qui affiche des codes de connexion, ou saisissez la clé. Puis entrez le code à 6 chiffres de cette application.",
-    "secondFactorManualKey": "Clé de configuration",
-    "secondFactorConfirm": "Confirmer",
-    "secondFactorBackupTitle": "Codes de secours",
-    "secondFactorBackupHelp": "Conservez ces codes en lieu sûr. Chacun ne fonctionne qu'une fois si vous perdez l'application.",
-    "secondFactorContinue": "Continuer",
-    "secondFactorRequired": "La connexion a besoin de l'authentification à deux facteurs avant de se terminer.",
-    "secondFactorSettings": "Authentification à deux facteurs",
-    "secondFactorIntro": "Après votre mot de passe, la connexion demande un code court d'une autre application. Quelqu'un qui connaît votre mot de passe ne peut pas se connecter sans ce code. Vous la configurez une fois. Cette application affiche un nouveau code chaque minute.",
-    "secondFactorOn": "L'authentification à deux facteurs est activée. La connexion demande un code de cette application, un code de secours ou un code envoyé à votre e-mail.",
-    "secondFactorEnable": "Configurer l'authentification à deux facteurs",
-    "secondFactorDisable": "Désactiver l'authentification à deux facteurs",
-    "secondFactorRegenerate": "Nouveaux codes de secours",
-    "secondFactorExpired": "Ce code a expiré. Saisissez de nouveau votre mot de passe.",
-    "secondFactorRemoved": "L'authentification à deux facteurs est désactivée.",
     "signInSubtitle": "Connectez-vous pour continuer",
     "signingIn": "Connexion…",
     "usernameOrEmail": "Nom d'utilisateur / courriel",
@@ -119,10 +80,7 @@
   },
   "nav": {
     "dashboard": "Tableau de bord",
-    "users": "Utilisateurs",
     "content": "Contenu",
-    "notifications": "Notifications",
-    "settings": "Paramètres",
     "userMenu": "Menu du compte",
     "userRole": "Rôle : {role}",
     "mySettings": "Mes paramètres"
@@ -135,23 +93,18 @@
       "description": "Outils pour les flux : cycle de vie, conditions et état des signalements (hors explorateur de tables)"
     },
     "stats": {
-      "title": "Statistiques",
       "description": "Afficher les statistiques de popularité et de vues pour les podcasts, épisodes, clips, playlists et profils"
     },
     "database": {
-      "title": "Base de données",
       "description": "Parcourir et gérer les données, états et raisons de contenu"
     },
     "products": {
-      "title": "Produits",
       "description": "Domaines produits, y compris la configuration des abonnements"
     },
     "web": {
-      "title": "Web",
       "description": "Configurer les surfaces web publiques telles que la page de démonstration intégrée"
     },
     "notifications": {
-      "title": "Notifications",
       "description": "Rédigez et planifiez des campagnes de notification pour les comptes"
     },
     "admins": {
@@ -163,15 +116,12 @@
       "description": "Gestion des tâches en arrière-plan"
     },
     "users": {
-      "title": "Utilisateurs",
       "description": "Créer et gérer les comptes utilisateurs de l'application"
     },
     "storage": {
-      "title": "Stockage d'objets",
       "description": "Parcourir, télécharger et supprimer des objets dans le compartiment configuré"
     },
     "billing": {
-      "title": "Facturation",
       "description": "Canaux d'achat, produits processeur et boîte webhook"
     }
   },
@@ -179,11 +129,8 @@
     "pageTitle": "Flux",
     "flagStatusCardTitle": "État du signalement",
     "flagStatusCardDescription": "Définir des retraits, du spam et d'autres états avec une raison et une note (pas le navigateur de tableau)",
-    "mergeReviewCardTitle": "Revue des fusions",
     "mergeReviewCardDescription": "Approuver, rejeter ou rétablir les paires de flux en double",
-    "remoteStubsCardTitle": "Stubs distants",
     "remoteStubsCardDescription": "Flux référencés par d'autres flux que {brand_name} affiche depuis l'index sans les analyser.",
-    "allowedFeedsCardTitle": "Flux autorisés",
     "allowedFeedsCardDescription": "Voir la liste autorisée et ajouter des flux Podcast Index"
   },
   "feedCatalogAllowlist": {
@@ -193,14 +140,12 @@
     "searchPlaceholder": "Titre de l'émission",
     "searchSubmit": "Rechercher",
     "searchEmpty": "Aucune correspondance dans l'annuaire.",
-    "columnTitle": "Titre",
     "columnListedId": "ID listé",
     "columnCurrentId": "ID actuel",
     "columnOrigin": "Source",
     "originDeployment": "Déploiement",
     "originAdmin": "Administration",
     "columnStored": "Enregistré",
-    "storedYes": "Oui",
     "storedNo": "Pas encore",
     "add": "Ajouter",
     "alreadyAllowed": "Autorisé",
@@ -211,8 +156,7 @@
     "addFailed": "Impossible d'ajouter ce flux.",
     "directoryUnavailable": "La recherche Podcast Index n'est pas disponible.",
     "sortByTitle": "Trier par titre",
-    "sortByListedId": "Trier par ID listé",
-    "close": "Fermer"
+    "sortByListedId": "Trier par ID listé"
   },
   "feedMergeReview": {
     "pageTitle": "Revue des fusions",
@@ -258,8 +202,7 @@
     "lifecycleOther": "{state}",
     "loadError": "Impossible de charger les paires de fusion.",
     "actionError": "Impossible de mettre à jour cette paire.",
-    "empty": "Aucune paire ne correspond à cet état.",
-    "emptyValue": "—"
+    "empty": "Aucune paire ne correspond à cet état."
   },
   "feedRemoteStubs": {
     "pageTitle": "Stubs distants",
@@ -271,7 +214,6 @@
     "actionError": "Impossible de mettre cette action en file.",
     "notFound": "Ce stub distant n'existe plus.",
     "backToList": "Retour aux stubs distants",
-    "columnTitle": "Titre",
     "columnProviderFeedId": "Identifiant de flux du fournisseur",
     "columnMedium": "Médium",
     "columnFeedUrl": "URL du flux",
@@ -288,7 +230,6 @@
     "sectionJobs": "Tâches",
     "columnKind": "Type",
     "columnValue": "Valeur",
-    "columnItemGuid": "GUID de l'élément",
     "columnPublished": "Publié",
     "columnDuration": "Durée",
     "itemsNewestNote": "Affichage des 50 plus récents sur {count} éléments.",
@@ -300,7 +241,6 @@
     "actionRecheck": "Revérifier maintenant",
     "actionRepoint": "Recibler",
     "actionPromote": "Promouvoir vers l'analyse complète",
-    "actionDelete": "Supprimer",
     "pendingRecheck": "Revérification en file",
     "pendingRepoint": "Reciblage en file",
     "pendingPromote": "Promotion en file",
@@ -310,9 +250,7 @@
     "repointTitle": "Recibler",
     "repointHelp": "À utiliser quand le fournisseur a fusionné ce flux dans un autre identifiant de flux.",
     "repointPlaceholder": "Saisissez le nouvel identifiant de flux du fournisseur",
-    "promoteTitle": "Promouvoir vers l'analyse complète",
     "promoteBody": "Ajoute ce flux à {brand_name} et l'analyse. Le stub est retiré quand l'analyse réussit.",
-    "deleteTitle": "Supprimer le stub distant",
     "deleteBody": "Supprime le stub, ses alias et ses lignes d'éléments. Le stub est réécrit la prochaine fois qu'un flux qui le référence est analysé, si le fournisseur le liste encore.",
     "deleteConfirmAria": "Supprimer le stub distant",
     "providerPodcastIndex": "Podcast Index",
@@ -324,7 +262,6 @@
     "statusCompleted": "Terminé",
     "statusCancelled": "Annulé",
     "statusFailed": "Échoué",
-    "emptyValue": "—",
     "rateLimitGeneric": "Limite de débit : réessayez plus tard.",
     "rateLimitMinute": "Limite de débit : {minutes} minute avant de pouvoir réutiliser cette action.",
     "rateLimitMinutes": "Limite de débit : {minutes} minutes avant de pouvoir réutiliser cette action."
@@ -347,11 +284,9 @@
     "table": {
       "key": "Clé",
       "size": "Taille",
-      "lastModified": "Dernière modification",
-      "actions": "Actions"
+      "lastModified": "Dernière modification"
     },
     "view": "Voir",
-    "delete": "Supprimer",
     "bulkDelete": "Suppression groupée",
     "selectedCount": "{count, plural, one {# objet sélectionné} other {# objets sélectionnés}}",
     "bulkConfirmAria": "Confirmer la suppression groupée",
@@ -379,15 +314,12 @@
     "deleteAllPartialError": "{deleted}/{requested} supprimés ; {failed} échecs.",
     "download": "Télécharger",
     "backToList": "Retour à la liste des objets",
-    "paginationPrev": "« Précédent",
-    "paginationNext": "Suivant »",
     "paginationPage": "Page {page}",
     "detail": {
       "fields": {
         "key": "Clé",
         "contentType": "Type de contenu",
         "contentLength": "Taille",
-        "lastModified": "Dernière modification",
         "etag": "ETag"
       }
     }
@@ -399,8 +331,6 @@
     "views": "Vues",
     "loadingDetail": "Chargement du détail...",
     "loadingChart": "Chargement du graphique...",
-    "close": "Fermer",
-    "flaggedListenersLink": "Auditeurs signalés",
     "idValue": "ID {id}",
     "searchPlaceholder": "Rechercher {entity} par titre...",
     "topChartHeading": "Top 10 {entity} ({range})",
@@ -415,13 +345,9 @@
       "account": "Comptes"
     },
     "ranges": {
-      "day": "Jour",
-      "week": "Semaine",
-      "month": "Mois",
       "allTime": "Depuis toujours"
     },
     "table": {
-      "title": "Titre",
       "rangeViews": "{range} vues"
     },
     "detail": {
@@ -447,21 +373,17 @@
     "clearedOn": "Levé le {date}",
     "clear": "Lever le signalement",
     "clearNamed": "Lever le signalement de {listener}",
-    "clearConfirmTitle": "Lever le signalement",
     "clearConfirmBody": "La nouvelle écoute de cet auditeur, et celle d'avant le signalement, compte de nouveau pour les listes publiques. L'écoute enregistrée pendant le signalement reste exclue. Un nouveau signal un jour suivant le signale de nouveau.",
     "loadError": "Impossible de charger les auditeurs signalés.",
     "actionError": "Impossible de lever ce signalement.",
-    "empty": "Aucun auditeur signalé ne correspond à ce statut.",
-    "emptyValue": "—"
+    "empty": "Aucun auditeur signalé ne correspond à ce statut."
   },
   "products": {
-    "pageTitle": "Produits",
     "membershipsCardTitle": "Abonnements",
     "membershipsCardDescription": "Voir les valeurs d’abonnement résolues (environnement et base de données)."
   },
   "webHub": {
     "pageTitle": "Web",
-    "embedDemoCardTitle": "Démonstration intégrée",
     "embedDemoCardDescription": "Choisissez quel contenu apparaît sur la page de démonstration publique /embed."
   },
   "embedDemoConfig": {
@@ -502,9 +424,7 @@
     "loadError": "Impossible de charger les paramètres du produit d’abonnement.",
     "saveSuccess": "Paramètres mis à jour.",
     "saveError": "Impossible d’enregistrer ce paramètre.",
-    "editFieldAria": "Modifier {fieldLabel}",
     "editValueModalAria": "Modifier un paramètre d’abonnement",
-    "editModalTitle": "Modifier {label}",
     "numberStepDecrement": "Diminuer la valeur",
     "numberStepIncrement": "Augmenter la valeur",
     "pricingScheduleHint": "Modifier le montant mensuel ou annuel premium crée une nouvelle ligne de prix active (la ligne ouverte précédente est clôturée à l’heure d’effet).",
@@ -538,7 +458,6 @@
     "breadcrumbFeeds": "Flux",
     "breadcrumbCurrent": "État du drapeau",
     "sectionTabSearchFeeds": "Rechercher des flux",
-    "sectionTabFindFeed": "Trouver un flux",
     "directoryHeading": "Flux",
     "directoryLoadError": "Impossible de charger la liste des flux.",
     "directoryEmpty": "Aucun flux ne correspond aux filtres actuels.",
@@ -547,19 +466,15 @@
     "directorySearchPlaceholder": "Filtrer par titre, URL ou id…",
     "directorySearchButton": "Appliquer le filtre",
     "tableFeedId": "ID",
-    "tableChannelTitle": "Titre",
     "tablePodcastIndexId": "ID Podcast Index",
     "tableLifecycle": "Cycle de vie",
-    "tableUrl": "URL",
     "openFeedRow": "Ouvrir",
     "sectionDirectoryAria": "Répertoire des flux",
     "sectionFindAria": "Recherche",
     "findFeedHeading": "Trouver un flux",
     "searchByLabel": "Rechercher par",
-    "searchValueLabelUrl": "URL",
     "searchValueLabel": "Valeur",
     "searchModePodcastIndexId": "ID Podcast Index",
-    "searchModeFeedId": "Id interne du flux",
     "searchModeUrl": "URL du flux (correspondance exacte)",
     "placeholderUrl": "https://…",
     "placeholderNumber": "ex. 12345",
@@ -620,7 +535,6 @@
     "dtDescriptionTierSuggested": "Niveau suggéré",
     "characterCount": "{count} caractères",
     "filterDescriptionTruncatedOnly": "Descriptions raccourcies uniquement",
-    "tableLongestDescription": "Description la plus longue",
     "applySuccess": "L'état du flux a été mis à jour",
     "applyErrorSelectLifecycle": "Sélectionnez un état du cycle de vie",
     "applyErrorTakedownDoc": "Le retrait nécessite une raison prédéfinie et/ou une note de transition",
@@ -659,26 +573,20 @@
     "emailOptional": "Email (facultatif)",
     "usernameOptional": "Nom d'utilisateur (facultatif)",
     "emailOrUsernameHint": "Fournissez au moins un email ou un nom d'utilisateur.",
-    "emailOrUsernameRequired": "Fournissez au moins un email ou un nom d'utilisateur.",
     "invalidAdminUsername": "Le nom d'utilisateur doit comporter entre 1 et 64 caractères et ne peut contenir que des lettres, des chiffres, des points, des traits de soulignement et des tirets.",
     "updatedSuccessfully": "Administrateur mis à jour avec succès",
     "tableHeaders": {
       "id": "ID",
       "email": "Email",
-      "username": "Nom d'utilisateur",
       "role": "Rôle",
       "createdAt": "Créé",
       "feeds": "Contenus",
-      "takedownReasons": "Raisons de retrait",
       "admins": "Administrateurs",
-      "stats": "Statistiques",
-      "bucket": "Bucket",
-      "actions": "Actions"
+      "bucket": "Bucket"
     },
     "setAdminPassword": {
       "title": "Définir le mot de passe administrateur",
       "subtitle": "Choisissez un mot de passe pour ce compte de gestion.",
-      "passwordLabel": "Nouveau mot de passe",
       "submit": "Enregistrer le mot de passe",
       "success": "Mot de passe enregistré. Vous pouvez vous connecter.",
       "backToSignIn": "Retour à la connexion",
@@ -688,18 +596,12 @@
     "permissions": {
       "legend": "Permissions",
       "resource": "Ressource",
-      "create": "Créer",
       "read": "Lire",
       "update": "Mettre à jour",
-      "deletePerm": "Supprimer",
       "feeds": "Flux",
       "takedownReasons": "Raisons de retrait",
       "admins": "Admins",
-      "stats": "Statistiques",
       "billingPrices": "Prix de facturation",
-      "bucket": "Stockage d'objets",
-      "embedDemo": "Démonstration intégrée",
-      "notifications": "Notifications",
       "roleTemplateLabel": "Modèle de permission",
       "roleTemplateHint": "Choisissez un modèle enregistré pour remplir la grille. Vous pouvez toujours ajuster les cases individuelles par la suite.",
       "roleCustom": "Personnalisé (manuel)",
@@ -737,7 +639,6 @@
     }
   },
   "notifications": {
-    "title": "Notifications",
     "newTitle": "Nouvelle campagne de notification",
     "detailTitle": "Détails de la campagne de notification",
     "create": "Créer la campagne",
@@ -749,17 +650,13 @@
     "empty": "Aucune campagne de notification trouvée.",
     "table": {
       "id": "ID",
-      "title": "Titre",
-      "category": "Catégorie",
       "status": "Statut",
       "scheduledAt": "Programmée le",
       "sentAt": "Envoyée le"
     },
     "fields": {
-      "title": "Titre",
       "body": "Corps",
       "linkPath": "Chemin du lien",
-      "category": "Catégorie",
       "sendPush": "Envoyer une notification push",
       "sendAt": "Envoyer le (laisser vide pour envoyer maintenant)"
     },
@@ -768,7 +665,6 @@
     }
   },
   "users": {
-    "title": "Utilisateurs",
     "createUser": "Créer un utilisateur",
     "failedToCreate": "Échec de la création de l'utilisateur",
     "failedToLoad": "Échec du chargement des utilisateurs",
@@ -787,12 +683,10 @@
     "copyLink": "Copier le lien",
     "linkCopied": "Copié !",
     "backToList": "Retour aux utilisateurs",
-    "usernameOptional": "Nom d'utilisateur (facultatif)",
     "emailOptional": "Email (facultatif)",
     "passwordOptional": "Mot de passe (facultatif)",
     "passwordInviteHint": "Si vous laissez ce champ vide, vous recevrez un lien d'invitation à envoyer pour qu'ils définissent leur mot de passe.",
     "emailOrUsernameHint": "Au moins l'un des noms d'utilisateur ou emails est requis.",
-    "emailOrUsernameRequired": "Au moins l'un des noms d'utilisateur ou emails est requis.",
     "invalidUsername": "Le nom d'utilisateur doit contenir entre 3 et 32 caractères, lettres, chiffres, underscores et tirets uniquement.",
     "invalidEmail": "Adresse email invalide.",
     "passwordMinLength": "Le mot de passe doit comporter au moins 8 caractères.",
@@ -805,7 +699,6 @@
     "editUser": "Modifier l'utilisateur",
     "verified": "Vérifié",
     "unverified": "Non vérifié",
-    "profile": "Profil",
     "changePassword": "Changer le mot de passe",
     "passwordChanged": "Mot de passe modifié. Cet utilisateur a été déconnecté de tous les appareils.",
     "inviteLinks": "Liens d'invitation",
@@ -868,12 +761,9 @@
     "tableHeaders": {
       "id": "ID",
       "email": "Email",
-      "username": "Nom d'utilisateur",
       "verified": "Vérifié",
-      "createdAt": "Créé",
-      "actions": "Actions"
-    },
-    "billingLink": "Facturation"
+      "createdAt": "Créé"
+    }
   },
   "database": {
     "title": "Base de données",
@@ -900,7 +790,6 @@
         "description": "URLs des flux RSS et statut d'analyse"
       },
       "feed_takedown_reason": {
-        "label": "Raisons de retrait",
         "labelSingular": "Raison de retrait",
         "description": "Raisons prédéfinies lorsqu'un flux est retiré"
       }
@@ -923,10 +812,7 @@
     "noMatchingCommands": "Aucune commande ne correspond au filtre.",
     "tableHeaders": {
       "command": "Commande",
-      "description": "Description",
-      "category": "Catégorie",
-      "risk": "Risque",
-      "actions": "Actions"
+      "risk": "Risque"
     },
     "copyExample": "Copier l'exemple",
     "openRelatedTool": "Ouvrir l'outil associé",
@@ -948,11 +834,7 @@
     }
   },
   "settings": {
-    "title": "Paramètres",
-    "subtitle": "Choisissez votre langue et thème",
-    "language": {
-      "label": "Langue"
-    }
+    "subtitle": "Choisissez votre langue et thème"
   },
   "billing": {
     "account": {
@@ -983,7 +865,6 @@
         "failed": "Impossible de mettre fin à l'accès à l'adhésion."
       },
       "revoke": {
-        "action": "Révoquer",
         "actionName": "Révoquer {source} se terminant le {date}",
         "confirmTitle": "Révoquer l'octroi",
         "confirmBody": "Le temps de cet octroi est retiré et la date d'expiration de l'adhésion est recalculée.",
@@ -1009,8 +890,6 @@
       "events": "Événements webhook",
       "empty": "Aucun.",
       "table": {
-        "processor": "Processeur",
-        "externalId": "ID externe",
         "amount": "Montant",
         "settledAt": "Réglé",
         "source": "Source",
@@ -1027,13 +906,11 @@
       "enabled": "Activé",
       "disabled": "Désactivé",
       "offNotice": "Les processeurs marqués comme désactivés ne sont pas activés dans ce déploiement. Leurs canaux de paiement ne proposent rien tant qu'un opérateur ne les active pas. Prolongez les adhésions manuellement depuis la page de facturation de chaque utilisateur.",
-      "paypal": "PayPal",
       "apple": "App Store d'Apple",
       "google_play": "Google Play",
       "strike": "Strike"
     },
     "help": {
-      "title": "Aide facturation",
       "indexIntro": "Notes de correction pour la facturation des adhésions. L'administration ne prélève jamais un moyen de paiement.",
       "giftingTitle": "Offrir du temps à un membre",
       "giftingBody": "Une concession d'administrateur ajoute du temps après celui que le membre a déjà. Rien à vérifier au préalable.",
@@ -1056,22 +933,18 @@
     "helpCardTitle": "Aide facturation",
     "helpCardDescription": "Cadeaux, remboursements Apple, remboursements Strike, resynchronisation et un achat sur le mauvais compte.",
     "channels": {
-      "title": "Canaux d'achat",
       "failedToLoad": "Impossible de charger les canaux d'achat.",
       "failedToUpdate": "Impossible de mettre à jour le canal d'achat.",
       "updated": "Canal d'achat mis à jour.",
       "cacheNote": "Un changement atteint l'achat en une minute. En développement, redémarrez l'API pour le voir plus tôt.",
       "table": {
-        "processor": "Processeur",
         "platform": "Plateforme",
         "storefronts": "Storefronts",
-        "enabled": "Activé",
-        "minVersion": "Version min."
+        "enabled": "Activé"
       },
       "enabled": "Activé",
       "disabled": "Désactivé",
       "allStorefronts": "Tous les storefronts",
-      "edit": "Modifier",
       "editTitle": "Modifier le canal d'achat",
       "minVersionLabel": "Version min.",
       "minVersionPlaceholder": "5.5.0",
@@ -1081,7 +954,6 @@
       "storeLinkHelp": "Une version boutique ouvre le paiement sur le web, et cette ligne ne peut pas être activée tant qu'au moins un pays de storefront n'est pas indiqué."
     },
     "products": {
-      "title": "Produits processeur",
       "failedToLoad": "Impossible de charger les produits processeur.",
       "failedToCreate": "Impossible de créer le produit processeur.",
       "failedToUpdate": "Impossible de mettre à jour le produit processeur.",
@@ -1090,16 +962,12 @@
       "empty": "Aucun produit processeur pour l'instant.",
       "create": "Ajouter un produit processeur",
       "table": {
-        "processor": "Processeur",
-        "externalId": "ID externe",
-        "basePlan": "Offre de base",
         "cadence": "Cadence",
         "active": "Actif",
         "catalogProduct": "Produit du catalogue"
       },
       "active": "Actif",
       "inactive": "Inactif",
-      "processorLabel": "Processeur",
       "externalIdLabel": "ID externe",
       "externalIdPlaceholder": "P-123",
       "basePlanLabel": "Offre de base",
@@ -1107,12 +975,10 @@
       "cadenceLabel": "Cadence",
       "cadenceMonthly": "Mensuel",
       "cadenceAnnual": "Annuel",
-      "edit": "Modifier",
       "editTitle": "Modifier le produit processeur",
       "activeLabel": "Actif"
     },
     "events": {
-      "title": "Boîte webhook",
       "failedToLoad": "Impossible de charger les événements webhook.",
       "failedToReplay": "Impossible de rejouer l'événement webhook.",
       "replayed": "Événement webhook rejoué.",
@@ -1127,7 +993,6 @@
       "replay": "Rejouer",
       "table": {
         "received": "Reçu",
-        "processor": "Processeur",
         "event": "Événement",
         "status": "Statut",
         "attempts": "Tentatives",

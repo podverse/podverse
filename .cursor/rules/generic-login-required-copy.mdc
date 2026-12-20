@@ -19,9 +19,9 @@ Canonical catalog key: **`authentication.login_required`**
 
 ## Do
 
-- Use `authentication.login_required` for new login-gated fills, web `ModalLoginRequired` bodies,
-  and similar CTAs. Existing `instructions.login_to_*` / `features.*.login_prompt` keys must carry
-  that same generic sentence — do not write a unique blurb per feature.
+- Use `authentication.login_required` for login-gated fills, web `ModalLoginRequired` bodies,
+  and similar CTAs. Do not add per-feature `instructions.login_to_*` or `features.*.login_prompt`
+  copies of that sentence.
 - Keep the **Login** action (`authentication.login`). Hide a duplicate in-body heading; the
   screen/modal title is enough.
 - Keep titles like “Login Required” (`instructions.login_required`) as titles, not as the body.

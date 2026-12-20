@@ -34,10 +34,10 @@ import {
 } from './adminPermissionModel';
 
 const CRUD_LABEL_KEYS = {
-  create: 'create',
-  read: 'read',
-  update: 'update',
-  delete: 'deletePerm',
+  create: 'misc.create',
+  read: 'admins.permissions.read',
+  update: 'admins.permissions.update',
+  delete: 'misc.delete',
 } as const satisfies Record<CrudAction, string>;
 
 const CRUD_COLUMNS = CRUD_ACTIONS.map((action) => ({
@@ -46,18 +46,18 @@ const CRUD_COLUMNS = CRUD_ACTIONS.map((action) => ({
 }));
 
 const RESOURCE_LABEL_KEYS: Record<(typeof ADMIN_PERMISSION_RESOURCE_KEYS)[number], string> = {
-  feeds_crud: 'feeds',
-  feed_takedown_reasons_crud: 'takedownReasons',
-  admins_crud: 'admins',
-  stats_crud: 'stats',
-  billing_prices_crud: 'billingPrices',
-  bucket_crud: 'bucket',
-  embed_demo_crud: 'embedDemo',
-  notifications_crud: 'notifications',
-  billing_channels_crud: 'billingChannels',
-  billing_processor_products_crud: 'billingProcessorProducts',
-  billing_account_crud: 'billingAccount',
-  billing_webhook_events_crud: 'billingWebhookEvents',
+  feeds_crud: 'admins.permissions.feeds',
+  feed_takedown_reasons_crud: 'admins.permissions.takedownReasons',
+  admins_crud: 'admins.permissions.admins',
+  stats_crud: 'statsPage.title',
+  billing_prices_crud: 'admins.permissions.billingPrices',
+  bucket_crud: 'storage.title',
+  embed_demo_crud: 'embedDemoConfig.pageTitle',
+  notifications_crud: 'misc.notifications',
+  billing_channels_crud: 'admins.permissions.billingChannels',
+  billing_processor_products_crud: 'admins.permissions.billingProcessorProducts',
+  billing_account_crud: 'admins.permissions.billingAccount',
+  billing_webhook_events_crud: 'admins.permissions.billingWebhookEvents',
 };
 
 export type AdminPermissionsSectionProps = {
@@ -89,6 +89,7 @@ export function AdminPermissionsSection({
 }: AdminPermissionsSectionProps) {
   const router = useRouter();
   const tp = useTranslations('admins.permissions');
+  const tRoot = useTranslations();
   const [roleItems, setRoleItems] = useState<ManagementAdminRoleItem[]>([]);
   const [loadingRoles, setLoadingRoles] = useState(showRolePicker);
   const [rolePickerReady, setRolePickerReady] = useState(!showRolePicker);
@@ -311,18 +312,18 @@ export function AdminPermissionsSection({
             <Table.Row>
               <Table.HeaderCell>{tp('resource')}</Table.HeaderCell>
               {CRUD_COLUMNS.map((check) => (
-                <Table.HeaderCell key={check.bit}>{tp(check.labelKey)}</Table.HeaderCell>
+                <Table.HeaderCell key={check.bit}>{tRoot(check.labelKey)}</Table.HeaderCell>
               ))}
             </Table.Row>
           </Table.Head>
           <Table.Body>
             {ADMIN_PERMISSION_RESOURCE_KEYS.map((key) => (
               <Table.Row key={key}>
-                <Table.Cell>{tp(RESOURCE_LABEL_KEYS[key])}</Table.Cell>
+                <Table.Cell>{tRoot(RESOURCE_LABEL_KEYS[key])}</Table.Cell>
                 {CRUD_COLUMNS.map((check) => (
                   <Table.Cell key={check.bit}>
                     <Checkbox
-                      aria-label={`${tp(RESOURCE_LABEL_KEYS[key])}, ${tp(check.labelKey)}`}
+                      aria-label={`${tRoot(RESOURCE_LABEL_KEYS[key])}, ${tRoot(check.labelKey)}`}
                       checked={(permissions[key] & check.bit) !== 0}
                       onChange={() => {
                         toggleCrudBit(key, check.bit);

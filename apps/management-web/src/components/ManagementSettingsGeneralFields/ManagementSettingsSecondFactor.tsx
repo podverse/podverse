@@ -13,7 +13,8 @@ import {
 } from '../../lib/requests/auth';
 
 export function ManagementSettingsSecondFactor() {
-  const t = useTranslations('auth');
+  const tMisc = useTranslations('misc');
+  const tTwoFactor = useTranslations('two_factor');
   const [enrolled, setEnrolled] = useState(false);
   const [mode, setMode] = useState<'optional' | 'required'>('optional');
   const [manualKey, setManualKey] = useState<string | null>(null);
@@ -34,15 +35,15 @@ export function ManagementSettingsSecondFactor() {
 
   const explanation =
     manualKey !== null
-      ? t('secondFactorSetupHelp')
+      ? tTwoFactor('second_factor_setup_help')
       : enrolled
-        ? t('secondFactorOn')
-        : t('secondFactorIntro');
+        ? tTwoFactor('second_factor_on')
+        : tTwoFactor('second_factor_intro');
 
   return (
     <>
       <Divider withSpacing />
-      <h2>{t('secondFactorSettings')}</h2>
+      <h2>{tTwoFactor('second_factor_settings')}</h2>
       <p id="second-factor-explanation">{explanation}</p>
       {backupCodes !== null ? (
         <pre data-testid="second-factor-backup-codes">{backupCodes.join('\n')}</pre>
@@ -60,12 +61,12 @@ export function ManagementSettingsSecondFactor() {
           }}
         >
           <TextInput
-            eyebrow={t('secondFactorCode')}
+            eyebrow={tTwoFactor('second_factor_code')}
             id="management-second-factor-code"
             onChange={(event) => setCode(event.target.value)}
             value={code}
           />
-          <Button type="submit">{t('secondFactorConfirm')}</Button>
+          <Button type="submit">{tMisc('confirm')}</Button>
         </StackForm>
       ) : null}
       {!enrolled && manualKey === null ? (
@@ -78,7 +79,7 @@ export function ManagementSettingsSecondFactor() {
           }}
           type="button"
         >
-          {t('secondFactorEnable')}
+          {tTwoFactor('second_factor_enable')}
         </Button>
       ) : null}
       {enrolled && mode === 'optional' ? (
@@ -91,20 +92,20 @@ export function ManagementSettingsSecondFactor() {
           }}
         >
           <TextInput
-            eyebrow={t('password')}
+            eyebrow={tMisc('password')}
             id="management-second-factor-password"
             onChange={(event) => setPassword(event.target.value)}
             type="password"
             value={password}
           />
           <TextInput
-            eyebrow={t('secondFactorCode')}
+            eyebrow={tTwoFactor('second_factor_code')}
             id="management-second-factor-disable-code"
             onChange={(event) => setCode(event.target.value)}
             value={code}
           />
           <Button type="submit" variant="danger">
-            {t('secondFactorDisable')}
+            {tTwoFactor('second_factor_disable')}
           </Button>
         </StackForm>
       ) : null}

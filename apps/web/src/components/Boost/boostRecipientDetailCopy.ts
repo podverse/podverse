@@ -16,7 +16,7 @@ export type BoostRecipientDetailLine = {
 const typeLabel = (kind: BoostRecipientTypeKind, rawType: string, tValue: Translator): string => {
   switch (kind) {
     case 'lightningAddress':
-      return tValue('recipient.type_lightning_address');
+      return tValue('nwc.lightning_address');
     case 'node':
       return tValue('recipient.type_node');
     case 'other':
@@ -27,7 +27,8 @@ const typeLabel = (kind: BoostRecipientTypeKind, rawType: string, tValue: Transl
 const detailValue = (
   kind: BoostRecipientDetailKind,
   recipient: BoostRecipientDetailSource,
-  tValue: Translator
+  tValue: Translator,
+  tMisc: Translator
 ): string => {
   switch (kind) {
     case 'address':
@@ -35,7 +36,7 @@ const detailValue = (
     case 'type':
       return typeLabel(boostRecipientTypeKind(recipient.type), recipient.type, tValue);
     case 'fee':
-      return recipient.fee === true ? tValue('recipient.fee_yes') : tValue('recipient.fee_no');
+      return recipient.fee === true ? tMisc('yes') : tMisc('no');
     case 'customKey':
       return recipient.customKey?.trim() ?? '';
     case 'customValue':
@@ -64,10 +65,11 @@ const detailLabel = (kind: BoostRecipientDetailKind, tValue: Translator): string
 
 export const boostRecipientDetailLines = (
   recipient: BoostRecipientDetailSource,
-  tValue: Translator
+  tValue: Translator,
+  tMisc: Translator
 ): BoostRecipientDetailLine[] =>
   boostRecipientDetailKinds(recipient).map((kind) => ({
     kind,
     label: detailLabel(kind, tValue),
-    value: detailValue(kind, recipient, tValue),
+    value: detailValue(kind, recipient, tValue, tMisc),
   }));

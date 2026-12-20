@@ -311,7 +311,7 @@ export function MoreErrorLogDetailScreen() {
   const actionStatusText = (() => {
     switch (actionStatus) {
       case 'copied':
-        return t('error_log.detail.copied');
+        return t('features.copied');
       case 'copy_failed':
         return t('error_log.detail.copy_failed');
       case 'email_failed':

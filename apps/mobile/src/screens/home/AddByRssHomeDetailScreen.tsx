@@ -814,7 +814,7 @@ export function AddByRssHomeDetailScreen({ navigation, route }: AddByRssHomeDeta
         artworkUri={headerArtwork.listUrl}
         notice={removeErrorKey === null ? null : t(removeErrorKey)}
         settings={{
-          accessibilityLabel: t('settings.settings'),
+          accessibilityLabel: t('misc.settings'),
           onPress: handleSettingsPress,
           selected: settingsOpen,
           testID: 'add-by-rss-home-header-settings',

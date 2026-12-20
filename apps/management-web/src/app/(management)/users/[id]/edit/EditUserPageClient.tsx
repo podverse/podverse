@@ -63,6 +63,7 @@ type Props = {
 export function EditUserPageClient({ userId, initialTab }: Props) {
   const router = useRouter();
   const t = useTranslations('users');
+  const tMisc = useTranslations('misc');
   const ta = useTranslations('auth');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
@@ -145,7 +146,7 @@ export function EditUserPageClient({ userId, initialTab }: Props) {
     () => [
       {
         key: 'profile',
-        label: t('profile'),
+        label: tMisc('profile'),
         zIndex: 2,
         onClick: () => {
           router.push(buildUserEditPath(userId, 'profile'));
@@ -333,9 +334,9 @@ export function EditUserPageClient({ userId, initialTab }: Props) {
               navAriaLabel={tc('breadcrumbNav')}
               items={[
                 { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-                { href: ROUTES.USERS, label: t('title') },
+                { href: ROUTES.USERS, label: tMisc('users') },
                 { href: buildUserPath(userId), label: user.id_text },
-                { label: tc('edit') },
+                { label: tMisc('edit') },
               ]}
             />
           }
@@ -359,7 +360,7 @@ export function EditUserPageClient({ userId, initialTab }: Props) {
 
                 <TextInput
                   id="edit-user-username"
-                  eyebrow={t('tableHeaders.username')}
+                  eyebrow={tMisc('username')}
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}

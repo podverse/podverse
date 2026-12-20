@@ -439,7 +439,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
     loggedInAccount !== null &&
     mbrssV1CapabilityStatus === 'success' &&
     mbrssV1SenderBlocked
-      ? (mbrssV1SenderBlockMessage ?? tValue('boost_messages.sender_blocked_preflight_fallback'))
+      ? (mbrssV1SenderBlockMessage ?? tValue('boost_messages.sender_blocked_post_fallback'))
       : null;
   const selectedValueType =
     selectedItemValue?.type ?? selectedChannelValue?.type ?? appRecipientType ?? selectedValueKey;
@@ -727,6 +727,7 @@ export const BoostFormBase: React.FC<BoostFormBaseProps> = ({
               {!showNameAndMessage && (
                 <BoostMessageNotice
                   tValue={tValue}
+                  tMisc={tMisc}
                   isAppDonate={boostPaymentScope === 'app_only'}
                 />
               )}

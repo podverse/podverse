@@ -3,24 +3,16 @@
     "tab": {
       "browse": "Browse",
       "for_me": "For Me",
-      "home": "Home",
       "more": "More",
-      "my_library": "My Library",
-      "notifications": "Notifications",
-      "recommendations": "Recommendations",
-      "rss": "RSS",
       "downloads": "Downloads"
     },
     "stack": {
       "home": "Home",
-      "opml": "OPML",
       "search_result": "Search Result",
       "rss_feeds": "RSS Feeds",
       "podcast_settings": "Podcast Settings"
     },
     "menu": {
-      "opml": "OPML",
-      "section_account": "Account",
       "section_features": "Features",
       "section_other": "Other",
       "view_rss_feeds": "View RSS Feeds"
@@ -50,7 +42,6 @@
       "cancel_all_confirm_title": "Cancel All Downloads?",
       "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
       "remove_download": "Remove Download",
-      "delete": "Delete",
       "empty": "No Downloads Yet",
       "empty_completed_filter": "No Completed Downloads Match This Filter",
       "downloaded": "Downloaded",
@@ -68,7 +59,6 @@
       "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
       "auto_download_apply_title": "Update Existing Podcasts?",
       "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_all": "Apply to All",
       "auto_download_apply_new_only": "Only New Subscriptions",
       "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
       "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
@@ -100,7 +90,6 @@
     "groups": {
       "appearance": "Appearance",
       "appearance_description": "Theme and Language",
-      "playback": "Playback",
       "playback_description": "Default Media Type and Auto Queue",
       "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
       "notifications_description": "In-App and Push Alerts"
@@ -132,12 +121,7 @@
       "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
       "auto_download_cellular_default": "Download over Cellular by Default",
       "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_all": "Apply to All",
       "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
       "auto_download_catch_up_label": "Catch-Up Limit",
       "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
       "auto_download_catch_up_count": "{count} episodes",
@@ -145,9 +129,7 @@
       "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
       "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
       "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_heading": "Delete All Downloads",
       "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all": "Delete All",
       "delete_all_confirm_title": "Delete All Downloads?",
       "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
       "chosen_folder": "Chosen Download Folder",
@@ -181,7 +163,6 @@
       "download_all_confirm_title": "Download All?",
       "download_all_confirm_body": "Download {count} items from this channel.",
       "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel": "Delete All Downloads",
       "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
       "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
       "download_format": "Download Format",
@@ -191,7 +172,6 @@
     },
     "notifications": {
       "login_required_title": "Login Required",
-      "login_required_message": "Log in to use this feature.",
       "open_system_settings": "Open System Settings",
       "permission_required": "Notification permission is required to enable this setting.",
       "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
@@ -227,7 +207,6 @@
   "e2e": {
     "section": "E2E",
     "smoke": "Smoke",
-    "playback": "Playback",
     "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
     "play_video": "Play E2E Video",
     "show_banner_notification": "Show Banner Notification",
@@ -256,7 +235,6 @@
       "library": "Updating Your Offline Library",
       "notifications": "Setting Up Notifications",
       "episodes": "Updating Your Episodes",
-      "rss_feeds": "Updating Your RSS Feeds",
       "auto_download": "Downloading New Episodes",
       "seen_state": "Updating What's New",
       "live_status": "Checking What's Live",
@@ -265,14 +243,9 @@
       "identity_remap": "Updating Your Shows",
       "v4_carryover": "Moving Your Podcasts",
       "v4_download_carryover": "Moving Your Downloads"
-    },
-    "progress": "{completed} of {total}"
-  },
-  "more_advanced": {
-    "title": "Advanced"
+    }
   },
   "custom_api": {
-    "title": "Custom API",
     "menu_subtitle": "Point this app at a different server",
     "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
     "url_label": "API URL",
@@ -302,7 +275,6 @@
       "failed": "Could not erase this phone's data. The API address was not changed.",
       "removed": {
         "subscriptions": {
-          "title": "Subscriptions",
           "body": "Shows you follow on this phone, stored under the previous server's ids."
         },
         "saved_episodes": {
@@ -310,7 +282,6 @@
           "body": "Episode lists saved for those shows."
         },
         "downloads": {
-          "title": "Downloads",
           "body": "Downloaded episodes and their files on this phone."
         },
         "add_by_rss_feeds": {
@@ -350,11 +321,9 @@
           "body": "This phone's registration with the previous server's push."
         },
         "error_log": {
-          "title": "Error Log",
           "body": "The on-device error log, which names the previous server's ids."
         },
         "debug_trace": {
-          "title": "Debug Trace",
           "body": "The temporary debug trace recorded on this phone."
         },
         "notification_prompts": {
@@ -372,7 +341,6 @@
           "body": "Theme, language, and which tabs are on the bar."
         },
         "offline_mode": {
-          "title": "Offline Mode",
           "body": "The Offline Mode switch."
         },
         "download_limits": {
@@ -403,16 +371,7 @@
     }
   },
   "removed_content": {
-    "title": "Removed Content",
-    "menu_subtitle": "Shows and items removed from your library",
-    "explanation": "This lists shows removed on the server. Unsubscribing, or deleting your own clips and playlists, does not appear here.",
-    "empty": "Nothing has been removed in the last 30 days.",
-    "load_error": "Could not load removed content.",
-    "left_directory": "{title} is no longer in the directory.",
-    "taken_down": "{title} was taken down.",
-    "moved_to_add_by_rss": "Your follow was moved to Add by RSS.",
-    "follow_ended": "Your follow ended.",
-    "unknown_show": "A show"
+    "menu_subtitle": "Shows and items removed from your library"
   },
   "error_log": {
     "title": "Error Log",
@@ -443,19 +402,14 @@
     "row_a11y_hint": "Opens Full Details",
     "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
     "view_in_log": "View Error Log",
-    "kind": {
-      "playback": "Playback"
-    },
     "add_by_rss": {
       "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
       "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
       "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
     },
     "detail": {
-      "title": "Error Details",
       "not_found": "This entry is no longer in the error log",
       "copy": "Copy Details",
-      "copied": "Copied",
       "copy_failed": "Could Not Copy",
       "email": "Email Details",
       "email_failed": "Could Not Open Email",
@@ -480,7 +434,6 @@
         "http_status": "HTTP Status",
         "media_url": "Media URL",
         "engine_url": "Player URL",
-        "feed_url": "RSS Feed URL",
         "item_title": "Episode or Track",
         "channel_title": "Podcast, Album, or Artist",
         "item_id_text": "Item ID",
@@ -490,7 +443,6 @@
         "soundbite_id_text": "Soundbite ID",
         "chapter_id_text": "Chapter ID",
         "add_by_rss_id_text": "Add by RSS Item ID",
-        "item_guid": "Item GUID",
         "resource_kind": "Resource Type",
         "event_count": "Event Count",
         "source": "Source",
@@ -500,7 +452,6 @@
         "native_detail": "Player Error Detail",
         "parse_status": "Parse Status",
         "request_id": "Request ID",
-        "basic_auth": "Feed Username and Password",
         "moved_items": "Episodes Moved",
         "subscribed": "Subscribed",
         "add_by_rss": "Add by RSS",
@@ -542,7 +493,6 @@
     }
   },
   "media_player": {
-    "chapter_tooltip": "Chapter: {title}",
     "enter_video_full_screen": "Full Screen",
     "exit_video_full_screen": "Exit Full Screen"
   },
@@ -562,7 +512,6 @@
     "clear": "Clear"
   },
   "action_error": {
-    "download_title": "Download Error",
     "download_a11y": "Download Error",
     "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
     "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",

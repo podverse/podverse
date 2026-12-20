@@ -24,9 +24,16 @@ export const boostRailKey = (value: BoostValueSource): BoostRailKey =>
 export const isKnownBoostRailKey = (key: string): key is KnownBoostRailKey =>
   KNOWN_BOOST_RAIL_KEYS.some((known) => known === key);
 
-/** `value.types.<key>.label`, or null for a key the catalog does not carry. */
-export const boostRailLabelKey = (key: string): string | null =>
-  isKnownBoostRailKey(key) ? `value.types.${key}.label` : null;
+/** Catalog label key for a known rail, or null for a key the catalog does not carry. */
+export const boostRailLabelKey = (key: string): string | null => {
+  if (!isKnownBoostRailKey(key)) {
+    return null;
+  }
+  if (key === 'paypal_send') {
+    return 'misc.paypal';
+  }
+  return `value.types.${key}.label`;
+};
 
 /**
  * Chip label for one payment service. Lightning uses the wallet name on that surface.
@@ -41,9 +48,16 @@ export const boostRailServiceLabelKey = (key: string, surface: 'web' | 'mobile')
   return boostRailLabelKey(key);
 };
 
-/** `value.types.<key>.denomination`, or null for a key the catalog does not carry. */
-export const boostRailDenominationKey = (key: string): string | null =>
-  isKnownBoostRailKey(key) ? `value.types.${key}.denomination` : null;
+/** Catalog denomination key for a known rail, or null for a key the catalog does not carry. */
+export const boostRailDenominationKey = (key: string): string | null => {
+  if (!isKnownBoostRailKey(key)) {
+    return null;
+  }
+  if (key === 'paypal_send' || key === 'patreon_send') {
+    return 'value.types.buymeacoffee_send.denomination';
+  }
+  return `value.types.${key}.denomination`;
+};
 
 /** `btc` for `lightning`; null for every other rail. */
 export const boostRailCurrencyCode = (key: string): string | null =>

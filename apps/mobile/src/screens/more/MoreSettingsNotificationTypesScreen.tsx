@@ -54,7 +54,7 @@ export function MoreSettingsNotificationTypesScreen() {
         })}
         cancelLabel={t('settings.notifications.type_default_apply_new_only')}
         cancelTestID="more-settings-notifications-apply-new-only"
-        confirmLabel={t('settings.notifications.type_default_apply_all')}
+        confirmLabel={t('settings.notifications.auto_enable_apply_all')}
         confirmTestID="more-settings-notifications-apply-all"
         onCancel={() => {
           settings.setApplyDialog(null);

@@ -70,7 +70,6 @@ export const ClipForm: React.FC<ClipFormProps> = ({
   const { loggedInAccount } = useAccount();
   const { setModalClip, setModalAuthLogin } = useModals();
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const router = useRouter();
@@ -121,7 +120,7 @@ export const ClipForm: React.FC<ClipFormProps> = ({
     <StackForm className={styles.form} onSubmit={onSubmit}>
       {!loggedInAccount && (
         <CallToActionMessage
-          message={tInstructions('login_to_create_clips')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => {
             setModalClip({ channel: null, item: null });

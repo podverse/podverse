@@ -30,6 +30,7 @@ export function NotificationsListPageClient({ initialUser }: NotificationsListPa
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations('notifications');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -63,10 +64,13 @@ export function NotificationsListPageClient({ initialUser }: NotificationsListPa
         <Breadcrumbs
           LinkComponent={Link}
           navAriaLabel={tc('breadcrumbNav')}
-          items={[{ href: ROUTES.DASHBOARD, label: tNav('dashboard') }, { label: t('title') }]}
+          items={[
+            { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
+            { label: tMisc('notifications') },
+          ]}
         />
       }
-      title={t('title')}
+      title={tMisc('notifications')}
       headerChildren={
         canCreateNotifications(user) ? (
           <PageHeaderActions>
@@ -85,8 +89,8 @@ export function NotificationsListPageClient({ initialUser }: NotificationsListPa
             <Table.Head>
               <Table.Row>
                 <Table.HeaderCell>{t('table.id')}</Table.HeaderCell>
-                <Table.HeaderCell>{t('table.title')}</Table.HeaderCell>
-                <Table.HeaderCell>{t('table.category')}</Table.HeaderCell>
+                <Table.HeaderCell>{tMisc('title')}</Table.HeaderCell>
+                <Table.HeaderCell>{tMisc('category')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('table.status')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('table.scheduledAt')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('table.sentAt')}</Table.HeaderCell>

@@ -70,7 +70,7 @@ const weblnAlertKey = (
     return 'value.payment_methods.webln.timed_out';
   }
   if (state.status === 'error' && state.code === 'unknown') {
-    return 'value.payment_methods.webln.failed';
+    return 'value.nwc.failed';
   }
   if (
     unavailableNotice &&
@@ -179,7 +179,7 @@ function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): Rea
       return (
         <>
           <LoadingSpinner decorative size="small" />
-          <p>{t('value.payment_methods.status.checking')}</p>
+          <p>{t('value.nwc.checking')}</p>
         </>
       );
     case 'connected':
@@ -187,9 +187,7 @@ function WeblnStatus({ tone }: { tone: BoostPaymentMethodDisplay['tone'] }): Rea
         <StatusBadge variant="success">{t('value.payment_methods.status.connected')}</StatusBadge>
       );
     case 'reconnect':
-      return (
-        <StatusBadge variant="warning">{t('value.payment_methods.status.reconnect')}</StatusBadge>
-      );
+      return <StatusBadge variant="warning">{t('value.nwc.reconnect')}</StatusBadge>;
     case 'not_connected':
       return (
         <StatusBadge variant="neutral">
@@ -258,7 +256,7 @@ function WeblnMethod({ method, setupAllowed }: MethodSectionProps & { setupAllow
   if (display.tone === 'connected') {
     action = (
       <Button onClick={onDisconnect} type="button" variant="secondary">
-        {t('value.payment_methods.action.disconnect')}
+        {t('value.nwc.disconnect')}
       </Button>
     );
   } else if (setupAllowed && display.action === 'set_up') {
@@ -270,7 +268,7 @@ function WeblnMethod({ method, setupAllowed }: MethodSectionProps & { setupAllow
   } else if (setupAllowed && display.action === 'reconnect') {
     action = (
       <Button onClick={onConnect} type="button" variant="secondary">
-        {t('value.payment_methods.action.reconnect')}
+        {t('value.nwc.reconnect')}
       </Button>
     );
   }

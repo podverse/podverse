@@ -70,7 +70,6 @@ export const ListQueueResources: React.FC<Props> = ({
   showLoginMessage,
 }) => {
   const apiRequestService = getApiRequestService();
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tQueue = useTranslations('features.queue');
   const { setModalAuthLogin } = useModals();
@@ -544,7 +543,7 @@ export const ListQueueResources: React.FC<Props> = ({
     <>
       {showCallToAction && (
         <CallToActionMessage
-          message={tInstructions('login_for_queues')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />

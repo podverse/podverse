@@ -42,7 +42,6 @@ export const CoreLivestreams: React.FC<Props> = ({
   showLiveItemStatus,
   entries,
 }) => {
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const { setModalAuthLogin } = useModals();
@@ -75,7 +74,7 @@ export const CoreLivestreams: React.FC<Props> = ({
     <>
       {showCallToAction && (
         <CallToActionMessage
-          message={tInstructions('login_for_subscriptions')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />

@@ -62,7 +62,7 @@ export const AddByRSSTrackRow: React.FC<AddByRSSTrackRowProps> = ({
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
   const tFeatures = useTranslations('features');
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const { loggedInAccount } = useAccount();
   const { setModalPlaylistAddTo, setModalLoginRequired, setModalSourceSelector } = useModals();
   const { setAddByRSSListContext } = useAddByRSSListContext();
@@ -82,9 +82,9 @@ export const AddByRSSTrackRow: React.FC<AddByRSSTrackRowProps> = ({
       ? getQueueForMedium(queues, indexItem.mediumId)
       : null;
 
-  const ensureLoggedIn = (action: () => void, messageKey: string) => () => {
+  const ensureLoggedIn = (action: () => void) => () => {
     if (!loggedInAccount) {
-      setModalLoginRequired({ title: null, message: tInstructions(messageKey) });
+      setModalLoginRequired({ title: null, message: tAuthentication('login_required') });
       return;
     }
     action();
@@ -214,25 +214,25 @@ export const AddByRSSTrackRow: React.FC<AddByRSSTrackRowProps> = ({
     {
       label: tFeatures('queue.queue_next'),
       onClick: indexItem
-        ? ensureLoggedIn(addToQueueNext, 'login_to_add_to_queue')
+        ? ensureLoggedIn(addToQueueNext)
         : alertPlaceholder(tFeatures('queue.queue_next')),
     },
     {
       label: tFeatures('queue.queue_last'),
       onClick: indexItem
-        ? ensureLoggedIn(addToQueueLast, 'login_to_add_to_queue')
+        ? ensureLoggedIn(addToQueueLast)
         : alertPlaceholder(tFeatures('queue.queue_last')),
     },
     {
       label: tFeatures('playlist.add_to_playlist'),
       onClick: indexItem
-        ? ensureLoggedIn(addToPlaylist, 'login_to_add_to_playlist')
+        ? ensureLoggedIn(addToPlaylist)
         : alertPlaceholder(tFeatures('playlist.add_to_playlist')),
     },
     {
       label: tFeatures('history.mark_as_played'),
       onClick: indexItem
-        ? ensureLoggedIn(markAsPlayed, 'login_to_mark_as_played')
+        ? ensureLoggedIn(markAsPlayed)
         : alertPlaceholder(tFeatures('history.mark_as_played')),
     },
     {

@@ -81,9 +81,9 @@ describe('browseTypes', () => {
   it('maps each stats range to its menu catalog key', () => {
     expect(BROWSE_RANGE_MENU_LABEL_KEYS).toEqual({
       'all-time': 'filters.range.all_time',
-      day: 'filters.range.day',
-      month: 'filters.range.month',
-      week: 'filters.range.week',
+      day: 'misc.day',
+      month: 'misc.month',
+      week: 'misc.week',
     });
   });
 });

@@ -49,6 +49,7 @@ export function CheckoutPageClient({
   contactEmail,
 }: CheckoutPageClientProps) {
   const t = useTranslations('checkout');
+  const tMisc = useTranslations('misc');
   const tMembership = useTranslations('membership');
   const tAuth = useTranslations('authentication');
   const { loggedInAccount } = useAccount();
@@ -259,7 +260,7 @@ export function CheckoutPageClient({
                     }}
                     options={methods.map((method) => ({
                       value: method,
-                      label: method === 'paypal' ? t('paypal') : t('bitcoin_lightning'),
+                      label: method === 'paypal' ? tMisc('paypal') : t('bitcoin_lightning'),
                       price: '',
                       period: '',
                     }))}

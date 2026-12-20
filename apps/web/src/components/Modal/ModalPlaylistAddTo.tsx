@@ -362,7 +362,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
       {!loggedInAccount && (
         <CallToActionMessage
           layout="modal"
-          message={tInstructions('login_to_create_playlists')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => {
             setModalPlaylistAddTo({

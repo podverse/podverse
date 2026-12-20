@@ -87,10 +87,10 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
   );
 
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
   const tMisc = useTranslations('misc');
-  const tInstructions = useTranslations('instructions');
   const { mpItemSoundbite, mpIsPlaying, setMPIsPlaying } = useMediaPlayer();
   const mediaPlayerResourceUpdate = useMediaPlayerResourceUpdate();
   const { setModalPlaylistAddTo, setModalLoginRequired } = useModals();
@@ -152,7 +152,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -179,7 +179,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -206,7 +206,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_playlist'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

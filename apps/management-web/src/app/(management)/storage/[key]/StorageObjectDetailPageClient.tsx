@@ -56,6 +56,7 @@ export function StorageObjectDetailPageClient({ objectKey }: StorageObjectDetail
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('storage');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const navAria = tc('breadcrumbNav');
@@ -154,7 +155,7 @@ export function StorageObjectDetailPageClient({ objectKey }: StorageObjectDetail
                 locale,
                 STORAGE_DISPLAY_FALLBACK
               )}
-              term={t('detail.fields.lastModified')}
+              term={t('table.lastModified')}
             />
             <DescriptionListRow detail={meta.etag ?? '—'} term={t('detail.fields.etag')} />
           </DescriptionList>
@@ -174,7 +175,7 @@ export function StorageObjectDetailPageClient({ objectKey }: StorageObjectDetail
                 type="button"
                 variant="danger"
               >
-                {t('delete')}
+                {tMisc('delete')}
               </Button>
             ) : null}
 
@@ -212,7 +213,7 @@ export function StorageObjectDetailPageClient({ objectKey }: StorageObjectDetail
                   type="button"
                   variant="danger"
                 >
-                  {tc('confirm')}
+                  {tMisc('confirm')}
                 </Button>
               </ModalActions>
             </Modal>

@@ -12,17 +12,22 @@ type Translator = (key: string, values?: Record<string, string | number>) => str
 
 type BoostMessageNoticeProps = {
   tValue: Translator;
+  tMisc: Translator;
   /** When true, use app-donation message instead of podcast message. */
   isAppDonate?: boolean;
 };
 
-export const BoostMessageNotice = ({ tValue, isAppDonate = false }: BoostMessageNoticeProps) => {
+export const BoostMessageNotice = ({
+  tValue,
+  tMisc,
+  isAppDonate = false,
+}: BoostMessageNoticeProps) => {
   const router = useRouter();
   const { setModalBoost } = useModals();
   const notEnabledKey = isAppDonate
     ? 'boost_messages.not_enabled_app'
     : 'boost_messages.not_enabled';
-  const moreInfoLabel = tValue('boost_messages.more_info');
+  const moreInfoLabel = tMisc('more_info');
   return (
     <div className={styles.boostMessageNotice}>
       <span>{tValue(notEnabledKey)}</span>

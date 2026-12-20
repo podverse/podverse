@@ -153,7 +153,7 @@ function lockChannelPage<TItem>(page: PageCase<TItem>) {
       })
     );
 
-    expect(screen.getByText('login_for_subscriptions')).toBeTruthy();
+    expect(screen.getByText('login_required')).toBeTruthy();
     expect(screen.queryByTestId(page.coreTestId)).toBeNull();
     expect(screen.queryByTestId(page.commonTestId)).toBeNull();
 

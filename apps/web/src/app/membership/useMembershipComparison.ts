@@ -44,13 +44,22 @@ const COMPARISON_NAME_KEYS = [
   'support_foss',
 ] as const satisfies readonly MembershipComparisonNameKey[];
 
+const COMPARISON_NAME_OVERRIDES: Partial<Record<MembershipComparisonNameKey, string>> = {
+  chapters: 'info.chapter.chapters',
+  notifications: 'misc.notifications',
+  recommendations: 'features.recommendations.title',
+  taste_profile: 'taste_profile.title',
+};
+
 function fallbackMessages(
   t: ReturnType<typeof useTranslations<'membership'>>,
-  tMisc: ReturnType<typeof useTranslations<'misc'>>
+  tMisc: ReturnType<typeof useTranslations<'misc'>>,
+  tRoot: ReturnType<typeof useTranslations>
 ): MembershipComparisonMessages {
   const names: Partial<Record<MembershipComparisonNameKey, string>> = {};
   for (const key of COMPARISON_NAME_KEYS) {
-    names[key] = t(`comparison.${key}`);
+    const override = COMPARISON_NAME_OVERRIDES[key];
+    names[key] = override === undefined ? t(`comparison.${key}`) : tRoot(override);
   }
   return {
     available: tMisc('available'),
@@ -111,6 +120,7 @@ export function useMembershipComparison(
   const locale = useLocale();
   const t = useTranslations('membership');
   const tMisc = useTranslations('misc');
+  const tRoot = useTranslations();
   const fallback = useMemo(() => {
     const defaults = resolveProductMembershipDefaultsFromEnv();
     return buildMembershipComparisonDocument(
@@ -121,9 +131,9 @@ export function useMembershipComparison(
         trialAllowDirectoryAddByRSS: defaults.trialAllowDirectoryAddByRSS,
         trialMaxManualRefreshesPerHour: defaults.trialMaxManualRefreshesPerHour,
       },
-      fallbackMessages(t, tMisc)
+      fallbackMessages(t, tMisc, tRoot)
     );
-  }, [locale, t, tMisc]);
+  }, [locale, t, tMisc, tRoot]);
   const [document, setDocument] = useState<DTOMembershipComparison>(initial ?? fallback);
 
   useEffect(() => {

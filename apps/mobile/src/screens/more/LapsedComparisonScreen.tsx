@@ -13,6 +13,28 @@ import { useMembership } from '../../membership/useMembership';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
 
+const lapsedRowName = (
+  t: (key: string) => string,
+  id: (typeof LAPSED_MEMBERSHIP_COMPARISON_ROWS)[number]['id']
+): string => {
+  if (id === 'subscribe') {
+    return t('membership.comparison.subscribe');
+  }
+  if (id === 'downloads') {
+    return t('membership.comparison.download');
+  }
+  if (id === 'mark_played') {
+    return t('membership.comparison.mark_played');
+  }
+  if (id === 'notifications') {
+    return t('misc.notifications');
+  }
+  if (id === 'api_keys') {
+    return t('membership.comparison.api_keys');
+  }
+  return t(`membership.lapsed_comparison.rows.${id}`);
+};
+
 /**
  * Expired accounts see what they keep beside an active Trial or Premium.
  * Signed-out people and every other notice go to Membership.
@@ -56,7 +78,7 @@ export function LapsedComparisonScreen() {
             active: row.active,
             expired: row.expired,
             id: row.id,
-            name: t(`membership.lapsed_comparison.rows.${row.id}`),
+            name: lapsedRowName(t, row.id),
           }))}
         />
       ) : null}

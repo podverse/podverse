@@ -16,13 +16,13 @@ export function EmbedAlternateEnclosureButton({
   glyph,
   onOpen,
 }: EmbedAlternateEnclosureButtonProps) {
-  const tMediaPlayer = useTranslations('media_player');
+  const tMedia = useTranslations('media');
   const Icon = glyph === 'video' ? FaVideo : FaWaveSquare;
 
   return (
     <button
       className={styles.alternateEnclosureButton}
-      aria-label={tMediaPlayer('source.select_source')}
+      aria-label={tMedia('enclosure_modality.select_source')}
       data-glyph={glyph}
       data-testid="embed-player-alternate-enclosure-button"
       onClick={onOpen}

@@ -11,7 +11,8 @@ import { SettingsSection } from '../../SettingsSection';
 import styles from '../../../../styles/components/Settings/SettingsSection.module.scss';
 
 export function SettingsSecondFactor() {
-  const tAuthentication = useTranslations('authentication');
+  const tMisc = useTranslations('misc');
+  const tTwoFactor = useTranslations('two_factor');
   const [mode, setMode] = useState<'optional' | 'required' | null>(null);
   const [enrolled, setEnrolled] = useState(false);
   const [manualKey, setManualKey] = useState<string | null>(null);
@@ -54,7 +55,7 @@ export function SettingsSecondFactor() {
     await getApiRequestService().reqAuthSecondFactorDisable({ password, code });
     setEnrolled(false);
     setBackupCodes(null);
-    setNotice(tAuthentication('second_factor_removed'));
+    setNotice(tTwoFactor('second_factor_removed'));
   };
 
   if (mode === null) {
@@ -63,14 +64,14 @@ export function SettingsSecondFactor() {
 
   const explanation =
     manualKey !== null
-      ? tAuthentication('second_factor_setup_help')
+      ? tTwoFactor('second_factor_setup_help')
       : enrolled
-        ? tAuthentication('second_factor_on')
-        : tAuthentication('second_factor_intro');
+        ? tTwoFactor('second_factor_on')
+        : tTwoFactor('second_factor_intro');
 
   return (
     <SettingsSection>
-      <h2>{tAuthentication('second_factor_settings')}</h2>
+      <h2>{tTwoFactor('second_factor_settings')}</h2>
       <p className={styles.description} id="second-factor-explanation">
         {explanation}
       </p>
@@ -79,7 +80,7 @@ export function SettingsSecondFactor() {
       {manualKey !== null ? <p id="second-factor-manual-key">{manualKey}</p> : null}
       {backupCodes !== null ? (
         <>
-          <FormInfoMessageText message={tAuthentication('second_factor_backup_help')} />
+          <FormInfoMessageText message={tTwoFactor('second_factor_backup_help')} />
           <p id="second-factor-backup-codes" style={{ whiteSpace: 'pre-wrap' }}>
             {backupCodes.join('\n')}
           </p>
@@ -93,7 +94,7 @@ export function SettingsSecondFactor() {
       >
         {manualKey !== null || enrolled ? (
           <TextInput
-            eyebrow={tAuthentication('second_factor_code')}
+            eyebrow={tTwoFactor('second_factor_code')}
             id="settings-second-factor-code"
             name="code"
             onChange={(event) => setCode(event.target.value)}
@@ -103,7 +104,7 @@ export function SettingsSecondFactor() {
         ) : null}
         {enrolled && mode === 'optional' && manualKey === null ? (
           <TextInput
-            eyebrow={tAuthentication('password')}
+            eyebrow={tMisc('password')}
             name="password"
             onChange={(event) => setPassword(event.target.value)}
             type="password"
@@ -112,17 +113,17 @@ export function SettingsSecondFactor() {
         ) : null}
         {manualKey === null && !enrolled ? (
           <Button id="second-factor-enable" onClick={() => void begin()} type="button">
-            {tAuthentication('second_factor_enable')}
+            {tTwoFactor('second_factor_enable')}
           </Button>
         ) : null}
         {manualKey !== null ? (
           <Button id="second-factor-confirm" type="submit">
-            {tAuthentication('second_factor_confirm')}
+            {tMisc('confirm')}
           </Button>
         ) : null}
         {enrolled && mode === 'optional' && manualKey === null ? (
           <Button id="second-factor-disable" type="submit" variant="secondary">
-            {tAuthentication('second_factor_disable')}
+            {tTwoFactor('second_factor_disable')}
           </Button>
         ) : null}
       </StackForm>

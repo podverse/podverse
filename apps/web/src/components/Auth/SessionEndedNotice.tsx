@@ -45,7 +45,7 @@ export function SessionEndedNotice() {
     releaseSessionEndedNoticeHold();
     setNotice(null);
   };
-  const title = tAuthentication('session_ended.title');
+  const title = tAuthentication('forced_logout_title');
 
   return (
     <Modal

@@ -56,6 +56,7 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const t = useTranslations('database');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -199,7 +200,7 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
             <PageHeaderActions>
               {!meta?.readOnly && updatableFields.length > 0 && (
                 <Button disabled={loading || deleteLoading} onClick={startEditing}>
-                  {tc('edit')}
+                  {tMisc('edit')}
                 </Button>
               )}
               {!meta?.readOnly && (
@@ -210,7 +211,7 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
                   }}
                   variant="danger"
                 >
-                  {tc('delete')}
+                  {tMisc('delete')}
                 </Button>
               )}
               {meta?.readOnly && <StatusBadge variant="warning">{tc('readOnlyTable')}</StatusBadge>}
@@ -277,7 +278,7 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
             type="button"
             variant="primary"
           >
-            {tc('confirm')}
+            {tMisc('confirm')}
           </Button>
         </ModalActions>
       </Modal>

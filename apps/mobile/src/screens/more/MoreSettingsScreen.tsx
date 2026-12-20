@@ -45,7 +45,7 @@ export function MoreSettingsScreen() {
         },
         subtitle: t('settings.groups.playback_description'),
         testID: 'more-settings-playback',
-        title: t('settings.groups.playback'),
+        title: t('debug_trace.category.playback'),
       },
       {
         onPress: () => {
@@ -61,7 +61,7 @@ export function MoreSettingsScreen() {
         },
         subtitle: t('settings.groups.notifications_description'),
         testID: 'more-settings-notifications',
-        title: t('settings.notifications.notifications'),
+        title: t('misc.notifications'),
       },
       {
         onPress: () => {
@@ -69,7 +69,7 @@ export function MoreSettingsScreen() {
         },
         subtitle: t('authentication.second_factor_settings_subtitle'),
         testID: 'more-settings-second-factor',
-        title: t('authentication.second_factor_settings'),
+        title: t('two_factor.second_factor_settings'),
       },
       {
         onPress: () => {
@@ -107,7 +107,7 @@ export function MoreSettingsScreen() {
         },
         subtitle: tasteProfileAllowed ? t('misc.on') : t('misc.off'),
         testID: 'more-settings-taste-profile',
-        title: t('settings.recommendations.recommendations'),
+        title: t('features.recommendations.title'),
       },
     ],
     [navigation, tasteProfileAllowed, t]

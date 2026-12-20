@@ -13,6 +13,8 @@ type TranslateFeatures = (
     | 'add_by_rss.status_pending'
     | 'add_by_rss.status_parsing'
     | 'add_by_rss.status_failed'
+    | 'add_by_rss.last_parsed',
+  values?: { date?: string }
 ) => string;
 
 export function useAddByRSSFeedParseStatusLines(
@@ -40,7 +42,8 @@ export function useAddByRSSFeedParseStatusLines(
         lastFailedParseTime: localFeed.lastFailedParseAt ?? null,
       },
       locale,
-      tSettings
+      tSettings,
+      tFeatures
     );
 
     return lines;

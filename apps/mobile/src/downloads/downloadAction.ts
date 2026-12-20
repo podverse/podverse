@@ -7,7 +7,7 @@ import type { DownloadStatus } from './downloadTypes';
 export const downloadActionLabelKey = (status: DownloadStatus | null): string => {
   switch (status) {
     case 'complete':
-      return 'features.download.delete';
+      return 'misc.delete';
     case 'queued':
     case 'downloading':
     case 'paused':

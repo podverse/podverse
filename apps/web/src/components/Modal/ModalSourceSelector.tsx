@@ -6,7 +6,7 @@ import { useModals } from '../../contexts/Modals';
 import { SourceSelectors } from '../SourceSelectors/SourceSelectors';
 
 export const ModalSourceSelector: React.FC = () => {
-  const tMediaPlayer = useTranslations('media_player');
+  const tMedia = useTranslations('media');
   const tMisc = useTranslations('misc');
   const { modalSourceSelector, setModalSourceSelector } = useModals();
 
@@ -14,7 +14,7 @@ export const ModalSourceSelector: React.FC = () => {
 
   return (
     <Modal
-      header={tMediaPlayer('source.select_source')}
+      header={tMedia('enclosure_modality.select_source')}
       isOpen={isOpen}
       onClose={() =>
         setModalSourceSelector({
@@ -24,7 +24,7 @@ export const ModalSourceSelector: React.FC = () => {
         })
       }
       closeButtonAriaLabel={tMisc('close_modal')}
-      ariaLabel={tMediaPlayer('source.select_source')}
+      ariaLabel={tMedia('enclosure_modality.select_source')}
     >
       <SourceSelectors
         labeledItemEnclosures={modalSourceSelector.labeledItemEnclosures}

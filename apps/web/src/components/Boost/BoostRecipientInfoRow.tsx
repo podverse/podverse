@@ -33,6 +33,7 @@ export const BoostRecipientInfoRow = ({
   showPercentColumn = true,
 }: BoostRecipientInfoRowProps) => {
   const tValue = useTranslations('value');
+  const tMisc = useTranslations('misc');
   const label = compactBoostRecipientLabel(recipient.name, recipient.address);
 
   return (
@@ -51,6 +52,7 @@ export const BoostRecipientInfoRow = ({
               type: recipient.type ?? '',
             }}
             tValue={tValue}
+            tMisc={tMisc}
           />
         ) : null}
       </td>

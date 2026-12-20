@@ -49,12 +49,19 @@ let cachedDocument: DTOMembershipComparison | null = null;
 let inflightLocale = '';
 let inflight: Promise<DTOMembershipComparison> | null = null;
 
+const COMPARISON_NAME_OVERRIDES: Partial<Record<MembershipComparisonNameKey, string>> = {
+  chapters: 'info.chapter.chapters',
+  notifications: 'misc.notifications',
+  recommendations: 'features.recommendations.title',
+  taste_profile: 'taste_profile.title',
+};
+
 function fallbackMessages(
   t: (key: string, options?: Record<string, string>) => string
 ): MembershipComparisonMessages {
   const names: Partial<Record<MembershipComparisonNameKey, string>> = {};
   for (const key of COMPARISON_NAME_KEYS) {
-    names[key] = t(`membership.comparison.${key}`);
+    names[key] = t(COMPARISON_NAME_OVERRIDES[key] ?? `membership.comparison.${key}`);
   }
   return {
     available: t('misc.available'),

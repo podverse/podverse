@@ -428,7 +428,7 @@ export function RecommendationsScreen() {
     navigation.setOptions({
       headerRight: () => (
         <GatedHeaderBarAction
-          accessibilityLabel={t('settings.settings')}
+          accessibilityLabel={t('misc.settings')}
           gate="signed-in"
           icon="settings-outline"
           onPress={openSettings}

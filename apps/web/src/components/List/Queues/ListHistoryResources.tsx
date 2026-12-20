@@ -35,7 +35,6 @@ export const ListHistoryResources: React.FC<Props> = ({
   setPage,
   totalPages,
 }) => {
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tHistory = useTranslations('features.history');
   const { setModalAuthLogin } = useModals();
@@ -60,7 +59,7 @@ export const ListHistoryResources: React.FC<Props> = ({
     <>
       {showCallToAction && (
         <CallToActionMessage
-          message={tInstructions('login_for_history')}
+          message={tAuthentication('login_required')}
           buttonLabel={tAuthentication('login')}
           onButtonClick={() => setModalAuthLogin({ isOpen: true })}
         />

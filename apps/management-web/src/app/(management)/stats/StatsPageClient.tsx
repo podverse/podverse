@@ -52,17 +52,21 @@ function entityTypeLabel(t: (key: string) => string, et: EntityType): string {
   return t('entityTypes.account');
 }
 
-function rangeLabel(t: (key: string) => string, r: StatsRange): string {
+function rangeLabel(
+  tStats: (key: string) => string,
+  tMisc: (key: string) => string,
+  r: StatsRange
+): string {
   if (r === 'day') {
-    return t('ranges.day');
+    return tMisc('day');
   }
   if (r === 'week') {
-    return t('ranges.week');
+    return tMisc('week');
   }
   if (r === 'month') {
-    return t('ranges.month');
+    return tMisc('month');
   }
-  return t('ranges.allTime');
+  return tStats('ranges.allTime');
 }
 
 function parseEntityParam(value: string | null): EntityType {
@@ -123,6 +127,8 @@ export type StatsPageClientProps = {
 
 export function StatsPageClient({ initialUser }: StatsPageClientProps) {
   const tc = useTranslations('common');
+  const tStatsFlaggedListeners = useTranslations('statsFlaggedListeners');
+  const tMisc = useTranslations('misc');
   const tNav = useTranslations('nav');
   const ts = useTranslations('statsPage');
   const tsTable = useTranslations('tableShared');
@@ -301,9 +307,9 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
     try {
       const data: StatsDetail = await reqStatsDetail(entityType, row.id);
       const overview = [
-        { label: ts('ranges.day'), value: data.day_count },
-        { label: ts('ranges.week'), value: data.week_count },
-        { label: ts('ranges.month'), value: data.month_count },
+        { label: tMisc('day'), value: data.day_count },
+        { label: tMisc('week'), value: data.week_count },
+        { label: tMisc('month'), value: data.month_count },
         { label: ts('ranges.allTime'), value: data.all_time_count },
       ];
       const daily = data.daily.map((point) => ({
@@ -343,12 +349,12 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
     () =>
       RANGES.map((r) => ({
         key: r,
-        label: rangeLabel(ts, r),
+        label: rangeLabel(ts, tMisc, r),
         onClick: () => {
           handleRangeChange(r);
         },
       })),
-    [handleRangeChange, ts]
+    [handleRangeChange, tMisc, ts]
   );
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -359,7 +365,7 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
   }));
 
   const selectedEntityLabel = entityTypeLabel(ts, entityType);
-  const rangeLabelResolved = rangeLabel(ts, range);
+  const rangeLabelResolved = rangeLabel(ts, tMisc, range);
 
   const detailSummaryItems = useMemo(() => {
     if (!detail) {
@@ -411,10 +417,10 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
         sortable: false,
       },
       {
-        header: ts('table.title'),
+        header: tMisc('title'),
         id: 'title',
-        label: ts('table.title'),
-        sortAriaLabel: chrome.sortAriaForColumn(String(ts('table.title'))),
+        label: tMisc('title'),
+        sortAriaLabel: chrome.sortAriaForColumn(String(tMisc('title'))),
         sortKey: 'title',
       },
       {
@@ -454,7 +460,7 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
       headerChildren={
         <PageHeaderActions>
           <ActionLink href={ROUTES.STATS_FLAGGED_LISTENERS} variant="primary" LinkComponent={Link}>
-            {ts('flaggedListenersLink')}
+            {tStatsFlaggedListeners('pageTitle')}
           </ActionLink>
         </PageHeaderActions>
       }
@@ -546,7 +552,7 @@ export function StatsPageClient({ initialUser }: StatsPageClientProps) {
                       {detail.title ?? ts('idValue', { id: detail.id })}
                     </SectionHeading>
                     <Button type="button" variant="mini" onClick={() => setDetail(null)}>
-                      {ts('close')}
+                      {tMisc('close')}
                     </Button>
                   </FlexBetween>
 

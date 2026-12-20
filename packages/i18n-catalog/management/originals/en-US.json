@@ -5,21 +5,13 @@
   },
   "common": {
     "error": "An error occurred",
-    "save": "Save",
     "saveChanges": "Save changes",
     "saving": "Saving...",
     "cancel": "Cancel",
-    "delete": "Delete",
-    "edit": "Edit",
-    "create": "Create",
     "creating": "Creating...",
     "search": "Search",
     "back": "Back",
     "breadcrumbNav": "Breadcrumb",
-    "submit": "Submit",
-    "confirm": "Confirm",
-    "yes": "Yes",
-    "no": "No",
     "actions": "Actions",
     "view": "View",
     "none": "None",
@@ -36,7 +28,6 @@
     "closeModalAria": "Close modal"
   },
   "tableOfContents": {
-    "navAriaLabel": "Table of contents",
     "heading": "Table of contents"
   },
   "tableShared": {
@@ -60,21 +51,11 @@
       "clearSelection": "Clear selection",
       "actionsLabel": "Bulk actions"
     },
-    "cursor": {
-      "prev": "Previous",
-      "next": "Next"
-    },
     "confirmDelete": {
-      "title": "Delete",
       "message": "This action cannot be undone.",
-      "cancel": "Cancel",
-      "confirm": "Confirm",
-      "aria": "Confirm delete"
+      "cancel": "Cancel"
     },
     "pagination": {
-      "pageOf": "Page {currentPage} of {totalPages}",
-      "prev": "Previous",
-      "next": "Next",
       "goToPageLabel": "Go to page",
       "goToPageAria": "Open go-to-page dialog",
       "goToPageSubmit": "Go"
@@ -84,31 +65,11 @@
     "login": "Login",
     "logout": "Logout",
     "email": "Email",
-    "password": "Password",
     "newPassword": "New password",
     "leaveBlankToKeepCurrent": "Leave blank to keep current",
     "defaultBrandName": "Management",
     "invalidCredentialsDefault": "Invalid username or password",
     "signIn": "Sign in",
-    "secondFactorCode": "Verification Code",
-    "secondFactorCodeHelp": "Enter the code from your authenticator app, a backup code, or a code from email.",
-    "secondFactorEmail": "Email Me a Code",
-    "secondFactorEmailSent": "A code is on its way. An authenticator app code still works.",
-    "secondFactorSetupHelp": "Scan this code with an app that shows sign-in codes, or type the key. Then enter the 6-digit code from that app.",
-    "secondFactorManualKey": "Setup Key",
-    "secondFactorConfirm": "Confirm",
-    "secondFactorBackupTitle": "Backup Codes",
-    "secondFactorBackupHelp": "Save these codes somewhere safe. Each one works once if you lose the app.",
-    "secondFactorContinue": "Continue",
-    "secondFactorRequired": "Sign-in needs two-factor authentication before it can finish.",
-    "secondFactorSettings": "Two-Factor Authentication",
-    "secondFactorIntro": "After your password, sign-in asks for a short code from another app. Someone who learns your password still cannot sign in without that code. You set it up once. That app shows a new code every minute.",
-    "secondFactorOn": "Two-factor authentication is on. Sign-in asks for a code from that app, a backup code, or a code sent to your email.",
-    "secondFactorEnable": "Set Up Two-Factor Authentication",
-    "secondFactorDisable": "Turn Off Two-Factor Authentication",
-    "secondFactorRegenerate": "New Backup Codes",
-    "secondFactorExpired": "That code expired. Enter your password again.",
-    "secondFactorRemoved": "Two-factor authentication is off.",
     "signInSubtitle": "Please sign in to continue",
     "signingIn": "Signing in...",
     "usernameOrEmail": "Username / email",
@@ -119,10 +80,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "users": "Users",
     "content": "Content",
-    "notifications": "Notifications",
-    "settings": "Settings",
     "userMenu": "Account menu",
     "userRole": "Role: {role}",
     "mySettings": "My settings"
@@ -135,23 +93,18 @@
       "description": "Feed tools: lifecycle, conditions, and flag status (separate from the database table browser)"
     },
     "stats": {
-      "title": "Stats",
       "description": "View popularity and view count statistics across podcasts, episodes, clips, playlists, and profiles"
     },
     "database": {
-      "title": "Database",
       "description": "Browse and manage feed data, statuses, and reasons"
     },
     "products": {
-      "title": "Products",
       "description": "Product areas including membership configuration"
     },
     "web": {
-      "title": "Web",
       "description": "Configure public web surfaces such as the embed demo page"
     },
     "notifications": {
-      "title": "Notifications",
       "description": "Compose and schedule account notification campaigns"
     },
     "admins": {
@@ -163,15 +116,12 @@
       "description": "Background job management"
     },
     "users": {
-      "title": "Users",
       "description": "Create and manage app user accounts"
     },
     "storage": {
-      "title": "Object storage",
       "description": "Browse, download, and delete objects in the configured bucket"
     },
     "billing": {
-      "title": "Billing",
       "description": "Checkout channels, processor products, and the webhook inbox"
     }
   },
@@ -179,11 +129,8 @@
     "pageTitle": "Feeds",
     "flagStatusCardTitle": "Flag status",
     "flagStatusCardDescription": "Set takedown, spam, and other statuses with a reason and note (not the table browser)",
-    "mergeReviewCardTitle": "Merge Review",
     "mergeReviewCardDescription": "Approve, reject, or revert duplicate-feed pairs",
-    "remoteStubsCardTitle": "Remote Stubs",
     "remoteStubsCardDescription": "Feeds referenced by other feeds that {brand_name} shows from the index without parsing them.",
-    "allowedFeedsCardTitle": "Allowed Feeds",
     "allowedFeedsCardDescription": "View the allowlist and add Podcast Index feeds"
   },
   "feedCatalogAllowlist": {
@@ -193,14 +140,12 @@
     "searchPlaceholder": "Show title",
     "searchSubmit": "Search",
     "searchEmpty": "No directory matches.",
-    "columnTitle": "Title",
     "columnListedId": "Listed ID",
     "columnCurrentId": "Current ID",
     "columnOrigin": "Source",
     "originDeployment": "Deployment",
     "originAdmin": "Management",
     "columnStored": "Stored",
-    "storedYes": "Yes",
     "storedNo": "Not yet",
     "add": "Add",
     "alreadyAllowed": "Allowed",
@@ -211,8 +156,7 @@
     "addFailed": "Could not add this feed.",
     "directoryUnavailable": "Podcast Index search is not available.",
     "sortByTitle": "Sort by title",
-    "sortByListedId": "Sort by listed ID",
-    "close": "Close"
+    "sortByListedId": "Sort by listed ID"
   },
   "feedMergeReview": {
     "pageTitle": "Merge Review",
@@ -258,8 +202,7 @@
     "lifecycleOther": "{state}",
     "loadError": "Could not load merge pairs.",
     "actionError": "Could not update this pair.",
-    "empty": "No pairs match this status.",
-    "emptyValue": "—"
+    "empty": "No pairs match this status."
   },
   "feedRemoteStubs": {
     "pageTitle": "Remote Stubs",
@@ -271,7 +214,6 @@
     "actionError": "Could not queue this action.",
     "notFound": "This remote stub no longer exists.",
     "backToList": "Back to Remote Stubs",
-    "columnTitle": "Title",
     "columnProviderFeedId": "Provider Feed ID",
     "columnMedium": "Medium",
     "columnFeedUrl": "Feed URL",
@@ -288,7 +230,6 @@
     "sectionJobs": "Jobs",
     "columnKind": "Kind",
     "columnValue": "Value",
-    "columnItemGuid": "Item GUID",
     "columnPublished": "Published",
     "columnDuration": "Duration",
     "itemsNewestNote": "Showing the 50 newest of {count} items.",
@@ -300,7 +241,6 @@
     "actionRecheck": "Re-check Now",
     "actionRepoint": "Re-point",
     "actionPromote": "Promote to Full Parse",
-    "actionDelete": "Delete",
     "pendingRecheck": "Re-check Queued",
     "pendingRepoint": "Re-point Queued",
     "pendingPromote": "Promote Queued",
@@ -310,9 +250,7 @@
     "repointTitle": "Re-point",
     "repointHelp": "Use when the provider merged this feed into another feed id.",
     "repointPlaceholder": "Type the new provider feed id",
-    "promoteTitle": "Promote to Full Parse",
     "promoteBody": "Adds this feed to {brand_name} and parses it. The stub is removed when the parse succeeds.",
-    "deleteTitle": "Delete Remote Stub",
     "deleteBody": "Deletes the stub, its aliases, and its item rows. The stub is written again the next time a feed that references it is parsed, if the provider still lists it.",
     "deleteConfirmAria": "Delete Remote Stub",
     "providerPodcastIndex": "Podcast Index",
@@ -324,7 +262,6 @@
     "statusCompleted": "Completed",
     "statusCancelled": "Cancelled",
     "statusFailed": "Failed",
-    "emptyValue": "—",
     "rateLimitGeneric": "Rate limited: please try again later.",
     "rateLimitMinute": "Rate limited: {minutes} minute until you can use this action again.",
     "rateLimitMinutes": "Rate limited: {minutes} minutes until you can use this action again."
@@ -347,11 +284,9 @@
     "table": {
       "key": "Key",
       "size": "Size",
-      "lastModified": "Last modified",
-      "actions": "Actions"
+      "lastModified": "Last modified"
     },
     "view": "View",
-    "delete": "Delete",
     "bulkDelete": "Bulk delete",
     "selectedCount": "{count, plural, one {# object selected} other {# objects selected}}",
     "bulkConfirmAria": "Confirm bulk delete",
@@ -379,15 +314,12 @@
     "deleteAllPartialError": "{deleted}/{requested} deleted; {failed} failed.",
     "download": "Download",
     "backToList": "Back to object list",
-    "paginationPrev": "« Previous",
-    "paginationNext": "Next »",
     "paginationPage": "Page {page}",
     "detail": {
       "fields": {
         "key": "Key",
         "contentType": "Content type",
         "contentLength": "Size",
-        "lastModified": "Last modified",
         "etag": "ETag"
       }
     }
@@ -399,8 +331,6 @@
     "views": "Views",
     "loadingDetail": "Loading detail...",
     "loadingChart": "Loading chart...",
-    "close": "Close",
-    "flaggedListenersLink": "Flagged Listeners",
     "idValue": "ID {id}",
     "searchPlaceholder": "Search {entity} by title...",
     "topChartHeading": "Top 10 {entity} ({range})",
@@ -415,13 +345,9 @@
       "account": "Accounts"
     },
     "ranges": {
-      "day": "Day",
-      "week": "Week",
-      "month": "Month",
       "allTime": "All-time"
     },
     "table": {
-      "title": "Title",
       "rangeViews": "{range} views"
     },
     "detail": {
@@ -447,21 +373,17 @@
     "clearedOn": "Cleared {date}",
     "clear": "Clear Flag",
     "clearNamed": "Clear Flag for {listener}",
-    "clearConfirmTitle": "Clear Flag",
     "clearConfirmBody": "This listener's new listening, and listening from before the flag, counts toward public lists again. Listening recorded while flagged stays out. A new signal on a later day flags it again.",
     "loadError": "Could not load flagged listeners.",
     "actionError": "Could not clear this flag.",
-    "empty": "No flagged listeners match this status.",
-    "emptyValue": "—"
+    "empty": "No flagged listeners match this status."
   },
   "products": {
-    "pageTitle": "Products",
     "membershipsCardTitle": "Memberships",
     "membershipsCardDescription": "View resolved membership values (environment bootstrap and database)."
   },
   "webHub": {
     "pageTitle": "Web",
-    "embedDemoCardTitle": "Embed demo",
     "embedDemoCardDescription": "Choose which content appears on the public /embed demo page."
   },
   "embedDemoConfig": {
@@ -502,9 +424,7 @@
     "loadError": "Could not load membership product settings.",
     "saveSuccess": "Settings updated successfully.",
     "saveError": "Could not save this setting.",
-    "editFieldAria": "Edit {fieldLabel}",
     "editValueModalAria": "Edit membership setting",
-    "editModalTitle": "Edit {label}",
     "numberStepDecrement": "Decrease value",
     "numberStepIncrement": "Increase value",
     "pricingScheduleHint": "Changing premium monthly or annual amounts creates a new active billing price row (previous open row is closed at the effective time).",
@@ -538,7 +458,6 @@
     "breadcrumbFeeds": "Feeds",
     "breadcrumbCurrent": "Flag status",
     "sectionTabSearchFeeds": "Search feeds",
-    "sectionTabFindFeed": "Find a feed",
     "directoryHeading": "Feeds",
     "directoryLoadError": "Could not load feeds list.",
     "directoryEmpty": "No feeds match the current filters.",
@@ -547,19 +466,15 @@
     "directorySearchPlaceholder": "Filter by title, URL, or id…",
     "directorySearchButton": "Apply filter",
     "tableFeedId": "ID",
-    "tableChannelTitle": "Title",
     "tablePodcastIndexId": "Podcast Index ID",
     "tableLifecycle": "Lifecycle",
-    "tableUrl": "URL",
     "openFeedRow": "Open",
     "sectionDirectoryAria": "Feed directory",
     "sectionFindAria": "Search",
     "findFeedHeading": "Find a feed",
     "searchByLabel": "Search by",
-    "searchValueLabelUrl": "URL",
     "searchValueLabel": "Value",
     "searchModePodcastIndexId": "Podcast Index ID",
-    "searchModeFeedId": "Internal feed id",
     "searchModeUrl": "Feed URL (exact match)",
     "placeholderUrl": "https://…",
     "placeholderNumber": "e.g. 12345",
@@ -620,7 +535,6 @@
     "dtDescriptionTierSuggested": "Suggested Tier",
     "characterCount": "{count} characters",
     "filterDescriptionTruncatedOnly": "Shortened Descriptions Only",
-    "tableLongestDescription": "Longest Description",
     "applySuccess": "Feed status was updated",
     "applyErrorSelectLifecycle": "Select a lifecycle state",
     "applyErrorTakedownDoc": "Takedown requires a predefined reason and/or a transition note",
@@ -659,26 +573,20 @@
     "emailOptional": "Email (optional)",
     "usernameOptional": "Username (optional)",
     "emailOrUsernameHint": "Provide at least an email or a username.",
-    "emailOrUsernameRequired": "Provide at least an email or a username.",
     "invalidAdminUsername": "Username must be 1–64 characters and may only contain letters, numbers, periods, underscores, and hyphens.",
     "updatedSuccessfully": "Admin updated successfully.",
     "tableHeaders": {
       "id": "ID",
       "email": "Email",
-      "username": "Username",
       "role": "Role",
       "createdAt": "Created",
       "feeds": "Feeds",
-      "takedownReasons": "Takedown reasons",
       "admins": "Admins",
-      "stats": "Stats",
-      "bucket": "Bucket",
-      "actions": "Actions"
+      "bucket": "Bucket"
     },
     "setAdminPassword": {
       "title": "Set admin password",
       "subtitle": "Choose a password for this management account.",
-      "passwordLabel": "New password",
       "submit": "Save password",
       "success": "Password saved. You can sign in now.",
       "backToSignIn": "Back to sign in",
@@ -688,18 +596,12 @@
     "permissions": {
       "legend": "Permissions",
       "resource": "Resource",
-      "create": "Create",
       "read": "Read",
       "update": "Update",
-      "deletePerm": "Delete",
       "feeds": "Feeds",
       "takedownReasons": "Takedown reasons",
       "admins": "Admins",
-      "stats": "Stats",
       "billingPrices": "Billing prices",
-      "bucket": "Object storage",
-      "embedDemo": "Embed demo",
-      "notifications": "Notifications",
       "roleTemplateLabel": "Permission template",
       "roleTemplateHint": "Pick a saved template to fill the grid. You can still adjust individual boxes afterward.",
       "roleCustom": "Custom (manual)",
@@ -737,7 +639,6 @@
     }
   },
   "notifications": {
-    "title": "Notifications",
     "newTitle": "New notification campaign",
     "detailTitle": "Notification campaign details",
     "create": "Create campaign",
@@ -749,17 +650,13 @@
     "empty": "No notification campaigns found.",
     "table": {
       "id": "ID",
-      "title": "Title",
-      "category": "Category",
       "status": "Status",
       "scheduledAt": "Scheduled at",
       "sentAt": "Sent at"
     },
     "fields": {
-      "title": "Title",
       "body": "Body",
       "linkPath": "Link path",
-      "category": "Category",
       "sendPush": "Send push notification",
       "sendAt": "Send at (leave blank to send now)"
     },
@@ -768,7 +665,6 @@
     }
   },
   "users": {
-    "title": "Users",
     "createUser": "Create user",
     "failedToCreate": "Failed to create user",
     "failedToLoad": "Failed to load users",
@@ -787,12 +683,10 @@
     "copyLink": "Copy link",
     "linkCopied": "Copied!",
     "backToList": "Back to users",
-    "usernameOptional": "Username (optional)",
     "emailOptional": "Email (optional)",
     "passwordOptional": "Password (optional)",
     "passwordInviteHint": "If you leave this blank, you will receive an invitation link you can send so they can set their password.",
     "emailOrUsernameHint": "At least one of username or email is required.",
-    "emailOrUsernameRequired": "At least one of username or email is required.",
     "invalidUsername": "Username must be 3-32 characters, letters, numbers, underscores, and dashes only.",
     "invalidEmail": "Invalid email address.",
     "passwordMinLength": "Password must be at least 8 characters.",
@@ -805,7 +699,6 @@
     "editUser": "Edit user",
     "verified": "Verified",
     "unverified": "Unverified",
-    "profile": "Profile",
     "changePassword": "Change password",
     "passwordChanged": "Password changed. This user was signed out of every device.",
     "inviteLinks": "Invite links",
@@ -868,12 +761,9 @@
     "tableHeaders": {
       "id": "ID",
       "email": "Email",
-      "username": "Username",
       "verified": "Verified",
-      "createdAt": "Created",
-      "actions": "Actions"
-    },
-    "billingLink": "Billing"
+      "createdAt": "Created"
+    }
   },
   "database": {
     "title": "Database",
@@ -900,7 +790,6 @@
         "description": "RSS feed URLs and parsing status"
       },
       "feed_takedown_reason": {
-        "label": "Takedown reasons",
         "labelSingular": "Takedown reason",
         "description": "Predefined reasons shown when a feed is in takedown"
       }
@@ -923,10 +812,7 @@
     "noMatchingCommands": "No commands match the filter.",
     "tableHeaders": {
       "command": "Command",
-      "description": "Description",
-      "category": "Category",
-      "risk": "Risk",
-      "actions": "Actions"
+      "risk": "Risk"
     },
     "copyExample": "Copy example",
     "openRelatedTool": "Open related tool",
@@ -948,11 +834,7 @@
     }
   },
   "settings": {
-    "title": "Settings",
-    "subtitle": "Choose your language and theme",
-    "language": {
-      "label": "Language"
-    }
+    "subtitle": "Choose your language and theme"
   },
   "billing": {
     "pageTitle": "Billing",
@@ -965,22 +847,18 @@
     "helpCardTitle": "Billing Help",
     "helpCardDescription": "Gifting, Apple refunds, Strike refunds, resync, and a purchase on the wrong account.",
     "channels": {
-      "title": "Checkout Channels",
       "failedToLoad": "Failed to load checkout channels.",
       "failedToUpdate": "Failed to update the checkout channel.",
       "updated": "Checkout channel updated.",
       "cacheNote": "A change reaches checkout within a minute. Restart the API in development to see it sooner.",
       "table": {
-        "processor": "Processor",
         "platform": "Platform",
         "storefronts": "Storefronts",
-        "enabled": "Enabled",
-        "minVersion": "Min Version"
+        "enabled": "Enabled"
       },
       "enabled": "Enabled",
       "disabled": "Disabled",
       "allStorefronts": "All storefronts",
-      "edit": "Edit",
       "editTitle": "Edit Checkout Channel",
       "minVersionLabel": "Min Version",
       "minVersionPlaceholder": "5.5.0",
@@ -990,7 +868,6 @@
       "storeLinkHelp": "A store build opens web checkout, and this row cannot be turned on until at least one storefront country is set."
     },
     "products": {
-      "title": "Processor Products",
       "failedToLoad": "Failed to load processor products.",
       "failedToCreate": "Failed to create the processor product.",
       "failedToUpdate": "Failed to update the processor product.",
@@ -999,16 +876,12 @@
       "empty": "No processor products yet.",
       "create": "Add Processor Product",
       "table": {
-        "processor": "Processor",
-        "externalId": "External ID",
-        "basePlan": "Base Plan",
         "cadence": "Cadence",
         "active": "Active",
         "catalogProduct": "Catalog Product"
       },
       "active": "Active",
       "inactive": "Inactive",
-      "processorLabel": "Processor",
       "externalIdLabel": "External ID",
       "externalIdPlaceholder": "P-123",
       "basePlanLabel": "Base Plan",
@@ -1016,7 +889,6 @@
       "cadenceLabel": "Cadence",
       "cadenceMonthly": "Monthly",
       "cadenceAnnual": "Annual",
-      "edit": "Edit",
       "editTitle": "Edit Processor Product",
       "activeLabel": "Active"
     },
@@ -1058,7 +930,6 @@
         "failed": "Failed to end membership access."
       },
       "revoke": {
-        "action": "Revoke",
         "actionName": "Revoke {source} Ending {date}",
         "confirmTitle": "Revoke Grant",
         "confirmBody": "This grant's time is removed and the membership expiration is recalculated.",
@@ -1074,8 +945,6 @@
       "events": "Webhook Events",
       "empty": "None.",
       "table": {
-        "processor": "Processor",
-        "externalId": "External ID",
         "amount": "Amount",
         "settledAt": "Settled",
         "source": "Source",
@@ -1088,7 +957,6 @@
       "resyncCounts": "Retried {retried}. Refetched {refetched}. Failed {failed}."
     },
     "events": {
-      "title": "Webhook Inbox",
       "failedToLoad": "Failed to load webhook events.",
       "failedToReplay": "Failed to replay the webhook event.",
       "replayed": "Webhook event replayed.",
@@ -1103,7 +971,6 @@
       "replay": "Replay",
       "table": {
         "received": "Received",
-        "processor": "Processor",
         "event": "Event",
         "status": "Status",
         "attempts": "Attempts",
@@ -1115,13 +982,11 @@
       "enabled": "Enabled",
       "disabled": "Off",
       "offNotice": "Processors marked Off are not enabled in this deployment. Their checkout channels offer nothing until an operator turns them on. Extend memberships manually from each user's Billing page.",
-      "paypal": "PayPal",
       "apple": "Apple App Store",
       "google_play": "Google Play",
       "strike": "Strike"
     },
     "help": {
-      "title": "Billing Help",
       "indexIntro": "Remediation notes for membership billing. Management never charges a payment method.",
       "giftingTitle": "Gifting a Member",
       "giftingBody": "An admin grant adds time after whatever the member already has. Nothing to check first.",

@@ -122,7 +122,7 @@ export function EnclosureSourcePickerSheet({
           };
         }),
         key: 'enclosures',
-        title: t('media_player.source.select_source'),
+        title: t('media.enclosure_modality.select_source'),
       },
     ],
     [labeledItemEnclosures, onSelectParams, selectedEnclosureAbsoluteIndex, t, testID]

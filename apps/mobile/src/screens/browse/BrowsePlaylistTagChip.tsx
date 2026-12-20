@@ -343,7 +343,7 @@ export function BrowsePlaylistTagChip({ onChange, onSearch, tag }: BrowsePlaylis
                 ) : null}
                 {visibleSuggestions.length > 0 ? (
                   <ScrollView
-                    accessibilityLabel={t('filters.tag.suggestions')}
+                    accessibilityLabel={t('features.playlist.tag_suggestions')}
                     keyboardShouldPersistTaps="handled"
                     style={styles.suggestions}
                     testID="browse-playlist-tag-suggestions"

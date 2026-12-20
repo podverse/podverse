@@ -101,7 +101,7 @@ export const AuthResetPasswordForm: React.FC<AuthResetPasswordFormProps> = ({ to
           onChange={(e) => onPassword1Change(e.target.value)}
           onBlur={handlePassword1Blur}
           placeholder={tAuthentication('password_hint')}
-          eyebrow={tAuthentication('password')}
+          eyebrow={tMisc('password')}
           infoError={password1ErrorKey ? tAuthentication(password1ErrorKey) : undefined}
         />
         <div className={styles.passwordInfo}>

@@ -283,7 +283,7 @@ export function SettingsDeveloper() {
                       setRevokeTarget({ idText: row.id_text, name: row.name });
                     }}
                   >
-                    {t('revoke')}
+                    {tMisc('revoke')}
                   </Button>
                 </li>
               );

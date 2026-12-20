@@ -37,10 +37,10 @@ export const PodcastPageListHeader: React.FC<PodcastPageListHeaderProps> = ({
   const router = useRouter();
   const { type, sort, range } = filterParams;
   const tFilters = useTranslations('filters');
+  const tMisc = useTranslations('misc');
   const tMedia = useTranslations('media');
   const tInfo = useTranslations('info');
   const tFeatures = useTranslations('features');
-  const tSettings = useTranslations('settings');
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
@@ -81,7 +81,7 @@ export const PodcastPageListHeader: React.FC<PodcastPageListHeaderProps> = ({
       case 'people':
         return tInfo('people.people');
       case 'settings':
-        return tSettings('settings');
+        return tMisc('settings');
       default: {
         const unexpected: never = key;
         return unexpected;

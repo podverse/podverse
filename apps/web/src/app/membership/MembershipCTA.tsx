@@ -18,9 +18,10 @@ type MembershipCTAProps = {
 export function MembershipCTA({ loggedIn, tier }: MembershipCTAProps) {
   const t = useTranslations('membership');
   const tAuth = useTranslations('authentication');
-  const purchaseLabel = t(
-    membershipPurchaseMessageKey(membershipPurchaseAction({ isLoggedIn: loggedIn, tier }))
+  const purchaseKey = membershipPurchaseMessageKey(
+    membershipPurchaseAction({ isLoggedIn: loggedIn, tier })
   );
+  const purchaseLabel = purchaseKey === 'gate.sign_up' ? tAuth('sign_up') : t(purchaseKey);
 
   return (
     <section className={styles.ctaSection}>

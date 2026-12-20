@@ -67,7 +67,7 @@ export function NewAdminPageClient() {
     const trimmedEmail = email.trim();
     const trimmedUsername = username.trim();
     if (trimmedEmail === '' && trimmedUsername === '') {
-      setError(t('emailOrUsernameRequired'));
+      setError(t('emailOrUsernameHint'));
       setLoading(false);
       return;
     }

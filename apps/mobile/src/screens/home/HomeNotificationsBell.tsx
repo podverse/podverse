@@ -52,7 +52,7 @@ export function HomeNotificationsBell() {
   const unreadCount = useNotificationsUnreadCount();
   const styles = useThemedStyles(createStyles);
 
-  const notificationsLabel = t('settings.notifications.notifications');
+  const notificationsLabel = t('misc.notifications');
   const accessibilityLabel =
     unreadCount > 0
       ? `${notificationsLabel}, ${t('settings.notifications.unread_count_aria', {

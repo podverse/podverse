@@ -119,7 +119,7 @@ export function SignInPushPromptHost() {
       body={t('settings.notifications.sign_in_push_prompt_body')}
       cancelLabel={t('settings.notifications.sign_in_push_prompt_not_now')}
       cancelTestID="sign-in-push-prompt-not-now"
-      confirmLabel={t('settings.notifications.sign_in_push_prompt_enable')}
+      confirmLabel={t('settings.notifications.first_subscribe_enable_push')}
       confirmTestID="sign-in-push-prompt-enable"
       onCancel={handleNotNow}
       onConfirm={handleEnable}

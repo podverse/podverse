@@ -44,6 +44,7 @@ function titleOf(feed: CatalogAllowlistFeed): string {
 
 export function AllowedFeedsPageClient({ user }: AllowedFeedsPageClientProps) {
   const t = useTranslations('feedCatalogAllowlist');
+  const tMisc = useTranslations('misc');
   const tHub = useTranslations('feedsHub');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
@@ -204,7 +205,7 @@ export function AllowedFeedsPageClient({ user }: AllowedFeedsPageClientProps) {
           <Table>
             <Table.Head>
               <Table.Row>
-                <Table.HeaderCell>{t('columnTitle')}</Table.HeaderCell>
+                <Table.HeaderCell>{tMisc('title')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('columnListedId')}</Table.HeaderCell>
                 <Table.HeaderCell>{t('add')}</Table.HeaderCell>
               </Table.Row>
@@ -245,7 +246,7 @@ export function AllowedFeedsPageClient({ user }: AllowedFeedsPageClientProps) {
                 sortActive={sortKey === 'title'}
                 sortDirection={sortKey === 'title' ? sortDirection : null}
               >
-                {t('columnTitle')}
+                {tMisc('title')}
               </Table.SortableHeaderCell>
               <Table.SortableHeaderCell
                 ariaLabel={t('sortByListedId')}
@@ -272,7 +273,7 @@ export function AllowedFeedsPageClient({ user }: AllowedFeedsPageClientProps) {
                 <Table.Cell>
                   {feed.origin === 'admin' ? t('originAdmin') : t('originDeployment')}
                 </Table.Cell>
-                <Table.Cell>{feed.stored ? t('storedYes') : t('storedNo')}</Table.Cell>
+                <Table.Cell>{feed.stored ? tMisc('yes') : t('storedNo')}</Table.Cell>
                 <Table.Cell>
                   {canUpdate && feed.removable ? (
                     <Button
@@ -293,7 +294,7 @@ export function AllowedFeedsPageClient({ user }: AllowedFeedsPageClientProps) {
       </FormStack>
       <Modal
         ariaLabel={t('removeTitle')}
-        closeButtonAriaLabel={t('close')}
+        closeButtonAriaLabel={tMisc('close')}
         header={t('removeTitle')}
         isOpen={removeTarget !== null}
         onClose={() => {

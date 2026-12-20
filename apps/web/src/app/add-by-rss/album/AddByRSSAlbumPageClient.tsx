@@ -103,7 +103,6 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
 }) => {
   const tFeatures = useTranslations('features');
   const tMedia = useTranslations('media');
-  const tInstructions = useTranslations('instructions');
   const tAuthentication = useTranslations('authentication');
   const tInfo = useTranslations('info');
   const tSettings = useTranslations('settings');
@@ -580,7 +579,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
             <SettingsWrapper removeWrapperMargin>
               {!loggedInAccount && (
                 <CallToActionMessage
-                  message={tInstructions('login_for_subscriptions')}
+                  message={tAuthentication('login_required')}
                   buttonLabel={tAuthentication('login')}
                   onButtonClick={() => setModalAuthLogin({ isOpen: true })}
                 />

@@ -39,11 +39,11 @@ export function AddByRssCredentialsFields({ form, testIDPrefix }: AddByRssCreden
     <View>
       <View style={styles.fields}>
         <TextField
-          accessibilityLabel={t('features.add_by_rss.basic_auth_username')}
+          accessibilityLabel={t('misc.username')}
           autoCapitalize="none"
           autoComplete="username"
           autoCorrect={false}
-          eyebrow={t('features.add_by_rss.basic_auth_username')}
+          eyebrow={t('misc.username')}
           onChangeText={form.setUsername}
           placeholder={t('misc.required')}
           testID={`${testIDPrefix}-username`}
@@ -51,11 +51,11 @@ export function AddByRssCredentialsFields({ form, testIDPrefix }: AddByRssCreden
           value={form.username}
         />
         <TextField
-          accessibilityLabel={t('features.add_by_rss.basic_auth_password')}
+          accessibilityLabel={t('misc.password')}
           autoCapitalize="none"
           autoComplete={isE2e ? 'off' : 'current-password'}
           autoCorrect={false}
-          eyebrow={t('features.add_by_rss.basic_auth_password')}
+          eyebrow={t('misc.password')}
           onChangeText={form.setPassword}
           placeholder={t('misc.required')}
           // iOS Autofill plus a secure field blocks Maestro inputText. E2E shows the password in plaintext.

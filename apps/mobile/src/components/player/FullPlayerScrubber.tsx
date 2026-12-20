@@ -624,7 +624,7 @@ function FullPlayerScrubberTrack({
           testID="full-player-chapter-tooltip"
         >
           <Text
-            accessibilityLabel={t('media_player.chapter_tooltip', { title: tooltipTitle })}
+            accessibilityLabel={t('media_player.segment_strip_chapter', { title: tooltipTitle })}
             numberOfLines={2}
             style={styles.tooltipText}
           >

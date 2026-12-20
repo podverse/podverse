@@ -65,9 +65,9 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
     'lesser'
   );
   const tFeatures = useTranslations('features');
+  const tAuthentication = useTranslations('authentication');
   const tMedia = useTranslations('media');
   const tMediaPlayer = useTranslations('media_player');
-  const tInstructions = useTranslations('instructions');
   const { queues } = useQueues();
   const { loggedInAccount } = useAccount();
   const { mpItem, mpIsPlaying, setMPIsPlaying } = useMediaPlayer();
@@ -121,7 +121,7 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -142,7 +142,7 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_queue'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -163,7 +163,7 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_add_to_playlist'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -180,7 +180,7 @@ export const CommonEpisodeListRow: React.FC<EpisodeListRowProps> = ({
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_mark_as_played'),
+        message: tAuthentication('login_required'),
       });
       return;
     }

@@ -13,7 +13,7 @@ import styles from '../../../styles/components/MediaPlayer/Buttons/AlternateEncl
 export const AlternateEnclosureButton = () => {
   const { mpItem, mpItemLabeledItemEnclosures } = useMediaPlayer();
   const { setModalSourceSelector } = useModals();
-  const tMediaPlayer = useTranslations('media_player');
+  const tMedia = useTranslations('media');
 
   if (mpItemLabeledItemEnclosures.length <= 1) {
     return null;
@@ -33,7 +33,7 @@ export const AlternateEnclosureButton = () => {
   return (
     <button
       className={styles.alternateEnclosureButton}
-      aria-label={tMediaPlayer('source.select_source')}
+      aria-label={tMedia('enclosure_modality.select_source')}
       data-glyph={glyph}
       data-testid="media-player-alternate-enclosure-button"
       onClick={onClick}

@@ -375,7 +375,7 @@ describe('crossDevicePlayerDisplay', () => {
     expect(calls).toEqual([]);
 
     expect(formatPlaybackDeviceLabel(labelEntry(null, null, 'web'), translate)).toBe(
-      'settings.account.sessions.client_type_web'
+      'media_player.cross_device.unnamed_web_device'
     );
     expect(formatPlaybackDeviceLabel(labelEntry(null, null, 'mobile'), translate)).toBe(
       'settings.account.sessions.client_type_mobile'

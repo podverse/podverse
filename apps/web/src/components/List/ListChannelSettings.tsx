@@ -25,8 +25,9 @@ type ListChannelSettingsProps = {
 export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
   const apiRequestService = getApiRequestService();
   const tInfo = useTranslations('info');
+  const tAuthentication = useTranslations('authentication');
   const tSettings = useTranslations('settings');
-  const tInstructions = useTranslations('instructions');
+  const tFeatures = useTranslations('features');
   const tMisc = useTranslations('misc');
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
@@ -40,14 +41,15 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
       lastFailedParseTime: feedLog?.last_failed_parse_time ?? null,
     },
     locale,
-    tSettings
+    tSettings,
+    tFeatures
   );
 
   const checkFeedForUpdates = async () => {
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_refresh_feeds'),
+        message: tAuthentication('login_required'),
       });
       return;
     }
@@ -68,8 +70,8 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
           const fallbackMinutes = Math.ceil(DEDUPE_WINDOW_RSS_ON_DEMAND_MS / 60000);
           const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? fallbackMinutes * 60) / 60));
           const waitKey =
-            minutes === 1 ? 'feed.wait_to_retry_minute' : 'feed.wait_to_retry_minutes';
-          alert(tSettings(waitKey, { minutes }));
+            minutes === 1 ? 'add_by_rss.wait_to_retry_minute' : 'add_by_rss.wait_to_retry_minutes';
+          alert(tFeatures(waitKey, { minutes }));
           return;
         }
         const rateLimitErrorHandled = await handleRateLimitAlert(error, locale, tMisc);
@@ -110,9 +112,7 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions(
-          next ? 'login_to_enable_notifications' : 'login_to_disable_notifications'
-        ),
+        message: tAuthentication('login_required'),
       });
       setLoadingFor(loadingKey, false);
       return;
@@ -167,7 +167,7 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
         <>
           <Divider withSpacing />
           <SettingsSection>
-            <h3>{tSettings('notifications.notifications')}</h3>
+            <h3>{tMisc('notifications')}</h3>
             {notificationTypes.map((nt) => (
               <SwitchButton
                 key={nt.key}

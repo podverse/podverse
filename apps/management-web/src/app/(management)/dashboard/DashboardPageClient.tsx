@@ -27,13 +27,14 @@ export function DashboardPageClient({
   bucketStorageEnabled,
 }: DashboardPageClientProps) {
   const t = useTranslations('dashboard');
+  const tRoot = useTranslations();
   const user = useManagementClientSessionGuard(initialUser);
 
   const navContext: ManagementAppNavContext = { bucketStorageEnabled };
 
   const cards: NavCard[] = getManagementAppRoutesForUser(user, navContext).map((r) => ({
     href: r.href,
-    title: t(dashboardI18nTitleKey(r.section)),
+    title: tRoot(dashboardI18nTitleKey(r.section)),
     description: t(dashboardI18nDescriptionKey(r.section)),
   }));
 

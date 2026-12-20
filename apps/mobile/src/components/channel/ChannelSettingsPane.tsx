@@ -162,7 +162,7 @@ export function ChannelSettingsPane({
       <SettingsGroup
         spaced={showFeed}
         testID={`${testIDPrefix}-settings-notifications-card`}
-        title={t('settings.notifications.notifications')}
+        title={t('misc.notifications')}
       >
         <SettingsSwitchRow
           accessibilityLabel={t('settings.notifications.allow')}

@@ -8,11 +8,11 @@ import { MainWrapper } from '../../components/Main/MainWrapper';
 import { Settings } from '../../components/Settings/Settings';
 
 export function SettingsClient() {
-  const tSettings = useTranslations('settings');
+  const tMisc = useTranslations('misc');
 
   return (
     <>
-      <MainHeader title={tSettings('settings')} />
+      <MainHeader title={tMisc('settings')} />
       <MainWrapper>
         <MainSidebarLayout>
           <MainColumnStack constrain={false}>

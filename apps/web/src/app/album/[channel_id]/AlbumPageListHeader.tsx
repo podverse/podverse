@@ -38,9 +38,9 @@ export const AlbumPageListHeader: React.FC<AlbumPageListHeaderProps> = ({
   const router = useRouter();
   const { type, sort, range } = filterParams;
   const tFilters = useTranslations('filters');
+  const tMisc = useTranslations('misc');
   const tMedia = useTranslations('media');
   const tInfo = useTranslations('info');
-  const tSettings = useTranslations('settings');
   const tValue = useTranslations('value');
   const { loggedInAccount } = useAccount();
 
@@ -76,7 +76,7 @@ export const AlbumPageListHeader: React.FC<AlbumPageListHeaderProps> = ({
       case 'people':
         return tInfo('people.people');
       case 'settings':
-        return tSettings('settings');
+        return tMisc('settings');
       default: {
         const unexpected: never = key;
         return unexpected;

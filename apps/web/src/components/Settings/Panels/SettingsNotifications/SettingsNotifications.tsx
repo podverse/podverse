@@ -84,9 +84,10 @@ export function SettingsNotifications() {
   const { loggedInAccount, setLoggedInAccount } = useAccount();
   const { setModalLoginRequired } = useModals();
   const { blockUnlessFeature, tryHandleMembershipGateError } = useMembershipGate();
-  const tInstructions = useTranslations('instructions');
+  const tAuthentication = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const tSettings = useTranslations('settings');
+  const tNotificationsPage = useTranslations('notifications_page');
 
   const [preferences, setPreferences] = useState<DTOAccountNotificationPreference[]>([]);
   const [applyDialog, setApplyDialog] = useState<null | 'auto_enable' | 'type_default'>(null);
@@ -119,22 +120,20 @@ export function SettingsNotifications() {
   const isNotificationTypeEnabled = (type: AccountNotificationTypeValues) =>
     defaultNotificationTypes.some((row) => row.type === type);
 
-  const requireLoginForNotificationSettings = (enabling: boolean): boolean => {
+  const requireLoginForNotificationSettings = (): boolean => {
     if (loggedInAccount) {
       return false;
     }
     setModalLoginRequired({
       title: null,
-      message: tInstructions(
-        enabling ? 'login_to_enable_notifications' : 'login_to_disable_notifications'
-      ),
+      message: tAuthentication('login_required'),
     });
     return true;
   };
 
   const updateAutoEnableOnSubscribe = async (next: boolean) => {
     const loadingKey = 'notification-auto-enable-on-subscribe';
-    if (requireLoginForNotificationSettings(next)) {
+    if (requireLoginForNotificationSettings()) {
       return;
     }
 
@@ -176,7 +175,7 @@ export function SettingsNotifications() {
     next: boolean
   ) => {
     const loadingKey = `notification-type-default.${type}`;
-    if (requireLoginForNotificationSettings(next)) {
+    if (requireLoginForNotificationSettings()) {
       return;
     }
     if (next && blockUnlessFeature('notifications')) {
@@ -267,7 +266,7 @@ export function SettingsNotifications() {
     if (!loggedInAccount) {
       setModalLoginRequired({
         title: null,
-        message: tInstructions('login_to_enable_notifications'),
+        message: tAuthentication('login_required'),
       });
       setLoadingFor(loadingKey, false);
       return;
@@ -350,7 +349,11 @@ export function SettingsNotifications() {
             <SwitchButton
               id={`notifications-${row.category}`}
               checked={categoryEnabled}
-              label={tSettings(`notifications.${row.titleKey}`)}
+              label={
+                row.titleKey === 'category_new_content'
+                  ? tNotificationsPage('category_new_content')
+                  : tSettings(`notifications.${row.titleKey}`)
+              }
               loading={!!loadingMap[preferenceLoadingKey]}
               onChange={(checked) => {
                 if (row.forceInAppEnabled) {
@@ -535,7 +538,7 @@ export function SettingsNotifications() {
             variant="primary"
           >
             {applyDialog === 'type_default'
-              ? tSettings('notifications.type_default_apply_all')
+              ? tSettings('notifications.auto_enable_apply_all')
               : tSettings('notifications.auto_enable_apply_all')}
           </Button>
         </Modal.Actions>

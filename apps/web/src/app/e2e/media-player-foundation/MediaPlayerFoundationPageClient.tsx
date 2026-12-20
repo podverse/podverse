@@ -226,7 +226,7 @@ export function MediaPlayerFoundationPageClient() {
 
       {showLoginModal && (
         <div data-testid="login-required-modal" role="dialog" aria-label="Login Required">
-          login_to_like
+          login_required
         </div>
       )}
     </main>

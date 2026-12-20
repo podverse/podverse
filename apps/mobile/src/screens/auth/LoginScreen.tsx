@@ -113,7 +113,7 @@ export function LoginScreen({
               });
         if (confirmed.challenge === 'expired') {
           setFactor(null);
-          setError(t('authentication.second_factor_expired'));
+          setError(t('two_factor.second_factor_expired'));
           return;
         }
         if (factor.kind === 'setup' && Array.isArray(confirmed.backupCodes)) {
@@ -281,11 +281,11 @@ export function LoginScreen({
               value={email}
             />
             <TextField
-              accessibilityLabel={t('authentication.password')}
+              accessibilityLabel={t('misc.password')}
               autoCapitalize="none"
               autoComplete={isE2e ? 'off' : 'current-password'}
               autoCorrect={false}
-              eyebrow={t('authentication.password')}
+              eyebrow={t('misc.password')}
               onChangeText={(value) => {
                 setPassword(value);
                 hideUnverifiedNotice();
@@ -300,19 +300,19 @@ export function LoginScreen({
           </>
         ) : (
           <TextField
-            accessibilityLabel={t('authentication.second_factor_code')}
+            accessibilityLabel={t('two_factor.second_factor_code')}
             autoCapitalize="none"
             autoCorrect={false}
-            eyebrow={t('authentication.second_factor_code')}
+            eyebrow={t('two_factor.second_factor_code')}
             onChangeText={setFactorCode}
-            placeholder={t('authentication.second_factor_code_help')}
+            placeholder={t('two_factor.second_factor_code_help')}
             testID="second-factor-code"
             value={factorCode}
           />
         )}
         {factor?.kind === 'code' ? (
           <AuthTextLink
-            label={t('authentication.second_factor_email')}
+            label={t('two_factor.second_factor_email')}
             onPress={() => {
               const api = createMobileApiRequestService();
               if (api === null) {
@@ -321,7 +321,7 @@ export function LoginScreen({
               void api
                 .reqAuthSecondFactorEmail({ challengeToken: factor.challengeToken })
                 .then(() => {
-                  setError(t('authentication.second_factor_email_sent'));
+                  setError(t('two_factor.second_factor_email_sent'));
                 });
             }}
             testID="second-factor-email"

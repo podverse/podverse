@@ -62,6 +62,8 @@ function LoginCheckingAuth() {
 
 function LoginPage() {
   const t = useTranslations('auth');
+  const tMisc = useTranslations('misc');
+  const tTwoFactor = useTranslations('two_factor');
   const searchParams = useSearchParams();
   const queryNoticeValue = searchParams.get('notice');
   const noticeFromQuery =
@@ -125,7 +127,7 @@ function LoginPage() {
             : await secondFactorSetupConfirm({ setupToken: factor.setupToken, code: factorCode });
         if (confirmed.challenge === 'expired') {
           setFactor(null);
-          setFactorNotice(t('secondFactorExpired'));
+          setFactorNotice(tTwoFactor('second_factor_expired'));
           return;
         }
         if (factor.kind === 'setup' && Array.isArray(confirmed.backupCodes)) {
@@ -154,7 +156,7 @@ function LoginPage() {
             qrDataUrl: started.qrDataUrl,
             manualKey: started.manualKey,
           });
-          setFactorNotice(t('secondFactorRequired'));
+          setFactorNotice(tTwoFactor('second_factor_required'));
         }
         return;
       }
@@ -213,7 +215,7 @@ function LoginPage() {
 
               <TextInput
                 id="password"
-                eyebrow={t('password')}
+                eyebrow={tMisc('password')}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -225,7 +227,7 @@ function LoginPage() {
           {factor?.kind === 'code' || factor?.kind === 'setup' ? (
             <TextInput
               id="second-factor-code"
-              eyebrow={t('secondFactorCode')}
+              eyebrow={tTwoFactor('second_factor_code')}
               type="text"
               value={factorCode}
               onChange={(e) => setFactorCode(e.target.value)}
@@ -239,11 +241,11 @@ function LoginPage() {
               variant="link"
               onClick={() => {
                 void secondFactorEmail({ challengeToken: factor.challengeToken }).then(() => {
-                  setFactorNotice(t('secondFactorEmailSent'));
+                  setFactorNotice(tTwoFactor('second_factor_email_sent'));
                 });
               }}
             >
-              {t('secondFactorEmail')}
+              {tTwoFactor('second_factor_email')}
             </Button>
           ) : null}
 

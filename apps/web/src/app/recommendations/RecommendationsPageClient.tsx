@@ -206,7 +206,6 @@ export function RecommendationsPageClient({
   const [collapsed, setCollapsed] = useState(collapsedSections);
   const t = useTranslations('features.recommendations');
   const tMisc = useTranslations('misc');
-  const tSettings = useTranslations('settings');
   const router = useRouter();
   const { loggedInAccount } = useAccount();
   const config = useConfig();
@@ -366,7 +365,7 @@ export function RecommendationsPageClient({
         buttonsNode={
           <IconButton
             appearance="ghost"
-            aria-label={tSettings('settings')}
+            aria-label={tMisc('settings')}
             onClick={openSettings}
             testId="recommendations-settings"
           >

@@ -189,7 +189,7 @@ export function ChannelDownloadSettingsSection({
             />
             <Button
               fullWidth
-              label={t('settings.downloads.delete_all_channel')}
+              label={t('features.download.delete_all_label')}
               onPress={() => {
                 setDeleteAllVisible(true);
               }}
@@ -312,7 +312,7 @@ export function ChannelDownloadSettingsSection({
               />
               <Button
                 fullWidth
-                label={t('settings.downloads.delete_all_channel')}
+                label={t('features.download.delete_all_label')}
                 onPress={() => {
                   setDeleteAllVisible(true);
                 }}
@@ -356,7 +356,7 @@ export function ChannelDownloadSettingsSection({
         body={t('settings.downloads.delete_all_channel_confirm_body')}
         cancelLabel={t('misc.cancel')}
         cancelTestID={`${testIDPrefix}-settings-delete-all-downloads-cancel`}
-        confirmLabel={t('settings.downloads.delete_all_channel')}
+        confirmLabel={t('features.download.delete_all_label')}
         confirmTestID={`${testIDPrefix}-settings-delete-all-downloads-confirm`}
         onCancel={() => {
           setDeleteAllVisible(false);

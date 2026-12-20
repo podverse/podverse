@@ -51,6 +51,7 @@ export const ModalAuthLogin: React.FC = () => {
   >(null);
   const [verificationEmailNotSent, setVerificationEmailNotSent] = useState(false);
   const tAuthentication = useTranslations('authentication');
+  const tTwoFactor = useTranslations('two_factor');
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const locale = useLocale();
@@ -87,7 +88,7 @@ export const ModalAuthLogin: React.FC = () => {
               });
         if (confirmed.challenge === 'expired') {
           setFactor(null);
-          setFactorNotice(tAuthentication('second_factor_expired'));
+          setFactorNotice(tTwoFactor('second_factor_expired'));
           return;
         }
         if (factor.kind === 'setup' && Array.isArray(confirmed.backupCodes)) {
@@ -121,7 +122,7 @@ export const ModalAuthLogin: React.FC = () => {
             manualKey: started.manualKey,
           });
           setFactorCode('');
-          setFactorNotice(tAuthentication('second_factor_required'));
+          setFactorNotice(tTwoFactor('second_factor_required'));
         }
         return;
       }
@@ -173,7 +174,7 @@ export const ModalAuthLogin: React.FC = () => {
       await getApiRequestService().reqAuthSecondFactorEmail({
         challengeToken: factor.challengeToken,
       });
-      setFactorNotice(tAuthentication('second_factor_email_sent'));
+      setFactorNotice(tTwoFactor('second_factor_email_sent'));
     } catch (err) {
       const rateLimitErrorHandled = await handleRateLimitAlert(err, locale, tMisc);
       if (!rateLimitErrorHandled) {
@@ -199,23 +200,21 @@ export const ModalAuthLogin: React.FC = () => {
         <StackForm onSubmit={handleSubmit}>
           {factor?.kind === 'backup' ? (
             <>
-              <FormInfoMessageText message={tAuthentication('second_factor_backup_help')} />
+              <FormInfoMessageText message={tTwoFactor('second_factor_backup_help')} />
               <p data-testid="second-factor-backup-codes">{factor.codes.join('\n')}</p>
             </>
           ) : null}
           {factor?.kind === 'setup' ? (
             <>
               <FormInfoMessageText
-                message={factorNotice ?? tAuthentication('second_factor_setup_help')}
+                message={factorNotice ?? tTwoFactor('second_factor_setup_help')}
               />
               <img alt="" src={factor.qrDataUrl} />
               <p data-testid="second-factor-manual-key">{factor.manualKey}</p>
             </>
           ) : null}
           {factor?.kind === 'code' ? (
-            <FormInfoMessageText
-              message={factorNotice ?? tAuthentication('second_factor_code_help')}
-            />
+            <FormInfoMessageText message={factorNotice ?? tTwoFactor('second_factor_code_help')} />
           ) : null}
           {factor === null ? (
             <>
@@ -234,7 +233,7 @@ export const ModalAuthLogin: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={tAuthentication('password_hint')}
-                eyebrow={tAuthentication('password')}
+                eyebrow={tMisc('password')}
               />
             </>
           ) : null}
@@ -245,7 +244,7 @@ export const ModalAuthLogin: React.FC = () => {
               value={factorCode}
               onChange={(e) => setFactorCode(e.target.value)}
               autoFocus
-              eyebrow={tAuthentication('second_factor_code')}
+              eyebrow={tTwoFactor('second_factor_code')}
               id="second-factor-code"
             />
           ) : null}
@@ -274,7 +273,7 @@ export const ModalAuthLogin: React.FC = () => {
           )}
           {factor?.kind === 'code' ? (
             <Button id="second-factor-email" type="button" variant="link" onClick={sendFactorEmail}>
-              {tAuthentication('second_factor_email')}
+              {tTwoFactor('second_factor_email')}
             </Button>
           ) : null}
           <ModalActions>

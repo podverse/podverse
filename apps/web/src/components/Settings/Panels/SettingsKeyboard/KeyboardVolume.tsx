@@ -9,7 +9,7 @@ export function KeyboardVolume() {
 
   return (
     <KeyboardInstruction
-      keys={t('keys_arrows_volume')}
+      keys={t('keys_arrows_seek')}
       label={t('shortcut_volume_label')}
       description={t('shortcut_volume_detail')}
     />

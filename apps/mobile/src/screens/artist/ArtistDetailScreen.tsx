@@ -831,7 +831,7 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         testID: 'artist-detail-notifications-toggle',
       }}
       settings={{
-        accessibilityLabel: t('settings.settings'),
+        accessibilityLabel: t('misc.settings'),
         onPress: handleSettingsPress,
         selected: settingsOpen,
         testID: 'artist-detail-header-settings',

@@ -10,6 +10,7 @@ import { useModals } from '../../contexts/Modals';
 export const ModalBoostMessageError: React.FC = () => {
   const tValue = useTranslations('value');
   const tMisc = useTranslations('misc');
+  const tRoot = useTranslations();
   const { modalBoostMessageError, setModalBoostMessageError } = useModals();
 
   if (!modalBoostMessageError.message) {
@@ -58,7 +59,10 @@ export const ModalBoostMessageError: React.FC = () => {
           {tMisc('cancel')}
         </Button>
         <Button onClick={handleSendAnyway}>
-          {tValue(modalBoostMessageError.primaryActionI18nKey ?? 'boost_messages.pay_anyway')}
+          {modalBoostMessageError.primaryActionI18nKey === null ||
+          modalBoostMessageError.primaryActionI18nKey === undefined
+            ? tValue('boost_messages.pay_anyway')
+            : tRoot(modalBoostMessageError.primaryActionI18nKey)}
         </Button>
       </ModalActions>
     </Modal>

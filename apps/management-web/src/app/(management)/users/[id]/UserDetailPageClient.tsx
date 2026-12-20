@@ -42,6 +42,8 @@ type Props = {
 
 export function UserDetailPageClient({ userId }: Props) {
   const t = useTranslations('users');
+  const tBilling = useTranslations('billing');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -158,7 +160,7 @@ export function UserDetailPageClient({ userId }: Props) {
               navAriaLabel={tc('breadcrumbNav')}
               items={[
                 { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-                { href: ROUTES.USERS, label: t('title') },
+                { href: ROUTES.USERS, label: tMisc('users') },
                 { label: user.id_text },
               ]}
             />
@@ -169,11 +171,11 @@ export function UserDetailPageClient({ userId }: Props) {
           <DescriptionList variant="rows">
             <DescriptionListRow detail={user.id_text} term="ID" />
             <DescriptionListRow detail={user.email ?? '-'} term={t('tableHeaders.email')} />
-            <DescriptionListRow detail={user.username ?? '-'} term={t('tableHeaders.username')} />
+            <DescriptionListRow detail={user.username ?? '-'} term={tMisc('username')} />
             <DescriptionListRow
               detail={
                 <StatusBadge variant={user.verified ? 'success' : 'warning'}>
-                  {user.verified ? tc('yes') : tc('no')}
+                  {user.verified ? tMisc('yes') : tMisc('no')}
                 </StatusBadge>
               }
               term={t('tableHeaders.verified')}
@@ -186,10 +188,10 @@ export function UserDetailPageClient({ userId }: Props) {
 
           <PageHeaderActions>
             <ActionLink href={buildUserEditPath(userId)} variant="primary" LinkComponent={Link}>
-              {tc('edit')}
+              {tMisc('edit')}
             </ActionLink>
             <ActionLink href={buildUserBillingPath(userId)} LinkComponent={Link}>
-              {t('billingLink')}
+              {tBilling('pageTitle')}
             </ActionLink>
             <Button
               onClick={() => {
@@ -207,7 +209,7 @@ export function UserDetailPageClient({ userId }: Props) {
               type="button"
               variant="danger"
             >
-              {tc('delete')}
+              {tMisc('delete')}
             </Button>
           </PageHeaderActions>
 
@@ -286,7 +288,7 @@ export function UserDetailPageClient({ userId }: Props) {
                 type="button"
                 variant="primary"
               >
-                {tc('confirm')}
+                {tMisc('confirm')}
               </Button>
             </ModalActions>
           </Modal>
@@ -320,7 +322,7 @@ export function UserDetailPageClient({ userId }: Props) {
                 type="button"
                 variant="primary"
               >
-                {tc('confirm')}
+                {tMisc('confirm')}
               </Button>
             </ModalActions>
           </Modal>

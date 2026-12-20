@@ -27,7 +27,7 @@ export function useFeedParseStatusLines(times: FeedParseStatusInput | null): str
       (iso) => formatDateTimeAbbrev(iso, locale),
       {
         lastFailedParse: (date) => t('settings.feed.last_failed_parse', { date }),
-        lastParsed: (date) => t('settings.feed.last_parsed', { date }),
+        lastParsed: (date) => t('features.add_by_rss.last_parsed', { date }),
         neverFullyParsed: t('settings.feed.never_fully_parsed'),
       }
     ).lines;

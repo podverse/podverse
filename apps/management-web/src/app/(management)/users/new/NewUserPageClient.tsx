@@ -87,6 +87,8 @@ export function NewUserPageClient() {
   const skipTierCadenceEffect = useRef(true);
 
   const t = useTranslations('users');
+  const tAdmins = useTranslations('admins');
+  const tMisc = useTranslations('misc');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
 
@@ -286,7 +288,7 @@ export function NewUserPageClient() {
     const trimmedPassword = password.trim();
 
     if (!trimmedUsername && !trimmedEmail) {
-      setError(t('emailOrUsernameRequired'));
+      setError(t('emailOrUsernameHint'));
       setLoading(false);
       return;
     }
@@ -363,7 +365,7 @@ export function NewUserPageClient() {
       navAriaLabel={tc('breadcrumbNav')}
       items={[
         { href: ROUTES.DASHBOARD, label: tNav('dashboard') },
-        { href: ROUTES.USERS, label: t('title') },
+        { href: ROUTES.USERS, label: tMisc('users') },
         { label: tc('new') },
       ]}
     />
@@ -424,7 +426,7 @@ export function NewUserPageClient() {
           <TextInput
             id="username"
             autoComplete="off"
-            eyebrow={t('usernameOptional')}
+            eyebrow={tAdmins('usernameOptional')}
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}

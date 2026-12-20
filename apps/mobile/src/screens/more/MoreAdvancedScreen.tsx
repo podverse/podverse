@@ -22,7 +22,7 @@ export function MoreAdvancedScreen() {
         },
         subtitle: t('custom_api.menu_subtitle'),
         testID: 'more-advanced-custom-api',
-        title: t('custom_api.title'),
+        title: t('custom_api.notice_label'),
       },
       {
         onPress: () => {
@@ -40,7 +40,7 @@ export function MoreAdvancedScreen() {
         },
         subtitle: t('removed_content.menu_subtitle'),
         testID: 'more-advanced-removed-content',
-        title: t('removed_content.title'),
+        title: t('settings.advanced.removed_content'),
       },
     ];
 
@@ -50,7 +50,7 @@ export function MoreAdvancedScreen() {
         header: <AdvancedUnifiedPush />,
         items: [],
         key: 'notifications',
-        title: t('settings.notifications.notifications'),
+        title: t('misc.notifications'),
       },
       { items: removed, key: 'removed' },
     ];

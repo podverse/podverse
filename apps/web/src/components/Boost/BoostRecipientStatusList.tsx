@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@podverse/ui';
-import { compactBoostRecipientLabel } from '@podverse/v4v-helpers';
+import { boostRailDenominationKey, compactBoostRecipientLabel } from '@podverse/v4v-helpers';
 
 import { WebLoadingSpinnerDecorativeSmall } from '../LoadingSpinner/WebLoadingSpinnerDecorative';
 import { BoostRecipientDetailLines } from './BoostRecipientDetailLines';
@@ -30,14 +31,17 @@ export const BoostRecipientStatusList = ({
   onRetryRecipient,
 }: BoostRecipientStatusListProps) => {
   const [showDetails, setShowDetails] = useState(false);
+  const tMisc = useTranslations('misc');
 
   if (recipientStatuses.length === 0) {
     return null;
   }
 
-  const denominationKey = selectedValueKey
-    ? `types.${selectedValueKey}.denomination`
-    : 'types.lightning.denomination';
+  const denominationCatalogKey = boostRailDenominationKey(selectedValueKey ?? 'lightning');
+  const denominationKey =
+    denominationCatalogKey === null
+      ? 'types.lightning.denomination'
+      : denominationCatalogKey.replace(/^value\./, '');
 
   return (
     <div className={styles.recipientStatusBlock}>
@@ -58,6 +62,7 @@ export const BoostRecipientStatusList = ({
                     type: recipient.recipient_type ?? recipient.type,
                   }}
                   tValue={tValue}
+                  tMisc={tMisc}
                 />
               ) : null}
             </div>

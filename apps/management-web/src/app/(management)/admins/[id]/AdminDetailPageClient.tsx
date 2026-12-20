@@ -45,6 +45,7 @@ type Props = {
 
 export function AdminDetailPageClient({ adminId, initialUser }: Props) {
   const t = useTranslations('admins');
+  const tMisc = useTranslations('misc');
   const tu = useTranslations('users');
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
@@ -177,7 +178,7 @@ export function AdminDetailPageClient({ adminId, initialUser }: Props) {
           <DescriptionList variant="rows">
             <DescriptionListRow detail={admin.id_text} term={t('tableHeaders.id')} />
             <DescriptionListRow detail={admin.email ?? '-'} term={t('tableHeaders.email')} />
-            <DescriptionListRow detail={admin.username ?? '-'} term={t('tableHeaders.username')} />
+            <DescriptionListRow detail={admin.username ?? '-'} term={tMisc('username')} />
             <DescriptionListRow
               detail={
                 <StatusBadge variant={admin.role === 'superuser' ? 'success' : 'neutral'}>
@@ -195,7 +196,7 @@ export function AdminDetailPageClient({ adminId, initialUser }: Props) {
           <PageHeaderActions>
             {canEdit ? (
               <ActionLink href={buildAdminEditPath(adminId)} variant="primary" LinkComponent={Link}>
-                {tc('edit')}
+                {tMisc('edit')}
               </ActionLink>
             ) : null}
             {canForceLogout ? (
@@ -217,7 +218,7 @@ export function AdminDetailPageClient({ adminId, initialUser }: Props) {
                 type="button"
                 variant="danger"
               >
-                {tc('delete')}
+                {tMisc('delete')}
               </Button>
             ) : null}
           </PageHeaderActions>
@@ -301,7 +302,7 @@ export function AdminDetailPageClient({ adminId, initialUser }: Props) {
                 type="button"
                 variant="primary"
               >
-                {tc('confirm')}
+                {tMisc('confirm')}
               </Button>
             </ModalActions>
           </Modal>

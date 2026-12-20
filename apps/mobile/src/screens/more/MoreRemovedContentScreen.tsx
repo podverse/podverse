@@ -17,17 +17,17 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 
 const removedContentSentences = (row: DTOAccountContentLog, t: Translate): string[] => {
   const trimmedTitle = row.channel_title?.trim() ?? '';
-  const title = trimmedTitle.length > 0 ? trimmedTitle : t('removed_content.unknown_show');
+  const title = trimmedTitle.length > 0 ? trimmedTitle : t('settings.advanced.unknown_show');
   const sentences = [
     row.reason === 'taken_down'
-      ? t('removed_content.taken_down', { title })
-      : t('removed_content.left_directory', { title }),
+      ? t('settings.advanced.taken_down', { title })
+      : t('settings.advanced.left_directory', { title }),
   ];
 
   if (row.follow_outcome === 'moved_to_add_by_rss') {
-    sentences.push(t('removed_content.moved_to_add_by_rss'));
+    sentences.push(t('settings.advanced.moved_to_add_by_rss'));
   } else if (row.follow_outcome === 'ended') {
-    sentences.push(t('removed_content.follow_ended'));
+    sentences.push(t('settings.advanced.follow_ended'));
   }
 
   if (row.clip_count > 0) {
@@ -155,7 +155,7 @@ export function MoreRemovedContentScreen() {
     <LoadingSection testID="removed-content-loading" />
   ) : loadFailed ? (
     <ListError
-      messageKey="removed_content.load_error"
+      messageKey="settings.advanced.load_error"
       onRetry={() => {
         setReloadToken((token) => token + 1);
       }}
@@ -166,11 +166,11 @@ export function MoreRemovedContentScreen() {
   const listHeader = (
     <View style={styles.header}>
       <Text style={styles.sentence} testID="removed-content-explanation">
-        {t('removed_content.explanation')}
+        {t('settings.advanced.explanation')}
       </Text>
       {!isLoading && !loadFailed && rows.length === 0 ? (
         <Text style={styles.sentence} testID="removed-content-empty">
-          {t('removed_content.empty')}
+          {t('settings.advanced.empty')}
         </Text>
       ) : null}
     </View>

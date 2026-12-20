@@ -7,15 +7,21 @@ import type {
 import { buildFeedParseStatusLines } from './buildFeedParseStatusLines.js';
 
 export type FeedParseStatusTranslateSettings = (
-  key: 'feed.last_parsed' | 'feed.last_failed_parse' | 'feed.never_fully_parsed',
+  key: 'feed.last_failed_parse' | 'feed.never_fully_parsed',
+  values?: { date?: string }
+) => string;
+
+export type FeedParseStatusTranslateFeatures = (
+  key: 'add_by_rss.last_parsed',
   values?: { date?: string }
 ) => string;
 
 export function createFeedParseStatusLabels(
-  tSettings: FeedParseStatusTranslateSettings
+  tSettings: FeedParseStatusTranslateSettings,
+  tFeatures: FeedParseStatusTranslateFeatures
 ): FeedParseStatusLabels {
   return {
-    lastParsed: (date) => tSettings('feed.last_parsed', { date }),
+    lastParsed: (date) => tFeatures('add_by_rss.last_parsed', { date }),
     lastFailedParse: (date) => tSettings('feed.last_failed_parse', { date }),
     neverFullyParsed: tSettings('feed.never_fully_parsed'),
   };
@@ -24,11 +30,12 @@ export function createFeedParseStatusLabels(
 export function buildLocalizedFeedParseStatusLines(
   input: FeedParseStatusInput,
   locale: string,
-  tSettings: FeedParseStatusTranslateSettings
+  tSettings: FeedParseStatusTranslateSettings,
+  tFeatures: FeedParseStatusTranslateFeatures
 ): FeedParseStatusLines {
   return buildFeedParseStatusLines(
     input,
     (iso) => formatDateTimeAbbrev(iso, locale),
-    createFeedParseStatusLabels(tSettings)
+    createFeedParseStatusLabels(tSettings, tFeatures)
   );
 }

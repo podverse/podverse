@@ -14,10 +14,11 @@ export type SettingsPageClientProps = {
 
 export function SettingsPageClient({ initialUser }: SettingsPageClientProps) {
   const t = useTranslations('settings');
+  const tMisc = useTranslations('misc');
   useManagementClientSessionGuard(initialUser);
 
   return (
-    <ManagementPageShell subtitle={t('subtitle')} title={t('title')}>
+    <ManagementPageShell subtitle={t('subtitle')} title={tMisc('settings')}>
       <ManagementSettingsGeneralFields />
     </ManagementPageShell>
   );

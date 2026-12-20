@@ -33,13 +33,14 @@ function NotificationBellLink({
 
 export function NotificationBellButton() {
   const tSettings = useTranslations('settings');
+  const tMisc = useTranslations('misc');
   const { unreadCount } = useNotifications();
 
   return (
     <span className={styles.bellLinkWrap}>
       <IconButton
-        aria-label={tSettings('notifications.notifications')}
-        title={tSettings('notifications.notifications')}
+        aria-label={tMisc('notifications')}
+        title={tMisc('notifications')}
         appearance="ghost"
         href={ROUTES.NOTIFICATIONS}
         LinkComponent={NotificationBellLink}
