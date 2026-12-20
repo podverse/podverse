@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Das Geschmacksprofil ist optional. Es ist mit einer Premium-Mitgliedschaft verfügbar. Wenn es eingeschaltet ist, erfasst {brand_name} Ihre Hörvorgänge, um Ihr Geschmacksprofil zu erstellen, damit Empfehlungen die Sendungen widerspiegeln können, die Sie hören. Diese Hörvorgänge zählen auch ohne Ihren Namen zu den öffentlichen Beliebtheitsranglisten, was Hörerinnen und Hörern hilft, Sendungen zu finden, die Menschen gerade genießen, und Kreativen hilft zu sehen, wann ihre Arbeit Menschen erreicht.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Wenn Sie es einschalten, zählt {brand_name} Sie als eine Hörerin oder einen Hörer. Ihr Name ist nicht Teil dieser Zählung. Sie können es jederzeit in den Einstellungen ausschalten. Das Ausschalten löscht Ihr Geschmacksprofil und Ihre gespeicherten Hördatensätze. Gesamtzählungen, die bereits auf den öffentlichen Listen stehen, bleiben.
 
-# How a Listen Is Counted
+# Wie ein Hörvorgang gezählt wird
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Ein Hörvorgang zählt, wenn Sie 60 Sekunden oder 25 % der Folge oder des Titels gehört haben, je nachdem, was zuerst eintritt. Jeder gezählte Hörvorgang ist ein eigener Datensatz: die Folge oder der Titel, der Clip, wenn Sie einen Clip abgespielt haben, und die Sendung, zu der er gehört. Erneutes Hören kann erneut zählen. Ein neuer Hörvorgang, der zu bald nach Ihrem zuletzt aufgezeichneten eintrifft, wird nicht aufgezeichnet. Es gibt ein Tageslimit dafür, wie viele Hörvorgänge aufgezeichnet werden. Ein niedrigeres Tageslimit legt fest, wie viele davon zu den öffentlichen Listen zählen; Hörvorgänge darüber hinaus aktualisieren weiterhin Ihr Geschmacksprofil. Hörvorgänge, die automatisiert wirken, können von den öffentlichen Listen ausgeschlossen werden; sie aktualisieren weiterhin Ihr Geschmacksprofil.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+Auf der Website werden zwei weitere Dinge nur für die öffentlichen Listen aufgezeichnet: das Öffnen des Profils einer anderen Person und das Öffnen einer Playlist. Diese Öffnungen aktualisieren Ihr Geschmacksprofil nicht. Es gibt ein Tageslimit dafür, wie viele dieser Öffnungen aufgezeichnet werden. Das Öffnen Ihres eigenen Profils wird nicht aufgezeichnet. Die mobilen Apps zeichnen diese Öffnungen nicht auf.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Hören im abgemeldeten Zustand wird nicht gezählt. Wenn das Geschmacksprofil ausgeschaltet ist, werden neue Hörvorgänge nicht aufgezeichnet.
 
-# What We Store
+# Was wir speichern
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Jeder Hördatensatz hat eine zufällige Kennung für Ihr Konto, was Sie abgespielt haben, wie viele Sekunden Sie gehört haben, ob Sie es zu Ende gehört haben und wann. Eine Öffnung auf der Website zeichnet die Kennung, was Sie geöffnet haben und wann auf. Wenn das Hören automatisiert wirkt, erhält die Kennung außerdem eine Markierung mit dem Grund und der Uhrzeit. Solange die Markierung gesetzt ist, bleiben die Hörvorgänge und Öffnungen der Kennung von den öffentlichen Listen ausgeschlossen. Hörvorgänge und Öffnungen, die aufgezeichnet wurden, während die Markierung gesetzt war, bleiben auch nach ihrer Entfernung ausgeschlossen. Wir speichern außerdem eine Zählung der letzten Minuten, in denen ein neuer Hörvorgang zu bald eintraf, und wann der letzte war. Die Markierung und diese Zählung bleiben bei der Kennung, wenn Sie das Geschmacksprofil ausschalten, und werden gelöscht, wenn Sie Ihr Konto löschen. Ein Datensatz enthält nicht Ihren Namen, Ihre E-Mail-Adresse oder Ihren Benutzernamen. Diese Kennung bleibt bei Ihrem Konto. Sie wird nicht auf Ihrem öffentlichen Profil angezeigt.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Wir können die Kennung weiterhin Ihrem Konto zuordnen. So gelten das Ausschalten und das Löschen Ihres Kontos für Sie. Dies ist nicht anonym. Wir geben die Kennung an niemanden sonst weiter.
 
-# Your Taste Profile
+# Ihr Geschmacksprofil
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Ihr Geschmacksprofil ist eine Zeile für jede Sendung, die Sie hören: einen Podcast, ein Album oder eine Künstlerin bzw. einen Künstler. Folgen und Titel sind keine eigenen Zeilen. Ein Hörvorgang einer Folge, eines Titels oder eines Clips aktualisiert die Sendung, zu der er gehört. Die Zeile speichert, wie oft Sie gehört haben, wie oft Sie zu Ende gehört haben und wann Sie zum ersten und zum letzten Mal gehört haben. Sie speichert außerdem ein Bild davon, was Sie in letzter Zeit gehört haben und was Sie über einen längeren Zeitraum gehört haben.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Sie können Ihr Geschmacksprofil in den Einstellungen sehen. Sie können eine Sendung daraus entfernen. Diese Sendung wechselt zu Nicht in Empfehlungen gezählt, und ihre Geschmacksdaten werden gelöscht. Spätere Hörvorgänge einer Sendung auf dieser Liste zählen weiterhin auf den öffentlichen Listen und fügen die Sendung nicht wieder hinzu.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Sie können Nicht in Empfehlungen gezählt sehen. Das Entfernen einer Sendung von dieser Liste fragt Sie, was Sie möchten: sie wieder zu Ihrem Geschmacksprofil hinzufügen, von vorn beginnend, oder sie nur von der Liste nehmen. Wenn Sie sie nur von der Liste nehmen, kann ein späterer Hörvorgang sie erneut hinzufügen.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Das Öffnen eines Profils oder einer Playlist aktualisiert Ihr Geschmacksprofil nicht.
 
-# What the Lists Show
+# Was die Listen zeigen
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Die öffentlichen Listen zeigen Zählungen. Sie zeigen nicht, wer gehört hat. Diese Zählungen sind nicht mit Ihrem Konto verknüpft. Jede Liste zählt Sie höchstens einmal pro Folge, Sendung, Clip, Profil oder Playlist. Die Tages-, Wochen- und Monatslisten werden aus gespeicherten Datensätzen gezählt; wenn Ihre Datensätze gelöscht werden, verlassen Ihre Hörvorgänge diese Listen. Die Gesamtzählung fügt Sie erst nach einem festgelegten Zeitraum wieder hinzu.
 
-# What We Do Not Do
+# Was wir nicht tun
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Wir verkaufen diese Informationen nicht.
+- Wir teilen Ihr Geschmacksprofil mit niemandem sonst.
+- Wir verwenden es nicht, um Ihnen Werbung zu zeigen.
 
-# How Long We Keep It
+# Wie lange wir es aufbewahren
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Hördatensätze werden {retention_days} Tage aufbewahrt. Danach löschen wir einen ganzen Monat von Datensätzen auf einmal, sodass ein Datensatz bleiben kann, bis sein Monat entfernt wird. Ihr Geschmacksprofil folgt diesem Zeitplan nicht. Es bleibt, bis Sie das Geschmacksprofil ausschalten oder Ihr Konto löschen.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Gesamtzählungen, die bereits zu den öffentlichen Listen hinzugefügt wurden, bleiben, nachdem ein Datensatz gelöscht wurde. Diese Zählungen sind Zahlen, keine Liste von Hörerinnen und Hörern.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Das Löschen Ihres Kontos löscht die zufällige Kennung, Ihre Hördatensätze, Ihr Geschmacksprofil und Ihre Liste Nicht in Empfehlungen gezählt. Die öffentlichen Gesamtzählungen bleiben.
 
-# Changing Your Mind
+# Wenn Sie Ihre Meinung ändern
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Schalten Sie dies in den Einstellungen ein oder aus. Das Ausschalten bittet Sie um Bestätigung, weil wir dann sofort Ihr Geschmacksprofil, Ihre Liste Nicht in Empfehlungen gezählt und Ihre gespeicherten Hördatensätze löschen. Gesamtzählungen, die bereits auf den öffentlichen Listen stehen, bleiben. Wenn Sie es später einschalten, beginnen die Empfehlungen von vorn. Wenn Sie es wieder einschalten, beginnen die Tageslimits nicht von vorn, und für einen festgelegten Zeitraum nach dem Ausschalten aktualisieren Ihre neuen Hörvorgänge Ihr Geschmacksprofil, zählen aber nicht zu den öffentlichen Listen, und das Öffnen eines Profils oder einer Playlist wird nicht aufgezeichnet.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Wenn Ihre Mitgliedschaft endet oder wenn sich diese Erklärung ändert und Sie sie noch nicht bestätigt haben, stoppen wir neue Datensätze und halten Ihr Geschmacksprofil pausiert. Ihre Liste Nicht in Empfehlungen gezählt bleibt. Bereits gespeicherte Hördatensätze laufen weiterhin nach dem obigen Zeitplan ab. Das Geschmacksprofil wird wieder aktualisiert, wenn die Erfassung eingeschaltet ist. Wir löschen es in diesen Fällen nicht.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Wenn Sie es ausschalten, fragen wir nicht erneut, wenn sich diese Erklärung ändert. Wenn Sie es einschalten und wir später ändern, was wir aufzeichnen oder wie lange wir es aufbewahren, fragen wir erneut. Bis Sie dieser Aktualisierung zustimmen, bleibt die Erfassung ausgeschaltet.

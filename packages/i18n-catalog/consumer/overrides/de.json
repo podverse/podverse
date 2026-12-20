@@ -1,1 +1,194 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Zufällig"
+    },
+    "type": {
+      "all": "Alle"
+    },
+    "screen": {
+      "filter_heading": "Filter"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Nutzerkonto",
+      "change_password": {
+        "new_password": "Neues Passwort"
+      }
+    },
+    "opml": {
+      "outcome_added_by_rss": "Über RSS hinzugefügt",
+      "import_button": "OPML-Datei importieren"
+    },
+    "advanced": {
+      "advanced": "Fortgeschritten"
+    },
+    "developer": {
+      "name": "Name"
+    }
+  },
+  "features": {
+    "playlist": {
+      "add_to_playlist": "Zur Playlist hinzufügen",
+      "edit_playlist": "Playlist bearbeiten",
+      "my_playlists": "Meine Playlisten",
+      "playlist": "Playliste",
+      "create_playlist": "Wiedergabeliste erstellen"
+    },
+    "queue": {
+      "queue": "Warteschlange",
+      "now_playing": "Jetzt läuft",
+      "queue_last": "Warteschlange: Letzte",
+      "queue_next": "Warteschlange: Nächste"
+    },
+    "clip": {
+      "clip": "Clip",
+      "clip_created": "Clip wurde erstellt",
+      "clip_updated": "Clip aktualisiert",
+      "delete_clip": "Clip löschen",
+      "edit_clip": "Clip bearbeiten"
+    },
+    "download": {
+      "downloading_episode": "Episode wird heruntergeladen",
+      "download_episode": "Episode Herunterladen"
+    },
+    "history": {
+      "mark_as_played": "Als gespielt markieren",
+      "mark_as_unplayed": "Als ungespielt markieren"
+    },
+    "my_clips": "Meine Clips",
+    "my_library": "Meine Bibliothek",
+    "my_profile": "Mein Profil",
+    "add_by_rss": {
+      "status_processing": "Wird bearbeitet",
+      "feed_url": "RSS-Feed-URL"
+    },
+    "sign_in_offer": {
+      "select": "Auswählen"
+    },
+    "unsubscribe": "Abbestellen",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "embed": "Einbinden"
+  },
+  "misc": {
+    "anonymous": "Anonym",
+    "done": "Erledigt",
+    "ok": "Ok",
+    "more_info": "Mehr Infos",
+    "sharable_status": {
+      "private": "Privat",
+      "public": "Öffentlich"
+    },
+    "open_source": "Quelloffen",
+    "optional": "Optional",
+    "terms": "Bedingungen"
+  },
+  "value": {
+    "nwc": {
+      "balance": "Kontostand",
+      "disconnect_title": "Wallet entfernen"
+    },
+    "boost": "Boost",
+    "boost_messages": {
+      "status_success": "Gesendet",
+      "outcome_success": "Erfolg"
+    },
+    "types": {
+      "lightning": {
+        "denomination": "Sats"
+      }
+    },
+    "recipient": {
+      "type": "Typ"
+    },
+    "your_name": "Ihr Name"
+  },
+  "media": {
+    "video": {
+      "channel": "Kanal"
+    },
+    "podcast": {
+      "episode": "Episode",
+      "episodes": "Episoden",
+      "podcasts": "Podcasts"
+    },
+    "music": {
+      "album_go_to": "Springe zu Album",
+      "track_go_to": "Springe zu Titel",
+      "album": "Album",
+      "albums": "Alben",
+      "track": "Titel",
+      "tracks": "Titel"
+    },
+    "livestream": {
+      "live": "Live",
+      "ended": "Beendet",
+      "pending": "Geplant"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Kapitel",
+      "chapters": "Kapitel"
+    },
+    "funding": "Unterstützen",
+    "rss": "RSS",
+    "rss_feed": "RSS-Feed",
+    "transcript": {
+      "transcript": "Transkript"
+    }
+  },
+  "account_access": {
+    "delete_button": "Konto löschen",
+    "opml_button": "OPML-Datei exportieren"
+  },
+  "membership": {
+    "free": "Kostenlos",
+    "checkout": {
+      "privacy": "Datenschutz"
+    }
+  },
+  "boosts_agreement": {
+    "accept": "Akzeptieren"
+  },
+  "layouts": {
+    "list_view": "Listenansicht"
+  },
+  "contact": {
+    "live_chat": "Live-Chat",
+    "podcast_request": "Podcast-Anfrage",
+    "email": "E-Mail"
+  },
+  "taste_profile_consent": {
+    "no": "Nein, danke"
+  },
+  "media_player": {
+    "pause": "Pause",
+    "play": "Abspielen",
+    "auto_queue": "Auto-Warteschlange"
+  },
+  "authentication": {
+    "reset_password": "Passwort zurücksetzen",
+    "sign_up": "Registrieren"
+  },
+  "categories": {
+    "arts": "Geisteswissenschaften",
+    "business": "Business",
+    "comedy": "Comedy",
+    "education": "Bildung",
+    "fiction": "Fiktion",
+    "government": "Verwaltung",
+    "leisure": "Freizeit",
+    "news": "Nachrichten",
+    "science": "Wissenschaft",
+    "sports": "Sport",
+    "technology": "Technologie",
+    "truecrime": "Wahre Verbrechen"
+  },
+  "about": {
+    "download_app_store": "Herunterladen aus dem App Store"
+  }
+}

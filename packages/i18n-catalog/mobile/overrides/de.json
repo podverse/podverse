@@ -1,1 +1,21 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Heruntergeladen",
+      "paused": "Pausiert"
+    }
+  },
+  "nav": {
+    "tab": {
+      "downloads": "Downloads"
+    },
+    "menu": {
+      "section_other": "Andere"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "Offline-Modus"
+    }
+  }
+}
