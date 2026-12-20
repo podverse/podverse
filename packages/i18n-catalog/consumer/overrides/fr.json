@@ -1,1 +1,214 @@
-{}
+{
+  "about": {
+    "download_app_store": "Télécharger sur l'App Store",
+    "download_google_play": "Obtenir sur Google Play"
+  },
+  "account_access": {
+    "delete_button": "Supprimer le compte",
+    "opml_button": "Export OPML"
+  },
+  "authentication": {
+    "forgot_password": "Mot de passe oublié",
+    "reset_password": "Réinitialiser le mot de passe",
+    "sign_up": "S'inscrire"
+  },
+  "categories": {
+    "arts": "Arts",
+    "comedy": "Comédie",
+    "education": "Éducation",
+    "fiction": "Fiction",
+    "government": "Gouvernement",
+    "leisure": "Loisirs",
+    "news": "Nouvelles",
+    "sports": "Sports",
+    "technology": "Technologie"
+  },
+  "contact": {
+    "chat_discord": "Discutez avec nous sur Discord",
+    "email": "E-mail",
+    "feature_request": "Demande de fonctionnalité",
+    "join_matrix_space": "Rejoignez notre espace Matrix",
+    "live_chat": "Discussion en temps réel",
+    "podcast_request": "Demande de podcast",
+    "report_bug": "Signaler un problème",
+    "report_content_issue": "Signaler un problème de contenu"
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "URL du flux RSS"
+    },
+    "clip": {
+      "clip": "Extrait",
+      "clip_created": "Extrait créé",
+      "clip_updated": "Extrait mis à jour",
+      "edit_clip": "Modifier l'extrait",
+      "end_time": "Heure de fin",
+      "link_to_clip": "Lien vers l'extrait",
+      "remove_end_time": "Supprimer l'heure de fin",
+      "start_time": "Heure de début"
+    },
+    "copied": "Copié",
+    "copy": "Copier",
+    "download": {
+      "download_episode": "Télécharger l'épisode",
+      "downloading_episode": "Téléchargement de l'épisode"
+    },
+    "embed": "Intégrer",
+    "embed_list_range_label": "Intervalle de temps",
+    "history": {
+      "mark_as_played": "Marquer comme joué",
+      "mark_as_unplayed": "Marquer comme non joué"
+    },
+    "my_clips": "Mes extraits",
+    "my_library": "Ma bibliothèque",
+    "my_profile": "Mon profil",
+    "playlist": {
+      "add_to_playlist": "Ajouter à la liste de lecture",
+      "create_playlist": "Créer une liste de lecture",
+      "edit_playlist": "Modifier la liste de lecture",
+      "my_playlists": "Mes listes de lecture",
+      "no_playlists_found": "Aucune liste de lecture trouvée",
+      "playlist": "Liste de lecture"
+    },
+    "queue": {
+      "now_playing": "Lecture en cours",
+      "queue": "File d'attente",
+      "queue_last": "File d'attente : Dernier",
+      "queue_next": "File d'attente : Suivant"
+    },
+    "sign_in_offer": {
+      "select": "Sélectionner"
+    },
+    "unsubscribe": "Ne plus suivre"
+  },
+  "filters": {
+    "screen": {
+      "filter_heading": "Filtre"
+    },
+    "sort": {
+      "a_z": "A-Z"
+    },
+    "type": {
+      "all": "Tous"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Chapitre",
+      "chapters": "Chapitres"
+    },
+    "funding": "Soutien financier",
+    "rss": "RSS",
+    "rss_feed": "Flux RSS",
+    "summary": {
+      "no_summary": "Pas de résumé disponible"
+    },
+    "transcript": {
+      "search_transcript": "Rechercher dans la transcription",
+      "transcript": "Transcription"
+    }
+  },
+  "layouts": {
+    "grid_view": "Vue en grille",
+    "list_view": "Vue en liste"
+  },
+  "media": {
+    "livestream": {
+      "ended": "Terminé",
+      "live": "En direct"
+    },
+    "more_options": "Plus d'options",
+    "music": {
+      "album": "Album",
+      "album_go_to": "Aller à l'album",
+      "albums": "Albums",
+      "no_albums_found": "Aucun album trouvé",
+      "track": "Piste",
+      "track_go_to": "Aller à la piste",
+      "tracks": "Pistes"
+    },
+    "podcast": {
+      "episode": "Épisode",
+      "episodes": "Épisodes",
+      "no_episodes_found": "Aucun épisode trouvé",
+      "no_podcasts_found": "Aucun podcast trouvé",
+      "podcasts": "Podcasts"
+    }
+  },
+  "media_player": {
+    "auto_queue": "File d'attente automatique",
+    "pause": "Mettre en pause",
+    "play": "Lire",
+    "playback_speed": {
+      "playback_speed": "Vitesse de lecture"
+    }
+  },
+  "membership": {
+    "checkout": {
+      "privacy": "Vie privée"
+    },
+    "comparison": {
+      "add_rss": "Ajouter des flux RSS personnalisés",
+      "download": "Télécharger des épisodes",
+      "mark_played": "Marquer les épisodes comme lus",
+      "opml": "Import/Export OPML",
+      "profiles": "Suivre des profils d'abonnés",
+      "screen_reader": "Accessibilité des lecteurs d'écran",
+      "subscribe": "Suivre des podcasts",
+      "video": "Lecture vidéo"
+    },
+    "free": "Gratuit"
+  },
+  "misc": {
+    "anonymous": "Anonyme",
+    "done": "Terminé",
+    "more_info": "Plus d'informations",
+    "ok": "OK",
+    "open_source": "Open Source",
+    "optional": "Facultatif",
+    "sharable_status": {
+      "private": "Privé",
+      "public": "Public"
+    }
+  },
+  "pagination": {
+    "ariaNextPage": "Page suivante",
+    "ariaPreviousPage": "Page précédente"
+  },
+  "settings": {
+    "account": {
+      "account": "Compte",
+      "change_password": {
+        "new_password": "Nouveau mot de passe"
+      }
+    },
+    "advanced": {
+      "advanced": "Avancé"
+    },
+    "developer": {
+      "name": "Nom"
+    },
+    "opml": {
+      "import_button": "Import OPML",
+      "outcome_added_by_rss": "Ajouté par RSS"
+    }
+  },
+  "taste_profile_consent": {
+    "no": "Non merci"
+  },
+  "value": {
+    "boost": "Boost",
+    "boost_messages": {
+      "outcome_success": "Succès",
+      "status_success": "Envoyé"
+    },
+    "nwc": {
+      "balance": "Solde",
+      "disconnect_title": "Déconnecter le portefeuille"
+    },
+    "recipient": {
+      "type": "Type"
+    },
+    "your_name": "Votre nom"
+  }
+}

@@ -1,1 +1,31 @@
-{}
+{
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Enregistrer le mot de passe"
+    }
+  },
+  "auth": {
+    "invalidCredentialsDefault": "Nom d'utilisateur ou mot de passe incorrect"
+  },
+  "billing": {
+    "events": {
+      "replay": "Lire à nouveau"
+    },
+    "products": {
+      "inactive": "Inactif"
+    }
+  },
+  "common": {
+    "back": "Retour",
+    "new": "Nouveau",
+    "next": "Suivant"
+  },
+  "feedMergeReview": {
+    "approve": "Approuver",
+    "columnMode": "Mode"
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "Durée",
+    "statusCancelled": "Annulé"
+  }
+}
