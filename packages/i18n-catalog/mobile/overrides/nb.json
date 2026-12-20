@@ -1,1 +1,21 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Nedlastet",
+      "paused": "Pauset"
+    }
+  },
+  "nav": {
+    "menu": {
+      "section_other": "Annet"
+    },
+    "tab": {
+      "downloads": "Nedlastninger"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "Frakoblet modus"
+    }
+  }
+}

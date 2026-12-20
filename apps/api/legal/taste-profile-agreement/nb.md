@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Smaksprofil er valgfri. Den er tilgjengelig med Premium-medlemskap. Når den er på, sporer {brand_name} lyttingene dine for å bygge Smaksprofilen din, slik at anbefalinger kan gjenspeile programmene du lytter til. De lyttingene teller også mot offentlige popularitetsrangeringer uten navnet ditt, noe som hjelper lyttere å finne programmer folk liker, og hjelper skapere å se når arbeidet deres når folk.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Hvis du slår den på, teller {brand_name} deg som én lytter. Navnet ditt er ikke med i den tellingen. Du kan slå den av når som helst i Innstillinger. Å slå den av sletter Smaksprofilen din og de lagrede lytteinnslagene dine. Totaltellinger som allerede står på de offentlige listene, blir stående.
 
-# How a Listen Is Counted
+# Hvordan en lytting telles
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+En lytting teller når du har hørt 60 sekunder, eller 25 % av episoden eller sporet, det som kommer først. Hver talte lytting er sitt eget innslag: episoden eller sporet, klippet når du spilte et klipp, og programmet det hører til. Å høre det igjen kan telle igjen. En ny lytting som kommer for snart etter den sist registrerte, blir ikke registrert. Det er en daglig grense for hvor mange lyttinger som registreres. En lavere daglig grense bestemmer hvor mange av dem som teller mot de offentlige listene; lyttinger over den grensen oppdaterer fortsatt Smaksprofilen din. Lytting som ser automatisert ut, kan holdes utenfor de offentlige listene; den oppdaterer fortsatt Smaksprofilen din.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+På nettstedet registreres to ting til, bare for de offentlige listene: å åpne noen andres profil, og å åpne en spilleliste. De åpningene oppdaterer ikke Smaksprofilen din. Det er en daglig grense for hvor mange av de åpningene som registreres. Å åpne din egen profil registreres ikke. Mobilappene registrerer ikke de åpningene.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Lytting mens du er logget ut telles ikke. Hvis Smaksprofil er av, registreres ikke nye lyttinger.
 
-# What We Store
+# Hva vi lagrer
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Hvert lytteinnslag har en tilfeldig id for kontoen din, hva du spilte, hvor mange sekunder du hørte, om du fullførte det, og når. En åpning på nettstedet registrerer id-en, hva du åpnet, og når. Hvis lyttingen ser automatisert ut, får id-en også et merke med årsaken og tidspunktet. Mens merket står, holdes lyttingene og åpningene til id-en utenfor de offentlige listene. Lyttinger og åpninger som ble registrert mens merket sto, blir værende utenfor etter at det er fjernet. Vi tar også vare på en telling av nylige minutter der en ny lytting kom for snart, og når den siste var. Merket og den tellingen følger id-en når du slår av Smaksprofil, og slettes når du sletter kontoen din. Et innslag inneholder ikke navnet ditt, e-posten din eller brukernavnet ditt. Den id-en følger kontoen din. Den vises ikke på den offentlige profilen din.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Vi kan fortsatt knytte id-en tilbake til kontoen din. Slik gjelder det deg når du slår dette av, og når du sletter kontoen din. Dette er ikke anonymt. Vi gir ikke id-en til noen andre.
 
-# Your Taste Profile
+# Smaksprofilen din
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Smaksprofilen din er en rad for hvert program du lytter til: en podkast, et album eller en artist. Episoder og spor er ikke egne rader. En lytting av en episode, et spor eller et klipp oppdaterer programmet det hører til. Raden tar vare på hvor mange ganger du har lyttet, hvor mange du fullførte, og når du lyttet første og siste gang. Den tar også vare på et bilde av hva du har lyttet til i det siste, og hva du har lyttet til over lengre tid.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Du kan se Smaksprofilen din i Innstillinger. Du kan fjerne et program fra den. Det programmet flyttes til Ikke med i anbefalinger, og smaksdataene slettes. Senere lyttinger av et program på den listen teller fortsatt på de offentlige listene, og de legger ikke programmet tilbake.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Du kan se Ikke med i anbefalinger. Å ta et program bort fra den listen spør deg om å velge: legge det tilbake i Smaksprofilen, fra start, eller bare ta det bort fra listen. Hvis du bare tar det bort fra listen, kan en senere lytting legge det til igjen.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Å åpne en profil eller en spilleliste oppdaterer ikke Smaksprofilen din.
 
-# What the Lists Show
+# Hva listene viser
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+De offentlige listene viser tellinger. De viser ikke hvem som lyttet. De tellingene er ikke knyttet til kontoen din. Hver liste teller deg høyst én gang per episode, program, klipp, profil eller spilleliste. Listene for dag, uke og måned telles fra lagrede innslag, så når innslagene dine slettes, forsvinner lyttingen din fra de listene. Totaltellingen tar deg med igjen først etter en fastsatt periode.
 
-# What We Do Not Do
+# Hva vi ikke gjør
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Vi selger ikke denne informasjonen.
+- Vi deler ikke Smaksprofilen din med noen andre.
+- Vi bruker den ikke til å reklamere for deg.
 
-# How Long We Keep It
+# Hvor lenge vi tar vare på det
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Lytteinnslag tas vare på i {retention_days} dager. Deretter sletter vi en hel måned med innslag på én gang, så et innslag kan bli liggende til måneden det hører til, fjernes. Smaksprofilen din følger ikke den planen. Den blir liggende til du slår av Smaksprofil eller sletter kontoen din.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Totaltellinger som allerede er lagt til på de offentlige listene, blir stående etter at et innslag er slettet. De tellingene er tall, ikke en liste over lyttere.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Å slette kontoen din sletter den tilfeldige id-en, lytteinnslagene dine, Smaksprofilen din og listen Ikke med i anbefalinger. De offentlige totaltellingene blir stående.
 
-# Changing Your Mind
+# Hvis du ombestemmer deg
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Slå dette på eller av i Innstillinger. Å slå det av ber deg bekrefte, fordi vi da sletter Smaksprofilen din, listen Ikke med i anbefalinger og de lagrede lytteinnslagene dine med en gang. Totaltellinger som allerede står på de offentlige listene, blir stående. Hvis du slår det på senere, starter anbefalingene fra bunnen. Hvis du slår det på igjen, starter ikke de daglige grensene på nytt, og i en fastsatt periode etter at du slo det av, oppdaterer nye lyttinger Smaksprofilen din, men teller ikke mot de offentlige listene, og å åpne en profil eller en spilleliste registreres ikke.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Hvis medlemskapet ditt tar slutt, eller hvis denne forklaringen endres og du ikke har bekreftet den ennå, stopper vi nye innslag og lar Smaksprofilen din stå på pause. Listen Ikke med i anbefalinger blir liggende. Lytteinnslag som allerede er lagret, blir fortsatt gamle etter planen over. Smaksprofilen begynner å oppdateres igjen når sporing er på. Vi sletter den ikke i de tilfellene.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Hvis du slår det av, spør vi ikke igjen når denne forklaringen endres. Hvis du slår det på, og vi senere endrer hva vi registrerer eller hvor lenge vi tar vare på det, spør vi igjen. Til du sier ja til den oppdateringen, er sporing av.
