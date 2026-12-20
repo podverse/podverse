@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} drives af {legal_name}. Disse vilkår beskriver, hvordan vi håndterer dine data og vores tjeneste.
 
-{brand_name} will never sell or share private user data.
+{brand_name} vil aldrig sælge eller dele private brugerdata.
 
-# The Service
+# Tjenesten
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Vi vil aldrig placere reklamer ved siden af eller i en podcasts indhold uden den pågældende podcasts tilladelse.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Alle lyd- eller videofiler, der findes på {brand_domain}, indlæses fra podcasterens egen offentlige server. Vi hoster ikke selv podcastenes lyd- eller videofiler.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Vi hoster podcastlinks og indhold fra tredjeparts podcastfeeds og websteder. Disse har deres egne uafhængige privatlivspolitikker, og vi har intet ansvar for deres indhold eller aktiviteter.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Alle klip, der hostes på {brand_domain}, er crowdsourcede og uofficielle, medmindre podcasteren selv angiver andet.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Klip indlæses i hele episodens mediefil, så brugeren altid har adgang til den fulde optagelse.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Vi hoster også podcastbilleder i reduceret størrelse fra podcasteres feeds for at spare brugernes netværksdata og gøre sideindlæsningen hurtigere.
 
-# Your Data
+# Dine data
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Kø-, login- og kontoafspilningsdata er nødvendige for at køre {brand_name}. Vi beder ikke om særskilt samtykke til denne kernefunktionalitet. At huske afspilning, mens du er logget ud, er valgfrit og styres af cookiebanneret.
 
-## Taste Profile
+## Smagsprofil
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Smagsprofil er en valgfri funktion. Den er tilgængelig med et Premium-medlemskab. Den bygges ud fra dine lytninger, og de lytninger tæller også med i offentlige popularitetsranglister uden dit navn. Den forbliver slået fra, indtil du slår den til, og du kan slå den fra i kontoindstillingerne. At slå den fra begrænser ikke afspilning, din konto eller et medlemskab.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Når den er slået til, registrerer {legal_name} en lytning, når du har hørt 60 sekunder eller 25 % af episoden eller nummeret, alt efter hvad der kommer først. Hver talt lytning er sit eget register. Registeret indeholder episoden eller nummeret, klippet når du afspillede et klip, det program det hører til, hvor mange sekunder du hørte, om du gjorde det færdigt, og tidspunktet. At høre det igen kan tælle igen. En ny lytning, der kommer for hurtigt efter din sidst registrerede, registreres ikke. Der er en daglig grænse for, hvor mange lytninger der registreres. En lavere daglig grænse fastsætter, hvor mange af dem der tæller med på de offentlige lister; lytninger derover opdaterer stadig din smagsprofil. Lytning, der virker automatiseret, kan udelades fra de offentlige lister; den opdaterer stadig din smagsprofil. På webstedet registreres det, når du åbner en andens profil, og når du åbner en afspilningsliste. Disse åbninger tæller kun med på de offentlige lister. De opdaterer ikke din smagsprofil. Der er en daglig grænse for, hvor mange af disse åbninger der registreres. At åbne din egen profil registreres ikke. Mobilappsene registrerer ikke disse åbninger. Lytning, mens du er logget ud, registreres ikke på denne måde.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Hvert register gemmer et tilfældigt id for din konto. Id'et bliver hos din konto. Det er ikke dit navn, din e-mail eller dit offentlige brugernavn. {legal_name} kan forbinde det id tilbage til din konto, så dit valg og en anmodning om sletning gælder dig. Registeret er ikke anonymt.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} gemmer også en smagsprofil: én række pr. program, du lytter til (en podcast, et album eller en kunstner). Episoder og numre er ikke egne rækker. En lytning til en episode, et nummer eller et klip opdaterer det program, det hører til. En række gemmer, hvor mange gange du har lyttet, hvor mange du gjorde færdige, hvornår du lyttede første og sidste gang, og et billede af, hvad du har lyttet til for nylig og over længere tid. Du kan se denne liste i kontoindstillingerne. Du kan fjerne et program fra den. Programmet flyttes så til Ikke talt med i anbefalinger, og dets smagsdata slettes. Senere lytninger til et program på den liste tæller stadig med på de offentlige lister, og de tilføjer ikke programmet igen. Når du fjerner et program fra Ikke talt med i anbefalinger, bliver du spurgt, om du vil tilføje det igen til din smagsprofil og starte forfra, eller kun fjerne det fra den liste. Hvis du kun fjerner det fra listen, kan en senere lytning tilføje det igen. At åbne en profil eller en afspilningsliste opdaterer ikke din smagsprofil.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Registrene og smagsprofilen bruges til at tælle lyttere til opdagelseslister, så skabere kan se, at deres arbejde når ud til folk, og så anbefalinger kan afspejle de programmer, du lytter til. De sælges ikke, din smagsprofil deles ikke med andre, og de bruges ikke til at reklamere over for dig. Offentlige lister viser tællinger. De viser ikke, hvem der lyttede, og de tællinger er ikke knyttet til din konto. Hver liste tæller dig højst én gang pr. episode, program, klip, profil eller afspilningsliste. Listerne for dag, uge og måned tælles ud fra gemte registre, så når dine registre slettes, forlader din lytning de lister. Totaltællingen tilføjer dig igen først efter en fast periode.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Lytteregistre gemmes i {retention_days} dage. {legal_name} sletter derefter en hel måned af registre på én gang, så et register kan blive, indtil dets måned fjernes. Din smagsprofil følger ikke den tidsplan. Den bliver, indtil du slår smagsprofil fra, eller du sletter din konto. Totaltællinger, der allerede er offentliggjort, bliver som tal uden en liste over, hvem der lyttede.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+At slå smagsprofil fra beder dig bekræfte. Ved bekræftelse sletter {legal_name} straks din smagsprofil, din liste Ikke talt med i anbefalinger og dine gemte lytteregistre. Offentlige totaltællinger, der allerede er offentliggjort, bliver. Hvis du slår den til senere, starter anbefalinger forfra. Hvis du slår den til igen, starter de daglige grænser ikke forfra, og i en fast periode efter du slog den fra, opdaterer dine nye lytninger din smagsprofil, men tæller ikke med på de offentlige lister, og åbning af en profil eller en afspilningsliste registreres ikke. Hvis dit medlemskab slutter, eller hvis denne forklaring ændres, og du endnu ikke har bekræftet den, stopper nye registre, og din smagsprofil forbliver sat på pause, indtil sporing er slået til igen. Din liste Ikke talt med i anbefalinger bliver. Lytteregistre, der allerede er gemt, udløber stadig efter den tidsplan. Smagsprofilen slettes ikke i de tilfælde. Hvis du slår den fra, vil {legal_name} ikke spørge igen, når forklaringen ændres. Hvis du slår den til, og det, der registreres, eller hvor længe det gemmes, senere ændres, bliver du spurgt igen. Indtil du siger ja, forbliver sporing slået fra.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Sletning af din konto sletter id'et, dine lytteregistre, din smagsprofil og din liste Ikke talt med i anbefalinger. De offentlige totaltællinger bliver.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+For at bede om en kopi, en rettelse eller sletning før den tid, skriv til {contact_email}. Hvis vi afviser, så svar på den e-mail, og vi gennemgår anmodningen igen.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+Anonym webanalyse (Cloudflare) indlæses kun, hvis du accepterer analysecookies i samtykkebanneret.
 
-# Cookie Choices
+# Cookievalg
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Acceptér alle** — Analyse og at huske afspilning, mens du er logget ud.
+- **Kun nødvendige** — Husk afspilning, mens du er logget ud; ingen analyse.
+- **Ingen** — Ingen valgfrie enhedscookies; login og kontoafspilning virker stadig.
 
-# The Company
+# Virksomheden
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} driver {brand_name} fra USA. Disse vilkår er underlagt lovene i den stat, hvor {legal_name} er registreret, og USA's føderale lovgivning.
 
 {legal_address}
