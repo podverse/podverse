@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Como illo functiona
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts es un dono optional al personas que un emission lista in su feed. Tu paga ab un portafolio Lightning que tu controla. Le telephono usa Nostr Wallet Connect. Le sito web usa un portafolio WebLN in le navigator. Le quantitate es in satoshis. Le destinatarios e tote division veni del emission. Quando le emission lo supporta, tu pote adder un message public.
 
-# Terms and Conditions
+# Terminos e conditiones
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} non tene le pagamento. Le pagamento va de tu portafolio al destinatarios in le feed del emission. {brand_name} non prende un parte.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Le pagamento es un dono voluntari. Tu non pote reverter lo ab {brand_name}. Illo non disbloca un function, un membresia, un insignia, o alcun altere cosa in {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+Le pagamento complete va al destinatarios in le feed del creator. Le creator selige ille destinatarios e tote division inter illes. {brand_name} non les selige. Tu debe verificar que le addresses del destinatarios e le divisiones in le feed es illos que tu intende pagar.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Le portafolio e tote relay que illo usa pertine a un altere persona, non a {brand_name}. Le proprie terminos de tu portafolio se applica. {brand_name} non opera le portafolio.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Un boost pote includer un message. Iste message es public. {brand_name} lo invia a un servitor MetaBoost separate. Non pone un secreto in le message.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Tu guarda le secreto de connexion de tu portafolio. Tu pote revocar lo in le portafolio. Clauder le session de {brand_name} in le telephono lo remove de ille apparato. {brand_name} non immagazina ille secreto.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Tu es responsabile pro impostos e pro si iste dono es legal ubi tu vive. Tu debe satisfacer le etate requirite ubi tu vive.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} non rimborsa un pagamento de Boosts. {brand_name} non es responsabile pro un adresse incorrecte, un fallimento del portafolio, o un pagamento que tu inviava.
 
-Questions about these terms: {contact_email}
+Questiones super iste terminos: {contact_email}
