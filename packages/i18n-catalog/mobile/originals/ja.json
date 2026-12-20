@@ -88,7 +88,7 @@
   "settings": {
     "dependent_of": "{parent} の一部",
     "groups": {
-      "appearance": "出演",
+      "appearance": "外観",
       "appearance_description": "テーマと言語",
       "playback_description": "既定のメディア種類と自動キュー",
       "downloads_description": "ストレージ上限、自動確保、すべてのダウンロード削除",
