@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Come funziona
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+I Boost sono un regalo facoltativo alle persone che un programma elenca nel proprio feed. Paghi da un portafoglio Lightning che controlli. Il telefono usa Nostr Wallet Connect. Il sito usa un portafoglio WebLN nel browser. L'importo è in satoshi. I destinatari e qualsiasi ripartizione arrivano dal programma. Quando il programma lo supporta, puoi aggiungere un messaggio pubblico.
 
-# Terms and Conditions
+# Termini e condizioni
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} non trattiene il pagamento. Il pagamento va dal tuo portafoglio ai destinatari nel feed del programma. {brand_name} non trattiene una quota.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Il pagamento è un regalo volontario. Non puoi annullarlo da {brand_name}. Non sblocca una funzione, un abbonamento, un badge o qualsiasi altra cosa in {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+L'intero pagamento va ai destinatari nel feed del creator. Il creator sceglie quei destinatari e qualsiasi ripartizione tra loro. {brand_name} non li sceglie. Devi verificare che gli indirizzi dei destinatari e le ripartizioni nel feed siano quelli che intendi pagare.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Il portafoglio e qualsiasi relay che usa appartengono a qualcun altro, non a {brand_name}. Si applicano i termini del tuo portafoglio. {brand_name} non gestisce il portafoglio.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Un boost può includere un messaggio. Quel messaggio è pubblico. {brand_name} lo invia a un server MetaBoost separato. Non inserire un segreto nel messaggio.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Conservi tu il segreto di connessione del tuo portafoglio. Puoi revocarlo nel portafoglio. Uscire da {brand_name} sul telefono lo rimuove da quel dispositivo. {brand_name} non memorizza quel segreto.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Sei responsabile delle tasse e del fatto che questo regalo sia legale dove vivi. Devi avere l'età richiesta dove vivi.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} non rimborsa un pagamento Boost. {brand_name} non è responsabile di un indirizzo errato, di un guasto del portafoglio o di un pagamento che hai inviato.
 
-Questions about these terms: {contact_email}
+Domande su questi termini: {contact_email}
