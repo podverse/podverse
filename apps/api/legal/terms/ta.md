@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} ஐ {legal_name} இயக்குகிறது. இந்த விதிமுறைகள் உங்கள் தரவையும் எங்கள் சேவையையும் நாங்கள் எவ்வாறு கையாளுகிறோம் என்பதை விவரிக்கின்றன.
 
-{brand_name} will never sell or share private user data.
+{brand_name} தனிப்பட்ட பயனர் தரவை ஒருபோதும் விற்காது அல்லது பகிராது.
 
-# The Service
+# சேவை
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+அந்த வலையொலியின் அனுமதி இல்லாமல் ஒரு வலையொலியின் உள்ளடக்கத்திற்கு அருகிலோ அதற்குள்ளோ விளம்பரங்களை நாங்கள் ஒருபோதும் வைக்கமாட்டோம்.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+{brand_domain} இல் காணப்படும் அனைத்து ஒலி அல்லது காணொலி கோப்புகளும் வலையொலியாளரின் சொந்த பொது சேவையகத்திலிருந்து ஏற்றப்படுகின்றன. வலையொலி ஒலி அல்லது காணொலி கோப்புகளை நாங்களே புரவலராக வைத்திருப்பதில்லை.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+மூன்றாம் தரப்பு வலையொலி ஊட்டங்கள் மற்றும் தளங்களிலிருந்து வலையொலி இணைப்புகளையும் உள்ளடக்கத்தையும் நாங்கள் புரவலராக வைத்திருக்கிறோம். அவற்றுக்கு அவற்றின் சொந்த சுயாதீன தனியுரிமைக் கொள்கைகள் உள்ளன, மேலும் அவற்றின் உள்ளடக்கம் அல்லது செயல்பாடுகளுக்கு எங்களுக்கு எந்தப் பொறுப்பும் இல்லை.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+{brand_domain} இல் புரவலராக உள்ள அனைத்து நறுக்குகளும், வலையொலியாளர் தாமே வேறுவிதமாகக் குறிப்பிட்டாலன்றி, கூட்டு மூலத்திலிருந்து பெறப்பட்டவையும் அதிகாரப்பூர்வமற்றவையும் ஆகும்.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+நறுக்குகள் முழு இயலின் ஊடகக் கோப்பிற்குள் ஏற்றப்படுகின்றன, எனவே பயனருக்கு எப்போதும் முழுப் பதிவுக்கான அணுகல் இருக்கும்.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+பயனர் பிணையத் தரவைச் சேமிக்கவும் பக்க ஏற்ற நேரத்தை விரைவுபடுத்தவும், வலையொலியாளர்களின் ஊட்டங்களிலிருந்து குறைக்கப்பட்ட அளவிலான வலையொலி படங்களையும் நாங்கள் புரவலராக வைத்திருக்கிறோம்.
 
-# Your Data
+# உங்கள் தரவு
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+{brand_name} ஐ இயக்க வரிசை, உள்நுழைவு மற்றும் கணக்கு இயக்கத் தரவு தேவை. இந்த அடிப்படைச் செயல்பாட்டிற்கு தனி ஒப்புதலை நாங்கள் கேட்பதில்லை. வெளியேறிய நிலையில் இயக்கத்தை நினைவில் வைத்திருப்பது விருப்பத்திற்குரியது, மேலும் அது குக்கீ பதாகையால் கட்டுப்படுத்தப்படுகிறது.
 
-## Taste Profile
+## சுவை சுயவிவரம்
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+சுவை சுயவிவரம் ஒரு விருப்ப அம்சம். இது பிரீமியம் உறுப்பினர் நிலையுடன் கிடைக்கும். இது உங்கள் கேட்புகளிலிருந்து உருவாக்கப்படுகிறது, மேலும் அந்தக் கேட்புகள் உங்கள் பெயர் இல்லாமல் பொது புகழ் தரவரிசைகளிலும் கணக்கிடப்படுகின்றன. நீங்கள் அதை இயக்கும் வரை அது அணைந்தே இருக்கும், மேலும் கணக்கு அமைப்புகளில் அதை அணைக்கலாம். அதை அணைப்பது இயக்கம், உங்கள் கணக்கு அல்லது உறுப்பினர் நிலையைக் கட்டுப்படுத்தாது.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+அது இயக்கத்தில் இருக்கும்போது, நீங்கள் 60 வினாடிகள் அல்லது இயல் அல்லது தடத்தின் 25% கேட்டதும், எது முதலில் வருகிறதோ அப்போது {legal_name} ஒரு கேட்பைப் பதிவு செய்கிறது. கணக்கிடப்படும் ஒவ்வொரு கேட்பும் தனிப் பதிவு. பதிவில் இயல் அல்லது தடம், நீங்கள் ஒரு நறுக்கை இயக்கியிருந்தால் அந்த நறுக்கு, அது சேர்ந்த நிகழ்ச்சி, நீங்கள் எத்தனை வினாடிகள் கேட்டீர்கள், அதை முடித்தீர்களா, மற்றும் நேரம் ஆகியவை அடங்கும். மீண்டும் கேட்பது மீண்டும் கணக்கிடப்படலாம். உங்கள் கடைசிப் பதிவுக்குப் பிறகு மிக விரைவில் வரும் புதிய கேட்பு பதிவு செய்யப்படாது. எத்தனை கேட்புகள் பதிவு செய்யப்படுகின்றன என்பதற்கு நாளாந்த வரம்பு உள்ளது. குறைந்த நாளாந்த வரம்பு அவற்றில் எத்தனை பொதுப் பட்டியல்களில் கணக்கிடப்படுகின்றன என்பதை அமைக்கிறது; அதற்கு அப்பாற்பட்ட கேட்புகள் இன்னும் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கின்றன. தானியங்கியாகத் தோன்றும் கேட்பு பொதுப் பட்டியல்களிலிருந்து விடப்படலாம்; அது இன்னும் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கிறது. இணையதளத்தில், வேறொருவரின் சுயவிவரத்தைத் திறப்பது பதிவு செய்யப்படுகிறது, மேலும் ஒரு இயக்குபட்டியலைத் திறப்பதும் பதிவு செய்யப்படுகிறது. அந்தத் திறப்புகள் பொதுப் பட்டியல்களுக்கு மட்டுமே கணக்கிடப்படுகின்றன. அவை உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்காது. அந்தத் திறப்புகளில் எத்தனை பதிவு செய்யப்படுகின்றன என்பதற்கு நாளாந்த வரம்பு உள்ளது. உங்கள் சொந்த சுயவிவரத்தைத் திறப்பது பதிவு செய்யப்படாது. கைபேசி செயலிகள் அந்தத் திறப்புகளைப் பதிவு செய்வதில்லை. வெளியேறிய நிலையில் கேட்பது இவ்வாறு பதிவு செய்யப்படாது.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+ஒவ்வொரு பதிவும் உங்கள் கணக்கிற்கான ஒரு சீரற்ற அடையாளத்தைச் சேமிக்கிறது. அந்த அடையாளம் உங்கள் கணக்குடன் இருக்கும். அது உங்கள் பெயர், உங்கள் மின்னஞ்சல் அல்லது உங்கள் பொது பயனர்பெயர் அல்ல. {legal_name} அந்த அடையாளத்தை உங்கள் கணக்குடன் மீண்டும் இணைக்க முடியும், எனவே உங்கள் தேர்வும் நீக்கக் கோரிக்கையும் உங்களுக்குப் பொருந்தும். பதிவு அநாமதேயமல்ல.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} ஒரு சுவை சுயவிவரத்தையும் வைத்திருக்கிறது: நீங்கள் கேட்கும் ஒவ்வொரு நிகழ்ச்சிக்கும் ஒரு வரிசை (ஒரு வலையொலி, ஒரு தொகுப்பு அல்லது ஒரு கலைஞர்). இயல்களும் தடங்களும் தனி வரிசைகள் அல்ல. ஒரு இயல், ஒரு தடம் அல்லது ஒரு நறுக்கைக் கேட்பது அது சேர்ந்த நிகழ்ச்சியைப் புதுப்பிக்கிறது. ஒரு வரிசை நீங்கள் எத்தனை முறை கேட்டீர்கள், எத்தனையை முடித்தீர்கள், முதலில் மற்றும் கடைசியாக எப்போது கேட்டீர்கள், மற்றும் சமீபத்தில் மற்றும் நீண்ட காலமாக நீங்கள் எதைக் கேட்டு வருகிறீர்கள் என்பதன் ஒரு படம் ஆகியவற்றை வைத்திருக்கிறது. இந்தப் பட்டியலை கணக்கு அமைப்புகளில் காணலாம். அதிலிருந்து ஒரு நிகழ்ச்சியை அகற்றலாம். அப்போது நிகழ்ச்சி பரிந்துரைகளில் கணக்கிடப்படாதவைக்கு நகரும், மேலும் அதன் சுவைத் தரவு நீக்கப்படும். அந்தப் பட்டியலில் உள்ள ஒரு நிகழ்ச்சியைப் பின்னர் கேட்பது பொதுப் பட்டியல்களில் இன்னும் கணக்கிடப்படும், மேலும் அவை நிகழ்ச்சியை மீண்டும் சேர்க்காது. பரிந்துரைகளில் கணக்கிடப்படாதவையிலிருந்து ஒரு நிகழ்ச்சியை அகற்றுவது, அதை உங்கள் சுவை சுயவிவரத்தில் மீண்டும் சேர்க்குமாறு, மீண்டும் தொடங்கி, அல்லது அந்தப் பட்டியலிலிருந்து மட்டும் அகற்றுமாறு கேட்கிறது. பட்டியலிலிருந்து மட்டும் அகற்றினால், பின்னர் கேட்பது அதை மீண்டும் சேர்க்கலாம். ஒரு சுயவிவரம் அல்லது இயக்குபட்டியலைத் திறப்பது உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்காது.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+பதிவுகளும் சுவை சுயவிவரமும் கண்டுபிடிப்புப் பட்டியல்களுக்கான கேட்போரைக் கணக்கிடப் பயன்படுத்தப்படுகின்றன, இதனால் படைப்பாளர்கள் தங்கள் படைப்பு மக்களைச் சென்றடைகிறது என்பதைக் காணலாம், மேலும் பரிந்துரைகள் நீங்கள் கேட்கும் நிகழ்ச்சிகளைப் பிரதிபலிக்கலாம். அவை விற்கப்படுவதில்லை, உங்கள் சுவை சுயவிவரம் வேறு யாருடனும் பகிரப்படுவதில்லை, மேலும் அவை உங்களுக்கு விளம்பரம் காட்டப் பயன்படுத்தப்படுவதில்லை. பொதுப் பட்டியல்கள் எண்ணிக்கைகளைக் காட்டுகின்றன. யார் கேட்டார் என்பதை அவை காட்டாது, மேலும் அந்த எண்ணிக்கைகள் உங்கள் கணக்குடன் இணைக்கப்படவில்லை. ஒவ்வொரு பட்டியலும் ஒரு இயல், நிகழ்ச்சி, நறுக்கு, சுயவிவரம் அல்லது இயக்குபட்டியலுக்கு உங்களை அதிகபட்சம் ஒருமுறை கணக்கிடும். நாள், வாரம் மற்றும் மாதப் பட்டியல்கள் சேமிக்கப்பட்ட பதிவுகளிலிருந்து கணக்கிடப்படுகின்றன, எனவே உங்கள் பதிவுகள் நீக்கப்படும்போது, உங்கள் கேட்பு அந்தப் பட்டியல்களை விட்டு வெளியேறும். எல்லாக் கால எண்ணிக்கை ஒரு குறிப்பிட்ட காலத்திற்குப் பிறகே உங்களை மீண்டும் சேர்க்கும்.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+கேட்புப் பதிவுகள் {retention_days} நாட்கள் வைக்கப்படுகின்றன. பின்னர் {legal_name} ஒரு முழு மாதப் பதிவுகளை ஒரே நேரத்தில் நீக்குகிறது, எனவே ஒரு பதிவு அதன் மாதம் அகற்றப்படும் வரை இருக்கலாம். உங்கள் சுவை சுயவிவரம் அந்த அட்டவணையில் இல்லை. நீங்கள் சுவை சுயவிவரத்தை அணைக்கும் வரை அல்லது உங்கள் கணக்கை நீக்கும் வரை அது இருக்கும். ஏற்கனவே வெளியிடப்பட்ட எல்லாக் கால எண்ணிக்கைகள், யார் கேட்டார் என்ற பட்டியல் இல்லாமல், எண்களாகவே இருக்கும்.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+சுவை சுயவிவரத்தை அணைப்பது உறுதிப்படுத்தக் கேட்கிறது. உறுதிப்படுத்தியதும், {legal_name} உங்கள் சுவை சுயவிவரம், பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியல் மற்றும் சேமிக்கப்பட்ட கேட்புப் பதிவுகளை உடனடியாக நீக்குகிறது. ஏற்கனவே வெளியிடப்பட்ட பொது எல்லாக் கால எண்ணிக்கைகள் இருக்கும். பின்னர் அதை இயக்கினால், பரிந்துரைகள் புதிதாகத் தொடங்கும். மீண்டும் இயக்கினால், நாளாந்த வரம்புகள் மீண்டும் தொடங்காது, மேலும் நீங்கள் அதை அணைத்த பிறகு ஒரு குறிப்பிட்ட காலத்திற்கு, உங்கள் புதிய கேட்புகள் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கும் ஆனால் பொதுப் பட்டியல்களில் கணக்கிடப்படாது, மேலும் ஒரு சுயவிவரம் அல்லது இயக்குபட்டியலைத் திறப்பது பதிவு செய்யப்படாது. உங்கள் உறுப்பினர் நிலை முடிந்தால், அல்லது இந்த விளக்கம் மாறி நீங்கள் இன்னும் அதை உறுதிப்படுத்தவில்லை என்றால், புதிய பதிவுகள் நிற்கும், மேலும் கண்காணிப்பு மீண்டும் இயங்கும் வரை உங்கள் சுவை சுயவிவரம் இடைநிறுத்தத்தில் இருக்கும். பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியல் இருக்கும். ஏற்கனவே சேமிக்கப்பட்ட கேட்புப் பதிவுகள் அந்த அட்டவணையில் இன்னும் காலாவதியாகும். அந்த நிகழ்வுகளில் சுவை சுயவிவரம் நீக்கப்படாது. நீங்கள் அதை அணைத்தால், விளக்கம் மாறும்போது {legal_name} மீண்டும் கேட்காது. நீங்கள் அதை இயக்கினால், பின்னர் என்ன பதிவு செய்யப்படுகிறது அல்லது எவ்வளவு காலம் வைக்கப்படுகிறது என்பது மாறினால், மீண்டும் கேட்கப்படுவீர்கள். நீங்கள் ஆம் என்று சொல்லும் வரை, கண்காணிப்பு அணைந்தே இருக்கும்.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+உங்கள் கணக்கை நீக்குவது அடையாளம், உங்கள் கேட்புப் பதிவுகள், உங்கள் சுவை சுயவிவரம் மற்றும் பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியலை நீக்குகிறது. பொது எல்லாக் கால எண்ணிக்கைகள் இருக்கும்.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+அதற்கு முன் ஒரு நகல், திருத்தம் அல்லது நீக்கத்தைக் கேட்க, {contact_email} க்கு மின்னஞ்சல் அனுப்புங்கள். நாங்கள் மறுத்தால், அந்த மின்னஞ்சலுக்குப் பதிலளிக்கவும், கோரிக்கையை மீண்டும் மதிப்பாய்வு செய்வோம்.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+அநாமதேய இணையப் பகுப்பாய்வு (Cloudflare) நீங்கள் ஒப்புதல் பதாகையில் பகுப்பாய்வு குக்கீகளை ஏற்றுக்கொண்டால் மட்டுமே ஏற்றப்படும்.
 
-# Cookie Choices
+# குக்கீ தேர்வுகள்
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **அனைத்தையும் ஏற்றுக்கொள்** — பகுப்பாய்வு மற்றும் வெளியேறிய நிலையில் இயக்கத்தை நினைவில் வைத்தல்.
+- **அத்தியாவசியம் மட்டும்** — வெளியேறிய நிலையில் இயக்கத்தை நினைவில் வைத்தல்; பகுப்பாய்வு இல்லை.
+- **எதுவுமில்லை** — விருப்ப சாதனக் குக்கீகள் இல்லை; உள்நுழைவும் கணக்கு இயக்கமும் இன்னும் வேலை செய்யும்.
 
-# The Company
+# நிறுவனம்
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} {brand_name} ஐ அமெரிக்காவிலிருந்து இயக்குகிறது. இந்த விதிமுறைகள் {legal_name} அமைக்கப்பட்ட மாநிலத்தின் சட்டங்களாலும், அமெரிக்க கூட்டாட்சி சட்டத்தாலும் நிர்வகிக்கப்படுகின்றன.
 
 {legal_address}

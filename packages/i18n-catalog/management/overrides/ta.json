@@ -1,1 +1,31 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "ஒப்புதல்",
+    "columnFrom": "இருந்து",
+    "columnMode": "பயன்முறை"
+  },
+  "common": {
+    "back": "பின்",
+    "new": "புதிய",
+    "next": "அடுத்தது"
+  },
+  "auth": {
+    "invalidCredentialsDefault": "தவறான பயனர்பெயர் அல்லது கடவுச்சொல்"
+  },
+  "billing": {
+    "events": {
+      "replay": "மீண்டும்இயக்கு"
+    },
+    "account": {
+      "table": {
+        "ends": "முடிக்கிறது: "
+      }
+    },
+    "products": {
+      "inactive": "செயலற்றது"
+    }
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "காலம்"
+  }
+}

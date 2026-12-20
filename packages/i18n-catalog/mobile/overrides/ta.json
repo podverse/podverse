@@ -1,1 +1,21 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "பதிவிறக்கப்பட்டது",
+      "paused": "இடைநிறுத்தப்பட்டது"
+    }
+  },
+  "nav": {
+    "tab": {
+      "downloads": "பதிவிறக்கங்கள்"
+    },
+    "menu": {
+      "section_other": "மற்றொன்று"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "இணைப்பில்லாத பயன்முறை"
+    }
+  }
+}

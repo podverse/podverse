@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+சுவை சுயவிவரம் விருப்பத்திற்குரியது. இது பிரீமியம் உறுப்பினர் நிலையுடன் கிடைக்கும். அது இயக்கத்தில் இருக்கும்போது, {brand_name} உங்கள் சுவை சுயவிவரத்தை உருவாக்க உங்கள் கேட்புகளைக் கண்காணிக்கிறது, இதனால் பரிந்துரைகள் நீங்கள் கேட்கும் நிகழ்ச்சிகளைப் பிரதிபலிக்கலாம். அந்தக் கேட்புகள் உங்கள் பெயர் இல்லாமல் பொது புகழ் தரவரிசைகளிலும் கணக்கிடப்படுகின்றன, இது கேட்போர் மக்கள் ரசிக்கும் நிகழ்ச்சிகளைக் கண்டறியவும், படைப்பாளர்கள் தங்கள் படைப்பு மக்களைச் சென்றடையும்போது காணவும் உதவுகிறது.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+நீங்கள் அதை இயக்கினால், {brand_name} உங்களை ஒரு கேட்போராகக் கணக்கிடும். உங்கள் பெயர் அந்த எண்ணிக்கையின் பகுதி அல்ல. அமைப்புகளில் எப்போது வேண்டுமானாலும் அதை அணைக்கலாம். அதை அணைப்பது உங்கள் சுவை சுயவிவரத்தையும் சேமிக்கப்பட்ட கேட்புப் பதிவுகளையும் நீக்குகிறது. பொதுப் பட்டியல்களில் ஏற்கனவே உள்ள எல்லாக் கால எண்ணிக்கைகள் இருக்கும்.
 
-# How a Listen Is Counted
+# ஒரு கேட்பு எவ்வாறு கணக்கிடப்படுகிறது
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+நீங்கள் 60 வினாடிகள் அல்லது இயல் அல்லது தடத்தின் 25% கேட்டதும், எது முதலில் வருகிறதோ அப்போது ஒரு கேட்பு கணக்கிடப்படும். கணக்கிடப்படும் ஒவ்வொரு கேட்பும் தனிப் பதிவு: இயல் அல்லது தடம், நீங்கள் ஒரு நறுக்கை இயக்கியிருந்தால் அந்த நறுக்கு, மற்றும் அது சேர்ந்த நிகழ்ச்சி. மீண்டும் கேட்பது மீண்டும் கணக்கிடப்படலாம். உங்கள் கடைசிப் பதிவுக்குப் பிறகு மிக விரைவில் வரும் புதிய கேட்பு பதிவு செய்யப்படாது. எத்தனை கேட்புகள் பதிவு செய்யப்படுகின்றன என்பதற்கு நாளாந்த வரம்பு உள்ளது. குறைந்த நாளாந்த வரம்பு அவற்றில் எத்தனை பொதுப் பட்டியல்களில் கணக்கிடப்படுகின்றன என்பதை அமைக்கிறது; அதற்கு அப்பாற்பட்ட கேட்புகள் இன்னும் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கின்றன. தானியங்கியாகத் தோன்றும் கேட்பு பொதுப் பட்டியல்களிலிருந்து விடப்படலாம்; அது இன்னும் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கிறது.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+இணையதளத்தில், பொதுப் பட்டியல்களுக்கு மட்டும் மேலும் இரண்டு விஷயங்கள் பதிவு செய்யப்படுகின்றன: வேறொருவரின் சுயவிவரத்தைத் திறப்பது, மற்றும் ஒரு இயக்குபட்டியலைத் திறப்பது. அந்தத் திறப்புகள் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்காது. அந்தத் திறப்புகளில் எத்தனை பதிவு செய்யப்படுகின்றன என்பதற்கு நாளாந்த வரம்பு உள்ளது. உங்கள் சொந்த சுயவிவரத்தைத் திறப்பது பதிவு செய்யப்படாது. கைபேசி செயலிகள் அந்தத் திறப்புகளைப் பதிவு செய்வதில்லை.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+வெளியேறிய நிலையில் கேட்பது கணக்கிடப்படாது. சுவை சுயவிவரம் அணைந்திருந்தால், புதிய கேட்புகள் பதிவு செய்யப்படாது.
 
-# What We Store
+# நாங்கள் எதைச் சேமிக்கிறோம்
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+ஒவ்வொரு கேட்புப் பதிவிலும் உங்கள் கணக்கிற்கான ஒரு சீரற்ற அடையாளம், நீங்கள் எதை இயக்கினீர்கள், எத்தனை வினாடிகள் கேட்டீர்கள், அதை முடித்தீர்களா, மற்றும் எப்போது என்பவை உள்ளன. இணையதளத்தில் ஒரு திறப்பு அடையாளம், நீங்கள் எதைத் திறந்தீர்கள், மற்றும் எப்போது என்பதைப் பதிவு செய்கிறது. கேட்பு தானியங்கியாகத் தோன்றினால், அடையாளத்திற்கு காரணமும் நேரமும் கொண்ட ஒரு குறியும் கிடைக்கும். குறி இருக்கும்போது, அந்த அடையாளத்தின் கேட்புகளும் திறப்புகளும் பொதுப் பட்டியல்களிலிருந்து விடப்படும். குறி இருந்தபோது பதிவு செய்யப்பட்ட கேட்புகளும் திறப்புகளும் அது அகற்றப்பட்ட பிறகும் விடப்பட்டே இருக்கும். ஒரு புதிய கேட்பு மிக விரைவில் வந்த சமீபத்திய நிமிடங்களின் எண்ணிக்கையையும், கடைசியானது எப்போது என்பதையும் நாங்கள் வைத்திருக்கிறோம். நீங்கள் சுவை சுயவிவரத்தை அணைக்கும்போது குறியும் அந்த எண்ணிக்கையும் அடையாளத்துடன் இருக்கும், மேலும் உங்கள் கணக்கை நீக்கும்போது நீக்கப்படும். ஒரு பதிவில் உங்கள் பெயர், உங்கள் மின்னஞ்சல் அல்லது உங்கள் பயனர்பெயர் இல்லை. அந்த அடையாளம் உங்கள் கணக்குடன் இருக்கும். அது உங்கள் பொது சுயவிவரத்தில் காட்டப்படாது.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+அடையாளத்தை உங்கள் கணக்குடன் இன்னும் இணைக்க முடியும். இதை அணைப்பதும், உங்கள் கணக்கை நீக்குவதும் உங்களுக்குப் பொருந்துவது அப்படித்தான். இது அநாமதேயமல்ல. அடையாளத்தை வேறு யாருக்கும் கொடுப்பதில்லை.
 
-# Your Taste Profile
+# உங்கள் சுவை சுயவிவரம்
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+உங்கள் சுவை சுயவிவரம் நீங்கள் கேட்கும் ஒவ்வொரு நிகழ்ச்சிக்கும் ஒரு வரிசை: ஒரு வலையொலி, ஒரு தொகுப்பு அல்லது ஒரு கலைஞர். இயல்களும் தடங்களும் தனி வரிசைகள் அல்ல. ஒரு இயல், ஒரு தடம் அல்லது ஒரு நறுக்கைக் கேட்பது அது சேர்ந்த நிகழ்ச்சியைப் புதுப்பிக்கிறது. வரிசை நீங்கள் எத்தனை முறை கேட்டீர்கள், எத்தனையை முடித்தீர்கள், மற்றும் முதலில் மற்றும் கடைசியாக எப்போது கேட்டீர்கள் என்பதை வைத்திருக்கிறது. சமீபத்தில் நீங்கள் எதைக் கேட்டு வருகிறீர்கள் மற்றும் நீண்ட காலமாக எதைக் கேட்டிருக்கிறீர்கள் என்பதன் ஒரு படத்தையும் அது வைத்திருக்கிறது.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+உங்கள் சுவை சுயவிவரத்தை அமைப்புகளில் காணலாம். அதிலிருந்து ஒரு நிகழ்ச்சியை அகற்றலாம். அந்த நிகழ்ச்சி பரிந்துரைகளில் கணக்கிடப்படாதவைக்கு நகரும், மேலும் அதன் சுவைத் தரவு நீக்கப்படும். அந்தப் பட்டியலில் உள்ள ஒரு நிகழ்ச்சியைப் பின்னர் கேட்பது பொதுப் பட்டியல்களில் இன்னும் கணக்கிடப்படும், மேலும் அவை நிகழ்ச்சியை மீண்டும் சேர்க்காது.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+பரிந்துரைகளில் கணக்கிடப்படாதவையைக் காணலாம். அந்தப் பட்டியலிலிருந்து ஒரு நிகழ்ச்சியை அகற்றுவது தேர்வு செய்யக் கேட்கிறது: அதை உங்கள் சுவை சுயவிவரத்தில் மீண்டும் சேர்க்கவும், மீண்டும் தொடங்கி, அல்லது பட்டியலிலிருந்து மட்டும் அகற்றவும். பட்டியலிலிருந்து மட்டும் அகற்றினால், பின்னர் கேட்பது அதை மீண்டும் சேர்க்கலாம்.
 
-Opening a profile or a playlist does not update your Taste Profile.
+ஒரு சுயவிவரம் அல்லது இயக்குபட்டியலைத் திறப்பது உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்காது.
 
-# What the Lists Show
+# பட்டியல்கள் எதைக் காட்டுகின்றன
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+பொதுப் பட்டியல்கள் எண்ணிக்கைகளைக் காட்டுகின்றன. யார் கேட்டார் என்பதை அவை காட்டாது. அந்த எண்ணிக்கைகள் உங்கள் கணக்குடன் இணைக்கப்படவில்லை. ஒவ்வொரு பட்டியலும் ஒரு இயல், நிகழ்ச்சி, நறுக்கு, சுயவிவரம் அல்லது இயக்குபட்டியலுக்கு உங்களை அதிகபட்சம் ஒருமுறை கணக்கிடும். நாள், வாரம் மற்றும் மாதப் பட்டியல்கள் சேமிக்கப்பட்ட பதிவுகளிலிருந்து கணக்கிடப்படுகின்றன, எனவே உங்கள் பதிவுகள் நீக்கப்படும்போது, உங்கள் கேட்பு அந்தப் பட்டியல்களை விட்டு வெளியேறும். எல்லாக் கால எண்ணிக்கை ஒரு குறிப்பிட்ட காலத்திற்குப் பிறகே உங்களை மீண்டும் சேர்க்கும்.
 
-# What We Do Not Do
+# நாங்கள் செய்யாதவை
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- இந்தத் தகவலை நாங்கள் விற்பதில்லை.
+- உங்கள் சுவை சுயவிவரத்தை வேறு யாருடனும் பகிர்வதில்லை.
+- உங்களுக்கு விளம்பரம் காட்ட அதைப் பயன்படுத்துவதில்லை.
 
-# How Long We Keep It
+# எவ்வளவு காலம் வைத்திருக்கிறோம்
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+கேட்புப் பதிவுகள் {retention_days} நாட்கள் வைக்கப்படுகின்றன. பின்னர் ஒரு முழு மாதப் பதிவுகளை ஒரே நேரத்தில் நீக்குகிறோம், எனவே ஒரு பதிவு அதன் மாதம் அகற்றப்படும் வரை இருக்கலாம். உங்கள் சுவை சுயவிவரம் அந்த அட்டவணையில் இல்லை. நீங்கள் சுவை சுயவிவரத்தை அணைக்கும் வரை அல்லது உங்கள் கணக்கை நீக்கும் வரை அது இருக்கும்.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+ஒரு பதிவு நீக்கப்பட்ட பிறகும் பொதுப் பட்டியல்களில் ஏற்கனவே சேர்க்கப்பட்ட எல்லாக் கால எண்ணிக்கைகள் இருக்கும். அந்த எண்ணிக்கைகள் எண்கள், கேட்போர் பட்டியல் அல்ல.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+உங்கள் கணக்கை நீக்குவது சீரற்ற அடையாளம், உங்கள் கேட்புப் பதிவுகள், உங்கள் சுவை சுயவிவரம் மற்றும் பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியலை நீக்குகிறது. பொது எல்லாக் கால எண்ணிக்கைகள் இருக்கும்.
 
-# Changing Your Mind
+# உங்கள் மனதை மாற்றுதல்
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+அமைப்புகளில் இதை இயக்கவும் அல்லது அணைக்கவும். அதை அணைப்பது உறுதிப்படுத்தக் கேட்கிறது, ஏனெனில் பின்னர் உங்கள் சுவை சுயவிவரம், பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியல் மற்றும் சேமிக்கப்பட்ட கேட்புப் பதிவுகளை உடனடியாக நீக்குகிறோம். பொதுப் பட்டியல்களில் ஏற்கனவே உள்ள எல்லாக் கால எண்ணிக்கைகள் இருக்கும். பின்னர் அதை இயக்கினால், பரிந்துரைகள் புதிதாகத் தொடங்கும். மீண்டும் இயக்கினால், நாளாந்த வரம்புகள் மீண்டும் தொடங்காது, மேலும் நீங்கள் அதை அணைத்த பிறகு ஒரு குறிப்பிட்ட காலத்திற்கு, உங்கள் புதிய கேட்புகள் உங்கள் சுவை சுயவிவரத்தைப் புதுப்பிக்கும் ஆனால் பொதுப் பட்டியல்களில் கணக்கிடப்படாது, மேலும் ஒரு சுயவிவரம் அல்லது இயக்குபட்டியலைத் திறப்பது பதிவு செய்யப்படாது.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+உங்கள் உறுப்பினர் நிலை முடிந்தால், அல்லது இந்த விளக்கம் மாறி நீங்கள் இன்னும் அதை உறுதிப்படுத்தவில்லை என்றால், புதிய பதிவுகளை நிறுத்தி உங்கள் சுவை சுயவிவரத்தை இடைநிறுத்தத்தில் வைத்திருக்கிறோம். பரிந்துரைகளில் கணக்கிடப்படாதவை பட்டியல் இருக்கும். ஏற்கனவே சேமிக்கப்பட்ட கேட்புப் பதிவுகள் மேலே உள்ள அட்டவணையில் இன்னும் காலாவதியாகும். கண்காணிப்பு இயங்கும்போது சுவை சுயவிவரம் மீண்டும் புதுப்பிக்கத் தொடங்கும். அந்த நிகழ்வுகளில் அதை நீக்குவதில்லை.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+நீங்கள் அதை அணைத்தால், இந்த விளக்கம் மாறும்போது மீண்டும் கேட்கமாட்டோம். நீங்கள் அதை இயக்கினால், பின்னர் நாங்கள் எதைப் பதிவு செய்கிறோம் அல்லது எவ்வளவு காலம் வைத்திருக்கிறோம் என்பதை மாற்றினால், மீண்டும் கேட்போம். அந்தப் புதுப்பிப்புக்கு நீங்கள் ஆம் என்று சொல்லும் வரை, கண்காணிப்பு அணைந்தே இருக்கும்.
