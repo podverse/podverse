@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} es gerit per {legal_name}. Aquestes condicions descrivon cossí tractam vòstras donadas e nòstre servici.
 
-{brand_name} will never sell or share private user data.
+{brand_name} vendrà ni partejarà jamai de donadas privadas dels utilizaires.
 
-# The Service
+# Lo servici
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Metrem jamai de publicitat al costat o dins lo contengut d'un podcast sens la permission d'aquel podcast.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Totes los fichièrs àudio o vidèo trobats sus {brand_domain} se cargan dempuèi lo servidor public del podcaster. Ostalam pas nosautres los fichièrs àudio o vidèo de podcasts.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Ostalam de ligams e de contengut de podcasts de fluxes e de sites tèrces. Aqueles an lors pròprias politicas de confidencialitat independentas, e avèm pas cap de responsabilitat per lor contengut o lors activitats.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Totes los retalhatges ostalats sus {brand_domain} son reculhits de biais collaboratiu e pas oficials, levat se lo podcaster meteis indica lo contrari.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Los retalhatges se cargan dins lo fichièr mèdia de l'episòdi complet, doncas l'utilizaire a totjorn accès a l'enregistrament complet.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Ostalam tanben d'imatges de podcasts de talha reducha dels fluxes dels podcasters, per estalviar de donadas de ret de l'utilizaire e accelerar los temps de cargament de la pagina.
 
-# Your Data
+# Vòstras donadas
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Las donadas de fila d'espèra, de connexion e de lectura del compte son necessàrias per far foncionar {brand_name}. Demandam pas de consentiment a despart per aquesta foncionalitat de basa. Remembrar la lectura sens èsser connectat es opcional e se contraròtla dins la bandièra de cookies.
 
-## Taste Profile
+## Perfil de gosts
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Lo Perfil de gosts es una foncionalitat opcionala. Es disponible amb una adesion Premium. Se bastís a partir de vòstras escotas, e aquelas escotas comptan tanben per los classaments publics de popularitat sens vòstre nom. Demòra desactivat fins que l'activetz, e lo podètz desactivar dins los paramètres del compte. Lo desactivar limita pas la lectura, vòstre compte, ni una adesion.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Quand es activat, {legal_name} enregistra una escota un còp qu'avètz ausit 60 segondas, o 25 % de l'episòdi o de la pista, çò que capita primièr. Cada escota comptada es son pròpri enregistrament. L'enregistrament compren l'episòdi o la pista, lo retalhatge quand avètz legit un retalhatge, l'emission a la quala aparten, quantas segondas avètz ausidas, se l'avètz acabat, e l'ora. L'ausir tornamai pòt comptar tornamai. Una escota novèla qu'arriba tròp lèu aprèp la darrièra enregistrada s'enregistra pas. I a un limit quotidian de quantas escotas s'enregistran. Un limit quotidian mai bas fixa quantas d'elas comptan per las listas publicas ; las escotas que lo passan actualizan totjorn vòstre Perfil de gosts. Las escotas que semblan automatizadas pòdon èsser daissadas fòra de las listas publicas ; actualizan totjorn vòstre Perfil de gosts. Sul site web, dobrir lo perfil de quauqu'un mai s'enregistra, e dobrir una lista de lectura s'enregistra. Aquelas doberturas comptan sonque per las listas publicas. Actualizan pas vòstre Perfil de gosts. I a un limit quotidian de quantas d'aquelas doberturas s'enregistran. Dobrir vòstre pròpri perfil s'enregistra pas. Las aplicacions mobilas enregistran pas aquelas doberturas. Escotar sens èsser connectat s'enregistra pas d'aquesta mena.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Cada enregistrament garda un identificador aleatòri de vòstre compte. L'identificador demòra amb vòstre compte. Es pas vòstre nom, vòstre corrièr electronic, ni vòstre nom d'utilizaire public. {legal_name} pòt religar aquel identificador a vòstre compte, per que vòstra causida e una demanda de supression s'apliquen a vos. L'enregistrament es pas anonim.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} garda tanben un Perfil de gosts : una linha per cada emission qu'escotatz (un podcast, un album, o un artista). Los episòdis e las pistas an pas lor pròpria linha. Una escota d'un episòdi, d'una pista, o d'un retalhatge actualiza l'emission a la quala aparten. Una linha garda quantas fes avètz escotat, quantas n'avètz acabadas, quand avètz escotat pel primièr e pel darrièr còp, e una imatge de çò qu'avètz escotat darrièrament e sus un temps mai long. Podètz veire aquesta lista dins los paramètres del compte. Podètz levar una emission. L'emission passa alara a Pas comptadas dins las recomandacions, e sas donadas de gosts se suprimisson. Las escotas ulterioras d'una emission d'aquela lista comptan totjorn dins las listas publicas, e tornan pas apondre l'emission. Levar una emission de Pas comptadas dins las recomandacions vos demanda de la tornar apondre a vòstre Perfil de gosts, en recomençant, o sonque de la levar d'aquela lista. Se la levatz sonque de la lista, una escota ulteriora la pòt tornar apondre. Dobrir un perfil o una lista de lectura actualiza pas vòstre Perfil de gosts.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Los enregistraments e lo Perfil de gosts servisson a comptar los auditors per las listas de descobèrta, per que los creators vejan que lor trabalh arriba a las personas, e per que las recomandacions pòscan rebatre las emissions qu'escotatz. Se vendon pas, vòstre Perfil de gosts se parteja amb degun mai, e servisson pas a vos far de publicitat. Las listas publicas mòstran de recomptes. Mòstran pas qual a escotat, e aqueles recomptes son pas ligats a vòstre compte. Cada lista vos compta al maximom un còp per episòdi, emission, retalhatge, perfil, o lista de lectura. Las listas del jorn, de la setmana e del mes se comptan a partir dels enregistraments gardats, doncas quand vòstres enregistraments se suprimisson, vòstras escotas sortisson d'aquelas listas. Lo recompte de tot lo temps vos torna apondre sonque aprèp un periòde fix.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Los enregistraments d'escota se gardan pendent {retention_days} jorns. {legal_name} suprimís aprèp un mes entièr d'enregistraments d'un còp, doncas un enregistrament pòt demorar fins que son mes siá suprimit. Vòstre Perfil de gosts seguís pas aquel calendier. Demòra fins que desactivetz lo Perfil de gosts o que suprimissètz vòstre compte. Los recomptes de tot lo temps ja publicats demòran coma nombres, sens una lista de qual a escotat.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Desactivar lo Perfil de gosts demanda de confirmar. En confirmant, {legal_name} suprimís sul pic vòstre Perfil de gosts, vòstra lista Pas comptadas dins las recomandacions, e vòstres enregistraments d'escota gardats. Los recomptes publics de tot lo temps ja publicats demòran. Se l'activatz mai tard, las recomandacions recomençan de zèro. Se lo tornatz activar, los limits quotidians recomençan pas, e pendent un periòde fix aprèp l'aver desactivat, vòstras escotas novèlas actualizan vòstre Perfil de gosts mas comptan pas per las listas publicas, e dobrir un perfil o una lista de lectura s'enregistra pas. Se vòstra adesion s'acaba, o se aquesta explicacion cambia e l'avètz pas encara confirmada, los enregistraments novèls s'arrèstan e vòstre Perfil de gosts demòra en pausa fins que lo seguiment torne èsser activat. Vòstra lista Pas comptadas dins las recomandacions demòra. Los enregistraments d'escota ja gardats contunhan d'expirar segon aquel calendier. Lo Perfil de gosts se suprimís pas dins aqueles cases. Se lo desactivatz, {legal_name} tornarà pas demandar quand l'explicacion cambia. Se l'activatz, e que mai tard cambia çò que s'enregistra o quant de temps se garda, vos tornaràn demandar. Fins que digatz òc, lo seguiment demòra desactivat.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Suprimir vòstre compte suprimís l'identificador, vòstres enregistraments d'escota, vòstre Perfil de gosts, e vòstra lista Pas comptadas dins las recomandacions. Los recomptes publics de tot lo temps demòran.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Per demandar una còpia, una correccion, o una supression mai lèu, escrivètz a {contact_email}. Se refusam, respondètz a aquel corrièr e tornarem examinar la demanda.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+L'analisi web anonima (Cloudflare) se carga sonque se acceptatz los cookies d'analisi dins la bandièra de consentiment.
 
-# Cookie Choices
+# Causidas de cookies
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Acceptar tot** — Analisi e remembrar la lectura sens èsser connectat.
+- **Essencials sonque** — Remembrar la lectura sens èsser connectat ; pas d'analisi.
+- **Cap** — Cap de cookie opcional sul periferic ; la connexion e la lectura del compte foncionan totjorn.
 
-# The Company
+# L'entrepresa
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} gerís {brand_name} dempuèi los Estats Units. Aquestas condicions son regidas per las leis de l'Estat ont {legal_name} es organizada, e pel drech federal dels Estats Units.
 
 {legal_address}

@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Lo Perfil de gosts es opcional. Es disponible amb una adesion Premium. Quand es activat, {brand_name} seguís vòstras escotas per bastir vòstre Perfil de gosts, per que las recomandacions pòscan rebatre las emissions qu'escotatz. Aquelas escotas comptan tanben per los classaments publics de popularitat sens vòstre nom, çò qu'ajuda los auditors a trobar d'emissions que las personas aprècian e ajuda los creators a veire quand lor trabalh arriba a las personas.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Se l'activatz, {brand_name} vos compta coma un auditor. Vòstre nom fa pas partida d'aquel recompte. Lo podètz desactivar a tot moment dins Paramètres. Lo desactivar suprimís vòstre Perfil de gosts e vòstres enregistraments d'escota gardats. Los recomptes de tot lo temps ja sus las listas publicas demòran.
 
-# How a Listen Is Counted
+# Cossí una escota se compta
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Una escota compta quand avètz ausit 60 segondas, o 25 % de l'episòdi o de la pista, çò que capita primièr. Cada escota comptada es son pròpri enregistrament : l'episòdi o la pista, lo retalhatge quand avètz legit un retalhatge, e l'emission a la quala aparten. L'ausir tornamai pòt comptar tornamai. Una escota novèla qu'arriba tròp lèu aprèp la darrièra enregistrada s'enregistra pas. I a un limit quotidian de quantas escotas s'enregistran. Un limit quotidian mai bas fixa quantas d'elas comptan per las listas publicas ; las escotas que lo passan actualizan totjorn vòstre Perfil de gosts. Las escotas que semblan automatizadas pòdon èsser daissadas fòra de las listas publicas ; actualizan totjorn vòstre Perfil de gosts.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+Sul site web, doas causas de mai s'enregistran, sonque per las listas publicas : dobrir lo perfil de quauqu'un mai, e dobrir una lista de lectura. Aquelas doberturas actualizan pas vòstre Perfil de gosts. I a un limit quotidian de quantas d'aquelas doberturas s'enregistran. Dobrir vòstre pròpri perfil s'enregistra pas. Las aplicacions mobilas enregistran pas aquelas doberturas.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Escotar sens èsser connectat se compta pas. Se lo Perfil de gosts es desactivat, las escotas novèlas s'enregistran pas.
 
-# What We Store
+# Çò que gardam
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Cada enregistrament d'escota a un identificador aleatòri per vòstre compte, çò qu'avètz legit, quantas segondas avètz ausidas, se l'avètz acabat, e quand. Una dobertura sul site web enregistra l'identificador, çò qu'avètz dobèrt, e quand. Se l'escota sembla automatizada, l'identificador recep tanben una marca amb lo motiu e l'ora. Tant que la marca es en plaça, las escotas e las doberturas de l'identificador son daissadas fòra de las listas publicas. Las escotas e las doberturas enregistradas mentre que la marca èra en plaça demòran daissadas fòra aprèp sa levada. Gardam tanben un recompte de las minutas recentas ont una escota novèla es arribada tròp lèu, e quand foguèt la darrièra. La marca e aquel recompte demòran amb l'identificador quand desactivatz lo Perfil de gosts, e se suprimisson quand suprimissètz vòstre compte. Un enregistrament compren pas vòstre nom, vòstre corrièr electronic, ni vòstre nom d'utilizaire. Aquel identificador demòra amb vòstre compte. Se mòstra pas sus vòstre perfil public.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Podèm totjorn religar l'identificador a vòstre compte. Es aital que desactivar aquò, e suprimir vòstre compte, s'aplica a vos. Aquò es pas anonim. Donam pas l'identificador a degun mai.
 
-# Your Taste Profile
+# Vòstre Perfil de gosts
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Vòstre Perfil de gosts es una linha per cada emission qu'escotatz : un podcast, un album, o un artista. Los episòdis e las pistas an pas lor pròpria linha. Una escota d'un episòdi, d'una pista, o d'un retalhatge actualiza l'emission a la quala aparten. La linha garda quantas fes avètz escotat, quantas n'avètz acabadas, e quand avètz escotat pel primièr e pel darrièr còp. Garda tanben una imatge de çò qu'avètz escotat darrièrament e de çò qu'avètz escotat sus un temps mai long.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Podètz veire vòstre Perfil de gosts dins Paramètres. Podètz levar una emission. Aquela emission passa a Pas comptadas dins las recomandacions, e sas donadas de gosts se suprimisson. Las escotas ulterioras d'una emission d'aquela lista comptan totjorn dins las listas publicas, e tornan pas apondre l'emission.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Podètz veire Pas comptadas dins las recomandacions. Levar una emission d'aquela lista vos demanda de causir : la tornar apondre a vòstre Perfil de gosts, en recomençant, o sonque la levar de la lista. Se la levatz sonque de la lista, una escota ulteriora la pòt tornar apondre.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Dobrir un perfil o una lista de lectura actualiza pas vòstre Perfil de gosts.
 
-# What the Lists Show
+# Çò que las listas mòstran
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Las listas publicas mòstran de recomptes. Mòstran pas qual a escotat. Aqueles recomptes son pas ligats a vòstre compte. Cada lista vos compta al maximom un còp per episòdi, emission, retalhatge, perfil, o lista de lectura. Las listas del jorn, de la setmana e del mes se comptan a partir dels enregistraments gardats, doncas quand vòstres enregistraments se suprimisson, vòstras escotas sortisson d'aquelas listas. Lo recompte de tot lo temps vos torna apondre sonque aprèp un periòde fix.
 
-# What We Do Not Do
+# Çò que fasèm pas
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Vendèm pas aquestas informacions.
+- Partejam pas vòstre Perfil de gosts amb degun mai.
+- Las utilizam pas per vos far de publicitat.
 
-# How Long We Keep It
+# Quant de temps o gardam
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Los enregistraments d'escota se gardan pendent {retention_days} jorns. Suprimissèm aprèp un mes entièr d'enregistraments d'un còp, doncas un enregistrament pòt demorar fins que son mes siá suprimit. Vòstre Perfil de gosts seguís pas aquel calendier. Demòra fins que desactivetz lo Perfil de gosts o que suprimissètz vòstre compte.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Los recomptes de tot lo temps ja aponduts a las listas publicas demòran aprèp la supression d'un enregistrament. Aqueles recomptes son de nombres, pas una lista d'auditors.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Suprimir vòstre compte suprimís l'identificador aleatòri, vòstres enregistraments d'escota, vòstre Perfil de gosts, e vòstra lista Pas comptadas dins las recomandacions. Los recomptes publics de tot lo temps demòran.
 
-# Changing Your Mind
+# Se cambiatz d'idèa
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Activatz o desactivatz aquò dins Paramètres. Lo desactivar vos demanda de confirmar, perque alara suprimissèm sul pic vòstre Perfil de gosts, vòstra lista Pas comptadas dins las recomandacions, e vòstres enregistraments d'escota gardats. Los recomptes de tot lo temps ja sus las listas publicas demòran. Se l'activatz mai tard, las recomandacions recomençan de zèro. Se lo tornatz activar, los limits quotidians recomençan pas, e pendent un periòde fix aprèp l'aver desactivat, vòstras escotas novèlas actualizan vòstre Perfil de gosts mas comptan pas per las listas publicas, e dobrir un perfil o una lista de lectura s'enregistra pas.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Se vòstra adesion s'acaba, o se aquesta explicacion cambia e l'avètz pas encara confirmada, arrestam los enregistraments novèls e gardam vòstre Perfil de gosts en pausa. Vòstra lista Pas comptadas dins las recomandacions demòra. Los enregistraments d'escota ja gardats contunhan d'expirar segon lo calendier çai-sus. Lo Perfil de gosts torna començar a s'actualizar quand lo seguiment es activat. Lo suprimissèm pas dins aqueles cases.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Se lo desactivatz, tornarem pas demandar quand aquesta explicacion cambia. Se l'activatz, e que cambiam mai tard çò qu'enregistram o quant de temps o gardam, tornarem demandar. Fins que digatz òc a aquela actualizacion, lo seguiment demòra desactivat.
