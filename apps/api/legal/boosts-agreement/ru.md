@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Как это работает
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts — необязательный подарок людям, которых шоу указывает в своей ленте. Вы платите из Lightning-кошелька, которым управляете. Телефон использует Nostr Wallet Connect. Сайт использует кошелёк WebLN в браузере. Сумма указывается в сатоши. Получатели и любое распределение берутся из шоу. Когда шоу это поддерживает, вы можете добавить общедоступное сообщение.
 
-# Terms and Conditions
+# Условия и положения
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} не удерживает платёж. Платёж идёт из вашего кошелька получателям в ленте шоу. {brand_name} не берёт долю.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Платёж — добровольный подарок. Вы не можете отменить его из {brand_name}. Он не открывает функцию, членство, значок или что-либо ещё в {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+Полный платёж идёт получателям в ленте автора. Автор выбирает этих получателей и любое распределение между ними. {brand_name} их не выбирает. Вы должны проверить, что адреса получателей и распределения в ленте — те, которым вы намерены заплатить.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Кошелёк и любой relay, который он использует, принадлежат кому-то другому, а не {brand_name}. Действуют собственные условия вашего кошелька. {brand_name} не управляет кошельком.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Boost может включать сообщение. Это сообщение общедоступно. {brand_name} отправляет его на отдельный сервер MetaBoost. Не помещайте секрет в сообщение.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Вы храните секрет подключения своего кошелька. Вы можете отозвать его в кошельке. Выход из {brand_name} на телефоне удаляет его с этого устройства. {brand_name} этот секрет не хранит.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Вы отвечаете за налоги и за то, законен ли этот подарок там, где вы живёте. Вы должны соответствовать возрасту, который требуется там, где вы живёте.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} не возвращает платёж Boosts. {brand_name} не несёт ответственности за неверный адрес, сбой кошелька или платёж, который вы отправили.
 
-Questions about these terms: {contact_email}
+Вопросы об этих условиях: {contact_email}

@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Профиль вкусов необязателен. Он доступен с членством Premium. Когда он включён, {brand_name} отслеживает ваши прослушивания, чтобы составить Профиль вкусов, чтобы рекомендации могли отражать шоу, которые вы слушаете. Эти прослушивания также учитываются в общедоступных рейтингах популярности без вашего имени, что помогает слушателям находить шоу, которые людям нравятся, и помогает авторам видеть, когда их работа доходит до людей.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Если вы его включите, {brand_name} учитывает вас как одного слушателя. Ваше имя не входит в этот подсчёт. Вы можете выключить его в любой момент в Настройках. Выключение удаляет ваш Профиль вкусов и сохранённые записи прослушиваний. Счётчики за всё время, уже находящиеся в общедоступных списках, остаются.
 
-# How a Listen Is Counted
+# Как засчитывается прослушивание
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Прослушивание засчитывается, когда вы прослушали 60 секунд или 25% выпуска или трека — в зависимости от того, что наступит раньше. Каждое засчитанное прослушивание — отдельная запись: выпуск или трек, клип, если вы воспроизвели клип, и шоу, к которому он относится. Повторное прослушивание может быть засчитано снова. Новое прослушивание, которое приходит слишком скоро после последнего записанного, не записывается. Есть дневной лимит на число записываемых прослушиваний. Более низкий дневной лимит задаёт, сколько из них учитывается в общедоступных списках; прослушивания сверх него всё равно обновляют ваш Профиль вкусов. Прослушивание, похожее на автоматическое, может не попасть в общедоступные списки; оно всё равно обновляет ваш Профиль вкусов.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+На сайте для общедоступных списков записываются ещё две вещи: открытие чужого профиля и открытие плейлиста. Эти открытия не обновляют ваш Профиль вкусов. Есть дневной лимит на число таких записываемых открытий. Открытие собственного профиля не записывается. Мобильные приложения эти открытия не записывают.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Прослушивание без входа не засчитывается. Если Профиль вкусов выключен, новые прослушивания не записываются.
 
-# What We Store
+# Что мы храним
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+В каждой записи прослушивания есть случайный идентификатор вашего аккаунта, что вы воспроизвели, сколько секунд вы прослушали, дослушали ли вы до конца и когда. Открытие на сайте записывает идентификатор, что вы открыли и когда. Если прослушивание похоже на автоматическое, идентификатор также получает метку с причиной и временем. Пока метка действует, прослушивания и открытия этого идентификатора не входят в общедоступные списки. Прослушивания и открытия, записанные пока метка действовала, остаются исключёнными после её снятия. Мы также храним число недавних минут, в которые новое прослушивание пришло слишком скоро, и когда было последнее. Метка и этот счётчик остаются с идентификатором, когда вы выключаете Профиль вкусов, и удаляются, когда вы удаляете аккаунт. Запись не включает ваше имя, адрес электронной почты или имя пользователя. Этот идентификатор остаётся с вашим аккаунтом. Он не показывается в вашем общедоступном профиле.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Мы всё равно можем связать идентификатор с вашим аккаунтом. Так выключение этой функции и удаление аккаунта применяются к вам. Это не анонимно. Мы не передаём идентификатор никому другому.
 
-# Your Taste Profile
+# Ваш Профиль вкусов
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Ваш Профиль вкусов — строка для каждого шоу, которое вы слушаете: подкаст, альбом или исполнитель. Выпуски и треки не являются отдельными строками. Прослушивание выпуска, трека или клипа обновляет шоу, к которому оно относится. Строка хранит, сколько раз вы слушали, сколько раз дослушали до конца и когда вы слушали впервые и в последний раз. Она также хранит картину того, что вы слушали в последнее время и что слушали за более долгий срок.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Вы можете увидеть свой Профиль вкусов в Настройках. Вы можете убрать из него шоу. Это шоу переходит в «Не учитывается в рекомендациях», и его данные вкусов удаляются. Последующие прослушивания шоу из этого списка по-прежнему учитываются в общедоступных списках и не добавляют шоу обратно.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Вы можете увидеть «Не учитывается в рекомендациях». Снятие шоу с этого списка спрашивает вас выбрать: вернуть его в Профиль вкусов с нуля или только убрать из списка. Если вы только уберёте его из списка, последующее прослушивание может добавить его снова.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Открытие профиля или плейлиста не обновляет ваш Профиль вкусов.
 
-# What the Lists Show
+# Что показывают списки
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Общедоступные списки показывают количества. Они не показывают, кто слушал. Эти количества не привязаны к вашему аккаунту. Каждый список учитывает вас не более одного раза на выпуск, шоу, клип, профиль или плейлист. Списки за день, неделю и месяц считаются по сохранённым записям, поэтому когда ваши записи удаляются, ваши прослушивания уходят из этих списков. Счётчик за всё время снова добавляет вас только после заданного периода.
 
-# What We Do Not Do
+# Чего мы не делаем
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Мы не продаём эту информацию.
+- Мы не передаём ваш Профиль вкусов никому другому.
+- Мы не используем его для рекламы вам.
 
-# How Long We Keep It
+# Как долго мы это храним
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Записи прослушиваний хранятся {retention_days} дней. Затем мы удаляем целый месяц записей сразу, поэтому запись может оставаться, пока не будет удалён её месяц. Ваш Профиль вкусов не следует этому расписанию. Он хранится, пока вы не выключите Профиль вкусов или не удалите аккаунт.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Счётчики за всё время, уже добавленные в общедоступные списки, остаются после удаления записи. Эти счётчики — числа, а не список слушателей.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Удаление аккаунта удаляет случайный идентификатор, ваши записи прослушиваний, ваш Профиль вкусов и ваш список «Не учитывается в рекомендациях». Общедоступные счётчики за всё время остаются.
 
-# Changing Your Mind
+# Если вы передумаете
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Включайте или выключайте это в Настройках. Выключение просит подтверждения, потому что затем мы сразу удаляем ваш Профиль вкусов, ваш список «Не учитывается в рекомендациях» и сохранённые записи прослушиваний. Счётчики за всё время, уже находящиеся в общедоступных списках, остаются. Если вы включите его позже, рекомендации начнутся с нуля. Если вы включите его снова, дневные лимиты не начинаются заново, и в течение заданного периода после выключения новые прослушивания обновляют ваш Профиль вкусов, но не учитываются в общедоступных списках, а открытие профиля или плейлиста не записывается.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Если членство заканчивается или это объяснение меняется, а вы его ещё не подтвердили, мы прекращаем новые записи и оставляем ваш Профиль вкусов на паузе. Ваш список «Не учитывается в рекомендациях» сохраняется. Уже сохранённые записи прослушиваний по-прежнему истекают по расписанию выше. Профиль вкусов снова начинает обновляться, когда отслеживание включено. В этих случаях мы его не удаляем.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Если вы его выключите, мы не спросим снова, когда это объяснение изменится. Если вы его включите, и позже мы изменим, что записываем или как долго храним, мы спросим снова. Пока вы не согласитесь с этим обновлением, отслеживание остаётся выключенным.
