@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "Naršyti",
+      "for_me": "Man",
+      "more": "Daugiau",
+      "downloads": "Atsisiuntimai"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Pradžia",
+      "search_result": "Paieškos rezultatas",
+      "rss_feeds": "RSS kanalai",
+      "podcast_settings": "Tinklalaidės nustatymai"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Funkcijos",
+      "section_other": "Kita",
+      "view_rss_feeds": "Peržiūrėti RSS kanalus"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Ši programėlė juos siunčia kartu su garsu, vaizdu ir viršeliais tik tada, kai tie failai yra toje pačioje svetainėje kaip srautas.",
+      "credentials_page_host_note": "Jūsų naudotojo vardas ir slaptažodis lieka šiame įrenginyje, todėl juos reikia įvesti iš naujo kiekviename naudojamame įrenginyje. Ši programėlė juos siunčia tik į srauto svetainę.",
+      "credentials_remove_feed_confirm": "Pašalinti šį srautą? Jo naudotojo vardas ir slaptažodis taip pat bus ištrinti iš šio įrenginio.",
+      "last_parse_failed_aria": "Paskutinį kartą srauto nepavyko nuskaityti."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Šiam skyriui reikia ryšio. Bandykite dar kartą, kai vėl būsite prisijungę."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "Slėpti {name} subkategorijas",
+      "expand_category": "Rodyti {name} subkategorijas",
+      "range_all_time": "Visas laikas",
+      "sort_popularity": "Populiarumas"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "Eilėje",
+      "remove": "Pašalinti",
+      "cancel_download": "Atšaukti atsisiuntimą",
+      "cancel_all": "Atšaukti visus",
+      "cancel_all_confirm_title": "Atšaukti visus atsisiuntimus?",
+      "cancel_all_confirm_body": "Eilėje esantys, atsisiunčiami ir pristabdyti darbai bus pašalinti. Užbaigti ir nepavykę atsisiuntimai liks.",
+      "remove_download": "Pašalinti atsisiuntimą",
+      "empty": "Atsisiuntimų dar nėra",
+      "empty_completed_filter": "Nėra užbaigtų atsisiuntimų, atitinkančių šį filtrą",
+      "downloaded": "Atsisiųsta",
+      "not_downloadable": "Šio epizodo negalima atsisiųsti klausymui neprisijungus",
+      "storage_used": "Naudojama saugykla",
+      "auto_delete_label": "Automatiškai trinti seniausius, kai saugykla pilna",
+      "delete_all_label": "Ištrinti visus atsisiuntimus",
+      "delete_all": "Ištrinti visus",
+      "auto_removed_notice": "Seniausi atsisiuntimai pašalinti, kad būtų atlaisvinta vietos",
+      "dismiss": "Uždaryti",
+      "in_progress_count": "Vykdoma: {count}",
+      "auto_download": "Automatinis atsisiuntimas",
+      "auto_download_help": "Kai įjungta, nauji kanalų epizodai, kuriems įjungtas automatinis atsisiuntimas, atsisiunčiami fone.",
+      "auto_download_cellular": "Atsisiųsti mobiliuoju ryšiu",
+      "auto_download_cellular_help": "Kai išjungta, automatinis atsisiuntimas laukia Wi‑Fi. Įjungus naudojamas jūsų mobiliojo ryšio duomenų planas.",
+      "auto_download_apply_title": "Atnaujinti esamas tinklalaides?",
+      "auto_download_apply_body": "Taikyti tai visoms prenumeruojamoms tinklalaidėms ({count}) ar tik toms, kurias prenumeruosite vėliau?",
+      "auto_download_apply_new_only": "Tik naujos prenumeratos",
+      "auto_download_cellular_apply_title": "Atnaujinti tinklalaides su automatiniu atsisiuntimu?",
+      "auto_download_cellular_apply_body": "Taikyti šį mobiliojo ryšio nustatymą visoms tinklalaidėms su įjungtu automatiniu atsisiuntimu ({count}) ar tik toms, kurias įjungsite vėliau?",
+      "paused": "Pristabdyta",
+      "pause_all": "Pristabdyti visus",
+      "resume_all": "Tęsti visus",
+      "clear_finished": "Išvalyti visus užbaigtus",
+      "section_in_progress": "Vykdoma",
+      "section_failed": "Nepavyko",
+      "section_completed": "Užbaigta",
+      "activity_progress": "Atsisiunčiama {active} iš {total}",
+      "download": "Atsisiųsti",
+      "choose_format_title": "Pasirinkite formatą",
+      "choose_format_body": "Šis epizodas turi daugiau nei vieną failą. Pasirinkite, kurį išsaugoti šiame įrenginyje.",
+      "remember_format_podcast": "Įsiminti šį pasirinkimą šiai tinklalaidei",
+      "remember_format_album": "Įsiminti šį pasirinkimą šiam albumui",
+      "remember_format_feed": "Įsiminti šį pasirinkimą šiam srautui"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Pridėti tinklalaidę",
+      "adding": "Pridedama tinklalaidė…",
+      "not_available_yet": "Šios tinklalaidės dar nėra mūsų kataloge. Pridėkite ją, kad ji taptų prieinama.",
+      "add_failed": "Nepavyko pridėti šios tinklalaidės. Bandykite dar kartą vėliau.",
+      "add_timed_out": "Po kelių minučių vis dar apdorojama. Netrukus ieškokite dar kartą, kad atidarytumėte šią tinklalaidę — pridėjimas jūsų automatiškai neprenumeruoja."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "Priklauso {parent}",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Išvaizda",
+      "appearance_description": "Tema ir kalba",
+      "playback_description": "Numatytasis medijos tipas ir automatinė eilė",
+      "downloads_description": "Saugyklos limitas, automatinis vietos atlaisvinimas ir visų atsisiuntimų ištrynimas",
+      "notifications_description": "Programėlės ir tiesioginiai pranešimai"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "API raktai scenarijams ir agentams",
+      "docs_unavailable": "API dokumentacija nepasiekiama, kol ši programėlė neturi serverio adreso.",
+      "spec_copy_hint": "Nukopijuoja OpenAPI dokumento URL serveriui, kurį naudoja ši programėlė."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Neprisijungus režimas",
+      "description": "Neprisijungus režimas naudoja tik atsisiuntimus ir kitą turinį, jau išsaugotą šiame įrenginyje. Paieška, naršymas, sinchronizavimas ir viskas, kam reikia interneto, lieka nepasiekiama, kol jo neišjungsite.",
+      "unavailable": "Šis ekranas nepasiekiamas neprisijungus režimu.",
+      "banner": "Neprisijungus režimas įjungtas",
+      "banner_no_connection": "Nėra interneto ryšio",
+      "banner_server_unreachable": "Nepavyksta pasiekti serverio"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
-      "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
-      "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "storage_heading": "Saugykla",
+      "device_storage": "Įrenginys",
+      "downloaded_media": "Atsisiųsta medija",
+      "app_data": "Programėlės duomenys",
+      "cache": "Podėlis",
+      "limit_label": "Atsisiuntimų limitas",
+      "unlimited": "Neribota",
+      "auto_free_heading": "Automatiškai atlaisvinti vietą",
+      "auto_download_heading": "Automatinis atsisiuntimas",
+      "auto_download_default": "Automatinis atsisiuntimas",
+      "auto_download_default_description": "Kai įjungta, nauji epizodai atsisiunčiami fone. Kanalai laikosi šių numatytųjų nustatymų, kol kurio nors nepakeisite.",
+      "auto_download_cellular_default": "Pagal numatymą atsisiųsti mobiliuoju ryšiu",
+      "auto_download_cellular_default_description": "Kai išjungta, automatinis atsisiuntimas laukia Wi-Fi. Kanalai, kurie naudoja numatytąjį nustatymą, paveldi šį pasirinkimą.",
+      "auto_download_apply_new_only": "Tik naujos prenumeratos",
+      "auto_download_catch_up_label": "Pasivijimo limitas",
+      "auto_download_catch_up_description": "Kai programėlė buvo uždaryta, automatinis atsisiuntimas palieka tik naujausius epizodus visose jūsų tinklalaidėse ir praleidžia likusį pasivijimą. Epizodams, kurie pasirodo, kol programėlė atidaryta, šis limitas netaikomas.",
+      "auto_download_catch_up_count": "Epizodų: {count}",
+      "auto_delete_on_limit": "Kai pasiekiamas mano atsisiuntimų limitas",
+      "auto_delete_on_limit_description": "Pirmiausia ištrina seniausius užbaigtus atsisiuntimus, kol vėl būsite žemiau limito.",
+      "auto_delete_on_device_low": "Kai telefone mažai laisvos vietos",
+      "auto_delete_on_device_low_description": "Ištrina seniausius užbaigtus atsisiuntimus, kai laisvos vietos lieka mažiau nei 1 GB, net jei vis dar esate žemiau atsisiuntimų limito.",
+      "delete_all_description": "Visam laikui ištrina vietinius medijos failus ir atsisiuntimų indekso įrašus šiame įrenginyje. To negalima atšaukti.",
+      "delete_all_confirm_title": "Ištrinti visus atsisiuntimus?",
+      "delete_all_confirm_body": "Tai ištrina kiekvieną vietinį atsisiuntimo failą ir pašalina juos iš atsisiuntimų sąrašo. Epizodus reikės atsisiųsti iš naujo, kad galėtumėte klausytis neprisijungę.",
+      "chosen_folder": "Pasirinktas atsisiuntimų aplankas",
+      "chosen_folder_description": "Kai įjungta, nauji atsisiuntimai keliauja į aplanką, išsaugotą iš ankstesnės programėlės. Kai išjungta, nauji atsisiuntimai keliauja į privatų šios programėlės aplanką. Failai, jau esantys tame aplanke, ten lieka, ir juos vis tiek galite groti bei trinti.",
+      "chosen_folder_save_failed": "Nepavyko išsaugoti to nustatymo. Bandykite dar kartą.",
+      "auto_download_podcasts": "Automatiškai atsisiųsti tinklalaides",
+      "auto_download_music": "Automatiškai atsisiųsti albumus",
+      "auto_download_for": "Kam taikyti automatinį atsisiuntimą",
+      "auto_download_for_help": "Naujos tinklalaidės ir albumai paveldi šiuos numatytuosius nustatymus. Kanalą vis tiek galima nustatyti atskirai.",
+      "auto_download_preferred_format": "Pageidaujamas formatas",
+      "auto_download_preferred_format_help": "Kai epizodas turi abu failus, atsisiunčiamas šis. Vaizdas pakeičiamas garsu, kai epizodas neturi vaizdo. Garsas niekada neatsisiunčia vaizdo.",
+      "auto_download_format_audio": "Garsas",
+      "auto_download_format_video": "Vaizdas",
+      "auto_download_allow_audio": "Atsisiųsti garsą",
+      "auto_download_allow_audio_description": "Jei pageidaujamo failo nėra, atsisiųsti garsą, kai epizodas jį turi.",
+      "auto_download_allow_video": "Atsisiųsti vaizdą",
+      "auto_download_allow_video_description": "Jei pageidaujamo failo nėra, atsisiųsti vaizdą, kai epizodas jį turi.",
+      "auto_download_network_heading": "Tinklas",
+      "auto_download_subscribe_heading": "Kai prenumeruojate",
+      "auto_download_subscribe_help": "Kas atsisiunčiama iškart po to, kai pradedate sekti tinklalaidę ar albumą.",
+      "auto_download_backfill": "Kai prenumeruoju, atsisiųsti naujausius epizodus",
+      "auto_download_backfill_description": "Atsisiunčia naujausius tinklalaidės epizodus, kai prenumeruojate arba kai įjungiamas automatinis atsisiuntimas.",
+      "auto_download_backfill_count_label": "Epizodai, atsisiunčiami prenumeruojant",
+      "auto_download_album_on_subscribe": "Prenumeruojant atsisiųsti visą albumą",
+      "auto_download_inherit_confirm_title": "Atnaujinti kanalus, kurie naudoja numatytąjį nustatymą?",
+      "auto_download_inherit_confirm_body": "Tai pakeičia automatinį atsisiuntimą. Tinklalaidės: {podcasts}, albumai: {albums}. Atskirai nustatyti kanalai nekeičiami.",
+      "auto_download_using_default": "Naudojamas numatytasis",
+      "auto_download_custom": "Pasirinktinis",
+      "auto_download_reset": "Atkurti numatytąjį",
+      "download_all": "Atsisiųsti visus",
+      "download_all_confirm_title": "Atsisiųsti visus?",
+      "download_all_confirm_body": "Atsisiųsti šio kanalo elementus: {count}.",
+      "download_all_confirm_body_skipped": "Atsisiųsti šio kanalo elementus: {count}. Elementų, kurių negalima atsisiųsti: {skipped}.",
+      "delete_all_channel_confirm_title": "Ištrinti visus šio kanalo atsisiuntimus?",
+      "delete_all_channel_confirm_body": "Tai ištrina vietinius šio kanalo failus. Automatinis atsisiuntimas tų elementų vėl neparsisiųs.",
+      "download_format": "Atsisiuntimo formatas",
+      "download_format_none": "Klausti, kai epizodas turi daugiau nei vieną failą",
+      "download_format_change": "Keisti",
+      "download_format_remove": "Pašalinti"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Reikia prisijungti",
+      "open_system_settings": "Atidaryti sistemos nustatymus",
+      "permission_required": "Norint įjungti šį nustatymą, reikia pranešimų leidimo.",
+      "device_push_blocked_mobile_body": "Šios programėlės pranešimai išjungti įrenginio nustatymuose. Bakstelėkite „Atidaryti sistemos nustatymus“, įjunkite pranešimus ir grįžkite į šį ekraną.",
+      "preference_push_requirement_device": "Pirmiausia leiskite pranešimus šiame įrenginyje arba įjunkite Unified Push.",
+      "preference_push_requirement_unified_push": "Pirmiausia įjunkite Unified Push.",
+      "up_endpoint_invalid": "Įveskite HTTPS galinio taško URL.",
+      "banner_section": "Juostiniai pranešimai",
+      "banner_section_help": "Kol programėlė atidaryta, iš viršaus nusileidžia juosta kiekvienam įjungtam tipui.",
+      "banner_dismiss": "Uždaryti",
+      "banner_open_hint": "Atidaro šį pranešimą."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Kortelių juosta",
+      "description": "Pasirinkite, kurie ekranai rodomi kortelių juostoje ir kokia tvarka. Paslėpti ekranai lieka skiltyje Daugiau.",
+      "visible_heading": "Kortelių juostoje",
+      "more_heading": "Skiltyje Daugiau",
+      "move_up": "Aukštyn",
+      "move_down": "Žemyn",
+      "move_to_more": "Perkelti į Daugiau",
+      "add_to_bar": "Pridėti į kortelių juostą",
+      "reorder_hint": "Perkelia šį ekraną kortelių juostoje arba į Daugiau"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Eksportuokite prenumeruojamas tinklalaides ir šiame įrenginyje esančius Add by RSS srautus kaip OPML failą.",
+      "export_device_empty": "Šiame įrenginyje nėra prenumeratų ar Add by RSS srautų, kuriuos būtų galima eksportuoti.",
+      "export_device_looking_up": "Ieškoma tinklalaidžių srautų: {done} iš {total}",
+      "export_device_partial": "{count, plural, one {Eksportuota, bet praleista # prenumeruota tinklalaidė, nes nepavyko įkelti jos srauto URL. Vėliau eksportuokite dar kartą, kad ją įtrauktumėte.} few {Eksportuota, bet praleistos # prenumeruotos tinklalaidės, nes nepavyko įkelti jų srautų URL. Vėliau eksportuokite dar kartą, kad jas įtrauktumėte.} other {Eksportuota, bet praleista # prenumeruotų tinklalaidžių, nes nepavyko įkelti jų srautų URL. Vėliau eksportuokite dar kartą, kad jas įtrauktumėte.}}",
+      "export_device_offline_mode": "{count, plural, one {Jūsų Add by RSS srautai eksportuoti. Įjungtas neprisijungus režimas, todėl praleista # prenumeruota tinklalaidė. Išjunkite neprisijungus režimą ir eksportuokite dar kartą, kad ją įtrauktumėte.} few {Jūsų Add by RSS srautai eksportuoti. Įjungtas neprisijungus režimas, todėl praleistos # prenumeruotos tinklalaidės. Išjunkite neprisijungus režimą ir eksportuokite dar kartą, kad jas įtrauktumėte.} other {Jūsų Add by RSS srautai eksportuoti. Įjungtas neprisijungus režimas, todėl praleista # prenumeruotų tinklalaidžių. Išjunkite neprisijungus režimą ir eksportuokite dar kartą, kad jas įtrauktumėte.}}",
+      "export_device_offline_mode_unavailable": "Įjungtas neprisijungus režimas. Išjunkite jį, kad eksportuotumėte prenumeruojamas tinklalaides, nes jų srautų URL ieškoma internete.",
+      "export_device_lookup_failed": "Nepavyko įkelti prenumeruojamų tinklalaidžių srautų URL, todėl niekas nebuvo eksportuota. Patikrinkite ryšį ir bandykite dar kartą."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "Dūmų testas",
+    "playback_intro": "Šie valdikliai yra tik E2E testų rinkiniuose. Jie paleidžia paruoštą mediją, kurios produkto ekranai dar nerodo.",
+    "play_video": "Groti E2E vaizdą",
+    "show_banner_notification": "Rodyti juostinį pranešimą",
+    "play_hls": "Groti E2E HLS",
+    "skip_next": "Pereiti prie kito",
+    "complete_now_playing": "Pažymėti dabar grojamą kaip užbaigtą",
+    "quick_login": "Prisijungti kaip E2E naudotojas",
+    "quick_login_taste_profile_undecided": "Prisijungti kaip neapsisprendęs E2E naudotojas",
+    "quick_login_stale_terms": "Prisijungti kaip E2E naudotojas su pasenusiomis sąlygomis",
+    "quick_login_perf": "Prisijungti kaip našumo E2E naudotojas",
+    "session_ready": "E2E sesija paruošta",
+    "identity_remap": "Sujungta laida",
+    "identity_remap_prepare": "Paruošti sujungtą laidą",
+    "identity_remap_intro": "Išsaugo vietinę prenumeratą ir užbaigtą atsisiuntimą sujungtai laidai, tada atnaujina."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Tik atsisiųsti"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "Atnaujinama jūsų paskyra",
+      "subscriptions": "Atnaujinamos jūsų tinklalaidės",
+      "playlists": "Atnaujinami jūsų grojaraščiai",
+      "queue": "Atnaujinama jūsų eilė",
+      "playback": "Išsaugoma jūsų grojimo eiga",
+      "library": "Atnaujinama jūsų neprisijungus biblioteka",
+      "notifications": "Nustatomi pranešimai",
+      "episodes": "Atnaujinami jūsų epizodai",
+      "auto_download": "Atsisiunčiami nauji epizodai",
+      "seen_state": "Atnaujinama, kas naujo",
+      "live_status": "Tikrinama, kas transliuojama",
+      "clips": "Atnaujinami jūsų klipai",
+      "home_feed": "Skaitoma pradžia iš šio įrenginio",
+      "identity_remap": "Atnaujinamos jūsų laidos",
+      "v4_carryover": "Perkeliamos jūsų tinklalaidės",
+      "v4_download_carryover": "Perkeliami jūsų atsisiuntimai"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
+    "menu_subtitle": "Nukreipkite šią programėlę į kitą serverį",
+    "intro": "Pakeiskite serverį, su kuriuo kalbasi ši programėlė. Išsaugojimas patikrina, ar serveris atsako būsena 200, tada atidaro ekraną, kuriame išvardyta, ką šis telefonas ištrins. Atkūrimas daro tą patį, kai adresas jau išsaugotas. Išvalyti ir perjungti atjungia šį telefoną nuo dabartinio serverio prieš išsaugant naują adresą, kad prisijungimas nebūtų siunčiamas į kitą serverį.",
     "url_label": "API URL",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "Pradinė API",
+    "original_missing": "Šioje versijoje nesukonfigūruotas API adresas.",
+    "using_original": "Ši programėlė naudoja pradinę API.",
+    "using_custom": "Ši programėlė naudoja pasirinktinę API, nurodytą lauke žemiau.",
+    "reset": "Atkurti",
+    "saved": "Išsaugota. Ši programėlė naudos šią API.",
+    "reset_done": "Atkurta pradinė API.",
+    "invalid_url": "Įveskite http arba https adresą, kuris baigiasi /api ir versija, pavyzdžiui, /api/v2.",
+    "unreachable": "Nepavyko pasiekti to serverio. Nieko neišsaugota.",
+    "unexpected_status": "Tas serveris atsakė būsena {status}. Tikėtasi 200. Nieko neišsaugota.",
+    "unexpected_body": "Tas serveris atsakė būsena 200, bet sveikatos patikra nepranešė ok. Nieko neišsaugota.",
+    "notice_label": "Pasirinktinė API",
+    "notice_body": "Prisijungimas, registracija, srautų slaptažodžiai ir pirkimai parduotuvėje šioje programėlėje siunčiami į šį serverį.",
+    "notice_website": "Bendrinimo nuorodos ir kiti naršyklėje atidaromi puslapiai naudoja šio serverio svetainę.",
+    "notice_website_missing": "Šis serveris nepranešė svetainės, todėl tos nuorodos nepasiekiamos.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Išvalyti vietinius duomenis",
+      "intro": "Šio telefono ankstesnio serverio kopija bus ištrinta. Paskyra tame serveryje paliekama tokia, kokia yra.",
+      "export_body": "Eksportuokite OPML failą, kad perkeltumėte prenumeratas į kitą serverį. Išsaugokite jį čia, tada importuokite ten po perjungimo.",
+      "removed_heading": "Bus ištrinta",
+      "kept_heading": "Lieka šiame telefone",
+      "confirm": "Išvalyti ir perjungti",
+      "failed": "Nepavyko ištrinti šio telefono duomenų. API adresas nepakeistas.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Laidos, kurias sekate šiame telefone, saugomos pagal ankstesnio serverio identifikatorius."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Išsaugoti epizodai",
+          "body": "Toms laidoms išsaugoti epizodų sąrašai."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Atsisiųsti epizodai ir jų failai šiame telefone."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Add by RSS srautai",
+          "body": "Šiame telefone išsaugoti srautai, įskaitant čia nuskaitytus."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Eilė, istorija ir grojaraščiai",
+          "body": "Eilė, istorija ir grojaraščiai, išsaugoti šiame telefone."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Klausymo vieta",
+          "body": "Kur grojimas sustojo, paskutinis grotas įrašas ir klausymo ataskaitos, kurios dar neišsiųstos."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Peržiūros žymos ir skyrių žymės",
+          "body": "Kiekvienos laidos peržiūros žymos, tiesioginės transliacijos ženkleliai ir kokius skyrius laida turi."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Automatinis atsisiuntimas pagal laidą",
+          "body": "Kurios laidos atsisiunčia naujus epizodus šiame telefone."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Rikiavimo pasirinkimai vienai laidai",
+          "body": "Rikiavimo ir filtro pasirinkimai, išsaugoti konkrečiai laidai, epizodui ar grojaraščiui."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Perkėlimas iš ankstesnės programėlės",
+          "body": "Tinklalaidės, perkeltos iš ankstesnės programėlės, kurios vis dar laukia šiame telefone."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Išsaugotas prisijungimas",
+          "body": "Prieigos raktas ir atnaujinimo raktas ankstesniam serveriui."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Tiesioginių pranešimų registracija",
+          "body": "Šio telefono registracija ankstesnio serverio tiesioginiams pranešimams."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "Įrenginio klaidų žurnalas, kuriame nurodomi ankstesnio serverio identifikatoriai."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "Laikinas derinimo pėdsakas, įrašytas šiame telefone."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Pranešimų užklausos",
+          "body": "Pranešimų užklausos, į kurias jau atsakyta ankstesnei paskyrai."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Narystės priminimas ir perdavimas",
+          "body": "Atmestas narystės priminimas ir atmestas grojimo perdavimas epizodui iš ankstesnio serverio."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Tema, kalba ir kortelių juosta",
+          "body": "Tema, kalba ir kurios kortelės yra juostoje."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "Neprisijungus režimo jungiklis."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "Atsisiuntimų limitai",
+          "body": "Atsisiuntimų dydžio limitai ir numatytieji nustatymai, nesusieti su viena laida."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Maišymas, kartojimas ir medijos tipas",
+          "body": "Maišymas, kartojimas ir kuris medijos tipas atidaromas pirmiausia."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Pranešimų juostos",
+          "body": "Kurias pranešimų juostas rodyti."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Add by RSS slaptažodžiai",
+          "body": "Srauto serverio naudotojo vardai ir slaptažodžiai."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush ir šis diegimas",
+          "body": "Jūsų įvestas UnifiedPush adresas arba platintojo autentifikavimo raktas ir šio diegimo identifikatorius."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API adresas",
+          "body": "API adresas, kurį išsaugote."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Laidos ir elementai, pašalinti iš jūsų bibliotekos"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Klaidų žurnalas",
+    "menu_subtitle": "Grojimo, RSS srauto ir sinchronizavimo problemos, įrašytos šiame įrenginyje",
+    "intro": "Atidarykite įrašą, tada bakstelėkite „Siųsti išsamią informaciją el. paštu“, kad nusiųstumėte ataskaitą adresu {email}. „Kopijuoti išsamią informaciją“ nukopijuoja tą pačią ataskaitą.",
+    "empty": "Klaidų neįrašyta",
+    "export": "Bendrinti visus",
+    "clear": "Išvalyti",
+    "clear_confirm_title": "Išvalyti klaidų žurnalą?",
+    "clear_confirm_body": "Tai pašalina kiekvieną įrašytą įrašą iš šio įrenginio.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Privatūs duomenys",
+      "body": "Šioje ataskaitoje gali būti privačių srautų URL, įskaitant adresą su prieigos raktu, ir kitų šio įrenginio duomenų. Bendrinkite ją tik su žmogumi, kuriuo pasitikite.",
+      "do_not_show_again": "Daugiau nerodyti šio įspėjimo.",
+      "confirm_share": "Gerai, bendrinti",
+      "confirm_copy": "Gerai, kopijuoti",
+      "confirm_email": "Gerai, siųsti el. paštu"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Nepavyko",
+    "outcome_reconciled": "Pašalinta",
+    "outcome_skipped": "Praleista — neprisijungus",
+    "outcome_success": "Pavyko",
+    "directory_channel_gone": "Kanalas {channel} pašalintas iš šio įrenginio. Jo nebėra kataloge.",
+    "directory_channel_converted": "Kanalas {channel} perkeltas į Add by RSS. Jo nebėra kataloge.",
+    "add_by_rss_promoted_to_directory": "Kanalas {channel} perkeltas į {brand_name} katalogą",
+    "v4_carryover_done": "Tinklalaidės perkeltos iš ankstesnės programėlės",
+    "v4_download_carryover_done": "Atsisiuntimai perkelti iš ankstesnės programėlės",
+    "row_a11y_hint": "Atidaro visą išsamią informaciją",
+    "saved_footnote": "Visa išsami informacija išsaugota skiltyje Daugiau › Išplėstiniai › Klaidų žurnalas.",
+    "view_in_log": "Peržiūrėti klaidų žurnalą",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "Srautas išsaugotas, bet jo nepavyko nuskaityti. Išsami informacija yra skiltyje Daugiau › Išplėstiniai › Klaidų žurnalas.",
+      "parse_pending_notice": "Srautas išsaugotas ir vis dar nuskaitomas. Netrukus patikrinkite dar kartą.",
+      "add_failed": "Srauto nepavyko pridėti. Išsami informacija yra skiltyje Daugiau › Išplėstiniai › Klaidų žurnalas."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Šio įrašo nebėra klaidų žurnale",
+      "copy": "Kopijuoti išsamią informaciją",
+      "copy_failed": "Nepavyko nukopijuoti",
+      "email": "Siųsti išsamią informaciją el. paštu",
+      "email_failed": "Nepavyko atidaryti el. pašto",
+      "email_subject": "Klaidos ataskaita: {code}",
+      "email_overflow": "Visa ataskaita yra iškarpinėje. Įklijuokite ją čia.",
+      "device_heading": "Įrenginys",
       "device": {
         "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "device_type": "Įrenginio tipas",
+        "model": "Modelis",
+        "app_version": "Programėlės versija",
+        "app_build": "Programėlės kompiliacija",
+        "runtime": "Vykdymo aplinka",
+        "locale": "Lokalė",
+        "screen": "Ekranas"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "Laikas (UTC)",
+      "code": "Kodas",
+      "message": "Pranešimas",
+      "hosted_media_note": "Podverse netalpina medijos. Tinklalaidininkai ir atlikėjai patys talpina savo failus ir RSS srautus, todėl jų serverio klaidą gali tekti taisyti jiems.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
+        "http_status": "HTTP būsena",
+        "media_url": "Medijos URL",
+        "engine_url": "Grotuvo URL",
+        "item_title": "Epizodas arba takelis",
+        "channel_title": "Tinklalaidė, albumas arba atlikėjas",
+        "item_id_text": "Elemento ID",
+        "channel_id_text": "Kanalo ID",
+        "queue_id_text": "Eilės ID",
+        "clip_id_text": "Klipo ID",
+        "soundbite_id_text": "Garso ištraukos ID",
+        "chapter_id_text": "Skyriaus ID",
+        "add_by_rss_id_text": "Add by RSS elemento ID",
+        "resource_kind": "Ištekliaus tipas",
+        "event_count": "Įvykių skaičius",
+        "source": "Šaltinis",
+        "position_seconds": "Vieta (sekundėmis)",
+        "error_kind": "Klaidos tipas",
+        "native_code": "Grotuvo klaidos kodas",
+        "native_detail": "Grotuvo klaidos informacija",
+        "parse_status": "Nuskaitymo būsena",
+        "request_id": "Užklausos ID",
+        "moved_items": "Perkelti epizodai",
+        "subscribed": "Prenumeruota",
         "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "blocked": "Praleista",
+        "waiting": "Laukiama",
+        "directory_episodes": "Katalogo epizodai",
+        "add_by_rss_episodes": "Add by RSS epizodai",
+        "already_downloaded": "Jau atsisiųsta",
+        "deleted_files": "Ištrinti failai",
+        "missing_files": "Failai nerasti",
+        "unreadable_files": "Failai nenuskaitomame aplanke",
+        "undeletable_files": "Neištrinti failai",
+        "waiting_files": "Laukiantys failai"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Derinimo pėdsakas",
+    "description": "Įrašo papildomą informaciją 5 minutes, tada sustoja. Jame gali būti srautų ir medijos adresai iš šio telefono, pašalinus slaptažodžius ir užklausos raktus. Atsijungus jis ištrinamas.",
+    "recording": "Įrašoma {time}",
+    "recording_started": "Derinimo pėdsako įrašymas pradėtas.",
+    "recording_stopped": "Derinimo pėdsako įrašymas sustabdytas.",
+    "open": "Peržiūrėti derinimo pėdsaką",
+    "open_subtitle": "Papildoma informacija iš naujausio įrašo.",
+    "empty": "Derinimo pėdsako neįrašyta",
+    "share": "Bendrinti pėdsaką",
+    "clear": "Išvalyti pėdsaką",
+    "cancel": "Atšaukti",
+    "clear_confirm_title": "Išvalyti derinimo pėdsaką?",
+    "clear_confirm_body": "Tai pašalina pėdsaką, įrašytą šiame telefone.",
+    "share_warning_title": "Bendrinti derinimo pėdsaką?",
+    "share_warning_body": "Šioje ataskaitoje gali būti srautų ir medijos adresai iš šio telefono. Slaptažodžiai ir užklausos raktai pašalinti. Bendrinkite ją tik su žmogumi, kuriuo pasitikite.",
+    "share_confirm": "Bendrinti",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "Sesija",
+      "sync": "Sinchronizavimas",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Grojimas"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Visas ekranas",
+    "exit_video_full_screen": "Išeiti iš viso ekrano"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "Jei turėjote paskyrą, prisijungus tie duomenys nukopijuojami šiame telefone arba svetainėje ir nelaukiama šio ekrano.",
+      "body_file": "Šis failas yra šiame telefone esančių laidų sąrašas. Jame nėra grojaraščių, klipų, jūsų eilės, istorijos, grojimo vietų, atsisiųstų failų ar jūsų narystės.",
+      "continue": "Tęsti perkėlimą",
+      "continue_error": "Nepavyko tęsti. Bandykite dar kartą.",
+      "export_error": "Nepavyko eksportuoti failo. Bandykite dar kartą.",
+      "saved_copy": "Išsaugojau kopiją arba noriu tęsti be jos",
+      "sign_in": "Prisijungti",
+      "title": "Išsaugokite tinklalaidžių sąrašą"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Išvalyti"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "Atsisiuntimo klaida",
+    "download_credentials_withheld": "Šiam failui reikia srauto naudotojo vardo ir slaptažodžio, o atsisiuntimai šiame įrenginyje jų nesiunčia. Vis tiek galite jį groti neatsisiuntę.",
+    "download_no_storage": "Šiame įrenginyje nepakanka laisvos vietos. Atlaisvinkite vietos ir bandykite dar kartą.",
+    "download_transfer_failed": "Atsisiuntimas nebuvo užbaigtas. Patikrinkite ryšį ir bandykite dar kartą.",
+    "download_file_missing": "Atsisiųsto failo šiame įrenginyje nėra.",
+    "download_unknown": "Atsisiuntimas nepavyko. Bandykite dar kartą."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Paskyra sukurta",
+    "account_created_body": "Patikrinkite el. paštą — ten rasite patvirtinimo nuorodą.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Add by RSS limitas",
+      "summary": "Naujos paskyros gali laikyti iki {limit} Add by RSS srautų, o šiame įrenginyje jų yra {feed_count}. Jei užsiregistruosite, Add by RSS gali veikti ne taip, kaip tikėtasi, ir galite prarasti srautų URL, viršijančius limitą.",
+      "export_recommendation": "Pirmiausia eksportuokite OPML, kad išsaugotumėte Add by RSS srautų kopiją. Failą galėsite importuoti vėliau, kad juos atkurtumėte.",
+      "details_title": "Daugiau informacijos",
+      "details_kept": "Jūsų nauja paskyra palieka pirmuosius {limit} Add by RSS srautus, kuriuos sekėte šiame įrenginyje.",
+      "details_removed": "Likusieji pašalinami iš šio įrenginio pirmą kartą prisijungus prie naujos paskyros, kartu su visais jiems išsaugotais naudotojo vardais ir slaptažodžiais. Vėliau jie nepridedami.",
+      "details_server": "Po to serveris tikrina paskyros paliktus srautus dėl atnaujinimų, o ne šis įrenginys, ir jie pasirodo kituose jūsų prisijungusiuose įrenginiuose.",
+      "details_subscriptions": "Visos tinklalaidės, kurias prenumeravote iš katalogo, paliekamos.",
+      "details_restore": "Norėdami vėliau atkurti srautus, prisijunkite ir importuokite OPML failą iš Daugiau › OPML. Jūsų paskyra vis tiek laiko ne daugiau kaip {limit} Add by RSS srautų.",
+      "details_alternatives": "Norėdami palikti visus srautus šiame įrenginyje, likite neprisijungę. Prisijungimas prie jau turimos paskyros nepašalina jokių srautų iš šio įrenginio.",
+      "contact": "Klausimų? Susisiekite adresu {email}.",
+      "accept_label": "Suprantu, kad Add by RSS srautai, viršijantys limitą, bus pašalinti iš šio įrenginio.",
+      "limit_unavailable": "Nepavyko įkelti Add by RSS limito. Patikrinkite ryšį ir bandykite dar kartą."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Nemokamas bandomasis laikotarpis",
+    "trial_limitations_missing_content": "Jei turite bandomąją narystę ir trūksta norimo turinio, pagalbos kreipkitės adresu {email}.",
+    "trial_limitations_only": "Tik bandomojo laikotarpio apribojimai"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Prijungta",
+    "section_available": "Prieinama",
+    "status_connected": "Prijungta",
+    "status_not_connected": "Neprijungta"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Patvirtinti Boost",
+      "body": "Siųsti {amount} {denomination} gavėjui {recipient}?",
+      "confirm": "Siųsti Boost",
+      "recipient_fallback": "šiam kūrėjui"
     }
   }
 }

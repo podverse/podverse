@@ -1,1 +1,16 @@
-{}
+{
+  "billing": {
+    "products": {
+      "inactive": "Neaktyvus"
+    }
+  },
+  "common": {
+    "back": "Grįžti",
+    "new": "Naujas",
+    "next": "Kitas"
+  },
+  "feedMergeReview": {
+    "approve": "Patvirtinti",
+    "columnFrom": "Iš"
+  }
+}
