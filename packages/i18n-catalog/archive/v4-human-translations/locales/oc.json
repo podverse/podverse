@@ -1,0 +1,2367 @@
+{
+  "locale": "oc",
+  "snapshotDate": "2026-12-19",
+  "legacyCodes": ["oc"],
+  "entries": [
+    {
+      "component": "podverse-rn",
+      "legacyKey": "_translatorsField",
+      "englishSource": "",
+      "value": "Nathan Bonnemains <https://github.com/NathanBnm>",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jeanne Dupont<https://jane.doe.homepage>,Jean Blogue, Juan Pérez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour",
+      "englishSource": "1 hour",
+      "value": "1 ora",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "1 hour 30 minutes",
+      "englishSource": "1 hour 30 minutes",
+      "value": "1 ora 30 minutas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "15 minutes",
+      "englishSource": "15 minutes",
+      "value": "15 minutas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "2 hours",
+      "englishSource": "2 hours",
+      "value": "2 oras",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "30 minutes",
+      "englishSource": "30 minutes",
+      "value": "30 minutas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "45 minutes",
+      "englishSource": "45 minutes",
+      "value": "45 minutas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "A-Z",
+      "englishSource": "A-Z",
+      "value": "A-Z",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "A prepaus",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Account",
+      "englishSource": "Account",
+      "value": "Compte",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Apondre a la lista de lectura",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Advanced",
+      "englishSource": "Advanced",
+      "value": "Avançat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All",
+      "englishSource": "All",
+      "value": "Tot",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "All Channels",
+      "englishSource": "All Channels",
+      "value": "Totes los canals",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Are you sure you want to clear your history",
+      "englishSource": "Clear history?",
+      "value": "Escafar l’istoric ?",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Available",
+      "englishSource": "Available",
+      "value": "Disponible",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Back",
+      "englishSource": "Back",
+      "value": "Retorn",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Bug Report",
+      "englishSource": "Report a bug",
+      "value": "Senhalar una anomalia",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "cancel",
+      "englishSource": "cancel",
+      "value": "anullar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "Anullar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Cancelled",
+      "englishSource": "Cancelled",
+      "value": "Anullat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Category",
+      "englishSource": "Category",
+      "value": "Categoria",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Channel",
+      "englishSource": "Channel",
+      "value": "Canal",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Channels",
+      "englishSource": "Channels",
+      "value": "Canals",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "chapter",
+      "englishSource": "chapter",
+      "value": "capítol",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapter",
+      "englishSource": "Chapter",
+      "value": "Capítol",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapter Info",
+      "englishSource": "Chapter Info",
+      "value": "Informacion sul capítol",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chapters",
+      "englishSource": "Chapters",
+      "value": "Capítols",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Chat Room",
+      "englishSource": "Chat Room",
+      "value": "Salon de discussion",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Clip",
+      "englishSource": "Clip",
+      "value": "Retalhatge",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Close",
+      "englishSource": "Close",
+      "value": "Tampar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Comments",
+      "englishSource": "Comments",
+      "value": "Comentaris",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Connected",
+      "englishSource": "Connected",
+      "value": "Connectat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Contact",
+      "englishSource": "Contact",
+      "value": "Contacte",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Dark Mode",
+      "englishSource": "Dark",
+      "value": "Escur",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Suprimir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "DELETE",
+      "englishSource": "Delete",
+      "value": "Suprimir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Acabat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Download",
+      "englishSource": "Download",
+      "value": "Telecargar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "downloaded",
+      "englishSource": "downloaded",
+      "value": "telecargat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Downloaded",
+      "englishSource": "Downloaded",
+      "value": "Telecargat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Downloading",
+      "englishSource": "Downloading…",
+      "value": "Telecargament…",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Downloads",
+      "englishSource": "Downloads",
+      "value": "Telecargaments",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Modificar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Email",
+      "englishSource": "E-mail address",
+      "value": "Corrièr electronic",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "episode",
+      "englishSource": "episode",
+      "value": "episòdi",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episode",
+      "englishSource": "Episode",
+      "value": "Episòdi",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Episòdis",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Error",
+      "englishSource": "Error",
+      "value": "Error",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Expired",
+      "englishSource": "Expired",
+      "value": "Expirat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Expires",
+      "englishSource": "Expires",
+      "value": "Expira",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Features",
+      "englishSource": "Features",
+      "value": "Foncionalitats",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "General",
+      "englishSource": "General",
+      "value": "General",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "History",
+      "englishSource": "History",
+      "value": "Istòria",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "How To",
+      "englishSource": "How To",
+      "value": "Demonstracions",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Login",
+      "englishSource": "Log in",
+      "value": "Connexion",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Message",
+      "englishSource": "Message",
+      "value": "Messatge",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "minute",
+      "englishSource": "minute",
+      "value": "minuta",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "minutes",
+      "englishSource": "minutes",
+      "value": "minutas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Mode",
+      "englishSource": "Mode",
+      "value": "Mòde",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "More",
+      "englishSource": "More",
+      "value": "Mai",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "New Password",
+      "englishSource": "New Password",
+      "value": "Senhal novèl",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "No",
+      "englishSource": "No",
+      "value": "Non",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Password",
+      "englishSource": "Password",
+      "value": "Senhal",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Play",
+      "englishSource": "Play",
+      "value": "Legir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Playlist",
+      "englishSource": "Playlist",
+      "value": "Tièra de lectura",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Playlists",
+      "englishSource": "Playlists",
+      "value": "Listas de lectura",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Podcasts",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Premium",
+      "englishSource": "Premium",
+      "value": "De la melhora qualitat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Private",
+      "englishSource": "Private",
+      "value": "Privat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Profile",
+      "englishSource": "Profile",
+      "value": "Perfilador",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Profiles",
+      "englishSource": "Profiles",
+      "value": "Perfils",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Public",
+      "englishSource": "Public",
+      "value": "Public",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Queue",
+      "englishSource": "Queue",
+      "value": "Fila d'espèra",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Remove",
+      "englishSource": "Remove",
+      "value": "Suprimir",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Reset Password",
+      "englishSource": "Reset Password",
+      "value": "Reïnicializar senhal",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Save",
+      "englishSource": "Save",
+      "value": "Enregistrar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Search",
+      "englishSource": "Search",
+      "value": "Recèrcas",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Settings",
+      "englishSource": "Settings",
+      "value": "Paramètres",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Share",
+      "englishSource": "Share",
+      "value": "Partejar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Sort",
+      "englishSource": "Sort",
+      "value": "Tria",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Submit",
+      "englishSource": "Submit",
+      "value": "Mandar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Subscribe",
+      "englishSource": "Subscribe",
+      "value": "S'abonar",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Subscribed",
+      "englishSource": "Subscribed",
+      "value": "Abonat",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Transcript",
+      "englishSource": "Transcript",
+      "value": "Transcripte",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Translators",
+      "englishSource": "Translators",
+      "value": "Traductors",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Unsubscribe",
+      "englishSource": "Unsubscribe",
+      "value": "Desabonament",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Video",
+      "englishSource": "Video",
+      "value": "Vidèo",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-rn",
+      "legacyKey": "Yes",
+      "englishSource": "Yes",
+      "value": "Òc",
+      "source": "Hosted Weblate podverse-rn",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-rn/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "_translatorsField",
+      "englishSource": "",
+      "value": "Nathan Bonnemains <https://github.com/NathanBnm>",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "_translatorsFieldExample",
+      "englishSource": "Jane Doe<https://jane.doe.homepage>,Joe Bloggs,Juan Perez<https://some.socialmedia/juan>",
+      "value": "Jeanne Dupont<https://jane.doe.homepage>,Jean Blogue, Juan Pérez<https://some.socialmedia/juan>",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "About",
+      "englishSource": "About",
+      "value": "A prepaus",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Add to Playlist",
+      "englishSource": "Add to Playlist",
+      "value": "Apondre a la lista de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Admin Tools",
+      "englishSource": "Admin Tools",
+      "value": "Aisinas d’administrator",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Anonymous",
+      "englishSource": "Anonymous",
+      "value": "Anonim",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Bug Report",
+      "englishSource": "Report a bug",
+      "value": "Senhalar una anomalia",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "fuzzy",
+      "changedAt": "2023-09-27T06:00:08.743787+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Cancel",
+      "englishSource": "Cancel",
+      "value": "Anullar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - business",
+      "englishSource": "Business",
+      "value": "Professional",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - comedy",
+      "englishSource": "Comedy",
+      "value": "Comèdia",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - education",
+      "englishSource": "Education",
+      "value": "Educacion",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - fiction",
+      "englishSource": "Fiction",
+      "value": "Ficcion",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - history",
+      "englishSource": "History",
+      "value": "Istòria",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - leisure",
+      "englishSource": "Leisure",
+      "value": "Lésers",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - music",
+      "englishSource": "Music",
+      "value": "Musica",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - news",
+      "englishSource": "News",
+      "value": "Nòvas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - science",
+      "englishSource": "Science",
+      "value": "Sciéncia",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - sports",
+      "englishSource": "Sports",
+      "value": "Espòrts",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "category - technology",
+      "englishSource": "Technology",
+      "value": "Tecnologia",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Chapters",
+      "englishSource": "Chapters",
+      "value": "Capítols",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Chat Room",
+      "englishSource": "Chat Room",
+      "value": "Salon de discussion",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Clip",
+      "englishSource": "Clip",
+      "value": "Retalhatge",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Close",
+      "englishSource": "Close",
+      "value": "Tampar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Comments",
+      "englishSource": "Comments",
+      "value": "Comentaris",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Confirm Password",
+      "englishSource": "Confirm Password",
+      "value": "Confirmar lo senhal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Contact",
+      "englishSource": "Contact",
+      "value": "Contacte",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Contribute",
+      "englishSource": "Contribute",
+      "value": "Contribuir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Copied",
+      "englishSource": "Copied",
+      "value": "Copiat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Copy",
+      "englishSource": "Copy",
+      "value": "Copiar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Created by",
+      "englishSource": "Created by",
+      "value": "Creat per",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Current time",
+      "englishSource": "Current time",
+      "value": "Ora actuala",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "delete",
+      "englishSource": "delete",
+      "value": "suprimir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Delete",
+      "englishSource": "Delete",
+      "value": "Suprimir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "DeleteAccount",
+      "englishSource": "Delete Account",
+      "value": "Suprimir lo compte",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Done",
+      "englishSource": "Done",
+      "value": "Acabat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Duration",
+      "englishSource": "Duration",
+      "value": "Temps",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Edit",
+      "englishSource": "Edit",
+      "value": "Modificar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Email",
+      "englishSource": "E-mail",
+      "value": "Corrièr electronic",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Embed",
+      "englishSource": "Embed",
+      "value": "Embarcat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "End",
+      "englishSource": "End",
+      "value": "Acabar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episode",
+      "englishSource": "Episode",
+      "value": "Episòdi",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Episodes",
+      "englishSource": "Episodes",
+      "value": "Episòdis",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Expired",
+      "englishSource": "Expired",
+      "value": "Expirat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Features",
+      "englishSource": "Features",
+      "value": "Foncionalitats",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter from - all",
+      "englishSource": "All",
+      "value": "Totes / Totas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter from - category",
+      "englishSource": "Category",
+      "value": "Categoria",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter from - episodes",
+      "englishSource": "Episodes",
+      "value": "Episòdis",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter from - subscribed",
+      "englishSource": "Subscribed",
+      "value": "Abonat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter sorting - chronological",
+      "englishSource": "Chronological",
+      "value": "Cronologic",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter sorting - most-recent",
+      "englishSource": "Recent",
+      "value": "Recentas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter sorting - random",
+      "englishSource": "Random",
+      "value": "Aleatòri",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter type - playlists",
+      "englishSource": "Playlists",
+      "value": "Listas de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "filter type - podcasts",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Footer links",
+      "englishSource": "Footer links",
+      "value": "Ligams de pè de pagina",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "General",
+      "englishSource": "General",
+      "value": "General",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "History",
+      "englishSource": "History",
+      "value": "Istòria",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Home page",
+      "englishSource": "Landing page",
+      "value": "Pagina d’arribada",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Hosts",
+      "englishSource": "Hosts",
+      "value": "Òstes",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "How To",
+      "englishSource": "How To",
+      "value": "Demonstracions",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Inactive",
+      "englishSource": "Inactive",
+      "value": "Inactiu",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Items",
+      "englishSource": "Items",
+      "value": "Elements",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Language",
+      "englishSource": "Language",
+      "value": "Lenga",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - de",
+      "englishSource": "German",
+      "value": "Alemand",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - el",
+      "englishSource": "Greek",
+      "value": "Grèc",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - en",
+      "englishSource": "English",
+      "value": "Anglés",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - es",
+      "englishSource": "Spanish",
+      "value": "Espanhòl",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - fr",
+      "englishSource": "French",
+      "value": "Francés",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - lt",
+      "englishSource": "Lithuanian",
+      "value": "Lituanian",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - nb-NO",
+      "englishSource": "Norwegian",
+      "value": "Norvegian",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - pt",
+      "englishSource": "Portuguese (Portugal)",
+      "value": "Portugués (Portugal)",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - pt-BR",
+      "englishSource": "Portuguese (Brazil)",
+      "value": "Portugués (Brasil)",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - ru",
+      "englishSource": "Russian",
+      "value": "Rus",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - sv",
+      "englishSource": "Swedish",
+      "value": "Suedés",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "language - tr",
+      "englishSource": "Turkish",
+      "value": "Turc",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "left",
+      "englishSource": "Left",
+      "value": "Esquèrra",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Login",
+      "englishSource": "Log in",
+      "value": "Connexion",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Logout",
+      "englishSource": "Log out",
+      "value": "Desconnexion",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "More",
+      "englishSource": "More",
+      "value": "Mai",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Mute",
+      "englishSource": "Mute",
+      "value": "Amudir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "My account",
+      "englishSource": "My account",
+      "value": "Mon compte",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "MyLibrary",
+      "englishSource": "My Library",
+      "value": "Ma bibliotèca",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "New Password",
+      "englishSource": "New Password",
+      "value": "Senhal novèl",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Next chapter",
+      "englishSource": "Next chapter",
+      "value": "Capítol seguent",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Next track",
+      "englishSource": "Next track",
+      "value": "Pista _seguenta",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "No",
+      "englishSource": "No",
+      "value": "Non",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "No results found",
+      "englishSource": "No results",
+      "value": "Pas cap de resultat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "open source",
+      "englishSource": "Open Source",
+      "value": "Dobrir un flux",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "optional",
+      "englishSource": "Optional",
+      "value": "Opcional",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Page next",
+      "englishSource": "Next page",
+      "value": "Pagina seguenta",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Page previous",
+      "englishSource": "Previous page",
+      "value": "Pagina precedenta",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-about_Title",
+      "englishSource": "About",
+      "value": "A prepaus d’aquesta instància",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-admin_Title",
+      "englishSource": "Admin",
+      "value": "Admin",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-contact_Title",
+      "englishSource": "Contact",
+      "value": "Contacte",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-coupon_Title",
+      "englishSource": "Coupon",
+      "value": "Interès nominal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-episodes_Title",
+      "englishSource": "Episodes",
+      "value": "Episòdis",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-history_Title",
+      "englishSource": "History",
+      "value": "Istòria",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-playlists_Title",
+      "englishSource": "Playlists",
+      "value": "Listas de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-podcasts_Title",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-profiles_Title",
+      "englishSource": "Profiles",
+      "value": "Perfils",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-queue_Title",
+      "englishSource": "Queue",
+      "value": "Fila d'espèra",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-reset_password_Title",
+      "englishSource": "Reset Password",
+      "value": "Reïnicializar senhal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-search_Title",
+      "englishSource": "Search",
+      "value": "Recèrcas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-settings_Title",
+      "englishSource": "Settings",
+      "value": "Paramètres",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-support_Title",
+      "englishSource": "Support",
+      "value": "Assisténcia",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "pages-terms_Title",
+      "englishSource": "Terms of Service",
+      "value": "Terms of Service",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Password",
+      "englishSource": "Password",
+      "value": "Senhal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Play",
+      "englishSource": "Play",
+      "value": "Legir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Playback speed",
+      "englishSource": "Playback speed",
+      "value": "Velocitat de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Player progress bar",
+      "englishSource": "Progress bar",
+      "value": "Barra de progression",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Playlist",
+      "englishSource": "Playlist",
+      "value": "Tièra de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Playlists",
+      "englishSource": "Playlists",
+      "value": "Listas de lectura",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Podcasts",
+      "englishSource": "Podcasts",
+      "value": "Podcasts",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Premium",
+      "englishSource": "Premium",
+      "value": "De la melhora qualitat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Preview",
+      "englishSource": "Preview",
+      "value": "Apercebut",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Previous chapter",
+      "englishSource": "Previous chapter",
+      "value": "Capítol precedent",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Previous track",
+      "englishSource": "Previous track",
+      "value": "Pista pre_cedenta",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Private",
+      "englishSource": "Private",
+      "value": "Privat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Profile",
+      "englishSource": "Profile",
+      "value": "Perfilador",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Profiles",
+      "englishSource": "Profiles",
+      "value": "Perfils",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Public",
+      "englishSource": "Public",
+      "value": "Public",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Queue",
+      "englishSource": "Queue",
+      "value": "Fila d'espèra",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Remove",
+      "englishSource": "Remove",
+      "value": "Suprimir",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Remove All",
+      "englishSource": "Remove All",
+      "value": "Suprimir tot",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Reset Password",
+      "englishSource": "Reset Password",
+      "value": "Reïnicializar senhal",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Save",
+      "englishSource": "Save",
+      "value": "Enregistrar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Search",
+      "englishSource": "Search",
+      "value": "Recèrcas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Settings",
+      "englishSource": "Settings",
+      "value": "Paramètres",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Share",
+      "englishSource": "Share",
+      "value": "Partejar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Sign Up",
+      "englishSource": "Sign Up",
+      "value": "S’inscriure",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Source",
+      "englishSource": "Source",
+      "value": "Sorga",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Start",
+      "englishSource": "Start",
+      "value": "Aviar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Status",
+      "englishSource": "Status",
+      "value": "Estat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Submit",
+      "englishSource": "Submit",
+      "value": "Mandar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Subscribe",
+      "englishSource": "Subscribe",
+      "value": "S'abonar",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Subscribed",
+      "englishSource": "Subscribed",
+      "value": "Abonat",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Terms",
+      "englishSource": "Terms",
+      "value": "Tèrmes",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Transcript",
+      "englishSource": "Transcript",
+      "value": "Transcripte",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Type",
+      "englishSource": "Type",
+      "value": "Mòde",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Unsubscribe",
+      "englishSource": "Unsubscribe",
+      "value": "Desabonament",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "untitledPlaylist",
+      "englishSource": "Untitled Playlist",
+      "value": "Lista de lectura sens títol",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Volume",
+      "englishSource": "Volume",
+      "value": "Volum",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "When",
+      "englishSource": "When",
+      "value": "Quora",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "year",
+      "englishSource": "year",
+      "value": "annada",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "years",
+      "englishSource": "years",
+      "value": "annadas",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Yes",
+      "englishSource": "Yes",
+      "value": "Òc",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    },
+    {
+      "component": "podverse-web",
+      "legacyKey": "Your Name",
+      "englishSource": "Your Name",
+      "value": "Vòstre nom",
+      "source": "Hosted Weblate podverse-web",
+      "sourceUrl": "https://hosted.weblate.org/projects/podverse/podverse-web/oc/",
+      "weblateState": "translated",
+      "changedAt": "2023-05-23T12:28:47.723593+02:00"
+    }
+  ]
+}
