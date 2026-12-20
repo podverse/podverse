@@ -1,1 +1,27 @@
-{}
+{
+  "debug_trace": {
+    "cancel": "Άκυρο"
+  },
+  "features": {
+    "download": {
+      "download": "Λήψη",
+      "downloaded": "Ληφθέντα",
+      "remove": "Αφαίρεση"
+    }
+  },
+  "nav": {
+    "menu": {
+      "section_features": "Χαρακτηριστικά",
+      "section_other": "Άλλα"
+    },
+    "tab": {
+      "downloads": "Λήψεις",
+      "more": "Περισσότερα"
+    }
+  },
+  "settings": {
+    "downloads": {
+      "download_format_remove": "Αφαίρεση"
+    }
+  }
+}
