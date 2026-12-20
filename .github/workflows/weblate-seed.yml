@@ -1,0 +1,49 @@
+name: Weblate seed
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - "packages/i18n-catalog/*/originals/*.json"
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [ "$attempt" -eq 5 ]; then
+              exit 1
+            fi
+          done
+
+      - name: Seed Weblate originals
+        env:
+          WEBLATE_API_TOKEN: ${{ secrets.WEBLATE_API_TOKEN }}
+          WEBLATE_URL: https://hosted.weblate.org
+          WEBLATE_PROJECT: podverse-nextgen
+        run: |
+          if [ -z "$WEBLATE_API_TOKEN" ]; then
+            echo "WEBLATE_API_TOKEN is unset; skipping Weblate seed."
+            exit 0
+          fi
+          npm run i18n:weblate:seed

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import React from 'react';
 
-import { SharableStatusEnum } from '@podverse/helpers';
+import { SharableStatusEnum, SUPPORTED_LOCALES } from '@podverse/helpers';
 import { writeCookie } from '@podverse/helpers-browser';
 import { FormDropdown } from '@podverse/ui';
 
@@ -22,12 +22,10 @@ export const SettingsLocaleSelector: React.FC = () => {
 
   // Get supported locales from config
   const supportedLocalesConfig = config.public.features.locales.supported;
-  const allLanguages = [
-    { value: 'en-US', label: tLanguage('languages.en-US') },
-    { value: 'es', label: tLanguage('languages.es') },
-    { value: 'fr', label: tLanguage('languages.fr') },
-    { value: 'el-GR', label: tLanguage('languages.el-GR') },
-  ];
+  const allLanguages = SUPPORTED_LOCALES.map((code) => ({
+    value: code,
+    label: tLanguage(`languages.${code}`),
+  }));
 
   // Filter to only supported locales
   let languages = allLanguages;

@@ -1,35 +1,32 @@
-import type { Locale } from 'date-fns';
-import { format } from 'date-fns/format';
-import { el } from 'date-fns/locale/el';
-import { enUS } from 'date-fns/locale/en-US';
-import { es } from 'date-fns/locale/es';
-import { fr } from 'date-fns/locale/fr';
-
-import { SUPPORTED_LOCALES } from './constants/locales.js';
 import { ONE_DAY_MS } from './timeConstants.js';
 
-/** date-fns locale module ids for SUPPORTED_LOCALES (en-US, es, fr, el for el-GR). Use for bundle restriction (e.g. Webpack ContextReplacementPlugin). */
-export const DATE_FNS_LOCALE_IDS: readonly string[] = SUPPORTED_LOCALES.map((loc) =>
-  loc === 'el-GR' ? 'el' : loc
-);
-
-const dateFnsLocales: Record<string, Locale> = {
-  'en-US': enUS,
-  en: enUS,
-  es,
-  fr,
-  'el-GR': el,
+const DATE_ABBREV_OPTIONS: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
 };
 
-export const dateFnsLocaleMap: Record<string, Locale> = dateFnsLocales;
+function parseDateInput(date: Date | number | string): Date {
+  if (typeof date === 'string' || typeof date === 'number') {
+    return new Date(typeof date === 'number' && date < 1e12 ? date * 1000 : date);
+  }
+  return date;
+}
+
+function formatWithLocale(
+  date: Date,
+  localeString: string,
+  options: Intl.DateTimeFormatOptions
+): string {
+  try {
+    return new Intl.DateTimeFormat(localeString, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en-US', options).format(date);
+  }
+}
 
 export const formatDateAbbrev = (date: Date | number | string, localeString: string): string => {
-  const d =
-    typeof date === 'string' || typeof date === 'number'
-      ? new Date(typeof date === 'number' && date < 1e12 ? date * 1000 : date)
-      : date;
-  const locale = getDateFnsLocale(localeString);
-  return format(d, 'MMM d yyyy', { locale });
+  return formatWithLocale(parseDateInput(date), localeString, DATE_ABBREV_OPTIONS);
 };
 
 export const formatDateTimeAbbrev = (
@@ -119,10 +116,6 @@ export function fromDatetimeLocalInputValue(value: string): Date | null {
   }
 
   return parsed;
-}
-
-export function getDateFnsLocale(appLocale: string): Locale {
-  return dateFnsLocaleMap[appLocale] ?? enUS;
 }
 
 /**

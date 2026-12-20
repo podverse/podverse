@@ -206,7 +206,6 @@
     "access": "public"
   },
   "dependencies": {
-    "date-fns": "^4.4.0",
     "he": "^2.0.0",
     "tldts": "^7.6.2",
     "transcriptator": "^1.1.5",

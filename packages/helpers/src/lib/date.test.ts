@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addUtcMonthsClamped,
+  formatDateAbbrev,
   formatDateTimeAbbrev,
   formatDateTimeAbbrevOrFallback,
   formatRelativeTimeLabel,
@@ -47,6 +48,31 @@ describe('addUtcMonthsClamped', () => {
     const base = new Date('2026-08-31T23:59:59.999Z');
     const result = addUtcMonthsClamped(base, 1);
     expect(result.toISOString()).toBe('2026-09-30T23:59:59.999Z');
+  });
+});
+
+describe('formatDateAbbrev', () => {
+  const instant = new Date(2026, 9, 26, 12, 0, 0, 0);
+
+  it.each(['en-US', 'es', 'fr', 'el-GR', 'ja', 'pt-BR', 'ia'])(
+    'formats a short calendar date in %s',
+    (locale) => {
+      const expected = new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(instant);
+      expect(formatDateAbbrev(instant, locale)).toBe(expected);
+    }
+  );
+
+  it('falls back to en-US when the locale tag is invalid', () => {
+    const expected = new Intl.DateTimeFormat('en-US', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(instant);
+    expect(formatDateAbbrev(instant, 'not a locale')).toBe(expected);
   });
 });
 

@@ -1,170 +1,111 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-type JsonPrimitive = string | number | boolean | null;
-type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
-type JsonObject = { [key: string]: JsonValue };
-
-type LayerName = 'shared' | 'consumer' | 'management' | 'mobile';
-
-const REQUIRED_LOCALES = ['en-US', 'es', 'fr', 'el-GR'] as const;
-const SOURCE_LOCALE = 'en-US';
+import {
+  deepMerge,
+  isJsonObject,
+  type JsonObject,
+  mergeForCompiled,
+  parseJsonObject,
+  writeJsonFile,
+} from './catalog-json.js';
+import { isCliEntry } from './cli.js';
+import { type LayerName, LAYERS, REQUIRED_LOCALES, SOURCE_LOCALE } from './locales.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const MONOREPO_ROOT = path.resolve(PACKAGE_ROOT, '../..');
 
-const LAYERS: LayerName[] = ['shared', 'consumer', 'management', 'mobile'];
-
-const APP_TARGETS: Record<string, { layers: LayerName[]; outputDir: string }> = {
-  web: {
-    layers: ['shared', 'consumer'],
-    outputDir: path.join(MONOREPO_ROOT, 'apps/web/i18n/compiled'),
-  },
-  management: {
-    layers: ['shared', 'management'],
-    outputDir: path.join(MONOREPO_ROOT, 'apps/management-web/i18n/compiled'),
-  },
-  mobile: {
-    layers: ['shared', 'consumer', 'mobile'],
-    outputDir: path.join(MONOREPO_ROOT, 'apps/mobile/i18n/compiled'),
-  },
+export type CompileCatalogOptions = {
+  packageRoot?: string;
+  monorepoRoot?: string;
+  writeAppOutputs?: boolean;
 };
 
-function isJsonObject(value: JsonValue | undefined): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseJsonFile(filePath: string): JsonObject {
-  const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error(`Expected JSON object at ${filePath}`);
-  }
-
-  return parsed as JsonObject;
-}
-
-function writeJsonFile(filePath: string, value: JsonObject): void {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-}
-
-function syncOverrideStructure(originals: JsonValue, overrides: JsonValue | undefined): JsonValue {
-  if (!isJsonObject(originals)) {
-    if (typeof overrides === 'string' && overrides !== '') {
-      return overrides;
-    }
-    return '';
-  }
-
-  const result: JsonObject = {};
-
-  for (const key of Object.keys(originals)) {
-    result[key] = syncOverrideStructure(
-      originals[key],
-      isJsonObject(overrides) ? overrides[key] : undefined
-    );
-  }
-
-  return result;
-}
-
-function mergeForCompiled(originals: JsonValue, overrides: JsonValue | undefined): JsonValue {
-  if (!isJsonObject(originals)) {
-    if (typeof overrides === 'string' && overrides !== '') {
-      return overrides;
-    }
-    return originals;
-  }
-
-  const result: JsonObject = {};
-  for (const key of Object.keys(originals)) {
-    result[key] = mergeForCompiled(
-      originals[key],
-      isJsonObject(overrides) ? overrides[key] : undefined
-    );
-  }
-
-  return result;
-}
-
-function deepMerge(base: JsonObject, incoming: JsonObject): JsonObject {
-  const result: JsonObject = { ...base };
-
-  for (const key of Object.keys(incoming)) {
-    const baseValue = result[key];
-    const incomingValue = incoming[key];
-
-    if (isJsonObject(baseValue) && isJsonObject(incomingValue)) {
-      result[key] = deepMerge(baseValue, incomingValue);
-    } else {
-      result[key] = incomingValue;
-    }
-  }
-
-  return result;
-}
-
 function layerPath(
+  packageRoot: string,
   layer: LayerName,
   section: 'originals' | 'overrides' | 'compiled',
   locale: string
 ): string {
-  return path.join(PACKAGE_ROOT, layer, section, `${locale}.json`);
+  return path.join(packageRoot, layer, section, `${locale}.json`);
 }
 
-function compileLayerLocale(layer: LayerName, locale: string): JsonObject {
-  const originalsPath = layerPath(layer, 'originals', locale);
-  const overridesPath = layerPath(layer, 'overrides', locale);
-  const compiledPath = layerPath(layer, 'compiled', locale);
+function readOverrides(overridesPath: string): JsonObject {
+  if (!fs.existsSync(overridesPath)) {
+    return {};
+  }
+  return parseJsonObject(overridesPath);
+}
 
-  const originals = parseJsonFile(originalsPath);
+export function compileLayerLocale(
+  packageRoot: string,
+  layer: LayerName,
+  locale: string
+): JsonObject {
+  const originalsPath = layerPath(packageRoot, layer, 'originals', locale);
+  const overridesPath = layerPath(packageRoot, layer, 'overrides', locale);
+  const compiledPath = layerPath(packageRoot, layer, 'compiled', locale);
+
+  const originals = parseJsonObject(originalsPath);
 
   if (locale === SOURCE_LOCALE) {
     writeJsonFile(compiledPath, originals);
     return originals;
   }
 
-  const rawOverrides = fs.existsSync(overridesPath) ? parseJsonFile(overridesPath) : {};
-  const syncedOverrides = syncOverrideStructure(originals, rawOverrides);
-  const merged = mergeForCompiled(originals, syncedOverrides);
-
-  if (!isJsonObject(syncedOverrides) || !isJsonObject(merged)) {
+  const merged = mergeForCompiled(originals, readOverrides(overridesPath));
+  if (!isJsonObject(merged)) {
     throw new Error(`Unexpected non-object compile result for ${layer}/${locale}`);
   }
 
-  writeJsonFile(overridesPath, syncedOverrides);
   writeJsonFile(compiledPath, merged);
   return merged;
 }
 
-function compileLayers(): Record<LayerName, Record<string, JsonObject>> {
-  const compiledByLayer = {
+export function compileLayers(packageRoot: string): Record<LayerName, Record<string, JsonObject>> {
+  const compiledByLayer: Record<LayerName, Record<string, JsonObject>> = {
     shared: {},
     consumer: {},
     management: {},
     mobile: {},
-  } as Record<LayerName, Record<string, JsonObject>>;
+  };
 
   for (const layer of LAYERS) {
     for (const locale of REQUIRED_LOCALES) {
-      compiledByLayer[layer][locale] = compileLayerLocale(layer, locale);
+      compiledByLayer[layer][locale] = compileLayerLocale(packageRoot, layer, locale);
     }
   }
 
   return compiledByLayer;
 }
 
-function writeAppCompiledOutputs(
-  compiledByLayer: Record<LayerName, Record<string, JsonObject>>
+export function writeAppCompiledOutputs(
+  compiledByLayer: Record<LayerName, Record<string, JsonObject>>,
+  monorepoRoot: string
 ): void {
-  for (const target of Object.values(APP_TARGETS)) {
+  const appTargets: Record<string, { layers: LayerName[]; outputDir: string }> = {
+    web: {
+      layers: ['shared', 'consumer'],
+      outputDir: path.join(monorepoRoot, 'apps/web/i18n/compiled'),
+    },
+    management: {
+      layers: ['shared', 'management'],
+      outputDir: path.join(monorepoRoot, 'apps/management-web/i18n/compiled'),
+    },
+    mobile: {
+      layers: ['shared', 'consumer', 'mobile'],
+      outputDir: path.join(monorepoRoot, 'apps/mobile/i18n/compiled'),
+    },
+  };
+
+  for (const target of Object.values(appTargets)) {
     fs.mkdirSync(target.outputDir, { recursive: true });
     for (const locale of REQUIRED_LOCALES) {
       const merged = target.layers.reduce<JsonObject>((acc, layer) => {
-        return deepMerge(acc, compiledByLayer[layer][locale]);
+        return deepMerge(acc, compiledByLayer[layer][locale] ?? {});
       }, {});
 
       writeJsonFile(path.join(target.outputDir, `${locale}.json`), merged);
@@ -172,10 +113,20 @@ function writeAppCompiledOutputs(
   }
 }
 
+export function compileCatalog(options: CompileCatalogOptions = {}): void {
+  const packageRoot = options.packageRoot ?? PACKAGE_ROOT;
+  const monorepoRoot = options.monorepoRoot ?? MONOREPO_ROOT;
+  const compiledByLayer = compileLayers(packageRoot);
+  if (options.writeAppOutputs !== false) {
+    writeAppCompiledOutputs(compiledByLayer, monorepoRoot);
+  }
+}
+
 function main(): void {
-  const compiledByLayer = compileLayers();
-  writeAppCompiledOutputs(compiledByLayer);
+  compileCatalog();
   console.info('✅ i18n-catalog compile complete');
 }
 
-main();
+if (isCliEntry(import.meta.url)) {
+  main();
+}

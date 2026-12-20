@@ -6,10 +6,16 @@
   "type": "module",
   "scripts": {
     "i18n:compile": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-compile.ts",
-    "i18n:validate": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-validate.ts"
+    "i18n:validate": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-validate.ts",
+    "i18n:status": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-status.ts",
+    "i18n:weblate:seed": "tsx --tsconfig tsconfig.scripts.json scripts/weblate-seed-originals.ts",
+    "lint": "eslint ./scripts --max-warnings 0",
+    "type-check": "tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run"
   },
   "devDependencies": {
     "tsx": "^4.19.2",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
   }
 }

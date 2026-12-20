@@ -3,9 +3,6 @@ import { createRequire } from 'node:module';
 import withBundleAnalyzerInit from '@next/bundle-analyzer';
 import createNextIntlPlugin from 'next-intl/plugin';
 import path from 'path';
-import webpack from 'webpack';
-
-import { DATE_FNS_LOCALE_IDS } from '@podverse/helpers';
 
 const resolve = createRequire(import.meta.url).resolve;
 
@@ -59,14 +56,6 @@ const nextConfig = {
   },
   // Webpack config for production builds
   webpack: (config, { isServer }) => {
-    // Restrict date-fns/locale to SUPPORTED_LOCALES only (en-US, es, fr, el)
-    config.plugins = config.plugins ?? [];
-    config.plugins.push(
-      new webpack.ContextReplacementPlugin(
-        /date-fns[/\\]locale/,
-        new RegExp(`(${[...DATE_FNS_LOCALE_IDS].join('|')})`)
-      )
-    );
     if (!isServer) {
       // Polyfill or ignore Node.js modules for client-side
       config.resolve.fallback = {

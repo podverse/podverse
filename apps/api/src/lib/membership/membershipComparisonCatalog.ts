@@ -10,6 +10,20 @@ const LANGUAGE_PREFIX_LOCALE: Record<string, string> = {
   fr: 'fr',
 };
 
+const LEGACY_LOCALE_ALIASES: Record<string, string> = {
+  el: 'el-GR',
+  'nb-no': 'nb',
+  'pt-br': 'pt-BR',
+};
+
+function normalizeRequestedLocale(requested: string): string {
+  return requested.trim().replace(/_/g, '-');
+}
+
+function supportedLocaleMatch(candidate: string): string | undefined {
+  return SUPPORTED_LOCALES.find((locale) => locale.toLowerCase() === candidate.toLowerCase());
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -73,16 +87,36 @@ function message(
 
 /** First requested language the catalog can fill. Unknown languages use en-US. */
 export function resolveMembershipComparisonLocale(requested: string): string {
-  const trimmed = requested.trim();
-  const exact = SUPPORTED_LOCALES.find((locale) => locale.toLowerCase() === trimmed.toLowerCase());
+  const normalized = normalizeRequestedLocale(requested);
+  const exact = supportedLocaleMatch(normalized);
   if (exact !== undefined) {
     return exact;
   }
-  const prefix = trimmed.split('-')[0]?.toLowerCase() ?? '';
+
+  const alias = LEGACY_LOCALE_ALIASES[normalized.toLowerCase()];
+  if (alias !== undefined) {
+    const aliased = supportedLocaleMatch(alias);
+    if (aliased !== undefined) {
+      return aliased;
+    }
+  }
+
+  const prefix = normalized.split('-')[0]?.toLowerCase() ?? '';
   const fromPrefix = LANGUAGE_PREFIX_LOCALE[prefix];
   if (fromPrefix !== undefined) {
-    return fromPrefix;
+    const supportedPrefix = supportedLocaleMatch(fromPrefix);
+    if (supportedPrefix !== undefined) {
+      return supportedPrefix;
+    }
   }
+
+  const prefixMatch = SUPPORTED_LOCALES.find((locale) => {
+    return locale.split('-')[0]?.toLowerCase() === prefix;
+  });
+  if (prefixMatch !== undefined) {
+    return prefixMatch;
+  }
+
   return 'en-US';
 }
 

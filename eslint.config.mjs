@@ -58,7 +58,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tools/**/*.{ts,tsx,js,mjs,cjs}', 'scripts/**/*.{ts,mjs,mts}'],
+    files: [
+      'tools/**/*.{ts,tsx,js,mjs,cjs}',
+      'scripts/**/*.{ts,mjs,mts}',
+      'packages/i18n-catalog/scripts/**/*.ts',
+    ],
     rules: {
       'no-console': 'off',
     },
