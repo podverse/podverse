@@ -1,1 +1,30 @@
-{}
+{
+  "language": {
+    "language": "Taal",
+    "languages": {
+      "en-US": "Engels",
+      "es": "Spaans",
+      "fr": "Frans",
+      "el-GR": "Grieks",
+      "de": "Duits",
+      "lt": "Litouws",
+      "nl": "Nederlands",
+      "ru": "Russisch",
+      "sv": "Zweeds",
+      "tr": "Turks"
+    }
+  },
+  "misc": {
+    "password": "Wachtwoord",
+    "profile": "Profiel",
+    "yes": "Ja",
+    "no": "Nee",
+    "close": "Sluiten",
+    "category": "Categorie",
+    "submit": "Verzenden",
+    "save": "Bewaren",
+    "edit": "Bewerken",
+    "settings": "Instellingen",
+    "delete": "Verwijderen"
+  }
+}
