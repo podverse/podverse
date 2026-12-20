@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "Percórrer",
+      "for_me": "Per ieu",
+      "more": "Mai",
+      "downloads": "Telecargaments"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Acuèlh",
+      "search_result": "Resultat de recèrca",
+      "rss_feeds": "Fluxes RSS",
+      "podcast_settings": "Paramètres del podcast"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Foncionalitats",
+      "section_other": "Autre",
+      "view_rss_feeds": "Veire los fluxes RSS"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Aquesta aplicacion los manda amb l'àudio, la vidèo e las illustracions sonque quand aqueles fichièrs son sul meteis site que lo flux.",
+      "credentials_page_host_note": "Vòstre nom d'utilizaire e vòstre senhal demòran sus aqueste aparelh, donc los cal tornar picar sus cada aparelh qu'utilizatz. Aquesta aplicacion los manda sonque al site del flux.",
+      "credentials_remove_feed_confirm": "Levar aqueste flux? Son nom d'utilizaire e son senhal son tanben suprimits d'aqueste aparelh.",
+      "last_parse_failed_aria": "Lo flux a fracassat a la darrièra analisi."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Aquesta seccion a besonh d'una connexion. Tornatz ensajar un còp que siatz tornat en linha."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "Amagar las jos-categorias de {name}",
+      "expand_category": "Mostrar las jos-categorias de {name}",
+      "range_all_time": "Tot lo temps",
+      "sort_popularity": "Popularitat"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "En fila d'espèra",
+      "remove": "Levar",
+      "cancel_download": "Anullar lo telecargament",
+      "cancel_all": "Anullar tot",
+      "cancel_all_confirm_title": "Anullar totes los telecargaments?",
+      "cancel_all_confirm_body": "Las tascas en fila d'espèra, en telecargament e en pausa seràn levadas. Los telecargaments acabats e fracassats demòran.",
+      "remove_download": "Levar lo telecargament",
+      "empty": "Cap de telecargament pel moment",
+      "empty_completed_filter": "Cap de telecargament acabat correspond pas a aqueste filtre",
+      "downloaded": "Telecargat",
+      "not_downloadable": "Aqueste episòdi se pòt pas telecargar per una lectura fòra linha",
+      "storage_used": "Emmagazinatge utilizat",
+      "auto_delete_label": "Suprimir automaticament los mai ancians quand l'emmagazinatge es plen",
+      "delete_all_label": "Suprimir totes los telecargaments",
+      "delete_all": "Suprimir tot",
+      "auto_removed_notice": "Los telecargaments mai ancians son estats levats per liberar d'espaci",
+      "dismiss": "Escartar",
+      "in_progress_count": "{count} en cors",
+      "auto_download": "Telecargament automatic",
+      "auto_download_help": "Quand es activat, los episòdis novèls dels canals amb telecargament automatic activat se telecargan en rèireplan.",
+      "auto_download_cellular": "Telecargar per ret cellular",
+      "auto_download_cellular_help": "Quand es desactivat, lo telecargament automatic espèra lo Wi‑Fi. Activar aquò utiliza vòstre abonament de donadas cellularas.",
+      "auto_download_apply_title": "Actualizar los podcasts existents?",
+      "auto_download_apply_body": "Aplicar aquò a totes los {count} podcasts als quals sètz abonat, o sonque als podcasts als quals vos abonaretz mai tard?",
+      "auto_download_apply_new_only": "Sonque los abonaments novèls",
+      "auto_download_cellular_apply_title": "Actualizar los podcasts de telecargament automatic?",
+      "auto_download_cellular_apply_body": "Aplicar aqueste paramètre cellular a totes los {count} podcasts amb telecargament automatic, o sonque als podcasts que activaretz mai tard?",
+      "paused": "En pausa",
+      "pause_all": "Metre tot en pausa",
+      "resume_all": "Reprendre tot",
+      "clear_finished": "Escafar totes los acabats",
+      "section_in_progress": "En cors",
+      "section_failed": "Fracassats",
+      "section_completed": "Acabats",
+      "activity_progress": "Telecargament de {active} sus {total}",
+      "download": "Telecargar",
+      "choose_format_title": "Causir un format",
+      "choose_format_body": "Aqueste episòdi a mai d'un fichièr. Causissètz lo que cal enregistrar sus aqueste aparelh.",
+      "remember_format_podcast": "Remembrar aqueste causiment per aqueste podcast",
+      "remember_format_album": "Remembrar aqueste causiment per aqueste album",
+      "remember_format_feed": "Remembrar aqueste causiment per aqueste flux"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Apondre lo podcast",
+      "adding": "Apondon del podcast…",
+      "not_available_yet": "Aqueste podcast es pas encara dins nòstre annuari. Apondètz-lo per lo rendre disponible.",
+      "add_failed": "Impossible d'apondre aqueste podcast. Tornatz ensajar mai tard.",
+      "add_timed_out": "Encara en tractament aprèp mai d'unas minutas. Cercatz tornarmai lèu per dobrir aqueste podcast — l'apondon vos abona pas automaticament."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "Part de {parent}",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Aparéncia",
+      "appearance_description": "Tèma e lenga",
+      "playback_description": "Tipe de mèdia per defaut e fila d'espèra automatica",
+      "downloads_description": "Limit d'emmagazinatge, liberacion automatica e supression de totes los telecargaments",
+      "notifications_description": "Alèrtas dins l'aplicacion e notificacions push"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "Claus d'API pels scripts e los agents",
+      "docs_unavailable": "La documentacion de l'API es pas disponibla tant que aquesta aplicacion a pas d'adreça de servidor.",
+      "spec_copy_hint": "Còpia l'URL del document OpenAPI del servidor qu'aquesta aplicacion utiliza."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Mòde fòra linha",
+      "description": "Lo mòde fòra linha utiliza sonque los telecargaments e l'autre contengut ja emmagazinat sus aqueste aparelh. Cercar, Percórrer, la sincronizacion e tot çò que a besonh d'internet demòran indisponibles fins que lo desactivetz.",
+      "unavailable": "Aqueste ecran es pas disponible en mòde fòra linha.",
+      "banner": "Lo mòde fòra linha es activat",
+      "banner_no_connection": "Cap de connexion a internet",
+      "banner_server_unreachable": "Impossible d'aténher lo servidor"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
+      "storage_heading": "Emmagazinatge",
+      "device_storage": "Aparelh",
+      "downloaded_media": "Mèdias telecargats",
+      "app_data": "Donadas de l'aplicacion",
       "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
-      "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "limit_label": "Limit de telecargament",
+      "unlimited": "Illimitat",
+      "auto_free_heading": "Liberar d'espaci automaticament",
+      "auto_download_heading": "Telecargament automatic",
+      "auto_download_default": "Telecargament automatic",
+      "auto_download_default_description": "Quand es activat, los episòdis novèls se telecargan en rèireplan. Los canals seguisson aquestes valors per defaut fins que ne cambietz un.",
+      "auto_download_cellular_default": "Telecargar per ret cellular per defaut",
+      "auto_download_cellular_default_description": "Quand es desactivat, lo telecargament automatic espèra lo Wi-Fi. Los canals qu'utilizan lo defaut eretan d'aqueste causiment.",
+      "auto_download_apply_new_only": "Sonque los abonaments novèls",
+      "auto_download_catch_up_label": "Limit de recuperacion",
+      "auto_download_catch_up_description": "Aprèp que l'aplicacion es estada tampada, lo telecargament automatic garda sonque los episòdis mai recents de totes vòstres podcasts e ignora lo rèste d'aquela recuperacion. Los episòdis qu'arriban mentre l'aplicacion es dobèrta son pas limitats per aquò.",
+      "auto_download_catch_up_count": "{count} episòdis",
+      "auto_delete_on_limit": "Quand mon limit de telecargament es atench",
+      "auto_delete_on_limit_description": "Suprimís d'en primièr los telecargaments acabats mai ancians fins que siatz tornat jos lo limit.",
+      "auto_delete_on_device_low": "Quand lo telefòn a pauc d'espaci liure",
+      "auto_delete_on_device_low_description": "Suprimís los telecargaments acabats mai ancians quand l'espaci liure davala jos 1 GB, quitament se sètz encara jos vòstre limit de telecargament.",
+      "delete_all_description": "Suprimís definitivament los fichièrs mèdia locals e las entradas d'indèx de telecargament sus aqueste aparelh. Aquò se pòt pas anullar.",
+      "delete_all_confirm_title": "Suprimir totes los telecargaments?",
+      "delete_all_confirm_body": "Aquò suprimís cada fichièr de telecargament local e los lèva de la lista Telecargaments. Los episòdis caldrà los telecargar tornarmai per una lectura fòra linha.",
+      "chosen_folder": "Dorsièr de telecargament causit",
+      "chosen_folder_description": "Quand es activat, los telecargaments novèls van al dorsièr enregistrat dempuèi l'aplicacion precedenta. Quand es desactivat, los telecargaments novèls van al dorsièr privat d'aquesta aplicacion. Los fichièrs ja dins aquel dorsièr i demòran, e los podètz encara legir e suprimir.",
+      "chosen_folder_save_failed": "Impossible d'enregistrar aquel paramètre. Tornatz ensajar.",
+      "auto_download_podcasts": "Telecargament automatic dels podcasts",
+      "auto_download_music": "Telecargament automatic dels albums",
+      "auto_download_for": "Telecargament automatic per",
+      "auto_download_for_help": "Los podcasts e albums novèls eretan d'aquestes valors per defaut. Un canal se pòt encara reglar a despart.",
+      "auto_download_preferred_format": "Format preferit",
+      "auto_download_preferred_format_help": "Quand un episòdi a los dos fichièrs, es aqueste que se telecarga. La vidèo passa a l'àudio quand l'episòdi a pas de vidèo. L'àudio telecarga jamai la vidèo.",
+      "auto_download_format_audio": "Àudio",
+      "auto_download_format_video": "Vidèo",
+      "auto_download_allow_audio": "Telecargar l'àudio",
+      "auto_download_allow_audio_description": "Se lo fichièr preferit manca, telecargar l'àudio quand l'episòdi l'a.",
+      "auto_download_allow_video": "Telecargar la vidèo",
+      "auto_download_allow_video_description": "Se lo fichièr preferit manca, telecargar la vidèo quand l'episòdi l'a.",
+      "auto_download_network_heading": "Ret",
+      "auto_download_subscribe_heading": "Quand vos abonatz",
+      "auto_download_subscribe_help": "Çò que se telecarga just aprèp que seguissètz un podcast o un album.",
+      "auto_download_backfill": "Quand m'abòni, telecargar los episòdis recents",
+      "auto_download_backfill_description": "Telecarga los episòdis mai recents d'un podcast quand vos abonatz, o quand lo telecargament automatic s'activa.",
+      "auto_download_backfill_count_label": "Episòdis de telecargar a l'abonament",
+      "auto_download_album_on_subscribe": "Telecargar l'album entièr a l'abonament",
+      "auto_download_inherit_confirm_title": "Actualizar los canals que seguisson lo defaut?",
+      "auto_download_inherit_confirm_body": "Aquò cambia lo telecargament automatic per {podcasts} podcasts e {albums} albums. Los canals reglats individualament cambian pas.",
+      "auto_download_using_default": "Utiliza lo defaut",
+      "auto_download_custom": "Personalizat",
+      "auto_download_reset": "Restablir lo defaut",
+      "download_all": "Telecargar tot",
+      "download_all_confirm_title": "Telecargar tot?",
+      "download_all_confirm_body": "Telecargar {count} elements d'aqueste canal.",
+      "download_all_confirm_body_skipped": "Telecargar {count} elements d'aqueste canal. {skipped} elements se pòdon pas telecargar.",
+      "delete_all_channel_confirm_title": "Suprimir totes los telecargaments d'aqueste canal?",
+      "delete_all_channel_confirm_body": "Aquò suprimís los fichièrs locals d'aqueste canal. Lo telecargament automatic recuperarà pas aqueles elements tornarmai.",
+      "download_format": "Format de telecargament",
+      "download_format_none": "Demandar quand un episòdi a mai d'un fichièr",
+      "download_format_change": "Modificar",
+      "download_format_remove": "Levar"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Connexion requesa",
+      "open_system_settings": "Dobrir los paramètres del sistèma",
+      "permission_required": "La permission de notificacion es requesa per activar aqueste paramètre.",
+      "device_push_blocked_mobile_body": "Las notificacions d'aquesta aplicacion son desactivadas dins los paramètres de vòstre aparelh. Tocatz \"Dobrir los paramètres del sistèma\", activatz las notificacions, puèi tornatz a aqueste ecran.",
+      "preference_push_requirement_device": "Autorizatz las notificacions sus aqueste aparelh, o activatz Unified Push, d'en primièr.",
+      "preference_push_requirement_unified_push": "Activatz Unified Push d'en primièr.",
+      "up_endpoint_invalid": "Picatz una URL de punt de destinacion HTTPS.",
+      "banner_section": "Notificacions de bandièra",
+      "banner_section_help": "Mentre l'aplicacion es dobèrta, una bandièra davala dempuèi lo naut per cada tipe qu'activatz.",
+      "banner_dismiss": "Escartar",
+      "banner_open_hint": "Dobrís aquesta notificacion."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Barra d'onglets",
+      "description": "Causissètz quins ecrans apareisson sus la barra d'onglets e dins quin òrdre. Los ecrans qu'amagatz demòran dins Mai.",
+      "visible_heading": "Sus la barra d'onglets",
+      "more_heading": "Dins Mai",
+      "move_up": "Montar",
+      "move_down": "Davalar",
+      "move_to_more": "Desplaçar cap a Mai",
+      "add_to_bar": "Apondre a la barra d'onglets",
+      "reorder_hint": "Desplaça aqueste ecran sus la barra d'onglets o dins Mai"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Exportatz los podcasts als quals sètz abonat e los fluxes Apondre per RSS d'aqueste aparelh coma un fichièr OPML.",
+      "export_device_empty": "I a cap d'abonament ni de flux Apondre per RSS sus aqueste aparelh d'exportar.",
+      "export_device_looking_up": "Recèrca dels fluxes de podcasts: {done} sus {total}",
+      "export_device_partial": "{count, plural, one {Exportat, mas # podcast al qual sètz abonat es estat daissat de caire perque l'URL de son flux s'es pas poguda cargar. Exportatz tornarmai mai tard per l'inclure.} other {Exportat, mas # podcasts als quals sètz abonat son estats daissats de caire perque las URL de lors fluxes s'an pas pogudas cargar. Exportatz tornarmai mai tard per los inclure.}}",
+      "export_device_offline_mode": "{count, plural, one {Los fluxes Apondre per RSS son estats exportats. Lo mòde fòra linha es activat, donc # podcast al qual sètz abonat es estat daissat de caire. Desactivatz lo mòde fòra linha e exportatz tornarmai per l'inclure.} other {Los fluxes Apondre per RSS son estats exportats. Lo mòde fòra linha es activat, donc # podcasts als quals sètz abonat son estats daissats de caire. Desactivatz lo mòde fòra linha e exportatz tornarmai per los inclure.}}",
+      "export_device_offline_mode_unavailable": "Lo mòde fòra linha es activat. Desactivatz-lo per exportar los podcasts als quals sètz abonat, perque las URL de lors fluxes se recèrcan en linha.",
+      "export_device_lookup_failed": "Impossible de cargar las URL dels fluxes dels podcasts als quals sètz abonat, donc res es pas estat exportat. Verificatz vòstra connexion, puèi tornatz ensajar."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "Prova de fum",
+    "playback_intro": "Aquestes contraròtles existisson sonque dins las compilacions de tèst E2E. Lançan lo mèdia semenat que los ecrans del produit expausan pas encara.",
+    "play_video": "Legir la vidèo E2E",
+    "show_banner_notification": "Mostrar la notificacion de bandièra",
+    "play_hls": "Legir HLS E2E",
+    "skip_next": "Sautar al seguent",
+    "complete_now_playing": "Marcar la lectura en cors coma acabada",
+    "quick_login": "Se connectar coma utilizaire E2E",
+    "quick_login_taste_profile_undecided": "Se connectar coma utilizaire E2E indecís",
+    "quick_login_stale_terms": "Se connectar coma utilizaire E2E amb de condicions obsolètas",
+    "quick_login_perf": "Se connectar coma utilizaire E2E de rendiment",
+    "session_ready": "Sesilha E2E prèsta",
+    "identity_remap": "Emission fusionada",
+    "identity_remap_prepare": "Preparar l'emission fusionada",
+    "identity_remap_intro": "Enregistra un abonament local e un telecargament acabat per una emission fusionada, puèi actualiza."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Sonque los telecargats"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "Actualizacion de vòstre compte",
+      "subscriptions": "Actualizacion de vòstres podcasts",
+      "playlists": "Actualizacion de vòstras listas de lectura",
+      "queue": "Actualizacion de vòstra fila d'espèra",
+      "playback": "Enregistrament de vòstra progression de lectura",
+      "library": "Actualizacion de vòstra bibliotèca fòra linha",
+      "notifications": "Configuracion de las notificacions",
+      "episodes": "Actualizacion de vòstres episòdis",
+      "auto_download": "Telecargament dels episòdis novèls",
+      "seen_state": "Actualizacion de las novetats",
+      "live_status": "Verificacion de çò qu'es en dirècte",
+      "clips": "Actualizacion de vòstres retalhatges",
+      "home_feed": "Lectura de l'acuèlh dempuèi aqueste aparelh",
+      "identity_remap": "Actualizacion de vòstras emissions",
+      "v4_carryover": "Desplaçament de vòstres podcasts",
+      "v4_download_carryover": "Desplaçament de vòstres telecargaments"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "Dirigir aquesta aplicacion cap a un autre servidor",
+    "intro": "Remplaça lo servidor amb lo qual aquesta aplicacion parla. Enregistrar verifica que lo servidor respond amb l'estat 200, puèi dobrís l'ecran que lista çò qu'aqueste telefòn escafarà. Reïnicializar fa lo meteis quand una adreça es ja enregistrada. Escafar e cambiar desconnecta aqueste telefòn del servidor actual abans d'enregistrar l'adreça novèla, per que la connexion siá pas mandada a l'autre servidor.",
+    "url_label": "URL de l'API",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "API d'origina",
+    "original_missing": "Aquesta compilacion a pas d'adreça d'API configurada.",
+    "using_original": "Aquesta aplicacion utiliza l'API d'origina.",
+    "using_custom": "Aquesta aplicacion utiliza l'API personalizada del camp çai-jos.",
+    "reset": "Reïnicializar",
+    "saved": "Enregistrat. Aquesta aplicacion utilizarà aquesta API.",
+    "reset_done": "L'API d'origina es restablida.",
+    "invalid_url": "Picatz una adreiça http o https que s'acaba per /api e una version, coma /api/v2.",
+    "unreachable": "S'es pas pogut aténher aquel servidor. Res s'es pas enregistrat.",
+    "unexpected_status": "Aquel servidor a respondut amb l'estatut {status}. 200 èra esperat. Res s'es pas enregistrat.",
+    "unexpected_body": "Aquel servidor a respondut amb l'estatut 200, mas lo contraròtle de santat a pas indicat ok. Res s'es pas enregistrat.",
+    "notice_label": "API personalizada",
+    "notice_body": "La connexion, l'inscripcion, los senhals de flux e las crompas de botiga dins aquesta aplicacion van cap a aqueste servidor.",
+    "notice_website": "Los ligams de partiment e las autras paginas dobèrtas dins lo navegador utilizan lo site web d'aqueste servidor.",
+    "notice_website_missing": "Aqueste servidor a pas indicat de site web, doncas aqueles ligams son pas disponibles.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Escafar las donadas localas",
+      "intro": "La còpia d'aqueste telefòn del servidor precedent serà escafada. Un compte sus aquel servidor demòra tal coma es.",
+      "export_body": "Exportatz un fichièr OPML per portar los abonaments cap a l'autre servidor. Enregistratz-lo aicí, puèi importatz-lo ailà aprèp lo cambiament.",
+      "removed_heading": "Serà escafat",
+      "kept_heading": "Demòra sus aqueste telefòn",
+      "confirm": "Escafar e cambiar",
+      "failed": "S'es pas pogut escafar las donadas d'aqueste telefòn. L'adreiça de l'API es pas estada cambiada.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Emissions que seguissètz sus aqueste telefòn, enregistradas jos los ID del servidor precedent."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Episòdis enregistrats",
+          "body": "Listas d'episòdis enregistradas per aquelas emissions."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Episòdis telecargats e lors fichièrs sus aqueste telefòn."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Fluxes Apondre per RSS",
+          "body": "Fluxes enregistrats sus aqueste telefòn, comprés los analisats aicí."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Fila d'espèra, istoric e listas de lectura",
+          "body": "Fila d'espèra, istoric e listas de lectura enregistrats sus aqueste telefòn."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Posicion d'escota",
+          "body": "Ont la lectura s'es arrestada, lo darrièr element en lectura, e los rapòrts d'escota que son pas encara estats mandats."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Marcas de vist e pastilhas de seccion",
+          "body": "Marcas de vist per emission, insígnias en dirècte, e las seccions qu'una emission a."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Telecargament automatic per emission",
+          "body": "Quinas emissions telecargan los episòdis novèls sus aqueste telefòn."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Causidas de tria per una emission",
+          "body": "Causidas de tria e de filtre enregistradas per una emission, un episòdi o una lista de lectura especifics."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Reprèsa de l'aplicacion precedenta",
+          "body": "Podcasts represes de l'aplicacion precedenta que demòran en espèra sus aqueste telefòn."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Connexion enregistrada",
+          "body": "Lo geton d'accès e lo geton d'actualizacion del servidor precedent."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Enregistrament push",
+          "body": "L'enregistrament d'aqueste telefòn auprès del push del servidor precedent."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "Lo jornal d'errors de l'aparelh, que nomena los ID del servidor precedent."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "La traça de desbugatge temporària enregistrada sus aqueste telefòn."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Demandas de notificacion",
+          "body": "Demandas de notificacion ja respondudas pel compte precedent."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Remembrança d'adesion e transferiment",
+          "body": "Una remembrança d'adesion ignorada, e un transferiment de lectura refusat per un episòdi del servidor precedent."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Tèma, lenga e barra d'onglets",
+          "body": "Tèma, lenga e quins onglets son sus la barra."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "L'interruptor Mòde fòra linha."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "Limits de telecargament",
+          "body": "Limits de talha de telecargament e valors per defaut que son pas ligats a una emission."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Lectura aleatòria, repeticion e tipe de mèdia",
+          "body": "Lectura aleatòria, repeticion e quin tipe de mèdia se dobrís primièr."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Bandièras de notificacion",
+          "body": "Quinas bandièras de notificacion cal mostrar."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Senhals Apondre per RSS",
+          "body": "Noms d'utilizaire e senhals d'un òste de flux."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush e aquesta installacion",
+          "body": "Una adreiça UnifiedPush o una clau d'autentificacion de distributor qu'avètz picada, e l'ID d'aquesta installacion."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "Adreiça de l'API",
+          "body": "L'adreiça de l'API qu'enregistratz."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Emissions e elements levats de vòstra bibliotèca"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Jornal d'errors",
+    "menu_subtitle": "Problèmas de lectura, de flux RSS e de sincronizacion enregistrats sus aqueste aparelh",
+    "intro": "Dobrissètz una entrada, puèi tocatz Mandar los detalhs per corrièr electronic per mandar lo rapòrt a {email}. Copiar los detalhs còpia lo meteis rapòrt.",
+    "empty": "Cap d'error enregistrada",
+    "export": "Partejar tot",
+    "clear": "Escafar",
+    "clear_confirm_title": "Escafar lo jornal d'errors ?",
+    "clear_confirm_body": "Aquò lèva cada entrada enregistrada d'aqueste aparelh.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Detalhs privats",
+      "body": "Aqueste rapòrt pòt inclure d'URL de flux privadas, comprés una adreiça amb un geton d'accès, e d'autres detalhs d'aqueste aparelh. Lo partejatz sonque amb una persona de fisança.",
+      "do_not_show_again": "Mostratz pas mai aqueste avertiment.",
+      "confirm_share": "D'acòrdi, partejar",
+      "confirm_copy": "D'acòrdi, copiar",
+      "confirm_email": "D'acòrdi, mandar per corrièr electronic"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Fracàs",
+    "outcome_reconciled": "Levat",
+    "outcome_skipped": "Sautat — Fòra linha",
+    "outcome_success": "Capitat",
+    "directory_channel_gone": "{channel} es estat levat d'aqueste aparelh. Es pas mai dins lo repertòri.",
+    "directory_channel_converted": "{channel} es estat desplaçat cap a Apondre per RSS. Es pas mai dins lo repertòri.",
+    "add_by_rss_promoted_to_directory": "{channel} es estat desplaçat cap al repertòri {brand_name}",
+    "v4_carryover_done": "Podcasts desplaçats dempuèi l'aplicacion precedenta",
+    "v4_download_carryover_done": "Telecargaments desplaçats dempuèi l'aplicacion precedenta",
+    "row_a11y_hint": "Dobrís los detalhs complets",
+    "saved_footnote": "Los detalhs complets son enregistrats dins Mai › Avançat › Jornal d'errors.",
+    "view_in_log": "Veire lo jornal d'errors",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "Lo flux es estat enregistrat, mas s'es pas pogut legir. Los detalhs son dins Mai › Avançat › Jornal d'errors.",
+      "parse_pending_notice": "Lo flux es estat enregistrat e es encara en cors de lectura. Tornatz verificar lèu.",
+      "add_failed": "Lo flux s'es pas pogut apondre. Los detalhs son dins Mai › Avançat › Jornal d'errors."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Aquesta entrada es pas mai dins lo jornal d'errors",
+      "copy": "Copiar los detalhs",
+      "copy_failed": "S'es pas pogut copiar",
+      "email": "Mandar los detalhs per corrièr electronic",
+      "email_failed": "S'es pas pogut dobrir lo corrièr electronic",
+      "email_subject": "Rapòrt d'error : {code}",
+      "email_overflow": "Lo rapòrt complet es dins lo quichapapièrs. Pegatz-lo aicí.",
+      "device_heading": "Aparelh",
       "device": {
         "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "device_type": "Tipe d'aparelh",
+        "model": "Modèl",
+        "app_version": "Version de l'aplicacion",
+        "app_build": "Compilacion de l'aplicacion",
+        "runtime": "Environament d'execucion",
+        "locale": "Paramètres regionals",
+        "screen": "Ecran"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "Ora (UTC)",
+      "code": "Còdi",
+      "message": "Messatge",
+      "hosted_media_note": "Podverse ostala pas los mèdias. Los podcasters e los artistas ostalan lors pròpris fichièrs e fluxes RSS, doncas una error de lor servidor pòt aver besonh d'èsser corregida per eles.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "Estatut HTTP",
+        "media_url": "URL del mèdia",
+        "engine_url": "URL del lector",
+        "item_title": "Episòdi o pista",
+        "channel_title": "Podcast, album o artista",
+        "item_id_text": "ID de l'element",
+        "channel_id_text": "ID del canal",
+        "queue_id_text": "ID de la fila d'espèra",
+        "clip_id_text": "ID del retalhatge",
+        "soundbite_id_text": "ID de l'extrait sonòr",
+        "chapter_id_text": "ID del capítol",
+        "add_by_rss_id_text": "ID d'element Apondre per RSS",
+        "resource_kind": "Tipe de ressorsa",
+        "event_count": "Nombre d'eveniments",
+        "source": "Sorga",
+        "position_seconds": "Posicion (segondas)",
+        "error_kind": "Tipe d'error",
+        "native_code": "Còdi d'error del lector",
+        "native_detail": "Detalh d'error del lector",
+        "parse_status": "Estatut d'analisi",
+        "request_id": "ID de demanda",
+        "moved_items": "Episòdis desplaçats",
+        "subscribed": "Abonat",
+        "add_by_rss": "Apondre per RSS",
+        "blocked": "Daissat de costat",
+        "waiting": "En espèra",
+        "directory_episodes": "Episòdis del repertòri",
+        "add_by_rss_episodes": "Episòdis Apondre per RSS",
+        "already_downloaded": "Ja telecargat",
+        "deleted_files": "Fichièrs suprimits",
+        "missing_files": "Fichièrs introbables",
+        "unreadable_files": "Fichièrs dins un dorsièr illegible",
+        "undeletable_files": "Fichièrs pas suprimits",
+        "waiting_files": "Fichièrs en espèra"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Traça de desbugatge",
+    "description": "Enregistra de detalhs suplementaris pendent 5 minutas, puèi s'arrèsta. Pòt inclure d'adreiças de flux e de mèdia d'aqueste telefòn, amb los senhals e los getons de requèsta levats. Se desconnectar l'escafa.",
+    "recording": "Enregistrament pendent {time}",
+    "recording_started": "L'enregistrament de la traça de desbugatge a començat.",
+    "recording_stopped": "L'enregistrament de la traça de desbugatge s'es arrestat.",
+    "open": "Veire la traça de desbugatge",
+    "open_subtitle": "Detalh suplementari del darrièr enregistrament.",
+    "empty": "Cap de traça de desbugatge enregistrada",
+    "share": "Partejar la traça",
+    "clear": "Escafar la traça",
+    "cancel": "Anullar",
+    "clear_confirm_title": "Escafar la traça de desbugatge ?",
+    "clear_confirm_body": "Aquò lèva la traça enregistrada sus aqueste telefòn.",
+    "share_warning_title": "Partejar la traça de desbugatge ?",
+    "share_warning_body": "Aqueste rapòrt pòt inclure d'adreiças de flux e de mèdia d'aqueste telefòn. Los senhals e los getons de requèsta son levats. Lo partejatz sonque amb una persona de fisança.",
+    "share_confirm": "Partejar",
     "category": {
       "session": "Session",
-      "sync": "Sync",
+      "sync": "Sincronizacion",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Lectura"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Ecran complet",
+    "exit_video_full_screen": "Quitar l'ecran complet"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "S'aviatz un compte, la connexion còpia aqueles elements, sus aqueste telefòn o sul site web, e espera pas aqueste ecran.",
+      "body_file": "Aqueste fichièr es la lista de las emissions sus aqueste telefòn. Compren pas las listas de lectura, los retalhatges, vòstra fila d'espèra, l'istoric, las posicions de lectura, los fichièrs telecargats, ni vòstra adesion.",
+      "continue": "Contunhar la migracion",
+      "continue_error": "S'es pas pogut contunhar. Tornatz ensajar.",
+      "export_error": "S'es pas pogut exportar lo fichièr. Tornatz ensajar.",
+      "saved_copy": "Ai enregistrat una còpia, o vòli contunhar sens còpia",
+      "sign_in": "Se connectar",
+      "title": "Enregistratz vòstra lista de podcasts"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Escafar"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "Error de telecargament",
+    "download_credentials_withheld": "Aqueste fichièr a besonh del nom d'utilizaire e del senhal del flux, e los telecargaments sus aqueste aparelh los mandan pas. Lo podètz encara legir sens lo telecargar.",
+    "download_no_storage": "I a pas pro d'espaci liure sus aqueste aparelh. Liberatz d'espaci, puèi tornatz ensajar.",
+    "download_transfer_failed": "Lo telecargament s'es pas acabat. Verificatz vòstra connexion, puèi tornatz ensajar.",
+    "download_file_missing": "Lo fichièr telecargat manca sus aqueste aparelh.",
+    "download_unknown": "Lo telecargament a fracassat. Tornatz ensajar."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Compte creat",
+    "account_created_body": "Verificatz vòstre corrièr electronic per un ligam de verificacion.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Limit Apondre per RSS",
+      "summary": "Los comptes novèls pòdon gardar fins a {limit} fluxes Apondre per RSS, e aqueste aparelh n'a {feed_count}. Se vos inscrivètz, Apondre per RSS pòt pas foncionar coma previst, e podètz pèrdre las URL dels fluxes al delà del limit.",
+      "export_recommendation": "Exportatz d'en primièr un fichièr OPML per gardar una còpia de vòstres fluxes Apondre per RSS. Podètz importar lo fichièr mai tard per los restablir.",
+      "details_title": "Mai de detalhs",
+      "details_kept": "Vòstre compte novèl garda los {limit} primièrs fluxes Apondre per RSS qu'avètz seguits sus aqueste aparelh.",
+      "details_removed": "Los autres son levats d'aqueste aparelh lo primièr còp que vos connectatz al compte novèl, amb los noms d'utilizaire e los senhals enregistrats per eles. Son pas aponduts mai tard.",
+      "details_server": "Aprèp aquò, lo servidor verifica las mesas a jorn dels fluxes que vòstre compte garda, a la plaça d'aqueste aparelh, e apareisson sus vòstres autres aparelhs connectats.",
+      "details_subscriptions": "Los podcasts als quals vos sètz abonat dempuèi lo repertòri son totes gardats.",
+      "details_restore": "Per restablir de fluxes mai tard, connectatz-vos e importatz vòstre fichièr OPML dempuèi Mai › OPML. Vòstre compte conten totjorn pas mai de {limit} fluxes Apondre per RSS.",
+      "details_alternatives": "Per gardar cada flux sus aqueste aparelh, demoratz desconnectat. Vos connectar a un compte qu'avètz ja lèva pas cap de flux d'aqueste aparelh.",
+      "contact": "De questions ? Contactatz {email}.",
+      "accept_label": "Compreni que los fluxes Apondre per RSS al delà del limit seràn levats d'aqueste aparelh.",
+      "limit_unavailable": "S'es pas pogut cargar lo limit Apondre per RSS. Verificatz vòstra connexion, puèi tornatz ensajar."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Ensag gratuit",
+    "trial_limitations_missing_content": "S'avètz una adesion d'ensag e que manca de contengut que volriatz, contactatz {email} per d'ajuda.",
+    "trial_limitations_only": "Limitacions de l'ensag sonque"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Connectat",
+    "section_available": "Disponible",
+    "status_connected": "Connectat",
+    "status_not_connected": "Pas connectat"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Confirmar lo boost",
+      "body": "Mandar {amount} {denomination} a {recipient} ?",
+      "confirm": "Mandar lo boost",
+      "recipient_fallback": "aqueste creator"
     }
   }
 }
