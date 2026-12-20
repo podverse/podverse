@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Kaip tai veikia
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts yra neprivaloma dovana žmonėms, kuriuos laida nurodo savo kanale. Mokate iš Lightning piniginės, kurią valdote. Telefonas naudoja Nostr Wallet Connect. Svetainė naudoja WebLN piniginę naršyklėje. Suma nurodoma satoshi. Gavėjai ir bet koks padalijimas ateina iš laidos. Kai laida tai palaiko, galite pridėti viešą žinutę.
 
-# Terms and Conditions
+# Sąlygos
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} nelaiko mokėjimo. Mokėjimas eina iš jūsų piniginės gavėjams laidos kanale. {brand_name} nepasiima dalies.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Mokėjimas yra savanoriška dovana. Negalite jo atšaukti iš {brand_name}. Jis neatrakina funkcijos, narystės, ženkliuko ar ko nors kito {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+Visas mokėjimas eina gavėjams kūrėjo kanale. Kūrėjas pasirenka tuos gavėjus ir bet kokį padalijimą tarp jų. {brand_name} jų nepasirenka. Turite patikrinti, kad gavėjų adresai ir padalijimai kanale yra tie, kuriems ketinate mokėti.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Piniginė ir bet koks jos naudojamas relay priklauso kam nors kitam, ne {brand_name}. Galioja jūsų piniginės sąlygos. {brand_name} piniginės nevaldo.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Boost gali turėti žinutę. Ta žinutė yra vieša. {brand_name} ją siunčia į atskirą MetaBoost serverį. Nedėkite paslapties į žinutę.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Jūs saugote savo piniginės ryšio paslaptį. Galite ją atšaukti piniginėje. Atsijungus nuo {brand_name} telefone, ji pašalinama iš to įrenginio. {brand_name} tos paslapties nesaugo.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Jūs atsakote už mokesčius ir už tai, ar ši dovana teisėta ten, kur gyvenate. Turite atitikti ten, kur gyvenate, reikalaujamą amžių.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} negrąžina Boosts mokėjimo. {brand_name} neatsako už neteisingą adresą, piniginės gedimą ar mokėjimą, kurį išsiuntėte.
 
-Questions about these terms: {contact_email}
+Klausimai apie šias sąlygas: {contact_email}

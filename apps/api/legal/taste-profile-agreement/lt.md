@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Skonio profilis yra neprivalomas. Jis prieinamas su Premium naryste. Kai jis įjungtas, {brand_name} seka jūsų klausymus, kad sudarytų jūsų skonio profilį, todėl rekomendacijos gali atspindėti laidas, kurių klausotės. Tie klausymai taip pat įskaitomi į viešus populiarumo reitingus be jūsų vardo, o tai padeda klausytojams rasti laidas, kuriomis žmonės mėgaujasi, ir padeda kūrėjams matyti, kai jų darbas pasiekia žmones.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Jei jį įjungsite, {brand_name} jus įskaito kaip vieną klausytoją. Jūsų vardas nėra tos apskaitos dalis. Galite jį išjungti bet kada Nustatymuose. Išjungus ištrinamas jūsų skonio profilis ir saugomi klausymų įrašai. Visų laikų skaičiai, jau esantys viešuose sąrašuose, lieka.
 
-# How a Listen Is Counted
+# Kaip įskaitomas klausymas
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Klausymas įskaitomas, kai išklausėte 60 sekundžių arba 25 % epizodo ar takelio, atsižvelgiant į tai, kas įvyksta pirmiau. Kiekvienas įskaitytas klausymas yra atskiras įrašas: epizodas ar takelis, klipas, kai grojote klipą, ir laida, kuriai jis priklauso. Pakartotinis klausymas gali būti įskaitytas dar kartą. Naujas klausymas, kuris ateina per greitai po paskutinio įrašyto, neįrašomas. Yra dienos limitas, kiek klausymų įrašoma. Mažesnis dienos limitas nustato, kiek jų įskaitoma į viešus sąrašus; klausymai virš jo vis tiek atnaujina jūsų skonio profilį. Klausymas, kuris atrodo automatizuotas, gali būti neįtrauktas į viešus sąrašus; jis vis tiek atnaujina jūsų skonio profilį.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+Svetainėje viešiems sąrašams įrašomi dar du dalykai: kito asmens profilio atidarymas ir grojaraščio atidarymas. Tie atidarymai neatnaujina jūsų skonio profilio. Yra dienos limitas, kiek tokių atidarymų įrašoma. Savo profilio atidarymas neįrašomas. Mobiliosios programėlės tų atidarymų neįrašo.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Klausymas atsijungus neįskaitomas. Jei skonio profilis išjungtas, nauji klausymai neįrašomi.
 
-# What We Store
+# Ką saugome
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Kiekvienas klausymo įrašas turi atsitiktinį jūsų paskyros id, ką grojote, kiek sekundžių išklausėte, ar baigėte, ir kada. Atidarymas svetainėje įrašo id, ką atidarėte, ir kada. Jei klausymas atrodo automatizuotas, id taip pat gauna žymą su priežastimi ir laiku. Kol žyma galioja, to id klausymai ir atidarymai neįtraukiami į viešus sąrašus. Klausymai ir atidarymai, įrašyti kol žyma galiojo, lieka neįtraukti ir ją pašalinus. Taip pat saugome nesenų minučių, kai naujas klausymas atėjo per greitai, skaičių ir kada buvo paskutinis. Žyma ir tas skaičius lieka su id, kai išjungiate skonio profilį, ir ištrinami, kai ištrinate paskyrą. Įraše nėra jūsų vardo, el. pašto ar vartotojo vardo. Tas id lieka su jūsų paskyra. Jis nerodomas jūsų viešame profilyje.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Vis tiek galime susieti id su jūsų paskyra. Taip išjungimas ir paskyros ištrynimas taikomi jums. Tai nėra anonimiška. Id niekam kitam neduodame.
 
-# Your Taste Profile
+# Jūsų skonio profilis
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Jūsų skonio profilis yra eilutė kiekvienai laidai, kurios klausotės: tinklalaidei, albumui ar atlikėjui. Epizodai ir takeliai nėra atskiros eilutės. Epizodo, takelio ar klipo klausymas atnaujina laidą, kuriai jis priklauso. Eilutėje saugoma, kiek kartų klausėtės, kiek baigėte, ir kada klausėtės pirmą ir paskutinį kartą. Taip pat saugomas vaizdas, ko klausėtės neseniai ir ko klausėtės per ilgesnį laiką.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Savo skonio profilį galite matyti Nustatymuose. Galite pašalinti laidą iš jo. Ta laida perkeliama į „Neįskaitoma rekomendacijose“, o jos skonio duomenys ištrinami. Vėlesni laidos, esančios tame sąraše, klausymai vis tiek įskaitomi viešuose sąrašuose ir laidos vėl neprideda.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Galite matyti „Neįskaitoma rekomendacijose“. Pašalinus laidą iš to sąrašo, jūsų paprašoma pasirinkti: pridėti ją atgal į skonio profilį pradedant iš naujo, arba tik pašalinti iš sąrašo. Jei tik pašalinate iš sąrašo, vėlesnis klausymas gali ją vėl pridėti.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Profilio ar grojaraščio atidarymas neatnaujina jūsų skonio profilio.
 
-# What the Lists Show
+# Ką rodo sąrašai
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Vieši sąrašai rodo skaičius. Jie nerodo, kas klausėsi. Tie skaičiai nesusieti su jūsų paskyra. Kiekvienas sąrašas jus įskaito daugiausia vieną kartą vienam epizodui, laidai, klipui, profiliui ar grojaraščiui. Dienos, savaitės ir mėnesio sąrašai skaičiuojami iš saugomų įrašų, todėl kai jūsų įrašai ištrinami, jūsų klausymas palieka tuos sąrašus. Visų laikų skaičius jus vėl prideda tik po nustatyto laikotarpio.
 
-# What We Do Not Do
+# Ko nedarome
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Neparduodame šios informacijos.
+- Nesidaliname jūsų skonio profiliu su niekuo kitu.
+- Nenaudojame jo reklamai jums.
 
-# How Long We Keep It
+# Kiek laiko saugome
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Klausymų įrašai saugomi {retention_days} dienų. Tada ištriname visą įrašų mėnesį iš karto, todėl įrašas gali likti, kol jo mėnuo pašalinamas. Jūsų skonio profilis šio grafiko nesilaiko. Jis lieka, kol išjungiate skonio profilį arba ištrinate paskyrą.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Visų laikų skaičiai, jau pridėti į viešus sąrašus, lieka ištrynus įrašą. Tie skaičiai yra skaičiai, o ne klausytojų sąrašas.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Ištrynus paskyrą, ištrinamas atsitiktinis id, jūsų klausymų įrašai, skonio profilis ir sąrašas „Neįskaitoma rekomendacijose“. Vieši visų laikų skaičiai lieka.
 
-# Changing Your Mind
+# Jei persigalvosite
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Įjunkite arba išjunkite tai Nustatymuose. Išjungiant prašoma patvirtinti, nes tada iš karto ištriname jūsų skonio profilį, sąrašą „Neįskaitoma rekomendacijose“ ir saugomus klausymų įrašus. Visų laikų skaičiai, jau esantys viešuose sąrašuose, lieka. Jei vėliau įjungsite, rekomendacijos prasidės iš naujo. Jei vėl įjungsite, dienos limitai neprasideda iš naujo, ir nustatytą laikotarpį po išjungimo nauji klausymai atnaujina jūsų skonio profilį, bet neįskaitomi į viešus sąrašus, o profilio ar grojaraščio atidarymas neįrašomas.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Jei narystė baigiasi arba jei šis paaiškinimas pasikeičia ir jūs jo dar nepatvirtinote, sustabdome naujus įrašus ir paliekame jūsų skonio profilį pristabdytą. Jūsų sąrašas „Neįskaitoma rekomendacijose“ lieka. Jau saugomi klausymų įrašai vis tiek sensta pagal aukščiau nurodytą grafiką. Skonio profilis vėl pradedamas atnaujinti, kai sekimas įjungtas. Tais atvejais jo neištriname.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Jei išjungsite, nebepaklausime, kai šis paaiškinimas pasikeis. Jei įjungsite ir vėliau pakeisime, ką įrašome ar kiek laiko tai saugome, paklausime dar kartą. Kol nepasakysite taip tam atnaujinimui, sekimas lieka išjungtas.
