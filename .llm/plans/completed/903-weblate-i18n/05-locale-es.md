@@ -30,7 +30,7 @@ Edit only:
 - `packages/i18n-catalog/archive/v4-human-translations/reports/es.md`
 - this plan file, moved to `.llm/plans/completed/903-weblate-i18n/05-locale-es.md`
 
-Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, or any other locale. Do not close or edit legacy PRs.
+Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, `apps/api/legal/`, or any other locale. Do not close or edit legacy PRs. Leave the existing Spanish legal files unchanged. Legal agreements are not Weblate override files.
 
 v4 sources include merged repos, live Hosted Weblate (100% Spanish on v4), and open PRs podverse-rn#2186 / podverse-web#1313.
 
