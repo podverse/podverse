@@ -10,10 +10,25 @@ type IntlConstructorName = (typeof INTL_CONSTRUCTORS)[number];
 const savedDescriptors = new Map<IntlConstructorName, PropertyDescriptor | undefined>();
 
 const RELATIVE_TIME_LABELS: Record<string, { sameInstant: string; twoHoursAgo: string }> = {
+  da: { sameInstant: 'nu', twoHoursAgo: 'for 2 timer siden' },
+  de: { sameInstant: 'jetzt', twoHoursAgo: 'vor 2 Stunden' },
   'el-GR': { sameInstant: 'τώρα', twoHoursAgo: 'πριν από 2 ώρες' },
   'en-US': { sameInstant: 'now', twoHoursAgo: '2 hours ago' },
   es: { sameInstant: 'ahora', twoHoursAgo: 'hace 2 horas' },
   fr: { sameInstant: 'maintenant', twoHoursAgo: 'il y a 2 heures' },
+  ia: { sameInstant: 'ora', twoHoursAgo: '2 horas retro' },
+  it: { sameInstant: 'ora', twoHoursAgo: '2 ore fa' },
+  ja: { sameInstant: '今', twoHoursAgo: '2 時間前' },
+  lt: { sameInstant: 'dabar', twoHoursAgo: 'prieš 2 valandas' },
+  nb: { sameInstant: 'nå', twoHoursAgo: 'for 2 timer siden' },
+  nl: { sameInstant: 'nu', twoHoursAgo: '2 uur geleden' },
+  oc: { sameInstant: 'now', twoHoursAgo: '-2 h' },
+  pt: { sameInstant: 'agora', twoHoursAgo: 'há 2 horas' },
+  'pt-BR': { sameInstant: 'agora', twoHoursAgo: 'há 2 horas' },
+  ru: { sameInstant: 'сейчас', twoHoursAgo: '2 часа назад' },
+  sv: { sameInstant: 'nu', twoHoursAgo: 'för 2 timmar sedan' },
+  ta: { sameInstant: 'இப்போது', twoHoursAgo: '2 மணிநேரம் முன்' },
+  tr: { sameInstant: 'şimdi', twoHoursAgo: '2 saat önce' },
 };
 
 describe('intl polyfills', () => {

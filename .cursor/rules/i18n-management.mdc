@@ -63,7 +63,9 @@ env / runtime config.
 Keep in sync in `packages/i18n-catalog/scripts/locales.ts` (`REQUIRED_LOCALES`), which
 `i18n-compile.ts`, `i18n-validate.ts`, and `i18n-status.ts` share.
 
-**Current locales**: `en-US`, `es`, `fr`, `el-GR`
+**Current locales**: `en-US`, `es`, `fr`, `el-GR`, `da`, `de`, `ia`, `it`, `ja`, `lt`, `nb`, `nl`, `oc`, `pt`, `pt-BR`, `ru`, `sv`, `ta`, `tr`
+
+New-locale catalogs start as English stubs until the matching locale translation lands.
 
 Root `npm run i18n:validate` delegates to `@podverse/i18n-catalog`. `scripts/ci/validate-i18n.ts`
 is a compatibility wrapper only.
@@ -79,9 +81,11 @@ is a compatibility wrapper only.
 ## Adding new translation keys
 
 1. Add the key to the correct layer's `packages/i18n-catalog/<layer>/originals/en-US.json`
-2. Add the same key path in that layer's `es.json`, `fr.json`, and `el-GR.json` with a real
-   translation (each language's own capitalization — not English title case). Keep `{placeholders}`
-   identical to English.
+2. Add the same key path in that layer's `es.json`, `fr.json`, `el-GR.json`, `da.json`, `de.json`,
+   `ia.json`, `it.json`, `ja.json`, `lt.json`, `nb.json`, `nl.json`, `oc.json`, `pt.json`,
+   `pt-BR.json`, `ru.json`, `sv.json`, `ta.json`, and `tr.json` with a real translation (each
+   language's own capitalization — not English title case). Keep `{placeholders}` identical to
+   English.
 3. Do **not** edit `*/overrides/` — operators put corrections there. Compile leaves override files
    unchanged on disk.
 4. Follow **ui-copy-casing** for English chrome vs sentences.

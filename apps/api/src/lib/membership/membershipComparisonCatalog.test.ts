@@ -9,10 +9,10 @@ describe('resolveMembershipComparisonLocale', () => {
     expect(resolveMembershipComparisonLocale('el-gr')).toBe('el-GR');
   });
 
-  it('normalizes underscores and falls back when the aliased locale is not registered yet', () => {
-    expect(resolveMembershipComparisonLocale('pt_BR')).toBe('en-US');
-    expect(resolveMembershipComparisonLocale('nb_NO')).toBe('en-US');
-    expect(resolveMembershipComparisonLocale('nb-NO')).toBe('en-US');
+  it('normalizes underscores and maps aliases onto registered locales', () => {
+    expect(resolveMembershipComparisonLocale('pt_BR')).toBe('pt-BR');
+    expect(resolveMembershipComparisonLocale('nb_NO')).toBe('nb');
+    expect(resolveMembershipComparisonLocale('nb-NO')).toBe('nb');
   });
 
   it('uses en-US for unknown languages', () => {

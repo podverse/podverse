@@ -2,18 +2,63 @@ import type { i18n } from 'i18next';
 import i18next from 'i18next';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import consumerDa from '../../../../packages/i18n-catalog/consumer/originals/da.json';
+import consumerDe from '../../../../packages/i18n-catalog/consumer/originals/de.json';
 import consumerElGR from '../../../../packages/i18n-catalog/consumer/originals/el-GR.json';
 import consumerEnUS from '../../../../packages/i18n-catalog/consumer/originals/en-US.json';
 import consumerEs from '../../../../packages/i18n-catalog/consumer/originals/es.json';
 import consumerFr from '../../../../packages/i18n-catalog/consumer/originals/fr.json';
+import consumerIa from '../../../../packages/i18n-catalog/consumer/originals/ia.json';
+import consumerIt from '../../../../packages/i18n-catalog/consumer/originals/it.json';
+import consumerJa from '../../../../packages/i18n-catalog/consumer/originals/ja.json';
+import consumerLt from '../../../../packages/i18n-catalog/consumer/originals/lt.json';
+import consumerNb from '../../../../packages/i18n-catalog/consumer/originals/nb.json';
+import consumerNl from '../../../../packages/i18n-catalog/consumer/originals/nl.json';
+import consumerOc from '../../../../packages/i18n-catalog/consumer/originals/oc.json';
+import consumerPt from '../../../../packages/i18n-catalog/consumer/originals/pt.json';
+import consumerPtBR from '../../../../packages/i18n-catalog/consumer/originals/pt-BR.json';
+import consumerRu from '../../../../packages/i18n-catalog/consumer/originals/ru.json';
+import consumerSv from '../../../../packages/i18n-catalog/consumer/originals/sv.json';
+import consumerTa from '../../../../packages/i18n-catalog/consumer/originals/ta.json';
+import consumerTr from '../../../../packages/i18n-catalog/consumer/originals/tr.json';
+import mobileDa from '../../../../packages/i18n-catalog/mobile/originals/da.json';
+import mobileDe from '../../../../packages/i18n-catalog/mobile/originals/de.json';
 import mobileElGR from '../../../../packages/i18n-catalog/mobile/originals/el-GR.json';
 import mobileEnUS from '../../../../packages/i18n-catalog/mobile/originals/en-US.json';
 import mobileEs from '../../../../packages/i18n-catalog/mobile/originals/es.json';
 import mobileFr from '../../../../packages/i18n-catalog/mobile/originals/fr.json';
+import mobileIa from '../../../../packages/i18n-catalog/mobile/originals/ia.json';
+import mobileIt from '../../../../packages/i18n-catalog/mobile/originals/it.json';
+import mobileJa from '../../../../packages/i18n-catalog/mobile/originals/ja.json';
+import mobileLt from '../../../../packages/i18n-catalog/mobile/originals/lt.json';
+import mobileNb from '../../../../packages/i18n-catalog/mobile/originals/nb.json';
+import mobileNl from '../../../../packages/i18n-catalog/mobile/originals/nl.json';
+import mobileOc from '../../../../packages/i18n-catalog/mobile/originals/oc.json';
+import mobilePt from '../../../../packages/i18n-catalog/mobile/originals/pt.json';
+import mobilePtBR from '../../../../packages/i18n-catalog/mobile/originals/pt-BR.json';
+import mobileRu from '../../../../packages/i18n-catalog/mobile/originals/ru.json';
+import mobileSv from '../../../../packages/i18n-catalog/mobile/originals/sv.json';
+import mobileTa from '../../../../packages/i18n-catalog/mobile/originals/ta.json';
+import mobileTr from '../../../../packages/i18n-catalog/mobile/originals/tr.json';
+import sharedDa from '../../../../packages/i18n-catalog/shared/originals/da.json';
+import sharedDe from '../../../../packages/i18n-catalog/shared/originals/de.json';
 import sharedElGR from '../../../../packages/i18n-catalog/shared/originals/el-GR.json';
 import sharedEnUS from '../../../../packages/i18n-catalog/shared/originals/en-US.json';
 import sharedEs from '../../../../packages/i18n-catalog/shared/originals/es.json';
 import sharedFr from '../../../../packages/i18n-catalog/shared/originals/fr.json';
+import sharedIa from '../../../../packages/i18n-catalog/shared/originals/ia.json';
+import sharedIt from '../../../../packages/i18n-catalog/shared/originals/it.json';
+import sharedJa from '../../../../packages/i18n-catalog/shared/originals/ja.json';
+import sharedLt from '../../../../packages/i18n-catalog/shared/originals/lt.json';
+import sharedNb from '../../../../packages/i18n-catalog/shared/originals/nb.json';
+import sharedNl from '../../../../packages/i18n-catalog/shared/originals/nl.json';
+import sharedOc from '../../../../packages/i18n-catalog/shared/originals/oc.json';
+import sharedPt from '../../../../packages/i18n-catalog/shared/originals/pt.json';
+import sharedPtBR from '../../../../packages/i18n-catalog/shared/originals/pt-BR.json';
+import sharedRu from '../../../../packages/i18n-catalog/shared/originals/ru.json';
+import sharedSv from '../../../../packages/i18n-catalog/shared/originals/sv.json';
+import sharedTa from '../../../../packages/i18n-catalog/shared/originals/ta.json';
+import sharedTr from '../../../../packages/i18n-catalog/shared/originals/tr.json';
 import { buildOpmlRateLimitMessage } from '../lib/rateLimit/handleRateLimitMessage';
 import { MOBILE_I18N_INTERPOLATION } from './i18nInitOptions';
 import type { CatalogTree } from './icuPlurals';
@@ -42,17 +87,82 @@ const CATALOG_ORIGINALS: ReadonlyArray<readonly [string, CatalogTree]> = [
   ['shared es', sharedEs],
   ['shared fr', sharedFr],
   ['shared el-GR', sharedElGR],
+  ['shared da', sharedDa],
+  ['shared de', sharedDe],
+  ['shared ia', sharedIa],
+  ['shared it', sharedIt],
+  ['shared ja', sharedJa],
+  ['shared lt', sharedLt],
+  ['shared nb', sharedNb],
+  ['shared nl', sharedNl],
+  ['shared oc', sharedOc],
+  ['shared pt', sharedPt],
+  ['shared pt-BR', sharedPtBR],
+  ['shared ru', sharedRu],
+  ['shared sv', sharedSv],
+  ['shared ta', sharedTa],
+  ['shared tr', sharedTr],
   ['consumer en-US', consumerEnUS],
   ['consumer es', consumerEs],
   ['consumer fr', consumerFr],
   ['consumer el-GR', consumerElGR],
+  ['consumer da', consumerDa],
+  ['consumer de', consumerDe],
+  ['consumer ia', consumerIa],
+  ['consumer it', consumerIt],
+  ['consumer ja', consumerJa],
+  ['consumer lt', consumerLt],
+  ['consumer nb', consumerNb],
+  ['consumer nl', consumerNl],
+  ['consumer oc', consumerOc],
+  ['consumer pt', consumerPt],
+  ['consumer pt-BR', consumerPtBR],
+  ['consumer ru', consumerRu],
+  ['consumer sv', consumerSv],
+  ['consumer ta', consumerTa],
+  ['consumer tr', consumerTr],
   ['mobile en-US', mobileEnUS],
   ['mobile es', mobileEs],
   ['mobile fr', mobileFr],
   ['mobile el-GR', mobileElGR],
+  ['mobile da', mobileDa],
+  ['mobile de', mobileDe],
+  ['mobile ia', mobileIa],
+  ['mobile it', mobileIt],
+  ['mobile ja', mobileJa],
+  ['mobile lt', mobileLt],
+  ['mobile nb', mobileNb],
+  ['mobile nl', mobileNl],
+  ['mobile oc', mobileOc],
+  ['mobile pt', mobilePt],
+  ['mobile pt-BR', mobilePtBR],
+  ['mobile ru', mobileRu],
+  ['mobile sv', mobileSv],
+  ['mobile ta', mobileTa],
+  ['mobile tr', mobileTr],
 ];
 
-const RENDER_LOCALES = ['en-US', 'es', 'fr', 'el-GR'] as const;
+const RENDER_LOCALES = [
+  'en-US',
+  'es',
+  'fr',
+  'el-GR',
+  'da',
+  'de',
+  'ia',
+  'it',
+  'ja',
+  'lt',
+  'nb',
+  'nl',
+  'oc',
+  'pt',
+  'pt-BR',
+  'ru',
+  'sv',
+  'ta',
+  'tr',
+] as const;
 const RENDER_COUNTS = [1, 2, 5, 21, 1000] as const;
 const RENDER_KEYS = [
   'settings.advanced.clips',
@@ -216,10 +326,25 @@ describe('rendered plural strings', () => {
       lng: 'en-US',
       fallbackLng: 'en-US',
       resources: {
+        da: { translation: expandIcuPlurals(consumerDa).tree },
+        de: { translation: expandIcuPlurals(consumerDe).tree },
         'el-GR': { translation: expandIcuPlurals(consumerElGR).tree },
         'en-US': { translation: expandIcuPlurals(consumerEnUS).tree },
         es: { translation: expandIcuPlurals(consumerEs).tree },
         fr: { translation: expandIcuPlurals(consumerFr).tree },
+        ia: { translation: expandIcuPlurals(consumerIa).tree },
+        it: { translation: expandIcuPlurals(consumerIt).tree },
+        ja: { translation: expandIcuPlurals(consumerJa).tree },
+        lt: { translation: expandIcuPlurals(consumerLt).tree },
+        nb: { translation: expandIcuPlurals(consumerNb).tree },
+        nl: { translation: expandIcuPlurals(consumerNl).tree },
+        oc: { translation: expandIcuPlurals(consumerOc).tree },
+        pt: { translation: expandIcuPlurals(consumerPt).tree },
+        'pt-BR': { translation: expandIcuPlurals(consumerPtBR).tree },
+        ru: { translation: expandIcuPlurals(consumerRu).tree },
+        sv: { translation: expandIcuPlurals(consumerSv).tree },
+        ta: { translation: expandIcuPlurals(consumerTa).tree },
+        tr: { translation: expandIcuPlurals(consumerTr).tree },
       },
     });
     translator = instance;
