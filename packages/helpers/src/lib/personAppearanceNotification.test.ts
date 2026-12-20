@@ -153,4 +153,15 @@ describe('formatPersonAppearanceTitle', () => {
     );
     expect(formatPersonAppearanceTitle(['Ada'], 'Notes', 'de')).toBe('Ada appeared on Notes.');
   });
+
+  it('joins names with the locale and-word for newly registered locales', () => {
+    expect(joinPersonAppearanceNames(['Ada', 'Bea'], 'de')).toBe('Ada und Bea');
+    expect(joinPersonAppearanceNames(['Ada', 'Bea', 'Cam', 'Dee'], 'ja')).toBe(
+      'Ada, Bea, Cam, と 1 他'
+    );
+    expect(joinPersonAppearanceNames(['Ada', 'Bea', 'Cam', 'Dee', 'Eve'], 'pt-BR')).toBe(
+      'Ada, Bea, Cam, e 2 outros'
+    );
+    expect(joinPersonAppearanceNames(['Ada', 'Bea'], 'ru')).toBe('Ada и Bea');
+  });
 });

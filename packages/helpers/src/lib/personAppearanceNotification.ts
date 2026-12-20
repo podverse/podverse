@@ -96,10 +96,25 @@ export function selectPersonAppearanceNotifications(params: {
 }
 
 const AND_WORD: Record<string, { and: string; other: string; others: string }> = {
+  da: { and: 'og', other: 'anden', others: 'andre' },
+  de: { and: 'und', other: 'weiterer', others: 'weitere' },
   'el-GR': { and: 'και', other: 'ακόμη', others: 'ακόμη' },
   'en-US': { and: 'and', other: 'other', others: 'others' },
   es: { and: 'y', other: 'más', others: 'más' },
   fr: { and: 'et', other: 'autre', others: 'autres' },
+  ia: { and: 'e', other: 'altere', others: 'alteres' },
+  it: { and: 'e', other: 'altro', others: 'altri' },
+  ja: { and: 'と', other: '他', others: '他' },
+  lt: { and: 'ir', other: 'kitas', others: 'kiti' },
+  nb: { and: 'og', other: 'annen', others: 'andre' },
+  nl: { and: 'en', other: 'andere', others: 'anderen' },
+  oc: { and: 'e', other: 'autre', others: 'autres' },
+  pt: { and: 'e', other: 'outro', others: 'outros' },
+  'pt-BR': { and: 'e', other: 'outro', others: 'outros' },
+  ru: { and: 'и', other: 'другой', others: 'других' },
+  sv: { and: 'och', other: 'annan', others: 'andra' },
+  ta: { and: 'மற்றும்', other: 'மற்றொரு', others: 'மற்றவர்கள்' },
+  tr: { and: 've', other: 'diğer', others: 'diğer' },
 };
 
 function appearanceWords(locale: string): { and: string; other: string; others: string } {
