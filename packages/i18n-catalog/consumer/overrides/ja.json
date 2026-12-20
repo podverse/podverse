@@ -1,1 +1,30 @@
-{}
+{
+  "features": {
+    "playlist": {
+      "add_to_playlist": "プレイリストに追加"
+    },
+    "embed": "埋め込み"
+  },
+  "media_player": {
+    "auto_queue": "自動キュー"
+  },
+  "filters": {
+    "type": {
+      "all": "すべて"
+    },
+    "sort": {
+      "a_z": "A-Z"
+    }
+  },
+  "misc": {
+    "anonymous": "匿名"
+  },
+  "settings": {
+    "account": {
+      "account": "アカウント"
+    },
+    "opml": {
+      "outcome_added_by_rss": "RSSで追加"
+    }
+  }
+}

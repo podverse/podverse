@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "探す",
+      "for_me": "自分向け",
+      "more": "その他",
+      "downloads": "ダウンロード"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "ホーム",
+      "search_result": "検索結果",
+      "rss_feeds": "RSS フィード",
+      "podcast_settings": "ポッドキャスト設定"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "機能",
+      "section_other": "その他",
+      "view_rss_feeds": "RSS フィードを表示"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "このアプリは、それらのファイルがフィードと同じサイトにあるときにだけ、音声、動画、アートワークとともに送ります。",
+      "credentials_page_host_note": "ユーザー名とパスワードはこの端末に残るため、使う端末ごとに再度入力する必要があります。このアプリはそれらをフィードのサイトにだけ送ります。",
+      "credentials_remove_feed_confirm": "このフィードを削除しますか？ ユーザー名とパスワードもこの端末から削除されます。",
+      "last_parse_failed_aria": "前回の解析でフィードが失敗しました。"
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "このセクションには接続が必要です。オンラインに戻ってから、もう一度お試しください。"
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "{name} のサブカテゴリを隠す",
+      "expand_category": "{name} のサブカテゴリを表示",
+      "range_all_time": "全期間",
+      "sort_popularity": "人気"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "キュー済み",
+      "remove": "削除",
+      "cancel_download": "ダウンロードをキャンセル",
+      "cancel_all": "すべてキャンセル",
+      "cancel_all_confirm_title": "すべてのダウンロードをキャンセルしますか？",
+      "cancel_all_confirm_body": "キュー済み、ダウンロード中、一時停止中のジョブは削除されます。完了および失敗したダウンロードは残ります。",
+      "remove_download": "ダウンロードを削除",
+      "empty": "まだダウンロードがありません",
+      "empty_completed_filter": "このフィルターに一致する完了済みダウンロードはありません",
+      "downloaded": "ダウンロード済み",
+      "not_downloadable": "このエピソードはオフライン再生用にダウンロードできません",
+      "storage_used": "使用中のストレージ",
+      "auto_delete_label": "容量がいっぱいのとき最も古いものを自動削除",
+      "delete_all_label": "すべてのダウンロードを削除",
+      "delete_all": "すべて削除",
+      "auto_removed_notice": "空き容量を確保するため、最も古いダウンロードを削除しました",
+      "dismiss": "閉じる",
+      "in_progress_count": "{count} 件進行中",
+      "auto_download": "自動ダウンロード",
+      "auto_download_help": "オンのとき、自動ダウンロードが有効なチャンネルの新しいエピソードはバックグラウンドでダウンロードされます。",
+      "auto_download_cellular": "モバイルデータでダウンロード",
+      "auto_download_cellular_help": "オフのとき、自動ダウンロードは Wi‑Fi を待ちます。オンにするとモバイルデータ通信を使います。",
+      "auto_download_apply_title": "既存のポッドキャストを更新しますか？",
+      "auto_download_apply_body": "これを購読中の {count} 件のポッドキャストすべてに適用しますか？ それとも、後で購読するポッドキャストだけにしますか？",
+      "auto_download_apply_new_only": "新しい購読のみ",
+      "auto_download_cellular_apply_title": "自動ダウンロードのポッドキャストを更新しますか？",
+      "auto_download_cellular_apply_body": "このモバイルデータ設定を、自動ダウンロードがオンの {count} 件のポッドキャストすべてに適用しますか？ それとも、後で有効にするポッドキャストだけにしますか？",
+      "paused": "一時停止中",
+      "pause_all": "すべて一時停止",
+      "resume_all": "すべて再開",
+      "clear_finished": "完了したものをすべてクリア",
+      "section_in_progress": "進行中",
+      "section_failed": "失敗",
+      "section_completed": "完了",
+      "activity_progress": "{total} 件中 {active} 件をダウンロードしています",
+      "download": "ダウンロード",
+      "choose_format_title": "形式を選択",
+      "choose_format_body": "このエピソードには複数のファイルがあります。この端末に保存するものを選んでください。",
+      "remember_format_podcast": "このポッドキャストについてこの選択を記憶する",
+      "remember_format_album": "このアルバムについてこの選択を記憶する",
+      "remember_format_feed": "このフィードについてこの選択を記憶する"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "ポッドキャストを追加",
+      "adding": "ポッドキャストを追加しています…",
+      "not_available_yet": "このポッドキャストはまだ当方のディレクトリにありません。利用できるようにするには追加してください。",
+      "add_failed": "このポッドキャストを追加できませんでした。後でもう一度お試しください。",
+      "add_timed_out": "数分たっても処理中です。このポッドキャストを開くには、しばらくしてから再度検索してください。追加しても自動では購読されません。"
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "{parent} の一部",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "出演",
+      "appearance_description": "テーマと言語",
+      "playback_description": "既定のメディア種類と自動キュー",
+      "downloads_description": "ストレージ上限、自動確保、すべてのダウンロード削除",
+      "notifications_description": "アプリ内通知とプッシュ通知"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "スクリプトとエージェント向けの API キー",
+      "docs_unavailable": "このアプリにサーバーアドレスが設定されるまで、API ドキュメントは利用できません。",
+      "spec_copy_hint": "このアプリが使っているサーバーの OpenAPI ドキュメント URL をコピーします。"
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "オフラインモード",
+      "description": "オフラインモードでは、この端末にすでに保存されているダウンロードとその他のコンテンツだけを使います。検索、閲覧、同期、インターネットが必要なものは、オフにするまで利用できません。",
+      "unavailable": "この画面はオフラインモードでは利用できません。",
+      "banner": "オフラインモードはオンです",
+      "banner_no_connection": "インターネットに接続されていません",
+      "banner_server_unreachable": "サーバーに接続できません"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
-      "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
-      "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "storage_heading": "ストレージ",
+      "device_storage": "端末",
+      "downloaded_media": "ダウンロード済みメディア",
+      "app_data": "アプリデータ",
+      "cache": "キャッシュ",
+      "limit_label": "ダウンロード上限",
+      "unlimited": "無制限",
+      "auto_free_heading": "空き容量を自動で確保",
+      "auto_download_heading": "自動ダウンロード",
+      "auto_download_default": "自動ダウンロード",
+      "auto_download_default_description": "オンのとき、新しいエピソードはバックグラウンドでダウンロードされます。チャンネルは、個別に変更するまでこれらの既定に従います。",
+      "auto_download_cellular_default": "既定でモバイルデータでダウンロード",
+      "auto_download_cellular_default_description": "オフのとき、自動ダウンロードは Wi-Fi を待ちます。既定を使うチャンネルはこの選択を引き継ぎます。",
+      "auto_download_apply_new_only": "新しい購読のみ",
+      "auto_download_catch_up_label": "追いつきの上限",
+      "auto_download_catch_up_description": "アプリを閉じた後、自動ダウンロードは各ポッドキャストの最新エピソードだけを残し、その追いつきの残りはスキップします。アプリが開いている間に届いたエピソードは、この制限の対象外です。",
+      "auto_download_catch_up_count": "{count} エピソード",
+      "auto_delete_on_limit": "ダウンロード上限に達したとき",
+      "auto_delete_on_limit_description": "上限を下回るまで、完了した最も古いダウンロードから削除します。",
+      "auto_delete_on_device_low": "電話の空き容量が少ないとき",
+      "auto_delete_on_device_low_description": "空き容量が 1 GB を下回ると、ダウンロード上限内であっても、完了した最も古いダウンロードを削除します。",
+      "delete_all_description": "この端末のローカルメディアファイルとダウンロード索引の項目を完全に削除します。この操作は取り消せません。",
+      "delete_all_confirm_title": "すべてのダウンロードを削除しますか？",
+      "delete_all_confirm_body": "これにより、すべてのローカルダウンロードファイルが削除され、ダウンロード一覧から外れます。オフライン再生するには、エピソードを再度ダウンロードする必要があります。",
+      "chosen_folder": "選択したダウンロードフォルダ",
+      "chosen_folder_description": "オンのとき、新しいダウンロードは以前のアプリから保存したフォルダへ行きます。オフのとき、新しいダウンロードはこのアプリの非公開フォルダへ行きます。そのフォルダにすでにあるファイルはそこに残り、再生と削除はできます。",
+      "chosen_folder_save_failed": "その設定を保存できませんでした。もう一度お試しください。",
+      "auto_download_podcasts": "ポッドキャストを自動ダウンロード",
+      "auto_download_music": "アルバムを自動ダウンロード",
+      "auto_download_for": "自動ダウンロードの対象",
+      "auto_download_for_help": "新しいポッドキャストとアルバムはこれらの既定値を引き継ぎます。チャンネルごとに個別設定することもできます。",
+      "auto_download_preferred_format": "優先形式",
+      "auto_download_preferred_format_help": "エピソードに両方のファイルがあるとき、これがダウンロードされるものです。エピソードに動画がない場合、動画は音声にフォールバックします。音声は動画をダウンロードしません。",
+      "auto_download_format_audio": "音声",
+      "auto_download_format_video": "動画",
+      "auto_download_allow_audio": "音声をダウンロード",
+      "auto_download_allow_audio_description": "優先ファイルがない場合、エピソードに音声があれば音声をダウンロードします。",
+      "auto_download_allow_video": "動画をダウンロード",
+      "auto_download_allow_video_description": "優先ファイルがない場合、エピソードに動画があれば動画をダウンロードします。",
+      "auto_download_network_heading": "ネットワーク",
+      "auto_download_subscribe_heading": "購読したとき",
+      "auto_download_subscribe_help": "ポッドキャストまたはアルバムをフォローした直後にダウンロードされるもの。",
+      "auto_download_backfill": "購読したとき、最近のエピソードをダウンロード",
+      "auto_download_backfill_description": "購読したとき、または自動ダウンロードがオンになったときに、ポッドキャストの最新エピソードをダウンロードします。",
+      "auto_download_backfill_count_label": "購読時にダウンロードするエピソード",
+      "auto_download_album_on_subscribe": "購読時にアルバム全体をダウンロード",
+      "auto_download_inherit_confirm_title": "既定を使うチャンネルを更新しますか？",
+      "auto_download_inherit_confirm_body": "これにより {podcasts} 件のポッドキャストと {albums} 件のアルバムの自動ダウンロードが変わります。個別に設定したチャンネルは変わりません。",
+      "auto_download_using_default": "既定を使用中",
+      "auto_download_custom": "カスタム",
+      "auto_download_reset": "既定に戻す",
+      "download_all": "すべてダウンロード",
+      "download_all_confirm_title": "すべてダウンロードしますか？",
+      "download_all_confirm_body": "このチャンネルから {count} 件をダウンロードします。",
+      "download_all_confirm_body_skipped": "このチャンネルから {count} 件をダウンロードします。{skipped} 件はダウンロードできません。",
+      "delete_all_channel_confirm_title": "このチャンネルのダウンロードをすべて削除しますか？",
+      "delete_all_channel_confirm_body": "これにより、このチャンネルのローカルファイルが削除されます。自動ダウンロードはそれらのアイテムを再び取得しません。",
+      "download_format": "ダウンロード形式",
+      "download_format_none": "エピソードに複数のファイルがあるときに確認する",
+      "download_format_change": "変更",
+      "download_format_remove": "削除"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "ログインが必要です",
+      "open_system_settings": "システム設定を開く",
+      "permission_required": "この設定を有効にするには通知の許可が必要です。",
+      "device_push_blocked_mobile_body": "このアプリの通知は端末の設定でオフになっています。「システム設定を開く」をタップし、通知をオンにしてから、この画面に戻ってください。",
+      "preference_push_requirement_device": "先に、この端末で通知を許可するか、Unified Push を有効にしてください。",
+      "preference_push_requirement_unified_push": "先に Unified Push を有効にしてください。",
+      "up_endpoint_invalid": "HTTPS のエンドポイント URL を入力してください。",
+      "banner_section": "バナー通知",
+      "banner_section_help": "アプリが開いている間、オンにした種類ごとに上部からバナーが下がります。",
+      "banner_dismiss": "閉じる",
+      "banner_open_hint": "この通知を開きます。"
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "タブバー",
+      "description": "タブバーに表示する画面とその順序を選びます。隠した画面は「その他」に残ります。",
+      "visible_heading": "タブバー上",
+      "more_heading": "その他にあります",
+      "move_up": "上へ",
+      "move_down": "下へ",
+      "move_to_more": "その他へ移動",
+      "add_to_bar": "タブバーに追加",
+      "reorder_hint": "この画面をタブバー上で移動するか、その他へ移します"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "この端末で購読したポッドキャストと RSS で追加したフィードを OPML ファイルとして書き出します。",
+      "export_device_empty": "この端末には、書き出す購読または RSS で追加のフィードがありません。",
+      "export_device_looking_up": "ポッドキャストフィードを検索しています: {total} 件中 {done} 件",
+      "export_device_partial": "{count, plural, one {書き出しましたが、フィード URL を読み込めなかったため、購読したポッドキャスト # 件は除外されました。含めるには、後でもう一度書き出してください。} other {書き出しましたが、フィード URL を読み込めなかったため、購読したポッドキャスト # 件は除外されました。含めるには、後でもう一度書き出してください。}}",
+      "export_device_offline_mode": "{count, plural, one {RSS で追加したフィードを書き出しました。オフラインモードがオンのため、購読したポッドキャスト # 件は除外されました。含めるにはオフラインモードをオフにして、もう一度書き出してください。} other {RSS で追加したフィードを書き出しました。オフラインモードがオンのため、購読したポッドキャスト # 件は除外されました。含めるにはオフラインモードをオフにして、もう一度書き出してください。}}",
+      "export_device_offline_mode_unavailable": "オフラインモードはオンです。購読したポッドキャストを書き出すにはオフにしてください。フィード URL はオンラインで検索されます。",
+      "export_device_lookup_failed": "購読したポッドキャストのフィード URL を読み込めなかったため、何も書き出しませんでした。接続を確認してから、もう一度お試しください。"
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "スモーク",
+    "playback_intro": "これらの操作は E2E テストビルドにだけあります。製品画面がまだ出していないシード済みメディアを開始します。",
+    "play_video": "E2E 動画を再生",
+    "show_banner_notification": "バナー通知を表示",
+    "play_hls": "E2E HLS を再生",
+    "skip_next": "次へスキップ",
+    "complete_now_playing": "再生中を完了にする",
+    "quick_login": "E2E ユーザーとしてサインイン",
+    "quick_login_taste_profile_undecided": "未決定の E2E ユーザーとしてサインイン",
+    "quick_login_stale_terms": "古い規約の E2E ユーザーとしてサインイン",
+    "quick_login_perf": "Perf E2E ユーザーとしてサインイン",
+    "session_ready": "E2E セッションの準備完了",
+    "identity_remap": "マージされた番組",
+    "identity_remap_prepare": "マージ番組を準備",
+    "identity_remap_intro": "マージされた番組のローカル購読と完了済みダウンロードを保存し、その後更新します。"
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "ダウンロード済みのみ"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "アカウントを更新しています",
+      "subscriptions": "ポッドキャストを更新しています",
+      "playlists": "プレイリストを更新しています",
+      "queue": "キューを更新しています",
+      "playback": "再生の進捗を保存しています",
+      "library": "オフラインライブラリを更新しています",
+      "notifications": "通知を設定しています",
+      "episodes": "エピソードを更新しています",
+      "auto_download": "新しいエピソードをダウンロードしています",
+      "seen_state": "新着を更新しています",
+      "live_status": "ライブ配信中のものを確認しています",
+      "clips": "クリップを更新しています",
+      "home_feed": "この端末からホームを読み込んでいます",
+      "identity_remap": "番組を更新しています",
+      "v4_carryover": "ポッドキャストを移動しています",
+      "v4_download_carryover": "ダウンロードを移動しています"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "このアプリを別のサーバーに向ける",
+    "intro": "このアプリが通信するサーバーを置き換えます。保存すると、サーバーがステータス 200 で応答することを確認し、この電話が消去する内容の一覧画面を開きます。アドレスがすでに保存されている場合、リセットも同じことをします。「クリアして切り替え」は、新しいアドレスを保存する前にこの電話を現在のサーバーからサインアウトするため、ログインが別のサーバーへ送られることはありません。",
+    "url_label": "API の URL",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "元の API",
+    "original_missing": "このビルドには API アドレスが設定されていません。",
+    "using_original": "このアプリは元の API を使っています。",
+    "using_custom": "このアプリは下の欄のカスタム API を使っています。",
+    "reset": "リセット",
+    "saved": "保存しました。このアプリはこの API を使います。",
+    "reset_done": "元の API を復元しました。",
+    "invalid_url": "/api とバージョン（例: /api/v2）で終わる http または https のアドレスを入力してください。",
+    "unreachable": "そのサーバーに接続できませんでした。何も保存されていません。",
+    "unexpected_status": "そのサーバーはステータス {status} で応答しました。200 が期待されます。何も保存されていません。",
+    "unexpected_body": "そのサーバーはステータス 200 で応答しましたが、ヘルスチェックは ok を報告しませんでした。何も保存されていません。",
+    "notice_label": "カスタム API",
+    "notice_body": "このアプリでのサインイン、登録、フィードのパスワード、ストア購入は、このサーバーへ送られます。",
+    "notice_website": "ブラウザで開く共有リンクやその他のページは、このサーバーのウェブサイトを使います。",
+    "notice_website_missing": "このサーバーはウェブサイトを報告しなかったため、それらのリンクは利用できません。",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "ローカルデータをクリア",
+      "intro": "この電話にある以前のサーバーのコピーは消去されます。そのサーバー上のアカウントはそのまま残ります。",
+      "export_body": "購読を別のサーバーへ移すために OPML ファイルを書き出します。ここに保存し、切り替え後にそちらで読み込んでください。",
+      "removed_heading": "消去されます",
+      "kept_heading": "この電話に残る",
+      "confirm": "クリアして切り替え",
+      "failed": "この電話のデータを消去できませんでした。API アドレスは変更されていません。",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "この電話でフォローしている番組。以前のサーバーの ID で保存されています。"
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "保存したエピソード",
+          "body": "それらの番組用に保存されたエピソード一覧。"
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "この電話にあるダウンロード済みエピソードとそのファイル。"
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "RSS で追加したフィード",
+          "body": "この電話に保存されたフィード（ここで解析したものも含む）。"
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "キュー、履歴、プレイリスト",
+          "body": "この電話に保存されたキュー、履歴、プレイリスト。"
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "聴取位置",
+          "body": "再生が止まった位置、最後に再生していたもの、およびまだ送られていない聴取レポート。"
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "既読マークとセクションチップ",
+          "body": "番組ごとの既読マーク、ライブバッジ、および番組が持つセクション。"
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "番組ごとの自動ダウンロード",
+          "body": "この電話で新しいエピソードをダウンロードする番組。"
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "1 つの番組の並べ替え選択",
+          "body": "特定の番組、エピソード、またはプレイリスト用に保存された並べ替えとフィルターの選択。"
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "以前のアプリからの引き継ぎ",
+          "body": "以前のアプリから引き継がれ、この電話でまだ待機中のポッドキャスト。"
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "保存したログイン",
+          "body": "以前のサーバーのアクセストークンとリフレッシュトークン。"
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "プッシュ登録",
+          "body": "以前のサーバーのプッシュへの、この電話の登録。"
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "以前のサーバーの ID を記した、端末上のエラーログ。"
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "この電話に記録された一時的なデバッグトレース。"
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "通知の確認",
+          "body": "以前のアカウントで通知の確認にはすでに回答済みです。"
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "メンバーシップのリマインダーと引き継ぎ",
+          "body": "閉じたメンバーシップのリマインダーと、以前のサーバーのエピソードについて拒否した再生の引き継ぎ。"
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "テーマ、言語、タブバー",
+          "body": "テーマ、言語、およびバーにあるタブ。"
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "オフラインモードのスイッチ。"
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "ダウンロード上限",
+          "body": "特定の番組に紐づかないダウンロードサイズの上限と既定値。"
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "シャッフル、リピート、メディア種類",
+          "body": "シャッフル、リピート、および最初に開くメディア種類。"
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "通知バナー",
+          "body": "表示する通知バナー。"
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "RSS で追加のパスワード",
+          "body": "フィードホストのユーザー名とパスワード。"
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush とこのインストール",
+          "body": "入力した UnifiedPush アドレスまたはディストリビューター認証キー、およびこのインストールの ID。"
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API アドレス",
+          "body": "保存しようとしている API アドレス。"
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "ライブラリから削除された番組とアイテム"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "エラーログ",
+    "menu_subtitle": "この端末に記録された再生、RSS フィード、同期の問題",
+    "intro": "項目を開き、「メールで詳細を送る」をタップしてレポートを {email} に送ります。「詳細をコピー」は同じレポートをコピーします。",
+    "empty": "記録されたエラーはありません",
+    "export": "すべて共有",
+    "clear": "クリア",
+    "clear_confirm_title": "エラーログをクリアしますか？",
+    "clear_confirm_body": "これにより、この端末から記録されたすべての項目が削除されます。",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "非公開の詳細",
+      "body": "このレポートには、アクセストークン付きのアドレスを含む非公開のフィード URL や、この端末のその他の詳細が含まれることがあります。信頼できる相手にだけ共有してください。",
+      "do_not_show_again": "この警告を今後表示しない。",
+      "confirm_share": "OK、共有",
+      "confirm_copy": "OK、コピー",
+      "confirm_email": "OK、メール"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "失敗",
+    "outcome_reconciled": "削除済み",
+    "outcome_skipped": "スキップ — オフライン",
+    "outcome_success": "成功",
+    "directory_channel_gone": "{channel} をこの端末から削除しました。ディレクトリにはもうありません。",
+    "directory_channel_converted": "{channel} を RSS で追加へ移動しました。ディレクトリにはもうありません。",
+    "add_by_rss_promoted_to_directory": "{channel} を {brand_name} ディレクトリへ移動しました",
+    "v4_carryover_done": "以前のアプリから移動したポッドキャスト",
+    "v4_download_carryover_done": "以前のアプリから移動したダウンロード",
+    "row_a11y_hint": "詳細を開く",
+    "saved_footnote": "詳細は「その他 › 詳細 › エラーログ」に保存されます。",
+    "view_in_log": "エラーログを表示",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "フィードは保存されましたが、読み込めませんでした。詳細は「その他 › 詳細 › エラーログ」にあります。",
+      "parse_pending_notice": "フィードは保存され、まだ読み込み中です。しばらくしてからご確認ください。",
+      "add_failed": "フィードを追加できませんでした。詳細は「その他 › 詳細 › エラーログ」にあります。"
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "この項目はエラーログにもうありません",
+      "copy": "詳細をコピー",
+      "copy_failed": "コピーできませんでした",
+      "email": "メールの詳細",
+      "email_failed": "メールを開けませんでした",
+      "email_subject": "エラーレポート: {code}",
+      "email_overflow": "完全なレポートはクリップボードにあります。ここに貼り付けてください。",
+      "device_heading": "端末",
       "device": {
         "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "device_type": "端末の種類",
+        "model": "モデル",
+        "app_version": "アプリのバージョン",
+        "app_build": "アプリのビルド",
+        "runtime": "ランタイム",
+        "locale": "ロケール",
+        "screen": "画面"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "時刻（UTC）",
+      "code": "コード",
+      "message": "メッセージ",
+      "hosted_media_note": "Podverse はメディアをホストしません。ポッドキャスターとアーティストが自分のファイルと RSS フィードをホストしているため、そのサーバーのエラーは彼らが修正する必要がある場合があります。",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "HTTP ステータス",
+        "media_url": "メディア URL",
+        "engine_url": "プレーヤー URL",
+        "item_title": "エピソードまたはトラック",
+        "channel_title": "ポッドキャスト、アルバム、またはアーティスト",
+        "item_id_text": "アイテム ID",
+        "channel_id_text": "チャンネル ID",
+        "queue_id_text": "キュー ID",
+        "clip_id_text": "クリップ ID",
+        "soundbite_id_text": "サウンドバイト ID",
+        "chapter_id_text": "チャプター ID",
+        "add_by_rss_id_text": "RSS で追加したアイテム ID",
+        "resource_kind": "リソースの種類",
+        "event_count": "イベント数",
+        "source": "ソース",
+        "position_seconds": "位置（秒）",
+        "error_kind": "エラーの種類",
+        "native_code": "プレーヤーのエラーコード",
+        "native_detail": "プレーヤーのエラー詳細",
+        "parse_status": "解析ステータス",
+        "request_id": "リクエスト ID",
+        "moved_items": "エピソードを移動しました",
+        "subscribed": "購読中",
+        "add_by_rss": "RSS で追加",
+        "blocked": "除外",
+        "waiting": "待機中",
+        "directory_episodes": "ディレクトリのエピソード",
+        "add_by_rss_episodes": "RSS で追加したエピソード",
+        "already_downloaded": "すでにダウンロード済み",
+        "deleted_files": "ファイルを削除しました",
+        "missing_files": "ファイルが見つかりません",
+        "unreadable_files": "読み取れないフォルダ内のファイル",
+        "undeletable_files": "ファイルは削除されませんでした",
+        "waiting_files": "待機中のファイル"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "デバッグトレース",
+    "description": "5 分間追加の詳細を記録してから停止します。この電話のフィードとメディアのアドレスを含むことがあり、パスワードとクエリトークンは除去されます。サインアウトすると消去されます。",
+    "recording": "{time} 記録中",
+    "recording_started": "デバッグトレースの記録を開始しました。",
+    "recording_stopped": "デバッグトレースの記録を停止しました。",
+    "open": "デバッグトレースを表示",
+    "open_subtitle": "最新の記録からの追加詳細。",
+    "empty": "記録されたデバッグトレースはありません",
+    "share": "トレースを共有",
+    "clear": "トレースをクリア",
+    "cancel": "キャンセル",
+    "clear_confirm_title": "デバッグトレースをクリアしますか？",
+    "clear_confirm_body": "これにより、この電話に記録されたトレースが削除されます。",
+    "share_warning_title": "デバッグトレースを共有しますか？",
+    "share_warning_body": "このレポートには、この電話のフィードとメディアのアドレスが含まれることがあります。パスワードとクエリトークンは除去されます。信頼できる相手にだけ共有してください。",
+    "share_confirm": "共有",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "セッション",
+      "sync": "同期",
       "api": "API",
-      "playback": "Playback"
+      "playback": "再生"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "全画面",
+    "exit_video_full_screen": "全画面を終了"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "アカウントがある場合、サインインすると、この電話でもウェブサイトでもそれらがコピーされ、この画面を待ちません。",
+      "body_file": "このファイルはこの電話にある番組の一覧です。プレイリスト、クリップ、キュー、履歴、再生位置、ダウンロードしたファイル、メンバーシップは含まれません。",
+      "continue": "移行を続ける",
+      "continue_error": "続行できませんでした。もう一度お試しください。",
+      "export_error": "ファイルを書き出せませんでした。もう一度お試しください。",
+      "saved_copy": "コピーを保存したか、コピーなしで続けます",
+      "sign_in": "サインイン",
+      "title": "ポッドキャスト一覧を保存"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "クリア"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "ダウンロードエラー",
+    "download_credentials_withheld": "このファイルにはフィードのユーザー名とパスワードが必要ですが、この端末のダウンロードはそれらを送りません。ダウンロードせずに再生することはできます。",
+    "download_no_storage": "この端末に十分な空き容量がありません。容量を空けてから、もう一度お試しください。",
+    "download_transfer_failed": "ダウンロードが完了しませんでした。接続を確認してから、もう一度お試しください。",
+    "download_file_missing": "ダウンロードしたファイルがこの端末にありません。",
+    "download_unknown": "ダウンロードに失敗しました。もう一度お試しください。"
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "アカウントを作成しました",
+    "account_created_body": "確認リンクをメールでご確認ください。",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "RSS で追加の上限",
+      "summary": "新しいアカウントは RSS で追加のフィードを最大 {limit} 件まで保持でき、この端末には {feed_count} 件あります。登録すると、RSS で追加が期待どおりに動かないことがあり、上限を超えたフィード URL を失う可能性があります。",
+      "export_recommendation": "RSS で追加したフィードのコピーを残すには、先に OPML を書き出してください。後でそのファイルを読み込んで復元できます。",
+      "details_title": "詳細",
+      "details_kept": "新しいアカウントは、この端末でフォローした RSS で追加のフィードのうち最初の {limit} 件を保持します。",
+      "details_removed": "残りは、新しいアカウントに初めてログインしたときに、保存されたユーザー名とパスワードとともにこの端末から削除されます。後から追加されることはありません。",
+      "details_server": "その後は、この端末ではなくサーバーが、アカウントが保持するフィードの更新を確認し、サインインしている他の端末にも表示されます。",
+      "details_subscriptions": "ディレクトリから購読したポッドキャストはすべて保持されます。",
+      "details_restore": "後でフィードを復元するには、ログインし、「その他 › OPML」から OPML ファイルを読み込んでください。アカウントが保持できる RSS で追加のフィードは、引き続き最大 {limit} 件です。",
+      "details_alternatives": "この端末のすべてのフィードを残すには、サインアウトしたままにしてください。すでに持っているアカウントにログインしても、この端末からフィードは削除されません。",
+      "contact": "ご質問は {email} までご連絡ください。",
+      "accept_label": "上限を超えた RSS で追加のフィードがこの端末から削除されることを理解しています。",
+      "limit_unavailable": "RSS で追加の上限を読み込めませんでした。接続を確認してから、もう一度お試しください。"
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "無料トライアル",
+    "trial_limitations_missing_content": "Trial メンバーシップで、希望するコンテンツが見つからない場合は、{email} までご連絡ください。",
+    "trial_limitations_only": "Trial の制限のみ"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "接続済み",
+    "section_available": "利用可能",
+    "status_connected": "接続済み",
+    "status_not_connected": "未接続"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Boost を確認",
+      "body": "{amount} {denomination} を {recipient} に送りますか？",
+      "confirm": "Boost を送る",
+      "recipient_fallback": "このクリエイター"
     }
   }
 }

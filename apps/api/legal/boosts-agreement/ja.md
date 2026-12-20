@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# 仕組み
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts は、番組がフィードに記載した人々への任意の贈り物です。お客様が管理する Lightning ウォレットから支払います。電話では Nostr Wallet Connect を使います。ウェブサイトではブラウザ内の WebLN ウォレットを使います。金額は satoshi 単位です。受取人と分配は番組から決まります。番組が対応している場合は、公開メッセージを追加できます。
 
-# Terms and Conditions
+# 利用規約
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} は支払いを保持しません。支払いはお客様のウォレットから、番組のフィードに記載された受取人へ送られます。{brand_name} は分け前を取りません。
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+支払いは任意の贈り物です。{brand_name} から取り消すことはできません。機能、メンバーシップ、バッジ、その他 {brand_name} 内の何かを解除するものではありません。
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+支払いの全額が、クリエイターのフィードに記載された受取人へ送られます。それらの受取人と分配はクリエイターが選びます。{brand_name} は選びません。フィード上の受取人アドレスと分配が、支払うつもりのものであることを確認してください。
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+ウォレットと、それが使うリレーは {brand_name} ではなく他者のものです。ウォレット自身の規約が適用されます。{brand_name} はウォレットを運営しません。
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Boost にはメッセージを含められます。そのメッセージは公開されます。{brand_name} はそれを別の MetaBoost サーバーへ送ります。メッセージに秘密情報を入れないでください。
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+ウォレットの接続シークレットはお客様が保持します。ウォレットで取り消せます。電話で {brand_name} からサインアウトすると、その端末から削除されます。{brand_name} はそのシークレットを保存しません。
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+税金、およびこの贈り物がお住まいの地域で合法かどうかは、お客様の責任です。お住まいの地域で求められる年齢を満たす必要があります。
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} は Boosts の支払いを返金しません。誤ったアドレス、ウォレットの障害、またはお客様が送った支払いについて、{brand_name} は責任を負いません。
 
-Questions about these terms: {contact_email}
+これらの規約に関する質問: {contact_email}
