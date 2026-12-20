@@ -1,1 +1,7 @@
-{}
+{
+  "misc": {
+    "close": "Chiudi",
+    "delete": "Elimina",
+    "edit": "Modifica"
+  }
+}

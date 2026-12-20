@@ -1,1 +1,57 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "A-Z"
+    },
+    "type": {
+      "all": "Tutto"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Account"
+    },
+    "opml": {
+      "outcome_added_by_rss": "Aggiunto via RSS"
+    },
+    "advanced": {
+      "advanced": "Avanzato"
+    }
+  },
+  "misc": {
+    "anonymous": "Anonimo",
+    "done": "Fatto"
+  },
+  "info": {
+    "chapter": {
+      "chapters": "Capitoli",
+      "chapter": "Capitolo"
+    }
+  },
+  "value": {
+    "nwc": {
+      "balance": "Saldo",
+      "disconnect_title": "Disconnetti Portafoglio"
+    }
+  },
+  "media": {
+    "video": {
+      "channel": "Canale"
+    }
+  },
+  "features": {
+    "clip": {
+      "clip": "Clip",
+      "clip_created": "Clip creata",
+      "clip_updated": "Clip aggiornata",
+      "delete_clip": "Elimina clip",
+      "edit_clip": "Modifica Clip"
+    },
+    "playlist": {
+      "edit_playlist": "Modifica Playlist"
+    }
+  },
+  "account_access": {
+    "delete_button": "Elimina account"
+  }
+}
