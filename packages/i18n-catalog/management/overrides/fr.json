@@ -9,23 +9,92 @@
   },
   "billing": {
     "events": {
-      "replay": "Lire à nouveau"
+      "replay": "Lire à nouveau",
+      "table": {
+        "error": "Erreur"
+      },
+      "statusPending": "En attente"
     },
     "products": {
       "inactive": "Inactif"
+    },
+    "account": {
+      "table": {
+        "error": "Erreur",
+        "ends": "Se termine",
+        "source": "Source"
+      },
+      "extend": {
+        "title": "Prolonger l'adhésion",
+        "submit": "Prolonger l'adhésion"
+      }
+    },
+    "processors": {
+      "disabled": "Désactivé"
     }
   },
   "common": {
     "back": "Retour",
     "new": "Nouveau",
-    "next": "Suivant"
+    "next": "Suivant",
+    "cancel": "Annuler",
+    "search": "Rechercher"
   },
   "feedMergeReview": {
     "approve": "Approuver",
-    "columnMode": "Mode"
+    "columnMode": "Mode",
+    "columnFrom": "À partir de",
+    "filterStatus": "État",
+    "columnStatus": "État"
   },
   "feedRemoteStubs": {
     "columnDuration": "Durée",
-    "statusCancelled": "Annulé"
+    "statusCancelled": "Annulé",
+    "mediumPodcast": "Podcast",
+    "sectionSummary": "Résumé",
+    "mediumMusic": "Musique",
+    "columnPending": "En attente",
+    "statusPending": "En attente",
+    "columnStatus": "État",
+    "mediumVideo": "Vidéo",
+    "columnItems": "Éléments",
+    "sectionItems": "Éléments"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Annuler"
+    },
+    "searchPlaceholder": "Rechercher",
+    "searchSubmitLabel": "Rechercher"
+  },
+  "storage": {
+    "download": "Télécharger",
+    "loading": "Chargement…",
+    "more": "Plus"
+  },
+  "users": {
+    "advancedOverrides": {
+      "off": "Désactivé"
+    },
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "searchSubmit": "Rechercher",
+    "columnOrigin": "Source"
+  },
+  "feedFlagStatus": {
+    "lookupButton": "Rechercher"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "item": "Éléments"
+    }
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Source"
+    }
   }
 }
