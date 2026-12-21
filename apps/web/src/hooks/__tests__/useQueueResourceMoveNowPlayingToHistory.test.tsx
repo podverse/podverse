@@ -6,6 +6,7 @@ import { ACCOUNT_PLAYBACK_STREAM_EVENT, MediumEnum } from '@podverse/helpers';
 
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useQueueResourcesMoveNowPlayingToHistory } from '../useQueueResourceMoveNowPlayingToHistory';
+import { makeItem } from './hookDtoFixtures';
 
 type TestAccount = {
   id: number;
@@ -76,12 +77,12 @@ vi.mock('../useQueueResourcesAbridgedIndexUpdate', () => ({
   useQueueResourcesAbridgedIndexUpdate: () => hoisted.updateAbridgedIndex,
 }));
 
-const item: DTOItem = {
+const item: DTOItem = makeItem({
   id: 10,
   id_text: 'item-10',
   title: 'Test item',
   channel_id: 1,
-} as unknown as DTOItem;
+});
 
 /** Puts this tab in the remote role: checked in as `session-this` while `session-other` plays. */
 function setRoleRemote() {

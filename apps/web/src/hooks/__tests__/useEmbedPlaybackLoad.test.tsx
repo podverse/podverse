@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EmbedSingleResourcePayload } from '../../lib/embed/fetchEmbedSingleResource';
 import { useEmbedPlaybackLoad } from '../useEmbedPlaybackLoad';
+import { makeChannel, makeItem } from './hookDtoFixtures';
 
 const hoisted = vi.hoisted(() => ({
   mediaPlayerResourceUpdate: vi.fn(),
@@ -22,17 +23,8 @@ vi.mock('../../contexts/MediaPlayer', () => ({
 }));
 
 const embedResource = (): EmbedSingleResourcePayload => ({
-  channel: {
-    id: 1,
-    id_text: 'ch',
-    title: 'Channel',
-  } as unknown as EmbedSingleResourcePayload['channel'],
-  item: {
-    id: 1,
-    id_text: 'item',
-    title: 'Episode Title',
-    item_enclosures: [],
-  } as unknown as EmbedSingleResourcePayload['item'],
+  channel: makeChannel({ id_text: 'ch', title: 'Channel' }),
+  item: makeItem({ id_text: 'item', title: 'Episode Title' }),
   clip: null,
   itemChapter: null,
   itemSoundbite: null,

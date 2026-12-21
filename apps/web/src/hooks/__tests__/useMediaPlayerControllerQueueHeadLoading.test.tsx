@@ -5,13 +5,7 @@
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOPlaybackState,
-  DTOQueueResource,
-} from '@podverse/helpers';
+import type { DTOChannel, DTOClip, DTOItem, DTOPlaybackState } from '@podverse/helpers';
 import {
   ACCOUNT_PLAYBACK_STREAM_EVENT,
   getAddByRSSHashId,
@@ -33,6 +27,13 @@ import {
 } from '../playbackHandoffState';
 import type { QueueHeadLoadingState } from '../useMediaPlayerControllerQueueHeadLoading';
 import { useMediaPlayerControllerQueueHeadLoading } from '../useMediaPlayerControllerQueueHeadLoading';
+import {
+  makeChannel,
+  makeClip,
+  makeItem,
+  makeQueueResource,
+  type QueueResourceFixture,
+} from './hookDtoFixtures';
 
 type MediaPlayerState = {
   mpChannel: DTOChannel | null;
@@ -57,7 +58,7 @@ const hoisted = vi.hoisted(() => {
     mpClip: null,
     mpIsPlaying: false,
   };
-  const upcoming: DTOQueueResource[] = [];
+  const upcoming: QueueResourceFixture[] = [];
   const playbackLoadGenerationRef = { current: 0 };
   const latestState: { current: QueueHeadLoadingState | null } = { current: null };
   return {
@@ -191,60 +192,46 @@ vi.mock('../useQueueResourceUpdateNowPlaying', () => ({
   useQueueResourcesUpdateNowPlaying: () => hoisted.updateNowPlaying,
 }));
 
-// Fixtures carry only the fields the hook reads; the full DTOs are far wider.
-const channel = { id: 1, id_text: 'channel-1' } as unknown as DTOChannel;
-const item = {
-  id: 1,
-  id_text: 'item-1',
-  title: 'Track One',
-  channel_id: 1,
-  item_enclosures: [],
-} as unknown as DTOItem;
-const otherItem = {
-  id: 2,
-  id_text: 'item-2',
-  title: 'Track Two',
-  channel_id: 1,
-  item_enclosures: [],
-} as unknown as DTOItem;
-const endedLiveItem = {
+const channel = makeChannel();
+const item = makeItem();
+const otherItem = makeItem({ id: 2, id_text: 'item-2', title: 'Track Two' });
+const endedLiveItem = makeItem({
   id: 3,
   id_text: 'live-ended',
   title: 'Ended Stream',
-  channel_id: 1,
-  item_enclosures: [],
-  live_item: { live_item_status: { id: LiveItemStatusEnum.Ended } },
-} as unknown as DTOItem;
-const liveItem = {
+  live_item: {
+    id: 3,
+    item_id: 3,
+    live_item_status: { id: LiveItemStatusEnum.Ended },
+    live_item_status_id: LiveItemStatusEnum.Ended,
+    start_time: '2026-01-01T00:00:00.000Z',
+  },
+});
+const liveItem = makeItem({
   id: 4,
   id_text: 'live-now',
   title: 'Live Stream',
-  channel_id: 1,
-  item_enclosures: [],
-  live_item: { live_item_status: { id: LiveItemStatusEnum.Live } },
-} as unknown as DTOItem;
-const clip = { id: 7, id_text: 'clip-7', item } as unknown as DTOClip;
-const queueHead = {
-  id: 15,
-  list_position: '0',
-  playback_position: '0',
-  item,
-  item_id: 1,
-  clip_id: null,
-  item_soundbite_id: null,
-  last_played_at: null,
-} as unknown as DTOQueueResource;
-const upcomingQueueHead = {
+  live_item: {
+    id: 4,
+    item_id: 4,
+    live_item_status: { id: LiveItemStatusEnum.Live },
+    live_item_status_id: LiveItemStatusEnum.Live,
+    start_time: '2026-01-01T00:00:00.000Z',
+  },
+});
+const clip = makeClip({ item });
+const queueHead = makeQueueResource({ item, item_id: 1 });
+const upcomingQueueHead = makeQueueResource({
   ...queueHead,
   id: 16,
   list_position: '1',
-} as unknown as DTOQueueResource;
-const endedLiveQueueHead = {
+});
+const endedLiveQueueHead = makeQueueResource({
   ...queueHead,
   id: 18,
   item: endedLiveItem,
   item_id: 3,
-} as unknown as DTOQueueResource;
+});
 const ADD_BY_RSS_FEED_URL = 'https://feeds.example.com/show.xml';
 const addByRSSResourceData = {
   feed_url: ADD_BY_RSS_FEED_URL,
@@ -259,18 +246,13 @@ const loadedAddByRSS: MediaPlayerAddByRSSState = {
   idText: 'abr-1',
   resourceData: addByRSSResourceData,
 };
-const addByRSSQueueHead = {
+const addByRSSQueueHead = makeQueueResource({
   id: 17,
-  list_position: '0',
-  playback_position: '0',
   item: null,
   item_id: null,
-  clip_id: null,
-  item_soundbite_id: null,
   add_by_rss_hash_id: ADD_BY_RSS_IDENTITY,
   add_by_rss_resource_data: addByRSSResourceData,
-  last_played_at: null,
-} as unknown as DTOQueueResource;
+});
 
 function Harness() {
   hoisted.latestState.current = useMediaPlayerControllerQueueHeadLoading();
@@ -344,12 +326,12 @@ function stagePausedLocalItemAgainstNewerServerHead() {
     lastPlayedAt: '2026-10-19T11:00:00.000Z',
   });
   hoisted.upcoming = [
-    {
+    makeQueueResource({
       ...queueHead,
       item: otherItem,
       item_id: 2,
       last_played_at: '2026-10-19T12:00:00.000Z',
-    } as unknown as DTOQueueResource,
+    }),
   ];
   hoisted.player = { mpChannel: channel, mpItem: item, mpClip: null, mpIsPlaying: false };
 }
@@ -611,7 +593,7 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
       lastPlayedAt: '2026-10-19T11:00:00.000Z',
     });
     hoisted.upcoming = [
-      { ...queueHead, last_played_at: '2026-10-19T12:00:00.000Z' } as unknown as DTOQueueResource,
+      makeQueueResource({ ...queueHead, last_played_at: '2026-10-19T12:00:00.000Z' }),
     ];
     hoisted.player = {
       mpChannel: null,
@@ -680,7 +662,7 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
       indexItem: minimal,
       source: 'minimal',
     });
-    hoisted.upcoming = [{ ...addByRSSQueueHead, playback_position: '30' } as DTOQueueResource];
+    hoisted.upcoming = [makeQueueResource({ ...addByRSSQueueHead, playback_position: '30' })];
 
     render(<Harness />);
 
@@ -720,11 +702,11 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
       lastPlayedAt: '2026-10-19T11:00:00.000Z',
     });
     hoisted.upcoming = [
-      {
+      makeQueueResource({
         ...addByRSSQueueHead,
         add_by_rss_resource_data: { ...addByRSSResourceData, title: '' },
         last_played_at: '2026-10-19T12:00:00.000Z',
-      } as DTOQueueResource,
+      }),
     ];
     hoisted.player = { mpChannel: channel, mpItem: item, mpClip: null, mpIsPlaying: false };
 
@@ -896,13 +878,13 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
 
     it('loads a live head as a livestream target without a saved position', async () => {
       hoisted.upcoming = [
-        {
+        makeQueueResource({
           ...queueHead,
           id: 19,
           item: liveItem,
           item_id: 4,
           playback_position: '42',
-        } as unknown as DTOQueueResource,
+        }),
       ];
       hoisted.reqItemGetByIdOrIdText.mockResolvedValue(liveItem);
 
@@ -935,11 +917,11 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
     it("loads the queue row's copy with the row's channel when the head's status cannot be read", async () => {
       hoisted.reqItemGetByIdOrIdText.mockRejectedValue({ status: 503 });
       hoisted.upcoming = [
-        {
+        makeQueueResource({
           ...queueHead,
           playback_position: '42',
           item: { ...item, channel },
-        } as unknown as DTOQueueResource,
+        }),
       ];
 
       render(<Harness />);
@@ -1050,7 +1032,7 @@ describe('useMediaPlayerControllerQueueHeadLoading', () => {
     it('does not offer the prompt for an ended livestream head and remembers the dismissal', async () => {
       stagePausedLocalItemAgainstNewerServerHead();
       hoisted.upcoming = [
-        { ...hoisted.upcoming[0], item: endedLiveItem, item_id: 3 } as unknown as DTOQueueResource,
+        makeQueueResource({ ...hoisted.upcoming[0], item: endedLiveItem, item_id: 3 }),
       ];
       hoisted.reqItemGetByIdOrIdText.mockResolvedValue(endedLiveItem);
 

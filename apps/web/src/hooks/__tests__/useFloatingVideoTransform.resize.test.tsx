@@ -116,17 +116,7 @@ describe('useFloatingVideoTransform resize', () => {
       expect(portal.dataset.resizeEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', handle, {
       pointerId: 1,
@@ -161,17 +151,7 @@ describe('useFloatingVideoTransform resize', () => {
       expect(portal.dataset.resizeEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', handle, {
       pointerId: 2,
@@ -213,17 +193,7 @@ describe('useFloatingVideoTransform resize', () => {
     const portal = screen.getByTestId('portal');
     expect(screen.queryByTestId('resize-handle')).toBeNull();
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 3,
@@ -245,17 +215,7 @@ describe('useFloatingVideoTransform resize', () => {
       expect(portal.dataset.resizeEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', handle, {
       pointerId: 4,
@@ -287,17 +247,7 @@ describe('useFloatingVideoTransform resize', () => {
       expect(portal.dataset.resizeEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', handle, {
       pointerId: 5,

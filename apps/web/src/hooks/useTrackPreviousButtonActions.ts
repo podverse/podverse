@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 
-import type { DTOItem } from '@podverse/helpers';
+import type { DTOItem, DTOItemQueueItem } from '@podverse/helpers';
 import { resolveAutoQueuePrevious } from '@podverse/playback-core';
 
 import { useAddByRSSListContext } from '../contexts/AddByRSSListContext';
@@ -22,6 +22,24 @@ import { useEpisodeChapterNavigation } from './useEpisodeChapterNavigation';
 import { useLongPress } from './useLongPress';
 import { useMediaPlayerResourceUpdate } from './useMediaPlayerResourceUpdate';
 import { useOptimisticQueueLeave } from './useOptimisticQueueLeave';
+
+function dtoItemFromQueueItem(item: DTOItemQueueItem): DTOItem {
+  return {
+    ...item,
+    item_chat: { id: item.id, item_id: item.id, server: '' },
+    item_license: { id: item.id, item_id: item.id, identifier: '', url: null },
+    item_location: { id: item.id, item_id: item.id, name: null },
+    item_season: { id: item.id, channel_season_id: item.id, item_id: item.id, title: null },
+    item_content_links: [],
+    item_fundings: [],
+    item_persons: [],
+    item_social_interacts: [],
+    item_soundbites: [],
+    item_transcripts: [],
+    item_txts: [],
+    item_values: [],
+  };
+}
 
 export function useTrackPreviousButtonActions(): {
   hasEpisodeChaptersForTrackButtons: boolean;
@@ -110,8 +128,7 @@ export function useTrackPreviousButtonActions(): {
       target: playbackTargetFromStandardLoad({
         channel: decision.resource.channel,
         clip: decision.resource.clip,
-        // The queue row's item is DTOItemQueueItem. This load takes DTOItem.
-        item: decision.resource.item as DTOItem,
+        item: dtoItemFromQueueItem(decision.resource.item),
         itemChapter: null,
         itemSoundbite: decision.resource.item_soundbite,
         musicIntent: 'explicit_play',
