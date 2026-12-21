@@ -538,17 +538,12 @@ export default tseslint.config(
   //   },
   // },
 
-  // Type assertions: Podverse MCP.
-  // A source scan on Dec 12, 2026 found about 16 `as Type` hits here, including tests.
-  // `as const` stays allowed. Uncomment this block in its own pull request.
-  // {
-  //   files: [
-  //     'apps/mcp/**/*.{ts,tsx}',
-  //   ],
-  //   rules: {
-  //     '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
-  //   },
-  // },
+  {
+    files: ['apps/mcp/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+    },
+  },
 
   // Type assertions: Podverse orm package.
   // A source scan on Dec 12, 2026 found about 72 `as Type` hits here, including tests.

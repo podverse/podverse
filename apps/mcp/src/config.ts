@@ -29,7 +29,15 @@ const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']);
 const VALID_AUTH_MODES = new Set(['auto', 'apikey', 'bearer', 'none']);
 
 const require = createRequire(import.meta.url);
-const packageJson = require('../package.json') as { version?: string };
+
+function readPackageVersion(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null || !('version' in value)) {
+    return undefined;
+  }
+  return typeof value.version === 'string' ? value.version : undefined;
+}
+
+const packageVersion = readPackageVersion(require('../package.json'));
 
 function parseList(value: string | undefined): string[] {
   return (value ?? '')
@@ -125,7 +133,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     toolsPageSize: parsePositiveInt(env.MCP_TOOLS_PAGE_SIZE, 128),
     requestTimeoutMs: parsePositiveInt(env.PODVERSE_API_TIMEOUT_MS, 30_000),
     maxResponseBytes: parsePositiveInt(env.PODVERSE_MAX_RESPONSE_BYTES, 1_000_000),
-    serverVersion: packageJson.version ?? '1.0.0',
+    serverVersion: packageVersion ?? '1.0.0',
     mcpRelease,
   };
 }
