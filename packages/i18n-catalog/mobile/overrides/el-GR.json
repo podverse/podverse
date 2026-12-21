@@ -21,7 +21,8 @@
   },
   "settings": {
     "downloads": {
-      "download_format_remove": "Αφαίρεση"
+      "download_format_remove": "Αφαίρεση",
+      "limit_label": "Λήψη ορίου"
     }
   }
 }
