@@ -64,7 +64,7 @@ export const isV4E2eFixtureUrl = (url: string): boolean => {
   return appPath(url) === FIXTURE_PATH;
 };
 
-const fixturePairs = (): [string, string][] => {
+const fixtureEntries = (): Record<string, string> => {
   const subscribedPodcasts = [
     {
       feedUrls: [{ url: V4_E2E_CHANNEL_CACHED_FEED_URL }],
@@ -93,20 +93,17 @@ const fixturePairs = (): [string, string][] => {
       title: V4_E2E_ADD_BY_RSS_TITLE,
     },
   ];
-  return [
-    [
-      V4_LOCAL_STATE_KEYS.subscribedPodcastIds,
-      JSON.stringify([
-        V4_E2E_CHANNEL_PODCAST_ID,
-        V4_E2E_FEED_URL_PODCAST_ID,
-        V4_E2E_BLOCKED_PODCAST_ID,
-        V4_E2E_UNKNOWN_PODCAST_ID,
-      ]),
-    ],
-    [V4_LOCAL_STATE_KEYS.subscribedPodcasts, JSON.stringify(subscribedPodcasts)],
-    [V4_LOCAL_STATE_KEYS.addByRssFeedUrls, JSON.stringify([V4_E2E_ADD_BY_RSS_FEED_URL])],
-    [V4_LOCAL_STATE_KEYS.addByRssPodcasts, JSON.stringify(addByRssPodcasts)],
-  ];
+  return {
+    [V4_LOCAL_STATE_KEYS.subscribedPodcastIds]: JSON.stringify([
+      V4_E2E_CHANNEL_PODCAST_ID,
+      V4_E2E_FEED_URL_PODCAST_ID,
+      V4_E2E_BLOCKED_PODCAST_ID,
+      V4_E2E_UNKNOWN_PODCAST_ID,
+    ]),
+    [V4_LOCAL_STATE_KEYS.subscribedPodcasts]: JSON.stringify(subscribedPodcasts),
+    [V4_LOCAL_STATE_KEYS.addByRssFeedUrls]: JSON.stringify([V4_E2E_ADD_BY_RSS_FEED_URL]),
+    [V4_LOCAL_STATE_KEYS.addByRssPodcasts]: JSON.stringify(addByRssPodcasts),
+  };
 };
 
 /**
@@ -121,7 +118,7 @@ export const runV4E2eFixture = async (): Promise<void> => {
   }
   try {
     await enqueueV4CarryoverWork(async () => {
-      await AsyncStorage.multiSet(fixturePairs());
+      await AsyncStorage.setMany(fixtureEntries());
       await v4CarryoverRepository.clearRead();
     });
     await runV4CarryoverReadOnce();
@@ -225,7 +222,7 @@ export const v4DownloadFixturePlantedNames = (): readonly string[] => [
   ...PLACEHOLDER_NAMES,
 ];
 
-const downloadFixturePairs = (): [string, string][] => {
+const downloadFixtureEntries = (): Record<string, string> => {
   const pc20Podcast = {
     feedUrls: [{ url: PC20_FEED_URL }],
     id: PC20_PODCAST_ID,
@@ -251,10 +248,10 @@ const downloadFixturePairs = (): [string, string][] => {
     },
   ];
   const downloadingEpisodes = [{ ...unfinishedEpisode, podcast: pc20Podcast }];
-  return [
-    [V4_DOWNLOAD_STATE_KEYS.downloadedPodcasts, JSON.stringify(downloadedPodcasts)],
-    [V4_DOWNLOAD_STATE_KEYS.downloadingEpisodes, JSON.stringify(downloadingEpisodes)],
-  ];
+  return {
+    [V4_DOWNLOAD_STATE_KEYS.downloadedPodcasts]: JSON.stringify(downloadedPodcasts),
+    [V4_DOWNLOAD_STATE_KEYS.downloadingEpisodes]: JSON.stringify(downloadingEpisodes),
+  };
 };
 
 const plantFixtureFiles = async (): Promise<void> => {
@@ -302,7 +299,7 @@ export const runV4DownloadE2eFixture = async (): Promise<void> => {
   try {
     await enqueueV4CarryoverWork(async () => {
       await plantFixtureFiles();
-      await AsyncStorage.multiSet(downloadFixturePairs());
+      await AsyncStorage.setMany(downloadFixtureEntries());
       await AsyncStorage.removeItem(V4_DOWNLOAD_STATE_KEYS.sharedFolder);
       await v4DownloadCarryoverRepository.clearRead();
     });

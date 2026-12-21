@@ -36,7 +36,7 @@
     "@podverse/v4v-btc-ln": "file:../../packages/v4v-btc-ln",
     "@podverse/v4v-helpers": "file:../../packages/v4v-helpers",
     "@podverse/v4v-metaboost": "file:../../packages/v4v-metaboost",
-    "@react-native-async-storage/async-storage": "2.2.1",
+    "@react-native-async-storage/async-storage": "3.2.1",
     "@react-native-community/netinfo": "12.1.2",
     "@react-native-firebase/app": "^27.1.0",
     "@react-native-firebase/messaging": "^27.1.0",
