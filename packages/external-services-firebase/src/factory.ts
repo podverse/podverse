@@ -104,8 +104,7 @@ export function createFirebaseContext(config: ExternalServicesConfig): FirebaseC
     }
   } else {
     if (shouldLogConfigNotice) {
-      // eslint-disable-next-line no-console -- startup status, not a warning
-      console.info('Firebase notifications are enabled in the configuration.');
+      console.warn('Firebase notifications are enabled in the configuration.');
     }
 
     if (!config.firebase.admin_json_key_path || config.firebase.admin_json_key_path.trim() === '') {
@@ -131,8 +130,7 @@ export function createFirebaseContext(config: ExternalServicesConfig): FirebaseC
               credential: serviceAccountCredential(serviceAccount),
               projectId: serviceAccount.projectId,
             });
-            // eslint-disable-next-line no-console -- startup status, not a warning
-            console.info('Firebase Admin Initialized Successfully');
+            console.warn('Firebase Admin Initialized Successfully');
           }
 
           firebaseMessagingInstance = getMessaging();

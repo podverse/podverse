@@ -49,8 +49,7 @@ async function isMappedStoreProduct(
 
 function logUnmappedBillingProduct(productId: string | null, notificationType: string): void {
   // An authentic notification for a product this deployment does not sell is ignored.
-  // eslint-disable-next-line no-console -- info is the level for a skipped notification
-  console.info(
+  console.warn(
     `Billing notification ignored for an unmapped product processor=google_play productId=${productId ?? ''} notificationType=${notificationType}`
   );
 }

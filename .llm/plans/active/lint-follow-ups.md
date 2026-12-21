@@ -33,4 +33,3 @@ Run `npm run lint` from the repo root in **Podverse Root**.
 - `lint-enable-named-exports`
 - `lint-enable-raw-fetch`
 - `lint-enable-config-defaults`
-- `lint-clean-console-calls`

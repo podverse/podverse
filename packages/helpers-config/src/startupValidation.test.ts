@@ -666,8 +666,10 @@ describe('displayValidationResults', () => {
   const calls: Array<['log' | 'warn' | 'error', unknown]> = [];
 
   beforeAll(() => {
-    vi.spyOn(console, 'log').mockImplementation((message?: unknown) => {
-      calls.push(['log', message]);
+    vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
+      const text = typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString();
+      calls.push(['log', text.replace(/\n$/, '')]);
+      return true;
     });
     vi.spyOn(console, 'warn').mockImplementation((message?: unknown) => {
       calls.push(['warn', message]);

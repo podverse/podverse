@@ -109,8 +109,7 @@ const performRead = async (): Promise<void> => {
     if (!hasOutline) {
       await v4CarryoverRepository.setCopyAllowed();
     }
-    // eslint-disable-next-line no-console -- counts only; this line is the record of the one-time read
-    console.info('[v4-carryover] read finished', summarize(entries));
+    console.warn('[v4-carryover] read finished', summarize(entries));
     if (hasOutline) {
       notifyContinueMigrationNeeded();
     } else if (entries.length > 0) {

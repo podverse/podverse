@@ -123,16 +123,14 @@ function mapSettlementEvent(params: {
 
 function logUnknownCheckoutSession(externalId: string): void {
   // An authentic webhook can arrive for a checkout row we no longer have.
-  // eslint-disable-next-line no-console -- info is the level for an ignored delivery
-  console.info(
+  console.warn(
     `Billing webhook ignored because checkout session is missing processor=strike externalId=${externalId}`
   );
 }
 
 function logPendingReceive(externalId: string): void {
   // Receive-completed can race with eventual consistency when receives are listed.
-  // eslint-disable-next-line no-console -- info is the level for a retryable pending state
-  console.info(
+  console.warn(
     `Billing webhook has no completed receive yet processor=strike externalId=${externalId}`
   );
 }
