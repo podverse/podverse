@@ -75,6 +75,12 @@
       "description": "http-proxy-agent 8+ is ESM-only. @apimatic/proxy and teeny-request stay on 7.",
       "matchPackageNames": ["http-proxy-agent"],
       "allowedVersions": "<8.0.0"
+    },
+    {
+      "description": "Rollup native binaries must match the rollup major. Keep them in one pull request with rollup.",
+      "matchPackageNames": ["rollup", "/^@rollup\\/rollup-/"],
+      "groupName": "rollup",
+      "groupSlug": "rollup"
     }
   ]
 }
