@@ -3,9 +3,20 @@
     "approve": "Approva"
   },
   "common": {
-    "back": "Indietro"
+    "back": "Indietro",
+    "cancel": "Annulla"
   },
   "feedRemoteStubs": {
     "statusCancelled": "Annullato"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Annulla"
+    }
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Canali"
+    }
   }
 }
