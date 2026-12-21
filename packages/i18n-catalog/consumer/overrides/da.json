@@ -2,6 +2,9 @@
   "features": {
     "playlist": {
       "add_to_playlist": "Tilføj til afspilningsliste"
+    },
+    "history": {
+      "history": "Historik"
     }
   },
   "filters": {
@@ -18,7 +21,8 @@
   "categories": {
     "comedy": "Komedie",
     "fiction": "Fiktion",
-    "news": "Nyheder"
+    "news": "Nyheder",
+    "music": "Musik"
   },
   "value": {
     "your_name": "Dit navn"
@@ -29,6 +33,29 @@
     },
     "opml": {
       "outcome_added_by_rss": "Tilføjet af RSS"
+    },
+    "developer": {
+      "resources": {
+        "history": "Historik"
+      }
+    }
+  },
+  "info": {
+    "about": "Om"
+  },
+  "about": {
+    "title": "Om"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Om"
+      }
+    }
+  },
+  "media": {
+    "music": {
+      "music": "Musik"
     }
   }
 }
