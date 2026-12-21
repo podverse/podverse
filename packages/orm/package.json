@@ -40,6 +40,6 @@
   },
   "type": "module",
   "optionalDependencies": {
-    "@rollup/rollup-darwin-arm64": "^4.68.7"
+    "@rollup/rollup-darwin-arm64": "^5.0.0"
   }
 }
