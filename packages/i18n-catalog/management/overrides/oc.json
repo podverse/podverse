@@ -1,1 +1,16 @@
-{}
+{
+  "common": {
+    "back": "Retorn"
+  },
+  "feedRemoteStubs": {
+    "statusCancelled": "Anullat"
+  },
+  "feedMergeReview": {
+    "columnMode": "Mòde"
+  },
+  "billing": {
+    "products": {
+      "inactive": "Inactiu"
+    }
+  }
+}

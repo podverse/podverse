@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name}, {legal_name} tarafından işletilir. Bu koşullar, verilerinizi ve hizmetimizi nasıl ele aldığımızı açıklar.
 
-{brand_name} will never sell or share private user data.
+{brand_name} özel kullanıcı verilerini asla satmaz veya paylaşmaz.
 
-# The Service
+# Hizmet
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Bir podcast'in içeriğinin yanına veya içine, o podcast'in izni olmadan asla reklam koymayız.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+{brand_domain} üzerinde bulunan tüm ses veya video dosyaları, podcast yayıncısının kendi genel sunucusundan yüklenir. Podcast ses veya video dosyalarını kendimiz barındırmayız.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Üçüncü taraf podcast akışlarından ve sitelerinden podcast bağlantılarını ve içeriğini barındırırız. Bunların kendi bağımsız gizlilik politikaları vardır ve içerikleri veya faaliyetleri konusunda sorumluluğumuz yoktur.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+{brand_domain} üzerinde barındırılan tüm klipler, podcast yayıncısının kendisi aksi belirtilmedikçe kitle kaynaklı ve resmi olmayan kliplerdir.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Klipler, bölümün tam medya dosyası içinde yüklenir; böylece kullanıcı her zaman kaydın tamamına erişebilir.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Kullanıcının ağ verisinden tasarruf etmek ve sayfa yükleme sürelerini hızlandırmak için podcast yayıncılarının akışlarından küçültülmüş podcast görsellerini de barındırırız.
 
-# Your Data
+# Verileriniz
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Sıra, oturum açma ve hesap oynatma verileri {brand_name} hizmetini çalıştırmak için gereklidir. Bu temel işlev için ayrı bir onay istemeyiz. Oturum kapalıyken oynatmayı hatırlamak isteğe bağlıdır ve çerez bandından denetlenir.
 
-## Taste Profile
+## Zevk Profili
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Zevk Profili isteğe bağlı bir özelliktir. Premium üyelikle kullanılabilir. Dinlemelerinizden oluşturulur ve bu dinlemeler adınız olmadan genel popülerlik sıralamalarına da sayılır. Siz açana kadar kapalı kalır ve hesap ayarlarından kapatabilirsiniz. Kapatmak oynatmayı, hesabınızı veya bir üyeliği sınırlamaz.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Açık olduğunda, {legal_name} 60 saniye dinlediğinizde veya bölümün ya da parçanın %25'ini dinlediğinizde, hangisi önce gelirse, bir dinlemeyi kaydeder. Sayılan her dinleme kendi kaydıdır. Kayıt; bölümü veya parçayı, bir klip oynattıysanız klibi, ait olduğu programı, kaç saniye dinlediğinizi, bitirip bitirmediğinizi ve zamanı içerir. Yeniden dinlemek yeniden sayılabilir. Son kaydedilen dinlemenizden çok kısa süre sonra gelen yeni bir dinleme kaydedilmez. Kaydedilen dinleme sayısı için günlük bir sınır vardır. Daha düşük bir günlük sınır, bunların kaçının genel listelere sayılacağını belirler; bu sınırı aşan dinlemeler Zevk Profilinizi güncellemeye devam eder. Otomatik görünen dinlemeler genel listelerin dışında bırakılabilir; Zevk Profilinizi yine de günceller. Web sitesinde başka birinin profilini açmak kaydedilir ve bir çalma listesini açmak kaydedilir. Bu açılışlar yalnızca genel listelere sayılır. Zevk Profilinizi güncellemezler. Bu açılışların kaçının kaydedileceği için günlük bir sınır vardır. Kendi profilinizi açmak kaydedilmez. Mobil uygulamalar bu açılışları kaydetmez. Oturum kapalıyken dinlemek bu şekilde kaydedilmez.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Her kayıt, hesabınız için rastgele bir kimlik saklar. Kimlik hesabınızla birlikte kalır. Adınız, e-postanız veya genel kullanıcı adınız değildir. {legal_name} bu kimliği hesabınıza bağlayabilir; böylece seçiminiz ve bir silme talebi size uygulanır. Kayıt anonim değildir.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} ayrıca bir Zevk Profili tutar: dinlediğiniz her program için bir satır (bir podcast, bir albüm veya bir sanatçı). Bölümler ve parçalar kendi satırları değildir. Bir bölüme, parçaya veya klibe yapılan dinleme, ait olduğu programı günceller. Bir satır; kaç kez dinlediğinizi, kaçını bitirdiğinizi, ilk ve son dinleme zamanınızı ve son zamanlarda ve daha uzun bir sürede neler dinlediğinizin bir resmini tutar. Bu listeyi hesap ayarlarında görebilirsiniz. Listeden bir programı kaldırabilirsiniz. Program ardından Önerilerde Sayılmayanlar listesine geçer ve zevk verileri silinir. O listedeki bir programa yapılan sonraki dinlemeler genel listelerde sayılmaya devam eder ve programı geri eklemez. Önerilerde Sayılmayanlar listesinden bir programı çıkarmak, onu Zevk Profilinize baştan eklemenizi veya yalnızca o listeden çıkarmanızı ister. Yalnızca listeden çıkarırsanız, sonraki bir dinleme onu yeniden ekleyebilir. Bir profili veya çalma listesini açmak Zevk Profilinizi güncellemez.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Kayıtlar ve Zevk Profili, keşif listeleri için dinleyici saymak, içerik üreticilerinin çalışmalarının insanlara ulaştığını görmesi ve önerilerin dinlediğiniz programları yansıtabilmesi için kullanılır. Satılmazlar, Zevk Profiliniz başka kimseyle paylaşılmaz ve size reklam göstermek için kullanılmazlar. Genel listeler sayıları gösterir. Kimin dinlediğini göstermezler ve bu sayılar hesabınıza bağlı değildir. Her liste sizi bölüm, program, klip, profil veya çalma listesi başına en fazla bir kez sayar. Gün, hafta ve ay listeleri saklanan kayıtlardan sayılır; kayıtlarınız silindiğinde dinlemeniz bu listelerden çıkar. Tüm zamanların sayısı sizi yalnızca belirli bir süreden sonra yeniden ekler.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Dinleme kayıtları {retention_days} gün tutulur. {legal_name} ardından bir aylık kayıtları bir kerede siler; bu yüzden bir kayıt, ayı kaldırılana kadar kalabilir. Zevk Profiliniz bu takvimde değildir. Zevk Profilini kapatana veya hesabınızı silene kadar kalır. Daha önce yayımlanmış tüm zamanların sayıları, kimin dinlediğine dair bir liste olmadan sayı olarak kalır.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Zevk Profilini kapatmak onay ister. Onayladığınızda {legal_name} Zevk Profilinizi, Önerilerde Sayılmayanlar listenizi ve saklanan dinleme kayıtlarınızı hemen siler. Daha önce yayımlanmış genel tüm zamanların sayıları kalır. Daha sonra yeniden açarsanız öneriler sıfırdan başlar. Yeniden açarsanız günlük sınırlar baştan başlamaz ve kapattıktan sonraki belirli bir süre boyunca yeni dinlemeleriniz Zevk Profilinizi günceller ama genel listelere sayılmaz; bir profili veya çalma listesini açmak da kaydedilmez. Üyeliğiniz sona ererse veya bu açıklama değişir ve henüz onaylamadıysanız, yeni kayıtlar durur ve Zevk Profiliniz izleme yeniden açılana kadar duraklatılmış kalır. Önerilerde Sayılmayanlar listeniz kalır. Daha önce saklanan dinleme kayıtları o takvimde eskimeye devam eder. Bu durumlarda Zevk Profili silinmez. Kapatırsanız, açıklama değiştiğinde {legal_name} yeniden sormaz. Açarsanız ve daha sonra neyin kaydedildiği veya ne kadar süre tutulduğu değişirse, yeniden sorulur. Evet diyene kadar izleme kapalı kalır.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Hesabınızı silmek kimliği, dinleme kayıtlarınızı, Zevk Profilinizi ve Önerilerde Sayılmayanlar listenizi siler. Genel tüm zamanların sayıları kalır.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Bundan daha erken bir kopya, düzeltme veya silme istemek için {contact_email} adresine yazın. Reddedersek o e-postayı yanıtlayın; talebi yeniden inceleriz.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+Anonim web analitikleri (Cloudflare) yalnızca onay bandında analitik çerezlerini kabul ederseniz yüklenir.
 
-# Cookie Choices
+# Çerez Seçenekleri
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Tümünü kabul et** — Analitik ve oturum kapalıyken oynatmayı hatırlama.
+- **Yalnızca zorunlu** — Oturum kapalıyken oynatmayı hatırlama; analitik yok.
+- **Hiçbiri** — İsteğe bağlı cihaz çerezi yok; oturum açma ve hesap oynatma yine çalışır.
 
-# The Company
+# Şirket
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name}, {brand_name} hizmetini Amerika Birleşik Devletleri'nden işletir. Bu koşullar, {legal_name} şirketinin kurulduğu eyaletin yasalarına ve Amerika Birleşik Devletleri federal hukukuna tabidir.
 
 {legal_address}

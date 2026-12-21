@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} управляется {legal_name}. Эти условия описывают, как мы обращаемся с вашими данными и нашим сервисом.
 
-{brand_name} will never sell or share private user data.
+{brand_name} никогда не будет продавать или передавать частные данные пользователей.
 
-# The Service
+# Сервис
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Мы никогда не разместим рекламу рядом с содержимым подкаста или внутри него без разрешения этого подкаста.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Все аудио- или видеофайлы на {brand_domain} загружаются с собственного общедоступного сервера подкастера. Мы сами не храним аудио- или видеофайлы подкастов.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Мы размещаем ссылки на подкасты и содержимое из сторонних лент и сайтов подкастов. У них есть собственные независимые политики конфиденциальности, и мы не несём ответственности за их содержимое или действия.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Все клипы, размещённые на {brand_domain}, создаются сообществом и являются неофициальными, если сам подкастер не указал иное.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Клипы загружаются внутри медиафайла полного выпуска, поэтому у пользователя всегда есть доступ к полной записи.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Мы также храним уменьшенные изображения подкастов из лент подкастеров, чтобы экономить сетевой трафик пользователя и ускорять загрузку страниц.
 
-# Your Data
+# Ваши данные
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Данные очереди, входа и воспроизведения аккаунта необходимы для работы {brand_name}. Мы не запрашиваем отдельное согласие на эту основную функциональность. Запоминание воспроизведения без входа необязательно и управляется баннером cookie.
 
-## Taste Profile
+## Профиль вкусов
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Профиль вкусов — необязательная функция. Она доступна с членством Premium. Он строится по вашим прослушиваниям, и эти прослушивания также учитываются в общедоступных рейтингах популярности без вашего имени. Он остаётся выключенным, пока вы его не включите, и вы можете выключить его в настройках аккаунта. Выключение не ограничивает воспроизведение, ваш аккаунт или членство.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Когда он включён, {legal_name} записывает прослушивание, как только вы прослушали 60 секунд или 25% выпуска или трека — в зависимости от того, что наступит раньше. Каждое засчитанное прослушивание — отдельная запись. Запись включает выпуск или трек, клип, если вы воспроизвели клип, шоу, к которому он относится, сколько секунд вы прослушали, дослушали ли вы до конца и время. Повторное прослушивание может быть засчитано снова. Новое прослушивание, которое приходит слишком скоро после последнего записанного, не записывается. Есть дневной лимит на число записываемых прослушиваний. Более низкий дневной лимит задаёт, сколько из них учитывается в общедоступных списках; прослушивания сверх него всё равно обновляют ваш Профиль вкусов. Прослушивание, похожее на автоматическое, может не попасть в общедоступные списки; оно всё равно обновляет ваш Профиль вкусов. На сайте записывается открытие чужого профиля и открытие плейлиста. Эти открытия учитываются только в общедоступных списках. Они не обновляют ваш Профиль вкусов. Есть дневной лимит на число таких записываемых открытий. Открытие собственного профиля не записывается. Мобильные приложения эти открытия не записывают. Прослушивание без входа таким образом не записывается.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Каждая запись хранит случайный идентификатор вашего аккаунта. Идентификатор остаётся с вашим аккаунтом. Это не ваше имя, не ваш адрес электронной почты и не ваше общедоступное имя пользователя. {legal_name} может связать этот идентификатор с вашим аккаунтом, чтобы ваш выбор и запрос на удаление применялись к вам. Запись не анонимна.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} также хранит Профиль вкусов: одну строку на каждое шоу, которое вы слушаете (подкаст, альбом или исполнитель). Выпуски и треки не являются отдельными строками. Прослушивание выпуска, трека или клипа обновляет шоу, к которому оно относится. Строка хранит, сколько раз вы слушали, сколько раз дослушали до конца, когда вы слушали впервые и в последний раз, и картину того, что вы слушали в последнее время и за более долгий срок. Вы можете увидеть этот список в настройках аккаунта. Вы можете убрать из него шоу. Тогда шоу переходит в «Не учитывается в рекомендациях», и его данные вкусов удаляются. Последующие прослушивания шоу из этого списка по-прежнему учитываются в общедоступных списках и не добавляют шоу обратно. Снятие шоу с «Не учитывается в рекомендациях» спрашивает, хотите ли вы вернуть его в Профиль вкусов с нуля или только убрать из этого списка. Если вы только уберёте его из списка, последующее прослушивание может добавить его снова. Открытие профиля или плейлиста не обновляет ваш Профиль вкусов.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Записи и Профиль вкусов используются, чтобы считать слушателей для списков открытий, чтобы авторы видели, что их работа доходит до людей, и чтобы рекомендации могли отражать шоу, которые вы слушаете. Они не продаются, ваш Профиль вкусов никому больше не передаётся, и они не используются для рекламы вам. Общедоступные списки показывают количества. Они не показывают, кто слушал, и эти количества не привязаны к вашему аккаунту. Каждый список учитывает вас не более одного раза на выпуск, шоу, клип, профиль или плейлист. Списки за день, неделю и месяц считаются по сохранённым записям, поэтому когда ваши записи удаляются, ваши прослушивания уходят из этих списков. Счётчик за всё время снова добавляет вас только после заданного периода.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Записи прослушиваний хранятся {retention_days} дней. Затем {legal_name} удаляет целый месяц записей сразу, поэтому запись может оставаться, пока не будет удалён её месяц. Ваш Профиль вкусов не следует этому расписанию. Он хранится, пока вы не выключите Профиль вкусов или не удалите аккаунт. Уже опубликованные счётчики за всё время остаются числами, без списка тех, кто слушал.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Выключение Профиля вкусов просит подтверждения. После подтверждения {legal_name} сразу удаляет ваш Профиль вкусов, ваш список «Не учитывается в рекомендациях» и сохранённые записи прослушиваний. Уже опубликованные общедоступные счётчики за всё время остаются. Если вы включите его позже, рекомендации начнутся с нуля. Если вы включите его снова, дневные лимиты не начинаются заново, и в течение заданного периода после выключения новые прослушивания обновляют ваш Профиль вкусов, но не учитываются в общедоступных списках, а открытие профиля или плейлиста не записывается. Если членство заканчивается или это объяснение меняется, а вы его ещё не подтвердили, новые записи прекращаются, и ваш Профиль вкусов остаётся на паузе, пока отслеживание снова не будет включено. Ваш список «Не учитывается в рекомендациях» сохраняется. Уже сохранённые записи прослушиваний по-прежнему истекают по этому расписанию. Профиль вкусов в этих случаях не удаляется. Если вы его выключите, {legal_name} не спросит снова, когда объяснение изменится. Если вы его включите, и позже изменится, что записывается или как долго это хранится, вас спросят снова. Пока вы не ответите «да», отслеживание остаётся выключенным.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Удаление аккаунта удаляет идентификатор, ваши записи прослушиваний, ваш Профиль вкусов и ваш список «Не учитывается в рекомендациях». Общедоступные счётчики за всё время остаются.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Чтобы запросить копию, исправление или удаление раньше этого срока, напишите на {contact_email}. Если мы откажем, ответьте на это письмо, и мы рассмотрим запрос снова.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+Анонимная веб-аналитика (Cloudflare) загружается только если вы принимаете аналитические cookie в баннере согласия.
 
-# Cookie Choices
+# Выбор cookie
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Принять все** — Аналитика и запоминание воспроизведения без входа.
+- **Только необходимые** — Запоминание воспроизведения без входа; без аналитики.
+- **Никакие** — Без необязательных cookie устройства; вход и воспроизведение аккаунта по-прежнему работают.
 
-# The Company
+# Компания
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} управляет {brand_name} из Соединённых Штатов. Эти условия регулируются законами штата, в котором зарегистрирован {legal_name}, и федеральным правом Соединённых Штатов.
 
 {legal_address}

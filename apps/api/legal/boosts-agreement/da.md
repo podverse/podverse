@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Sådan virker det
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts er en valgfri gave til de personer, et program angiver i sit feed. Du betaler fra en Lightning-pung, du styrer. Telefonen bruger Nostr Wallet Connect. Webstedet bruger en WebLN-pung i browseren. Beløbet er i satoshis. Modtagerne og en eventuel fordeling kommer fra programmet. Når programmet understøtter det, kan du tilføje en offentlig besked.
 
-# Terms and Conditions
+# Vilkår og betingelser
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} holder ikke betalingen. Betalingen går fra din pung til modtagerne i programmets feed. {brand_name} tager ikke en andel.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Betalingen er en frivillig gave. Du kan ikke fortryde den fra {brand_name}. Den låser ikke en funktion, et medlemskab, et badge eller noget andet op i {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+Hele betalingen går til modtagerne i skaberens feed. Skaberen vælger de modtagere og en eventuel fordeling mellem dem. {brand_name} vælger dem ikke. Du skal kontrollere, at modtageradresserne og fordelingerne i feedet er dem, du har tænkt dig at betale.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Pungen og en eventuel relay, den bruger, tilhører en anden, ikke {brand_name}. Din pungs egne vilkår gælder. {brand_name} driver ikke pungen.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Et boost kan indeholde en besked. Den besked er offentlig. {brand_name} sender den til en separat MetaBoost-server. Læg ikke en hemmelighed i beskeden.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Du beholder forbindelseshemmeligheden til din pung. Du kan tilbagekalde den i pungen. Når du logger ud af {brand_name} på telefonen, fjernes den fra den enhed. {brand_name} gemmer ikke den hemmelighed.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Du er ansvarlig for skat, og for om denne gave er lovlig, hvor du bor. Du skal opfylde den alder, der kræves, hvor du bor.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} refunderer ikke en Boosts-betaling. {brand_name} er ikke ansvarlig for en forkert adresse, en pungfejl eller en betaling, du har sendt.
 
-Questions about these terms: {contact_email}
+Spørgsmål om disse vilkår: {contact_email}

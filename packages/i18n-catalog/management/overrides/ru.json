@@ -1,1 +1,24 @@
-{}
+{
+  "auth": {
+    "invalidCredentialsDefault": "Неверное имя пользователя или пароль"
+  },
+  "billing": {
+    "account": {
+      "table": {
+        "ends": "Закончится:"
+      }
+    }
+  },
+  "common": {
+    "back": "Назад"
+  },
+  "feedMergeReview": {
+    "approve": "Одобрить",
+    "columnFrom": "Из",
+    "columnMode": "Режим"
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "Продолжительность",
+    "statusCancelled": "Отменено"
+  }
+}

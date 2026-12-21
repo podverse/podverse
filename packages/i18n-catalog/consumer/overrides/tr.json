@@ -1,1 +1,44 @@
-{}
+{
+  "media": {
+    "podcast": {
+      "episodes": "Bölümler"
+    }
+  },
+  "features": {
+    "copied": "Kopyalandı",
+    "playlist": {
+      "add_to_playlist": "Çalma listesine ekle",
+      "create_playlist": "Çalma Listesi Oluştur"
+    }
+  },
+  "filters": {
+    "type": {
+      "all": "Tümü"
+    }
+  },
+  "misc": {
+    "anonymous": "Anonim",
+    "done": "Tamamlandı"
+  },
+  "account_access": {
+    "delete_button": "Hesabı Sil"
+  },
+  "settings": {
+    "account": {
+      "account": "Hesap"
+    },
+    "advanced": {
+      "advanced": "Gelişmiş"
+    }
+  },
+  "contact": {
+    "email": "E-posta"
+  },
+  "categories": {
+    "comedy": "Komedi",
+    "education": "Eğitim",
+    "fiction": "Kurgu",
+    "news": "Haberler",
+    "technology": "Teknoloji"
+  }
+}

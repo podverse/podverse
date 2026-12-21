@@ -1,1 +1,15 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "Godkänn",
+    "columnFrom": "Från",
+    "columnMode": "Läge"
+  },
+  "common": {
+    "back": "Tillbaka",
+    "new": "Ny",
+    "next": "Nästa"
+  },
+  "feedRemoteStubs": {
+    "statusCancelled": "Avbruten"
+  }
+}

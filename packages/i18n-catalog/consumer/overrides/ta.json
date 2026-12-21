@@ -1,1 +1,179 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "அ-ஔ",
+      "random": "சீரற்ற"
+    },
+    "type": {
+      "all": "அனைத்தும்"
+    },
+    "screen": {
+      "filter_heading": "வடிப்பி"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "கணக்கு",
+      "change_password": {
+        "new_password": "புதிய கடவுச்சொல்"
+      }
+    },
+    "advanced": {
+      "advanced": "மேம்பட்ட"
+    },
+    "opml": {
+      "import_button": "OPML ஐ இறக்குமதி செய்க"
+    },
+    "developer": {
+      "name": "பெயர்"
+    }
+  },
+  "features": {
+    "playlist": {
+      "add_to_playlist": "இயக்குபட்டியலில் சேர்",
+      "edit_playlist": "இயக்குபட்டியலைத் திருத்து",
+      "my_playlists": "எனது இயக்குபட்டியல்கள்",
+      "playlist": "இயக்குபட்டியல்",
+      "create_playlist": "இயக்குபட்டியலை உருவாக்கு"
+    },
+    "queue": {
+      "queue": "வரிசை",
+      "queue_last": "வரிசை: கடைசியாக",
+      "queue_next": "வரிசை: அடுத்து"
+    },
+    "clip": {
+      "clip": "நறுக்கு",
+      "clip_created": "நறுக்கு உருவாக்கப்பட்டது",
+      "clip_updated": "நறுக்கு புதுப்பிக்கப்பட்டது",
+      "delete_clip": "நறுக்கை நீக்கு",
+      "edit_clip": "நறுக்கைத் திருத்து"
+    },
+    "download": {
+      "downloading_episode": "இயல் பதிவிறக்குகிறது…",
+      "download_episode": "இயல் பதிவிறக்கு"
+    },
+    "my_clips": "என் நறுக்குகள்",
+    "my_library": "எனது நூலகம்",
+    "my_profile": "எனது தன்விவரம்",
+    "add_by_rss": {
+      "status_processing": "செயலாக்கம்…"
+    },
+    "sign_in_offer": {
+      "select": "தேர்ந்தெடுக்கவும்…"
+    },
+    "unsubscribe": "குழுவிலகவும்",
+    "copied": "நகலெடுக்கப்பட்டது",
+    "copy": "நகலெடு",
+    "embed": "உட்பொதி"
+  },
+  "misc": {
+    "anonymous": "பெயரிலி",
+    "done": "முடிந்தது",
+    "ok": "சரி",
+    "more_info": "மேலும் செய்தி",
+    "sharable_status": {
+      "private": "தனிப்பட்ட",
+      "public": "பொது"
+    },
+    "open_source": "திறந்த மூல",
+    "optional": "விரும்பினால்",
+    "terms": "விதிமுறைகள்"
+  },
+  "info": {
+    "chapter": {
+      "chapters": "பாடங்கள்",
+      "chapter": "பாடம்"
+    },
+    "funding": "நிதிநல்கை"
+  },
+  "value": {
+    "nwc": {
+      "balance": "இருப்பு",
+      "disconnect_title": "பணப்பையை துண்டிக்கவும்"
+    },
+    "boost": "ஊக்கம்",
+    "boost_messages": {
+      "status_success": "அனுப்பப்பட்டது"
+    },
+    "recipient": {
+      "type": "வகை"
+    },
+    "your_name": "உங்கள் பெயர்"
+  },
+  "media": {
+    "video": {
+      "channel": "வாய்க்கால்"
+    },
+    "podcast": {
+      "episode": "இயல்",
+      "episodes": "இயல்கள்",
+      "podcasts": "வலையொலிகள்"
+    },
+    "music": {
+      "album_go_to": "ஆல்பத்திற்குச் செல்",
+      "album": "தொகுப்பு",
+      "albums": "தொகுப்புகள்",
+      "track": "தடம்",
+      "tracks": "தடங்கள்"
+    },
+    "livestream": {
+      "live": "நேரலை",
+      "ended": "முடிந்தது: ",
+      "pending": "திட்டமிடப்பட்டுள்ளது"
+    }
+  },
+  "account_access": {
+    "delete_button": "கணக்கை நீக்கு",
+    "opml_button": "ஒபிஎம்எல் ஏற்றுமதி"
+  },
+  "contact": {
+    "feature_request": "நற்பொருத்த கோரிக்கை",
+    "live_chat": "நேரடி அரட்டை",
+    "podcast_request": "வலையொலி கோரிக்கை",
+    "email": "மின்னஞ்சல்"
+  },
+  "membership": {
+    "free": "இலவசம்",
+    "checkout": {
+      "privacy": "தனியுரிமை"
+    },
+    "mobile_only_legend": "இந்த நற்பொருத்தத்தைப் பயன்படுத்தக் கைபேசி பயன்பாட்டைத் திற."
+  },
+  "layouts": {
+    "grid_view": "கட்டம் பார்வை",
+    "list_view": "பட்டியல் பார்வை"
+  },
+  "boosts_agreement": {
+    "accept": "ஏற்றுக்கொள்"
+  },
+  "taste_profile_consent": {
+    "no": "நன்றி இல்லை"
+  },
+  "media_player": {
+    "pause": "இடைநிறுத்தம்",
+    "auto_queue": "தானி-வரிசை"
+  },
+  "authentication": {
+    "resend_verification_email": "மீண்டும்அனுப்பு",
+    "reset_password": "கடவுச்சொல்லை மீட்டமை",
+    "sign_up": "பதிவு செய்க",
+    "verify_email": "மின்னஞ்சல் முகவரியை சரிபார்"
+  },
+  "categories": {
+    "arts": "கலை",
+    "business": "வணிகம்",
+    "comedy": "நகைச்சுவை",
+    "education": "கல்வி",
+    "fiction": "புனைகதை",
+    "government": "அரசாங்கம்",
+    "leisure": "ஓய்வு",
+    "news": "செய்தி",
+    "science": "அறிவியல்",
+    "sports": "விளையாட்டு",
+    "technology": "தொழில்நுட்பம்",
+    "truecrime": "உண்மையான குற்றம்"
+  },
+  "about": {
+    "download_app_store": "பயன்பாடு கடையில் பதிவிறக்கு"
+  }
+}

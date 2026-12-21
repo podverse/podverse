@@ -30,7 +30,7 @@ Edit only:
 - `packages/i18n-catalog/archive/v4-human-translations/reports/fr.md`
 - this plan file, moved to `.llm/plans/completed/903-weblate-i18n/06-locale-fr.md`
 
-Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, or any other locale. Do not close or edit legacy PRs.
+Do **not** edit `originals/`, `SUPPORTED_LOCALES`, `docs/localization/V4-TRANSLATION-MIGRATION.md`, `docs/localization/I18N.md`, `apps/api/legal/`, or any other locale. Do not close or edit legacy PRs. Leave the existing French legal files unchanged. Legal agreements are not Weblate override files.
 
 v4 sources include live Hosted Weblate (podverse-rn#2186 / podverse-web#1313) AND open human PR podverse-rn#2222 (fr-translations). For the ~60 French keys where both #2222 and Weblate #2186 edited the same key differently relative to develop, inspect variants[] and pick the cleanest non-fuzzy French phrasing (avoid Weblate strings that left English "ARIA HINT –" prefixes).
 

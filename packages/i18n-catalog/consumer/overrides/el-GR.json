@@ -1,5 +1,167 @@
 {
+  "about": {
+    "title": "Σχετικά"
+  },
+  "authentication": {
+    "login": "Σύνδεση",
+    "logout": "Αποσύνδεση",
+    "reset_password": "Επαναφορά κωδικού"
+  },
+  "contact": {
+    "contact": "Επικοινωνία"
+  },
+  "features": {
+    "browse": {
+      "search_label": "Αναζήτηση",
+      "search_placeholder": "Αναζήτηση"
+    },
+    "clip": {
+      "clips": "Κλιπ",
+      "delete_clip": "Διαγραφή κλιπ",
+      "edit_clip": "Επεξεργασία Κλιπ",
+      "end_time": "Χρόνος λήξης",
+      "start_time": "Ώρα έναρξης"
+    },
+    "embed_list_content_clips": "Κλιπ",
+    "embed_list_sort_label": "Ταξινόμηση",
+    "history": {
+      "history": "Ιστορικό"
+    },
+    "my_profile": "Το προφίλ μου",
+    "playlist": {
+      "add_to_playlist": "Προσθήκη στη λίστα αναπαραγωγής",
+      "edit_playlist": "Επεξεργασία λίστας αναπαραγωγής",
+      "playlist": "Λίστα αναπαραγωγής",
+      "playlists": "Λίστες αναπαραγωγής"
+    },
+    "queue": {
+      "now_playing": "Τώρα παίζει",
+      "queue": "Ουρά"
+    },
+    "search": {
+      "search": "Αναζήτηση"
+    },
+    "subscribe": "Εγγραφή",
+    "unsubscribe": "Κατάργηση εγγραφής"
+  },
+  "filters": {
+    "list": {
+      "title_label": "Αναζήτηση"
+    },
+    "screen": {
+      "filter_heading": "Φίλτρο",
+      "sort_heading": "Ταξινόμηση"
+    },
+    "sort": {
+      "a_z": "Α-Ω"
+    },
+    "type": {
+      "all": "Όλα"
+    }
+  },
+  "info": {
+    "about": "Σχετικά",
+    "chapter": {
+      "chapter": "Κεφάλαιο",
+      "chapters": "Κεφάλαια"
+    },
+    "people": {
+      "subscribe": "Εγγραφή"
+    },
+    "rss_feed": "RSS τροφοδοσία"
+  },
   "media_player": {
-    "auto_queue": "Αυτόματη ουρά"
+    "auto_queue": "Αυτόματη ουρά",
+    "pause": "Παύση"
+  },
+  "media": {
+    "podcast": {
+      "episode": "Επεισόδιο",
+      "episodes": "Επεισόδια",
+      "podcast": "Podcast",
+      "podcasts": "Podcasts"
+    }
+  },
+  "membership": {
+    "features": "Χαρακτηριστικά",
+    "gate": {
+      "cancel": "Άκυρο"
+    },
+    "premium": "Premium"
+  },
+  "misc": {
+    "cancel": "Άκυρο",
+    "done": "Έτοιμο",
+    "more_info": "Περισσότερες Πληροφορίες",
+    "ok": "Εντάξει",
+    "optional": "Προαιρετικό",
+    "sharable_status": {
+      "private": "Ιδιωτικό",
+      "public": "Δημόσιο"
+    }
+  },
+  "notifications_page": {
+    "category_terms_of_service": "Όροι Υπηρεσίας"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Σχετικά"
+      },
+      "contact": {
+        "title": "Επικοινωνία"
+      },
+      "faq": {
+        "title": "Συχνές ερωτήσεις"
+      },
+      "playlists": {
+        "title": "Λίστες αναπαραγωγής"
+      },
+      "terms": {
+        "title": "Όροι Υπηρεσίας"
+      }
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Λογαριασμός"
+    },
+    "developer": {
+      "resources": {
+        "clips": "Κλιπ",
+        "history": "Ιστορικό",
+        "playlists": "Λίστες αναπαραγωγής"
+      }
+    },
+    "membership": {
+      "tier_premium": "Premium"
+    },
+    "notifications": {
+      "cancel": "Άκυρο",
+      "category_terms_of_service": "Όροι Υπηρεσίας"
+    }
+  },
+  "subscriptions": {
+    "filter": {
+      "label": "Αναζήτηση"
+    }
+  },
+  "taste_profile_consent": {
+    "no": "Όχι, Ευχαριστώ"
+  },
+  "taste_profile": {
+    "remove": "Αφαίρεση"
+  },
+  "terms_acceptance": {
+    "header": "Όροι Υπηρεσίας",
+    "reject": "Άκυρο"
+  },
+  "terms": {
+    "terms": "Όροι Υπηρεσίας"
+  },
+  "value": {
+    "nwc": {
+      "balance": "Υπόλοιπο"
+    }
   }
 }

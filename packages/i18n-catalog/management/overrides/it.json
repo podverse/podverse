@@ -1,1 +1,11 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "Approva"
+  },
+  "common": {
+    "back": "Indietro"
+  },
+  "feedRemoteStubs": {
+    "statusCancelled": "Annullato"
+  }
+}

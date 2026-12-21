@@ -1,1 +1,33 @@
-{}
+{
+  "misc": {
+    "category": "Categoria",
+    "close": "Fechar",
+    "delete": "Apagar",
+    "edit": "Editar",
+    "no": "Não",
+    "password": "Palavra-passe",
+    "profile": "Perfil",
+    "save": "Gravar",
+    "settings": "Preferências",
+    "yes": "Sim",
+    "submit": "Enviar"
+  },
+  "language": {
+    "language": "Idioma",
+    "languages": {
+      "de": "Alemão",
+      "el-GR": "Grego",
+      "en-US": "Inglês",
+      "es": "Espanhol",
+      "fr": "Francês",
+      "ru": "Russo",
+      "sv": "Sueco",
+      "tr": "Turco"
+    }
+  },
+  "settings": {
+    "ui_theme": {
+      "dark": "Podverse"
+    }
+  }
+}

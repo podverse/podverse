@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Nasıl çalışır
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts, bir programın akışında listelediği kişilere isteğe bağlı bir hediyedir. Denetlediğiniz bir Lightning cüzdanından ödersiniz. Telefon Nostr Wallet Connect kullanır. Web sitesi tarayıcıdaki bir WebLN cüzdanı kullanır. Tutar satoshi cinsindendir. Alıcılar ve varsa paylaşım programdan gelir. Program desteklediğinde genel bir ileti ekleyebilirsiniz.
 
-# Terms and Conditions
+# Hükümler ve koşullar
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} ödemeyi tutmaz. Ödeme, cüzdanınızdan programın akışındaki alıcılara gider. {brand_name} pay almaz.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+Ödeme gönüllü bir hediyedir. {brand_name} üzerinden geri alamazsınız. {brand_name} içinde bir özelliğin, üyeliğin, rozetin veya başka bir şeyin kilidini açmaz.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+Ödemenin tamamı, içerik üreticisinin akışındaki alıcılara gider. Bu alıcıları ve aralarındaki paylaşımı içerik üreticisi seçer. {brand_name} onları seçmez. Akıştaki alıcı adreslerinin ve paylaşımların ödemek istediğiniz kişiler olduğunu kontrol etmelisiniz.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+Cüzdan ve kullandığı herhangi bir relay {brand_name} şirketine değil, başka birine aittir. Cüzdanınızın kendi koşulları geçerlidir. {brand_name} cüzdanı işletmez.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Bir boost bir ileti içerebilir. Bu ileti herkese açıktır. {brand_name} onu ayrı bir MetaBoost sunucusuna gönderir. İletiye bir sır koymayın.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Cüzdanınızın bağlantı sırrını siz saklarsınız. Bunu cüzdanda iptal edebilirsiniz. Telefonda {brand_name} oturumunu kapatmak onu o cihazdan kaldırır. {brand_name} bu sırrı saklamaz.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Vergilerden ve bu hediyenin yaşadığınız yerde yasal olup olmadığından siz sorumlusunuz. Yaşadığınız yerde gereken yaşı karşılamanız gerekir.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} bir Boosts ödemesini iade etmez. {brand_name} yanlış bir adresten, cüzdan arızasından veya gönderdiğiniz bir ödemeden sorumlu değildir.
 
-Questions about these terms: {contact_email}
+Bu koşullar hakkındaki sorular: {contact_email}

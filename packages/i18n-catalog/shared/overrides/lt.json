@@ -1,1 +1,19 @@
-{}
+{
+  "misc": {
+    "category": "Kategorija",
+    "close": "Uždaryti",
+    "edit": "Redaguoti",
+    "no": "Ne",
+    "password": "Slaptažodis",
+    "profile": "Profilis",
+    "settings": "Nustatymai",
+    "submit": "Pateikti",
+    "username": "Vartotojo vardas",
+    "yes": "Taip"
+  },
+  "settings": {
+    "ui_theme": {
+      "dark": "Podverse"
+    }
+  }
+}

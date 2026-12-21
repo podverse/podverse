@@ -1,1 +1,24 @@
-{}
+{
+  "features": {
+    "download": {
+      "paused": "Mis en pause",
+      "section_in_progress": "En cours"
+    }
+  },
+  "nav": {
+    "menu": {
+      "section_other": "Autre"
+    },
+    "tab": {
+      "downloads": "Téléchargements"
+    }
+  },
+  "settings": {
+    "downloads": {
+      "limit_label": "Limite de téléchargement"
+    },
+    "offline_mode": {
+      "banner_no_connection": "Aucune connexion Internet"
+    }
+  }
+}

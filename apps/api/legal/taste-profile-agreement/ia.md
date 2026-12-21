@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Taste Profile es optional. Illo es disponibile con un membresia Premium. Quando illo es active, {brand_name} seque tu ascoltationes pro construer tu Taste Profile, de maniera que le recommendationes pote reflecter le emissiones que tu ascolta. Ille ascoltationes etiam conta verso classificationes public de popularitate sin tu nomine, lo que adjuta ascoltatores a trovar emissiones que le gente gusta e adjuta creatores a vider quando lor labor attinge personas.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Si tu lo activa, {brand_name} te conta como un ascoltator. Tu nomine non face parte de ille conto. Tu pote disactivar lo in omne momento in Configuration. Disactivar lo dele tu Taste Profile e tu registros de ascoltation immagazinate. Le contos de tote le tempore jam in le listas public remane.
 
-# How a Listen Is Counted
+# Como un ascoltation es contate
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Un ascoltation conta quando tu ha audite 60 secundas, o 25% del episodio o del pista, lo que occurre primo. Cata ascoltation contate es su proprie registro: le episodio o le pista, le clip quando tu reproduceva un clip, e le emission a que illo pertine. Audir lo de novo pote contar de novo. Un nove ascoltation que arriva troppo tosto post tu ultime ascoltation registrate non es registrate. Il ha un limite diurne de quante ascoltationes es registrate. Un limite diurne plus basse fixa quante de illos conta verso le listas public; ascoltationes ultra illo ancora actualisa tu Taste Profile. Ascoltation que pare automatic pote esser lassate foras del listas public; illo ancora actualisa tu Taste Profile.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+In le sito web, duo cosas additional es registrate solo pro le listas public: aperir le profilo de un altere persona, e aperir un playlist. Ille aperturas non actualisa tu Taste Profile. Il ha un limite diurne de quante de ille aperturas es registrate. Aperir tu proprie profilo non es registrate. Le applicationes mobile non registra ille aperturas.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Ascoltar durante que tu non ha aperite session non es contate. Si Taste Profile es disactivate, nove ascoltationes non es registrate.
 
-# What We Store
+# Lo que nos immagazina
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Cata registro de ascoltation ha un id aleatori pro tu conto, lo que tu reproduceva, quante secundas tu audiva, si tu lo finiva, e quando. Un apertura in le sito web registra le id, lo que tu aperiva, e quando. Si le ascoltation pare automatic, le id recipe etiam un marca con le ration e le tempore. Durante que le marca es in loco, le ascoltationes e aperturas del id es lassate foras del listas public. Ascoltationes e aperturas registrate durante que le marca esseva in loco remane foras post que illo es removite. Nos etiam guarda un conto de minutas recente in que un nove ascoltation arrivava troppo tosto, e quando esseva le ultime. Le marca e ille conto remane con le id quando tu disactiva Taste Profile, e es delite quando tu dele tu conto. Un registro non include tu nomine, tu e-mail, o tu nomine de usator. Ille id remane con tu conto. Illo non es monstrate in tu profilo public.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+Nos pote ancora connecter le id a tu conto. Illo es como disactivar isto, e deler tu conto, se applica a te. Isto non es anonyme. Nos non da le id a necuno altere.
 
-# Your Taste Profile
+# Tu Taste Profile
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Tu Taste Profile es un linea pro cata emission que tu ascolta: un podcast, un album, o un artista. Episodios e pistas non es lor proprie lineas. Un ascoltation de un episodio, un pista, o un clip actualisa le emission a que illo pertine. Le linea guarda quante vices tu ha ascoltate, quante tu finiva, e quando tu ascoltava primo e ultimo. Illo etiam guarda un imagine de lo que tu ha ascoltate recentemente e de lo que tu ha ascoltate durante un tempore plus longe.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Tu pote vider tu Taste Profile in Configuration. Tu pote remover un emission de illo. Ille emission se move a Non contate in recommendationes, e su datos de gusto es delite. Ascoltationes posterior de un emission in ille lista ancora conta in le listas public, e illos non re-adde le emission.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Tu pote vider Non contate in recommendationes. Remover un emission de ille lista te demanda seliger: re-adder lo a tu Taste Profile, comenciante de novo, o solo remover lo del lista. Si tu solo lo remove del lista, un ascoltation posterior pote adder lo de novo.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Aperir un profilo o un playlist non actualisa tu Taste Profile.
 
-# What the Lists Show
+# Lo que le listas monstra
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Le listas public monstra contos. Illos non monstra qui ascoltava. Ille contos non es ligate a tu conto. Cata lista te conta al maximo un vice per episodio, emission, clip, profilo, o playlist. Le listas del die, del septimana, e del mense es contate ab registros immagazinate, dunque quando tu registros es delite, tu ascoltation parti de ille listas. Le conto de tote le tempore te adde de novo solo post un periodo fixe.
 
-# What We Do Not Do
+# Lo que nos non face
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- Nos non vende iste information.
+- Nos non divide tu Taste Profile con necuno altere.
+- Nos non lo usa pro facer te publicitate.
 
-# How Long We Keep It
+# Quanto tempore nos lo guarda
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Registros de ascoltation es guardate durante {retention_days} dies. Postea nos dele un mense integre de registros in un vice, dunque un registro pote remaner usque su mense es removite. Tu Taste Profile non seque ille calendario. Illo remane usque tu disactiva Taste Profile o tu dele tu conto.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Contos de tote le tempore jam addite al listas public remane post que un registro es delite. Ille contos es numeros, non un lista de ascoltatores.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Deler tu conto dele le id aleatori, tu registros de ascoltation, tu Taste Profile, e tu lista Non contate in recommendationes. Le contos public de tote le tempore remane.
 
-# Changing Your Mind
+# Si tu cambia de opinion
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Activa o disactiva isto in Configuration. Disactivar lo te demanda confirmar, proque nos tunc dele immediatemente tu Taste Profile, tu lista Non contate in recommendationes, e tu registros de ascoltation immagazinate. Contos de tote le tempore jam in le listas public remane. Si tu lo activa plus tarde, le recommendationes comencia de zero. Si tu lo activa de novo, le limites diurne non recommencia, e durante un periodo fixe post que tu lo disactivava, tu nove ascoltationes actualisa tu Taste Profile ma non conta verso le listas public, e aperir un profilo o un playlist non es registrate.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Si tu membresia fini, o si iste explanation cambia e tu ancora non lo ha confirmate, nos arresta nove registros e guarda tu Taste Profile in pausa. Tu lista Non contate in recommendationes remane. Registros de ascoltation jam immagazinate ancora expira secundo le calendario supra. Le Taste Profile recommencia a actualisar se quando le sequimento es active. Nos non lo dele in ille casos.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Si tu lo disactiva, nos non demandara de novo quando iste explanation cambia. Si tu lo activa, e nos plus tarde cambia lo que nos registra o quanto tempore nos lo guarda, nos demandara de novo. Usque tu dice si a ille actualisation, le sequimento remane disactivate.

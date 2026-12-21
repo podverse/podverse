@@ -1,560 +1,560 @@
 {
   "nav": {
     "tab": {
-      "browse": "Browse",
-      "for_me": "For Me",
-      "more": "More",
-      "downloads": "Downloads"
+      "browse": "Utforsk",
+      "for_me": "For meg",
+      "more": "Mer",
+      "downloads": "Nedlastinger"
     },
     "stack": {
-      "home": "Home",
-      "search_result": "Search Result",
-      "rss_feeds": "RSS Feeds",
-      "podcast_settings": "Podcast Settings"
+      "home": "Hjem",
+      "search_result": "Søkeresultat",
+      "rss_feeds": "RSS-feeder",
+      "podcast_settings": "Podkastinnstillinger"
     },
     "menu": {
-      "section_features": "Features",
-      "section_other": "Other",
-      "view_rss_feeds": "View RSS Feeds"
+      "section_features": "Funksjoner",
+      "section_other": "Annet",
+      "view_rss_feeds": "Vis RSS-feeder"
     }
   },
   "features": {
     "add_by_rss": {
-      "credentials_mobile_media_note": "This app sends them with audio, video, and artwork only when those files are on the same site as the feed.",
-      "credentials_page_host_note": "Your username and password stay on this device, so you need to enter them again on each device you use. This app sends them only to the feed's site.",
-      "credentials_remove_feed_confirm": "Remove this feed? Its username and password are deleted from this device too.",
-      "last_parse_failed_aria": "The feed failed on the last parse."
+      "credentials_mobile_media_note": "Denne appen sender dem sammen med lyd, video og omslagsbilder bare når de filene ligger på samme nettsted som feeden.",
+      "credentials_page_host_note": "Brukernavnet og passordet ditt blir værende på denne enheten, så du må skrive dem inn på nytt på hver enhet du bruker. Denne appen sender dem bare til feedens nettsted.",
+      "credentials_remove_feed_confirm": "Fjerne denne feeden? Brukernavnet og passordet slettes også fra denne enheten.",
+      "last_parse_failed_aria": "Feeden feilet ved siste innlesing."
     },
     "channel": {
-      "section_requires_connection": "This section needs a connection. Try again once you are back online."
+      "section_requires_connection": "Denne delen trenger tilkobling. Prøv igjen når du er tilkoblet."
     },
     "browse": {
-      "collapse_category": "Hide {name} Subcategories",
-      "expand_category": "Show {name} Subcategories",
-      "range_all_time": "All-Time",
-      "sort_popularity": "Popularity"
+      "collapse_category": "Skjul underkategorier for {name}",
+      "expand_category": "Vis underkategorier for {name}",
+      "range_all_time": "Alle tider",
+      "sort_popularity": "Popularitet"
     },
     "download": {
-      "queued": "Queued",
-      "remove": "Remove",
-      "cancel_download": "Cancel Download",
-      "cancel_all": "Cancel All",
-      "cancel_all_confirm_title": "Cancel All Downloads?",
-      "cancel_all_confirm_body": "Queued, downloading, and paused jobs will be removed. Completed and failed downloads stay.",
-      "remove_download": "Remove Download",
-      "empty": "No Downloads Yet",
-      "empty_completed_filter": "No Completed Downloads Match This Filter",
-      "downloaded": "Downloaded",
-      "not_downloadable": "This episode can't be downloaded for offline play",
-      "storage_used": "Storage Used",
-      "auto_delete_label": "Auto-Delete Oldest When Storage Is Full",
-      "delete_all_label": "Delete All Downloads",
-      "delete_all": "Delete All",
-      "auto_removed_notice": "Removed the Oldest Downloads to Free Up Space",
-      "dismiss": "Dismiss",
-      "in_progress_count": "{count} in progress",
-      "auto_download": "Auto Download",
-      "auto_download_help": "When on, new episodes for channels with auto download enabled download in the background.",
-      "auto_download_cellular": "Download over Cellular",
-      "auto_download_cellular_help": "When off, auto download waits for Wi‑Fi. Turning this on uses your cellular data plan.",
-      "auto_download_apply_title": "Update Existing Podcasts?",
-      "auto_download_apply_body": "Apply this to all {count} subscribed podcasts, or only to podcasts you subscribe to later?",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_cellular_apply_title": "Update Auto-Download Podcasts?",
-      "auto_download_cellular_apply_body": "Apply this cellular setting to all {count} podcasts with auto download on, or only to podcasts you enable later?",
-      "paused": "Paused",
-      "pause_all": "Pause All",
-      "resume_all": "Resume All",
-      "clear_finished": "Clear All Finished",
-      "section_in_progress": "In Progress",
-      "section_failed": "Failed",
-      "section_completed": "Completed",
-      "activity_progress": "Downloading {active} of {total}",
-      "download": "Download",
-      "choose_format_title": "Choose a Format",
-      "choose_format_body": "This episode has more than one file. Pick the one to save on this device.",
-      "remember_format_podcast": "Remember This Choice for This Podcast",
-      "remember_format_album": "Remember This Choice for This Album",
-      "remember_format_feed": "Remember This Choice for This Feed"
+      "queued": "I kø",
+      "remove": "Fjern",
+      "cancel_download": "Avbryt nedlasting",
+      "cancel_all": "Avbryt alle",
+      "cancel_all_confirm_title": "Avbryte alle nedlastinger?",
+      "cancel_all_confirm_body": "Jobber i kø, som lastes ned og som er satt på pause, fjernes. Fullførte og mislykkede nedlastinger blir værende.",
+      "remove_download": "Fjern nedlasting",
+      "empty": "Ingen nedlastinger ennå",
+      "empty_completed_filter": "Ingen fullførte nedlastinger samsvarer med dette filteret",
+      "downloaded": "Lastet ned",
+      "not_downloadable": "Denne episoden kan ikke lastes ned for avspilling uten nett",
+      "storage_used": "Brukt lagring",
+      "auto_delete_label": "Slett eldste automatisk når lagringen er full",
+      "delete_all_label": "Slett alle nedlastinger",
+      "delete_all": "Slett alle",
+      "auto_removed_notice": "Fjernet de eldste nedlastingene for å frigjøre plass",
+      "dismiss": "Lukk",
+      "in_progress_count": "{count} pågår",
+      "auto_download": "Automatisk nedlasting",
+      "auto_download_help": "Når dette er på, lastes nye episoder for kanaler med automatisk nedlasting slått på ned i bakgrunnen.",
+      "auto_download_cellular": "Last ned over mobildata",
+      "auto_download_cellular_help": "Når dette er av, venter automatisk nedlasting på Wi‑Fi. Hvis du slår dette på, brukes mobildataabonnementet ditt.",
+      "auto_download_apply_title": "Oppdatere eksisterende podkaster?",
+      "auto_download_apply_body": "Bruke dette på alle {count} podkaster du abonnerer på, eller bare på podkaster du abonnerer på senere?",
+      "auto_download_apply_new_only": "Bare nye abonnementer",
+      "auto_download_cellular_apply_title": "Oppdatere podkaster med automatisk nedlasting?",
+      "auto_download_cellular_apply_body": "Bruke denne mobildatainnstillingen på alle {count} podkaster med automatisk nedlasting på, eller bare på podkaster du slår på senere?",
+      "paused": "Pauset",
+      "pause_all": "Sett alle på pause",
+      "resume_all": "Fortsett alle",
+      "clear_finished": "Fjern alle fullførte",
+      "section_in_progress": "Pågår",
+      "section_failed": "Mislyktes",
+      "section_completed": "Fullført",
+      "activity_progress": "Laster ned {active} av {total}",
+      "download": "Last ned",
+      "choose_format_title": "Velg et format",
+      "choose_format_body": "Denne episoden har mer enn én fil. Velg den som skal lagres på denne enheten.",
+      "remember_format_podcast": "Husk dette valget for denne podkasten",
+      "remember_format_album": "Husk dette valget for dette albumet",
+      "remember_format_feed": "Husk dette valget for denne feeden"
     },
     "search": {
-      "add_podcast": "Add Podcast",
-      "adding": "Adding Podcast…",
-      "not_available_yet": "This podcast is not in our directory yet. Add it to make it available.",
-      "add_failed": "Could not add this podcast. Please try again later.",
-      "add_timed_out": "Still processing after several minutes. Search again shortly to open this podcast — adding does not subscribe you automatically."
+      "add_podcast": "Legg til podkast",
+      "adding": "Legger til podkast…",
+      "not_available_yet": "Denne podkasten er ikke i katalogen vår ennå. Legg den til for å gjøre den tilgjengelig.",
+      "add_failed": "Kunne ikke legge til denne podkasten. Prøv igjen senere.",
+      "add_timed_out": "Behandles fortsatt etter flere minutter. Søk igjen om litt for å åpne denne podkasten — å legge den til abonnerer deg ikke automatisk."
     }
   },
   "settings": {
-    "dependent_of": "Part of {parent}",
+    "dependent_of": "Del av {parent}",
     "groups": {
-      "appearance": "Appearance",
-      "appearance_description": "Theme and Language",
-      "playback_description": "Default Media Type and Auto Queue",
-      "downloads_description": "Storage Limit, Auto-Free, and Delete All Downloads",
-      "notifications_description": "In-App and Push Alerts"
+      "appearance": "Utseende",
+      "appearance_description": "Tema og språk",
+      "playback_description": "Standard medietype og automatisk kø",
+      "downloads_description": "Lagringsgrense, automatisk frigjøring og slett alle nedlastinger",
+      "notifications_description": "Varsler i appen og push-varsler"
     },
     "developer": {
-      "menu_subtitle": "API Keys for Scripts and Agents",
-      "docs_unavailable": "API documentation isn't available until this app has a server address.",
-      "spec_copy_hint": "Copies the OpenAPI document URL for the server this app is using."
+      "menu_subtitle": "API-nøkler for skript og agenter",
+      "docs_unavailable": "API-dokumentasjonen er ikke tilgjengelig før denne appen har en serveradresse.",
+      "spec_copy_hint": "Kopierer OpenAPI-dokumentets URL for serveren denne appen bruker."
     },
     "offline_mode": {
-      "title": "Offline Mode",
-      "description": "Offline mode uses only downloads and other content already stored on this device. Search, Browse, sync, and anything that needs the internet stay unavailable until you turn it off.",
-      "unavailable": "This screen isn't available in offline mode.",
-      "banner": "Offline Mode Is On",
-      "banner_no_connection": "No Internet Connection",
-      "banner_server_unreachable": "Can't Reach the Server"
+      "title": "Frakoblet modus",
+      "description": "Frakoblet modus bruker bare nedlastinger og annet innhold som allerede er lagret på denne enheten. Søk, utforsking, synkronisering og alt som trenger internett, er utilgjengelig til du slår det av.",
+      "unavailable": "Denne skjermen er ikke tilgjengelig i frakoblet modus.",
+      "banner": "Frakoblet modus er på",
+      "banner_no_connection": "Ingen internettforbindelse",
+      "banner_server_unreachable": "Får ikke kontakt med serveren"
     },
     "downloads": {
-      "storage_heading": "Storage",
-      "device_storage": "Device",
-      "downloaded_media": "Downloaded Media",
-      "app_data": "App Data",
-      "cache": "Cache",
-      "limit_label": "Download Limit",
-      "unlimited": "Unlimited",
-      "auto_free_heading": "Automatically Free Space",
-      "auto_download_heading": "Auto Download",
-      "auto_download_default": "Auto Download",
-      "auto_download_default_description": "When on, new episodes download in the background. Channels follow these defaults until you change one.",
-      "auto_download_cellular_default": "Download over Cellular by Default",
-      "auto_download_cellular_default_description": "When off, auto download waits for Wi-Fi. Channels that use the default inherit this choice.",
-      "auto_download_apply_new_only": "Only New Subscriptions",
-      "auto_download_catch_up_label": "Catch-Up Limit",
-      "auto_download_catch_up_description": "After the app has been closed, auto download keeps only the newest episodes across your podcasts and skips the rest of that catch-up. Episodes that arrive while the app is open are not limited by this.",
-      "auto_download_catch_up_count": "{count} episodes",
-      "auto_delete_on_limit": "When My Download Limit Is Reached",
-      "auto_delete_on_limit_description": "Deletes the oldest finished downloads first until you are back under the limit.",
-      "auto_delete_on_device_low": "When the Phone Is Low on Free Space",
-      "auto_delete_on_device_low_description": "Deletes the oldest finished downloads when free space drops below 1 GB, even if you are still under your download limit.",
-      "delete_all_description": "Permanently deletes the local media files and download index entries on this device. This cannot be undone.",
-      "delete_all_confirm_title": "Delete All Downloads?",
-      "delete_all_confirm_body": "This deletes every local download file and removes them from the Downloads list. Episodes will need to be downloaded again for offline play.",
-      "chosen_folder": "Chosen Download Folder",
-      "chosen_folder_description": "When on, new downloads go to the folder saved from the previous app. When off, new downloads go to this app's private folder. Files already in that folder stay there, and you can still play and delete them.",
-      "chosen_folder_save_failed": "Couldn't save that setting. Try again.",
-      "auto_download_podcasts": "Auto Download Podcasts",
-      "auto_download_music": "Auto Download Albums",
-      "auto_download_for": "Auto Download For",
-      "auto_download_for_help": "New podcasts and albums inherit these defaults. A channel can still be set on its own.",
-      "auto_download_preferred_format": "Preferred Format",
-      "auto_download_preferred_format_help": "When an episode has both files, this is the one that downloads. Video falls back to audio when the episode has no video. Audio never downloads video.",
-      "auto_download_format_audio": "Audio",
+      "storage_heading": "Lagring",
+      "device_storage": "Enhet",
+      "downloaded_media": "Nedlastet media",
+      "app_data": "Appdata",
+      "cache": "Hurtiglager",
+      "limit_label": "Nedlastingsgrense",
+      "unlimited": "Ubegrenset",
+      "auto_free_heading": "Frigjør plass automatisk",
+      "auto_download_heading": "Automatisk nedlasting",
+      "auto_download_default": "Automatisk nedlasting",
+      "auto_download_default_description": "Når dette er på, lastes nye episoder ned i bakgrunnen. Kanaler følger disse standardene til du endrer én av dem.",
+      "auto_download_cellular_default": "Last ned over mobildata som standard",
+      "auto_download_cellular_default_description": "Når dette er av, venter automatisk nedlasting på Wi-Fi. Kanaler som bruker standarden, arver dette valget.",
+      "auto_download_apply_new_only": "Bare nye abonnementer",
+      "auto_download_catch_up_label": "Innhentingsgrense",
+      "auto_download_catch_up_description": "Etter at appen har vært lukket, beholder automatisk nedlasting bare de nyeste episodene på tvers av podkastene dine og hopper over resten av den innhentingen. Episoder som kommer mens appen er åpen, begrenses ikke av dette.",
+      "auto_download_catch_up_count": "{count} episoder",
+      "auto_delete_on_limit": "Når nedlastingsgrensen min er nådd",
+      "auto_delete_on_limit_description": "Sletter de eldste ferdige nedlastingene først til du er under grensen igjen.",
+      "auto_delete_on_device_low": "Når telefonen har lite ledig plass",
+      "auto_delete_on_device_low_description": "Sletter de eldste ferdige nedlastingene når ledig plass faller under 1 GB, selv om du fortsatt er under nedlastingsgrensen.",
+      "delete_all_description": "Sletter de lokale mediefilene og oppføringene i nedlastingsindeksen på denne enheten permanent. Dette kan ikke angres.",
+      "delete_all_confirm_title": "Slette alle nedlastinger?",
+      "delete_all_confirm_body": "Dette sletter hver lokale nedlastingsfil og fjerner dem fra listen over nedlastinger. Episoder må lastes ned på nytt for avspilling uten nett.",
+      "chosen_folder": "Valgt nedlastingsmappe",
+      "chosen_folder_description": "Når dette er på, går nye nedlastinger til mappen som ble lagret fra den forrige appen. Når det er av, går nye nedlastinger til denne appens private mappe. Filer som allerede ligger i den mappen, blir der, og du kan fortsatt spille av og slette dem.",
+      "chosen_folder_save_failed": "Kunne ikke lagre den innstillingen. Prøv igjen.",
+      "auto_download_podcasts": "Last ned podkaster automatisk",
+      "auto_download_music": "Last ned album automatisk",
+      "auto_download_for": "Automatisk nedlasting for",
+      "auto_download_for_help": "Nye podkaster og album arver disse standardene. En kanal kan likevel stilles inn for seg selv.",
+      "auto_download_preferred_format": "Foretrukket format",
+      "auto_download_preferred_format_help": "Når en episode har begge filene, er det denne som lastes ned. Video faller tilbake til lyd når episoden ikke har video. Lyd laster aldri ned video.",
+      "auto_download_format_audio": "Lyd",
       "auto_download_format_video": "Video",
-      "auto_download_allow_audio": "Download Audio",
-      "auto_download_allow_audio_description": "If the preferred file is missing, download audio when the episode has it.",
-      "auto_download_allow_video": "Download Video",
-      "auto_download_allow_video_description": "If the preferred file is missing, download video when the episode has it.",
-      "auto_download_network_heading": "Network",
-      "auto_download_subscribe_heading": "When You Subscribe",
-      "auto_download_subscribe_help": "What downloads right after you follow a podcast or album.",
-      "auto_download_backfill": "When I Subscribe, Download Recent Episodes",
-      "auto_download_backfill_description": "Downloads the newest episodes of a podcast when you subscribe, or when auto download turns on.",
-      "auto_download_backfill_count_label": "Episodes to Download on Subscribe",
-      "auto_download_album_on_subscribe": "Download the Entire Album on Subscribe",
-      "auto_download_inherit_confirm_title": "Update Channels Using the Default?",
-      "auto_download_inherit_confirm_body": "This changes auto download for {podcasts} podcasts and {albums} albums. Channels set individually are not changed.",
-      "auto_download_using_default": "Using default",
-      "auto_download_custom": "Custom",
-      "auto_download_reset": "Reset to Default",
-      "download_all": "Download All",
-      "download_all_confirm_title": "Download All?",
-      "download_all_confirm_body": "Download {count} items from this channel.",
-      "download_all_confirm_body_skipped": "Download {count} items from this channel. {skipped} items cannot be downloaded.",
-      "delete_all_channel_confirm_title": "Delete All Downloads for This Channel?",
-      "delete_all_channel_confirm_body": "This deletes the local files for this channel. Auto download will not fetch those items again.",
-      "download_format": "Download Format",
-      "download_format_none": "Ask when an episode has more than one file",
-      "download_format_change": "Change",
-      "download_format_remove": "Remove"
+      "auto_download_allow_audio": "Last ned lyd",
+      "auto_download_allow_audio_description": "Hvis den foretrukne filen mangler, last ned lyd når episoden har det.",
+      "auto_download_allow_video": "Last ned video",
+      "auto_download_allow_video_description": "Hvis den foretrukne filen mangler, last ned video når episoden har det.",
+      "auto_download_network_heading": "Nettverk",
+      "auto_download_subscribe_heading": "Når du abonnerer",
+      "auto_download_subscribe_help": "Hva som lastes ned rett etter at du følger en podkast eller et album.",
+      "auto_download_backfill": "Når jeg abonnerer, last ned nylige episoder",
+      "auto_download_backfill_description": "Laster ned de nyeste episodene av en podkast når du abonnerer, eller når automatisk nedlasting slås på.",
+      "auto_download_backfill_count_label": "Episoder å laste ned ved abonnement",
+      "auto_download_album_on_subscribe": "Last ned hele albumet ved abonnement",
+      "auto_download_inherit_confirm_title": "Oppdatere kanaler som bruker standarden?",
+      "auto_download_inherit_confirm_body": "Dette endrer automatisk nedlasting for {podcasts} podkaster og {albums} album. Kanaler som er stilt inn enkeltvis, endres ikke.",
+      "auto_download_using_default": "Bruker standard",
+      "auto_download_custom": "Tilpasset",
+      "auto_download_reset": "Tilbakestill til standard",
+      "download_all": "Last ned alle",
+      "download_all_confirm_title": "Laste ned alle?",
+      "download_all_confirm_body": "Last ned {count} elementer fra denne kanalen.",
+      "download_all_confirm_body_skipped": "Last ned {count} elementer fra denne kanalen. {skipped} elementer kan ikke lastes ned.",
+      "delete_all_channel_confirm_title": "Slette alle nedlastinger for denne kanalen?",
+      "delete_all_channel_confirm_body": "Dette sletter de lokale filene for denne kanalen. Automatisk nedlasting henter ikke de elementene igjen.",
+      "download_format": "Nedlastingsformat",
+      "download_format_none": "Spør når en episode har mer enn én fil",
+      "download_format_change": "Endre",
+      "download_format_remove": "Fjern"
     },
     "notifications": {
-      "login_required_title": "Login Required",
-      "open_system_settings": "Open System Settings",
-      "permission_required": "Notification permission is required to enable this setting.",
-      "device_push_blocked_mobile_body": "Notifications for this app are turned off in your device settings. Tap \"Open System Settings\", turn on notifications, then return to this screen.",
-      "preference_push_requirement_device": "Allow notifications on this device, or enable Unified Push, first.",
-      "preference_push_requirement_unified_push": "Enable Unified Push first.",
-      "up_endpoint_invalid": "Enter an HTTPS endpoint URL.",
-      "banner_section": "Banner Notifications",
-      "banner_section_help": "While the app is open, a banner slides down from the top for each kind you turn on.",
-      "banner_dismiss": "Dismiss",
-      "banner_open_hint": "Opens this notification."
+      "login_required_title": "Innlogging kreves",
+      "open_system_settings": "Åpne systeminnstillinger",
+      "permission_required": "Varslingstillatelse kreves for å slå på denne innstillingen.",
+      "device_push_blocked_mobile_body": "Varsler for denne appen er slått av i enhetsinnstillingene. Trykk på «Åpne systeminnstillinger», slå på varsler, og gå deretter tilbake til denne skjermen.",
+      "preference_push_requirement_device": "Tillat varsler på denne enheten, eller slå på Unified Push, først.",
+      "preference_push_requirement_unified_push": "Slå på Unified Push først.",
+      "up_endpoint_invalid": "Skriv inn en HTTPS-endepunkt-URL.",
+      "banner_section": "Bannervarsler",
+      "banner_section_help": "Mens appen er åpen, glir et banner ned fra toppen for hver type du slår på.",
+      "banner_dismiss": "Lukk",
+      "banner_open_hint": "Åpner dette varselet."
     },
     "tab_bar": {
-      "title": "Tab Bar",
-      "description": "Choose which screens appear on the tab bar and in which order. Screens you hide stay in More.",
-      "visible_heading": "On the Tab Bar",
-      "more_heading": "In More",
-      "move_up": "Up",
-      "move_down": "Down",
-      "move_to_more": "Move to More",
-      "add_to_bar": "Add to Tab Bar",
-      "reorder_hint": "Moves this screen on the tab bar or into More"
+      "title": "Fanelinje",
+      "description": "Velg hvilke skjermer som vises på fanelinjen og i hvilken rekkefølge. Skjermer du skjuler, blir værende under Mer.",
+      "visible_heading": "På fanelinjen",
+      "more_heading": "Under Mer",
+      "move_up": "Opp",
+      "move_down": "Ned",
+      "move_to_more": "Flytt til Mer",
+      "add_to_bar": "Legg til på fanelinjen",
+      "reorder_hint": "Flytter denne skjermen på fanelinjen eller til Mer"
     },
     "opml": {
-      "export_description_device": "Export the podcasts you subscribed to and the Add by RSS feeds on this device as an OPML file.",
-      "export_device_empty": "There are no subscriptions or Add by RSS feeds on this device to export.",
-      "export_device_looking_up": "Looking up podcast feeds: {done} of {total}",
-      "export_device_partial": "{count, plural, one {Exported, but # podcast you subscribed to was left out because its feed URL couldn't be loaded. Export again later to include it.} other {Exported, but # podcasts you subscribed to were left out because their feed URLs couldn't be loaded. Export again later to include them.}}",
-      "export_device_offline_mode": "{count, plural, one {Exported your Add by RSS feeds. Offline Mode is on, so # podcast you subscribed to was left out. Turn off Offline Mode and export again to include it.} other {Exported your Add by RSS feeds. Offline Mode is on, so # podcasts you subscribed to were left out. Turn off Offline Mode and export again to include them.}}",
-      "export_device_offline_mode_unavailable": "Offline Mode is on. Turn it off to export the podcasts you subscribed to, because their feed URLs are looked up online.",
-      "export_device_lookup_failed": "Couldn't load the feed URLs of the podcasts you subscribed to, so nothing was exported. Check your connection, then try again."
+      "export_description_device": "Eksporter podkastene du abonnerer på og Legg til via RSS-feedene på denne enheten som en OPML-fil.",
+      "export_device_empty": "Det finnes ingen abonnementer eller Legg til via RSS-feeder på denne enheten å eksportere.",
+      "export_device_looking_up": "Slår opp podkastfeeder: {done} av {total}",
+      "export_device_partial": "{count, plural, one {Eksportert, men # podkast du abonnerer på ble utelatt fordi feed-URL-en ikke kunne lastes. Eksporter igjen senere for å ta den med.} other {Eksportert, men # podkaster du abonnerer på ble utelatt fordi feed-URL-ene ikke kunne lastes. Eksporter igjen senere for å ta dem med.}}",
+      "export_device_offline_mode": "{count, plural, one {Eksporterte Legg til via RSS-feedene dine. Frakoblet modus er på, så # podkast du abonnerer på ble utelatt. Slå av frakoblet modus og eksporter igjen for å ta den med.} other {Eksporterte Legg til via RSS-feedene dine. Frakoblet modus er på, så # podkaster du abonnerer på ble utelatt. Slå av frakoblet modus og eksporter igjen for å ta dem med.}}",
+      "export_device_offline_mode_unavailable": "Frakoblet modus er på. Slå den av for å eksportere podkastene du abonnerer på, fordi feed-URL-ene slås opp på nettet.",
+      "export_device_lookup_failed": "Kunne ikke laste feed-URL-ene til podkastene du abonnerer på, så ingenting ble eksportert. Sjekk tilkoblingen, og prøv igjen."
     }
   },
   "e2e": {
     "section": "E2E",
-    "smoke": "Smoke",
-    "playback_intro": "These controls exist only in E2E test builds. They start seeded media the product screens do not expose yet.",
-    "play_video": "Play E2E Video",
-    "show_banner_notification": "Show Banner Notification",
-    "play_hls": "Play E2E HLS",
-    "skip_next": "Skip to Next",
-    "complete_now_playing": "Mark Now-Playing Complete",
-    "quick_login": "Sign in as E2E User",
-    "quick_login_taste_profile_undecided": "Sign in as Undecided E2E User",
-    "quick_login_stale_terms": "Sign in as Stale Terms E2E User",
-    "quick_login_perf": "Sign in as Perf E2E User",
-    "session_ready": "E2E Session Ready",
-    "identity_remap": "Merged Show",
-    "identity_remap_prepare": "Prepare Merged Show",
-    "identity_remap_intro": "Stores a local subscription and a finished download for a merged show, then refreshes."
+    "smoke": "Røyktest",
+    "playback_intro": "Disse kontrollene finnes bare i E2E-testbygg. De starter forhåndsinnlastet media som produktskjermene ikke viser ennå.",
+    "play_video": "Spill av E2E-video",
+    "show_banner_notification": "Vis bannervarsel",
+    "play_hls": "Spill av E2E HLS",
+    "skip_next": "Hopp til neste",
+    "complete_now_playing": "Merk som spiller nå som fullført",
+    "quick_login": "Logg inn som E2E-bruker",
+    "quick_login_taste_profile_undecided": "Logg inn som ubestemt E2E-bruker",
+    "quick_login_stale_terms": "Logg inn som E2E-bruker med utdaterte vilkår",
+    "quick_login_perf": "Logg inn som E2E-ytelsesbruker",
+    "session_ready": "E2E-økt klar",
+    "identity_remap": "Sammenslått program",
+    "identity_remap_prepare": "Klargjør sammenslått program",
+    "identity_remap_intro": "Lagrer et lokalt abonnement og en ferdig nedlasting for et sammenslått program, og oppdaterer deretter."
   },
   "subscriptions": {
-    "downloaded_only": "Downloaded Only"
+    "downloaded_only": "Bare nedlastet"
   },
   "sync": {
     "job": {
-      "account": "Updating Your Account",
-      "subscriptions": "Updating Your Podcasts",
-      "playlists": "Updating Your Playlists",
-      "queue": "Updating Your Queue",
-      "playback": "Saving Your Playback Progress",
-      "library": "Updating Your Offline Library",
-      "notifications": "Setting Up Notifications",
-      "episodes": "Updating Your Episodes",
-      "auto_download": "Downloading New Episodes",
-      "seen_state": "Updating What's New",
-      "live_status": "Checking What's Live",
-      "clips": "Updating Your Clips",
-      "home_feed": "Reading Home from This Device",
-      "identity_remap": "Updating Your Shows",
-      "v4_carryover": "Moving Your Podcasts",
-      "v4_download_carryover": "Moving Your Downloads"
+      "account": "Oppdaterer kontoen din",
+      "subscriptions": "Oppdaterer podkastene dine",
+      "playlists": "Oppdaterer spillelistene dine",
+      "queue": "Oppdaterer køen din",
+      "playback": "Lagrer avspillingsfremdriften din",
+      "library": "Oppdaterer frakoblet bibliotek",
+      "notifications": "Setter opp varsler",
+      "episodes": "Oppdaterer episodene dine",
+      "auto_download": "Laster ned nye episoder",
+      "seen_state": "Oppdaterer hva som er nytt",
+      "live_status": "Sjekker hva som er direkte",
+      "clips": "Oppdaterer klippene dine",
+      "home_feed": "Leser hjem fra denne enheten",
+      "identity_remap": "Oppdaterer programmene dine",
+      "v4_carryover": "Flytter podkastene dine",
+      "v4_download_carryover": "Flytter nedlastingene dine"
     }
   },
   "custom_api": {
-    "menu_subtitle": "Point this app at a different server",
-    "intro": "Replace the server this app talks to. Save checks that the server answers with status 200, then opens the screen that lists what this phone will erase. Reset does the same when an address is already saved. Clear and Switch signs this phone out of the current server before saving the new address, so the login is not sent to the other server.",
-    "url_label": "API URL",
+    "menu_subtitle": "Pek denne appen mot en annen server",
+    "intro": "Bytt ut serveren denne appen snakker med. Lagre sjekker at serveren svarer med status 200, og åpner deretter skjermen som viser hva denne telefonen vil slette. Tilbakestill gjør det samme når en adresse allerede er lagret. Tøm og bytt logger denne telefonen ut av den nåværende serveren før den nye adressen lagres, slik at innloggingen ikke sendes til den andre serveren.",
+    "url_label": "API-URL",
     "url_placeholder": "https://example.com/api/v2",
-    "original_label": "Original API",
-    "original_missing": "This build has no API address configured.",
-    "using_original": "This app is using the original API.",
-    "using_custom": "This app is using the custom API in the field below.",
-    "reset": "Reset",
-    "saved": "Saved. This app will use this API.",
-    "reset_done": "Restored the original API.",
-    "invalid_url": "Enter an http or https address that ends with /api and a version, such as /api/v2.",
-    "unreachable": "Could not reach that server. Nothing was saved.",
-    "unexpected_status": "That server responded with status {status}. Expected 200. Nothing was saved.",
-    "unexpected_body": "That server responded with status 200, but the health check did not report ok. Nothing was saved.",
-    "notice_label": "Custom API",
-    "notice_body": "Sign-in, sign-up, feed passwords, and store purchases in this app go to this server.",
-    "notice_website": "Share links and other pages opened in the browser use this server's website.",
-    "notice_website_missing": "This server did not report a website, so those links are unavailable.",
+    "original_label": "Opprinnelig API",
+    "original_missing": "Dette bygget har ingen API-adresse konfigurert.",
+    "using_original": "Denne appen bruker det opprinnelige API-et.",
+    "using_custom": "Denne appen bruker det tilpassede API-et i feltet nedenfor.",
+    "reset": "Tilbakestill",
+    "saved": "Lagret. Denne appen vil bruke dette API-et.",
+    "reset_done": "Gjenopprettet det opprinnelige API-et.",
+    "invalid_url": "Skriv inn en http- eller https-adresse som slutter med /api og et versjonsnummer, for eksempel /api/v2.",
+    "unreachable": "Fikk ikke kontakt med den serveren. Ingenting ble lagret.",
+    "unexpected_status": "Den serveren svarte med status {status}. Forventet 200. Ingenting ble lagret.",
+    "unexpected_body": "Den serveren svarte med status 200, men helsesjekken rapporterte ikke ok. Ingenting ble lagret.",
+    "notice_label": "Tilpasset API",
+    "notice_body": "Innlogging, registrering, feedpassord og butikkjøp i denne appen går til denne serveren.",
+    "notice_website": "Delingslenker og andre sider som åpnes i nettleseren, bruker denne serverens nettsted.",
+    "notice_website_missing": "Denne serveren rapporterte ikke et nettsted, så de lenkene er utilgjengelige.",
     "clear": {
-      "title": "Clear Local Data",
-      "intro": "This phone's copy of the previous server will be erased. An account on that server is left as it is.",
-      "export_body": "Export an OPML file to carry subscriptions to the other server. Save it here, then import it there after the switch.",
-      "removed_heading": "Will Be Erased",
-      "kept_heading": "Stays on This Phone",
-      "confirm": "Clear and Switch",
-      "failed": "Could not erase this phone's data. The API address was not changed.",
+      "title": "Tøm lokale data",
+      "intro": "Denne telefonens kopi av den forrige serveren blir slettet. En konto på den serveren blir stående som den er.",
+      "export_body": "Eksporter en OPML-fil for å ta med abonnementer til den andre serveren. Lagre den her, og importer den der etter byttet.",
+      "removed_heading": "Blir slettet",
+      "kept_heading": "Blir på denne telefonen",
+      "confirm": "Tøm og bytt",
+      "failed": "Kunne ikke slette denne telefonens data. API-adressen ble ikke endret.",
       "removed": {
         "subscriptions": {
-          "body": "Shows you follow on this phone, stored under the previous server's ids."
+          "body": "Programmer du følger på denne telefonen, lagret under den forrige serverens ID-er."
         },
         "saved_episodes": {
-          "title": "Saved Episodes",
-          "body": "Episode lists saved for those shows."
+          "title": "Lagrede episoder",
+          "body": "Episodelister lagret for de programmene."
         },
         "downloads": {
-          "body": "Downloaded episodes and their files on this phone."
+          "body": "Nedlastede episoder og filene deres på denne telefonen."
         },
         "add_by_rss_feeds": {
-          "title": "Add by RSS Feeds",
-          "body": "Feeds saved on this phone, including ones parsed here."
+          "title": "Legg til via RSS-feeder",
+          "body": "Feeder lagret på denne telefonen, inkludert de som er lest inn her."
         },
         "queue_history_playlists": {
-          "title": "Queue, History, and Playlists",
-          "body": "Queue, history, and playlists saved on this phone."
+          "title": "Kø, historikk og spillelister",
+          "body": "Kø, historikk og spillelister lagret på denne telefonen."
         },
         "listening_position": {
-          "title": "Listening Position",
-          "body": "Where playback stopped, the last thing playing, and listening reports that have not been sent."
+          "title": "Lytteposisjon",
+          "body": "Hvor avspillingen stoppet, det siste som spilte, og lytterapporter som ikke er sendt."
         },
         "seen_marks": {
-          "title": "Seen Marks and Section Chips",
-          "body": "Per-show seen marks, live badges, and which sections a show has."
+          "title": "Sett-merker og seksjonsbrikker",
+          "body": "Sett-merker per program, direktesendingsmerker og hvilke seksjoner et program har."
         },
         "per_show_auto_download": {
-          "title": "Per-Show Auto-Download",
-          "body": "Which shows download new episodes on this phone."
+          "title": "Automatisk nedlasting per program",
+          "body": "Hvilke programmer som laster ned nye episoder på denne telefonen."
         },
         "sort_choices": {
-          "title": "Sort Choices for One Show",
-          "body": "Sort and filter choices saved for a specific show, episode, or playlist."
+          "title": "Sorteringsvalg for ett program",
+          "body": "Sorterings- og filtervalg lagret for et bestemt program, en episode eller en spilleliste."
         },
         "previous_app_carryover": {
-          "title": "Previous App Carryover",
-          "body": "Podcasts carried over from the previous app that are still waiting on this phone."
+          "title": "Overføring fra forrige app",
+          "body": "Podkaster overført fra den forrige appen som fortsatt venter på denne telefonen."
         },
         "saved_login": {
-          "title": "Saved Login",
-          "body": "The access token and refresh token for the previous server."
+          "title": "Lagret innlogging",
+          "body": "Tilgangstokenet og fornyelsestokenet for den forrige serveren."
         },
         "push_registration": {
-          "title": "Push Registration",
-          "body": "This phone's registration with the previous server's push."
+          "title": "Push-registrering",
+          "body": "Denne telefonens registrering hos den forrige serverens push."
         },
         "error_log": {
-          "body": "The on-device error log, which names the previous server's ids."
+          "body": "Feilloggen på enheten, som navngir den forrige serverens ID-er."
         },
         "debug_trace": {
-          "body": "The temporary debug trace recorded on this phone."
+          "body": "Det midlertidige feilsøkingssporet som er registrert på denne telefonen."
         },
         "notification_prompts": {
-          "title": "Notification Prompts",
-          "body": "Notification prompts already answered for the previous account."
+          "title": "Varselforespørsler",
+          "body": "Varselforespørsler som allerede er besvart for den forrige kontoen."
         },
         "membership_reminder": {
-          "title": "Membership Reminder and Handoff",
-          "body": "A dismissed membership reminder, and a declined playback handoff for an episode from the previous server."
+          "title": "Medlemskapspåminnelse og overlevering",
+          "body": "En avvist medlemskapspåminnelse, og en avslått avspillingsoverlevering for en episode fra den forrige serveren."
         }
       },
       "kept": {
         "theme_language_tabs": {
-          "title": "Theme, Language, and Tab Bar",
-          "body": "Theme, language, and which tabs are on the bar."
+          "title": "Tema, språk og fanelinje",
+          "body": "Tema, språk og hvilke faner som er på linjen."
         },
         "offline_mode": {
-          "body": "The Offline Mode switch."
+          "body": "Bryteren for frakoblet modus."
         },
         "download_limits": {
-          "title": "Download Limits",
-          "body": "Download size limits and defaults that are not tied to one show."
+          "title": "Nedlastingsgrenser",
+          "body": "Nedlastingsstørrelsesgrenser og standarder som ikke er knyttet til ett program."
         },
         "shuffle_repeat_media": {
-          "title": "Shuffle, Repeat, and Media Type",
-          "body": "Shuffle, repeat, and which media type opens first."
+          "title": "Bland, gjenta og medietype",
+          "body": "Bland, gjenta og hvilken medietype som åpnes først."
         },
         "notification_banners": {
-          "title": "Notification Banners",
-          "body": "Which notification banners to show."
+          "title": "Varslingsbannere",
+          "body": "Hvilke varslingsbannere som skal vises."
         },
         "add_by_rss_passwords": {
-          "title": "Add by RSS Passwords",
-          "body": "Usernames and passwords for a feed host."
+          "title": "Legg til via RSS-passord",
+          "body": "Brukernavn og passord for en feedvert."
         },
         "unified_push": {
-          "title": "UnifiedPush and This Install",
-          "body": "A UnifiedPush address or distributor auth key you typed, and this install's id."
+          "title": "UnifiedPush og denne installasjonen",
+          "body": "En UnifiedPush-adresse eller distributørnøkkel du skrev inn, og ID-en til denne installasjonen."
         },
         "api_address": {
-          "title": "API Address",
-          "body": "The API address you are saving."
+          "title": "API-adresse",
+          "body": "API-adressen du lagrer."
         }
       }
     }
   },
   "removed_content": {
-    "menu_subtitle": "Shows and items removed from your library"
+    "menu_subtitle": "Programmer og elementer fjernet fra biblioteket ditt"
   },
   "error_log": {
-    "title": "Error Log",
-    "menu_subtitle": "Playback, RSS feed, and sync problems recorded on this device",
-    "intro": "Open an entry, then tap Email Details to send the report to {email}. Copy Details copies the same report.",
-    "empty": "No Errors Recorded",
-    "export": "Share All",
-    "clear": "Clear",
-    "clear_confirm_title": "Clear Error Log?",
-    "clear_confirm_body": "This removes every recorded entry from this device.",
+    "title": "Feillogg",
+    "menu_subtitle": "Avspillings-, RSS-feed- og synkroniseringsproblemer registrert på denne enheten",
+    "intro": "Åpne en oppføring, og trykk deretter på Send detaljer på e-post for å sende rapporten til {email}. Kopier detaljer kopierer den samme rapporten.",
+    "empty": "Ingen feil registrert",
+    "export": "Del alle",
+    "clear": "Tøm",
+    "clear_confirm_title": "Tømme feilloggen?",
+    "clear_confirm_body": "Dette fjerner hver registrerte oppføring fra denne enheten.",
     "share_warning": {
-      "title": "Private Details",
-      "body": "This report can include private feed URLs, including an address with an access token, and other details from this device. Only share it with someone you trust.",
-      "do_not_show_again": "Do not show this warning again.",
-      "confirm_share": "OK, Share",
-      "confirm_copy": "OK, Copy",
-      "confirm_email": "OK, Email"
+      "title": "Private detaljer",
+      "body": "Denne rapporten kan inneholde private feed-URL-er, inkludert en adresse med et tilgangstoken, og andre detaljer fra denne enheten. Del den bare med noen du stoler på.",
+      "do_not_show_again": "Ikke vis denne advarselen igjen.",
+      "confirm_share": "OK, del",
+      "confirm_copy": "OK, kopier",
+      "confirm_email": "OK, send e-post"
     },
-    "outcome_failure": "Failed",
-    "outcome_reconciled": "Removed",
-    "outcome_skipped": "Skipped — Offline",
-    "outcome_success": "Succeeded",
-    "directory_channel_gone": "Removed {channel} from this device. It is no longer in the directory.",
-    "directory_channel_converted": "Moved {channel} to Add by RSS. It is no longer in the directory.",
-    "add_by_rss_promoted_to_directory": "Moved {channel} to {brand_name} Directory",
-    "v4_carryover_done": "Podcasts Moved from the Previous App",
-    "v4_download_carryover_done": "Downloads Moved from the Previous App",
-    "row_a11y_hint": "Opens Full Details",
-    "saved_footnote": "Full details are saved in More › Advanced › Error Log.",
-    "view_in_log": "View Error Log",
+    "outcome_failure": "Mislyktes",
+    "outcome_reconciled": "Fjernet",
+    "outcome_skipped": "Hoppet over — frakoblet",
+    "outcome_success": "Vellykket",
+    "directory_channel_gone": "Fjernet {channel} fra denne enheten. Den er ikke lenger i katalogen.",
+    "directory_channel_converted": "Flyttet {channel} til Legg til via RSS. Den er ikke lenger i katalogen.",
+    "add_by_rss_promoted_to_directory": "Flyttet {channel} til {brand_name}-katalogen",
+    "v4_carryover_done": "Podkaster flyttet fra den forrige appen",
+    "v4_download_carryover_done": "Nedlastinger flyttet fra den forrige appen",
+    "row_a11y_hint": "Åpner fullstendige detaljer",
+    "saved_footnote": "Fullstendige detaljer lagres under Mer › Avansert › Feillogg.",
+    "view_in_log": "Vis feillogg",
     "add_by_rss": {
-      "parse_failed_notice": "The feed was saved, but it could not be read. Details are in More › Advanced › Error Log.",
-      "parse_pending_notice": "The feed was saved and is still being read. Check back soon.",
-      "add_failed": "The feed could not be added. Details are in More › Advanced › Error Log."
+      "parse_failed_notice": "Feeden ble lagret, men den kunne ikke leses. Detaljer finnes under Mer › Avansert › Feillogg.",
+      "parse_pending_notice": "Feeden ble lagret og leses fortsatt. Kom tilbake snart.",
+      "add_failed": "Feeden kunne ikke legges til. Detaljer finnes under Mer › Avansert › Feillogg."
     },
     "detail": {
-      "not_found": "This entry is no longer in the error log",
-      "copy": "Copy Details",
-      "copy_failed": "Could Not Copy",
-      "email": "Email Details",
-      "email_failed": "Could Not Open Email",
-      "email_subject": "Error Report: {code}",
-      "email_overflow": "The full report is on the clipboard. Paste it here.",
-      "device_heading": "Device",
+      "not_found": "Denne oppføringen er ikke lenger i feilloggen",
+      "copy": "Kopier detaljer",
+      "copy_failed": "Kunne ikke kopiere",
+      "email": "Send detaljer på e-post",
+      "email_failed": "Kunne ikke åpne e-post",
+      "email_subject": "Feilrapport: {code}",
+      "email_overflow": "Hele rapporten ligger på utklippstavlen. Lim den inn her.",
+      "device_heading": "Enhet",
       "device": {
-        "os": "OS",
-        "device_type": "Device Type",
-        "model": "Model",
-        "app_version": "App Version",
-        "app_build": "App Build",
-        "runtime": "Runtime",
-        "locale": "Locale",
-        "screen": "Screen"
+        "os": "Operativsystem",
+        "device_type": "Enhetstype",
+        "model": "Modell",
+        "app_version": "Appversjon",
+        "app_build": "Appbygg",
+        "runtime": "Kjøretid",
+        "locale": "Lokalitet",
+        "screen": "Skjerm"
       },
-      "time": "Time (UTC)",
-      "code": "Code",
-      "message": "Message",
-      "hosted_media_note": "Podverse does not host media. Podcasters and artists host their own files and RSS feeds, so an error from their server may need to be fixed by them.",
+      "time": "Tid (UTC)",
+      "code": "Kode",
+      "message": "Melding",
+      "hosted_media_note": "Tjenesten lagrer ikke media. Podkastere og artister lagrer sine egne filer og RSS-feeder, så en feil fra serveren deres kan måtte rettes av dem.",
       "field": {
-        "http_status": "HTTP Status",
-        "media_url": "Media URL",
-        "engine_url": "Player URL",
-        "item_title": "Episode or Track",
-        "channel_title": "Podcast, Album, or Artist",
-        "item_id_text": "Item ID",
-        "channel_id_text": "Channel ID",
-        "queue_id_text": "Queue ID",
-        "clip_id_text": "Clip ID",
-        "soundbite_id_text": "Soundbite ID",
-        "chapter_id_text": "Chapter ID",
-        "add_by_rss_id_text": "Add by RSS Item ID",
-        "resource_kind": "Resource Type",
-        "event_count": "Event Count",
-        "source": "Source",
-        "position_seconds": "Position (Seconds)",
-        "error_kind": "Error Type",
-        "native_code": "Player Error Code",
-        "native_detail": "Player Error Detail",
-        "parse_status": "Parse Status",
-        "request_id": "Request ID",
-        "moved_items": "Episodes Moved",
-        "subscribed": "Subscribed",
-        "add_by_rss": "Add by RSS",
-        "blocked": "Left Out",
-        "waiting": "Waiting",
-        "directory_episodes": "Directory Episodes",
-        "add_by_rss_episodes": "Add by RSS Episodes",
-        "already_downloaded": "Already Downloaded",
-        "deleted_files": "Files Deleted",
-        "missing_files": "Files Not Found",
-        "unreadable_files": "Files in an Unreadable Folder",
-        "undeletable_files": "Files Not Deleted",
-        "waiting_files": "Files Waiting"
+        "http_status": "HTTP-status",
+        "media_url": "Media-URL",
+        "engine_url": "Spiller-URL",
+        "item_title": "Episode eller spor",
+        "channel_title": "Podkast, album eller artist",
+        "item_id_text": "Element-ID",
+        "channel_id_text": "Kanal-ID",
+        "queue_id_text": "Kø-ID",
+        "clip_id_text": "Klipp-ID",
+        "soundbite_id_text": "Soundbite-ID",
+        "chapter_id_text": "Kapittel-ID",
+        "add_by_rss_id_text": "Legg til via RSS-element-ID",
+        "resource_kind": "Ressurstype",
+        "event_count": "Antall hendelser",
+        "source": "Kilde",
+        "position_seconds": "Posisjon (sekunder)",
+        "error_kind": "Feiltype",
+        "native_code": "Spillerfeilkode",
+        "native_detail": "Spillerfeildetalj",
+        "parse_status": "Innlesingsstatus",
+        "request_id": "Forespørsels-ID",
+        "moved_items": "Episoder flyttet",
+        "subscribed": "Abonnert",
+        "add_by_rss": "Legg til via RSS",
+        "blocked": "Utelatt",
+        "waiting": "Venter",
+        "directory_episodes": "Katalogepisoder",
+        "add_by_rss_episodes": "Legg til via RSS-episoder",
+        "already_downloaded": "Allerede lastet ned",
+        "deleted_files": "Filer slettet",
+        "missing_files": "Filer ikke funnet",
+        "unreadable_files": "Filer i en uleselig mappe",
+        "undeletable_files": "Filer ikke slettet",
+        "waiting_files": "Filer som venter"
       }
     }
   },
   "debug_trace": {
-    "title": "Debug Trace",
-    "description": "Records extra detail for 5 minutes, then stops. It can include feed and media addresses from this phone, with passwords and query tokens removed. Signing out erases it.",
-    "recording": "Recording for {time}",
-    "recording_started": "Debug trace recording started.",
-    "recording_stopped": "Debug trace recording stopped.",
-    "open": "View Debug Trace",
-    "open_subtitle": "Extra detail from the latest recording.",
-    "empty": "No Debug Trace Recorded",
-    "share": "Share Trace",
-    "clear": "Clear Trace",
-    "cancel": "Cancel",
-    "clear_confirm_title": "Clear Debug Trace?",
-    "clear_confirm_body": "This removes the trace recorded on this phone.",
-    "share_warning_title": "Share Debug Trace?",
-    "share_warning_body": "This report can include feed and media addresses from this phone. Passwords and query tokens are removed. Share it only with someone you trust.",
-    "share_confirm": "Share",
+    "title": "Feilsøkingsspor",
+    "description": "Registrerer ekstra detaljer i 5 minutter, og stopper deretter. Det kan inneholde feed- og mediaadresser fra denne telefonen, med passord og spørretokener fjernet. Utlogging sletter det.",
+    "recording": "Registrerer i {time}",
+    "recording_started": "Registrering av feilsøkingsspor startet.",
+    "recording_stopped": "Registrering av feilsøkingsspor stoppet.",
+    "open": "Vis feilsøkingsspor",
+    "open_subtitle": "Ekstra detaljer fra den siste registreringen.",
+    "empty": "Ingen feilsøkingsspor registrert",
+    "share": "Del spor",
+    "clear": "Tøm spor",
+    "cancel": "Avbryt",
+    "clear_confirm_title": "Tømme feilsøkingssporet?",
+    "clear_confirm_body": "Dette fjerner sporet som er registrert på denne telefonen.",
+    "share_warning_title": "Dele feilsøkingssporet?",
+    "share_warning_body": "Denne rapporten kan inneholde feed- og mediaadresser fra denne telefonen. Passord og spørretokener er fjernet. Del den bare med noen du stoler på.",
+    "share_confirm": "Del",
     "category": {
-      "session": "Session",
-      "sync": "Sync",
+      "session": "Økt",
+      "sync": "Synkronisering",
       "api": "API",
-      "playback": "Playback"
+      "playback": "Avspilling"
     }
   },
   "media_player": {
-    "enter_video_full_screen": "Full Screen",
-    "exit_video_full_screen": "Exit Full Screen"
+    "enter_video_full_screen": "Fullskjerm",
+    "exit_video_full_screen": "Avslutt fullskjerm"
   },
   "migration": {
     "v4_continue": {
-      "body_account": "If you had an account, signing in copies those, on this phone or on the website, and does not wait for this screen.",
-      "body_file": "This file is the list of shows on this phone. It does not include playlists, clips, your queue, history, playback positions, downloaded files, or your membership.",
-      "continue": "Continue Migration",
-      "continue_error": "Could not continue. Please try again.",
-      "export_error": "Could not export the file. Please try again.",
-      "saved_copy": "I saved a copy, or I want to continue without one",
-      "sign_in": "Sign In",
-      "title": "Save Your Podcast List"
+      "body_account": "Hvis du hadde en konto, kopierer innlogging de dataene, på denne telefonen eller på nettstedet, og venter ikke på denne skjermen.",
+      "body_file": "Denne filen er listen over programmer på denne telefonen. Den inneholder ikke spillelister, klipp, køen din, historikk, avspillingsposisjoner, nedlastede filer eller medlemskapet ditt.",
+      "continue": "Fortsett migrering",
+      "continue_error": "Kunne ikke fortsette. Prøv igjen.",
+      "export_error": "Kunne ikke eksportere filen. Prøv igjen.",
+      "saved_copy": "Jeg har lagret en kopi, eller jeg vil fortsette uten en",
+      "sign_in": "Logg inn",
+      "title": "Lagre podkastlisten din"
     }
   },
   "misc": {
-    "clear": "Clear"
+    "clear": "Tøm"
   },
   "action_error": {
-    "download_a11y": "Download Error",
-    "download_credentials_withheld": "This file needs the feed's username and password, and downloads on this device do not send them. You can still play it without downloading.",
-    "download_no_storage": "There is not enough free space on this device. Free some space, then try again.",
-    "download_transfer_failed": "The download did not finish. Check your connection, then try again.",
-    "download_file_missing": "The downloaded file is missing from this device.",
-    "download_unknown": "The download failed. Try again."
+    "download_a11y": "Nedlastingsfeil",
+    "download_credentials_withheld": "Denne filen trenger feedens brukernavn og passord, og nedlastinger på denne enheten sender dem ikke. Du kan fortsatt spille den av uten å laste ned.",
+    "download_no_storage": "Det er ikke nok ledig plass på denne enheten. Frigjør litt plass, og prøv igjen.",
+    "download_transfer_failed": "Nedlastingen ble ikke fullført. Sjekk tilkoblingen, og prøv igjen.",
+    "download_file_missing": "Den nedlastede filen mangler på denne enheten.",
+    "download_unknown": "Nedlastingen mislyktes. Prøv igjen."
   },
   "authentication": {
-    "account_created_title": "Account Created",
-    "account_created_body": "Check your email for a verification link.",
+    "account_created_title": "Konto opprettet",
+    "account_created_body": "Sjekk e-posten din for en bekreftelseslenke.",
     "signup_add_by_rss_limit": {
-      "title": "Add by RSS Limit",
-      "summary": "New accounts can keep up to {limit} Add by RSS feeds, and this device has {feed_count}. If you sign up, Add by RSS may not work as expected, and you may lose the feed URLs over the limit.",
-      "export_recommendation": "Export OPML first to keep a copy of your Add by RSS feeds. You can import the file later to restore them.",
-      "details_title": "More Details",
-      "details_kept": "Your new account keeps the first {limit} Add by RSS feeds you followed on this device.",
-      "details_removed": "The rest are removed from this device the first time you log in to the new account, along with any usernames and passwords saved for them. They are not added later.",
-      "details_server": "After that, the server checks the feeds your account keeps for updates instead of this device, and they appear on your other signed-in devices.",
-      "details_subscriptions": "Podcasts you subscribed to from the directory are all kept.",
-      "details_restore": "To restore feeds later, log in and import your OPML file from More › OPML. Your account still holds no more than {limit} Add by RSS feeds.",
-      "details_alternatives": "To keep every feed on this device, stay signed out. Logging in to an account you already have does not remove any feeds from this device.",
-      "contact": "Questions? Contact {email}.",
-      "accept_label": "I understand that Add by RSS feeds over the limit will be removed from this device.",
-      "limit_unavailable": "Couldn't load the Add by RSS limit. Check your connection, then try again."
+      "title": "Grense for Legg til via RSS",
+      "summary": "Nye kontoer kan beholde opptil {limit} Legg til via RSS-feeder, og denne enheten har {feed_count}. Hvis du registrerer deg, kan det hende Legg til via RSS ikke fungerer som forventet, og du kan miste feed-URL-ene over grensen.",
+      "export_recommendation": "Eksporter OPML først for å beholde en kopi av Legg til via RSS-feedene dine. Du kan importere filen senere for å gjenopprette dem.",
+      "details_title": "Flere detaljer",
+      "details_kept": "Den nye kontoen din beholder de første {limit} Legg til via RSS-feedene du fulgte på denne enheten.",
+      "details_removed": "Resten fjernes fra denne enheten første gang du logger inn på den nye kontoen, sammen med eventuelle brukernavn og passord som er lagret for dem. De legges ikke til senere.",
+      "details_server": "Etter det sjekker serveren feedene kontoen din beholder for oppdateringer i stedet for denne enheten, og de vises på de andre innloggede enhetene dine.",
+      "details_subscriptions": "Podkaster du abonnerte på fra katalogen, beholdes alle.",
+      "details_restore": "For å gjenopprette feeder senere, logg inn og importer OPML-filen din fra Mer › OPML. Kontoen din har fortsatt ikke mer enn {limit} Legg til via RSS-feeder.",
+      "details_alternatives": "For å beholde hver feed på denne enheten, forbli utlogget. Å logge inn på en konto du allerede har, fjerner ingen feeder fra denne enheten.",
+      "contact": "Spørsmål? Kontakt {email}.",
+      "accept_label": "Jeg forstår at Legg til via RSS-feeder over grensen blir fjernet fra denne enheten.",
+      "limit_unavailable": "Kunne ikke laste grensen for Legg til via RSS. Sjekk tilkoblingen, og prøv igjen."
     }
   },
   "membership": {
-    "status_free_trial": "Free Trial",
-    "trial_limitations_missing_content": "If you have a Trial membership and content you would like is missing, contact {email} for help.",
-    "trial_limitations_only": "Trial Limitations Only"
+    "status_free_trial": "Gratis prøveperiode",
+    "trial_limitations_missing_content": "Hvis du har et prøvemedlemskap og innhold du ønsker mangler, kontakt {email} for hjelp.",
+    "trial_limitations_only": "Bare prøvebegrensninger"
   },
   "v4v": {
-    "section_connected": "Connected",
-    "section_available": "Available",
-    "status_connected": "Connected",
-    "status_not_connected": "Not Connected"
+    "section_connected": "Tilkoblet",
+    "section_available": "Tilgjengelig",
+    "status_connected": "Tilkoblet",
+    "status_not_connected": "Ikke tilkoblet"
   },
   "value": {
     "large_boost": {
-      "title": "Confirm Boost",
-      "body": "Send {amount} {denomination} to {recipient}?",
-      "confirm": "Send Boost",
-      "recipient_fallback": "this creator"
+      "title": "Bekreft boost",
+      "body": "Sende {amount} {denomination} til {recipient}?",
+      "confirm": "Send boost",
+      "recipient_fallback": "denne skaperen"
     }
   }
 }

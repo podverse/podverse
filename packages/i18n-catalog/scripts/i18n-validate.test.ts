@@ -52,6 +52,38 @@ describe('validateCatalog', () => {
     expect(types).toContain('placeholder_mismatch');
   });
 
+  it('accepts locale CLDR plural categories and rejects categories that locale does not use', () => {
+    fixture = createFixtureCatalog({
+      extraConsumerOriginals: {
+        lt: {
+          media_player: {
+            auto_queue: 'Automatinė eilė',
+            items:
+              '{count, plural, one {# elementas} few {# elementai} many {# elemento} other {# elementų}}',
+          },
+        },
+        ja: {
+          media_player: {
+            auto_queue: '自動キュー',
+            items: '{count, plural, other {# 件}}',
+          },
+        },
+      },
+    });
+
+    expect(validateCatalog(fixture.packageRoot)).toEqual([]);
+
+    writeJsonFile(path.join(fixture.packageRoot, 'consumer/originals/ja.json'), {
+      media_player: {
+        auto_queue: '自動キュー',
+        items: '{count, plural, few {# 件} other {# 件}}',
+      },
+    });
+
+    const errors = validateCatalog(fixture.packageRoot);
+    expect(errors.some((error) => error.type === 'placeholder_mismatch')).toBe(true);
+  });
+
   it('rejects an en-US override file', () => {
     fixture = createFixtureCatalog();
     fs.mkdirSync(path.join(fixture.packageRoot, 'shared/overrides'), { recursive: true });

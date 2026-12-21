@@ -1,1 +1,159 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "A-Z"
+    },
+    "type": {
+      "all": "Alla"
+    },
+    "screen": {
+      "filter_heading": "Filter"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Konto",
+      "change_password": {
+        "new_password": "Nytt lösenord"
+      }
+    },
+    "opml": {
+      "outcome_added_by_rss": "Tillagd av RSS",
+      "import_button": "Importera OPML"
+    },
+    "advanced": {
+      "advanced": "Avancerat"
+    },
+    "developer": {
+      "name": "Namn"
+    }
+  },
+  "features": {
+    "playlist": {
+      "add_to_playlist": "Lägg till i Spellista",
+      "edit_playlist": "Redigera spellista",
+      "my_playlists": "Mina spellistor",
+      "playlist": "Spellista"
+    },
+    "clip": {
+      "clip": "Klipp",
+      "clip_created": "Klipp skapat",
+      "clip_updated": "Klipp uppdaterat",
+      "delete_clip": "Radera klipp",
+      "edit_clip": "Redigera klipp"
+    },
+    "download": {
+      "downloading_episode": "Laddar ned avsnitt…"
+    },
+    "history": {
+      "mark_as_played": "Ange som uppspelad",
+      "mark_as_unplayed": "Ange som ospelad"
+    },
+    "my_clips": "Mina klipp",
+    "my_library": "Mitt bibliotek",
+    "my_profile": "Min profil",
+    "queue": {
+      "now_playing": "Spelas nu",
+      "queue": "Kö"
+    },
+    "add_by_rss": {
+      "status_processing": "Behandlar…"
+    },
+    "sign_in_offer": {
+      "select": "Välj…"
+    },
+    "unsubscribe": "Sluta prenumerera",
+    "copy": "Kopiera"
+  },
+  "misc": {
+    "anonymous": "Anonym",
+    "done": "Klar",
+    "ok": "OK",
+    "more_info": "Mer info",
+    "sharable_status": {
+      "private": "Privat",
+      "public": "Publik"
+    },
+    "open_source": "Fri källkod"
+  },
+  "info": {
+    "chapter": {
+      "chapters": "Kapitel",
+      "chapter": "Kapitel"
+    },
+    "funding": "Finansiering",
+    "rss": "RSS",
+    "rss_feed": "RSS-flöde",
+    "transcript": {
+      "transcript": "Transkription"
+    }
+  },
+  "value": {
+    "nwc": {
+      "balance": "Balans",
+      "disconnect_title": "Koppla från wallet"
+    },
+    "boost": "Boost",
+    "boost_messages": {
+      "status_success": "Skickat",
+      "outcome_success": "Succé"
+    }
+  },
+  "media": {
+    "video": {
+      "channel": "Kanal"
+    },
+    "podcast": {
+      "episode": "Avsnitt",
+      "podcasts": "Podcaster"
+    },
+    "livestream": {
+      "live": "Live"
+    }
+  },
+  "account_access": {
+    "delete_button": "Radera konto",
+    "opml_button": "Exportera OPML"
+  },
+  "contact": {
+    "feature_request": "Efterfråga funktion",
+    "live_chat": "Live-chat",
+    "podcast_request": "Efterfråga podcast",
+    "email": "E-post"
+  },
+  "membership": {
+    "free": "Gratis",
+    "checkout": {
+      "privacy": "Sekretess"
+    }
+  },
+  "boosts_agreement": {
+    "accept": "Acceptera"
+  },
+  "taste_profile_consent": {
+    "no": "Nej Tack"
+  },
+  "media_player": {
+    "pause": "Paus",
+    "play": "Spela",
+    "auto_queue": "Auto-köa"
+  },
+  "authentication": {
+    "reset_password": "Återställ lösenord",
+    "sign_up": "Registrera"
+  },
+  "categories": {
+    "arts": "Konst",
+    "business": "Finans",
+    "comedy": "Komedi",
+    "education": "Utbildning",
+    "fiction": "Fiktion",
+    "government": "Regering",
+    "leisure": "Fritid",
+    "news": "Nyheter",
+    "science": "Vetenskap",
+    "sports": "Sport",
+    "technology": "Teknologi",
+    "truecrime": "Krim"
+  }
+}

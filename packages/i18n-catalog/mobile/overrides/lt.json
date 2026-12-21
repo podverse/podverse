@@ -1,1 +1,15 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Atsisiųsta"
+    }
+  },
+  "nav": {
+    "menu": {
+      "section_other": "Kita"
+    },
+    "tab": {
+      "downloads": "Atsisiuntimai"
+    }
+  }
+}

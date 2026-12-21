@@ -1,1 +1,28 @@
-{}
+{
+  "misc": {
+    "category": "Categoria",
+    "close": "Tampar",
+    "delete": "Suprimir",
+    "edit": "Modificar",
+    "no": "Non",
+    "password": "Senhal",
+    "save": "Enregistrar",
+    "settings": "Paramètres",
+    "submit": "Mandar",
+    "yes": "Òc"
+  },
+  "language": {
+    "language": "Lenga",
+    "languages": {
+      "de": "Alemand",
+      "el-GR": "Grèc",
+      "en-US": "Anglés",
+      "es": "Espanhòl",
+      "fr": "Francés",
+      "lt": "Lituanian",
+      "ru": "Rus",
+      "sv": "Suedés",
+      "tr": "Turc"
+    }
+  }
+}

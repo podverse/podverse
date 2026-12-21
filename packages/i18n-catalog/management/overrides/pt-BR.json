@@ -1,1 +1,18 @@
-{}
+{
+  "billing": {
+    "account": {
+      "table": {
+        "ends": "Termina: "
+      }
+    },
+    "products": {
+      "inactive": "Inativo"
+    }
+  },
+  "feedMergeReview": {
+    "approve": "Aprovar"
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "Duração"
+  }
+}

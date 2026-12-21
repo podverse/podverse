@@ -1,1 +1,90 @@
-{}
+{
+  "filters": {
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Aleatòri"
+    }
+  },
+  "settings": {
+    "account": {
+      "account": "Compte",
+      "change_password": {
+        "new_password": "Senhal novèl"
+      }
+    },
+    "advanced": {
+      "advanced": "Avançat"
+    }
+  },
+  "features": {
+    "playlist": {
+      "add_to_playlist": "Apondre a la lista de lectura",
+      "playlist": "Tièra de lectura"
+    },
+    "clip": {
+      "clip": "Retalhatge"
+    },
+    "queue": {
+      "queue": "Fila d'espèra"
+    },
+    "copied": "Copiat",
+    "copy": "Copiar",
+    "my_library": "Ma bibliotèca"
+  },
+  "media": {
+    "video": {
+      "channel": "Canal"
+    },
+    "podcast": {
+      "episode": "Episòdi",
+      "episodes": "Episòdis",
+      "podcasts": "Podcasts"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Capítol",
+      "chapters": "Capítols"
+    },
+    "transcript": {
+      "transcript": "Transcripte"
+    }
+  },
+  "misc": {
+    "done": "Acabat",
+    "sharable_status": {
+      "private": "Privat",
+      "public": "Public"
+    },
+    "anonymous": "Anonim",
+    "optional": "Opcional",
+    "terms": "Tèrmes"
+  },
+  "media_player": {
+    "play": "Legir"
+  },
+  "authentication": {
+    "reset_password": "Reïnicializar senhal",
+    "sign_up": "S’inscriure"
+  },
+  "categories": {
+    "business": "Professional",
+    "comedy": "Comèdia",
+    "education": "Educacion",
+    "fiction": "Ficcion",
+    "leisure": "Lésers",
+    "news": "Nòvas",
+    "science": "Sciéncia",
+    "sports": "Espòrts",
+    "technology": "Tecnologia"
+  },
+  "account_access": {
+    "delete_button": "Suprimir lo compte"
+  },
+  "contact": {
+    "email": "Corrièr electronic"
+  },
+  "value": {
+    "your_name": "Vòstre nom"
+  }
+}

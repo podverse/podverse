@@ -1,1 +1,39 @@
-{}
+{
+  "language": {
+    "language": "Langue",
+    "languages": {
+      "da": "Danois",
+      "de": "Allemand",
+      "el-GR": "Grec",
+      "en-US": "Anglais",
+      "es": "Espagnol",
+      "fr": "Français",
+      "lt": "Lituanien",
+      "nb": "Norvégien bokmål",
+      "oc": "Occitan",
+      "pt": "Portugais",
+      "ru": "Russe",
+      "sv": "Suédois"
+    }
+  },
+  "misc": {
+    "category": "Catégorie",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "no": "Non",
+    "password": "Mot de passe",
+    "profile": "Profil",
+    "save": "Enregistrer",
+    "settings": "Paramètres",
+    "submit": "Valider",
+    "username": "Nom d'utilisateur",
+    "yes": "Oui"
+  },
+  "settings": {
+    "ui_theme": {
+      "light": "Clair"
+    }
+  }
+}

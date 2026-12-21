@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+Smaakprofiel is optioneel. Het is beschikbaar met een Premium-lidmaatschap. Als het aanstaat, volgt {brand_name} je luisterbeurten om je Smaakprofiel op te bouwen, zodat aanbevelingen de programma's kunnen weerspiegelen waarnaar je luistert. Die luisterbeurten tellen ook mee voor openbare populariteitslijsten zonder je naam, wat luisteraars helpt programma's te vinden die mensen waarderen en makers helpt te zien wanneer hun werk mensen bereikt.
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+Als je het aanzet, telt {brand_name} je als één luisteraar. Je naam maakt geen deel uit van die telling. Je kunt het altijd uitzetten in Instellingen. Uitzetten verwijdert je Smaakprofiel en je opgeslagen luisterrecords. Tellingen aller tijden die al op de openbare lijsten staan, blijven.
 
-# How a Listen Is Counted
+# Hoe een luisterbeurt wordt geteld
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+Een luisterbeurt telt wanneer je 60 seconden hebt gehoord, of 25% van de aflevering of het nummer, wat het eerst komt. Elke getelde luisterbeurt is een eigen record: de aflevering of het nummer, de clip als je een clip hebt afgespeeld, en het programma waar die bij hoort. Opnieuw horen kan opnieuw meetellen. Een nieuwe luisterbeurt die te snel na je laatst vastgelegde luisterbeurt komt, wordt niet vastgelegd. Er is een dagelijkse limiet op hoeveel luisterbeurten worden vastgelegd. Een lagere dagelijkse limiet bepaalt hoeveel daarvan meetellen voor de openbare lijsten; luisterbeurten daarboven werken je Smaakprofiel nog steeds bij. Luisteren dat geautomatiseerd lijkt, kan buiten de openbare lijsten blijven; het werkt je Smaakprofiel nog steeds bij.
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+Op de website worden nog twee dingen vastgelegd, alleen voor de openbare lijsten: het openen van iemands anders profiel, en het openen van een afspeellijst. Die openingen werken je Smaakprofiel niet bij. Er is een dagelijkse limiet op hoeveel van die openingen worden vastgelegd. Het openen van je eigen profiel wordt niet vastgelegd. De mobiele apps leggen die openingen niet vast.
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+Luisteren terwijl je bent uitgelogd wordt niet geteld. Als Smaakprofiel uitstaat, worden nieuwe luisterbeurten niet vastgelegd.
 
-# What We Store
+# Wat we opslaan
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+Elk luisterrecord heeft een willekeurige id van je account, wat je hebt afgespeeld, hoeveel seconden je hebt gehoord, of je het hebt afgemaakt, en wanneer. Een opening op de website legt de id, wat je hebt geopend, en wanneer vast. Als luisteren geautomatiseerd lijkt, krijgt de id ook een markering met de reden en het tijdstip. Zolang de markering erop staat, blijven de luisterbeurten en openingen van de id buiten de openbare lijsten. Luisterbeurten en openingen die zijn vastgelegd terwijl de markering erop stond, blijven erbuiten nadat die is verwijderd. We houden ook een telling bij van recente minuten waarin een nieuwe luisterbeurt te snel binnenkwam, en wanneer de laatste was. De markering en die telling blijven bij de id wanneer je Smaakprofiel uitzet, en worden verwijderd wanneer je je account verwijdert. Een record bevat niet je naam, je e-mailadres of je gebruikersnaam. Die id blijft bij je account. Die wordt niet getoond op je openbare profiel.
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+We kunnen de id nog steeds terugkoppelen aan je account. Zo zijn uitzetten, en je account verwijderen, op jou van toepassing. Dit is niet anoniem. We geven de id aan niemand anders.
 
-# Your Taste Profile
+# Jouw Smaakprofiel
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+Je Smaakprofiel is een rij voor elk programma waarnaar je luistert: een podcast, een album of een artiest. Afleveringen en nummers zijn geen eigen rijen. Een luisterbeurt naar een aflevering, een nummer of een clip werkt het programma bij waar die bij hoort. De rij bewaart hoe vaak je hebt geluisterd, hoe vaak je iets hebt afgemaakt, en wanneer je voor het eerst en voor het laatst hebt geluisterd. Die bewaart ook een beeld van wat je de laatste tijd hebt beluisterd en wat je over een langere periode hebt beluisterd.
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+Je kunt je Smaakprofiel zien in Instellingen. Je kunt een programma ervan verwijderen. Dat programma gaat naar Niet meegeteld in aanbevelingen, en de smaakgegevens ervan worden verwijderd. Latere luisterbeurten naar een programma op die lijst tellen nog steeds mee op de openbare lijsten, en ze voegen het programma niet opnieuw toe.
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+Je kunt Niet meegeteld in aanbevelingen zien. Een programma van die lijst halen vraagt je te kiezen: het terugzetten op je Smaakprofiel, opnieuw beginnend, of het alleen van de lijst halen. Als je het alleen van de lijst haalt, kan een latere luisterbeurt het opnieuw toevoegen.
 
-Opening a profile or a playlist does not update your Taste Profile.
+Het openen van een profiel of een afspeellijst werkt je Smaakprofiel niet bij.
 
-# What the Lists Show
+# Wat de lijsten tonen
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+De openbare lijsten tonen aantallen. Ze tonen niet wie er heeft geluisterd. Die aantallen zijn niet aan je account gekoppeld. Elke lijst telt je hoogstens één keer per aflevering, programma, clip, profiel of afspeellijst. De dag-, week- en maandlijsten worden geteld uit opgeslagen records, dus wanneer je records worden verwijderd, verdwijnt je luistergedrag van die lijsten. De telling aller tijden voegt je pas na een vaste periode opnieuw toe.
 
-# What We Do Not Do
+# Wat we niet doen
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- We verkopen deze informatie niet.
+- We delen je Smaakprofiel met niemand anders.
+- We gebruiken het niet om je advertenties te tonen.
 
-# How Long We Keep It
+# Hoe lang we het bewaren
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+Luisterrecords worden {retention_days} dagen bewaard. Daarna verwijderen we een hele maand records tegelijk, dus een record kan blijven tot de maand ervan wordt verwijderd. Je Smaakprofiel volgt dat schema niet. Het blijft tot je Smaakprofiel uitzet of je account verwijdert.
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+Tellingen aller tijden die al aan de openbare lijsten zijn toegevoegd, blijven nadat een record is verwijderd. Die tellingen zijn getallen, geen lijst van luisteraars.
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Je account verwijderen verwijdert de willekeurige id, je luisterrecords, je Smaakprofiel en je lijst Niet meegeteld in aanbevelingen. De openbare tellingen aller tijden blijven.
 
-# Changing Your Mind
+# Van gedachten veranderen
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+Zet dit aan of uit in Instellingen. Uitzetten vraagt om bevestiging, omdat we dan meteen je Smaakprofiel, je lijst Niet meegeteld in aanbevelingen en je opgeslagen luisterrecords verwijderen. Tellingen aller tijden die al op de openbare lijsten staan, blijven. Als je het later aanzet, beginnen aanbevelingen opnieuw. Als je het opnieuw aanzet, beginnen de dagelijkse limieten niet opnieuw, en gedurende een vaste periode nadat je het hebt uitgezet werken je nieuwe luisterbeurten je Smaakprofiel bij maar tellen ze niet mee voor de openbare lijsten, en het openen van een profiel of een afspeellijst wordt niet vastgelegd.
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+Als je lidmaatschap eindigt, of als deze uitleg verandert en je die nog niet hebt bevestigd, stoppen we nieuwe records en houden we je Smaakprofiel gepauzeerd. Je lijst Niet meegeteld in aanbevelingen blijft. Al opgeslagen luisterrecords verlopen nog steeds volgens het schema hierboven. Het Smaakprofiel wordt weer bijgewerkt wanneer tracking aanstaat. We verwijderen het in die gevallen niet.
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+Als je het uitzet, vragen we niet opnieuw wanneer deze uitleg verandert. Als je het aanzet, en we later veranderen wat we vastleggen of hoe lang we het bewaren, vragen we opnieuw. Tot je ja zegt tegen die update, blijft tracking uit.

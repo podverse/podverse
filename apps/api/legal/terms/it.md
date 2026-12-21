@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} è gestito da {legal_name}. Questi termini descrivono come trattiamo i tuoi dati e il nostro servizio.
 
-{brand_name} will never sell or share private user data.
+{brand_name} non venderà né condividerà mai i dati privati degli utenti.
 
-# The Service
+# Il servizio
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Non inseriremo mai pubblicità accanto o all'interno dei contenuti di un podcast senza il permesso di quel podcast.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Tutti i file audio o video presenti su {brand_domain} vengono caricati dal server pubblico del podcaster. Non ospitiamo noi stessi i file audio o video dei podcast.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Ospitiamo link e contenuti di podcast da feed e siti di terze parti. Questi hanno le proprie informative sulla privacy indipendenti, e non abbiamo alcuna responsabilità per i loro contenuti o le loro attività.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Tutte le clip ospitate su {brand_domain} sono create dalla comunità e non ufficiali, salvo diversa indicazione del podcaster stesso.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Le clip vengono caricate all'interno del file multimediale dell'episodio completo, così l'utente ha sempre accesso alla registrazione completa.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Ospitiamo anche immagini dei podcast a dimensione ridotta dai feed dei podcaster, per risparmiare dati di rete dell'utente e accelerare i tempi di caricamento delle pagine.
 
-# Your Data
+# I tuoi dati
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+I dati di coda, accesso e riproduzione dell'account sono necessari per far funzionare {brand_name}. Non chiediamo un consenso separato per questa funzionalità di base. Ricordare la riproduzione senza aver effettuato l'accesso è facoltativo e si controlla dal banner dei cookie.
 
-## Taste Profile
+## Profilo dei gusti
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Il Profilo dei gusti è una funzione facoltativa. È disponibile con un abbonamento Premium. Si costruisce dai tuoi ascolti, e quegli ascolti contano anche nelle classifiche pubbliche di popolarità senza il tuo nome. Resta disattivato finché non lo attivi, e puoi disattivarlo nelle impostazioni dell'account. Disattivarlo non limita la riproduzione, il tuo account o un abbonamento.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Quando è attivo, {legal_name} registra un ascolto dopo che hai sentito 60 secondi, o il 25% dell'episodio o della traccia, a seconda di quale soglia arriva prima. Ogni ascolto conteggiato è un record a sé. Il record include l'episodio o la traccia, la clip quando hai riprodotto una clip, il programma a cui appartiene, quanti secondi hai ascoltato, se l'hai terminato e l'ora. Riascoltarlo può contare di nuovo. Un nuovo ascolto che arriva troppo presto dopo l'ultimo registrato non viene registrato. C'è un limite giornaliero al numero di ascolti registrati. Un limite giornaliero più basso stabilisce quanti di essi contano per le liste pubbliche; gli ascolti oltre quel limite aggiornano comunque il tuo Profilo dei gusti. Gli ascolti che sembrano automatizzati possono essere esclusi dalle liste pubbliche; aggiornano comunque il tuo Profilo dei gusti. Sul sito viene registrata l'apertura del profilo di un'altra persona, e viene registrata l'apertura di una playlist. Quelle aperture contano solo per le liste pubbliche. Non aggiornano il tuo Profilo dei gusti. C'è un limite giornaliero al numero di quelle aperture registrate. Aprire il proprio profilo non viene registrato. Le app mobili non registrano quelle aperture. Ascoltare senza aver effettuato l'accesso non viene registrato in questo modo.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Ogni record memorizza un identificativo casuale del tuo account. L'identificativo resta associato al tuo account. Non è il tuo nome, la tua email o il tuo nome utente pubblico. {legal_name} può collegare quell'identificativo al tuo account, così la tua scelta e una richiesta di cancellazione si applicano a te. Il record non è anonimo.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} conserva anche un Profilo dei gusti: una riga per ogni programma che ascolti (un podcast, un album o un artista). Episodi e tracce non hanno righe proprie. Un ascolto di un episodio, di una traccia o di una clip aggiorna il programma a cui appartiene. Una riga conserva quante volte hai ascoltato, quante volte hai terminato, quando hai ascoltato per la prima e per l'ultima volta, e un quadro di ciò che hai ascoltato di recente e in un periodo più lungo. Puoi vedere questo elenco nelle impostazioni dell'account. Puoi rimuovere un programma. Il programma passa allora a Non conteggiati nei consigli, e i suoi dati di gusto vengono eliminati. Gli ascolti successivi di un programma in quell'elenco continuano a contare nelle liste pubbliche e non reinseriscono il programma. Togliere un programma da Non conteggiati nei consigli ti chiede se vuoi aggiungerlo di nuovo al tuo Profilo dei gusti, ricominciando da capo, oppure solo toglierlo da quell'elenco. Se lo togli soltanto dall'elenco, un ascolto successivo può aggiungerlo di nuovo. Aprire un profilo o una playlist non aggiorna il tuo Profilo dei gusti.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+I record e il Profilo dei gusti servono a contare gli ascoltatori per le liste di scoperta, così i creator possono vedere che il loro lavoro raggiunge le persone, e così i consigli possono riflettere i programmi che ascolti. Non vengono venduti, il tuo Profilo dei gusti non viene condiviso con nessun altro, e non vengono usati per farti pubblicità. Le liste pubbliche mostrano conteggi. Non mostrano chi ha ascoltato, e quei conteggi non sono collegati al tuo account. Ogni lista ti conta al massimo una volta per episodio, programma, clip, profilo o playlist. Le liste del giorno, della settimana e del mese si calcolano dai record memorizzati, quindi quando i tuoi record vengono eliminati i tuoi ascolti escono da quelle liste. Il conteggio di tutti i tempi ti aggiunge di nuovo solo dopo un periodo stabilito.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+I record di ascolto vengono conservati per {retention_days} giorni. {legal_name} elimina poi un intero mese di record in una volta, quindi un record può restare finché il suo mese non viene rimosso. Il tuo Profilo dei gusti non segue quel calendario. Resta finché non disattivi il Profilo dei gusti o non elimini il tuo account. I conteggi di tutti i tempi già pubblicati restano come numeri, senza un elenco di chi ha ascoltato.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Disattivare il Profilo dei gusti chiede conferma. Alla conferma, {legal_name} elimina subito il tuo Profilo dei gusti, il tuo elenco Non conteggiati nei consigli e i tuoi record di ascolto memorizzati. I conteggi pubblici di tutti i tempi già pubblicati restano. Se lo riattivi in seguito, i consigli ripartono da zero. Se lo riattivi, i limiti giornalieri non ripartono da capo, e per un periodo stabilito dopo la disattivazione i tuoi nuovi ascolti aggiornano il tuo Profilo dei gusti ma non contano per le liste pubbliche, e aprire un profilo o una playlist non viene registrato. Se il tuo abbonamento termina, o se questa spiegazione cambia e non l'hai ancora confermata, i nuovi record si fermano e il tuo Profilo dei gusti resta in pausa finché il tracciamento non è di nuovo attivo. Il tuo elenco Non conteggiati nei consigli resta. I record di ascolto già memorizzati scadono comunque secondo quel calendario. Il Profilo dei gusti non viene eliminato in quei casi. Se lo disattivi, {legal_name} non chiederà di nuovo quando la spiegazione cambia. Se lo attivi, e in seguito cambia cosa viene registrato o per quanto tempo viene conservato, ti verrà chiesto di nuovo. Finché non dici di sì, il tracciamento resta disattivato.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Eliminare il tuo account elimina l'identificativo, i tuoi record di ascolto, il tuo Profilo dei gusti e il tuo elenco Non conteggiati nei consigli. I conteggi pubblici di tutti i tempi restano.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Per chiedere una copia, una correzione o la cancellazione prima di quel termine, scrivi a {contact_email}. Se rifiutiamo, rispondi a quell'email e riesamineremo la richiesta.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+L'analisi web anonima (Cloudflare) si carica solo se accetti i cookie di analisi nel banner di consenso.
 
-# Cookie Choices
+# Scelte sui cookie
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Accetta tutto** — Analisi e ricordo della riproduzione senza accesso.
+- **Solo essenziali** — Ricorda la riproduzione senza accesso; nessuna analisi.
+- **Nessuno** — Nessun cookie facoltativo sul dispositivo; l'accesso e la riproduzione dell'account continuano a funzionare.
 
-# The Company
+# L'azienda
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} gestisce {brand_name} dagli Stati Uniti. Questi termini sono regolati dalle leggi dello stato in cui {legal_name} è costituita e dal diritto federale degli Stati Uniti.
 
 {legal_address}

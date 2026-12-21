@@ -1,1 +1,97 @@
-{}
+{
+  "account_access": {
+    "delete_button": "Ištrinti Paskyrą",
+    "opml_button": "Eksportuoti OPML"
+  },
+  "authentication": {
+    "sign_up": "Užsiregistruoti"
+  },
+  "features": {
+    "clip": {
+      "clip": "Klipas",
+      "edit_clip": "Redaguoti Klipą"
+    },
+    "copy": "Nukopijuoti",
+    "my_library": "Mano Biblioteka",
+    "my_profile": "Mano Profilis",
+    "playlist": {
+      "add_to_playlist": "Pridėti į Grojaraštį",
+      "create_playlist": "Sukurti Grojaraštį",
+      "edit_playlist": "Redaguoti Grojaraštį",
+      "playlist": "Grojaraštis"
+    },
+    "queue": {
+      "queue": "Eilė",
+      "queue_last": "Eilė: Paskutinis",
+      "queue_next": "Eilė: Kitas"
+    }
+  },
+  "filters": {
+    "screen": {
+      "filter_heading": "Filtruoti"
+    },
+    "sort": {
+      "a_z": "A-Z"
+    },
+    "type": {
+      "all": "Visi"
+    }
+  },
+  "info": {
+    "chapter": {
+      "chapter": "Skyrius",
+      "chapters": "Skyriai"
+    },
+    "funding": "Finansavimas",
+    "rss_feed": "RSS Kanalas",
+    "transcript": {
+      "transcript": "Nuorašas"
+    }
+  },
+  "media": {
+    "podcast": {
+      "episode": "Epizodas",
+      "episodes": "Epizodai"
+    }
+  },
+  "media_player": {
+    "pause": "Pauzė",
+    "play": "Groti"
+  },
+  "membership": {
+    "free": "Nemokamas"
+  },
+  "misc": {
+    "anonymous": "Anonimas",
+    "done": "Atlikta",
+    "sharable_status": {
+      "private": "Privatus",
+      "public": "Viešas"
+    },
+    "terms": "Sąlygos"
+  },
+  "settings": {
+    "account": {
+      "account": "Paskyra"
+    },
+    "advanced": {
+      "advanced": "Išplėstinė"
+    },
+    "developer": {
+      "name": "Vardas"
+    },
+    "opml": {
+      "import_button": "Importuoti OPML"
+    }
+  },
+  "taste_profile_consent": {
+    "no": "Ne, Ačiū"
+  },
+  "value": {
+    "boost": "Boost",
+    "nwc": {
+      "balance": "Balansas"
+    },
+    "your_name": "Tavo vardas"
+  }
+}

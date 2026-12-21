@@ -1,1 +1,37 @@
-{}
+{
+  "misc": {
+    "category": "Kategori",
+    "close": "Stäng",
+    "delete": "Radera",
+    "edit": "Redigera",
+    "no": "Nej",
+    "notifications": "Notifieringar",
+    "password": "Lösenord",
+    "profile": "Profil",
+    "save": "Spara",
+    "settings": "Inställningar",
+    "submit": "Skicka",
+    "username": "Användarnamn",
+    "yes": "Ja"
+  },
+  "language": {
+    "languages": {
+      "da": "Danska",
+      "el-GR": "Grekiska",
+      "en-US": "Engelska",
+      "es": "Spanska",
+      "fr": "Franska",
+      "lt": "Litauiska",
+      "nb": "Norska Bokmål",
+      "oc": "Occitanska",
+      "pt": "Portugisiska",
+      "ru": "Ryska",
+      "sv": "Svenska"
+    }
+  },
+  "settings": {
+    "ui_theme": {
+      "light": "Ljust"
+    }
+  }
+}

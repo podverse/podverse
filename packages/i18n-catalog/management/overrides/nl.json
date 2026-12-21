@@ -1,1 +1,13 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "Goedkeuren"
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "Duur"
+  },
+  "billing": {
+    "products": {
+      "inactive": "Inactief"
+    }
+  }
+}

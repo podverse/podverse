@@ -1,25 +1,25 @@
 <!-- Draft pending legal review. Do not treat this text as approved. -->
 
-# How it works
+# Hoe het werkt
 
-Boosts is an optional gift to the people a show lists in its feed. You pay from a Lightning wallet you control. The phone uses Nostr Wallet Connect. The website uses a WebLN wallet in the browser. The amount is in satoshis. The recipients and any split come from the show. When the show supports it, you can add a public message.
+Boosts is een optioneel cadeau aan de mensen die een programma in de feed vermeldt. Je betaalt vanuit een Lightning-wallet die jij beheert. De telefoon gebruikt Nostr Wallet Connect. De website gebruikt een WebLN-wallet in de browser. Het bedrag is in satoshis. De ontvangers en een eventuele verdeling komen van het programma. Als het programma het ondersteunt, kun je een openbaar bericht toevoegen.
 
-# Terms and Conditions
+# Voorwaarden
 
-{brand_name} does not hold the payment. The payment goes from your wallet to the recipients in the show's feed. {brand_name} does not take a share.
+{brand_name} houdt de betaling niet vast. De betaling gaat van je wallet naar de ontvangers in de feed van het programma. {brand_name} neemt geen deel.
 
-The payment is a voluntary gift. You cannot reverse it from {brand_name}. It does not unlock a feature, a membership, a badge, or any other thing in {brand_name}.
+De betaling is een vrijwillig cadeau. Je kunt die niet terugdraaien vanuit {brand_name}. Het ontgrendelt geen functie, lidmaatschap, badge of iets anders in {brand_name}.
 
-The full payment goes to the recipients in the creator's feed. The creator chooses those recipients and any split between them. {brand_name} does not choose them. You must check that the recipient addresses and splits in the feed are the ones you intend to pay.
+De volledige betaling gaat naar de ontvangers in de feed van de maker. De maker kiest die ontvangers en een eventuele verdeling tussen hen. {brand_name} kiest ze niet. Je moet controleren dat de ontvangeradressen en verdelingen in de feed degenen zijn die je wilt betalen.
 
-The wallet and any relay it uses belong to someone else, not to {brand_name}. Your wallet's own terms apply. {brand_name} does not operate the wallet.
+De wallet en een eventuele relay die die gebruikt, horen bij iemand anders, niet bij {brand_name}. De eigen voorwaarden van je wallet gelden. {brand_name} beheert de wallet niet.
 
-A boost can include a message. That message is public. {brand_name} sends it to a separate MetaBoost server. Do not put a secret in the message.
+Een boost kan een bericht bevatten. Dat bericht is openbaar. {brand_name} stuurt het naar een aparte MetaBoost-server. Zet geen geheim in het bericht.
 
-You keep the connection secret for your wallet. You can revoke it in the wallet. Signing out of {brand_name} on the phone removes it from that device. {brand_name} does not store that secret.
+Je bewaart het verbindingsgeheim van je wallet. Je kunt het in de wallet intrekken. Uitloggen bij {brand_name} op de telefoon verwijdert het van dat apparaat. {brand_name} slaat dat geheim niet op.
 
-You are responsible for taxes and for whether this gift is legal where you live. You must meet the age required where you live.
+Je bent verantwoordelijk voor belastingen en voor de vraag of dit cadeau legaal is waar je woont. Je moet voldoen aan de leeftijd die geldt waar je woont.
 
-{brand_name} does not refund a Boosts payment. {brand_name} is not responsible for a wrong address, a wallet failure, or a payment you sent.
+{brand_name} betaalt een Boosts-betaling niet terug. {brand_name} is niet verantwoordelijk voor een verkeerd adres, een walletfout of een betaling die je hebt verzonden.
 
-Questions about these terms: {contact_email}
+Vragen over deze voorwaarden: {contact_email}

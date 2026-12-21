@@ -1,1 +1,21 @@
-{}
+{
+  "features": {
+    "download": {
+      "downloaded": "Загружено",
+      "paused": "Пауза"
+    }
+  },
+  "nav": {
+    "menu": {
+      "section_other": "Прочее"
+    },
+    "tab": {
+      "downloads": "Загрузки"
+    }
+  },
+  "settings": {
+    "offline_mode": {
+      "title": "Оффлайн режим"
+    }
+  }
+}

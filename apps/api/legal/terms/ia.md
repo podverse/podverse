@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} es operate per {legal_name}. Iste terminos describe como nos tracta tu datos e nostre servicio.
 
-{brand_name} will never sell or share private user data.
+{brand_name} nunquam vendera o dividera datos private de usatores.
 
-# The Service
+# Le servicio
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+Nos nunquam ponera advertisements juxta o intra le contento de un podcast sin le permission de ille podcast.
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+Tote files de audio o video trovate in {brand_domain} se carga ab le proprie servitor public del podcaster. Nos non alberga files de audio o video de podcast nos mesme.
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+Nos alberga ligamines e contento de podcast ab feeds e sitos de tertie partes. Istes ha lor proprie politicas de confidentialitate independente, e nos ha nulle responsabilitate pro lor contento o activitates.
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+Tote clips albergate in {brand_domain} es de origine collaborative e non official, salvo indication contrari del podcaster mesme.
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+Le clips se carga intra le file de media del episodio complete, dunque le usator sempre ha accesso al registration complete.
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+Nos etiam alberga imagines de podcast de dimension reducite ab le feeds del podcasters, pro sparniar datos de rete del usator e accelerar le tempores de carga del pagina.
 
-# Your Data
+# Tu datos
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+Datos de cauda, de apertura de session, e de reproduction del conto es necessari pro executar {brand_name}. Nos non demanda consentimento separate pro iste functionalitate central. Rememorar le reproduction durante que tu non ha aperite session es optional e es controlate per le banner de cookies.
 
 ## Taste Profile
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+Taste Profile es un function optional. Illo es disponibile con un membresia Premium. Illo es construite ab tu ascoltationes, e ille ascoltationes etiam conta verso classificationes public de popularitate sin tu nomine. Illo remane disactivate usque tu lo activa, e tu pote disactivar lo in le configuration del conto. Disactivar lo non limita le reproduction, tu conto, o un membresia.
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+Quando illo es active, {legal_name} registra un ascoltation un vice que tu ha audite 60 secundas, o 25% del episodio o del pista, lo que occurre primo. Cata ascoltation contate es su proprie registro. Le registro include le episodio o le pista, le clip quando tu reproduceva un clip, le emission a que illo pertine, quante secundas tu audiva, si tu lo finiva, e le tempore. Audir lo de novo pote contar de novo. Un nove ascoltation que arriva troppo tosto post tu ultime ascoltation registrate non es registrate. Il ha un limite diurne de quante ascoltationes es registrate. Un limite diurne plus basse fixa quante de illos conta verso le listas public; ascoltationes ultra illo ancora actualisa tu Taste Profile. Ascoltation que pare automatic pote esser lassate foras del listas public; illo ancora actualisa tu Taste Profile. In le sito web, aperir le profilo de un altere persona es registrate, e aperir un playlist es registrate. Ille aperturas conta solo verso le listas public. Illos non actualisa tu Taste Profile. Il ha un limite diurne de quante de ille aperturas es registrate. Aperir tu proprie profilo non es registrate. Le applicationes mobile non registra ille aperturas. Ascoltar durante que tu non ha aperite session non es registrate de iste maniera.
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+Cata registro immagazina un id aleatori pro tu conto. Le id remane con tu conto. Illo non es tu nomine, tu e-mail, o tu nomine de usator public. {legal_name} pote connecter ille id a tu conto, de maniera que tu selection e un requesta de deletion se applica a te. Le registro non es anonyme.
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} etiam guarda un Taste Profile: un linea per emission que tu ascolta (un podcast, un album, o un artista). Episodios e pistas non es lor proprie lineas. Un ascoltation de un episodio, un pista, o un clip actualisa le emission a que illo pertine. Un linea guarda quante vices tu ha ascoltate, quante tu finiva, quando tu ascoltava primo e ultimo, e un imagine de lo que tu ha ascoltate recentemente e durante un tempore plus longe. Tu pote vider iste lista in le configuration del conto. Tu pote remover un emission de illo. Le emission tunc se move a Non contate in recommendationes, e su datos de gusto es delite. Ascoltationes posterior de un emission in ille lista ancora conta in le listas public, e illos non re-adde le emission. Remover un emission de Non contate in recommendationes te demanda re-adder lo a tu Taste Profile, comenciante de novo, o solo remover lo de ille lista. Si tu solo lo remove del lista, un ascoltation posterior pote adder lo de novo. Aperir un profilo o un playlist non actualisa tu Taste Profile.
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+Le registros e le Taste Profile es usate pro contar ascoltatores pro listas de discoperta, de maniera que creatores pote vider que lor labor attinge personas, e de maniera que recommendationes pote reflecter emissiones que tu ascolta. Illos non es vendite, tu Taste Profile non es dividite con necuno altere, e illos non es usate pro facer te publicitate. Le listas public monstra contos. Illos non monstra qui ascoltava, e ille contos non es ligate a tu conto. Cata lista te conta al maximo un vice per episodio, emission, clip, profilo, o playlist. Le listas del die, del septimana, e del mense es contate ab registros immagazinate, dunque quando tu registros es delite, tu ascoltation parti de ille listas. Le conto de tote le tempore te adde de novo solo post un periodo fixe.
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+Registros de ascoltation es guardate durante {retention_days} dies. {legal_name} tunc dele un mense integre de registros in un vice, dunque un registro pote remaner usque su mense es removite. Tu Taste Profile non seque ille calendario. Illo remane usque tu disactiva Taste Profile o tu dele tu conto. Contos de tote le tempore jam publicate remane como numeros, sin un lista de qui ascoltava.
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+Disactivar Taste Profile te demanda confirmar. Al confirmation, {legal_name} dele immediatemente tu Taste Profile, tu lista Non contate in recommendationes, e tu registros de ascoltation immagazinate. Contos public de tote le tempore jam publicate remane. Si tu lo activa plus tarde, le recommendationes comencia de zero. Si tu lo activa de novo, le limites diurne non recommencia, e durante un periodo fixe post que tu lo disactivava, tu nove ascoltationes actualisa tu Taste Profile ma non conta verso le listas public, e aperir un profilo o un playlist non es registrate. Si tu membresia fini, o si iste explanation cambia e tu ancora non lo ha confirmate, nove registros se arresta e tu Taste Profile remane in pausa usque le sequimento es de novo active. Tu lista Non contate in recommendationes remane. Registros de ascoltation jam immagazinate ancora expira secundo ille calendario. Le Taste Profile non es delite in ille casos. Si tu lo disactiva, {legal_name} non demandara de novo quando le explanation cambia. Si tu lo activa, e lo que es registrate o quanto tempore illo es guardate plus tarde cambia, on te demandara de novo. Usque tu dice si, le sequimento remane disactivate.
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+Deler tu conto dele le id, tu registros de ascoltation, tu Taste Profile, e tu lista Non contate in recommendationes. Le contos public de tote le tempore remane.
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+Pro demandar un copia, un correction, o deletion plus tosto que illo, invia un e-mail a {contact_email}. Si nos refusa, responde a ille e-mail e nos reviderá le requesta de novo.
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+Le analytica web anonyme (Cloudflare) se carga solo si tu accepta cookies de analytica in le banner de consentimento.
 
-# Cookie Choices
+# Selectiones de cookies
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **Acceptar toto** — Analytica e rememorar le reproduction durante que tu non ha aperite session.
+- **Solo essential** — Rememorar le reproduction durante que tu non ha aperite session; nulle analytica.
+- **Nulle** — Nulle cookies optional del apparato; le apertura de session e le reproduction del conto ancora functiona.
 
-# The Company
+# Le interprisa
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} opera {brand_name} ab le Statos Unite. Iste terminos es governate per le leges del stato ubi {legal_name} es organisate, e per le lege federal del Statos Unite.
 
 {legal_address}

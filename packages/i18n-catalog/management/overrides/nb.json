@@ -1,1 +1,22 @@
-{}
+{
+  "auth": {
+    "invalidCredentialsDefault": "Feil brukernavn eller passord"
+  },
+  "billing": {
+    "products": {
+      "inactive": "Inaktiv"
+    }
+  },
+  "common": {
+    "back": "Tilbake",
+    "new": "Ny",
+    "next": "Neste"
+  },
+  "feedMergeReview": {
+    "columnFrom": "Fra",
+    "columnMode": "Modus"
+  },
+  "feedRemoteStubs": {
+    "columnDuration": "Varighet"
+  }
+}

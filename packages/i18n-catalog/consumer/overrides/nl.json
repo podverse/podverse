@@ -1,1 +1,124 @@
-{}
+{
+  "media": {
+    "podcast": {
+      "podcasts": "Podcasts",
+      "episode": "Aflevering",
+      "episodes": "Afleveringen"
+    },
+    "livestream": {
+      "live": "Live",
+      "pending": "Gepland"
+    }
+  },
+  "features": {
+    "add_by_rss": {
+      "feed_url": "RSS Feed URL"
+    },
+    "my_library": "Mijn bibliotheek",
+    "queue": {
+      "queue": "Wachtrij",
+      "queue_next": "Wachtrij: Volgende",
+      "queue_last": "Wachtrij: Laatste"
+    },
+    "history": {
+      "mark_as_played": "Markeer als afgespeeld",
+      "mark_as_unplayed": "Markeer als niet afgespeeld"
+    },
+    "playlist": {
+      "playlist": "Afspeellijst",
+      "create_playlist": "Afspeellijst maken",
+      "add_to_playlist": "Voeg toe aan afspeellijst"
+    },
+    "clip": {
+      "clip": "Clip",
+      "edit_clip": "Bewerk clip",
+      "delete_clip": "Verwijder clip"
+    },
+    "my_clips": "Mijn clips",
+    "my_profile": "Mijn profiel",
+    "embed": "Insluiten",
+    "copied": "Gekopieerd",
+    "unsubscribe": "Niet meer volgen"
+  },
+  "info": {
+    "funding": "Financiële bijdrage",
+    "rss_feed": "RSS Feed",
+    "transcript": {
+      "transcript": "Transcript"
+    },
+    "chapter": {
+      "chapters": "Hoofdstukken"
+    }
+  },
+  "media_player": {
+    "play": "Afspelen"
+  },
+  "value": {
+    "recipient": {
+      "type": "Type"
+    },
+    "your_name": "Je naam"
+  },
+  "filters": {
+    "type": {
+      "all": "Alles"
+    },
+    "sort": {
+      "a_z": "A-Z",
+      "random": "Willekeurig"
+    }
+  },
+  "misc": {
+    "anonymous": "Anoniem",
+    "optional": "Optioneel",
+    "done": "Klaar",
+    "terms": "Gebruikersvoorwaarden",
+    "open_source": "Open Source",
+    "sharable_status": {
+      "public": "Publiek",
+      "private": "Privé"
+    }
+  },
+  "authentication": {
+    "sign_up": "Registreren",
+    "reset_password": "Wachtwoord opnieuw instellen"
+  },
+  "account_access": {
+    "opml_button": "Exporteer OPML",
+    "delete_button": "Account verwijderen"
+  },
+  "about": {
+    "download_app_store": "Download via de App Store"
+  },
+  "settings": {
+    "account": {
+      "account": "Account",
+      "change_password": {
+        "new_password": "Nieuw wachtwoord"
+      }
+    },
+    "opml": {
+      "outcome_added_by_rss": "Toegevoegd door RSS"
+    },
+    "advanced": {
+      "advanced": "Geavanceerd"
+    }
+  },
+  "contact": {
+    "email": "E-mail"
+  },
+  "categories": {
+    "arts": "Kunst",
+    "business": "Ondernemen",
+    "comedy": "Komedie",
+    "education": "Onderwijs",
+    "fiction": "Fictie",
+    "government": "Overheid",
+    "leisure": "Vrije tijd",
+    "news": "Nieuws",
+    "science": "Wetenschap",
+    "sports": "Sport",
+    "technology": "Technologie",
+    "truecrime": "Waargebeurde misdaad"
+  }
+}
