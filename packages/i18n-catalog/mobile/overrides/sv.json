@@ -2,20 +2,50 @@
   "features": {
     "download": {
       "downloaded": "Nedladdat",
-      "paused": "Pausad"
+      "paused": "Pausad",
+      "dismiss": "Avfärda",
+      "section_in_progress": "Pågående",
+      "remove": "Ta bort"
     }
   },
   "nav": {
     "tab": {
-      "downloads": "Nedladdningar"
+      "downloads": "Nedladdningar",
+      "more": "Mer"
     },
     "menu": {
-      "section_other": "Annan"
+      "section_other": "Annan",
+      "section_features": "Funktioner"
     }
   },
   "settings": {
     "offline_mode": {
       "title": "Offline-läge"
+    },
+    "notifications": {
+      "banner_dismiss": "Avfärda"
+    },
+    "downloads": {
+      "auto_download_format_audio": "Ljud",
+      "limit_label": "Nedladdningsgräns",
+      "download_format_remove": "Ta bort",
+      "auto_download_format_video": "Video"
+    }
+  },
+  "debug_trace": {
+    "cancel": "Avbryt",
+    "share_confirm": "Dela"
+  },
+  "v4v": {
+    "section_connected": "Ansluten",
+    "status_connected": "Ansluten"
+  },
+  "error_log": {
+    "detail": {
+      "message": "Meddelande",
+      "field": {
+        "subscribed": "Prenumererar"
+      }
     }
   }
 }
