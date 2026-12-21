@@ -450,17 +450,12 @@ export default tseslint.config(
   //   },
   // },
 
-  // Type assertions: Podverse web components.
-  // A source scan on Dec 12, 2026 found about 71 `as Type` hits here, including tests.
-  // `as const` stays allowed. Uncomment this block in its own pull request.
-  // {
-  //   files: [
-  //     'apps/web/src/components/**/*.{ts,tsx}',
-  //   ],
-  //   rules: {
-  //     '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
-  //   },
-  // },
+  {
+    files: ['apps/web/src/components/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+    },
+  },
 
   // Type assertions: Podverse web utils.
   // A source scan on Dec 12, 2026 found about 59 `as Type` hits here, including tests.

@@ -1,23 +1,28 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { DTOItemChapter } from '@podverse/helpers';
+
 import { LocalMediaPlayerProgress } from './MediaPlayerProgress';
 
 const { seek, setMPCurrentTime, setMPDuration, readDurationSeconds, mediaPlayerState } = vi.hoisted(
-  () => ({
-    seek: vi.fn(),
-    setMPCurrentTime: vi.fn(),
-    setMPDuration: vi.fn(),
-    readDurationSeconds: vi.fn((): number | null | undefined => undefined),
-    mediaPlayerState: {
-      mpClip: null,
-      mpItemSoundbite: null,
-      mpItemChapter: null,
-      mpItemChapters: [] as unknown[],
-      mpDuration: 100,
+  () => {
+    const mpItemChapters: DTOItemChapter[] = [];
+    return {
+      seek: vi.fn(),
+      setMPCurrentTime: vi.fn(),
       setMPDuration: vi.fn(),
-    },
-  })
+      readDurationSeconds: vi.fn((): number | null | undefined => undefined),
+      mediaPlayerState: {
+        mpClip: null,
+        mpItemSoundbite: null,
+        mpItemChapter: null,
+        mpItemChapters,
+        mpDuration: 100,
+        setMPDuration: vi.fn(),
+      },
+    };
+  }
 );
 
 vi.mock('../../../contexts/MediaPlayer', () => ({

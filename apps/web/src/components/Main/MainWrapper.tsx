@@ -19,7 +19,7 @@ export const MainWrapper: React.FC<MainWrapperProps> = ({ children, emptyStateCo
   const outerRef = useRef<HTMLDivElement>(null);
 
   const handleOuterMouseDown = useCallback((event: MouseEvent<HTMLDivElement>) => {
-    if (!shouldFocusMainWrapperOnMouseDown(event.target as Element)) {
+    if (!(event.target instanceof Element) || !shouldFocusMainWrapperOnMouseDown(event.target)) {
       return;
     }
     outerRef.current?.focus({ preventScroll: true });

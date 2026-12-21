@@ -35,6 +35,14 @@ import { AccountContext } from '../../../../contexts/Account';
 import type { MediaPlayerAddByRSSState } from '../../../../contexts/MediaPlayer';
 import type { PlaybackLoadDecision } from '../../../../lib/playback';
 import {
+  makeAddByRSSPlayerState,
+  makeChannel,
+  makeChapter,
+  makeClip,
+  makeItem,
+  makeSoundbite,
+} from '../../../../test/dtoFixtures';
+import {
   type InstalledMediaElementFake,
   installMediaElementFake,
 } from '../../../../test/mediaElementFake';
@@ -62,48 +70,48 @@ type RenderOverrides = Partial<{
 }>;
 
 const noopChannel = (mediumId: number): DTOChannel =>
-  ({
+  makeChannel({
     id: 1,
     id_text: 'channel-1',
     medium_id: mediumId,
     title: 'Test channel',
-  }) as unknown as DTOChannel;
+  });
 
 const noopItem = (id: number, idText: string): DTOItem =>
-  ({
+  makeItem({
     id,
     id_text: idText,
     title: 'Test item',
     channel_id: 1,
-  }) as unknown as DTOItem;
+  });
 
 const noopClip = (startTime: number, endTime: number): DTOClip =>
-  ({
+  makeClip({
     id: 100,
     id_text: 'clip-1',
-    start_time: startTime,
-    end_time: endTime,
-    item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOClip;
+    start_time: String(startTime),
+    end_time: String(endTime),
+    item: makeItem({ id: 10, id_text: 'item-1' }),
+  });
 
 const noopSoundbite = (startTime: number, duration: number): DTOItemSoundbite =>
-  ({
+  makeSoundbite({
     id: 200,
     id_text: 'soundbite-1',
-    start_time: startTime,
-    duration,
-    item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOItemSoundbite;
+    start_time: String(startTime),
+    duration: String(duration),
+    item: makeItem({ id: 10, id_text: 'item-1' }),
+  });
 
 const noopChapter = (startTime: number, endTime?: number): DTOItemChapter =>
-  ({
+  makeChapter({
     id: 300,
     id_text: 'chapter-1',
-    start_time: startTime,
-    end_time: endTime ?? 9999,
+    start_time: String(startTime),
+    end_time: String(endTime ?? 9999),
     title: 'Test chapter',
     table_of_contents: false,
-  }) as unknown as DTOItemChapter;
+  });
 
 interface RenderResult {
   audio: HTMLMediaElement;
@@ -341,10 +349,7 @@ describe('NonLiveMediaOrchestrator — loadedmetadata seek policy (matrix § 1)'
 
   it('add-by-RSS: never writes currentTime via handleLoadedMetadata (saved-position seek lives in the add-by-RSS effect)', async () => {
     const { fake } = await renderAV({
-      mpAddByRSS: {
-        idText: 'arrs-1',
-        resourceData: { medium_id: MediumEnum.Podcast },
-      } as unknown as MediaPlayerAddByRSSState,
+      mpAddByRSS: makeAddByRSSPlayerState(),
     });
 
     await act(async () => {
@@ -367,13 +372,12 @@ describe('NonLiveMediaOrchestrator — loadedmetadata seek policy (matrix § 1)'
 
 describe('NonLiveMediaOrchestrator — add-by-RSS saved-position resume on loadedmetadata (matrix § 1, addByRSSSeekToTime)', () => {
   const addByRSSWithEnclosure = (): MediaPlayerAddByRSSState =>
-    ({
-      idText: 'arrs-1',
+    makeAddByRSSPlayerState({
       resourceData: {
         medium_id: MediumEnum.Podcast,
         enclosure_url: 'https://example.com/test.mp3',
       },
-    }) as unknown as MediaPlayerAddByRSSState;
+    });
 
   it('positive saved position: applySeek writes that exact value on loadedmetadata', async () => {
     const { fake } = await renderAV({

@@ -5,7 +5,7 @@ import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import type { DTOQueueResource, QueryParamsQueueMedium } from '@podverse/helpers';
+import type { DTOItem, DTOQueueResource, QueryParamsQueueMedium } from '@podverse/helpers';
 import {
   getQueueMediumIdForChannelMediumId,
   getQueueMediumIdFromType,
@@ -257,20 +257,41 @@ export const ListQueueResources: React.FC<Props> = ({
       return null;
     }
     if (mpAddByRSS) {
-      const syntheticResource = {
+      const placeholderItem: DTOItem = {
+        id: 0,
+        id_text: '',
+        channel_id: 0,
+        item_flag_status_id: 1,
+        item_about: { id: 0, item_id: 0 },
+        item_chat: { id: 0, item_id: 0, server: '' },
+        item_license: { id: 0, item_id: 0, identifier: '', url: null },
+        item_location: { id: 0, item_id: 0, name: null },
+        item_season: { id: 0, channel_season_id: 0, item_id: 0, title: null },
+        item_content_links: [],
+        item_enclosures: [],
+        item_fundings: [],
+        item_images: [],
+        item_persons: [],
+        item_social_interacts: [],
+        item_soundbites: [],
+        item_transcripts: [],
+        item_txts: [],
+        item_values: [],
+      };
+      const syntheticResource: DTOQueueResource = {
         add_by_rss_hash_id: mpAddByRSS.idText,
         add_by_rss_resource_data: mpAddByRSS.resourceData,
         clip_id: null,
         completed: false,
         id: 0,
-        item: undefined,
+        item: placeholderItem,
         item_id: null,
         item_soundbite_id: null,
         list_position: '0',
         media_file_duration: '0',
         playback_position: '0',
         playlist_id: 0,
-      } as unknown as DTOQueueResource;
+      };
       return <ListQueueResourceRow isEditModeQueue={false} queueResource={syntheticResource} />;
     }
     if (mpClip && mpItem && mpChannel) {

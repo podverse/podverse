@@ -77,7 +77,11 @@ export function SettingsOpml() {
     const loadingToastId = await showToastLoading(tSettings('opml.export_loading'));
 
     try {
-      const blob = (await getApiRequestService().reqAccountOpmlExport()) as Blob;
+      const exported = await getApiRequestService().reqAccountOpmlExport();
+      if (!(exported instanceof Blob)) {
+        throw new Error('OPML export did not return a file');
+      }
+      const blob = exported;
       const filename = `podverse-opml-export-${new Date().toISOString().split('T')[0]}.opml`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

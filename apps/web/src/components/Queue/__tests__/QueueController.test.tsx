@@ -6,7 +6,9 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DTOQueue } from '@podverse/helpers';
+import { MediumEnum } from '@podverse/helpers';
 
+import { makeQueue } from '../../../test/dtoFixtures';
 import { QueueController } from '../QueueController';
 
 function createDeferred<T>() {
@@ -20,10 +22,10 @@ function createDeferred<T>() {
 const hoisted = vi.hoisted(() => {
   const playbackLoadGenerationRef = { current: 0 };
   const player = {
-    mpAddByRSS: null as null,
-    mpClip: null as null,
-    mpItem: null as null,
-    mpItemSoundbite: null as null,
+    mpAddByRSS: null,
+    mpClip: null,
+    mpItem: null,
+    mpItemSoundbite: null,
   };
   return {
     queueResourcesLoadActive: vi.fn(),
@@ -43,14 +45,16 @@ vi.mock('../../../hooks/useQueueResourcesLoadActive', () => ({
   useQueueResourcesLoadActive: () => hoisted.queueResourcesLoadActive,
 }));
 
-const musicQueue = {
+const musicQueue = makeQueue({
   id_text: 'e2eMusicQueue01',
   is_active_queue: true,
-} as unknown as DTOQueue;
-const podcastQueue = {
+  medium_id: MediumEnum.Music,
+});
+const podcastQueue = makeQueue({
   id_text: 'e2ePodQueue01',
   is_active_queue: false,
-} as unknown as DTOQueue;
+  medium_id: MediumEnum.Podcast,
+});
 
 describe('QueueController hydration', () => {
   beforeEach(() => {

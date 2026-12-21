@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChannelUnseenBadge, DTOChannel } from '@podverse/helpers';
 
+import { makeChannel } from '../../test/dtoFixtures';
 import type { AlbumListItem } from '../Common/Artist/Album/types';
 import type { ArtistListItem } from '../Common/Artist/types';
 import type { PodcastListItem } from '../Common/Podcast/types';
@@ -105,13 +106,8 @@ vi.mock('../Common/Podcast/CommonPodcastNodes', () => ({
 
 const setPage = vi.fn<(page: number) => void>();
 
-// Node stubs read identity only, so the fixture omits the rest of each row.
 function channelsWithId(id: number): DTOChannel[] {
-  return [{ id }] as unknown as DTOChannel[];
-}
-
-function listItems<TItem>(): TItem[] {
-  return [{ id: 'a' }] as unknown as TItem[];
+  return [makeChannel({ id })];
 }
 
 type PageRenderProps<TItem> = {
@@ -127,6 +123,7 @@ type PageCase<TItem> = {
   coreSlot: keyof RecordedSlots;
   commonSlot: keyof RecordedSlots;
   passesUnseenBadges: boolean;
+  listItems: () => TItem[];
   element: (props: PageRenderProps<TItem>) => ReactElement;
 };
 
@@ -189,7 +186,7 @@ function lockChannelPage<TItem>(page: PageCase<TItem>) {
   });
 
   it('renders common nodes when items are set', () => {
-    const items = listItems<TItem>();
+    const items = page.listItems();
 
     render(
       page.element({
@@ -226,7 +223,7 @@ function lockChannelPage<TItem>(page: PageCase<TItem>) {
   });
 
   it('keeps scroll on items while channels change, then scrolls once for a new items array', () => {
-    const items = listItems<TItem>();
+    const items = page.listItems();
     const view = render(
       page.element({
         channels: channelsWithId(1),
@@ -247,7 +244,7 @@ function lockChannelPage<TItem>(page: PageCase<TItem>) {
     view.rerender(
       page.element({
         channels: channelsWithId(2),
-        items: listItems<TItem>(),
+        items: page.listItems(),
         showSubscribeMessage: false,
       })
     );
@@ -352,6 +349,7 @@ describe('CoreArtists', () => {
     coreSlot: 'coreArtist',
     commonSlot: 'commonArtist',
     passesUnseenBadges: false,
+    listItems: () => [{ id: 'a', title: 'A', href: '/a' }],
     element: renderArtists,
   });
 });
@@ -363,6 +361,7 @@ describe('CoreAlbums', () => {
     coreSlot: 'coreAlbum',
     commonSlot: 'commonAlbum',
     passesUnseenBadges: false,
+    listItems: () => [{ id: 'a', title: 'A', href: '/a' }],
     element: renderAlbums,
   });
 });
@@ -374,6 +373,7 @@ describe('CorePodcasts', () => {
     coreSlot: 'corePodcast',
     commonSlot: 'commonPodcast',
     passesUnseenBadges: true,
+    listItems: () => [{ id: 'a', title: 'A', href: '/a' }],
     element: renderPodcasts,
   });
 });

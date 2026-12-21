@@ -1,9 +1,10 @@
 import { useLocale, useTranslations } from 'use-intl';
 
-import type { DTOAccount, DTOChannel } from '@podverse/helpers';
+import type { DTOChannel } from '@podverse/helpers';
 import {
   buildLocalizedFeedParseStatusLines,
   DEDUPE_WINDOW_RSS_ON_DEMAND_MS,
+  getErrorResponseBody,
 } from '@podverse/helpers';
 import { getStatusCodeFromError } from '@podverse/helpers-requests';
 import { Divider, SwitchButton } from '@podverse/ui';
@@ -64,9 +65,11 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
       } catch (error: unknown) {
         const statusCode = getStatusCodeFromError(error);
         if (statusCode === 429) {
-          const responseData = (error as { response?: { data?: { retry_after_seconds?: number } } })
-            .response?.data;
-          const retryAfterSeconds = responseData?.retry_after_seconds;
+          const responseData = getErrorResponseBody(error);
+          const retryAfterSeconds =
+            typeof responseData?.retry_after_seconds === 'number'
+              ? responseData.retry_after_seconds
+              : undefined;
           const fallbackMinutes = Math.ceil(DEDUPE_WINDOW_RSS_ON_DEMAND_MS / 60000);
           const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? fallbackMinutes * 60) / 60));
           const waitKey =
@@ -135,13 +138,13 @@ export const ListChannelSettings = ({ channel }: ListChannelSettingsProps) => {
             channel_id_text: channel.id_text,
             type,
           });
-          setLoggedInAccount(updated as DTOAccount);
+          setLoggedInAccount(updated);
         } else {
           const updated = await apiRequestService.reqAccountNotificationChannelTypeDelete({
             channel_id_text: channel.id_text,
             type,
           });
-          setLoggedInAccount(updated as DTOAccount);
+          setLoggedInAccount(updated);
         }
       } catch (error) {
         if (!tryHandleMembershipGateError(error)) {

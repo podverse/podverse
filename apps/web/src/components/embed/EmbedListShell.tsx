@@ -24,6 +24,7 @@ import type {
   EmbedSharedQueryParams,
 } from '../../lib/embed/embedTypes';
 import {
+  buildFetchEmbedListPageClientInput,
   fetchEmbedListPageClient,
   mergeEmbedListGroups,
 } from '../../lib/embed/fetchEmbedListPageClient';
@@ -160,12 +161,16 @@ export function EmbedListShell({
       const nextListQuery = { ...listQuery, page: nextPage };
 
       try {
-        const nextPageData = await fetchEmbedListPageClient({
+        const nextPageInput = buildFetchEmbedListPageClientInput({
           routeKind: listData.routeKind,
           resourceId: listData.resourceId,
           headerTitle: listData.headerTitle,
           listQuery: nextListQuery,
-        } as Parameters<typeof fetchEmbedListPageClient>[0]);
+        });
+        if (nextPageInput === null) {
+          return;
+        }
+        const nextPageData = await fetchEmbedListPageClient(nextPageInput);
 
         if (nextPageData === null) {
           return;
@@ -277,11 +282,15 @@ export function EmbedListShell({
     : styles.shell;
 
   const showPresentationSelector = hasMixedMedia && !presentationLocked;
-  const shellStyle = {
+  const shellStyle: CSSProperties & {
+    '--embed-has-presentation-selector': number;
+    '--embed-list-visible-rows': string;
+    '--embed-list-video-placeholder-height': string;
+  } = {
     '--embed-has-presentation-selector': showPresentationSelector ? 1 : 0,
     '--embed-list-visible-rows': String(listQuery.listVisibleRows),
     '--embed-list-video-placeholder-height': `${getEmbedListVideoPlaceholderHeightPx(sharedQuery.aspectRatio)}px`,
-  } as CSSProperties;
+  };
 
   return (
     <EmbedShellPlaybackModeProvider playerSize={effectivePlayerSize}>
