@@ -2,20 +2,49 @@
   "features": {
     "download": {
       "downloaded": "Nedlastet",
-      "paused": "Pauset"
+      "paused": "Pauset",
+      "download": "Last ned",
+      "section_in_progress": "Underveis",
+      "remove": "Fjern"
     }
   },
   "nav": {
     "menu": {
-      "section_other": "Annet"
+      "section_other": "Annet",
+      "section_features": "Funksjoner"
     },
     "tab": {
-      "downloads": "Nedlastninger"
+      "downloads": "Nedlastninger",
+      "more": "Mer"
     }
   },
   "settings": {
     "offline_mode": {
       "title": "Frakoblet modus"
+    },
+    "downloads": {
+      "auto_download_format_audio": "Lyd",
+      "limit_label": "Nedlastingsgrense",
+      "download_format_remove": "Fjern",
+      "auto_download_format_video": "Video"
+    }
+  },
+  "v4v": {
+    "section_available": "Tilgjengelig",
+    "section_connected": "Tilkoblet",
+    "status_connected": "Tilkoblet"
+  },
+  "debug_trace": {
+    "cancel": "Avbryt",
+    "share_confirm": "Del"
+  },
+  "error_log": {
+    "detail": {
+      "message": "Melding",
+      "field": {
+        "subscribed": "Abonnert",
+        "source": "Kilde"
+      }
     }
   }
 }
