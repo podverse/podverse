@@ -8,13 +8,13 @@
 
 ## Goal
 
-After the operator has created the new Hosted Weblate project and stored `WEBLATE_API_TOKEN`, seed every `originals/<locale>.json` as yellow `Needs editing` drafts without overwriting human translations.
+After the operator has configured the existing Hosted Weblate project `podverse`, seed every `originals/<locale>.json` as yellow `Needs editing` drafts without overwriting human translations. The operator runs the seed command in a terminal. The script prompts for the API token with hidden input when `WEBLATE_API_TOKEN` is unset. No agent runs the live seed command.
 
 ## Prerequisites
 
 - The migration-index PR is merged into `develop`.
-- The operator finished [26-setup-weblate-ui.md](26-setup-weblate-ui.md) through project creation, component setup, and adding `WEBLATE_API_TOKEN` to the environment or GitHub Actions secrets.
-- If the token is missing, stop this turn and report blocked. Do not invent a token.
+- [26-configure-weblate-api.md](26-configure-weblate-api.md) configured the existing `podverse` project and added the four catalog components.
+- GitHub Actions secret `WEBLATE_API_TOKEN` is stored for later CI seed. The operator types the token at the local prompt. Do not invent a token. Do not ask for the token in chat.
 
 ## Branch and PR
 
@@ -23,11 +23,10 @@ After the operator has created the new Hosted Weblate project and stored `WEBLAT
 
 ## Step-by-Step
 
-1. Run `./org-shared/llm/scripts/check-submodule.sh` first. Stop if it fails.
-2. Confirm `WEBLATE_API_TOKEN` is set in the environment. If it is unset, stop and report blocked.
-3. Run `npm run i18n:weblate:seed -- --dry-run`, then `npm run i18n:weblate:seed` with `method=fuzzy` and `conflicts=ignore`.
-4. Confirm human-verified override strings were not overwritten and that Weblate did not open a PR for yellow drafts.
-5. If the seed script or workflow is wrong, fix it on `feature/i18n-weblate-seed` and push.
+1. This heading is operator-only. Do not run the live seed command from an agent. Do not ask for the token in chat.
+2. The operator runs `npm run i18n:weblate:seed -- --dry-run`, then `npm run i18n:weblate:seed` from the Podverse repo root. The live command prompts for the Weblate API token with hidden input when `WEBLATE_API_TOKEN` is unset. Seed uses `method=fuzzy` and `conflicts=ignore`.
+3. After the operator reports that seed finished, confirm human-verified override strings were not overwritten and that Weblate did not open a PR for yellow drafts.
+4. If the seed script or workflow is wrong, fix it on `feature/i18n-weblate-seed` and push.
 
 ## Plan Lifecycle
 

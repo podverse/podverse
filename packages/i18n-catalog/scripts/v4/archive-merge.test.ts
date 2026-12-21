@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeTranslationKey, type TranslationCandidate } from './v4-archive-merge.js';
-import { normalizeV4Locale } from './v4-locale-codes.js';
+import { mergeTranslationKey, type TranslationCandidate } from './archive-merge.js';
+import { normalizeV4Locale } from './locale-codes.js';
 
 function candidate(
   partial: Partial<TranslationCandidate> & Pick<TranslationCandidate, 'value' | 'kind' | 'source'>

@@ -4,8 +4,8 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { writeJsonFile } from './catalog-json.js';
-import { mapArchiveEntries, mapLocale, parseArchiveLocaleFile } from './v4-map-locale.js';
+import { writeJsonFile } from '../catalog-json.js';
+import { mapArchiveEntries, mapLocale, parseArchiveLocaleFile } from './map-locale.js';
 
 describe('mapArchiveEntries', () => {
   it('maps a unique English source onto a NextGen key and preserves unmatched strings', () => {

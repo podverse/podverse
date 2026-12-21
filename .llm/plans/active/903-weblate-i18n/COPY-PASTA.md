@@ -21,7 +21,7 @@ After each paused group:
 
 ## Group 1 — PR 1: Consolidate keys
 
-- [ ] **PR 1: Consolidate duplicate i18n catalog keys**
+- [x] **PR 1: Consolidate duplicate i18n catalog keys**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** chore/i18n-consolidate-keys
@@ -36,9 +36,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/01-consolidate-keys.md
 
 ## Group 2 — PR 2: Sparse overrides and Weblate tooling
 
-**Runner:** pause
-
-- [ ] **PR 2: Make i18n overrides sparse and Weblate-ready**
+- [x] **PR 2: Make i18n overrides sparse and Weblate-ready**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-weblate-sparse-overrides
@@ -65,9 +63,7 @@ When those manual steps are done, hand control back to the agent and start the r
 
 ## Group 3 — PR 3: Archive v4 translations
 
-**Runner:** pause
-
-- [ ] **PR 3: Archive v4 human translations for NextGen import**
+- [x] **PR 3: Archive v4 human translations for NextGen import**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** chore/i18n-v4-translation-archive
@@ -82,9 +78,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/03-v4-inventory-archive.md
 
 ## Group 4 — PR 4: Register 19 locales
 
-**Runner:** pause
-
-- [ ] **PR 4: Register 19 locales with English stub catalogs**
+- [x] **PR 4: Register 19 locales with English stub catalogs**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-register-locales
@@ -99,9 +93,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/04-register-locales.md
 
 ## Group 5 — Locale PRs in parallel
 
-**Runner:** pause
-
-- [ ] **Locale PR: Spanish (es)**
+- [x] **Locale PR: Spanish (es)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-es
@@ -112,7 +104,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/04-register-locales.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/05-locale-es.md
 ```
-- [ ] **Locale PR: French (fr)**
+- [x] **Locale PR: French (fr)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-fr
@@ -123,7 +115,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/05-locale-es.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/06-locale-fr.md
 ```
-- [ ] **Locale PR: Greek (el-GR)**
+- [x] **Locale PR: Greek (el-GR)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-el-gr
@@ -134,7 +126,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/06-locale-fr.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/07-locale-el-gr.md
 ```
-- [ ] **Locale PR: Danish (da)**
+- [x] **Locale PR: Danish (da)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-da
@@ -145,7 +137,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/07-locale-el-gr.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/08-locale-da.md
 ```
-- [ ] **Locale PR: German (de)**
+- [x] **Locale PR: German (de)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-de
@@ -156,7 +148,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/08-locale-da.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/09-locale-de.md
 ```
-- [ ] **Locale PR: Interlingua (ia)**
+- [x] **Locale PR: Interlingua (ia)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-ia
@@ -167,7 +159,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/09-locale-de.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/10-locale-ia.md
 ```
-- [ ] **Locale PR: Italian (it)**
+- [x] **Locale PR: Italian (it)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-it
@@ -178,7 +170,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/10-locale-ia.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/11-locale-it.md
 ```
-- [ ] **Locale PR: Japanese (ja)**
+- [x] **Locale PR: Japanese (ja)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-ja
@@ -189,7 +181,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/11-locale-it.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/12-locale-ja.md
 ```
-- [ ] **Locale PR: Lithuanian (lt)**
+- [x] **Locale PR: Lithuanian (lt)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-lt
@@ -200,7 +192,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/12-locale-ja.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/13-locale-lt.md
 ```
-- [ ] **Locale PR: Norwegian Bokmal (nb)**
+- [x] **Locale PR: Norwegian Bokmal (nb)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-nb
@@ -211,7 +203,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/13-locale-lt.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/14-locale-nb.md
 ```
-- [ ] **Locale PR: Dutch (nl)**
+- [x] **Locale PR: Dutch (nl)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-nl
@@ -222,7 +214,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/14-locale-nb.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/15-locale-nl.md
 ```
-- [ ] **Locale PR: Occitan (oc)**
+- [x] **Locale PR: Occitan (oc)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-oc
@@ -233,7 +225,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/15-locale-nl.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/16-locale-oc.md
 ```
-- [ ] **Locale PR: Portuguese (pt)**
+- [x] **Locale PR: Portuguese (pt)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-pt
@@ -244,7 +236,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/16-locale-oc.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/17-locale-pt.md
 ```
-- [ ] **Locale PR: Portuguese (Brazil) (pt-BR)**
+- [x] **Locale PR: Portuguese (Brazil) (pt-BR)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-pt-br
@@ -255,7 +247,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/17-locale-pt.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/18-locale-pt-br.md
 ```
-- [ ] **Locale PR: Russian (ru)**
+- [x] **Locale PR: Russian (ru)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-ru
@@ -266,7 +258,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/18-locale-pt-br.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/19-locale-ru.md
 ```
-- [ ] **Locale PR: Swedish (sv)**
+- [x] **Locale PR: Swedish (sv)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-sv
@@ -277,7 +269,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/19-locale-ru.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/20-locale-sv.md
 ```
-- [ ] **Locale PR: Tamil (ta)**
+- [x] **Locale PR: Tamil (ta)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-ta
@@ -288,7 +280,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/20-locale-sv.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/21-locale-ta.md
 ```
-- [ ] **Locale PR: Turkish (tr)**
+- [x] **Locale PR: Turkish (tr)**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
 **Worktree:** feature/i18n-locale-tr
@@ -303,9 +295,7 @@ Read and execute .llm/plans/active/903-weblate-i18n/22-locale-tr.md
 
 ## Group 6 — PR 23: Migration index
 
-**Runner:** pause
-
-- [ ] **PR 23: Document v4 translation sources and per-language import counts**
+- [x] **PR 23: Document v4 translation sources and per-language import counts**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** medium
 **Worktree:** docs/i18n-v4-migration-index
@@ -316,32 +306,21 @@ Read and execute .llm/plans/active/903-weblate-i18n/22-locale-tr.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/23-migration-index.md
 ```
-**Operator step after Group 6:** merge the migration-index pull request into `develop`, pull `develop`. Then do the Weblate UI setup below. When the project exists and `WEBLATE_API_TOKEN` is stored, hand control back to the agent and start the runner again.
+**Operator step after Group 6:** merge the migration-index pull request into `develop`, pull `develop`. Then store `WEBLATE_API_TOKEN` as a GitHub Actions secret and confirm GitHub access as described below. Do not paste the token. Then run the configure and seed commands yourself.
 
-## Operator Weblate UI setup
+## Operator Weblate token and GitHub
 
-This heading has no agent prompt. Follow `.llm/plans/active/903-weblate-i18n/26-setup-weblate-ui.md` through project creation, the 4 components, webhook, and storing `WEBLATE_API_TOKEN`. Do not put the token in chat or in a pasted command.
+This heading has no agent prompt. Store `WEBLATE_API_TOKEN` with `gh secret set WEBLATE_API_TOKEN`. That command prompts for the value. Connect Hosted Weblate to `podverse/podverse` if the GitHub App is not already installed, and confirm the webhook `https://hosted.weblate.org/hooks/github/`. Do not put the token in the agent environment, in chat, or on a pasted command.
 
-When those manual steps are done, hand control back to the agent and start the runner again.
+## Operator configure Weblate
 
-## Group 7 — Seed Weblate
+This heading has no agent prompt. From the Podverse repo root, run `npm run i18n:weblate:configure -- --dry-run`, then `npm run i18n:weblate:configure`. The live command prompts for the Weblate API token with hidden input.
 
-**Runner:** pause
+## Operator seed Weblate
 
-- [ ] **Seed Hosted Weblate with AI drafts**
+This heading has no agent prompt. From the Podverse repo root, run `npm run i18n:weblate:seed -- --dry-run`, then `npm run i18n:weblate:seed`. The live command prompts for the Weblate API token with hidden input. Then smoke-test one human Weblate edit and confirm it opens a PR that only touches `overrides/`. Then complete **Stage 2** of `.llm/plans/active/903-weblate-i18n/27-retire-legacy-weblate.md`. When that is done, hand control back to the agent and start the runner again.
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
-**Worktree:** feature/i18n-weblate-seed
-**Git:** push
-**Setup:** npm run deps:init
-**Setup:** mkdir -p .llm/plans/active/903-weblate-i18n .llm/plans/completed/903-weblate-i18n && cp ../podverse/.llm/plans/active/903-weblate-i18n/24-weblate-seed.md .llm/plans/active/903-weblate-i18n/ && cp ../podverse/.llm/plans/active/903-weblate-i18n/00-SUMMARY.md .llm/plans/active/903-weblate-i18n/ && cp ../podverse/.llm/plans/active/903-weblate-i18n/26-setup-weblate-ui.md .llm/plans/active/903-weblate-i18n/
-
-```
-Read and execute .llm/plans/active/903-weblate-i18n/24-weblate-seed.md
-```
-**Operator step after Group 7:** smoke-test one human Weblate edit and confirm it opens a PR that only touches `overrides/`. Then complete **Stage 2** of `.llm/plans/active/903-weblate-i18n/27-retire-legacy-weblate.md`. When that is done, hand control back to the agent and start the runner again.
-
-## Group 8 — Close the plan set
+## Group 9 — Close the plan set
 
 **Runner:** pause
 
@@ -352,4 +331,4 @@ Read and execute .llm/plans/active/903-weblate-i18n/24-weblate-seed.md
 ```
 Read and execute .llm/plans/active/903-weblate-i18n/25-close-plan-set.md
 ```
-**Operator step after Group 8:** run the cumulative checks the close prompt lists. After the merge into `develop`, a short comment and close of #903 are yours to post.
+**Operator step after Group 9:** run the cumulative checks the close prompt lists. After the merge into `develop`, a short comment and close of #903 are yours to post.

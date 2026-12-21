@@ -106,6 +106,7 @@ Agents do not add, edit, or delete override values. If a translation in `origina
 | `npm run i18n:compile` | Merge originals + sparse overrides and write app compiled output |
 | `npm run i18n:validate` | Validate catalog layers |
 | `npm run i18n:status` | Report human-verified vs needs-review counts |
+| `npm run i18n:weblate:configure` | Update the Hosted Weblate `podverse` project and catalog components |
 | `npm run i18n:weblate:seed` | Upload originals to Hosted Weblate as fuzzy drafts |
 
 `.github/workflows/i18n.yml` runs `i18n:validate` on PRs that touch the catalog. It does not

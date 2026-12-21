@@ -8,7 +8,9 @@
     "i18n:compile": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-compile.ts",
     "i18n:validate": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-validate.ts",
     "i18n:status": "tsx --tsconfig tsconfig.scripts.json scripts/i18n-status.ts",
-    "i18n:weblate:seed": "tsx --tsconfig tsconfig.scripts.json scripts/weblate-seed-originals.ts",
+    "i18n:weblate:configure": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/configure.ts",
+    "i18n:weblate:seed": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/seed-originals.ts",
+    "i18n:weblate:rename-deprecated-v4": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/rename-deprecated-v4.ts",
     "lint": "eslint ./scripts --max-warnings 0",
     "type-check": "tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run"

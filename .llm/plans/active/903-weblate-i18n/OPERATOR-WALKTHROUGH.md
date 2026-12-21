@@ -93,7 +93,7 @@ Do this yourself. The agent does not click Weblate.
 
 Hard rules:
 
-- Do not reuse `https://hosted.weblate.org/projects/podverse/` as the NextGen source of truth.
+- Keep `https://hosted.weblate.org/projects/podverse/`. Do not use the locked v4 components as the NextGen source of truth.
 - Do not merge, close, or rewrite these open legacy pull requests:
   - `podverse/podverse-rn#2186`
   - `podverse/podverse-web#1313`
@@ -186,85 +186,45 @@ The runner runs `23-migration-index.md` on `docs/i18n-v4-migration-index`.
 gh pr create --base develop --head docs/i18n-v4-migration-index --title "Document v4 translation sources and per-language import counts (#903)" --body "Issue #903. Fill the public v4 translation migration index."
 ```
 
-Review and merge. Pull `develop`. Then do the Weblate UI setup below. Do not start Group 7 until the project exists and `WEBLATE_API_TOKEN` is stored.
+Review and merge. Pull `develop`. Then store the Weblate API token below. Do not start the Weblate configure step until `WEBLATE_API_TOKEN` is stored as a GitHub Actions secret and GitHub access is ready.
 
 ---
 
-## Operator only — Hosted Weblate UI setup
+## Operator only — Weblate token and GitHub
 
-Do this yourself. Wait until Group 6 is merged so Weblate opens with all 19 locales and the migration index.
+Do this yourself. Wait until Group 6 is merged. You will run the configure and seed scripts in the terminal. Those scripts prompt for the token. Do not put the token in the agent environment. Do not click through project or component settings unless a script reports blocked.
 
 You need to be logged into `https://hosted.weblate.org/` as a maintainer of the Podverse Hosted Weblate workspace.
 
-This setup uses **1 GitHub repo** (`podverse/podverse`, branch `develop`), **1 new project**, and **4 components**. Do not reuse the legacy `podverse` project.
+1. Confirm Hosted Weblate can open pull requests against `podverse/podverse`. If needed, connect the Hosted Weblate GitHub App to that repository.
+2. Confirm the GitHub webhook `https://hosted.weblate.org/hooks/github/` is active on `podverse/podverse` for `push` events.
+3. Open `https://hosted.weblate.org/accounts/profile/#api`. The token is on **Developer settings**. Store it as GitHub Actions secret `WEBLATE_API_TOKEN` on `podverse/podverse` with `gh secret set WEBLATE_API_TOKEN`. That command prompts for the value. Do not paste the token in chat, in this file, or in a command.
 
-| Component | Base file (read-only) | File mask (Weblate edits) |
-| --- | --- | --- |
-| `shared` | `packages/i18n-catalog/shared/originals/en-US.json` | `packages/i18n-catalog/shared/overrides/*.json` |
-| `consumer` | `packages/i18n-catalog/consumer/originals/en-US.json` | `packages/i18n-catalog/consumer/overrides/*.json` |
-| `management` | `packages/i18n-catalog/management/originals/en-US.json` | `packages/i18n-catalog/management/overrides/*.json` |
-| `mobile` | `packages/i18n-catalog/mobile/originals/en-US.json` | `packages/i18n-catalog/mobile/overrides/*.json` |
-
-Do not point Weblate at `originals/*.json` except the `en-US` base file. Do not point it at `compiled/`.
-
-### Create the project
-
-1. Click **+** → **Add new translation project**.
-2. **Project name:** `Podverse NextGen`
-3. **URL slug:** `podverse-nextgen`
-4. **Project website:** `https://podverse.fm`
-5. **Translation instructions:** say that v4 human translations were preserved (link `https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md`); yellow **Needs editing** strings are AI drafts; confirming or editing a yellow string marks it human-verified and writes it to `overrides/`; keep `{placeholders}` and XML tags intact.
-6. Click **Save**.
-
-### Project settings
-
-Open `https://hosted.weblate.org/projects/podverse-nextgen/` → **Manage** → **Settings**:
-
-1. **Enable reviews:** Off
-2. **Translation quality filter:** `Skip translations marked as needing editing`
-3. **Adding new translation:** Contact maintainers
-4. **Language code style:** BCP style using hyphen as a separator
-5. **Enable hooks:** On
-6. **Translation license:** `AGPL-3.0-or-later`
-7. Click **Save**.
-
-### Component 1 — shared
-
-1. **+** → **Add new translation component** → **From version control** (or GitHub).
-2. **Component name:** `Shared` · **URL slug:** `shared`
-3. **Version control system:** GitHub Pull Request
-4. **Source code repository:** `https://github.com/podverse/podverse.git`
-5. **Repository branch:** `develop`
-6. **File format:** JSON nested structure file
-7. **Monolingual base language file:** `packages/i18n-catalog/shared/originals/en-US.json`
-8. **File mask:** `packages/i18n-catalog/shared/overrides/*.json`
-9. **Edit base file:** Off · **Manage strings:** Off · **Template for new translations:** Empty
-10. Save, then **Shared** → **Manage** → **Settings**:
-    - Merge style: Rebase
-    - Push on commit: On
-    - Push on update: Off
-    - Allow translation propagation: Off
-    - Enable suggestions: On
-    - Translation flags: `icu-message-format, icu-flags:xml`
-11. **Manage** → **Add-ons** → install **Remove blank strings**.
-
-### Components 2–4
-
-For each of `consumer`, `management`, and `mobile`, add a component whose **Source code repository** is `weblate://podverse-nextgen/shared`. Use the base file and file mask from the table. Copy the same Off/Empty/flags/add-on settings as `shared`. Propagation stays Off.
-
-### Token and webhook
-
-1. Confirm the GitHub webhook `https://hosted.weblate.org/hooks/github/` is active on `podverse/podverse` for `push` events.
-2. Optional: upload `packages/i18n-catalog/archive/v4-human-translations/glossary.json` into the project's Glossary component.
-3. Open `https://hosted.weblate.org/accounts/profile/#api` and copy the API token into the GitHub Actions secret `WEBLATE_API_TOKEN` on `podverse/podverse`. Do not paste the token in chat, in this file, or in a command.
-
-When the project exists and the secret is stored, hand control back: start the runner again.
+When the token is stored and GitHub access is ready, configure Weblate yourself.
 
 ---
 
-## Group 7 — Seed Weblate
+## Operator only — Configure Weblate
 
-The runner runs `24-weblate-seed.md`. If `WEBLATE_API_TOKEN` is missing from the environment, the agent stops. Set the token with the repo secret script or secret card. Do not put it on a command you paste.
+Do this yourself in the **Podverse Root** tab. The command prompts for the Weblate API token with hidden input. Paste the token at that prompt only.
+
+```bash
+npm run i18n:weblate:configure -- --dry-run
+npm run i18n:weblate:configure
+```
+
+Confirm `https://hosted.weblate.org/projects/podverse/` has components `shared`, `consumer`, `management`, and `mobile`. Confirm the three deprecated v4 components sit under **Deprecated: v4 archive (locked)** and are still locked. Then seed Weblate.
+
+---
+
+## Operator only — Seed Weblate
+
+Do this yourself in the **Podverse Root** tab. The command prompts for the Weblate API token with hidden input.
+
+```bash
+npm run i18n:weblate:seed -- --dry-run
+npm run i18n:weblate:seed
+```
 
 After seeding, check Weblate yourself:
 
@@ -278,28 +238,28 @@ Then smoke-test one human edit:
 2. **Manage** → **Repository maintenance** → **Commit** and **Push**.
 3. Confirm Weblate opens a pull request into `develop` that changes only `packages/i18n-catalog/<layer>/overrides/<locale>.json` and that `i18n.yml` passes.
 
-Then do Stage 2 below. Do not start Group 8 until Stage 2 is done.
+Then do Stage 2 below. Do not start Group 9 until Stage 2 is done.
 
 ---
 
-## Operator only — Stage 2: retire legacy Hosted Weblate
+## Operator only — Stage 2: retire legacy Hosted Weblate components
 
-Do this yourself, after the new project is live, seeded, and smoke-tested.
+Do this yourself, after the NextGen components are live, seeded, and smoke-tested.
 
 1. On `https://hosted.weblate.org/projects/podverse/`, delete the interim announcement and post a permanent **Warning**:
 
-   > **Retired — please translate Podverse NextGen instead:** Podverse v4 translations are retired and locked. Every human translation from v4 has been preserved and carried into Podverse NextGen. You can verify your language's imported strings and sources at `https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md`, and continue translating at `https://hosted.weblate.org/projects/podverse-nextgen/`.
+   > **Deprecated v4 translations are locked:** The old Podverse translations are in Deprecated: v4 archive (locked). Every human translation from that generation has been preserved and carried into the NextGen catalog components on this project. You can verify your language's imported strings and sources at `https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md`, and continue translating in Shared, Consumer (Web + Mobile), Management Web, and Mobile Only.
 
-2. Put that same banner and both links at the top of the legacy project's **Translation instructions**.
-3. Announce the handoff in the Podverse Matrix space with the new project link and the migration-index link.
+2. Put that same banner at the top of the project's **Translation instructions**.
+3. Announce the handoff in the Podverse Matrix space with `https://hosted.weblate.org/projects/podverse/` and the migration-index link.
 4. Leave the legacy open GitHub pull requests untouched.
-5. Leave the legacy project locked. Do not delete it.
+5. Leave `podverse-rn`, `podverse-web`, and `glossary` locked. Do not delete them.
 
 When Stage 2 is done, hand control back: start the runner again.
 
 ---
 
-## Group 8 — Close the plan set
+## Group 9 — Close the plan set
 
 The runner runs `25-close-plan-set.md` in this launch checkout. It archives the remaining plan files.
 
