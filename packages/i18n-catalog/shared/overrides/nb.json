@@ -30,11 +30,13 @@
     "settings": "Innstillinger",
     "submit": "Send inn",
     "username": "Brukernavn",
-    "yes": "Ja"
+    "yes": "Ja",
+    "notifications": "Merknader"
   },
   "settings": {
     "ui_theme": {
-      "light": "Lys"
+      "light": "Lys",
+      "dark": "Podverse"
     }
   }
 }

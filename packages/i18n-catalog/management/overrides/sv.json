@@ -2,14 +2,88 @@
   "feedMergeReview": {
     "approve": "Godkänn",
     "columnFrom": "Från",
-    "columnMode": "Läge"
+    "columnMode": "Läge",
+    "filterStatus": "Status",
+    "columnStatus": "Status"
   },
   "common": {
     "back": "Tillbaka",
     "new": "Ny",
-    "next": "Nästa"
+    "next": "Nästa",
+    "cancel": "Avbryt",
+    "search": "Sök"
   },
   "feedRemoteStubs": {
-    "statusCancelled": "Avbruten"
+    "statusCancelled": "Avbruten",
+    "sectionSummary": "Sammanfattning",
+    "columnPending": "Väntar",
+    "statusPending": "Väntar",
+    "mediumPodcast": "Podcast",
+    "columnStatus": "Status",
+    "mediumVideo": "Video",
+    "mediumMusic": "Musik"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Avbryt"
+    },
+    "searchPlaceholder": "Sök",
+    "searchSubmitLabel": "Sök"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Kanaler",
+      "clip": "Klipp",
+      "playlist": "Spellistor"
+    }
+  },
+  "billing": {
+    "account": {
+      "table": {
+        "error": "Fel"
+      },
+      "extend": {
+        "title": "Förläng medlemskap",
+        "submit": "Förläng medlemskap"
+      }
+    },
+    "events": {
+      "table": {
+        "error": "Fel",
+        "status": "Status"
+      },
+      "statusPending": "Väntar",
+      "statusLabel": "Status"
+    }
+  },
+  "storage": {
+    "more": "Mer"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Ta bort",
+    "searchSubmit": "Sök"
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Spara lösenord"
+    }
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Sök",
+    "lookupButton": "Sök"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Status",
+    "columnStatus": "Status"
+  },
+  "notifications": {
+    "table": {
+      "status": "Status"
+    }
   }
 }

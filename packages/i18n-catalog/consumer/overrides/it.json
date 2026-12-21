@@ -16,17 +16,26 @@
     },
     "advanced": {
       "advanced": "Avanzato"
+    },
+    "preferred_media_type": {
+      "audio": "Audio"
+    },
+    "notifications": {
+      "cancel": "Annulla"
     }
   },
   "misc": {
     "anonymous": "Anonimo",
-    "done": "Fatto"
+    "done": "Fatto",
+    "available": "Disponibile",
+    "cancel": "Annulla"
   },
   "info": {
     "chapter": {
       "chapters": "Capitoli",
       "chapter": "Capitolo"
-    }
+    },
+    "about": "Informazioni"
   },
   "value": {
     "nwc": {
@@ -36,7 +45,11 @@
   },
   "media": {
     "video": {
-      "channel": "Canale"
+      "channel": "Canale",
+      "channels": "Canali"
+    },
+    "podcast": {
+      "audio": "Audio"
     }
   },
   "features": {
@@ -49,9 +62,46 @@
     },
     "playlist": {
       "edit_playlist": "Modifica Playlist"
-    }
+    },
+    "download": {
+      "download_episode": "Scarica episodio",
+      "downloading_episode": "Scaricando Episodio…"
+    },
+    "embed_prefer_audio": "Audio"
   },
   "account_access": {
     "delete_button": "Elimina account"
+  },
+  "about": {
+    "title": "Informazioni"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Informazioni"
+      }
+    }
+  },
+  "media_player": {
+    "source": {
+      "audio": "Audio"
+    }
+  },
+  "contact": {
+    "report_bug": "Segnala un bug",
+    "chat_discord": "Parla con noi su Discord"
+  },
+  "terms_acceptance": {
+    "reject": "Annulla"
+  },
+  "membership": {
+    "gate": {
+      "cancel": "Annulla"
+    },
+    "comparison": {
+      "playlists": "Crea e condividi playlist",
+      "clips": "Crea e condividi clip",
+      "download": "Scarica episodi"
+    }
   }
 }
