@@ -92,11 +92,7 @@ export const performV4DownloadRead = async (): Promise<boolean> => {
     if (await v4DownloadCarryoverRepository.hasRead()) {
       return false;
     }
-    const pairs = await AsyncStorage.multiGet([...V4_DOWNLOAD_ASYNC_STORAGE_KEYS]);
-    const stored: Record<string, string | null> = {};
-    for (const [key, value] of pairs) {
-      stored[key] = value;
-    }
+    const stored = await AsyncStorage.getMany([...V4_DOWNLOAD_ASYNC_STORAGE_KEYS]);
     const parsed = parseV4DownloadState({
       downloadedPodcasts: stored[V4_DOWNLOAD_STATE_KEYS.downloadedPodcasts] ?? null,
       downloadingEpisodes: stored[V4_DOWNLOAD_STATE_KEYS.downloadingEpisodes] ?? null,
