@@ -38,8 +38,5 @@
     "tsc-alias": "^1.8.16",
     "vitest": "^5.1.2"
   },
-  "type": "module",
-  "optionalDependencies": {
-    "@rollup/rollup-darwin-arm64": "^4.68.7"
-  }
+  "type": "module"
 }
