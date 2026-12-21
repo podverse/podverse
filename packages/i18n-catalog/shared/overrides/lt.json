@@ -9,7 +9,10 @@
     "settings": "Nustatymai",
     "submit": "Pateikti",
     "username": "Vartotojo vardas",
-    "yes": "Taip"
+    "yes": "Taip",
+    "delete": "Ištrinti",
+    "faq": "DUK",
+    "save": "Išsaugoti"
   },
   "settings": {
     "ui_theme": {

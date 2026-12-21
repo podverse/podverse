@@ -2,15 +2,75 @@
   "billing": {
     "products": {
       "inactive": "Neaktyvus"
+    },
+    "events": {
+      "statusLabel": "Būsena",
+      "table": {
+        "status": "Būsena"
+      }
+    },
+    "account": {
+      "table": {
+        "ends": "Baigiasi"
+      }
     }
   },
   "common": {
     "back": "Grįžti",
     "new": "Naujas",
-    "next": "Kitas"
+    "next": "Kitas",
+    "cancel": "Atšaukti",
+    "search": "Ieškoti"
   },
   "feedMergeReview": {
     "approve": "Patvirtinti",
-    "columnFrom": "Iš"
+    "columnFrom": "Iš",
+    "filterStatus": "Būsena",
+    "columnStatus": "Būsena"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Atšaukti"
+    },
+    "searchPlaceholder": "Ieškoti",
+    "searchSubmitLabel": "Ieškoti"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "clip": "Klipai",
+      "playlist": "Grojaraščiai",
+      "item": "Elementai"
+    }
+  },
+  "storage": {
+    "more": "Daugiau"
+  },
+  "feedRemoteStubs": {
+    "mediumPodcast": "Tinklalaidė",
+    "columnStatus": "Būsena",
+    "columnItems": "Elementai",
+    "sectionItems": "Elementai"
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Pašalinti",
+    "searchSubmit": "Ieškoti"
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Ieškoti",
+    "lookupButton": "Ieškoti"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Būsena",
+    "columnStatus": "Būsena"
+  },
+  "notifications": {
+    "table": {
+      "status": "Būsena"
+    }
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
   }
 }
