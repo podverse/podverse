@@ -2,30 +2,108 @@
   "common": {
     "back": "Zurück",
     "new": "Neu",
-    "next": "Nächster"
+    "next": "Nächster",
+    "cancel": "Abbrechen",
+    "search": "Suchen"
   },
   "feedRemoteStubs": {
     "statusCancelled": "Abgebrochen",
-    "columnDuration": "Dauer"
+    "columnDuration": "Dauer",
+    "mediumPodcast": "Podcast",
+    "mediumMusic": "Musik",
+    "columnPending": "Ausstehend",
+    "statusPending": "Ausstehend",
+    "columnStatus": "Status",
+    "mediumVideo": "Video",
+    "columnItems": "Elemente",
+    "sectionItems": "Elemente"
   },
   "feedMergeReview": {
     "columnFrom": "Von",
-    "columnMode": "Modus"
+    "columnMode": "Modus",
+    "filterStatus": "Status",
+    "columnStatus": "Status"
   },
   "auth": {
-    "invalidCredentialsDefault": "Nutzername oder Passwort ist falsch"
+    "invalidCredentialsDefault": "Nutzername oder Passwort ist falsch",
+    "defaultBrandName": "Verwaltung"
   },
   "billing": {
     "events": {
-      "replay": "Erneut abspielen"
+      "replay": "Erneut abspielen",
+      "table": {
+        "error": "Fehler",
+        "status": "Status"
+      },
+      "statusPending": "Ausstehend",
+      "statusLabel": "Status"
     },
     "account": {
       "table": {
-        "ends": "Endet"
+        "ends": "Endet",
+        "error": "Fehler",
+        "source": "Quelle"
       }
     },
     "products": {
       "inactive": "Inaktiv"
+    },
+    "processors": {
+      "disabled": "Aus"
+    }
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Abbrechen"
+    },
+    "searchPlaceholder": "Suchen",
+    "searchSubmitLabel": "Suchen"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Kanäle",
+      "clip": "Clips",
+      "item": "Elemente"
+    }
+  },
+  "storage": {
+    "more": "Mehr"
+  },
+  "users": {
+    "advancedOverrides": {
+      "off": "Aus"
+    },
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Entfernen",
+    "searchSubmit": "Suchen",
+    "originAdmin": "Verwaltung",
+    "columnOrigin": "Quelle"
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Passwort speichern"
+    }
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Suchen",
+    "lookupButton": "Suchen"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Status",
+    "columnStatus": "Status"
+  },
+  "notifications": {
+    "table": {
+      "status": "Status"
+    }
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Quelle"
     }
   }
 }
