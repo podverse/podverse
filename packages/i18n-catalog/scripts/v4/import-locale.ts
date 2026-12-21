@@ -397,7 +397,7 @@ export function renderImportReport(locale: string, decisions: ImportDecision[]):
     '',
     `Archived strings: ${decisions.length}. Imported v4 strings: ${imported}. Kept existing overrides: ${kept}. Preserved in archive: ${skipped}. Fuzzy: ${fuzzy}. NextGen override keys after this review: ${importedKeys.size}.`,
     '',
-    'This report is the translator review record for the v4 recovery. A confirmed v4 string is imported when the NextGen English still has the same meaning, including case or punctuation differences. Ambiguous labels are written to every NextGen key whose slot still matches. NextGen casing is kept. Fuzzy strings, rewritten English, wrong-sense matches, and v4-only UI stay in the archive. Existing overrides already on develop are left unchanged.',
+    'This report is the translator review record for the v4 recovery. A confirmed v4 string is imported when the NextGen English still has the same meaning, including case or punctuation differences. An ambiguous label is imported only onto NextGen keys whose current original already matches the v4 text, so the key can be marked human verified. NextGen casing is kept. Fuzzy strings, rewritten English, wrong-sense matches, diverged slots, and v4-only UI stay in the archive. Existing overrides already on develop are left unchanged.',
     '',
     '| Component | Legacy key | English source | v4 value | Source | Weblate state | Match | Decision | Reason |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
