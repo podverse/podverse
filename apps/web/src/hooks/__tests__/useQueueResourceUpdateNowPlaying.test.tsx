@@ -10,6 +10,7 @@ import {
 
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { useQueueResourcesUpdateNowPlaying } from '../useQueueResourceUpdateNowPlaying';
+import { makeChannel, makeItem } from './hookDtoFixtures';
 
 const emptyAbridgedIndex = (): QueueResourcesAbridgedIndex => ({
   add_by_rss_resource_datas: {},
@@ -135,19 +136,14 @@ vi.mock('../useQueueResourcesAbridgedIndexUpdate', () => ({
   useQueueResourcesAbridgedIndexUpdate: () => hoisted.updateAbridgedIndex,
 }));
 
-const channel: DTOChannel = {
-  id: 1,
-  id_text: 'channel-1',
-  medium_id: MediumEnum.Podcast,
-  title: 'Test channel',
-} as unknown as DTOChannel;
+const channel: DTOChannel = makeChannel();
 
-const item: DTOItem = {
+const item: DTOItem = makeItem({
   id: 10,
   id_text: 'item-10',
   title: 'Test item',
   channel_id: 1,
-} as unknown as DTOItem;
+});
 
 /** Puts this tab in the remote role: checked in as `session-this` while `session-other` plays. */
 function setRoleRemote() {

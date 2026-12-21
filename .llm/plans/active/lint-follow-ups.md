@@ -18,7 +18,6 @@ Run `npm run lint` from the repo root in **Podverse Root**.
 - `lint-enable-type-assertions-web-lib`
 - `lint-enable-type-assertions-web-components`
 - `lint-enable-type-assertions-web-utils`
-- `lint-enable-type-assertions-web-hooks`
 - `lint-enable-type-assertions-web-app`
 - `lint-enable-type-assertions-management-web`
 - `lint-enable-type-assertions-workers`

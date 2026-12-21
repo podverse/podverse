@@ -4,11 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLikesClipBatch } from '../useLikesClipBatch';
 import { useLikesItemBatch } from '../useLikesItemBatch';
 
-const hoisted = vi.hoisted(() => ({
-  loggedInAccount: null as { id: number } | null,
-  reqPlaylistLikesMembership: vi.fn(),
-  reqPlaylistToggleLike: vi.fn(),
-}));
+const hoisted = vi.hoisted(
+  (): {
+    loggedInAccount: { id: number } | null;
+    reqPlaylistLikesMembership: ReturnType<typeof vi.fn>;
+    reqPlaylistToggleLike: ReturnType<typeof vi.fn>;
+  } => ({
+    loggedInAccount: null,
+    reqPlaylistLikesMembership: vi.fn(),
+    reqPlaylistToggleLike: vi.fn(),
+  })
+);
 
 vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({ loggedInAccount: hoisted.loggedInAccount }),

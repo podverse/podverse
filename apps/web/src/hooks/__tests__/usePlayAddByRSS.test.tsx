@@ -7,7 +7,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ACCOUNT_PLAYBACK_STREAM_EVENT, getAddByRSSHashId, MediumEnum } from '@podverse/helpers';
-import type { AddByRSSItemIndexItem, AddByRSSLivestreamIndexItem } from '@podverse/parser-mapping';
 
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import {
@@ -15,6 +14,7 @@ import {
   readPlaybackHandoffLocalState,
 } from '../playbackHandoffState';
 import { usePlayAddByRSS } from '../usePlayAddByRSS';
+import { makeAddByRSSItemIndexItem, makeAddByRSSLivestreamIndexItem } from './hookDtoFixtures';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -179,11 +179,7 @@ vi.mock('../useQueueResourcesLoadActive', () => ({
   useQueueResourcesLoadActive: () => hoisted.queueResourcesLoadActive,
 }));
 
-// The fixture carries only the fields the hook reads; a parsed index item is far wider.
-const indexItemWithoutMedium = {
-  idText: 'abr-1',
-  mediumId: null,
-} as unknown as AddByRSSItemIndexItem;
+const indexItemWithoutMedium = makeAddByRSSItemIndexItem();
 
 /** Puts this tab in the remote role: checked in as `session-this` while `session-other` plays. */
 function setRoleRemote() {
@@ -353,12 +349,7 @@ describe('usePlayAddByRSS', () => {
   });
 
   it('starts an Add by RSS livestream at 0 and ignores the enclosure byte length and a stored position', async () => {
-    const livestreamIndexItem = {
-      idText: 'abr-live',
-      mediumId: null,
-      liveItem: { status: 'live' },
-      duration: 48_000_000,
-    } as unknown as AddByRSSLivestreamIndexItem;
+    const livestreamIndexItem = makeAddByRSSLivestreamIndexItem();
     const { result } = renderHook(() => usePlayAddByRSS());
 
     result.current(livestreamIndexItem, 120);

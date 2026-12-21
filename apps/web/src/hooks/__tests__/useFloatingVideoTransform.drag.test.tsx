@@ -110,17 +110,7 @@ describe('useFloatingVideoTransform drag', () => {
       expect(portal.dataset.dragEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 1,
@@ -154,17 +144,7 @@ describe('useFloatingVideoTransform drag', () => {
       expect(portal.dataset.dragEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 2,
@@ -196,17 +176,7 @@ describe('useFloatingVideoTransform drag', () => {
       expect(portal.dataset.dragEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', closeButton, {
       pointerId: 3,
@@ -225,17 +195,7 @@ describe('useFloatingVideoTransform drag', () => {
     renderDragProbe();
     const portal = screen.getByTestId('portal');
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 4,
@@ -265,17 +225,7 @@ describe('useFloatingVideoTransform drag', () => {
       expect(portal.dataset.dragEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 5,
@@ -303,17 +253,7 @@ describe('useFloatingVideoTransform drag', () => {
       expect(portal.dataset.dragEnabled).toBe('true');
     });
 
-    mockBoundingClientRect(portal, {
-      left: 800,
-      top: 600,
-      width: 400,
-      height: 225,
-      right: 1200,
-      bottom: 825,
-      x: 800,
-      y: 600,
-      toJSON: () => ({}),
-    } as DOMRect);
+    mockBoundingClientRect(portal, new DOMRect(800, 600, 400, 225));
 
     pointerEvent('pointerdown', portal, {
       pointerId: 6,

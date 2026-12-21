@@ -13,11 +13,9 @@ export type PaginationSettleSnapshot = {
 };
 
 export function paginationQueryKey(params: object): string {
-  const record = params as Record<string, unknown>;
-  const entries = Object.keys(record)
-    .filter((key) => key !== 'page')
-    .sort()
-    .map((key) => [key, record[key]]);
+  const entries = Object.entries(params)
+    .filter(([key]) => key !== 'page')
+    .sort(([left], [right]) => left.localeCompare(right));
   return JSON.stringify(entries);
 }
 
