@@ -1,37 +1,38 @@
 {
-    "language": {
-        "language": "Idioma",
-        "languages": {
-            "da": "Danés",
-            "de": "Alemán",
-            "el-GR": "Griego",
-            "en-US": "Inglés",
-            "es": "Español",
-            "fr": "Francés",
-            "lt": "Lituano",
-            "nb": "Bokmål noruego",
-            "nl": "Holandés",
-            "oc": "Occitano",
-            "pt": "Portugués",
-            "ru": "Ruso",
-            "sv": "Sueco",
-            "tr": "Turco"
-        },
-        "description": "Elige el idioma utilizado en toda la aplicación."
+  "language": {
+    "language": "Idioma",
+    "languages": {
+      "da": "Danés",
+      "de": "Alemán",
+      "el-GR": "Griego",
+      "en-US": "Inglés",
+      "es": "Español",
+      "fr": "Francés",
+      "lt": "Lituano",
+      "nb": "Bokmål noruego",
+      "nl": "Holandés",
+      "oc": "Occitano",
+      "pt": "Portugués",
+      "ru": "Ruso",
+      "sv": "Sueco",
+      "tr": "Turco"
     },
-    "misc": {
-        "category": "Categoría",
-        "close": "Cerrar",
-        "confirm": "Confirmar",
-        "edit": "Editar",
-        "no": "No",
-        "notifications": "Notificaciones",
-        "password": "Contraseña",
-        "profile": "Perfil",
-        "save": "Guardar",
-        "settings": "Ajustes",
-        "submit": "Enviar",
-        "username": "Nombre de usuario",
-        "yes": "Sí"
-    }
+    "description": "Elige el idioma utilizado en toda la aplicación.",
+    "select_language": "Seleccionar idioma"
+  },
+  "misc": {
+    "category": "Categoría",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "no": "No",
+    "notifications": "Notificaciones",
+    "password": "Contraseña",
+    "profile": "Perfil",
+    "save": "Guardar",
+    "settings": "Ajustes",
+    "submit": "Enviar",
+    "username": "Nombre de usuario",
+    "yes": "Sí"
+  }
 }
