@@ -9,6 +9,7 @@ import {
   ERROR_MESSAGES,
   getAccountSignupModeCapabilities,
   getErrorResponseBodyCode,
+  getErrorResponseBodyMessage,
   getErrorResponseStatus,
   isSecondFactorLoginStep,
 } from '@podverse/helpers';
@@ -132,8 +133,7 @@ export const ModalAuthLogin: React.FC = () => {
     } catch (err: unknown) {
       const rateLimitErrorHandled = await handleRateLimitAlert(err, locale, tMisc);
       if (!rateLimitErrorHandled) {
-        type ErrorWithResponse = { response?: { data?: { message?: string } } };
-        const responseMessage = (err as ErrorWithResponse)?.response?.data?.message;
+        const responseMessage = getErrorResponseBodyMessage(err);
         if (responseMessage === ERROR_MESSAGES.ACCOUNT.NOT_VERIFIED) {
           setAccountNotVerified(true);
           setShowErrorMessage(false);

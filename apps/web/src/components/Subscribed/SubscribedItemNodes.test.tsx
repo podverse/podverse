@@ -1,9 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOItem } from '@podverse/helpers';
-
-import type { AddByRSSItemIndexItem } from '../../utils/addByRSS/types';
+import { makeAddByRSSItemIndexItem, makeChannel, makeItem } from '../../test/dtoFixtures';
 import type { SubscribedItemEntry } from '../../utils/subscribed/mergeSubscribedItems';
 import { SubscribedEpisodeNodes } from './SubscribedEpisodeNodes';
 import { SubscribedTrackNodes } from './SubscribedTrackNodes';
@@ -91,9 +89,13 @@ vi.mock('../AddByRSS/Artist/Album/Track/AddByRSSTrackGridCard', () => ({
 }));
 
 function serverEntry(id: number, channel: { id: string } | null) {
-  const item = { id, channel } as unknown as DTOItem;
+  const dtoChannel = channel === null ? null : makeChannel({ id_text: channel.id });
+  const item = makeItem({
+    id,
+    channel: dtoChannel ?? undefined,
+  });
   const entry: SubscribedItemEntry = { source: 'server', item };
-  return { entry, item, channel };
+  return { entry, item, channel: dtoChannel };
 }
 
 function addByRssEntry(fields: {
@@ -104,14 +106,20 @@ function addByRssEntry(fields: {
   channelImageUrl: string;
   bundle: { id: string };
 }) {
-  const item = fields as unknown as AddByRSSItemIndexItem;
+  const item = makeAddByRSSItemIndexItem({
+    id: fields.id,
+    idText: fields.idText,
+    channelIdText: fields.channelIdText,
+    channelTitle: fields.channelTitle,
+    channelImageUrl: fields.channelImageUrl,
+  });
   const entry: SubscribedItemEntry = { source: 'add-by-rss', item };
   return { entry, item };
 }
 
 function mixedEntries() {
-  const channel = { id: 'server-channel' };
-  const server = serverEntry(9, channel);
+  const server = serverEntry(9, { id: 'server-channel' });
+  const channel = server.channel;
   const rssA = addByRssEntry({
     id: 'a',
     idText: 'a-text',

@@ -34,9 +34,21 @@ vi.mock('./Artist/Album/CommonAlbumGridNode', () => ({
   CommonAlbumListGridNode: ({ item }: ItemIdProps) => <span>{item.id}</span>,
 }));
 
-const podcastItems = [{ id: '1' }, { id: '2' }, { id: '3' }] as unknown as PodcastListItem[];
-const artistItems = [{ id: '1' }, { id: '2' }, { id: '3' }] as unknown as ArtistListItem[];
-const albumItems = [{ id: '1' }, { id: '2' }, { id: '3' }] as unknown as AlbumListItem[];
+const podcastItems: PodcastListItem[] = [
+  { id: '1', title: 'One', href: '/1' },
+  { id: '2', title: 'Two', href: '/2' },
+  { id: '3', title: 'Three', href: '/3' },
+];
+const artistItems: ArtistListItem[] = [
+  { id: '1', title: 'One', href: '/1' },
+  { id: '2', title: 'Two', href: '/2' },
+  { id: '3', title: 'Three', href: '/3' },
+];
+const albumItems: AlbumListItem[] = [
+  { id: '1', title: 'One', href: '/1' },
+  { id: '2', title: 'Two', href: '/2' },
+  { id: '3', title: 'Three', href: '/3' },
+];
 
 afterEach(() => {
   cleanup();

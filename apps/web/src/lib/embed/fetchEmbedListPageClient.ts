@@ -1,7 +1,7 @@
 import { getTotalPages } from '@podverse/helpers';
 
 import { getApiRequestService } from '../../factories/apiRequestService';
-import type { EmbedListData, EmbedListGroup } from './embedListTypes';
+import type { EmbedListData, EmbedListGroup, EmbedListRouteKind } from './embedListTypes';
 import type {
   EmbedAlbumListQueryParams,
   EmbedEpisodeChaptersListQueryParams,
@@ -44,6 +44,133 @@ type FetchEmbedListPageClientInput =
       listQuery: EmbedEpisodeChaptersListQueryParams;
       headerTitle: string;
     };
+
+type EmbedListShellListQuery =
+  | EmbedPodcastListQueryParams
+  | EmbedAlbumListQueryParams
+  | EmbedPlaylistListQueryParams
+  | EmbedEpisodeChaptersListQueryParams;
+
+function isPodcastChannelType(value: string): value is EmbedPodcastListQueryParams['type'] {
+  return (
+    value === 'episodes' ||
+    value === 'soundbites' ||
+    value === 'clips' ||
+    value === 'boosts' ||
+    value === 'about' ||
+    value === 'podroll' ||
+    value === 'remote-items' ||
+    value === 'people' ||
+    value === 'settings'
+  );
+}
+
+function isPodcastChannelSort(value: string): value is EmbedPodcastListQueryParams['sort'] {
+  return value === 'recent' || value === 'oldest' || value === 'top';
+}
+
+function isAlbumChannelType(value: string): value is EmbedAlbumListQueryParams['type'] {
+  return (
+    value === 'tracks' ||
+    value === 'boosts' ||
+    value === 'about' ||
+    value === 'podroll' ||
+    value === 'remote-items' ||
+    value === 'people' ||
+    value === 'settings'
+  );
+}
+
+function isAlbumChannelSort(value: string): value is EmbedAlbumListQueryParams['sort'] {
+  return value === 'forward' || value === 'backward' || value === 'top';
+}
+
+function isEpisodeChaptersSort(
+  value: string
+): value is EmbedEpisodeChaptersListQueryParams['sort'] {
+  return value === 'asc' || value === 'desc';
+}
+
+export function buildFetchEmbedListPageClientInput(input: {
+  routeKind: EmbedListRouteKind;
+  resourceId: string;
+  headerTitle: string;
+  listQuery: EmbedListShellListQuery;
+}): FetchEmbedListPageClientInput | null {
+  if (input.routeKind === 'podcast') {
+    if (
+      !('range' in input.listQuery) ||
+      !('type' in input.listQuery) ||
+      !('sort' in input.listQuery) ||
+      !isPodcastChannelType(input.listQuery.type) ||
+      !isPodcastChannelSort(input.listQuery.sort)
+    ) {
+      return null;
+    }
+    return {
+      routeKind: 'podcast',
+      resourceId: input.resourceId,
+      headerTitle: input.headerTitle,
+      listQuery: {
+        ...input.listQuery,
+        type: input.listQuery.type,
+        sort: input.listQuery.sort,
+      },
+    };
+  }
+
+  if (input.routeKind === 'album') {
+    if (
+      !('range' in input.listQuery) ||
+      !('type' in input.listQuery) ||
+      !('sort' in input.listQuery) ||
+      !isAlbumChannelType(input.listQuery.type) ||
+      !isAlbumChannelSort(input.listQuery.sort)
+    ) {
+      return null;
+    }
+    return {
+      routeKind: 'album',
+      resourceId: input.resourceId,
+      headerTitle: input.headerTitle,
+      listQuery: {
+        ...input.listQuery,
+        type: input.listQuery.type,
+        sort: input.listQuery.sort,
+      },
+    };
+  }
+
+  if (input.routeKind === 'playlist') {
+    if ('type' in input.listQuery || 'sort' in input.listQuery || 'range' in input.listQuery) {
+      return null;
+    }
+    return {
+      routeKind: 'playlist',
+      resourceId: input.resourceId,
+      headerTitle: input.headerTitle,
+      listQuery: input.listQuery,
+    };
+  }
+
+  if (
+    !('sort' in input.listQuery) ||
+    'type' in input.listQuery ||
+    'range' in input.listQuery ||
+    !isEpisodeChaptersSort(input.listQuery.sort)
+  ) {
+    return null;
+  }
+  return {
+    routeKind: 'episode-chapters',
+    resourceId: input.resourceId,
+    headerTitle: input.headerTitle,
+    listQuery: {
+      ...input.listQuery,
+      sort: input.listQuery.sort,
+    },
+  };
+}
 
 function buildEmbedListData(input: {
   routeKind: EmbedListData['routeKind'];

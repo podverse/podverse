@@ -6,8 +6,6 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type {
-  DTOChannel,
-  DTOItem,
   EnclosureSelectedParams,
   LabeledItemEnclosure,
   QueueResourcesAbridgedIndex,
@@ -17,6 +15,7 @@ import { LiveItemStatusEnum, MediumEnum } from '@podverse/helpers';
 import { AccountContext } from '../../../../contexts/Account';
 import type { MediaPlayerAddByRSSState } from '../../../../contexts/MediaPlayer';
 import type { PlaybackLoadDecision } from '../../../../lib/playback';
+import { makeChannel, makeItem, makeLiveItem } from '../../../../test/dtoFixtures';
 import { installMediaElementFake } from '../../../../test/mediaElementFake';
 import { NonLiveMediaOrchestrator } from '../NonLiveMediaOrchestrator';
 
@@ -26,26 +25,26 @@ vi.mock('../../../../contexts/MediaPlayer', () => ({
   }),
 }));
 
-const podcastChannel = {
+const podcastChannel = makeChannel({
   id: 1,
   id_text: 'channel-1',
   medium_id: MediumEnum.Podcast,
   title: 'Test channel',
-} as unknown as DTOChannel;
+});
 
-const liveDatabaseItem = {
+const liveDatabaseItem = makeItem({
   id: 10,
   id_text: 'live-1',
   title: 'Live item',
   channel_id: 1,
-  live_item: {
+  live_item: makeLiveItem({
     id: 1,
     item_id: 10,
     live_item_status: { id: LiveItemStatusEnum.Live },
     live_item_status_id: LiveItemStatusEnum.Live,
     start_time: '2026-01-01T00:00:00.000Z',
-  },
-} as unknown as DTOItem;
+  }),
+});
 
 /** Empty enclosure type skips the surface effect, so a src would come only from elementSource. */
 const labeledLiveEnclosure: LabeledItemEnclosure = {

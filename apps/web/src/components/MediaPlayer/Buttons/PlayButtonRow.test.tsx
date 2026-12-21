@@ -1,21 +1,31 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOClip, DTOItem } from '@podverse/helpers';
+import type { DTOItem } from '@podverse/helpers';
 
+import { makeClip, makeItem } from '../../../test/dtoFixtures';
 import { PlayButtonRow } from './PlayButtonRow';
 
-const { mediaPlayerState } = vi.hoisted(() => ({
-  mediaPlayerState: {
+const { mediaPlayerState } = vi.hoisted(() => {
+  const mediaPlayerState: {
+    mpAddByRSS: null;
+    mpClip: null;
+    mpDuration: number;
+    mpIsPlaying: boolean;
+    mpItem: DTOItem | null;
+    mpItemChapter: null;
+    mpItemSoundbite: null;
+  } = {
     mpAddByRSS: null,
     mpClip: null,
     mpDuration: 100,
     mpIsPlaying: false,
-    mpItem: null as DTOItem | null,
+    mpItem: null,
     mpItemChapter: null,
     mpItemSoundbite: null,
-  },
-}));
+  };
+  return { mediaPlayerState };
+});
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -34,11 +44,11 @@ vi.mock('../../../hooks/useRemoteRowPlayback', () => ({
 }));
 
 // PlayButtonRow reads id_text for the now-playing match and live_item for the livestream guard.
-const item = {
+const item = makeItem({
   id: 7,
   id_text: 'ep-7',
   live_item: null,
-} as DTOItem;
+});
 
 describe('PlayButtonRow completed', () => {
   afterEach(() => {
@@ -123,7 +133,7 @@ describe('PlayButtonRow completed', () => {
   it('ignores a saved ratio on a clip row', () => {
     render(
       <PlayButtonRow
-        clip={{ id_text: 'clip-1' } as DTOClip}
+        clip={makeClip({ id_text: 'clip-1' })}
         item={item}
         onClick={() => undefined}
         savedProgressRatio={0.4}

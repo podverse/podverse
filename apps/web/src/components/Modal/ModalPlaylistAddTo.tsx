@@ -204,7 +204,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
       const listPromise = fetchPlaylists(1, medium);
       const containsPromise =
         params === null
-          ? Promise.resolve({ playlist_id_texts: [] as string[] })
+          ? Promise.resolve({ playlist_id_texts: [] })
           : apiRequestService.reqPlaylistPrivateContains(params);
       const [{ playlists, totalPages }, contains] = await Promise.all([
         listPromise,

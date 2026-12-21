@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { ACCOUNT_RESPONSE_CODES } from '@podverse/helpers';
+import {
+  ACCOUNT_RESPONSE_CODES,
+  getErrorResponseBodyMessage,
+  getErrorResponseStatus,
+} from '@podverse/helpers';
 import {
   getEmailErrorKey,
   getPasswordErrorKey,
@@ -21,19 +25,22 @@ import { VerificationEmailNotSentModal } from './VerificationEmailNotSentModal';
 
 import styles from '../../styles/components/Auth/AuthSignUpForm.module.scss';
 
-type ErrorWithResponse = {
-  response?: { status?: number; data?: { message?: string } };
-  status?: number;
-};
+function readErrorStatus(error: unknown): number | undefined {
+  const responseStatus = getErrorResponseStatus(error);
+  if (responseStatus !== undefined) {
+    return responseStatus;
+  }
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    return typeof error.status === 'number' ? error.status : undefined;
+  }
+  return undefined;
+}
 
 function isInvalidTermsVersionError(error: unknown): boolean {
-  const apiError = error as ErrorWithResponse;
-  const status = apiError.response?.status ?? apiError.status;
-  if (status !== 400) {
+  if (readErrorStatus(error) !== 400) {
     return false;
   }
-  const message = apiError.response?.data?.message;
-  return message === 'Invalid terms version';
+  return getErrorResponseBodyMessage(error) === 'Invalid terms version';
 }
 
 export const AuthSignUpForm = () => {

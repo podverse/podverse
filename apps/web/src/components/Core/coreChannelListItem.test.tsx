@@ -6,6 +6,7 @@ import { buildDTOChannelImageLoadCandidates } from '@podverse/helpers';
 
 import { IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
+import { makeChannel } from '../../test/dtoFixtures';
 import { CoreAlbumGridNode } from './Artist/Album/CoreAlbumGridNode';
 import { CoreAlbumRow } from './Artist/Album/CoreAlbumRow';
 import { CoreArtistGridNode } from './Artist/CoreArtistGridNode';
@@ -81,16 +82,23 @@ vi.mock('../Common/Artist/Album/CommonAlbumGridNode', () => ({
 
 const LAST_PUB_DATE = '2026-01-02T00:00:00.000Z';
 
-const namedChannel = {
+const namedChannel = makeChannel({
   id: 7,
   id_text: 'ch7',
   title: 'Named',
   channel_images: [],
   channel_about: {
-    last_pub_date: LAST_PUB_DATE,
+    id: 1,
+    channel_id: 7,
     author: 'Ada',
+    episode_count: null,
+    explicit: null,
+    itunes_type: null,
+    language: null,
+    last_pub_date: LAST_PUB_DATE,
+    website_link_url: null,
   },
-} as unknown as DTOChannel;
+});
 
 function channelWithNoAbout(channel: DTOChannel): DTOChannel {
   const { channel_about: _channelAbout, ...rest } = channel;

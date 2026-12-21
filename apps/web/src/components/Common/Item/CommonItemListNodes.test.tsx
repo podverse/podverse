@@ -2,8 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
+import type { DTOChannel, DTOItem, DTOLiveItem } from '@podverse/helpers';
 
+import { makeChannel, makeItem, makeLiveItem } from '../../../test/dtoFixtures';
 import {
   CommonTrackListItemRow,
   CommonTrackListNodes,
@@ -31,7 +32,7 @@ type CapturedGridNode = {
 type CapturedLiveRow = {
   channel: DTOChannel;
   item: DTOItem;
-  live_item: { id: number };
+  live_item: DTOLiveItem;
   showChannelInfo?: boolean;
   showLiveItemStatus: boolean;
 };
@@ -94,8 +95,7 @@ vi.mock('../../List/LiveItem/ListLiveItemRow', () => ({
 }));
 
 function createChannel(id_text: string): DTOChannel {
-  // DTOChannel has many required fields this list never reads.
-  return { id_text } as unknown as DTOChannel;
+  return makeChannel({ id_text });
 }
 
 function createItem(fields: {
@@ -103,12 +103,12 @@ function createItem(fields: {
   channel?: DTOChannel;
   live_item?: { id: number };
 }): DTOItem {
-  // DTOItem has many required fields this list never reads.
-  return {
+  return makeItem({
     id: fields.id,
     channel: fields.channel,
-    live_item: fields.live_item,
-  } as unknown as DTOItem;
+    live_item:
+      fields.live_item === undefined ? undefined : makeLiveItem({ id: fields.live_item.id }),
+  });
 }
 
 function itemsWithOwnChannels(): DTOItem[] {
@@ -193,7 +193,7 @@ function describeCommonItemList(options: {
         {
           channel,
           item,
-          live_item: liveItem,
+          live_item: item.live_item,
           showChannelInfo: true,
           showLiveItemStatus: true,
         },

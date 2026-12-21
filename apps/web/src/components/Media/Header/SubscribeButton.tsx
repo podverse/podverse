@@ -33,6 +33,18 @@ type SubscribeButtonProps = {
   artistAlbums?: readonly DTOChannel[];
 };
 
+function isDTOChannel(entity: SubscribeButtonProps['entity']): entity is DTOChannel {
+  return 'feed_id' in entity;
+}
+
+function isDTOPlaylist(entity: SubscribeButtonProps['entity']): entity is DTOPlaylist {
+  return 'is_default_likes' in entity;
+}
+
+function isDTOAccount(entity: SubscribeButtonProps['entity']): entity is DTOAccount {
+  return 'verified' in entity;
+}
+
 export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   entity,
   kind,
@@ -59,7 +71,10 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   const pushPromptInFlight = useRef(false);
 
   if (kind === 'podcast' || kind === 'artist' || kind === 'album') {
-    const channel = entity as DTOChannel;
+    if (!isDTOChannel(entity)) {
+      return null;
+    }
+    const channel = entity;
     const isSubscribed = loggedInAccount?.account_following_channels?.some(
       (account_following_channel) => account_following_channel.channel_id === channel.id
     );
@@ -266,7 +281,10 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
       </>
     );
   } else if (kind === 'playlist') {
-    const playlist = entity as DTOPlaylist;
+    if (!isDTOPlaylist(entity)) {
+      return null;
+    }
+    const playlist = entity;
     const isOwner = loggedInAccount?.id_text === playlist?.account?.id_text;
 
     const isSubscribedPlaylist = loggedInAccount?.account_following_playlists?.some(
@@ -312,7 +330,10 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
       </Button>
     );
   } else if (kind === 'profile') {
-    const account = entity as DTOAccount;
+    if (!isDTOAccount(entity)) {
+      return null;
+    }
+    const account = entity;
     const isOwner = loggedInAccount?.id_text === account?.id_text;
 
     const isFollowingAccount = loggedInAccount?.account_following_accounts?.some(
