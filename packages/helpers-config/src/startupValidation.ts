@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import type { ValidationResult, ValidationSummary } from '@podverse/helpers';
 import {
   isEnvVarPortName as isEnvVarPortNameValue,
@@ -1107,12 +1106,16 @@ export function buildValidationSummary(results: ValidationResult[]): ValidationS
   };
 }
 
+function writeValidationLine(message: string): void {
+  process.stdout.write(`${message}\n`);
+}
+
 /**
  * Displays validation results by category with checkmarks, then summary and failed/skipped lists.
  * Matches the format used by api and workers startup validation.
  */
 export function displayValidationResults(summary: ValidationSummary): void {
-  console.log('=== Environment Variable Validation ===');
+  writeValidationLine('=== Environment Variable Validation ===');
 
   const byCategory: Record<string, ValidationResult[]> = {};
   for (const result of summary.results) {
@@ -1123,7 +1126,7 @@ export function displayValidationResults(summary: ValidationSummary): void {
 
   const categories = Object.keys(byCategory).sort();
   for (const category of categories) {
-    console.log(`[${category}]`);
+    writeValidationLine(`[${category}]`);
     const list = byCategory[category] ?? [];
     for (const r of list) {
       const status = r.isValid ? '✓' : '✗';
@@ -1134,21 +1137,21 @@ export function displayValidationResults(summary: ValidationSummary): void {
       } else if (!r.isSet && !r.isRequired) {
         console.warn(msg);
       } else {
-        console.log(msg);
+        writeValidationLine(msg);
       }
     }
   }
 
-  console.log('=== Validation Summary ===');
-  console.log(`Total: ${summary.total}`);
+  writeValidationLine('=== Validation Summary ===');
+  writeValidationLine(`Total: ${summary.total}`);
   const passedText =
     summary.defaultsUsed > 0
       ? `Passed: ${summary.passed} (${summary.defaultsUsed} using defaults)`
       : `Passed: ${summary.passed}`;
-  console.log(passedText);
-  console.log(`Skipped: ${summary.skipped}`);
-  console.log(`Failed: ${summary.failed}`);
-  console.log(`Required Missing: ${summary.requiredMissing}`);
+  writeValidationLine(passedText);
+  writeValidationLine(`Skipped: ${summary.skipped}`);
+  writeValidationLine(`Failed: ${summary.failed}`);
+  writeValidationLine(`Required Missing: ${summary.requiredMissing}`);
 
   if (summary.failed > 0) {
     console.error('The following environment variables failed validation:');
@@ -1161,9 +1164,9 @@ export function displayValidationResults(summary: ValidationSummary): void {
   }
 
   if (summary.skipped > 0) {
-    console.log('Skipped optional variables (not set):');
+    writeValidationLine('Skipped optional variables (not set):');
     summary.results
       .filter((r) => !r.isRequired && !r.isSet)
-      .forEach((r) => console.log(`  - ${r.name}`));
+      .forEach((r) => writeValidationLine(`  - ${r.name}`));
   }
 }

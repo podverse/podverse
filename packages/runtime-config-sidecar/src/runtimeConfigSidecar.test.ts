@@ -297,7 +297,8 @@ describe('runSidecarStartupValidation', () => {
       throw new Error('exit');
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     return { exitSpy };
   }
 

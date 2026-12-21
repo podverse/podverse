@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Startup validation for the workers app.
  *
@@ -25,7 +24,7 @@
  * index.ts only builds/creates the module contexts (ORM, MQ, Parser, etc.) that the command needs
  * (index uses the same categoriesForCommand mapping).
  *
- * Console output is intentional for startup diagnostics.
+ * Stdout is the startup report; the logger is not ready yet.
  */
 
 import { KNOWN_COMMANDS } from '@workers/commands/commandNames.js';
@@ -767,7 +766,7 @@ export const validateStartupRequirements = (commandName: string): void => {
     throw new Error(errorMessage);
   }
 
-  console.log('Running startup validation...');
+  process.stdout.write('Running startup validation...\n');
 
   const results = getValidationResultsForCommand(commandName, process.env, process.argv);
   const summary = buildValidationSummary(results);
@@ -782,5 +781,5 @@ export const validateStartupRequirements = (commandName: string): void => {
     throw new Error(errorMessage);
   }
 
-  console.log('Startup validation completed successfully');
+  process.stdout.write('Startup validation completed successfully\n');
 };

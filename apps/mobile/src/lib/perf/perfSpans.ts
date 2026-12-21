@@ -83,15 +83,14 @@ const publish = (): void => {
 };
 
 // The native probe writes through os_log / Log.i: no LogBox, no Metro forwarding, and the lines
-// survive Release builds. console.log is the fallback when the probe is not linked.
+// survive Release builds. console.warn is the fallback when the probe is not linked.
 const writePerfLine = (line: string): void => {
   const probe = getPodversePerfProbeModule();
   if (probe?.log !== undefined) {
     probe.log(line);
     return;
   }
-  // eslint-disable-next-line no-console -- the report script reads these lines from the device log
-  console.log(line);
+  console.warn(line);
 };
 
 const writePerfLog = (): void => {

@@ -90,9 +90,9 @@ describe('Add by RSS credential key validation', () => {
 
   beforeEach(() => {
     envSnapshot = snapshotProcessEnv();
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   });
 
   afterEach(() => {
@@ -142,9 +142,9 @@ describe('Catalog validation', () => {
 
   beforeEach(() => {
     envSnapshot = snapshotProcessEnv();
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   });
 
   afterEach(() => {
@@ -206,9 +206,9 @@ describe('directory filter engine validation', () => {
 
   beforeEach(() => {
     envSnapshot = snapshotProcessEnv();
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   });
 
   afterEach(() => {

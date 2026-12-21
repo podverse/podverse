@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { buildIntegrationsWebConfigFromEnv } from '@podverse/integrations-web/config';
 
 import type { WebRuntimeConfig, WebRuntimeConfigEnvKey } from './runtime-config';
@@ -81,7 +80,7 @@ export const getRuntimeConfig = (): WebRuntimeConfig => {
         // so globalThis is not shared and fallback is expected.
         if (process.env.NODE_ENV !== 'production' && !hasLoggedFallback) {
           hasLoggedFallback = true;
-          console.log(
+          console.warn(
             '[runtime-config] Using process.env (sidecar config not set in this process; normal in dev if handlers run in a separate worker).'
           );
         }
