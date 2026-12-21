@@ -1,12 +1,40 @@
 {
   "features": {
     "download": {
-      "downloaded": "Telecargat"
+      "downloaded": "Telecargat",
+      "download": "Telecargar"
     }
   },
   "nav": {
     "tab": {
-      "downloads": "Telecargaments"
+      "downloads": "Telecargaments",
+      "more": "Mai"
+    },
+    "menu": {
+      "section_features": "Foncionalitats"
+    }
+  },
+  "v4v": {
+    "section_available": "Disponible",
+    "section_connected": "Connectat",
+    "status_connected": "Connectat"
+  },
+  "debug_trace": {
+    "cancel": "Anullar",
+    "share_confirm": "Partejar"
+  },
+  "error_log": {
+    "detail": {
+      "message": "Messatge",
+      "field": {
+        "subscribed": "Abonat",
+        "source": "Sorga"
+      }
+    }
+  },
+  "settings": {
+    "downloads": {
+      "auto_download_format_video": "Vidèo"
     }
   }
 }

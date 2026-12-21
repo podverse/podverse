@@ -28,6 +28,14 @@
     "settings": "Настройки",
     "submit": "Отправить",
     "username": "Имя пользователя",
-    "yes": "Да"
+    "yes": "Да",
+    "confirm": "Подтверждение",
+    "loading": "Загрузка…",
+    "profile": "Профиль"
+  },
+  "settings": {
+    "ui_theme": {
+      "dark": "Podverse"
+    }
   }
 }

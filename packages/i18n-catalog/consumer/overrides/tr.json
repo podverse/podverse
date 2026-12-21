@@ -2,6 +2,9 @@
   "media": {
     "podcast": {
       "episodes": "Bölümler"
+    },
+    "music": {
+      "music": "Müzik"
     }
   },
   "features": {
@@ -9,16 +12,23 @@
     "playlist": {
       "add_to_playlist": "Çalma listesine ekle",
       "create_playlist": "Çalma Listesi Oluştur"
+    },
+    "download": {
+      "download_episode": "Bölümü indir"
     }
   },
   "filters": {
     "type": {
       "all": "Tümü"
+    },
+    "sort": {
+      "a_z": "A-Z"
     }
   },
   "misc": {
     "anonymous": "Anonim",
-    "done": "Tamamlandı"
+    "done": "Tamamlandı",
+    "cancel": "İptal"
   },
   "account_access": {
     "delete_button": "Hesabı Sil"
@@ -29,6 +39,9 @@
     },
     "advanced": {
       "advanced": "Gelişmiş"
+    },
+    "notifications": {
+      "cancel": "İptal"
     }
   },
   "contact": {
@@ -39,6 +52,30 @@
     "education": "Eğitim",
     "fiction": "Kurgu",
     "news": "Haberler",
-    "technology": "Teknoloji"
+    "technology": "Teknoloji",
+    "history": "Tarih",
+    "music": "Müzik"
+  },
+  "info": {
+    "about": "Hakkında"
+  },
+  "about": {
+    "title": "Hakkında"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Hakkında"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "İptal"
+  },
+  "membership": {
+    "gate": {
+      "cancel": "İptal"
+    },
+    "features": "Özellikler"
   }
 }

@@ -1,13 +1,20 @@
 {
   "filters": {
     "sort": {
-      "a_z": "A-Z"
+      "a_z": "A-Z",
+      "oldest": "Äldsta",
+      "random": "slumpad"
     },
     "type": {
-      "all": "Alla"
+      "all": "Alla",
+      "subscribed": "Prenumererar"
     },
     "screen": {
-      "filter_heading": "Filter"
+      "filter_heading": "Filter",
+      "sort_heading": "Sortera"
+    },
+    "list": {
+      "title_label": "Sök"
     }
   },
   "settings": {
@@ -19,13 +26,33 @@
     },
     "opml": {
       "outcome_added_by_rss": "Tillagd av RSS",
-      "import_button": "Importera OPML"
+      "import_button": "Importera OPML",
+      "outcome_subscribed": "Prenumererar"
     },
     "advanced": {
       "advanced": "Avancerat"
     },
     "developer": {
-      "name": "Namn"
+      "name": "Namn",
+      "resources": {
+        "clips": "Klipp",
+        "history": "Historik",
+        "playlists": "Spellistor"
+      }
+    },
+    "preferred_media_type": {
+      "audio": "Ljud",
+      "video": "Video"
+    },
+    "notifications": {
+      "cancel": "Avbryt",
+      "category_general": "Allmänt"
+    },
+    "membership": {
+      "buy_more_time": "Förläng medlemskap",
+      "heading": "Medlemskap",
+      "tier_premium": "Premium",
+      "tier": "Status"
     }
   },
   "features": {
@@ -33,37 +60,62 @@
       "add_to_playlist": "Lägg till i Spellista",
       "edit_playlist": "Redigera spellista",
       "my_playlists": "Mina spellistor",
-      "playlist": "Spellista"
+      "playlist": "Spellista",
+      "playlists": "Spellistor"
     },
     "clip": {
       "clip": "Klipp",
       "clip_created": "Klipp skapat",
       "clip_updated": "Klipp uppdaterat",
       "delete_clip": "Radera klipp",
-      "edit_clip": "Redigera klipp"
+      "edit_clip": "Redigera klipp",
+      "clips": "Klipp",
+      "end_time": "Sluttid",
+      "remove_end_time": "Ta bort slut-tid",
+      "start_time": "Starttid"
     },
     "download": {
       "downloading_episode": "Laddar ned avsnitt…"
     },
     "history": {
       "mark_as_played": "Ange som uppspelad",
-      "mark_as_unplayed": "Ange som ospelad"
+      "mark_as_unplayed": "Ange som ospelad",
+      "history": "Historik"
     },
     "my_clips": "Mina klipp",
     "my_library": "Mitt bibliotek",
     "my_profile": "Min profil",
     "queue": {
       "now_playing": "Spelas nu",
-      "queue": "Kö"
+      "queue": "Kö",
+      "queue_last": "Kö: Sist",
+      "queue_next": "Kö: Nästa"
     },
     "add_by_rss": {
-      "status_processing": "Behandlar…"
+      "status_processing": "Behandlar…",
+      "status_pending": "Väntar",
+      "status": "Status"
     },
     "sign_in_offer": {
       "select": "Välj…"
     },
     "unsubscribe": "Sluta prenumerera",
-    "copy": "Kopiera"
+    "copy": "Kopiera",
+    "embed_prefer_audio": "Ljud",
+    "embed_list_content_clips": "Klipp",
+    "embed_list_sort_oldest": "Äldsta",
+    "profiles": "Profiler",
+    "search": {
+      "search": "Sök"
+    },
+    "browse": {
+      "search_label": "Sök",
+      "search_placeholder": "Sök"
+    },
+    "share": "Dela",
+    "embed_list_sort_label": "Sortera",
+    "subscribe": "Prenumerera",
+    "embed_prefer_video": "Video"
   },
   "misc": {
     "anonymous": "Anonym",
@@ -74,7 +126,10 @@
       "private": "Privat",
       "public": "Publik"
     },
-    "open_source": "Fri källkod"
+    "open_source": "Fri källkod",
+    "dismiss": "Avfärda",
+    "cancel": "Avbryt",
+    "optional": "valfri"
   },
   "info": {
     "chapter": {
@@ -86,46 +141,107 @@
     "rss_feed": "RSS-flöde",
     "transcript": {
       "transcript": "Transkription"
+    },
+    "about": "Om",
+    "summary": {
+      "summary": "Sammanfattning",
+      "no_summary": "Ingen summering tillgänglig."
+    },
+    "show_less": "Visa mindre",
+    "show_more": "Visa mer",
+    "people": {
+      "subscribe": "Prenumerera",
+      "subscribed": "Prenumererar"
     }
   },
   "value": {
     "nwc": {
       "balance": "Balans",
-      "disconnect_title": "Koppla från wallet"
+      "disconnect_title": "Koppla från wallet",
+      "status_connected": "Ansluten"
     },
     "boost": "Boost",
     "boost_messages": {
       "status_success": "Skickat",
-      "outcome_success": "Succé"
+      "outcome_success": "Succé",
+      "status_summary": "Sammanfattning"
+    },
+    "payment_methods": {
+      "status": {
+        "connected": "Ansluten"
+      }
+    },
+    "message": "Meddelande",
+    "recipient": {
+      "show_less_info": "Visa mindre",
+      "show_more_info": "Visa mer",
+      "split": "del"
     }
   },
   "media": {
     "video": {
-      "channel": "Kanal"
+      "channel": "Kanal",
+      "channels": "Kanaler",
+      "video": "Video",
+      "videos": "Videor"
     },
     "podcast": {
       "episode": "Avsnitt",
-      "podcasts": "Podcaster"
+      "podcasts": "Podcaster",
+      "audio": "Ljud",
+      "episodes": "Avsnitt",
+      "podcast": "Podcast"
     },
     "livestream": {
       "live": "Live"
+    },
+    "music": {
+      "music": "Musik"
     }
   },
   "account_access": {
     "delete_button": "Radera konto",
-    "opml_button": "Exportera OPML"
+    "opml_button": "Exportera OPML",
+    "membership_heading": "Medlemskap"
   },
   "contact": {
     "feature_request": "Efterfråga funktion",
     "live_chat": "Live-chat",
     "podcast_request": "Efterfråga podcast",
-    "email": "E-post"
+    "email": "E-post",
+    "chat_discord": "Chatta med oss på Discord",
+    "contact": "Kontakt",
+    "general": "Allmänt",
+    "join_matrix_space": "Gå med i vårt Matrix space"
   },
   "membership": {
     "free": "Gratis",
     "checkout": {
       "privacy": "Sekretess"
-    }
+    },
+    "gate": {
+      "banner_dismiss": "Avfärda",
+      "cancel": "Avbryt"
+    },
+    "comparison": {
+      "playlists": "Skapa och dela spellistor",
+      "clips": "Skapa och dela klipp",
+      "download": "Ladda ned avsnitt",
+      "mark_played": "Ange avsnittet som uppspelat",
+      "opml": "OPMI import och export",
+      "screen_reader": "Skärmläsar-åtkomlighet",
+      "sleep_timer": "Sömntimer",
+      "profiles": "Prenumerera på lyssnarprofiler",
+      "subscribe": "Prenumerera på podcaster",
+      "support_foss": "Stöd öppen källkod-mjukvara",
+      "video": "Videouppspelning"
+    },
+    "extend_my_membership": "Förläng medlemskap",
+    "features": "Funktioner",
+    "membership": "Medlemskap",
+    "premium": "Premium",
+    "trial_limitations_show_less": "Visa mindre",
+    "trial_limitations_show_more": "Visa mer"
   },
   "boosts_agreement": {
     "accept": "Acceptera"
@@ -136,7 +252,15 @@
   "media_player": {
     "pause": "Paus",
     "play": "Spela",
-    "auto_queue": "Auto-köa"
+    "auto_queue": "Auto-köa",
+    "source": {
+      "audio": "Ljud",
+      "video": "Video"
+    },
+    "share": "Dela",
+    "sleep_timer": {
+      "sleep_timer": "Sömntimer"
+    }
   },
   "authentication": {
     "reset_password": "Återställ lösenord",
@@ -154,6 +278,48 @@
     "science": "Vetenskap",
     "sports": "Sport",
     "technology": "Teknologi",
-    "truecrime": "Krim"
+    "truecrime": "Krim",
+    "music": "Musik"
+  },
+  "about": {
+    "title": "Om"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Om"
+      },
+      "contact": {
+        "title": "Kontakt"
+      },
+      "playlists": {
+        "title": "Spellistor"
+      },
+      "profiles": {
+        "title": "Profiler"
+      },
+      "videos": {
+        "title": "Videor"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Avbryt"
+  },
+  "notifications_page": {
+    "category_general": "Allmänt"
+  },
+  "taste_profile": {
+    "remove": "Ta bort"
+  },
+  "subscriptions": {
+    "filter": {
+      "label": "Sök"
+    },
+    "subscribed": "Prenumererar"
+  },
+  "pagination": {
+    "ariaNextPage": "Nästa sida",
+    "ariaPreviousPage": "Föregående sida"
   }
 }

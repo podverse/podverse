@@ -26,5 +26,10 @@
     "edit": "Bewerken",
     "settings": "Instellingen",
     "delete": "Verwijderen"
+  },
+  "settings": {
+    "ui_theme": {
+      "dark": "Podverse"
+    }
   }
 }

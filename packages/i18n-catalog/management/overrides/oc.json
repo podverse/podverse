@@ -1,16 +1,62 @@
 {
   "common": {
-    "back": "Retorn"
+    "back": "Retorn",
+    "cancel": "Anullar"
   },
   "feedRemoteStubs": {
-    "statusCancelled": "Anullat"
+    "statusCancelled": "Anullat",
+    "mediumVideo": "Vidèo",
+    "mediumMusic": "Musica",
+    "columnDuration": "Temps",
+    "columnItems": "Elements",
+    "sectionItems": "Elements",
+    "columnStatus": "Estat"
   },
   "feedMergeReview": {
-    "columnMode": "Mòde"
+    "columnMode": "Mòde",
+    "filterStatus": "Estat",
+    "columnStatus": "Estat"
   },
   "billing": {
     "products": {
       "inactive": "Inactiu"
+    },
+    "account": {
+      "table": {
+        "error": "Error"
+      }
+    },
+    "events": {
+      "table": {
+        "error": "Error",
+        "status": "Estat"
+      },
+      "statusLabel": "Estat"
+    }
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Anullar"
+    }
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Canals",
+      "playlist": "Listas de lectura",
+      "item": "Elements"
+    }
+  },
+  "storage": {
+    "download": "Telecargar",
+    "more": "Mai"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Estat",
+    "columnStatus": "Estat"
+  },
+  "notifications": {
+    "table": {
+      "status": "Estat"
     }
   }
 }

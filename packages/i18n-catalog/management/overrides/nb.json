@@ -5,18 +5,100 @@
   "billing": {
     "products": {
       "inactive": "Inaktiv"
+    },
+    "account": {
+      "table": {
+        "error": "Feil",
+        "ends": "Slutter",
+        "source": "Kilde"
+      }
+    },
+    "events": {
+      "table": {
+        "error": "Feil",
+        "status": "Status"
+      },
+      "statusLabel": "Status"
+    },
+    "processors": {
+      "disabled": "Av"
     }
   },
   "common": {
     "back": "Tilbake",
     "new": "Ny",
-    "next": "Neste"
+    "next": "Neste",
+    "cancel": "Avbryt",
+    "search": "Søk"
   },
   "feedMergeReview": {
     "columnFrom": "Fra",
-    "columnMode": "Modus"
+    "columnMode": "Modus",
+    "filterStatus": "Status",
+    "columnStatus": "Status"
   },
   "feedRemoteStubs": {
-    "columnDuration": "Varighet"
+    "columnDuration": "Varighet",
+    "sectionSummary": "Sammendrag",
+    "mediumMusic": "Musikk",
+    "columnStatus": "Status",
+    "mediumVideo": "Video",
+    "columnItems": "Elementer",
+    "sectionItems": "Elementer"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Avbryt"
+    },
+    "searchPlaceholder": "Søk",
+    "searchSubmitLabel": "Søk"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Kanaler",
+      "clip": "Klipp",
+      "playlist": "Spillelister",
+      "item": "Elementer"
+    }
+  },
+  "storage": {
+    "download": "Last ned",
+    "more": "Mer"
+  },
+  "users": {
+    "advancedOverrides": {
+      "off": "Av"
+    },
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Fjern",
+    "searchSubmit": "Søk",
+    "columnOrigin": "Kilde"
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Lagre passord"
+    }
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Søk",
+    "lookupButton": "Søk"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Status",
+    "columnStatus": "Status"
+  },
+  "notifications": {
+    "table": {
+      "status": "Status"
+    }
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Kilde"
+    }
   }
 }

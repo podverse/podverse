@@ -4,12 +4,15 @@
   },
   "account_access": {
     "delete_button": "Удалить аккаунт",
-    "opml_button": "Экспорт OPML"
+    "opml_button": "Экспорт OPML",
+    "download_heading": "Скачать мои данные",
+    "download_button": "Скачать мои данные"
   },
   "authentication": {
     "resend_verification_email": "Отправить еще раз",
     "reset_password": "Сбросить пароль",
-    "verify_email": "Проверка адреса электронной почты"
+    "verify_email": "Проверка адреса электронной почты",
+    "sign_up": "Зарегистрироваться"
   },
   "boosts_agreement": {
     "accept": "Принять"
@@ -25,25 +28,38 @@
     "science": "Наука",
     "sports": "Спорт",
     "technology": "Технологии",
-    "truecrime": "Детективы"
+    "truecrime": "Детективы",
+    "history": "История",
+    "music": "Музыка"
   },
   "contact": {
     "email": "Электронная почта",
     "feature_request": "Запросить функцию",
     "live_chat": "Онлайн чат",
-    "podcast_request": "Запросить подкаст"
+    "podcast_request": "Запросить подкаст",
+    "report_bug": "Сообщить об ошибке",
+    "chat_discord": "Общайтесь с нами в Discord",
+    "join_matrix_space": "Присоединяйтесь к нам в Matrix",
+    "report_content_issue": "Сообщить о проблеме с контентом"
   },
   "features": {
     "add_by_rss": {
       "feed_url": "URL RSS-канала",
-      "status_processing": "Обработка…"
+      "status_processing": "Обработка…",
+      "status_pending": "Ожидание",
+      "status": "Статус"
     },
     "clip": {
       "clip": "Клип",
       "clip_created": "Клип успешно создан",
       "clip_updated": "Клип обновлён",
       "delete_clip": "Удалить клип",
-      "edit_clip": "Редактировать клип"
+      "edit_clip": "Редактировать клип",
+      "clips": "Клипы",
+      "end_time": "Конец",
+      "remove_end_time": "Сбросить конец",
+      "start_time": "Время начала",
+      "link_to_clip": "Ссылка на клип"
     },
     "copied": "Скопировано",
     "copy": "Копировать",
@@ -54,7 +70,8 @@
     "embed": "Код для встраивания",
     "history": {
       "mark_as_played": "Отметить прослушанным",
-      "mark_as_unplayed": "Отметить как непрослушанный"
+      "mark_as_unplayed": "Отметить как непрослушанный",
+      "history": "История"
     },
     "my_clips": "Мои клипы",
     "my_library": "Моя библиотека",
@@ -64,7 +81,8 @@
       "create_playlist": "Создать плейлист",
       "edit_playlist": "Редактировать плейлист",
       "my_playlists": "Мои плейлисты",
-      "playlist": "Плейлист"
+      "playlist": "Плейлист",
+      "playlists": "Плейлисты"
     },
     "queue": {
       "now_playing": "Сейчас играет",
@@ -75,18 +93,40 @@
     "sign_in_offer": {
       "select": "Выбор…"
     },
-    "unsubscribe": "Отписаться"
+    "unsubscribe": "Отписаться",
+    "embed_prefer_audio": "Аудио",
+    "embed_list_content_clips": "Клипы",
+    "profiles": "Профили",
+    "embed_list_sort_recent": "Недавние",
+    "search": {
+      "search": "Поиск"
+    },
+    "browse": {
+      "search_label": "Поиск",
+      "search_placeholder": "Поиск"
+    },
+    "share": "Поделиться",
+    "embed_list_sort_label": "Сортировка",
+    "subscribe": "Подписаться",
+    "embed_list_range_label": "Диапазон времени",
+    "embed_prefer_video": "Видео"
   },
   "filters": {
     "screen": {
-      "filter_heading": "Фильтр"
+      "filter_heading": "Фильтр",
+      "sort_heading": "Сортировка"
     },
     "sort": {
       "a_z": "А-Я",
-      "random": "Случайно"
+      "random": "Случайно",
+      "recent": "Недавние"
     },
     "type": {
-      "all": "Все"
+      "all": "Все",
+      "subscribed": "Подписки"
+    },
+    "list": {
+      "title_label": "Поиск"
     }
   },
   "info": {
@@ -99,6 +139,14 @@
     "rss_feed": "RSS-лента",
     "transcript": {
       "transcript": "Транскрипт"
+    },
+    "summary": {
+      "summary": "Сводка",
+      "no_summary": "Резюме отсутствует."
+    },
+    "show_more": "Показать больше",
+    "people": {
+      "subscribe": "Подписаться"
     }
   },
   "layouts": {
@@ -107,29 +155,76 @@
   },
   "media": {
     "livestream": {
-      "live": "В эфире"
+      "live": "В эфире",
+      "ended": "Конец",
+      "pending": "Расписано"
     },
     "music": {
       "album": "Альбом",
       "album_go_to": "Перейти в альбом",
       "albums": "Альбомы",
-      "track_go_to": "Перейти на трек"
+      "track_go_to": "Перейти на трек",
+      "music": "Музыка",
+      "no_tracks_found": "Треки не найдены"
     },
     "podcast": {
       "episode": "Выпуск",
       "episodes": "Выпуски",
-      "podcasts": "Подкасты"
+      "podcasts": "Подкасты",
+      "podcast": "Подкаст",
+      "audio": "Аудио"
     },
     "video": {
-      "channel": "Канал"
+      "channel": "Канал",
+      "channels": "Каналы",
+      "video": "Видео",
+      "videos": "Видео"
     }
   },
   "media_player": {
     "auto_queue": "Автоочередь",
-    "pause": "Пауза"
+    "pause": "Пауза",
+    "source": {
+      "audio": "Аудио",
+      "video": "Видео",
+      "source": "Источник"
+    },
+    "play": "Старт/пауза",
+    "share": "Поделиться",
+    "sleep_timer": {
+      "sleep_timer": "Таймер сна"
+    },
+    "show_fullscreen_media_player": "Показать полноэкранный медиаплеер",
+    "cross_device": {
+      "unnamed_mobile_device": "Мобильное приложение"
+    },
+    "playback_speed": {
+      "playback_speed": "Скорость воспроизведения"
+    }
   },
   "membership": {
-    "free": "Бесплатно"
+    "free": "Бесплатно",
+    "gate": {
+      "cancel": "Отмена"
+    },
+    "comparison": {
+      "playlists": "Создавайте списки воспроизведения и делитесь ими",
+      "download": "Скачивание выпусков",
+      "mark_played": "Отметить выпуски как прослушанные",
+      "opml": "OPML импорт и экспорт",
+      "screen_reader": "Доступность для читателей с экрана",
+      "sleep_timer": "Таймер сна",
+      "profiles": "Подписывайтесь на профили слушателей",
+      "subscribe": "Подписка на подкасты",
+      "support_foss": "Поддержите программное обеспечение с открытым исходным кодом",
+      "video": "Воспроизведение видео"
+    },
+    "extend_my_membership": "Продлить подписку",
+    "features": "Функции",
+    "premium": "Premium",
+    "checkout": {
+      "privacy": "Настройки приватности"
+    }
   },
   "misc": {
     "anonymous": "Аноним",
@@ -140,24 +235,49 @@
       "private": "Приватный",
       "public": "Публичный"
     },
-    "terms": "Условия"
+    "terms": "Условия",
+    "available": "Доступно",
+    "cancel": "Отмена",
+    "ok": "ХОРОШО",
+    "open_source": "Открытый источник"
   },
   "settings": {
     "account": {
       "account": "Аккаунт",
       "change_password": {
         "new_password": "Новый пароль"
+      },
+      "download_my_data": "Скачать мои данные",
+      "sessions": {
+        "client_type_mobile": "Мобильное приложение"
       }
     },
     "advanced": {
       "advanced": "Расширенные"
     },
     "developer": {
-      "name": "Имя"
+      "name": "Имя",
+      "resources": {
+        "history": "История",
+        "clips": "Клипы",
+        "playlists": "Плейлисты"
+      }
     },
     "opml": {
       "import_button": "Импорт OPML",
       "outcome_added_by_rss": "Добавлено по RSS"
+    },
+    "preferred_media_type": {
+      "audio": "Аудио",
+      "video": "Видео"
+    },
+    "notifications": {
+      "cancel": "Отмена"
+    },
+    "membership": {
+      "buy_more_time": "Продлить подписку",
+      "tier_premium": "Premium",
+      "tier": "Статус"
     }
   },
   "taste_profile_consent": {
@@ -165,15 +285,49 @@
   },
   "value": {
     "boost_messages": {
-      "outcome_success": "Успех"
+      "outcome_success": "Успех",
+      "status_summary": "Сводка"
     },
     "nwc": {
       "balance": "Баланс",
       "disconnect_title": "Отключить кошелек"
     },
     "recipient": {
-      "type": "Тип"
+      "type": "Тип",
+      "show_more_info": "Показать больше",
+      "split": "разделение"
     },
-    "your_name": "Ваше имя"
+    "your_name": "Ваше имя",
+    "boost": "Увеличить",
+    "message": "Сообщение"
+  },
+  "terms_acceptance": {
+    "reject": "Отмена"
+  },
+  "subscriptions": {
+    "mark_all_seen": "Отметить все как увиденные",
+    "filter": {
+      "label": "Поиск"
+    }
+  },
+  "seo": {
+    "pages": {
+      "playlists": {
+        "title": "Плейлисты"
+      },
+      "profiles": {
+        "title": "Профили"
+      },
+      "videos": {
+        "title": "Видео"
+      },
+      "mobileApp": {
+        "title": "Мобильное приложение"
+      }
+    }
+  },
+  "pagination": {
+    "ariaNextPage": "Следующая страница",
+    "ariaPreviousPage": "Предыдущая страница"
   }
 }

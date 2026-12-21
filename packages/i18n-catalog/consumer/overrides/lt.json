@@ -1,15 +1,24 @@
 {
   "account_access": {
     "delete_button": "Ištrinti Paskyrą",
-    "opml_button": "Eksportuoti OPML"
+    "opml_button": "Eksportuoti OPML",
+    "download_heading": "Atsisiųsti mano duomenis",
+    "download_button": "Atsisiųsti mano duomenis",
+    "membership_heading": "Narystė"
   },
   "authentication": {
-    "sign_up": "Užsiregistruoti"
+    "sign_up": "Užsiregistruoti",
+    "reset_password": "Pakeisti Slaptažodį"
   },
   "features": {
     "clip": {
       "clip": "Klipas",
-      "edit_clip": "Redaguoti Klipą"
+      "edit_clip": "Redaguoti Klipą",
+      "clips": "Klipai",
+      "end_time": "Pabaigos laikas",
+      "remove_end_time": "Pašalinti pabaigos laiką",
+      "start_time": "Pradžios laikas",
+      "link_to_clip": "Nuoroda į klipą"
     },
     "copy": "Nukopijuoti",
     "my_library": "Mano Biblioteka",
@@ -18,23 +27,52 @@
       "add_to_playlist": "Pridėti į Grojaraštį",
       "create_playlist": "Sukurti Grojaraštį",
       "edit_playlist": "Redaguoti Grojaraštį",
-      "playlist": "Grojaraštis"
+      "playlist": "Grojaraštis",
+      "playlists": "Grojaraščiai"
     },
     "queue": {
       "queue": "Eilė",
       "queue_last": "Eilė: Paskutinis",
-      "queue_next": "Eilė: Kitas"
-    }
+      "queue_next": "Eilė: Kitas",
+      "now_playing": "Dabar groja"
+    },
+    "embed_list_content_clips": "Klipai",
+    "history": {
+      "history": "Istorija"
+    },
+    "profiles": "Profiliai",
+    "search": {
+      "search": "Ieškoti"
+    },
+    "browse": {
+      "search_label": "Ieškoti",
+      "search_placeholder": "Ieškoti"
+    },
+    "sign_in_offer": {
+      "select": "Pasirinkti…"
+    },
+    "share": "Dalintis",
+    "embed_list_sort_label": "Rūšiuoti",
+    "add_by_rss": {
+      "status": "Būsena"
+    },
+    "subscribe": "Prenumeruoti",
+    "unsubscribe": "Atsisakyti prenumeratos"
   },
   "filters": {
     "screen": {
-      "filter_heading": "Filtruoti"
+      "filter_heading": "Filtruoti",
+      "sort_heading": "Rūšiuoti"
     },
     "sort": {
-      "a_z": "A-Z"
+      "a_z": "A-Z",
+      "random": "atsitiktinis"
     },
     "type": {
       "all": "Visi"
+    },
+    "list": {
+      "title_label": "Ieškoti"
     }
   },
   "info": {
@@ -46,20 +84,39 @@
     "rss_feed": "RSS Kanalas",
     "transcript": {
       "transcript": "Nuorašas"
+    },
+    "about": "Apie",
+    "summary": {
+      "no_summary": "Santrauka nepasiekiama."
+    },
+    "people": {
+      "subscribe": "Prenumeruoti"
     }
   },
   "media": {
     "podcast": {
       "episode": "Epizodas",
-      "episodes": "Epizodai"
+      "episodes": "Epizodai",
+      "podcast": "Tinklalaidė",
+      "podcasts": "Tinklalaidės"
     }
   },
   "media_player": {
     "pause": "Pauzė",
-    "play": "Groti"
+    "play": "Groti",
+    "share": "Dalintis",
+    "cross_device": {
+      "unnamed_mobile_device": "Mobilioji programėlė"
+    }
   },
   "membership": {
-    "free": "Nemokamas"
+    "free": "Nemokamas",
+    "gate": {
+      "cancel": "Atšaukti"
+    },
+    "features": "Funkcijos",
+    "membership": "Narystė",
+    "premium": "Premium"
   },
   "misc": {
     "anonymous": "Anonimas",
@@ -68,20 +125,42 @@
       "private": "Privatus",
       "public": "Viešas"
     },
-    "terms": "Sąlygos"
+    "terms": "Sąlygos",
+    "cancel": "Atšaukti",
+    "ok": "Gerai",
+    "optional": "neprivalomas",
+    "items": "Elementai"
   },
   "settings": {
     "account": {
-      "account": "Paskyra"
+      "account": "Paskyra",
+      "download_my_data": "Atsisiųsti mano duomenis",
+      "sessions": {
+        "client_type_mobile": "Mobilioji programėlė"
+      }
     },
     "advanced": {
       "advanced": "Išplėstinė"
     },
     "developer": {
-      "name": "Vardas"
+      "name": "Vardas",
+      "resources": {
+        "clips": "Klipai",
+        "history": "Istorija",
+        "playlists": "Grojaraščiai"
+      }
     },
     "opml": {
       "import_button": "Importuoti OPML"
+    },
+    "notifications": {
+      "cancel": "Atšaukti",
+      "category_terms_of_service": "Paslaugų teikimo sąlygos"
+    },
+    "membership": {
+      "tier": "Būsena",
+      "heading": "Narystė",
+      "tier_premium": "Premium"
     }
   },
   "taste_profile_consent": {
@@ -92,6 +171,55 @@
     "nwc": {
       "balance": "Balansas"
     },
-    "your_name": "Tavo vardas"
+    "your_name": "Tavo vardas",
+    "recipient": {
+      "split": "skaldyti"
+    }
+  },
+  "about": {
+    "title": "Apie"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Apie"
+      },
+      "faq": {
+        "title": "DUK"
+      },
+      "playlists": {
+        "title": "Grojaraščiai"
+      },
+      "profiles": {
+        "title": "Profiliai"
+      },
+      "terms": {
+        "title": "Paslaugų teikimo sąlygos"
+      },
+      "mobileApp": {
+        "title": "Mobilioji programėlė"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Atšaukti",
+    "header": "Paslaugų teikimo sąlygos"
+  },
+  "categories": {
+    "history": "Istorija"
+  },
+  "taste_profile": {
+    "remove": "Pašalinti"
+  },
+  "subscriptions": {
+    "filter": {
+      "label": "Ieškoti"
+    }
+  },
+  "terms": {
+    "terms": "Paslaugų teikimo sąlygos"
+  },
+  "notifications_page": {
+    "category_terms_of_service": "Paslaugų teikimo sąlygos"
   }
 }

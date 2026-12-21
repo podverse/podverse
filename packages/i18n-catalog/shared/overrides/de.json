@@ -13,7 +13,8 @@
     "settings": "Einstellungen",
     "submit": "Absenden",
     "username": "Benutzername",
-    "yes": "Ja"
+    "yes": "Ja",
+    "faq": "FAQ"
   },
   "language": {
     "languages": {
@@ -36,7 +37,8 @@
   },
   "settings": {
     "ui_theme": {
-      "light": "Hell"
+      "light": "Hell",
+      "dark": "Podverse"
     }
   }
 }
