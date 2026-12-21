@@ -322,9 +322,7 @@ This heading has no agent prompt. From the Podverse repo root, run `npm run i18n
 
 ## Group 9 — Close the plan set
 
-**Runner:** pause
-
-- [ ] **Close the 903 Weblate i18n plan set**
+- [x] **Close the 903 Weblate i18n plan set**
 
 **Cursor model:** Cursor Grok 4.7 · **Reasoning:** low
 
