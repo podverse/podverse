@@ -1,5 +1,8 @@
 {
   "feedMergeReview": {
     "approve": "Godkend"
+  },
+  "feedRemoteStubs": {
+    "mediumMusic": "Musik"
   }
 }
