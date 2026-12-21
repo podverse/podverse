@@ -3,16 +3,23 @@
     "podcast": {
       "podcasts": "Podcasts",
       "episode": "Aflevering",
-      "episodes": "Afleveringen"
+      "episodes": "Afleveringen",
+      "podcast": "Podcast"
     },
     "livestream": {
       "live": "Live",
-      "pending": "Gepland"
+      "pending": "Gepland",
+      "ended": "Beëindigd",
+      "livestreams": "Livestreams"
+    },
+    "music": {
+      "music": "Muziek"
     }
   },
   "features": {
     "add_by_rss": {
-      "feed_url": "RSS Feed URL"
+      "feed_url": "RSS Feed URL",
+      "status": "Status"
     },
     "my_library": "Mijn bibliotheek",
     "queue": {
@@ -22,23 +29,43 @@
     },
     "history": {
       "mark_as_played": "Markeer als afgespeeld",
-      "mark_as_unplayed": "Markeer als niet afgespeeld"
+      "mark_as_unplayed": "Markeer als niet afgespeeld",
+      "history": "Geschiedenis"
     },
     "playlist": {
       "playlist": "Afspeellijst",
       "create_playlist": "Afspeellijst maken",
-      "add_to_playlist": "Voeg toe aan afspeellijst"
+      "add_to_playlist": "Voeg toe aan afspeellijst",
+      "playlists": "Afspeellijsten"
     },
     "clip": {
       "clip": "Clip",
       "edit_clip": "Bewerk clip",
-      "delete_clip": "Verwijder clip"
+      "delete_clip": "Verwijder clip",
+      "clips": "Clips",
+      "link_to_clip": "Link naar de clip"
     },
     "my_clips": "Mijn clips",
     "my_profile": "Mijn profiel",
     "embed": "Insluiten",
     "copied": "Gekopieerd",
-    "unsubscribe": "Niet meer volgen"
+    "unsubscribe": "Niet meer volgen",
+    "embed_list_content_clips": "Clips",
+    "profiles": "Profielen",
+    "search": {
+      "search": "Zoeken"
+    },
+    "browse": {
+      "search_label": "Zoeken",
+      "search_placeholder": "Zoeken"
+    },
+    "share": "Delen",
+    "subscribe": "Volgen",
+    "copy": "Kopie",
+    "embed_list_sort_recent": "Recent",
+    "embed_list_sort_oldest": "Oudste",
+    "embed_video_mute": "Dempen",
+    "embed_responsive_mute": "Dempen"
   },
   "info": {
     "funding": "Financiële bijdrage",
@@ -48,10 +75,28 @@
     },
     "chapter": {
       "chapters": "Hoofdstukken"
+    },
+    "about": "Over",
+    "people": {
+      "subscribe": "Volgen"
     }
   },
   "media_player": {
-    "play": "Afspelen"
+    "play": "Afspelen",
+    "share": "Delen",
+    "sleep_timer": {
+      "sleep_timer": "Slaaptimer"
+    },
+    "cross_device": {
+      "unnamed_mobile_device": "Mobiele app"
+    },
+    "mute": "Dempen",
+    "playback_speed": {
+      "playback_speed": "Afspeelsnelheid"
+    },
+    "source": {
+      "source": "Bron"
+    }
   },
   "value": {
     "recipient": {
@@ -65,7 +110,12 @@
     },
     "sort": {
       "a_z": "A-Z",
-      "random": "Willekeurig"
+      "random": "Willekeurig",
+      "recent": "Recent",
+      "oldest": "Oudste"
+    },
+    "list": {
+      "title_label": "Zoeken"
     }
   },
   "misc": {
@@ -77,7 +127,8 @@
     "sharable_status": {
       "public": "Publiek",
       "private": "Privé"
-    }
+    },
+    "cancel": "Annuleren"
   },
   "authentication": {
     "sign_up": "Registreren",
@@ -85,16 +136,21 @@
   },
   "account_access": {
     "opml_button": "Exporteer OPML",
-    "delete_button": "Account verwijderen"
+    "delete_button": "Account verwijderen",
+    "membership_heading": "Lidmaatschap"
   },
   "about": {
-    "download_app_store": "Download via de App Store"
+    "download_app_store": "Download via de App Store",
+    "title": "Over"
   },
   "settings": {
     "account": {
       "account": "Account",
       "change_password": {
         "new_password": "Nieuw wachtwoord"
+      },
+      "sessions": {
+        "client_type_mobile": "Mobiele app"
       }
     },
     "opml": {
@@ -102,10 +158,32 @@
     },
     "advanced": {
       "advanced": "Geavanceerd"
+    },
+    "notifications": {
+      "cancel": "Annuleren",
+      "category_general": "Algemeen"
+    },
+    "developer": {
+      "resources": {
+        "clips": "Clips",
+        "history": "Geschiedenis",
+        "playlists": "Afspeellijsten"
+      }
+    },
+    "membership": {
+      "buy_more_time": "Lidmaatschap verlengen",
+      "heading": "Lidmaatschap",
+      "tier_premium": "Premium",
+      "tier": "Status"
     }
   },
   "contact": {
-    "email": "E-mail"
+    "email": "E-mail",
+    "contact": "Contact",
+    "feature_request": "Verzoek een nieuwe functie",
+    "general": "Algemeen",
+    "chat_discord": "Chat met ons op Discord",
+    "join_matrix_space": "Word lid van onze Matrix space"
   },
   "categories": {
     "arts": "Kunst",
@@ -119,6 +197,63 @@
     "science": "Wetenschap",
     "sports": "Sport",
     "technology": "Technologie",
-    "truecrime": "Waargebeurde misdaad"
+    "truecrime": "Waargebeurde misdaad",
+    "history": "Geschiedenis",
+    "music": "Muziek"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Over"
+      },
+      "contact": {
+        "title": "Contact"
+      },
+      "playlists": {
+        "title": "Afspeellijsten"
+      },
+      "profiles": {
+        "title": "Profielen"
+      },
+      "mobileApp": {
+        "title": "Mobiele app"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Annuleren"
+  },
+  "membership": {
+    "gate": {
+      "cancel": "Annuleren"
+    },
+    "extend_my_membership": "Lidmaatschap verlengen",
+    "membership": "Lidmaatschap",
+    "premium": "Premium",
+    "comparison": {
+      "playlists": "Afspeellijsten maken en delen",
+      "clips": "Clips maken en delen",
+      "download": "Afleveringen downloaden",
+      "screen_reader": "Toegankelijkheid voor schermlezers",
+      "sleep_timer": "Slaaptimer",
+      "subscribe": "Abonneren op podcasts",
+      "video": "Video afspelen",
+      "livestreams": "Livestreams"
+    }
+  },
+  "notifications_page": {
+    "category_general": "Algemeen"
+  },
+  "taste_profile": {
+    "remove": "Verwijderen"
+  },
+  "subscriptions": {
+    "filter": {
+      "label": "Zoeken"
+    }
+  },
+  "pagination": {
+    "ariaNextPage": "Volgende pagina",
+    "ariaPreviousPage": "Vorige pagina"
   }
 }
