@@ -1,1 +1,23 @@
-{}
+{
+  "v4v": {
+    "section_available": "Disponível"
+  },
+  "debug_trace": {
+    "cancel": "Cancelar"
+  },
+  "nav": {
+    "tab": {
+      "more": "Mais"
+    }
+  },
+  "features": {
+    "download": {
+      "remove": "Remover"
+    }
+  },
+  "settings": {
+    "downloads": {
+      "download_format_remove": "Remover"
+    }
+  }
+}
