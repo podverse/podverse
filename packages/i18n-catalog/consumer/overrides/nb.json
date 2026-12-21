@@ -1,7 +1,8 @@
 {
   "account_access": {
     "delete_button": "Slett konto",
-    "opml_button": "Eksporter OPML"
+    "opml_button": "Eksporter OPML",
+    "membership_heading": "Medlemskap"
   },
   "authentication": {
     "reset_password": "Tilbakestill passord",
@@ -20,34 +21,49 @@
     "science": "Vitenskap",
     "sports": "Sport",
     "technology": "Teknologi",
-    "truecrime": "Sannkrim"
+    "truecrime": "Sannkrim",
+    "music": "Musikk"
   },
   "contact": {
     "email": "E-post",
     "feature_request": "Funksjonsforespørsel",
     "live_chat": "Sanntidssludring",
-    "podcast_request": "Nettradioopptaksforespørsel"
+    "podcast_request": "Nettradioopptaksforespørsel",
+    "report_bug": "Rapporter en feil",
+    "chat_discord": "Sludre med oss på Discord",
+    "contact": "Kontakt",
+    "general": "Generelt",
+    "join_matrix_space": "Ta del i vårt Matrix-rom",
+    "report_content_issue": "Rapporter innholdsproblem"
   },
   "features": {
     "add_by_rss": {
       "feed_url": "Nettadresse for RSS-informasjonskanal",
-      "status_processing": "Behandler …"
+      "status_processing": "Behandler …",
+      "status": "Status"
     },
     "clip": {
       "clip": "Klipp",
       "clip_created": "Klipp opprettet",
       "clip_updated": "Klipp oppdatert",
       "delete_clip": "Slett klipp",
-      "edit_clip": "Rediger klipp"
+      "edit_clip": "Rediger klipp",
+      "clips": "Klipp",
+      "end_time": "Slutt-tid",
+      "remove_end_time": "Fjern slutt-tid",
+      "start_time": "Starttid",
+      "link_to_clip": "Lenke til klipp"
     },
     "copied": "Kopiert",
     "copy": "Kopier",
     "download": {
-      "downloading_episode": "Laster ned episode …"
+      "downloading_episode": "Laster ned episode …",
+      "download_episode": "Last ned episode"
     },
     "history": {
       "mark_as_played": "Marker som avspilt",
-      "mark_as_unplayed": "Marker som uspilt"
+      "mark_as_unplayed": "Marker som uspilt",
+      "history": "Historikk"
     },
     "my_clips": "Mine klipp",
     "my_library": "Mitt bibliotek",
@@ -57,13 +73,35 @@
       "create_playlist": "Opprett spilleliste",
       "edit_playlist": "Rediger spilleliste",
       "my_playlists": "Mine spillelister",
-      "playlist": "Spilleliste"
+      "playlist": "Spilleliste",
+      "playlists": "Spillelister"
     },
     "queue": {
       "now_playing": "Spilles nå",
-      "queue": "Kø"
+      "queue": "Kø",
+      "queue_last": "Kø: Sist"
     },
-    "unsubscribe": "Opphev abonnement"
+    "unsubscribe": "Opphev abonnement",
+    "embed_prefer_audio": "Lyd",
+    "embed_list_content_clips": "Klipp",
+    "embed_list_off": "Av",
+    "profiles": "Profiler",
+    "search": {
+      "search": "Søk"
+    },
+    "browse": {
+      "search_label": "Søk",
+      "search_placeholder": "Søk"
+    },
+    "sign_in_offer": {
+      "select": "Velg …"
+    },
+    "share": "Del",
+    "embed_list_sort_label": "Sorter",
+    "subscribe": "Abonner",
+    "embed_list_range_label": "Tidsområde",
+    "embed_prefer_video": "Video",
+    "embed_list_sort_recent": "Nylig"
   },
   "filters": {
     "screen": {
@@ -74,7 +112,11 @@
       "random": "Tilfeldig"
     },
     "type": {
-      "all": "Alle"
+      "all": "Alle",
+      "subscribed": "Abonnert"
+    },
+    "list": {
+      "title_label": "Søk"
     }
   },
   "info": {
@@ -83,7 +125,18 @@
       "chapters": "Kapitler"
     },
     "rss": "RSS",
-    "rss_feed": "RSS-informasjonskanal"
+    "rss_feed": "RSS-informasjonskanal",
+    "about": "Om",
+    "summary": {
+      "summary": "Sammendrag"
+    },
+    "funding": "Kronerulling",
+    "show_less": "Vis mindre",
+    "show_more": "Vis mer",
+    "people": {
+      "subscribe": "Abonner",
+      "subscribed": "Abonnert"
+    }
   },
   "layouts": {
     "grid_view": "Rutenettsvisning",
@@ -92,34 +145,70 @@
   "media": {
     "livestream": {
       "live": "Direkte",
-      "pending": "Planlagt"
+      "pending": "Planlagt",
+      "ended": "Sluttet"
     },
     "music": {
       "album": "Album",
       "albums": "Album",
       "track": "Spor",
-      "tracks": "Spor"
+      "tracks": "Spor",
+      "music": "Musikk"
     },
     "podcast": {
       "episode": "Episode",
       "episodes": "Episoder",
-      "podcasts": "Nettradioopptak"
+      "podcasts": "Nettradioopptak",
+      "audio": "Lyd"
     },
     "video": {
-      "channel": "Kanal"
-    }
+      "channel": "Kanal",
+      "channels": "Kanaler",
+      "video": "Video",
+      "videos": "Videoer"
+    },
+    "more_options": "Flere alternativer"
   },
   "media_player": {
     "auto_queue": "Legg i kø automatisk",
     "pause": "Pause",
-    "play": "Spill"
+    "play": "Spill",
+    "source": {
+      "audio": "Lyd",
+      "video": "Video",
+      "source": "Kilde"
+    },
+    "sleep_timer": {
+      "off": "Av"
+    },
+    "share": "Del",
+    "playback_speed": {
+      "playback_speed": "Avspillingshastighet"
+    }
   },
   "membership": {
     "checkout": {
       "privacy": "Personvern"
     },
     "free": "Gratis",
-    "mobile_only_legend": "Åpne mobilprogrammet for å bruke denne funksjonen."
+    "mobile_only_legend": "Åpne mobilprogrammet for å bruke denne funksjonen.",
+    "gate": {
+      "cancel": "Avbryt"
+    },
+    "comparison": {
+      "playlists": "Opprett og del spillelister",
+      "download": "Last ned episoder",
+      "opml": "OPML-import og eksport",
+      "screen_reader": "Skjermleser-tilgjengelighet",
+      "subscribe": "Abonner på nettradioopptak",
+      "video": "Videoavspilling",
+      "clips": "Opprett og del klipp"
+    },
+    "features": "Funksjoner",
+    "membership": "Medlemskap",
+    "premium": "Premium",
+    "trial_limitations_show_less": "Vis mindre",
+    "trial_limitations_show_more": "Vis mer"
   },
   "misc": {
     "anonymous": "Anonym",
@@ -131,7 +220,11 @@
       "private": "Privat",
       "public": "Offentlig"
     },
-    "terms": "Vilkår"
+    "terms": "Vilkår",
+    "available": "Tilgjengelig",
+    "cancel": "Avbryt",
+    "off": "Av",
+    "items": "Elementer"
   },
   "settings": {
     "account": {
@@ -144,11 +237,33 @@
       "advanced": "Avansert"
     },
     "developer": {
-      "name": "Navn"
+      "name": "Navn",
+      "resources": {
+        "history": "Historikk",
+        "clips": "Klipp",
+        "playlists": "Spillelister"
+      },
+      "expired": "Utløpt"
     },
     "opml": {
       "import_button": "Importer OPML",
-      "outcome_added_by_rss": "Tillagt via RSS"
+      "outcome_added_by_rss": "Tillagt via RSS",
+      "outcome_subscribed": "Abonnert"
+    },
+    "preferred_media_type": {
+      "audio": "Lyd",
+      "video": "Video"
+    },
+    "notifications": {
+      "cancel": "Avbryt",
+      "category_general": "Generelt",
+      "category_terms_of_service": "Tjenestevilkår"
+    },
+    "membership": {
+      "tier_expired": "Utløpt",
+      "heading": "Medlemskap",
+      "tier_premium": "Premium",
+      "tier": "Status"
     }
   },
   "value": {
@@ -158,16 +273,76 @@
     },
     "nwc": {
       "balance": "Saldo",
-      "disconnect_title": "Koble fra lommebok"
+      "disconnect_title": "Koble fra lommebok",
+      "status_connected": "Tilkoblet"
     },
     "recipient": {
-      "type": "Type"
+      "type": "Type",
+      "show_less_info": "Vis mindre",
+      "show_more_info": "Vis mer",
+      "split": "oppdeling"
     },
     "types": {
       "lightning": {
         "denomination": "Sats"
       }
     },
-    "your_name": "Ditt navn"
+    "your_name": "Ditt navn",
+    "boost": "Påskjønnelsesbeløp",
+    "payment_methods": {
+      "status": {
+        "connected": "Tilkoblet"
+      }
+    },
+    "message": "Melding"
+  },
+  "about": {
+    "title": "Om"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Om"
+      },
+      "contact": {
+        "title": "Kontakt"
+      },
+      "playlists": {
+        "title": "Spillelister"
+      },
+      "profiles": {
+        "title": "Profiler"
+      },
+      "terms": {
+        "title": "Tjenestevilkår"
+      },
+      "videos": {
+        "title": "Videoer"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Avbryt"
+  },
+  "notifications_page": {
+    "category_general": "Generelt",
+    "category_terms_of_service": "Tjenestevilkår"
+  },
+  "subscriptions": {
+    "mark_all_seen": "Marker alle som sett",
+    "filter": {
+      "label": "Søk"
+    },
+    "subscribed": "Abonnert"
+  },
+  "taste_profile": {
+    "remove": "Fjern"
+  },
+  "terms": {
+    "terms": "Tjenestevilkår"
+  },
+  "pagination": {
+    "ariaNextPage": "Neste side",
+    "ariaPreviousPage": "Forrige side"
   }
 }
