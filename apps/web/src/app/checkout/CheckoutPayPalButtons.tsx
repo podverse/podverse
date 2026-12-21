@@ -1,6 +1,6 @@
 'use client';
 
-import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
+import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js/sdk-v5';
 import { useRouter } from 'next/navigation';
 
 import { ROUTES } from '../../constants/routes';
