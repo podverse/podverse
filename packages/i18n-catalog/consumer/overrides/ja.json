@@ -26,5 +26,18 @@
     "opml": {
       "outcome_added_by_rss": "RSSで追加"
     }
+  },
+  "info": {
+    "about": "概要"
+  },
+  "about": {
+    "title": "概要"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "概要"
+      }
+    }
   }
 }
