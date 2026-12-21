@@ -1,15 +1,34 @@
 {
   "features": {
     "download": {
-      "downloaded": "Atsisiųsta"
+      "downloaded": "Atsisiųsta",
+      "remove": "Pašalinti"
     }
   },
   "nav": {
     "menu": {
-      "section_other": "Kita"
+      "section_other": "Kita",
+      "section_features": "Funkcijos"
     },
     "tab": {
-      "downloads": "Atsisiuntimai"
+      "downloads": "Atsisiuntimai",
+      "more": "Daugiau"
+    }
+  },
+  "debug_trace": {
+    "cancel": "Atšaukti"
+  },
+  "settings": {
+    "downloads": {
+      "limit_label": "Atsisiuntimo limitas",
+      "download_format_remove": "Pašalinti"
+    }
+  },
+  "error_log": {
+    "detail": {
+      "field": {
+        "subscribed": "Prenumeruota"
+      }
     }
   }
 }
