@@ -29,11 +29,15 @@
     "settings": "Paramètres",
     "submit": "Valider",
     "username": "Nom d'utilisateur",
-    "yes": "Oui"
+    "yes": "Oui",
+    "faq": "FAQ",
+    "loading": "Chargement…",
+    "notifications": "Activer les notifications"
   },
   "settings": {
     "ui_theme": {
-      "light": "Clair"
+      "light": "Clair",
+      "dark": "Podverse"
     }
   }
 }
