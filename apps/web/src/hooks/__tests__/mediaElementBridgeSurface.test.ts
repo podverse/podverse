@@ -40,23 +40,15 @@ vi.mock('hls.js', () => ({
   },
 }));
 
-function hlsPlaylistMedia(canPlayTypeResult: string): {
+function hlsPlaylistMedia(canPlayTypeResult: CanPlayTypeResult): {
   load: ReturnType<typeof vi.fn>;
   media: HTMLMediaElement;
 } {
+  const media = document.createElement('audio');
   const load = vi.fn();
-  const media = {
-    src: '',
-    canPlayType: () => canPlayTypeResult,
-    load,
-    removeAttribute(name: string) {
-      if (name === 'src') {
-        media.src = '';
-      }
-    },
-  };
-  // Surface helpers take HTMLMediaElement. This double only implements the members they call.
-  return { load, media: media as unknown as HTMLMediaElement };
+  media.load = load;
+  media.canPlayType = () => canPlayTypeResult;
+  return { load, media };
 }
 
 beforeEach(() => {
@@ -70,12 +62,9 @@ beforeEach(() => {
 
 describe('applyItemEnclosureSurfaceChangeFromRef', () => {
   it('does not rewind currentTime when reloading the active enclosure surface', () => {
-    const media = {
-      currentTime: 83,
-      load: vi.fn(),
-      pause: vi.fn(),
-      removeAttribute: vi.fn(),
-    } as unknown as HTMLMediaElement;
+    const media = document.createElement('audio');
+    media.currentTime = 83;
+    const load = vi.spyOn(media, 'load').mockImplementation(() => undefined);
 
     applyItemEnclosureSurfaceChangeFromRef(
       { current: media },
@@ -87,16 +76,13 @@ describe('applyItemEnclosureSurfaceChangeFromRef', () => {
     );
 
     expect(media.currentTime).toBe(83);
-    expect(media.load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(1);
   });
 
   it('does not reload an HLS playlist the element attachment owns', () => {
-    const media = {
-      currentTime: 12,
-      load: vi.fn(),
-      pause: vi.fn(),
-      removeAttribute: vi.fn(),
-    } as unknown as HTMLMediaElement;
+    const media = document.createElement('audio');
+    media.currentTime = 12;
+    const load = vi.spyOn(media, 'load').mockImplementation(() => undefined);
 
     applyItemEnclosureSurfaceChangeFromRef(
       { current: media },
@@ -108,7 +94,7 @@ describe('applyItemEnclosureSurfaceChangeFromRef', () => {
       }
     );
 
-    expect(media.load).not.toHaveBeenCalled();
+    expect(load).not.toHaveBeenCalled();
   });
 
   it('does not reload the element while hls.js owns the HLS playlist', async () => {
@@ -173,7 +159,7 @@ describe('attachNonLiveHlsPlayback', () => {
   it('waits until a file URL or a managed HLS attachment is present', async () => {
     vi.useFakeTimers();
     try {
-      const media = { src: '', currentSrc: '' } as HTMLMediaElement;
+      const media = document.createElement('audio');
       const pending = waitForPlayableMediaSource(
         () => media,
         () => false,
@@ -184,7 +170,7 @@ describe('attachNonLiveHlsPlayback', () => {
       await vi.advanceTimersByTimeAsync(50);
       await expect(pending).resolves.toBe(true);
 
-      const empty = { src: '', currentSrc: '' } as HTMLMediaElement;
+      const empty = document.createElement('audio');
       const timedOut = waitForPlayableMediaSource(
         () => empty,
         () => false,

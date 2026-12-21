@@ -23,6 +23,7 @@ import {
 } from '../../lib/playback';
 import type { MediaPlayerPlaybackLoadInput } from '../useMediaPlayerResourceUpdate';
 import { useMediaPlayerResourceUpdate } from '../useMediaPlayerResourceUpdate';
+import { makeChannel, makeItem } from './hookDtoFixtures';
 
 const hoisted = vi.hoisted(() => ({
   setMPCurrentTime: vi.fn<(t: number) => void>(),
@@ -34,7 +35,7 @@ const hoisted = vi.hoisted(() => ({
       clips: {},
       item_soundbites: {},
       add_by_rss_resource_datas: {},
-    } as QueueResourcesAbridgedIndex,
+    },
   },
 }));
 
@@ -113,15 +114,10 @@ const emptyAbridged = (): QueueResourcesAbridgedIndex => ({
   add_by_rss_resource_datas: {},
 });
 
-const channel = (mediumId: number): DTOChannel =>
-  ({
-    id: 1,
-    medium_id: mediumId,
-    podcast_index_id: '0',
-  }) as unknown as DTOChannel;
+const channel = (mediumId: number): DTOChannel => makeChannel({ medium_id: mediumId });
 
 const item = (id: number, live = false): DTOItem =>
-  ({
+  makeItem({
     id,
     id_text: `item-${id}`,
     ...(live
@@ -135,7 +131,7 @@ const item = (id: number, live = false): DTOItem =>
           },
         }
       : {}),
-  }) as unknown as DTOItem;
+  });
 
 const autoQueueConfig = {
   playlist_id_text: null,

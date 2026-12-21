@@ -28,6 +28,7 @@ import type { PlaybackLoadRequest } from '../../lib/playback';
 import { playbackTargetFromStandardLoad, resolvePlaybackLoadDecision } from '../../lib/playback';
 import type { MediaPlayerPlaybackLoadInput } from '../useMediaPlayerResourceUpdate';
 import { useMediaPlayerResourceUpdate } from '../useMediaPlayerResourceUpdate';
+import { makeChannel, makeClip, makeItem, makeSoundbite } from './hookDtoFixtures';
 
 const hoisted = vi.hoisted(() => ({
   setMPCurrentTime: vi.fn<(t: number) => void>(),
@@ -40,7 +41,7 @@ const hoisted = vi.hoisted(() => ({
       clips: {},
       item_soundbites: {},
       add_by_rss_resource_datas: {},
-    } as QueueResourcesAbridgedIndex,
+    },
   },
 }));
 
@@ -117,35 +118,26 @@ const defaultEnclosureParams: EnclosureSelectedParams = {
   sourceRowSelected: null,
 };
 
-const channel = (mediumId: number): DTOChannel =>
-  ({
-    id: 1,
-    medium_id: mediumId,
-    podcast_index_id: '0',
-  }) as unknown as DTOChannel;
+const channel = (mediumId: number): DTOChannel => makeChannel({ medium_id: mediumId });
 
-const item = (id: number): DTOItem =>
-  ({
-    id,
-    id_text: `item-${id}`,
-  }) as unknown as DTOItem;
+const item = (id: number): DTOItem => makeItem({ id, id_text: `item-${id}` });
 
 const clip = (id: number, clipItem: DTOItem): DTOClip =>
-  ({
+  makeClip({
     id,
     id_text: `clip-${id}`,
-    start_time: 0,
-    end_time: 60,
+    start_time: '0',
+    end_time: '60',
     item: clipItem,
-  }) as unknown as DTOClip;
+  });
 
 const soundbite = (id: number, sbItem: DTOItem): DTOItemSoundbite =>
-  ({
+  makeSoundbite({
     id,
-    start_time: 0,
-    duration: 15,
+    start_time: '0',
+    duration: '15',
     item: sbItem,
-  }) as unknown as DTOItemSoundbite;
+  });
 
 type UpdateArgs = MediaPlayerPlaybackLoadInput;
 

@@ -25,21 +25,24 @@ const memberAccount = {
   },
 };
 
-const hoisted = vi.hoisted(() => ({
-  player: { mpAddByRSS: null as MediaPlayerAddByRSSState },
-  loggedInAccount: {
-    id_text: 'acct-1',
-    account_membership_status: {
-      account_membership_id: 1,
-      membership_expires_at: '2099-01-01T00:00:00.000Z',
+const hoisted = vi.hoisted(() => {
+  const player: { mpAddByRSS: MediaPlayerAddByRSSState } = { mpAddByRSS: null };
+  return {
+    player,
+    loggedInAccount: {
+      id_text: 'acct-1',
+      account_membership_status: {
+        account_membership_id: 1,
+        membership_expires_at: '2099-01-01T00:00:00.000Z',
+      },
     },
-  },
-  updateMPAddByRSSMetadata: vi.fn(),
-  findAddByRSSItemInStoredFeed: vi.fn(),
-  hasStoredAddByRSSFeed: vi.fn(),
-  enqueueAddByRSSFirstParses: vi.fn(),
-  syncAddByRSSFollowStubs: vi.fn(),
-}));
+    updateMPAddByRSSMetadata: vi.fn(),
+    findAddByRSSItemInStoredFeed: vi.fn(),
+    hasStoredAddByRSSFeed: vi.fn(),
+    enqueueAddByRSSFirstParses: vi.fn(),
+    syncAddByRSSFollowStubs: vi.fn(),
+  };
+});
 
 vi.mock('../../contexts/Account', () => ({
   useAccount: () => ({ loggedInAccount: hoisted.loggedInAccount }),

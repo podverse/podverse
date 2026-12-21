@@ -81,14 +81,14 @@ export function usePlayAddByRSS() {
     if (!('about' in bundle)) {
       return null;
     }
-    const about = (bundle as { about?: unknown }).about;
+    const about = bundle.about;
     if (!about || typeof about !== 'object') {
       return null;
     }
     if (!('duration' in about)) {
       return null;
     }
-    const duration = (about as { duration?: unknown }).duration;
+    const duration = about.duration;
     if (typeof duration === 'number') {
       return duration;
     }
