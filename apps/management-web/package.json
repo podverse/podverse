@@ -45,7 +45,7 @@
     "react-icons": "^5.7.0",
     "react-markdown": "^10.1.0",
     "react-virtuoso": "^4.18.24",
-    "sass": "^1.108.1",
+    "sass": "^2.0.0",
     "sharp": "^0.35.5",
     "transcriptator": "^1.1.5",
     "uuid": "^14.0.3",
