@@ -454,7 +454,7 @@
       "link_to_persons_webpage": "人物のウェブページへのリンク",
       "cast": "キャスト",
       "appearances": "出演",
-      "appearance_count": "{count, plural, one {# 件の出演} other {# 件の出演}}",
+      "appearance_count": "{count, plural, other {# 件の出演}}",
       "website": "ウェブサイト",
       "subscribe": "購読",
       "subscribed": "購読中",
@@ -688,15 +688,15 @@
       "retry": "再試行",
       "retry_all_failed": "失敗したものをすべて再試行",
       "error_details_heading": "エラー詳細",
-      "retried_requests": "失敗する前に、リクエストを {count, plural, one {# 回} other {# 回}}再試行しました。",
+      "retried_requests": "失敗する前に、リクエストを {count, plural, other {# 回}}再試行しました。",
       "retry_attempt": "再試行 {number}: ",
       "mbrssV1_capability_loading_status": "Boost メッセージの利用可否を確認しています",
       "mbrssV1_capability_unavailable": "サーバーの問題により、このクリエイターへの Boost メッセージは現在利用できません。ただし、フォームから寄付は送れます。",
       "mbrss_offline_modal_title": "メッセージの収集は利用できません",
       "mbrss_offline_modal_body": "メッセージ収集サーバーがオフラインのようです。メッセージなしで寄付を送る場合は、「続行」を押してください。",
       "mint_rate_limit_modal_title": "Boost メッセージの上限",
-      "mint_rate_limit_wait_seconds": "メッセージ付きの Boost は、あと {seconds, plural, one {# 秒} other {# 秒}}で再び送れます。",
-      "mint_rate_limit_wait_minutes": "メッセージ付きの Boost は、あと {minutes, plural, one {# 分} other {# 分}}で再び送れます。",
+      "mint_rate_limit_wait_seconds": "メッセージ付きの Boost は、あと {seconds, plural, other {# 秒}}で再び送れます。",
+      "mint_rate_limit_wait_minutes": "メッセージ付きの Boost は、あと {minutes, plural, other {# 分}}で再び送れます。",
       "mint_rate_limit_preflight_error": "メッセージ送信の上限を確認できませんでした。もう一度お試しください。",
       "sender_blocked_post_fallback": "この受取人へのメッセージ送信はブロックされています。",
       "owner_terms_not_accepted_post_fallback": "このクリエイターは、最新の規約に同意するまでメッセージのメタデータを受け取れません。",
@@ -1561,7 +1561,7 @@
       "outcome_failed": "失敗",
       "import_rate_limited_title": "OPML 読み込みの上限に達しました",
       "import_rate_limited": "1 時間あたり最大 {limit} 件のフィードを追加できます。残りを読み込むには、{time} 後にもう一度お試しください。",
-      "import_rate_limited_time": "{minutes, plural, one {# 分} other {# 分}}"
+      "import_rate_limited_time": "{minutes, plural, other {# 分}}"
     },
     "advanced": {
       "advanced": "詳細",
@@ -1573,8 +1573,8 @@
       "taken_down": "{title} は削除されました。",
       "moved_to_add_by_rss": "フォローは RSS で追加へ移動しました。",
       "follow_ended": "フォローが終了しました。",
-      "clips": "{count, plural, one {クリップのうち # 件に「コンテンツが削除されました」と表示されます。} other {クリップのうち # 件に「コンテンツが削除されました」と表示されます。}}",
-      "playlist_entries": "{count, plural, one {プレイリスト項目のうち # 件に「コンテンツが削除されました」と表示されます。} other {プレイリスト項目のうち # 件に「コンテンツが削除されました」と表示されます。}}",
+      "clips": "{count, plural, other {クリップのうち # 件に「コンテンツが削除されました」と表示されます。}}",
+      "playlist_entries": "{count, plural, other {プレイリスト項目のうち # 件に「コンテンツが削除されました」と表示されます。}}",
       "unknown_show": "番組"
     },
     "developer": {
