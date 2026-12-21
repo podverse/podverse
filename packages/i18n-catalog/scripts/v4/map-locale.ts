@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getLeafEntries, parseJsonObject } from './catalog-json.js';
-import { isCliEntry, readFlagValue } from './cli.js';
-import { LAYERS } from './locales.js';
-import { isV4CanonicalLocale, normalizeV4Locale } from './v4-locale-codes.js';
+import { getLeafEntries, parseJsonObject } from '../catalog-json.js';
+import { isCliEntry, readFlagValue } from '../cli.js';
+import { LAYERS } from '../locales.js';
+import { isV4CanonicalLocale, normalizeV4Locale } from './locale-codes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DEFAULT_PACKAGE_ROOT = path.resolve(__dirname, '..');
+const DEFAULT_PACKAGE_ROOT = path.resolve(__dirname, '../..');
 
 export type NextGenEnglishKey = {
   layer: string;
@@ -287,7 +287,7 @@ export function mapLocale(options: { packageRoot?: string; locale: string }): {
 function main(): void {
   const locale = readFlagValue(process.argv.slice(2), '--locale');
   if (locale === undefined) {
-    console.error('Usage: v4-map-locale.ts --locale <code>');
+    console.error('Usage: map-locale.ts --locale <code>');
     process.exit(1);
   }
   const result = mapLocale({ locale });

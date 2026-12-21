@@ -7,11 +7,12 @@ The structured snapshot lives in
 [`packages/i18n-catalog/archive/v4-human-translations/`](/packages/i18n-catalog/archive/v4-human-translations/PACKAGES-I18N-CATALOG-ARCHIVE-V4-HUMAN-TRANSLATIONS.md).
 Compile and validate ignore that archive.
 
-## Why the legacy Weblate project is locked
+## Why the legacy Weblate components are locked
 
-The v4 Hosted Weblate project [podverse](https://hosted.weblate.org/projects/podverse/) was locked
-on 2026-12-19 so no new v4 translations would arrive after the snapshot. Existing work stays
-readable. Open legacy pull requests were left open and were not rewritten.
+The v4 Hosted Weblate components on [podverse](https://hosted.weblate.org/projects/podverse/)
+were locked on 2026-12-19 so no new v4 translations would arrive after the snapshot. Existing
+work stays readable. Open legacy pull requests were left open and were not rewritten. NextGen
+translations use new catalog components on that same Weblate project.
 
 ## Sources inventoried
 

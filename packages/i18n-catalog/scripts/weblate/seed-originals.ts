@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { hasFlag, isCliEntry, readFlagValue } from './cli.js';
+import { hasFlag, isCliEntry, readFlagValue } from '../cli.js';
 import {
   isLayerName,
   isRequiredLocale,
@@ -10,14 +10,18 @@ import {
   LAYERS,
   REQUIRED_LOCALES,
   SOURCE_LOCALE,
-} from './locales.js';
+} from '../locales.js';
+import { isRecord, joinUrl, pollTask } from './api.js';
+import {
+  redactSecret,
+  resolveWeblateConfig,
+  type WeblateConfig,
+  type WeblateEnvOptions,
+} from './env.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DEFAULT_PACKAGE_ROOT = path.resolve(__dirname, '..');
-
-const POLL_INTERVAL_MS = 1000;
-const POLL_TIMEOUT_MS = 120_000;
+const DEFAULT_PACKAGE_ROOT = path.resolve(__dirname, '../..');
 
 export type SeedTarget = {
   layer: LayerName;
@@ -25,17 +29,23 @@ export type SeedTarget = {
   filePath: string;
 };
 
-export type SeedOptions = {
+export type SeedOptions = WeblateEnvOptions & {
   packageRoot?: string;
   dryRun?: boolean;
   layer?: string;
   locale?: string;
   fetchImpl?: typeof fetch;
-  env?: NodeJS.ProcessEnv;
 };
 
 function originalsPath(packageRoot: string, layer: LayerName, locale: string): string {
   return path.join(packageRoot, layer, 'originals', `${locale}.json`);
+}
+
+export function weblateLanguageCode(locale: string): string {
+  if (locale === 'el-GR') {
+    return 'el';
+  }
+  return locale.replaceAll('-', '_');
 }
 
 export function listSeedTargets(options: SeedOptions = {}): SeedTarget[] {
@@ -68,64 +78,14 @@ export function listSeedTargets(options: SeedOptions = {}): SeedTarget[] {
   return targets;
 }
 
-function requireEnv(env: NodeJS.ProcessEnv, name: string): string {
-  const value = env[name];
-  if (value === undefined || value.trim() === '') {
-    throw new Error(`${name} is unset`);
-  }
-  return value.trim();
-}
-
-function joinUrl(base: string, suffix: string): string {
-  return `${base.replace(/\/$/, '')}${suffix}`;
-}
-
-async function pollTask(taskUrl: string, token: string, fetchImpl: typeof fetch): Promise<void> {
-  const started = Date.now();
-  while (Date.now() - started < POLL_TIMEOUT_MS) {
-    const response = await fetchImpl(taskUrl, {
-      headers: {
-        Authorization: `Token ${token}`,
-        Accept: 'application/json',
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Weblate task poll failed (${response.status}) for ${taskUrl}`);
-    }
-    const payload: unknown = await response.json();
-    if (typeof payload !== 'object' || payload === null) {
-      throw new Error(`Weblate task poll returned a non-object for ${taskUrl}`);
-    }
-    const completed = 'completed' in payload ? payload.completed : undefined;
-    if (completed === true) {
-      const result = 'result' in payload ? payload.result : undefined;
-      if (
-        typeof result === 'object' &&
-        result !== null &&
-        'result' in result &&
-        result.result === false
-      ) {
-        const detail =
-          'detail' in result && typeof result.detail === 'string' ? result.detail : 'upload failed';
-        throw new Error(`Weblate upload task failed: ${detail}`);
-      }
-      return;
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, POLL_INTERVAL_MS);
-    });
-  }
-  throw new Error(`Weblate task timed out: ${taskUrl}`);
-}
-
 async function uploadTarget(
   target: SeedTarget,
-  config: { url: string; project: string; token: string },
+  config: WeblateConfig,
   fetchImpl: typeof fetch
 ): Promise<void> {
   const endpoint = joinUrl(
     config.url,
-    `/api/translations/${encodeURIComponent(config.project)}/${encodeURIComponent(target.layer)}/${encodeURIComponent(target.locale)}/file/`
+    `/api/translations/${encodeURIComponent(config.project)}/${encodeURIComponent(target.layer)}/${encodeURIComponent(weblateLanguageCode(target.locale))}/file/`
   );
   const body = new FormData();
   body.set('method', 'fuzzy');
@@ -145,12 +105,12 @@ async function uploadTarget(
   if (response.status !== 202 && !response.ok) {
     const text = await response.text();
     throw new Error(
-      `Weblate upload failed for ${target.layer}/${target.locale} (${response.status}): ${text}`
+      `Weblate upload failed for ${target.layer}/${target.locale} (${response.status}): ${redactSecret(text, config.token)}`
     );
   }
 
   const payload: unknown = await response.json();
-  if (typeof payload !== 'object' || payload === null || !('task_url' in payload)) {
+  if (!isRecord(payload) || !('task_url' in payload)) {
     throw new Error(`Weblate upload for ${target.layer}/${target.locale} did not return task_url`);
   }
   const taskUrl = payload.task_url;
@@ -163,18 +123,13 @@ async function uploadTarget(
 }
 
 export async function seedOriginals(options: SeedOptions = {}): Promise<SeedTarget[]> {
-  const env = options.env ?? process.env;
   const targets = listSeedTargets(options);
 
   if (options.dryRun === true) {
     return targets;
   }
 
-  const config = {
-    url: requireEnv(env, 'WEBLATE_URL'),
-    project: requireEnv(env, 'WEBLATE_PROJECT'),
-    token: requireEnv(env, 'WEBLATE_API_TOKEN'),
-  };
+  const config = await resolveWeblateConfig(options);
   const fetchImpl = options.fetchImpl ?? fetch;
 
   for (const target of targets) {

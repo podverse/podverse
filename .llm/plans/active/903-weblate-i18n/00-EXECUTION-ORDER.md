@@ -37,19 +37,25 @@ Run the command-line set from the Podverse root with `--worktrees`. Each heading
 7. [23-migration-index.md](23-migration-index.md) (`docs/i18n-v4-migration-index`)
    - Operator merges PR 23.
 
-## Operator Weblate setup
+## Operator Weblate token and GitHub
 
-8. Follow [26-setup-weblate-ui.md](26-setup-weblate-ui.md) through project creation, components, webhook, and `WEBLATE_API_TOKEN`. Then hand control back to the agent.
+8. Store `WEBLATE_API_TOKEN` with `gh secret set`. Connect Hosted Weblate to `podverse/podverse` if needed, and confirm the GitHub webhook. Do not paste the token.
 
-## Group 7 — Seed Weblate
+## Operator configure Weblate
 
-9. [24-weblate-seed.md](24-weblate-seed.md)
-   - Operator smoke-tests one human edit in Weblate.
+9. [26-configure-weblate-api.md](26-configure-weblate-api.md)
+   - Operator runs `npm run i18n:weblate:configure`. The script prompts for the token.
+
+## Operator seed Weblate
+
+10. [24-weblate-seed.md](24-weblate-seed.md)
+    - Operator runs `npm run i18n:weblate:seed`. The script prompts for the token.
+    - Operator smoke-tests one human edit in Weblate.
 
 ## Operator retirement
 
-10. Follow **Stage 2** of [27-retire-legacy-weblate.md](27-retire-legacy-weblate.md). Then hand control back to the agent.
+11. Follow **Stage 2** of [27-retire-legacy-weblate.md](27-retire-legacy-weblate.md). Then hand control back to the agent.
 
-## Group 8 — Close
+## Group 9 — Close
 
-11. [25-close-plan-set.md](25-close-plan-set.md)
+12. [25-close-plan-set.md](25-close-plan-set.md)

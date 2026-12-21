@@ -58,7 +58,7 @@ Personal email addresses found in `_translatorsField` or translation text are re
 - `glossary.json` — v4 glossary terms and available translations
 - `fastlane/android/ru/` — Russian store copy from `podverse-rn#2216`
 - `reports/<locale>.md` — written later by each locale PR via
-  `packages/i18n-catalog/scripts/v4-map-locale.ts`
+  `packages/i18n-catalog/scripts/v4/map-locale.ts`
 
 ## Per-locale counts
 
