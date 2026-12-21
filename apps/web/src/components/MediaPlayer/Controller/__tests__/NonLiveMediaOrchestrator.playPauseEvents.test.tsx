@@ -8,16 +8,12 @@ import { act, cleanup, render } from '@testing-library/react';
 import type { Mock } from 'vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  DTOChannel,
-  DTOItem,
-  EnclosureSelectedParams,
-  QueueResourcesAbridgedIndex,
-} from '@podverse/helpers';
+import type { EnclosureSelectedParams, QueueResourcesAbridgedIndex } from '@podverse/helpers';
 import { MediumEnum } from '@podverse/helpers';
 
 import { AccountContext } from '../../../../contexts/Account';
 import type { UpdateNowPlayingParams } from '../../../../hooks/useQueueResourceUpdateNowPlaying';
+import { makeChannel, makeItem } from '../../../../test/dtoFixtures';
 import type { InstalledMediaElementFake } from '../../../../test/mediaElementFake';
 import { installMediaElementFake } from '../../../../test/mediaElementFake';
 import { NonLiveMediaOrchestrator } from '../NonLiveMediaOrchestrator';
@@ -28,19 +24,19 @@ vi.mock('../../../../contexts/MediaPlayer', () => ({
   }),
 }));
 
-const channel = {
+const channel = makeChannel({
   id: 1,
   id_text: 'channel-1',
   medium_id: MediumEnum.Podcast,
   title: 'Test channel',
-} as unknown as DTOChannel;
+});
 
-const item = {
+const item = makeItem({
   id: 10,
   id_text: 'item-1',
   title: 'Test item',
   channel_id: 1,
-} as unknown as DTOItem;
+});
 
 type Spies = {
   setMPIsPlaying: Mock<(playing: boolean) => void>;

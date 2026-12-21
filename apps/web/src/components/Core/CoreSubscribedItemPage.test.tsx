@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DTOChannel, DTOItem } from '@podverse/helpers';
 
+import { makeItem } from '../../test/dtoFixtures';
 import type { SubscribedItemEntry } from '../../utils/subscribed/mergeSubscribedItems';
 import type { ViewSelectedOption } from '../ViewSelector/ViewSelector';
 import { CoreTracks } from './Artist/Album/Track/CoreTracks';
@@ -24,11 +25,10 @@ type CoreStubProps = {
   showChannelInfo?: boolean;
 };
 
-// Mocked nodes do not read item or entry fields, so the fixtures stay partial.
-const itemsOne = [{ id: 1 }] as unknown as DTOItem[];
-const itemsTwo = [{ id: 2 }] as unknown as DTOItem[];
+const itemsOne: DTOItem[] = [makeItem({ id: 1 })];
+const itemsTwo: DTOItem[] = [makeItem({ id: 2 })];
 const entriesEmpty: readonly SubscribedItemEntry[] = [];
-const entriesServer = [{ source: 'server' }] as unknown as SubscribedItemEntry[];
+const entriesServer: readonly SubscribedItemEntry[] = [{ source: 'server', item: makeItem() }];
 
 const hoisted = vi.hoisted(() => ({
   setModalAuthLogin: vi.fn(),

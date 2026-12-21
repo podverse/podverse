@@ -23,6 +23,7 @@ import { AccountContext } from '../../../../contexts/Account';
 import { EmbedPlaybackModeProvider } from '../../../../contexts/EmbedPlaybackMode';
 import type { MediaPlayerAddByRSSState } from '../../../../contexts/MediaPlayer';
 import type { QueueResourcesLoadActiveResult } from '../../../../hooks/useQueueResourcesLoadActive';
+import { makeAddByRSSPlayerState, makeChannel, makeItem } from '../../../../test/dtoFixtures';
 import {
   type InstalledMediaElementFake,
   installMediaElementFake,
@@ -56,19 +57,19 @@ type RenderOverrides = Partial<{
   embedRoute: boolean;
 }>;
 
-const channel: DTOChannel = {
+const channel: DTOChannel = makeChannel({
   id: 1,
   id_text: 'channel-1',
   medium_id: MediumEnum.Podcast,
   title: 'Test channel',
-} as unknown as DTOChannel;
+});
 
-const item: DTOItem = {
+const item: DTOItem = makeItem({
   id: 10,
   id_text: 'item-1',
   title: 'Test item',
   channel_id: 1,
-} as unknown as DTOItem;
+});
 
 async function renderAV(overrides: RenderOverrides = {}): Promise<{
   fake: InstalledMediaElementFake;
@@ -262,10 +263,7 @@ describe('NonLiveMediaOrchestrator — ended (matrix § 5)', () => {
 
   it('add-by-RSS, manual queue has next: calls onAddByRSSEnded, then queue path, does not invoke onAddByRSSPlayNext', async () => {
     const { fake, spies } = await renderAV({
-      mpAddByRSS: {
-        idText: 'arrs-1',
-        resourceData: { medium_id: MediumEnum.Podcast },
-      } as unknown as MediaPlayerAddByRSSState,
+      mpAddByRSS: makeAddByRSSPlayerState(),
       queueResult: {
         activeResource: null,
         activeQueue: null,
@@ -291,10 +289,7 @@ describe('NonLiveMediaOrchestrator — ended (matrix § 5)', () => {
 
   it('add-by-RSS, no upcoming, play-next succeeds: does not clearNowPlaying', async () => {
     const { fake, spies } = await renderAV({
-      mpAddByRSS: {
-        idText: 'arrs-1',
-        resourceData: { medium_id: MediumEnum.Podcast },
-      } as unknown as MediaPlayerAddByRSSState,
+      mpAddByRSS: makeAddByRSSPlayerState(),
       queueResult: {
         activeResource: null,
         activeQueue: null,
@@ -318,10 +313,7 @@ describe('NonLiveMediaOrchestrator — ended (matrix § 5)', () => {
 
   it('add-by-RSS, nothing else to play: clears now playing', async () => {
     const { fake, spies } = await renderAV({
-      mpAddByRSS: {
-        idText: 'arrs-1',
-        resourceData: { medium_id: MediumEnum.Podcast },
-      } as unknown as MediaPlayerAddByRSSState,
+      mpAddByRSS: makeAddByRSSPlayerState(),
       queueResult: {
         activeResource: null,
         activeQueue: null,

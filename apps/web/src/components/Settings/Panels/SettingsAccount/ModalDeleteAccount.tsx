@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import React, { useState } from 'react';
 
+import { getErrorResponseBodyMessage } from '@podverse/helpers';
 import { Button, Modal, TextInput } from '@podverse/ui';
 
 import { useAccount } from '../../../../contexts/Account';
@@ -83,10 +84,7 @@ export const ModalDeleteAccount: React.FC<ModalDeleteAccountProps> = ({
     } catch (err: unknown) {
       const rateLimitErrorHandled = await handleRateLimitAlert(err, locale, tMisc);
       if (!rateLimitErrorHandled) {
-        type ErrorWithResponse = { response?: { data?: { message?: string } } };
-        setErrorMessage(
-          (err as ErrorWithResponse)?.response?.data?.message || tMisc('errors.generic')
-        );
+        setErrorMessage(getErrorResponseBodyMessage(err) || tMisc('errors.generic'));
         setShowErrorMessage(true);
       }
       setIsSubmitting(false);

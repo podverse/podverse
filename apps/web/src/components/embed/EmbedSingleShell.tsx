@@ -24,10 +24,11 @@ export function EmbedSingleShell({
 }: EmbedSingleShellProps) {
   const { playerSize } = sharedQuery;
   const isResponsivePlayer = playerSize === 'responsive';
-  const responsiveShellStyle: CSSProperties | undefined = isResponsivePlayer
-    ? ({
+  const responsiveShellStyle:
+    (CSSProperties & { '--embed-video-aspect-ratio': string }) | undefined = isResponsivePlayer
+    ? {
         '--embed-video-aspect-ratio': embedAspectRatioToCssValue(sharedQuery.aspectRatio),
-      } as CSSProperties)
+      }
     : undefined;
 
   useEmbedSinglePlaybackLoad(resource, sharedQuery, true, mediaPreference);

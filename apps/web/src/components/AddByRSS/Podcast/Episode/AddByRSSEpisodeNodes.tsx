@@ -157,7 +157,11 @@ export const AddByRSSEpisodeNodes: React.FC<AddByRSSEpisodeNodesProps> = (props)
             feeds,
             (feed) => feed.idText,
             (feed) => {
-              const itemGuid = feed.mappedFeed?.items?.[0]?.item?.guid ?? feed.idText;
+              const bundle = feed.mappedFeed?.items?.[0];
+              if (bundle === undefined) {
+                return null;
+              }
+              const itemGuid = bundle.item?.guid ?? feed.idText;
               const itemIdText = getItemIdText(itemIdTextMap, feed.idText, itemGuid);
               return (
                 <AddByRSSEpisodeRow
@@ -166,9 +170,7 @@ export const AddByRSSEpisodeNodes: React.FC<AddByRSSEpisodeNodesProps> = (props)
                     feed.mappedFeed?.channel?.channel?.title ?? feed.title ?? feed.feedUrl
                   }
                   channelImageUrl={feed.imageUrl ?? feed.mappedFeed?.channel?.images?.[0]?.url}
-                  bundle={
-                    feed.mappedFeed?.items?.[0] ?? ({} as AddByRSSMappedFeed['items'][number])
-                  }
+                  bundle={bundle}
                 />
               );
             }
@@ -219,24 +221,45 @@ export const AddByRSSEpisodeNodes: React.FC<AddByRSSEpisodeNodesProps> = (props)
         {items.map((bundle, idx) => (
           <AddByRSSEpisodeGridNode
             key={bundle.item?.guid ?? idx}
-            feed={
-              {
-                idText: channelIdText,
-                title: channelTitle,
-                feedUrl: '',
-                imageUrl: channelImageUrl,
-                mappedFeed: {
+            feed={{
+              id: 0,
+              idText: channelIdText,
+              resourceType: 'episodes',
+              title: channelTitle,
+              feedUrl: feedUrl ?? '',
+              imageUrl: channelImageUrl ?? null,
+              updatedAt: '',
+              mappedFeed: {
+                channel: {
                   channel: {
-                    channel: { title: channelTitle },
-                    images: [],
-                    about: {},
-                    funding: [],
-                    value: [],
+                    podcast_guid: null,
+                    title: channelTitle,
+                    sortable_title: null,
+                    medium_id: mediumId ?? MediumEnum.Podcast,
                   },
-                  items: [bundle],
+                  about: null,
+                  categories: [],
+                  chat: null,
+                  description: null,
+                  funding: [],
+                  images: [],
+                  license: null,
+                  location: null,
+                  people: [],
+                  podrollRemoteItems: [],
+                  publisherRemoteItems: [],
+                  remoteItems: [],
+                  socialInteract: [],
+                  seasons: [],
+                  trailers: [],
+                  txt: [],
+                  meta_boost: null,
+                  value: [],
                 },
-              } as unknown as AddByRSSFeedRecord
-            }
+                items: [bundle],
+                liveItems: [],
+              },
+            }}
           />
         ))}
       </div>

@@ -60,14 +60,14 @@ export const AddByRSSLivestreamRow: React.FC<AddByRSSLivestreamRowProps> = ({
   const endTimeIso =
     endTimeRaw !== null && endTimeRaw !== undefined ? toIsoOrNull(endTimeRaw) : null;
 
-  const liveItemDto = {
+  const liveItemDto: DTOLiveItem = {
     id: 0,
     item_id: 0,
     live_item_status_id: liveStatusId,
     live_item_status: { id: liveStatusId },
     start_time: startTimeIso ?? '',
     end_time: endTimeIso,
-  } as unknown as DTOLiveItem;
+  };
 
   const playButtonOnClick = () => {
     if (mpAddByRSS?.idText === item.idText) {

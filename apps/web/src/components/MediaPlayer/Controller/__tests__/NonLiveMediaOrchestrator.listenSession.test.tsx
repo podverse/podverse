@@ -18,6 +18,13 @@ import { MediumEnum } from '@podverse/helpers';
 import { AccountContext } from '../../../../contexts/Account';
 import type { MediaPlayerAddByRSSState } from '../../../../contexts/MediaPlayer';
 import type { ListenSessionDirective, PlaybackLoadDecision } from '../../../../lib/playback';
+import {
+  makeAddByRSSPlayerState,
+  makeChannel,
+  makeClip,
+  makeItem,
+  makeSoundbite,
+} from '../../../../test/dtoFixtures';
 import type { InstalledMediaElementFake } from '../../../../test/mediaElementFake';
 import { installMediaElementFake } from '../../../../test/mediaElementFake';
 import { NonLiveMediaOrchestrator } from '../NonLiveMediaOrchestrator';
@@ -40,32 +47,29 @@ vi.mock('../../../../contexts/MediaPlayer', () => ({
   }),
 }));
 
-const item = {
+const item = makeItem({
   id: 10,
   id_text: 'item-1',
   title: 'Test item',
   channel_id: 1,
-} as unknown as DTOItem;
+});
 
-const clip = {
+const clip = makeClip({
   id: 100,
   id_text: 'clip-1',
-  start_time: 12,
-  end_time: 40,
-} as unknown as DTOClip;
+  start_time: '12',
+  end_time: '40',
+});
 
-const soundbite = {
+const soundbite = makeSoundbite({
   id: 200,
   id_text: 'soundbite-1',
-  start_time: 10,
-  duration: 20,
-  item: { id: 10, id_text: 'item-1' },
-} as unknown as DTOItemSoundbite;
+  start_time: '10',
+  duration: '20',
+  item: makeItem({ id: 10, id_text: 'item-1' }),
+});
 
-const addByRss = {
-  idText: 'arrs-1',
-  resourceData: { medium_id: MediumEnum.Podcast },
-} as unknown as MediaPlayerAddByRSSState;
+const addByRss = makeAddByRSSPlayerState();
 
 function loadDecision(listenSession: ListenSessionDirective): PlaybackLoadDecision {
   return {
@@ -185,7 +189,7 @@ describe('NonLiveMediaOrchestrator listen session', () => {
   it('starts an item session with the media duration on loadedmetadata', async () => {
     const { fake } = await renderAV({
       mpItem: item,
-      mpChannel: { id_text: 'channel-1', medium_id: MediumEnum.Podcast } as unknown as DTOChannel,
+      mpChannel: makeChannel({ id_text: 'channel-1', medium_id: MediumEnum.Podcast }),
       pendingPlaybackDecision: loadDecision('start'),
     });
 

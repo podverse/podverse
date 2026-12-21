@@ -27,6 +27,13 @@ import { MediumEnum } from '@podverse/helpers';
 import { AccountContext } from '../../../../contexts/Account';
 import { EmbedPlaybackModeProvider } from '../../../../contexts/EmbedPlaybackMode';
 import {
+  makeChannel,
+  makeChapter,
+  makeClip,
+  makeItem,
+  makeSoundbite,
+} from '../../../../test/dtoFixtures';
+import {
   type InstalledMediaElementFake,
   installMediaElementFake,
 } from '../../../../test/mediaElementFake';
@@ -55,38 +62,38 @@ type RenderOverrides = Partial<{
 }>;
 
 const channel = (mediumId: number): DTOChannel =>
-  ({
+  makeChannel({
     id: 1,
     id_text: 'channel-1',
     medium_id: mediumId,
     title: 'Test channel',
-  }) as unknown as DTOChannel;
+  });
 
 const item = (id: number, idText: string): DTOItem =>
-  ({
+  makeItem({
     id,
     id_text: idText,
     title: 'Test item',
     channel_id: 1,
-  }) as unknown as DTOItem;
+  });
 
 const clip = (startTime: number, endTime: number): DTOClip =>
-  ({
+  makeClip({
     id: 100,
     id_text: 'clip-1',
-    start_time: startTime,
-    end_time: endTime,
-    item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOClip;
+    start_time: String(startTime),
+    end_time: String(endTime),
+    item: makeItem({ id: 10, id_text: 'item-1' }),
+  });
 
 const soundbite = (startTime: number, duration: number): DTOItemSoundbite =>
-  ({
+  makeSoundbite({
     id: 200,
     id_text: 'soundbite-1',
-    start_time: startTime,
-    duration,
-    item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOItemSoundbite;
+    start_time: String(startTime),
+    duration: String(duration),
+    item: makeItem({ id: 10, id_text: 'item-1' }),
+  });
 
 const chapter = (
   id: number,
@@ -94,14 +101,14 @@ const chapter = (
   endTime: number,
   title = 'Test chapter'
 ): DTOItemChapter =>
-  ({
+  makeChapter({
     id,
     id_text: `chapter-${id}`,
-    start_time: startTime,
-    end_time: endTime,
+    start_time: String(startTime),
+    end_time: String(endTime),
     title,
     table_of_contents: false,
-  }) as unknown as DTOItemChapter;
+  });
 
 interface RenderResult {
   audio: HTMLMediaElement;
