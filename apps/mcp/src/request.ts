@@ -25,6 +25,10 @@ export interface BuiltRequest {
   init: RequestInit;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function appendQuery(query: URLSearchParams, key: string, value: unknown): void {
   if (value === undefined || value === null) return;
 
@@ -100,14 +104,8 @@ export function buildApiRequest(
     throw new Error(`Missing required argument(s): ${missing.join(', ')}`);
   }
 
-  if (
-    route.bodyWrapped &&
-    remaining.body !== undefined &&
-    remaining.body !== null &&
-    typeof remaining.body === 'object' &&
-    !Array.isArray(remaining.body)
-  ) {
-    const body = remaining.body as Record<string, unknown>;
+  if (route.bodyWrapped && isRecord(remaining.body)) {
+    const body = remaining.body;
     const missingBody = route.bodyRequiredParams.filter(
       (name) => body[name] === undefined || body[name] === null
     );

@@ -75,7 +75,7 @@ function mergeAllOf(
   delete merged.allOf;
 
   const properties: Record<string, unknown> = {
-    ...((schema.properties as Record<string, unknown> | undefined) ?? {}),
+    ...(isRecord(schema.properties) ? schema.properties : {}),
   };
   const required = new Set<string>(
     Array.isArray(schema.required)
@@ -84,11 +84,11 @@ function mergeAllOf(
   );
 
   for (const part of schema.allOf) {
-    const resolved = mergeAllOf(part as Record<string, unknown> | undefined);
+    const resolved = mergeAllOf(isRecord(part) ? part : undefined);
     if (!resolved) continue;
 
-    if (resolved.properties && typeof resolved.properties === 'object') {
-      Object.assign(properties, resolved.properties as Record<string, unknown>);
+    if (isRecord(resolved.properties)) {
+      Object.assign(properties, resolved.properties);
     }
     if (Array.isArray(resolved.required)) {
       for (const entry of resolved.required) {
@@ -123,9 +123,9 @@ function parameterSchema(param: OpenApiParameter): Record<string, unknown> {
 
 function pathParameterNames(urlPath: string, parameters: OpenApiParameter[]): string[] {
   const names = new Set(
-    parameters
-      .filter((param) => param.in === 'path' && param.name)
-      .map((param) => param.name as string)
+    parameters.flatMap((param) =>
+      param.in === 'path' && typeof param.name === 'string' ? [param.name] : []
+    )
   );
 
   for (const match of urlPath.matchAll(/\{([^}]+)\}/g)) {
@@ -249,7 +249,7 @@ export function generateToolRegistry(
       const operationParameters = Array.isArray(operation.parameters) ? operation.parameters : [];
       const parameters = mergeParameters(pathItemParameters, operationParameters);
       const pathParams = pathParameterNames(urlPath, parameters);
-      const properties: Record<string, object> = {};
+      const properties: Record<string, Record<string, unknown>> = {};
       const required = new Set<string>();
       const queryParams: string[] = [];
       const headerParams: string[] = [];
@@ -258,7 +258,7 @@ export function generateToolRegistry(
       for (const param of parameters) {
         if (!param?.name || !param.in) continue;
 
-        properties[param.name] = parameterSchema(param) as object;
+        properties[param.name] = parameterSchema(param);
         if (param.required) required.add(param.name);
 
         if (param.in === 'query') queryParams.push(param.name);
@@ -284,15 +284,13 @@ export function generateToolRegistry(
 
       if (bodySchema) {
         const bodyProperties =
-          bodySchema.properties &&
-          typeof bodySchema.properties === 'object' &&
-          Object.keys(bodySchema.properties).length > 0
-            ? (bodySchema.properties as Record<string, unknown>)
+          isRecord(bodySchema.properties) && Object.keys(bodySchema.properties).length > 0
+            ? bodySchema.properties
             : undefined;
 
         if (bodyProperties) {
           for (const [propName, propSchema] of Object.entries(bodyProperties)) {
-            properties[propName] = propSchema as object;
+            properties[propName] = isRecord(propSchema) ? propSchema : {};
           }
           bodyParamNames = Object.keys(bodyProperties);
           bodyRequiredParams = Array.isArray(bodySchema.required)
@@ -306,7 +304,10 @@ export function generateToolRegistry(
         ) {
           properties.body = {
             ...bodySchema,
-            description: (bodySchema.description as string | undefined) ?? 'JSON request body',
+            description:
+              typeof bodySchema.description === 'string'
+                ? bodySchema.description
+                : 'JSON request body',
           };
           bodyWrapped = true;
           bodyParamNames = ['body'];

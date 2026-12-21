@@ -68,11 +68,11 @@ export function createMcpServer(config: AppConfig): Server {
     if (registry === undefined) {
       return { tools: [] };
     }
-    return paginateTools(
-      registry.tools,
-      request.params?.cursor,
-      config.toolsPageSize
-    ) as ListToolsResult;
+    const page = paginateTools(registry.tools, request.params?.cursor, config.toolsPageSize);
+    return {
+      tools: page.tools,
+      ...(page.nextCursor !== undefined ? { nextCursor: page.nextCursor } : {}),
+    };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
@@ -93,11 +93,11 @@ export function createMcpServer(config: AppConfig): Server {
       };
     }
 
-    return executeApiCall(
-      routeContext,
-      (request.params.arguments ?? {}) as Record<string, unknown>,
-      config
-    ) as Promise<CallToolResult>;
+    const result = await executeApiCall(routeContext, request.params.arguments ?? {}, config);
+    return {
+      content: result.content,
+      ...(result.isError !== undefined ? { isError: result.isError } : {}),
+    };
   });
 
   return server;

@@ -4,6 +4,10 @@ import type { OpenApiSpecLike } from './toolgen.js';
 
 type JsonObject = Record<string, unknown>;
 
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null;
+}
+
 function resolvePointer(root: unknown, ref: string): unknown {
   if (!ref.startsWith('#/')) return undefined;
 
@@ -14,9 +18,8 @@ function resolvePointer(root: unknown, ref: string): unknown {
 
   let current: unknown = root;
   for (const part of parts) {
-    if (current === null || typeof current !== 'object') return undefined;
-    if (!(part in (current as JsonObject))) return undefined;
-    current = (current as JsonObject)[part];
+    if (!isJsonObject(current) || !(part in current)) return undefined;
+    current = current[part];
   }
 
   return current;
@@ -36,7 +39,9 @@ function repairMissingRefs(root: unknown): number {
       return;
     }
 
-    const object = node as JsonObject;
+    if (!isJsonObject(node)) return;
+
+    const object = node;
     const ref = object.$ref;
     if (
       typeof ref === 'string' &&
