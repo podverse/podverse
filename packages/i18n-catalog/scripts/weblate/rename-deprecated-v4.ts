@@ -16,11 +16,11 @@ import {
 const CATEGORY_SLUG = 'v4-archive';
 const CATEGORY_NAME = 'Deprecated: v4 archive (locked)';
 const ANNOUNCEMENT =
-  'Podverse NextGen translations now live on this same project in Shared, Consumer (Web + Mobile), Management Web, and Mobile Only. The deprecated v4 components are in the Deprecated: v4 archive (locked) category and stay readable so existing human translations remain visible. Imported strings and sources: https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md';
+  'Podverse NextGen translations now live on this same project in Shared, Consumer (Web + Mobile), Management Web, and Mobile Only. The deprecated v4 components are in the Deprecated: v4 archive (locked) category and stay readable. Confirmed v4 strings were imported where the NextGen meaning still matches; the rest remain in the locked archive. Review the mapping: https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md';
 const PROJECT_INSTRUCTIONS = [
   'Translate Shared, Consumer (Web + Mobile), Management Web, and Mobile Only.',
   'The Deprecated: v4 archive (locked) category keeps the old Podverse translations readable.',
-  'v4 human translations were preserved. See https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md.',
+  'Confirmed v4 human translations were imported where the NextGen meaning still matches. Unmatched v4 strings remain in the locked archive. See https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md.',
   'Yellow Needs editing strings are AI drafts. Confirming or editing a yellow string marks it human-verified and writes it to overrides/.',
   'Keep {placeholders} and XML tags intact.',
   'Legal agreements are not in Weblate.',

@@ -11,6 +11,9 @@
     "i18n:weblate:configure": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/configure.ts",
     "i18n:weblate:seed": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/seed-originals.ts",
     "i18n:weblate:rename-deprecated-v4": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/rename-deprecated-v4.ts",
+    "i18n:weblate:refresh-overrides": "tsx --tsconfig tsconfig.scripts.json scripts/weblate/refresh-overrides.ts",
+    "i18n:v4:map-locale": "tsx --tsconfig tsconfig.scripts.json scripts/v4/map-locale.ts",
+    "i18n:v4:import-locale": "tsx --tsconfig tsconfig.scripts.json scripts/v4/import-locale.ts",
     "lint": "eslint ./scripts --max-warnings 0",
     "type-check": "tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run"

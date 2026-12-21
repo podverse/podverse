@@ -57,8 +57,9 @@ Personal email addresses found in `_translatorsField` or translation text are re
   `legacyKey`, `englishSource`, `value`, optional `variants[]`)
 - `glossary.json` — v4 glossary terms and available translations
 - `fastlane/android/ru/` — Russian store copy from `podverse-rn#2216`
-- `reports/<locale>.md` — written later by each locale PR via
-  `packages/i18n-catalog/scripts/v4/map-locale.ts`
+- `reports/<locale>.md` — translator review record written by each locale PR via
+  `packages/i18n-catalog/scripts/v4/import-locale.ts`. Each row records the mapper match,
+  the import decision, and the skip reason when a string stays in the archive.
 
 ## Per-locale counts
 

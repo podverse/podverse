@@ -58,6 +58,35 @@ export function valueAtPath(obj: JsonObject, keyPath: string): JsonValue | undef
   return current;
 }
 
+export function setValueAtPath(obj: JsonObject, keyPath: string, value: string): void {
+  const parts = keyPath.split('.');
+  if (parts.length === 0) {
+    throw new Error('Cannot set an empty key path');
+  }
+
+  let current = obj;
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const part = parts[index];
+    if (part === undefined) {
+      throw new Error(`Invalid key path ${keyPath}`);
+    }
+    const next = current[part];
+    if (isJsonObject(next)) {
+      current = next;
+      continue;
+    }
+    const created: JsonObject = {};
+    current[part] = created;
+    current = created;
+  }
+
+  const leaf = parts[parts.length - 1];
+  if (leaf === undefined) {
+    throw new Error(`Invalid key path ${keyPath}`);
+  }
+  current[leaf] = value;
+}
+
 export function mergeForCompiled(
   originals: JsonValue,
   overrides: JsonValue | undefined
