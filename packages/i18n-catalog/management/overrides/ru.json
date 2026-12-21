@@ -1,24 +1,102 @@
 {
   "auth": {
-    "invalidCredentialsDefault": "Неверное имя пользователя или пароль"
+    "invalidCredentialsDefault": "Неверное имя пользователя или пароль",
+    "defaultBrandName": "Управление"
   },
   "billing": {
     "account": {
       "table": {
-        "ends": "Закончится:"
+        "ends": "Закончится:",
+        "error": "Ошибка",
+        "source": "Источник"
       }
+    },
+    "events": {
+      "table": {
+        "error": "Ошибка",
+        "status": "Статус"
+      },
+      "statusPending": "Ожидание",
+      "statusLabel": "Статус"
+    },
+    "products": {
+      "inactive": "Неактивен"
     }
   },
   "common": {
-    "back": "Назад"
+    "back": "Назад",
+    "cancel": "Отмена",
+    "new": "Новый",
+    "search": "Поиск"
   },
   "feedMergeReview": {
     "approve": "Одобрить",
     "columnFrom": "Из",
-    "columnMode": "Режим"
+    "columnMode": "Режим",
+    "filterStatus": "Статус",
+    "columnStatus": "Статус"
   },
   "feedRemoteStubs": {
     "columnDuration": "Продолжительность",
-    "statusCancelled": "Отменено"
+    "statusCancelled": "Отменено",
+    "mediumPodcast": "Подкаст",
+    "sectionSummary": "Сводка",
+    "mediumMusic": "Музыка",
+    "columnPending": "Ожидание",
+    "statusPending": "Ожидание",
+    "columnStatus": "Статус",
+    "mediumVideo": "Видео"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Отмена"
+    },
+    "searchPlaceholder": "Поиск",
+    "searchSubmitLabel": "Поиск"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Каналы",
+      "clip": "Клипы",
+      "playlist": "Плейлисты"
+    }
+  },
+  "storage": {
+    "loading": "Загрузка…",
+    "more": "Ещё"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Удалить",
+    "searchSubmit": "Поиск",
+    "originAdmin": "Управление",
+    "columnOrigin": "Источник"
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Сохранить пароль"
+    }
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Поиск",
+    "lookupButton": "Поиск"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Статус",
+    "columnStatus": "Статус"
+  },
+  "notifications": {
+    "table": {
+      "status": "Статус"
+    }
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Источник"
+    }
   }
 }

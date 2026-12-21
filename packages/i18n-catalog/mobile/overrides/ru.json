@@ -2,20 +2,45 @@
   "features": {
     "download": {
       "downloaded": "Загружено",
-      "paused": "Пауза"
+      "paused": "Пауза",
+      "section_in_progress": "В процессе",
+      "remove": "Удалить"
     }
   },
   "nav": {
     "menu": {
-      "section_other": "Прочее"
+      "section_other": "Прочее",
+      "section_features": "Функции"
     },
     "tab": {
-      "downloads": "Загрузки"
+      "downloads": "Загрузки",
+      "more": "Ещё"
     }
   },
   "settings": {
     "offline_mode": {
       "title": "Оффлайн режим"
+    },
+    "downloads": {
+      "auto_download_format_audio": "Аудио",
+      "limit_label": "Ограничение загрузки",
+      "download_format_remove": "Удалить",
+      "auto_download_format_video": "Видео"
+    }
+  },
+  "v4v": {
+    "section_available": "Доступно"
+  },
+  "debug_trace": {
+    "cancel": "Отмена",
+    "share_confirm": "Поделиться"
+  },
+  "error_log": {
+    "detail": {
+      "message": "Сообщение",
+      "field": {
+        "source": "Источник"
+      }
     }
   }
 }
