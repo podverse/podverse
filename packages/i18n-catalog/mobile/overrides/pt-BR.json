@@ -1,1 +1,24 @@
-{}
+{
+  "debug_trace": {
+    "cancel": "Cancelar",
+    "share_confirm": "Compartilhar"
+  },
+  "nav": {
+    "menu": {
+      "section_features": "Recursos"
+    },
+    "tab": {
+      "more": "Mais"
+    }
+  },
+  "features": {
+    "download": {
+      "remove": "Remover"
+    }
+  },
+  "settings": {
+    "downloads": {
+      "download_format_remove": "Remover"
+    }
+  }
+}

@@ -7,12 +7,72 @@
     },
     "products": {
       "inactive": "Inativo"
+    },
+    "events": {
+      "statusLabel": "Status",
+      "table": {
+        "status": "Status"
+      }
     }
   },
   "feedMergeReview": {
-    "approve": "Aprovar"
+    "approve": "Aprovar",
+    "filterStatus": "Status",
+    "columnStatus": "Status"
   },
   "feedRemoteStubs": {
-    "columnDuration": "Duração"
+    "columnDuration": "Duração",
+    "mediumMusic": "Música",
+    "columnItems": "Itens",
+    "sectionItems": "Itens",
+    "mediumPodcast": "Podcast",
+    "columnStatus": "Status"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "search": "Buscar"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Cancelar"
+    },
+    "searchPlaceholder": "Buscar",
+    "searchSubmitLabel": "Buscar"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "clip": "Clipes",
+      "playlist": "Playlists",
+      "item": "Itens"
+    }
+  },
+  "auth": {
+    "defaultBrandName": "Gestão"
+  },
+  "feedCatalogAllowlist": {
+    "originAdmin": "Gestão",
+    "searchSubmit": "Buscar",
+    "remove": "Remover"
+  },
+  "storage": {
+    "more": "Mais"
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Buscar",
+    "lookupButton": "Buscar"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Status",
+    "columnStatus": "Status"
+  },
+  "notifications": {
+    "table": {
+      "status": "Status"
+    }
   }
 }
