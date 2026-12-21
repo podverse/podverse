@@ -1,53 +1,53 @@
-Taste Profile is optional. It is available with a Premium membership. When it is on, {brand_name} tracks your listens to build your Taste Profile, so recommendations can reflect the shows you listen to. Those listens also count toward public popularity rankings without your name, which helps listeners find shows people are enjoying and helps creators see when their work is reaching people.
+テイストプロフィールは任意です。Premium メンバーシップで利用できます。オンのとき、{brand_name} は聴取を記録してテイストプロフィールを作成し、おすすめがお客様の聴く番組を反映できるようにします。それらの聴取は名前なしで公開の人気ランキングにも加算され、リスナーが人々が楽しんでいる番組を見つけやすくし、クリエイターが自分の作品が人々に届いていることを確認しやすくします。
 
-If you turn it on, {brand_name} counts you as one listener. Your name is not part of that count. You can turn it off any time in Settings. Turning it off deletes your Taste Profile and your stored listen records. All-time counts already on the public lists stay.
+オンにすると、{brand_name} はお客様を 1 人のリスナーとして数えます。その件数にお客様の名前は含まれません。設定でいつでもオフにできます。オフにすると、テイストプロフィールと保存された聴取記録が削除されます。すでに公開リストにある全期間の件数は残ります。
 
-# How a Listen Is Counted
+# 聴取のカウント方法
 
-A listen counts when you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record: the episode or track, the clip when you played a clip, and the show it belongs to. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile.
+聴取は、60 秒を聴いた時点、またはエピソードもしくはトラックの 25% を聴いた時点のうち、早い方でカウントされます。カウントされた各聴取はそれぞれ独立した記録です。エピソードまたはトラック、クリップを再生した場合はそのクリップ、および属する番組です。もう一度聴くと、再度カウントされることがあります。前回記録した聴取の直後に届いた新しい聴取は記録されません。記録される聴取数には 1 日あたりの上限があります。より低い 1 日あたりの上限が、そのうち公開リストに加算される件数を決めます。上限を超えた聴取もテイストプロフィールは更新します。自動化されたように見える聴取は公開リストから除外されることがありますが、テイストプロフィールは更新します。
 
-On the website, two more things are recorded for the public lists only: opening someone else's profile, and opening a playlist. Those opens do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens.
+ウェブサイトでは、公開リストのためだけに、さらに 2 つが記録されます。他人のプロフィールを開いたこと、およびプレイリストを開いたことです。それらのオープンはテイストプロフィールを更新しません。それらのオープンが記録される件数にも 1 日あたりの上限があります。自分のプロフィールを開いたことは記録されません。モバイルアプリはそれらのオープンを記録しません。
 
-Listening while signed out is not counted. If Taste Profile is off, new listens are not recorded.
+サインアウト中の聴取はカウントされません。テイストプロフィールがオフの場合、新しい聴取は記録されません。
 
-# What We Store
+# 保存する内容
 
-Each listen record has a random id for your account, which thing you played, how many seconds you heard, whether you finished it, and when. An open on the website records the id, what you opened, and when. If listening looks automated, the id also gets a mark with the reason and the time. While the mark is in place, the id's listens and opens are left out of the public lists. Listens and opens recorded while the mark was in place stay left out after it is removed. We also keep a count of recent minutes in which a new listen arrived too soon, and when the last one was. The mark and that count stay with the id when you turn Taste Profile off, and are deleted when you delete your account. A record does not include your name, your email, or your username. That id stays with your account. It is not shown on your public profile.
+各聴取記録には、アカウント用のランダムな ID、再生したもの、聴いた秒数、最後まで聴いたかどうか、および時刻があります。ウェブサイトでのオープンは、ID、開いたもの、および時刻を記録します。聴取が自動化されているように見える場合、ID には理由と時刻付きの印も付きます。印が付いている間、その ID の聴取とオープンは公開リストから除外されます。印が付いている間に記録された聴取とオープンは、印が外れた後も除外されたままです。新しい聴取が早すぎて届いた最近の分数のカウントと、最後の発生時刻も保持します。印とそのカウントは、テイストプロフィールをオフにしても ID とともに残り、アカウントを削除すると削除されます。記録には氏名、メールアドレス、ユーザー名は含まれません。その ID はアカウントに紐づいたままです。公開プロフィールには表示されません。
 
-We can still connect the id back to your account. That is how turning this off, and deleting your account, applies to you. This is not anonymous. We do not give the id to anyone else.
+当方はその ID をアカウントに結び付けることができます。オフにすること、およびアカウントを削除することが、お客様に適用されるのはそのためです。これは匿名ではありません。ID を他の誰にも渡しません。
 
-# Your Taste Profile
+# テイストプロフィール
 
-Your Taste Profile is a row for each show you listen to: a podcast, an album, or an artist. Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. The row keeps how many times you have listened, how many you finished, and when you first and last listened. It also keeps a picture of what you have been listening to lately and what you have listened to over a longer time.
+テイストプロフィールは、聴取する番組ごとに 1 行です。ポッドキャスト、アルバム、またはアーティストです。エピソードとトラックは独自の行にはなりません。エピソード、トラック、またはクリップの聴取は、属する番組を更新します。行には、聴いた回数、最後まで聴いた回数、最初と最後に聴いた日時が保持されます。最近聴いてきた内容と、より長い期間に聴いてきた内容の様子も保持します。
 
-You can see your Taste Profile in Settings. You can remove a show from it. That show moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back.
+テイストプロフィールは設定で確認できます。番組を削除できます。その番組は「おすすめに含めない」へ移り、テイストデータは削除されます。その一覧にある番組のその後の聴取は公開リストには加算されますが、番組を戻すことはありません。
 
-You can see Not Counted in Recommendations. Taking a show off that list asks you to choose: add it back to your Taste Profile, starting over, or only take it off the list. If you only take it off the list, a later listen can add it again.
+「おすすめに含めない」を確認できます。その一覧から番組を外すと、選択を求めます。テイストプロフィールへ最初から戻すか、一覧から外すだけかです。一覧から外すだけの場合、その後の聴取で再び追加されることがあります。
 
-Opening a profile or a playlist does not update your Taste Profile.
+プロフィールまたはプレイリストを開いても、テイストプロフィールは更新されません。
 
-# What the Lists Show
+# リストが表示する内容
 
-The public lists show counts. They do not show who listened. Those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+公開リストは件数を表示します。誰が聴いたかは表示しません。それらの件数はアカウントに結び付きません。各リストは、エピソード、番組、クリップ、プロフィール、またはプレイリストごとに、お客様を最大 1 回だけ数えます。日次、週次、月次のリストは保存された記録から数えられるため、記録が削除されると、お客様の聴取はそれらのリストから外れます。全期間の件数は、一定期間の後にのみ再びお客様を加えます。
 
-# What We Do Not Do
+# 行わないこと
 
-- We do not sell this information.
-- We do not share your Taste Profile with anyone else.
-- We do not use it to advertise to you.
+- この情報を販売しません。
+- テイストプロフィールを他の誰とも共有しません。
+- お客様への広告には使いません。
 
-# How Long We Keep It
+# 保持期間
 
-Listen records are kept for {retention_days} days. We then delete a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account.
+聴取記録は {retention_days} 日間保持されます。その後、1 か月分の記録をまとめて削除するため、その月が削除されるまで記録が残ることがあります。テイストプロフィールはそのスケジュールの対象ではありません。テイストプロフィールをオフにするか、アカウントを削除するまで残ります。
 
-All-time counts already added to the public lists stay after a record is deleted. Those counts are numbers, not a list of listeners.
+記録が削除された後も、すでに公開リストに加えられた全期間の件数は残ります。それらの件数は数値であり、リスナーの一覧ではありません。
 
-Deleting your account deletes the random id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+アカウントを削除すると、ランダムな ID、聴取記録、テイストプロフィール、および「おすすめに含めない」一覧が削除されます。公開の全期間の件数は残ります。
 
-# Changing Your Mind
+# 考えを変える場合
 
-Turn this on or off in Settings. Turning it off asks you to confirm, because we then delete your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. All-time counts already on the public lists stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded.
+設定でオンまたはオフにします。オフにすると確認を求めます。その後、テイストプロフィール、「おすすめに含めない」一覧、および保存された聴取記録を直ちに削除するためです。すでに公開リストにある全期間の件数は残ります。後でオンにすると、おすすめは最初から始まります。再びオンにしても、1 日あたりの上限はリセットされず、オフにした後の一定期間は、新しい聴取がテイストプロフィールを更新しますが公開リストには加算されず、プロフィールまたはプレイリストを開いたことも記録されません。
 
-If your membership ends, or if this explanation changes and you have not confirmed it yet, we stop new records and keep your Taste Profile paused. Your Not Counted in Recommendations list stays. Listen records already stored still age out on the schedule above. The Taste Profile starts updating again when tracking is on. We do not delete it in those cases.
+メンバーシップが終了した場合、またはこの説明が変わってもまだ確認していない場合、新しい記録を止め、テイストプロフィールは一時停止したままにします。「おすすめに含めない」一覧は残ります。すでに保存された聴取記録は、上記のスケジュールで期限切れになります。追跡がオンになると、テイストプロフィールは再び更新を始めます。これらの場合は削除しません。
 
-If you turn it off, we will not ask again when this explanation changes. If you turn it on, and we later change what we record or how long we keep it, we will ask again. Until you say yes to that update, tracking stays off.
+オフにした場合、この説明が変わっても再び尋ねません。オンにしていて、後で記録内容または保持期間を変えた場合は、再び尋ねます。その更新にはいと答えるまで、追跡はオフのままです。

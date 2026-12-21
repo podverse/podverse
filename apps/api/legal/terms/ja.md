@@ -1,55 +1,55 @@
-{brand_name} is operated by {legal_name}. These terms describe how we handle your data and our service.
+{brand_name} は {legal_name} が運営しています。これらの規約は、お客様のデータと当サービスの取り扱いについて説明します。
 
-{brand_name} will never sell or share private user data.
+{brand_name} は、非公開のユーザーデータを販売または共有することはありません。
 
-# The Service
+# サービス
 
-We will never put advertisements next to or within a podcast's content without that podcast's permission.
+ポッドキャストの許可なく、そのコンテンツの横や内部に広告を掲載することはありません。
 
-All audio or video files found on {brand_domain} load from the podcaster's own public server. We do not host podcast audio or video files ourselves.
+{brand_domain} で見つかる音声または動画ファイルは、すべてポッドキャスター自身の公開サーバーから読み込まれます。当方はポッドキャストの音声または動画ファイルをホストしていません。
 
-We host podcast links and content from third-party podcast feeds and sites. These have their own independent privacy policies, and we have no responsibility for their content or activities.
+第三者のポッドキャストフィードおよびサイトからのポッドキャストのリンクとコンテンツをホストしています。これらには独自のプライバシーポリシーがあり、その内容や活動について当方は責任を負いません。
 
-All clips hosted on {brand_domain} are crowd-sourced and unofficial, unless otherwise noted by the podcaster themselves.
+{brand_domain} でホストされているクリップは、ポッドキャスター自身が別途記載している場合を除き、クラウドソースによる非公式なものです。
 
-Clips load within the full episode's media file, so the user always has access to the full recording.
+クリップはエピソード全体のメディアファイル内で読み込まれるため、ユーザーは常に完全な録音にアクセスできます。
 
-We also host reduced size podcast images from podcasters' feeds, to save user network data and speed up page loading times.
+ユーザーの通信量を節約し、ページの読み込みを速くするため、ポッドキャスターのフィードから縮小したポッドキャスト画像もホストしています。
 
-# Your Data
+# お客様のデータ
 
-Queue, sign-in, and account playback data are required to run {brand_name}. We do not ask for separate consent for this core functionality. Remembering playback while logged out is optional and controlled by the cookie banner.
+キュー、サインイン、およびアカウントの再生データは、{brand_name} を運用するために必要です。この基本機能について、別途の同意は求めません。ログアウト中の再生位置の記憶は任意であり、Cookie バナーで制御します。
 
-## Taste Profile
+## テイストプロフィール
 
-Taste Profile is an optional feature. It is available with a Premium membership. It is built from your listens, and those listens also count toward public popularity rankings without your name. It stays off until you turn it on, and you can turn it off in account settings. Turning it off does not limit playback, your account, or a membership.
+テイストプロフィールは任意の機能です。Premium メンバーシップで利用できます。お客様の聴取から作成され、それらの聴取は名前なしで公開の人気ランキングにも加算されます。オンにするまでオフのままで、アカウント設定でオフにできます。オフにしても、再生、アカウント、メンバーシップは制限されません。
 
-When it is on, {legal_name} records a listen once you have heard 60 seconds, or 25% of the episode or track, whichever comes first. Each counted listen is its own record. The record includes the episode or track, the clip when you played a clip, the show it belongs to, how many seconds you heard, whether you finished it, and the time. Hearing it again can count again. A new listen that arrives too soon after your last recorded one is not recorded. There is a daily limit on how many listens are recorded. A lower daily limit sets how many of them count toward the public lists; listens past it still update your Taste Profile. Listening that looks automated can be left out of the public lists; it still updates your Taste Profile. On the website, opening someone else's profile is recorded, and opening a playlist is recorded. Those opens count toward public lists only. They do not update your Taste Profile. There is a daily limit on how many of those opens are recorded. Opening your own profile is not recorded. The mobile apps do not record those opens. Listening while signed out is not recorded this way.
+オンのとき、{legal_name} は、60 秒を聴いた時点、またはエピソードもしくはトラックの 25% を聴いた時点のうち、早い方で聴取を記録します。カウントされた各聴取はそれぞれ独立した記録です。記録には、エピソードまたはトラック、クリップを再生した場合はそのクリップ、属する番組、聴いた秒数、最後まで聴いたかどうか、および時刻が含まれます。もう一度聴くと、再度カウントされることがあります。前回記録した聴取の直後に届いた新しい聴取は記録されません。記録される聴取数には 1 日あたりの上限があります。より低い 1 日あたりの上限が、そのうち公開リストに加算される件数を決めます。上限を超えた聴取もテイストプロフィールは更新します。自動化されたように見える聴取は公開リストから除外されることがありますが、テイストプロフィールは更新します。ウェブサイトでは、他人のプロフィールを開いたこと、およびプレイリストを開いたことが記録されます。それらのオープンは公開リストにのみ加算されます。テイストプロフィールは更新しません。それらのオープンが記録される件数にも 1 日あたりの上限があります。自分のプロフィールを開いたことは記録されません。モバイルアプリはそれらのオープンを記録しません。サインアウト中の聴取は、この方法では記録されません。
 
-Each record stores a random id for your account. The id stays with your account. It is not your name, your email, or your public username. {legal_name} can connect that id back to your account, so your choice and a deletion request apply to you. The record is not anonymous.
+各記録には、アカウント用のランダムな ID が保存されます。この ID はアカウントに紐づいたままです。氏名、メールアドレス、公開ユーザー名ではありません。{legal_name} はその ID をアカウントに結び付けられるため、お客様の選択と削除請求がお客様に適用されます。記録は匿名ではありません。
 
-{legal_name} also keeps a Taste Profile: one row per show you listen to (a podcast, an album, or an artist). Episodes and tracks are not their own rows. A listen to an episode, a track, or a clip updates the show it belongs to. A row keeps how many times you have listened, how many you finished, when you first and last listened, and a picture of what you have been listening to lately and over a longer time. You can see this list in account settings. You can remove a show from it. The show then moves to Not Counted in Recommendations, and its taste data is deleted. Later listens to a show on that list still count on the public lists, and they do not add the show back. Taking a show off Not Counted in Recommendations asks you to add it back to your Taste Profile, starting over, or only to take it off that list. If you only take it off the list, a later listen can add it again. Opening a profile or a playlist does not update your Taste Profile.
+{legal_name} はテイストプロフィールも保持します。聴取する番組（ポッドキャスト、アルバム、またはアーティスト）ごとに 1 行です。エピソードとトラックは独自の行にはなりません。エピソード、トラック、またはクリップの聴取は、属する番組を更新します。行には、聴いた回数、最後まで聴いた回数、最初と最後に聴いた日時、および最近とより長い期間に聴いてきた内容の様子が保持されます。この一覧はアカウント設定で確認できます。番組を一覧から削除できます。その番組は「おすすめに含めない」へ移り、テイストデータは削除されます。その一覧にある番組のその後の聴取は公開リストには加算されますが、番組を戻すことはありません。「おすすめに含めない」から番組を外すと、テイストプロフィールへ最初から戻すか、その一覧から外すだけかを尋ねます。一覧から外すだけの場合、その後の聴取で再び追加されることがあります。プロフィールまたはプレイリストを開いても、テイストプロフィールは更新されません。
 
-The records and the Taste Profile are used to count listeners for discovery lists, so creators can see that their work is reaching people, and so recommendations can reflect shows you listen to. They are not sold, your Taste Profile is not shared with anyone else, and they are not used to advertise to you. Public lists show counts. They do not show who listened, and those counts are not tied to your account. Each list counts you at most once per episode, show, clip, profile, or playlist. The day, week, and month lists are counted from stored records, so when your records are deleted, your listening leaves those lists. The all-time count adds you again only after a set period.
+記録とテイストプロフィールは、発見用リストのリスナー数を数えるために使われ、クリエイターが自分の作品が人々に届いていることを確認でき、おすすめがお客様の聴く番組を反映できるようにします。販売されることはなく、テイストプロフィールが他の誰かと共有されることもなく、お客様への広告にも使われません。公開リストは件数を表示します。誰が聴いたかは表示せず、それらの件数はアカウントに結び付きません。各リストは、エピソード、番組、クリップ、プロフィール、またはプレイリストごとに、お客様を最大 1 回だけ数えます。日次、週次、月次のリストは保存された記録から数えられるため、記録が削除されると、お客様の聴取はそれらのリストから外れます。全期間の件数は、一定期間の後にのみ再びお客様を加えます。
 
-Listen records are kept for {retention_days} days. {legal_name} then deletes a whole month of records at once, so a record can remain until its month is removed. Your Taste Profile is not on that schedule. It stays until you turn Taste Profile off or you delete your account. All-time counts already published stay as numbers, without a list of who listened.
+聴取記録は {retention_days} 日間保持されます。その後 {legal_name} は 1 か月分の記録をまとめて削除するため、その月が削除されるまで記録が残ることがあります。テイストプロフィールはそのスケジュールの対象ではありません。テイストプロフィールをオフにするか、アカウントを削除するまで残ります。すでに公開された全期間の件数は、誰が聴いたかの一覧なしの数値として残ります。
 
-Turning Taste Profile off asks you to confirm. On confirm, {legal_name} deletes your Taste Profile, your Not Counted in Recommendations list, and your stored listen records right away. Public all-time counts already published stay. If you turn it on later, recommendations start from scratch. If you turn it on again, the daily limits do not start over, and for a set period after you turned it off, your new listens update your Taste Profile but do not count toward the public lists, and opening a profile or a playlist is not recorded. If your membership ends, or if this explanation changes and you have not confirmed it yet, new records stop and your Taste Profile stays paused until tracking is on again. Your Not Counted in Recommendations list stays. Listen records already stored still age out on that schedule. The Taste Profile is not deleted in those cases. If you turn it off, {legal_name} will not ask again when the explanation changes. If you turn it on, and what is recorded or how long it is kept later changes, you will be asked again. Until you say yes, tracking stays off.
+テイストプロフィールをオフにするときは確認を求めます。確認すると、{legal_name} はテイストプロフィール、「おすすめに含めない」一覧、および保存された聴取記録を直ちに削除します。すでに公開された全期間の件数は残ります。後でオンにすると、おすすめは最初から始まります。再びオンにしても、1 日あたりの上限はリセットされず、オフにした後の一定期間は、新しい聴取がテイストプロフィールを更新しますが公開リストには加算されず、プロフィールまたはプレイリストを開いたことも記録されません。メンバーシップが終了した場合、またはこの説明が変わってもまだ確認していない場合、新しい記録は止まり、追跡が再びオンになるまでテイストプロフィールは一時停止したままです。「おすすめに含めない」一覧は残ります。すでに保存された聴取記録は、そのスケジュールで期限切れになります。これらの場合、テイストプロフィールは削除されません。オフにした場合、説明が変わっても {legal_name} は再び尋ねません。オンにしていて、記録内容または保持期間が後で変わった場合は、再び尋ねます。はいと答えるまで、追跡はオフのままです。
 
-Deleting your account deletes the id, your listen records, your Taste Profile, and your Not Counted in Recommendations list. The public all-time counts stay.
+アカウントを削除すると、ID、聴取記録、テイストプロフィール、および「おすすめに含めない」一覧が削除されます。公開の全期間の件数は残ります。
 
-To ask for a copy, a correction, or deletion sooner than that, email {contact_email}. If we refuse, reply to that email and we will review the request again.
+その期限より早くコピー、訂正、または削除を求める場合は、{contact_email} までメールしてください。拒否した場合は、そのメールに返信していただければ、請求を再度確認します。
 
-Anonymous web analytics (Cloudflare) load only if you accept analytics cookies in the consent banner.
+匿名のウェブ解析（Cloudflare）は、同意バナーで解析 Cookie を受け入れた場合にのみ読み込まれます。
 
-# Cookie Choices
+# Cookie の選択
 
-- **Accept All** — Analytics and remembering playback while logged out.
-- **Essential Only** — Remember playback while logged out; no analytics.
-- **None** — No optional device cookies; sign-in and account playback still work.
+- **すべて許可** — 解析と、ログアウト中の再生位置の記憶。
+- **必須のみ** — ログアウト中の再生位置の記憶。解析なし。
+- **なし** — 任意のデバイス Cookie なし。サインインとアカウントの再生は引き続き動作します。
 
-# The Company
+# 会社
 
-{legal_name} operates {brand_name} from the United States. These terms are governed by the laws of the state where {legal_name} is organized, and by United States federal law.
+{legal_name} は米国から {brand_name} を運営しています。これらの規約は、{legal_name} が設立された州の法律および米国連邦法に準拠します。
 
 {legal_address}
