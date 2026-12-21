@@ -33,6 +33,13 @@
     "settings": "Ajustes",
     "submit": "Enviar",
     "username": "Nombre de usuario",
-    "yes": "Sí"
+    "yes": "Sí",
+    "delete": "Eliminar",
+    "loading": "Cargando…"
+  },
+  "settings": {
+    "ui_theme": {
+      "dark": "Podverse"
+    }
   }
 }

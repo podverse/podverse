@@ -2,17 +2,50 @@
   "features": {
     "download": {
       "downloaded": "Descargado",
-      "paused": "En pausa"
+      "paused": "En pausa",
+      "dismiss": "Descartar",
+      "download": "Descargar",
+      "section_in_progress": "En progreso",
+      "remove": "Eliminar"
     }
   },
   "nav": {
     "tab": {
-      "downloads": "Descargas"
+      "downloads": "Descargas",
+      "more": "Más"
+    },
+    "menu": {
+      "section_other": "Otro"
     }
   },
   "settings": {
     "offline_mode": {
       "title": "Modo sin conexión"
+    },
+    "notifications": {
+      "banner_dismiss": "Descartar"
+    },
+    "downloads": {
+      "auto_download_format_audio": "Audio",
+      "limit_label": "Límite de descarga",
+      "auto_download_format_video": "Vídeo"
+    }
+  },
+  "v4v": {
+    "section_available": "Disponible",
+    "section_connected": "Conectado",
+    "status_connected": "Conectado"
+  },
+  "debug_trace": {
+    "cancel": "Cancelar",
+    "share_confirm": "Compartir"
+  },
+  "error_log": {
+    "detail": {
+      "message": "Mensaje",
+      "field": {
+        "source": "Origen"
+      }
     }
   }
 }
