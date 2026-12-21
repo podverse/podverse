@@ -2,7 +2,9 @@
   "feedMergeReview": {
     "approve": "ஒப்புதல்",
     "columnFrom": "இருந்து",
-    "columnMode": "பயன்முறை"
+    "columnMode": "பயன்முறை",
+    "filterStatus": "நிலை",
+    "columnStatus": "நிலை"
   },
   "common": {
     "back": "பின்",
@@ -10,15 +12,23 @@
     "next": "அடுத்தது"
   },
   "auth": {
-    "invalidCredentialsDefault": "தவறான பயனர்பெயர் அல்லது கடவுச்சொல்"
+    "invalidCredentialsDefault": "தவறான பயனர்பெயர் அல்லது கடவுச்சொல்",
+    "defaultBrandName": "மேலாண்மை"
   },
   "billing": {
     "events": {
-      "replay": "மீண்டும்இயக்கு"
+      "replay": "மீண்டும்இயக்கு",
+      "table": {
+        "error": "பிழை",
+        "status": "நிலை"
+      },
+      "statusLabel": "நிலை"
     },
     "account": {
       "table": {
-        "ends": "முடிக்கிறது: "
+        "ends": "முடிக்கிறது: ",
+        "error": "பிழை",
+        "source": "மூலம்"
       }
     },
     "products": {
@@ -26,6 +36,56 @@
     }
   },
   "feedRemoteStubs": {
-    "columnDuration": "காலம்"
+    "columnDuration": "காலம்",
+    "mediumPodcast": "வலையொலி",
+    "statusCancelled": "நீக்கறல் செய்யப்பட்டது",
+    "sectionSummary": "சுருக்கம்",
+    "mediumMusic": "இசை",
+    "columnStatus": "நிலை",
+    "mediumVideo": "காணொளி",
+    "columnItems": "உருப்படிகள்",
+    "sectionItems": "உருப்படிகள்"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "clip": "நறுக்குகள்",
+      "playlist": "இயக்குபட்டியல்கள்",
+      "item": "உருப்படிகள்"
+    }
+  },
+  "storage": {
+    "loading": "ஏற்றுகிறது…",
+    "more": "மேலும்"
+  },
+  "users": {
+    "advancedOverrides": {
+      "off": "அணை"
+    }
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "கடவுச்சொல்லைச் சேமிக்கவும்"
+    }
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "தேடல்"
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "நிலை",
+    "columnStatus": "நிலை"
+  },
+  "notifications": {
+    "table": {
+      "status": "நிலை"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "originAdmin": "மேலாண்மை",
+    "columnOrigin": "மூலம்"
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "மூலம்"
+    }
   }
 }
