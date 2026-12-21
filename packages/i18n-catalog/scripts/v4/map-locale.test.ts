@@ -34,7 +34,77 @@ describe('mapArchiveEntries', () => {
     );
 
     expect(rows[0]?.nextGenKey).toBe('shared:language.language');
+    expect(rows[0]?.matchKind).toBe('exact-english');
     expect(rows[1]?.nextGenKey).toBe('Preserved in archive (no NextGen equivalent)');
+    expect(rows[1]?.matchKind).toBe('unmatched');
+  });
+
+  it('maps a case or punctuation difference and lists ambiguous candidates', () => {
+    const rows = mapArchiveEntries(
+      [
+        {
+          component: 'podverse-rn',
+          legacyKey: 'Now playing',
+          englishSource: 'Now playing',
+          value: 'Lecture en cours',
+          source: 'Hosted Weblate podverse-rn',
+          sourceUrl: 'https://hosted.weblate.org/projects/podverse/podverse-rn/fr/',
+          weblateState: 'translated',
+        },
+        {
+          component: 'podverse-rn',
+          legacyKey: 'Find',
+          englishSource: 'Find',
+          value: 'Trouver',
+          source: 'Hosted Weblate podverse-rn',
+          sourceUrl: 'https://hosted.weblate.org/projects/podverse/podverse-rn/fr/',
+          weblateState: 'translated',
+        },
+        {
+          component: 'podverse-rn',
+          legacyKey: 'About',
+          englishSource: 'About',
+          value: 'À propos',
+          source: 'Hosted Weblate podverse-rn',
+          sourceUrl: 'https://hosted.weblate.org/projects/podverse/podverse-rn/fr/',
+          weblateState: 'translated',
+        },
+      ],
+      [
+        { layer: 'consumer', key: 'features.queue.now_playing', english: 'Now Playing' },
+        { layer: 'consumer', key: 'search.find_us', english: 'Find Us' },
+        { layer: 'consumer', key: 'info.about', english: 'About' },
+        { layer: 'consumer', key: 'about.title', english: 'About' },
+      ]
+    );
+
+    expect(rows[0]?.matchKind).toBe('normalized-english');
+    expect(rows[0]?.nextGenKey).toBe('consumer:features.queue.now_playing');
+    expect(rows[1]?.matchKind).toBe('unmatched');
+    expect(rows[2]?.matchKind).toBe('ambiguous');
+    expect(rows[2]?.candidates.map((candidate) => candidate.key)).toEqual([
+      'info.about',
+      'about.title',
+    ]);
+  });
+
+  it('does not map a legacy key onto a different NextGen English label', () => {
+    const rows = mapArchiveEntries(
+      [
+        {
+          component: 'podverse-web',
+          legacyKey: 'License',
+          englishSource: 'Copylefted libre license',
+          value: 'Licencia libre con copyleft',
+          source: 'Hosted Weblate podverse-web',
+          sourceUrl: 'https://hosted.weblate.org/projects/podverse/podverse-web/es/',
+          weblateState: 'translated',
+        },
+      ],
+      [{ layer: 'consumer', key: 'value.meta_boost.license_label', english: 'License:' }]
+    );
+
+    expect(rows[0]?.matchKind).toBe('unmatched');
   });
 });
 

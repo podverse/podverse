@@ -42,11 +42,24 @@ export type V4ArchiveLocaleFile = {
   entries: V4ArchiveEntry[];
 };
 
+export type MatchKind = 'exact-english' | 'normalized-english' | 'ambiguous' | 'unmatched';
+
 export type MappedArchiveRow = {
   entry: V4ArchiveEntry;
   nextGenKey: string;
-  matchKind: 'exact-english' | 'ambiguous' | 'unmatched';
+  matchKind: MatchKind;
+  candidates: NextGenEnglishKey[];
 };
+
+export function normalizeEnglish(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[.…]+$/g, '')
+    .replaceAll(/[!?:;,]+$/g, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -167,51 +180,109 @@ export function loadNextGenEnglishKeys(packageRoot: string): NextGenEnglishKey[]
   return keys;
 }
 
-function indexEnglish(keys: NextGenEnglishKey[]): Map<string, NextGenEnglishKey[]> {
+function indexEnglish(
+  keys: NextGenEnglishKey[],
+  normalize: boolean
+): Map<string, NextGenEnglishKey[]> {
   const index = new Map<string, NextGenEnglishKey[]>();
   for (const key of keys) {
-    const list = index.get(key.english) ?? [];
+    const lookup = normalize ? normalizeEnglish(key.english) : key.english;
+    const list = index.get(lookup) ?? [];
     list.push(key);
-    index.set(key.english, list);
+    index.set(lookup, list);
   }
   return index;
+}
+
+function lookupMatches(
+  entry: V4ArchiveEntry,
+  index: Map<string, NextGenEnglishKey[]>,
+  normalize: boolean
+): NextGenEnglishKey[] {
+  const english = normalize ? normalizeEnglish(entry.englishSource) : entry.englishSource;
+  const fromEnglish = index.get(english) ?? [];
+  if (fromEnglish.length > 0) {
+    return fromEnglish;
+  }
+  const legacyEqualsEnglish = normalize
+    ? normalizeEnglish(entry.legacyKey) === normalizeEnglish(entry.englishSource)
+    : entry.legacyKey === entry.englishSource;
+  if (!legacyEqualsEnglish) {
+    return [];
+  }
+  const legacy = normalize ? normalizeEnglish(entry.legacyKey) : entry.legacyKey;
+  return index.get(legacy) ?? [];
+}
+
+function candidateLabel(matches: NextGenEnglishKey[]): string {
+  return matches.map((match) => `${match.layer}:${match.key}`).join(', ');
 }
 
 export function mapArchiveEntries(
   entries: V4ArchiveEntry[],
   nextGenKeys: NextGenEnglishKey[]
 ): MappedArchiveRow[] {
-  const byEnglish = indexEnglish(nextGenKeys);
+  const byEnglish = indexEnglish(nextGenKeys, false);
+  const byNormalized = indexEnglish(nextGenKeys, true);
   return entries.map((entry) => {
-    const matches = byEnglish.get(entry.englishSource) ?? byEnglish.get(entry.legacyKey) ?? [];
-    if (matches.length === 1) {
-      const match = matches[0];
+    const exactMatches = lookupMatches(entry, byEnglish, false);
+    if (exactMatches.length === 1) {
+      const match = exactMatches[0];
       if (match === undefined) {
         return {
           entry,
           nextGenKey: 'Preserved in archive (no NextGen equivalent)',
           matchKind: 'unmatched',
+          candidates: [],
         };
       }
       return {
         entry,
         nextGenKey: `${match.layer}:${match.key}`,
         matchKind: 'exact-english',
+        candidates: exactMatches,
       };
     }
-    if (matches.length > 1) {
+    if (exactMatches.length > 1) {
       return {
         entry,
-        nextGenKey: `Preserved in archive (ambiguous NextGen match: ${matches
-          .map((match) => `${match.layer}:${match.key}`)
-          .join(', ')})`,
+        nextGenKey: `Ambiguous NextGen match: ${candidateLabel(exactMatches)}`,
         matchKind: 'ambiguous',
+        candidates: exactMatches,
+      };
+    }
+
+    const normalizedMatches = lookupMatches(entry, byNormalized, true);
+    if (normalizedMatches.length === 1) {
+      const match = normalizedMatches[0];
+      if (match === undefined) {
+        return {
+          entry,
+          nextGenKey: 'Preserved in archive (no NextGen equivalent)',
+          matchKind: 'unmatched',
+          candidates: [],
+        };
+      }
+      return {
+        entry,
+        nextGenKey: `${match.layer}:${match.key}`,
+        matchKind: 'normalized-english',
+        candidates: normalizedMatches,
+      };
+    }
+    if (normalizedMatches.length > 1) {
+      return {
+        entry,
+        nextGenKey: `Ambiguous NextGen match: ${candidateLabel(normalizedMatches)}`,
+        matchKind: 'ambiguous',
+        candidates: normalizedMatches,
       };
     }
     return {
       entry,
       nextGenKey: 'Preserved in archive (no NextGen equivalent)',
       matchKind: 'unmatched',
+      candidates: [],
     };
   });
 }
@@ -221,8 +292,10 @@ function escapeCell(value: string): string {
 }
 
 export function renderLocaleReport(locale: string, rows: MappedArchiveRow[]): string {
-  const mapped = rows.filter((row) => row.matchKind === 'exact-english').length;
-  const unmatched = rows.length - mapped;
+  const exact = rows.filter((row) => row.matchKind === 'exact-english').length;
+  const normalized = rows.filter((row) => row.matchKind === 'normalized-english').length;
+  const ambiguous = rows.filter((row) => row.matchKind === 'ambiguous').length;
+  const unmatched = rows.filter((row) => row.matchKind === 'unmatched').length;
   const fuzzy = rows.filter((row) => row.entry.weblateState === 'fuzzy').length;
   const conflicts = rows.filter(
     (row) => row.entry.variants !== undefined && row.entry.variants.length > 1
@@ -231,7 +304,7 @@ export function renderLocaleReport(locale: string, rows: MappedArchiveRow[]): st
   const lines = [
     `# v4 human translations: ${locale}`,
     '',
-    `Archived strings: ${rows.length}. Exact English matches: ${mapped}. Unmatched or ambiguous: ${unmatched}. Fuzzy: ${fuzzy}. Conflicts: ${conflicts}.`,
+    `Archived strings: ${rows.length}. Exact English matches: ${exact}. Normalized English matches: ${normalized}. Ambiguous: ${ambiguous}. Unmatched: ${unmatched}. Fuzzy: ${fuzzy}. Conflicts: ${conflicts}.`,
     '',
     'Fuzzy Weblate strings stay in this archive until a reviewer confirms them. Locale pull requests write verified matches into sparse `overrides/` and leave unmatched strings here.',
     '',
@@ -291,9 +364,10 @@ function main(): void {
     process.exit(1);
   }
   const result = mapLocale({ locale });
-  const mapped = result.rows.filter((row) => row.matchKind === 'exact-english').length;
+  const exact = result.rows.filter((row) => row.matchKind === 'exact-english').length;
+  const normalized = result.rows.filter((row) => row.matchKind === 'normalized-english').length;
   console.info(
-    `Wrote ${result.reportPath} (${result.rows.length} archived, ${mapped} exact English matches)`
+    `Wrote ${result.reportPath} (${result.rows.length} archived, ${exact} exact English matches, ${normalized} normalized English matches)`
   );
 }
 

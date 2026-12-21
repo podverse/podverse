@@ -24,7 +24,7 @@ function projectPayload(): Record<string, unknown> {
     name: 'Podverse',
     web: 'https://podverse.fm',
     instructions:
-      'v4 human translations were preserved. See https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md.',
+      'Confirmed v4 human translations were imported where the NextGen meaning still matches. Unmatched v4 strings remain in the locked archive. See https://github.com/podverse/podverse/blob/develop/docs/localization/V4-TRANSLATION-MIGRATION.md.',
     translation_review: false,
     commit_policy: 20,
     new_lang: 'contact',
