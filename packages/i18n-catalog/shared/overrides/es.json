@@ -16,7 +16,9 @@
       "ru": "Ruso",
       "sv": "Sueco",
       "tr": "Turco"
-    }
+    },
+    "description": "Elige el idioma utilizado en toda la aplicación.",
+    "select_language": "Seleccionar idioma"
   },
   "misc": {
     "category": "Categoría",
