@@ -3,6 +3,12 @@
     "sort": {
       "a_z": "A-Z",
       "random": "Aleatòri"
+    },
+    "type": {
+      "all": "Tot"
+    },
+    "screen": {
+      "sort_heading": "Tria"
     }
   },
   "settings": {
@@ -14,12 +20,31 @@
     },
     "advanced": {
       "advanced": "Avançat"
+    },
+    "notifications": {
+      "cancel": "Anullar",
+      "category_general": "General"
+    },
+    "developer": {
+      "resources": {
+        "playlists": "Listas de lectura"
+      }
+    },
+    "opml": {
+      "outcome_subscribed": "Abonat"
+    },
+    "preferred_media_type": {
+      "video": "Vidèo"
+    },
+    "membership": {
+      "tier": "Estat"
     }
   },
   "features": {
     "playlist": {
       "add_to_playlist": "Apondre a la lista de lectura",
-      "playlist": "Tièra de lectura"
+      "playlist": "Tièra de lectura",
+      "playlists": "Listas de lectura"
     },
     "clip": {
       "clip": "Retalhatge"
@@ -29,16 +54,32 @@
     },
     "copied": "Copiat",
     "copy": "Copiar",
-    "my_library": "Ma bibliotèca"
+    "my_library": "Ma bibliotèca",
+    "profiles": "Perfils",
+    "share": "Partejar",
+    "subscribe": "S'abonar",
+    "unsubscribe": "Desabonament",
+    "embed_prefer_video": "Vidèo",
+    "embed": "Embarcat",
+    "embed_video_mute": "Amudir",
+    "embed_responsive_mute": "Amudir",
+    "add_by_rss": {
+      "status": "Estat"
+    }
   },
   "media": {
     "video": {
-      "channel": "Canal"
+      "channel": "Canal",
+      "channels": "Canals",
+      "video": "Vidèo"
     },
     "podcast": {
       "episode": "Episòdi",
       "episodes": "Episòdis",
       "podcasts": "Podcasts"
+    },
+    "music": {
+      "music": "Musica"
     }
   },
   "info": {
@@ -48,6 +89,11 @@
     },
     "transcript": {
       "transcript": "Transcripte"
+    },
+    "about": "A prepaus",
+    "people": {
+      "subscribe": "S'abonar",
+      "subscribed": "Abonat"
     }
   },
   "misc": {
@@ -58,10 +104,23 @@
     },
     "anonymous": "Anonim",
     "optional": "Opcional",
-    "terms": "Tèrmes"
+    "terms": "Tèrmes",
+    "available": "Disponible",
+    "cancel": "Anullar",
+    "items": "Elements",
+    "open_source": "Dobrir un flux"
   },
   "media_player": {
-    "play": "Legir"
+    "play": "Legir",
+    "share": "Partejar",
+    "source": {
+      "video": "Vidèo",
+      "source": "Sorga"
+    },
+    "mute": "Amudir",
+    "playback_speed": {
+      "playback_speed": "Velocitat de lectura"
+    }
   },
   "authentication": {
     "reset_password": "Reïnicializar senhal",
@@ -76,15 +135,67 @@
     "news": "Nòvas",
     "science": "Sciéncia",
     "sports": "Espòrts",
-    "technology": "Tecnologia"
+    "technology": "Tecnologia",
+    "history": "Istòria",
+    "music": "Musica"
   },
   "account_access": {
     "delete_button": "Suprimir lo compte"
   },
   "contact": {
-    "email": "Corrièr electronic"
+    "email": "Corrièr electronic",
+    "report_bug": "Senhalar una anomalia",
+    "contact": "Contacte",
+    "general": "General"
   },
   "value": {
-    "your_name": "Vòstre nom"
+    "your_name": "Vòstre nom",
+    "nwc": {
+      "status_connected": "Connectat"
+    },
+    "payment_methods": {
+      "status": {
+        "connected": "Connectat"
+      }
+    },
+    "message": "Messatge"
+  },
+  "about": {
+    "title": "A prepaus"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "A prepaus"
+      },
+      "contact": {
+        "title": "Contacte"
+      },
+      "playlists": {
+        "title": "Listas de lectura"
+      },
+      "profiles": {
+        "title": "Perfils"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Anullar"
+  },
+  "membership": {
+    "gate": {
+      "cancel": "Anullar"
+    },
+    "features": "Foncionalitats"
+  },
+  "notifications_page": {
+    "category_general": "General"
+  },
+  "subscriptions": {
+    "subscribed": "Abonat"
+  },
+  "pagination": {
+    "ariaNextPage": "Pagina seguenta",
+    "ariaPreviousPage": "Pagina precedenta"
   }
 }

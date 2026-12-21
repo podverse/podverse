@@ -8,7 +8,8 @@
       "all": "அனைத்தும்"
     },
     "screen": {
-      "filter_heading": "வடிப்பி"
+      "filter_heading": "வடிப்பி",
+      "sort_heading": "வரிசைப்படுத்து"
     }
   },
   "settings": {
@@ -22,10 +23,19 @@
       "advanced": "மேம்பட்ட"
     },
     "opml": {
-      "import_button": "OPML ஐ இறக்குமதி செய்க"
+      "import_button": "OPML ஐ இறக்குமதி செய்க",
+      "outcome_added_by_rss": "ஆர்எச்எச் ஆல் சேர்க்கப்பட்டது"
     },
     "developer": {
-      "name": "பெயர்"
+      "name": "பெயர்",
+      "resources": {
+        "history": "வரலாறு",
+        "clips": "நறுக்குகள்",
+        "playlists": "இயக்குபட்டியல்கள்"
+      }
+    },
+    "membership": {
+      "tier": "நிலை"
     }
   },
   "features": {
@@ -34,19 +44,26 @@
       "edit_playlist": "இயக்குபட்டியலைத் திருத்து",
       "my_playlists": "எனது இயக்குபட்டியல்கள்",
       "playlist": "இயக்குபட்டியல்",
-      "create_playlist": "இயக்குபட்டியலை உருவாக்கு"
+      "create_playlist": "இயக்குபட்டியலை உருவாக்கு",
+      "playlists": "இயக்குபட்டியல்கள்"
     },
     "queue": {
       "queue": "வரிசை",
       "queue_last": "வரிசை: கடைசியாக",
-      "queue_next": "வரிசை: அடுத்து"
+      "queue_next": "வரிசை: அடுத்து",
+      "now_playing": "இப்போது விளையாடுகிறது"
     },
     "clip": {
       "clip": "நறுக்கு",
       "clip_created": "நறுக்கு உருவாக்கப்பட்டது",
       "clip_updated": "நறுக்கு புதுப்பிக்கப்பட்டது",
       "delete_clip": "நறுக்கை நீக்கு",
-      "edit_clip": "நறுக்கைத் திருத்து"
+      "edit_clip": "நறுக்கைத் திருத்து",
+      "clips": "நறுக்குகள்",
+      "end_time": "இறுதி நேரம்",
+      "remove_end_time": "இறுதி நேரத்தை அகற்று",
+      "start_time": "தொடக்க நேரம்",
+      "link_to_clip": "நறுக்குபிற்கான இணைப்பு"
     },
     "download": {
       "downloading_episode": "இயல் பதிவிறக்குகிறது…",
@@ -56,7 +73,9 @@
     "my_library": "எனது நூலகம்",
     "my_profile": "எனது தன்விவரம்",
     "add_by_rss": {
-      "status_processing": "செயலாக்கம்…"
+      "status_processing": "செயலாக்கம்…",
+      "status": "நிலை",
+      "feed_url": "ஆர்எச்எச் ஊட்ட முகவரி"
     },
     "sign_in_offer": {
       "select": "தேர்ந்தெடுக்கவும்…"
@@ -64,7 +83,16 @@
     "unsubscribe": "குழுவிலகவும்",
     "copied": "நகலெடுக்கப்பட்டது",
     "copy": "நகலெடு",
-    "embed": "உட்பொதி"
+    "embed": "உட்பொதி",
+    "history": {
+      "history": "வரலாறு",
+      "mark_as_played": "விளையாடியபடி குறி",
+      "mark_as_unplayed": "விளையாடப்படாததைக் குறிக்கவும்"
+    },
+    "embed_list_content_clips": "நறுக்குகள்",
+    "embed_list_off": "அணை",
+    "embed_list_sort_label": "வரிசைப்படுத்து",
+    "embed_list_range_label": "நேர வரம்பு"
   },
   "misc": {
     "anonymous": "பெயரிலி",
@@ -77,14 +105,28 @@
     },
     "open_source": "திறந்த மூல",
     "optional": "விரும்பினால்",
-    "terms": "விதிமுறைகள்"
+    "terms": "விதிமுறைகள்",
+    "available": "கிடைக்கிறது",
+    "items": "உருப்படிகள்"
   },
   "info": {
     "chapter": {
       "chapters": "பாடங்கள்",
       "chapter": "பாடம்"
     },
-    "funding": "நிதிநல்கை"
+    "funding": "நிதிநல்கை",
+    "about": "பற்றி",
+    "summary": {
+      "summary": "சுருக்கம்",
+      "no_summary": "சுருக்கம் எதுவும் கிடைக்கவில்லை."
+    },
+    "rss": "ஆர்எச்எச்",
+    "rss_feed": "ஆர்எச்எச் ஊட்டம்",
+    "show_less": "குறைவாகக் காட்டு",
+    "show_more": "மேலும் காட்டு",
+    "transcript": {
+      "transcript": "பெயர்ப்புரைகள்"
+    }
   },
   "value": {
     "nwc": {
@@ -93,34 +135,45 @@
     },
     "boost": "ஊக்கம்",
     "boost_messages": {
-      "status_success": "அனுப்பப்பட்டது"
+      "status_success": "அனுப்பப்பட்டது",
+      "status_summary": "சுருக்கம்",
+      "outcome_success": "செய்"
     },
     "recipient": {
-      "type": "வகை"
+      "type": "வகை",
+      "show_less_info": "குறைவாகக் காட்டு",
+      "show_more_info": "மேலும் காட்டு",
+      "split": "பிளவு"
     },
     "your_name": "உங்கள் பெயர்"
   },
   "media": {
     "video": {
-      "channel": "வாய்க்கால்"
+      "channel": "வாய்க்கால்",
+      "channels": "சேனல்கள்"
     },
     "podcast": {
       "episode": "இயல்",
       "episodes": "இயல்கள்",
-      "podcasts": "வலையொலிகள்"
+      "podcasts": "வலையொலிகள்",
+      "podcast": "வலையொலி"
     },
     "music": {
       "album_go_to": "ஆல்பத்திற்குச் செல்",
       "album": "தொகுப்பு",
       "albums": "தொகுப்புகள்",
       "track": "தடம்",
-      "tracks": "தடங்கள்"
+      "tracks": "தடங்கள்",
+      "track_go_to": "கண்காணிக்கச் செல்",
+      "music": "இசை",
+      "no_tracks_found": "தடங்கள் எதுவும் கிடைக்கவில்லை"
     },
     "livestream": {
       "live": "நேரலை",
       "ended": "முடிந்தது: ",
       "pending": "திட்டமிடப்பட்டுள்ளது"
-    }
+    },
+    "more_options": "மேலும் விருப்பங்கள்"
   },
   "account_access": {
     "delete_button": "கணக்கை நீக்கு",
@@ -130,14 +183,32 @@
     "feature_request": "நற்பொருத்த கோரிக்கை",
     "live_chat": "நேரடி அரட்டை",
     "podcast_request": "வலையொலி கோரிக்கை",
-    "email": "மின்னஞ்சல்"
+    "email": "மின்னஞ்சல்",
+    "report_bug": "ஒரு பிழையைப் புகாரளி",
+    "chat_discord": "முரண்பாட்டில் எங்களுடன் அரட்டையடிக்கவும்",
+    "contact": "தொடர்பு",
+    "join_matrix_space": "எங்கள் அணி இடத்தில் சேரவும்",
+    "report_content_issue": "உள்ளடக்க சிக்கலைப் புகாரளிக்கவும்"
   },
   "membership": {
     "free": "இலவசம்",
     "checkout": {
       "privacy": "தனியுரிமை"
     },
-    "mobile_only_legend": "இந்த நற்பொருத்தத்தைப் பயன்படுத்தக் கைபேசி பயன்பாட்டைத் திற."
+    "mobile_only_legend": "இந்த நற்பொருத்தத்தைப் பயன்படுத்தக் கைபேசி பயன்பாட்டைத் திற.",
+    "comparison": {
+      "playlists": "இயக்குபட்டியல்களை உருவாக்கி பகிர்ந்து கொள்ளுங்கள்",
+      "download": "இயல்களைப் பதிவிறக்கவும்",
+      "mark_played": "விளையாடிய இயல்களை குறிக்கவும்",
+      "opml": "OPML இறக்குமதி மற்றும் ஏற்றுமதி",
+      "screen_reader": "திரை-வாசகர் அணுகல்",
+      "profiles": "கேட்பவரின் தன்விவரங்களுக்கு குழுசேரவும்",
+      "subscribe": "வலையொலிகளுக்கு குழுசேரவும்",
+      "support_foss": "திறந்த மூல மென்பொருளை ஆதரிக்கவும்",
+      "video": "காணொளி இயக்கம்"
+    },
+    "trial_limitations_show_less": "குறைவாகக் காட்டு",
+    "trial_limitations_show_more": "மேலும் காட்டு"
   },
   "layouts": {
     "grid_view": "கட்டம் பார்வை",
@@ -151,7 +222,18 @@
   },
   "media_player": {
     "pause": "இடைநிறுத்தம்",
-    "auto_queue": "தானி-வரிசை"
+    "auto_queue": "தானி-வரிசை",
+    "sleep_timer": {
+      "off": "அணை"
+    },
+    "play": "விளையாடுங்கள்",
+    "show_fullscreen_media_player": "முழுத்திரை ஊடக இயக்கியைக் காட்டு",
+    "playback_speed": {
+      "playback_speed": "பின்னணி விரைவு"
+    },
+    "source": {
+      "source": "மூலம்"
+    }
   },
   "authentication": {
     "resend_verification_email": "மீண்டும்அனுப்பு",
@@ -171,9 +253,36 @@
     "science": "அறிவியல்",
     "sports": "விளையாட்டு",
     "technology": "தொழில்நுட்பம்",
-    "truecrime": "உண்மையான குற்றம்"
+    "truecrime": "உண்மையான குற்றம்",
+    "history": "வரலாறு",
+    "music": "இசை",
+    "management": "மேலாண்மை"
   },
   "about": {
-    "download_app_store": "பயன்பாடு கடையில் பதிவிறக்கு"
+    "download_app_store": "பயன்பாடு கடையில் பதிவிறக்கு",
+    "title": "பற்றி"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "பற்றி"
+      },
+      "contact": {
+        "title": "தொடர்பு"
+      },
+      "playlists": {
+        "title": "இயக்குபட்டியல்கள்"
+      }
+    }
+  },
+  "subscriptions": {
+    "mark_all_seen": "பார்த்தபடி அனைத்தையும் குறிக்கவும்"
+  },
+  "taste_profile": {
+    "remove": "அகற்று"
+  },
+  "pagination": {
+    "ariaNextPage": "அடுத்த பக்கம்",
+    "ariaPreviousPage": "முந்தைய பக்கம்"
   }
 }

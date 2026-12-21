@@ -1,13 +1,82 @@
 {
   "feedMergeReview": {
-    "approve": "Goedkeuren"
+    "approve": "Goedkeuren",
+    "filterStatus": "Status",
+    "columnStatus": "Status"
   },
   "feedRemoteStubs": {
-    "columnDuration": "Duur"
+    "columnDuration": "Duur",
+    "mediumPodcast": "Podcast",
+    "mediumMusic": "Muziek",
+    "columnStatus": "Status"
   },
   "billing": {
     "products": {
       "inactive": "Inactief"
+    },
+    "account": {
+      "extend": {
+        "title": "Lidmaatschap verlengen",
+        "submit": "Lidmaatschap verlengen"
+      },
+      "table": {
+        "ends": "Einde",
+        "source": "Bron"
+      }
+    },
+    "events": {
+      "statusLabel": "Status",
+      "table": {
+        "status": "Status"
+      }
+    }
+  },
+  "common": {
+    "cancel": "Annuleren",
+    "search": "Zoeken"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Annuleren"
+    },
+    "searchPlaceholder": "Zoeken",
+    "searchSubmitLabel": "Zoeken"
+  },
+  "statsPage": {
+    "entityTypes": {
+      "clip": "Clips",
+      "playlist": "Afspeellijsten"
+    }
+  },
+  "storage": {
+    "more": "Meer"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Verwijderen",
+    "searchSubmit": "Zoeken",
+    "columnOrigin": "Bron"
+  },
+  "feedFlagStatus": {
+    "sectionFindAria": "Zoeken",
+    "lookupButton": "Zoeken"
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Bron"
+    }
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Status",
+    "columnStatus": "Status"
+  },
+  "notifications": {
+    "table": {
+      "status": "Status"
     }
   }
 }

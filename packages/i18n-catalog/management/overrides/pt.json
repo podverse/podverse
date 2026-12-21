@@ -3,15 +3,52 @@
     "approve": "Aprovar"
   },
   "common": {
-    "back": "Voltar"
+    "back": "Voltar",
+    "cancel": "Cancelar"
   },
   "feedRemoteStubs": {
     "statusCancelled": "Cancelado",
-    "columnDuration": "Duração"
+    "columnDuration": "Duração",
+    "mediumPodcast": "Podcast",
+    "mediumMusic": "Música",
+    "columnItems": "Itens",
+    "sectionItems": "Itens"
   },
   "billing": {
     "products": {
       "inactive": "Inativo"
+    },
+    "account": {
+      "table": {
+        "ends": "Termina"
+      }
+    }
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Cancelar"
+    }
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Canais",
+      "clip": "Clipes",
+      "item": "Itens"
+    }
+  },
+  "storage": {
+    "more": "Mais"
+  },
+  "feedCatalogAllowlist": {
+    "remove": "Remover",
+    "originAdmin": "Gestão"
+  },
+  "auth": {
+    "defaultBrandName": "Gestão"
+  },
+  "users": {
+    "membershipForm": {
+      "premium": "Premium"
     }
   }
 }

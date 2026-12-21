@@ -1,1 +1,16 @@
-{}
+{
+  "feedMergeReview": {
+    "approve": "Onayla"
+  },
+  "common": {
+    "cancel": "İptal"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "İptal"
+    }
+  },
+  "feedRemoteStubs": {
+    "mediumMusic": "Müzik"
+  }
+}

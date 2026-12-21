@@ -1,1 +1,10 @@
-{}
+{
+  "debug_trace": {
+    "cancel": "İptal"
+  },
+  "nav": {
+    "menu": {
+      "section_features": "Özellikler"
+    }
+  }
+}

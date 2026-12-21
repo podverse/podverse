@@ -2,12 +2,15 @@
   "features": {
     "download": {
       "downloaded": "பதிவிறக்கப்பட்டது",
-      "paused": "இடைநிறுத்தப்பட்டது"
+      "paused": "இடைநிறுத்தப்பட்டது",
+      "section_in_progress": "முன்னேற்றத்தில் உள்ளது",
+      "remove": "அகற்று"
     }
   },
   "nav": {
     "tab": {
-      "downloads": "பதிவிறக்கங்கள்"
+      "downloads": "பதிவிறக்கங்கள்",
+      "more": "மேலும்"
     },
     "menu": {
       "section_other": "மற்றொன்று"
@@ -16,6 +19,21 @@
   "settings": {
     "offline_mode": {
       "title": "இணைப்பில்லாத பயன்முறை"
+    },
+    "downloads": {
+      "limit_label": "பதிவிறக்க வரம்பு",
+      "download_format_remove": "அகற்று",
+      "auto_download_format_video": "காணொளி"
+    }
+  },
+  "v4v": {
+    "section_available": "கிடைக்கிறது"
+  },
+  "error_log": {
+    "detail": {
+      "field": {
+        "source": "மூலம்"
+      }
     }
   }
 }

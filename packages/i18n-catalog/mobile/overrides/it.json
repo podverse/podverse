@@ -8,5 +8,19 @@
     "tab": {
       "downloads": "Scaricati"
     }
+  },
+  "settings": {
+    "downloads": {
+      "auto_download_format_audio": "Audio",
+      "limit_label": "Limite scaricamento"
+    }
+  },
+  "v4v": {
+    "section_available": "Disponibile",
+    "section_connected": "Connesso",
+    "status_connected": "Connesso"
+  },
+  "debug_trace": {
+    "cancel": "Annulla"
   }
 }

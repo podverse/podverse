@@ -1,1 +1,28 @@
-{}
+{
+  "debug_trace": {
+    "cancel": "Annuleren",
+    "share_confirm": "Delen"
+  },
+  "nav": {
+    "tab": {
+      "more": "Meer"
+    }
+  },
+  "features": {
+    "download": {
+      "remove": "Verwijderen"
+    }
+  },
+  "settings": {
+    "downloads": {
+      "download_format_remove": "Verwijderen"
+    }
+  },
+  "error_log": {
+    "detail": {
+      "field": {
+        "source": "Bron"
+      }
+    }
+  }
+}
