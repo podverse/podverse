@@ -2,17 +2,89 @@
   "billing": {
     "products": {
       "inactive": "Inactivo"
+    },
+    "account": {
+      "table": {
+        "error": "Error",
+        "ends": "Finaliza",
+        "source": "Origen"
+      },
+      "extend": {
+        "title": "Ampliar membresía",
+        "submit": "Ampliar membresía"
+      }
+    },
+    "events": {
+      "table": {
+        "error": "Error",
+        "status": "Estado"
+      },
+      "statusPending": "Pendiente",
+      "statusLabel": "Estado"
     }
   },
   "common": {
-    "new": "Nuevo"
+    "new": "Nuevo",
+    "back": "Atrás",
+    "cancel": "Cancelar"
   },
   "feedMergeReview": {
     "approve": "Aprobar",
-    "columnMode": "Modo"
+    "columnMode": "Modo",
+    "columnFrom": "Desde",
+    "filterStatus": "Estado",
+    "columnStatus": "Estado"
   },
   "feedRemoteStubs": {
     "columnDuration": "Duración",
-    "statusCancelled": "Cancelado"
+    "statusCancelled": "Cancelado",
+    "mediumPodcast": "Pódcast",
+    "sectionSummary": "Resumen",
+    "mediumMusic": "Música",
+    "columnPending": "Pendiente",
+    "statusPending": "Pendiente",
+    "columnStatus": "Estado",
+    "mediumVideo": "Vídeo",
+    "columnItems": "Elementos",
+    "sectionItems": "Elementos"
+  },
+  "tableShared": {
+    "confirmDelete": {
+      "cancel": "Cancelar"
+    }
+  },
+  "statsPage": {
+    "entityTypes": {
+      "channel": "Canales",
+      "clip": "Clips",
+      "item": "Elementos"
+    }
+  },
+  "storage": {
+    "download": "Descargar",
+    "loading": "Cargando…",
+    "more": "Más"
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Guardar contraseña"
+    }
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Estado",
+    "columnStatus": "Estado"
+  },
+  "notifications": {
+    "table": {
+      "status": "Estado"
+    }
+  },
+  "feedCatalogAllowlist": {
+    "columnOrigin": "Origen"
+  },
+  "productMemberships": {
+    "pricingTable": {
+      "source": "Origen"
+    }
   }
 }

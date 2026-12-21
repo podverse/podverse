@@ -1,10 +1,14 @@
 {
   "about": {
-    "download_app_store": "Descargar en la App Store"
+    "download_app_store": "Descargar en la App Store",
+    "title": "Acerca de"
   },
   "account_access": {
     "delete_button": "Borrar cuenta",
-    "opml_button": "Exportar OPML"
+    "opml_button": "Exportar OPML",
+    "membership_heading": "Membresía",
+    "download_heading": "Descargar mis datos",
+    "download_button": "Descargar mis datos"
   },
   "authentication": {
     "reset_password": "Restablecer la contraseña",
@@ -26,33 +30,50 @@
     "science": "Ciencia",
     "sports": "Deportes",
     "technology": "Tecnología",
-    "truecrime": "Crímenes reales"
+    "truecrime": "Crímenes reales",
+    "music": "Música",
+    "management": "Gestión"
   },
   "contact": {
     "email": "Correo electrónico",
     "feature_request": "Solicitud de función",
     "live_chat": "Chat en vivo",
-    "podcast_request": "Solicitud de pódcast"
+    "podcast_request": "Solicitud de pódcast",
+    "chat_discord": "Chatea con nosotros en Discord",
+    "contact": "Contacto",
+    "general": "General",
+    "join_matrix_space": "Únase a nuestro espacio en Matrix",
+    "report_content_issue": "Informar de un problema de contenido"
   },
   "features": {
     "add_by_rss": {
-      "feed_url": "URL Feed RSS"
+      "feed_url": "URL Feed RSS",
+      "status_pending": "Pendiente",
+      "status_processing": "Procesando…",
+      "status": "Estado"
     },
     "clip": {
       "clip_created": "Clip Creado",
       "clip_updated": "Clip actualizado",
       "delete_clip": "Borrar Clip",
-      "edit_clip": "Editar Clip"
+      "edit_clip": "Editar Clip",
+      "clips": "Clips",
+      "end_time": "Hora de finalización",
+      "remove_end_time": "Eliminar hora de finalización",
+      "start_time": "tiempo de inicio",
+      "link_to_clip": "Enlace al clip"
     },
     "copied": "Copiado",
     "copy": "Copiar",
     "download": {
-      "download_episode": "Descargar el episodio"
+      "download_episode": "Descargar el episodio",
+      "downloading_episode": "Descargando episodio…"
     },
     "embed": "Incrustar",
     "history": {
       "mark_as_played": "Marcar como reproducido",
-      "mark_as_unplayed": "Marcar como NO reproducido"
+      "mark_as_unplayed": "Marcar como NO reproducido",
+      "history": "Historial"
     },
     "my_clips": "Mis Clips",
     "my_library": "Mi biblioteca",
@@ -62,7 +83,8 @@
       "create_playlist": "Crear lista de reproducción",
       "edit_playlist": "Editar lista de reproducción",
       "my_playlists": "Mis Listas de reproducción",
-      "playlist": "Lista de reproducción"
+      "playlist": "Lista de reproducción",
+      "playlists": "Listas de reproducción"
     },
     "queue": {
       "now_playing": "Reproduciendo ahora",
@@ -70,15 +92,35 @@
       "queue_last": "Cola: Última",
       "queue_next": "Cola: Siguiente"
     },
-    "unsubscribe": "Darse de baja"
+    "unsubscribe": "Darse de baja",
+    "embed_list_content_clips": "Clips",
+    "embed_list_sort_oldest": "Más antiguo",
+    "profiles": "Perfiles",
+    "embed_list_sort_recent": "Reciente",
+    "sign_in_offer": {
+      "select": "Seleccione…"
+    },
+    "share": "Compartir",
+    "embed_list_sort_label": "Ordenar",
+    "subscribe": "Suscribirse",
+    "embed_list_range_label": "Intervalo de tiempo",
+    "embed_video_mute": "Silenciar",
+    "embed_responsive_mute": "Silenciar"
   },
   "filters": {
     "screen": {
-      "filter_heading": "Filtrar"
+      "filter_heading": "Filtrar",
+      "sort_heading": "Ordenar"
     },
     "sort": {
       "a_z": "A-Z",
-      "random": "Al azar"
+      "random": "Al azar",
+      "oldest": "Más antiguo",
+      "recent": "Reciente"
+    },
+    "type": {
+      "all": "Todo",
+      "subscribed": "Suscrito"
     }
   },
   "info": {
@@ -91,6 +133,17 @@
     "rss_feed": "Feed RSS",
     "transcript": {
       "transcript": "Transcripción"
+    },
+    "about": "Acerca de",
+    "summary": {
+      "summary": "Resumen",
+      "no_summary": "No hay resumen disponible."
+    },
+    "show_less": "Mostrar menos",
+    "show_more": "Mostrar más",
+    "people": {
+      "subscribe": "Suscribirse",
+      "subscribed": "Suscrito"
     }
   },
   "layouts": {
@@ -99,7 +152,9 @@
   },
   "media": {
     "livestream": {
-      "pending": "Programado"
+      "pending": "Programado",
+      "live": "En directo",
+      "ended": "Terminado"
     },
     "music": {
       "album": "Álbum",
@@ -107,27 +162,59 @@
       "albums": "Álbumes",
       "track": "Pista",
       "track_go_to": "Ir a la Pista",
-      "tracks": "Pistas"
+      "tracks": "Pistas",
+      "music": "Música",
+      "no_tracks_found": "No se encontraron pistas"
     },
     "podcast": {
       "episode": "Episodio",
       "episodes": "Episodios",
-      "podcasts": "Podcasts"
+      "podcasts": "Podcasts",
+      "audio": "Audio"
     },
     "video": {
-      "channel": "Canal"
-    }
+      "channel": "Canal",
+      "channels": "Canales"
+    },
+    "more_options": "Más opciones"
   },
   "media_player": {
     "auto_queue": "Cola automática",
     "pause": "Pausa",
-    "play": "Reproducir"
+    "play": "Reproducir",
+    "source": {
+      "audio": "Audio"
+    },
+    "share": "Compartir",
+    "mute": "Silenciar",
+    "playback_speed": {
+      "playback_speed": "Velocidad de reproducción"
+    }
   },
   "membership": {
     "checkout": {
       "privacy": "Privacidad"
     },
-    "free": "Gratis"
+    "free": "Gratis",
+    "gate": {
+      "banner_dismiss": "Descartar",
+      "cancel": "Cancelar"
+    },
+    "comparison": {
+      "playlists": "Crear y compartir listas de reproducción",
+      "download": "Descargar episodios",
+      "mark_played": "Marcar episodios como reproducidos",
+      "opml": "Exportar e importar OPML",
+      "screen_reader": "Accesibilidad del lector de pantalla",
+      "profiles": "Suscribirse a perfiles de oyentes",
+      "subscribe": "Suscríbete a podcasts",
+      "support_foss": "Apoyar software de código abierto",
+      "video": "Reproducción de vídeo",
+      "clips": "Crear y compartir clips"
+    },
+    "membership": "Membresía",
+    "trial_limitations_show_less": "Mostrar menos",
+    "trial_limitations_show_more": "Mostrar más"
   },
   "misc": {
     "anonymous": "Anónimo",
@@ -140,24 +227,47 @@
       "private": "Privado",
       "public": "Público"
     },
-    "terms": "Condiciones"
+    "terms": "Condiciones",
+    "dismiss": "Descartar",
+    "available": "Disponible",
+    "cancel": "Cancelar",
+    "off": "Apagado",
+    "items": "Elementos"
   },
   "settings": {
     "account": {
       "account": "Cuenta",
       "change_password": {
         "new_password": "Nueva contraseña"
-      }
+      },
+      "download_my_data": "Descargar mis datos"
     },
     "advanced": {
       "advanced": "Avanzado"
     },
     "developer": {
-      "name": "Nombre"
+      "name": "Nombre",
+      "resources": {
+        "history": "Historial",
+        "clips": "Clips",
+        "playlists": "Listas de reproducción"
+      }
     },
     "opml": {
       "import_button": "Importar OPML",
-      "outcome_added_by_rss": "Añadido por RSS"
+      "outcome_added_by_rss": "Añadido por RSS",
+      "outcome_subscribed": "Suscrito"
+    },
+    "preferred_media_type": {
+      "audio": "Audio"
+    },
+    "notifications": {
+      "cancel": "Cancelar",
+      "category_general": "General"
+    },
+    "membership": {
+      "heading": "Membresía",
+      "tier": "Estado"
     }
   },
   "taste_profile_consent": {
@@ -166,14 +276,61 @@
   "value": {
     "boost_messages": {
       "outcome_success": "Éxito",
-      "status_success": "Enviado"
+      "status_success": "Enviado",
+      "status_summary": "Resumen"
     },
     "nwc": {
-      "disconnect_title": "Desconectar Cartera"
+      "disconnect_title": "Desconectar Cartera",
+      "status_connected": "Conectado"
     },
     "recipient": {
-      "type": "Tipo"
+      "type": "Tipo",
+      "show_less_info": "Mostrar menos",
+      "show_more_info": "Mostrar más"
     },
-    "your_name": "Tu nombre"
+    "your_name": "Tu nombre",
+    "boost": "Aumentar",
+    "payment_methods": {
+      "status": {
+        "connected": "Conectado"
+      }
+    },
+    "message": "Mensaje"
+  },
+  "seo": {
+    "pages": {
+      "about": {
+        "title": "Acerca de"
+      },
+      "contact": {
+        "title": "Contacto"
+      },
+      "playlists": {
+        "title": "Listas de reproducción"
+      },
+      "profiles": {
+        "title": "Perfiles"
+      },
+      "terms": {
+        "title": "Términos de servicio"
+      }
+    }
+  },
+  "terms_acceptance": {
+    "reject": "Cancelar",
+    "header": "Términos de servicio"
+  },
+  "notifications_page": {
+    "category_general": "General"
+  },
+  "subscriptions": {
+    "mark_all_seen": "Marcar todo como visto"
+  },
+  "terms": {
+    "terms": "Términos de servicio"
+  },
+  "pagination": {
+    "ariaNextPage": "Página siguiente",
+    "ariaPreviousPage": "Página anterior"
   }
 }
