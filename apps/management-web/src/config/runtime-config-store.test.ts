@@ -127,7 +127,7 @@ describe('management-web runtime-config store', () => {
   it('logs process.env fallback once in non-production mode', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     vi.stubEnv('NEXT_PUBLIC_API_PROTOCOL', 'http');
-    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const logSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     const { getRuntimeConfig } = await import('./runtime-config-store');
     getRuntimeConfig();

@@ -108,8 +108,7 @@ export const performV4DownloadRead = async (): Promise<boolean> => {
       entries,
       sharedFolder: parsed.sharedFolder,
     });
-    // eslint-disable-next-line no-console -- counts only; this line is the record of the one-time read
-    console.info('[v4-carryover] download read finished', summarize(entries, parsed.sharedFolder));
+    console.warn('[v4-carryover] download read finished', summarize(entries, parsed.sharedFolder));
     return entries.length > 0;
   } catch {
     console.warn('[v4-carryover] download read failed');

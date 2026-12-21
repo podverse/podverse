@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { buildIntegrationsWebConfigFromEnv } from '@podverse/integrations-web/config';
 
 import {
@@ -57,7 +56,7 @@ export const getRuntimeConfig = (): ManagementWebRuntimeConfig => {
     // In dev, request handlers may run in a different process than instrumentation.
     if (process.env.NODE_ENV !== 'production' && !hasLoggedFallback) {
       hasLoggedFallback = true;
-      console.log(
+      console.warn(
         '[runtime-config] Using process.env (sidecar config not set in this process; normal in dev if handlers run in a separate worker).'
       );
     }

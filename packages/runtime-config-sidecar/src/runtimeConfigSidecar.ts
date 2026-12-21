@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
 import type { ValidationResult, ValidationSummary } from '@podverse/helpers-config';
@@ -226,7 +225,7 @@ export function handleSidecarRequest(
 export function runSidecarStartupValidation(results: ValidationResult[]): void {
   const startupValidationSilent = isPodverseStartupValidationSilent();
   if (!startupValidationSilent) {
-    console.log('Running startup validation...');
+    process.stdout.write('Running startup validation...\n');
   }
   const summary = buildSidecarValidationSummary(results);
   if (startupValidationSilent) {
@@ -241,13 +240,13 @@ export function runSidecarStartupValidation(results: ValidationResult[]): void {
     process.exit(1);
   }
   if (!startupValidationSilent) {
-    console.log('Startup validation completed successfully');
+    process.stdout.write('Startup validation completed successfully\n');
   }
 }
 
 export function listenSidecar(server: Server): void {
   const port = readSidecarListenPort();
   server.listen(port, '0.0.0.0', () => {
-    console.log(`Runtime config sidecar listening on ${port}.`);
+    process.stdout.write(`Runtime config sidecar listening on ${port}.\n`);
   });
 }

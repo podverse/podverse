@@ -92,11 +92,9 @@ const orphanEntry = {
 
 describe('performV4DownloadRead', () => {
   const warnLog = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const readLog = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 
   beforeEach(() => {
     warnLog.mockClear();
-    readLog.mockClear();
     multiGet.mockReset();
     hasRead.mockReset();
     hasRead.mockResolvedValue(false);
@@ -110,7 +108,6 @@ describe('performV4DownloadRead', () => {
 
   afterAll(() => {
     warnLog.mockRestore();
-    readLog.mockRestore();
   });
 
   it('does not stage rows when the download list read throws, and tries again', async () => {
@@ -128,9 +125,12 @@ describe('performV4DownloadRead', () => {
     expect(saveRead).not.toHaveBeenCalled();
     expect(resolveRoots).not.toHaveBeenCalled();
     expect(listOrphans).not.toHaveBeenCalled();
-    expect(readLog).not.toHaveBeenCalled();
     expect(warnLog).toHaveBeenCalledTimes(2);
     expect(warnLog).toHaveBeenCalledWith('[v4-carryover] download read failed');
+    expect(warnLog).not.toHaveBeenCalledWith(
+      '[v4-carryover] download read finished',
+      expect.anything()
+    );
   });
 
   it('does not stage rows when the download list read throws three times', async () => {
@@ -159,8 +159,7 @@ describe('performV4DownloadRead', () => {
       entries: [orphanEntry],
       sharedFolder: null,
     });
-    expect(warnLog).not.toHaveBeenCalled();
-    expect(readLog).toHaveBeenCalledWith('[v4-carryover] download read finished', {
+    expect(warnLog).toHaveBeenCalledWith('[v4-carryover] download read finished', {
       addByRss: 0,
       downloaded: 0,
       downloading: 0,
@@ -193,8 +192,7 @@ describe('performV4DownloadRead', () => {
       sharedFolder: null,
     });
     expect(listOrphans).toHaveBeenCalledTimes(1);
-    expect(warnLog).not.toHaveBeenCalled();
-    expect(readLog).toHaveBeenCalledWith('[v4-carryover] download read finished', {
+    expect(warnLog).toHaveBeenCalledWith('[v4-carryover] download read finished', {
       addByRss: 0,
       downloaded: 1,
       downloading: 0,

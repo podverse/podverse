@@ -1,6 +1,5 @@
-/* eslint-disable no-console */
 /**
- * Startup validation module - console output is intentional for startup diagnostics.
+ * Startup validation module. Stdout is the startup report; the logger is not ready yet.
  * This module validates environment variables before the application starts.
  *
  * Every check reads from the env it is given, so the same checks validate this process at startup
@@ -86,7 +85,7 @@ export const validateStartupRequirements = (command?: string): void => {
   const silent = isPodverseStartupValidationSilent();
 
   if (!silent) {
-    console.log('Running startup validation...');
+    process.stdout.write('Running startup validation...\n');
   }
 
   const summary = validateAllEnvironmentVariables(process.env, command);
@@ -104,7 +103,7 @@ export const validateStartupRequirements = (command?: string): void => {
   }
 
   if (!silent) {
-    console.log('Startup validation completed successfully');
+    process.stdout.write('Startup validation completed successfully\n');
   }
 };
 

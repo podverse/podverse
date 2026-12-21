@@ -123,7 +123,7 @@ describe('perfSpans', () => {
 
   it('flushes a long timeline as short n/m lines that concatenate', async () => {
     const { flushPerfTimeline, perfMark } = await loadRecorder();
-    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const detail = 'x'.repeat(4000);
 
     perfMark('home.chip.tap', detail);
