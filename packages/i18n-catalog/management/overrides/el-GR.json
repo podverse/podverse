@@ -7,7 +7,8 @@
     "back": "Πίσω",
     "cancel": "Άκυρο",
     "next": "Επόμενο",
-    "search": "Αναζήτηση"
+    "search": "Αναζήτηση",
+    "new": "Νέο"
   },
   "feedCatalogAllowlist": {
     "remove": "Αφαίρεση",
@@ -18,10 +19,14 @@
     "sectionFindAria": "Αναζήτηση"
   },
   "feedMergeReview": {
-    "approve": "Έγκριση"
+    "approve": "Έγκριση",
+    "columnFrom": "Από",
+    "filterStatus": "Κατάσταση",
+    "columnStatus": "Κατάσταση"
   },
   "feedRemoteStubs": {
-    "mediumPodcast": "Podcast"
+    "mediumPodcast": "Podcast",
+    "columnStatus": "Κατάσταση"
   },
   "statsPage": {
     "entityTypes": {
@@ -43,6 +48,29 @@
   "users": {
     "membershipForm": {
       "premium": "Premium"
+    }
+  },
+  "billing": {
+    "events": {
+      "replay": "Επανάληψη",
+      "statusLabel": "Κατάσταση",
+      "table": {
+        "status": "Κατάσταση"
+      }
+    }
+  },
+  "admins": {
+    "setAdminPassword": {
+      "submit": "Αποθήκευση Κωδικού Πρόσβασης"
+    }
+  },
+  "statsFlaggedListeners": {
+    "filterStatus": "Κατάσταση",
+    "columnStatus": "Κατάσταση"
+  },
+  "notifications": {
+    "table": {
+      "status": "Κατάσταση"
     }
   }
 }

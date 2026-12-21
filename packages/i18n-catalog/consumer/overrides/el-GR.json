@@ -42,7 +42,13 @@
       "search": "Αναζήτηση"
     },
     "subscribe": "Εγγραφή",
-    "unsubscribe": "Κατάργηση εγγραφής"
+    "unsubscribe": "Κατάργηση εγγραφής",
+    "sign_in_offer": {
+      "select": "Επιλογή…"
+    },
+    "add_by_rss": {
+      "status": "Κατάσταση"
+    }
   },
   "filters": {
     "list": {
@@ -68,7 +74,10 @@
     "people": {
       "subscribe": "Εγγραφή"
     },
-    "rss_feed": "RSS τροφοδοσία"
+    "rss_feed": "RSS τροφοδοσία",
+    "summary": {
+      "summary": "Περίληψη"
+    }
   },
   "media_player": {
     "auto_queue": "Αυτόματη ουρά",
@@ -131,10 +140,12 @@
         "clips": "Κλιπ",
         "history": "Ιστορικό",
         "playlists": "Λίστες αναπαραγωγής"
-      }
+      },
+      "name": "Όνομα"
     },
     "membership": {
-      "tier_premium": "Premium"
+      "tier_premium": "Premium",
+      "tier": "Κατάσταση"
     },
     "notifications": {
       "cancel": "Άκυρο",
@@ -162,6 +173,10 @@
   "value": {
     "nwc": {
       "balance": "Υπόλοιπο"
+    },
+    "boost": "Ενισχύστε",
+    "boost_messages": {
+      "status_summary": "Περίληψη"
     }
   }
 }
