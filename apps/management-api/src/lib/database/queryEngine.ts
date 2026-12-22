@@ -196,7 +196,10 @@ function buildWhereClause(
         params.push(`%${filter.value}%`);
         break;
       case 'in': {
-        const values = filter.value as unknown[];
+        if (!Array.isArray(filter.value)) {
+          throw new DatabaseQueryError(`Filter "${filter.field}" requires an array value`);
+        }
+        const values = filter.value;
         const placeholders = values.map(() => {
           const i = paramIndex.value++;
           params.push(values[placeholders.length] ?? null);

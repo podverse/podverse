@@ -2,7 +2,7 @@ import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
 
-const podcastIndexTrendingPodcastsGet = async (args: CommandLineArgs) => {
+export const podcastIndexTrendingPodcastsGet = async (args: CommandLineArgs) => {
   try {
     getLoggerService().info(
       '[podcastIndex/trending/podcastsGet] Starting trending podcasts fetch...'
@@ -53,5 +53,3 @@ const podcastIndexTrendingPodcastsGet = async (args: CommandLineArgs) => {
     throw error;
   }
 };
-
-export default podcastIndexTrendingPodcastsGet;

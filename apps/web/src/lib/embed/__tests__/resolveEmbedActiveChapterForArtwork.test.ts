@@ -1,27 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOItemChapter } from '@podverse/helpers';
-
+import { makeChapter } from '../../../test/dtoFixtures';
 import { resolveEmbedActiveChapterForArtwork } from '../resolveEmbedActiveChapterForArtwork';
 
-const topicChapter = {
+const topicChapter = makeChapter({
   id_text: 'chap-topic',
   start_time: '20',
   end_time: '40',
   title: 'Topic A',
   img: 'http://localhost:2111/e2e/images/e2e-embed-item-art-1400.png',
   table_of_contents: true,
-} as DTOItemChapter;
+});
 
-const chapters: DTOItemChapter[] = [
-  {
+const chapters = [
+  makeChapter({
     id_text: 'chap-intro',
     start_time: '0',
     end_time: '20',
     title: 'Intro',
     img: 'http://localhost:2111/e2e/images/e2e-embed-item-art-1400.png',
     table_of_contents: true,
-  } as DTOItemChapter,
+  }),
   topicChapter,
 ];
 

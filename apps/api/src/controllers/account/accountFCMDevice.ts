@@ -4,9 +4,15 @@ import { localeBodySchema, validateBodyObject } from '@api/lib/validation/index.
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { AccountFCMDevicePlatformValues } from '@podverse/helpers';
 import { ACCOUNT_FCM_DEVICE_PLATFORM_VALUES } from '@podverse/helpers';
 import { AccountFCMDeviceService } from '@podverse/orm';
+
+import {
+  readAccountFCMDevicePlatform,
+  readNullableString,
+  readRequestBody,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 
 export class AccountFCMDeviceController {
   private static accountFCMDeviceService = new AccountFCMDeviceService();
@@ -27,11 +33,10 @@ export class AccountFCMDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { fcm_token, installation_id, platform } = req.body as {
-              fcm_token: string;
-              installation_id: string;
-              platform: AccountFCMDevicePlatformValues;
-            };
+            const body = readRequestBody(req);
+            const fcm_token = readRequiredString(body, 'fcm_token');
+            const installation_id = readRequiredString(body, 'installation_id');
+            const platform = readAccountFCMDevicePlatform(body);
             const accountFCMDevice =
               await AccountFCMDeviceController.accountFCMDeviceService.create(jwtUser.id, {
                 fcm_token,
@@ -68,12 +73,11 @@ export class AccountFCMDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { previous_fcm_token, new_fcm_token, installation_id, platform } = req.body as {
-              new_fcm_token: string;
-              installation_id: string;
-              previous_fcm_token: string | null;
-              platform: AccountFCMDevicePlatformValues;
-            };
+            const body = readRequestBody(req);
+            const previous_fcm_token = readNullableString(body, 'previous_fcm_token');
+            const new_fcm_token = readRequiredString(body, 'new_fcm_token');
+            const installation_id = readRequiredString(body, 'installation_id');
+            const platform = readAccountFCMDevicePlatform(body);
             const accountFCMDevice =
               await AccountFCMDeviceController.accountFCMDeviceService.update(jwtUser.id, {
                 new_fcm_token,
@@ -107,10 +111,9 @@ export class AccountFCMDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { fcm_token, installation_id } = req.body as {
-              fcm_token: string | null;
-              installation_id: string | null;
-            };
+            const body = readRequestBody(req);
+            const fcm_token = readNullableString(body, 'fcm_token');
+            const installation_id = readNullableString(body, 'installation_id');
             await AccountFCMDeviceController.accountFCMDeviceService.delete(jwtUser.id, {
               fcm_token: fcm_token ?? null,
               installation_id: installation_id ?? null,
@@ -158,7 +161,8 @@ export class AccountFCMDeviceController {
         validateBodyObject(Joi.object(localeBodySchema), req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { locale } = req.body as { locale: string };
+            const body = readRequestBody(req);
+            const locale = readRequiredString(body, 'locale');
             await AccountFCMDeviceController.accountFCMDeviceService.updateLocaleForAccount(
               jwtUser.id,
               { locale }

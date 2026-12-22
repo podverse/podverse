@@ -66,11 +66,12 @@ export class BillingPriceCatalogService {
       [PREMIUM_BILLING_PRODUCT_CODE, USD_CURRENCY_CODE, now]
     );
 
-    return rows as ActivePricingRow[];
+    const pricingRows: ActivePricingRow[] = rows;
+    return pricingRows;
   }
 
   private async getProductMembershipSettingsRow(): Promise<ProductMembershipSettingsRow | null> {
-    const rows = (await this.dataSourceRead.query(
+    const rows: ProductMembershipSettingsRow[] = await this.dataSourceRead.query(
       `
       SELECT
         free_trial_expiration_seconds,
@@ -81,7 +82,7 @@ export class BillingPriceCatalogService {
       WHERE id = 1
       LIMIT 1
       `
-    )) as ProductMembershipSettingsRow[];
+    );
 
     return rows[0] ?? null;
   }

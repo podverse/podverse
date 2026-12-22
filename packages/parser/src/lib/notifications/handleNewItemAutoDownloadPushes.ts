@@ -128,9 +128,8 @@ export async function handleNewItemAutoDownloadPushes(
       });
     }
   } catch (error) {
-    loggerService.logError('handleNewItemAutoDownloadPushes', error as Error);
-    loggerService.warn(
-      `handleNewItemAutoDownloadPushes: Channel ${channel.id_text} — ${(error as Error).message}`
-    );
+    loggerService.logError('handleNewItemAutoDownloadPushes', error);
+    const message = error instanceof Error ? error.message : String(error);
+    loggerService.warn(`handleNewItemAutoDownloadPushes: Channel ${channel.id_text} — ${message}`);
   }
 }

@@ -181,12 +181,16 @@ export class ObjectStorageService {
     if (params.cacheControl !== undefined && params.cacheControl !== '') {
       additionalHeaders['Cache-Control'] = params.cacheControl;
     }
+    const putObjectHeaders: NonNullable<Parameters<S3mini['putObject']>[4]> = Object.assign(
+      Object.create(null),
+      additionalHeaders
+    );
     await client.putObject(
       params.key,
       params.body,
       params.contentType,
       undefined,
-      additionalHeaders as Parameters<S3mini['putObject']>[4]
+      putObjectHeaders
     );
   }
 

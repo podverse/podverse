@@ -70,7 +70,11 @@ describe('serializeLoadCommand', () => {
     expect(args[1]).toBeNull();
     expect(args[2]).toBeNull();
     expect(args[3]).toBeNull();
-    expect(JSON.parse(args[4] as string)).toMatchObject({
+    const metaJson = args[4];
+    if (typeof metaJson !== 'string') {
+      throw new Error('expected serialized load meta');
+    }
+    expect(JSON.parse(metaJson)).toMatchObject({
       albumTitle: 'Album',
       idText: 'ep1',
       origin: 'js',

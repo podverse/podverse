@@ -52,10 +52,10 @@ router.get('/', ensureAuthenticated, requireCrud('notifications', 'read'), async
   }
 
   const service = new AdminNotificationCampaignService();
-  const page = value.page as number;
-  const limit = value.limit as number;
-  const status = value.status as AdminNotificationCampaignStatusEnum | undefined;
-  const category = value.category as AdminNotificationCampaign['category'] | undefined;
+  const page = value.page;
+  const limit = value.limit;
+  const status = value.status;
+  const category = value.category;
 
   const { rows, total } = await service.listPaginated({ category, limit, page, status });
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -103,7 +103,7 @@ router.post('/', ensureAuthenticated, requireCrud('notifications', 'create'), as
     return;
   }
 
-  const sendAtRaw = value.send_at as string | null | undefined;
+  const sendAtRaw = value.send_at;
   const sendAt = sendAtRaw === undefined || sendAtRaw === null ? null : new Date(sendAtRaw);
   if (
     sendAt !== null &&
@@ -126,16 +126,16 @@ router.post('/', ensureAuthenticated, requireCrud('notifications', 'create'), as
     : AdminNotificationCampaignStatusEnum.Scheduled;
 
   const campaign = await campaignService.create({
-    audience: value.audience as AdminNotificationCampaign['audience'],
+    audience: value.audience,
     body: value.body ?? null,
-    category: value.category as AdminNotificationCampaign['category'],
+    category: value.category,
     created_by_admin_id: actor.id,
     link_path: value.link_path ?? null,
     scheduled_at: sendAt,
     scheduled_job_dedupe_key: null,
-    send_push: (value.send_push as boolean | undefined) ?? false,
+    send_push: value.send_push ?? false,
     status,
-    title: value.title as string,
+    title: value.title,
   });
 
   if (isImmediate) {

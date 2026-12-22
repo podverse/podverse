@@ -1,3 +1,5 @@
+import { isPlainObject } from '@podverse/helpers';
+
 import { parseCookieJsonObject, serializeCookieJsonObject } from './cookieJson';
 
 /** Default cookie name; callers may override when reading/writing `document.cookie`. */
@@ -14,10 +16,10 @@ export type SortPrefsEntry = {
 export type SortPrefsMap = Record<string, SortPrefsEntry>;
 
 function parseEntry(raw: unknown): SortPrefsEntry | null {
-  if (raw === undefined || raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isPlainObject(raw)) {
     return null;
   }
-  const o = raw as Record<string, unknown>;
+  const o = raw;
   if (typeof o.sortBy !== 'string' || o.sortBy === '') {
     return null;
   }
@@ -67,5 +69,5 @@ export function mergeSortPrefsCookie(
 }
 
 export function serializeSortPrefsMap(map: SortPrefsMap): string {
-  return serializeCookieJsonObject(map as Record<string, unknown>);
+  return serializeCookieJsonObject(map);
 }

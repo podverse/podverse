@@ -47,7 +47,11 @@ test.describe('Management-web create user (username-only)', () => {
         await route.continue();
         return;
       }
-      const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+      const posted: unknown = route.request().postDataJSON() ?? {};
+      const body: Record<string, unknown> =
+        typeof posted === 'object' && posted !== null && !Array.isArray(posted)
+          ? Object.fromEntries(Object.entries(posted))
+          : {};
       sentBodies.push(body);
       await route.fulfill({
         status: 201,
@@ -88,7 +92,10 @@ test.describe('Management-web create user (username-only)', () => {
       track_stats: null,
       allow_notifications: null,
     });
-    const body = sentBodies[0] as Record<string, unknown>;
+    const body = sentBodies[0];
+    if (body === undefined) {
+      throw new Error('Expected create-user request body');
+    }
     expect(typeof body.membership_expires_at).toBe('string');
     expect(String(body.membership_expires_at)).toMatch(
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?$/

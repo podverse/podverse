@@ -1,3 +1,5 @@
+import { isPlainObject } from '@podverse/helpers';
+
 import { parseCookieJsonObject, serializeCookieJsonObject } from './cookieJson';
 
 export const TABLE_LIST_STATE_COOKIE_NAME_DEFAULT = 'podverse_table_list_state';
@@ -14,10 +16,10 @@ export type TableListStateEntry = {
 export type TableListStateMap = Record<string, TableListStateEntry>;
 
 function parseFilters(raw: unknown): Record<string, string> | undefined {
-  if (raw === undefined || raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isPlainObject(raw)) {
     return undefined;
   }
-  const o = raw as Record<string, unknown>;
+  const o = raw;
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(o)) {
     if (typeof v === 'string') {
@@ -28,10 +30,10 @@ function parseFilters(raw: unknown): Record<string, string> | undefined {
 }
 
 function parseEntry(raw: unknown): TableListStateEntry | null {
-  if (raw === undefined || raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isPlainObject(raw)) {
     return null;
   }
-  const o = raw as Record<string, unknown>;
+  const o = raw;
   const entry: TableListStateEntry = {};
   if (typeof o.search === 'string') {
     entry.search = o.search;
@@ -72,7 +74,7 @@ export function mergeTableListStateCookie(
   listKey: string,
   patch: Partial<TableListStateEntry>
 ): string {
-  const map = readTableListStateMap(cookieValue) as Record<string, TableListStateEntry>;
+  const map = readTableListStateMap(cookieValue);
   const prev = map[listKey] ?? {};
   const next: TableListStateEntry = { ...prev };
   if (patch.search !== undefined) {
@@ -91,9 +93,9 @@ export function mergeTableListStateCookie(
     next.filters = patch.filters;
   }
   map[listKey] = next;
-  return serializeCookieJsonObject(map as Record<string, unknown>);
+  return serializeCookieJsonObject(map);
 }
 
 export function serializeTableListStateMap(map: TableListStateMap): string {
-  return serializeCookieJsonObject(map as Record<string, unknown>);
+  return serializeCookieJsonObject(map);
 }

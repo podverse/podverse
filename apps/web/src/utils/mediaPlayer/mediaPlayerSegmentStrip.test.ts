@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOClip, DTOItemSoundbite } from '@podverse/helpers';
-
+import { makeClip, makeSoundbite } from '../../test/dtoFixtures';
 import {
   mediaPlayerSegmentStripLabelKey,
   resolveMediaPlayerSegmentStripSegment,
 } from './mediaPlayerSegmentStrip';
 
-// The helper only checks null vs set. The info resolver owns the DTO fields.
-const clip = { id: 1, id_text: 'clip-1' } as DTOClip;
-const officialClip = { id: 2, id_text: 'soundbite-1' } as DTOItemSoundbite;
+const clip = makeClip({ id: 1, id_text: 'clip-1' });
+const officialClip = makeSoundbite({ id: 2, id_text: 'soundbite-1' });
 
 describe('resolveMediaPlayerSegmentStripSegment', () => {
   it('returns null when nothing is playing', () => {

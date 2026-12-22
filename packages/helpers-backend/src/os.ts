@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import os from 'os';
 
 /**
@@ -16,11 +15,10 @@ export function getContainerIpPart(): string {
       if (!addr) {
         continue;
       }
-      const family = (addr as any).family;
-      const isIpv4 =
-        (typeof family === 'string' && family.toLowerCase() === 'ipv4') || family === 4;
-      if (isIpv4 && !(addr as any).internal && (addr as any).address) {
-        return `_${(addr as any).address.replace(/\./g, '-')}`;
+      const family = String(addr.family).toLowerCase();
+      const isIpv4 = family === 'ipv4' || family === '4';
+      if (isIpv4 && !addr.internal && addr.address) {
+        return `_${addr.address.replace(/\./g, '-')}`;
       }
     }
   }

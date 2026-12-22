@@ -23,6 +23,7 @@ import type {
   UpdateAccountUPDeviceParams,
   UpdateAccountWebPushDeviceParams,
 } from '@podverse/helpers';
+import { isPlainObject } from '@podverse/helpers';
 import type { AuthContext, AxiosResponse } from '@podverse/http-request-core';
 import { toAuthHeaders } from '@podverse/http-request-core';
 
@@ -452,6 +453,32 @@ const httpStatusFromUnknown = (error: unknown): number | null => {
   return typeof status === 'number' ? status : null;
 };
 
+const responseTypeFromConfig = (config: Record<string, unknown>): string | undefined => {
+  const responseType = config.responseType;
+  return typeof responseType === 'string' ? responseType : undefined;
+};
+
+const stringHeadersFromConfig = (headers: unknown): Record<string, string> => {
+  if (typeof headers !== 'object' || headers === null) {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const key of Object.keys(headers)) {
+    const value = Reflect.get(headers, key);
+    if (typeof value === 'string') {
+      out[key] = value;
+    }
+  }
+  return out;
+};
+
+const messageFromResponseData = (data: unknown): string | undefined => {
+  if (!isPlainObject(data)) {
+    return undefined;
+  }
+  return typeof data.message === 'string' ? data.message : undefined;
+};
+
 export class ApiRequestService {
   private apiBase: string;
   private authContext?: AuthContext;
@@ -531,7 +558,7 @@ export class ApiRequestService {
     const startedAt = Date.now();
     let settledStatus: number | null = null;
     // Store responseType for error handling
-    const responseType = (config as { responseType?: string })?.responseType;
+    const responseType = responseTypeFromConfig(config);
 
     try {
       const mergedConfig = {
@@ -539,7 +566,7 @@ export class ApiRequestService {
         ...(userAgent ? { userAgent } : {}),
         headers: {
           ...(this.defaultHeaders ?? {}),
-          ...((config.headers as Record<string, string> | undefined) ?? {}),
+          ...stringHeadersFromConfig(config.headers),
           ...toAuthHeaders(this.authContext),
         },
       };
@@ -585,7 +612,7 @@ export class ApiRequestService {
           // If responseType is 'blob' and we have an error response, convert blob to JSON
           if (responseType === 'blob' && error.response.data instanceof Blob) {
             try {
-              const blobText = await (error.response.data as Blob).text();
+              const blobText = await error.response.data.text();
               const parsedData = JSON.parse(blobText);
               // Replace the blob with parsed JSON in the error object
               error.response.data = parsedData;
@@ -598,8 +625,8 @@ export class ApiRequestService {
             errorInfo.responseData = error.response.data;
           }
 
-          const responseData = error.response.data as { message?: string } | undefined;
-          errorInfo.message = responseData?.message || error.message || 'Request failed';
+          errorInfo.message =
+            messageFromResponseData(error.response.data) || error.message || 'Request failed';
         } else if (error.request) {
           // Request was made but no response received
           errorInfo.message = error.message ?? 'No response received from server';
@@ -654,7 +681,7 @@ export class ApiRequestService {
       });
     };
     // Store responseType for error handling
-    const responseType = (config as { responseType?: string })?.responseType;
+    const responseType = responseTypeFromConfig(config);
 
     try {
       const mergedConfig = {
@@ -662,7 +689,7 @@ export class ApiRequestService {
         ...(userAgent ? { userAgent } : {}),
         headers: {
           ...(this.defaultHeaders ?? {}),
-          ...((config.headers as Record<string, string> | undefined) ?? {}),
+          ...stringHeadersFromConfig(config.headers),
           ...toAuthHeaders(this.authContext),
         },
       };
@@ -716,7 +743,7 @@ export class ApiRequestService {
           // If responseType is 'blob' and we have an error response, convert blob to JSON
           if (responseType === 'blob' && error.response.data instanceof Blob) {
             try {
-              const blobText = await (error.response.data as Blob).text();
+              const blobText = await error.response.data.text();
               const parsedData = JSON.parse(blobText);
               // Replace the blob with parsed JSON in the error object
               error.response.data = parsedData;
@@ -729,8 +756,8 @@ export class ApiRequestService {
             errorInfo.responseData = error.response.data;
           }
 
-          const responseData = error.response.data as { message?: string } | undefined;
-          errorInfo.message = responseData?.message || error.message || 'Request failed';
+          errorInfo.message =
+            messageFromResponseData(error.response.data) || error.message || 'Request failed';
         } else if (error.request) {
           // Request was made but no response received
           errorInfo.message = error.message ?? 'No response received from server';

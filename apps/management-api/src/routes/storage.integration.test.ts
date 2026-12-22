@@ -58,16 +58,23 @@ const {
   getWithRoleAndPermissionsMock,
 } = vi.hoisted(() => ({
   isBucketStorageEnabledMock: vi.fn(() => false),
-  listObjectsMock: vi.fn(async () => ({
-    objects: [] as { key: string; size: number; lastModified?: Date; etag?: string }[],
-    isTruncated: false,
-  })),
+  listObjectsMock: vi.fn(async () => {
+    const objects: { key: string; size: number; lastModified?: Date; etag?: string }[] = [];
+    return {
+      objects,
+      isTruncated: false,
+    };
+  }),
   headObjectMock: vi.fn(async () => null),
   getObjectStreamMock: vi.fn(async () => null),
-  deleteObjectsByKeysMock: vi.fn(async () => ({
-    deleted: [] as string[],
-    failed: [] as { key: string; error: string }[],
-  })),
+  deleteObjectsByKeysMock: vi.fn(async () => {
+    const deleted: string[] = [];
+    const failed: { key: string; error: string }[] = [];
+    return {
+      deleted,
+      failed,
+    };
+  }),
   getWithRoleAndPermissionsMock: vi.fn(async (id: number) => {
     if (id === 1) {
       return superuser;

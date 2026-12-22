@@ -1,4 +1,4 @@
-import archiveAll from '@workers/commands/archiver/archiveAll.js';
+import { archiveAll } from '@workers/commands/archiver/archiveAll.js';
 import { devSeedLocalUserContent } from '@workers/commands/dev/devSeedLocalUserContent.js';
 import { directoryFilterReconcile } from '@workers/commands/directoryFilter/reconcile.js';
 import { seedEmbedDemoShowcaseFeeds } from '@workers/commands/embedDemo/seedShowcaseFeeds.js';
@@ -19,7 +19,7 @@ import { devParserRSSParseMusicMediumFeeds } from '@workers/commands/parser/rss/
 import { devParserRSSParsePodcasting20Feeds } from '@workers/commands/parser/rss/parsePodcasting20Feeds.js';
 import { devParserRSSParseTrendingFeeds } from '@workers/commands/parser/rss/parseTrendingFeeds.js';
 import { podcastIndexDeadFeedsFlagAndMerge } from '@workers/commands/podcastIndex/deadFeeds/flagAndMerge.js';
-import podcastIndexTrendingPodcastsGet from '@workers/commands/podcastIndex/trending/podcastsGet.js';
+import { podcastIndexTrendingPodcastsGet } from '@workers/commands/podcastIndex/trending/podcastsGet.js';
 import { devStatsSeedSimulatedPopularity } from '@workers/commands/stats/devStatsSeedSimulatedPopularity.js';
 import { statsEventPartitionsMaintain } from '@workers/commands/stats/statsEventPartitionsMaintain.js';
 import { statsPopularityRefresh } from '@workers/commands/stats/statsPopularityRefresh.js';
@@ -61,7 +61,7 @@ import { ormVerifiedPublisherLinksBackfill } from './orm/verifiedPublisherLinks/
 
 export type CommandLineArgs = { [key: string]: string | string[] };
 
-export default {
+export const commands: { [key: string]: (args: CommandLineArgs) => void } = {
   archiveAll,
   parserRSSParseFeed,
   devDiscoverArtistPublisherFeeds,
@@ -119,4 +119,4 @@ export default {
   imageShrinkRunConsumer,
   imageShrinkPruneStaleResized,
   imageShrinkSourcePrune,
-} as { [key: string]: (args: CommandLineArgs) => void };
+};

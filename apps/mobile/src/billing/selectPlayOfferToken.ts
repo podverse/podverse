@@ -1,3 +1,5 @@
+import { isObjectLike } from '@podverse/helpers/guards';
+
 /** One Play subscription offer as returned on `subscriptionOfferDetails`. */
 export type PlaySubscriptionOffer = {
   basePlanId: string | null;
@@ -13,10 +15,10 @@ const isBaseOffer = (offer: PlaySubscriptionOffer): boolean =>
   offer.offerId === null || offer.offerId === '';
 
 const normalizeOffer = (offer: unknown): PlaySubscriptionOffer | null => {
-  if (typeof offer !== 'object' || offer === null) {
+  if (!isObjectLike(offer)) {
     return null;
   }
-  const record = offer as Record<string, unknown>;
+  const record = offer;
   const basePlanIdRaw = record.basePlanIdAndroid ?? record.basePlanId;
   const idRaw = record.id;
   const offerIdRaw = record.offerIdAndroid ?? record.offerId;

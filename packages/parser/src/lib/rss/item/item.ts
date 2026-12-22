@@ -23,6 +23,7 @@ import { chunkArray, DATABASE_CONSTANTS, formatGuidEnclosureUrl } from '@podvers
 import type { Channel, ChannelSeasonIndex, EntityManager } from '@podverse/orm';
 import { AppDataSourceReadWrite, ItemContentLinkService, ItemService } from '@podverse/orm';
 import { ItemFlagStatusStatusEnum } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemContentLinkDtos, compatItemDto } from '@podverse/parser-mapping';
 
 const removeInvalidItems = (parsedItems: Episode[]): Episode[] => {
@@ -30,6 +31,7 @@ const removeInvalidItems = (parsedItems: Episode[]): Episode[] => {
   const seenGuids = new Set<string>();
   const validUrlPattern = /^https?:\/\//;
 
+  const kept: Episode[] = [];
   return parsedItems.reduce((acc, parsedItem) => {
     const enclosureUrl = parsedItem.enclosure.url.slice(0, DATABASE_CONSTANTS.varchar_url);
     const guid = parsedItem.guid;
@@ -44,7 +46,7 @@ const removeInvalidItems = (parsedItems: Episode[]): Episode[] => {
       acc.push(parsedItem);
     }
     return acc;
-  }, [] as Episode[]);
+  }, kept);
 };
 
 export type ItemTimerAccumulator = {
@@ -80,7 +82,7 @@ type HandleParsedItemBatch = {
 };
 
 type HandleParsedItem = {
-  parsedItem: Episode;
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem;
   channel: Channel;
   channelSeasonIndex: ChannelSeasonIndex;
   descriptionContext: DescriptionIngestContext;

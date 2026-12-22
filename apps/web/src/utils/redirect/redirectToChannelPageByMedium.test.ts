@@ -4,6 +4,7 @@ import type { DTOChannel } from '@podverse/helpers';
 import { getChannelRouteKind, MediumEnum } from '@podverse/helpers';
 
 import { ROUTES } from '../../constants/routes';
+import { makeChannel } from '../../test/dtoFixtures';
 import {
   getChannelPath,
   getChannelPathByMedium,
@@ -11,7 +12,7 @@ import {
 } from './redirectToChannelPageByMedium';
 
 const channel = (medium_id: number): DTOChannel =>
-  ({ id: 1, id_text: 'abc123', medium_id }) as DTOChannel;
+  makeChannel({ id: 1, id_text: 'abc123', medium_id });
 
 describe('getChannelRouteKind', () => {
   it('maps podcast and video mediums to podcast', () => {

@@ -63,11 +63,11 @@ export const EpisodePageContextProvider = ({
 }: EpisodePageContextProviderProps) => {
   const params = useParams();
 
-  if (!params.item_id) {
+  if (typeof params.item_id !== 'string') {
     return null;
   }
 
-  const item_id = params.item_id as string;
+  const item_id = params.item_id;
   const routeKey = `episode-${item_id}`;
 
   // Use synchronous sessionStorage check instead of async React state

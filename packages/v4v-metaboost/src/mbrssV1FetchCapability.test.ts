@@ -139,7 +139,7 @@ describe('parseMbrssV1BoostCapabilityResponse', () => {
     expect(() =>
       parseMbrssV1BoostCapabilityResponse({
         ...validPayload,
-        sender_blocked: 'yes' as unknown as boolean,
+        sender_blocked: 'yes',
       })
     ).toThrow('sender_blocked');
   });

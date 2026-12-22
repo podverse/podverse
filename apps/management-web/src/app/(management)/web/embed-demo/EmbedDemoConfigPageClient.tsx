@@ -65,7 +65,36 @@ export function EmbedDemoConfigPageClient() {
   }, [loadSlots]);
 
   const slotLabel = useCallback(
-    (showcaseId: string) => t(`slotLabels.${showcaseId}` as 'slotLabels.episode-audio'),
+    (showcaseId: string) => {
+      switch (showcaseId) {
+        case 'episode-audio':
+          return t('slotLabels.episode-audio');
+        case 'episode-video':
+          return t('slotLabels.episode-video');
+        case 'track-audio':
+          return t('slotLabels.track-audio');
+        case 'track-video':
+          return t('slotLabels.track-video');
+        case 'clip-audio':
+          return t('slotLabels.clip-audio');
+        case 'official-clip-audio':
+          return t('slotLabels.official-clip-audio');
+        case 'chapter-audio':
+          return t('slotLabels.chapter-audio');
+        case 'podcast-audio':
+          return t('slotLabels.podcast-audio');
+        case 'podcast-video':
+          return t('slotLabels.podcast-video');
+        case 'album-audio':
+          return t('slotLabels.album-audio');
+        case 'album-video':
+          return t('slotLabels.album-video');
+        case 'playlist-mixed':
+          return t('slotLabels.playlist-mixed');
+        default:
+          return showcaseId;
+      }
+    },
     [t]
   );
 

@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 
 import type { DTOAccount } from '@podverse/helpers/dto';
-import { isObjectLike } from '@podverse/helpers/guards';
 
 // Import directly from the request module (not the auth barrel) to avoid a cycle:
 // AuthProvider → accountRepository → auth barrel → AuthProvider.
@@ -30,14 +29,19 @@ type RefreshOptions = {
 
 const parseAccountSnapshot = (raw: string): DTOAccount | null => {
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isObjectLike(parsed)) {
+    const parsed = JSON.parse(raw);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      typeof parsed.id !== 'number' ||
+      typeof parsed.id_text !== 'string' ||
+      typeof parsed.verified !== 'boolean'
+    ) {
       return null;
     }
 
-    // The snapshot is the exact DTOAccount we persisted from `/auth/me`; validated as an object
-    // above. Single documented assertion (see avoid-type-assertions rule).
-    return parsed as unknown as DTOAccount;
+    const account: DTOAccount = parsed;
+    return account;
   } catch {
     return null;
   }

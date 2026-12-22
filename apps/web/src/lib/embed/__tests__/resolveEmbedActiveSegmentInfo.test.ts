@@ -1,42 +1,37 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOClip } from '@podverse/helpers';
-import type { DTOItemChapter } from '@podverse/helpers';
-import type { DTOItemSoundbite } from '@podverse/helpers';
+import type { DTOItemChapter, DTOItemSoundbite } from '@podverse/helpers';
 
+import { makeChapter, makeClip, makeSoundbite } from '../../../test/dtoFixtures';
 import { resolveEmbedActiveSegmentInfo } from '../resolveEmbedActiveSegmentInfo';
 
-const baseChapter: DTOItemChapter = {
+const baseChapter: DTOItemChapter = makeChapter({
   id: 1,
   id_text: 'ch1',
-  item_chapters_feed_id: 1,
-  data_hash: 'hash',
   start_time: '120',
   end_time: '300',
   title: 'Middle Chapter',
-  table_of_contents: false,
-};
+});
 
-const baseClip: DTOClip = {
+const baseClip = makeClip({
   id: 2,
   id_text: 'clip1',
-  account: { id: 1, id_text: 'acc1' } as DTOClip['account'],
+  account: { id: 1, id_text: 'acc1', verified: false },
   item_id: 'item1',
-  item: {} as DTOClip['item'],
+  item: null,
   start_time: '30',
   end_time: '120',
   title: 'Sample Clip',
-  sharable_status: { id: 1 } as DTOClip['sharable_status'],
-};
+});
 
-const baseSoundbite: DTOItemSoundbite = {
+const baseSoundbite: DTOItemSoundbite = makeSoundbite({
   id: 3,
   id_text: 'sb1',
   item_id: 1,
   start_time: '10',
   duration: '45',
   title: 'Official Clip',
-};
+});
 
 describe('resolveEmbedActiveSegmentInfo', () => {
   it('prefers clip over chapter and soundbite', () => {

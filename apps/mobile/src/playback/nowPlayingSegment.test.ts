@@ -1,24 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemChapter,
-  DTOItemSoundbite,
-} from '@podverse/helpers/dto';
+import type { DTOItemChapter } from '@podverse/helpers/dto';
 
+import {
+  fixtureChannel,
+  fixtureChapter,
+  fixtureClip,
+  fixtureItem,
+  fixtureSoundbite,
+} from '../testSupport/dtoFixtures';
 import {
   resolveNowPlayingSegment,
   resolveRemoteNowPlayingSegment,
   soundbiteEndTime,
 } from './nowPlayingSegment';
 
-const channel = { id: 1, id_text: 'ch', medium_id: 1, title: 'Channel' } as DTOChannel;
-const item = { id: 1, id_text: 'it', title: 'Episode' } as DTOItem;
+const channel = fixtureChannel({ id: 1, id_text: 'ch', medium_id: 1, title: 'Channel' });
+const item = fixtureItem({ id: 1, id_text: 'it', title: 'Episode' });
 
 const chapter = (over: Partial<DTOItemChapter>): DTOItemChapter =>
-  ({
+  fixtureChapter({
     end_time: '60',
     id: 1,
     id_text: 'c1',
@@ -26,7 +27,7 @@ const chapter = (over: Partial<DTOItemChapter>): DTOItemChapter =>
     table_of_contents: true,
     title: 'Chapter one',
     ...over,
-  }) as DTOItemChapter;
+  });
 
 describe('resolveNowPlayingSegment', () => {
   it('has nothing to say when nothing is playing', () => {
@@ -34,14 +35,14 @@ describe('resolveNowPlayingSegment', () => {
   });
 
   it('names the clip that is playing', () => {
-    const clip = {
+    const clip = fixtureClip({
       end_time: '40',
       id: 1,
       id_text: 'cl',
       item,
       start_time: '12',
       title: 'Best bit',
-    } as DTOClip;
+    });
     expect(
       resolveNowPlayingSegment({
         chapters: [],
@@ -246,7 +247,7 @@ describe('resolveNowPlayingSegment', () => {
   });
 
   it('names an official clip with start plus duration as the end', () => {
-    const soundbite = {
+    const soundbite = fixtureSoundbite({
       duration: '20',
       id: 1,
       id_text: 'sb',
@@ -254,7 +255,7 @@ describe('resolveNowPlayingSegment', () => {
       item_id: 1,
       start_time: '30',
       title: 'Host reads the ads',
-    } as DTOItemSoundbite;
+    });
     expect(
       resolveNowPlayingSegment({
         chapters: [],

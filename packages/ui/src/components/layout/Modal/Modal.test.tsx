@@ -63,11 +63,12 @@ describe('Modal', () => {
       </Modal>
     );
 
-    const contentPanel = container.querySelector(
-      `.${modalStyles.modalContent}`
-    ) as HTMLElement | null;
+    const contentPanel = container.querySelector(`.${modalStyles.modalContent}`);
     expect(contentPanel).not.toBeNull();
-    expect(contentPanel?.style.getPropertyValue('--modal-content-max-width')).toBe('580px');
+    if (!(contentPanel instanceof HTMLElement)) {
+      throw new Error('expected modal content panel');
+    }
+    expect(contentPanel.style.getPropertyValue('--modal-content-max-width')).toBe('580px');
   });
 
   it('renders ModalActions with the modalActions layout class', () => {
@@ -123,11 +124,12 @@ describe('Modal', () => {
       </Modal>
     );
 
-    const childrenHost = container.querySelector(
-      `.${modalStyles.modalChildren}`
-    ) as HTMLElement | null;
+    const childrenHost = container.querySelector(`.${modalStyles.modalChildren}`);
     expect(childrenHost).not.toBeNull();
-    const gutter = window.getComputedStyle(childrenHost as HTMLElement).scrollbarGutter;
+    if (!(childrenHost instanceof HTMLElement)) {
+      throw new Error('expected modal children host');
+    }
+    const gutter = window.getComputedStyle(childrenHost).scrollbarGutter;
     // Stylesheets are not applied in this runner. An empty string means the property is
     // unimplemented. "auto" is its initial value. Either way there is no used value to check.
     if (gutter === '' || gutter === 'auto') {

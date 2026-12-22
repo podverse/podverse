@@ -7,6 +7,7 @@ import type {
 import { hasImageHints, MQ_IMAGE_SHRINK_HINTS_CONFIG, MQ_QUEUES } from '@podverse/helpers';
 import { parseRSSFeedAndSaveToDatabase } from '@podverse/parser';
 
+import { unknownErrorMessage } from '../../../lib/unknownError.js';
 import { mqRSSAdd } from './add.js';
 import { mqImageShrinkHintAdd } from './addImageHint.js';
 
@@ -21,7 +22,8 @@ export const mqRSSRunParser = async (
     queueName,
     async (context, receiver) => {
       try {
-        const bodyStr = (context.message?.body as string) ?? '';
+        const bodyRaw = context.message?.body;
+        const bodyStr = typeof bodyRaw === 'string' ? bodyRaw : '';
         const receivedMessage = JSON.parse(bodyStr);
 
         const { url, podcast_index_id, options } = receivedMessage;
@@ -49,7 +51,7 @@ export const mqRSSRunParser = async (
                   item.options
                 );
               } catch (err) {
-                console.error('Error enqueueing remote item', err as Error);
+                console.error('Error enqueueing remote item', err);
               }
             }
           }
@@ -69,7 +71,7 @@ export const mqRSSRunParser = async (
                   hint
                 );
               } catch (err) {
-                console.error('Error enqueueing image shrink hint', err as Error);
+                console.error('Error enqueueing image shrink hint', err);
               }
             }
           }
@@ -81,10 +83,10 @@ export const mqRSSRunParser = async (
           );
         }
       } catch (error) {
-        console.error('Error processing message', error as Error);
+        console.error('Error processing message', error);
         context.delivery?.reject({
           condition: 'podverse:processing-error',
-          description: (error as Error).message,
+          description: unknownErrorMessage(error),
         });
         receiver.add_credit(1);
       }

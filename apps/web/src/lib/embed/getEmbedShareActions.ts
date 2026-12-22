@@ -16,13 +16,20 @@ export type EmbedShareAction = {
   href: string;
 };
 
+type EmbedShareChannelRef = Pick<DTOChannel, 'id_text' | 'medium_id'>;
+type EmbedShareItemRef = Pick<DTOItem, 'id_text'>;
+type EmbedShareClipRef = Pick<DTOClip, 'id_text'>;
+type EmbedShareChapterRef = Pick<DTOItemChapter, 'id_text'>;
+type EmbedShareSoundbiteRef = Pick<DTOItemSoundbite, 'id_text'>;
+type EmbedSharePlaylistRef = Pick<DTOPlaylist, 'id_text'>;
+
 type EmbedShareContext = {
-  channel: DTOChannel | null;
-  item: DTOItem | null;
-  clip: DTOClip | null;
-  item_chapter: DTOItemChapter | null;
-  item_soundbite: DTOItemSoundbite | null;
-  playlist: DTOPlaylist | null;
+  channel: EmbedShareChannelRef | null;
+  item: EmbedShareItemRef | null;
+  clip: EmbedShareClipRef | null;
+  item_chapter: EmbedShareChapterRef | null;
+  item_soundbite: EmbedShareSoundbiteRef | null;
+  playlist: EmbedSharePlaylistRef | null;
   playlist_item: string | null;
 };
 
@@ -36,7 +43,7 @@ function buildAction(input: EmbedBuilderUrlInput): EmbedShareAction {
 }
 
 function channelBuilderFields(
-  channel: DTOChannel | null
+  channel: EmbedShareChannelRef | null
 ): Pick<EmbedBuilderUrlInput, 'channel' | 'medium_id'> {
   if (channel === null || channel.id_text === null || channel.id_text === undefined) {
     return { channel: null, medium_id: null };

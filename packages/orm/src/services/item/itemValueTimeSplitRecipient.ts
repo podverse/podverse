@@ -25,12 +25,12 @@ export class ItemValueTimeSplitRecipientService extends BaseManyService<
     item_value_time_split: ItemValueTimeSplit,
     dto: ItemValueTimeSplitRecipientDto
   ): Promise<ItemValueTimeSplitRecipient> {
-    const whereKeys = [
+    const whereKeys: (keyof ItemValueTimeSplitRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ItemValueTimeSplitRecipient)[];
+    ];
     return super._update(item_value_time_split, whereKeys, dto);
   }
 
@@ -38,12 +38,12 @@ export class ItemValueTimeSplitRecipientService extends BaseManyService<
     item_value_time_split: ItemValueTimeSplit,
     dtos: ItemValueTimeSplitRecipientDto[]
   ): Promise<ItemValueTimeSplitRecipient[]> {
-    const whereKeys = [
+    const whereKeys: (keyof ItemValueTimeSplitRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ItemValueTimeSplitRecipient)[];
+    ];
     return super._updateMany(item_value_time_split, whereKeys, dtos);
   }
 

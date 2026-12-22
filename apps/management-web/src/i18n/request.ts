@@ -16,9 +16,7 @@ function getSupportedLocales(): string[] {
     .split(',')
     .map((l) => l.trim())
     .filter(Boolean);
-  return requested.filter((l) =>
-    SUPPORTED_LOCALES.includes(l as (typeof SUPPORTED_LOCALES)[number])
-  );
+  return requested.filter((l) => SUPPORTED_LOCALES.includes(l));
 }
 
 function getDefaultLocale(): string {

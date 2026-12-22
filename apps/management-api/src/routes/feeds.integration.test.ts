@@ -5,6 +5,8 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isPlainObject } from '@podverse/helpers';
+
 const JWT_SECRET = process.env.AUTH_JWT_SECRET ?? '';
 const feedsBase = `${config.api.prefix}${config.api.version}/feeds`;
 
@@ -433,7 +435,11 @@ describe('feeds routes', () => {
       .set(adminAuthHeaders(1))
       .send({ spam_item_limit_override: 9000 });
     expect(res.status).toBe(200);
-    const f = res.body.feed as Record<string, unknown>;
+    const feedBody: unknown = res.body.feed;
+    if (!isPlainObject(feedBody)) {
+      throw new Error('Expected feed object');
+    }
+    const f = feedBody;
     const requiredKeys = [
       'id',
       'url',
@@ -494,12 +500,14 @@ describe('feeds routes', () => {
       .set('X-Request-Id', 'req-feed-ops-1')
       .send({ spam_item_limit_override: 8000 });
     expect(res.status).toBe(200);
-    const auditCall = audit.mock.calls[0]?.[0] as
-      { requestId?: string; adminAccountId?: number } | undefined;
-    expect(auditCall?.adminAccountId).toBe(1);
-    expect(auditCall?.requestId).toMatch(/^[0-9a-f]{32}$/);
-    expect(auditCall?.requestId).not.toBe('req-feed-ops-1');
-    expect(res.headers['x-trace-id']).toBe(auditCall?.requestId);
+    const auditCall: unknown = audit.mock.calls[0]?.[0];
+    if (!isPlainObject(auditCall)) {
+      throw new Error('Expected audit record');
+    }
+    expect(auditCall.adminAccountId).toBe(1);
+    expect(auditCall.requestId).toMatch(/^[0-9a-f]{32}$/);
+    expect(auditCall.requestId).not.toBe('req-feed-ops-1');
+    expect(res.headers['x-trace-id']).toBe(auditCall.requestId);
     expect(audit).toHaveBeenCalledWith(
       expect.objectContaining({
         adminAccountId: 1,

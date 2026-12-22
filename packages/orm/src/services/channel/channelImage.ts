@@ -21,7 +21,7 @@ export class ChannelImageService extends BaseManyService<ChannelImage, 'channel'
   }
 
   async update(channel: Channel, dto: ChannelImageDto): Promise<ChannelImage> {
-    const whereKeys = ['url'] as (keyof ChannelImage)[];
+    const whereKeys: (keyof ChannelImage)[] = ['url'];
     return super._update(channel, whereKeys, dto);
   }
 

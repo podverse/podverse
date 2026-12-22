@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const hydrate = vi.fn(() => Promise.resolve());
-const enqueue = vi.fn((_item: unknown, _selectedParams: unknown) => Promise.resolve({ ok: true }));
+const { enqueue, hydrate } = vi.hoisted(() => ({
+  enqueue: vi.fn((_item: unknown, _selectedParams: unknown) => Promise.resolve({ ok: true })),
+  hydrate: vi.fn(() => Promise.resolve()),
+}));
 
 vi.mock('../data/db', () => {
   return {
@@ -41,6 +43,7 @@ vi.mock('../prefs/downloadPrefs', () => {
 
 import type { DTOItem, DTOItemEnclosure } from '@podverse/helpers/dto';
 
+import { fixtureItem } from '../testSupport/dtoFixtures';
 import { channelDownloadFormatStore } from './channelDownloadFormatStore';
 import { downloadFormatPickerStore } from './downloadFormatPickerStore';
 import { downloadStore } from './downloadStore';
@@ -75,18 +78,15 @@ const enclosureWithSource = (uri: string, overrides: Partial<DTOItemEnclosure> =
     ],
   });
 
-const buildItem = (enclosures: DTOItemEnclosure[]): DTOItem => {
-  const item: Partial<DTOItem> = {
+const buildItem = (enclosures: DTOItemEnclosure[]): DTOItem =>
+  fixtureItem({
     id: 1,
     id_text: 'itemABC',
     channel_id: 1,
     item_flag_status_id: 1,
     live_item: null,
     item_enclosures: enclosures,
-  };
-  // Only the fields exercised by the download tap are populated; cast documents the partial fixture.
-  return item as DTOItem;
-};
+  });
 
 const audioLow = enclosureWithSource('https://x/ep-64.mp3', {
   bitrate: 64000,

@@ -66,12 +66,13 @@ export const MyProfilePageContentContextProvider = ({
 
   // Check for tab query param on mount
   const tabFromQuery = searchParams.get('tab');
-  const isValidTab =
+  const initialTab: MyProfilePageContentTab =
     tabFromQuery === 'podcasts' ||
     tabFromQuery === 'albums' ||
     tabFromQuery === 'playlists' ||
-    tabFromQuery === 'clips';
-  const initialTab = (isValidTab ? tabFromQuery : 'podcasts') as MyProfilePageContentTab;
+    tabFromQuery === 'clips'
+      ? tabFromQuery
+      : 'podcasts';
 
   const [selectedTab, setSelectedTabState] = useState<MyProfilePageContentTab>(initialTab);
 

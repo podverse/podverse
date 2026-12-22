@@ -1,5 +1,4 @@
 import { Readable } from 'node:stream';
-import type { ReadableStream } from 'node:stream/web';
 
 import { config } from '@management-api/config/index.js';
 import { ensureAuthenticated } from '@management-api/lib/auth/index.js';
@@ -236,8 +235,7 @@ router.get(
       if (streamResult.etag !== undefined && streamResult.etag !== '') {
         res.setHeader('ETag', `"${streamResult.etag}"`);
       }
-      const webStream = streamResult.body as ReadableStream<Uint8Array>;
-      const nodeReadable = Readable.fromWeb(webStream, { highWaterMark: 64 * 1024 });
+      const nodeReadable = Readable.fromWeb(streamResult.body, { highWaterMark: 64 * 1024 });
       nodeReadable.on('error', (err) => {
         if (!res.headersSent) {
           next(err);

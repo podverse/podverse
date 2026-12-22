@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOItem, DTOItemQueueItem, DTOPlaylistResource } from '@podverse/helpers';
 import type { ApiListResponse } from '@podverse/helpers-requests';
 
+import { makeItem, makeItemQueueItem, makePlaylistResource } from '../../test/dtoFixtures';
 import { createWebAutoQueueSourceFetchers } from './webAutoQueueSourceFetchers';
-
-/** Row fixtures only need a stable identity. The adapter forwards the arrays unchanged. */
-function row<T extends { id: number }>(id: number): T {
-  return { id } as T;
-}
 
 function listBody<T>(rows: T[]): ApiListResponse<T> {
   return {
@@ -29,14 +24,14 @@ type RecordedCall = {
 describe('createWebAutoQueueSourceFetchers', () => {
   it('forwards each source request and returns its row array', async () => {
     const calls: RecordedCall[] = [];
-    const playlistListRows = [row<DTOPlaylistResource>(1)];
-    const playlistShuffleRows = [row<DTOPlaylistResource>(2)];
-    const playlistFirstRows = [row<DTOPlaylistResource>(3)];
-    const channelShuffleRows = [row<DTOItem>(4)];
-    const seasonQueueRows = [row<DTOItemQueueItem>(5)];
-    const seasonFirstRows = [row<DTOItem>(6)];
-    const pubDateQueueRows = [row<DTOItemQueueItem>(7)];
-    const recentRows = [row<DTOItem>(8)];
+    const playlistListRows = [makePlaylistResource({ id: 1 })];
+    const playlistShuffleRows = [makePlaylistResource({ id: 2 })];
+    const playlistFirstRows = [makePlaylistResource({ id: 3 })];
+    const channelShuffleRows = [makeItem({ id: 4 })];
+    const seasonQueueRows = [makeItemQueueItem({ id: 5 })];
+    const seasonFirstRows = [makeItem({ id: 6 })];
+    const pubDateQueueRows = [makeItemQueueItem({ id: 7 })];
+    const recentRows = [makeItem({ id: 8 })];
     const cursor = {
       item_id_text: 'item-1',
       clip_id_text: 'clip-1',

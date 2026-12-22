@@ -4,6 +4,7 @@ import {
   getAuthSessionGeneration,
   requestWithMobileAuthRefresh,
 } from '../../auth/authRequestWithRefresh';
+import { databaseStandIn } from '../../testSupport/databaseStandIn';
 import { getDb, safeJsonParse } from '../db';
 import type { HomeClipsCacheWindow } from './homeClipsCacheRepository';
 import {
@@ -264,9 +265,7 @@ describe('homeClipsCacheRepository.clear', () => {
     vi.mocked(getAuthSessionGeneration).mockReturnValue(1);
     vi.mocked(safeJsonParse).mockImplementation(parseStoredJson);
     vi.mocked(requestWithMobileAuthRefresh).mockReset();
-    // The stand-in implements only the select, insert, and delete chains this repository
-    // calls, so it cannot be assigned to the Drizzle database type in one step.
-    vi.mocked(getDb).mockReturnValue(fakeDb as unknown as ReturnType<typeof getDb>);
+    vi.mocked(getDb).mockReturnValue(databaseStandIn(fakeDb));
   });
 
   afterEach(() => {

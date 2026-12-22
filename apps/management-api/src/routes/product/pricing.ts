@@ -7,8 +7,6 @@ import { AppDbDataSourceRead, AppDbDataSourceReadWrite } from '@management-api/o
 import express from 'express';
 import Joi from 'joi';
 
-import type { BillingCadence } from '@podverse/helpers';
-
 const router = express.Router();
 const auditLog = new AuditLogService();
 
@@ -21,24 +19,22 @@ const schedulePriceSchema = Joi.object({
   changeReason: Joi.string().max(500).allow('', null).optional(),
 }).required();
 
-type PricingRow = {
-  id: number;
-  product_code: string;
-  currency_code: string;
-  billing_cadence: BillingCadence;
-  amount_cents: number;
-  effective_from: string;
-  effective_to: string | null;
-  source: string;
-};
-
 router.get(
   '/active',
   ensureAuthenticated,
   requireCrud('billing_prices', 'read'),
   async (_req, res, next) => {
     try {
-      const rows = (await AppDbDataSourceRead.query(
+      const rows: {
+        id: number;
+        product_code: string;
+        currency_code: string;
+        billing_cadence: string;
+        amount_cents: number;
+        effective_from: string;
+        effective_to: string | null;
+        source: string;
+      }[] = await AppDbDataSourceRead.query(
         `
       SELECT
         p.id,
@@ -56,7 +52,7 @@ router.get(
         AND (p.effective_to IS NULL OR p.effective_to > NOW())
       ORDER BY bp.product_code ASC, p.billing_cadence ASC, p.effective_from DESC
       `
-      )) as PricingRow[];
+      );
       res.json({ data: rows });
     } catch (error) {
       next(error);
@@ -84,7 +80,7 @@ router.post(
 
       const effectiveFrom = value.effectiveFrom ? new Date(value.effectiveFrom) : new Date();
       const result = await AppDbDataSourceReadWrite.transaction(async (tx) => {
-        const products = (await tx.query(
+        const products: { id: number; product_code: string }[] = await tx.query(
           `
           SELECT id, product_code
           FROM billing_product
@@ -92,13 +88,18 @@ router.post(
           LIMIT 1
           `,
           [value.productCode]
-        )) as Array<{ id: number; product_code: string }>;
+        );
         const product = products[0];
         if (!product) {
           throw new Error('Billing product not found');
         }
 
-        const activeRows = (await tx.query(
+        const activeRows: {
+          id: number;
+          amount_cents: number;
+          effective_from: Date | string;
+          effective_to: Date | string | null;
+        }[] = await tx.query(
           `
           SELECT id, amount_cents, effective_from, effective_to
           FROM billing_price
@@ -109,12 +110,7 @@ router.post(
           LIMIT 1
           `,
           [product.id, value.currencyCode, value.cadence]
-        )) as Array<{
-          id: number;
-          amount_cents: number;
-          effective_from: Date | string;
-          effective_to: Date | string | null;
-        }>;
+        );
         const active = activeRows[0] ?? null;
 
         if (active !== null) {
@@ -128,7 +124,7 @@ router.post(
           );
         }
 
-        const inserted = (await tx.query(
+        const inserted: { id: number }[] = await tx.query(
           `
           INSERT INTO billing_price (
             billing_product_id,
@@ -143,7 +139,7 @@ router.post(
           RETURNING id
           `,
           [product.id, value.currencyCode, value.cadence, value.amountCents, effectiveFrom]
-        )) as Array<{ id: number }>;
+        );
         const priceId = inserted[0]?.id;
         if (!priceId) {
           throw new Error('Failed to insert pricing row');
@@ -222,7 +218,12 @@ router.post(
         return;
       }
 
-      const rows = (await AppDbDataSourceReadWrite.query(
+      const rows: {
+        id: number;
+        billing_product_id: number;
+        currency_code: string;
+        billing_cadence: string;
+      }[] = await AppDbDataSourceReadWrite.query(
         `
         SELECT id, billing_product_id, currency_code, billing_cadence
         FROM billing_price
@@ -230,12 +231,7 @@ router.post(
         LIMIT 1
         `,
         [id]
-      )) as Array<{
-        id: number;
-        billing_product_id: number;
-        currency_code: string;
-        billing_cadence: BillingCadence;
-      }>;
+      );
       const target = rows[0];
       if (!target) {
         res.status(404).json({ message: 'Pricing row not found' });
@@ -300,15 +296,16 @@ router.post(
         return;
       }
 
-      const rows = (await AppDbDataSourceReadWrite.query(
-        `
+      const rows: { id: number; effective_to: Date | string | null }[] =
+        await AppDbDataSourceReadWrite.query(
+          `
         SELECT id, effective_to
         FROM billing_price
         WHERE id = $1
         LIMIT 1
         `,
-        [id]
-      )) as Array<{ id: number; effective_to: Date | string | null }>;
+          [id]
+        );
       const target = rows[0];
       if (!target) {
         res.status(404).json({ message: 'Pricing row not found' });

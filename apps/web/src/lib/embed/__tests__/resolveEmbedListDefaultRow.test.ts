@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { makeChannel, makeItem } from '../../../test/dtoFixtures';
 import type { EmbedListRow } from '../embedListTypes';
 import {
   resolveEmbedListDefaultRow,
@@ -10,8 +11,8 @@ const row = (playIdText: string): EmbedListRow => ({
   rowKey: playIdText,
   playIdText,
   listLabel: playIdText,
-  channel: { id: 1, id_text: 'ch', title: 'Channel' } as EmbedListRow['channel'],
-  item: { id: 1, id_text: playIdText, title: playIdText } as EmbedListRow['item'],
+  channel: makeChannel({ id: 1, id_text: 'ch', title: 'Channel' }),
+  item: makeItem({ id: 1, id_text: playIdText, title: playIdText }),
   clip: null,
   itemChapter: null,
   itemSoundbite: null,

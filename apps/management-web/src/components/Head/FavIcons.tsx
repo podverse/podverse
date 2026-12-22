@@ -2,7 +2,7 @@ import { FavIcons as SharedFavIcons } from '@podverse/ui';
 
 import { getRuntimeConfig } from '../../config/runtime-config-store';
 
-export default function FavIcons() {
+export function FavIcons() {
   const { env } = getRuntimeConfig();
   return (
     <SharedFavIcons

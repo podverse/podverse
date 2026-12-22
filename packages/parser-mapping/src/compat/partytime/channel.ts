@@ -307,9 +307,8 @@ export const compatChannelSeasonDtos = (parsedFeed: FeedObject) => {
   for (const parsedItem of parsedItems) {
     const seasonNumber = parsedItem?.podcastSeason?.number || parsedItem?.itunesSeason;
     const seasonName = parsedItem?.podcastSeason?.name || null;
-    if (Number.isInteger(seasonNumber)) {
-      const seasonNumberAsNumber = seasonNumber as number;
-      seasonsIndex[seasonNumberAsNumber] = {
+    if (typeof seasonNumber === 'number' && Number.isInteger(seasonNumber)) {
+      seasonsIndex[seasonNumber] = {
         name: seasonName?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
       };
     }

@@ -18,7 +18,7 @@ export class ChannelPersonService extends BaseManyService<ChannelPerson, 'channe
   }
 
   async update(channel: Channel, dto: ChannelPersonDto): Promise<ChannelPerson> {
-    const whereKeys = ['name'] as (keyof ChannelPerson)[];
+    const whereKeys: (keyof ChannelPerson)[] = ['name'];
     const before = await readChannelPersonIds(this.repositoryReadWrite.manager, channel.id);
     const saved = await super._update(channel, whereKeys, dto);
     await syncChannelPeople(this.repositoryReadWrite.manager, channel.id, before);
@@ -26,7 +26,7 @@ export class ChannelPersonService extends BaseManyService<ChannelPerson, 'channe
   }
 
   async updateMany(channel: Channel, dtos: ChannelPersonDto[]): Promise<ChannelPerson[]> {
-    const whereKeys = ['name'] as (keyof ChannelPerson)[];
+    const whereKeys: (keyof ChannelPerson)[] = ['name'];
     const before = await readChannelPersonIds(this.repositoryReadWrite.manager, channel.id);
     const saved = await super._updateMany(channel, whereKeys, dtos);
     await syncChannelPeople(this.repositoryReadWrite.manager, channel.id, before);

@@ -2,7 +2,7 @@ import type { Request } from 'express';
 
 import { getActiveTraceId } from '@podverse/observability';
 
-export const getAuditRequestId = (req: Request): string => {
+export const getAuditRequestId = (req: Pick<Request, 'headers'>): string => {
   const traceId = getActiveTraceId();
   if (traceId !== undefined) {
     return traceId;

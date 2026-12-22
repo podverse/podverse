@@ -35,9 +35,7 @@ export class ItemChapterService extends BaseManyService<ItemChapter, 'item_chapt
   }
 
   private toParentObject(obj: ItemChaptersObject): ItemChaptersObject {
-    const parent = { ...obj };
-    delete (parent as Partial<ItemChaptersObject>).item_chapters;
-    return parent;
+    return { ...obj, item_chapters: [] };
   }
 
   async getAll(
@@ -91,15 +89,15 @@ export class ItemChapterService extends BaseManyService<ItemChapter, 'item_chapt
     const nextChapter = allChapters.find((ch) => parseFloat(ch.start_time) > currentStart);
 
     if (nextChapter) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return { ...chapter, end_time: nextChapter.start_time } as any;
+      chapter.end_time = nextChapter.start_time;
+      return chapter;
     }
 
     return chapter;
   }
 
   async update(item_chapters_feed: ItemChaptersFeed, dto: ItemChapterDto): Promise<ItemChapter> {
-    const whereKeys = ['start_time', 'end_time', 'table_of_contents'] as (keyof ItemChapter)[];
+    const whereKeys: (keyof ItemChapter)[] = ['start_time', 'end_time', 'table_of_contents'];
     const object = await this.resolveObject(item_chapters_feed);
     const { location, ...chapterDto } = dto;
     const saved = await super._update(this.toParentObject(object), whereKeys, chapterDto);
@@ -144,7 +142,7 @@ export class ItemChapterService extends BaseManyService<ItemChapter, 'item_chapt
     item_chapters_feed: ItemChaptersFeed,
     dtos: ItemChapterDto[]
   ): Promise<ItemChapter[]> {
-    const whereKeys = ['start_time', 'end_time', 'table_of_contents'] as (keyof ItemChapter)[];
+    const whereKeys: (keyof ItemChapter)[] = ['start_time', 'end_time', 'table_of_contents'];
     const object = await this.resolveObject(item_chapters_feed);
     const chapterDtos = dtos.map(({ location: _loc, ...rest }) => rest);
     const saved = await super._updateMany(this.toParentObject(object), whereKeys, chapterDtos);

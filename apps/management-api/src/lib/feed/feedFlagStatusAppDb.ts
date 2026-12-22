@@ -189,12 +189,12 @@ function mapLookupRow(row: Record<string, unknown>): FeedOperationsLookupRow {
 export async function findFeedByPodcastIndexId(
   podcastIndexId: number
 ): Promise<FeedOperationsLookupRow | null> {
-  const rows = (await AppDbDataSourceRead.query(
+  const rows: Record<string, unknown>[] = await AppDbDataSourceRead.query(
     `SELECT ${LOOKUP_SQL_BODY}
   WHERE f.podcast_index_id = $1
   LIMIT 1`,
     [podcastIndexId]
-  )) as Record<string, unknown>[];
+  );
   const row = rows[0];
   return row ? mapLookupRow(row) : null;
 }
@@ -202,23 +202,23 @@ export async function findFeedByPodcastIndexId(
 export async function findFeedByInternalId(
   feedId: number
 ): Promise<FeedOperationsLookupRow | null> {
-  const rows = (await AppDbDataSourceRead.query(
+  const rows: Record<string, unknown>[] = await AppDbDataSourceRead.query(
     `SELECT ${LOOKUP_SQL_BODY}
   WHERE f.id = $1
   LIMIT 1`,
     [feedId]
-  )) as Record<string, unknown>[];
+  );
   const row = rows[0];
   return row ? mapLookupRow(row) : null;
 }
 
 export async function findFeedByUrl(url: string): Promise<FeedOperationsLookupRow | null> {
-  const rows = (await AppDbDataSourceRead.query(
+  const rows: Record<string, unknown>[] = await AppDbDataSourceRead.query(
     `SELECT ${LOOKUP_SQL_BODY}
   WHERE f.url = $1
   LIMIT 1`,
     [url]
-  )) as Record<string, unknown>[];
+  );
   const row = rows[0];
   return row ? mapLookupRow(row) : null;
 }
@@ -307,7 +307,7 @@ export async function listFeedOperationsForTable(
   });
   const offset = (args.page - 1) * args.limit;
 
-  const countRows = (await AppDbDataSourceRead.query(
+  const countRows: { c: bigint }[] = await AppDbDataSourceRead.query(
     `SELECT COUNT(*)::bigint AS c
      FROM feed f
      LEFT JOIN feed_lifecycle_state fls ON fls.feed_id = f.id
@@ -317,20 +317,20 @@ export async function listFeedOperationsForTable(
      LEFT JOIN channel c ON c.feed_id = f.id
      WHERE ${whereBuilt.sql}`,
     whereBuilt.values
-  )) as { c: bigint }[];
+  );
   const total = Number(countRows[0]?.c ?? 0);
 
   const dataValues = [...whereBuilt.values, args.limit, offset];
   const limitPos = whereBuilt.values.length + 1;
   const offsetPos = whereBuilt.values.length + 2;
 
-  const rows = (await AppDbDataSourceRead.query(
+  const rows: Record<string, unknown>[] = await AppDbDataSourceRead.query(
     `SELECT ${LOOKUP_SQL_BODY}
      WHERE ${whereBuilt.sql}
      ORDER BY ${sortCol} ${orderDir} NULLS LAST
      LIMIT $${limitPos} OFFSET $${offsetPos}`,
     dataValues
-  )) as Record<string, unknown>[];
+  );
 
   return {
     feeds: rows.map((r) => mapLookupRow(r)),
@@ -343,32 +343,35 @@ export type ConditionTypeOption = { condition_key: string };
 export type TakedownReasonOption = { reason: string };
 
 export async function listLifecycleStateOptions(): Promise<LifecycleStateOption[]> {
-  return (await AppDbDataSourceRead.query(
+  const rows: LifecycleStateOption[] = await AppDbDataSourceRead.query(
     `SELECT state_key::text AS state_key
      FROM feed_lifecycle_state_type
      WHERE state_key::text <> $1
      ORDER BY id ASC`,
     [FeedLifecycleStateKeyEnum.Merged]
-  )) as LifecycleStateOption[];
+  );
+  return rows;
 }
 
 export async function listConditionTypeOptions(): Promise<ConditionTypeOption[]> {
-  return (await AppDbDataSourceRead.query(
+  const rows: ConditionTypeOption[] = await AppDbDataSourceRead.query(
     `SELECT condition_key::text AS condition_key FROM feed_condition_type ORDER BY id ASC`
-  )) as ConditionTypeOption[];
+  );
+  return rows;
 }
 
 export async function listTakedownReasonOptions(): Promise<TakedownReasonOption[]> {
-  return (await AppDbDataSourceRead.query(
+  const rows: TakedownReasonOption[] = await AppDbDataSourceRead.query(
     `SELECT reason::text AS reason FROM feed_takedown_reason ORDER BY id ASC`
-  )) as TakedownReasonOption[];
+  );
+  return rows;
 }
 
 export async function assertTakedownReasonExists(reason: string): Promise<boolean> {
-  const rows = (await AppDbDataSourceRead.query(
+  const rows: { c: string }[] = await AppDbDataSourceRead.query(
     `SELECT 1::text AS c FROM feed_takedown_reason WHERE reason = $1`,
     [reason]
-  )) as { c: string }[];
+  );
   return rows.length > 0;
 }
 
@@ -379,7 +382,11 @@ export async function getFeedAuditSnapshotById(
   if (!row) {
     return null;
   }
-  return { ...row } as Record<string, unknown>;
+  const snapshot: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    snapshot[key] = value;
+  }
+  return snapshot;
 }
 
 export type UpdateFeedOperationsPolicyStateParams = {
@@ -405,13 +412,13 @@ async function readCurrentLifecycleKey(
   manager: EntityManager,
   feedId: number
 ): Promise<FeedLifecycleStateKeyEnum> {
-  const rows = (await manager.query(
+  const rows: { state_key: string }[] = await manager.query(
     `SELECT flst.state_key::text AS state_key
      FROM feed_lifecycle_state fls
      INNER JOIN feed_lifecycle_state_type flst ON flst.id = fls.feed_lifecycle_state_type_id
      WHERE fls.feed_id = $1`,
     [feedId]
-  )) as { state_key: string }[];
+  );
 
   if (rows.length === 0) {
     return FeedLifecycleStateKeyEnum.Active;
@@ -435,19 +442,18 @@ async function readActiveConditionKeysFromDb(
   manager: EntityManager,
   feedId: number
 ): Promise<FeedConditionTypeKeyEnum[]> {
-  const rows = (await manager.query(
+  const rows: { condition_key: string }[] = await manager.query(
     `SELECT fct.condition_key::text AS condition_key
      FROM feed_condition fc
      INNER JOIN feed_condition_type fct ON fct.id = fc.feed_condition_type_id
      WHERE fc.feed_id = $1 AND fc.is_active = true`,
     [feedId]
-  )) as { condition_key: string }[];
+  );
 
   const allowed = new Set<string>(Object.values(FeedConditionTypeKeyEnum));
   return rows
     .map((r) => r.condition_key)
-    .filter((k): k is FeedConditionTypeKeyEnum => allowed.has(k))
-    .map((k) => k as FeedConditionTypeKeyEnum);
+    .filter((k): k is FeedConditionTypeKeyEnum => allowed.has(k));
 }
 
 async function upsertLifecycleRow(
@@ -458,10 +464,10 @@ async function upsertLifecycleRow(
   reasonKey: string | null,
   note: string | null
 ): Promise<void> {
-  const typeRows = (await manager.query(
+  const typeRows: { id: number }[] = await manager.query(
     `SELECT id FROM feed_lifecycle_state_type WHERE state_key::text = $1::text`,
     [toKey]
-  )) as { id: number }[];
+  );
   if (typeRows.length === 0) {
     throw new Error(`Unknown lifecycle state_key: ${toKey}`);
   }
@@ -601,15 +607,15 @@ async function readPolicyOverrideRow(
   public_visible_override: boolean | null;
   add_allowed_override: boolean | null;
 } | null> {
-  const rows = (await manager.query(
-    `SELECT parse_allowed_override, public_visible_override, add_allowed_override
-     FROM feed_policy_override WHERE feed_id = $1`,
-    [feedId]
-  )) as {
+  const rows: {
     parse_allowed_override: boolean | null;
     public_visible_override: boolean | null;
     add_allowed_override: boolean | null;
-  }[];
+  }[] = await manager.query(
+    `SELECT parse_allowed_override, public_visible_override, add_allowed_override
+     FROM feed_policy_override WHERE feed_id = $1`,
+    [feedId]
+  );
   return rows[0] ?? null;
 }
 
@@ -725,10 +731,11 @@ export async function updateFeedOperationsPolicyState(
     let targetLifecycle = currentLifecycle;
     if (params.lifecycleStateKey !== undefined) {
       targetLifecycle = params.lifecycleStateKey;
-      const existingLife = (await manager.query(
-        `SELECT reason_key, note FROM feed_lifecycle_state WHERE feed_id = $1`,
-        [feedId]
-      )) as { reason_key: string | null; note: string | null }[];
+      const existingLife: { reason_key: string | null; note: string | null }[] =
+        await manager.query(
+          `SELECT reason_key, note FROM feed_lifecycle_state WHERE feed_id = $1`,
+          [feedId]
+        );
 
       const nextReasonKey =
         params.lifecycleReasonKey !== undefined

@@ -16,7 +16,7 @@ export class ItemValueTimeSplitService extends BaseManyService<ItemValueTimeSpli
   }
 
   async update(item_value: ItemValue, dto: ItemValueTimeSplitDto): Promise<ItemValueTimeSplit> {
-    const whereKeys = ['start_time', 'duration'] as (keyof ItemValueTimeSplit)[];
+    const whereKeys: (keyof ItemValueTimeSplit)[] = ['start_time', 'duration'];
     return super._update(item_value, whereKeys, dto);
   }
 
@@ -24,7 +24,7 @@ export class ItemValueTimeSplitService extends BaseManyService<ItemValueTimeSpli
     item_value: ItemValue,
     dtos: ItemValueTimeSplitDto[]
   ): Promise<ItemValueTimeSplit[]> {
-    const whereKeys = ['start_time', 'duration'] as (keyof ItemValueTimeSplit)[];
+    const whereKeys: (keyof ItemValueTimeSplit)[] = ['start_time', 'duration'];
     return super._updateMany(item_value, whereKeys, dtos);
   }
 

@@ -22,24 +22,20 @@ export function buildEmbedUrlEntityContextFromBuilderParams(
 
   const channel =
     params.channel !== null
-      ? ({
+      ? {
           id_text: params.channel,
           ...(params.mediumId !== null ? { medium_id: params.mediumId } : {}),
-        } as DTOChannel)
+        }
       : null;
 
   return {
     channel,
     item:
-      (!useListLayout || keepItemForChaptersList) && params.item
-        ? ({ id_text: params.item } as DTOItem)
-        : null,
-    clip: params.clip ? ({ id_text: params.clip } as DTOClip) : null,
-    item_chapter: params.itemChapter ? ({ id_text: params.itemChapter } as DTOItemChapter) : null,
-    item_soundbite: params.itemSoundbite
-      ? ({ id_text: params.itemSoundbite } as DTOItemSoundbite)
-      : null,
-    playlist: params.playlist ? ({ id_text: params.playlist } as DTOPlaylist) : null,
+      (!useListLayout || keepItemForChaptersList) && params.item ? { id_text: params.item } : null,
+    clip: params.clip ? { id_text: params.clip } : null,
+    item_chapter: params.itemChapter ? { id_text: params.itemChapter } : null,
+    item_soundbite: params.itemSoundbite ? { id_text: params.itemSoundbite } : null,
+    playlist: params.playlist ? { id_text: params.playlist } : null,
   };
 }
 

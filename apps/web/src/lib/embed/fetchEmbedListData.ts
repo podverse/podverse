@@ -57,10 +57,10 @@ export async function fetchEmbedListData(
     }
 
     if (input.routeKind === 'album') {
-      return await fetchEmbedChannelListData('album', input.resourceId, input.listQuery);
+      return await fetchEmbedAlbumListData(input.resourceId, input.listQuery);
     }
 
-    return await fetchEmbedChannelListData('podcast', input.resourceId, input.listQuery);
+    return await fetchEmbedPodcastListData(input.resourceId, input.listQuery);
   } catch {
     return { status: 'not_found' };
   }
@@ -108,10 +108,9 @@ async function fetchEmbedEpisodeChaptersListData(
   };
 }
 
-async function fetchEmbedChannelListData(
-  routeKind: 'podcast' | 'album',
+async function fetchEmbedAlbumListData(
   channelId: string,
-  listQuery: EmbedPodcastListQueryParams | EmbedAlbumListQueryParams
+  albumQuery: EmbedAlbumListQueryParams
 ): Promise<EmbedListFetchResult> {
   const channel = await getChannelForSeoPage(channelId);
 
@@ -125,49 +124,7 @@ async function fetchEmbedChannelListData(
 
   const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
-  if (routeKind === 'album') {
-    const albumQuery = listQuery as EmbedAlbumListQueryParams;
-
-    if (albumQuery.type !== 'tracks') {
-      return {
-        status: 'ok',
-        listData: await finalizeEmbedListData({
-          routeKind: 'album',
-          channel,
-          listQuery: albumQuery,
-          listData: buildEmbedListData({
-            routeKind: 'album',
-            resourceId: channel.id_text,
-            headerTitle: channel.title ?? '',
-            groups: [],
-            page: albumQuery.page,
-            totalPages: 1,
-          }),
-        }),
-      };
-    }
-
-    const liveItems =
-      albumQuery.page === 1
-        ? filterEmbedCurrentlyLiveChannelItems(
-            await ssrApiRequestService.reqLiveItemGetManyByChannel(channel.id_text)
-          )
-        : [];
-    const responseItems = await ssrApiRequestService.reqItemGetManyByChannelBySeason({
-      idOrIdText: channel.id_text,
-      page: albumQuery.page,
-      sort: albumQuery.sort,
-      range: albumQuery.range,
-    });
-
-    const items = [...liveItems, ...responseItems.data];
-    const totalPages = getTotalPages(
-      responseItems.meta.count,
-      responseItems.meta.limit,
-      responseItems.data.length,
-      albumQuery.page
-    );
-
+  if (albumQuery.type !== 'tracks') {
     return {
       status: 'ok',
       listData: await finalizeEmbedListData({
@@ -178,15 +135,68 @@ async function fetchEmbedChannelListData(
           routeKind: 'album',
           resourceId: channel.id_text,
           headerTitle: channel.title ?? '',
-          groups: mapAlbumItemsToEmbedListGroups(channel, items),
+          groups: [],
           page: albumQuery.page,
-          totalPages,
+          totalPages: 1,
         }),
       }),
     };
   }
 
-  const podcastQuery = listQuery as EmbedPodcastListQueryParams;
+  const liveItems =
+    albumQuery.page === 1
+      ? filterEmbedCurrentlyLiveChannelItems(
+          await ssrApiRequestService.reqLiveItemGetManyByChannel(channel.id_text)
+        )
+      : [];
+  const responseItems = await ssrApiRequestService.reqItemGetManyByChannelBySeason({
+    idOrIdText: channel.id_text,
+    page: albumQuery.page,
+    sort: albumQuery.sort,
+    range: albumQuery.range,
+  });
+
+  const items = [...liveItems, ...responseItems.data];
+  const totalPages = getTotalPages(
+    responseItems.meta.count,
+    responseItems.meta.limit,
+    responseItems.data.length,
+    albumQuery.page
+  );
+
+  return {
+    status: 'ok',
+    listData: await finalizeEmbedListData({
+      routeKind: 'album',
+      channel,
+      listQuery: albumQuery,
+      listData: buildEmbedListData({
+        routeKind: 'album',
+        resourceId: channel.id_text,
+        headerTitle: channel.title ?? '',
+        groups: mapAlbumItemsToEmbedListGroups(channel, items),
+        page: albumQuery.page,
+        totalPages,
+      }),
+    }),
+  };
+}
+
+async function fetchEmbedPodcastListData(
+  channelId: string,
+  podcastQuery: EmbedPodcastListQueryParams
+): Promise<EmbedListFetchResult> {
+  const channel = await getChannelForSeoPage(channelId);
+
+  if (!channel) {
+    return { status: 'not_found' };
+  }
+
+  if (!isEmbedChannelEmbeddable(channel)) {
+    return { status: 'not_available' };
+  }
+
+  const ssrApiRequestService = await getSSRApiRequestServiceFromCookie();
 
   if (podcastQuery.type === 'boosts') {
     return {
@@ -360,22 +370,45 @@ async function fetchEmbedPlaylistListData(
   };
 }
 
-async function finalizeEmbedListData(input: {
-  routeKind: EmbedListData['routeKind'];
+type FinalizeEmbedListDataInput = {
   channel: Awaited<ReturnType<typeof getChannelForSeoPage>> | null;
-  listQuery:
-    | EmbedPodcastListQueryParams
-    | EmbedAlbumListQueryParams
-    | EmbedEpisodeChaptersListQueryParams
-    | EmbedPlaylistListQueryParams;
   listData: Omit<EmbedListData, 'playIdTextOverrideRow'>;
-}): Promise<EmbedListData> {
-  const playIdTextOverrideRow = await fetchEmbedListPlayIdTextOverrideRow({
-    routeKind: input.routeKind,
-    channel: input.channel,
-    groups: input.listData.groups,
-    listQuery: input.listQuery,
-  });
+} & (
+  | { routeKind: 'podcast'; listQuery: EmbedPodcastListQueryParams }
+  | { routeKind: 'album'; listQuery: EmbedAlbumListQueryParams }
+  | { routeKind: 'playlist'; listQuery: EmbedPlaylistListQueryParams }
+  | { routeKind: 'episode-chapters'; listQuery: EmbedEpisodeChaptersListQueryParams }
+);
+
+async function finalizeEmbedListData(input: FinalizeEmbedListDataInput): Promise<EmbedListData> {
+  const playIdTextOverrideRow =
+    input.routeKind === 'podcast'
+      ? await fetchEmbedListPlayIdTextOverrideRow({
+          routeKind: 'podcast',
+          channel: input.channel,
+          groups: input.listData.groups,
+          listQuery: input.listQuery,
+        })
+      : input.routeKind === 'album'
+        ? await fetchEmbedListPlayIdTextOverrideRow({
+            routeKind: 'album',
+            channel: input.channel,
+            groups: input.listData.groups,
+            listQuery: input.listQuery,
+          })
+        : input.routeKind === 'playlist'
+          ? await fetchEmbedListPlayIdTextOverrideRow({
+              routeKind: 'playlist',
+              channel: input.channel,
+              groups: input.listData.groups,
+              listQuery: input.listQuery,
+            })
+          : await fetchEmbedListPlayIdTextOverrideRow({
+              routeKind: 'episode-chapters',
+              channel: input.channel,
+              groups: input.listData.groups,
+              listQuery: input.listQuery,
+            });
 
   return {
     ...input.listData,

@@ -11,6 +11,31 @@ import type {
   AddByRSSResourceType,
 } from './types';
 
+function isAddByRSSItemIndexItem(value: unknown): value is AddByRSSItemIndexItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return (
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'idText' in value &&
+    typeof value.idText === 'string' &&
+    'itemGuid' in value &&
+    typeof value.itemGuid === 'string' &&
+    'channelIdText' in value &&
+    typeof value.channelIdText === 'string' &&
+    'channelTitle' in value &&
+    typeof value.channelTitle === 'string' &&
+    'mediumId' in value &&
+    (typeof value.mediumId === 'number' || value.mediumId === null) &&
+    'bundle' in value &&
+    typeof value.bundle === 'object' &&
+    value.bundle !== null &&
+    'pubDateMs' in value &&
+    typeof value.pubDateMs === 'number'
+  );
+}
+
 const DB_NAME = 'add-by-rss';
 /**
  * IndexedDB version of the add-by-rss cache. Opening it creates any object store that is
@@ -653,7 +678,9 @@ export const getAddByRSSItemsIndexPage = async (params: {
           return;
         }
         if (items.length < params.pageSize) {
-          items.push(cursor.value as AddByRSSItemIndexItem);
+          if (isAddByRSSItemIndexItem(cursor.value)) {
+            items.push(cursor.value);
+          }
           cursor.continue();
           return;
         }

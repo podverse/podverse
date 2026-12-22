@@ -279,13 +279,13 @@ export class ArchiverService {
     const archivedId = ItemFlagStatusStatusEnum.Archived;
 
     for (;;) {
-      const rows = (await this.itemRepositoryReadWrite.query(
+      const rows: { id: number }[] = await this.itemRepositoryReadWrite.query(
         `SELECT i.id AS id FROM item i
          WHERE i.item_flag_status_id = $1
            AND NOT ${itemRetainedByReferenceSql('i.id')}
          LIMIT $2`,
         [archivedId, ARCHIVED_ITEM_ORPHAN_DELETE_BATCH_SIZE]
-      )) as { id: number }[];
+      );
 
       if (rows.length === 0) {
         return;

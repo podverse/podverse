@@ -4,6 +4,7 @@ import type { Store } from 'express-rate-limit';
 import rateLimit, { ipKeyGenerator, MemoryStore } from 'express-rate-limit';
 
 import type { ApiKeyPermissionRequirement } from '@podverse/helpers';
+import { getOwnPropertyValue, isPlainObject } from '@podverse/helpers';
 
 import { buildRateLimit429Body, deriveRateLimitResetTimeMs } from './rateLimitPayload.js';
 
@@ -22,8 +23,9 @@ export interface RateLimiterOptions {
 
 function buildHandler(windowMs: number) {
   return (req: Request, res: Response) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const resetTime = (req as any).rateLimit?.resetTime as Date | undefined;
+    const rateLimitInfo = getOwnPropertyValue(req, 'rateLimit');
+    const resetTimeValue = isPlainObject(rateLimitInfo) ? rateLimitInfo.resetTime : undefined;
+    const resetTime = resetTimeValue instanceof Date ? resetTimeValue : undefined;
     const nowMs = Date.now();
     const resetTimeMs = deriveRateLimitResetTimeMs(resetTime, windowMs, nowMs);
     const timeUntilResetMs = resetTimeMs - nowMs;

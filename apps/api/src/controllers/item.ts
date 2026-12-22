@@ -41,7 +41,6 @@ import Joi from 'joi';
 
 import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type {
-  CategoryMappingKeys,
   DTOChannelGone,
   DTOItemDescriptionDetail,
   QueryParamsMedium,
@@ -57,11 +56,7 @@ import {
   resolvePageLookahead,
   TOP_STATS_PAD_MAX_RANKED,
 } from '@podverse/helpers';
-import type {
-  ApiListResponse,
-  QueryParamsDirection,
-  QueryParamsStatsRange,
-} from '@podverse/helpers-requests';
+import type { ApiListResponse } from '@podverse/helpers-requests';
 import { emptyApiListResponse, QUERY_PARAMS_DIRECTION_VALUES } from '@podverse/helpers-requests';
 import type {
   Channel,
@@ -89,6 +84,16 @@ import {
 } from '@podverse/orm';
 import { parseChapters } from '@podverse/parser';
 import { assignChapterEndTimes } from '@podverse/parser-mapping';
+
+import {
+  readCategoryMappingKey,
+  readLiveItemStatus,
+  readQueryDirection,
+  readQueryParamsMedium,
+  readQueryParamsStatsRange,
+  readRequestQuery,
+  readRequiredString,
+} from './helpers/requestFields.js';
 
 function resolveItemDirectoryFilter(args: {
   term: string | null;
@@ -481,10 +486,9 @@ export class ItemController {
     validateQueryObject(schema, req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { medium, liveItemType: liveItemTypeParam } = req.query as {
-          medium: QueryParamsMedium;
-          liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-        };
+        const query = readRequestQuery(req);
+        const medium = readQueryParamsMedium(query);
+        const liveItemTypeParam = readLiveItemStatus(query);
         const category_id = null;
         const itemType = liveItemTypeParam ? 'live-item' : 'normal';
         const liveItemType = liveItemTypeParam || null;
@@ -573,15 +577,10 @@ export class ItemController {
     validateQueryObject(schema, req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const {
-          range,
-          medium,
-          liveItemType: liveItemTypeParam,
-        } = req.query as {
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-          liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-        };
+        const query = readRequestQuery(req);
+        const range = readQueryParamsStatsRange(query);
+        const medium = readQueryParamsMedium(query);
+        const liveItemTypeParam = readLiveItemStatus(query);
         const category_id = null;
         const itemType = liveItemTypeParam ? 'live-item' : 'normal';
         const liveItemType = liveItemTypeParam || null;
@@ -675,15 +674,10 @@ export class ItemController {
     validateQueryObject(schema, req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const {
-          category,
-          medium,
-          liveItemType: liveItemTypeParam,
-        } = req.query as {
-          category: CategoryMappingKeys;
-          medium: QueryParamsMedium;
-          liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-        };
+        const query = readRequestQuery(req);
+        const category = readCategoryMappingKey(query);
+        const medium = readQueryParamsMedium(query);
+        const liveItemTypeParam = readLiveItemStatus(query);
         const category_id = getCategoryEnumValue(category);
         const itemType = liveItemTypeParam ? 'live-item' : 'normal';
         const liveItemType = liveItemTypeParam || null;
@@ -730,17 +724,11 @@ export class ItemController {
     validateQueryObject(schema, req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const {
-          category,
-          range,
-          medium,
-          liveItemType: liveItemTypeParam,
-        } = req.query as {
-          category: CategoryMappingKeys;
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-          liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-        };
+        const query = readRequestQuery(req);
+        const category = readCategoryMappingKey(query);
+        const range = readQueryParamsStatsRange(query);
+        const medium = readQueryParamsMedium(query);
+        const liveItemTypeParam = readLiveItemStatus(query);
         const category_id = getCategoryEnumValue(category);
         const itemType = liveItemTypeParam ? 'live-item' : 'normal';
         const liveItemType = liveItemTypeParam || null;
@@ -799,10 +787,9 @@ export class ItemController {
         async (): Promise<void> => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { medium, liveItemType: liveItemTypeParam } = req.query as {
-              medium: QueryParamsMedium;
-              liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsMedium(query);
+            const liveItemTypeParam = readLiveItemStatus(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
             const itemType = liveItemTypeParam ? 'live-item' : 'normal';
@@ -864,15 +851,10 @@ export class ItemController {
         async (): Promise<void> => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const {
-              range,
-              medium,
-              liveItemType: liveItemTypeParam,
-            } = req.query as {
-              range: QueryParamsStatsRange;
-              medium: QueryParamsMedium;
-              liveItemType?: (typeof LIVE_ITEM_STATUSES)[number];
-            };
+            const query = readRequestQuery(req);
+            const range = readQueryParamsStatsRange(query);
+            const medium = readQueryParamsMedium(query);
+            const liveItemTypeParam = readLiveItemStatus(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
             const itemType = liveItemTypeParam ? 'live-item' : 'normal';
@@ -1001,9 +983,8 @@ export class ItemController {
         try {
           const { page, limit, offset } = getPaginationParams(req);
           const channelIdOrIdText = getParamRequired(req, 'channelIdOrIdText');
-          const { range } = req.query as {
-            range: QueryParamsStatsRange;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
           const medium = null;
           const category_id = null;
           const itemType = 'normal';
@@ -1131,7 +1112,8 @@ export class ItemController {
         try {
           const { page, limit, offset } = getPaginationParams(req);
           const channelIdOrIdText = getParamRequired(req, 'channelIdOrIdText');
-          const { shuffleHash } = req.query as { shuffleHash: string };
+          const query = readRequestQuery(req);
+          const shuffleHash = readRequiredString(query, 'shuffleHash');
 
           const channel = await ItemController.episodeListChannel(req, res, channelIdOrIdText);
           if (!channel) {
@@ -1174,7 +1156,7 @@ export class ItemController {
     validateParamsObject(paramsSchema, req, res, async () => {
       validateQueryObject(querySchema, req, res, async () => {
         try {
-          const { direction } = req.query as QueryParamsDirection;
+          const direction = readQueryDirection(readRequestQuery(req));
 
           const items = await ItemController.itemService.getManyForQueueByPubDate(
             getParamRequired(req, 'idText'),
@@ -1204,7 +1186,7 @@ export class ItemController {
     validateParamsObject(paramsSchema, req, res, async () => {
       validateQueryObject(querySchema, req, res, async () => {
         try {
-          const { direction } = req.query as QueryParamsDirection;
+          const direction = readQueryDirection(readRequestQuery(req));
 
           const items = await ItemController.itemService.getManyForQueueBySeason(
             getParamRequired(req, 'idText'),
@@ -1256,10 +1238,10 @@ export class ItemController {
           chaptersAvailable = parseResult.parsed;
         }
 
-        const updatedItem = (await ItemController.itemService.getByIdOrIdText(
+        const updatedItem = await ItemController.itemService.getByIdOrIdText(
           item_id_text,
           itemGetOneRelations
-        )) as Item | null;
+        );
 
         if (!updatedItem || !updatedItem.item_chapters_feed) {
           res.status(404).json({ message: 'Item or Item Chapters Feed not found after parsing' });

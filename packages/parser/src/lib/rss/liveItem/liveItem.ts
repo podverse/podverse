@@ -6,7 +6,7 @@ import { createItemTimerAccumulator, handleParsedItem } from '@parser/lib/rss/it
 import { dedupeByStableKey, getParsedItemStableKey } from '@parser/lib/rss/itemStableKey.js';
 import { markChannelMayHaveLiveItems } from '@parser/lib/rss/liveItem/channelLiveItemFlag.js';
 import { resolveLiveItemsLeavingFeed } from '@parser/lib/rss/liveItem/liveItemArchive.js';
-import type { Episode, Phase4PodcastLiveItem } from 'podverse-partytime/core';
+import type { Phase4PodcastLiveItem } from 'podverse-partytime/core';
 
 import { chunkArray, getLiveItemStatusEnumValue, LiveItemStatusEnum } from '@podverse/helpers';
 import type { Channel, ChannelSeasonIndex, EntityManager, LiveItem } from '@podverse/orm';
@@ -58,7 +58,7 @@ const processLiveItemBatch = async (
     const itemDto = liveItemObjDto.item;
 
     const item = await handleParsedItem({
-      parsedItem: itemDto as Episode,
+      parsedItem: itemDto,
       channel,
       channelSeasonIndex,
       descriptionContext,

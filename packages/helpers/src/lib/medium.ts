@@ -39,7 +39,7 @@ export const RSS_FEED_MEDIUM_VALUES = ['podcast', 'video', 'music', 'publisher']
 export type RssFeedMedium = (typeof RSS_FEED_MEDIUM_VALUES)[number];
 
 export function isRssFeedMedium(value: string): value is RssFeedMedium {
-  return (RSS_FEED_MEDIUM_VALUES as readonly string[]).includes(value.toLowerCase());
+  return RSS_FEED_MEDIUM_VALUES.some((medium) => medium === value.toLowerCase());
 }
 
 /** Returns a random RSS feed medium or undefined (omit attribute). */

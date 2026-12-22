@@ -21,7 +21,7 @@ export class ItemImageService extends BaseManyService<ItemImage, 'item'> {
   }
 
   async update(item: Item, dto: ItemImageDto): Promise<ItemImage> {
-    const whereKeys = ['url'] as (keyof ItemImage)[];
+    const whereKeys: (keyof ItemImage)[] = ['url'];
     return super._update(item, whereKeys, dto);
   }
 

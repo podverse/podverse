@@ -22,6 +22,7 @@ import {
   type PermissionState,
 } from '../../../../../components/admins/adminPermissionModel';
 import { AdminPermissionsSection } from '../../../../../components/admins/AdminPermissionsSection';
+import { readApiErrorMessage } from '../../../../../lib/apiErrorMessage';
 import { createManagementAdminRole } from '../../../../../lib/requests/adminRoles';
 import { ROUTES } from '../../../../../lib/routes';
 
@@ -65,10 +66,7 @@ export function AdminRoleTemplatePageClient({ returnUrl }: { returnUrl: string }
       router.push(returnUrl);
       router.refresh();
     } catch (err) {
-      const raw =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: unknown } } }).response?.data?.message
-          : undefined;
+      const raw = readApiErrorMessage(err);
       const message = typeof raw === 'string' && raw.length > 0 ? raw : t('createFailed');
       setError(message);
     } finally {

@@ -117,10 +117,14 @@ export type FormatMinorAmountDisplayParams = {
   }) => string;
 };
 
+const isSupportedBoostInputCurrency = (value: string): value is SupportedBoostInputCurrency => {
+  return Object.hasOwn(BOOST_INPUT_CURRENCY_SPECS, value);
+};
+
 const normalizeCurrencyCode = (currency: string): SupportedBoostInputCurrency | null => {
   const normalized = currency.trim().toUpperCase();
-  if (Object.hasOwn(BOOST_INPUT_CURRENCY_SPECS, normalized)) {
-    return normalized as SupportedBoostInputCurrency;
+  if (isSupportedBoostInputCurrency(normalized)) {
+    return normalized;
   }
   return null;
 };

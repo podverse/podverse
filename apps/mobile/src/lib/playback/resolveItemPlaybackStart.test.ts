@@ -11,6 +11,7 @@ import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 import { resolvePlaybackLoadDecision } from '@podverse/playback-core/resolvePlaybackLoadDecision';
 
+import { fixtureChannel, fixtureItem } from '../../testSupport/dtoFixtures';
 import { resolveItemPlaybackStart } from './buildPlaybackTarget';
 import { lastPlaybackSnapshotFromTarget } from './lastPlaybackStorage';
 import { buildItemLabeledEnclosures, resolveItemEnclosureUrl } from './resolveEnclosureUrl';
@@ -46,26 +47,20 @@ const enclosureWithSource = (uri: string, type: string): DTOItemEnclosure => ({
   type,
 });
 
-const buildItem = (overrides: Partial<DTOItem> = {}): DTOItem => {
-  const item: Partial<DTOItem> = {
+const buildItem = (overrides: Partial<DTOItem> = {}): DTOItem =>
+  fixtureItem({
     id: 1,
     id_text: 'itemABC',
     item_enclosures: [enclosureWithSource('https://cdn.example/ep.mp3', 'audio/mpeg')],
     live_item: null,
     ...overrides,
-  };
-  // Only the fields the start decision reads are populated.
-  return item as DTOItem;
-};
+  });
 
-const channel = (mediumId: MediumEnum): DTOChannel => {
-  const value: Partial<DTOChannel> = {
+const channel = (mediumId: MediumEnum): DTOChannel =>
+  fixtureChannel({
     id_text: 'ch1',
     medium_id: mediumId,
-  };
-  // Only medium_id is read when choosing an item target.
-  return value as DTOChannel;
-};
+  });
 
 describe('resolveItemPlaybackStart', () => {
   it('loads a live item at the live edge and drops file resume', () => {

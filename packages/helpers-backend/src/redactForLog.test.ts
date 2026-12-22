@@ -53,16 +53,32 @@ describe('redactForLog', () => {
       },
     };
 
-    const out = redactForLog(input as Record<string, unknown>);
+    const out = redactForLog(input);
 
     expect(out.title).toBe('ok');
     expect(out.basic_auth_password).toBe('[REDACTED]');
     expect(out.User_Secret).toBe('[REDACTED]');
-    expect((out.nest as Record<string, unknown>).API_KEY).toBe('[REDACTED]');
-    expect((out.nest as Record<string, unknown>).safe).toBe('x');
-    const items = (out.nest as Record<string, unknown>).items as Record<string, unknown>[];
-    expect(items[0]?.token).toBe('[REDACTED]');
-    expect(items[1]?.name).toBe('n');
+    const nest = out.nest;
+    expect(
+      nest !== null && typeof nest === 'object' && !Array.isArray(nest) ? nest.API_KEY : undefined
+    ).toBe('[REDACTED]');
+    expect(
+      nest !== null && typeof nest === 'object' && !Array.isArray(nest) ? nest.safe : undefined
+    ).toBe('x');
+    const items =
+      nest !== null && typeof nest === 'object' && !Array.isArray(nest) && Array.isArray(nest.items)
+        ? nest.items
+        : [];
+    const first = items[0];
+    const second = items[1];
+    expect(
+      first !== null && typeof first === 'object' && !Array.isArray(first) ? first.token : undefined
+    ).toBe('[REDACTED]');
+    expect(
+      second !== null && typeof second === 'object' && !Array.isArray(second)
+        ? second.name
+        : undefined
+    ).toBe('n');
   });
 
   it('redacts add-by-RSS credential fields in a parse request or MQ body', () => {

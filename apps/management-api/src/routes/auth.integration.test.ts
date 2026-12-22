@@ -645,7 +645,10 @@ describe('management-api auth routes', () => {
       const issue = await request(app)
         .post(`${authBase}/mobile/token`)
         .send({ email: 'admin@example.com', password: 'test-password' });
-      const refreshToken = issue.body.refresh_token as string;
+      const refreshToken: unknown = issue.body.refresh_token;
+      if (typeof refreshToken !== 'string') {
+        throw new Error('Expected refresh token');
+      }
 
       const refreshOne = await request(app)
         .post(`${authBase}/mobile/refresh`)

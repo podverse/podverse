@@ -84,7 +84,8 @@ export function assignChapterEndTimes<
         (toc) => parseFloat(toc.start_time) > parseFloat(ch.start_time)
       );
       const end_time = nextToc ? nextToc.start_time : (ch.end_time ?? null);
-      result.push({ ...ch, end_time } as T);
+      const withEndTime: T = Object.assign(Object.create(null), ch, { end_time });
+      result.push(withEndTime);
     } else {
       if (ch.end_time) {
         result.push(ch);

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isPlainObject } from '@podverse/helpers';
+
 const savedArgs: unknown[] = [];
 const saveMock = vi.fn(async (entity: unknown) => {
   savedArgs.push(entity);
@@ -14,6 +16,22 @@ vi.mock('@management-api/orm/db/index.js', () => ({
 }));
 
 import { AuditLogService } from './auditLog.js';
+
+const readSavedRecord = (): Record<string, unknown> => {
+  const saved = savedArgs[0];
+  if (!isPlainObject(saved)) {
+    throw new Error('Expected saved audit record');
+  }
+  return saved;
+};
+
+const readSnapshot = (saved: Record<string, unknown>, key: string): Record<string, unknown> => {
+  const snapshot = saved[key];
+  if (!isPlainObject(snapshot)) {
+    throw new Error(`Expected ${key} snapshot`);
+  }
+  return snapshot;
+};
 
 describe('AuditLogService', () => {
   let service: AuditLogService;
@@ -35,7 +53,7 @@ describe('AuditLogService', () => {
     });
 
     expect(saveMock).toHaveBeenCalledTimes(1);
-    const saved = savedArgs[0] as Record<string, unknown>;
+    const saved = readSavedRecord();
     expect(saved.admin_account_id).toBe(1);
     expect(saved.operation).toBe('create');
     expect(saved.table_name).toBe('feed_takedown_reason');
@@ -62,9 +80,9 @@ describe('AuditLogService', () => {
       requestId: 'req-456',
     });
 
-    const saved = savedArgs[0] as Record<string, unknown>;
-    const before = saved.before_snapshot as Record<string, unknown>;
-    const after = saved.after_snapshot as Record<string, unknown>;
+    const saved = readSavedRecord();
+    const before = readSnapshot(saved, 'before_snapshot');
+    const after = readSnapshot(saved, 'after_snapshot');
 
     expect(before.password).toBe('[REDACTED]');
     expect(before.name).toBe('visible');
@@ -91,8 +109,8 @@ describe('AuditLogService', () => {
       requestId: null,
     });
 
-    const saved = savedArgs[0] as Record<string, unknown>;
-    const before = saved.before_snapshot as Record<string, unknown>;
+    const saved = readSavedRecord();
+    const before = readSnapshot(saved, 'before_snapshot');
 
     expect(before.api_key).toBe('[REDACTED]');
     expect(before.access_token).toBe('[REDACTED]');
@@ -113,7 +131,7 @@ describe('AuditLogService', () => {
       requestId: null,
     });
 
-    const saved = savedArgs[0] as Record<string, unknown>;
+    const saved = readSavedRecord();
     expect(saved.before_snapshot).toBeNull();
     expect(saved.after_snapshot).toBeNull();
     expect(saved.request_id).toBeNull();

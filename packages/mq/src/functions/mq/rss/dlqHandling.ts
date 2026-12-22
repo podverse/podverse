@@ -1,5 +1,6 @@
 import type { EventContext, Receiver } from 'rhea';
 
+import { unknownErrorMessage, unknownErrorStack } from '../../../lib/unknownError.js';
 import type {
   ActiveMQArtemisService,
   MQQueueName,
@@ -45,14 +46,14 @@ const processDlqMessage = (
       level: 'error',
       message: 'Error processing DLQ message',
       timestamp: new Date().toISOString(),
-      error: (error as Error).message,
-      stack: (error as Error).stack,
+      error: unknownErrorMessage(error),
+      stack: unknownErrorStack(error),
       queue,
     };
     logger(JSON.stringify(errorObject));
     context.delivery?.reject({
       condition: 'dlq-processing-error',
-      description: (error as Error).message,
+      description: unknownErrorMessage(error),
     });
     receiver.add_credit(1);
   }

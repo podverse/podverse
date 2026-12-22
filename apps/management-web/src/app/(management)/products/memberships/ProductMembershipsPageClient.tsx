@@ -58,8 +58,8 @@ function sortPricingRows(
 ): ProductPricingRow[] {
   const dir = order === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
-    const av = a[sortKey as keyof ProductPricingRow];
-    const bv = b[sortKey as keyof ProductPricingRow];
+    const av = Reflect.get(a, sortKey);
+    const bv = Reflect.get(b, sortKey);
     if (sortKey === 'amount_cents') {
       const na = typeof av === 'number' ? av : Number(av);
       const nb = typeof bv === 'number' ? bv : Number(bv);
@@ -264,7 +264,7 @@ export function ProductMembershipsPageClient() {
         filter.selectedColumnIds.length > 0 ? filter.selectedColumnIds : [...PRICING_COLUMN_IDS];
       list = list.filter((row) =>
         cols.some((col) => {
-          const v = row[col as keyof ProductPricingRow];
+          const v = Reflect.get(row, col);
           return String(v ?? '')
             .toLowerCase()
             .includes(q);

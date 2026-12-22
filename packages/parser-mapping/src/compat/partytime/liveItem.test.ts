@@ -17,25 +17,13 @@ const liveItem = (
   contentLinks: [],
 });
 
-/**
- * The parsed live-item type only lists pending, live, and ended. A feed can still omit status
- * or send another value, and that fixture has to enter through the public parameter.
- */
-const parsedLiveItems = (
-  items: ReadonlyArray<Omit<Phase4PodcastLiveItem, 'status'> & { status?: string }>
-): Phase4PodcastLiveItem[] => {
-  return items as Phase4PodcastLiveItem[];
-};
-
 describe('compatLiveItemsDtos', () => {
   it('keeps a live item whose status is live, pending, or ended', () => {
-    const dtos = compatLiveItemsDtos(
-      parsedLiveItems([
-        liveItem(Phase4LiveStatus.Live, 'live'),
-        liveItem(Phase4LiveStatus.Pending, 'pending'),
-        liveItem(Phase4LiveStatus.Ended, 'ended'),
-      ])
-    );
+    const dtos = compatLiveItemsDtos([
+      liveItem(Phase4LiveStatus.Live, 'live'),
+      liveItem(Phase4LiveStatus.Pending, 'pending'),
+      liveItem(Phase4LiveStatus.Ended, 'ended'),
+    ]);
 
     expect(dtos.map((dto) => dto.liveItem.live_item_status)).toEqual([
       LiveItemStatusEnum.Live,
@@ -45,13 +33,13 @@ describe('compatLiveItemsDtos', () => {
   });
 
   it('omits a live item with no status', () => {
-    const dtos = compatLiveItemsDtos(parsedLiveItems([liveItem(undefined, 'missing-status')]));
+    const dtos = compatLiveItemsDtos([liveItem(undefined, 'missing-status')]);
 
     expect(dtos).toEqual([]);
   });
 
   it('omits a live item whose status is not pending, live, or ended', () => {
-    const dtos = compatLiveItemsDtos(parsedLiveItems([liveItem('replay', 'unrecognized')]));
+    const dtos = compatLiveItemsDtos([liveItem('replay', 'unrecognized')]);
 
     expect(dtos).toEqual([]);
   });

@@ -2,7 +2,7 @@ import { RuntimeConfigScript as SharedRuntimeConfigScript } from '@podverse/ui';
 
 import type { ManagementWebRuntimeConfig } from '../../config/runtime-config';
 
-export default function RuntimeConfigScript({
+export function RuntimeConfigScript({
   runtimeConfig,
 }: {
   runtimeConfig: ManagementWebRuntimeConfig;

@@ -58,7 +58,8 @@ function testChannel(): Channel {
 
 function ignoredFeed(): FeedObject {
   // The mapper is mocked. The handler forwards this object and does not read it.
-  return { title: 'ignored' } as FeedObject;
+  const feed: FeedObject = Object.assign(Object.create(null), { title: 'ignored' });
+  return feed;
 }
 
 function expectSingleRowUpdatesUnused(): void {

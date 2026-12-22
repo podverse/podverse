@@ -469,7 +469,7 @@ const acceptedPushOutcome = {
   failed: 0,
   byCode: {},
   sampleMessageByCode: {},
-  deadTargets: [] as string[],
+  deadTargets: [],
 };
 
 describe('sendItemNotifications fanout', () => {

@@ -49,8 +49,11 @@ export function getCrudForResource(
   }
 }
 
+export type AuthzRequest = Pick<Request, 'user'>;
+export type AuthzResponse = Pick<Response, 'status' | 'json'>;
+
 export function requireCrud(resource: PermissionResource, op: CrudAction) {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return (req: AuthzRequest, res: AuthzResponse, next: NextFunction): void => {
     const user = req.user;
     if (!user) {
       res.status(401).json({ message: 'Authentication required' });

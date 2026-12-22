@@ -19,6 +19,16 @@ type OrchestratorParams = {
   data?: Record<string, unknown>;
 };
 
+const stringDataFromUnknown = (data: Record<string, unknown>): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === 'string') {
+      out[key] = value;
+    }
+  }
+  return out;
+};
+
 export async function firebaseNotificationBatchOrchestrator(
   ctx: FirebaseContext,
   params: OrchestratorParams
@@ -32,7 +42,7 @@ export async function firebaseNotificationBatchOrchestrator(
         ...(params.body !== undefined ? { body: params.body } : {}),
         ...(params.image !== undefined ? { image: params.image } : {}),
         ...(params.link !== undefined ? { link: params.link } : {}),
-        ...(params.data !== undefined ? { data: params.data as Record<string, string> } : {}),
+        ...(params.data !== undefined ? { data: stringDataFromUnknown(params.data) } : {}),
       };
       return await sendFirebaseNotificationBatchWeb(ctx, tokens, payload);
     }

@@ -32,7 +32,7 @@ import type { LocalSettingsState } from '../utils/localSettings/localSettings';
 import { resolveMediaUrl } from '../utils/media/resolveMediaUrl';
 import { AddByRSSBackgroundRefresh } from './AddByRSSBackgroundRefresh';
 
-export default function Providers({
+export function Providers({
   children,
   config,
   locale,

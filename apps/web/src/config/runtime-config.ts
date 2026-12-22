@@ -181,3 +181,38 @@ export type WebRuntimeConfig = {
   integrations: IntegrationsWebConfig;
   customThemes?: RemoteThemeDefinition[];
 };
+
+const isWebRuntimeConfigEnvKey = (value: string): value is WebRuntimeConfigEnvKey =>
+  webRuntimeConfigEnvKeys.required.some((key) => key === value) ||
+  webRuntimeConfigEnvKeys.optional.some((key) => key === value);
+
+export function buildWebRuntimeConfigEnv(
+  readValue: (key: WebRuntimeConfigEnvKey) => string | undefined
+): WebRuntimeConfigValues {
+  const env: Partial<WebRuntimeConfigValues> = {};
+  const assign = (key: string) => {
+    if (!isWebRuntimeConfigEnvKey(key)) {
+      return;
+    }
+    env[key] = readValue(key);
+  };
+  for (const key of webRuntimeConfigEnvKeys.required) {
+    assign(key);
+  }
+  for (const key of webRuntimeConfigEnvKeys.optional) {
+    assign(key);
+  }
+  if (!isCompleteWebRuntimeConfigEnv(env)) {
+    throw new Error('Runtime config env is missing keys');
+  }
+  return env;
+}
+
+function isCompleteWebRuntimeConfigEnv(
+  env: Partial<WebRuntimeConfigValues>
+): env is WebRuntimeConfigValues {
+  return (
+    webRuntimeConfigEnvKeys.required.every((key) => key in env) &&
+    webRuntimeConfigEnvKeys.optional.every((key) => key in env)
+  );
+}

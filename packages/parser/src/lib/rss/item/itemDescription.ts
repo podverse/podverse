@@ -1,17 +1,17 @@
 import { loggerService } from '@parser/factories/loggerService.js';
 import type { DescriptionIngestContext } from '@parser/lib/rss/descriptionIngestContext.js';
 import { recordPreparedDescription } from '@parser/lib/rss/descriptionIngestContext.js';
-import type { Episode } from 'podverse-partytime/core';
 
 import type { PreparedDescription } from '@podverse/helpers';
 import type { EntityManager, Item } from '@podverse/orm';
 import { ItemDescriptionService } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemDescriptionDto } from '@podverse/parser-mapping';
 
 import { handleParsedOneData } from '../base/handleParsedOneData.js';
 
 export const handleParsedItemDescription = async (
-  parsedItem: Episode,
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem,
   item: Item,
   context: DescriptionIngestContext,
   transactionalEntityManager?: EntityManager

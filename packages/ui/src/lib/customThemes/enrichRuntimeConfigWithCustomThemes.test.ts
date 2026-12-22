@@ -55,13 +55,11 @@ describe('enrichRuntimeConfigWithCustomThemes', () => {
   });
 
   it('loads and caches custom themes when URL is configured', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => validPack,
-      })
-    );
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => validPack,
+    });
+    vi.stubGlobal('fetch', fetchMock);
 
     const base: RuntimeConfigWithCustomThemes = {
       env: { NEXT_PUBLIC_CUSTOM_THEMES_URL: 'https://ok.example.com/themes.json' },
@@ -74,6 +72,6 @@ describe('enrichRuntimeConfigWithCustomThemes', () => {
     const alreadyHydrated = { ...base, customThemes: first.customThemes };
     const second = await enrichRuntimeConfigWithCustomThemes(alreadyHydrated);
     expect(second).toBe(alreadyHydrated);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

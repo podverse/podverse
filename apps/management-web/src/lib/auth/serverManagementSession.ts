@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 
+import { readApiErrorStatus } from '../apiErrorMessage';
 import { ManagementApiRequestService } from '../requests/apiRequestService';
 import type { CurrentUser } from '../requests/auth';
 
@@ -40,11 +41,7 @@ export async function getManagementSession(): Promise<ValidatedManagementSession
     });
     return { user, token, service };
   } catch (error) {
-    const isUnauthorized =
-      error &&
-      typeof error === 'object' &&
-      'response' in error &&
-      (error as { response?: { status?: number } }).response?.status === 401;
+    const isUnauthorized = readApiErrorStatus(error) === 401;
 
     if (!isUnauthorized) {
       console.error('Management SSR auth check failed:', error);

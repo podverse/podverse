@@ -4,6 +4,12 @@ import { getActiveMQArtemisService } from '@workers/factories/activeMQArtemisSer
 import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
 import { cacheGetJson, cacheSetJson } from '@workers/lib/keyvaldb/keyvaldb.js';
+import {
+  errorMessage,
+  isMQQueueNameParamKey,
+  readMessageBody,
+  readQueueNameParam,
+} from '@workers/lib/mq/mqQueueNameParam.js';
 import { setOpmlImportCacheEntry } from '@workers/lib/opmlImportCache.js';
 import type { EventContext, Receiver } from 'rhea';
 
@@ -25,7 +31,7 @@ type OpmlImportMessageHandlerParams = {
   isDev: boolean;
   logger: {
     info: (message: string, meta?: Record<string, unknown>) => void;
-    logError: (message: string, error: Error) => void;
+    logError: (message: string, error: Error | unknown) => void;
   };
   activeMQArtemisService: Parameters<typeof processOpmlImportJob>[0]['activeMQArtemisService'];
   podcastGetByFeedUrl: Parameters<typeof processOpmlImportJob>[0]['podcastGetByFeedUrl'];
@@ -34,7 +40,7 @@ type OpmlImportMessageHandlerParams = {
 };
 
 const parseRequiredOpmlImportMessage = (bodyStr: string): MQOpmlImportMessage => {
-  const message = JSON.parse(bodyStr) as MQOpmlImportMessage;
+  const message: MQOpmlImportMessage = JSON.parse(bodyStr);
   const { accountId, requestId, feeds } = message;
   if (!accountId || !requestId || !Array.isArray(feeds)) {
     throw new Error(`Missing required OPML import fields in message ${bodyStr}`);
@@ -57,7 +63,7 @@ export const handleOpmlImportMessage = async (
     cacheGetJsonAdapter,
     cacheSetJsonAdapter,
   } = params;
-  const bodyStr = (context.message?.body as string) ?? '';
+  const bodyStr = readMessageBody(context.message?.body);
   let message: MQOpmlImportMessage | null = null;
 
   try {
@@ -98,7 +104,7 @@ export const handleOpmlImportMessage = async (
     context.delivery?.accept();
     receiver.add_credit(1);
   } catch (error) {
-    logger.logError('mqOpmlImportRun: error processing message', error as Error);
+    logger.logError('mqOpmlImportRun: error processing message', error);
     try {
       if (message?.accountId && message?.requestId) {
         await setOpmlImportCacheEntry({
@@ -107,29 +113,31 @@ export const handleOpmlImportMessage = async (
           status: 'failed',
           totals: emptyOpmlImportTotals(message.feeds?.length ?? 0),
           results: [],
-          error: (error as Error).message,
+          error: errorMessage(error),
           updatedAt: new Date().toISOString(),
         });
       }
     } catch (cacheError) {
-      logger.logError('mqOpmlImportRun: failed to update cache entry', cacheError as Error);
+      logger.logError('mqOpmlImportRun: failed to update cache entry', cacheError);
     }
     context.delivery?.reject({
       condition: 'podverse:processing-error',
-      description: (error as Error).message,
+      description: errorMessage(error),
     });
     receiver.add_credit(1);
   }
 };
 
 export const mqOpmlImportRun = async (args: CommandLineArgs) => {
-  const mqQueueNameParamKey = (Array.isArray(args.q) ? args.q[0] : args.q) as
-    MQQueueNameParamKey | undefined;
+  const mqQueueNameParamKey = readQueueNameParam(args.q);
   if (!mqQueueNameParamKey) {
     throw new Error('queueName (-q) parameter is required');
   }
 
-  if (!allowedQueueParamKeys.includes(mqQueueNameParamKey)) {
+  if (
+    !isMQQueueNameParamKey(mqQueueNameParamKey) ||
+    !allowedQueueParamKeys.includes(mqQueueNameParamKey)
+  ) {
     throw new Error(`Invalid queueName. Allowed values are: ${allowedQueueParamKeys.join(', ')}`);
   }
 

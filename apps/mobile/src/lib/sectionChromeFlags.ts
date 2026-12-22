@@ -134,7 +134,8 @@ export const hydrateSectionChromeFlagsMemory = (
 
 const safeParseJson = (flagsJson: string): unknown => {
   try {
-    return JSON.parse(flagsJson) as unknown;
+    const parsed: unknown = JSON.parse(flagsJson);
+    return parsed;
   } catch {
     return null;
   }

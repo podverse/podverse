@@ -136,7 +136,10 @@ describe('useCursorPagination', () => {
     });
 
     expect(result.current.error).toBeInstanceOf(Error);
-    expect((result.current.error as Error).message).toBe('network');
+    if (!(result.current.error instanceof Error)) {
+      throw new Error('expected pagination error');
+    }
+    expect(result.current.error.message).toBe('network');
     expect(result.current.items).toEqual([]);
   });
 });

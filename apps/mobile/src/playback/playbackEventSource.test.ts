@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { getAddByRSSHashId, MediumEnum } from '@podverse/helpers';
-import type { DTOChannel, DTOQueue } from '@podverse/helpers/dto';
+import type { DTOQueue } from '@podverse/helpers/dto';
 import { getQueueForMedium } from '@podverse/helpers/queue';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { fixtureChannel, fixtureQueue } from '../testSupport/dtoFixtures';
 import {
   nowPlayingResourceFromTarget,
   playbackEventFromBackgroundTransition,
@@ -93,7 +94,7 @@ describe('Add by RSS playback events', () => {
       nowPlayingResourceFromTarget(addByRssTarget({ livestream_item: { title: 'Live' } }))
     ).toBe(null);
 
-    const channel = { id_text: 'channel-1', medium_id: MediumEnum.Podcast } as DTOChannel;
+    const channel = fixtureChannel({ id_text: 'channel-1', medium_id: MediumEnum.Podcast });
     expect(nowPlayingResourceFromTarget({ channel, item: null, kind: 'livestream' })).toBe(null);
   });
 
@@ -116,17 +117,17 @@ describe('Add by RSS playback events', () => {
   });
 
   it('leaves the payload alone for linked resources', () => {
-    const channel = { id_text: 'channel-1', medium_id: MediumEnum.Podcast } as DTOChannel;
+    const channel = fixtureChannel({ id_text: 'channel-1', medium_id: MediumEnum.Podcast });
     const target: PlaybackTarget = { channel, item: null, kind: 'livestream' };
 
     expect(playbackEventPayloadForTarget(target, undefined)).toBeUndefined();
   });
 
   it('writes an Add by RSS episode with no medium to the podcast queue', () => {
-    const queues = [
-      { id_text: 'queue-music', medium_id: MediumEnum.Music },
-      { id_text: 'queue-av', medium_id: MediumEnum.AV },
-    ] as DTOQueue[];
+    const queues: DTOQueue[] = [
+      fixtureQueue({ id_text: 'queue-music', medium_id: MediumEnum.Music, is_active_queue: false }),
+      fixtureQueue({ id_text: 'queue-av', medium_id: MediumEnum.AV, is_active_queue: false }),
+    ];
 
     const mediumId = playbackMediumIdFromTarget(addByRssTarget({ medium_id: null }));
 

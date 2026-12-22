@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { WebRuntimeConfig, WebRuntimeConfigEnvKey } from './runtime-config';
-import { webRuntimeConfigEnvKeys } from './runtime-config';
+import type { WebRuntimeConfig } from './runtime-config';
+import { buildWebRuntimeConfigEnv } from './runtime-config';
 
 const defaultIntegrations = {
   cloudflare: {
@@ -15,13 +15,7 @@ const defaultIntegrations = {
 const buildTestWebRuntimeEnv = (
   overrides: Partial<WebRuntimeConfig['env']> = {}
 ): WebRuntimeConfig['env'] => {
-  const allKeys = [
-    ...webRuntimeConfigEnvKeys.required,
-    ...webRuntimeConfigEnvKeys.optional,
-  ] as WebRuntimeConfigEnvKey[];
-  const base = Object.fromEntries(
-    allKeys.map((key) => [key, undefined])
-  ) as WebRuntimeConfig['env'];
+  const base = buildWebRuntimeConfigEnv(() => undefined);
   return {
     ...base,
     NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE: 'admin_only_email',
@@ -43,11 +37,7 @@ const buildTestWebRuntimeEnv = (
 };
 
 const clearRuntimeConfigGlobal = () => {
-  delete (
-    globalThis as {
-      __PODVERSE_RUNTIME_CONFIG__?: unknown;
-    }
-  ).__PODVERSE_RUNTIME_CONFIG__;
+  Reflect.deleteProperty(globalThis, '__PODVERSE_RUNTIME_CONFIG__');
 };
 
 describe('web runtime-config store', () => {

@@ -9,11 +9,7 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type {
-  ApiListResponse,
-  QueryParamsItemSoundbitesByChannelSort,
-  QueryParamsItemSoundbitesByItemSort,
-} from '@podverse/helpers-requests';
+import type { ApiListResponse } from '@podverse/helpers-requests';
 import {
   QUERY_PARAMS_ITEM_SOUNDBITES_BY_CHANNEL_SORT_VALUES,
   QUERY_PARAMS_ITEM_SOUNDBITES_BY_ITEM_SORT_VALUES,
@@ -23,6 +19,11 @@ import { ItemSoundbiteService } from '@podverse/orm';
 
 import { handleGenericErrorResponse } from './helpers/error.js';
 import { getPaginationParams } from './helpers/pagination.js';
+import {
+  readItemSoundbitesByChannelSort,
+  readItemSoundbitesByItemSort,
+  readRequestQuery,
+} from './helpers/requestFields.js';
 
 export class ItemSoundbiteController {
   private static itemSoundbiteService = new ItemSoundbiteService();
@@ -61,9 +62,8 @@ export class ItemSoundbiteController {
         try {
           const channel_id_text = getParamRequired(req, 'channel_id_text');
           const { page, limit, offset } = getPaginationParams(req);
-          const { sort } = req.query as {
-            sort?: QueryParamsItemSoundbitesByChannelSort;
-          };
+          const query = readRequestQuery(req);
+          const sort = readItemSoundbitesByChannelSort(query);
 
           let order: { item: { pub_date: 'DESC' | 'ASC' } } = { item: { pub_date: 'DESC' } };
           if (sort === 'oldest') {
@@ -114,9 +114,8 @@ export class ItemSoundbiteController {
         try {
           const item_id_text = getParamRequired(req, 'item_id_text');
           const { page, limit, offset } = getPaginationParams(req);
-          const { sort } = req.query as {
-            sort?: QueryParamsItemSoundbitesByItemSort;
-          };
+          const query = readRequestQuery(req);
+          const sort = readItemSoundbitesByItemSort(query);
 
           let order: { item: { pub_date: 'DESC' | 'ASC' } } = { item: { pub_date: 'DESC' } };
           if (sort === 'oldest') {

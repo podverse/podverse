@@ -19,7 +19,7 @@ export function MoreSettingsLocaleScreen({ navigation }: Props) {
   const { accessToken, account, clearSession, refreshToken, setAccount, setTokens, status } =
     useAuth();
   const [selectedLocale, setSelectedLocale] = useState<SettingsLocaleOption>(
-    resolveSupportedLocale(i18n.language) as SettingsLocaleOption
+    resolveSupportedLocale(i18n.language)
   );
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function MoreSettingsLocaleScreen({ navigation }: Props) {
         return;
       }
 
-      setSelectedLocale(targetLocale as SettingsLocaleOption);
+      setSelectedLocale(targetLocale);
     })();
 
     return () => {

@@ -1,3 +1,5 @@
+import { isPlainObject } from '@podverse/helpers';
+
 export type TranslationValue = string | Record<string, unknown>;
 
 export type MiscTranslations = Record<string, TranslationValue>;
@@ -47,17 +49,27 @@ function getDefaultExport(mod: unknown): Record<string, unknown> | undefined {
   if (mod === null || mod === undefined) {
     return undefined;
   }
-  if (typeof mod === 'object' && 'default' in mod) {
-    const inner = (mod as { default: unknown }).default;
-    if (inner !== null && inner !== undefined && typeof inner === 'object') {
-      return inner as Record<string, unknown>;
+  if (isPlainObject(mod) && 'default' in mod) {
+    const inner = mod.default;
+    if (isPlainObject(inner)) {
+      return inner;
     }
     return undefined;
   }
-  if (typeof mod === 'object') {
-    return mod as Record<string, unknown>;
+  if (isPlainObject(mod)) {
+    return mod;
   }
   return undefined;
+}
+
+function asMiscTranslations(value: Record<string, unknown>): MiscTranslations {
+  const misc: MiscTranslations = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === 'string' || isPlainObject(entry)) {
+      misc[key] = entry;
+    }
+  }
+  return misc;
 }
 
 function messagesFromModule(raw: unknown): {
@@ -67,14 +79,8 @@ function messagesFromModule(raw: unknown): {
   const root = getDefaultExport(raw);
   const errorsVal = root?.errors;
   const miscVal = root?.misc;
-  const errorsRecord =
-    errorsVal !== null && errorsVal !== undefined && typeof errorsVal === 'object'
-      ? (errorsVal as Record<string, unknown>)
-      : undefined;
-  const miscRecord =
-    miscVal !== null && miscVal !== undefined && typeof miscVal === 'object'
-      ? (miscVal as MiscTranslations)
-      : {};
+  const errorsRecord = isPlainObject(errorsVal) ? errorsVal : undefined;
+  const miscRecord = isPlainObject(miscVal) ? asMiscTranslations(miscVal) : {};
   return {
     errors: filterStrings(errorsRecord),
     misc: miscRecord,

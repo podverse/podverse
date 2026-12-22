@@ -60,7 +60,7 @@ describe('selectItemChapterForTime', () => {
     const noEnd = ch({
       id: 1,
       start_time: '0',
-      end_time: null as unknown as string,
+      end_time: null,
       table_of_contents: false,
     });
     const garbage = ch({

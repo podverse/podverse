@@ -39,18 +39,23 @@ const {
   const uid1 = 1;
   const uid2 = 2;
   return {
-    podcastGetByIdMock: vi.fn(
-      async () => ({ feedId: 1, title: 'P', podcastGuid: 'g' }) as Record<string, unknown> | null
-    ),
-    searchPodcastsMock: vi.fn(
-      async () => ({ count: 1, feeds: [{ id: 1, title: 'S' }] }) as Record<string, unknown> | null
-    ),
-    searchMusicByTermMock: vi.fn(
-      async () => ({ count: 1, feeds: [{ id: 2, title: 'M' }] }) as Record<string, unknown> | null
-    ),
-    feedGetByPodcastIndexIdMock: vi.fn(
-      async () => ({ id: 1, feed_url: 'https://a.com/feed' }) as Record<string, unknown> | null
-    ),
+    podcastGetByIdMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
+      feedId: 1,
+      title: 'P',
+      podcastGuid: 'g',
+    })),
+    searchPodcastsMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
+      count: 1,
+      feeds: [{ id: 1, title: 'S' }],
+    })),
+    searchMusicByTermMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
+      count: 1,
+      feeds: [{ id: 2, title: 'M' }],
+    })),
+    feedGetByPodcastIndexIdMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
+      id: 1,
+      feed_url: 'https://a.com/feed',
+    })),
     mediumGetAllMock: vi.fn(async () => [
       { id: 1, name: 'podcast' },
       { id: 2, name: 'video' },
@@ -256,7 +261,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
     });
 
     it('GET /podcast-index/feed/:id returns 200 with podcast data', async () => {
-      podcastGetByIdMock.mockResolvedValueOnce({ title: 'Show', id: 99 } as never);
+      podcastGetByIdMock.mockResolvedValueOnce({ title: 'Show', id: 99 });
       const res = await request(app).get(`${externalServicesBase}/podcast-index/feed/100`);
       expect(res.status).toBe(200);
       expect(res.body.title).toBe('Show');
@@ -271,7 +276,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
     });
 
     it('GET /podcast-index/search/podcasts returns 200 with q=…', async () => {
-      searchPodcastsMock.mockResolvedValueOnce({ count: 2, feeds: [] } as never);
+      searchPodcastsMock.mockResolvedValueOnce({ count: 2, feeds: [] });
       const res = await request(app)
         .get(`${externalServicesBase}/podcast-index/search/podcasts`)
         .query({ q: 'search term' });
@@ -282,7 +287,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
     });
 
     it('GET /podcast-index/search/podcasts returns 200 with medium=all', async () => {
-      searchPodcastsMock.mockResolvedValueOnce({ count: 1, feeds: [] } as never);
+      searchPodcastsMock.mockResolvedValueOnce({ count: 1, feeds: [] });
       const res = await request(app)
         .get(`${externalServicesBase}/podcast-index/search/podcasts`)
         .query({ q: 'search term', medium: 'all' });
@@ -292,7 +297,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
     });
 
     it('GET /podcast-index/search/podcasts returns 200 with medium=music', async () => {
-      searchMusicByTermMock.mockResolvedValueOnce({ count: 3, feeds: [{ id: 9 }] } as never);
+      searchMusicByTermMock.mockResolvedValueOnce({ count: 3, feeds: [{ id: 9 }] });
       const res = await request(app)
         .get(`${externalServicesBase}/podcast-index/search/podcasts`)
         .query({ q: 'jazz', medium: 'music' });
@@ -325,7 +330,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
 
   describe('Feed by PodcastIndex ID', () => {
     it('returns 200 with feed JSON when found', async () => {
-      feedGetByPodcastIndexIdMock.mockResolvedValueOnce({ id: 1, url: 'u' } as never);
+      feedGetByPodcastIndexIdMock.mockResolvedValueOnce({ id: 1, url: 'u' });
       const res = await request(app).get(`${feedBase}/555`);
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(1);

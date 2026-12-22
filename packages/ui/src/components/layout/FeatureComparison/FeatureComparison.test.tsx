@@ -1,13 +1,15 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { FeatureComparisonLegend } from './FeatureComparison';
 import { FeatureComparison } from './FeatureComparison';
 
+const legends: FeatureComparisonLegend[] = [];
 const labels = {
   available: 'Available',
   comingSoon: 'Coming Soon',
   feature: 'Feature',
-  legends: [] as { mark: string; text: string }[],
+  legends,
 };
 
 afterEach(() => {

@@ -130,6 +130,19 @@ function buttonFace({
   );
 }
 
+function assignForwardedRef(
+  ref: React.ForwardedRef<HTMLButtonElement | HTMLAnchorElement>,
+  node: HTMLButtonElement | HTMLAnchorElement | null
+): void {
+  if (typeof ref === 'function') {
+    ref(node);
+    return;
+  }
+  if (ref !== null) {
+    ref.current = node;
+  }
+}
+
 function withButtonNotes(
   control: React.ReactNode,
   description: string | undefined,
@@ -251,8 +264,9 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     const linkElement = asLink ? (
       <a
         {...rest}
-        // The forwarded ref is a button or an anchor. This branch renders only the anchor.
-        ref={ref as React.Ref<HTMLAnchorElement>}
+        ref={(node) => {
+          assignForwardedRef(ref, node);
+        }}
         href={inactive ? undefined : href}
         target={target}
         rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
@@ -285,8 +299,9 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
 
     const buttonElement = !asLink ? (
       <button
-        // The forwarded ref is a button or an anchor. This branch renders only the button.
-        ref={ref as React.Ref<HTMLButtonElement>}
+        ref={(node) => {
+          assignForwardedRef(ref, node);
+        }}
         type={type}
         onClick={onClick}
         onKeyDown={onKeyDown}

@@ -14,9 +14,16 @@ type BuildEmbedBuilderPreviewFrameStyleInput = {
   aspectRatio: EmbedAspectRatioQuery;
 };
 
+type EmbedBuilderPreviewFrameStyle = CSSProperties & {
+  '--embed-list-visible-rows'?: string;
+  '--embed-list-video-placeholder-height'?: string;
+  '--embed-has-presentation-selector'?: number;
+  '--embed-video-aspect-ratio'?: string;
+};
+
 export function buildEmbedBuilderPreviewFrameStyle(
   input: BuildEmbedBuilderPreviewFrameStyleInput
-): CSSProperties {
+): EmbedBuilderPreviewFrameStyle {
   const isResponsiveSingle = !input.listEnabled && input.playerSize === 'responsive';
 
   if (input.layout === 'list') {
@@ -31,13 +38,13 @@ export function buildEmbedBuilderPreviewFrameStyle(
       '--embed-list-visible-rows': String(input.listVisibleRows),
       '--embed-list-video-placeholder-height': `${placeholderHeightPx}px`,
       '--embed-has-presentation-selector': 0,
-    } as CSSProperties;
+    };
   }
 
   if (isResponsiveSingle) {
     return {
       '--embed-video-aspect-ratio': embedAspectRatioToCssValue(input.aspectRatio),
-    } as CSSProperties;
+    };
   }
 
   return {};

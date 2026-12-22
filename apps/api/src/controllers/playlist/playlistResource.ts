@@ -21,6 +21,12 @@ import { PlaylistResourceService } from '@podverse/orm';
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
 import { getPaginationParams } from '../helpers/pagination.js';
+import {
+  readOptionalString,
+  readQueryDirection,
+  readRequestQuery,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 import { verifyPlaylistOwnership, verifyPrivatePlaylistOwnershipIfNeeded } from './playlist.js';
 
 class PlaylistResourceController {
@@ -75,12 +81,11 @@ class PlaylistResourceController {
           res,
           async () => {
             const playlist_id_text = getParamRequired(req, 'playlist_id_text');
-            const { item_id_text, clip_id_text, item_soundbite_id_text, direction } = req.query as {
-              item_id_text?: PlaylistResourceIdTextOptions['item_id_text'];
-              clip_id_text?: PlaylistResourceIdTextOptions['clip_id_text'];
-              item_soundbite_id_text?: PlaylistResourceIdTextOptions['item_soundbite_id_text'];
-              direction: 'forward' | 'backward';
-            };
+            const query = readRequestQuery(req);
+            const item_id_text = readOptionalString(query, 'item_id_text');
+            const clip_id_text = readOptionalString(query, 'clip_id_text');
+            const item_soundbite_id_text = readOptionalString(query, 'item_soundbite_id_text');
+            const direction = readQueryDirection(query);
             const account_id = req.user?.id || null;
 
             if (!item_id_text && !clip_id_text && !item_soundbite_id_text) {
@@ -141,7 +146,8 @@ class PlaylistResourceController {
             verifyPrivatePlaylistOwnershipIfNeeded()(req, res, async () => {
               const playlist_id_text = getParamRequired(req, 'playlist_id_text');
               const { page, limit, offset } = getPaginationParams(req);
-              const { shuffleHash } = req.query as { shuffleHash: string };
+              const query = readRequestQuery(req);
+              const shuffleHash = readRequiredString(query, 'shuffleHash');
               const account_id = req.user?.id || null;
 
               try {

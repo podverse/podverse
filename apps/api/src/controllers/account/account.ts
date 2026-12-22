@@ -62,7 +62,6 @@ import {
   resolvePageLookahead,
   SharableStatusEnum,
 } from '@podverse/helpers';
-import type { QueryParamsStatsRange } from '@podverse/helpers-requests';
 import { normalizeEmail } from '@podverse/helpers-validation';
 import type {
   Account,
@@ -86,6 +85,28 @@ import {
   mergeFindOptionsRelations,
   StatsPopularityAccountService,
 } from '@podverse/orm';
+
+import {
+  readNullableString,
+  readOptionalString,
+  readQueryParamsStatsRange,
+  readRequestBody,
+  readRequestQuery,
+  readRequiredNumber,
+  readRequiredString,
+} from '../helpers/requestFields.js';
+
+const readSharableStatus = (body: Record<string, unknown>): SharableStatusEnum => {
+  const value = readRequiredNumber(body, 'sharable_status');
+  if (
+    value === SharableStatusEnum.Public ||
+    value === SharableStatusEnum.Unlisted ||
+    value === SharableStatusEnum.Private
+  ) {
+    return value;
+  }
+  throw new Error('Expected a valid sharable_status');
+};
 
 const publicRelations: FindOptionsRelations<Account> = {
   account_following_channels: true,
@@ -237,9 +258,7 @@ export class AccountController {
           }
 
           if (data.account_credentials) {
-            const { password: _password, ...credentialsWithoutPassword } = data.account_credentials;
-            data.account_credentials =
-              credentialsWithoutPassword as typeof data.account_credentials;
+            Reflect.deleteProperty(data.account_credentials, 'password');
           }
 
           if (sender_guid !== null) {
@@ -516,9 +535,8 @@ export class AccountController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { range } = req.query as {
-            range: QueryParamsStatsRange;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
           const term = readDirectoryFilterTerm(req.query.q);
           const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
             term,
@@ -589,9 +607,8 @@ export class AccountController {
         async () => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { range } = req.query as {
-              range: QueryParamsStatsRange;
-            };
+            const query = readRequestQuery(req);
+            const range = readQueryParamsStatsRange(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
 
@@ -659,12 +676,11 @@ export class AccountController {
     });
 
     validateBodyObject(bodySchema, req, res, async () => {
-      const { email, password, locale, terms_version } = req.body as {
-        email: string;
-        password: string;
-        locale: string;
-        terms_version: string;
-      };
+      const body = readRequestBody(req);
+      const email = readRequiredString(body, 'email');
+      const password = readRequiredString(body, 'password');
+      const locale = readRequiredString(body, 'locale');
+      const terms_version = readRequiredString(body, 'terms_version');
 
       try {
         if (!isConfiguredTermsVersion(terms_version)) {
@@ -703,7 +719,8 @@ export class AccountController {
         async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { terms_version } = req.body as { terms_version: string };
+            const body = readRequestBody(req);
+            const terms_version = readRequiredString(body, 'terms_version');
 
             if (!isConfiguredTermsVersion(terms_version)) {
               sendInvalidTermsVersionResponse(res);
@@ -745,11 +762,12 @@ export class AccountController {
           try {
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
-            const dto = req.body as {
-              display_name: string | null;
-              bio: string | null;
-              sharable_status: SharableStatusEnum;
-              locale: string;
+            const body = readRequestBody(req);
+            const dto = {
+              display_name: readNullableString(body, 'display_name'),
+              bio: readNullableString(body, 'bio'),
+              sharable_status: readSharableStatus(body),
+              locale: readRequiredString(body, 'locale'),
             };
 
             const updatedAccount = await AccountController.accountService.update(account_id, dto);
@@ -1151,11 +1169,10 @@ export class AccountController {
 
   static async setPassword(req: Request, res: Response): Promise<void> {
     try {
-      const { token, password, email } = req.body as {
-        token?: string;
-        password?: string;
-        email?: string;
-      };
+      const body = readRequestBody(req);
+      const token = readOptionalString(body, 'token');
+      const password = readOptionalString(body, 'password');
+      const email = readOptionalString(body, 'email');
 
       if (!token || !password) {
         res.status(400).json({ message: 'Token and password are required' });

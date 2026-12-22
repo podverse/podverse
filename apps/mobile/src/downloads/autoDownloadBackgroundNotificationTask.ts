@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 
+import { isObjectLike } from '@podverse/helpers/guards';
+
 import { runAutoDownloadBackgroundPass } from '../downloads/autoDownloadBackgroundPass';
 
 export const AUTO_DOWNLOAD_BACKGROUND_NOTIFICATION_TASK = 'podverse-auto-download-notification';
@@ -25,10 +27,11 @@ TaskManager.defineTask(AUTO_DOWNLOAD_BACKGROUND_NOTIFICATION_TASK, async ({ data
     return;
   }
 
-  const payload =
-    'data' in data && data.data !== null && typeof data.data === 'object'
-      ? (data.data as Record<string, unknown>)
-      : (data as Record<string, unknown>);
+  const payloadSource = 'data' in data && isObjectLike(data.data) ? data.data : data;
+  if (!isObjectLike(payloadSource)) {
+    return;
+  }
+  const payload = payloadSource;
 
   const type = parseStringField(payload, 'type');
   if (type !== 'auto-download') {

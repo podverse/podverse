@@ -11,8 +11,13 @@ export function isPostgresUniqueViolation(error: unknown): boolean {
   if (!(error instanceof QueryFailedError)) {
     return false;
   }
-  const qe = error as QueryFailedError & { code?: string; driverError?: { code?: string } };
-  return qe.code === PG_UNIQUE_VIOLATION || qe.driverError?.code === PG_UNIQUE_VIOLATION;
+  const code = Reflect.get(error, 'code');
+  const driverError = error.driverError;
+  const driverCode =
+    typeof driverError === 'object' && driverError !== null
+      ? Reflect.get(driverError, 'code')
+      : undefined;
+  return code === PG_UNIQUE_VIOLATION || driverCode === PG_UNIQUE_VIOLATION;
 }
 
 /** Unique violation on `channel.podcast_guid`, including the partial unique index. */

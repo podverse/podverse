@@ -18,11 +18,11 @@ type ClassifySource = (relativePath: string, source: string) => SourceImportFind
 
 type FindForbiddenSourceImports = (mobileRoot: string) => SourceImportFinding[];
 
-// createRequire returns an untyped module. The assertion matches module.exports.
-const { classifySource, findForbiddenSourceImports } = require('./fossSourceImports') as {
+const fossSourceImportsModule: {
   classifySource: ClassifySource;
   findForbiddenSourceImports: FindForbiddenSourceImports;
-};
+} = require('./fossSourceImports');
+const { classifySource, findForbiddenSourceImports } = fossSourceImportsModule;
 
 const mobileRoot = path.join(__dirname, '..');
 const playClientFile = 'src/billing/' + ('playBilling' + 'Client') + '.ts';

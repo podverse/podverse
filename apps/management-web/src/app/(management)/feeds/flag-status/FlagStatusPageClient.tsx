@@ -50,6 +50,7 @@ import {
 import { ManagementLoadingSpinnerOverlay } from '../../../../components/LoadingSpinner/ManagementLoadingSpinnerOverlay';
 import { ManagementProbeChromeGate } from '../../../../components/ManagementProbeChromeGate/ManagementProbeChromeGate';
 import { useManagementTableChrome } from '../../../../components/Table/managementTableChrome';
+import { readApiErrorMessage } from '../../../../lib/apiErrorMessage';
 import { ManagementIconButtonLink } from '../../../../lib/ManagementIconButtonLink';
 import {
   canUpdateFeeds,
@@ -81,6 +82,18 @@ type SearchMode = 'podcast_index_id' | 'feed_id' | 'url';
 type FlagStatusSection = 'searchFeeds' | 'findFeed';
 
 const DIRECTORY_PAGE_SIZE = 25;
+
+const FEED_OPERATIONS_LIST_SORT_KEYS: readonly FeedOperationsListSortKey[] = [
+  'id',
+  'podcast_index_id',
+  'channel_title',
+  'lifecycle_state_key',
+  'url',
+  'description_longest_source_length',
+];
+
+const isFeedOperationsListSortKey = (value: string): value is FeedOperationsListSortKey =>
+  FEED_OPERATIONS_LIST_SORT_KEYS.some((key) => key === value);
 
 const FEED_FLAG_STATUS_SECTION_IDS = {
   directory: 'feed-flag-status-directory',
@@ -329,10 +342,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
       const { feed: f } = await lookupFeed({ feed_id: n });
       setFeedStateFromLookup(f, conditionTypes);
     } catch (err) {
-      const message =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-          : null;
+      const message = readApiErrorMessage(err);
       setLoadError(
         message !== null && message !== undefined && message !== ''
           ? String(message)
@@ -447,10 +457,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
       );
       setDirectoryRefresh((n) => n + 1);
     } catch (e) {
-      const message =
-        e && typeof e === 'object' && 'response' in e
-          ? (e as { response?: { data?: { message?: string } } }).response?.data?.message
-          : null;
+      const message = readApiErrorMessage(e);
       setApplyError(message ? String(message) : t('applyErrorGeneric'));
     } finally {
       setApplyLoading(false);
@@ -957,7 +964,9 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
                         </>
                       }
                       onSortChange={(sortKey, order) => {
-                        setDirectorySortField(sortKey as FeedOperationsListSortKey);
+                        if (isFeedOperationsListSortKey(sortKey)) {
+                          setDirectorySortField(sortKey);
+                        }
                         setDirectorySortDir(order === 'asc' ? 'ASC' : 'DESC');
                         setDirectoryPage(1);
                       }}

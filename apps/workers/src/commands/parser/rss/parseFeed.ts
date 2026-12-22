@@ -80,7 +80,7 @@ export async function parsePodcastIndexFeedDirectly(
         );
         sentMessages += 1;
       } catch (err) {
-        console.error('Error enqueueing remote item', err as Error);
+        console.error('Error enqueueing remote item', err);
       }
     }
   }
@@ -101,7 +101,7 @@ export async function parsePodcastIndexFeedDirectly(
         );
         sentMessages += 1;
       } catch (err) {
-        console.error('Error enqueueing image shrink hint', err as Error);
+        console.error('Error enqueueing image shrink hint', err);
       }
     }
   }

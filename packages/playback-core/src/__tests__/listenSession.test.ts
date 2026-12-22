@@ -550,14 +550,13 @@ describe('listenSessionTargetFromPlaybackTarget', () => {
     });
 
     // These objects carry only the fields the helper reads.
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'clip',
-        clip,
-        item: { id_text: 'item-9' },
-        channel: { id_text: 'channel-1' },
-      } as PlaybackTarget)
-    ).toEqual({
+    const clipTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'clip',
+      clip,
+      item: { id_text: 'item-9' },
+      channel: { id_text: 'channel-1' },
+    });
+    expect(listenSessionTargetFromPlaybackTarget(clipTarget)).toEqual({
       kind: 'clip',
       idText: 'clip-9',
       startSeconds: 12,
@@ -565,62 +564,72 @@ describe('listenSessionTargetFromPlaybackTarget', () => {
       mediumId: null,
     });
 
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'soundbite',
-        soundbite: { id: 1, id_text: 'sb-1', item_id: 1, start_time: '1', duration: '2' },
-        item: { id_text: 'item-sb' },
-        channel: { id_text: 'channel-1' },
-      } as PlaybackTarget)
-    ).toEqual({ kind: 'item', idText: 'item-sb', mediumId: null });
+    const soundbiteTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'soundbite',
+      soundbite: { id: 1, id_text: 'sb-1', item_id: 1, start_time: '1', duration: '2' },
+      item: { id_text: 'item-sb' },
+      channel: { id_text: 'channel-1' },
+    });
+    expect(listenSessionTargetFromPlaybackTarget(soundbiteTarget)).toEqual({
+      kind: 'item',
+      idText: 'item-sb',
+      mediumId: null,
+    });
 
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'chapter',
-        chapter: {
-          id: 1,
-          id_text: 'ch-1',
-          item_chapters_feed_id: 1,
-          data_hash: 'hash',
-          start_time: '3',
-          table_of_contents: false,
-        },
-        item: { id_text: 'item-ch' },
-        channel: { id_text: 'channel-1' },
-      } as PlaybackTarget)
-    ).toEqual({ kind: 'item', idText: 'item-ch', mediumId: null });
+    const chapterTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'chapter',
+      chapter: {
+        id: 1,
+        id_text: 'ch-1',
+        item_chapters_feed_id: 1,
+        data_hash: 'hash',
+        start_time: '3',
+        table_of_contents: false,
+      },
+      item: { id_text: 'item-ch' },
+      channel: { id_text: 'channel-1' },
+    });
+    expect(listenSessionTargetFromPlaybackTarget(chapterTarget)).toEqual({
+      kind: 'item',
+      idText: 'item-ch',
+      mediumId: null,
+    });
 
     for (const kind of ['item-podcast', 'item-video'] as const) {
-      expect(
-        listenSessionTargetFromPlaybackTarget({
-          kind,
-          item: { id_text: 'item-1' },
-          channel: { id_text: 'channel-1' },
-        } as PlaybackTarget)
-      ).toEqual({ kind: 'item', idText: 'item-1', mediumId: null });
+      const itemTargetFromKind: PlaybackTarget = Object.assign(Object.create(null), {
+        kind,
+        item: { id_text: 'item-1' },
+        channel: { id_text: 'channel-1' },
+      });
+      expect(listenSessionTargetFromPlaybackTarget(itemTargetFromKind)).toEqual({
+        kind: 'item',
+        idText: 'item-1',
+        mediumId: null,
+      });
     }
 
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'item-music',
-        intent: 'session_restore',
-        item: { id_text: 'item-1' },
-        channel: { id_text: 'channel-1', medium_id: MediumEnum.Music },
-      } as PlaybackTarget)
-    ).toEqual({ kind: 'item', idText: 'item-1', mediumId: MediumEnum.Music });
+    const musicTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'item-music',
+      intent: 'session_restore',
+      item: { id_text: 'item-1' },
+      channel: { id_text: 'channel-1', medium_id: MediumEnum.Music },
+    });
+    expect(listenSessionTargetFromPlaybackTarget(musicTarget)).toEqual({
+      kind: 'item',
+      idText: 'item-1',
+      mediumId: MediumEnum.Music,
+    });
 
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'add-by-rss',
-        resourceData: {},
-      } as PlaybackTarget)
-    ).toBeNull();
-    expect(
-      listenSessionTargetFromPlaybackTarget({
-        kind: 'livestream',
-        channel: { id_text: 'channel-1' },
-        item: null,
-      } as PlaybackTarget)
-    ).toBeNull();
+    const addByRssTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'add-by-rss',
+      resourceData: {},
+    });
+    expect(listenSessionTargetFromPlaybackTarget(addByRssTarget)).toBeNull();
+    const livestreamTarget: PlaybackTarget = Object.assign(Object.create(null), {
+      kind: 'livestream',
+      channel: { id_text: 'channel-1' },
+      item: null,
+    });
+    expect(listenSessionTargetFromPlaybackTarget(livestreamTarget)).toBeNull();
   });
 });

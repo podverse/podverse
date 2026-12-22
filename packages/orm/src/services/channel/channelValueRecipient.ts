@@ -25,12 +25,12 @@ export class ChannelValueRecipientService extends BaseManyService<
     channel_value: ChannelValue,
     dto: ChannelValueRecipientDto
   ): Promise<ChannelValueRecipient> {
-    const whereKeys = [
+    const whereKeys: (keyof ChannelValueRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ChannelValueRecipient)[];
+    ];
     return super._update(channel_value, whereKeys, dto);
   }
 
@@ -38,12 +38,12 @@ export class ChannelValueRecipientService extends BaseManyService<
     channel_value: ChannelValue,
     dtos: ChannelValueRecipientDto[]
   ): Promise<ChannelValueRecipient[]> {
-    const whereKeys = [
+    const whereKeys: (keyof ChannelValueRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ChannelValueRecipient)[];
+    ];
     return super._updateMany(channel_value, whereKeys, dtos);
   }
 }

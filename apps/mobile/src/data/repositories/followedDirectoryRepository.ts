@@ -1,7 +1,6 @@
 import { asc } from 'drizzle-orm';
 
 import type { DTOAccount, DTOPerson } from '@podverse/helpers/dto';
-import { isObjectLike } from '@podverse/helpers/guards';
 import type {
   QueryParamsStatsRange,
   QueryParamsSubscribedFullSort,
@@ -26,12 +25,18 @@ type PersonRefreshParams = {
 
 const accountFromPayload = (raw: string): DTOAccount | null => {
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isObjectLike(parsed) || typeof parsed.id_text !== 'string') {
+    const parsed = JSON.parse(raw);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      typeof parsed.id !== 'number' ||
+      typeof parsed.id_text !== 'string' ||
+      typeof parsed.verified !== 'boolean'
+    ) {
       return null;
     }
-    // The row is the DTOAccount persisted from the followed-accounts list.
-    return parsed as unknown as DTOAccount;
+    const account: DTOAccount = parsed;
+    return account;
   } catch {
     return null;
   }
@@ -39,12 +44,17 @@ const accountFromPayload = (raw: string): DTOAccount | null => {
 
 const personFromPayload = (raw: string): DTOPerson | null => {
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isObjectLike(parsed) || typeof parsed.id_text !== 'string') {
+    const parsed = JSON.parse(raw);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      typeof parsed.id_text !== 'string' ||
+      typeof parsed.display_name !== 'string'
+    ) {
       return null;
     }
-    // The row is the DTOPerson persisted from the followed-people list.
-    return parsed as unknown as DTOPerson;
+    const person: DTOPerson = parsed;
+    return person;
   } catch {
     return null;
   }

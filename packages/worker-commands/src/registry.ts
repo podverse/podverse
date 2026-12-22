@@ -508,14 +508,14 @@ const WORKER_COMMAND_DEFS: readonly WorkerCommandDef[] = [
   },
 ] as const satisfies Readonly<readonly WorkerCommandDef[]>;
 
-const names = WORKER_COMMAND_DEFS.map((c) => c.name);
+export type KnownCommandName = (typeof WORKER_COMMAND_DEFS)[number]['name'];
+
+const names: KnownCommandName[] = WORKER_COMMAND_DEFS.map((c) => c.name);
 if (new Set(names).size !== names.length) {
   throw new Error('worker-commands: duplicate command name in registry');
 }
 
-export type KnownCommandName = (typeof WORKER_COMMAND_DEFS)[number]['name'];
-
-export const KNOWN_COMMANDS: readonly KnownCommandName[] = names as readonly KnownCommandName[];
+export const KNOWN_COMMANDS: readonly KnownCommandName[] = names;
 
 export const WORKER_COMMANDS: readonly WorkerCommandDef[] = WORKER_COMMAND_DEFS;
 

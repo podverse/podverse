@@ -34,7 +34,7 @@ describe('queue head adopt freshness', () => {
       tabHoldsAudio: false,
       explicitPlayPending: false,
       optimisticHeadPending: false,
-      lastRefreshAtMs: null as number | null,
+      lastRefreshAtMs: null,
       nowMs: 100_000,
     };
     expect(shouldRefreshQueueOnVisible(ready)).toBe(true);

@@ -20,24 +20,22 @@ export type PlaylistApiJson = Omit<Playlist, 'sharable_status'>;
 export function playlistToJson<T extends PlaylistWireInput>(
   playlist: T
 ): Omit<T, 'sharable_status'> {
-  const { sharable_status: _sharableStatus, account, tags, ...rest } = playlist;
+  const { sharable_status: _sharableStatus, ...result } = playlist;
   const sharableStatusId = resolveSharableStatusId(playlist);
-
-  const result = { ...rest } as Omit<T, 'sharable_status' | 'tags'>;
 
   if (sharableStatusId !== undefined) {
     Object.assign(result, { sharable_status_id: sharableStatusId });
   }
 
-  if (account !== null && account !== undefined) {
-    Object.assign(result, { account: accountToJson(account) });
+  if (result.account !== null && result.account !== undefined) {
+    Object.assign(result, { account: accountToJson(result.account) });
   }
 
-  if (Array.isArray(tags)) {
-    Object.assign(result, { tags });
+  if (!Array.isArray(result.tags)) {
+    Reflect.deleteProperty(result, 'tags');
   }
 
-  return result as Omit<T, 'sharable_status'>;
+  return result;
 }
 
 export function playlistsToJson<T extends PlaylistWireInput>(

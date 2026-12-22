@@ -25,15 +25,21 @@ function readIncomingHeader(headers: unknown, canonicalName: string): string | u
     return undefined;
   }
   const lower = canonicalName.toLowerCase();
-  const withGetter = headers as { get?: (key: string) => unknown };
-  if (typeof withGetter.get === 'function') {
+  const getter = Reflect.get(headers, 'get');
+  if (typeof getter === 'function') {
     const direct =
-      withGetter.get(canonicalName) ?? withGetter.get(lower) ?? withGetter.get(lower.toUpperCase());
+      getter.call(headers, canonicalName) ??
+      getter.call(headers, lower) ??
+      getter.call(headers, lower.toUpperCase());
     if (typeof direct === 'string' && direct.trim() !== '') {
       return direct;
     }
   }
-  return firstHeader(headers as Record<string, unknown>, lower);
+  const headerRecord: Record<string, unknown> = {};
+  for (const key of Object.keys(headers)) {
+    headerRecord[key] = Reflect.get(headers, key);
+  }
+  return firstHeader(headerRecord, lower);
 }
 
 function pickCorrelationId(headers: unknown): string | undefined {
@@ -78,49 +84,51 @@ export function summarizeUpstreamHttpErrorForLog(
 ): Record<string, unknown> {
   const summary: Record<string, unknown> = {};
 
-  const err = error as {
-    message?: unknown;
-    code?: unknown;
-    response?: {
-      status?: unknown;
-      headers?: unknown;
-    };
-    config?: {
-      url?: unknown;
-      method?: unknown;
-    };
-  };
-
-  if (typeof err.message === 'string') {
-    summary.message = err.message;
+  const message =
+    typeof error === 'object' && error !== null ? Reflect.get(error, 'message') : undefined;
+  if (typeof message === 'string') {
+    summary.message = message;
   }
 
-  if (typeof err.code === 'string') {
-    summary.code = err.code;
+  const code = typeof error === 'object' && error !== null ? Reflect.get(error, 'code') : undefined;
+  if (typeof code === 'string') {
+    summary.code = code;
   }
 
-  const httpStatus = err.response?.status;
+  const response =
+    typeof error === 'object' && error !== null ? Reflect.get(error, 'response') : undefined;
+  const httpStatus =
+    typeof response === 'object' && response !== null ? Reflect.get(response, 'status') : undefined;
   if (typeof httpStatus === 'number') {
     summary.httpStatus = httpStatus;
   }
 
-  const cid = pickCorrelationId(err.response?.headers);
+  const responseHeaders =
+    typeof response === 'object' && response !== null
+      ? Reflect.get(response, 'headers')
+      : undefined;
+  const cid = pickCorrelationId(responseHeaders);
   if (cid !== undefined) {
     summary.correlationId = cid;
   }
 
+  const config =
+    typeof error === 'object' && error !== null ? Reflect.get(error, 'config') : undefined;
+  const configUrl =
+    typeof config === 'object' && config !== null ? Reflect.get(config, 'url') : undefined;
   const rawUrl =
     typeof context?.requestUrl === 'string'
       ? context.requestUrl
-      : typeof err.config?.url === 'string'
-        ? err.config.url
+      : typeof configUrl === 'string'
+        ? configUrl
         : undefined;
 
   if (rawUrl !== undefined) {
     Object.assign(summary, summarizeUrl(rawUrl));
   }
 
-  const method = err.config?.method;
+  const method =
+    typeof config === 'object' && config !== null ? Reflect.get(config, 'method') : undefined;
   if (typeof method === 'string') {
     summary.method = method.toUpperCase();
   }

@@ -11,6 +11,8 @@ import Joi from 'joi';
 
 import { AccountSettingsListenStatsService } from '@podverse/orm';
 
+import { readRequestBody, readRequiredBoolean } from '../../helpers/requestFields.js';
+
 export class AccountSettingsListenStatsController {
   static async update(req: Request, res: Response): Promise<void> {
     const bodySchema = Joi.object({
@@ -25,7 +27,8 @@ export class AccountSettingsListenStatsController {
           try {
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
-            const { accepted } = req.body as { accepted: boolean };
+            const body = readRequestBody(req);
+            const accepted = readRequiredBoolean(body, 'accepted');
             const service = new AccountSettingsListenStatsService();
             const updated = await service.update({
               account_id,

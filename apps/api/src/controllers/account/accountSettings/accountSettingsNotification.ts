@@ -6,6 +6,8 @@ import Joi from 'joi';
 
 import { AccountSettingsNotificationService } from '@podverse/orm';
 
+import { readRequestBody, readRequiredBoolean } from '../../helpers/requestFields.js';
+
 export class AccountSettingsNotificationController {
   static async update(req: Request, res: Response): Promise<void> {
     const bodySchema = Joi.object({
@@ -20,9 +22,8 @@ export class AccountSettingsNotificationController {
           try {
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
-            const { auto_enable_on_subscribe } = req.body as {
-              auto_enable_on_subscribe: boolean;
-            };
+            const body = readRequestBody(req);
+            const auto_enable_on_subscribe = readRequiredBoolean(body, 'auto_enable_on_subscribe');
             const service = new AccountSettingsNotificationService();
             const updated = await service.update({ account_id, auto_enable_on_subscribe });
             res.json({

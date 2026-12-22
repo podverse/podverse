@@ -20,7 +20,7 @@ export class ChannelSocialInteractService extends BaseManyService<
   }
 
   async update(channel: Channel, dto: ChannelSocialInteractDto): Promise<ChannelSocialInteract> {
-    const whereKeys = ['uri'] as (keyof ChannelSocialInteract)[];
+    const whereKeys: (keyof ChannelSocialInteract)[] = ['uri'];
     return super._update(channel, whereKeys, dto);
   }
 
@@ -28,7 +28,7 @@ export class ChannelSocialInteractService extends BaseManyService<
     channel: Channel,
     dtos: ChannelSocialInteractDto[]
   ): Promise<ChannelSocialInteract[]> {
-    const whereKeys = ['uri'] as (keyof ChannelSocialInteract)[];
+    const whereKeys: (keyof ChannelSocialInteract)[] = ['uri'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

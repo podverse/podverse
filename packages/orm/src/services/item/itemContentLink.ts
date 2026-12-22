@@ -14,12 +14,12 @@ export class ItemContentLinkService extends BaseManyService<ItemContentLink, 'it
   }
 
   async update(item: Item, dto: ItemContentLinkDto): Promise<ItemContentLink> {
-    const whereKeys = ['href'] as (keyof ItemContentLink)[];
+    const whereKeys: (keyof ItemContentLink)[] = ['href'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemContentLinkDto[]): Promise<ItemContentLink[]> {
-    const whereKeys = ['href'] as (keyof ItemContentLink)[];
+    const whereKeys: (keyof ItemContentLink)[] = ['href'];
     return super._updateMany(item, whereKeys, dtos);
   }
 }

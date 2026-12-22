@@ -19,7 +19,12 @@ vi.mock('@orm/db/index.js', () => ({
 }));
 
 vi.mock('@orm/lib/applyProperties.js', () => ({
-  applyProperties: (obj: unknown, dto: unknown) => Object.assign(obj as object, dto as object),
+  applyProperties: (obj: unknown, dto: unknown) => {
+    if (typeof obj !== 'object' || obj === null || typeof dto !== 'object' || dto === null) {
+      return obj;
+    }
+    return Object.assign(obj, dto);
+  },
 }));
 
 import { FeedService } from './feed.js';

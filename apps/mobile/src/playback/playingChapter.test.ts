@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  AddByRSSResourceData,
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemChapter,
-  DTOItemSoundbite,
-} from '@podverse/helpers/dto';
+import type { AddByRSSResourceData, DTOItemChapter } from '@podverse/helpers/dto';
 
 import { addByRssPlaybackMediaId } from '../lib/addByRss/resourceData';
+import {
+  fixtureChannel,
+  fixtureChapter,
+  fixtureClip,
+  fixtureItem,
+  fixtureSoundbite,
+} from '../testSupport/dtoFixtures';
 import { playingChapterSourceFromTarget, selectPlayingChapterIdText } from './playingChapter';
 
-const channel = { id: 1, id_text: 'ch', medium_id: 1, title: 'Channel' } as DTOChannel;
-const item = { id: 1, id_text: 'it', title: 'Episode' } as DTOItem;
+const channel = fixtureChannel({ id: 1, id_text: 'ch', medium_id: 1, title: 'Channel' });
+const item = fixtureItem({ id: 1, id_text: 'it', title: 'Episode' });
 
 const chapter = (over: Partial<DTOItemChapter>): DTOItemChapter =>
-  ({
+  fixtureChapter({
     end_time: '60',
     id: 1,
     id_text: 'c1',
@@ -24,7 +24,7 @@ const chapter = (over: Partial<DTOItemChapter>): DTOItemChapter =>
     table_of_contents: true,
     title: 'Chapter one',
     ...over,
-  }) as DTOItemChapter;
+  });
 
 const chapters = [
   chapter({ end_time: '30', id: 1, id_text: 'c1', start_time: '0', title: 'Intro' }),
@@ -75,15 +75,15 @@ describe('playingChapterSourceFromTarget', () => {
       guid: 'live-1',
       liveItem: { status: 'live' },
     };
-    const clip = {
+    const clip = fixtureClip({
       end_time: '40',
       id: 1,
       id_text: 'cl',
       item,
       start_time: '12',
       title: 'Best bit',
-    } as DTOClip;
-    const soundbite = {
+    });
+    const soundbite = fixtureSoundbite({
       duration: '20',
       id: 1,
       id_text: 'sb',
@@ -91,7 +91,7 @@ describe('playingChapterSourceFromTarget', () => {
       item_id: 1,
       start_time: '30',
       title: 'Host reads the ads',
-    } as DTOItemSoundbite;
+    });
 
     expect(
       playingChapterSourceFromTarget({ kind: 'add-by-rss', resourceData: liveResource })

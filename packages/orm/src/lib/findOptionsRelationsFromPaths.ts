@@ -9,8 +9,8 @@ function isRelationMap(value: boolean | RelationMap | undefined): value is Relat
 }
 
 function asFindOptionsRelations<T>(map: RelationMap): FindOptionsRelations<T> {
-  // RelationMap is structurally compatible with TypeORM's relations object; generic T cannot be inferred per key.
-  return map as FindOptionsRelations<T>;
+  const relations: FindOptionsRelations<T> = Object.assign(Object.create(null), map);
+  return relations;
 }
 
 function setRelationPath(target: RelationMap, segments: string[]): void {
@@ -73,7 +73,8 @@ export function findOptionsRelationsFromPaths<T>(
 }
 
 function toRelationMap<T>(relations: FindOptionsRelations<T>): RelationMap {
-  return relations as RelationMap;
+  const map: RelationMap = Object.assign(Object.create(null), relations);
+  return map;
 }
 
 function isRelationPathList<T>(

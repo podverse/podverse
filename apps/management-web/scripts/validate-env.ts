@@ -88,16 +88,15 @@ const displayValidationResults = (summary: ValidationSummary): void => {
   console.log('\n=== Environment Variable Validation ===');
 
   // Group results by category
-  const byCategory = summary.results.reduce(
-    (acc, result) => {
-      if (!acc[result.category]) {
-        acc[result.category] = [];
-      }
-      acc[result.category].push(result);
-      return acc;
-    },
-    {} as Record<string, ValidationResult[]>
-  );
+  const byCategory: Record<string, ValidationResult[]> = {};
+  for (const result of summary.results) {
+    const existing = byCategory[result.category];
+    if (existing === undefined) {
+      byCategory[result.category] = [result];
+    } else {
+      existing.push(result);
+    }
+  }
 
   // Display by category
   const categories = Object.keys(byCategory).sort();

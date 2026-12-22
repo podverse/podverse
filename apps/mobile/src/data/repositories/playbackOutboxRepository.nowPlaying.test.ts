@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
+import { fixtureAuthContext } from '../../testSupport/authContextFixture';
 import { dropHistoryPagesAfterMeaningfulPlay } from './historyPagesAfterPlay';
 import type { PlaybackOutboxEnqueueEvent } from './playbackOutbox';
 import { playbackOutboxRepository } from './playbackOutboxRepository';
 import { queueRepository } from './queueRepository';
-import type { MobileAuthRequestContext } from './types';
 
 const api = vi.hoisted(() => ({
   reqQueueResourceItemAddByRSSAddNowPlaying: vi.fn(),
@@ -53,7 +53,7 @@ vi.mock('./queueRepository', () => ({
   },
 }));
 
-const context = {} as MobileAuthRequestContext;
+const context = fixtureAuthContext();
 
 const playEvent = (partial: Partial<PlaybackOutboxEnqueueEvent>): PlaybackOutboxEnqueueEvent => ({
   accountIdText: 'acct',

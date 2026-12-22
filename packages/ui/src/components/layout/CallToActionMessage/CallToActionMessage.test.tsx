@@ -23,7 +23,10 @@ describe('CallToActionMessage', () => {
       <CallToActionMessage layout="modal" message="Hi" buttonLabel="Go" onButtonClick={onClick} />
     );
 
-    const root = container.firstChild as HTMLElement;
+    const root = container.firstChild;
+    if (!(root instanceof HTMLElement)) {
+      throw new Error('expected call to action root');
+    }
     expect(root.className).toMatch(/rootModal/);
   });
 });

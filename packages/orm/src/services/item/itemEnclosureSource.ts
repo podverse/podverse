@@ -17,7 +17,7 @@ export class ItemEnclosureSourceService extends BaseManyService<
   }
 
   async update(item_enclosure: ItemEnclosure, dto: ItemEnclosureDto): Promise<ItemEnclosureSource> {
-    const whereKeys = ['uri'] as (keyof ItemEnclosureSource)[];
+    const whereKeys: (keyof ItemEnclosureSource)[] = ['uri'];
     return super._update(item_enclosure, whereKeys, dto);
   }
 
@@ -25,7 +25,7 @@ export class ItemEnclosureSourceService extends BaseManyService<
     item_enclosure: ItemEnclosure,
     dtos: ItemEnclosureDto[]
   ): Promise<ItemEnclosureSource[]> {
-    const whereKeys = ['uri'] as (keyof ItemEnclosureSource)[];
+    const whereKeys: (keyof ItemEnclosureSource)[] = ['uri'];
     return super._updateMany(item_enclosure, whereKeys, dtos);
   }
 }

@@ -82,12 +82,16 @@ const {
     { id: 1, title: 'A' },
     { id: 2, title: 'B' },
   ];
-  const defaultChannelGetByPodcastIndexId = async () =>
-    ({ id: 7, id_text: 'by-pi' }) as Record<string, unknown> | null;
-  const defaultChannelGetMany = async () =>
-    [{ id: 1, id_text: 'ch-1' }] as Record<string, unknown>[];
-  const defaultStatsChGetMany = async () =>
-    [{ id: 1, channel: { id: 1, id_text: 'st-ch' } }] as Record<string, unknown>[];
+  const defaultChannelGetByPodcastIndexId = async (): Promise<Record<string, unknown> | null> => ({
+    id: 7,
+    id_text: 'by-pi',
+  });
+  const defaultChannelGetMany = async (): Promise<Record<string, unknown>[]> => [
+    { id: 1, id_text: 'ch-1' },
+  ];
+  const defaultStatsChGetMany = async (): Promise<Record<string, unknown>[]> => [
+    { id: 1, channel: { id: 1, id_text: 'st-ch' } },
+  ];
   const defaultStatsChGetManyByChannelsAndCount = async (): Promise<
     [Record<string, unknown>[], number]
   > => [[{ channel: { id: 1, id_text: 'subch' } }], 1];
@@ -108,49 +112,57 @@ const {
     }
     return { results: [{ channel_id: 1 }], count: 1 };
   };
-  const defaultItemGetMany = async () => [{ id: 10, id_text: 'it-1' }] as Record<string, unknown>[];
-  const defaultItemGetManyByChannels = async () =>
-    [{ id: 11, id_text: 'sub-it' }] as Record<string, unknown>[];
-  const defaultItemGetManyByChannel = async () =>
-    [{ id: 12, id_text: 'ch-it' }] as Record<string, unknown>[];
-  const defaultItemGetManyByChannelBySeason = async () =>
-    [{ id: 13, id_text: 's-it' }] as Record<string, unknown>[];
-  const defaultItemGetManyByChannelShuffle = async () =>
-    [{ id: 14, id_text: 'shuf' }] as Record<string, unknown>[];
-  const defaultItemGetManyForQueueByPubDate = async () =>
-    [{ id: 15, id_text: 'q-pd' }] as Record<string, unknown>[];
-  const defaultItemGetManyForQueueBySeason = async () =>
-    [{ id: 16, id_text: 'q-se' }] as Record<string, unknown>[];
-  const defaultItemGetManyUpcomingLiveItems = async () => [] as Record<string, unknown>[];
-  const defaultItemGetManyByChannelWithLiveItem = async () =>
-    [
-      {
-        id: 1,
-        live_item: {
-          start_time: new Date('2025-01-01'),
-          end_time: new Date('2025-01-02'),
-          live_item_status: { id: LiveItemStatusEnum.Live },
-        },
+  const defaultItemGetMany = async (): Promise<Record<string, unknown>[]> => [
+    { id: 10, id_text: 'it-1' },
+  ];
+  const defaultItemGetManyByChannels = async (): Promise<Record<string, unknown>[]> => [
+    { id: 11, id_text: 'sub-it' },
+  ];
+  const defaultItemGetManyByChannel = async (): Promise<Record<string, unknown>[]> => [
+    { id: 12, id_text: 'ch-it' },
+  ];
+  const defaultItemGetManyByChannelBySeason = async (): Promise<Record<string, unknown>[]> => [
+    { id: 13, id_text: 's-it' },
+  ];
+  const defaultItemGetManyByChannelShuffle = async (): Promise<Record<string, unknown>[]> => [
+    { id: 14, id_text: 'shuf' },
+  ];
+  const defaultItemGetManyForQueueByPubDate = async (): Promise<Record<string, unknown>[]> => [
+    { id: 15, id_text: 'q-pd' },
+  ];
+  const defaultItemGetManyForQueueBySeason = async (): Promise<Record<string, unknown>[]> => [
+    { id: 16, id_text: 'q-se' },
+  ];
+  const defaultItemGetManyUpcomingLiveItems = async (): Promise<Record<string, unknown>[]> => [];
+  const defaultItemGetManyByChannelWithLiveItem = async (): Promise<Record<string, unknown>[]> => [
+    {
+      id: 1,
+      live_item: {
+        start_time: new Date('2025-01-01'),
+        end_time: new Date('2025-01-02'),
+        live_item_status: { id: LiveItemStatusEnum.Live },
       },
-      {
-        id: 2,
-        live_item: {
-          start_time: new Date('2025-01-03'),
-          end_time: new Date('2025-01-04'),
-          live_item_status: { id: LiveItemStatusEnum.Pending },
-        },
+    },
+    {
+      id: 2,
+      live_item: {
+        start_time: new Date('2025-01-03'),
+        end_time: new Date('2025-01-04'),
+        live_item_status: { id: LiveItemStatusEnum.Pending },
       },
-      {
-        id: 3,
-        live_item: {
-          start_time: new Date('2025-01-05'),
-          end_time: new Date('2025-01-06'),
-          live_item_status: { id: LiveItemStatusEnum.Ended },
-        },
+    },
+    {
+      id: 3,
+      live_item: {
+        start_time: new Date('2025-01-05'),
+        end_time: new Date('2025-01-06'),
+        live_item_status: { id: LiveItemStatusEnum.Ended },
       },
-    ] as Record<string, unknown>[];
-  const defaultStatsItGetMany = async () =>
-    [{ id: 1, item: { id: 10, id_text: 'st-it' } }] as Record<string, unknown>[];
+    },
+  ];
+  const defaultStatsItGetMany = async (): Promise<Record<string, unknown>[]> => [
+    { id: 1, item: { id: 10, id_text: 'st-it' } },
+  ];
   const defaultStatsItGetManyByChannelsAndCount = async (): Promise<
     [Record<string, unknown>[], number]
   > => [[{ item: { id: 20, id_text: 'subtop' } }], 2];
@@ -185,8 +197,11 @@ const {
       { id: 2, start_time: '60', end_time: '120', title: 'Two', table_of_contents: true },
     ],
   });
-  const defaultItemSoundbiteGetByIdText = async () =>
-    ({ id: 1, id_text: 'sb-1', item: { id: 1, id_text: 'ep' } }) as Record<string, unknown> | null;
+  const defaultItemSoundbiteGetByIdText = async (): Promise<Record<string, unknown> | null> => ({
+    id: 1,
+    id_text: 'sb-1',
+    item: { id: 1, id_text: 'ep' },
+  });
   const defaultItemSoundbiteGetManyAndCount = async (): Promise<
     [Record<string, unknown>[], number]
   > => [[{ id: 1, id_text: 'sbx' }], 1];

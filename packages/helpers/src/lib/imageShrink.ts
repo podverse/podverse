@@ -28,7 +28,7 @@ export function isShrinkEligibleImageUrl(url: string): boolean {
   if (extension === null) {
     return false;
   }
-  return (SHRINK_ELIGIBLE_IMAGE_EXTENSIONS as readonly string[]).includes(extension);
+  return SHRINK_ELIGIBLE_IMAGE_EXTENSIONS.some((eligible) => eligible === extension);
 }
 
 /**
@@ -101,6 +101,5 @@ export function hasImageHints(value: unknown): value is ImageHintsResult {
   if (!('imageHints' in value)) {
     return false;
   }
-  const hints = (value as { imageHints?: unknown }).imageHints;
-  return Array.isArray(hints);
+  return Array.isArray(value.imageHints);
 }

@@ -25,18 +25,54 @@ export const addByRssDownloadItem = (
         ? String(itemBundle.item.pub_date)
         : null;
 
-  // The object holds only the fields download eligibility and the download manager read.
+  // Required DTO fields are filled with empty values. Download eligibility and the download
+  // manager read id_text, pub_date, title, live_item, channel, and enclosure type plus source uri.
   return {
+    channel: {
+      feed_id: 0,
+      has_value_time_splits: false,
+      id: 0,
+      id_text: feedUrl,
+      medium_id: 1,
+      podcast_guid: null,
+      slug: null,
+      sortable_title: null,
+      title: null,
+    },
+    channel_id: 0,
+    id: 0,
     id_text: idText,
+    item_about: { id: 0, item_id: 0 },
+    item_chat: { id: 0, item_id: 0, server: '' },
+    item_content_links: [],
+    item_enclosures: enclosures.map((enclosure, enclosureIndex) => ({
+      id: enclosureIndex,
+      item_enclosure_default: false,
+      item_enclosure_integrity: null,
+      item_enclosure_sources: (enclosure.item_enclosure_sources ?? []).map(
+        (source, sourceIndex) => ({
+          id: sourceIndex,
+          item_enclosure_id: enclosureIndex,
+          uri: source.uri,
+        })
+      ),
+      item_id: 0,
+      type: enclosure.item_enclosure?.type ?? '',
+    })),
+    item_flag_status_id: 1,
+    item_fundings: [],
+    item_images: [],
+    item_license: { id: 0, identifier: '', item_id: 0, url: null },
+    item_location: { id: 0, item_id: 0, name: null },
+    item_persons: [],
+    item_season: { channel_season_id: 0, id: 0, item_id: 0, title: null },
+    item_social_interacts: [],
+    item_soundbites: [],
+    item_transcripts: [],
+    item_txts: [],
+    item_values: [],
+    live_item: null,
     pub_date: pubDate,
     title: itemBundle.item.title ?? null,
-    live_item: null,
-    channel: { id_text: feedUrl },
-    item_enclosures: enclosures.map((enclosure) => ({
-      type: enclosure.item_enclosure?.type ?? null,
-      item_enclosure_sources: (enclosure.item_enclosure_sources ?? []).map((source) => ({
-        uri: source.uri,
-      })),
-    })),
-  } as DTOItem;
+  };
 };

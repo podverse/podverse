@@ -6,9 +6,7 @@ import { AuditLogService } from '@management-api/lib/database/auditLog.js';
 import {
   DatabaseQueryEngine,
   DatabaseQueryError,
-  type FilterCondition,
   type QueryOptions,
-  type SortCondition,
 } from '@management-api/lib/database/queryEngine.js';
 import {
   isTableAllowlisted,
@@ -189,8 +187,8 @@ router.post(
       }
 
       const options: QueryOptions = {
-        filters: value.filters as FilterCondition[],
-        sorts: value.sorts as SortCondition[],
+        filters: value.filters,
+        sorts: value.sorts,
         page: value.page,
         pageSize: value.pageSize,
       };
@@ -270,12 +268,17 @@ router.post('/:table', ensureAuthenticated, async (req, res) => {
     }
 
     const row = await queryEngine.createRow(tableName, value);
+    const rowId = row.id;
+    if (typeof rowId !== 'number') {
+      res.status(500).json({ message: 'Internal server error' });
+      return;
+    }
 
     await auditLog.record({
       adminAccountId: adminId,
       operation: 'create',
       tableName,
-      rowId: row.id as number,
+      rowId,
       afterSnapshot: row,
       requestId: getAuditRequestId(req),
     });

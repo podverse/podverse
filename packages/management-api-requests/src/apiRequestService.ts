@@ -2,6 +2,25 @@ import type { AuthContext } from '@podverse/http-request-core';
 import type { AxiosRequestConfig } from '@podverse/http-request-core';
 import { request, toAuthHeaders } from '@podverse/http-request-core';
 
+const hasBrowserWindow = (): boolean => {
+  return typeof globalThis !== 'undefined' && 'window' in globalThis;
+};
+
+const stringHeadersFromConfig = (
+  headers: AxiosRequestConfig['headers']
+): Record<string, string> => {
+  const out: Record<string, string> = {};
+  if (headers === undefined) {
+    return out;
+  }
+  for (const [key, value] of Object.entries(headers)) {
+    if (typeof value === 'string') {
+      out[key] = value;
+    }
+  }
+  return out;
+};
+
 export type AbortOpts = { controller: AbortController; timeoutMs: number };
 
 export type ApiClientBaseConfig = {
@@ -73,12 +92,9 @@ export class ManagementApiRequestService {
     abort,
     userAgent,
   }: ApiRequestParams): Promise<T> {
-    const hasWindow =
-      typeof globalThis !== 'undefined' &&
-      'window' in globalThis &&
-      (globalThis as { window?: unknown }).window !== undefined;
+    const hasWindow = hasBrowserWindow();
     const authHeaders = toAuthHeaders(this.authContext);
-    const existingHeaders = (requestConfig.headers as Record<string, string> | undefined) ?? {};
+    const existingHeaders = stringHeadersFromConfig(requestConfig.headers);
     const mergedConfig = {
       ...requestConfig,
       ...(userAgent ? { userAgent } : {}),
@@ -104,7 +120,7 @@ export const createManagementApiClientFromConfig = (params: {
   jwt?: string;
 }): ManagementApiRequestService => {
   const { config, useSSR, authContext, jwt } = params;
-  const hasWindow = (globalThis as { window?: unknown }).window !== undefined;
+  const hasWindow = hasBrowserWindow();
   const target =
     useSSR === undefined
       ? !hasWindow

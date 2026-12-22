@@ -7,9 +7,13 @@ export const RATE_LIMIT_WINDOW_MS_BY_SUFFIX = {
 
 export type RateLimitWindowSuffix = keyof typeof RATE_LIMIT_WINDOW_MS_BY_SUFFIX;
 
+function isRateLimitWindowSuffix(value: string): value is RateLimitWindowSuffix {
+  return Object.prototype.hasOwnProperty.call(RATE_LIMIT_WINDOW_MS_BY_SUFFIX, value);
+}
+
 const RATE_LIMIT_WINDOW_SUFFIXES: RateLimitWindowSuffix[] = Object.keys(
   RATE_LIMIT_WINDOW_MS_BY_SUFFIX
-) as RateLimitWindowSuffix[];
+).filter(isRateLimitWindowSuffix);
 
 export const getRateLimitWindowSuffixFromKey = (key: string): RateLimitWindowSuffix | undefined => {
   for (const suffix of RATE_LIMIT_WINDOW_SUFFIXES) {

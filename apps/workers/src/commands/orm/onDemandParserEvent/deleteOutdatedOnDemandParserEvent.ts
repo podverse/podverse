@@ -13,7 +13,8 @@ export const deleteOutdatedOnDemandParserEvent = async (args: CommandLineArgs) =
   getLogger().info('Deleting outdated OnDemandParserEvent records...');
 
   const { retentionDays } = getOnDemandParserEventRetentionConfig();
-  const days = args.days ? parseInt(args.days as string, 10) : retentionDays;
+  const daysArg = Array.isArray(args.days) ? args.days[0] : args.days;
+  const days = daysArg ? parseInt(daysArg, 10) : retentionDays;
 
   if (isNaN(days)) {
     getLogger().error('Invalid days argument. It must be a number.');
@@ -26,7 +27,9 @@ export const deleteOutdatedOnDemandParserEvent = async (args: CommandLineArgs) =
     getLogger().info(`Successfully deleted OnDemandParserEvent records older than ${days} days.`);
   } catch (error) {
     getLogger().error(
-      `Error deleting outdated OnDemandParserEvent records: ${(error as Error).message}`
+      `Error deleting outdated OnDemandParserEvent records: ${
+        error instanceof Error ? error.message : String(error)
+      }`
     );
   }
 };

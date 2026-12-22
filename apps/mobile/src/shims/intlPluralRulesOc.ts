@@ -22,10 +22,7 @@ type PluralRulesWithLocaleData = typeof Intl.PluralRules & {
 function hasAddLocaleData(
   value: typeof Intl.PluralRules | undefined
 ): value is PluralRulesWithLocaleData {
-  return (
-    value !== undefined &&
-    typeof (value as PluralRulesWithLocaleData).__addLocaleData === 'function'
-  );
+  return value !== undefined && typeof Reflect.get(value, '__addLocaleData') === 'function';
 }
 
 const ocPluralRules: PluralRulesLocaleData = {

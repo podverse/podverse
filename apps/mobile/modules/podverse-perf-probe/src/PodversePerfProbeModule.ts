@@ -33,9 +33,10 @@ export function getPodversePerfProbeModule(): PodversePerfProbeNativeModule | nu
   }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy so Node tests never load expo-modules-core
-    const expoModulesCore = require('expo-modules-core') as {
+    const loaded = require('expo-modules-core');
+    const expoModulesCore: {
       requireNativeModule: RequireNativeModule;
-    };
+    } = loaded;
     cachedModule =
       expoModulesCore.requireNativeModule<PodversePerfProbeNativeModule>('PodversePerfProbe');
   } catch {

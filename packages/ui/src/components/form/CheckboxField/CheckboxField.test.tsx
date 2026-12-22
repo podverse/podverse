@@ -28,7 +28,10 @@ describe('CheckboxField', () => {
       />
     );
 
-    const input = screen.getByRole('checkbox') as HTMLInputElement;
+    const input = screen.getByRole('checkbox');
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('expected checkbox input');
+    }
     expect(input.id).toBe('my-checkbox');
     expect(input.name).toBe('optIn');
   });
@@ -59,7 +62,10 @@ describe('CheckboxField', () => {
     expect(outer?.tagName).toBe('DIV');
     expect(outer?.className).toContain('block-wrap');
 
-    const input = screen.getByRole('checkbox', { name: 'Wrapped' }) as HTMLInputElement;
+    const input = screen.getByRole('checkbox', { name: 'Wrapped' });
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('expected wrapped checkbox input');
+    }
     expect(input.id).toBe('w1');
     expect(input.name).toBe('w1');
   });

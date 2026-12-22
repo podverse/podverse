@@ -271,12 +271,18 @@ describe('resolvePlayStartFeedback', () => {
 });
 
 describe('resolveUnheardPlaybackStart', () => {
-  const waiting = {
+  const waiting: {
+    awaitingAudible: boolean;
+    hasPlayed: boolean;
+    quietMs: number;
+    bufferedSeconds: number | null;
+    baselineBufferedSeconds: number | null;
+  } = {
     awaitingAudible: true,
     hasPlayed: false,
     quietMs: 0,
-    bufferedSeconds: null as number | null,
-    baselineBufferedSeconds: null as number | null,
+    bufferedSeconds: null,
+    baselineBufferedSeconds: null,
   };
 
   it('keeps waiting until the quiet period ends', () => {

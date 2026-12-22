@@ -4,8 +4,9 @@ import { validateBodyObject } from '@api/lib/validation/index.js';
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { MediaTypePreference } from '@podverse/helpers';
 import { AccountSettingsPlaybackService } from '@podverse/orm';
+
+import { readMediaTypePreference, readRequestBody } from '../../helpers/requestFields.js';
 
 export class AccountSettingsPlaybackController {
   static async update(req: Request, res: Response): Promise<void> {
@@ -21,9 +22,8 @@ export class AccountSettingsPlaybackController {
           try {
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
-            const { preferred_media_type } = req.body as {
-              preferred_media_type: MediaTypePreference;
-            };
+            const body = readRequestBody(req);
+            const preferred_media_type = readMediaTypePreference(body);
             const service = new AccountSettingsPlaybackService();
             const updated = await service.update({ account_id, preferred_media_type });
             res.json({ data: { preferred_media_type: updated.preferred_media_type } });

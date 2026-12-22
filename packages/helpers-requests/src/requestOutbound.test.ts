@@ -25,7 +25,7 @@ vi.mock('node:dns', () => ({
   promises: { lookup },
 }));
 
-const axiosConfig = {} as InternalAxiosRequestConfig;
+const axiosConfig: InternalAxiosRequestConfig = Object.assign(Object.create(null), {});
 
 const okAxiosResponse = () =>
   Promise.resolve({
@@ -157,8 +157,12 @@ describe('requestForOutbound', () => {
     await shutdownObservability();
 
     const cfg = vi.mocked(axios.request).mock.calls[0]?.[0];
-    const headers = cfg?.headers as Record<string, string> | undefined;
-    expect(headers?.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[1-9a-f]$/);
+    const headers = cfg?.headers;
+    const traceparent =
+      headers !== undefined && typeof headers === 'object' && headers !== null
+        ? Reflect.get(headers, 'traceparent')
+        : undefined;
+    expect(traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[1-9a-f]$/);
   });
 
   it('resolves a hostname once and reuses that address for the socket', async () => {

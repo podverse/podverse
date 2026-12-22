@@ -10,11 +10,11 @@ import {
   PLAYBACK_ERROR_CODES,
   PLAYBACK_STATE_MIN_PUBLISH_GAP_MS,
 } from '@podverse/helpers/accountPlaybackStream';
-import type { DTOChannel, DTOItem } from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 import type { PlaybackApiError } from '@podverse/helpers-requests';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { fixtureChannel, fixtureItem } from '../../testSupport/dtoFixtures';
 import type { LocalPlaybackPublishSnapshot } from './crossDevicePlaybackPolicy';
 import type {
   CrossDevicePlaybackPublisher,
@@ -31,9 +31,8 @@ import {
 const THIS_SESSION = 'session-this';
 const OTHER_SESSION = 'session-other';
 
-// Partial DTO fixtures: the publish body reads ids and the channel medium only.
-const channel = { id_text: 'channel-1', medium_id: MediumEnum.Podcast } as DTOChannel;
-const item = { id_text: 'item-1' } as DTOItem;
+const channel = fixtureChannel({ id_text: 'channel-1', medium_id: MediumEnum.Podcast });
+const item = fixtureItem({ id_text: 'item-1' });
 const episodeTarget: PlaybackTarget = { kind: 'item-podcast', item, channel };
 
 const localSnapshot = (

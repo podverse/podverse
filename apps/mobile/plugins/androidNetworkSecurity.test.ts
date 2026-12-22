@@ -9,12 +9,11 @@ type MobileApiEnv = {
   EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID?: string;
 };
 
-// createRequire loads the CommonJS module; the assertion names the exports this file calls.
-const { buildNetworkSecurityConfigXml, resolveCleartextDeniedHosts } =
-  require('./androidNetworkSecurity') as {
-    buildNetworkSecurityConfigXml: (deniedHosts: readonly string[]) => string;
-    resolveCleartextDeniedHosts: (env: MobileApiEnv) => string[];
-  };
+const androidNetworkSecurityModule: {
+  buildNetworkSecurityConfigXml: (deniedHosts: readonly string[]) => string;
+  resolveCleartextDeniedHosts: (env: MobileApiEnv) => string[];
+} = require('./androidNetworkSecurity');
+const { buildNetworkSecurityConfigXml, resolveCleartextDeniedHosts } = androidNetworkSecurityModule;
 
 const EMPTY_CONFIG = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>

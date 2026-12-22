@@ -1,9 +1,5 @@
-import type {
-  DTOChannel,
-  DTOItem,
-  RemoteItemGeneric,
-  RemoteItemsResponse,
-} from '@podverse/helpers';
+import type { RemoteItemGeneric, RemoteItemsResponse } from '@podverse/helpers';
+import type { Channel, Item } from '@podverse/orm';
 import {
   RemoteChannelStubService,
   RemoteItemStubService,
@@ -11,12 +7,19 @@ import {
   toDTORemoteItemStub,
 } from '@podverse/orm';
 
+export type RemoteItemsApiResult = {
+  channelsAdded: Channel[];
+  channelsUnadded: RemoteItemsResponse['channelsUnadded'];
+  itemsAdded: Item[];
+  itemsUnadded: RemoteItemsResponse['itemsUnadded'];
+};
+
 export async function buildRemoteItemsFinalResult(args: {
-  channelsAdded: DTOChannel[];
+  channelsAdded: Channel[];
   channelRefsUnmatched: readonly RemoteItemGeneric[];
-  itemsAdded: DTOItem[];
+  itemsAdded: Item[];
   itemRefsUnmatched: readonly RemoteItemGeneric[];
-}): Promise<RemoteItemsResponse> {
+}): Promise<RemoteItemsApiResult> {
   const channelsUnadded: RemoteItemsResponse['channelsUnadded'] = [];
   if (args.channelRefsUnmatched.length > 0) {
     const channelStubs = await new RemoteChannelStubService().getChannelStubsForRefs(

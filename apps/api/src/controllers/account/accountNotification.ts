@@ -14,12 +14,18 @@ import type { Request, Response } from 'express';
 import Joi from 'joi';
 
 import type { NotificationCategoryValues } from '@podverse/helpers';
-import { ACCOUNT_ENTITLEMENT_CAPABILITY, NOTIFICATION_CATEGORY_VALUES } from '@podverse/helpers';
+import {
+  ACCOUNT_ENTITLEMENT_CAPABILITY,
+  isPlainObject,
+  NOTIFICATION_CATEGORY_VALUES,
+} from '@podverse/helpers';
 import {
   AccountNotificationPreferenceService,
   AccountNotificationService,
   AccountService,
 } from '@podverse/orm';
+
+import { readRequestBody } from '../helpers/requestFields.js';
 
 const NOTIFICATIONS_DEFAULT_LIMIT = 20;
 const NOTIFICATIONS_MAX_LIMIT = 50;
@@ -29,6 +35,17 @@ type UpdateNotificationPreferenceInput = {
   in_app_enabled: boolean;
   push_enabled: boolean;
 };
+
+const isNotificationCategory = (value: unknown): value is NotificationCategoryValues =>
+  typeof value === 'string' && NOTIFICATION_CATEGORY_VALUES.some((category) => category === value);
+
+const isUpdateNotificationPreferenceInput = (
+  value: unknown
+): value is UpdateNotificationPreferenceInput =>
+  isPlainObject(value) &&
+  isNotificationCategory(value.category) &&
+  typeof value.in_app_enabled === 'boolean' &&
+  typeof value.push_enabled === 'boolean';
 
 type MarkReadByItemInput = {
   item_id_text: string;
@@ -345,7 +362,11 @@ export class AccountNotificationController {
     });
 
     validateBodyObject(bodySchema, req, res, async () => {
-      const { preferences } = req.body as { preferences: UpdateNotificationPreferenceInput[] };
+      const preferencesValue = readRequestBody(req).preferences;
+      if (!Array.isArray(preferencesValue)) {
+        throw new Error('Expected preferences');
+      }
+      const preferences = preferencesValue.filter(isUpdateNotificationPreferenceInput);
       const requiresNotificationsCapability = preferences.some(
         (preference) => preference.push_enabled === true
       );

@@ -14,12 +14,12 @@ export class ChannelTxtService extends BaseManyService<ChannelTxt, 'channel'> {
   }
 
   async update(channel: Channel, dto: ChannelTxtDto): Promise<ChannelTxt> {
-    const whereKeys = ['value'] as (keyof ChannelTxt)[];
+    const whereKeys: (keyof ChannelTxt)[] = ['value'];
     return super._update(channel, whereKeys, dto);
   }
 
   async updateMany(channel: Channel, dtos: ChannelTxtDto[]): Promise<ChannelTxt[]> {
-    const whereKeys = ['value'] as (keyof ChannelTxt)[];
+    const whereKeys: (keyof ChannelTxt)[] = ['value'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

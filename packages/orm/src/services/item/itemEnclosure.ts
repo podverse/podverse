@@ -21,12 +21,12 @@ export class ItemEnclosureService extends BaseManyService<ItemEnclosure, 'item'>
   }
 
   async update(item: Item, dto: ItemEnclosureDto): Promise<ItemEnclosure> {
-    const whereKeys = ['type', 'bitrate'] as (keyof ItemEnclosure)[];
+    const whereKeys: (keyof ItemEnclosure)[] = ['type', 'bitrate'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemEnclosureDto[]): Promise<ItemEnclosure[]> {
-    const whereKeys = ['type', 'bitrate'] as (keyof ItemEnclosure)[];
+    const whereKeys: (keyof ItemEnclosure)[] = ['type', 'bitrate'];
     return super._updateMany(item, whereKeys, dtos);
   }
 

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DEFAULT_LOCALE } from '@podverse/helpers/locales';
 import { formatSecondsToReadableDuration } from '@podverse/helpers/timeFormatter';
+import { request } from '@podverse/helpers-requests';
 
 import { getMobileConfig } from '../config';
 import { PlaybackEngineDebugPanel } from '../debug/PlaybackEngineDebugPanel';
@@ -105,13 +106,9 @@ export function HelloWorldScreen({
     }, 5000);
 
     setApiHealthStatus('loading');
-    // Intentional smoke probe: this endpoint is unauthenticated, and apiBaseUrl already includes
-    // /api/<version> from getMobileConfig().api, so this screen can call fetch directly.
-    void fetch(`${apiBaseUrl}/health`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Unexpected status ${response.status}`);
-        }
+    // Unauthenticated smoke probe. apiBaseUrl already includes /api/<version> from getMobileConfig().api.
+    void request(`${apiBaseUrl}/health`)
+      .then(() => {
         if (!isCancelled) {
           setApiHealthStatus('ok');
         }

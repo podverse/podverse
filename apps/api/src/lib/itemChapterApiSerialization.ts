@@ -1,5 +1,16 @@
-import type { DTOItemChapter } from '@podverse/helpers';
+import type { DTOItemChapter, DTOItemChaptersFeed } from '@podverse/helpers';
 import type { ItemChapter } from '@podverse/orm';
+
+type NestedChapterItem = {
+  id: number;
+  id_text: string;
+  channel_id: number;
+};
+
+type ItemChapterApiJson = Omit<DTOItemChapter, 'item_chapters_feed'> & {
+  item_chapters_feed:
+    (Omit<DTOItemChaptersFeed, 'item'> & { item: NestedChapterItem | null }) | null;
+};
 
 /**
  * Maps an ItemChapter entity to DTOItemChapter for JSON responses. Uses the nested
@@ -10,7 +21,7 @@ import type { ItemChapter } from '@podverse/orm';
  * The nested `item` is not a full DTOItem; chapter SSR and clients resolve the episode
  * via id_text only.
  */
-export function itemChapterEntityToDto(chapter: ItemChapter): DTOItemChapter {
+export function itemChapterEntityToDto(chapter: ItemChapter): ItemChapterApiJson {
   const feed = chapter.item_chapters_object?.item_chapters_feed ?? null;
   const itemEntity = feed?.item ?? null;
 
@@ -46,5 +57,5 @@ export function itemChapterEntityToDto(chapter: ItemChapter): DTOItemChapter {
     web_url: chapter.web_url ?? null,
     table_of_contents: chapter.table_of_contents,
     item_chapters_feed: feedDto,
-  } as DTOItemChapter;
+  };
 }

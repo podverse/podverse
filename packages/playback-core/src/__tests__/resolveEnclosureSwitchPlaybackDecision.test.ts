@@ -5,32 +5,32 @@ import type { DTOClip, DTOItemChapter, DTOItemSoundbite } from '@podverse/helper
 import { resolveEnclosureSwitchPlaybackDecision } from '../resolveEnclosureSwitchPlaybackDecision.js';
 
 const noopClip = (startTime: number, endTime: number): DTOClip =>
-  ({
+  Object.assign(Object.create(null), {
     id: 100,
     id_text: 'clip-1',
     start_time: startTime,
     end_time: endTime,
     item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOClip;
+  });
 
 const noopSoundbite = (startTime: number, duration: number): DTOItemSoundbite =>
-  ({
+  Object.assign(Object.create(null), {
     id: 200,
     id_text: 'soundbite-1',
     start_time: startTime,
     duration,
     item: { id: 10, id_text: 'item-1' },
-  }) as unknown as DTOItemSoundbite;
+  });
 
 const noopChapter = (startTime: number, endTime: number): DTOItemChapter =>
-  ({
+  Object.assign(Object.create(null), {
     id: 300,
     id_text: 'chapter-1',
     start_time: startTime,
     end_time: endTime,
     title: 'Test chapter',
     table_of_contents: false,
-  }) as unknown as DTOItemChapter;
+  });
 
 describe('resolveEnclosureSwitchPlaybackDecision', () => {
   it('preserves resume seconds for a plain item switch', () => {

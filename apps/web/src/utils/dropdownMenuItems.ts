@@ -32,7 +32,10 @@ function directoryRange(
   return sort === 'top' && range === null ? DEFAULT_DIRECTORY_TOP_RANGE : range;
 }
 
-type BuildSubscribedListFilterParamsBase<TType extends string, TSort extends string> = {
+type DirectoryListType = 'global' | 'subscribed' | 'category';
+type SubscribedOrGlobalType = 'global' | 'subscribed';
+
+type BuildSubscribedListFilterParamsBase<TSort extends string> = {
   defaultGlobalSort: TSort;
   defaultSubscribedSort: TSort;
   globalSortValues: readonly TSort[];
@@ -43,67 +46,56 @@ type BuildSubscribedListFilterParamsBase<TType extends string, TSort extends str
   scope?: MediaListScope;
   sort: TSort | null;
   subscribedSortValues: readonly TSort[];
-  type: TType | null;
+  type: DirectoryListType | null;
 };
 
 export type BuildSubscribedListFilterParamsWithCategory<
-  TType extends string,
   TSort extends string,
   TCategory,
-> = BuildSubscribedListFilterParamsBase<TType, TSort> & {
+> = BuildSubscribedListFilterParamsBase<TSort> & {
   category: TCategory | null;
   supportsCategory: true;
 };
 
-export type BuildSubscribedListFilterParamsWithoutCategory<
-  TType extends string,
-  TSort extends string,
-> = BuildSubscribedListFilterParamsBase<TType, TSort> & {
-  supportsCategory: false;
-};
+export type BuildSubscribedListFilterParamsWithoutCategory<TSort extends string> =
+  BuildSubscribedListFilterParamsBase<TSort> & {
+    supportsCategory: false;
+  };
 
-export function buildSubscribedListFilterParams<
-  TType extends string,
-  TSort extends string,
-  TCategory,
->(
-  args: BuildSubscribedListFilterParamsWithCategory<TType, TSort, TCategory>
+export function buildSubscribedListFilterParams<TSort extends string, TCategory>(
+  args: BuildSubscribedListFilterParamsWithCategory<TSort, TCategory>
 ): {
   currentCategory: TCategory | null;
   currentPage: number;
   currentRange: QueryParamsStatsRange | null;
   currentSort: TSort;
-  currentType: TType;
+  currentType: DirectoryListType;
 };
-export function buildSubscribedListFilterParams<TType extends string, TSort extends string>(
-  args: BuildSubscribedListFilterParamsWithoutCategory<TType, TSort>
+export function buildSubscribedListFilterParams<TSort extends string>(
+  args: BuildSubscribedListFilterParamsWithoutCategory<TSort>
 ): {
   currentPage: number;
   currentRange: QueryParamsStatsRange | null;
   currentSort: TSort;
-  currentType: TType;
+  currentType: SubscribedOrGlobalType;
 };
-export function buildSubscribedListFilterParams<
-  TType extends string,
-  TSort extends string,
-  TCategory,
->(
+export function buildSubscribedListFilterParams<TSort extends string, TCategory>(
   args:
-    | BuildSubscribedListFilterParamsWithCategory<TType, TSort, TCategory>
-    | BuildSubscribedListFilterParamsWithoutCategory<TType, TSort>
+    | BuildSubscribedListFilterParamsWithCategory<TSort, TCategory>
+    | BuildSubscribedListFilterParamsWithoutCategory<TSort>
 ):
   | {
       currentCategory: TCategory | null;
       currentPage: number;
       currentRange: QueryParamsStatsRange | null;
       currentSort: TSort;
-      currentType: TType;
+      currentType: DirectoryListType;
     }
   | {
       currentPage: number;
       currentRange: QueryParamsStatsRange | null;
       currentSort: TSort;
-      currentType: TType;
+      currentType: SubscribedOrGlobalType;
     } {
   const {
     defaultGlobalSort,
@@ -119,7 +111,7 @@ export function buildSubscribedListFilterParams<
   } = args;
 
   if (scope === 'subscribed') {
-    const currentType = 'subscribed' as TType;
+    const currentType = 'subscribed';
     const currentSort = getValidQueryParam(subscribedSortValues, sort, defaultSubscribedSort);
     if (args.supportsCategory) {
       return {
@@ -137,18 +129,18 @@ export function buildSubscribedListFilterParams<
   let currentSort = sort;
   let currentRange = range;
   if (scope === 'browse' && type === 'subscribed') {
-    type = 'global' as TType;
+    type = 'global';
     currentSort = defaultGlobalSort;
     currentRange = null;
   }
 
-  let currentType: TType;
+  let currentType: DirectoryListType;
   let currentPage = page;
 
   if (args.supportsCategory) {
     const { category } = args;
     if (category) {
-      currentType = 'category' as TType;
+      currentType = 'category';
       currentSort = getValidQueryParam(globalSortValues, currentSort, defaultGlobalSort);
       currentRange = directoryRange(currentSort, currentRange);
       return {
@@ -195,7 +187,7 @@ export function buildSubscribedListFilterParams<
   }
 
   if (isValidAuthSession) {
-    currentType = 'subscribed' as TType;
+    currentType = 'subscribed';
     currentSort = getValidQueryParam(subscribedSortValues, currentSort, defaultSubscribedSort);
     currentRange = null;
     currentPage = 1;
@@ -211,7 +203,7 @@ export function buildSubscribedListFilterParams<
     return { currentPage, currentRange, currentSort, currentType };
   }
 
-  currentType = 'global' as TType;
+  currentType = 'global';
   currentSort = getValidQueryParam(globalSortValues, currentSort, defaultGlobalSort);
   currentRange = directoryRange(currentSort, null);
   currentPage = 1;

@@ -21,12 +21,16 @@ test.describe('Management-web products hub', () => {
     await page.route('**/products/membership', async (route) => {
       if (route.request().method() === 'PATCH') {
         patchRequested = true;
-        const postData = route.request().postDataJSON() as Record<string, unknown>;
-        if (typeof postData.freeTrialExpirationSeconds === 'number') {
-          freeTrialExpirationSeconds = postData.freeTrialExpirationSeconds;
-        }
-        if (typeof postData.maxAddByRSSFeeds === 'number') {
-          maxAddByRSSFeeds = postData.maxAddByRSSFeeds;
+        const postData: unknown = route.request().postDataJSON();
+        if (typeof postData === 'object' && postData !== null) {
+          const freeTrial = Reflect.get(postData, 'freeTrialExpirationSeconds');
+          const maxFeeds = Reflect.get(postData, 'maxAddByRSSFeeds');
+          if (typeof freeTrial === 'number') {
+            freeTrialExpirationSeconds = freeTrial;
+          }
+          if (typeof maxFeeds === 'number') {
+            maxAddByRSSFeeds = maxFeeds;
+          }
         }
         await route.fulfill({
           status: 200,
@@ -114,9 +118,12 @@ test.describe('Management-web products hub', () => {
     await page.route('**/products/pricing/schedule', async (route) => {
       if (route.request().method() === 'POST') {
         scheduleRequested = true;
-        const postData = route.request().postDataJSON() as { amountCents?: number };
-        if (typeof postData.amountCents === 'number') {
-          premiumMembershipCostMonthly = postData.amountCents / 100;
+        const postData: unknown = route.request().postDataJSON();
+        if (typeof postData === 'object' && postData !== null) {
+          const amountCents = Reflect.get(postData, 'amountCents');
+          if (typeof amountCents === 'number') {
+            premiumMembershipCostMonthly = amountCents / 100;
+          }
         }
         await route.fulfill({
           status: 201,

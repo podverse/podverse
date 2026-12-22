@@ -11,6 +11,9 @@ if (typeof globalThis.PointerEvent === 'undefined') {
       this.pointerType = params.pointerType ?? 'mouse';
     }
   }
-  // The polyfill only carries the fields drag tests read, so it is not a full PointerEvent.
-  globalThis.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+  Object.defineProperty(globalThis, 'PointerEvent', {
+    configurable: true,
+    value: PointerEventPolyfill,
+    writable: true,
+  });
 }

@@ -8,36 +8,36 @@ import { buildEmbedUrl, buildEmbedUrlPath, resolveEmbedUrlTarget } from '../buil
 const podcastChannel = {
   id_text: 'podcast-channel',
   medium_id: MediumEnum.Podcast,
-} as EmbedUrlEntityContext['channel'];
+};
 
 const musicChannel = {
   id_text: 'album-channel',
   medium_id: MediumEnum.Music,
-} as EmbedUrlEntityContext['channel'];
+};
 
 const podcastItem = {
   id_text: 'episode-item',
-} as EmbedUrlEntityContext['item'];
+};
 
 const musicItem = {
   id_text: 'track-item',
-} as EmbedUrlEntityContext['item'];
+};
 
 const clip = {
   id_text: 'clip-item',
-} as EmbedUrlEntityContext['clip'];
+};
 
 const chapter = {
   id_text: 'chapter-item',
-} as EmbedUrlEntityContext['item_chapter'];
+};
 
 const soundbite = {
   id_text: 'soundbite-item',
-} as EmbedUrlEntityContext['item_soundbite'];
+};
 
 const playlist = {
   id_text: 'playlist-item',
-} as EmbedUrlEntityContext['playlist'];
+};
 
 describe('resolveEmbedUrlTarget', () => {
   it('maps podcast channel with episode to single episode embed', () => {

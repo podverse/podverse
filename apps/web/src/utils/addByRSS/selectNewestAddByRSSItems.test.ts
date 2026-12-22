@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
-
+import { makeAddByRSSItemIndexItem, makeMappedFeed } from '../../test/dtoFixtures';
 import { selectNewestAddByRSSItemsFromFeeds } from './itemIndex';
 import type { AddByRSSFeedRecord } from './types';
 
-const episode = (guid: string, pubDate: string) => ({
-  item: { guid, pub_date: pubDate },
-  enclosures: [] as const,
-});
+const episode = (guid: string, pubDate: string) => {
+  const bundle = makeAddByRSSItemIndexItem().bundle;
+  return {
+    ...bundle,
+    item: { ...bundle.item, guid, pub_date: new Date(pubDate) },
+  };
+};
 
 const feed = (idText: string, items: ReturnType<typeof episode>[]): AddByRSSFeedRecord => ({
   id: 1,
@@ -19,7 +21,7 @@ const feed = (idText: string, items: ReturnType<typeof episode>[]): AddByRSSFeed
   imageUrl: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
   // The selector reads item guid, publish date, and enclosures.
-  mappedFeed: { items, liveItems: [] } as unknown as AddByRSSMappedFeed,
+  mappedFeed: makeMappedFeed(items),
 });
 
 describe('selectNewestAddByRSSItemsFromFeeds', () => {

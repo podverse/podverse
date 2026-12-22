@@ -48,7 +48,11 @@ const GUID_SPLIT = '44444444-4444-4444-8444-444444444444';
 
 /** The collector reads id and has_value_time_splits. */
 function makeChannel(hasValueTimeSplits: boolean): Channel {
-  return { id: 5, has_value_time_splits: hasValueTimeSplits } as Channel;
+  const channel: Channel = Object.assign(Object.create(null), {
+    id: 5,
+    has_value_time_splits: hasValueTimeSplits,
+  });
+  return channel;
 }
 
 describe('collectRemoteItemRefs', () => {

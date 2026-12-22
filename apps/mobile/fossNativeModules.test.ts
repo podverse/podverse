@@ -14,18 +14,18 @@ type FossNativeModulesEnv = {
   MOBILE_ANDROID_FLAVOR?: string;
 };
 
-// createRequire returns an untyped module. The assertion matches module.exports.
-const { FIREBASE_NATIVE_MODULES, googleServicesPaths, reactNativeDependencyOverrides } =
-  require('./fossNativeModules') as {
-    FIREBASE_NATIVE_MODULES: string[];
-    googleServicesPaths: (env: FossNativeModulesEnv) => {
-      ios: string | null;
-      android: string | null;
-    };
-    reactNativeDependencyOverrides: (
-      env: FossNativeModulesEnv
-    ) => Record<string, { platforms: { ios?: null; android?: null } }>;
+const fossNativeModules: {
+  FIREBASE_NATIVE_MODULES: string[];
+  googleServicesPaths: (env: FossNativeModulesEnv) => {
+    ios: string | null;
+    android: string | null;
   };
+  reactNativeDependencyOverrides: (
+    env: FossNativeModulesEnv
+  ) => Record<string, { platforms: { ios?: null; android?: null } }>;
+} = require('./fossNativeModules');
+const { FIREBASE_NATIVE_MODULES, googleServicesPaths, reactNativeDependencyOverrides } =
+  fossNativeModules;
 
 const existingFile = path.join(__dirname, 'package.json');
 const missingFile = path.join(__dirname, 'missing-google-services.json');

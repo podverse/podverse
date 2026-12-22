@@ -3,6 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+import { fetchWithTimeout } from '@podverse/helpers-backend';
+
 import type { ExtensionPrometheusConfig } from './config.js';
 import { buildOtelcolConfigYaml } from './otelcolConfig.js';
 
@@ -16,7 +18,7 @@ const sleep = (ms: number): Promise<void> =>
 
 const isCollectorReady = async (internalMetricsUrl: string): Promise<boolean> => {
   try {
-    const response = await fetch(internalMetricsUrl, { signal: AbortSignal.timeout(2000) });
+    const response = await fetchWithTimeout(internalMetricsUrl, { timeoutMs: 2000 });
     return response.ok;
   } catch {
     return false;

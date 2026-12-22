@@ -76,12 +76,13 @@ const FEED_C = '33333333-3333-4333-8333-333333333333';
 
 /** The sender reads id, id_text, title, and medium_id. */
 function channelWithMedium(mediumId: number): Channel {
-  return {
+  const channel: Channel = Object.assign(Object.create(null), {
     id: 9,
     id_text: 'artist-1',
     medium_id: mediumId,
     title: 'Artist',
-  } as Channel;
+  });
+  return channel;
 }
 
 function albumRef(feedGuid: string, title: string): RemoteItemDto {

@@ -888,7 +888,7 @@ async function copyDirectoryFollowGroup(
     await directoryChannelIdByAddByRssUrl(snapshot.addByRssUrls)
   );
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const storedRows = await query(
       db,
       `SELECT max_follows
@@ -1283,7 +1283,7 @@ async function copyAddByRssGroup(
   );
   const addByRssNotFeedUrl = countAddByRssNotFeedUrl(snapshot.addByRssUrls);
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const rows = await query(
       db,
       `SELECT max_add_by_rss_feeds
@@ -1345,7 +1345,7 @@ async function copyArchivedItemsGroup(
   archivedStatusId: number
 ): Promise<ArchivedItemsGroupResult> {
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const archivedItems = await writeArchivedItems(
       db,
       snapshot,
@@ -1369,7 +1369,7 @@ async function copyClipsGroup(
   unlistedStatusId: number
 ): Promise<ClipsGroupResult> {
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const pending = new PendingRows();
     const clipIds = await writeClips(
       db,
@@ -1405,7 +1405,7 @@ async function copyPlaylistsGroup(
   unlistedStatusId: number
 ): Promise<PlaylistsGroupResult> {
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const pending = new PendingRows();
     const written = await writePlaylists(
       db,
@@ -1443,7 +1443,7 @@ async function copyPlaybackGroup(
   merge: boolean
 ): Promise<PlaybackGroupResult> {
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const pending = new PendingRows();
     const playback = await writePlayback(
       db,
@@ -1488,7 +1488,7 @@ async function closeLibraryCopy(
   needsOperatorGroups: readonly string[]
 ): Promise<CloseLibraryCopyResult> {
   return dataSource.transaction(async (manager) => {
-    const db = manager as Queryable;
+    const db: Queryable = manager;
     const mappings = await resolvedMappings(db, {
       accountIdText: target.accountIdText,
       snapshot,

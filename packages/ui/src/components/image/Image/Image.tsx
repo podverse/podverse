@@ -149,8 +149,8 @@ export const Image: React.FC<ImageProps> = ({
 
   const omitFixedHeight = height === undefined;
   const renderedHeight = height ?? 1;
-  const fixedWidthAutoHeightStyle = omitFixedHeight
-    ? ({ width: `${width}px`, height: 'auto' } as React.CSSProperties)
+  const fixedWidthAutoHeightStyle: React.CSSProperties | undefined = omitFixedHeight
+    ? { width: `${width}px`, height: 'auto' }
     : undefined;
   const isFluidGridSlot =
     height !== undefined && width === listGridSlotSize && height === listGridSlotSize;

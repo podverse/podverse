@@ -72,7 +72,7 @@ export const parseOpml = (opmlXml: string): ParsedOpmlFeed[] => {
 
   let document: OpmlDocument;
   try {
-    document = parser.parse(trimmed) as OpmlDocument;
+    document = parser.parse(trimmed);
   } catch {
     return [];
   }

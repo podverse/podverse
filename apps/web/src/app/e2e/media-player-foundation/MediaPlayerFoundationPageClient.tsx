@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
+import { getOwnPropertyValue } from '@podverse/helpers';
+
 type ScenarioId =
   | 'mp-scenario-vts'
   | 'mp-scenario-chapter-toc-false'
@@ -16,6 +18,10 @@ type Chapter = {
   end: number;
   tableOfContents: boolean;
 };
+
+function isScenarioId(value: string): value is ScenarioId {
+  return Object.hasOwn(scenarios, value);
+}
 
 const scenarios: Record<
   ScenarioId,
@@ -72,6 +78,14 @@ const scenarios: Record<
   },
 };
 
+const scenarioIds: ScenarioId[] = [
+  'mp-scenario-vts',
+  'mp-scenario-chapter-toc-false',
+  'mp-scenario-chapter-normal',
+  'mp-scenario-none',
+  'mp-scenario-tie-break',
+];
+
 const getActiveChapter = (chapters: Chapter[], currentTimeSeconds: number): Chapter | null => {
   const matching = chapters.filter(
     (chapter) => currentTimeSeconds >= chapter.start && currentTimeSeconds < chapter.end
@@ -122,28 +136,28 @@ export function MediaPlayerFoundationPageClient() {
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   useEffect(() => {
-    const onSeek = (event: Event) => {
-      const customEvent = event as CustomEvent<{ time?: number }>;
-      const time = customEvent.detail?.time;
+    const onSeek: EventListener = (event) => {
+      const time =
+        event instanceof CustomEvent ? getOwnPropertyValue(event.detail, 'time') : undefined;
       if (typeof time === 'number' && Number.isFinite(time)) {
         setCurrentTimeSeconds(time);
       }
     };
 
-    const onScenario = (event: Event) => {
-      const customEvent = event as CustomEvent<{ scenarioId?: string }>;
-      const nextScenarioId = customEvent.detail?.scenarioId;
-      if (typeof nextScenarioId === 'string' && nextScenarioId in scenarios) {
-        setScenarioId(nextScenarioId as ScenarioId);
+    const onScenario: EventListener = (event) => {
+      const nextScenarioId =
+        event instanceof CustomEvent ? getOwnPropertyValue(event.detail, 'scenarioId') : undefined;
+      if (typeof nextScenarioId === 'string' && isScenarioId(nextScenarioId)) {
+        setScenarioId(nextScenarioId);
         setLiked(false);
       }
     };
 
-    window.addEventListener('media_player_seek', onSeek as EventListener);
-    window.addEventListener('media_player_set_scenario', onScenario as EventListener);
+    window.addEventListener('media_player_seek', onSeek);
+    window.addEventListener('media_player_set_scenario', onScenario);
     return () => {
-      window.removeEventListener('media_player_seek', onSeek as EventListener);
-      window.removeEventListener('media_player_set_scenario', onScenario as EventListener);
+      window.removeEventListener('media_player_seek', onSeek);
+      window.removeEventListener('media_player_set_scenario', onScenario);
     };
   }, []);
 
@@ -174,7 +188,7 @@ export function MediaPlayerFoundationPageClient() {
       />
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        {(Object.keys(scenarios) as ScenarioId[]).map((id) => (
+        {scenarioIds.map((id) => (
           <button
             type="button"
             key={id}

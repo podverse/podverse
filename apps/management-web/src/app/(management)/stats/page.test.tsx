@@ -1,3 +1,4 @@
+import { isValidElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -8,6 +9,10 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('../../../lib/auth/serverManagementSession', () => ({
   getManagementSessionUser: vi.fn(),
+}));
+
+vi.mock('./StatsPageClient.js', () => ({
+  StatsPageClient: () => null,
 }));
 
 import { redirect } from 'next/navigation';
@@ -50,6 +55,13 @@ describe('StatsPage (server)', () => {
     const tree = await StatsPage();
 
     expect(tree).not.toBeNull();
-    expect((tree as { props?: { initialUser?: unknown } }).props?.initialUser).toEqual(mockUser);
+    if (!isValidElement(tree)) {
+      throw new Error('Expected stats element');
+    }
+    const props = tree.props;
+    if (typeof props !== 'object' || props === null) {
+      throw new Error('Expected stats props');
+    }
+    expect(Reflect.get(props, 'initialUser')).toEqual(mockUser);
   });
 });

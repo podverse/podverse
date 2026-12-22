@@ -4,7 +4,7 @@ interface FilterImageDto {
 }
 
 /** Keep local because DTO/image merge semantics are ORM-adjacent. */
-export function filterDtosByHighestWidth<T extends FilterImageDto>(dtos: Partial<T>[]): T[] {
+export function filterDtosByHighestWidth<T extends FilterImageDto>(dtos: T[]): T[] {
   const dtoMap = new Map<string, T>();
 
   for (const dto of dtos) {
@@ -19,7 +19,7 @@ export function filterDtosByHighestWidth<T extends FilterImageDto>(dtos: Partial
         (existingDto.image_width_size === null ||
           dto.image_width_size > existingDto.image_width_size))
     ) {
-      dtoMap.set(dto.url, dto as T);
+      dtoMap.set(dto.url, dto);
     }
   }
 

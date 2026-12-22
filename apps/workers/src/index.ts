@@ -26,12 +26,12 @@ const run = async () => {
 
   // Command-first bootstrap: resolve command from argv before validation or config
   const argv = process.argv.slice(2);
-  const commandName = (argv[0] as string) ?? '';
+  const commandName = argv[0] ?? '';
   const { initWorkerExtensions, registerWorkerExtensionsShutdown } =
     await import('./lib/extensions/initWorkerExtensions.js');
 
   const { KNOWN_COMMANDS } = await import('@workers/commands/commandNames.js');
-  if (!commandName || !KNOWN_COMMANDS.includes(commandName)) {
+  if (!commandName || !KNOWN_COMMANDS.some((name) => name === commandName)) {
     console.error('FATAL: Missing or unknown command. Usage: node index.js <command> [args]');
     process.exit(1);
   }
@@ -97,7 +97,7 @@ const run = async () => {
   const { createParserContext } = await import('@podverse/parser');
   const { LoggerService } = await import('@podverse/helpers-backend');
   const { ObjectStorageService } = await import('@podverse/external-services-object-storage');
-  const { default: commands } = await import('@workers/commands/index.js');
+  const { commands } = await import('@workers/commands/index.js');
   const { parseArgs } = await import('@workers/commands/parseArgs.js');
   const {
     getBaseConfig,
@@ -124,7 +124,8 @@ const run = async () => {
   const { finalizeOneShotWorkerProcess } = await import('./lib/oneShotProcessExit.js');
 
   const args = parseArgs();
-  const argsCommandName = (args._ as string[])[0];
+  const positional = args._;
+  const argsCommandName = Array.isArray(positional) ? positional[0] : positional;
 
   if (!argsCommandName) {
     process.exit(1);
@@ -387,7 +388,7 @@ const run = async () => {
       } else {
         // Logger may not be initialized if error occurred during early bootstrap
         try {
-          getLoggerService().logError('Error running app:', error as Error);
+          getLoggerService().logError('Error running app:', error);
         } catch {
           console.error('Error running app:', error);
         }

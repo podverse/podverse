@@ -9,5 +9,5 @@ export const BUCKET_PROVIDERS = [
 export type BucketProvider = (typeof BUCKET_PROVIDERS)[number];
 
 export const isBucketProvider = (value: string): value is BucketProvider => {
-  return (BUCKET_PROVIDERS as readonly string[]).includes(value);
+  return BUCKET_PROVIDERS.some((provider) => provider === value);
 };

@@ -52,12 +52,12 @@ export class ItemSoundbiteService extends BaseManyService<ItemSoundbite, 'item'>
   }
 
   async update(item: Item, dto: ItemSoundbiteDto): Promise<ItemSoundbite> {
-    const whereKeys = ['start_time', 'duration'] as (keyof ItemSoundbite)[];
+    const whereKeys: (keyof ItemSoundbite)[] = ['start_time', 'duration'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemSoundbiteDto[]): Promise<ItemSoundbite[]> {
-    const whereKeys = ['start_time', 'duration'] as (keyof ItemSoundbite)[];
+    const whereKeys: (keyof ItemSoundbite)[] = ['start_time', 'duration'];
     return super._updateMany(item, whereKeys, dtos);
   }
 

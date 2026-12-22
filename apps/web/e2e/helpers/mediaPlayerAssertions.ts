@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
+import { readQueueIdTexts } from './jsonFields';
 import {
   E2E_ADD_BY_RSS_RESOURCE_FRESH_HASH_ID,
   E2E_ADD_BY_RSS_RESOURCE_WITH_POSITION_HASH_ID,
@@ -130,7 +131,7 @@ export async function clearSeededPodcastQueueResources(page: Page): Promise<void
       `Failed to list account queues (status=${queuesResp.status()}): ${await queuesResp.text()}`
     );
   }
-  const queues = (await queuesResp.json()) as Array<{ id_text: string }>;
+  const queues = readQueueIdTexts(await queuesResp.json());
 
   const itemIdTexts = [
     E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT,

@@ -7,10 +7,11 @@ import { cookies } from 'next/headers';
 import { IntegrationsWebScripts } from '@podverse/integrations-web';
 import { FontPreloads } from '@podverse/ui';
 
-import Providers from '../providers/Providers';
 import { getLocale } from 'next-intl/server';
-import RuntimeConfigScript from '../components/Head/RuntimeConfigScript';
-import FavIcons from '../components/Head/FavIcons';
+
+import { FavIcons } from '../components/Head/FavIcons';
+import { RuntimeConfigScript } from '../components/Head/RuntimeConfigScript';
+import { Providers } from '../providers/Providers';
 import { getConfig } from '../config';
 import { getCustomThemeCssText } from '../config/custom-themes.server';
 import { resolveManagementWebRuntimeConfigForRequest } from '../config/resolve-runtime-config.server';

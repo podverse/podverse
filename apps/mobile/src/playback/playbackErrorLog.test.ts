@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOChannel, DTOClip, DTOItem } from '@podverse/helpers';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { fixtureChannel, fixtureClip, fixtureItem } from '../testSupport/dtoFixtures';
 import {
   buildPlaybackErrorLog,
   PLAYBACK_CREDENTIALS_WITHHELD_OTHER_DOMAIN_CODE,
@@ -11,10 +11,9 @@ import {
   playbackErrorLogSignature,
 } from './playbackErrorLog';
 
-// Partial DTO fixtures: the builder reads ids and titles only.
-const channel = { id_text: 'ch1', title: 'Some show' } as DTOChannel;
-const item = { id_text: 'ep1', title: 'Episode one' } as DTOItem;
-const clip = { id_text: 'clip1' } as DTOClip;
+const channel = fixtureChannel({ id_text: 'ch1', title: 'Some show' });
+const item = fixtureItem({ id_text: 'ep1', title: 'Episode one' });
+const clip = fixtureClip({ id_text: 'clip1' });
 
 const episodeTarget: PlaybackTarget = { channel, item, kind: 'item-podcast' };
 

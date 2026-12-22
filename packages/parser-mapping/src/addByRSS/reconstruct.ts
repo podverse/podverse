@@ -5,7 +5,11 @@
  */
 
 import type { AddByRSSResourceData, AddByRSSResourceDataImageEntry } from '@podverse/helpers';
-import { DATABASE_CONSTANTS, getItemItunesEpisodeTypeEnumValue } from '@podverse/helpers';
+import {
+  DATABASE_CONSTANTS,
+  getItemItunesEpisodeTypeEnumValue,
+  isPlainObject,
+} from '@podverse/helpers';
 
 import { addByRssPlaybackDurationSeconds } from './queuePlaylistHelpers.js';
 import type {
@@ -39,6 +43,14 @@ function trimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function mappedObjectFromUnknown<T>(value: unknown): T | undefined {
+  if (!isPlainObject(value)) {
+    return undefined;
+  }
+  const mapped: T = Object.assign(Object.create(null), value);
+  return mapped;
+}
+
 /** `feed_url` as stored. Resource data carries it canonical, which keeps the feed-form hash. */
 function feedUrlFromResourceData(resourceData: AddByRSSResourceData): string | undefined {
   const feedUrl = trimmedString(resourceData['feed_url']);
@@ -63,7 +75,7 @@ function msFromIsoString(value: unknown): number {
 export function reconstructAddByRSSItemFromResourceData(
   resourceData: AddByRSSResourceData
 ): AddByRSSItemIndexItem | null {
-  const bundle = resourceData.bundle as AddByRSSMappedFeed['items'][number] | undefined;
+  const bundle = mappedObjectFromUnknown<AddByRSSMappedFeed['items'][number]>(resourceData.bundle);
   if (!bundle) {
     return null;
   }
@@ -173,10 +185,12 @@ export function buildMinimalAddByRSSItemFromResourceData(
 export function reconstructAddByRSSLivestreamFromResourceData(
   resourceData: AddByRSSResourceData
 ): AddByRSSLivestreamIndexItem | null {
-  const liveItem = resourceData.liveItem as
-    AddByRSSMappedFeed['liveItems'][number]['liveItem'] | undefined;
-  const livestreamItem = resourceData.livestream_item as
-    AddByRSSMappedFeed['liveItems'][number]['item'] | undefined;
+  const liveItem = mappedObjectFromUnknown<AddByRSSMappedFeed['liveItems'][number]['liveItem']>(
+    resourceData.liveItem
+  );
+  const livestreamItem = mappedObjectFromUnknown<AddByRSSMappedFeed['liveItems'][number]['item']>(
+    resourceData.livestream_item
+  );
 
   if (!liveItem || !livestreamItem) {
     return null;

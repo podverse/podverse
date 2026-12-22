@@ -2,11 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildCheckoutUrl, buildWebPathUrl } from './checkoutUrl';
 
-const mocks = vi.hoisted(() => ({
-  customApiBaseUrl: null as string | null,
-  customApiWebOrigin: null as string | null,
-  webBaseUrl: 'https://example.test' as string | null,
-}));
+const mocks = vi.hoisted(
+  (): {
+    customApiBaseUrl: string | null;
+    customApiWebOrigin: string | null;
+    webBaseUrl: string | null;
+  } => ({
+    customApiBaseUrl: null,
+    customApiWebOrigin: null,
+    webBaseUrl: 'https://example.test',
+  })
+);
 
 vi.mock('../config', () => ({
   getMobileConfig: () => ({

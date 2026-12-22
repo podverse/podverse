@@ -243,7 +243,7 @@ const validateAllEnvironmentVariables = (): ValidationSummary => {
   // Get signup mode to determine conditional requirements
   // If validation fails, we'll still check the env var (validation error will be caught later)
   // This allows us to properly validate conditional requirements based on the actual value
-  const signupMode = (process.env.ACCOUNT_SIGNUP_MODE || '') as AccountSignupMode;
+  const signupMode = process.env.ACCOUNT_SIGNUP_MODE || '';
   const usesEmailFlows = signupMode === 'user_signup_email' || signupMode === 'admin_only_email';
 
   // Auth & Security
@@ -761,8 +761,7 @@ const validateServerEnv = (): ValidationResult => {
   // Fallback values in case import fails (should match podverse-helpers)
   const validEnvs = SERVER_ENV_VALUES || ['prod', 'beta', 'alpha', 'local'];
   const validateEnv =
-    isValidServerEnv ||
-    ((value: string) => validEnvs.includes(value as (typeof validEnvs)[number]));
+    isValidServerEnv || ((value: string) => validEnvs.some((env) => env === value));
 
   if (!serverEnv) {
     return {
@@ -816,7 +815,7 @@ const validateSignupMode = (): ValidationResult => {
     };
   }
 
-  if (!validModes.includes(signupMode as AccountSignupMode)) {
+  if (!validModes.some((mode) => mode === signupMode)) {
     return {
       name: 'ACCOUNT_SIGNUP_MODE',
       isSet: true,

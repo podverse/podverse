@@ -113,9 +113,9 @@ export type PilotMatchLists = {
 };
 
 export type AssembleStagePickInput =
-  | { stage: 'pilot'; matches: PilotMatchLists; randomIds: readonly string[] }
-  | { stage: 'sample'; randomIds: readonly string[] }
-  | { stage: 'full'; fullIds: readonly string[] };
+  | { stage: 'pilot'; matches: PilotMatchLists; randomIds: readonly unknown[] }
+  | { stage: 'sample'; randomIds: readonly unknown[] }
+  | { stage: 'full'; fullIds: readonly unknown[] };
 
 const UNREADABLE_ACCOUNTS = 'Could not read v4 accounts.';
 
@@ -127,7 +127,7 @@ function readAccountId(value: unknown): string {
 }
 
 function takeSlot(
-  ids: readonly string[],
+  ids: readonly unknown[],
   limit: number | null,
   rule: StagePickRule,
   taken: Set<string>,
@@ -165,7 +165,7 @@ function takeRehearsal(
 }
 
 function takeUnique(
-  ids: readonly string[],
+  ids: readonly unknown[],
   rule: StagePickRule,
   limit: number | null
 ): StageAccountPick[] {
@@ -177,7 +177,7 @@ function takeUnique(
 function applyPilotRule(
   rule: PilotRule,
   matches: PilotMatchLists,
-  randomIds: readonly string[],
+  randomIds: readonly unknown[],
   taken: Set<string>,
   result: StageAccountPick[]
 ): void {
@@ -256,7 +256,10 @@ function applyPilotRule(
   }
 }
 
-function assemblePilot(matches: PilotMatchLists, randomIds: readonly string[]): StageAccountPick[] {
+function assemblePilot(
+  matches: PilotMatchLists,
+  randomIds: readonly unknown[]
+): StageAccountPick[] {
   const taken = new Set<string>();
   const result: StageAccountPick[] = [];
   for (const rule of PILOT_RULE_ORDER) {

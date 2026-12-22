@@ -47,6 +47,5 @@ export const PROVIDER_FAILURE_PROP = 'providerFailure';
  * The UI should read error[PROVIDER_FAILURE_PROP] or error.providerFailure for the same shape across LN, ETH, etc.
  */
 export function attachProviderFailure(error: Error, failure: V4VProviderFailure): void {
-  (error as Error & { [PROVIDER_FAILURE_PROP]: V4VProviderFailure })[PROVIDER_FAILURE_PROP] =
-    failure;
+  Reflect.set(error, PROVIDER_FAILURE_PROP, failure);
 }

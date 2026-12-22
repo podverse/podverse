@@ -21,12 +21,7 @@ function toIsoString(ms: number): string {
 }
 
 function hasLivestreamImageUrl(o: unknown): o is { image: string } {
-  return (
-    typeof o === 'object' &&
-    o !== null &&
-    'image' in o &&
-    typeof (o as { image: unknown }).image === 'string'
-  );
+  return typeof o === 'object' && o !== null && 'image' in o && typeof o.image === 'string';
 }
 
 function getTitleFromEpisodeItem(

@@ -82,10 +82,15 @@ export class MetaboostMbrssV1AppAssertionController {
       return;
     }
 
-    const dto = value as { ingest_url: string; body_json: string };
+    const ingestUrl = getOwnPropertyValue(value, 'ingest_url');
+    const bodyJson = getOwnPropertyValue(value, 'body_json');
+    if (typeof ingestUrl !== 'string' || typeof bodyJson !== 'string') {
+      res.status(400).json({ message: 'Validation error' });
+      return;
+    }
     let normalizedIngestUrl: string;
     try {
-      normalizedIngestUrl = normalizeMetaboostMbrssV1IngestNodeUrl(dto.ingest_url);
+      normalizedIngestUrl = normalizeMetaboostMbrssV1IngestNodeUrl(ingestUrl);
     } catch {
       res.status(400).json({ message: 'ingest_url is not a valid MetaBoost ingest URL' });
       return;
@@ -93,7 +98,7 @@ export class MetaboostMbrssV1AppAssertionController {
 
     let parsedBody: unknown;
     try {
-      parsedBody = JSON.parse(dto.body_json) as unknown;
+      parsedBody = JSON.parse(bodyJson);
     } catch {
       res.status(400).json({ message: 'body_json must be valid JSON' });
       return;
@@ -107,10 +112,10 @@ export class MetaboostMbrssV1AppAssertionController {
       return;
     }
 
-    const bodyBuffer = Buffer.from(dto.body_json, 'utf8');
+    const bodyBuffer = Buffer.from(bodyJson, 'utf8');
     const bh = hashRequestBody(bodyBuffer);
-    const ingestUrl = new URL(normalizedIngestUrl);
-    const pathForClaim = ingestUrl.pathname;
+    const ingestUrlObject = new URL(normalizedIngestUrl);
+    const pathForClaim = ingestUrlObject.pathname;
     const iat = Math.floor(Date.now() / 1000);
     const ttlSeconds = 120;
     const exp = iat + ttlSeconds;

@@ -3,7 +3,7 @@ import { probeFeedUrl } from '@workers/lib/archive/feedProbe.js';
 
 import { ArchiverService } from '@podverse/orm';
 
-export default async function archiveAll(): Promise<void> {
+export async function archiveAll(): Promise<void> {
   const archiverService = new ArchiverService();
 
   try {

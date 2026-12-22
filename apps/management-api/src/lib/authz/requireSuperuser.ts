@@ -1,6 +1,8 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction } from 'express';
 
-export function requireSuperuser(req: Request, res: Response, next: NextFunction): void {
+import type { AuthzRequest, AuthzResponse } from './requireCrud.js';
+
+export function requireSuperuser(req: AuthzRequest, res: AuthzResponse, next: NextFunction): void {
   const user = req.user;
   if (!user) {
     res.status(401).json({ message: 'Authentication required' });

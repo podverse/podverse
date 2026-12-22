@@ -45,10 +45,14 @@ import {
 import { resolveAddByRSSFeedUrlCredentials } from '@podverse/helpers-validation';
 import { mqAddByRSSAdd } from '@podverse/mq';
 import { AccountFollowingAddByRSSChannelService } from '@podverse/orm';
+import { Phase4LiveStatus, Phase4Medium } from '@podverse/parser-mapping';
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
-
-type FeedHashMap = Record<string, string>;
+import {
+  readOptionalCredentialsByUrl,
+  readOptionalStringRecord,
+  readRequestBody,
+} from '../helpers/requestFields.js';
 
 /** Sync with apps/web/e2e/helpers/seedConstants.ts / tools/web/seed-e2e.mjs (mobile E2E fixtures). */
 const E2E_ADD_BY_RSS_CHANNEL_TITLE = 'E2E Add-by-RSS Channel';
@@ -310,14 +314,68 @@ const E2E_PARSED_FEEDS_BY_URL: Record<string, E2eParsedFeedFixture> = {
   [E2E_ADD_BY_RSS_LIVE_FEED_URL]: E2E_ADD_BY_RSS_LIVE_PARSED_FEED,
 };
 
+type E2eParsedFeedPayload = NonNullable<AddByRSSParseCacheEntry['payload']>;
+
+const readPhase4Medium = (value: string): Phase4Medium | undefined => {
+  for (const medium of Object.values(Phase4Medium)) {
+    if (medium === value) {
+      return medium;
+    }
+  }
+  return undefined;
+};
+
+const isE2ePodcastBlocked = (value: string): value is E2eParsedFeedPayload['podcastBlocked'] =>
+  value === 'yes' || value === 'no' || value === 'partial';
+
+const readE2ePodcastBlocked = (): E2eParsedFeedPayload['podcastBlocked'] => {
+  const value = 'no';
+  if (!isE2ePodcastBlocked(value)) {
+    throw new Error('Expected a podcast blocked value');
+  }
+  return value;
+};
+
+type E2eTranscriptType = NonNullable<
+  E2eParsedFeedPayload['items'][number]['podcastTranscripts']
+>[number]['type'];
+
+const isE2eTranscriptType = (value: string): value is E2eTranscriptType =>
+  value === 'text/plain' ||
+  value === 'text/html' ||
+  value === 'application/srt' ||
+  value === 'application/json' ||
+  value === 'text/vtt' ||
+  value === 'unknown';
+
+const readE2eTranscriptType = (value: string): E2eTranscriptType => {
+  if (!isE2eTranscriptType(value)) {
+    throw new Error('Expected a transcript type');
+  }
+  return value;
+};
+
+const toE2eRemoteItems = (
+  remoteItems: NonNullable<E2eParsedFeedFixture['remoteItems']>
+): NonNullable<E2eParsedFeedPayload['podcastRemoteItems']> =>
+  remoteItems.map((ref) => {
+    const medium = ref.medium !== undefined ? readPhase4Medium(ref.medium) : undefined;
+    return {
+      feedGuid: ref.feedGuid,
+      ...(ref.feedUrl !== undefined ? { feedUrl: ref.feedUrl } : {}),
+      ...(ref.itemGuid !== undefined ? { itemGuid: ref.itemGuid } : {}),
+      ...(medium !== undefined ? { medium } : {}),
+      ...(ref.title !== undefined ? { title: ref.title } : {}),
+    };
+  });
+
 /**
  * Minimal partytime-shaped payload so mobile `convertParsedRSSFeedToCompat` yields a mapped bundle
- * with one playable item. Cast via unknown: fixture is intentionally not a full FeedObject.
+ * with one playable item.
  */
-const buildE2eParsedFeedPayload = (
-  feedUrl: string
-): NonNullable<AddByRSSParseCacheEntry['payload']> => {
+const buildE2eParsedFeedPayload = (feedUrl: string): E2eParsedFeedPayload => {
   const source = E2E_PARSED_FEEDS_BY_URL[feedUrl] ?? E2E_DEFAULT_PARSED_FEED;
+  const medium = source.medium !== undefined ? readPhase4Medium(source.medium) : undefined;
   const item = {
     title: source.itemTitle,
     guid: source.itemGuid,
@@ -329,7 +387,7 @@ const buildE2eParsedFeedPayload = (
       length: 0,
     },
     image: source.itemImageUrl,
-    pubDate: source.pubDate,
+    pubDate: new Date(source.pubDate),
     ...(source.chaptersUrl !== undefined
       ? {
           podcastChapters: {
@@ -343,23 +401,29 @@ const buildE2eParsedFeedPayload = (
           podcastTranscripts: [
             {
               url: source.transcriptUrl,
-              type: 'text/vtt',
+              type: readE2eTranscriptType('text/vtt'),
               language: 'en',
-              rel: 'captions',
+              rel: 'captions' as const,
             },
           ],
         }
       : {}),
   };
-  const fixture = {
+  const fixture: E2eParsedFeedPayload = {
+    type: 0,
     title: source.channelTitle,
     ...(source.podcastGuid !== undefined ? { guid: source.podcastGuid } : {}),
-    ...(source.medium !== undefined ? { medium: source.medium } : {}),
+    ...(medium !== undefined ? { medium } : {}),
     ...(source.publisher !== undefined ? { podcastPublisher: source.publisher } : {}),
     ...(source.podroll !== undefined ? { podroll: source.podroll.map((ref) => ({ ...ref })) } : {}),
     link: source.link,
     description: 'E2E add-by-RSS fixture',
     explicit: false,
+    itunesBlock: false,
+    itunesComplete: false,
+    pc20support: {},
+    lastUpdate: new Date(),
+    podcastBlocked: readE2ePodcastBlocked(),
     image: { url: source.channelImageUrl },
     items: source.omitItems === true ? [] : [item],
     ...(source.liveItems !== undefined
@@ -367,8 +431,9 @@ const buildE2eParsedFeedPayload = (
           podcastLiveItems: source.liveItems.map((liveItem) => ({
             title: liveItem.title,
             guid: liveItem.guid,
-            status: liveItem.status,
-            start: new Date(Date.now() + liveItem.startOffsetMs).toISOString(),
+            status: liveItem.status === 'live' ? Phase4LiveStatus.Live : Phase4LiveStatus.Pending,
+            start: new Date(Date.now() + liveItem.startOffsetMs),
+            contentLinks: [],
             enclosure: {
               url: 'http://localhost:2111/audio/audio-001.mp3',
               type: 'audio/mpeg',
@@ -377,9 +442,11 @@ const buildE2eParsedFeedPayload = (
           })),
         }
       : {}),
-    ...(source.remoteItems !== undefined ? { podcastRemoteItems: source.remoteItems } : {}),
+    ...(source.remoteItems !== undefined
+      ? { podcastRemoteItems: toE2eRemoteItems(source.remoteItems) }
+      : {}),
   };
-  return fixture as unknown as NonNullable<AddByRSSParseCacheEntry['payload']>;
+  return fixture;
 };
 
 /**
@@ -577,10 +644,13 @@ class AccountAddByRSSParseController {
             const mqConstantMessageOptions = MQ_QUEUES['add-by-rss-on-demand'];
             const requestIds: Array<{ request_id: string; feed_url: string }> = [];
             const dedupedFeedUrls: string[] = [];
-            const feedHashesByUrl = req.body.feed_hashes_by_url as FeedHashMap | undefined;
-            const etagsByUrl = req.body.etags_by_url as FeedHashMap | undefined;
-            const lastModifiedByUrl = req.body.last_modified_by_url as FeedHashMap | undefined;
-            const credentialsByUrl = canonicalizeCredentialsByUrl(req.body.credentials_by_url);
+            const requestBody = readRequestBody(req);
+            const feedHashesByUrl = readOptionalStringRecord(requestBody, 'feed_hashes_by_url');
+            const etagsByUrl = readOptionalStringRecord(requestBody, 'etags_by_url');
+            const lastModifiedByUrl = readOptionalStringRecord(requestBody, 'last_modified_by_url');
+            const credentialsByUrl = canonicalizeCredentialsByUrl(
+              readOptionalCredentialsByUrl(requestBody, 'credentials_by_url')
+            );
             const dedupeTTLSeconds = getDedupeTTLSeconds(
               mqConstantMessageOptions.dedupeCacheTimeMS
             );

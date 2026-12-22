@@ -4,6 +4,7 @@
  * the middleware asks the API and forwards the API's `Set-Cookie` values to the browser unchanged.
  */
 import { ACCOUNT_SESSION_RENEW_INTERVAL_MS, AuthCookieName } from '@podverse/helpers/auth';
+import { fetchWithTimeout } from '@podverse/helpers-backend';
 
 import { decodeJwtPayloadUnverified } from './jwtPayload';
 
@@ -85,9 +86,9 @@ export async function fetchWebSessionRenewal(params: {
   cookieHeader: string;
 }): Promise<WebSessionRenewal | null> {
   try {
-    const response = await fetch(`${params.apiBase}/auth/check-session`, {
+    const response = await fetchWithTimeout(`${params.apiBase}/auth/check-session`, {
       headers: { accept: 'application/json', cookie: params.cookieHeader },
-      signal: AbortSignal.timeout(RENEWAL_TIMEOUT_MS),
+      timeoutMs: RENEWAL_TIMEOUT_MS,
     });
     const setCookies = response.headers.getSetCookie();
     void response.body?.cancel().catch(() => undefined);

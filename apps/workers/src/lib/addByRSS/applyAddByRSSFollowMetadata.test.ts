@@ -9,15 +9,33 @@ type ParsedFeed = Extract<ParseRSSFeedForAddByRSSResult, { status: 'parsed' }>['
 const ACCOUNT_ID = 7;
 const FEED_URL = 'https://example.com/feed.xml';
 
+const isPodcastBlocked = (value: string): value is ParsedFeed['podcastBlocked'] =>
+  value === 'yes' || value === 'no' || value === 'partial';
+
+const readPodcastBlocked = (): ParsedFeed['podcastBlocked'] => {
+  const value = 'no';
+  if (!isPodcastBlocked(value)) {
+    throw new Error('Expected a podcast blocked value');
+  }
+  return value;
+};
+
 /** Only the channel fields the selection reads; the rest of a parse does not matter here. */
 const parsed = (feed: { title: string; itunesImage?: string }): ParseRSSFeedForAddByRSSResult => ({
   status: 'parsed',
   parsedFeed: {
+    type: 0,
+    description: '',
     explicit: false,
+    itunesBlock: false,
+    itunesComplete: false,
+    pc20support: {},
+    lastUpdate: new Date('2024-01-01T00:00:00.000Z'),
+    podcastBlocked: readPodcastBlocked(),
     link: 'https://example.com',
     items: [],
     ...feed,
-  } as unknown as ParsedFeed,
+  },
   cache: { feedHash: 'hash' },
 });
 

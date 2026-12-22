@@ -10,10 +10,13 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   ACCOUNT_SIGNUP_MODE_ADMIN_ONLY_EMAIL,
   ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL,
+  ACCOUNT_SIGNUP_MODE_VALUES,
   AccountMembershipEnum,
   type AccountSignupMode,
   type BillingCadence,
   getAccountSignupModeCapabilities,
+  getOwnPropertyValue,
+  isPlainObject,
   isSavableAddByRssFeedLimit,
   isSavableFollowLimit,
   isSavableQueueResourceLimit,
@@ -64,6 +67,81 @@ function addByRssFeedLimitSaveIsInvalid(value: number | null | undefined): boole
   }
   return !isSavableAddByRssFeedLimit(value);
 }
+
+const readBodyRecord = (body: unknown): Record<string, unknown> =>
+  isPlainObject(body) ? body : {};
+
+const readOptionalBodyString = (
+  record: Record<string, unknown>,
+  key: string
+): string | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  return typeof value === 'string' ? value : undefined;
+};
+
+const readOptionalBodyNumber = (
+  record: Record<string, unknown>,
+  key: string
+): number | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  return typeof value === 'number' ? value : undefined;
+};
+
+const readOptionalBodyBoolean = (
+  record: Record<string, unknown>,
+  key: string
+): boolean | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  return typeof value === 'boolean' ? value : undefined;
+};
+
+const readOptionalNullableBodyString = (
+  record: Record<string, unknown>,
+  key: string
+): string | null | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === null) {
+    return null;
+  }
+  return typeof value === 'string' ? value : undefined;
+};
+
+const readOptionalNullableBodyNumber = (
+  record: Record<string, unknown>,
+  key: string
+): number | null | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === null) {
+    return null;
+  }
+  return typeof value === 'number' ? value : undefined;
+};
+
+const readOptionalNullableBodyBoolean = (
+  record: Record<string, unknown>,
+  key: string
+): boolean | null | undefined => {
+  const value = getOwnPropertyValue(record, key);
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === null) {
+    return null;
+  }
+  return typeof value === 'boolean' ? value : undefined;
+};
+
+const isAccountSignupMode = (value: string): value is AccountSignupMode =>
+  ACCOUNT_SIGNUP_MODE_VALUES.some((item) => item === value);
+
+const isPremiumBillingCadence = (value: unknown): value is PremiumBillingCadence =>
+  value === 'monthly' || value === 'annual';
 
 const router = express.Router();
 const billingPriceCatalogService = new BillingPriceCatalogService({
@@ -193,14 +271,18 @@ router.get('/', ensureAuthenticated, requireSuperuser, async (req, res, next) =>
       params.push(`%${search.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_')}%`);
     }
 
-    const countResult = await AppDbDataSourceRead.query(
+    const countResult: { total: number }[] = await AppDbDataSourceRead.query(
       `SELECT COUNT(*)::int AS total FROM account a
        LEFT JOIN account_credentials ac ON ac.account_id = a.id
        LEFT JOIN account_membership_status ams ON ams.account_id = a.id
        ${whereClause}`,
       params
     );
-    const total = countResult[0].total as number;
+    const countRow = countResult[0];
+    if (countRow === undefined) {
+      throw new Error('User count query returned no rows');
+    }
+    const total = countRow.total;
     const totalPages = Math.ceil(total / limit);
 
     const rows = await AppDbDataSourceRead.query(
@@ -263,41 +345,37 @@ router.get('/:id', ensureAuthenticated, requireSuperuser, async (req, res, next)
 // Create user
 router.post('/', ensureAuthenticated, requireSuperuser, async (req, res, next) => {
   try {
-    const {
-      username,
-      email: requestedEmail,
-      password,
-      account_membership_id,
-      membership_expires_at,
-      allow_directory_add_by_rss,
-      max_add_by_rss_feeds,
-      max_follows,
-      max_queue_resources,
-      max_manual_refreshes_per_hour,
-      track_stats,
-      allow_notifications,
-      premium_billing_cadence,
-    } = req.body as {
-      username?: string;
-      email?: string;
-      password?: string;
-      account_membership_id?: number;
-      membership_expires_at?: string | null;
-      allow_directory_add_by_rss?: boolean | null;
-      max_add_by_rss_feeds?: number | null;
-      max_follows?: number | null;
-      max_queue_resources?: number | null;
-      max_manual_refreshes_per_hour?: number | null;
-      track_stats?: boolean | null;
-      allow_notifications?: boolean | null;
-      premium_billing_cadence?: PremiumBillingCadence;
-    };
+    const body = readBodyRecord(req.body);
+    const username = readOptionalBodyString(body, 'username');
+    const requestedEmail = readOptionalBodyString(body, 'email');
+    const password = readOptionalBodyString(body, 'password');
+    const account_membership_id = readOptionalBodyNumber(body, 'account_membership_id');
+    const membership_expires_at = readOptionalNullableBodyString(body, 'membership_expires_at');
+    const allow_directory_add_by_rss = readOptionalNullableBodyBoolean(
+      body,
+      'allow_directory_add_by_rss'
+    );
+    const max_add_by_rss_feeds = readOptionalNullableBodyNumber(body, 'max_add_by_rss_feeds');
+    const max_follows = readOptionalNullableBodyNumber(body, 'max_follows');
+    const max_queue_resources = readOptionalNullableBodyNumber(body, 'max_queue_resources');
+    const max_manual_refreshes_per_hour = readOptionalNullableBodyNumber(
+      body,
+      'max_manual_refreshes_per_hour'
+    );
+    const track_stats = readOptionalNullableBodyBoolean(body, 'track_stats');
+    const allow_notifications = readOptionalNullableBodyBoolean(body, 'allow_notifications');
+    const premiumCadenceRaw = getOwnPropertyValue(body, 'premium_billing_cadence');
+    const premium_billing_cadence = isPremiumBillingCadence(premiumCadenceRaw)
+      ? premiumCadenceRaw
+      : undefined;
     const email = requestedEmail === undefined ? undefined : normalizeEmail(requestedEmail);
 
-    const mode = process.env.ACCOUNT_SIGNUP_MODE;
-    const capabilities = getAccountSignupModeCapabilities(
-      (mode || ACCOUNT_SIGNUP_MODE_ADMIN_ONLY_EMAIL) as AccountSignupMode
-    );
+    const rawMode = process.env.ACCOUNT_SIGNUP_MODE;
+    const mode =
+      rawMode !== undefined && isAccountSignupMode(rawMode)
+        ? rawMode
+        : ACCOUNT_SIGNUP_MODE_ADMIN_ONLY_EMAIL;
+    const capabilities = getAccountSignupModeCapabilities(mode);
 
     if (mode === ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL) {
       res.status(400).json({
@@ -377,11 +455,15 @@ router.post('/', ensureAuthenticated, requireSuperuser, async (req, res, next) =
     const isVerified = !!password;
 
     // 1. Insert into account table
-    const accountResult = await AppDbDataSourceReadWrite.query(
+    const accountResult: { id: number }[] = await AppDbDataSourceReadWrite.query(
       `INSERT INTO account (id_text, verified, sharable_status_id) VALUES ($1, $2, $3) RETURNING id`,
       [idText, isVerified, SharableStatusEnum.Private]
     );
-    const accountId = accountResult[0].id as number;
+    const accountRow = accountResult[0];
+    if (accountRow === undefined) {
+      throw new Error('Account insert returned no id');
+    }
+    const accountId = accountRow.id;
 
     // 2. Insert into account_credentials
     await AppDbDataSourceReadWrite.query(
@@ -396,11 +478,15 @@ router.post('/', ensureAuthenticated, requireSuperuser, async (req, res, next) =
     );
 
     // 4. Insert into account_settings, account_settings_locale, account_settings_notification
-    const settingsResult = await AppDbDataSourceReadWrite.query(
+    const settingsResult: { id: number }[] = await AppDbDataSourceReadWrite.query(
       `INSERT INTO account_settings (account_id) VALUES ($1) RETURNING id`,
       [accountId]
     );
-    const settingsId = settingsResult[0].id as number;
+    const settingsRow = settingsResult[0];
+    if (settingsRow === undefined) {
+      throw new Error('Account settings insert returned no id');
+    }
+    const settingsId = settingsRow.id;
 
     await AppDbDataSourceReadWrite.query(
       `INSERT INTO account_settings_locale (account_settings_id, locale) VALUES ($1, $2)`,
@@ -498,33 +584,25 @@ router.patch('/:id', ensureAuthenticated, requireSuperuser, async (req, res, nex
       return;
     }
 
-    const {
-      email: requestedEmail,
-      username,
-      verified,
-      account_membership_id,
-      membership_expires_at,
-      allow_directory_add_by_rss,
-      max_add_by_rss_feeds,
-      max_follows,
-      max_queue_resources,
-      max_manual_refreshes_per_hour,
-      track_stats,
-      allow_notifications,
-    } = req.body as {
-      email?: string;
-      username?: string;
-      verified?: boolean;
-      account_membership_id?: number;
-      membership_expires_at?: string | null;
-      allow_directory_add_by_rss?: boolean | null;
-      max_add_by_rss_feeds?: number | null;
-      max_follows?: number | null;
-      max_queue_resources?: number | null;
-      max_manual_refreshes_per_hour?: number | null;
-      track_stats?: boolean | null;
-      allow_notifications?: boolean | null;
-    };
+    const body = readBodyRecord(req.body);
+    const requestedEmail = readOptionalBodyString(body, 'email');
+    const username = readOptionalBodyString(body, 'username');
+    const verified = readOptionalBodyBoolean(body, 'verified');
+    const account_membership_id = readOptionalBodyNumber(body, 'account_membership_id');
+    const membership_expires_at = readOptionalNullableBodyString(body, 'membership_expires_at');
+    const allow_directory_add_by_rss = readOptionalNullableBodyBoolean(
+      body,
+      'allow_directory_add_by_rss'
+    );
+    const max_add_by_rss_feeds = readOptionalNullableBodyNumber(body, 'max_add_by_rss_feeds');
+    const max_follows = readOptionalNullableBodyNumber(body, 'max_follows');
+    const max_queue_resources = readOptionalNullableBodyNumber(body, 'max_queue_resources');
+    const max_manual_refreshes_per_hour = readOptionalNullableBodyNumber(
+      body,
+      'max_manual_refreshes_per_hour'
+    );
+    const track_stats = readOptionalNullableBodyBoolean(body, 'track_stats');
+    const allow_notifications = readOptionalNullableBodyBoolean(body, 'allow_notifications');
     const email = requestedEmail === undefined ? undefined : normalizeEmail(requestedEmail);
 
     if (email !== undefined && !validateEmail(email)) {
@@ -590,7 +668,10 @@ router.patch('/:id', ensureAuthenticated, requireSuperuser, async (req, res, nex
       res.status(404).json({ message: 'User not found' });
       return;
     }
-    const existingMembershipRows = await AppDbDataSourceRead.query(
+    const existingMembershipRows: {
+      account_membership_id: number;
+      membership_expires_at: Date | null;
+    }[] = await AppDbDataSourceRead.query(
       `SELECT account_membership_id, membership_expires_at
        FROM account_membership_status
        WHERE account_id = $1`,
@@ -600,10 +681,11 @@ router.patch('/:id', ensureAuthenticated, requireSuperuser, async (req, res, nex
       res.status(404).json({ message: 'User membership status not found' });
       return;
     }
-    const existingMembershipStatus = existingMembershipRows[0] as {
-      account_membership_id: number;
-      membership_expires_at: Date | null;
-    };
+    const existingMembershipStatus = existingMembershipRows[0];
+    if (existingMembershipStatus === undefined) {
+      res.status(404).json({ message: 'User membership status not found' });
+      return;
+    }
 
     // Check for duplicate email/username if being changed
     if (email !== undefined || username !== undefined) {
@@ -821,7 +903,7 @@ router.post('/:id/password', ensureAuthenticated, requireSuperuser, async (req, 
       return;
     }
 
-    const { password } = req.body as { password?: string };
+    const password = readOptionalBodyString(readBodyRecord(req.body), 'password');
     if (!password || !validatePassword(password)) {
       res.status(400).json({ message: 'Invalid password (min 8 chars)' });
       return;

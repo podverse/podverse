@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { AuthCookieName } from '@podverse/helpers/auth';
 import { ONE_YEAR_SECONDS } from '@podverse/helpers/timeConstants';
+import { fetchWithTimeout } from '@podverse/helpers-backend';
 
 import type { WebSessionRenewal } from './lib/auth/webSessionRenewal';
 import {
@@ -79,11 +80,11 @@ async function postResolve(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown> | null> {
   try {
-    const response = await fetch(`${base}/identity/resolve`, {
+    const response = await fetchWithTimeout(`${base}/identity/resolve`, {
       method: 'POST',
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(4000),
+      timeoutMs: 4000,
     });
     if (!response.ok) {
       return null;
@@ -97,9 +98,9 @@ async function postResolve(
 
 async function mediumIdForChannel(base: string, idText: string): Promise<number | null> {
   try {
-    const response = await fetch(`${base}/channel/${encodeURIComponent(idText)}`, {
+    const response = await fetchWithTimeout(`${base}/channel/${encodeURIComponent(idText)}`, {
       headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(4000),
+      timeoutMs: 4000,
     });
     if (!response.ok) {
       return null;
@@ -134,9 +135,9 @@ async function visitorClipRemoved(request: NextRequest, cookie: string | null): 
     if (cookie) {
       headers.cookie = cookie;
     }
-    const response = await fetch(`${base}/clip/${encodeURIComponent(clipId)}`, {
+    const response = await fetchWithTimeout(`${base}/clip/${encodeURIComponent(clipId)}`, {
       headers,
-      signal: AbortSignal.timeout(4000),
+      timeoutMs: 4000,
     });
     if (response.status !== 410) {
       return false;

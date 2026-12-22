@@ -16,6 +16,12 @@ import {
 } from '@workers/lib/addByRSS/fanOutAddByRSSPublisherListedFeeds.js';
 import { resolveAddByRSSMessageCredentials } from '@workers/lib/addByRSS/resolveAddByRSSMessageCredentials.js';
 import { setAddByRSSParseCacheEntry } from '@workers/lib/addByRSSParseCache.js';
+import {
+  errorMessage,
+  isMQQueueNameParamKey,
+  readMessageBody,
+  readQueueNameParam,
+} from '@workers/lib/mq/mqQueueNameParam.js';
 
 import type {
   AddByRSSParseCredentialsState,
@@ -56,13 +62,15 @@ const lookUpFeedUrlsByGuid = async (guids: string[]): Promise<ReadonlyMap<string
 };
 
 export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
-  const mqQueueNameParamKey = (Array.isArray(args.q) ? args.q[0] : args.q) as
-    MQQueueNameParamKey | undefined;
+  const mqQueueNameParamKey = readQueueNameParam(args.q);
   if (!mqQueueNameParamKey) {
     throw new Error('queueName (-q) parameter is required');
   }
 
-  if (!allowedQueueParamKeys.includes(mqQueueNameParamKey)) {
+  if (
+    !isMQQueueNameParamKey(mqQueueNameParamKey) ||
+    !allowedQueueParamKeys.includes(mqQueueNameParamKey)
+  ) {
     throw new Error(`Invalid queueName. Allowed values are: ${allowedQueueParamKeys.join(', ')}`);
   }
 
@@ -148,11 +156,12 @@ export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
   await activeMQArtemisService.consumeMessages(
     mqConstantMessageOptions.queueName,
     async (context, receiver) => {
-      const bodyStr = (context.message?.body as string) ?? '';
+      const bodyStr = readMessageBody(context.message?.body);
       let message: MQAddByRSSMessage | null = null;
 
       try {
-        message = JSON.parse(bodyStr) as MQAddByRSSMessage;
+        const parsed: MQAddByRSSMessage = JSON.parse(bodyStr);
+        message = parsed;
         const { accountId, feedUrl, requestId, feedHash, etag, lastModified } = message;
 
         if (!accountId || !feedUrl || !requestId) {
@@ -325,7 +334,7 @@ export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
             queueName: mqConstantMessageOptions.queueName,
           });
         }
-        loggerService.logError('mqAddByRSSRunParser: error processing message', error as Error);
+        loggerService.logError('mqAddByRSSRunParser: error processing message', error);
         try {
           if (message?.accountId && message?.feedUrl && message?.requestId) {
             await setAddByRSSParseCacheEntry({
@@ -333,7 +342,7 @@ export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
               accountId: message.accountId,
               feedUrl: message.feedUrl,
               status: 'failed',
-              error: (error as Error).message,
+              error: errorMessage(error),
               ...(message.publisherRequestId !== undefined
                 ? { publisherRequestId: message.publisherRequestId }
                 : {}),
@@ -341,14 +350,11 @@ export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
             });
           }
         } catch (cacheError) {
-          loggerService.logError(
-            'mqAddByRSSRunParser: failed to update cache entry',
-            cacheError as Error
-          );
+          loggerService.logError('mqAddByRSSRunParser: failed to update cache entry', cacheError);
         }
         context.delivery?.reject({
           condition: 'podverse:processing-error',
-          description: (error as Error).message,
+          description: errorMessage(error),
         });
         receiver.add_credit(1);
       }

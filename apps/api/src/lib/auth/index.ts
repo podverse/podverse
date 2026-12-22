@@ -19,7 +19,9 @@ import {
   COOKIE_WRITE_INTENT_HEADER,
   cookieAuthenticatedWriteLacksIntent,
   ERROR_MESSAGES,
+  getOwnPropertyValue,
   hasValidMembership,
+  isPlainObject,
   membershipStoresListens,
   MS_PER_SECOND,
 } from '@podverse/helpers';
@@ -54,6 +56,14 @@ import {
   signWebSessionToken,
   verifySessionJwt,
 } from './sessionTokens.js';
+
+const readRequestBodyRecord = (body: unknown): Record<string, unknown> =>
+  isPlainObject(body) ? body : {};
+
+const readOptionalBodyString = (body: Record<string, unknown>, key: string): string | undefined => {
+  const value = getOwnPropertyValue(body, key);
+  return typeof value === 'string' ? value : undefined;
+};
 
 /**
  * Every login starts an `account_session` row, and every token names that row in its `sid` claim.
@@ -316,8 +326,11 @@ export async function completeWebLogin(
   if (extras !== undefined) {
     response.backupCodes = extras.backupCodes;
   }
-  const body = req.body as { includeTokenInResponseBody?: unknown } | undefined;
-  if (config.auth.allowTokenInResponseBody && Boolean(body?.includeTokenInResponseBody)) {
+  const body = readRequestBodyRecord(req.body);
+  if (
+    config.auth.allowTokenInResponseBody &&
+    Boolean(getOwnPropertyValue(body, 'includeTokenInResponseBody'))
+  ) {
     response.token = token;
   }
 
@@ -326,9 +339,9 @@ export async function completeWebLogin(
 
 /** Web login: the same credential check as mobile, then a web session in the `jwt` cookie. */
 export const authenticate = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as { email?: unknown; password?: unknown } | undefined;
-  const identifier = typeof body?.email === 'string' ? body.email : '';
-  const password = typeof body?.password === 'string' ? body.password : '';
+  const body = readRequestBodyRecord(req.body);
+  const identifier = readOptionalBodyString(body, 'email') ?? '';
+  const password = readOptionalBodyString(body, 'password') ?? '';
   if (identifier === '' || password === '') {
     res.status(401).json({ message: 'Unauthorized' });
     return;
@@ -806,10 +819,9 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const issueMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as
-    { email?: string; password?: string; device_label?: unknown } | undefined;
-  const identifier = body?.email?.trim() ?? '';
-  const password = body?.password ?? '';
+  const body = readRequestBodyRecord(req.body);
+  const identifier = readOptionalBodyString(body, 'email')?.trim() ?? '';
+  const password = readOptionalBodyString(body, 'password') ?? '';
   if (identifier === '' || password === '') {
     res.status(400).json({ message: 'email and password are required' });
     return;
@@ -826,7 +838,7 @@ export const issueMobileToken = async (req: Request, res: Response): Promise<voi
   }
 
   const deviceLabel = deviceLabelForMobile({
-    bodyLabel: body?.device_label,
+    bodyLabel: getOwnPropertyValue(body, 'device_label'),
     platformHeader: req.get(BILLING_CLIENT_PLATFORM_HEADER),
   });
   try {
@@ -868,8 +880,8 @@ export const issueMobileToken = async (req: Request, res: Response): Promise<voi
 };
 
 export const refreshMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as { refresh_token?: string } | undefined;
-  const refreshToken = body?.refresh_token ?? '';
+  const body = readRequestBodyRecord(req.body);
+  const refreshToken = readOptionalBodyString(body, 'refresh_token') ?? '';
   if (refreshToken === '') {
     res.status(400).json({ message: 'refresh_token is required' });
     return;
@@ -914,8 +926,8 @@ export const refreshMobileToken = async (req: Request, res: Response): Promise<v
  * device's sign-out never fails on this call.
  */
 export const revokeMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as { refresh_token?: unknown } | undefined;
-  const refreshToken = typeof body?.refresh_token === 'string' ? body.refresh_token : '';
+  const body = readRequestBodyRecord(req.body);
+  const refreshToken = readOptionalBodyString(body, 'refresh_token') ?? '';
   if (refreshToken !== '') {
     const classified = classifyRefreshJwt(verifySessionJwt(refreshToken));
     if (classified.kind === 'session') {

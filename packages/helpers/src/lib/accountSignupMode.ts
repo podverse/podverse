@@ -18,7 +18,7 @@ export type AccountSignupModeCapabilities = {
 };
 
 export function getAccountSignupModeCapabilities(
-  mode: AccountSignupMode
+  mode: AccountSignupMode | undefined
 ): AccountSignupModeCapabilities {
   if (mode === ACCOUNT_SIGNUP_MODE_ADMIN_ONLY_USERNAME) {
     return {

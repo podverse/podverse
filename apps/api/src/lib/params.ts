@@ -5,6 +5,14 @@ import {
   getParamRequired as getParamRequiredFromBag,
 } from '@podverse/helpers-backend';
 
+const requestParamsRecord = (req: Request): Record<string, unknown> => {
+  const params: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(req.params)) {
+    params[key] = value;
+  }
+  return params;
+};
+
 /**
  * Safely extracts a route parameter from req.params as a string.
  *
@@ -17,7 +25,7 @@ import {
  * @returns The parameter value as a string, or undefined if not present
  */
 export const getParam = (req: Request, key: string): string | undefined => {
-  const value = getParamFromBag(req.params as Record<string, unknown>, key);
+  const value = getParamFromBag(requestParamsRecord(req), key);
   return value === null ? undefined : value;
 };
 
@@ -30,4 +38,4 @@ export const getParam = (req: Request, key: string): string | undefined => {
  * @throws Error if parameter is missing
  */
 export const getParamRequired = (req: Request, key: string): string =>
-  getParamRequiredFromBag(req.params as Record<string, unknown>, key);
+  getParamRequiredFromBag(requestParamsRecord(req), key);

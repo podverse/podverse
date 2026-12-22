@@ -13,6 +13,6 @@ export function skipApiRequestErrorLogForMembershipGate(errorInfo: {
   if (typeof data !== 'object' || data === null) {
     return false;
   }
-  const key = (data as { i18nKey?: unknown }).i18nKey;
+  const key = Reflect.get(data, 'i18nKey');
   return typeof key === 'string' && key.startsWith('membership.');
 }

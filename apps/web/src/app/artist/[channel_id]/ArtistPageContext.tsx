@@ -28,7 +28,10 @@ export const ArtistPageContextProvider = ({
 }: ArtistPageContextProviderProps) => {
   const params = useParams();
 
-  const channel_id = params.channel_id as string;
+  if (typeof params.channel_id !== 'string') {
+    return null;
+  }
+  const channel_id = params.channel_id;
   const routeKey = `artist-${channel_id}`;
 
   // Use synchronous sessionStorage check instead of async React state

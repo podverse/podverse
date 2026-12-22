@@ -13,12 +13,12 @@ export class ItemFundingService extends BaseManyService<ItemFunding, 'item'> {
   }
 
   async update(item: Item, dto: ItemFundingDto): Promise<ItemFunding> {
-    const whereKeys = ['url'] as (keyof ItemFunding)[];
+    const whereKeys: (keyof ItemFunding)[] = ['url'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemFundingDto[]): Promise<ItemFunding[]> {
-    const whereKeys = ['url'] as (keyof ItemFunding)[];
+    const whereKeys: (keyof ItemFunding)[] = ['url'];
     return super._updateMany(item, whereKeys, dtos);
   }
 }

@@ -28,12 +28,12 @@ export class ActiveMQArtemisRequestService {
       password: this.password,
     };
 
-    const response = await request(managementUri, { auth });
+    const response = await request<T | string>(managementUri, { auth });
     const data = response.data;
     if (typeof data === 'string') {
-      return JSON.parse(data) as T;
-    } else {
-      return data as T;
+      const parsed: T = JSON.parse(data);
+      return parsed;
     }
+    return data;
   }
 }

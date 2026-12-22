@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { readOptionalBooleanField, readOptionalStringField } from './helpers/jsonFields';
 import {
   E2E_TASTE_PROFILE_EMAIL,
   E2E_TASTE_PROFILE_PASSWORD,
@@ -29,15 +30,18 @@ async function valueForValueDecision(page: Page): Promise<{
 }> {
   const meResponse = await page.request.get(API_ME_URL);
   expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
-  const meBody = (await meResponse.json()) as {
-    account_settings?: {
-      value_for_value_accepted?: boolean | null;
-      value_for_value_agreement_version?: string | null;
-    };
-  };
+  const meBody: unknown = await meResponse.json();
   return {
-    value_for_value_accepted: meBody.account_settings?.value_for_value_accepted,
-    value_for_value_agreement_version: meBody.account_settings?.value_for_value_agreement_version,
+    value_for_value_accepted: readOptionalBooleanField(
+      meBody,
+      'account_settings',
+      'value_for_value_accepted'
+    ),
+    value_for_value_agreement_version: readOptionalStringField(
+      meBody,
+      'account_settings',
+      'value_for_value_agreement_version'
+    ),
   };
 }
 

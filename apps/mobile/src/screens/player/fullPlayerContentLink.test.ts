@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import type { DTOPlaybackResourceSummary } from '@podverse/helpers/accountPlaybackStream';
 import { MediumEnum } from '@podverse/helpers/medium';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
 import { directoryLineArtist } from '../../lib/playback/lineArtist';
+import {
+  fixtureChannel,
+  fixtureChapter,
+  fixtureClip,
+  fixtureItem,
+  fixtureSoundbite,
+} from '../../testSupport/dtoFixtures';
 import {
   fullPlayerArtistLink,
   fullPlayerOpenScreenLabelKey,
@@ -18,21 +24,18 @@ import {
   resolveRemoteFullPlayerTitleLink,
 } from './fullPlayerContentLink';
 
-// The resolver reads ids, titles, medium, and images only.
-const channelFields: Partial<DTOChannel> = {
+const channel = fixtureChannel({
   channel_images: [],
   id_text: 'show-1',
   medium_id: MediumEnum.Podcast,
   title: 'Show',
-};
-const channel = channelFields as DTOChannel;
+});
 
-const itemFields: Partial<DTOItem> = {
+const item = fixtureItem({
   id_text: 'ep-1',
   item_images: [],
   title: 'Episode',
-};
-const item = itemFields as DTOItem;
+});
 
 const episodeTarget: PlaybackTarget = { channel, item, kind: 'item-podcast' };
 const noAddByRssItem = { feedIdText: null, itemKey: null };
@@ -44,7 +47,7 @@ describe('resolveFullPlayerTitleLink', () => {
     );
     expect(
       resolveFullPlayerTitleLink(
-        { channel, item, kind: 'chapter', chapter: { id_text: 'ch' } } as PlaybackTarget,
+        { channel, item, kind: 'chapter', chapter: fixtureChapter({ id_text: 'ch' }) },
         'Episode',
         noAddByRssItem
       )?.idText
@@ -55,8 +58,8 @@ describe('resolveFullPlayerTitleLink', () => {
           channel,
           item,
           kind: 'soundbite',
-          soundbite: { id_text: 'sb' },
-        } as PlaybackTarget,
+          soundbite: fixtureSoundbite({ id_text: 'sb' }),
+        },
         'Episode',
         noAddByRssItem
       )?.kind
@@ -70,14 +73,14 @@ describe('resolveFullPlayerTitleLink', () => {
   it('opens the clip for a clip and the track for music', () => {
     expect(
       resolveFullPlayerTitleLink(
-        { channel, clip: { id_text: 'clip-1' }, item, kind: 'clip' } as PlaybackTarget,
+        { channel, clip: fixtureClip({ id_text: 'clip-1' }), item, kind: 'clip' },
         'Clip',
         noAddByRssItem
       )
     ).toMatchObject({ episodeId: 'ep-1', idText: 'clip-1', kind: 'clip' });
     expect(
       resolveFullPlayerTitleLink(
-        { channel, intent: 'explicit_play', item, kind: 'item-music' } as PlaybackTarget,
+        { channel, intent: 'explicit_play', item, kind: 'item-music' },
         'Track',
         noAddByRssItem
       )?.kind

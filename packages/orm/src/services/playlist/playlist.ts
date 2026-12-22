@@ -166,7 +166,7 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
       throw new Error('Account not found.');
     }
 
-    const whereKeys = [] as (keyof Playlist)[];
+    const whereKeys: (keyof Playlist)[] = [];
     const saved = await this._update(account, whereKeys, dto);
     await notePlaylistDirectorySync(saved, false);
     return saved;
@@ -187,7 +187,7 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
       throw new Error('Playlist not found.');
     }
 
-    const whereKeys = ['id'] as (keyof Playlist)[];
+    const whereKeys: (keyof Playlist)[] = ['id'];
     const previousIndexed = playlistIsDirectoryDocument(playlist);
     const saved = await this._update(account, whereKeys, dto, undefined, playlist);
     await notePlaylistDirectorySync(saved, previousIndexed);
@@ -381,7 +381,7 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
     const order: FindManyOptions<Playlist>['order'] = userOrder
       ? {
           is_default_likes: 'DESC',
-          ...(userOrder as Record<string, 'ASC' | 'DESC'>),
+          ...userOrder,
         }
       : { is_default_likes: 'DESC' };
 

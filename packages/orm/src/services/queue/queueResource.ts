@@ -9,7 +9,6 @@ import type {
   EntityManager,
   FindManyOptions,
   FindOperator,
-  FindOptionsOrderValue,
   FindOptionsRelations,
   FindOptionsWhere,
 } from 'typeorm';
@@ -840,8 +839,8 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
       {
         where: { queue: { id: queue.id }, list_position: listPositionLessThanOrEqual(0) },
         order: {
-          last_played_at: 'DESC' as FindOptionsOrderValue,
-          list_position: 'DESC' as FindOptionsOrderValue,
+          last_played_at: 'DESC',
+          list_position: 'DESC',
         },
         relations: listResourceRelations,
       },
@@ -1587,10 +1586,7 @@ export class QueueResourceService extends BaseManyService<QueueResource, 'queue'
 
     const { firstQueued, lastQueued } =
       await this.getFirstAndLastQueuedItemsByQueueIdText(queue_id_text);
-    const list_position = calculatePosition(
-      firstQueued as QueueResource,
-      lastQueued as QueueResource
-    );
+    const list_position = calculatePosition(firstQueued, lastQueued);
     const add_by_rss_hash_id = getAddByRSSHashId(add_by_rss_resource_data);
     const existing = await this.findAddByRssQueueResource(
       this.repositoryReadWrite.manager,

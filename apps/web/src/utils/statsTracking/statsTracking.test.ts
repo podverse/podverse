@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DTOAccount } from '@podverse/helpers';
 
 import type { ListenSessionReport } from '../../lib/playback';
+import { makeAccount, makeAccountSettings } from '../../test/dtoFixtures';
 import {
   createClientListenId,
   reportListen,
@@ -43,17 +44,13 @@ vi.mock('../../factories/apiRequestService', () => ({
 
 const { api, reqStatsListen, reqStatsOpen } = mocks;
 
-/** Fixture only fills the decision fields the gate reads. */
 function accountWithDecision(accepted: boolean): DTOAccount {
-  return {
-    id: 7,
-    id_text: 'viewer-7',
-    verified: true,
-    account_settings: {
+  return makeAccount({
+    account_settings: makeAccountSettings({
       listen_stats_accepted: accepted,
       listen_stats_agreement_version: AGREEMENT_VERSION,
-    },
-  } as unknown as DTOAccount;
+    }),
+  });
 }
 
 function allowReports(): void {

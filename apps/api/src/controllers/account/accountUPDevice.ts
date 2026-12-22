@@ -6,6 +6,12 @@ import Joi from 'joi';
 
 import { AccountUPDeviceService } from '@podverse/orm';
 
+import {
+  readNullableString,
+  readRequestBody,
+  readRequiredString,
+} from '../helpers/requestFields.js';
+
 export class AccountUPDeviceController {
   private static accountUPDeviceService = new AccountUPDeviceService();
 
@@ -22,10 +28,9 @@ export class AccountUPDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { up_endpoint, up_auth_key } = req.body as {
-              up_endpoint: string;
-              up_auth_key: string | null;
-            };
+            const body = readRequestBody(req);
+            const up_endpoint = readRequiredString(body, 'up_endpoint');
+            const up_auth_key = readNullableString(body, 'up_auth_key');
             const accountUPDevice = await AccountUPDeviceController.accountUPDeviceService.create(
               jwtUser.id,
               {
@@ -59,10 +64,9 @@ export class AccountUPDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { up_endpoint, up_auth_key } = req.body as {
-              up_endpoint: string;
-              up_auth_key: string | null;
-            };
+            const body = readRequestBody(req);
+            const up_endpoint = readRequiredString(body, 'up_endpoint');
+            const up_auth_key = readNullableString(body, 'up_auth_key');
             const accountUPDevice = await AccountUPDeviceController.accountUPDeviceService.update(
               jwtUser.id,
               {
@@ -133,7 +137,8 @@ export class AccountUPDeviceController {
         validateBodyObject(Joi.object(localeBodySchema), req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { locale } = req.body as { locale: string };
+            const body = readRequestBody(req);
+            const locale = readRequiredString(body, 'locale');
             await AccountUPDeviceController.accountUPDeviceService.updateLocaleForAccount(
               jwtUser.id,
               { locale }

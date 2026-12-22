@@ -64,7 +64,7 @@ const run = async () => {
           await import('./lib/accountEventStream/accountEventStreamHub.js');
         await closeAccountEventStreamHub();
       } catch (err) {
-        loggerService.error('Error closing account event streams during shutdown', err as Error);
+        loggerService.error('Error closing account event streams during shutdown', err);
       }
       if (serverInstance) {
         const server = serverInstance;
@@ -76,30 +76,27 @@ const run = async () => {
       try {
         await activeMQArtemisService.close();
       } catch (err) {
-        loggerService.error('Error closing Artemis during shutdown', err as Error);
+        loggerService.error('Error closing Artemis during shutdown', err);
       }
       try {
         await getDataSourceRead().destroy();
         await getDataSourceReadWrite().destroy();
         loggerService.info('Database connections closed');
       } catch (err) {
-        loggerService.error('Error closing DB connections during shutdown', err as Error);
+        loggerService.error('Error closing DB connections during shutdown', err);
       }
       try {
         const { closeAccountEventPublisher } =
           await import('./lib/accountEvents/accountEventRedis.js');
         await closeAccountEventPublisher();
       } catch (err) {
-        loggerService.error('Error closing account event publisher during shutdown', err as Error);
+        loggerService.error('Error closing account event publisher during shutdown', err);
       }
       try {
         const { closePlaybackRedis } = await import('./lib/accountPlayback/playbackRedis.js');
         await closePlaybackRedis();
       } catch (err) {
-        loggerService.error(
-          'Error closing playback Redis connection during shutdown',
-          err as Error
-        );
+        loggerService.error('Error closing playback Redis connection during shutdown', err);
       }
       try {
         if (keyvaldb.status === 'ready' || keyvaldb.status === 'connecting') {
@@ -109,21 +106,21 @@ const run = async () => {
           loggerService.info('KeyValDB connection already closed');
         }
       } catch (err) {
-        loggerService.error('Error closing KeyValDB connection during shutdown', err as Error);
+        loggerService.error('Error closing KeyValDB connection during shutdown', err);
       }
       try {
         const { shutdownApiExtensions } = await import('./lib/extensions/bootstrapExtensions.js');
         await shutdownApiExtensions();
       } catch (err) {
-        loggerService.error('Error shutting down extensions during shutdown', err as Error);
+        loggerService.error('Error shutting down extensions during shutdown', err);
       }
       try {
         await shutdownObservability();
       } catch (err) {
-        loggerService.error('Error shutting down observability during shutdown', err as Error);
+        loggerService.error('Error shutting down observability during shutdown', err);
       }
     } catch (err) {
-      loggerService.error('Error during shutdown', err as Error);
+      loggerService.error('Error during shutdown', err);
     } finally {
       process.exit(0);
     }

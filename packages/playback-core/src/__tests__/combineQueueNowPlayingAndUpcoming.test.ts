@@ -5,10 +5,10 @@ import type { DTOQueueResource } from '@podverse/helpers';
 import { combineQueueNowPlayingAndUpcoming } from '../combineQueueNowPlayingAndUpcoming.js';
 
 const resource = (id: number): DTOQueueResource =>
-  ({
+  Object.assign(Object.create(null), {
     id,
     id_text: `qr-${id}`,
-  }) as unknown as DTOQueueResource;
+  });
 
 describe('combineQueueNowPlayingAndUpcoming', () => {
   it('places now playing first, then upcoming', () => {

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { readOptionalBooleanField } from './helpers/jsonFields';
 import {
   E2E_CONSENT_ORDER_EMAIL,
   E2E_CONSENT_ORDER_PASSWORD,
@@ -31,10 +32,8 @@ async function loginViaApi(page: Page, email: string, password = LOGIN_PASSWORD)
 async function listenStatsAccepted(page: Page): Promise<boolean | null | undefined> {
   const meResponse = await page.request.get(API_ME_URL);
   expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
-  const meBody = (await meResponse.json()) as {
-    account_settings?: { listen_stats_accepted?: boolean | null };
-  };
-  return meBody.account_settings?.listen_stats_accepted;
+  const meBody: unknown = await meResponse.json();
+  return readOptionalBooleanField(meBody, 'account_settings', 'listen_stats_accepted');
 }
 
 function tasteProfileSwitch(page: Page) {

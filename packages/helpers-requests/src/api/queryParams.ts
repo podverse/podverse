@@ -22,8 +22,12 @@ export const getValidQueryParam = <T extends string>(
   param: string | null,
   defaultParam: T
 ): T => {
-  if (param && (validParams as readonly string[]).includes(param)) {
-    return param as T;
+  if (param) {
+    for (const validParam of validParams) {
+      if (validParam === param) {
+        return validParam;
+      }
+    }
   }
   return defaultParam;
 };

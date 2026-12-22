@@ -18,11 +18,13 @@ const CURRENT_TERMS_VERSION = '2026-10-15';
 
 type TermsAcceptanceRow = { terms_version: string; accepted_at: Date } | null;
 
-const { termsAcceptance } = vi.hoisted(() => ({
-  termsAcceptance: {
-    current: undefined as TermsAcceptanceRow | undefined,
-  },
-}));
+const { termsAcceptance } = vi.hoisted(
+  (): { termsAcceptance: { current: TermsAcceptanceRow | undefined } } => ({
+    termsAcceptance: {
+      current: undefined,
+    },
+  })
+);
 
 vi.mock('@podverse/orm', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@podverse/orm')>();

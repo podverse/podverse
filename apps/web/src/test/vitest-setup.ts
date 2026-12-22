@@ -12,7 +12,11 @@ if (typeof globalThis.PointerEvent === 'undefined') {
       this.pointerType = params.pointerType ?? 'mouse';
     }
   }
-  globalThis.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+  Object.defineProperty(globalThis, 'PointerEvent', {
+    configurable: true,
+    writable: true,
+    value: PointerEventPolyfill,
+  });
 }
 
 // jsdom intentionally does not implement HTMLMediaElement.play/pause/load.

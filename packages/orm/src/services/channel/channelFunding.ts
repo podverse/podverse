@@ -14,12 +14,12 @@ export class ChannelFundingService extends BaseManyService<ChannelFunding, 'chan
   }
 
   async update(channel: Channel, dto: ChannelFundingDto): Promise<ChannelFunding> {
-    const whereKeys = ['url'] as (keyof ChannelFunding)[];
+    const whereKeys: (keyof ChannelFunding)[] = ['url'];
     return super._update(channel, whereKeys, dto);
   }
 
   async updateMany(channel: Channel, dtos: ChannelFundingDto[]): Promise<ChannelFunding[]> {
-    const whereKeys = ['url'] as (keyof ChannelFunding)[];
+    const whereKeys: (keyof ChannelFunding)[] = ['url'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

@@ -5,7 +5,7 @@ export type EmbedAspectRatioQuery = (typeof EMBED_ASPECT_RATIO_VALUES)[number];
 export const DEFAULT_EMBED_ASPECT_RATIO: EmbedAspectRatioQuery = '16x9';
 
 export function isEmbedAspectRatioQuery(value: string): value is EmbedAspectRatioQuery {
-  return EMBED_ASPECT_RATIO_VALUES.includes(value as EmbedAspectRatioQuery);
+  return EMBED_ASPECT_RATIO_VALUES.some((candidate) => candidate === value);
 }
 
 export function embedAspectRatioToCssValue(ar: EmbedAspectRatioQuery): string {

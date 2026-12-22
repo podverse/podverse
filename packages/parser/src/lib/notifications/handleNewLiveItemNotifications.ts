@@ -62,7 +62,7 @@ export async function handleNewLiveItemNotifications(
       );
     }
   } catch (error) {
-    loggerService.logError('handleNewLiveItemNotifications', error as Error);
+    loggerService.logError('handleNewLiveItemNotifications', error);
   }
 }
 

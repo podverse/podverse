@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOChannel, DTOClip, DTOItem, DTOItemChapter } from '@podverse/helpers';
+import type { DTOChannel, DTOItemChapter } from '@podverse/helpers';
 import { buildAlbumPath, buildArtistPath, buildEpisodePath, MediumEnum } from '@podverse/helpers';
 
+import { makeChannel, makeClip, makeItem } from '../../test/dtoFixtures';
 import { getMediaPlayerInfoResolution } from './mediaPlayerInfoResolution';
 
 const chapter = (
@@ -99,28 +100,7 @@ describe('getMediaPlayerInfoResolution', () => {
       end_time: '20',
     });
 
-    const mpItem = {
-      id: 1,
-      id_text: 'episode-1',
-      channel_id: 1,
-      item_flag_status_id: 1,
-      title: 'Episode title',
-      item_about: { id: 1, item_id: 1 },
-      item_chat: { id: 1, item_id: 1, server: 'chat.example.com' },
-      item_license: { id: 1, item_id: 1, identifier: 'CC-BY', url: null },
-      item_location: { id: 1, item_id: 1, name: null },
-      item_season: { id: 1, channel_season_id: 1, item_id: 1, title: null },
-      item_content_links: [],
-      item_enclosures: [],
-      item_fundings: [],
-      item_images: [],
-      item_persons: [],
-      item_social_interacts: [],
-      item_soundbites: [],
-      item_transcripts: [],
-      item_txts: [],
-      item_values: [],
-    } as DTOItem;
+    const mpItem = makeItem({ id: 1, id_text: 'episode-1', title: 'Episode title' });
 
     const result = getMediaPlayerInfoResolution({
       mpChannel: null,
@@ -140,40 +120,15 @@ describe('getMediaPlayerInfoResolution', () => {
   });
 
   it('falls back to item title when there is no matching chapter', () => {
-    const mpChannel = {
+    const mpChannel = makeChannel({
       id: 1,
       id_text: 'podcast-1',
       slug: 'podcast-1',
-      feed_id: 1,
-      podcast_guid: null,
       title: 'Channel title',
       sortable_title: 'channel title',
-      medium_id: MediumEnum.Podcast,
-      has_value_time_splits: false,
-    } as DTOChannel;
+    });
 
-    const mpItem = {
-      id: 1,
-      id_text: 'episode-1',
-      channel_id: 1,
-      item_flag_status_id: 1,
-      title: 'Episode title',
-      item_about: { id: 1, item_id: 1 },
-      item_chat: { id: 1, item_id: 1, server: 'chat.example.com' },
-      item_license: { id: 1, item_id: 1, identifier: 'CC-BY', url: null },
-      item_location: { id: 1, item_id: 1, name: null },
-      item_season: { id: 1, channel_season_id: 1, item_id: 1, title: null },
-      item_content_links: [],
-      item_enclosures: [],
-      item_fundings: [],
-      item_images: [],
-      item_persons: [],
-      item_social_interacts: [],
-      item_soundbites: [],
-      item_transcripts: [],
-      item_txts: [],
-      item_values: [],
-    } as DTOItem;
+    const mpItem = makeItem({ id: 1, id_text: 'episode-1', title: 'Episode title' });
 
     const result = getMediaPlayerInfoResolution({
       mpChannel,
@@ -196,28 +151,7 @@ describe('getMediaPlayerInfoResolution', () => {
   });
 
   it('keeps itemTitle as base episode title when an active chapter has a subsection title', () => {
-    const mpItem = {
-      id: 1,
-      id_text: 'episode-1',
-      channel_id: 1,
-      item_flag_status_id: 1,
-      title: 'Episode title',
-      item_about: { id: 1, item_id: 1 },
-      item_chat: { id: 1, item_id: 1, server: 'chat.example.com' },
-      item_license: { id: 1, item_id: 1, identifier: 'CC-BY', url: null },
-      item_location: { id: 1, item_id: 1, name: null },
-      item_season: { id: 1, channel_season_id: 1, item_id: 1, title: null },
-      item_content_links: [],
-      item_enclosures: [],
-      item_fundings: [],
-      item_images: [],
-      item_persons: [],
-      item_social_interacts: [],
-      item_soundbites: [],
-      item_transcripts: [],
-      item_txts: [],
-      item_values: [],
-    } as DTOItem;
+    const mpItem = makeItem({ id: 1, id_text: 'episode-1', title: 'Episode title' });
 
     const activeChapter = chapter({
       id: 1,
@@ -307,13 +241,13 @@ describe('getMediaPlayerInfoResolution', () => {
       end_time: '30',
       web_url: 'https://example.com/chapter',
     });
-    const mpClip = {
+    const mpClip = makeClip({
       id: 1,
       id_text: 'clip-1',
       title: 'Best bit',
       start_time: '12',
       end_time: '18',
-    } as DTOClip;
+    });
 
     const result = getMediaPlayerInfoResolution({
       mpChannel: null,
@@ -331,16 +265,14 @@ describe('getMediaPlayerInfoResolution', () => {
   });
 
   it('shows one verified artist on a directory album and keeps the album link', () => {
-    const mpChannel = {
+    const mpChannel = makeChannel({
       id: 2,
       id_text: 'album-1',
       slug: 'album-1',
       feed_id: 2,
-      podcast_guid: null,
       title: 'E2E Music Album',
       sortable_title: 'e2e music album',
       medium_id: MediumEnum.Music,
-      has_value_time_splits: false,
       verified_publishers: [
         {
           id_text: 'e2eMusicChnl01',
@@ -348,30 +280,14 @@ describe('getMediaPlayerInfoResolution', () => {
           medium_id: MediumEnum.PublisherMusic,
         },
       ],
-    } as DTOChannel;
+    });
 
-    const mpItem = {
+    const mpItem = makeItem({
       id: 2,
       id_text: 'track-1',
       channel_id: 2,
-      item_flag_status_id: 1,
       title: 'E2E Music Track One',
-      item_about: { id: 2, item_id: 2 },
-      item_chat: { id: 2, item_id: 2, server: 'chat.example.com' },
-      item_license: { id: 2, item_id: 2, identifier: 'CC-BY', url: null },
-      item_location: { id: 2, item_id: 2, name: null },
-      item_season: { id: 2, channel_season_id: 2, item_id: 2, title: null },
-      item_content_links: [],
-      item_enclosures: [],
-      item_fundings: [],
-      item_images: [],
-      item_persons: [],
-      item_social_interacts: [],
-      item_soundbites: [],
-      item_transcripts: [],
-      item_txts: [],
-      item_values: [],
-    } as DTOItem;
+    });
 
     const result = getMediaPlayerInfoResolution({
       mpChannel,
@@ -391,16 +307,14 @@ describe('getMediaPlayerInfoResolution', () => {
   });
 
   it('hides the artist line for Add by RSS playback and keeps the resource album title', () => {
-    const mpChannel = {
+    const mpChannel = makeChannel({
       id: 2,
       id_text: 'album-1',
       slug: 'album-1',
       feed_id: 2,
-      podcast_guid: null,
       title: 'E2E Music Album',
       sortable_title: 'e2e music album',
       medium_id: MediumEnum.Music,
-      has_value_time_splits: false,
       verified_publishers: [
         {
           id_text: 'e2eMusicChnl01',
@@ -408,7 +322,7 @@ describe('getMediaPlayerInfoResolution', () => {
           medium_id: MediumEnum.PublisherMusic,
         },
       ],
-    } as DTOChannel;
+    });
 
     const result = getMediaPlayerInfoResolution({
       mpChannel,

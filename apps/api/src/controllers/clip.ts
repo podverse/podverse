@@ -27,7 +27,7 @@ import type { NextFunction, Request, Response } from 'express';
 import Joi from 'joi';
 
 import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
-import type { CategoryMappingKeys, QueryParamsMedium } from '@podverse/helpers';
+import type { QueryParamsMedium } from '@podverse/helpers';
 import {
   getCategoryEnumValue,
   getMediumIdArrayFromType,
@@ -35,7 +35,7 @@ import {
   resolvePageLookahead,
   SharableStatusEnum,
 } from '@podverse/helpers';
-import type { ApiListResponse, QueryParamsStatsRange } from '@podverse/helpers-requests';
+import type { ApiListResponse } from '@podverse/helpers-requests';
 import { emptyApiListResponse } from '@podverse/helpers-requests';
 import type {
   Clip,
@@ -61,6 +61,12 @@ import {
 } from '../lib/auth/index.js';
 import { handleGenericErrorResponse } from './helpers/error.js';
 import { getPaginationParams } from './helpers/pagination.js';
+import {
+  readCategoryMappingKey,
+  readQueryParamsMedium,
+  readQueryParamsStatsRange,
+  readRequestQuery,
+} from './helpers/requestFields.js';
 
 const clipPublicManyRelations: FindOptionsRelations<Clip> = findOptionsRelationsFromPaths<Clip>([
   'item',
@@ -330,9 +336,8 @@ class ClipController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsMedium(query);
           const category_id = null;
           const term = readDirectoryFilterTerm(req.query.q);
           const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
@@ -390,9 +395,8 @@ class ClipController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsMedium(query);
           const category_id = null;
           const term = readDirectoryFilterTerm(req.query.q);
           const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
@@ -450,10 +454,9 @@ class ClipController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { range, medium } = req.query as {
-            range: QueryParamsStatsRange;
-            medium: QueryParamsMedium;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
+          const medium = readQueryParamsMedium(query);
           const category_id = null;
           const term = readDirectoryFilterTerm(req.query.q);
           const resolution = await resolveClipDirectoryFilter({ term, medium, limit, offset });
@@ -511,10 +514,9 @@ class ClipController {
     validateQueryObject(Joi.object(mediumCategoryPageQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { medium, category } = req.query as {
-          medium: QueryParamsMedium;
-          category: CategoryMappingKeys;
-        };
+        const query = readRequestQuery(req);
+        const medium = readQueryParamsMedium(query);
+        const category = readCategoryMappingKey(query);
 
         const category_id = getCategoryEnumValue(category);
 
@@ -542,10 +544,9 @@ class ClipController {
     validateQueryObject(Joi.object(mediumCategoryPageQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { medium, category } = req.query as {
-          medium: QueryParamsMedium;
-          category: CategoryMappingKeys;
-        };
+        const query = readRequestQuery(req);
+        const medium = readQueryParamsMedium(query);
+        const category = readCategoryMappingKey(query);
 
         const category_id = getCategoryEnumValue(category);
 
@@ -573,11 +574,10 @@ class ClipController {
     validateQueryObject(Joi.object(mediumCategoryPageRangeQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { range, medium, category } = req.query as {
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-          category: CategoryMappingKeys;
-        };
+        const query = readRequestQuery(req);
+        const range = readQueryParamsStatsRange(query);
+        const medium = readQueryParamsMedium(query);
+        const category = readCategoryMappingKey(query);
         const category_id = getCategoryEnumValue(category);
 
         const order = getStatsOrder(range);
@@ -684,9 +684,8 @@ class ClipController {
         try {
           const channel_id_text = getParamRequired(req, 'channel_id_text');
           const { page, limit, offset } = getPaginationParams(req);
-          const { range } = req.query as {
-            range: QueryParamsStatsRange;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
 
           const order = getStatsOrder(range);
 
@@ -798,9 +797,8 @@ class ClipController {
         try {
           const item_id_text = getParamRequired(req, 'item_id_text');
           const { page, limit, offset } = getPaginationParams(req);
-          const { range } = req.query as {
-            range: QueryParamsStatsRange;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
 
           const order = getStatsOrder(range);
 
@@ -841,9 +839,8 @@ class ClipController {
         async (): Promise<void> => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { medium } = req.query as {
-              medium: QueryParamsMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsMedium(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
 
@@ -891,10 +888,9 @@ class ClipController {
           async (): Promise<void> => {
             try {
               const { page, limit, offset } = getPaginationParams(req);
-              const { range, medium } = req.query as {
-                range: QueryParamsStatsRange;
-                medium: QueryParamsMedium;
-              };
+              const query = readRequestQuery(req);
+              const range = readQueryParamsStatsRange(query);
+              const medium = readQueryParamsMedium(query);
               const jwtUser = getAuthenticatedUser(req);
               const account_id = jwtUser.id;
 
@@ -981,7 +977,7 @@ const verifyPrivateClipOwnership = () => {
         return;
       }
 
-      if ((clip.sharable_status as unknown as { id?: number })?.id === SharableStatusEnum.Private) {
+      if (clip.sharable_status?.id === SharableStatusEnum.Private) {
         if (!account?.id || clip.account.id !== account.id) {
           res.status(404).json({ message: 'Clip not found' });
           return;

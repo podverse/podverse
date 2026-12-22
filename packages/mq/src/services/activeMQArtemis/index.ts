@@ -15,6 +15,7 @@ import type { ParseRSSFeedAndSaveToDatabaseOptions } from '@podverse/parser';
 import { computeMqDuplicateId } from '../../lib/computeMqDuplicateId.js';
 import { writeInFlightFile } from '../../lib/inFlightFile.js';
 import { attachMqTraceContext, withMqConsumerSpan } from '../../lib/traceEnvelope.js';
+import { unknownErrorMessage } from '../../lib/unknownError.js';
 
 export type MQQueueName =
   | 'rss-normal'
@@ -70,6 +71,21 @@ const getFeedIdentity = (
   };
 };
 
+function toDlqQueueName(queueName: MQQueueName): MQQueueName {
+  switch (queueName) {
+    case 'rss-normal':
+    case 'rss-on-demand':
+    case 'rss-live':
+    case 'add-by-rss-on-demand':
+    case 'add-by-rss-background':
+    case 'opml-import':
+    case 'image-shrinking-hints':
+      return `DLQ.${queueName}`;
+    default:
+      throw new Error(`Cannot send a DLQ sample to ${queueName}`);
+  }
+}
+
 export interface ActiveMQArtemisServiceParams {
   // Keeping same name for external compatibility
   protocol: string;
@@ -106,7 +122,7 @@ export class ActiveMQArtemisService {
     try {
       await this.connect();
     } catch (error) {
-      this.logger.logError('Failed to initialize Artemis connection', error as Error);
+      this.logger.logError('Failed to initialize Artemis connection', error);
     }
   }
 
@@ -118,22 +134,7 @@ export class ActiveMQArtemisService {
     return new Promise<void>((resolve, reject) => {
       // Debug info about imported rhea module
       try {
-        interface RheaConnectOptions {
-          host: string;
-          port: number;
-          username?: string;
-          password?: string;
-          reconnect?: boolean;
-          reconnect_limit?: number;
-          [k: string]: unknown;
-        }
-        interface RheaLike {
-          connect?: (options: RheaConnectOptions) => Connection;
-          [k: string]: unknown;
-        }
-        const rheaLike: RheaLike = rhea as unknown as RheaLike;
-        // Log a minimal snapshot of the rhea import for troubleshooting
-        if (typeof rheaLike.connect !== 'function') {
+        if (typeof rhea.connect !== 'function') {
           const err = new TypeError(
             'rhea.connect is not a function – possible ESM/CJS import mismatch'
           );
@@ -148,7 +149,7 @@ export class ActiveMQArtemisService {
           `podverse-mq-${crypto.randomBytes(4).toString('hex')}`;
         const containerId = `${baseId}${getContainerIpPart()}`;
 
-        const connection = rheaLike.connect({
+        const connection = rhea.connect({
           host: this.params.host,
           port: this.params.port,
           username: this.params.username,
@@ -159,19 +160,18 @@ export class ActiveMQArtemisService {
           properties: { product: 'podverse-mq' },
           reconnect: true,
           reconnect_limit: -1,
-        }) as Connection;
+        });
 
         connection.on('connection_open', (context?: EventContext) => {
           this.logger.info('Artemis AMQP connection established');
           try {
             // Log negotiated connection properties to help debug heartbeat/idle settings
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const connAny = context && (context.connection as any);
-            const local = connAny && connAny.options ? connAny.options : undefined;
-            const remote = connAny && connAny.remote ? connAny.remote : undefined;
+            const conn = context?.connection;
+            const local = conn?.options;
+            const remote = conn ? Reflect.get(conn, 'remote') : undefined;
             this.logger.info('Artemis connection negotiation', { local, remote });
           } catch (err) {
-            this.logger.logError('Failed to log negotiated connection properties', err as Error);
+            this.logger.logError('Failed to log negotiated connection properties', err);
           }
           this.connection = connection;
           this.connecting = false;
@@ -180,15 +180,23 @@ export class ActiveMQArtemisService {
           // the OS detects dead peers even if AMQP-level heartbeats are missed.
           try {
             // rhea internal socket location varies between versions; probe common places.
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const connAny = connection as unknown as Record<string, any>;
+            const transport = Reflect.get(connection, 'transport');
             const sock =
-              connAny.socket ||
-              connAny._socket ||
-              (connAny.transport && (connAny.transport.socket || connAny.transport._socket));
-            if (sock && typeof sock.setKeepAlive === 'function') {
+              Reflect.get(connection, 'socket') ||
+              Reflect.get(connection, '_socket') ||
+              (typeof transport === 'object' && transport !== null
+                ? Reflect.get(transport, 'socket') || Reflect.get(transport, '_socket')
+                : undefined);
+            if (
+              typeof sock === 'object' &&
+              sock !== null &&
+              typeof Reflect.get(sock, 'setKeepAlive') === 'function'
+            ) {
+              const setKeepAlive = Reflect.get(sock, 'setKeepAlive');
               if (!this.keepAliveApplied) {
-                sock.setKeepAlive(true, this.tcpKeepAliveMs);
+                if (typeof setKeepAlive === 'function') {
+                  setKeepAlive.call(sock, true, this.tcpKeepAliveMs);
+                }
                 this.keepAliveApplied = true;
                 this.logger.info(
                   `Enabled TCP keepalive on Artemis socket (${this.tcpKeepAliveMs}ms)`
@@ -217,15 +225,12 @@ export class ActiveMQArtemisService {
                           this.heartbeatSender.send({ body: `ping:${Date.now()}` });
                         }
                       } catch (err) {
-                        this.logger.logError('AMQP keepalive ping failed', err as Error);
+                        this.logger.logError('AMQP keepalive ping failed', err);
                       }
                     }, heartbeatMs);
                   });
                   hbSender.on('sender_error', (ctx) => {
-                    this.logger.logError(
-                      'AMQP heartbeat sender_error',
-                      (ctx && (ctx.error || ctx)) as Error
-                    );
+                    this.logger.logError('AMQP heartbeat sender_error', ctx && (ctx.error || ctx));
                   });
                   hbSender.on('sender_close', () => {
                     if (this.heartbeatInterval) {
@@ -235,10 +240,7 @@ export class ActiveMQArtemisService {
                     this.heartbeatSender = null;
                   });
                 } catch (err) {
-                  this.logger.logError(
-                    'Failed to start optional AMQP heartbeat sender',
-                    err as Error
-                  );
+                  this.logger.logError('Failed to start optional AMQP heartbeat sender', err);
                 }
               }
             } else {
@@ -247,14 +249,14 @@ export class ActiveMQArtemisService {
               );
             }
           } catch (err) {
-            this.logger.logError('Failed to enable TCP keepalive on Artemis socket', err as Error);
+            this.logger.logError('Failed to enable TCP keepalive on Artemis socket', err);
           }
 
           resolve();
         });
 
         connection.on('connection_error', (context: EventContext) => {
-          this.logger.logError('Artemis connection error', context.error as Error);
+          this.logger.logError('Artemis connection error', context.error);
         });
 
         connection.on('disconnected', (context?: EventContext) => {
@@ -262,9 +264,7 @@ export class ActiveMQArtemisService {
           // the broker closed the AMQP link due to AMQP-level idle timeout or network issues.
           try {
             const reason =
-              (context &&
-                (context.error ||
-                  (context as EventContext & { disconnect_reason?: unknown }).disconnect_reason)) ||
+              (context && (context.error || Reflect.get(context, 'disconnect_reason'))) ||
               undefined;
             this.logger.info('Artemis connection disconnected – will attempt reconnect', {
               reason,
@@ -290,14 +290,14 @@ export class ActiveMQArtemisService {
                 this.heartbeatSender = null;
               }
             } catch (err) {
-              this.logger.logError('Error closing heartbeatSender on disconnect', err as Error);
+              this.logger.logError('Error closing heartbeatSender on disconnect', err);
             }
           }
         });
       } catch (err) {
-        this.logger.logError('Artemis connect threw synchronously', err as Error);
+        this.logger.logError('Artemis connect threw synchronously', err);
         this.connecting = false; // reset so future retries can occur
-        reject(err as Error);
+        reject(err);
       }
     });
   }
@@ -405,10 +405,7 @@ export class ActiveMQArtemisService {
         sender.on('rejected', onRejected);
       });
     } catch (error) {
-      this.logger.logError(
-        `sendMessage: Error sending message to queue ${queueName}`,
-        error as Error
-      );
+      this.logger.logError(`sendMessage: Error sending message to queue ${queueName}`, error);
       throw error;
     }
   }
@@ -429,7 +426,7 @@ export class ActiveMQArtemisService {
       }
 
       // Choose target based on what exists in your broker
-      const dlqTargets: MQQueueName[] = [`DLQ.${queueName}` as MQQueueName];
+      const dlqTargets: MQQueueName[] = [toDlqQueueName(queueName)];
 
       for (const dlqQueue of dlqTargets) {
         if (!this.connection) {
@@ -475,7 +472,7 @@ export class ActiveMQArtemisService {
         });
       }
     } catch (error) {
-      this.logger.logError('sendSampleToDLQ: Error sending sample to DLQ', error as Error);
+      this.logger.logError('sendSampleToDLQ: Error sending sample to DLQ', error);
     }
   }
 
@@ -537,15 +534,14 @@ export class ActiveMQArtemisService {
             }
           }
         } catch (err) {
-          const error = err as Error;
-          this.logger.logError('Error processing message', error);
+          this.logger.logError('Error processing message', err);
           if (abandoned) {
             return;
           }
           // If the processor throws, reject the message as a fallback and add credit.
           context.delivery?.reject({
             condition: 'podverse:processing-error',
-            description: error.message,
+            description: unknownErrorMessage(err),
           });
           receiver.add_credit(1);
         } finally {
@@ -558,7 +554,7 @@ export class ActiveMQArtemisService {
 
       this.logger.info(`Consumer is set up for queue ${queueName}`);
     } catch (error) {
-      this.logger.logError('consumeMessages: Failed to set consumer', error as Error);
+      this.logger.logError('consumeMessages: Failed to set consumer', error);
     }
   }
 
@@ -569,7 +565,7 @@ export class ActiveMQArtemisService {
     try {
       writeInFlightFile(inFlightFilePath, startedAtMs);
     } catch (error) {
-      this.logger.logError('consumeMessages: failed to write in-flight file', error as Error);
+      this.logger.logError('consumeMessages: failed to write in-flight file', error);
     }
   }
 
@@ -623,7 +619,7 @@ export class ActiveMQArtemisService {
           receiver.close();
           this.logger.info(`Closed receiver for queue ${queueName}`);
         } catch (error) {
-          this.logger.logError(`Error closing receiver for ${queueName}`, error as Error);
+          this.logger.logError(`Error closing receiver for ${queueName}`, error);
         }
       }
       this.receivers.clear();
@@ -634,7 +630,7 @@ export class ActiveMQArtemisService {
           sender.close();
           this.logger.info(`Closed sender for queue ${queueName}`);
         } catch (error) {
-          this.logger.logError(`Error closing sender for ${queueName}`, error as Error);
+          this.logger.logError(`Error closing sender for ${queueName}`, error);
         }
       }
       this.senders.clear();
@@ -647,25 +643,18 @@ export class ActiveMQArtemisService {
             // Attempt to disable reconnect behavior before closing.
             // rhea doesn't provide a documented toggle here, so remove event listeners
             // and try to flip common internal flags if present to avoid immediate reconnects.
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const connAny = this.connection as unknown as Record<string, any>;
-            if (connAny) {
-              if (typeof connAny.removeAllListeners === 'function') {
-                connAny.removeAllListeners();
-              }
-              // some rhea versions expose internal options or flags we can defensively set
-              if (connAny.options && typeof connAny.options.reconnect !== 'undefined') {
-                try {
-                  connAny.options.reconnect = false;
-                } catch {
-                  // swallow
-                }
-              }
+            this.connection.removeAllListeners();
+            if (typeof this.connection.options.reconnect !== 'undefined') {
               try {
-                connAny.reconnect = false;
+                this.connection.options.reconnect = false;
               } catch {
                 // swallow
               }
+            }
+            try {
+              Reflect.set(this.connection, 'reconnect', false);
+            } catch {
+              // swallow
             }
           } catch {
             // swallow - this is best-effort cleanup prior to close
@@ -674,7 +663,7 @@ export class ActiveMQArtemisService {
           this.connection.close();
           this.logger.info('Closed ActiveMQ Artemis connection');
         } catch (error) {
-          this.logger.logError('Error closing connection', error as Error);
+          this.logger.logError('Error closing connection', error);
         }
         this.connection = null;
         // reset keepalive flag
@@ -694,7 +683,7 @@ export class ActiveMQArtemisService {
               this.heartbeatSender = null;
             }
           } catch (err) {
-            this.logger.logError('Error closing heartbeatSender on close', err as Error);
+            this.logger.logError('Error closing heartbeatSender on close', err);
           }
         }
       }

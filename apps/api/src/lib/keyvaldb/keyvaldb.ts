@@ -40,7 +40,7 @@ export async function cacheGetJson<T>(key: string): Promise<T | null> {
     if (!val) {
       return null;
     }
-    return JSON.parse(val) as T;
+    return JSON.parse(val);
   } catch {
     return null;
   }

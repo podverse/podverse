@@ -26,6 +26,8 @@ import {
   CRUD_MASK_ALL,
   CRUD_MASK_NONE,
   crudMaskHas,
+  getOwnPropertyValue,
+  isPlainObject,
 } from '@podverse/helpers';
 import { validatePassword } from '@podverse/helpers-validation';
 
@@ -155,9 +157,9 @@ function assertNonSuperuserCannotTargetSuperuser(
 // Public: redeem invite link / set password from token
 router.post('/invite-link/redeem', async (req, res, next) => {
   try {
-    const body = req.body as { token?: unknown; password?: unknown };
-    const token = body.token;
-    const password = body.password;
+    const body: unknown = req.body;
+    const token = isPlainObject(body) ? getOwnPropertyValue(body, 'token') : undefined;
+    const password = isPlainObject(body) ? getOwnPropertyValue(body, 'password') : undefined;
 
     if (typeof token !== 'string' || token.length === 0) {
       res.status(400).json({ message: 'Token required' });

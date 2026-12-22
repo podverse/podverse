@@ -1,3 +1,4 @@
+import { isValidElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -19,10 +20,18 @@ vi.mock('../../../lib/server/bucketStorageDashboard.js', () => ({
   fetchBucketStorageEnabledForDashboard: vi.fn(),
 }));
 
+vi.mock('../../../lib/requests/apiRequestService.js', () => ({
+  ManagementApiRequestService: class {},
+}));
+
+vi.mock('./DashboardPageClient.js', () => ({
+  DashboardPageClient: () => null,
+}));
+
 import { redirect } from 'next/navigation';
 
 import { getManagementAuthService } from '../../../lib/auth/serverManagementSession.js';
-import type { ManagementApiRequestService } from '../../../lib/requests/apiRequestService.js';
+import { ManagementApiRequestService } from '../../../lib/requests/apiRequestService.js';
 import { ROUTES } from '../../../lib/routes';
 import { fetchBucketStorageEnabledForDashboard } from '../../../lib/server/bucketStorageDashboard.js';
 import DashboardPage from './page.js';
@@ -58,16 +67,21 @@ describe('DashboardPage (server)', () => {
   it('renders the dashboard client when the session is valid', async () => {
     vi.mocked(getManagementAuthService).mockResolvedValue({
       user: mockUser,
-      service: {} as ManagementApiRequestService,
+      service: new ManagementApiRequestService(),
     });
     vi.mocked(fetchBucketStorageEnabledForDashboard).mockResolvedValue(false);
 
     const tree = await DashboardPage();
 
     expect(tree).not.toBeNull();
-    const props = (tree as { props?: { initialUser?: unknown; bucketStorageEnabled?: boolean } })
-      .props;
-    expect(props?.initialUser).toEqual(mockUser);
-    expect(props?.bucketStorageEnabled).toBe(false);
+    if (!isValidElement(tree)) {
+      throw new Error('Expected dashboard element');
+    }
+    const props = tree.props;
+    if (typeof props !== 'object' || props === null) {
+      throw new Error('Expected dashboard props');
+    }
+    expect(Reflect.get(props, 'initialUser')).toEqual(mockUser);
+    expect(Reflect.get(props, 'bucketStorageEnabled')).toBe(false);
   });
 });

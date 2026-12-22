@@ -19,7 +19,7 @@ import { getSSRApiRequestService } from '../factories/apiRequestService';
 import { useLocaleDetect } from '../hooks/useLocaleDetect';
 import { decodeJwtPayloadUnverified } from '../lib/auth/jwtPayload';
 import { isTermsAcceptanceRequired } from '../lib/termsAcceptanceRequired';
-import Providers from '../providers/Providers';
+import { Providers } from '../providers/Providers';
 import { getSSRAuthState, getSSRJwtFromCookies } from '../utils/auth/ssrAuth';
 import { getParsedLocalSettings } from '../utils/localSettings/localSettings';
 import { toUITheme } from '../utils/localSettings/uiTheme';

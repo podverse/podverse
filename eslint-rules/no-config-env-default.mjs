@@ -1,10 +1,26 @@
 /**
  * Reports process.env.NAME ?? and process.env.NAME || in config files.
- * LOG_DIR may be empty. The registration block in eslint.config.mjs is commented.
+ * LOG_DIR may be empty. Optional names stay allowlisted until the operator says they are required.
  * Keep this file aligned with the MetaBoost copy.
  */
 
-const ALLOWED = new Set(['LOG_DIR']);
+const ALLOWED = new Set([
+  'AUTH_SECOND_FACTOR_KEY',
+  'CONTACT_EMAIL',
+  'LOG_DIR',
+  'MAILER_FROM',
+  'MAILER_HOST',
+  'MAILER_PASSWORD',
+  'MAILER_PORT',
+  'MAILER_USERNAME',
+  'MANAGED_COPY_CONTENT_DIR',
+  'MANAGEMENT_AUTH_SECOND_FACTOR_KEY',
+  'STATS_TRACK_EVENT_RETENTION_DAYS',
+  'TASTE_PROFILE_AGREEMENT_CONTENT_DIR',
+  'TERMS_OF_SERVICE_CONTENT_DIR',
+  'TERMS_OF_SERVICE_VERSION',
+  'VALUE_FOR_VALUE_AGREEMENT_CONTENT_DIR',
+]);
 
 /**
  * @param {import('estree').Node | null | undefined} node

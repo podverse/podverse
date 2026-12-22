@@ -219,8 +219,9 @@ describe('auth routes', () => {
       expect(res.status).toBe(200);
       expect(res.body.message).toBe('Authenticated successfully');
       expect(res.headers['set-cookie']).toBeDefined();
-      const cookieHeader = res.headers['set-cookie'] as string[];
-      const hasJwtCookie = cookieHeader.some((c) => c.startsWith('jwt='));
+      const cookieHeader = res.headers['set-cookie'];
+      const cookies = Array.isArray(cookieHeader) ? cookieHeader : [];
+      const hasJwtCookie = cookies.some((c) => c.startsWith('jwt='));
       expect(hasJwtCookie).toBe(true);
       expect(getByEmailMock).toHaveBeenCalled();
       expect(accountSessionStoreStub.startAccountSession).toHaveBeenCalledWith(
@@ -416,8 +417,8 @@ describe('auth routes', () => {
         sessionIdText: TEST_ACCOUNT_SESSION_ID_TEXT,
         reason: 'signed_out',
       });
-      const cookieHeader = res.headers['set-cookie'] as string[] | undefined;
-      if (cookieHeader) {
+      const cookieHeader = res.headers['set-cookie'];
+      if (Array.isArray(cookieHeader)) {
         const hasClearCookie = cookieHeader.some(
           (c) => c.includes('jwt=') && c.includes('Expires')
         );
@@ -747,7 +748,10 @@ describe('auth routes', () => {
       const issue = await request(app)
         .post(`${authBase}/mobile/token`)
         .send({ email: TEST_EMAIL, password: TEST_PASSWORD });
-      const refreshToken = issue.body.refresh_token as string;
+      const refreshToken = issue.body.refresh_token;
+      if (typeof refreshToken !== 'string') {
+        throw new Error('Expected refresh_token');
+      }
 
       const refreshOne = await request(app)
         .post(`${authBase}/mobile/refresh`)
@@ -760,7 +764,11 @@ describe('auth routes', () => {
         sessionIdText: TEST_ACCOUNT_SESSION_ID_TEXT,
         presentedTokenId: decodedRefreshTokenId(refreshToken),
       });
-      expect(decodedRefreshTokenId(refreshOne.body.refresh_token as string)).not.toBe(
+      const rotatedRefreshToken = refreshOne.body.refresh_token;
+      if (typeof rotatedRefreshToken !== 'string') {
+        throw new Error('Expected rotated refresh_token');
+      }
+      expect(decodedRefreshTokenId(rotatedRefreshToken)).not.toBe(
         decodedRefreshTokenId(refreshToken)
       );
     });

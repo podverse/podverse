@@ -79,9 +79,9 @@ export function TextInputNumberIncrement({
       }
       valueRef.current = String(next);
       /* Synthetic change event for numeric steppers — parent handlers read target.value only. */
-      const syntheticEvent = {
+      const syntheticEvent: ChangeEvent<HTMLInputElement> = Object.assign(Object.create(null), {
         target: { value: String(next) },
-      } as ChangeEvent<HTMLInputElement>;
+      });
       onChangeRef.current(syntheticEvent);
     },
     [step, min, max]

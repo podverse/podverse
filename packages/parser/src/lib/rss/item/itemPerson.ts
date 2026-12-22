@@ -1,13 +1,12 @@
-import type { Episode } from 'podverse-partytime/core';
-
 import type { EntityManager, Item } from '@podverse/orm';
 import { ItemPersonService } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemPersonDtos } from '@podverse/parser-mapping';
 
 import { handleParsedManyData } from '../base/handleParsedManyData.js';
 
 export const handleParsedItemPerson = async (
-  parsedItem: Episode,
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem,
   item: Item,
   transactionalEntityManager?: EntityManager
 ) => {

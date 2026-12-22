@@ -23,6 +23,11 @@ import type { PodcastsListProps } from './PodcastsPageClient';
 import type { PodcastsPageDropdownConfigCurrentParams } from './PodcastsPageDropdownConfig';
 import { getPodcastsPageFilterParams } from './PodcastsPageDropdownConfig';
 
+const [firstCategoryMappingKey, ...restCategoryMappingKeys] = CATEGORY_MAPPING_KEYS;
+if (firstCategoryMappingKey === undefined) {
+  throw new Error('CATEGORY_MAPPING_KEYS is empty');
+}
+
 const searchParamsSchema = z.object({
   page: z
     .string()
@@ -33,7 +38,7 @@ const searchParamsSchema = z.object({
   sort: z.enum(QUERY_PARAMS_SUBSCRIBED_FULL_SORT).optional().nullable().default(null),
   range: z.enum(QUERY_PARAMS_STATS_RANGE_VALUES).optional().nullable().default(null),
   category: z
-    .enum(CATEGORY_MAPPING_KEYS as [string, ...string[]])
+    .enum([firstCategoryMappingKey, ...restCategoryMappingKeys])
     .optional()
     .nullable()
     .default(null),

@@ -1,59 +1,58 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemChapter,
-  DTOItemSoundbite,
-} from '@podverse/helpers';
-
+import {
+  makeChannel,
+  makeChapter,
+  makeClip,
+  makeItem,
+  makeSoundbite,
+} from '../../../test/dtoFixtures';
 import type { PlaybackTarget } from '../../playback';
 import {
   resolveEmbedPlaybackPauseAtSeconds,
   resolveEmbedPlaybackResetSeconds,
 } from '../resolveEmbedPlaybackResetSeconds';
 
-const clip = {
+const clip = makeClip({
   id_text: 'clip-1',
   start_time: '12',
   end_time: '42',
-} as unknown as DTOClip;
+});
 
-const soundbite = {
+const soundbite = makeSoundbite({
   id_text: 'sb-1',
   start_time: '30',
   duration: '15',
-} as unknown as DTOItemSoundbite;
+});
 
-const chapter = {
+const chapter = makeChapter({
   id_text: 'ch-1',
   start_time: '20',
   end_time: '50',
-} as unknown as DTOItemChapter;
+});
 
-const item = { id_text: 'item-1' } as unknown as DTOItem;
-const channel = { id_text: 'channel-1' } as unknown as DTOChannel;
+const item = makeItem({ id_text: 'item-1' });
+const channel = makeChannel({ id_text: 'channel-1' });
 
-const chapterTarget = {
+const chapterTarget: PlaybackTarget = {
   kind: 'chapter',
   chapter,
   item,
   channel,
-} as PlaybackTarget;
+};
 
-const podcastTarget = {
+const podcastTarget: PlaybackTarget = {
   kind: 'item-podcast',
   item,
   channel,
-} as PlaybackTarget;
+};
 
-const musicTarget = {
+const musicTarget: PlaybackTarget = {
   kind: 'item-music',
   item,
   channel,
   intent: 'explicit_play',
-} as PlaybackTarget;
+};
 
 describe('resolveEmbedPlaybackResetSeconds', () => {
   it('returns chapter start for chapter playback targets', () => {

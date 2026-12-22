@@ -6,7 +6,7 @@ import type { Response } from 'express';
 export function handleGenericErrorResponse(res: Response, error: any) {
   // TODO: how to handle logging of unknown server errors?
   if (config.nodeEnv !== 'production') {
-    loggerService.logError('Internal server error', error as Error);
+    loggerService.logError('Internal server error', error);
   }
 
   // Don't attempt to send response if headers already sent

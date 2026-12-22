@@ -10,14 +10,14 @@ type AndroidFlavorEnv = {
   MOBILE_ANDROID_FLAVOR?: string;
 };
 
-// createRequire returns an untyped module. The assertion matches module.exports.
+const androidFlavorModule: {
+  androidFlavorFromEnv: (env: AndroidFlavorEnv) => 'play' | 'foss';
+  assertFossAndroidEnv: (env: AndroidFlavorEnv) => void;
+  fossAndroidVersionCode: (version: string) => number;
+  isFossAndroidFlavor: (env: AndroidFlavorEnv) => boolean;
+} = require('./androidFlavor');
 const { androidFlavorFromEnv, assertFossAndroidEnv, fossAndroidVersionCode, isFossAndroidFlavor } =
-  require('./androidFlavor') as {
-    androidFlavorFromEnv: (env: AndroidFlavorEnv) => 'play' | 'foss';
-    assertFossAndroidEnv: (env: AndroidFlavorEnv) => void;
-    fossAndroidVersionCode: (version: string) => number;
-    isFossAndroidFlavor: (env: AndroidFlavorEnv) => boolean;
-  };
+  androidFlavorModule;
 
 const fossEnvMessage =
   'MOBILE_ANDROID_FLAVOR=foss needs EXPO_PUBLIC_MOBILE_PUSH_PROVIDER="unifiedpush" and EXPO_PUBLIC_MOBILE_BILLING="unavailable".';

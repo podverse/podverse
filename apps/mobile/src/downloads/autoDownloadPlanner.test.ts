@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DTOItem } from '@podverse/helpers/dto';
+import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 
+import { fixtureChannel, fixtureItem } from '../testSupport/dtoFixtures';
 import {
   type AutoDownloadChannelSettings,
   autoDownloadNetworkFromNetInfoType,
@@ -31,18 +33,37 @@ const item = (overrides: {
   enclosureType?: string;
   enclosureUri?: string;
 }): DTOItem =>
-  ({
+  fixtureItem({
     id_text: overrides.id_text,
     pub_date: overrides.pub_date,
-    live_item: overrides.live === true ? { status: 'live' } : null,
-    channel: { id_text: overrides.channelIdText },
+    live_item:
+      overrides.live === true
+        ? {
+            id: 1,
+            item_id: 1,
+            live_item_status: { id: LiveItemStatusEnum.Live },
+            live_item_status_id: LiveItemStatusEnum.Live,
+            start_time: '2026-01-01T00:00:00.000Z',
+          }
+        : null,
+    channel: fixtureChannel({ id_text: overrides.channelIdText }),
     item_enclosures: [
       {
+        id: 1,
+        item_enclosure_default: false,
+        item_enclosure_integrity: null,
+        item_enclosure_sources: [
+          {
+            id: 1,
+            item_enclosure_id: 1,
+            uri: overrides.enclosureUri ?? 'https://example.com/ep.mp3',
+          },
+        ],
+        item_id: 1,
         type: overrides.enclosureType ?? 'audio/mpeg',
-        item_enclosure_sources: [{ uri: overrides.enclosureUri ?? 'https://example.com/ep.mp3' }],
       },
     ],
-  }) as DTOItem;
+  });
 
 describe('planAutoDownloads', () => {
   it('enqueues a new eligible item on Wi-Fi after the watermark', () => {
@@ -330,22 +351,34 @@ describe('planAutoDownloads', () => {
         }),
       ],
     ]);
-    const mixed: DTOItem = {
+    const mixed: DTOItem = fixtureItem({
       id_text: 'mix',
       pub_date: '2026-02-01T00:00:00.000Z',
       live_item: null,
-      channel: { id_text: 'ch1' },
+      channel: fixtureChannel({ id_text: 'ch1' }),
       item_enclosures: [
         {
+          id: 1,
+          item_enclosure_default: false,
+          item_enclosure_integrity: null,
+          item_enclosure_sources: [
+            { id: 1, item_enclosure_id: 1, uri: 'https://example.com/ep.mp3' },
+          ],
+          item_id: 1,
           type: 'audio/mpeg',
-          item_enclosure_sources: [{ uri: 'https://example.com/ep.mp3' }],
         },
         {
+          id: 2,
+          item_enclosure_default: false,
+          item_enclosure_integrity: null,
+          item_enclosure_sources: [
+            { id: 2, item_enclosure_id: 2, uri: 'https://example.com/ep.mp4' },
+          ],
+          item_id: 1,
           type: 'video/mp4',
-          item_enclosure_sources: [{ uri: 'https://example.com/ep.mp4' }],
         },
       ],
-    } as DTOItem;
+    });
     const actions = planAutoDownloads({
       channelsByIdText: channels,
       existingStatuses: new Map(),

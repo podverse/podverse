@@ -19,12 +19,12 @@ export class ItemValueRecipientService extends BaseManyService<ItemValueRecipien
   }
 
   async update(item_value: ItemValue, dto: ItemValueRecipientDto): Promise<ItemValueRecipient> {
-    const whereKeys = [
+    const whereKeys: (keyof ItemValueRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ItemValueRecipient)[];
+    ];
     return super._update(item_value, whereKeys, dto);
   }
 
@@ -32,12 +32,12 @@ export class ItemValueRecipientService extends BaseManyService<ItemValueRecipien
     item_value: ItemValue,
     dtos: ItemValueRecipientDto[]
   ): Promise<ItemValueRecipient[]> {
-    const whereKeys = [
+    const whereKeys: (keyof ItemValueRecipient)[] = [
       'type',
       'address',
       'custom_key',
       'custom_value',
-    ] as (keyof ItemValueRecipient)[];
+    ];
     return super._updateMany(item_value, whereKeys, dtos);
   }
 

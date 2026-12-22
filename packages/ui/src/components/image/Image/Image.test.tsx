@@ -157,7 +157,10 @@ describe('Image', () => {
       <Image alt="Episode" fill height={88} src={null} width={88} />
     );
 
-    const outer = container.firstElementChild as HTMLElement;
+    const outer = container.firstElementChild;
+    if (!(outer instanceof HTMLElement)) {
+      throw new Error('expected image frame');
+    }
     const placeholderImage = screen.getByTestId('next-image');
 
     expect(outer.style.width).toBe('');

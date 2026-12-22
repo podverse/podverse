@@ -1,5 +1,3 @@
-import type { Episode } from 'podverse-partytime/core';
-
 import { hasValidFeedUuid } from '@podverse/helpers';
 import type { Channel, EntityManager, Item } from '@podverse/orm';
 import {
@@ -10,10 +8,11 @@ import {
   ItemValueTimeSplitRemoteItemService,
   ItemValueTimeSplitService,
 } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemValueDtos } from '@podverse/parser-mapping';
 
 export const handleParsedItemValue = async (
-  parsedItem: Episode,
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem,
   item: Item,
   channel: Channel,
   transactionalEntityManager?: EntityManager
