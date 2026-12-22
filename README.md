@@ -82,6 +82,12 @@ Local image builds and checks: [docs/QUICKSTART.md](docs/QUICKSTART.md#docker-im
   boost flow and local setup
 - [Contributing](docs/development/CONTRIBUTING.md) - Development workflow and PR guidelines
 - [IDE Setup](docs/development/IDE-SETUP.md) - VS Code configuration and debugging
+- [Internationalization](docs/localization/I18N.md) - Catalog layout, locales, and Weblate
+
+## Translations
+
+Podverse uses [Hosted Weblate](https://hosted.weblate.org/projects/podverse/) for translations.
+Catalog files live in this repository under `packages/i18n-catalog/`.
 
 ## License
 
