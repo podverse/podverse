@@ -1241,7 +1241,11 @@
       "mark_played": "Bölümleri oynatıldı olarak işaretle",
       "profiles": "Dinleyici profillerine abone ol",
       "api_keys": "Geliştirici API anahtarları",
-      "support_foss": "Açık kaynak yazılımı destekle"
+      "support_foss": "Açık kaynak yazılımı destekle",
+      "recommendations": "Öneriler",
+      "chapters": "Fasıllar",
+      "notifications": "Bildirimler",
+      "taste_profile": "Zevk Profili"
     },
     "membership_expiring_warning": "{type} süresi {date} tarihinde dolacak. Premium özellikleri kullanmaya devam etmek için şimdi uzat.",
     "membership_expiring_warning_trial": "{type} süresi {date} tarihinde dolacak. Premium özellikleri kullanmaya devam etmek için şimdi üyelik satın al.",

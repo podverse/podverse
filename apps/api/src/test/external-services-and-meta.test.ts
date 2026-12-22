@@ -363,7 +363,7 @@ describe('external services, feed, medium-value, membership, claim, metaboost, m
       expect(Array.isArray(features)).toBe(true);
       const subscribe = features.find((row: { id?: string }) => row.id === 'subscribe');
       expect(subscribe).toMatchObject({
-        name: 'Suscribirse a podcasts *',
+        name: 'Suscríbete a podcasts *',
         free: true,
         premium: true,
       });

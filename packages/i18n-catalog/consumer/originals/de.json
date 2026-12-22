@@ -1241,7 +1241,11 @@
       "mark_played": "Folgen als gespielt markieren",
       "profiles": "Hörerprofile abonnieren",
       "api_keys": "Entwickler-API-Schlüssel",
-      "support_foss": "Open-Source-Software unterstützen"
+      "support_foss": "Open-Source-Software unterstützen",
+      "recommendations": "Empfehlungen",
+      "chapters": "Kapitel",
+      "notifications": "Benachrichtigungen",
+      "taste_profile": "Geschmacksprofil"
     },
     "membership_expiring_warning": "Ihre {type} läuft am {date} ab. Verlängern Sie jetzt, um Premium-Funktionen weiter zu nutzen.",
     "membership_expiring_warning_trial": "Ihre {type} läuft am {date} ab. Kaufen Sie jetzt eine Mitgliedschaft, um Premium-Funktionen weiter zu nutzen.",

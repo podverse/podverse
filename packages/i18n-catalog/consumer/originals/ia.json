@@ -1241,7 +1241,11 @@
       "mark_played": "Marcar episodios como reproducite",
       "profiles": "Subscriber a profilos de ascoltatores",
       "api_keys": "Claves API de disveloppator",
-      "support_foss": "Supportar software a codice aperte"
+      "support_foss": "Supportar software a codice aperte",
+      "recommendations": "Recommendationes",
+      "chapters": "Capitulos",
+      "notifications": "Notificationes",
+      "taste_profile": "Taste Profile"
     },
     "membership_expiring_warning": "Tu {type} expira le {date}. Extende ora pro continuar a usar functiones Premium.",
     "membership_expiring_warning_trial": "Tu {type} expira le {date}. Compra un membresia ora pro continuar a usar functiones Premium.",

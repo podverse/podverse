@@ -1,7 +1,16 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   height: 1.25rem;
   min-height: 1.25rem;
   padding: 0 var(--spacing-xs);
+  border-radius: 36px;
+  background: var(--button-opaque-danger-bg);
+  color: var(--button-danger-color);
+  border: var(--button-border-size) solid var(--button-opaque-danger-border);
+  white-space: nowrap;
 }

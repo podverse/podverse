@@ -1241,7 +1241,11 @@
       "mark_played": "Отметка выпусков как прослушанных",
       "profiles": "Подписка на профили слушателей",
       "api_keys": "Ключи API для разработчиков",
-      "support_foss": "Поддержка открытого ПО"
+      "support_foss": "Поддержка открытого ПО",
+      "recommendations": "Рекомендации",
+      "chapters": "Главы",
+      "notifications": "Уведомления",
+      "taste_profile": "Профиль вкусов"
     },
     "membership_expiring_warning": "Ваш {type} истекает {date}. Продлите сейчас, чтобы продолжить пользоваться функциями Premium.",
     "membership_expiring_warning_trial": "Ваш {type} истекает {date}. Купите подписку сейчас, чтобы продолжить пользоваться функциями Premium.",

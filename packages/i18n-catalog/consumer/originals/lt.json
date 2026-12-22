@@ -1241,7 +1241,11 @@
       "mark_played": "Žymėti epizodus kaip perklausytus",
       "profiles": "Prenumeruoti klausytojų profilius",
       "api_keys": "Kūrėjo API raktai",
-      "support_foss": "Remti atvirojo kodo programinę įrangą"
+      "support_foss": "Remti atvirojo kodo programinę įrangą",
+      "recommendations": "Rekomendacijos",
+      "chapters": "Skyriai",
+      "notifications": "Pranešimai",
+      "taste_profile": "Skonio profilis"
     },
     "membership_expiring_warning": "Jūsų {type} baigiasi {date}. Pratęskite dabar, kad toliau galėtumėte naudotis Premium funkcijomis.",
     "membership_expiring_warning_trial": "Jūsų {type} baigiasi {date}. Įsigykite narystę dabar, kad toliau galėtumėte naudotis Premium funkcijomis.",

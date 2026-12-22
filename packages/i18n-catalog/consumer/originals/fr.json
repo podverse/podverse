@@ -1241,7 +1241,11 @@
       "mark_played": "Marquer les épisodes comme lus",
       "profiles": "S'abonner aux profils d'auditeurs",
       "api_keys": "Clés d'API pour les développeurs",
-      "support_foss": "Soutenir le logiciel libre"
+      "support_foss": "Soutenir le logiciel libre",
+      "recommendations": "Recommandations",
+      "chapters": "Chapitres",
+      "notifications": "Notifications",
+      "taste_profile": "Profil de goûts"
     },
     "membership_expiring_warning": "Votre {type} expire le {date}. Prolongez maintenant pour continuer à utiliser les fonctionnalités Premium.",
     "membership_expiring_warning_trial": "Votre {type} expire le {date}. Achetez un abonnement maintenant pour continuer à utiliser les fonctionnalités Premium.",
