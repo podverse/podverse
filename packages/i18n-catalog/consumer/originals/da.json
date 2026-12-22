@@ -1241,7 +1241,11 @@
       "mark_played": "Markér episoder som afspillet",
       "profiles": "Abonner på lytterprofiler",
       "api_keys": "Udvikler-API-nøgler",
-      "support_foss": "Støt open source-software"
+      "support_foss": "Støt open source-software",
+      "recommendations": "Anbefalinger",
+      "chapters": "Kapitler",
+      "notifications": "Notifikationer",
+      "taste_profile": "Smagsprofil"
     },
     "membership_expiring_warning": "Din {type} udløber den {date}. Forlæng nu for at fortsætte med at bruge Premium-funktioner.",
     "membership_expiring_warning_trial": "Din {type} udløber den {date}. Køb et medlemskab nu for at fortsætte med at bruge Premium-funktioner.",

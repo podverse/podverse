@@ -1241,7 +1241,11 @@
       "mark_played": "Segna gli episodi come riprodotti",
       "profiles": "Iscriviti ai profili degli ascoltatori",
       "api_keys": "Chiavi API per sviluppatori",
-      "support_foss": "Sostieni il software open source"
+      "support_foss": "Sostieni il software open source",
+      "recommendations": "Consigli",
+      "chapters": "Capitoli",
+      "notifications": "Notifiche",
+      "taste_profile": "Profilo dei gusti"
     },
     "membership_expiring_warning": "{type} scade il {date}. Estendi ora per continuare a usare le funzioni Premium.",
     "membership_expiring_warning_trial": "{type} scade il {date}. Acquista un abbonamento ora per continuare a usare le funzioni Premium.",

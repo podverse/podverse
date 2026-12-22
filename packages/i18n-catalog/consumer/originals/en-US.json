@@ -1241,7 +1241,11 @@
       "mark_played": "Mark Episodes as Played",
       "profiles": "Subscribe to Listener Profiles",
       "api_keys": "Developer API Keys",
-      "support_foss": "Support Open Source Software"
+      "support_foss": "Support Open Source Software",
+      "recommendations": "Recommendations",
+      "chapters": "Chapters",
+      "notifications": "Notifications",
+      "taste_profile": "Taste Profile"
     },
     "membership_expiring_warning": "Your {type} expires on {date}. Extend now to continue using Premium features.",
     "membership_expiring_warning_trial": "Your {type} expires on {date}. Buy a membership now to continue using Premium features.",

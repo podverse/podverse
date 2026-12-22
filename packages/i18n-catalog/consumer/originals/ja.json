@@ -1241,7 +1241,11 @@
       "mark_played": "エピソードを再生済みにする",
       "profiles": "リスナープロフィールを購読",
       "api_keys": "開発者 API キー",
-      "support_foss": "オープンソースソフトウェアを支援"
+      "support_foss": "オープンソースソフトウェアを支援",
+      "recommendations": "おすすめ",
+      "chapters": "チャプター",
+      "notifications": "通知",
+      "taste_profile": "テイストプロフィール"
     },
     "membership_expiring_warning": "{type} は {date} に期限切れになります。Premium 機能を使い続けるには、今すぐ延長してください。",
     "membership_expiring_warning_trial": "{type} は {date} に期限切れになります。Premium 機能を使い続けるには、今すぐメンバーシップを購入してください。",

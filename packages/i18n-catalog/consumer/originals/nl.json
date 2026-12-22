@@ -1241,7 +1241,11 @@
       "mark_played": "Afleveringen als afgespeeld markeren",
       "profiles": "Abonneren op luisteraarsprofielen",
       "api_keys": "API-sleutels voor ontwikkelaars",
-      "support_foss": "Open-sourcesoftware steunen"
+      "support_foss": "Open-sourcesoftware steunen",
+      "recommendations": "Aanbevelingen",
+      "chapters": "Hoofdstukken",
+      "notifications": "Meldingen",
+      "taste_profile": "Smaakprofiel"
     },
     "membership_expiring_warning": "Je {type} verloopt op {date}. Verleng nu om Premium-functies te blijven gebruiken.",
     "membership_expiring_warning_trial": "Je {type} verloopt op {date}. Koop nu een lidmaatschap om Premium-functies te blijven gebruiken.",

@@ -1241,7 +1241,11 @@
       "mark_played": "Markera avsnitt som spelade",
       "profiles": "Prenumerera på lyssnarprofiler",
       "api_keys": "API-nycklar för utvecklare",
-      "support_foss": "Stöd programvara med öppen källkod"
+      "support_foss": "Stöd programvara med öppen källkod",
+      "recommendations": "Rekommendationer",
+      "chapters": "Kapitel",
+      "notifications": "Aviseringar",
+      "taste_profile": "Smakprofil"
     },
     "membership_expiring_warning": "Din {type} går ut den {date}. Förläng nu för att fortsätta använda Premium-funktioner.",
     "membership_expiring_warning_trial": "Din {type} går ut den {date}. Köp ett medlemskap nu för att fortsätta använda Premium-funktioner.",

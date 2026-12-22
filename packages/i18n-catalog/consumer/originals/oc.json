@@ -1241,7 +1241,11 @@
       "mark_played": "Marcar los episòdis coma legits",
       "profiles": "S'abonar als perfils d'auditors",
       "api_keys": "Claus d'API de desvolopaire",
-      "support_foss": "Sosténer lo logicial de font dobèrta"
+      "support_foss": "Sosténer lo logicial de font dobèrta",
+      "recommendations": "Recomandacions",
+      "chapters": "Capítols",
+      "notifications": "Notificacions",
+      "taste_profile": "Perfil de gosts"
     },
     "membership_expiring_warning": "Vòstre {type} expira lo {date}. Perlongatz ara per contunhar d'utilizar las foncionalitats Premium.",
     "membership_expiring_warning_trial": "Vòstre {type} expira lo {date}. Crompatz una adesion ara per contunhar d'utilizar las foncionalitats Premium.",
