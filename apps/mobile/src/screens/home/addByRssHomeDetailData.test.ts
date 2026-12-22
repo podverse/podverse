@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { getAddByRSSHashId } from '@podverse/helpers';
+import { getAddByRSSHashId, isPlainObject } from '@podverse/helpers';
+import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 import { convertParsedRSSFeedToCompat } from '@podverse/parser-mapping';
 
 import { safeJsonParse } from '../../data/db/serialization';
+
+const isMappedFeed = (value: unknown): value is AddByRSSMappedFeed =>
+  isPlainObject(value) && isPlainObject(value.channel) && Array.isArray(value.items);
 import { toAddByRssItemPlaybackResourceData } from '../../lib/addByRss/domain';
 import { addByRssDownloadItemIdText } from '../../lib/addByRss/downloadIdText';
 import {
@@ -87,9 +91,9 @@ describe('add-by-RSS Home detail data', () => {
 
   it('sorts episodes by title or newest publication date after a SQLite date round-trip', () => {
     const rows = buildAddByRssHomeDetailData(feed, mappedFeed).episodeRows;
-    const reloaded = safeJsonParse<typeof mappedFeed>(JSON.stringify(mappedFeed));
-    expect(reloaded).not.toBeNull();
-    if (reloaded === null) {
+    const reloaded = safeJsonParse(JSON.stringify(mappedFeed));
+    expect(isMappedFeed(reloaded)).toBe(true);
+    if (!isMappedFeed(reloaded)) {
       return;
     }
     const reloadedRows = buildAddByRssHomeDetailData(feed, reloaded).episodeRows;

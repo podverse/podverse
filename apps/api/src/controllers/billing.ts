@@ -50,8 +50,11 @@ import type {
 import {
   BILLING_API_ERROR_CODES,
   BILLING_CLIENT_VERSION_HEADER,
+  BILLING_REVOCATION_REASONS,
   BillingProcessorRecordNotFoundError,
   BillingWebhookVerificationError,
+  isBillingPlatform,
+  isPlainObject,
 } from '@podverse/helpers';
 import type { BillingCheckoutSession, BillingProcessorProduct } from '@podverse/orm';
 import {
@@ -107,14 +110,91 @@ function getPriceCatalogService(): BillingPriceCatalogService {
   return priceCatalogService;
 }
 
-/** Joi returns `any`; the schema is what makes the value match `T`. */
-function parseInput<T>(schema: ObjectSchema, input: unknown, res: Response): T | null {
+const isOptionalString = (value: unknown): boolean =>
+  value === undefined || typeof value === 'string';
+
+const isCheckoutOptionsQuery = (value: unknown): value is CheckoutOptionsQuery =>
+  isPlainObject(value) &&
+  typeof value.platform === 'string' &&
+  isBillingPlatform(value.platform) &&
+  isOptionalString(value.storefront);
+
+const isPayPalCheckoutBody = (value: unknown): value is PayPalCheckoutBody =>
+  isPlainObject(value) &&
+  typeof value.processor_product_id === 'number' &&
+  isOptionalString(value.return_url) &&
+  isOptionalString(value.cancel_url);
+
+const isPayPalOrderParams = (value: unknown): value is PayPalOrderParams =>
+  isPlainObject(value) && typeof value.id === 'string';
+
+const isAppleTransactionBody = (value: unknown): value is AppleTransactionBody =>
+  isPlainObject(value) &&
+  typeof value.transaction_id === 'string' &&
+  isOptionalString(value.product_id) &&
+  isOptionalString(value.signed_transaction);
+
+const isGooglePurchaseBody = (value: unknown): value is GooglePurchaseBody =>
+  isPlainObject(value) &&
+  typeof value.purchase_token === 'string' &&
+  typeof value.product_id === 'string' &&
+  typeof value.order_id === 'string';
+
+const isRestorePurchase = (value: unknown): value is RestoreBody['purchases'][number] =>
+  isPlainObject(value) &&
+  typeof value.external_id === 'string' &&
+  (value.external_product_id === undefined ||
+    value.external_product_id === null ||
+    typeof value.external_product_id === 'string') &&
+  (value.external_transaction_id === undefined ||
+    value.external_transaction_id === null ||
+    typeof value.external_transaction_id === 'string') &&
+  (value.signed_transaction === undefined ||
+    value.signed_transaction === null ||
+    typeof value.signed_transaction === 'string');
+
+const isRestoreBody = (value: unknown): value is RestoreBody =>
+  isPlainObject(value) &&
+  (value.processor === 'apple' || value.processor === 'google_play') &&
+  Array.isArray(value.purchases) &&
+  value.purchases.every(isRestorePurchase);
+
+const isStrikeCheckoutBody = (value: unknown): value is StrikeCheckoutBody =>
+  isPlainObject(value) &&
+  typeof value.processor_product_id === 'number' &&
+  typeof value.platform === 'string' &&
+  isBillingPlatform(value.platform);
+
+const isStrikeCheckoutParams = (value: unknown): value is StrikeCheckoutParams =>
+  isPlainObject(value) && typeof value.id === 'number';
+
+const isSimulateEvent = (value: unknown): value is TestBillingEventSimulation =>
+  isPlainObject(value) &&
+  (value.type === 'payment_settled' ||
+    (value.type === 'refund_or_revoke' &&
+      typeof value.reason === 'string' &&
+      BILLING_REVOCATION_REASONS.some((reason) => reason === value.reason)));
+
+const isSimulateBody = (value: unknown): value is SimulateBody =>
+  isPlainObject(value) && isSimulateEvent(value.event);
+
+/** Joi validates the payload; the guard keeps the result from being assigned as `any`. */
+function parseInput<T>(
+  schema: ObjectSchema,
+  input: unknown,
+  res: Response,
+  isParsed: (value: unknown) => value is T
+): T | null {
   const { error, value } = schema.validate(input, DEFAULT_JOI_VALIDATION_OPTIONS);
   if (error) {
     res.status(400).json({ message: error.details[0]?.message ?? 'Validation error' });
     return null;
   }
-  const parsed: T = value;
+  const parsed: unknown = value;
+  if (!isParsed(parsed)) {
+    res.status(400).json({ message: 'Validation error' });
+    return null;
+  }
   return parsed;
 }
 
@@ -276,10 +356,11 @@ async function restoreOne(
 
 export class BillingController {
   static async getCheckoutOptions(req: Request, res: Response): Promise<void> {
-    const query = parseInput<CheckoutOptionsQuery>(
+    const query = parseInput(
       billingCheckoutOptionsQuerySchema,
       req.query,
-      res
+      res,
+      isCheckoutOptionsQuery
     );
     if (query === null) {
       return;
@@ -313,7 +394,7 @@ export class BillingController {
 
   static async createPayPalOrder(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const body = parseInput<PayPalCheckoutBody>(billingPayPalCheckoutBodySchema, req.body, res);
+    const body = parseInput(billingPayPalCheckoutBodySchema, req.body, res, isPayPalCheckoutBody);
     if (body === null) {
       return;
     }
@@ -375,7 +456,7 @@ export class BillingController {
 
   static async capturePayPalOrder(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const params = parseInput<PayPalOrderParams>(billingPayPalOrderParamsSchema, req.params, res);
+    const params = parseInput(billingPayPalOrderParamsSchema, req.params, res, isPayPalOrderParams);
     if (params === null) {
       return;
     }
@@ -418,7 +499,12 @@ export class BillingController {
 
   static async postAppleTransaction(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const body = parseInput<AppleTransactionBody>(billingAppleTransactionBodySchema, req.body, res);
+    const body = parseInput(
+      billingAppleTransactionBodySchema,
+      req.body,
+      res,
+      isAppleTransactionBody
+    );
     if (body === null) {
       return;
     }
@@ -441,7 +527,7 @@ export class BillingController {
   /** Google refunds a purchase that is not acknowledged within three days of buying it. */
   static async postGooglePurchase(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const body = parseInput<GooglePurchaseBody>(billingGooglePurchaseBodySchema, req.body, res);
+    const body = parseInput(billingGooglePurchaseBodySchema, req.body, res, isGooglePurchaseBody);
     if (body === null) {
       return;
     }
@@ -478,7 +564,7 @@ export class BillingController {
   /** Each purchase is restored on its own, so one the store no longer knows does not block the rest. */
   static async restorePurchases(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const body = parseInput<RestoreBody>(billingRestoreBodySchema, req.body, res);
+    const body = parseInput(billingRestoreBodySchema, req.body, res, isRestoreBody);
     if (body === null) {
       return;
     }
@@ -499,7 +585,7 @@ export class BillingController {
 
   static async createStrikeCheckout(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const body = parseInput<StrikeCheckoutBody>(billingStrikeCheckoutBodySchema, req.body, res);
+    const body = parseInput(billingStrikeCheckoutBodySchema, req.body, res, isStrikeCheckoutBody);
     if (body === null) {
       return;
     }
@@ -581,10 +667,11 @@ export class BillingController {
 
   static async getStrikeCheckout(req: Request, res: Response): Promise<void> {
     const user = getAuthenticatedUser(req);
-    const params = parseInput<StrikeCheckoutParams>(
+    const params = parseInput(
       billingStrikeCheckoutParamsSchema,
       req.params,
-      res
+      res,
+      isStrikeCheckoutParams
     );
     if (params === null) {
       return;
@@ -701,7 +788,7 @@ export class BillingController {
       );
       return;
     }
-    const body = parseInput<SimulateBody>(billingSimulateBodySchema, req.body, res);
+    const body = parseInput(billingSimulateBodySchema, req.body, res, isSimulateBody);
     if (body === null) {
       return;
     }

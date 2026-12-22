@@ -29,5 +29,11 @@ export type {
   MQOpmlImportMessage,
   MQTraceContext,
 } from './types/mq.js';
+export {
+  isMQAddByRSSMessage,
+  isMQFeedMessage,
+  isMQOpmlImportMessage,
+  parseJsonUnknown,
+} from './types/mqGuards.js';
 export type { ProcessOpmlImportJobParams } from './functions/mq/rss/processOpmlImport.js';
 export { createActiveMQShutdown } from './services/activeMQArtemis/shutdown.js';

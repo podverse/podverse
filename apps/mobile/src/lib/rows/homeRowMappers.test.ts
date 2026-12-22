@@ -6,6 +6,7 @@ vi.mock('react-native', () => {
 
 import type { DTOPlaylistResource, DTOQueueResource } from '@podverse/helpers/dto';
 
+import { isDTOPlaylistResource, isDTOQueueResource } from '../../data/db/jsonGuards';
 import { safeJsonParse } from '../../data/db/serialization';
 import { addByRssPlaybackMediaId } from '../addByRss/resourceData';
 import type { ItemHomeRowSource } from './homeRowMappers';
@@ -18,8 +19,8 @@ import {
 } from './homeRowMappers';
 
 const toQueueResource = (value: unknown): DTOQueueResource => {
-  const parsed = safeJsonParse<DTOQueueResource>(JSON.stringify(value));
-  if (parsed === null) {
+  const parsed = safeJsonParse(JSON.stringify(value));
+  if (!isDTOQueueResource(parsed)) {
     throw new Error('Failed to build DTOQueueResource fixture');
   }
   return parsed;
@@ -63,8 +64,8 @@ const buildResource = (overrides: Record<string, unknown> = {}): DTOQueueResourc
 };
 
 const toPlaylistResource = (value: unknown): DTOPlaylistResource => {
-  const parsed = safeJsonParse<DTOPlaylistResource>(JSON.stringify(value));
-  if (parsed === null) {
+  const parsed = safeJsonParse(JSON.stringify(value));
+  if (!isDTOPlaylistResource(parsed)) {
     throw new Error('Failed to build DTOPlaylistResource fixture');
   }
   return parsed;

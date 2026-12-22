@@ -9,7 +9,7 @@ import type { QueryParamsStatsRange } from '@podverse/helpers-requests';
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
 import { findChannelItemByGuid } from '../../lib/boost/findChannelItemByGuid';
 import { classifySyncError } from '../../sync/syncErrorClassification';
-import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
+import { getDb, initializeDatabase, isDTOItem, safeJsonParse, schema } from '../db';
 import type { ChannelItemRow, ChannelItemWindowRow } from '../db/schema';
 import type { ChannelItemRecord, ChannelItemWindow } from './channelItemWindow';
 import {
@@ -158,7 +158,8 @@ const completeDownloadIdsForItems = async (
 };
 
 const rowToItem = (row: Pick<ChannelItemRow, 'payloadJson'>): DTOItem | null => {
-  return safeJsonParse<DTOItem>(row.payloadJson);
+  const parsed = safeJsonParse(row.payloadJson);
+  return isDTOItem(parsed) ? parsed : null;
 };
 
 const rowsToRankedItems = (

@@ -8,6 +8,7 @@ import { hasImageHints, MQ_IMAGE_SHRINK_HINTS_CONFIG, MQ_QUEUES } from '@podvers
 import { parseRSSFeedAndSaveToDatabase } from '@podverse/parser';
 
 import { unknownErrorMessage } from '../../../lib/unknownError.js';
+import { isMQFeedMessage } from '../../../types/mqGuards.js';
 import { mqRSSAdd } from './add.js';
 import { mqImageShrinkHintAdd } from './addImageHint.js';
 
@@ -24,11 +25,24 @@ export const mqRSSRunParser = async (
       try {
         const bodyRaw = context.message?.body;
         const bodyStr = typeof bodyRaw === 'string' ? bodyRaw : '';
-        const receivedMessage = JSON.parse(bodyStr);
+        const receivedMessage: unknown = JSON.parse(bodyStr);
+        if (!isMQFeedMessage(receivedMessage)) {
+          throw new Error(
+            `mqRSSRunParser: url or podcast_index_id not found in message ${bodyStr}`
+          );
+        }
 
-        const { url, podcast_index_id, options } = receivedMessage;
-        if (url || podcast_index_id) {
-          const result = await parseRSSFeedAndSaveToDatabase(url, podcast_index_id, options);
+        const url = typeof receivedMessage.url === 'string' ? receivedMessage.url : '';
+        const podcastIndexId =
+          typeof receivedMessage.podcast_index_id === 'number'
+            ? receivedMessage.podcast_index_id
+            : 0;
+        if (url || podcastIndexId) {
+          const result = await parseRSSFeedAndSaveToDatabase(
+            url,
+            podcastIndexId,
+            receivedMessage.options
+          );
 
           if (
             result &&

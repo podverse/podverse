@@ -1,5 +1,6 @@
 import { asc } from 'drizzle-orm';
 
+import { isPlainObject } from '@podverse/helpers';
 import type { DTOAccount, DTOPerson } from '@podverse/helpers/dto';
 import type {
   QueryParamsStatsRange,
@@ -23,20 +24,21 @@ type PersonRefreshParams = {
   sort: 'recent' | 'top';
 };
 
+const isAccountSnapshot = (value: unknown): value is DTOAccount =>
+  isPlainObject(value) &&
+  typeof value.id === 'number' &&
+  typeof value.id_text === 'string' &&
+  typeof value.verified === 'boolean';
+
+const isPersonSnapshot = (value: unknown): value is DTOPerson =>
+  isPlainObject(value) &&
+  typeof value.id_text === 'string' &&
+  typeof value.display_name === 'string';
+
 const accountFromPayload = (raw: string): DTOAccount | null => {
   try {
-    const parsed = JSON.parse(raw);
-    if (
-      typeof parsed !== 'object' ||
-      parsed === null ||
-      typeof parsed.id !== 'number' ||
-      typeof parsed.id_text !== 'string' ||
-      typeof parsed.verified !== 'boolean'
-    ) {
-      return null;
-    }
-    const account: DTOAccount = parsed;
-    return account;
+    const parsed: unknown = JSON.parse(raw);
+    return isAccountSnapshot(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -44,17 +46,8 @@ const accountFromPayload = (raw: string): DTOAccount | null => {
 
 const personFromPayload = (raw: string): DTOPerson | null => {
   try {
-    const parsed = JSON.parse(raw);
-    if (
-      typeof parsed !== 'object' ||
-      parsed === null ||
-      typeof parsed.id_text !== 'string' ||
-      typeof parsed.display_name !== 'string'
-    ) {
-      return null;
-    }
-    const person: DTOPerson = parsed;
-    return person;
+    const parsed: unknown = JSON.parse(raw);
+    return isPersonSnapshot(parsed) ? parsed : null;
   } catch {
     return null;
   }

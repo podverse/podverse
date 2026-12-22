@@ -11,6 +11,7 @@ import {
   ACCOUNT_ENTITLEMENT_CAPABILITY,
   APP_ROUTES,
   getDedupeTTLSeconds,
+  isPlainObject,
   MQ_QUEUES,
   OnDemandParserEventType,
 } from '@podverse/helpers';
@@ -90,8 +91,11 @@ export class MQController {
                 if (type === 'refresh' && entitlements) {
                   const hourlyRefreshLimit = entitlements.maxManualRefreshesPerHour;
                   const hourlyKey = buildRSSOnDemandHourlyKey(accountId, type);
-                  const hourlyEntry = await cacheGetJson<{ count: number }>(hourlyKey);
-                  const hourlyCount = hourlyEntry?.count ?? 0;
+                  const hourlyEntry = await cacheGetJson(hourlyKey);
+                  const hourlyCount =
+                    isPlainObject(hourlyEntry) && typeof hourlyEntry.count === 'number'
+                      ? hourlyEntry.count
+                      : 0;
 
                   if (hourlyCount >= hourlyRefreshLimit) {
                     res.status(403).json({
@@ -108,8 +112,8 @@ export class MQController {
 
                 if (dedupeTTLSeconds) {
                   const dedupeKey = buildRSSOnDemandDedupeKey(accountId, type, finalDto.url);
-                  const existing = await cacheGetJson<{ createdAt: string }>(dedupeKey);
-                  if (existing) {
+                  const existing = await cacheGetJson(dedupeKey);
+                  if (existing !== null) {
                     res.status(429).json({
                       message: 'Duplicate request. Please wait before retrying.',
                       retry_after_seconds: dedupeTTLSeconds,

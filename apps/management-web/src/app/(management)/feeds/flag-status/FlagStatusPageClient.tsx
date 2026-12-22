@@ -343,11 +343,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
       setFeedStateFromLookup(f, conditionTypes);
     } catch (err) {
       const message = readApiErrorMessage(err);
-      setLoadError(
-        message !== null && message !== undefined && message !== ''
-          ? String(message)
-          : t('lookupErrorGeneric')
-      );
+      setLoadError(message !== undefined && message !== '' ? message : t('lookupErrorGeneric'));
     } finally {
       setLookupLoading(false);
     }
@@ -458,7 +454,7 @@ export function FlagStatusPageClient({ user }: FlagStatusPageClientProps) {
       setDirectoryRefresh((n) => n + 1);
     } catch (e) {
       const message = readApiErrorMessage(e);
-      setApplyError(message ? String(message) : t('applyErrorGeneric'));
+      setApplyError(message !== undefined && message !== '' ? message : t('applyErrorGeneric'));
     } finally {
       setApplyLoading(false);
     }

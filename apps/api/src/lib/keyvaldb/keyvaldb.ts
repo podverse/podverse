@@ -34,13 +34,14 @@ keyvaldb.on('connect', () => {
   connectionErrorLogged = false;
 });
 
-export async function cacheGetJson<T>(key: string): Promise<T | null> {
+export async function cacheGetJson(key: string): Promise<unknown> {
   try {
     const val = await keyvaldb.get(key);
     if (!val) {
       return null;
     }
-    return JSON.parse(val);
+    const parsed: unknown = JSON.parse(val);
+    return parsed;
   } catch {
     return null;
   }

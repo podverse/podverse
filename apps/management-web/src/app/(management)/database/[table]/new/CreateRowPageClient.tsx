@@ -93,8 +93,8 @@ export function CreateRowPageClient({ tableName }: CreateRowPageClientProps) {
         router.push(buildDatabaseRowPath(tableName, rowIdRaw));
       }
     } catch (err) {
-      const raw = readApiErrorMessage(err);
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToCreateRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToCreateRow'));
     } finally {
       setLoading(false);
     }

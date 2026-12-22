@@ -118,8 +118,8 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
       setEditing(false);
       setSuccess(true);
     } catch (err) {
-      const raw = readApiErrorMessage(err);
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToUpdateRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToUpdateRow'));
     } finally {
       setLoading(false);
     }
@@ -133,8 +133,8 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
       await deleteTableRow(tableName, rowId);
       router.push(buildDatabaseTablePath(tableName));
     } catch (err) {
-      const raw = readApiErrorMessage(err);
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToDeleteRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToDeleteRow'));
       setDeleteConfirmOpen(false);
     } finally {
       setDeleteLoading(false);

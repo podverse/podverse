@@ -1,10 +1,10 @@
 /**
- * Parse a JSON payload persisted by this app. Callers still check the fields they read.
+ * Parse a JSON payload persisted by this app. Callers narrow the result.
  * Returns `null` on malformed or empty payloads so callers can fall back.
  */
-export const safeJsonParse = <T>(raw: string): T | null => {
+export const safeJsonParse = (raw: string): unknown => {
   try {
-    const parsed: T | null = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (parsed === null || parsed === undefined) {
       return null;
     }

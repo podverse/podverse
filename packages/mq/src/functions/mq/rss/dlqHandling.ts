@@ -59,9 +59,10 @@ const processDlqMessage = (
   }
 };
 
-function safeJson(s: string) {
+function safeJson(s: string): unknown {
   try {
-    return JSON.parse(s);
+    const parsed: unknown = JSON.parse(s);
+    return parsed;
   } catch {
     return s;
   }

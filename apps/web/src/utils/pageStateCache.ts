@@ -1,9 +1,17 @@
+import { isPlainObject } from '@podverse/helpers';
+
 export interface PageState<TParams, TData = unknown> {
   filterParams: TParams;
   data?: TData;
   scrollPosition: number;
   timestamp: number;
 }
+
+const isPageState = <TParams, TData>(value: unknown): value is PageState<TParams, TData> =>
+  isPlainObject(value) &&
+  'filterParams' in value &&
+  typeof value.scrollPosition === 'number' &&
+  typeof value.timestamp === 'number';
 
 const CACHE_KEY_PREFIX = 'pv-page-state-';
 const MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes
@@ -39,7 +47,12 @@ export function getPageState<TParams, TData = unknown>(
   }
 
   try {
-    const state: PageState<TParams, TData> = JSON.parse(cached);
+    const parsed: unknown = JSON.parse(cached);
+    if (!isPageState<TParams, TData>(parsed)) {
+      sessionStorage.removeItem(cacheKey);
+      return null;
+    }
+    const state = parsed;
     // Check if cache is still fresh
     if (Date.now() - state.timestamp > MAX_AGE_MS) {
       sessionStorage.removeItem(cacheKey);

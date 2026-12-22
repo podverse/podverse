@@ -7,6 +7,7 @@ import { buildAddByRSSResourceData, getAddByRSSHashId } from './queuePlaylistHel
 import {
   buildMinimalAddByRSSItemFromResourceData,
   reconstructAddByRSSItemFromResourceData,
+  reconstructAddByRSSLivestreamFromResourceData,
 } from './reconstruct.js';
 
 const FEED_URL = 'https://feeds.example.com/show.xml';
@@ -124,5 +125,24 @@ describe('reconstructAddByRSSItemFromResourceData', () => {
     expect(item?.feedUrl).toBe(FEED_URL);
     if (!item) return;
     expect(getAddByRSSHashId(item)).toBe(getAddByRSSHashIdFromData(row));
+  });
+
+  it('returns null when the stored bundle is not a mapped feed item', () => {
+    expect(
+      reconstructAddByRSSItemFromResourceData(phoneRow({ bundle: { title: 'Episode One' } }))
+    ).toBeNull();
+  });
+});
+
+describe('reconstructAddByRSSLivestreamFromResourceData', () => {
+  it('returns null when live item data is incomplete', () => {
+    expect(
+      reconstructAddByRSSLivestreamFromResourceData(
+        phoneRow({
+          liveItem: { live_item_status: 'live' },
+          livestream_item: { enclosure: {} },
+        })
+      )
+    ).toBeNull();
   });
 });

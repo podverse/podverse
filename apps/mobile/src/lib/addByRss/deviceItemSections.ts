@@ -17,7 +17,7 @@ const readChapters = (chaptersBody: string | null): PIChapter[] => {
   if (chaptersBody === null) {
     return [];
   }
-  const parsed = safeJsonParse<unknown>(chaptersBody);
+  const parsed = safeJsonParse(chaptersBody);
   if (typeof parsed !== 'object' || parsed === null || !('chapters' in parsed)) {
     return [];
   }

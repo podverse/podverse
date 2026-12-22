@@ -43,12 +43,24 @@ function trimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function mappedObjectFromUnknown<T>(value: unknown): T | undefined {
-  if (!isPlainObject(value)) {
-    return undefined;
-  }
-  const mapped: T = Object.assign(Object.create(null), value);
-  return mapped;
+function isMappedFeedItem(value: unknown): value is AddByRSSMappedFeed['items'][number] {
+  return isPlainObject(value) && Array.isArray(value.enclosures);
+}
+
+function isMappedLiveItem(
+  value: unknown
+): value is AddByRSSMappedFeed['liveItems'][number]['liveItem'] {
+  return isPlainObject(value) && typeof value.live_item_status === 'number';
+}
+
+function isMappedLivestreamItem(
+  value: unknown
+): value is AddByRSSMappedFeed['liveItems'][number]['item'] {
+  return (
+    isPlainObject(value) &&
+    isPlainObject(value.enclosure) &&
+    typeof value.enclosure.url === 'string'
+  );
 }
 
 /** `feed_url` as stored. Resource data carries it canonical, which keeps the feed-form hash. */
@@ -75,8 +87,8 @@ function msFromIsoString(value: unknown): number {
 export function reconstructAddByRSSItemFromResourceData(
   resourceData: AddByRSSResourceData
 ): AddByRSSItemIndexItem | null {
-  const bundle = mappedObjectFromUnknown<AddByRSSMappedFeed['items'][number]>(resourceData.bundle);
-  if (!bundle) {
+  const bundle = resourceData.bundle;
+  if (!isMappedFeedItem(bundle)) {
     return null;
   }
 
@@ -185,14 +197,9 @@ export function buildMinimalAddByRSSItemFromResourceData(
 export function reconstructAddByRSSLivestreamFromResourceData(
   resourceData: AddByRSSResourceData
 ): AddByRSSLivestreamIndexItem | null {
-  const liveItem = mappedObjectFromUnknown<AddByRSSMappedFeed['liveItems'][number]['liveItem']>(
-    resourceData.liveItem
-  );
-  const livestreamItem = mappedObjectFromUnknown<AddByRSSMappedFeed['liveItems'][number]['item']>(
-    resourceData.livestream_item
-  );
-
-  if (!liveItem || !livestreamItem) {
+  const liveItem = resourceData.liveItem;
+  const livestreamItem = resourceData.livestream_item;
+  if (!isMappedLiveItem(liveItem) || !isMappedLivestreamItem(livestreamItem)) {
     return null;
   }
 

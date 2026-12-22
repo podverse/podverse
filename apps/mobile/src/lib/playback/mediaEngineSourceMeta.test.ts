@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import type {
   DTOChannel,
-  DTOClip,
   DTOItem,
   DTOItemChapter,
   DTOItemSoundbite,
@@ -11,6 +10,7 @@ import type {
 import { MediumEnum } from '@podverse/helpers/medium';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { isDTOClip } from '../../data/db/jsonGuards';
 import { safeJsonParse } from '../../data/db/serialization';
 import { addByRssPlaybackMediaId } from '../addByRss/resourceData';
 import {
@@ -123,10 +123,10 @@ describe('engineSourceIdentityFromTarget', () => {
     table_of_contents: false,
   };
   // The account and sharing fields are not read here.
-  const clip = safeJsonParse<DTOClip>(
+  const clip = safeJsonParse(
     JSON.stringify({ end_time: '20', id: 1, id_text: 'clip-1', item_id: null, start_time: '10' })
   );
-  if (clip === null) {
+  if (!isDTOClip(clip)) {
     throw new Error('Failed to build clip fixture');
   }
   const soundbite: DTOItemSoundbite = {
@@ -186,10 +186,10 @@ describe('engineSourceMatchesTarget', () => {
     table_of_contents: false,
   };
   // The account and sharing fields are not read here.
-  const clip = safeJsonParse<DTOClip>(
+  const clip = safeJsonParse(
     JSON.stringify({ end_time: '20', id: 1, id_text: 'clip-1', item_id: null, start_time: '10' })
   );
-  if (clip === null) {
+  if (!isDTOClip(clip)) {
     throw new Error('Failed to build clip fixture');
   }
   const chapterTarget: PlaybackTarget = {

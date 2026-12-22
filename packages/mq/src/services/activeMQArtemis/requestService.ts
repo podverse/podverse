@@ -17,7 +17,7 @@ export class ActiveMQArtemisRequestService {
     this.port = port;
   }
 
-  async request<T>(path: string): Promise<T> {
+  async request(path: string): Promise<unknown> {
     if (!this.username || !this.password) {
       throw new Error('ActiveMQArtemis username and password are required');
     }
@@ -28,10 +28,10 @@ export class ActiveMQArtemisRequestService {
       password: this.password,
     };
 
-    const response = await request<T | string>(managementUri, { auth });
+    const response = await request<unknown>(managementUri, { auth });
     const data = response.data;
     if (typeof data === 'string') {
-      const parsed: T = JSON.parse(data);
+      const parsed: unknown = JSON.parse(data);
       return parsed;
     }
     return data;

@@ -47,7 +47,7 @@ const readCurrentAccountIdText = async (): Promise<string | null> => {
   if (raw === undefined) {
     return null;
   }
-  const parsed = safeJsonParse<unknown>(raw);
+  const parsed = safeJsonParse(raw);
   if (!isObjectLike(parsed) || typeof parsed.id_text !== 'string' || parsed.id_text === '') {
     return null;
   }

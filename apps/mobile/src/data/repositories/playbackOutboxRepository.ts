@@ -190,7 +190,7 @@ const parsePayloadObject = (payloadJson: string | null): Record<string, unknown>
   if (payloadJson === null) {
     return null;
   }
-  const parsed = safeJsonParse<unknown>(payloadJson);
+  const parsed = safeJsonParse(payloadJson);
   return isRecord(parsed) ? parsed : null;
 };
 

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { DTOPlaylistResource } from '@podverse/helpers/dto';
 
+import { isDTOPlaylistResource } from '../../data/db/jsonGuards';
 import { safeJsonParse } from '../../data/db/serialization';
 import { resolvePlaylistDrop } from './resolvePlaylistDrop';
 
 const toPlaylistResource = (value: unknown): DTOPlaylistResource => {
-  const parsed = safeJsonParse<DTOPlaylistResource>(JSON.stringify(value));
-  if (parsed === null) {
+  const parsed = safeJsonParse(JSON.stringify(value));
+  if (!isDTOPlaylistResource(parsed)) {
     throw new Error('Failed to build playlist resource fixture');
   }
   return parsed;

@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { DTOQueueResource } from '@podverse/helpers/dto';
 import { PAGINATION } from '@podverse/helpers/pagination';
 
+import { isDTOQueueResource } from '../../data/db/jsonGuards';
 import { safeJsonParse } from '../../data/db/serialization';
 import { readHistoryPages } from './historyPages';
 
 const buildResource = (id: number): DTOQueueResource => {
-  const parsed = safeJsonParse<DTOQueueResource>(
+  const parsed = safeJsonParse(
     JSON.stringify({
       clip_id: null,
       completed: false,
@@ -21,7 +22,7 @@ const buildResource = (id: number): DTOQueueResource => {
       playlist_id: 1,
     })
   );
-  if (parsed === null) {
+  if (!isDTOQueueResource(parsed)) {
     throw new Error('Failed to build DTOQueueResource fixture');
   }
   return parsed;

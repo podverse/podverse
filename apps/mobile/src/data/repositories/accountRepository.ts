@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 
+import { isPlainObject } from '@podverse/helpers';
 import type { DTOAccount } from '@podverse/helpers/dto';
 
 // Import directly from the request module (not the auth barrel) to avoid a cycle:
@@ -27,21 +28,16 @@ type RefreshOptions = {
   timeoutMs?: number;
 };
 
+const isAccountSnapshot = (value: unknown): value is DTOAccount =>
+  isPlainObject(value) &&
+  typeof value.id === 'number' &&
+  typeof value.id_text === 'string' &&
+  typeof value.verified === 'boolean';
+
 const parseAccountSnapshot = (raw: string): DTOAccount | null => {
   try {
-    const parsed = JSON.parse(raw);
-    if (
-      typeof parsed !== 'object' ||
-      parsed === null ||
-      typeof parsed.id !== 'number' ||
-      typeof parsed.id_text !== 'string' ||
-      typeof parsed.verified !== 'boolean'
-    ) {
-      return null;
-    }
-
-    const account: DTOAccount = parsed;
-    return account;
+    const parsed: unknown = JSON.parse(raw);
+    return isAccountSnapshot(parsed) ? parsed : null;
   } catch {
     return null;
   }

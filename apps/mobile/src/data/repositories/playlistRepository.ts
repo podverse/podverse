@@ -18,7 +18,14 @@ import type { ApiListResponse } from '@podverse/helpers-requests';
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
 import { withCanonicalAddByRssFeedUrl } from '../../lib/addByRss/resourceData';
 import { isOfflineModeEnabled, OfflineModeEnabledError } from '../../prefs/offlineMode';
-import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
+import {
+  getDb,
+  initializeDatabase,
+  isDTOPlaylist,
+  isDTOPlaylistResource,
+  safeJsonParse,
+  schema,
+} from '../db';
 import type { NativeCacheBrowseNode } from '../nativeCache';
 import { projectLibraryBrowseIndexToNativeCache } from '../nativeCache';
 import {
@@ -188,8 +195,13 @@ const paginateList = <T>(values: T[], page: number, limit: number): ApiListRespo
   };
 };
 
+const playlistFromPayloadJson = (payloadJson: string): DTOPlaylist | null => {
+  const parsed = safeJsonParse(payloadJson);
+  return isDTOPlaylist(parsed) ? parsed : null;
+};
+
 const playlistFromRow = (row: typeof schema.playlist.$inferSelect): DTOPlaylist => {
-  const parsed = safeJsonParse<DTOPlaylist>(row.payloadJson);
+  const parsed = playlistFromPayloadJson(row.payloadJson);
   if (parsed !== null) {
     return parsed;
   }
@@ -209,7 +221,8 @@ const playlistFromRow = (row: typeof schema.playlist.$inferSelect): DTOPlaylist 
 const playlistResourceFromRow = (
   row: typeof schema.playlistResource.$inferSelect
 ): DTOPlaylistResource | null => {
-  return safeJsonParse<DTOPlaylistResource>(row.payloadJson);
+  const parsed = safeJsonParse(row.payloadJson);
+  return isDTOPlaylistResource(parsed) ? parsed : null;
 };
 
 const upsertPlaylists = async (
@@ -240,7 +253,7 @@ const upsertPlaylists = async (
         isFollowed: row.isFollowed,
         isOwned: row.isOwned,
         ownerAccountIdText: row.ownerAccountIdText,
-        payload: safeJsonParse<DTOPlaylist>(row.payloadJson),
+        payload: playlistFromPayloadJson(row.payloadJson),
       },
     ])
   );
@@ -1044,7 +1057,7 @@ export const playlistRepository = {
     if (row === undefined) {
       return;
     }
-    const payload = safeJsonParse<DTOPlaylist>(row.payloadJson);
+    const payload = playlistFromPayloadJson(row.payloadJson);
     const payloadJson =
       payload === null ? row.payloadJson : JSON.stringify({ ...payload, item_count: itemCount });
     await getDb()

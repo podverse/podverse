@@ -108,11 +108,11 @@ const createMemoryCache = () => {
   const store: CacheStore = new Map();
   return {
     store,
-    cacheGetJson: async <T>(key: string): Promise<T | null> => {
+    cacheGetJson: async (key: string): Promise<unknown> => {
       if (!store.has(key)) {
         return null;
       }
-      const cached: T = JSON.parse(JSON.stringify(store.get(key)));
+      const cached: unknown = JSON.parse(JSON.stringify(store.get(key)));
       return cached;
     },
     cacheSetJson: async <T>(key: string, value: T): Promise<void> => {

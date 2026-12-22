@@ -55,7 +55,7 @@ const parseStoredArray = (json: string | null): unknown[] => {
   if (json === null) {
     return [];
   }
-  const parsed = safeJsonParse<unknown>(json);
+  const parsed = safeJsonParse(json);
   return Array.isArray(parsed) ? parsed : [];
 };
 

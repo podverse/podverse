@@ -10,6 +10,7 @@ describe('readApiErrorMessage', () => {
   it('returns undefined when the payload is not an API error', () => {
     expect(readApiErrorMessage('nope')).toBeUndefined();
     expect(readApiErrorMessage({ response: { data: {} } })).toBeUndefined();
+    expect(readApiErrorMessage({ response: { data: { message: 12 } } })).toBeUndefined();
   });
 });
 

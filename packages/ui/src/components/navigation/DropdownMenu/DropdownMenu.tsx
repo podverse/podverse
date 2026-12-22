@@ -4,6 +4,8 @@ import classNames from 'classnames';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import {
   Children,
+  cloneElement,
+  Fragment,
   isValidElement,
   useCallback,
   useEffect,
@@ -14,15 +16,13 @@ import {
 import { createPortal } from 'react-dom';
 import { FaChevronDown } from 'react-icons/fa6';
 
-import { isPlainObject } from '@podverse/helpers';
-
 import { DROPDOWN_ANCHOR_GAP_PX } from '../../../hooks/useAnchoredDropdownPosition';
 import { useDropdownKeyboardNavigation } from '../../../hooks/useDropdownKeyboardNavigation';
 import { DROPDOWN_VIEWPORT_CLAMP_MARGIN_PX } from '../../../hooks/useDropdownViewportClamp';
 import { clampRectToViewportEdges } from '../../../lib/viewport/clampRectToViewportEdges';
 import { DropdownMenuContext } from './DropdownMenuContext';
-import { DropdownMenuItem } from './DropdownMenuItem';
-import { DropdownMenuLinkItem } from './DropdownMenuLinkItem';
+import { DropdownMenuItem, type DropdownMenuItemProps } from './DropdownMenuItem';
+import { DropdownMenuLinkItem, type DropdownMenuLinkItemProps } from './DropdownMenuLinkItem';
 
 import styles from './DropdownMenu.module.scss';
 
@@ -43,21 +43,22 @@ export function DropdownMenuMeta({ children: _children }: { children: ReactNode 
   return null;
 }
 
-function asReactNode(value: unknown): ReactNode {
-  if (
-    value === null ||
-    value === undefined ||
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean' ||
-    isValidElement(value)
-  ) {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    return value.map((entry) => asReactNode(entry));
-  }
-  return undefined;
+function isDropdownMenuMetaElement(
+  child: ReactElement
+): child is ReactElement<{ children?: ReactNode }> {
+  return child.type === DropdownMenuMeta;
+}
+
+function isDropdownMenuItemElement(
+  child: ReactElement
+): child is ReactElement<DropdownMenuItemProps> {
+  return child.type === DropdownMenuItem;
+}
+
+function isDropdownMenuLinkItemElement(
+  child: ReactElement
+): child is ReactElement<DropdownMenuLinkItemProps> {
+  return child.type === DropdownMenuLinkItem;
 }
 
 function DropdownMenuRoot({
@@ -80,12 +81,11 @@ function DropdownMenuRoot({
     if (!isValidElement(child)) {
       return;
     }
-    if (child.type === DropdownMenuMeta) {
-      const props = child.props;
-      metaBlocks.push(isPlainObject(props) ? asReactNode(props.children) : undefined);
+    if (isDropdownMenuMetaElement(child)) {
+      metaBlocks.push(child.props.children);
       return;
     }
-    if (child.type === DropdownMenuItem || child.type === DropdownMenuLinkItem) {
+    if (isDropdownMenuItemElement(child) || isDropdownMenuLinkItemElement(child)) {
       itemElements.push(child);
     }
   });
@@ -201,57 +201,11 @@ function DropdownMenuRoot({
       menuIndex: idx,
       setFocusedIndex,
     };
-    const props = el.props;
-    if (el.type === DropdownMenuItem && isPlainObject(props)) {
-      return (
-        <DropdownMenuItem
-          key={el.key ?? idx}
-          className={typeof props.className === 'string' ? props.className : undefined}
-          onClick={
-            typeof props.onClick === 'function'
-              ? (event) => {
-                  const handler = props.onClick;
-                  if (typeof handler === 'function') {
-                    handler(event);
-                  }
-                }
-              : undefined
-          }
-          variant={
-            props.variant === 'warning' || props.variant === 'danger' ? props.variant : undefined
-          }
-          {...navProps}
-        >
-          {asReactNode(props.children)}
-        </DropdownMenuItem>
-      );
+    if (isDropdownMenuItemElement(el)) {
+      return <Fragment key={el.key ?? idx}>{cloneElement(el, navProps)}</Fragment>;
     }
-    if (
-      el.type === DropdownMenuLinkItem &&
-      isPlainObject(props) &&
-      typeof props.href === 'string'
-    ) {
-      return (
-        <DropdownMenuLinkItem
-          key={el.key ?? idx}
-          href={props.href}
-          className={typeof props.className === 'string' ? props.className : undefined}
-          LinkComponent={
-            typeof props.LinkComponent === 'function'
-              ? (linkProps) => {
-                  const LinkComponent = props.LinkComponent;
-                  if (typeof LinkComponent === 'function') {
-                    return LinkComponent(linkProps);
-                  }
-                  return null;
-                }
-              : undefined
-          }
-          {...navProps}
-        >
-          {asReactNode(props.children)}
-        </DropdownMenuLinkItem>
-      );
+    if (isDropdownMenuLinkItemElement(el)) {
+      return <Fragment key={el.key ?? idx}>{cloneElement(el, navProps)}</Fragment>;
     }
     return el;
   });

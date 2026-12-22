@@ -1,4 +1,5 @@
 import type { CacheGetJson, CacheSetJson } from './addByRSSParseCache.js';
+import { isPlainObject } from './guards.js';
 
 export type OpmlImportStatus = 'queued' | 'processing' | 'completed' | 'failed';
 
@@ -110,11 +111,25 @@ export const incrementOpmlImportTotals = (
   return next;
 };
 
+const isOpmlImportStatus = (value: unknown): value is OpmlImportStatus =>
+  value === 'queued' || value === 'processing' || value === 'completed' || value === 'failed';
+
+const isOpmlImportCacheEntry = (value: unknown): value is OpmlImportCacheEntry =>
+  isPlainObject(value) &&
+  typeof value.requestId === 'string' &&
+  typeof value.accountId === 'number' &&
+  isOpmlImportStatus(value.status) &&
+  isPlainObject(value.totals) &&
+  Array.isArray(value.results) &&
+  typeof value.updatedAt === 'string';
+
 export const getOpmlImportCacheEntry = async (
   cacheGetJson: CacheGetJson,
   requestId: string
-): Promise<OpmlImportCacheEntry | null> =>
-  cacheGetJson<OpmlImportCacheEntry>(opmlImportCacheKey(requestId));
+): Promise<OpmlImportCacheEntry | null> => {
+  const parsed = await cacheGetJson(opmlImportCacheKey(requestId));
+  return isOpmlImportCacheEntry(parsed) ? parsed : null;
+};
 
 export const setOpmlImportCacheEntry = async (
   cacheSetJson: CacheSetJson,

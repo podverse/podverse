@@ -349,9 +349,8 @@ export function NewUserPageClient() {
         router.refresh();
       }
     } catch (err) {
-      const raw = readApiErrorMessage(err);
-      const message = typeof raw === 'string' && raw.length > 0 ? raw : t('failedToCreate');
-      setError(message);
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToCreate'));
     } finally {
       setLoading(false);
     }

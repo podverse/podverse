@@ -1,6 +1,6 @@
 import { getOwnPropertyValue, isPlainObject } from '@podverse/helpers';
 
-export const readApiErrorMessage = (error: unknown): unknown => {
+export const readApiErrorMessage = (error: unknown): string | undefined => {
   if (!isPlainObject(error)) {
     return undefined;
   }
@@ -12,7 +12,8 @@ export const readApiErrorMessage = (error: unknown): unknown => {
   if (!isPlainObject(data)) {
     return undefined;
   }
-  return getOwnPropertyValue(data, 'message');
+  const message = getOwnPropertyValue(data, 'message');
+  return typeof message === 'string' ? message : undefined;
 };
 
 export const readApiErrorStatus = (error: unknown): number | undefined => {

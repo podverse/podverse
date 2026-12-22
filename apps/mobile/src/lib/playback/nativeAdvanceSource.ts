@@ -195,7 +195,7 @@ export const parseNativeAdvanceSource = (raw: string | null): NativeAdvanceSourc
   if (raw === null) {
     return null;
   }
-  const parsed = safeJsonParse<unknown>(raw);
+  const parsed = safeJsonParse(raw);
   return isNativeAdvanceSource(parsed) ? parsed : null;
 };
 

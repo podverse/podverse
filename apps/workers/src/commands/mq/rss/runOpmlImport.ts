@@ -16,7 +16,12 @@ import type { EventContext, Receiver } from 'rhea';
 import type { CacheSetJson, MQQueueNameParamKey } from '@podverse/helpers';
 import { emptyOpmlImportTotals, MQ_QUEUES, sleep } from '@podverse/helpers';
 import type { MQOpmlImportMessage } from '@podverse/mq';
-import { createActiveMQShutdown, processOpmlImportJob } from '@podverse/mq';
+import {
+  createActiveMQShutdown,
+  isMQOpmlImportMessage,
+  parseJsonUnknown,
+  processOpmlImportJob,
+} from '@podverse/mq';
 
 const allowedQueueParamKeys: MQQueueNameParamKey[] = ['opml-import'];
 
@@ -31,7 +36,7 @@ type OpmlImportMessageHandlerParams = {
   isDev: boolean;
   logger: {
     info: (message: string, meta?: Record<string, unknown>) => void;
-    logError: (message: string, error: Error | unknown) => void;
+    logError: (message: string, error: unknown) => void;
   };
   activeMQArtemisService: Parameters<typeof processOpmlImportJob>[0]['activeMQArtemisService'];
   podcastGetByFeedUrl: Parameters<typeof processOpmlImportJob>[0]['podcastGetByFeedUrl'];
@@ -40,12 +45,11 @@ type OpmlImportMessageHandlerParams = {
 };
 
 const parseRequiredOpmlImportMessage = (bodyStr: string): MQOpmlImportMessage => {
-  const message: MQOpmlImportMessage = JSON.parse(bodyStr);
-  const { accountId, requestId, feeds } = message;
-  if (!accountId || !requestId || !Array.isArray(feeds)) {
+  const parsed = parseJsonUnknown(bodyStr);
+  if (!isMQOpmlImportMessage(parsed)) {
     throw new Error(`Missing required OPML import fields in message ${bodyStr}`);
   }
-  return message;
+  return parsed;
 };
 
 export const handleOpmlImportMessage = async (

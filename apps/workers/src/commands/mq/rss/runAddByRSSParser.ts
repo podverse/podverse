@@ -31,7 +31,12 @@ import type {
 import { MQ_QUEUES, sleep } from '@podverse/helpers';
 import { sealAddByRssCredentials } from '@podverse/helpers-backend';
 import type { MQAddByRSSMessage } from '@podverse/mq';
-import { createActiveMQShutdown, mqAddByRSSAdd } from '@podverse/mq';
+import {
+  createActiveMQShutdown,
+  isMQAddByRSSMessage,
+  mqAddByRSSAdd,
+  parseJsonUnknown,
+} from '@podverse/mq';
 import {
   AccountFollowingAddByRSSChannelService,
   ChannelAddByRSSDirectoryMatchService,
@@ -160,15 +165,12 @@ export const mqAddByRSSRunParser = async (args: CommandLineArgs) => {
       let message: MQAddByRSSMessage | null = null;
 
       try {
-        const parsed: MQAddByRSSMessage = JSON.parse(bodyStr);
+        const parsed = parseJsonUnknown(bodyStr);
+        if (!isMQAddByRSSMessage(parsed)) {
+          throw new Error('Missing required AddByRSS fields in message');
+        }
         message = parsed;
         const { accountId, feedUrl, requestId, feedHash, etag, lastModified } = message;
-
-        if (!accountId || !feedUrl || !requestId) {
-          throw new Error(
-            `Missing required AddByRSS fields in message for requestId ${String(requestId)}`
-          );
-        }
 
         const { publisherRequestId } = message;
         const publisherRef = publisherRequestId !== undefined ? { publisherRequestId } : {};

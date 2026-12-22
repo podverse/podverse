@@ -52,7 +52,7 @@ const toListedFeedKind = (value: string): AddByRssListedFeedRecord['kind'] => {
 };
 
 const parseItemGuids = (json: string): string[] => {
-  const parsed = safeJsonParse<unknown>(json);
+  const parsed = safeJsonParse(json);
   return Array.isArray(parsed)
     ? parsed.filter((value): value is string => typeof value === 'string')
     : [];
