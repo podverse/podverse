@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
-    "@formatjs/intl-pluralrules": "^7.0.0",
+    "@formatjs/intl-pluralrules": "^8.0.0",
     "@formatjs/intl-relativetimeformat": "^13.0.0",
     "@podverse/helpers": "file:../../packages/helpers",
     "@podverse/helpers-requests": "file:../../packages/helpers-requests",
@@ -46,7 +46,7 @@
     "axios": "^1.16.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.2",
-    "expo": "59.0.4",
+    "expo": "59.0.5",
     "expo-background-fetch": "~59.0.0",
     "expo-build-properties": "~59.0.0",
     "expo-clipboard": "~59.0.0",
@@ -94,7 +94,7 @@
     "vitest": "^5.0.0"
   },
   "overrides": {
-    "expo": "59.0.4",
+    "expo": "59.0.5",
     "react-native": "0.89.1",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@xmldom/xmldom": "0.8.15"
