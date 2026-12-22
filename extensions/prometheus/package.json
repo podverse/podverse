@@ -9,7 +9,7 @@
     "lint": "eslint ./src --max-warnings 0",
     "lint:fix": "eslint ./src --fix",
     "build": "npm run lint && tsc",
-    "bundle": "esbuild src/server.ts --bundle --platform=node --format=esm --outfile=dist/server.js",
+    "bundle": "esbuild src/server.ts --bundle --platform=node --format=esm --outfile=dist/server.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
     "clean": "rm -rf dist",
     "type-check": "tsc --noEmit"
   },
