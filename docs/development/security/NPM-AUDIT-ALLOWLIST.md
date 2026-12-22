@@ -61,7 +61,7 @@ Pass comma-separated npm advisory `source` IDs as the first argument to `check-a
 Keep those call sites **in sync**. Do **not** use raw `npm audit --audit-level=moderate` in publish
 CI — it ignores the allowlist and fails on documented transitive findings.
 
-Also update [.cursor/skills/npm-audit/SKILL.md](/.cursor/skills/npm-audit/SKILL.md) examples.
+Also update [.agents/skills/npm-audit/SKILL.md](/.agents/skills/npm-audit/SKILL.md) examples.
 
 ## Previously Allowlisted (resolved)
 
@@ -78,6 +78,14 @@ These were allowlisted until overrides and dependency layout cleared `npm audit 
 The `teeny-request` pin of `http-proxy-agent` 7.0.2 is gone. `teeny-request` is not in the
 lockfile, and `@apimatic/proxy` still resolves `http-proxy-agent` 7.0.2. Renovate stays below
 8 because 8 and later are ESM-only.
+
+## Override history
+
+Read [NPM override history](/org-shared/docs/NPM-OVERRIDE-HISTORY.md) before adding,
+removing, or restoring an override. Record every override decision there with the
+repository, dependency chain, advisory or failure, verification performed, unverified
+checks, and the condition to revisit. Keep current pins in this file; keep past decisions,
+removals, and reversions in the shared history.
 
 ## References
 

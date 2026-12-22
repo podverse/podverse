@@ -167,10 +167,13 @@ for example:
 "$SCRIPT_DIR/../lib/check-audit-gate.sh" "" "release"
 ```
 
-### Step 6: Track revisit criteria
+### Step 6: Record override history and revisit criteria
 
-Note upstream upgrades or override removals in `docs/development/security/NPM-AUDIT-ALLOWLIST.md` so the
-allowlist can shrink again later.
+Keep current pins and allowlist rationale in `docs/development/security/NPM-AUDIT-ALLOWLIST.md`.
+Record every override added, removed, restored, or kept after a failed trial in
+`org-shared/docs/NPM-OVERRIDE-HISTORY.md` with the repository, dependency chain, advisory
+or failure, verification performed, unverified checks, and the condition to revisit. Keep
+old entries after a pin is removed so the next sweep does not repeat a failed removal.
 
 ## Common Patterns
 
@@ -201,9 +204,13 @@ Incremental installs often leave nested paths stale.
 - [ ] If allowlisting: documented rationale in `docs/development/security/NPM-AUDIT-ALLOWLIST.md`
 - [ ] If allowlisting: passed the same advisory IDs to all publish scripts **and**
       `publish-staging.yml` that call `check-audit-gate.sh`
+- [ ] If overrides changed: updated `org-shared/docs/NPM-OVERRIDE-HISTORY.md` with the
+      decision, verification, open checks, and revisit trigger
 
 ## See Also
 
-- `docs/development/security/NPM-AUDIT-ALLOWLIST.md` — Allowlist policy and history
+- `docs/development/security/NPM-AUDIT-ALLOWLIST.md` — Allowlist policy and current pins
+- [org-shared NPM override history](/org-shared/docs/NPM-OVERRIDE-HISTORY.md) — Shared override
+  decisions and revisit triggers
 - `scripts/lib/check-audit-gate.sh` — Shared moderate+ audit gate
 - `scripts/publish/bump-version.sh` — Release audit invocation
