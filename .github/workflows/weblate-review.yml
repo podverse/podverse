@@ -1,0 +1,78 @@
+name: Weblate review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "packages/i18n-catalog/**"
+
+jobs:
+  review:
+    if: >
+      github.event.pull_request.user.login == 'weblate' ||
+      startsWith(github.event.pull_request.head.ref, 'weblate-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Require override-only files
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const allow =
+              /^packages\/i18n-catalog\/(shared|consumer|management|mobile)\/overrides\/[A-Za-z0-9-]+\.json$/;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              per_page: 100
+            });
+            const rejected = files.filter(
+              (file) => file.status === 'removed' || !allow.test(file.filename)
+            );
+            if (rejected.length > 0) {
+              for (const file of rejected) {
+                core.error(`${file.filename} is not an allowed Weblate override file`);
+              }
+              core.setFailed('Weblate pull request changed a file outside catalog overrides.');
+            }
+
+      - name: Load pull request override files
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git fetch origin "pull/${PR_NUMBER}/head"
+          git checkout FETCH_HEAD -- \
+            packages/i18n-catalog/shared/overrides \
+            packages/i18n-catalog/consumer/overrides \
+            packages/i18n-catalog/management/overrides \
+            packages/i18n-catalog/mobile/overrides
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [ "$attempt" -eq 5 ]; then
+              exit 1
+            fi
+          done
+
+      - name: Validate i18n catalog
+        run: npm run i18n:validate

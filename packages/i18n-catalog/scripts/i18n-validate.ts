@@ -13,6 +13,7 @@ import {
 } from './catalog-json.js';
 import { isCliEntry } from './cli.js';
 import { type LayerName, LAYERS, REQUIRED_LOCALES, SOURCE_LOCALE } from './locales.js';
+import { describeMarkupMismatch } from './markup.js';
 import {
   describeSignatureMismatch,
   extractMessageSignature,
@@ -128,6 +129,13 @@ function validatePlaceholderParity(
       errors.push({
         type: 'placeholder_mismatch',
         message: `${fileLabel} ${describeSignatureMismatch(entry.key, sourceSignature, candidateSignature)}`,
+      });
+    }
+    const markupMismatch = describeMarkupMismatch(entry.key, sourceValue, entry.value);
+    if (markupMismatch !== null) {
+      errors.push({
+        type: 'markup_mismatch',
+        message: `${fileLabel} ${markupMismatch}`,
       });
     }
   }
