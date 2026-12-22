@@ -6,6 +6,7 @@ WORKDIR /app
 
 COPY . .
 RUN npm ci --ignore-scripts
+RUN npm run build:packages:prod
 RUN npm run bundle -w @podverse/extension-prometheus
 
 FROM node:26-alpine AS runner
