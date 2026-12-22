@@ -652,13 +652,13 @@ npm run mobile:install
 ### `DOMParser.parseFromString: mimeType "undefined" is not valid` (`expo run:ios --device`)
 
 Expo `@expo/plist` calls `parseFromString(xml)` with one argument while listing USB devices
-(usbmux). `@xmldom/xmldom@0.9.x` requires an explicit mimeType and throws. Mobile must pin
-**`@xmldom/xmldom@0.8.15`** in `apps/mobile/package.json` overrides (do **not** raise it to
-`0.9.x`). After changing the override:
+(usbmux). `@xmldom/xmldom@0.9.x` requires an explicit mimeType and throws. `@expo/plist`
+declares `@xmldom/xmldom@^0.8.15`, so that call path must stay on **0.8.x**. Do **not**
+force `@xmldom/xmldom` to `0.9.x`. After a mobile dependency change:
 
 ```bash
 npm run mobile:install
-npm run mobile:ios -- --device
+npm run mobile:ios -- --device "iPhone 17 Pro"
 ```
 
 Quick unblock without reinstall: target a named simulator (may skip usbmux probing):

@@ -96,7 +96,6 @@
   "overrides": {
     "expo": "59.0.5",
     "react-native": "0.89.1",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "@xmldom/xmldom": "0.8.15"
+    "@typescript/native": "npm:typescript@^7.0.2"
   }
 }

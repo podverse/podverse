@@ -66,7 +66,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "@expo/plist calls parseFromString without a mimeType. xmldom 0.9 throws, so the mobile override stays on 0.8.",
+      "description": "@expo/plist calls parseFromString without a mimeType. xmldom 0.9 throws, so mobile stays on 0.8.",
       "matchFileNames": ["apps/mobile/**"],
       "matchPackageNames": ["@xmldom/xmldom"],
       "allowedVersions": "<0.9.0"
