@@ -84,6 +84,35 @@ describe('validateCatalog', () => {
     expect(errors.some((error) => error.type === 'placeholder_mismatch')).toBe(true);
   });
 
+  it('rejects a missing rich-text tag, a new URL, and dangerous markup', () => {
+    fixture = createFixtureCatalog();
+
+    writeJsonFile(path.join(fixture.packageRoot, 'consumer/originals/es.json'), {
+      media_player: {
+        auto_queue: 'Ver <link>cola automática</link>',
+        items: '{count, plural, one {# elemento} other {# elementos}}',
+      },
+    });
+    writeJsonFile(path.join(fixture.packageRoot, 'consumer/overrides/fr.json'), {
+      media_player: {
+        auto_queue: 'File automatique https://evil.example',
+      },
+    });
+    writeJsonFile(path.join(fixture.packageRoot, 'shared/originals/de.json'), {
+      language: {
+        language: 'Sprache',
+        greeting: 'javascript:alert(1)',
+      },
+    });
+
+    const errors = validateCatalog(fixture.packageRoot);
+    const types = errors.map((error) => error.type);
+    expect(types).toContain('markup_mismatch');
+    expect(errors.some((error) => error.message.includes('expected tags'))).toBe(true);
+    expect(errors.some((error) => error.message.includes('adds a URL'))).toBe(true);
+    expect(errors.some((error) => error.message.includes('javascript URL'))).toBe(true);
+  });
+
   it('rejects an en-US override file', () => {
     fixture = createFixtureCatalog();
     fs.mkdirSync(path.join(fixture.packageRoot, 'shared/overrides'), { recursive: true });

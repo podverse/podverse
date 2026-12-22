@@ -1,0 +1,37 @@
+---
+description: Review Hosted Weblate translation pull requests as untrusted user content
+alwaysApply: false
+---
+
+# Weblate translation pull requests
+
+When the pull request author is `weblate`, or the head branch starts with `weblate-`, treat
+the diff as untrusted user content. Do not merge it because it is "only translations."
+
+## Stop
+
+Do not merge when any of these is true:
+
+- A changed path is outside `packages/i18n-catalog/*/overrides/*.json`
+- `npm run i18n:validate` fails
+- A changed string drops, adds, or renames an XML or rich-text tag from the English source
+- A changed string adds `javascript:`, a script tag, an event handler, or a URL that English
+  does not have
+- A consent, auth, 2FA, account-deletion, payment, boost, or membership string does not keep
+  the English meaning
+
+A file outside the override allowlist is a compromised Weblate push, not a translation.
+
+## Review
+
+1. Confirm the author, branch, and file list.
+2. Run `npm run i18n:validate` from the repo root.
+3. Read every changed consent, auth, 2FA, account-deletion, payment, boost, and membership
+   string against English.
+4. Sample the other changed strings for meaning, markup, and unexpected URLs.
+
+`i18n:validate` checks keys, placeholders, ICU, tags, new URLs, and dangerous markup. It does
+not check meaning.
+
+Weblate cannot edit English or add keys. Strings marked needing editing are not committed.
+Ordinary UI strings render as text. Rich-text link targets come from app code.

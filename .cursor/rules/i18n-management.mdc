@@ -111,7 +111,9 @@ Agents do not add, edit, or delete override values. If a translation in `origina
 | `npm run i18n:weblate:refresh-overrides` | Upload sparse overrides to Weblate as translated |
 
 `.github/workflows/i18n.yml` runs `i18n:validate` on PRs that touch the catalog. It does not
-generate translations or commit to `develop`.
+generate translations or commit to `develop`. Hosted Weblate pull requests also run
+`.github/workflows/weblate-review.yml`. Review those pull requests with the
+**weblate-pr-review** rule.
 
 ## Special case: packages/notifications
 
