@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOClip, DTOItemSoundbite } from '@podverse/helpers';
-
+import { makeClip, makeSoundbite } from '../../../test/dtoFixtures';
 import { resolveEmbedPlaybackSegmentRefs } from '../resolveEmbedPlaybackSegmentRefs';
 
-const liveClip = { id_text: 'live-clip' } as DTOClip;
-const fallbackClip = { id_text: 'fallback-clip' } as DTOClip;
-const liveSoundbite = { id_text: 'live-sb' } as DTOItemSoundbite;
-const fallbackSoundbite = { id_text: 'fallback-sb' } as DTOItemSoundbite;
+const liveClip = makeClip({ id_text: 'live-clip' });
+const fallbackClip = makeClip({ id_text: 'fallback-clip' });
+const liveSoundbite = makeSoundbite({ id_text: 'live-sb' });
+const fallbackSoundbite = makeSoundbite({ id_text: 'fallback-sb' });
 
 describe('resolveEmbedPlaybackSegmentRefs', () => {
   it('uses fallback clip and soundbite before player content is ready', () => {

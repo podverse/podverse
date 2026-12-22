@@ -162,10 +162,11 @@ export async function handleNewItemNotifications(
       upSubscriptions
     );
   } catch (error) {
-    loggerService.logError('handleNewItemNotifications', error as Error);
+    loggerService.logError('handleNewItemNotifications', error);
+    const message = error instanceof Error ? error.message : String(error);
     loggerService.logError(
-      `handleNewItemNotifications: Error details - Channel: ${channel.id_text}, Error: ${(error as Error).message}`,
-      error as Error
+      `handleNewItemNotifications: Error details - Channel: ${channel.id_text}, Error: ${message}`,
+      error
     );
   }
 }

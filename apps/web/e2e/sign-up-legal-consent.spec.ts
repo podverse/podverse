@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { readSignupConsentPayload } from './helpers/jsonFields';
 import { E2E_CONFIGURED_TERMS_VERSION, E2E_SIGNUP_TEST_PASSWORD } from './helpers/legalConsent';
 import { waitForMailpitMessageTo } from './helpers/mailpit';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
@@ -59,10 +60,7 @@ test.describe('Sign-up legal consent', () => {
       async () => {
         await page.getByRole('button', { name: 'Submit' }).click();
         const request = await createAccountRequest;
-        const payload = request.postDataJSON() as {
-          terms_version?: string;
-          allow_listen_stats?: boolean;
-        };
+        const payload = readSignupConsentPayload(request.postDataJSON());
         expect(payload.terms_version).toBe(E2E_CONFIGURED_TERMS_VERSION);
         expect(payload.allow_listen_stats).toBeUndefined();
         await expect(

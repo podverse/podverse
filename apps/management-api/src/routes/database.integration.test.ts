@@ -6,6 +6,8 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isPlainObject } from '@podverse/helpers';
+
 const JWT_SECRET = process.env.AUTH_JWT_SECRET ?? '';
 const dbBase = `${config.api.prefix}${config.api.version}/database`;
 
@@ -444,10 +446,13 @@ describe('management-api database routes', () => {
         .send({ reason: 'audit_test' });
 
       expect(res.status).toBe(201);
-      const auditCall = auditRecordMock.mock.calls[0]?.[0] as { requestId?: string } | undefined;
-      expect(auditCall?.requestId).toMatch(/^[0-9a-f]{32}$/);
-      expect(auditCall?.requestId).not.toBe('req-test-123');
-      expect(res.headers['x-trace-id']).toBe(auditCall?.requestId);
+      const auditCall: unknown = auditRecordMock.mock.calls[0]?.[0];
+      if (!isPlainObject(auditCall)) {
+        throw new Error('Expected audit record');
+      }
+      expect(auditCall.requestId).toMatch(/^[0-9a-f]{32}$/);
+      expect(auditCall.requestId).not.toBe('req-test-123');
+      expect(res.headers['x-trace-id']).toBe(auditCall.requestId);
     });
 
     it('captures before and after snapshots on update', async () => {

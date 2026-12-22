@@ -116,7 +116,7 @@ export const startApp = async (): Promise<import('http').Server | undefined> => 
 
     return server;
   } catch (error) {
-    loggerService.logError('API Top Level Router Error', error as Error);
+    loggerService.logError('API Top Level Router Error', error);
     return undefined;
   }
 };

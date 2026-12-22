@@ -40,7 +40,7 @@ export async function resolveAddByRSSListContextFromCurrentItem(
   }
 
   if (channelIdText === null && resourceData !== null && resourceData !== undefined) {
-    const fromPayload = (resourceData as { channel_id_text?: string }).channel_id_text;
+    const fromPayload = resourceData.channel_id_text;
     if (typeof fromPayload === 'string' && fromPayload.trim() !== '') {
       channelIdText = fromPayload.trim();
       isLivestream = false;

@@ -109,10 +109,10 @@ export const getAndParseRSSFeed = async (url: string, maxFeedBodyBytes: number) 
     url,
     maxFeedBodyBytes,
     request: async (feedUrl, maxBytes) => {
-      const response = await _request(feedUrl, {
+      const response = await _request<string>(feedUrl, {
         maxResponseBytes: maxBytes,
       });
-      return response.data as string;
+      return response.data;
     },
     sleep,
     onRetry: (attempt, delayMs) => {

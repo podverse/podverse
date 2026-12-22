@@ -5,7 +5,8 @@ import type { PodcastIndexService } from '@podverse/external-services-podcast-in
  * remoteItemParser only uses podcastGetByGuid(); returning null means no remote items are queued.
  */
 export function createMockPodcastIndexService(): PodcastIndexService {
-  return {
+  const mock: PodcastIndexService = Object.assign(Object.create(null), {
     podcastGetByGuid: async (): Promise<null> => null,
-  } as unknown as PodcastIndexService;
+  });
+  return mock;
 }

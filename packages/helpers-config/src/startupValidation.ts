@@ -135,17 +135,15 @@ export function displayValidationResultsSilent(summary: ValidationSummary): void
   }
 
   // Group results by category
-  const byCategory = summary.results.reduce(
-    (acc, result) => {
-      const categoryResults = acc[result.category];
-      if (!categoryResults) {
-        acc[result.category] = [];
-      }
-      acc[result.category]?.push(result);
-      return acc;
-    },
-    {} as Record<string, ValidationResult[]>
-  );
+  const byCategoryInitial: Record<string, ValidationResult[]> = {};
+  const byCategory = summary.results.reduce((acc, result) => {
+    const categoryResults = acc[result.category];
+    if (!categoryResults) {
+      acc[result.category] = [];
+    }
+    acc[result.category]?.push(result);
+    return acc;
+  }, byCategoryInitial);
 
   // Display failures by category
   const categories = Object.keys(byCategory).sort();
@@ -205,7 +203,7 @@ export function validateLocale(
   }
 
   const trimmedValue = value.trim();
-  if (!SUPPORTED_LOCALES.includes(trimmedValue as (typeof SUPPORTED_LOCALES)[number])) {
+  if (!SUPPORTED_LOCALES.includes(trimmedValue)) {
     return {
       name: varName,
       isSet: true,
@@ -283,9 +281,7 @@ export function validateSupportedLocalesList(
   }
 
   // Check that all locales are valid
-  const invalidLocales = locales.filter(
-    (locale) => !SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])
-  );
+  const invalidLocales = locales.filter((locale) => !SUPPORTED_LOCALES.includes(locale));
   if (invalidLocales.length > 0) {
     return {
       name: varName,
@@ -562,7 +558,7 @@ export function validateSignupMode(varName: string, category: string): Validatio
   }
 
   const trimmed = value.trim();
-  if (!SIGNUP_MODES.includes(trimmed as (typeof SIGNUP_MODES)[number])) {
+  if (!SIGNUP_MODES.some((mode) => mode === trimmed)) {
     return {
       name: varName,
       isSet: true,
@@ -810,9 +806,7 @@ export function validateSupportedThemesList(
     .split(',')
     .map((t) => t.trim())
     .filter(Boolean);
-  const invalid = list.filter(
-    (t) => !SUPPORTED_THEMES.includes(t as (typeof SUPPORTED_THEMES)[number])
-  );
+  const invalid = list.filter((t) => !SUPPORTED_THEMES.some((theme) => theme === t));
   if (invalid.length > 0) {
     return {
       name: varName,
@@ -856,7 +850,7 @@ export function validateDefaultTheme(
   }
 
   const trimmed = value.trim();
-  if (!SUPPORTED_THEMES.includes(trimmed as (typeof SUPPORTED_THEMES)[number])) {
+  if (!SUPPORTED_THEMES.some((theme) => theme === trimmed)) {
     return {
       name: varName,
       isSet: true,

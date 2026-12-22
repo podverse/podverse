@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { readPreferredMediaType } from './helpers/jsonFields';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 const SELECTOR_ID = 'settings_preferred_media_type_selector';
@@ -27,8 +28,8 @@ async function readPreferredMediaTypeCookie(page: Page): Promise<string | undefi
     return undefined;
   }
   try {
-    const parsed = JSON.parse(decodeURIComponent(localSettings.value)) as { pmt?: string };
-    return parsed.pmt;
+    const parsed: unknown = JSON.parse(decodeURIComponent(localSettings.value));
+    return readPreferredMediaType(parsed);
   } catch {
     return undefined;
   }

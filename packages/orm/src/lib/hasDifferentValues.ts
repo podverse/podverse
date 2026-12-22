@@ -12,11 +12,11 @@ function isObjectWithId(value: any): value is { id: number } {
   return value && typeof value === 'object' && 'id' in value;
 }
 
-function hasDifferentValuesNoLogs<T>(entity: T, dto: Partial<T>): boolean {
+function hasDifferentValuesNoLogs<T extends object>(entity: T, dto: Partial<T>): boolean {
   const keys = Object.keys(dto);
   return keys.some((key) => {
-    const entityValue = entity[key as keyof T];
-    const dtoValue = dto[key as keyof T];
+    const entityValue = Reflect.get(entity, key);
+    const dtoValue = Reflect.get(dto, key);
 
     const normalizedEntityValue = isNumeric(entityValue) ? Number(entityValue) : entityValue;
     const normalizedDtoValue = isNumeric(dtoValue) ? Number(dtoValue) : dtoValue;
@@ -37,7 +37,7 @@ function hasDifferentValuesNoLogs<T>(entity: T, dto: Partial<T>): boolean {
   });
 }
 
-export function hasDifferentValues<T>(entity: T, dto: Partial<T>): boolean {
+export function hasDifferentValues<T extends object>(entity: T, dto: Partial<T>): boolean {
   if (!isLogLevelDebug(process.env.LOG_LEVEL)) {
     return hasDifferentValuesNoLogs(entity, dto);
   }
@@ -59,8 +59,8 @@ export function hasDifferentValues<T>(entity: T, dto: Partial<T>): boolean {
   };
 
   return keys.some((key) => {
-    const entityValue = entity[key as keyof T];
-    const dtoValue = dto[key as keyof T];
+    const entityValue = Reflect.get(entity, key);
+    const dtoValue = Reflect.get(dto, key);
 
     loggerService.debug(
       `Checking key="${key}" — entityValue=${safeStringify(entityValue)}, dtoValue=${safeStringify(dtoValue)}`

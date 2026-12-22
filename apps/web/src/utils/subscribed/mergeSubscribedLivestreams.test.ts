@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DTOItem } from '@podverse/helpers';
 import { LIVE_ITEM_PENDING_VISIBILITY_MAX_AGE_MS, LiveItemStatusEnum } from '@podverse/helpers';
 
+import { makeAddByRSSLivestreamIndexItem } from '../../test/dtoFixtures';
 import type { AddByRSSLivestreamIndexItem } from '../addByRSS/types';
 import type { SubscribedLivestreamEntry } from './mergeSubscribedLivestreams';
 import {
@@ -40,23 +41,28 @@ const serverItem = (id: number, statusId: LiveItemStatusEnum, startTimeMs: numbe
   },
 });
 
-/** The selectors read status, start time, channel, and id. The rest of the index item is omitted. */
 const rssItem = (
   id: string,
   channelIdText: string,
   statusId: LiveItemStatusEnum,
   startTimeMs: number,
   endTimeMs?: number
-): AddByRSSLivestreamIndexItem =>
-  ({
+): AddByRSSLivestreamIndexItem => {
+  const item = makeAddByRSSLivestreamIndexItem({
     id,
     channelIdText,
     startTimeMs,
+  });
+  return {
+    ...item,
     liveItem: {
+      ...item.liveItem,
       live_item_status: statusId,
+      start_time: new Date(startTimeMs),
       ...(endTimeMs !== undefined ? { end_time: new Date(endTimeMs) } : {}),
     },
-  }) as AddByRSSLivestreamIndexItem;
+  };
+};
 
 const labels = (entries: SubscribedLivestreamEntry[]): string[] =>
   entries.map((entry) => `${entry.source}:${entry.item.id}`);

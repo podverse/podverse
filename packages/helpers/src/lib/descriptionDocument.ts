@@ -26,7 +26,7 @@ export type DescriptionNode =
 
 export type DescriptionTreeBuildMode = 'strict' | 'lenient';
 
-const ALLOWED_CONTAINER_KINDS = new Set([
+const ALLOWED_CONTAINER_KIND_VALUES = [
   'p',
   'h1',
   'h2',
@@ -40,7 +40,15 @@ const ALLOWED_CONTAINER_KINDS = new Set([
   'strong',
   'em',
   'u',
-]);
+] as const;
+
+type AllowedContainerKind = (typeof ALLOWED_CONTAINER_KIND_VALUES)[number];
+
+const ALLOWED_CONTAINER_KINDS = new Set<string>(ALLOWED_CONTAINER_KIND_VALUES);
+
+function isAllowedContainerKind(kind: string): kind is AllowedContainerKind {
+  return ALLOWED_CONTAINER_KINDS.has(kind);
+}
 
 const VOID_TAGS = new Set([
   'br',
@@ -223,10 +231,9 @@ const finishFrame = (frame: Frame): DescriptionNode | DescriptionNode[] | null =
     return frame.children;
   }
 
-  if (ALLOWED_CONTAINER_KINDS.has(frame.kind)) {
+  if (isAllowedContainerKind(frame.kind)) {
     return {
-      kind: frame.kind as
-        'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'ul' | 'ol' | 'li' | 'strong' | 'em' | 'u',
+      kind: frame.kind,
       children: frame.children,
     };
   }

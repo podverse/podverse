@@ -15,7 +15,16 @@ import { queueResourceContentId } from '@podverse/playback-core';
 import { requestWithMobileAuthRefresh } from '../../auth/authRequestWithRefresh';
 import { withCanonicalAddByRssFeedUrl } from '../../lib/addByRss/resourceData';
 import { publishQueueDataChanged } from '../../sync/queueDataRevision';
-import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
+import {
+  getDb,
+  initializeDatabase,
+  isDTOQueueList,
+  isDTOQueueResource,
+  isDTOQueueResourceAbridgedList,
+  isDTOQueueResourceList,
+  safeJsonParse,
+  schema,
+} from '../db';
 import type { NativeCacheQueueEntry } from '../nativeCache';
 import { projectQueueSnapshotToNativeCache } from '../nativeCache';
 import { nativeQueueEntryFromQueueResource } from '../nativeCache/queueEntryMapping';
@@ -53,7 +62,10 @@ type QueueCacheHit<T> = {
   updatedAt: number;
 };
 
-const readQueueCache = async <T>(cacheKey: string): Promise<QueueCacheHit<T> | null> => {
+const readQueueCache = async <T>(
+  cacheKey: string,
+  isValue: (value: unknown) => value is T
+): Promise<QueueCacheHit<T> | null> => {
   await initializeDatabase();
   const rows = await getDb()
     .select({ payloadJson: schema.queueCache.payloadJson, updatedAt: schema.queueCache.updatedAt })
@@ -66,8 +78,8 @@ const readQueueCache = async <T>(cacheKey: string): Promise<QueueCacheHit<T> | n
     return null;
   }
 
-  const value = safeJsonParse<T>(row.payloadJson);
-  return value === null ? null : { value, updatedAt: row.updatedAt };
+  const value = safeJsonParse(row.payloadJson);
+  return isValue(value) ? { value, updatedAt: row.updatedAt } : null;
 };
 
 const writeQueueCache = async (
@@ -126,16 +138,16 @@ export const selectPrimaryQueue = (queues: DTOQueue[]): DTOQueue | null => {
  * this native cache, never SQLite (see DOCS-MOBILE-DATA-LAYER-OFFLINE.md §7.1).
  */
 const mediumBucketForQueueId = async (queueIdText: string): Promise<'av' | 'music'> => {
-  const queues = (await readQueueCache<DTOQueue[]>(CACHE_KEY_QUEUES))?.value ?? [];
+  const queues = (await readQueueCache(CACHE_KEY_QUEUES, isDTOQueueList))?.value ?? [];
   const match = queues.find((queue) => queue.id_text === queueIdText);
   return isMusicMediumId(match?.medium_id) ? 'music' : 'av';
 };
 
 const projectQueueForQueue = async (queueIdText: string): Promise<void> => {
   const nowPlaying =
-    (await readQueueCache<DTOQueueResource>(nowPlayingCacheKey(queueIdText)))?.value ?? null;
+    (await readQueueCache(nowPlayingCacheKey(queueIdText), isDTOQueueResource))?.value ?? null;
   const upcoming =
-    (await readQueueCache<DTOQueueResource[]>(upcomingCacheKey(queueIdText)))?.value ?? [];
+    (await readQueueCache(upcomingCacheKey(queueIdText), isDTOQueueResourceList))?.value ?? [];
 
   const entries: NativeCacheQueueEntry[] = [];
   if (nowPlaying !== null) {
@@ -434,8 +446,9 @@ export const queueRepository = {
   getQueues: async (context: MobileAuthRequestContext): Promise<DTOQueue[]> => {
     const generation = queueCacheGeneration;
     const queues = await readThroughOrFetch<DTOQueue[]>({
-      readLocal: async () => (await readQueueCache<DTOQueue[]>(CACHE_KEY_QUEUES))?.value ?? null,
-      isStale: async () => isCacheStale(await readQueueCache<DTOQueue[]>(CACHE_KEY_QUEUES)),
+      readLocal: async () =>
+        (await readQueueCache(CACHE_KEY_QUEUES, isDTOQueueList))?.value ?? null,
+      isStale: async () => isCacheStale(await readQueueCache(CACHE_KEY_QUEUES, isDTOQueueList)),
       fetchRemote: async () => {
         const fetched = await requestWithMobileAuthRefresh(context, async (api) =>
           api.reqQueueGetAllForAccountPrivate()
@@ -462,11 +475,11 @@ export const queueRepository = {
     const generation = queueCacheGeneration;
     const abridged = await readThroughOrFetch<DTOQueueResourceAbridgedResponseData[]>({
       readLocal: async () =>
-        (await readQueueCache<DTOQueueResourceAbridgedResponseData[]>(CACHE_KEY_ABRIDGED_INDEX))
-          ?.value ?? null,
+        (await readQueueCache(CACHE_KEY_ABRIDGED_INDEX, isDTOQueueResourceAbridgedList))?.value ??
+        null,
       isStale: async () =>
         isCacheStale(
-          await readQueueCache<DTOQueueResourceAbridgedResponseData[]>(CACHE_KEY_ABRIDGED_INDEX)
+          await readQueueCache(CACHE_KEY_ABRIDGED_INDEX, isDTOQueueResourceAbridgedList)
         ),
       fetchRemote: async () => {
         const fetched = await requestWithMobileAuthRefresh(context, async (api) =>
@@ -490,7 +503,7 @@ export const queueRepository = {
   ): Promise<DTOQueueResource | null> => {
     const generation = queueCacheGeneration;
     const cacheKey = nowPlayingCacheKey(queueIdText);
-    const hit = await readQueueCache<DTOQueueResource>(cacheKey);
+    const hit = await readQueueCache(cacheKey, isDTOQueueResource);
 
     const fetchRemote = async (): Promise<DTOQueueResource | null> => {
       const fetched = await requestWithMobileAuthRefresh(context, async (api) =>
@@ -564,8 +577,9 @@ export const queueRepository = {
     const cacheKey = upcomingCacheKey(queueIdText);
     const generation = queueCacheGeneration;
     const upcoming = await readThroughOrFetch<DTOQueueResource[]>({
-      readLocal: async () => (await readQueueCache<DTOQueueResource[]>(cacheKey))?.value ?? null,
-      isStale: async () => isCacheStale(await readQueueCache<DTOQueueResource[]>(cacheKey)),
+      readLocal: async () =>
+        (await readQueueCache(cacheKey, isDTOQueueResourceList))?.value ?? null,
+      isStale: async () => isCacheStale(await readQueueCache(cacheKey, isDTOQueueResourceList)),
       fetchRemote: async () => {
         const fetched = await requestWithMobileAuthRefresh(context, async (api) =>
           api.reqQueueResourcesGetAllUpcomingByQueueIdText(queueIdText)
@@ -587,8 +601,9 @@ export const queueRepository = {
     const cacheKey = historyCacheKey(queueIdText, page);
     const generation = queueCacheGeneration;
     const history = await readThroughOrFetch<DTOQueueResource[]>({
-      readLocal: async () => (await readQueueCache<DTOQueueResource[]>(cacheKey))?.value ?? null,
-      isStale: async () => isCacheStale(await readQueueCache<DTOQueueResource[]>(cacheKey)),
+      readLocal: async () =>
+        (await readQueueCache(cacheKey, isDTOQueueResourceList))?.value ?? null,
+      isStale: async () => isCacheStale(await readQueueCache(cacheKey, isDTOQueueResourceList)),
       fetchRemote: async () => {
         const response = await requestWithMobileAuthRefresh(context, async (api) =>
           api.reqQueueResourcesGetHistoryByQueueIdTextPaginated(queueIdText, page)
@@ -965,7 +980,7 @@ export const queueRepository = {
     await writeQueueCache(upcomingCacheKey(queueIdText), upcoming, generation);
     if (snapshot.historyNewestFirst.length > 0) {
       const cacheKey = historyCacheKey(queueIdText, 1);
-      const cached = (await readQueueCache<DTOQueueResource[]>(cacheKey))?.value ?? [];
+      const cached = (await readQueueCache(cacheKey, isDTOQueueResourceList))?.value ?? [];
       const prefixIds = new Set(
         snapshot.historyNewestFirst
           .map((row) => queueResourceContentId(row))

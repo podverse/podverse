@@ -282,13 +282,12 @@ export function toIsoOrNull(value: unknown): string | null {
     const parsed = Date.parse(value);
     return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
   }
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'toISOString' in value &&
-    typeof (value as Date).toISOString === 'function'
-  ) {
-    return (value as Date).toISOString();
+  if (typeof value === 'object' && value !== null && 'toISOString' in value) {
+    const toISOString = value.toISOString;
+    if (typeof toISOString === 'function') {
+      const iso = toISOString.call(value);
+      return typeof iso === 'string' ? iso : null;
+    }
   }
   return null;
 }

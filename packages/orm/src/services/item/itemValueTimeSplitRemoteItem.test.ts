@@ -30,7 +30,13 @@ const FEED_GUID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const STORED_GUID = 'g'.repeat(255);
 const FULL_GUID = `${STORED_GUID}/rest-of-permalink`;
 
-const split = { id: 7 } as ItemValueTimeSplit;
+const split: ItemValueTimeSplit = Object.assign(Object.create(null), {
+  duration: '0',
+  id: 7,
+  remote_percentage: '100',
+  remote_start_time: '0',
+  start_time: '0',
+});
 
 const dto: RemoteItemDto = {
   feed_guid: FEED_GUID,

@@ -17,6 +17,12 @@ import { buildCredentialScopedBeforeRedirect } from '@podverse/parser';
 import type { PIChapter } from '@podverse/parser-mapping';
 import { buildAddByRSSChapterResponses } from '@podverse/parser-mapping';
 
+import {
+  readOptionalString,
+  readRequestBody,
+  readRequiredString,
+} from '../helpers/requestFields.js';
+
 const bodySchema = Joi.object({
   itemIdText: Joi.string().required(),
   chaptersFeedUrl: Joi.string().uri().optional().allow(''),
@@ -95,12 +101,11 @@ export class AccountAddByRSSChaptersTranscriptController {
       res,
       () => {
         validateBodyObject(bodySchema, req, res, async () => {
-          const { itemIdText, chaptersFeedUrl, transcriptUrl, feedUrl } = req.body as {
-            itemIdText: string;
-            chaptersFeedUrl?: string;
-            transcriptUrl?: string;
-            feedUrl?: string;
-          };
+          const body = readRequestBody(req);
+          const itemIdText = readRequiredString(body, 'itemIdText');
+          const chaptersFeedUrl = readOptionalString(body, 'chaptersFeedUrl');
+          const transcriptUrl = readOptionalString(body, 'transcriptUrl');
+          const feedUrl = readOptionalString(body, 'feedUrl');
 
           const chaptersFeedUrlTrimmed =
             typeof chaptersFeedUrl === 'string' && chaptersFeedUrl.trim() !== ''

@@ -104,7 +104,8 @@ export function StoragePageClient({ initialUser }: StoragePageClientProps) {
         } else {
           setListError(t('listLoadError'));
         }
-        return { items: [] as StorageObjectListItem[], nextContinuationToken: undefined };
+        const items: StorageObjectListItem[] = [];
+        return { items, nextContinuationToken: undefined };
       }
     },
     [prefixForFetch, t]

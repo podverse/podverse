@@ -16,6 +16,7 @@ import {
   TextInput,
 } from '@podverse/ui';
 
+import { readApiErrorMessage } from '../../../../../lib/apiErrorMessage';
 import {
   createTableRow,
   getTableMeta,
@@ -92,11 +93,8 @@ export function CreateRowPageClient({ tableName }: CreateRowPageClientProps) {
         router.push(buildDatabaseRowPath(tableName, rowIdRaw));
       }
     } catch (err) {
-      const raw =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: unknown } } }).response?.data?.message
-          : undefined;
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToCreateRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToCreateRow'));
     } finally {
       setLoading(false);
     }

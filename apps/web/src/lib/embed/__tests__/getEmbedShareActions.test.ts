@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemChapter,
-  DTOItemSoundbite,
-  DTOPlaylist,
-} from '@podverse/helpers';
 import { MediumEnum } from '@podverse/helpers';
 
 import { getEmbedShareAction } from '../getEmbedShareActions';
@@ -15,36 +7,36 @@ import { getEmbedShareAction } from '../getEmbedShareActions';
 const podcastChannel = {
   id_text: 'podcast-channel',
   medium_id: MediumEnum.Podcast,
-} as DTOChannel;
+};
 
 const musicChannel = {
   id_text: 'album-channel',
   medium_id: MediumEnum.Music,
-} as DTOChannel;
+};
 
 const episodeItem = {
   id_text: 'episode-item',
-} as DTOItem;
+};
 
 const trackItem = {
   id_text: 'track-item',
-} as DTOItem;
+};
 
 const clip = {
   id_text: 'clip-item',
-} as DTOClip;
+};
 
 const itemChapter = {
   id_text: 'chapter-item',
-} as DTOItemChapter;
+};
 
 const itemSoundbite = {
   id_text: 'soundbite-item',
-} as DTOItemSoundbite;
+};
 
 const playlist = {
   id_text: 'playlist-id',
-} as DTOPlaylist;
+};
 
 describe('getEmbedShareAction', () => {
   it('returns podcast list embed for channel-only podcast share context', () => {

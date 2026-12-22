@@ -15,7 +15,7 @@ export function whereKeyValuesFromDto<T extends object>(
       if (value === undefined) {
         continue;
       }
-      whereObject[key as string] = value === null ? IsNull() : value;
+      whereObject[String(key)] = value === null ? IsNull() : value;
     }
   }
   return whereObject;

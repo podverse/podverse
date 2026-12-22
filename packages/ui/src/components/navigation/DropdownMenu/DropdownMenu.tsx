@@ -5,6 +5,7 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import {
   Children,
   cloneElement,
+  Fragment,
   isValidElement,
   useCallback,
   useEffect,
@@ -20,10 +21,8 @@ import { useDropdownKeyboardNavigation } from '../../../hooks/useDropdownKeyboar
 import { DROPDOWN_VIEWPORT_CLAMP_MARGIN_PX } from '../../../hooks/useDropdownViewportClamp';
 import { clampRectToViewportEdges } from '../../../lib/viewport/clampRectToViewportEdges';
 import { DropdownMenuContext } from './DropdownMenuContext';
-import type { DropdownMenuItemProps } from './DropdownMenuItem';
-import { DropdownMenuItem } from './DropdownMenuItem';
-import type { DropdownMenuLinkItemProps } from './DropdownMenuLinkItem';
-import { DropdownMenuLinkItem } from './DropdownMenuLinkItem';
+import { DropdownMenuItem, type DropdownMenuItemProps } from './DropdownMenuItem';
+import { DropdownMenuLinkItem, type DropdownMenuLinkItemProps } from './DropdownMenuLinkItem';
 
 import styles from './DropdownMenu.module.scss';
 
@@ -42,6 +41,24 @@ export type DropdownMenuProps = {
 /** Marker child: body is rendered as a meta/header row above menu items (not in the focus ring list). */
 export function DropdownMenuMeta({ children: _children }: { children: ReactNode }) {
   return null;
+}
+
+function isDropdownMenuMetaElement(
+  child: ReactElement
+): child is ReactElement<{ children?: ReactNode }> {
+  return child.type === DropdownMenuMeta;
+}
+
+function isDropdownMenuItemElement(
+  child: ReactElement
+): child is ReactElement<DropdownMenuItemProps> {
+  return child.type === DropdownMenuItem;
+}
+
+function isDropdownMenuLinkItemElement(
+  child: ReactElement
+): child is ReactElement<DropdownMenuLinkItemProps> {
+  return child.type === DropdownMenuLinkItem;
 }
 
 function DropdownMenuRoot({
@@ -64,11 +81,11 @@ function DropdownMenuRoot({
     if (!isValidElement(child)) {
       return;
     }
-    if (child.type === DropdownMenuMeta) {
-      metaBlocks.push((child.props as { children?: ReactNode }).children);
+    if (isDropdownMenuMetaElement(child)) {
+      metaBlocks.push(child.props.children);
       return;
     }
-    if (child.type === DropdownMenuItem || child.type === DropdownMenuLinkItem) {
+    if (isDropdownMenuItemElement(child) || isDropdownMenuLinkItemElement(child)) {
       itemElements.push(child);
     }
   });
@@ -178,15 +195,20 @@ function DropdownMenuRoot({
     throw new Error('DropdownMenu requires either trigger or triggerLabel');
   }
 
-  const menuItems = itemElements.map((el, idx) =>
-    // cloneElement cannot infer union props for Item vs LinkItem; inject navigation props only.
-    cloneElement(el, {
+  const menuItems = itemElements.map((el, idx) => {
+    const navProps = {
       focusedIndex,
-      key: el.key ?? idx,
       menuIndex: idx,
       setFocusedIndex,
-    } as Partial<DropdownMenuItemProps & DropdownMenuLinkItemProps>)
-  );
+    };
+    if (isDropdownMenuItemElement(el)) {
+      return <Fragment key={el.key ?? idx}>{cloneElement(el, navProps)}</Fragment>;
+    }
+    if (isDropdownMenuLinkItemElement(el)) {
+      return <Fragment key={el.key ?? idx}>{cloneElement(el, navProps)}</Fragment>;
+    }
+    return el;
+  });
 
   return (
     <DropdownMenuContext.Provider value={{ close }}>

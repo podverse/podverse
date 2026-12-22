@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { AddByRSSParseStatus, DTOChannel } from '@podverse/helpers';
 
+import { makeChannel } from '../../../test/dtoFixtures';
 import type { AddByRSSArtistAlbumEntry } from '../../../utils/addByRSS/publisherLinks';
 import type { AddByRSSListedFeedRecord } from '../../../utils/addByRSS/types';
 import { toAddByRSSArtistAlbumListItems } from './addByRSSArtistAlbumListItems';
@@ -65,14 +66,29 @@ describe('toAddByRSSArtistAlbumListItems', () => {
   });
 
   it('gives a directory album the channel title, author, and artwork once its channel loads', () => {
-    // Partial fixture: the mapper reads only title, author, and images.
-    const channel = {
+    const channel = makeChannel({
       title: 'Directory Album',
-      channel_about: { author: 'Directory Artist' },
+      channel_about: {
+        id: 1,
+        channel_id: 1,
+        author: 'Directory Artist',
+        episode_count: null,
+        explicit: null,
+        itunes_type: null,
+        language: null,
+        last_pub_date: null,
+        website_link_url: null,
+      },
       channel_images: [
-        { url: 'https://cdn.example.com/album-w300.webp', image_width_size: 300, is_resized: true },
+        {
+          id: 1,
+          channel_id: 1,
+          url: 'https://cdn.example.com/album-w300.webp',
+          image_width_size: 300,
+          is_resized: true,
+        },
       ],
-    } as DTOChannel;
+    });
 
     const [item] = toItems([directoryEntry], new Map([['dirAlbum1', channel]]));
 

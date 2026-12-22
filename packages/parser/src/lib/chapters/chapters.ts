@@ -1,3 +1,4 @@
+import { getFiniteNumberProperty, getOwnPropertyValue, isPlainObject } from '@podverse/helpers';
 import type {
   Item,
   ItemChapterDto,
@@ -19,23 +20,20 @@ type ParsedChaptersResult = {
   chapters: ItemChapterDto[];
 };
 
-function metadataFromChaptersJson(data: {
-  version?: string;
-  author?: string;
-  title?: string;
-  podcastName?: string;
-  description?: string;
-  fileName?: string;
-  waypoints?: boolean;
-}): ItemChaptersObjectMetadataDto {
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function metadataFromChaptersJson(data: Record<string, unknown>): ItemChaptersObjectMetadataDto {
+  const waypoints = data.waypoints;
   return {
-    version: data.version ?? null,
-    author: data.author ?? null,
-    title: data.title ?? null,
-    podcast_name: data.podcastName ?? null,
-    description: data.description ?? null,
-    file_name: data.fileName ?? null,
-    ...(data.waypoints !== undefined ? { waypoints: data.waypoints } : {}),
+    version: optionalString(data.version) ?? null,
+    author: optionalString(data.author) ?? null,
+    title: optionalString(data.title) ?? null,
+    podcast_name: optionalString(data.podcastName) ?? null,
+    description: optionalString(data.description) ?? null,
+    file_name: optionalString(data.fileName) ?? null,
+    ...(typeof waypoints === 'boolean' ? { waypoints } : {}),
   };
 }
 
@@ -44,12 +42,15 @@ const getParsedChapters = async (
 ): Promise<ParsedChaptersResult | null> => {
   const itemChaptersFeedLogService = new ItemChaptersFeedLogService();
   try {
-    const response = await _request(item_chapters_feed.url);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = response.data as any;
+    const response = await _request<unknown>(item_chapters_feed.url);
+    const data = response.data;
 
-    if (data?.chapters) {
-      const chapters = data.chapters as PIChapter[];
+    if (isPlainObject(data) && data.chapters) {
+      const chaptersValue = data.chapters;
+      if (!Array.isArray(chaptersValue)) {
+        throw new Error('No chapters found in feed');
+      }
+      const chapters: PIChapter[] = chaptersValue;
       await itemChaptersFeedLogService.update(item_chapters_feed, {
         last_http_status: 200,
         last_good_http_status_time: new Date(),
@@ -63,9 +64,11 @@ const getParsedChapters = async (
       throw new Error('No chapters found in feed');
     }
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const err = error as any;
-    const statusCode = (err.response?.status ?? err.statusCode) as number | undefined;
+    const statusFromResponse = getFiniteNumberProperty(
+      getOwnPropertyValue(error, 'response'),
+      'status'
+    );
+    const statusCode = statusFromResponse ?? getFiniteNumberProperty(error, 'statusCode');
     const item_chapters_feed_log = await itemChaptersFeedLogService.get(item_chapters_feed);
     if (statusCode) {
       await itemChaptersFeedLogService.update(item_chapters_feed, {

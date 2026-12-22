@@ -37,6 +37,12 @@ export type MediaElementFakeEventLogEntry =
   | { kind: 'method-pause'; t: number }
   | { kind: 'event-dispatch'; type: MediaElementFakeEventKind; t: number };
 
+function isCurrentTimeWrite(
+  entry: MediaElementFakeEventLogEntry
+): entry is { kind: 'set-currentTime'; value: number; t: number } {
+  return entry.kind === 'set-currentTime';
+}
+
 export interface MediaElementFakeOptions {
   /** Initial readyState. Defaults to 0 (HAVE_NOTHING). */
   readyState?: number;
@@ -180,9 +186,7 @@ export class MediaElementFake {
    * for each (source kind x trigger) cell is asserted from this list.
    */
   getCurrentTimeWrites(): readonly number[] {
-    return this._eventLog
-      .filter((e) => e.kind === 'set-currentTime')
-      .map((e) => (e as { kind: 'set-currentTime'; value: number }).value);
+    return this._eventLog.filter(isCurrentTimeWrite).map((e) => e.value);
   }
 
   /** Reset the event log; useful when running phases inside a single test. */
@@ -218,7 +222,7 @@ export class MediaElementFake {
     this._eventLog.push({ kind: 'event-dispatch', type, t: this._now() });
     const listeners = this._listeners.get(type);
     if (!listeners) return;
-    const synthetic = { type } as unknown as Event;
+    const synthetic = new Event(type);
     for (const listener of [...listeners]) {
       listener(synthetic);
     }
@@ -234,15 +238,97 @@ export class MediaElementFake {
  * controllers use. Tests should reach into the underlying `MediaElementFake`
  * via the returned `fake` reference for assertions and synthetic events.
  */
+export type MediaElementFakeHandle = {
+  src: string;
+  currentTime: number;
+  duration: number;
+  paused: boolean;
+  readyState: number;
+  volume: number;
+  muted: boolean;
+  playbackRate: number;
+  addEventListener(type: string, listener: EventListener): void;
+  play(): Promise<void>;
+  pause(): void;
+  fireLoadedMetadata(durationSeconds: number): void;
+  fireTimeUpdate(currentTimeSeconds: number): void;
+  firePlay(): void;
+  firePause(): void;
+  fireEnded(): void;
+  getEventLog(): readonly MediaElementFakeEventLogEntry[];
+  getCurrentTimeWrites(): readonly number[];
+  resetEventLog(): void;
+  assertSeekedTo(seconds: number): void;
+  assertNeverSeeked(): void;
+};
+
 export function createMediaElementFakeRef(options?: MediaElementFakeOptions): {
-  current: HTMLAudioElement & HTMLVideoElement;
-  fake: MediaElementFake;
+  current: HTMLAudioElement;
+  fake: MediaElementFakeHandle;
 } {
-  const fake = new MediaElementFake(options);
-  return {
-    current: fake as unknown as HTMLAudioElement & HTMLVideoElement,
-    fake,
+  const current = document.createElement('audio');
+  const installed = installMediaElementFake(current, options);
+  const fake: MediaElementFakeHandle = {
+    get src() {
+      return current.src;
+    },
+    set src(value: string) {
+      current.src = value;
+    },
+    get currentTime() {
+      return current.currentTime;
+    },
+    set currentTime(value: number) {
+      current.currentTime = value;
+    },
+    get duration() {
+      return current.duration;
+    },
+    get paused() {
+      return current.paused;
+    },
+    get readyState() {
+      return current.readyState;
+    },
+    get volume() {
+      return current.volume;
+    },
+    set volume(value: number) {
+      current.volume = value;
+    },
+    get muted() {
+      return current.muted;
+    },
+    set muted(value: boolean) {
+      current.muted = value;
+    },
+    get playbackRate() {
+      return current.playbackRate;
+    },
+    set playbackRate(value: number) {
+      current.playbackRate = value;
+    },
+    addEventListener(type, listener) {
+      current.addEventListener(type, listener);
+    },
+    play() {
+      return current.play();
+    },
+    pause() {
+      current.pause();
+    },
+    fireLoadedMetadata: installed.fireLoadedMetadata,
+    fireTimeUpdate: installed.fireTimeUpdate,
+    firePlay: installed.firePlay,
+    firePause: installed.firePause,
+    fireEnded: installed.fireEnded,
+    getEventLog: installed.getEventLog,
+    getCurrentTimeWrites: installed.getCurrentTimeWrites,
+    resetEventLog: installed.resetEventLog,
+    assertSeekedTo: installed.assertSeekedTo,
+    assertNeverSeeked: installed.assertNeverSeeked,
   };
+  return { current, fake };
 }
 
 export interface InstalledMediaElementFake {
@@ -364,17 +450,12 @@ export function installMediaElementFake(
   return {
     el,
     getEventLog: () => [...eventLog],
-    getCurrentTimeWrites: () =>
-      eventLog
-        .filter((e) => e.kind === 'set-currentTime')
-        .map((e) => (e as { kind: 'set-currentTime'; value: number }).value),
+    getCurrentTimeWrites: () => eventLog.filter(isCurrentTimeWrite).map((e) => e.value),
     resetEventLog: () => {
       eventLog.length = 0;
     },
     assertSeekedTo(seconds) {
-      const writes = eventLog
-        .filter((e) => e.kind === 'set-currentTime')
-        .map((e) => (e as { kind: 'set-currentTime'; value: number }).value);
+      const writes = eventLog.filter(isCurrentTimeWrite).map((e) => e.value);
       const last = writes[writes.length - 1];
       if (last === undefined) {
         throw new Error(`assertSeekedTo(${seconds}) failed: no currentTime writes recorded`);
@@ -432,7 +513,7 @@ export function installMediaElementFake(
         'playbackRate',
       ] as const) {
         try {
-          delete (el as unknown as Record<string, unknown>)[name];
+          Reflect.deleteProperty(el, name);
         } catch {
           // Ignore — descriptor may not be deletable; uninstall is best-effort.
         }

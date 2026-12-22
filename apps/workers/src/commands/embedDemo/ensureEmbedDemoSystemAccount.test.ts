@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountMembershipEnum, EMBED_DEMO_SYSTEM_ACCOUNT_USERNAME } from '@podverse/helpers';
-import type { Account } from '@podverse/orm';
+import { Account } from '@podverse/orm';
 
 const updateMock = vi.fn();
 
@@ -47,7 +47,7 @@ describe('ensureEmbedDemoSystemAccount', () => {
   });
 
   it('creates the demo account and sets premium membership when missing', async () => {
-    const createdAccount = { id: 42 } as Account;
+    const createdAccount = Object.assign(new Account(), { id: 42 });
     const getByUsername = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(createdAccount);
     const create = vi.fn().mockResolvedValue(undefined);
     const accountService = { getByUsername, create };
@@ -73,12 +73,15 @@ describe('ensureEmbedDemoSystemAccount', () => {
         membership_expires_at: expect.any(Date),
       })
     );
-    const expiresAt = updateMock.mock.calls[0]?.[1]?.membership_expires_at as Date;
+    const expiresAt: unknown = updateMock.mock.calls[0]?.[1]?.membership_expires_at;
+    if (!(expiresAt instanceof Date)) {
+      throw new Error('Expected membership_expires_at Date');
+    }
     expect(expiresAt.getUTCFullYear()).toBeGreaterThanOrEqual(new Date().getUTCFullYear() + 99);
   });
 
   it('repairs membership on an existing demo account without recreating it', async () => {
-    const existingAccount = { id: 7 } as Account;
+    const existingAccount = Object.assign(new Account(), { id: 7 });
     const getByUsername = vi.fn().mockResolvedValue(existingAccount);
     const create = vi.fn();
     const accountService = { getByUsername, create };

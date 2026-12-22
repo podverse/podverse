@@ -4,6 +4,7 @@ import type { DTOItem, DTOItemEnclosure, DTOLiveItem } from '@podverse/helpers/d
 import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 import type { EnclosureSelectedParams } from '@podverse/helpers/item/itemEnclosure';
 
+import { fixtureItem } from '../testSupport/dtoFixtures';
 import { isHlsSource, isItemDownloadable } from './downloadEligibility';
 
 const liveItemFixture: DTOLiveItem = {
@@ -39,8 +40,8 @@ const enclosureWithSource = (uri: string, overrides: Partial<DTOItemEnclosure> =
     ],
   });
 
-const buildItem = (enclosures: DTOItemEnclosure[], overrides: Partial<DTOItem> = {}): DTOItem => {
-  const item: Partial<DTOItem> = {
+const buildItem = (enclosures: DTOItemEnclosure[], overrides: Partial<DTOItem> = {}): DTOItem =>
+  fixtureItem({
     id: 1,
     id_text: 'itemABC',
     channel_id: 1,
@@ -48,10 +49,7 @@ const buildItem = (enclosures: DTOItemEnclosure[], overrides: Partial<DTOItem> =
     live_item: null,
     item_enclosures: enclosures,
     ...overrides,
-  };
-  // Only the fields exercised by eligibility are populated; cast documents the partial fixture.
-  return item as DTOItem;
-};
+  });
 
 const selectedParams = (
   type: EnclosureSelectedParams['type'],

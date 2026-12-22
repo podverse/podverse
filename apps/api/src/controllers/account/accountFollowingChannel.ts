@@ -22,7 +22,7 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { BulkFollowChannelsResponse, QueryParamsMedium } from '@podverse/helpers';
+import type { BulkFollowChannelsResponse } from '@podverse/helpers';
 import {
   followLimitRefusal,
   MAX_BULK_FOLLOW_CHANNELS,
@@ -39,6 +39,7 @@ import {
 } from '@podverse/orm';
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
+import { readQueryParamsMedium, readRequestQuery } from '../helpers/requestFields.js';
 
 class AccountFollowingChannelController {
   private static accountFollowingChannelService = new AccountFollowingChannelService();
@@ -154,9 +155,8 @@ class AccountFollowingChannelController {
             try {
               const jwtUser = req.user;
               const account_id_text = getParamRequired(req, 'account_id_text');
-              const { medium } = req.query as {
-                medium: QueryParamsMedium;
-              };
+              const query = readRequestQuery(req);
+              const medium = readQueryParamsMedium(query);
               const account = await AccountFollowingChannelController.accountService.getByIdText(
                 account_id_text,
                 { relations: { sharable_status: true } }

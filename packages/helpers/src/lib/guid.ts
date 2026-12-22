@@ -49,5 +49,5 @@ export function validateUUIDV5(id: string): boolean {
 export function isValidReliableUUID(value: string): boolean {
   if (typeof value !== 'string' || !uuidValidate(value)) return false;
   const v = uuidVersion(value);
-  return (UUID_VERSIONS_WITH_SUFFICIENT_RANDOMNESS as readonly number[]).includes(v);
+  return UUID_VERSIONS_WITH_SUFFICIENT_RANDOMNESS.some((version) => version === v);
 }

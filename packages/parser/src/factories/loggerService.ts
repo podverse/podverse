@@ -2,10 +2,11 @@
 import { getLoggerService } from '../context.js';
 
 // Export a proxy object that delegates to the context's logger service
-export const loggerService = new Proxy({} as ReturnType<typeof getLoggerService>, {
+const loggerTarget: ReturnType<typeof getLoggerService> = Object.create(null);
+export const loggerService = new Proxy(loggerTarget, {
   get(_target, prop) {
     const logger = getLoggerService();
-    const value = logger[prop as keyof typeof logger];
+    const value = Reflect.get(logger, prop);
     // If it's a function, bind it to the logger instance
     if (typeof value === 'function') {
       return value.bind(logger);

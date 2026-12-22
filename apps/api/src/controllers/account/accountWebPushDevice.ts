@@ -6,6 +6,8 @@ import Joi from 'joi';
 
 import { AccountWebPushDeviceService } from '@podverse/orm';
 
+import { readRequestBody, readRequiredString } from '../helpers/requestFields.js';
+
 export class AccountWebPushDeviceController {
   private static accountWebPushDeviceService = new AccountWebPushDeviceService();
 
@@ -23,11 +25,10 @@ export class AccountWebPushDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { endpoint, p256dh, auth } = req.body as {
-              endpoint: string;
-              p256dh: string;
-              auth: string;
-            };
+            const body = readRequestBody(req);
+            const endpoint = readRequiredString(body, 'endpoint');
+            const p256dh = readRequiredString(body, 'p256dh');
+            const auth = readRequiredString(body, 'auth');
             const accountWebPushDevice =
               await AccountWebPushDeviceController.accountWebPushDeviceService.create(jwtUser.id, {
                 endpoint,
@@ -61,11 +62,10 @@ export class AccountWebPushDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { endpoint, p256dh, auth } = req.body as {
-              endpoint: string;
-              p256dh: string;
-              auth: string;
-            };
+            const body = readRequestBody(req);
+            const endpoint = readRequiredString(body, 'endpoint');
+            const p256dh = readRequiredString(body, 'p256dh');
+            const auth = readRequiredString(body, 'auth');
             const accountWebPushDevice =
               await AccountWebPushDeviceController.accountWebPushDeviceService.update(jwtUser.id, {
                 endpoint,
@@ -97,9 +97,8 @@ export class AccountWebPushDeviceController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { endpoint } = req.body as {
-              endpoint: string;
-            };
+            const body = readRequestBody(req);
+            const endpoint = readRequiredString(body, 'endpoint');
             await AccountWebPushDeviceController.accountWebPushDeviceService.delete(jwtUser.id, {
               endpoint,
             });
@@ -147,7 +146,8 @@ export class AccountWebPushDeviceController {
         validateBodyObject(Joi.object(localeBodySchema), req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { locale } = req.body as { locale: string };
+            const body = readRequestBody(req);
+            const locale = readRequiredString(body, 'locale');
             await AccountWebPushDeviceController.accountWebPushDeviceService.updateLocaleForAccount(
               jwtUser.id,
               { locale }

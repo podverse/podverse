@@ -1,13 +1,12 @@
-import type { Episode } from 'podverse-partytime/core';
-
 import type { EntityManager, Item } from '@podverse/orm';
 import { ItemLocationService } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemLocationDto } from '@podverse/parser-mapping';
 
 import { handleParsedOneData } from '../base/handleParsedOneData.js';
 
 export const handleParsedItemLocation = async (
-  parsedItem: Episode,
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem,
   item: Item,
   transactionalEntityManager?: EntityManager
 ) => {

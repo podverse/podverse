@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { makeChapter, makeClip } from '../../test/dtoFixtures';
 import { hasEpisodeChaptersForTrackNavigation } from './hasEpisodeChaptersForTrackNavigation.js';
 
 describe('hasEpisodeChaptersForTrackNavigation', () => {
@@ -8,7 +9,7 @@ describe('hasEpisodeChaptersForTrackNavigation', () => {
       hasEpisodeChaptersForTrackNavigation({
         mpClip: null,
         mpItemSoundbite: null,
-        mpItemChapters: [{ id_text: 'ch-1' } as never],
+        mpItemChapters: [makeChapter({ id_text: 'ch-1' })],
       })
     ).toBe(true);
   });
@@ -16,9 +17,9 @@ describe('hasEpisodeChaptersForTrackNavigation', () => {
   it('returns false when a clip is active', () => {
     expect(
       hasEpisodeChaptersForTrackNavigation({
-        mpClip: { id_text: 'clip-1' } as never,
+        mpClip: makeClip({ id_text: 'clip-1' }),
         mpItemSoundbite: null,
-        mpItemChapters: [{ id_text: 'ch-1' } as never],
+        mpItemChapters: [makeChapter({ id_text: 'ch-1' })],
       })
     ).toBe(false);
   });

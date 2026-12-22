@@ -2,6 +2,7 @@
 
 import type { AccountSignupMode } from '@podverse/helpers';
 import {
+  ACCOUNT_SIGNUP_MODE_VALUES,
   DEFAULT_STATS_TRACK_EVENT_RETENTION_DAYS,
   parseListScreenDefaults,
   parsePlaylistsPageDefaults,
@@ -15,6 +16,20 @@ import { parseLocalBoostDeveloperMode } from '@podverse/v4v-metaboost';
 import { ASSETS } from '../constants/assets';
 import { parseDelimitedList } from '../lib/mobileAppLinks';
 import { getRuntimeConfig } from './runtime-config-store';
+
+const isAccountSignupMode = (value: unknown): value is AccountSignupMode =>
+  ACCOUNT_SIGNUP_MODE_VALUES.some((mode) => mode === value);
+
+const parseAccountSignupMode = (raw: string | undefined): AccountSignupMode | undefined => {
+  if (raw === undefined || raw.trim() === '') {
+    // Prerender can read config before sidecar env is loaded.
+    return undefined;
+  }
+  if (isAccountSignupMode(raw)) {
+    return raw;
+  }
+  throw new Error('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE is invalid');
+};
 
 const parsePositiveIntWithDefault = (raw: string | undefined, defaultValue: number): number => {
   if (raw === undefined || raw.trim() === '') {
@@ -167,7 +182,7 @@ const buildConfig = () => {
         bannerEnabled: env.NEXT_PUBLIC_COOKIE_CONSENT_BANNER_ENABLED === 'true',
       },
       account: {
-        signupMode: env.NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE! as AccountSignupMode,
+        signupMode: parseAccountSignupMode(env.NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE),
         contactEmail: env.NEXT_PUBLIC_CONTACT_EMAIL!,
       },
       paypal: {

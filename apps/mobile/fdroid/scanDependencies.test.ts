@@ -15,14 +15,7 @@ type ScanReport = {
   prebuiltExpoMavenRepos: number;
 };
 
-// createRequire returns an untyped module. The assertion matches module.exports.
-const {
-  parseGradleDependencyText,
-  classifyMavenCoordinate,
-  scanDexBuffers,
-  scanManifestXml,
-  buildScanReport,
-} = require('./scanDependencies') as {
+const scanDependenciesModule: {
   parseGradleDependencyText: (text: string) => {
     graphHeaderFound: boolean;
     coordinates: string[];
@@ -36,7 +29,14 @@ const {
     manifestXml: string;
     prebuiltCount: number;
   }) => ScanReport;
-};
+} = require('./scanDependencies');
+const {
+  parseGradleDependencyText,
+  classifyMavenCoordinate,
+  scanDexBuffers,
+  scanManifestXml,
+  buildScanReport,
+} = scanDependenciesModule;
 
 const materialCoordinate = 'com.google.android.material:material:1.13.0';
 const installReferrerCoordinate = 'com.android.installreferrer:installreferrer:2.2';

@@ -22,14 +22,14 @@ const enclosure = (params: {
   type: string;
   item_enclosure_default?: boolean;
 }): DTOItemEnclosure =>
-  ({
+  Object.assign(Object.create(null), {
     id: params.id,
     item_id: 1,
     type: params.type,
     item_enclosure_default: params.item_enclosure_default ?? false,
     item_enclosure_integrity: null,
     item_enclosure_sources: [source(params.id, params.sourceUri)],
-  }) as unknown as DTOItemEnclosure;
+  });
 
 const labeled = (params: {
   id: number;
@@ -54,13 +54,13 @@ const selectedParams = (
 });
 
 const noopClip = (): DTOClip =>
-  ({
+  Object.assign(Object.create(null), {
     end_time: 35,
     id: 5,
     id_text: 'clip-5',
     item: { id: 10, id_text: 'item-10' },
     start_time: 10,
-  }) as unknown as DTOClip;
+  });
 
 describe('buildEnclosureSwitchPlaybackDecisionIfChanged', () => {
   it('returns null when selection params are unchanged', () => {

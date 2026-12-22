@@ -186,7 +186,11 @@ export class AdminAccountService {
     });
     await this.permissionsRepositoryReadWrite.save(permissions);
 
-    return this.getWithRoleAndPermissions(savedAccount.id) as Promise<AdminAccount>;
+    const created = await this.getWithRoleAndPermissions(savedAccount.id);
+    if (created === null) {
+      throw new Error('Admin account not found');
+    }
+    return created;
   }
 
   async update(id: number, dto: UpdateAdminAccountDto): Promise<AdminAccount> {
@@ -312,7 +316,11 @@ export class AdminAccountService {
       }
     }
 
-    return this.getWithRoleAndPermissions(id) as Promise<AdminAccount>;
+    const updated = await this.getWithRoleAndPermissions(id);
+    if (updated === null) {
+      throw new Error('Admin account not found');
+    }
+    return updated;
   }
 
   async delete(id: number): Promise<void> {
@@ -378,12 +386,13 @@ export class AdminAccountService {
     token: string,
     plainPassword: string
   ): Promise<{ adminAccountId: number }> {
-    const rows = (await AppDataSourceRead.query(
-      `SELECT admin_account_id, set_password_token_expires_at
+    const rows: { admin_account_id: number; set_password_token_expires_at: Date }[] =
+      await AppDataSourceRead.query(
+        `SELECT admin_account_id, set_password_token_expires_at
        FROM admin_account_set_password
        WHERE set_password_token = $1`,
-      [token]
-    )) as { admin_account_id: number; set_password_token_expires_at: Date }[];
+        [token]
+      );
 
     const [first] = rows;
     if (first === undefined) {
@@ -419,12 +428,13 @@ export class AdminAccountService {
     token: string;
     expires_at: Date;
   } | null> {
-    const rows = (await AppDataSourceRead.query(
-      `SELECT set_password_token, set_password_token_expires_at
+    const rows: { set_password_token: string; set_password_token_expires_at: Date }[] =
+      await AppDataSourceRead.query(
+        `SELECT set_password_token, set_password_token_expires_at
        FROM admin_account_set_password
        WHERE admin_account_id = $1`,
-      [adminAccountId]
-    )) as { set_password_token: string; set_password_token_expires_at: Date }[];
+        [adminAccountId]
+      );
 
     const [first] = rows;
     if (first === undefined) {

@@ -24,7 +24,7 @@ export class QueueService extends BaseManyService<Queue, 'account'> {
       throw new Error('Account not found.');
     }
 
-    const whereKeys = [] as (keyof Queue)[];
+    const whereKeys: (keyof Queue)[] = [];
     return this._update(account, whereKeys, dto);
   }
 

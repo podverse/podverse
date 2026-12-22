@@ -37,7 +37,7 @@ const readMarker = async (): Promise<AddByRssLoginSettleMarker | null> => {
   if (raw === null || raw === undefined) {
     return null;
   }
-  return parseAddByRssLoginSettleMarker(safeJsonParse<unknown>(raw));
+  return parseAddByRssLoginSettleMarker(safeJsonParse(raw));
 };
 
 const clearMarker = async (): Promise<void> => {

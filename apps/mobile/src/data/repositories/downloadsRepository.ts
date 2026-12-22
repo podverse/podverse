@@ -1,7 +1,7 @@
 import { and, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import * as FileSystem from 'expo-file-system/legacy';
 
-import type { DTOItem, DTOVerifiedPublisher } from '@podverse/helpers/dto';
+import type { DTOVerifiedPublisher } from '@podverse/helpers/dto';
 
 import { resolveStoredDownloadFilePath } from '../../downloads/downloadStorage';
 import type {
@@ -21,7 +21,7 @@ import {
   type UnsubscribedDownloadChannel,
 } from '../../downloads/unsubscribedDownloadChannels';
 import { homeFeedRefresh } from '../../lib/home/homeFeedRefresh';
-import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
+import { getDb, initializeDatabase, isDTOItem, safeJsonParse, schema } from '../db';
 import type { DownloadRow } from '../db/schema';
 import { projectDownloadsIndexToNativeCache } from '../nativeCache';
 import { itemDescriptionCacheRepository } from './itemDescriptionCacheRepository';
@@ -117,7 +117,8 @@ const readFollowedMusicPublishers = async (
       )
     );
   for (const row of rows) {
-    const item = safeJsonParse<DTOItem>(row.payloadJson);
+    const parsedItem = safeJsonParse(row.payloadJson);
+    const item = isDTOItem(parsedItem) ? parsedItem : null;
     const publishers = item?.channel?.verified_publishers ?? item?.channel_wide_verified_publishers;
     if (Array.isArray(publishers) && publishers.length > 0) {
       byItem.set(row.itemIdText, publishers);
@@ -358,7 +359,8 @@ export const downloadsRepository = {
       if (payload === undefined) {
         continue;
       }
-      const item = safeJsonParse<DTOItem>(payload);
+      const parsedItem = safeJsonParse(payload);
+      const item = isDTOItem(parsedItem) ? parsedItem : null;
       const title = item?.channel?.title;
       if (title !== undefined && title !== null && title.length > 0) {
         channel.title = title;
@@ -470,7 +472,8 @@ export const downloadsRepository = {
       .limit(1);
     const payload = payloadRows[0]?.payloadJson;
     if (payload !== undefined) {
-      const item = safeJsonParse<DTOItem>(payload);
+      const parsedItem = safeJsonParse(payload);
+      const item = isDTOItem(parsedItem) ? parsedItem : null;
       const title = item?.channel?.title;
       if (title !== undefined && title !== null && title.trim().length > 0) {
         return title.trim();

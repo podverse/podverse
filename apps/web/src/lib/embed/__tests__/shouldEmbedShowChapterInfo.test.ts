@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOClip, DTOItemSoundbite } from '@podverse/helpers';
-
+import { makeClip, makeSoundbite } from '../../../test/dtoFixtures';
 import { shouldEmbedShowChapterInfo } from '../shouldEmbedShowChapterInfo';
 
-const clip = { id_text: 'clip-1' } as DTOClip;
-const soundbite = { id_text: 'sb-1' } as DTOItemSoundbite;
+const clip = makeClip({ id_text: 'clip-1' });
+const soundbite = makeSoundbite({ id_text: 'sb-1' });
 
 describe('shouldEmbedShowChapterInfo', () => {
   it('returns true for episode-only playback', () => {

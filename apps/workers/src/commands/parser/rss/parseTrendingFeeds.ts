@@ -79,10 +79,7 @@ export async function devParserRSSParseTrendingFeeds(args: CommandLineArgs) {
       succeeded += 1;
     } catch (error) {
       failed += 1;
-      logger.error(
-        `[devParserRSSParseTrendingFeeds] Feed podcast_index_id=${id} failed:`,
-        error as Error
-      );
+      logger.error(`[devParserRSSParseTrendingFeeds] Feed podcast_index_id=${id} failed:`, error);
     }
   }
 

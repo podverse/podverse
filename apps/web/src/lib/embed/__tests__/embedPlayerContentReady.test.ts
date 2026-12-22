@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { makeChannel, makeChapter, makeClip, makeItem } from '../../../test/dtoFixtures';
 import {
   embedFallbackHasDisplayContent,
   getEmbedResourceIdentity,
@@ -12,27 +13,27 @@ function buildResource(
   overrides: Partial<EmbedSingleResourcePayload> = {}
 ): EmbedSingleResourcePayload {
   return {
-    channel: {
+    channel: makeChannel({
       id: 1,
       id_text: 'ch1',
       title: 'Channel title',
-    },
-    item: {
+    }),
+    item: makeItem({
       id: 2,
       id_text: 'item1',
       title: 'Item title',
-    },
+    }),
     clip: null,
     itemChapter: null,
     itemSoundbite: null,
     ...overrides,
-  } as EmbedSingleResourcePayload;
+  };
 }
 
 describe('getEmbedResourceIdentity', () => {
   it('prefers clip identity when present', () => {
     const resource = buildResource({
-      clip: { id: 3, id_text: 'clip1', title: 'Clip' } as EmbedSingleResourcePayload['clip'],
+      clip: makeClip({ id: 3, id_text: 'clip1', title: 'Clip' }),
     });
 
     expect(getEmbedResourceIdentity(resource)).toBe('clip:clip1');
@@ -141,11 +142,11 @@ describe('isEmbedPlayerContentReady', () => {
 describe('getLoadedEmbedResourceIdentity', () => {
   it('matches getEmbedResourceIdentity for the same payload', () => {
     const resource = buildResource({
-      itemChapter: {
+      itemChapter: makeChapter({
         id: 4,
         id_text: 'chapter1',
         title: 'Chapter',
-      } as EmbedSingleResourcePayload['itemChapter'],
+      }),
     });
 
     expect(

@@ -1,10 +1,4 @@
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemSoundbite,
-  DTOPlaylist,
-} from '@podverse/helpers';
+import type { DTOChannel, DTOClip, DTOItem, DTOItemSoundbite } from '@podverse/helpers';
 
 import type { ModalShare } from '../../contexts/Modals';
 import { defaultModalShare } from '../../contexts/Modals';
@@ -28,7 +22,15 @@ export function buildPlaylistItemShareModalState(
     clip: input.clip ?? null,
     item_chapter: null,
     item_soundbite: input.item_soundbite ?? null,
-    playlist: { id_text: input.playlist_id_text } as DTOPlaylist,
+    playlist: {
+      id: 0,
+      id_text: input.playlist_id_text,
+      sharable_status_id: 1,
+      is_default_likes: false,
+      item_count: 0,
+      medium_id: input.channel.medium_id,
+      last_updated: '',
+    },
     playlist_item: input.playlist_item_id_text,
   };
 }

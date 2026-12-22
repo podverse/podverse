@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '@podverse/helpers-backend';
+
 const MAILPIT_MESSAGES_URL = 'http://127.0.0.1:8025/api/v1/messages?limit=50';
 
 type MailpitAddress = {
@@ -31,7 +33,7 @@ export const waitForMailpitMessageTo = async (email: string): Promise<void> => {
   const deadline = Date.now() + 8000;
 
   while (Date.now() < deadline) {
-    const response = await fetch(MAILPIT_MESSAGES_URL);
+    const response = await fetchWithTimeout(MAILPIT_MESSAGES_URL, { timeoutMs: 2000 });
     if (response.ok) {
       const body: unknown = await response.json();
       if (

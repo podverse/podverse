@@ -1,6 +1,6 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 
-import { countUnseenByPubDate } from '@podverse/helpers';
+import { countUnseenByPubDate, isPlainObject } from '@podverse/helpers';
 
 // Import directly from the request module (not the auth barrel) to avoid a cycle, mirroring
 // subscriptionsRepository (AuthProvider → accountRepository → auth barrel → AuthProvider).
@@ -45,10 +45,16 @@ const chunked = <T>(values: readonly T[], size: number): T[][] => {
   return chunks;
 };
 
+const isStoredAddByRssBundle = (value: unknown): value is StoredAddByRssBundle =>
+  isPlainObject(value) &&
+  (value.items === undefined || Array.isArray(value.items) || value.items === null);
+
 const readStoredPubDatesMs = (mappedFeedJson: string | null): (number | null)[] => {
-  return readAddByRssPubDatesMs(
-    mappedFeedJson === null ? null : safeJsonParse<StoredAddByRssBundle>(mappedFeedJson)
-  );
+  if (mappedFeedJson === null) {
+    return readAddByRssPubDatesMs(null);
+  }
+  const parsed = safeJsonParse(mappedFeedJson);
+  return readAddByRssPubDatesMs(isStoredAddByRssBundle(parsed) ? parsed : null);
 };
 
 const readSeenMap = async (): Promise<Map<string, number>> => {

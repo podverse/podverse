@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DTOItemChapter } from '@podverse/helpers/dto';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { fixtureChannel, fixtureClip, fixtureItem } from '../testSupport/dtoFixtures';
 import {
   chaptersForTrackButtons,
   hasEpisodeChaptersForTrackButtons,
@@ -37,18 +38,18 @@ const chapter = ({
   title,
 });
 
-const itemTarget = {
-  channel: { id_text: 'channel-1' },
-  item: { id_text: 'item-1' },
+const itemTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  item: fixtureItem({ id_text: 'item-1' }),
   kind: 'item-podcast',
-} as PlaybackTarget;
+};
 
-const clipTarget = {
-  channel: { id_text: 'channel-1' },
-  clip: { id_text: 'clip-1' },
-  item: { id_text: 'item-1' },
+const clipTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  clip: fixtureClip({ id_text: 'clip-1' }),
+  item: fixtureItem({ id_text: 'item-1' }),
   kind: 'clip',
-} as PlaybackTarget;
+};
 
 describe('resolvePreviousAction', () => {
   it('restarts the active chapter once beyond the grace window', () => {

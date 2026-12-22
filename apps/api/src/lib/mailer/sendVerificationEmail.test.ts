@@ -1,6 +1,6 @@
 import { loggerService } from '@api/factories/loggerService.js';
 import * as transporterModule from '@api/lib/mailer/transporter.js';
-import type { Transporter } from 'nodemailer';
+import nodemailer from 'nodemailer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const sendMailMock = vi.fn();
@@ -21,13 +21,11 @@ const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
     .join('\n');
 };
 
-const fakeTransporter = (): Transporter => {
-  const transport: Pick<Transporter, 'sendMail' | 'verify'> = {
-    sendMail: sendMailMock,
-    verify: async () => true,
-  };
-  // sendVerificationEmail only calls sendMail. The rest of Transporter is unused here.
-  return transport as Transporter;
+const fakeTransporter = (): ReturnType<typeof transporterModule.createTransporter> => {
+  const transporter = nodemailer.createTransport({ jsonTransport: true });
+  transporter.sendMail = sendMailMock;
+  transporter.verify = async () => true;
+  return transporter;
 };
 
 describe('sendVerificationEmail', () => {

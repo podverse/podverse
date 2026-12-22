@@ -27,7 +27,7 @@ export const DOWNLOAD_STATUSES = [
 export type DownloadStatus = (typeof DOWNLOAD_STATUSES)[number];
 
 export const isDownloadStatus = (value: string): value is DownloadStatus =>
-  (DOWNLOAD_STATUSES as readonly string[]).includes(value);
+  DOWNLOAD_STATUSES.some((status) => status === value);
 
 /** Progressive media modality of the downloaded file (HLS/livestream never reach here). */
 export type DownloadMediaType = 'audio' | 'video';

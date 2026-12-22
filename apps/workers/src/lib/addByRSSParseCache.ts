@@ -16,8 +16,8 @@ export type { AddByRSSParseStatus };
 
 export const getAddByRSSParseCacheEntry = async (
   requestId: string
-): Promise<AddByRSSParseCacheEntry | null> =>
-  getAddByRSSParseCacheEntryShared<ParsedFeedResult['parsedFeed']>(cacheGetJson, requestId);
+): Promise<AddByRSSParseCacheEntryBase<unknown> | null> =>
+  getAddByRSSParseCacheEntryShared(cacheGetJson, requestId);
 
 export const setAddByRSSParseCacheEntry = async (entry: AddByRSSParseCacheEntry): Promise<void> =>
   setAddByRSSParseCacheEntryShared<ParsedFeedResult['parsedFeed']>(cacheSetJson, entry);

@@ -8,9 +8,10 @@ import { getORMConfig } from '@orm/context.js';
 
 // Create a proxy object that delegates property access to the context's config
 // This allows code using `config.defaults.account.settings.locale` to work
-export const config = new Proxy({} as ReturnType<typeof getORMConfig>, {
+const configTarget: ReturnType<typeof getORMConfig> = Object.create(null);
+export const config = new Proxy(configTarget, {
   get(_target, prop) {
-    return getORMConfig()[prop as keyof ReturnType<typeof getORMConfig>];
+    return Reflect.get(getORMConfig(), prop);
   },
 });
 

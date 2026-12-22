@@ -330,14 +330,14 @@ export type QueryParamsGetManyProfiles = {
   q?: string;
 };
 
-const emptyApiListResponse = {
+const emptyApiListResponse: ApiListResponse<DTOAccount> = {
   data: [],
   meta: {
     page: 1,
     count: 0,
     limit: 50,
   },
-} as ApiListResponse<DTOAccount>;
+};
 
 export async function reqAccountGetMany(
   api: ApiRequestService,

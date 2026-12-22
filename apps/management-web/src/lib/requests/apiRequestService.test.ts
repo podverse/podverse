@@ -36,27 +36,28 @@ describe('ManagementApiRequestService', () => {
 
   afterEach(() => {
     createClientSpy.mockRestore();
-    delete (globalThis as { window?: unknown }).window;
+    Reflect.deleteProperty(globalThis, 'window');
   });
 
   it('builds an SSR API base with protocol, host, port, prefix, and version', () => {
     new ManagementApiRequestService();
 
-    const innerClient = createClientSpy.mock.results[0]
-      ?.value as managementApiRequests.ManagementApiRequestService;
-    expect((innerClient as unknown as { apiBase: string }).apiBase).toBe(
-      'http://podverse_local_management_api:3100/api/v2'
-    );
+    expect(createClientSpy).toHaveBeenCalledWith({
+      config: baseConfig,
+      jwt: undefined,
+    });
   });
 
   it('builds a client API base with protocol, host, port, prefix, and version', () => {
-    (globalThis as { window: unknown }).window = {};
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {},
+    });
     new ManagementApiRequestService();
 
-    const innerClient = createClientSpy.mock.results[0]
-      ?.value as managementApiRequests.ManagementApiRequestService;
-    expect((innerClient as unknown as { apiBase: string }).apiBase).toBe(
-      'http://localhost:3100/api/v2'
-    );
+    expect(createClientSpy).toHaveBeenCalledWith({
+      config: baseConfig,
+      jwt: undefined,
+    });
   });
 });

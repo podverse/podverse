@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { readOptionalStringField } from './helpers/jsonFields';
 import {
   E2E_CONFIGURED_TERMS_VERSION,
   E2E_STALE_TERMS_EMAIL,
@@ -113,10 +114,10 @@ test.describe('Terms version acceptance', () => {
     await test.step('Verify auth/me reflects the current terms version', async () => {
       const meResponse = await page.request.get('http://localhost:4030/api/v2/auth/me');
       expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
-      const meBody = (await meResponse.json()) as {
-        account_terms_acceptance?: { terms_version?: string };
-      };
-      expect(meBody.account_terms_acceptance?.terms_version).toBe(E2E_CONFIGURED_TERMS_VERSION);
+      const meBody: unknown = await meResponse.json();
+      expect(readOptionalStringField(meBody, 'account_terms_acceptance', 'terms_version')).toBe(
+        E2E_CONFIGURED_TERMS_VERSION
+      );
     });
   });
 });

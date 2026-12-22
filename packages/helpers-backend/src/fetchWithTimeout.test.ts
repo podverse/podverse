@@ -8,14 +8,15 @@ describe('fetchWithTimeout', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
-    globalThis.fetch = vi.fn(() =>
+    const fetchMock: typeof fetch = vi.fn(() =>
       Promise.resolve(
         new Response('ok', {
           status: 200,
           headers: { 'content-type': 'text/plain' },
         })
       )
-    ) as typeof fetch;
+    );
+    globalThis.fetch = fetchMock;
   });
 
   afterEach(async () => {
@@ -35,8 +36,16 @@ describe('fetchWithTimeout', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     const call = vi.mocked(globalThis.fetch).mock.calls[0];
     const init = call?.[1];
-    const headers = init?.headers as Record<string, string> | undefined;
-    expect(headers?.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[1-9a-f]$/);
+    const headers = init?.headers;
+    const traceparent =
+      headers !== undefined &&
+      typeof headers === 'object' &&
+      !Array.isArray(headers) &&
+      !(headers instanceof Headers) &&
+      'traceparent' in headers
+        ? headers.traceparent
+        : undefined;
+    expect(traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[1-9a-f]$/);
   });
 
   it('follows redirects unless a mode is set', async () => {
@@ -63,7 +72,7 @@ describe('fetchWithTimeout', () => {
         cancelled = true;
       },
     });
-    globalThis.fetch = vi.fn(() =>
+    const fetchMock: typeof fetch = vi.fn(() =>
       Promise.resolve(
         new Response(stream, {
           status: 206,
@@ -75,7 +84,8 @@ describe('fetchWithTimeout', () => {
           },
         })
       )
-    ) as typeof fetch;
+    );
+    globalThis.fetch = fetchMock;
 
     const response = await fetchWithTimeout('https://example.com/feed.xml', { maxBodyBytes: 4 });
 

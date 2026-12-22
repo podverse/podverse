@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { DTOItem, DTOItemEnclosure } from '@podverse/helpers/dto';
 
+import { fixtureItem } from '../testSupport/dtoFixtures';
 import {
   downloadFormatsMatch,
   listSaveableDownloadFormats,
@@ -34,18 +35,15 @@ const enclosureWithSource = (uri: string, overrides: Partial<DTOItemEnclosure> =
     ],
   });
 
-const buildItem = (enclosures: DTOItemEnclosure[]): DTOItem => {
-  const item: Partial<DTOItem> = {
+const buildItem = (enclosures: DTOItemEnclosure[]): DTOItem =>
+  fixtureItem({
     id: 1,
     id_text: 'itemABC',
     channel_id: 1,
     item_flag_status_id: 1,
     live_item: null,
     item_enclosures: enclosures,
-  };
-  // Only the fields exercised by format resolution are populated; cast documents the partial fixture.
-  return item as DTOItem;
-};
+  });
 
 const audioLow = enclosureWithSource('https://x/ep-64.mp3', {
   bitrate: 64000,

@@ -10,11 +10,7 @@ const defaultIntegrations = {
 };
 
 const clearRuntimeConfigGlobal = () => {
-  delete (
-    globalThis as {
-      __PODVERSE_MANAGEMENT_RUNTIME_CONFIG__?: unknown;
-    }
-  ).__PODVERSE_MANAGEMENT_RUNTIME_CONFIG__;
+  Reflect.deleteProperty(globalThis, '__PODVERSE_MANAGEMENT_RUNTIME_CONFIG__');
 };
 
 describe('management-web runtime-config store', () => {

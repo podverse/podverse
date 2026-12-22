@@ -17,7 +17,7 @@ export class ChannelCategoryService extends BaseManyService<ChannelCategory, 'ch
   }
 
   async updateMany(channel: Channel, dtos: ChannelCategoryDto[]): Promise<ChannelCategory[]> {
-    const whereKeys = ['category_id'] as (keyof ChannelCategory)[];
+    const whereKeys: (keyof ChannelCategory)[] = ['category_id'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { DTOItem } from '@podverse/helpers';
 
+import { makeAddByRSSItemIndexItem } from '../../test/dtoFixtures';
 import type { AddByRSSItemIndexItem } from '../addByRSS/types';
 import type { SubscribedItemEntry } from './mergeSubscribedItems';
 import { mergeSubscribedItemEntries } from './mergeSubscribedItems';
@@ -29,9 +30,8 @@ const serverItem = (id: number, pubDateMs: number | null): DTOItem => ({
   item_values: [],
 });
 
-/** The merge reads `pubDateMs` only, so the rest of the index item is omitted. */
 const rssItem = (id: string, pubDateMs: number): AddByRSSItemIndexItem =>
-  ({ id, pubDateMs }) as AddByRSSItemIndexItem;
+  makeAddByRSSItemIndexItem({ id, pubDateMs });
 
 const labels = (entries: SubscribedItemEntry[]): string[] =>
   entries.map((entry) => `${entry.source}:${entry.item.id}`);

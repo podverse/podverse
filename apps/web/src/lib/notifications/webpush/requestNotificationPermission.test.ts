@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type {
+  CreateAccountWebPushDeviceParams,
+  UpdateAccountWebPushDeviceParams,
+} from '@podverse/helpers';
+import { ApiRequestService } from '@podverse/helpers-requests';
+
 import { getConfig } from '../../../config';
 import { getApiRequestService } from '../../../factories/apiRequestService';
 import { requestNotificationPermission } from './requestNotificationPermission';
@@ -8,7 +14,13 @@ import { buildWebPushServiceWorkerUrl } from './webPushServiceWorkerUrl';
 // Only the webpush device-register branch matters here, so we stub the browser push flow and the two
 // module deps the SUT reads. The real `parseMembershipGateError` (@podverse/helpers-requests) runs so the
 // membership-403 detection stays in sync with production.
-vi.mock('../../../config', () => ({ getConfig: vi.fn() }));
+vi.mock('../../../config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../config')>();
+  return {
+    ...actual,
+    getConfig: vi.fn(actual.getConfig),
+  };
+});
 vi.mock('../../../factories/apiRequestService', () => ({
   getApiRequestService: vi.fn(),
   getClientApiBaseUrl: vi.fn(() => 'http://localhost:4030/api/v2'),
@@ -19,22 +31,71 @@ vi.mock('@podverse/helpers-browser', () => ({
 
 describe('requestNotificationPermission — membership gating on device register', () => {
   const alertMock = vi.fn();
-  let create: ReturnType<typeof vi.fn>;
-  let update: ReturnType<typeof vi.fn>;
+  let create: ReturnType<typeof vi.fn<(params: CreateAccountWebPushDeviceParams) => Promise<void>>>;
+  let update: ReturnType<typeof vi.fn<(params: UpdateAccountWebPushDeviceParams) => Promise<void>>>;
   let register: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    create = vi.fn().mockResolvedValue(undefined);
-    update = vi.fn().mockResolvedValue(undefined);
+    create = vi
+      .fn<(params: CreateAccountWebPushDeviceParams) => Promise<void>>()
+      .mockResolvedValue(undefined);
+    update = vi
+      .fn<(params: UpdateAccountWebPushDeviceParams) => Promise<void>>()
+      .mockResolvedValue(undefined);
 
+    const config = getConfig();
     vi.mocked(getConfig).mockReturnValue({
-      public: { notifications: { webpush: { vapidPublicKey: 'test-vapid-key' } } },
-    } as unknown as ReturnType<typeof getConfig>);
+      ...config,
+      public: {
+        ...config.public,
+        notifications: {
+          ...config.public.notifications,
+          webpush: {
+            ...config.public.notifications.webpush,
+            vapidPublicKey: 'test-vapid-key',
+          },
+        },
+      },
+    });
 
-    vi.mocked(getApiRequestService).mockReturnValue({
-      reqAccountWebPushDeviceCreate: create,
-      reqAccountWebPushDeviceUpdate: update,
-    } as unknown as ReturnType<typeof getApiRequestService>);
+    const apiRequestService = new ApiRequestService({
+      protocol: 'http',
+      host: 'localhost',
+      port: '4030',
+      prefix: '/api',
+      version: '/v2',
+    });
+    vi.spyOn(apiRequestService, 'reqAccountWebPushDeviceCreate').mockImplementation(
+      async (params) => {
+        await create(params);
+        return {
+          id: 1,
+          account_id: 1,
+          endpoint: params.endpoint,
+          p256dh: params.p256dh,
+          auth: params.auth,
+          locale: 'en-US',
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        };
+      }
+    );
+    vi.spyOn(apiRequestService, 'reqAccountWebPushDeviceUpdate').mockImplementation(
+      async (params) => {
+        await update(params);
+        return {
+          id: 1,
+          account_id: 1,
+          endpoint: params.endpoint,
+          p256dh: params.p256dh,
+          auth: params.auth,
+          locale: 'en-US',
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        };
+      }
+    );
+    vi.mocked(getApiRequestService).mockReturnValue(apiRequestService);
 
     const subscription = {
       toJSON: () => ({

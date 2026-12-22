@@ -110,9 +110,26 @@ const createBannerNotificationMotion = (
   setEntered: (entered: boolean) => void,
   setLeavingState: (leaving: boolean) => void
 ): BannerNotificationMotion => {
-  const state = {
+  const state: {
+    alive: boolean;
+    deadlineMs: number | null;
+    drag: boolean;
+    entered: boolean;
+    generation: number;
+    gestureEndedSerial: number;
+    label: string;
+    leaving: boolean;
+    notificationId: number;
+    onClosed: () => void;
+    onPress: () => void;
+    reduceMotion: boolean;
+    remainingMs: number;
+    timeout: ReturnType<typeof setTimeout> | null;
+    touchNotificationId: number | null;
+    touchSerial: number;
+  } = {
     alive: true,
-    deadlineMs: null as number | null,
+    deadlineMs: null,
     drag: false,
     entered: false,
     generation: 0,
@@ -124,8 +141,8 @@ const createBannerNotificationMotion = (
     onPress: (): void => {},
     reduceMotion: false,
     remainingMs: BANNER_NOTIFICATION_VISIBLE_MS,
-    timeout: null as ReturnType<typeof setTimeout> | null,
-    touchNotificationId: null as number | null,
+    timeout: null,
+    touchNotificationId: null,
     touchSerial: 0,
   };
 

@@ -17,12 +17,12 @@ export class ItemSocialInteractService extends BaseManyService<ItemSocialInterac
   }
 
   async update(item: Item, dto: ItemSocialInteractDto): Promise<ItemSocialInteract> {
-    const whereKeys = ['uri'] as (keyof ItemSocialInteract)[];
+    const whereKeys: (keyof ItemSocialInteract)[] = ['uri'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemSocialInteractDto[]): Promise<ItemSocialInteract[]> {
-    const whereKeys = ['uri'] as (keyof ItemSocialInteract)[];
+    const whereKeys: (keyof ItemSocialInteract)[] = ['uri'];
     return super._updateMany(item, whereKeys, dtos);
   }
 

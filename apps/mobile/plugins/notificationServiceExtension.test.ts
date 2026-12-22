@@ -14,9 +14,9 @@ type XcodeProject = {
   pbxNativeTargetSection: () => Record<string, { name?: string }>;
 };
 
-const xcode = require('xcode') as {
+const xcode: {
   project: (projectPath: string) => XcodeProject;
-};
+} = require('xcode');
 
 type AppExtensionDeclaration = {
   targetName: string;
@@ -37,11 +37,7 @@ type DeclaredMobileConfig = {
   };
 };
 
-const {
-  addNotificationServiceExtension,
-  copyExtensionSources,
-  declareNotificationServiceExtension,
-} = require('./notificationServiceExtension') as {
+const notificationServiceExtensionModule: {
   addNotificationServiceExtension: (project: XcodeProject) => {
     bundleId: string;
     created: boolean;
@@ -62,7 +58,12 @@ const {
       };
     };
   };
-};
+} = require('./notificationServiceExtension');
+const {
+  addNotificationServiceExtension,
+  copyExtensionSources,
+  declareNotificationServiceExtension,
+} = notificationServiceExtensionModule;
 
 const fixturePath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

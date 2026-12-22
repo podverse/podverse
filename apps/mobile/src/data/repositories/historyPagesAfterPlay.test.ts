@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { subscribeQueueDataRevision } from '../../sync/queueDataRevision';
+import { databaseStandIn } from '../../testSupport/databaseStandIn';
 import { getDb, initializeDatabase } from '../db';
 import { dropHistoryPagesAfterMeaningfulPlay } from './historyPagesAfterPlay';
 
@@ -23,9 +24,7 @@ describe('dropHistoryPagesAfterMeaningfulPlay', () => {
     deleteCache.mockClear();
     vi.mocked(initializeDatabase).mockReset();
     vi.mocked(initializeDatabase).mockResolvedValue(undefined);
-    vi.mocked(getDb).mockReturnValue({
-      delete: deleteCache,
-    } as unknown as ReturnType<typeof getDb>);
+    vi.mocked(getDb).mockReturnValue(databaseStandIn({ delete: deleteCache }));
   });
 
   it('drops history pages for the queue and publishes a revision', async () => {

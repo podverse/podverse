@@ -14,6 +14,7 @@
  * reproduces the feed form. The two must stay byte for byte identical.
  */
 
+import { getOwnPropertyValue, isPlainObject } from './guards.js';
 import { getMd5Hash } from './hash.js';
 
 function toHashString(value: unknown): string | null {
@@ -51,16 +52,15 @@ export function isDeviceLocalAddByRSSGuid(
  * the API boundary do.
  */
 export function extractAddByRSSHashInput(data: unknown): Record<string, string> {
-  if (!data || typeof data !== 'object') {
+  if (!isPlainObject(data)) {
     return {};
   }
-  const record = data as Record<string, unknown>;
   const result: Record<string, string> = {};
 
-  const feedUrl = toHashString(record['feed_url']);
-  const channelIdText = toHashString(record['channel_id_text']);
-  const guid = toHashString(record['guid']);
-  const enclosureUrl = toHashString(record['enclosure_url']);
+  const feedUrl = toHashString(getOwnPropertyValue(data, 'feed_url'));
+  const channelIdText = toHashString(getOwnPropertyValue(data, 'channel_id_text'));
+  const guid = toHashString(getOwnPropertyValue(data, 'guid'));
+  const enclosureUrl = toHashString(getOwnPropertyValue(data, 'enclosure_url'));
 
   if (feedUrl) {
     result['feed_url'] = feedUrl;
@@ -96,10 +96,15 @@ export function getAddByRSSHashId(addByRSSResourceData: unknown): string {
  * this id.
  */
 export function getLegacyAddByRSSHashId(addByRSSResourceData: unknown): string {
-  if (!addByRSSResourceData || typeof addByRSSResourceData !== 'object') {
+  if (!isPlainObject(addByRSSResourceData)) {
     return getMd5Hash({});
   }
-  const { feed_url: _feedUrl, ...legacy } = addByRSSResourceData as Record<string, unknown>;
+  const legacy: Record<string, unknown> = {};
+  for (const key of Object.keys(addByRSSResourceData)) {
+    if (key !== 'feed_url') {
+      legacy[key] = addByRSSResourceData[key];
+    }
+  }
   return getAddByRSSHashId(legacy);
 }
 

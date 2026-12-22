@@ -111,7 +111,11 @@ test.describe('Management-web feeds flag status', () => {
 
     // PATCH goes to management-api `/api/v2/feeds/:id/policy-state`. Route only the API path.
     await page.route('**/api/v2/feeds/*/policy-state', async (route) => {
-      const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+      const posted: unknown = route.request().postDataJSON() ?? {};
+      const body: Record<string, unknown> =
+        typeof posted === 'object' && posted !== null && !Array.isArray(posted)
+          ? Object.fromEntries(Object.entries(posted))
+          : {};
       applyBodies.push(body);
       await route.fulfill({
         status: 200,
@@ -256,7 +260,11 @@ test.describe('Management-web feeds flag status', () => {
     });
 
     await page.route('**/api/v2/feeds/*/policy-state', async (route) => {
-      const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+      const posted: unknown = route.request().postDataJSON() ?? {};
+      const body: Record<string, unknown> =
+        typeof posted === 'object' && posted !== null && !Array.isArray(posted)
+          ? Object.fromEntries(Object.entries(posted))
+          : {};
       applyBodies.push(body);
       const nextTier = body.description_length_tier_override;
       storedTierOverride = typeof nextTier === 'string' ? nextTier : null;

@@ -33,13 +33,15 @@ import type { ChannelPublisher } from '@orm/entities/channel/channelPublisher.js
 import { ChannelPublisherRemoteItemService } from '@orm/services/channel/channelPublisherRemoteItem.js';
 
 function createPublisherParentFixture(): ChannelPublisher {
-  return {
-    id: 42,
+  const publisher: ChannelPublisher = Object.assign(Object.create(null), {
     channel: {
       id: 99,
       slug: null,
     },
-  } as ChannelPublisher;
+    channel_publisher_remote_items: [],
+    id: 42,
+  });
+  return publisher;
 }
 
 describe('BaseRemoteItemsService parent WHERE', () => {

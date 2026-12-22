@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '@podverse/helpers-backend';
 import { isAllowedCustomThemesUrl } from '@podverse/helpers-config';
 
 import type { RemoteThemeDefinition } from './customThemes';
@@ -39,9 +40,9 @@ function formatCustomThemesLoadError(url: string, detail: string): string {
 async function fetchCustomThemesFromUrl(url: string): Promise<RemoteThemeDefinition[]> {
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetchWithTimeout(url, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(CUSTOM_THEMES_FETCH_TIMEOUT_MS),
+      timeoutMs: CUSTOM_THEMES_FETCH_TIMEOUT_MS,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';

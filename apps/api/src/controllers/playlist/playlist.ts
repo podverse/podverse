@@ -53,7 +53,7 @@ import {
   resolvePageLookahead,
   SharableStatusEnum,
 } from '@podverse/helpers';
-import type { ApiListResponse, QueryParamsStatsRange } from '@podverse/helpers-requests';
+import type { ApiListResponse } from '@podverse/helpers-requests';
 import type {
   AccountFollowingPlaylist,
   FindManyOptions,
@@ -75,6 +75,16 @@ import {
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
 import { getPaginationParams } from '../helpers/pagination.js';
+import {
+  readOptionalString,
+  readOptionalStringArray,
+  readQueryParamsQueueMedium,
+  readQueryParamsStatsRange,
+  readRequestBody,
+  readRequestQuery,
+  readRequiredNumber,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 
 const playlistService = new PlaylistService();
 const playlistTagService = new PlaylistTagService();
@@ -348,13 +358,12 @@ class PlaylistController {
         validateBodyObject(schema, req, res, async () => {
           const account = getAuthenticatedUser(req);
 
-          const { title, description, medium, sharable_status_id, tags } = req.body as {
-            title: string;
-            description: string;
-            medium: QueryParamsQueueMedium;
-            sharable_status_id: number;
-            tags?: string[];
-          };
+          const body = readRequestBody(req);
+          const title = readOptionalString(body, 'title');
+          const description = readOptionalString(body, 'description');
+          const medium = readQueryParamsQueueMedium(body);
+          const sharable_status_id = readRequiredNumber(body, 'sharable_status_id');
+          const tags = readOptionalStringArray(body, 'tags');
 
           const medium_id = getQueueMediumIdFromType(medium);
 
@@ -418,12 +427,11 @@ class PlaylistController {
               const account = getAuthenticatedUser(req);
               const playlist_id_text = getParamRequired(req, 'playlist_id_text');
 
-              const { title, description, sharable_status_id, tags } = req.body as {
-                title: string;
-                description: string;
-                sharable_status_id: number;
-                tags?: string[];
-              };
+              const body = readRequestBody(req);
+              const title = readOptionalString(body, 'title');
+              const description = readOptionalString(body, 'description');
+              const sharable_status_id = readRequiredNumber(body, 'sharable_status_id');
+              const tags = readOptionalStringArray(body, 'tags');
 
               if (tags !== undefined && rejectInvalidPlaylistTags(res, tags)) {
                 return;
@@ -496,11 +504,10 @@ class PlaylistController {
   static async getManyPublicTop(req: Request, res: Response): Promise<void> {
     validateQueryObject(Joi.object(playlistPublicTopQuerySchema), req, res, async () => {
       try {
-        const { medium, range, tag } = req.query as {
-          medium: QueryParamsQueueMedium;
-          range: QueryParamsStatsRange;
-          tag?: string;
-        };
+        const query = readRequestQuery(req);
+        const medium = readQueryParamsQueueMedium(query);
+        const range = readQueryParamsStatsRange(query);
+        const tag = readOptionalString(query, 'tag');
         const { page, limit, offset } = getPaginationParams(req);
         const tagArgument = publicListTagArgument(tag);
         const term = readDirectoryFilterTerm(req.query.q);
@@ -561,7 +568,8 @@ class PlaylistController {
   static async searchPlaylistTags(req: Request, res: Response): Promise<void> {
     validateQueryObject(Joi.object(playlistTagSearchQuerySchema), req, res, async () => {
       try {
-        const { q } = req.query as { q: string };
+        const query = readRequestQuery(req);
+        const q = readRequiredString(query, 'q');
         const data = await playlistTagService.searchVisiblePrefix(q);
         res.status(200).json({ data });
       } catch (err) {
@@ -573,10 +581,9 @@ class PlaylistController {
   static async getManyPublicRecent(req: Request, res: Response): Promise<void> {
     validateQueryObject(Joi.object(playlistPublicRecentQuerySchema), req, res, async () => {
       try {
-        const { medium, tag } = req.query as {
-          medium: QueryParamsQueueMedium;
-          tag?: string;
-        };
+        const query = readRequestQuery(req);
+        const medium = readQueryParamsQueueMedium(query);
+        const tag = readOptionalString(query, 'tag');
         const { page, limit, offset } = getPaginationParams(req);
         const tagArgument = publicListTagArgument(tag);
         const term = readDirectoryFilterTerm(req.query.q);
@@ -632,10 +639,9 @@ class PlaylistController {
           try {
             const account = getAuthenticatedUser(req);
 
-            const { medium, range } = req.query as {
-              medium: QueryParamsQueueMedium;
-              range: QueryParamsStatsRange;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsQueueMedium(query);
+            const range = readQueryParamsStatsRange(query);
 
             const { page, limit, offset } = getPaginationParams(req);
 
@@ -682,9 +688,8 @@ class PlaylistController {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           try {
             const account = getAuthenticatedUser(req);
-            const { medium } = req.query as {
-              medium: QueryParamsQueueMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsQueueMedium(query);
             const { page, limit, offset } = getPaginationParams(req);
 
             const config: FindManyOptions<Playlist> = {
@@ -719,9 +724,8 @@ class PlaylistController {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           try {
             const account = getAuthenticatedUser(req);
-            const { medium } = req.query as {
-              medium: QueryParamsQueueMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsQueueMedium(query);
             const { page, limit, offset } = getPaginationParams(req);
 
             const config: FindManyOptions<Playlist> = {
@@ -756,9 +760,8 @@ class PlaylistController {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           try {
             const account = getAuthenticatedUser(req);
-            const { medium } = req.query as {
-              medium: QueryParamsQueueMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsQueueMedium(query);
             const { page, limit, offset } = getPaginationParams(req);
 
             const config: FindManyOptions<Playlist> = {
@@ -792,10 +795,9 @@ class PlaylistController {
       async () => {
         validateQueryObject(Joi.object(mediumPageRangeQuerySchema), req, res, async () => {
           const { page, limit, offset } = getPaginationParams(req);
-          const { range, medium } = req.query as {
-            range: QueryParamsStatsRange;
-            medium: QueryParamsQueueMedium;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
+          const medium = readQueryParamsQueueMedium(query);
           const jwtUser = getAuthenticatedUser(req);
           const account_id = jwtUser.id;
 
@@ -838,9 +840,8 @@ class PlaylistController {
       async () => {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsQueueMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsQueueMedium(query);
           const jwtUser = getAuthenticatedUser(req);
           const account_id = jwtUser.id;
 
@@ -885,9 +886,8 @@ class PlaylistController {
       async () => {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsQueueMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsQueueMedium(query);
           const jwtUser = getAuthenticatedUser(req);
           const account_id = jwtUser.id;
 
@@ -932,9 +932,8 @@ class PlaylistController {
       async () => {
         validateQueryObject(Joi.object(mediumPageQuerySchema), req, res, async () => {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsQueueMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsQueueMedium(query);
           const jwtUser = getAuthenticatedUser(req);
           const account_id = jwtUser.id;
 

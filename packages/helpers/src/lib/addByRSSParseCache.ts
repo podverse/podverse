@@ -1,3 +1,5 @@
+import { isPlainObject } from './guards.js';
+
 export type AddByRSSParseStatus = 'queued' | 'processing' | 'parsed' | 'not_modified' | 'failed';
 
 export type AddByRSSParseFailureReason =
@@ -86,17 +88,34 @@ export type AddByRSSParseCacheEntry<TParsedFeed> = {
   updatedAt: string;
 };
 
-export type CacheGetJson = <T>(key: string) => Promise<T | null>;
+export type CacheGetJson = (key: string) => Promise<unknown>;
 export type CacheSetJson = <T>(key: string, value: T, ttlSeconds?: number | null) => Promise<void>;
 
 /** Keep in sync with `@podverse/helpers-backend` `buildAddByRSSParseCacheKey` (avoid helpers → helpers-backend cycle). */
 const addByRSSParseCacheKey = (requestId: string): string => `addByRSS:parse:${requestId}`;
 
-export const getAddByRSSParseCacheEntry = async <TParsedFeed>(
+const isAddByRSSParseStatus = (value: unknown): value is AddByRSSParseStatus =>
+  value === 'queued' ||
+  value === 'processing' ||
+  value === 'parsed' ||
+  value === 'not_modified' ||
+  value === 'failed';
+
+const isAddByRSSParseCacheEntry = (value: unknown): value is AddByRSSParseCacheEntry<unknown> =>
+  isPlainObject(value) &&
+  typeof value.requestId === 'string' &&
+  typeof value.accountId === 'number' &&
+  typeof value.feedUrl === 'string' &&
+  isAddByRSSParseStatus(value.status) &&
+  typeof value.updatedAt === 'string';
+
+export const getAddByRSSParseCacheEntry = async (
   cacheGetJson: CacheGetJson,
   requestId: string
-): Promise<AddByRSSParseCacheEntry<TParsedFeed> | null> =>
-  cacheGetJson<AddByRSSParseCacheEntry<TParsedFeed>>(addByRSSParseCacheKey(requestId));
+): Promise<AddByRSSParseCacheEntry<unknown> | null> => {
+  const parsed = await cacheGetJson(addByRSSParseCacheKey(requestId));
+  return isAddByRSSParseCacheEntry(parsed) ? parsed : null;
+};
 
 export const setAddByRSSParseCacheEntry = async <TParsedFeed>(
   cacheSetJson: CacheSetJson,

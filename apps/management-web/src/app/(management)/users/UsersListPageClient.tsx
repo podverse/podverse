@@ -38,8 +38,8 @@ function sortUsers(rows: User[], sortKey: string, order: SortDirection): User[] 
       }
       return 0;
     }
-    const av = a[sortKey as keyof User];
-    const bv = b[sortKey as keyof User];
+    const av = Reflect.get(a, sortKey);
+    const bv = Reflect.get(b, sortKey);
     if (sortKey === 'created_at') {
       const da = av !== null && av !== undefined ? new Date(String(av)).getTime() : 0;
       const db = bv !== null && bv !== undefined ? new Date(String(bv)).getTime() : 0;

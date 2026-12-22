@@ -57,7 +57,7 @@ const requestInternal = async <T>(
     const method = rest.method ?? 'GET';
     const normalizedMethod = method.toString().toUpperCase();
     const jsonMethods = options?.jsonMethods ?? ['POST', 'PUT', 'PATCH'];
-    const isJSONRequest = jsonMethods.includes(normalizedMethod as 'POST' | 'PUT' | 'PATCH');
+    const isJSONRequest = jsonMethods.some((jsonMethod) => jsonMethod === normalizedMethod);
     const sendCookieWriteIntent =
       rest.withCredentials === true &&
       isUnsafeHttpMethod(normalizedMethod) &&

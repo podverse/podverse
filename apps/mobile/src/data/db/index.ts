@@ -87,4 +87,14 @@ export const initializeDatabase = (): Promise<void> => {
 export { getDb, getSqlite } from './client';
 export type { AppDatabase } from './client';
 export { safeJsonParse } from './serialization';
+export {
+  isDTOClip,
+  isDTOItem,
+  isDTOPlaylist,
+  isDTOPlaylistResource,
+  isDTOQueueList,
+  isDTOQueueResource,
+  isDTOQueueResourceAbridgedList,
+  isDTOQueueResourceList,
+} from './jsonGuards';
 export * as schema from './schema';

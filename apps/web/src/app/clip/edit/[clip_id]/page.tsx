@@ -69,8 +69,8 @@ function parseSearchParams(
   let ssrEnclosureRowSelected: number = 0;
   if (result.success) {
     const { ets, ers } = result.data;
-    if (typeof ets === 'string' && ['default', 'audio', 'video'].includes(ets)) {
-      ssrEnclosureTypeSelected = ets as 'default' | 'audio' | 'video';
+    if (ets === 'default' || ets === 'audio' || ets === 'video') {
+      ssrEnclosureTypeSelected = ets;
     }
     if (typeof ers === 'number' && !Number.isNaN(ers) && ers >= 0) {
       ssrEnclosureRowSelected = ers;

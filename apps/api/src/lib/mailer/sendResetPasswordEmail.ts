@@ -42,7 +42,7 @@ export const sendResetPasswordEmail = async (
       text: `Reset your ${config.brandName} password by visiting the following: ${emailFields.buttonLink}`,
     });
   } catch (error) {
-    loggerService.logError('Failed to send reset password email', error as Error);
+    loggerService.logError('Failed to send reset password email', error);
     throw new Error('Internal Server Error', { cause: error });
   }
 };

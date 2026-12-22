@@ -131,8 +131,14 @@ function findMonorepoRoot(dir: string): string | null {
     if (fs.existsSync(pkgPath)) {
       try {
         const content = fs.readFileSync(pkgPath, 'utf-8');
-        const pkg = JSON.parse(content) as { workspaces?: string[] };
-        if (Array.isArray(pkg.workspaces) && pkg.workspaces.length > 0) {
+        const pkg: unknown = JSON.parse(content);
+        if (
+          typeof pkg === 'object' &&
+          pkg !== null &&
+          'workspaces' in pkg &&
+          Array.isArray(pkg.workspaces) &&
+          pkg.workspaces.length > 0
+        ) {
           return current;
         }
       } catch {

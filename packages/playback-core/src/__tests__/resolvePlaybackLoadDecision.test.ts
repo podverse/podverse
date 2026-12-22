@@ -11,7 +11,7 @@ import type {
 } from '@podverse/helpers';
 import { getAddByRSSHashId, MediumEnum } from '@podverse/helpers';
 
-import type { MusicItemPlaybackIntent } from '../playbackTarget.js';
+import type { PlaybackLoadRequest } from '../playbackLoadRequest.js';
 import { resolvePlaybackLoadDecision } from '../resolvePlaybackLoadDecision.js';
 
 const emptyAbridged: QueueResourcesAbridgedIndex = {
@@ -23,7 +23,7 @@ const emptyAbridged: QueueResourcesAbridgedIndex = {
 
 const channel = (mediumId: number): DTOChannel =>
   // The policy only reads `medium_id` through typed targets in future phases.
-  ({
+  Object.assign(Object.create(null), {
     has_value_time_splits: false,
     id: 1,
     id_text: 'channel-1',
@@ -32,11 +32,11 @@ const channel = (mediumId: number): DTOChannel =>
     slug: null,
     sortable_title: 'test channel',
     title: 'Test channel',
-  }) as DTOChannel;
+  });
 
 const item = (id: number): DTOItem =>
   // The policy reads only `id`; the full DTO has many unrelated nested fields.
-  ({
+  Object.assign(Object.create(null), {
     channel_id: 1,
     id,
     id_text: `item-${id}`,
@@ -57,10 +57,10 @@ const item = (id: number): DTOItem =>
     item_txts: [],
     item_values: [],
     title: `Item ${id}`,
-  }) as unknown as DTOItem;
+  });
 
 const clip = ({ endTime, startTime }: { endTime?: string; startTime?: string }): DTOClip =>
-  ({
+  Object.assign(Object.create(null), {
     account: {},
     id: 10,
     id_text: 'clip-10',
@@ -69,7 +69,7 @@ const clip = ({ endTime, startTime }: { endTime?: string; startTime?: string }):
     sharable_status: {},
     start_time: startTime ?? '0',
     end_time: endTime,
-  }) as DTOClip;
+  });
 
 const soundbite = ({
   duration,
@@ -483,17 +483,17 @@ describe('resolvePlaybackLoadDecision', () => {
   });
 
   it('item-music unknown future intent: safely behaves as fresh_transition', () => {
-    const futureIntent: MusicItemPlaybackIntent = 'future_intent' as never;
+    const futureTarget: PlaybackLoadRequest['target'] = Object.assign(Object.create(null), {
+      channel: channel(MediumEnum.Music),
+      intent: 'future_intent',
+      item: item(300),
+      kind: 'item-music',
+    });
 
     expect(
       resolvePlaybackLoadDecision(
         {
-          target: {
-            channel: channel(MediumEnum.Music),
-            intent: futureIntent,
-            item: item(300),
-            kind: 'item-music',
-          },
+          target: futureTarget,
         },
         { abridged: { ...emptyAbridged, items: { 300: { d: '100', p: '30' } } } }
       )

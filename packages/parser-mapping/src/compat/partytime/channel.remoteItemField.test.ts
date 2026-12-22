@@ -116,12 +116,12 @@ describe('compatChannelPodrollRemoteItemDtos', () => {
   it('maps an unknown medium to podcast', () => {
     expect(
       compatChannelPodrollRemoteItemDtos(
-        feed({
+        Object.assign(Object.create(null), feed(), {
           podroll: [
             {
               feedGuid: FEED_GUID,
               // A parsed feed can name a medium the enum does not list.
-              medium: 'nope' as Phase4Medium,
+              medium: 'nope',
             },
           ],
         })

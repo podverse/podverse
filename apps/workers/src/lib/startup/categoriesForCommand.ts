@@ -160,100 +160,73 @@ export function usesKeyvaldbCache(commandName: string): boolean {
   return keyvaldbCacheCommands.has(commandName);
 }
 
+const commandListIncludes = (commands: readonly string[], commandName: string): boolean =>
+  commands.some((command) => command === commandName);
+
 function getBaseCategoriesForCommand(commandName: string): Set<ConfigCategory> {
   const categories = new Set<ConfigCategory>();
   categories.add(CATEGORY_BASE);
 
-  if (BASE_ORM_COMMANDS.includes(commandName as (typeof BASE_ORM_COMMANDS)[number])) {
+  if (commandListIncludes(BASE_ORM_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     return categories;
   }
 
-  if (
-    BASE_ORM_WEB_NOTIFICATIONS_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_WEB_NOTIFICATIONS_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_WEB_NOTIFICATIONS_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_WEB_NOTIFICATIONS);
     return categories;
   }
 
-  if (
-    BASE_ORM_BILLING_COMMANDS.includes(commandName as (typeof BASE_ORM_BILLING_COMMANDS)[number])
-  ) {
+  if (commandListIncludes(BASE_ORM_BILLING_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_BILLING);
     return categories;
   }
 
-  if (
-    BASE_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_PODCAST_INDEX);
     return categories;
   }
 
-  if (
-    BASE_ORM_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_PODCAST_INDEX);
     return categories;
   }
 
-  if (
-    BASE_ORM_MQ_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_MQ_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_MQ_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_PODCAST_INDEX);
     return categories;
   }
 
-  if (BASE_ORM_MQ_COMMANDS.includes(commandName as (typeof BASE_ORM_MQ_COMMANDS)[number])) {
+  if (commandListIncludes(BASE_ORM_MQ_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     return categories;
   }
 
-  if (BASE_MQ_COMMANDS.includes(commandName as (typeof BASE_MQ_COMMANDS)[number])) {
+  if (commandListIncludes(BASE_MQ_COMMANDS, commandName)) {
     categories.add(CATEGORY_MQ);
     return categories;
   }
 
-  if (
-    BASE_ORM_MQ_IMAGE_SHRINK_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_MQ_IMAGE_SHRINK_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_MQ_IMAGE_SHRINK_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_IMAGE_SHRINK);
     return categories;
   }
 
-  if (
-    BASE_ORM_IMAGE_SHRINK_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_IMAGE_SHRINK_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_IMAGE_SHRINK_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_IMAGE_SHRINK);
     return categories;
   }
 
-  if (
-    BASE_ORM_PARSER_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_PARSER_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_PARSER_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_PARSER);
@@ -262,7 +235,7 @@ function getBaseCategoriesForCommand(commandName: string): Set<ConfigCategory> {
     return categories;
   }
 
-  if (FULL_STACK_COMMANDS.includes(commandName as (typeof FULL_STACK_COMMANDS)[number])) {
+  if (commandListIncludes(FULL_STACK_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_PARSER);
@@ -271,11 +244,7 @@ function getBaseCategoriesForCommand(commandName: string): Set<ConfigCategory> {
     return categories;
   }
 
-  if (
-    BASE_ORM_MQ_PARSER_KEYVALDB_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_MQ_PARSER_KEYVALDB_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_MQ_PARSER_KEYVALDB_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_PARSER);
@@ -284,11 +253,7 @@ function getBaseCategoriesForCommand(commandName: string): Set<ConfigCategory> {
     return categories;
   }
 
-  if (
-    BASE_ORM_MQ_KEYVALDB_PODCAST_INDEX_COMMANDS.includes(
-      commandName as (typeof BASE_ORM_MQ_KEYVALDB_PODCAST_INDEX_COMMANDS)[number]
-    )
-  ) {
+  if (commandListIncludes(BASE_ORM_MQ_KEYVALDB_PODCAST_INDEX_COMMANDS, commandName)) {
     categories.add(CATEGORY_ORM);
     categories.add(CATEGORY_MQ);
     categories.add(CATEGORY_KEYVALDB);

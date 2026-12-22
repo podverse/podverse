@@ -237,10 +237,11 @@ const fetchInvoiceFromCallback = async (
       }
       break;
     } catch (err) {
-      const response = (err as { response?: { status?: number; data?: unknown } })?.response;
-      if (response !== undefined) {
-        lastStatus = response.status ?? 0;
-        lastData = response.data;
+      const response = getOwnPropertyValue(err, 'response');
+      if (isObjectLike(response)) {
+        const status = getOwnPropertyValue(response, 'status');
+        lastStatus = typeof status === 'number' ? status : 0;
+        lastData = getOwnPropertyValue(response, 'data');
         reportFailure(lastStatus, lastData);
         if (attempt < MAX_RETRIES_INVOICE && isRetryableStatusForInvoice(lastStatus)) {
           retries++;

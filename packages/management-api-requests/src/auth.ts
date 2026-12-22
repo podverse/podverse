@@ -1,4 +1,17 @@
+import { getOwnPropertyValue, isObjectLike } from '@podverse/helpers';
+
 import { ManagementApiRequestService } from './apiRequestService.js';
+
+const isUnauthorizedError = (error: unknown): boolean => {
+  if (!isObjectLike(error)) {
+    return false;
+  }
+  const response = getOwnPropertyValue(error, 'response');
+  if (!isObjectLike(response)) {
+    return false;
+  }
+  return getOwnPropertyValue(response, 'status') === 401;
+};
 
 export type LoginParams = {
   email: string;
@@ -109,11 +122,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       method: 'GET',
     });
   } catch (error) {
-    const isUnauthorized =
-      error &&
-      typeof error === 'object' &&
-      'response' in error &&
-      (error as { response?: { status?: number } }).response?.status === 401;
+    const isUnauthorized = isUnauthorizedError(error);
 
     if (!isUnauthorized) {
       console.error('Error getting current user:', error);

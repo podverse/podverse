@@ -6,10 +6,10 @@ import { initObservability, shutdownObservability } from '@podverse/observabilit
 
 import { getAuditRequestId } from './getAuditRequestId.js';
 
-const makeReq = (headers: Record<string, string | undefined> = {}): Request => {
+const makeReq = (headers: Record<string, string | undefined> = {}): Pick<Request, 'headers'> => {
   return {
     headers,
-  } as Request;
+  };
 };
 
 describe('getAuditRequestId', () => {

@@ -45,17 +45,16 @@ vi.mock('../../data/repositories/downloadsRepository', () => ({
   },
 }));
 
-import type { DTOItem } from '@podverse/helpers/dto';
 import type { EnclosureSelectedParams } from '@podverse/helpers/item/itemEnclosure';
 
+import { fixtureItem } from '../../testSupport/dtoFixtures';
 import {
   playbackUrlForEpisode,
   resolveLocalDownloadPlaybackUrl,
   resolvePlaybackUrl,
 } from './resolvePlaybackUrl';
 
-/** Minimal item identity for the Offline Mode branch under test. */
-const item = { id_text: 'ep-1' } as DTOItem;
+const item = fixtureItem({ id_text: 'ep-1' });
 const selectedParams: EnclosureSelectedParams = {
   enclosureRowSelected: null,
   sourceRowSelected: null,

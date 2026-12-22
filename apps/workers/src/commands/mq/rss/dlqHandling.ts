@@ -2,7 +2,7 @@ import { getActiveMQArtemisService } from '@workers/factories/activeMQArtemisSer
 import { getLogger } from '@workers/factories/logger.js';
 import { createDailyRotateLogger } from '@workers/lib/winston.js';
 
-import { sleep } from '@podverse/helpers';
+import { isPlainObject, sleep } from '@podverse/helpers';
 import { createActiveMQShutdown, mqRSSSetupDlqConsumers } from '@podverse/mq';
 
 export const mqRSSRunDlqConsumer = async () => {
@@ -15,8 +15,20 @@ export const mqRSSRunDlqConsumer = async () => {
 
   const loggerFunc = (logMessage: string) => {
     try {
-      const logObject = JSON.parse(logMessage);
-      dlqLogger.log(logObject);
+      const logObject: unknown = JSON.parse(logMessage);
+      if (
+        isPlainObject(logObject) &&
+        typeof logObject.level === 'string' &&
+        typeof logObject.message === 'string'
+      ) {
+        dlqLogger.log({
+          ...logObject,
+          level: logObject.level,
+          message: logObject.message,
+        });
+      } else {
+        dlqLogger.info(logMessage);
+      }
     } catch {
       dlqLogger.info(logMessage);
     }

@@ -19,7 +19,7 @@ export function chunkIdsForInClause<T>(ids: readonly T[], chunkSize: number): T[
   const size = Math.max(1, Math.min(chunkSize, QUEUE_IN_CLAUSE_MAX_IDS));
   const chunks: T[][] = [];
   for (let i = 0; i < ids.length; i += size) {
-    chunks.push(ids.slice(i, i + size) as T[]);
+    chunks.push(ids.slice(i, i + size));
   }
   return chunks;
 }

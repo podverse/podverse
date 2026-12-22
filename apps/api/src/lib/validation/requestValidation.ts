@@ -1,20 +1,30 @@
 import type { NextFunction, Request, Response } from 'express';
 import type Joi from 'joi';
 
+import { isPlainObject } from '@podverse/helpers';
+
 import { DEFAULT_JOI_VALIDATION_OPTIONS } from './joiDefaults.js';
+
+type RequestBodyHolder = Pick<Request, 'body'>;
+type RequestParamsHolder = Pick<Request, 'params'>;
+type RequestQueryHolder = Pick<Request, 'query'>;
+type ResponseWriter = Pick<Response, 'status' | 'json'>;
 
 export function validateBodyObject(
   schema: Joi.ObjectSchema,
-  req: Request,
-  res: Response,
+  req: RequestBodyHolder,
+  res: ResponseWriter,
   next: NextFunction
 ): void {
   const numericFields = ['position1', 'position2']; // Add any other fields that should be converted
 
   // Convert numeric string values to numbers
-  for (const key of numericFields) {
-    if (req.body && req.body[key] && typeof req.body[key] === 'string') {
-      req.body[key] = parseFloat(req.body[key]);
+  if (isPlainObject(req.body)) {
+    for (const key of numericFields) {
+      const current = req.body[key];
+      if (typeof current === 'string' && current !== '') {
+        req.body[key] = parseFloat(current);
+      }
     }
   }
 
@@ -29,8 +39,8 @@ export function validateBodyObject(
 
 export function validateParamsObject(
   schema: Joi.ObjectSchema,
-  req: Request,
-  res: Response,
+  req: RequestParamsHolder,
+  res: ResponseWriter,
   next: NextFunction
 ): void {
   const { error, value } = schema.validate(req.params, DEFAULT_JOI_VALIDATION_OPTIONS);
@@ -38,9 +48,8 @@ export function validateParamsObject(
     res.status(400).json({ message: error.details[0]?.message ?? 'Validation error' });
     return;
   }
-  const p = req.params as Record<string, string>;
-  for (const key of Object.keys(p)) {
-    delete p[key];
+  for (const key of Object.keys(req.params)) {
+    delete req.params[key];
   }
   Object.assign(req.params, value);
   next();
@@ -48,8 +57,8 @@ export function validateParamsObject(
 
 export function validateQueryObject(
   schema: Joi.ObjectSchema,
-  req: Request,
-  res: Response,
+  req: RequestQueryHolder,
+  res: ResponseWriter,
   next: NextFunction
 ): void {
   const { error, value } = schema.validate(req.query, DEFAULT_JOI_VALIDATION_OPTIONS);

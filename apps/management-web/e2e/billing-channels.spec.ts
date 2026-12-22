@@ -43,9 +43,12 @@ test.describe('Management-web billing checkout channels', () => {
         await route.continue();
         return;
       }
-      const body = route.request().postDataJSON() as { enabled?: boolean };
-      if (typeof body.enabled === 'boolean') {
-        paypalIosEnabled = body.enabled;
+      const body: unknown = route.request().postDataJSON();
+      if (typeof body === 'object' && body !== null && 'enabled' in body) {
+        const enabled = Reflect.get(body, 'enabled');
+        if (typeof enabled === 'boolean') {
+          paypalIosEnabled = enabled;
+        }
       }
       await route.fulfill({
         status: 200,

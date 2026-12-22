@@ -26,7 +26,10 @@ export type ManagementWebRuntimeConfigEnvKey =
   | 'NEXT_PUBLIC_SSR_API_PORT'
   | 'NEXT_PUBLIC_SSR_API_PROTOCOL';
 
-export const managementWebRuntimeConfigEnvKeys = {
+export const managementWebRuntimeConfigEnvKeys: {
+  required: ManagementWebRuntimeConfigEnvKey[];
+  optional: ManagementWebRuntimeConfigEnvKey[];
+} = {
   required: [
     'NEXT_PUBLIC_API_HOST',
     'NEXT_PUBLIC_API_PREFIX',
@@ -54,7 +57,7 @@ export const managementWebRuntimeConfigEnvKeys = {
     'NEXT_PUBLIC_BRAND_NAME',
     'NEXT_PUBLIC_BRAND_THEME_COLOR',
   ],
-} as const;
+};
 
 export type ManagementWebRuntimeConfigValues = {
   [K in ManagementWebRuntimeConfigEnvKey]: string | undefined;

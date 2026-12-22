@@ -49,11 +49,12 @@ import { handleNewLiveItemNotifications } from './handleNewLiveItemNotifications
 
 /** Notification senders read id_text, title, and medium_id. */
 function channel(): Channel {
-  return {
+  const fixture: Channel = Object.assign(Object.create(null), {
     id_text: 'ch-1',
     medium_id: MediumEnum.Podcast,
     title: 'Show',
-  } as Channel;
+  });
+  return fixture;
 }
 
 const recipients = {

@@ -9,12 +9,12 @@ import { parseTranscriptRowsOrEmpty } from '@podverse/helpers/transcript';
 import { emptyIfNotFound } from '../../lib/apiErrorStatus';
 import { listResponseHasMore } from '../../lib/pagination/pagedList';
 
-const EMPTY_CLIP_PAGE = {
-  data: [] as DTOClip[],
+const EMPTY_CLIP_PAGE: EpisodeClipPageResponse = {
+  data: [],
   meta: { count: 0, limit: 0, page: 1 },
 };
-const EMPTY_SOUNDBITE_PAGE = { data: [] as DTOItemSoundbite[] };
-const EMPTY_CHAPTER_PAGE = { data: [] as DTOItemChapter[] };
+const EMPTY_SOUNDBITE_PAGE: { data: DTOItemSoundbite[] } = { data: [] };
+const EMPTY_CHAPTER_PAGE: { data: DTOItemChapter[] } = { data: [] };
 const EMPTY_TRANSCRIPT = { data: '' };
 
 export type EpisodeClipPageResponse = {

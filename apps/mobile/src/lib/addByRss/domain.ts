@@ -8,7 +8,7 @@ import { primaryListArtworkUrl, sleep } from '@podverse/helpers';
 import { createAddByRSSId, createAddByRSSIdText } from '@podverse/helpers/addByRSS/ids';
 import { isObjectLike, toNonEmptyTrimmedString } from '@podverse/helpers/guards';
 import { canonicalAddByRSSFeedUrl } from '@podverse/helpers-validation/client';
-import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
+import type { AddByRSSMappedFeed, FeedObject } from '@podverse/parser-mapping';
 import {
   buildAddByRSSResourceData,
   convertParsedRSSFeedToCompat,
@@ -176,6 +176,13 @@ export type AddByRssPollResult = {
   updatedAt?: string | null;
 };
 
+const isParsedFeedObject = (value: unknown): value is FeedObject =>
+  isObjectLike(value) &&
+  typeof value.title === 'string' &&
+  typeof value.link === 'string' &&
+  typeof value.explicit === 'boolean' &&
+  Array.isArray(value.items);
+
 /** `mappedFeed` and `preview` from a parse payload, the same for the server and device parses. */
 export function resolveAddByRssParsePayload(
   status: ParseStatusPayload['status'],
@@ -187,11 +194,10 @@ export function resolveAddByRssParsePayload(
     payload !== null
   ) {
     try {
-      const mappedFeed = convertParsedRSSFeedToCompat(
-        // A parse payload is a partytime FeedObject; it arrives typed as `unknown`.
-        // Single documented assertion (see avoid-type-assertions rule).
-        payload as Parameters<typeof convertParsedRSSFeedToCompat>[0]
-      );
+      if (!isParsedFeedObject(payload)) {
+        return { mappedFeed: null, preview: extractPreviewFromParsePayload(payload) };
+      }
+      const mappedFeed = convertParsedRSSFeedToCompat(payload);
       return { mappedFeed, preview: mapParsedFeedToPreview(mappedFeed) };
     } catch {
       // Unexpected payload shape — fall back to slim raw extraction so the add still lands.

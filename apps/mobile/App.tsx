@@ -93,7 +93,7 @@ startPerfUiMonitor();
 void hydrateBoostPaymentMethodPreferences();
 void hydrateBoostFormPreferences();
 
-export default function App() {
+export function App() {
   const [isI18nReady, setIsI18nReady] = useState(false);
   const [isCustomApiReady, setIsCustomApiReady] = useState(false);
   const [pendingDeepLinkUrl, setPendingDeepLinkUrl] = useState<string | null>(null);

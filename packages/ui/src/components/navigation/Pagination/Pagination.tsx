@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { cssClass } from '../../../lib/cssModule';
 import { GoToPageModal } from '../GoToPageModal/GoToPageModal';
 
 import styles from './Pagination.module.scss';
@@ -84,7 +85,7 @@ export function Pagination({
 
         {pages.map((p, i) =>
           p === null ? (
-            <span key={`ellipsis-${i}`} className={styles.pageButton as string}>
+            <span key={`ellipsis-${i}`} className={cssClass(styles, 'pageButton')}>
               ...
             </span>
           ) : (

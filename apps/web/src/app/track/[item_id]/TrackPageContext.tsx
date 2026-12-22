@@ -39,11 +39,11 @@ export const TrackPageContextProvider = ({
   const { loggedInAccount } = useAccount();
   const apiRequestService = getApiRequestService();
 
-  if (!params.item_id) {
+  if (typeof params.item_id !== 'string') {
     return null;
   }
 
-  const item_id = params.item_id as string;
+  const item_id = params.item_id;
 
   useSkipInitialEffect(() => {
     if (filterParams.type === 'summary' || filterParams.type === 'people') {

@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PublicClientConfig } from '@podverse/helpers';
 import { ACCOUNT_SIGNUP_MODE_USER_SIGNUP_EMAIL } from '@podverse/helpers';
 
-import type { WebConfig } from './index';
+import { getConfig, type WebConfig } from './index';
 import { applyPublicClientConfig } from './publicClientConfig';
 
 const membership: PublicClientConfig['membership'] = {
@@ -25,9 +25,13 @@ const membership: PublicClientConfig['membership'] = {
 };
 
 function fixtureConfig(): WebConfig {
-  const config = {
+  const config = getConfig();
+  return {
+    ...config,
     public: {
+      ...config.public,
       brand: {
+        ...config.public.brand,
         name: 'Env Brand',
         domain: 'env.example',
       },
@@ -35,6 +39,7 @@ function fixtureConfig(): WebConfig {
         email: 'env@example.com',
       },
       legal: {
+        ...config.public.legal,
         name: 'Env Legal',
         terms: { version: 'env-terms' },
         tasteProfileAgreement: { version: 'env-taste' },
@@ -49,8 +54,6 @@ function fixtureConfig(): WebConfig {
       },
     },
   };
-  // Fixture covers the overlaid public fields. The merge spreads every other group through.
-  return config as unknown as WebConfig;
 }
 
 function remoteConfig(
@@ -77,6 +80,14 @@ function remoteConfig(
 }
 
 describe('applyPublicClientConfig', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE', 'admin_only_username');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('keeps env instance fields and uses the helper playlist limits when the remote config is null', () => {
     const resolved = applyPublicClientConfig(fixtureConfig(), null);
 
@@ -157,5 +168,26 @@ describe('applyPublicClientConfig', () => {
       maxPerPlaylist: 8,
       nameMaxLength: 40,
     });
+  });
+});
+
+describe('web signup mode config', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('reads a valid env mode', () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE', 'admin_only_email');
+    expect(getConfig().public.account.signupMode).toBe('admin_only_email');
+  });
+
+  it('leaves signup mode unset when the env value is missing', () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE', '');
+    expect(getConfig().public.account.signupMode).toBeUndefined();
+  });
+
+  it('rejects an env value that is not one of the three modes', () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE', 'not_a_mode');
+    expect(() => getConfig()).toThrow('NEXT_PUBLIC_ACCOUNT_SIGNUP_MODE is invalid');
   });
 });

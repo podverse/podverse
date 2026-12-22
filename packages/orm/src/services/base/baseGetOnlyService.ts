@@ -15,11 +15,11 @@ export class BaseGetOnlyService<T extends EntityWithId> {
   protected repositoryRead: Repository<T>;
 
   constructor(entity: { new (): T }) {
-    this.repositoryRead = getDataSourceRead().getRepository(entity) as Repository<T>;
+    this.repositoryRead = getDataSourceRead().getRepository(entity);
   }
 
   async get(id: number, config?: FindOneOptions<T>): Promise<T | null> {
-    const where: FindOptionsWhere<T> = { id } as FindOptionsWhere<T>;
+    const where: FindOptionsWhere<T> = Object.assign(Object.create(null), { id });
     return this.repositoryRead.findOne({ where, ...config });
   }
 

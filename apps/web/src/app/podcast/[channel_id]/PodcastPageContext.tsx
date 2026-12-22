@@ -71,10 +71,10 @@ export const PodcastPageContextProvider = ({
 }: PodcastPageContextProviderProps) => {
   const params = useParams();
 
-  if (!params.channel_id) {
+  if (typeof params.channel_id !== 'string') {
     return;
   }
-  const channel_id = params.channel_id as string;
+  const channel_id = params.channel_id;
   const routeKey = `podcast-${channel_id}`;
 
   // Use synchronous sessionStorage check instead of async React state

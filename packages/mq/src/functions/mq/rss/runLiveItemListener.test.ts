@@ -77,11 +77,11 @@ const STALE_MS = 5 * 60 * 1000;
 const TICK_MS = 5000;
 
 // Class-typed service; these tests never reach mqRSSAdd / Artemis send.
-const unusedService = {
+const unusedService: ActiveMQArtemisService = Object.assign(Object.create(null), {
   initialize: vi.fn(),
   sendMessage: vi.fn(),
   close: vi.fn(),
-} as unknown as ActiveMQArtemisService;
+});
 
 const socketAt = (index: number) => {
   const socket = FakeWebSocket.instances[index];

@@ -29,7 +29,7 @@ const readStoredJson = async (cacheKey: string): Promise<unknown> => {
   if (flagsJson === undefined) {
     return null;
   }
-  return safeJsonParse<unknown>(flagsJson);
+  return safeJsonParse(flagsJson);
 };
 
 const writeFlags = async (kind: SectionChromeEntityKind, idText: string, flags: object) => {

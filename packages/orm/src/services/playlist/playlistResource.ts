@@ -74,8 +74,8 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
       const hasAddByRSSData =
         Boolean(resource.add_by_rss_hash_id) || Boolean(resource.add_by_rss_resource_data);
       if (hasAddByRSSData) {
-        (resource as Record<string, unknown>).add_by_rss_resource_data = undefined;
-        (resource as Record<string, unknown>).is_add_by_rss_redacted = true;
+        Reflect.set(resource, 'add_by_rss_resource_data', undefined);
+        Reflect.set(resource, 'is_add_by_rss_redacted', true);
       }
     }
     return resources;
@@ -127,7 +127,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
 
     const defaultOptions: FindManyOptions<PlaylistResource> = {
       where: { playlist: { id: playlist.id } },
-      order: { list_position: 'ASC' as FindOptionsOrderValue },
+      order: { list_position: 'ASC' },
       relations: listResourceRelations,
     };
 
@@ -138,7 +138,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
     });
 
     const filtered = this.filterPrivateClips(results, account_id);
-    const playlistOwnerId = (playlist as { account?: { id?: number } }).account?.id ?? null;
+    const playlistOwnerId = playlist.account?.id ?? null;
     return this.redactForNonOwner(filtered, playlistOwnerId, account_id);
   }
 
@@ -216,7 +216,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
     });
 
     const filtered = this.filterPrivateClips(results, account_id);
-    const playlistOwnerId = (playlist as { account?: { id?: number } }).account?.id ?? null;
+    const playlistOwnerId = playlist.account?.id ?? null;
     return this.redactForNonOwner(filtered, playlistOwnerId, account_id);
   }
 
@@ -287,7 +287,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
 
     const result = await query.getRawAndEntities();
     const filtered = this.filterPrivateClips(result.entities, account_id);
-    const playlistOwnerId = (playlist as { account?: { id?: number } }).account?.id ?? null;
+    const playlistOwnerId = playlist.account?.id ?? null;
     return this.redactForNonOwner(filtered, playlistOwnerId, account_id);
   }
 
@@ -302,15 +302,15 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
       throw new Error('Playlist not found.');
     }
 
-    const options = {
+    const options: FindManyOptions<PlaylistResource> = {
       where: { playlist: { id: playlist.id } },
-      order: { list_position: 'ASC' as FindOptionsOrderValue },
+      order: { list_position: 'ASC' },
       relations: listResourceRelations,
     };
 
     const results = await this.repositoryRead.find(options);
     const filtered = this.filterPrivateClips(results, account_id);
-    const playlistOwnerId = (playlist as { account?: { id?: number } }).account?.id ?? null;
+    const playlistOwnerId = playlist.account?.id ?? null;
     return this.redactRemovedSourcesForNonOwner(filtered, playlistOwnerId, account_id);
   }
 
@@ -366,10 +366,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
 
     const { firstItem, lastItem } =
       await this.getFirstAndLastItemsByPlaylistIdText(playlist_id_text);
-    const list_position = calculatePosition(
-      firstItem as PlaylistResource,
-      lastItem as PlaylistResource
-    );
+    const list_position = calculatePosition(firstItem, lastItem);
 
     const finalDto = {
       [resourceKey]: resource.id,
@@ -664,10 +661,7 @@ export class PlaylistResourceService extends BaseManyService<PlaylistResource, '
     const { firstItem, lastItem } =
       await this.getFirstAndLastItemsByPlaylistIdText(playlist_id_text);
 
-    const list_position = calculatePosition(
-      firstItem as PlaylistResource,
-      lastItem as PlaylistResource
-    );
+    const list_position = calculatePosition(firstItem, lastItem);
     const add_by_rss_hash_id = getAddByRSSHashId(add_by_rss_resource_data);
     const existingRows = await this.repositoryReadWrite.find({
       where: {

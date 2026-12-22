@@ -261,13 +261,17 @@ function isValidMediaTypePreference(pmt: unknown): pmt is MediaTypePreference {
   return pmt === 'audio' || pmt === 'video';
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function isValidLocalSettings(settings: unknown): settings is LocalSettingsState {
-  const s = settings as Record<string, unknown>;
-  if (!s || typeof s !== 'object') {
+  if (!isRecord(settings)) {
     return false;
   }
-  const aqc = s.aqc as Record<string, unknown> | undefined;
-  const sba = s.sba as Record<string, unknown> | undefined;
+  const s = settings;
+  const aqc = isRecord(s.aqc) ? s.aqc : undefined;
+  const sba = isRecord(s.sba) ? s.sba : undefined;
   return (
     typeof s.uit === 'string' &&
     typeof s.vs === 'string' &&
@@ -351,7 +355,7 @@ export function getParsedLocalSettings(cookieStore?: CookieStore): LocalSettings
       sba: resolveSidebarAccordion(parsed.sba),
       // A non-boolean value is ignored so it does not reset the rest of the cookie.
       sbc: parsed.sbc === true,
-      bfd: parsed.bfd !== undefined ? (parsed.bfd as BoostFormDefaultsByValueKey) : defaults.bfd,
+      bfd: parsed.bfd !== undefined ? parsed.bfd : defaults.bfd,
       cc,
       // Sanitized rather than validated: a hand-edited or outdated entry should cost that one
       // screen its memory, not invalidate the cookie and reset the user's theme along with it.

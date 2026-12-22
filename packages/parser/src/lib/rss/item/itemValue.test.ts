@@ -90,7 +90,8 @@ function testItem(): Item {
 
 function ignoredEpisode(): Episode {
   // The mapper is mocked. The handler forwards this object and does not read it.
-  return { guid: 'ignored' } as Episode;
+  const episode: Episode = Object.assign(Object.create(null), { guid: 'ignored' });
+  return episode;
 }
 
 describe('handleParsedItemValue', () => {

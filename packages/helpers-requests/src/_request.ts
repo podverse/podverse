@@ -38,10 +38,6 @@ export const requestWithHeadersWithUserAgent = async <T>(
   return requestWithHeaders<T>(url, { ...requestConfig, userAgent }, abort);
 };
 
-interface ErrorWithStatusCode extends Error {
-  statusCode?: number;
-}
-
 export const throwRequestError = (error: unknown): never => {
-  return coreThrowRequestError(error as ErrorWithStatusCode | unknown);
+  return coreThrowRequestError(error);
 };

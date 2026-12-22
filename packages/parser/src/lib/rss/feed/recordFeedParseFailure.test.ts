@@ -18,7 +18,7 @@ import {
   wasFeedParseFailureRecorded,
 } from './recordFeedParseFailure.js';
 
-const feed = { id: 51 } as import('@podverse/orm').Feed;
+const feed: import('@podverse/orm').Feed = Object.assign(Object.create(null), { id: 51 });
 
 describe('recordFeedParseFailure', () => {
   beforeEach(() => {

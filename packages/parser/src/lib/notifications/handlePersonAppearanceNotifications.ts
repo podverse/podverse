@@ -329,6 +329,6 @@ export async function handlePersonAppearanceNotifications(params: {
       );
     }
   } catch (error) {
-    loggerService.logError('handlePersonAppearanceNotifications', error as Error);
+    loggerService.logError('handlePersonAppearanceNotifications', error);
   }
 }

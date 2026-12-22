@@ -13,8 +13,9 @@ const storage = vi.hoisted(() => ({
 
 vi.mock('./storage', () => storage);
 
+import { makeAddByRSSItemIndexItem, makeMappedFeed } from '../../test/dtoFixtures';
 import { resolveAddByRSSIndexItemFromResourceData } from './playFromQueueResource';
-import type { AddByRSSFeedRecord, AddByRSSItemIndexItem, AddByRSSMappedFeed } from './types';
+import type { AddByRSSFeedRecord, AddByRSSMappedFeed } from './types';
 
 const FEED_URL = 'https://feeds.example.com/show.xml';
 const ENCLOSURE_URL = 'https://cdn.example.com/ep-2.mp3';
@@ -55,10 +56,7 @@ const parsedFeed = (): AddByRSSFeedRecord => {
     imageUrl: null,
     updatedAt: '2026-01-01T00:00:00.000Z',
     // Only `items` is read by the lookup; a full parse is far wider.
-    mappedFeed: {
-      items: [first, secondWithoutGuid],
-      liveItems: [],
-    } as unknown as AddByRSSMappedFeed,
+    mappedFeed: makeMappedFeed([first, secondWithoutGuid]),
   };
 };
 
@@ -72,7 +70,7 @@ describe('resolveAddByRSSIndexItemFromResourceData', () => {
   });
 
   it('uses the item this browser indexed under the row id_text first', async () => {
-    const local = { idText: 'phone-item-2' } as AddByRSSItemIndexItem;
+    const local = makeAddByRSSItemIndexItem({ idText: 'phone-item-2' });
     storage.getAddByRSSItemByIdText.mockResolvedValue(local);
     storage.getAddByRSSFeedByUrl.mockResolvedValue(parsedFeed());
 

@@ -45,7 +45,10 @@ describe('EditValueModal', () => {
 
     await waitFor(() => {
       const input = screen.getByRole('textbox', { name: 'Value' });
-      expect((input as HTMLInputElement).value).toBe('99');
+      if (!(input instanceof HTMLInputElement)) {
+        throw new Error('expected value input');
+      }
+      expect(input.value).toBe('99');
     });
   });
 

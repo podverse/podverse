@@ -4,7 +4,6 @@ import { idOrIdTextParamSchema, validateParamsObject } from '@api/lib/validation
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { ChannelPodrollService } from '@podverse/orm';
 
 export class PodrollController {
@@ -15,11 +14,10 @@ export class PodrollController {
       const idOrIdText = getParamRequired(req, 'idOrIdText');
       const result = await PodrollController.channelPodrollService.getPodrollForChannel(idOrIdText);
 
-      // Channel and Item entities are serialized as the shared channel and item DTOs.
       const finalResult = await buildRemoteItemsFinalResult({
-        channelsAdded: result.podrollChannelsAdded as unknown as DTOChannel[],
+        channelsAdded: result.podrollChannelsAdded,
         channelRefsUnmatched: result.podrollChannelsUnadded,
-        itemsAdded: result.podrollItemsAdded as unknown as DTOItem[],
+        itemsAdded: result.podrollItemsAdded,
         itemRefsUnmatched: result.podrollItemsUnadded,
       });
 

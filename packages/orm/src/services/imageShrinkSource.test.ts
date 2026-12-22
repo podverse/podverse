@@ -86,7 +86,7 @@ describe('ImageShrinkSourceService.upsert', () => {
     if (firstCall === undefined) {
       throw new Error('expected saveMock to have been called');
     }
-    const saved = firstCall[0] as { lastDeepCheckedAt?: Date | null };
+    const saved: { lastDeepCheckedAt?: Date | null } = firstCall[0];
     expect(saved.lastDeepCheckedAt).toBeInstanceOf(Date);
   });
 
@@ -101,7 +101,7 @@ describe('ImageShrinkSourceService.upsert', () => {
     if (firstCall === undefined) {
       throw new Error('expected saveMock to have been called');
     }
-    const saved = firstCall[0] as { lastDeepCheckedAt?: Date | null };
+    const saved: { lastDeepCheckedAt?: Date | null } = firstCall[0];
     expect(saved.lastDeepCheckedAt).toBeUndefined();
   });
 });

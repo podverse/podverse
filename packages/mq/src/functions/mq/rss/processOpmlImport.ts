@@ -15,6 +15,7 @@ import {
   getOpmlImportRetryAfterSeconds,
   hasValidMembership,
   incrementOpmlImportTotals,
+  isPlainObject,
   MQ_QUEUES,
   OnDemandParserEventType,
   type OpmlImportCacheEntry,
@@ -69,6 +70,9 @@ export type ProcessOpmlImportJobParams = {
 };
 
 type HourlyCounter = { count: number };
+
+const isHourlyCounter = (value: unknown): value is HourlyCounter =>
+  isPlainObject(value) && typeof value.count === 'number';
 
 type OpmlImportAccountAccess = {
   hasValidMembership: boolean;
@@ -135,8 +139,8 @@ const getHourlyCount = async (
   nowMs: number
 ): Promise<number> => {
   const key = buildOpmlImportHourlyKey(accountId, getOpmlImportHourBucket(nowMs));
-  const entry = await cacheGetJson<HourlyCounter>(key);
-  return entry?.count ?? 0;
+  const entry = await cacheGetJson(key);
+  return isHourlyCounter(entry) ? entry.count : 0;
 };
 
 const incrementHourlyCount = async (
@@ -146,8 +150,8 @@ const incrementHourlyCount = async (
   nowMs: number
 ): Promise<void> => {
   const key = buildOpmlImportHourlyKey(accountId, getOpmlImportHourBucket(nowMs));
-  const entry = await cacheGetJson<HourlyCounter>(key);
-  const count = (entry?.count ?? 0) + 1;
+  const entry = await cacheGetJson(key);
+  const count = (isHourlyCounter(entry) ? entry.count : 0) + 1;
   await cacheSetJson(key, { count }, 3600);
 };
 

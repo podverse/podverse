@@ -100,7 +100,7 @@ const displayValidationResults = (summary: ValidationSummary): void => {
       acc[result.category].push(result);
       return acc;
     },
-    {} as Record<string, ValidationResult[]>
+    {} satisfies Record<string, ValidationResult[]>
   );
 
   // Display by category

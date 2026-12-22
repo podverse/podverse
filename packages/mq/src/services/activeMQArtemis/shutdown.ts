@@ -27,14 +27,14 @@ export const createActiveMQShutdown = (
     try {
       await shutdownObservability();
     } catch (err) {
-      logger.error?.('Error during observability shutdown', err as Error);
+      logger.error?.('Error during observability shutdown', err);
     }
 
     try {
       await activeMQService.close();
       logger.info?.('ActiveMQ Artemis connection closed');
     } catch (err) {
-      logger.error?.('Error during Artemis shutdown', err as Error);
+      logger.error?.('Error during Artemis shutdown', err);
     }
 
     if (exitOnShutdown) {

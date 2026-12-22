@@ -4,24 +4,16 @@ import type { DTOChannel, DTOClip, DTOItem } from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import { fixtureChannel, fixtureClip, fixtureItem } from '../../testSupport/dtoFixtures';
 import { buildClipPlaybackTarget, buildItemPlaybackTarget } from './buildPlaybackTarget';
 import { isMusicPlaybackTarget, resolveEngineAudioProfile } from './engineAudioProfile';
 
-const channel = (mediumId: MediumEnum): DTOChannel => {
-  const value: Partial<DTOChannel> = { id_text: 'ch1', medium_id: mediumId };
-  // Only medium_id is read when choosing a profile.
-  return value as DTOChannel;
-};
+const channel = (mediumId: MediumEnum): DTOChannel =>
+  fixtureChannel({ id_text: 'ch1', medium_id: mediumId });
 
-const item = (): DTOItem => {
-  const value: Partial<DTOItem> = { id: 1, id_text: 'item1' };
-  return value as DTOItem;
-};
+const item = (): DTOItem => fixtureItem({ id: 1, id_text: 'item1' });
 
-const clip = (): DTOClip => {
-  const value: Partial<DTOClip> = { id_text: 'clip1' };
-  return value as DTOClip;
-};
+const clip = (): DTOClip => fixtureClip({ id_text: 'clip1' });
 
 describe('resolveEngineAudioProfile', () => {
   it('maps item targets by medium', () => {

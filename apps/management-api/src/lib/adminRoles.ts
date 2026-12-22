@@ -33,10 +33,12 @@ export type ResolvedManagementAdminPermissions = {
 };
 
 function predefinedRoleToJson(role: (typeof PREDEFINED_MANAGEMENT_ADMIN_ROLES)[number]) {
+  const name: string | null = null;
+  const createdAt: string | null = null;
   return {
     id: role.id,
     name_key: role.nameKey,
-    name: null as string | null,
+    name,
     is_predefined: true as const,
     feeds_crud: role.feedsCrud,
     feed_takedown_reasons_crud: role.feedTakedownReasonsCrud,
@@ -50,14 +52,15 @@ function predefinedRoleToJson(role: (typeof PREDEFINED_MANAGEMENT_ADMIN_ROLES)[n
     billing_processor_products_crud: role.billingProcessorProductsCrud,
     billing_account_crud: role.billingAccountCrud,
     billing_webhook_events_crud: role.billingWebhookEventsCrud,
-    created_at: null as string | null,
+    created_at: createdAt,
   };
 }
 
 function customRoleToJson(role: ManagementAdminRole) {
+  const nameKey: string | null = null;
   return {
     id: role.id,
-    name_key: null as string | null,
+    name_key: nameKey,
     name: role.name,
     is_predefined: false as const,
     feeds_crud: role.feedsCrud,

@@ -271,10 +271,11 @@ export class AccountFollowingAddByRSSChannelService extends BaseManyService<
       return;
     }
 
-    await this.repositoryReadWrite.delete({
+    const where: FindOptionsWhere<AccountFollowingAddByRSSChannel> = {
       account_id: Equal(account.id),
       feed_url: In(unique),
-    } as FindOptionsWhere<AccountFollowingAddByRSSChannel>);
+    };
+    await this.repositoryReadWrite.delete(where);
   }
 
   /**

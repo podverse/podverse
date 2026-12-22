@@ -21,7 +21,7 @@ export function MoreSettingsAppearanceScreen() {
   const { account, status } = useAuth();
   const { styles: themeStyles, tokens, uiTheme } = useTheme();
   const [selectedLocale, setSelectedLocale] = useState<SettingsLocaleOption>(
-    resolveSupportedLocale(i18n.language) as SettingsLocaleOption
+    resolveSupportedLocale(i18n.language)
   );
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export function MoreSettingsAppearanceScreen() {
         return;
       }
 
-      setSelectedLocale(targetLocale as SettingsLocaleOption);
+      setSelectedLocale(targetLocale);
       await setPref('locale', targetLocale);
     })();
 

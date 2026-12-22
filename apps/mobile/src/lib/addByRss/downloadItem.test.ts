@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { isPlainObject } from '@podverse/helpers';
+import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 import { convertParsedRSSFeedToCompat } from '@podverse/parser-mapping';
 
 import { safeJsonParse } from '../../data/db/serialization';
+
+const isMappedFeed = (value: unknown): value is AddByRSSMappedFeed =>
+  isPlainObject(value) && isPlainObject(value.channel) && Array.isArray(value.items);
 import { addByRssDownloadItemIdText } from './downloadIdText';
 import { addByRssDownloadItem } from './downloadItem';
 
@@ -60,9 +65,9 @@ describe('addByRssDownloadItem', () => {
 
     expect(addByRssDownloadItem(feedUrl, bundle, 0)?.pub_date).toBe(pubDate.toISOString());
 
-    const reloaded = safeJsonParse<typeof mapped>(JSON.stringify(mapped));
-    expect(reloaded).not.toBeNull();
-    if (reloaded === null) {
+    const reloaded = safeJsonParse(JSON.stringify(mapped));
+    expect(isMappedFeed(reloaded)).toBe(true);
+    if (!isMappedFeed(reloaded)) {
       return;
     }
     const stringBundle = reloaded.items[0];

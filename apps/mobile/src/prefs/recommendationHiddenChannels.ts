@@ -22,7 +22,8 @@ export async function readHiddenRecommendationChannels(): Promise<string[]> {
     if (raw === null) {
       return [];
     }
-    return stringList(JSON.parse(raw) as unknown);
+    const parsed: unknown = JSON.parse(raw);
+    return stringList(parsed);
   } catch {
     return [];
   }

@@ -27,6 +27,7 @@ import {
   type PermissionState,
 } from '../../../../components/admins/adminPermissionModel';
 import { AdminPermissionsSection } from '../../../../components/admins/AdminPermissionsSection';
+import { readApiErrorMessage } from '../../../../lib/apiErrorMessage';
 import { createAdmin, type CreateAdminResponse } from '../../../../lib/requests/admins';
 import { ROUTES } from '../../../../lib/routes';
 
@@ -120,12 +121,8 @@ export function NewAdminPageClient() {
         router.refresh();
       }
     } catch (err) {
-      const raw =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: unknown } } }).response?.data?.message
-          : undefined;
-      const message = typeof raw === 'string' && raw.length > 0 ? raw : t('failedToCreate');
-      setError(message);
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToCreate'));
     } finally {
       setLoading(false);
     }

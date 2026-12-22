@@ -83,29 +83,22 @@ const {
     id_text: PLAYLIST_ID_TEXT,
     playlist_id_text: PLAYLIST_ID_TEXT,
   })),
-  playlistDeleteMock: vi.fn(async () => {}),
+  playlistDeleteMock: vi.fn(async (): Promise<Record<string, unknown>> => ({})),
   playlistGetByIdTextMock: vi.fn(
-    async (
-      id: string | undefined
-    ): Promise<{
-      id: number;
-      playlist_id_text: string;
-      account: { id: number };
-      sharable_status: { id: number };
-    }> => ({
+    async (id: string | undefined): Promise<Record<string, unknown> | null> => ({
       id: 1,
       playlist_id_text: id ?? PLAYLIST_ID_TEXT,
       account: { id: TEST_USER_ID },
       sharable_status: { id: 1 },
     })
   ),
-  playlistGetOnePrivateMock: vi.fn(async () => ({
+  playlistGetOnePrivateMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
     id: 1,
     id_text: PLAYLIST_ID_TEXT,
     title: 'Mine',
     account: { id: TEST_USER_ID, id_text: TEST_USER_ACCOUNT_ID_TEXT },
   })),
-  playlistGetOnePublicMock: vi.fn(async () => ({
+  playlistGetOnePublicMock: vi.fn(async (): Promise<Record<string, unknown> | null> => ({
     id: 1,
     title: 'Public',
     account: { id: TEST_USER_ID },
@@ -434,7 +427,7 @@ describe('playlist routes', () => {
 
   describe('PATCH /:playlist_id_text', () => {
     it('returns 200 when owner updates', async () => {
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID));
 
       const res = await request(app)
         .patch(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -449,7 +442,7 @@ describe('playlist routes', () => {
 
     it('does not call replaceForPlaylist when tags are omitted', async () => {
       playlistTagReplaceMock.mockClear();
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID));
 
       const res = await request(app)
         .patch(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -462,7 +455,7 @@ describe('playlist routes', () => {
 
     it('calls replaceForPlaylist when tags is an empty array', async () => {
       playlistTagReplaceMock.mockClear();
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(TEST_USER_ID));
 
       const res = await request(app)
         .patch(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -476,7 +469,7 @@ describe('playlist routes', () => {
 
     it('returns 403 when not the owner', async () => {
       playlistTagReplaceMock.mockClear();
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID));
 
       const res = await request(app)
         .patch(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -488,7 +481,7 @@ describe('playlist routes', () => {
     });
 
     it('returns 404 when playlist not found', async () => {
-      playlistGetByIdTextMock.mockResolvedValueOnce(null as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(null);
 
       const res = await request(app)
         .patch(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -529,8 +522,8 @@ describe('playlist routes', () => {
     });
 
     it('returns 204 when owner deletes', async () => {
-      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID) as never);
-      playlistDeleteMock.mockResolvedValue({} as never);
+      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID));
+      playlistDeleteMock.mockResolvedValue({});
 
       const res = await request(app)
         .delete(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -541,7 +534,7 @@ describe('playlist routes', () => {
 
     it('returns 204 when membership is expired', async () => {
       getAccountMock.mockResolvedValueOnce(expiredMembershipAccount());
-      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID));
       playlistDeleteMock.mockClear();
 
       const res = await request(app)
@@ -553,7 +546,7 @@ describe('playlist routes', () => {
     });
 
     it('returns 403 when not the owner', async () => {
-      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(OTHER_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(OTHER_USER_ID));
 
       const res = await request(app)
         .delete(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -563,7 +556,7 @@ describe('playlist routes', () => {
     });
 
     it('returns 404 when playlist not found', async () => {
-      playlistGetByIdTextMock.mockResolvedValue(null as never);
+      playlistGetByIdTextMock.mockResolvedValue(null);
 
       const res = await request(app)
         .delete(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -592,7 +585,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 1 },
-      } as never);
+      });
       playlistGetOnePublicMock.mockResolvedValue({
         id: 1,
         title: 'Pub',
@@ -612,7 +605,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: TEST_USER_ID },
         sharable_status: { id: 3 },
-      } as never);
+      });
       playlistGetOnePrivateMock.mockResolvedValue({
         id: 1,
         title: 'Priv',
@@ -639,7 +632,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 3 },
-      } as never);
+      });
 
       const res = await request(app)
         .get(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -656,15 +649,15 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 1 },
-      } as never);
-      playlistGetOnePrivateMock.mockResolvedValue(null as never);
+      });
+      playlistGetOnePrivateMock.mockResolvedValue(null);
       playlistGetOnePublicMock.mockResolvedValue({
         id: 1,
         id_text: PLAYLIST_ID_TEXT,
         title: 'Theirs',
         sharable_status: { id: 1 },
         account: { id: OTHER_USER_ID, id_text: 'other-account' },
-      } as never);
+      });
 
       const res = await request(app)
         .get(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -689,15 +682,15 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 2 },
-      } as never);
-      playlistGetOnePrivateMock.mockResolvedValue(null as never);
+      });
+      playlistGetOnePrivateMock.mockResolvedValue(null);
       playlistGetOnePublicMock.mockResolvedValue({
         id: 1,
         id_text: PLAYLIST_ID_TEXT,
         title: 'Theirs',
         sharable_status: { id: 2 },
         account: { id: OTHER_USER_ID, id_text: 'other-account' },
-      } as never);
+      });
 
       const res = await request(app)
         .get(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -708,7 +701,7 @@ describe('playlist routes', () => {
     });
 
     it('returns 404 when signed in and the playlist does not exist', async () => {
-      playlistGetByIdTextMock.mockResolvedValue(null as never);
+      playlistGetByIdTextMock.mockResolvedValue(null);
 
       const res = await request(app)
         .get(`${playlistBase}/${PLAYLIST_ID_TEXT}`)
@@ -725,7 +718,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 3 },
-      } as never);
+      });
 
       const res = await request(app).get(`${playlistBase}/${PLAYLIST_ID_TEXT}`);
 
@@ -738,7 +731,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 1 },
-      } as never);
+      });
       playlistGetOnePublicMock.mockResolvedValue({
         id: 1,
         id_text: PLAYLIST_ID_TEXT,
@@ -762,7 +755,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: TEST_USER_ID },
         sharable_status: { id: 3 },
-      } as never);
+      });
       playlistGetOnePrivateMock.mockResolvedValue({
         id: 1,
         id_text: PLAYLIST_ID_TEXT,
@@ -1202,7 +1195,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: OTHER_USER_ID },
         sharable_status: { id: 1 },
-      } as never);
+      });
       plResourceGetManyByPlaylistIdTextMock.mockResolvedValue([{ id: 1 }]);
       plResourceGetAllByPlaylistIdTextCountMock.mockResolvedValue(1);
 
@@ -1213,7 +1206,7 @@ describe('playlist routes', () => {
     });
 
     it('GET /:playlist_id_text/resources/private-all returns 200 for owner', async () => {
-      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValue(ownershipPlaylist(TEST_USER_ID));
       plResourceGetAllByPlaylistIdTextMock.mockResolvedValue([{ id: 1 }]);
 
       const res = await request(app)
@@ -1237,7 +1230,7 @@ describe('playlist routes', () => {
         playlist_id_text: PLAYLIST_ID_TEXT,
         account: { id: 1 },
         sharable_status: { id: 1 },
-      } as never);
+      });
       plResourceGetManyByPlaylistShuffleMock.mockResolvedValueOnce([{ id: 1 }]);
       plResourceGetAllByPlaylistIdTextCountMock.mockResolvedValueOnce(2);
 
@@ -1265,9 +1258,7 @@ describe('playlist routes', () => {
 
   describe('clip resources on playlist', () => {
     beforeEach(() => {
-      playlistGetByIdTextMock.mockImplementation(
-        async () => ownershipPlaylist(TEST_USER_ID) as never
-      );
+      playlistGetByIdTextMock.mockImplementation(async () => ownershipPlaylist(TEST_USER_ID));
     });
 
     it('POST .../clip/.../first returns 201', async () => {
@@ -1333,7 +1324,7 @@ describe('playlist routes', () => {
 
     it('returns 403 when not the playlist owner (add first)', async () => {
       playlistGetByIdTextMock.mockReset();
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID));
       const res = await request(app)
         .post(`${playlistBase}/${PLAYLIST_ID_TEXT}/clip/${CLIP_ID_TEXT}/first`)
         .set(authHeaders(TEST_USER_ID));
@@ -1353,9 +1344,7 @@ describe('playlist routes', () => {
   describe('item resources on playlist', () => {
     beforeEach(() => {
       playlistGetByIdTextMock.mockReset();
-      playlistGetByIdTextMock.mockImplementation(
-        async () => ownershipPlaylist(TEST_USER_ID) as never
-      );
+      playlistGetByIdTextMock.mockImplementation(async () => ownershipPlaylist(TEST_USER_ID));
     });
 
     it('add first, between, last, remove return expected statuses', async () => {
@@ -1383,7 +1372,7 @@ describe('playlist routes', () => {
 
     it('returns 403 when not the playlist owner (add first)', async () => {
       playlistGetByIdTextMock.mockReset();
-      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID) as never);
+      playlistGetByIdTextMock.mockResolvedValueOnce(ownershipPlaylist(OTHER_USER_ID));
       const res = await request(app)
         .post(`${playlistBase}/${PLAYLIST_ID_TEXT}/item/${ITEM_ID_TEXT}/first`)
         .set(authHeaders(TEST_USER_ID));
@@ -1394,9 +1383,7 @@ describe('playlist routes', () => {
   describe('item-add-by-rss on playlist', () => {
     beforeEach(() => {
       playlistGetByIdTextMock.mockReset();
-      playlistGetByIdTextMock.mockImplementation(
-        async () => ownershipPlaylist(TEST_USER_ID) as never
-      );
+      playlistGetByIdTextMock.mockImplementation(async () => ownershipPlaylist(TEST_USER_ID));
     });
 
     it('add first returns 201 with add_by_rss_resource_data', async () => {
@@ -1413,9 +1400,7 @@ describe('playlist routes', () => {
   describe('item-soundbite on playlist', () => {
     beforeEach(() => {
       playlistGetByIdTextMock.mockReset();
-      playlistGetByIdTextMock.mockImplementation(
-        async () => ownershipPlaylist(TEST_USER_ID) as never
-      );
+      playlistGetByIdTextMock.mockImplementation(async () => ownershipPlaylist(TEST_USER_ID));
     });
 
     it('add and remove return expected statuses', async () => {

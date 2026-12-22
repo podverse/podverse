@@ -20,7 +20,7 @@ const isStoredItem = (value: unknown): value is DTOItem => {
 };
 
 const parseItem = (payloadJson: string): DTOItem | null => {
-  const parsed = safeJsonParse<unknown>(payloadJson);
+  const parsed = safeJsonParse(payloadJson);
   return isStoredItem(parsed) ? parsed : null;
 };
 

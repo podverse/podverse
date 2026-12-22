@@ -8,6 +8,8 @@ import type { AddByRSSParseStatus } from '@podverse/helpers';
 import {
   DEDUPE_WINDOW_ADD_BY_RSS_ON_DEMAND_MS,
   descriptionProseText,
+  getFiniteNumberProperty,
+  getOwnPropertyValue,
   getTotalPages,
   hasDescriptionProse,
   isDescriptionTruncated,
@@ -291,7 +293,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
           },
         });
       } catch (error) {
-        const message = (error as Error).message;
+        const message = error instanceof Error ? error.message : String(error);
         if (message.startsWith('Parse status timed out')) {
           setErrorMessage(message);
           return;
@@ -336,9 +338,11 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
     } catch (error) {
       const statusCode = getStatusCodeFromError(error);
       if (statusCode === 429) {
-        const responseData = (error as { response?: { data?: { retry_after_seconds?: number } } })
-          .response?.data;
-        const retryAfterSeconds = responseData?.retry_after_seconds;
+        const retryAfterSeconds =
+          getFiniteNumberProperty(
+            getOwnPropertyValue(getOwnPropertyValue(error, 'response'), 'data'),
+            'retry_after_seconds'
+          ) ?? undefined;
         const fallbackMinutes = Math.ceil(DEDUPE_WINDOW_ADD_BY_RSS_ON_DEMAND_MS / 60000);
         const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? fallbackMinutes * 60) / 60));
         const waitKey =
@@ -346,7 +350,7 @@ export const AddByRSSAlbumPageClient: React.FC<AddByRSSAlbumPageClientProps> = (
         setErrorMessage(tFeatures(waitKey, { minutes }));
         return;
       }
-      setErrorMessage((error as Error).message);
+      setErrorMessage(error instanceof Error ? error.message : String(error));
     } finally {
       setIsUpdating(false);
     }

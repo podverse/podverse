@@ -4,7 +4,6 @@ import { idOrIdTextParamSchema, validateParamsObject } from '@api/lib/validation
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { ChannelService, RemoteItemReferenceService } from '@podverse/orm';
 
 export class RemoteItemController {
@@ -22,11 +21,10 @@ export class RemoteItemController {
       );
       const partitioned = await RemoteItemController.remoteItemReferenceService.partition(refs);
 
-      // Channel and Item entities are serialized as the shared channel and item DTOs.
       const finalResult = await buildRemoteItemsFinalResult({
-        channelsAdded: partitioned.channelsAdded as unknown as DTOChannel[],
+        channelsAdded: partitioned.channelsAdded,
         channelRefsUnmatched: partitioned.channelRefsUnmatched,
-        itemsAdded: partitioned.itemsAdded as unknown as DTOItem[],
+        itemsAdded: partitioned.itemsAdded,
         itemRefsUnmatched: partitioned.itemRefsUnmatched,
       });
 

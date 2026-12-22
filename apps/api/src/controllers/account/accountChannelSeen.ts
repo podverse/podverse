@@ -13,6 +13,7 @@ import type {
   ChannelSeenMarkResult,
   ChannelSeenState,
 } from '@podverse/helpers';
+import { isPlainObject } from '@podverse/helpers';
 import {
   capUnseenCount,
   CHANNEL_SEEN_MARK_BATCH_LIMIT,
@@ -23,6 +24,44 @@ import {
   AccountFollowingAddByRSSChannelService,
   AccountFollowingChannelService,
 } from '@podverse/orm';
+
+import { readRequestBody } from '../helpers/requestFields.js';
+
+const readChannelSeenEntries = (value: unknown): ChannelSeenMarkEntry[] => {
+  if (!Array.isArray(value)) {
+    throw new Error('Expected entries');
+  }
+  return value.map((entry) => {
+    if (!isPlainObject(entry) || typeof entry.channel_id_text !== 'string') {
+      throw new Error('Expected channel seen entries');
+    }
+    if (entry.last_seen_at !== undefined && typeof entry.last_seen_at !== 'string') {
+      throw new Error('Expected channel seen entries');
+    }
+    return {
+      channel_id_text: entry.channel_id_text,
+      ...(typeof entry.last_seen_at === 'string' ? { last_seen_at: entry.last_seen_at } : {}),
+    };
+  });
+};
+
+const readAddByRSSSeenEntries = (value: unknown): { feed_url: string; last_seen_at?: string }[] => {
+  if (!Array.isArray(value)) {
+    throw new Error('Expected entries');
+  }
+  return value.map((entry) => {
+    if (!isPlainObject(entry) || typeof entry.feed_url !== 'string') {
+      throw new Error('Expected add-by-RSS seen entries');
+    }
+    if (entry.last_seen_at !== undefined && typeof entry.last_seen_at !== 'string') {
+      throw new Error('Expected add-by-RSS seen entries');
+    }
+    return {
+      feed_url: entry.feed_url,
+      ...(typeof entry.last_seen_at === 'string' ? { last_seen_at: entry.last_seen_at } : {}),
+    };
+  });
+};
 
 /**
  * Per-channel seen state for the signed-in account.
@@ -164,7 +203,7 @@ export class AccountChannelSeenController {
         async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { entries } = req.body as { entries: ChannelSeenMarkEntry[] };
+            const entries = readChannelSeenEntries(readRequestBody(req).entries);
 
             const marked =
               await AccountChannelSeenController.accountFollowingChannelService.markChannelsSeen(
@@ -254,9 +293,7 @@ export class AccountChannelSeenController {
         async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { entries } = req.body as {
-              entries: { feed_url: string; last_seen_at?: string }[];
-            };
+            const entries = readAddByRSSSeenEntries(readRequestBody(req).entries);
 
             const marked =
               await AccountChannelSeenController.accountFollowingAddByRSSChannelService.markAddByRSSChannelsSeen(

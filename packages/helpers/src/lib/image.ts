@@ -21,16 +21,22 @@ function itemImageWidthUnset(image: ItemImagePartial): boolean {
   return image.image_width_size === null || image.image_width_size === undefined;
 }
 
+function toValidExtensions(allowedExtensions: AllowedExtension[]): ValidExtension[] {
+  return allowedExtensions.map((ext) => (ext === 'jpeg' ? 'jpg' : ext));
+}
+
+function isValidExtension(ext: string): ext is ValidExtension {
+  return ext === 'png' || ext === 'jpg' || ext === 'gif' || ext === 'webp';
+}
+
 function urlHasAllowedImageExtension(url: string, allowedExtensions: AllowedExtension[]): boolean {
-  const extensions: ValidExtension[] = allowedExtensions.map((ext) =>
-    ext === 'jpeg' ? 'jpg' : ext
-  ) as ValidExtension[];
+  const extensions = toValidExtensions(allowedExtensions);
   const match = url.match(/(\?|\.)(jpg|jpeg|png|gif|webp)(?=($|\?|#))/i);
   if (!match || !match[2]) {
     return false;
   }
   const ext = match[2].toLowerCase() === 'jpeg' ? 'jpg' : match[2].toLowerCase();
-  return extensions.includes(ext as ValidExtension);
+  return isValidExtension(ext) && extensions.includes(ext);
 }
 
 /** Non-resized rows with no stored width (DTO omits size); treat as full originals before resized thumbs. */
@@ -496,16 +502,14 @@ function findImageBySizeWithTieBreak(
     return a.url.localeCompare(b.url);
   };
 
-  const extensions: ValidExtension[] = allowedExtensions.map((ext) =>
-    ext === 'jpeg' ? 'jpg' : ext
-  ) as ValidExtension[];
-  const isValidExtension = (url: string) => {
+  const extensions = toValidExtensions(allowedExtensions);
+  const urlHasValidExtension = (url: string) => {
     const match = url.match(/(\?|\.)(jpg|jpeg|png|gif|webp)(?=($|\?|#))/i);
     if (!match || !match[2]) {
       return false;
     }
     const ext = match[2].toLowerCase() === 'jpeg' ? 'jpg' : match[2].toLowerCase();
-    return extensions.includes(ext as ValidExtension);
+    return isValidExtension(ext) && extensions.includes(ext);
   };
   const hasNoExtension = (url: string) => {
     const cleanUrl = url.split(/[?#]/)[0] ?? '';
@@ -515,7 +519,7 @@ function findImageBySizeWithTieBreak(
 
   if (size === 'largest') {
     const filtered = itemImages
-      .filter((image) => itemImageHasNumericWidth(image) && isValidExtension(image.url))
+      .filter((image) => itemImageHasNumericWidth(image) && urlHasValidExtension(image.url))
       .sort(sortDesc);
     if (filtered.length > 0 && filtered[0]) {
       return filtered[0];
@@ -523,7 +527,7 @@ function findImageBySizeWithTieBreak(
   }
   if (size === 'smallest') {
     const filtered = itemImages
-      .filter((image) => itemImageHasNumericWidth(image) && isValidExtension(image.url))
+      .filter((image) => itemImageHasNumericWidth(image) && urlHasValidExtension(image.url))
       .sort(sortAsc);
     if (filtered.length > 0 && filtered[0]) {
       return filtered[0];
@@ -542,7 +546,7 @@ function findImageBySizeWithTieBreak(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size >= size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort(sortAsc);
   } else if (comparison === 'lesser') {
@@ -551,7 +555,7 @@ function findImageBySizeWithTieBreak(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size <= size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort(sortDesc);
   }
@@ -566,7 +570,7 @@ function findImageBySizeWithTieBreak(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size < size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort(sortDesc);
   } else if (comparison === 'lesser') {
@@ -575,7 +579,7 @@ function findImageBySizeWithTieBreak(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size > size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort(sortAsc);
   }
@@ -585,7 +589,7 @@ function findImageBySizeWithTieBreak(
   }
 
   const nullSizeImage = itemImages.find(
-    (image) => itemImageWidthUnset(image) && isValidExtension(image.url)
+    (image) => itemImageWidthUnset(image) && urlHasValidExtension(image.url)
   );
   if (nullSizeImage) {
     return nullSizeImage;
@@ -601,17 +605,15 @@ export function findImageBySize(
   comparison: Comparison = null,
   allowedExtensions: AllowedExtension[] = DEFAULT_ARTWORK_EXTENSIONS
 ): ItemImagePartial | null {
-  const extensions: ValidExtension[] = allowedExtensions.map((ext) =>
-    ext === 'jpeg' ? 'jpg' : ext
-  ) as ValidExtension[];
-  const isValidExtension = (url: string) => {
+  const extensions = toValidExtensions(allowedExtensions);
+  const urlHasValidExtension = (url: string) => {
     // Match .jpg, ?.jpg, etc. at the end of the URL (before query/hash)
     const match = url.match(/(\?|\.)(jpg|jpeg|png|gif|webp)(?=($|\?|#))/i);
     if (!match || !match[2]) {
       return false;
     }
     const ext = match[2].toLowerCase() === 'jpeg' ? 'jpg' : match[2].toLowerCase();
-    return extensions.includes(ext as ValidExtension);
+    return isValidExtension(ext) && extensions.includes(ext);
   };
 
   // Helper to check if URL has no extension
@@ -626,14 +628,14 @@ export function findImageBySize(
 
   if (size === 'largest') {
     const filtered = itemImages
-      .filter((image) => itemImageHasNumericWidth(image) && isValidExtension(image.url))
+      .filter((image) => itemImageHasNumericWidth(image) && urlHasValidExtension(image.url))
       .sort((a, b) => (b.image_width_size ?? 0) - (a.image_width_size ?? 0));
     if (filtered.length > 0 && filtered[0]) {
       return filtered[0];
     }
 
     const nullSizeImage = itemImages.find(
-      (image) => itemImageWidthUnset(image) && isValidExtension(image.url)
+      (image) => itemImageWidthUnset(image) && urlHasValidExtension(image.url)
     );
     if (nullSizeImage) {
       return nullSizeImage;
@@ -645,14 +647,14 @@ export function findImageBySize(
   }
   if (size === 'smallest') {
     const filtered = itemImages
-      .filter((image) => itemImageHasNumericWidth(image) && isValidExtension(image.url))
+      .filter((image) => itemImageHasNumericWidth(image) && urlHasValidExtension(image.url))
       .sort((a, b) => (a.image_width_size ?? 0) - (b.image_width_size ?? 0));
     if (filtered.length > 0 && filtered[0]) {
       return filtered[0];
     }
 
     const nullSizeImage = itemImages.find(
-      (image) => itemImageWidthUnset(image) && isValidExtension(image.url)
+      (image) => itemImageWidthUnset(image) && urlHasValidExtension(image.url)
     );
     if (nullSizeImage) {
       return nullSizeImage;
@@ -671,7 +673,7 @@ export function findImageBySize(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size >= size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort((a, b) => (a.image_width_size ?? 0) - (b.image_width_size ?? 0));
   } else if (comparison === 'lesser') {
@@ -680,7 +682,7 @@ export function findImageBySize(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size <= size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort((b, a) => (b.image_width_size ?? 0) - (a.image_width_size ?? 0));
   }
@@ -695,7 +697,7 @@ export function findImageBySize(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size < size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort((b, a) => (b.image_width_size ?? 0) - (a.image_width_size ?? 0));
   } else if (comparison === 'lesser') {
@@ -704,7 +706,7 @@ export function findImageBySize(
         (image) =>
           itemImageHasNumericWidth(image) &&
           image.image_width_size > size &&
-          isValidExtension(image.url)
+          urlHasValidExtension(image.url)
       )
       .sort((a, b) => (a.image_width_size ?? 0) - (b.image_width_size ?? 0));
   }
@@ -714,7 +716,7 @@ export function findImageBySize(
   }
 
   const nullSizeImage = itemImages.find(
-    (image) => itemImageWidthUnset(image) && isValidExtension(image.url)
+    (image) => itemImageWidthUnset(image) && urlHasValidExtension(image.url)
   );
   if (nullSizeImage) {
     return nullSizeImage;

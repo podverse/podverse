@@ -493,11 +493,14 @@ export class PodcastIndexService {
     // Check if this is a test feed URL (only in non-production)
     if (process.env.NODE_ENV !== 'production') {
       if (podcastGuid.includes('/test-assets/lighthouse/feed-1.rss')) {
-        return this.getMockTestFeed(2147483640) as PodcastByGuidResponse | null;
+        const mockFeed: PodcastByGuidResponse | null = this.getMockTestFeed(2147483640);
+        return mockFeed;
       } else if (podcastGuid.includes('/test-assets/lighthouse/feed-2.rss')) {
-        return this.getMockTestFeed(2147483641) as PodcastByGuidResponse | null;
+        const mockFeed: PodcastByGuidResponse | null = this.getMockTestFeed(2147483641);
+        return mockFeed;
       } else if (podcastGuid.includes('/test-assets/lighthouse/feed-3.rss')) {
-        return this.getMockTestFeed(2147483642) as PodcastByGuidResponse | null;
+        const mockFeed: PodcastByGuidResponse | null = this.getMockTestFeed(2147483642);
+        return mockFeed;
       }
     }
 
@@ -778,8 +781,8 @@ export class PodcastIndexService {
     }
 
     try {
-      const data = await this.podcastIndexAPIRequest(url);
-      return data as EpisodeByGuidResponse;
+      const data: EpisodeByGuidResponse = await this.podcastIndexAPIRequest(url);
+      return data;
     } catch (error: unknown) {
       const summary = summarizeUpstreamHttpErrorForLog(error, { requestUrl: url });
       this.loggerService.logError(

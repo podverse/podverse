@@ -10,13 +10,6 @@ import {
   PLAYBACK_TEXT_FIELD_MAX_LENGTH,
 } from '@podverse/helpers/accountPlaybackStream';
 import type { PlaybackRole } from '@podverse/helpers/crossDevicePlayback';
-import type {
-  DTOChannel,
-  DTOClip,
-  DTOItem,
-  DTOItemChapter,
-  DTOItemSoundbite,
-} from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 import type { PlaybackTarget } from '@podverse/playback-core';
 
@@ -25,6 +18,13 @@ import type {
   PlaybackReconcileResourceState,
 } from '../../data/repositories/playbackReconcile';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
+import {
+  fixtureChannel,
+  fixtureChapter,
+  fixtureClip,
+  fixtureItem,
+  fixtureSoundbite,
+} from '../../testSupport/dtoFixtures';
 import { shouldPromptForPlaybackHandoffConflict } from '../playbackHandoff';
 import type {
   LocalPlaybackPublishSnapshot,
@@ -53,12 +53,11 @@ const OTHER_SESSION = 'session-other';
 const NOW_MS = 1_000_000;
 const FEED_URL = 'https://example.com/feed.xml';
 
-// Partial DTO fixtures: the policy reads ids and the channel medium only.
-const channel = { id_text: 'channel-1', medium_id: MediumEnum.Music } as DTOChannel;
-const item = { id_text: 'item-1' } as DTOItem;
-const clip = { id_text: 'clip-1' } as DTOClip;
-const soundbite = { id_text: 'soundbite-1' } as DTOItemSoundbite;
-const chapter = { id_text: 'chapter-1' } as DTOItemChapter;
+const channel = fixtureChannel({ id_text: 'channel-1', medium_id: MediumEnum.Music });
+const item = fixtureItem({ id_text: 'item-1' });
+const clip = fixtureClip({ id_text: 'clip-1' });
+const soundbite = fixtureSoundbite({ id_text: 'soundbite-1' });
+const chapter = fixtureChapter({ id_text: 'chapter-1' });
 
 const episodeTarget: PlaybackTarget = { kind: 'item-podcast', item, channel };
 

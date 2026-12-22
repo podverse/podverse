@@ -20,7 +20,7 @@ import type { Request, Response } from 'express';
 import Joi from 'joi';
 
 import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
-import type { ChannelLiveItemSortKey, QueryParamsMedium } from '@podverse/helpers';
+import type { ChannelLiveItemSortKey } from '@podverse/helpers';
 import {
   compareChannelLiveItems,
   isLiveItemEndedAndStale,
@@ -40,6 +40,8 @@ import {
   ItemService,
   LiveItemStatusEnum,
 } from '@podverse/orm';
+
+import { readQueryParamsMedium, readRequestQuery } from './helpers/requestFields.js';
 
 const toColumnTimeMs = (value: Date | null | undefined): number | null => {
   if (value === null || value === undefined) {
@@ -153,7 +155,8 @@ export class LiveItemController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as { medium: QueryParamsMedium };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsMedium(query);
           const term = readDirectoryFilterTerm(req.query.q);
           const resolution = await resolveDirectoryFilter(getDirectoryFilterEngine(), {
             term,
@@ -213,7 +216,8 @@ export class LiveItemController {
         async (): Promise<void> => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { medium } = req.query as { medium: QueryParamsMedium };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsMedium(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
             const channelIds = await getFollowedChannelIds(account_id, medium);

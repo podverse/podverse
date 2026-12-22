@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { DTOItem } from '@podverse/helpers/dto';
 import { LiveItemStatusEnum } from '@podverse/helpers/dto';
 
+import { fixtureItem } from '../../testSupport/dtoFixtures';
 import { resolveRestoredItemLoad } from './restoredItemLoad';
 
 function itemWithLiveStatus(statusId: LiveItemStatusEnum): DTOItem {
-  // The decision reads live_item only; the rest of DTOItem is not part of this contract.
-  return {
+  return fixtureItem({
     id_text: 'item-live',
     live_item: {
       id: 1,
@@ -16,7 +16,7 @@ function itemWithLiveStatus(statusId: LiveItemStatusEnum): DTOItem {
       live_item_status_id: statusId,
       start_time: '2026-06-05T00:00:00.000Z',
     },
-  } as DTOItem;
+  });
 }
 
 describe('resolveRestoredItemLoad', () => {
@@ -42,7 +42,7 @@ describe('resolveRestoredItemLoad', () => {
   });
 
   it('loads a fresh item that is no longer a live item', () => {
-    const item = { id_text: 'item-regular', live_item: null } as DTOItem;
+    const item = fixtureItem({ id_text: 'item-regular', live_item: null });
     expect(
       resolveRestoredItemLoad({ fresh: { item, kind: 'found' }, knownLiveBeforeFetch: true })
     ).toEqual({ action: 'load', item });

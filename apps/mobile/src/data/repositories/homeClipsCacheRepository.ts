@@ -129,7 +129,7 @@ export const homeClipsCacheRepository = {
     if (raw === undefined || raw === null) {
       return emptyHomeClipsSnapshot();
     }
-    return parseHomeClipsCache(safeJsonParse<unknown>(raw));
+    return parseHomeClipsCache(safeJsonParse(raw));
   },
 
   /** Cached clip list payload. Empty when nothing has been synced yet. */

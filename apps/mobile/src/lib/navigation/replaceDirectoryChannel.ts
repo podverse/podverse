@@ -16,15 +16,17 @@ type DirectoryDetailReplace = {
   replace: (name: 'AlbumDetail' | 'ArtistDetail' | 'PodcastDetail', params: object) => void;
 };
 
-const asDirectoryDetailReplace = (navigation: object): DirectoryDetailReplace => {
-  return navigation as DirectoryDetailReplace;
-};
+const isDirectoryDetailReplace = (navigation: object): navigation is DirectoryDetailReplace =>
+  typeof Reflect.get(navigation, 'replace') === 'function';
 
 export const replaceWithDirectoryChannel = (
   navigation: object,
   channel: DTOChannelDirectoryMatch
 ): void => {
-  const stack = asDirectoryDetailReplace(navigation);
+  if (!isDirectoryDetailReplace(navigation)) {
+    return;
+  }
+  const stack = navigation;
   const routeKind = getChannelRouteKind(channel.medium_id);
   const previewTitle = channel.title;
   if (routeKind === 'artist') {

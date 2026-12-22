@@ -60,12 +60,12 @@ export const EMBED_DEMO_SHOWCASE_SLOT_DEFS: EmbedDemoShowcaseSlotDef[] = [
   { showcaseId: 'playlist-mixed', routeKind: 'playlist' },
 ];
 
-const EMBED_DEMO_SHOWCASE_SLOT_BY_ID = new Map(
+const EMBED_DEMO_SHOWCASE_SLOT_BY_ID: ReadonlyMap<string, EmbedDemoShowcaseSlotDef> = new Map(
   EMBED_DEMO_SHOWCASE_SLOT_DEFS.map((slot) => [slot.showcaseId, slot])
 );
 
 export function isEmbedDemoShowcaseId(value: string): value is EmbedDemoShowcaseId {
-  return EMBED_DEMO_SHOWCASE_SLOT_BY_ID.has(value as EmbedDemoShowcaseId);
+  return EMBED_DEMO_SHOWCASE_SLOT_BY_ID.has(value);
 }
 
 export function getEmbedDemoShowcaseSlotDef(

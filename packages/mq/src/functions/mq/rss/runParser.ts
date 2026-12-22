@@ -7,6 +7,8 @@ import type {
 import { hasImageHints, MQ_IMAGE_SHRINK_HINTS_CONFIG, MQ_QUEUES } from '@podverse/helpers';
 import { parseRSSFeedAndSaveToDatabase } from '@podverse/parser';
 
+import { unknownErrorMessage } from '../../../lib/unknownError.js';
+import { isMQFeedMessage } from '../../../types/mqGuards.js';
 import { mqRSSAdd } from './add.js';
 import { mqImageShrinkHintAdd } from './addImageHint.js';
 
@@ -21,12 +23,26 @@ export const mqRSSRunParser = async (
     queueName,
     async (context, receiver) => {
       try {
-        const bodyStr = (context.message?.body as string) ?? '';
-        const receivedMessage = JSON.parse(bodyStr);
+        const bodyRaw = context.message?.body;
+        const bodyStr = typeof bodyRaw === 'string' ? bodyRaw : '';
+        const receivedMessage: unknown = JSON.parse(bodyStr);
+        if (!isMQFeedMessage(receivedMessage)) {
+          throw new Error(
+            `mqRSSRunParser: url or podcast_index_id not found in message ${bodyStr}`
+          );
+        }
 
-        const { url, podcast_index_id, options } = receivedMessage;
-        if (url || podcast_index_id) {
-          const result = await parseRSSFeedAndSaveToDatabase(url, podcast_index_id, options);
+        const url = typeof receivedMessage.url === 'string' ? receivedMessage.url : '';
+        const podcastIndexId =
+          typeof receivedMessage.podcast_index_id === 'number'
+            ? receivedMessage.podcast_index_id
+            : 0;
+        if (url || podcastIndexId) {
+          const result = await parseRSSFeedAndSaveToDatabase(
+            url,
+            podcastIndexId,
+            receivedMessage.options
+          );
 
           if (
             result &&
@@ -49,7 +65,7 @@ export const mqRSSRunParser = async (
                   item.options
                 );
               } catch (err) {
-                console.error('Error enqueueing remote item', err as Error);
+                console.error('Error enqueueing remote item', err);
               }
             }
           }
@@ -69,7 +85,7 @@ export const mqRSSRunParser = async (
                   hint
                 );
               } catch (err) {
-                console.error('Error enqueueing image shrink hint', err as Error);
+                console.error('Error enqueueing image shrink hint', err);
               }
             }
           }
@@ -81,10 +97,10 @@ export const mqRSSRunParser = async (
           );
         }
       } catch (error) {
-        console.error('Error processing message', error as Error);
+        console.error('Error processing message', error);
         context.delivery?.reject({
           condition: 'podverse:processing-error',
-          description: (error as Error).message,
+          description: unknownErrorMessage(error),
         });
         receiver.add_credit(1);
       }

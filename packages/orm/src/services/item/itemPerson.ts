@@ -18,7 +18,7 @@ export class ItemPersonService extends BaseManyService<ItemPerson, 'item'> {
   }
 
   async update(item: Item, dto: ItemPersonDto): Promise<ItemPerson> {
-    const whereKeys = ['name'] as (keyof ItemPerson)[];
+    const whereKeys: (keyof ItemPerson)[] = ['name'];
     const before = await readItemPersonIds(this.repositoryReadWrite.manager, item.id);
     const saved = await super._update(item, whereKeys, dto);
     await syncItemPeople(
@@ -31,7 +31,7 @@ export class ItemPersonService extends BaseManyService<ItemPerson, 'item'> {
   }
 
   async updateMany(item: Item, dtos: ItemPersonDto[]): Promise<ItemPerson[]> {
-    const whereKeys = ['name'] as (keyof ItemPerson)[];
+    const whereKeys: (keyof ItemPerson)[] = ['name'];
     const before = await readItemPersonIds(this.repositoryReadWrite.manager, item.id);
     const saved = await super._updateMany(item, whereKeys, dtos);
     await syncItemPeople(

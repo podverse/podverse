@@ -29,6 +29,8 @@ import {
   BILLING_CLIENT_PLATFORM_HEADER,
   COOKIE_WRITE_INTENT_HEADER,
   cookieAuthenticatedWriteLacksIntent,
+  getOwnPropertyValue,
+  isPlainObject,
 } from '@podverse/helpers';
 import { isValidNanoIdV2IdText } from '@podverse/orm';
 
@@ -427,10 +429,11 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const issueMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as
-    { email?: unknown; password?: unknown; device_label?: unknown } | undefined;
-  const email = typeof body?.email === 'string' ? body.email.trim() : '';
-  const password = typeof body?.password === 'string' ? body.password : '';
+  const body: unknown = req.body;
+  const emailValue = isPlainObject(body) ? getOwnPropertyValue(body, 'email') : undefined;
+  const passwordValue = isPlainObject(body) ? getOwnPropertyValue(body, 'password') : undefined;
+  const email = typeof emailValue === 'string' ? emailValue.trim() : '';
+  const password = typeof passwordValue === 'string' ? passwordValue : '';
   if (email === '' || password === '') {
     res.status(400).json({ message: 'email and password are required' });
     return;
@@ -443,7 +446,7 @@ export const issueMobileToken = async (req: Request, res: Response): Promise<voi
   }
 
   const deviceLabel = deviceLabelForMobile({
-    bodyLabel: body?.device_label,
+    bodyLabel: isPlainObject(body) ? getOwnPropertyValue(body, 'device_label') : undefined,
     platformHeader: req.get(BILLING_CLIENT_PLATFORM_HEADER),
   });
   try {
@@ -485,8 +488,11 @@ export const issueMobileToken = async (req: Request, res: Response): Promise<voi
 };
 
 export const refreshMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as { refresh_token?: unknown } | undefined;
-  const refreshToken = typeof body?.refresh_token === 'string' ? body.refresh_token : '';
+  const body: unknown = req.body;
+  const refreshTokenValue = isPlainObject(body)
+    ? getOwnPropertyValue(body, 'refresh_token')
+    : undefined;
+  const refreshToken = typeof refreshTokenValue === 'string' ? refreshTokenValue : '';
   if (refreshToken === '') {
     res.status(400).json({ message: 'refresh_token is required' });
     return;
@@ -531,8 +537,11 @@ export const refreshMobileToken = async (req: Request, res: Response): Promise<v
  * device's sign-out never fails on this call.
  */
 export const revokeMobileToken = async (req: Request, res: Response): Promise<void> => {
-  const body = req.body as { refresh_token?: unknown } | undefined;
-  const refreshToken = typeof body?.refresh_token === 'string' ? body.refresh_token : '';
+  const body: unknown = req.body;
+  const refreshTokenValue = isPlainObject(body)
+    ? getOwnPropertyValue(body, 'refresh_token')
+    : undefined;
+  const refreshToken = typeof refreshTokenValue === 'string' ? refreshTokenValue : '';
   if (refreshToken !== '') {
     const classified = classifyRefreshJwt(verifySessionJwt(refreshToken));
     if (classified.kind === 'session') {

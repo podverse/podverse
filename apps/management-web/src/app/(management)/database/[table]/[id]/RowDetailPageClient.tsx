@@ -24,6 +24,7 @@ import {
   TextInput,
 } from '@podverse/ui';
 
+import { readApiErrorMessage } from '../../../../../lib/apiErrorMessage';
 import {
   deleteTableRow,
   getTableMeta,
@@ -117,11 +118,8 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
       setEditing(false);
       setSuccess(true);
     } catch (err) {
-      const raw =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: unknown } } }).response?.data?.message
-          : undefined;
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToUpdateRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToUpdateRow'));
     } finally {
       setLoading(false);
     }
@@ -135,11 +133,8 @@ export function RowDetailPageClient({ tableName, rowId, initialRow }: RowDetailP
       await deleteTableRow(tableName, rowId);
       router.push(buildDatabaseTablePath(tableName));
     } catch (err) {
-      const raw =
-        err && typeof err === 'object' && 'response' in err
-          ? (err as { response?: { data?: { message?: unknown } } }).response?.data?.message
-          : undefined;
-      setError(typeof raw === 'string' && raw.length > 0 ? raw : t('failedToDeleteRow'));
+      const message = readApiErrorMessage(err);
+      setError(message !== undefined && message.length > 0 ? message : t('failedToDeleteRow'));
       setDeleteConfirmOpen(false);
     } finally {
       setDeleteLoading(false);

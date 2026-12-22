@@ -44,14 +44,14 @@ describe('resolveItemLiveStatusId', () => {
 
   it('reads the column when the relation is absent', () => {
     // List payloads omit `live_item_status` while `DTOLiveItem` requires the relation.
-    const item = {
+    const item: Pick<DTOItem, 'live_item'> = Object.assign(Object.create(null), {
       live_item: {
         id: 1,
         item_id: 1,
         live_item_status_id: LiveItemStatusEnum.Live,
         start_time: '2026-06-05T00:00:00.000Z',
       },
-    } as Pick<DTOItem, 'live_item'>;
+    });
 
     expect(resolveItemLiveStatusId(item)).toBe(LiveItemStatusEnum.Live);
   });

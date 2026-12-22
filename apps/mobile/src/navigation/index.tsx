@@ -365,17 +365,19 @@ export const MOBILE_TABLET_NAV_MIN_WIDTH = breakpoints.lg;
 /** Prefix used by the More-hosted copy of a content tab's linking paths. */
 const OVERFLOW_LINK_PREFIX = 'more/overflow';
 
-/**
- * `Object.fromEntries` widens keys to `string`. The assertion restores the source key union so the
- * result still matches `PathConfigMap` for that tab.
- */
 const prefixScreenPaths = <Screens extends Record<string, string>>(
   screens: Screens,
   prefix: string
 ): { [Key in keyof Screens]: string } => {
-  return Object.fromEntries(
-    Object.entries(screens).map(([name, path]) => [name, `${prefix}/${path}`])
-  ) as { [Key in keyof Screens]: string };
+  const built = Object.create(null);
+  for (const name of Object.keys(screens)) {
+    const path = screens[name];
+    if (path !== undefined) {
+      built[name] = `${prefix}/${path}`;
+    }
+  }
+  const prefixed: { [Key in keyof Screens]: string } = built;
+  return prefixed;
 };
 
 const homeTabLinkScreens = {

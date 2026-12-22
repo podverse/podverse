@@ -162,7 +162,7 @@ describe('assembleStagePick', () => {
     const fromNumber = thrown(() => {
       assembleStagePick({
         stage: 'sample',
-        randomIds: idList([badNumber]),
+        randomIds: [badNumber],
       });
     });
     expect(fromNumber.message).toBe('Could not read v4 accounts.');
@@ -228,9 +228,4 @@ function thrown(run: () => void): Error {
     }
   }
   throw new Error('expected a throw');
-}
-
-function idList(values: readonly unknown[]): readonly string[] {
-  // Rows are checked at runtime. This fixture passes a value the parameter type excludes.
-  return values as readonly string[];
 }

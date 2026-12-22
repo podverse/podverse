@@ -15,12 +15,12 @@ export class ChannelValueService extends BaseManyService<ChannelValue, 'channel'
   }
 
   async update(channel: Channel, dto: ChannelValueDto): Promise<ChannelValue> {
-    const whereKeys = ['type', 'method'] as (keyof ChannelValue)[];
+    const whereKeys: (keyof ChannelValue)[] = ['type', 'method'];
     return super._update(channel, whereKeys, dto);
   }
 
   async updateMany(channel: Channel, dtos: ChannelValueDto[]): Promise<ChannelValue[]> {
-    const whereKeys = ['type', 'method'] as (keyof ChannelValue)[];
+    const whereKeys: (keyof ChannelValue)[] = ['type', 'method'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

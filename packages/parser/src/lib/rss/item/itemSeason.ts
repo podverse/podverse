@@ -1,13 +1,12 @@
-import type { Episode } from 'podverse-partytime/core';
-
 import type { ChannelSeasonIndex, EntityManager, Item, ItemSeasonDto } from '@podverse/orm';
 import { ItemSeasonService } from '@podverse/orm';
+import type { Episode as MappingEpisode, Phase4PodcastLiveItem } from '@podverse/parser-mapping';
 import { compatItemSeasonDto } from '@podverse/parser-mapping';
 
 import { handleParsedOneData } from '../base/handleParsedOneData.js';
 
 export const handleParsedItemSeason = async (
-  parsedItem: Episode,
+  parsedItem: MappingEpisode | Phase4PodcastLiveItem,
   item: Item,
   channelSeasonIndex: ChannelSeasonIndex,
   transactionalEntityManager?: EntityManager

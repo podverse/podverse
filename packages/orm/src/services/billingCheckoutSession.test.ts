@@ -20,12 +20,12 @@ function createMockService() {
     save,
   };
 
-  const dataSourceRead = {
+  const dataSourceRead: DataSource = Object.assign(Object.create(null), {
     getRepository: vi.fn(() => readRepository),
-  } as unknown as DataSource;
-  const dataSourceReadWrite = {
+  });
+  const dataSourceReadWrite: DataSource = Object.assign(Object.create(null), {
     getRepository: vi.fn(() => writeRepository),
-  } as unknown as DataSource;
+  });
 
   return {
     create,

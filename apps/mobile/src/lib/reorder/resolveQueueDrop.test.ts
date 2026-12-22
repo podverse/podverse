@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { DTOQueueResource } from '@podverse/helpers/dto';
 
+import { isDTOQueueResource } from '../../data/db/jsonGuards';
 import { safeJsonParse } from '../../data/db/serialization';
 import { resolveQueueDrop } from './resolveQueueDrop';
 
 const toQueueResource = (value: unknown): DTOQueueResource => {
-  const parsed = safeJsonParse<DTOQueueResource>(JSON.stringify(value));
-  if (parsed === null) {
+  const parsed = safeJsonParse(JSON.stringify(value));
+  if (!isDTOQueueResource(parsed)) {
     throw new Error('Failed to build queue resource fixture');
   }
   return parsed;

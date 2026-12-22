@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { MQ_QUEUES } from '@podverse/helpers';
 
+import type { ActiveMQArtemisService } from '../../../services/activeMQArtemis/index.js';
 import { mqAddByRSSAdd } from './addByRSS.js';
 
 const createService = () => {
@@ -10,8 +11,8 @@ const createService = () => {
     sendMessage: vi.fn<(params: Record<string, unknown>) => Promise<void>>(async () => {}),
     close: vi.fn(async () => {}),
   };
-  // The service class has private connection state; the function only calls these three methods.
-  return { fake, service: fake as never };
+  const service: ActiveMQArtemisService = Object.assign(Object.create(null), fake);
+  return { fake, service };
 };
 
 const baseOptions = {

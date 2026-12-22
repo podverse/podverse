@@ -5,10 +5,10 @@ import { getIndexProvider } from '@workers/factories/indexProvider.js';
 import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
 import { collectCatalogAllowlistAddTargets } from '@workers/lib/catalog/collectCatalogAllowlistAddTargets.js';
+import { isMQQueueNameParamKey } from '@workers/lib/mq/mqQueueNameParam.js';
 import { sleepRateLimit } from '@workers/lib/podcastIndex/collectTrendingFeedIds.js';
 
 import { extractDeadFeedCsvRow } from '@podverse/external-services-podcast-index';
-import type { MQQueueNameParamKey } from '@podverse/helpers';
 import {
   allowlistFeedCountsAsStored,
   MQ_QUEUES,
@@ -27,16 +27,15 @@ export const mqRSSAddCatalogAllowlist = async (args: CommandLineArgs) => {
   const logger = getLoggerService();
 
   const qRaw = 'q' in args ? (Array.isArray(args.q) ? args.q[0] : args.q) : undefined;
-  const mqQueueNameParamKey = String(qRaw !== undefined && qRaw !== '' ? qRaw : 'rss-normal') as
-    MQQueueNameParamKey | string;
+  const mqQueueNameParamKey = String(qRaw !== undefined && qRaw !== '' ? qRaw : 'rss-normal');
 
-  if (!validMQQueueNamesParamKeys.includes(mqQueueNameParamKey as MQQueueNameParamKey)) {
+  if (!isMQQueueNameParamKey(mqQueueNameParamKey)) {
     throw new Error(
       `Invalid queueName (-q). Allowed values are: ${validMQQueueNamesParamKeys.join(', ')}`
     );
   }
 
-  const key = mqQueueNameParamKey as MQQueueNameParamKey;
+  const key = mqQueueNameParamKey;
   const { podcastIndexIdAllowlist } = getCatalogConfig();
   if (podcastIndexIdAllowlist === null || podcastIndexIdAllowlist.length === 0) {
     logger.info(`${LOG_PREFIX} CATALOG_PODCAST_INDEX_ID_ALLOWLIST is blank; nothing to add.`);

@@ -43,7 +43,7 @@ export class BaseRemoteItemsService<
   }
 
   async update(parentEntity: T[K], dto: Partial<T>, config?: FindOneOptions<T>): Promise<T> {
-    const whereKeys = ['feed_guid', 'feed_url', 'item_guid'] as (keyof T)[];
+    const whereKeys: (keyof T)[] = ['feed_guid', 'feed_url', 'item_guid'];
     return super._update(parentEntity, whereKeys, dto, config);
   }
 
@@ -52,7 +52,7 @@ export class BaseRemoteItemsService<
     dtos: Partial<T>[],
     config?: FindOneOptions<T>
   ): Promise<T[]> {
-    const whereKeys = ['feed_guid', 'feed_url', 'item_guid'] as (keyof T)[];
+    const whereKeys: (keyof T)[] = ['feed_guid', 'feed_url', 'item_guid'];
     return super._updateMany(parentEntity, whereKeys, dtos, config);
   }
 }

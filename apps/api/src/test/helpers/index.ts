@@ -247,7 +247,8 @@ export function adminAuthHeaders(
  * `vi.fn(async () => value)` with a consistent name for ORM and service stubs in integration tests.
  */
 export function createMockFn<T>(resolved: T | Promise<T>): Mock<() => Promise<T>> {
-  return vi.fn(async () => resolved) as unknown as Mock<() => Promise<T>>;
+  const mock: Mock<() => Promise<T>> = vi.fn(async () => resolved);
+  return mock;
 }
 
 export async function getBaseApiUrl(): Promise<string> {

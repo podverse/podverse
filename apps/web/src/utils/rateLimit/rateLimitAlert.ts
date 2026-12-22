@@ -1,23 +1,74 @@
-type ErrorWithResponse = {
-  response?: { status?: number; data?: RateLimitData };
-  status?: number;
-  code?: number;
-  data?: RateLimitData;
-  body?: RateLimitData;
+import { getOwnPropertyValue, isPlainObject } from '@podverse/helpers';
+
+type RateLimitFields = {
+  tooManyRequests?: boolean;
+  minutesRemaining?: number;
+  retry_after_seconds?: number;
 };
 
-type RateLimitData =
-  | {
-      tooManyRequests?: boolean;
-      minutesRemaining?: number;
-      retry_after_seconds?: number;
-    }
-  | Blob;
+type RateLimitData = RateLimitFields | Blob;
 
 type RateLimitAlertOptions = {
   onMessage?: (message: string) => void;
   suppressAlert?: boolean;
 };
+
+function readStatus(error: unknown): number | undefined {
+  const responseStatus = getOwnPropertyValue(getOwnPropertyValue(error, 'response'), 'status');
+  if (typeof responseStatus === 'number') {
+    return responseStatus;
+  }
+  const status = getOwnPropertyValue(error, 'status');
+  if (typeof status === 'number') {
+    return status;
+  }
+  const code = getOwnPropertyValue(error, 'code');
+  return typeof code === 'number' ? code : undefined;
+}
+
+function readRateLimitData(value: unknown): RateLimitData | undefined {
+  if (value instanceof Blob) {
+    return value;
+  }
+  if (!isPlainObject(value)) {
+    return undefined;
+  }
+  const data: RateLimitFields = {};
+  if (typeof value.tooManyRequests === 'boolean') {
+    data.tooManyRequests = value.tooManyRequests;
+  }
+  if (typeof value.minutesRemaining === 'number') {
+    data.minutesRemaining = value.minutesRemaining;
+  }
+  if (typeof value.retry_after_seconds === 'number') {
+    data.retry_after_seconds = value.retry_after_seconds;
+  }
+  return data;
+}
+
+function readErrorData(error: unknown): RateLimitData | undefined {
+  const responseData = readRateLimitData(
+    getOwnPropertyValue(getOwnPropertyValue(error, 'response'), 'data')
+  );
+  if (responseData !== undefined) {
+    return responseData;
+  }
+  const data = readRateLimitData(getOwnPropertyValue(error, 'data'));
+  if (data !== undefined) {
+    return data;
+  }
+  return readRateLimitData(getOwnPropertyValue(error, 'body'));
+}
+
+function parseRateLimitJson(text: string): RateLimitFields | undefined {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    const data = readRateLimitData(parsed);
+    return data instanceof Blob ? undefined : data;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function handleRateLimitAlert(
   error: unknown,
@@ -25,22 +76,19 @@ export async function handleRateLimitAlert(
   tMisc?: (key: string, values?: Record<string, string | number>) => string,
   options?: RateLimitAlertOptions
 ): Promise<boolean> {
-  const e = error as ErrorWithResponse;
-  const status = e?.response?.status ?? e?.status ?? e?.code;
-
-  let data: RateLimitData | undefined = e?.response?.data ?? e?.data ?? e?.body;
+  const status = readStatus(error);
+  let data = readErrorData(error);
 
   // If data is a Blob (can happen with responseType: 'blob'), convert to JSON
   if (status === 429 && data instanceof Blob) {
     try {
       const blobText = await data.text();
-      data = JSON.parse(blobText) as RateLimitData;
-      // Update the error object with parsed data for consistency
-      if (e?.response) {
-        e.response.data = data;
-      } else if (e && 'data' in e) {
-        e.data = data;
+      const parsed = parseRateLimitJson(blobText);
+      if (parsed === undefined) {
+        console.error('[handleRateLimitAlert] Failed to parse blob error response:', blobText);
+        return false;
       }
+      data = parsed;
     } catch (parseError) {
       // If parsing fails, can't handle rate limit
       console.error('[handleRateLimitAlert] Failed to parse blob error response:', parseError);

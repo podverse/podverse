@@ -93,18 +93,28 @@ export const registerNextHttpServerInstrumentation = (): void => {
   isPatched = true;
 
   const originalHttpCreateServer = http.createServer.bind(http);
-  http.createServer = ((...args: Parameters<typeof http.createServer>) => {
-    const server = originalHttpCreateServer(...args);
+  const patchedHttpCreateServer: typeof http.createServer = (...args) => {
+    const server: http.Server = Reflect.apply(originalHttpCreateServer, http, args);
     listenForRequestTracing(server);
     return server;
-  }) as typeof http.createServer;
+  };
+  Object.defineProperty(http, 'createServer', {
+    configurable: true,
+    value: patchedHttpCreateServer,
+    writable: true,
+  });
 
   const originalHttpsCreateServer = https.createServer.bind(https);
-  https.createServer = ((...args: Parameters<typeof https.createServer>) => {
-    const server = originalHttpsCreateServer(...args);
+  const patchedHttpsCreateServer: typeof https.createServer = (...args) => {
+    const server: https.Server = Reflect.apply(originalHttpsCreateServer, https, args);
     listenForRequestTracing(server);
     return server;
-  }) as typeof https.createServer;
+  };
+  Object.defineProperty(https, 'createServer', {
+    configurable: true,
+    value: patchedHttpsCreateServer,
+    writable: true,
+  });
 };
 
 export const resetNextHttpServerInstrumentationForTests = (): void => {

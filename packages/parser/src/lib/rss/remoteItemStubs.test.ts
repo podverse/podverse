@@ -579,7 +579,7 @@ describe('resolveRemoteStubsForRefs', () => {
 });
 
 describe('resolveRemoteItemStubsForChannel', () => {
-  const sourceChannel = { id: 5 } as Channel;
+  const sourceChannel: Channel = Object.assign(Object.create(null), { id: 5 });
 
   it('reads nothing when there is no index provider', async () => {
     getOptionalIndexProviderMock.mockReturnValue(null);
@@ -620,7 +620,11 @@ describe('resolveRemoteItemStubsForChannel', () => {
 });
 
 describe('deleteRemoteStubsForParsedFeed', () => {
-  const parsedFeed = { id: 3, podcast_index_id: 9001, url: URL_A } as Feed;
+  const parsedFeed: Feed = Object.assign(Object.create(null), {
+    id: 3,
+    podcast_index_id: 9001,
+    url: URL_A,
+  });
 
   it('deletes by provider id, the saved channel GUID, and the feed URL', async () => {
     channelGetMock.mockResolvedValue({ id: 5, podcast_guid: GUID_A });

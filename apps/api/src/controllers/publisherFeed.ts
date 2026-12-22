@@ -7,7 +7,6 @@ import { attachVerifiedPublishers } from '@api/lib/verifiedPublishers.js';
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { DTOChannel, DTOItem } from '@podverse/helpers';
 import { ChannelMergeRedirectService, PublisherFeedService } from '@podverse/orm';
 
 export class PublisherFeedController {
@@ -36,11 +35,10 @@ export class PublisherFeedController {
         items: result.tracks,
       });
 
-      // Channel and Item entities are serialized as the shared channel and item DTOs.
       const finalRemoteItemsResult = await buildRemoteItemsFinalResult({
-        channelsAdded: result.verifiedAlbums as unknown as DTOChannel[],
+        channelsAdded: result.verifiedAlbums,
         channelRefsUnmatched: result.notYetAddedAlbumRefs,
-        itemsAdded: result.tracks as unknown as DTOItem[],
+        itemsAdded: result.tracks,
         itemRefsUnmatched: [],
       });
 

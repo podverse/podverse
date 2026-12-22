@@ -30,13 +30,14 @@ const getKeyvaldb = (): Redis => {
   return keyvaldb;
 };
 
-export async function cacheGetJson<T>(key: string): Promise<T | null> {
+export async function cacheGetJson(key: string): Promise<unknown> {
   try {
     const val = await getKeyvaldb().get(key);
     if (!val) {
       return null;
     }
-    return JSON.parse(val) as T;
+    const parsed: unknown = JSON.parse(val);
+    return parsed;
   } catch {
     return null;
   }
@@ -59,7 +60,7 @@ export async function cacheSetJson<T>(
     if (process.env.NODE_ENV === 'development') {
       getLoggerService().debug('KeyValDB cacheSetJson failed', {
         key,
-        error: (error as Error).message,
+        error: error instanceof Error ? error.message : String(error),
       });
     }
   }
@@ -75,7 +76,7 @@ export async function testKeyvaldbConnection(): Promise<boolean> {
     return true;
   } catch (error) {
     console.error('KeyValDB connection test failed', {
-      error: (error as Error).message,
+      error: error instanceof Error ? error.message : String(error),
     });
     return false;
   }

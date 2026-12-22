@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOChannel } from '@podverse/helpers';
 import { buildArtistPath, MediumEnum } from '@podverse/helpers';
 
+import { makeChannel } from '../test/dtoFixtures';
 import type { ArtistLineLink } from './artistPublishers';
 import {
   artistPublishersForAlbum,
@@ -13,12 +13,12 @@ import {
 
 describe('artistPublishers', () => {
   it('presents one verified artist as a link', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Music,
       verified_publishers: [
         { id_text: 'artistAda', title: 'Ada', medium_id: MediumEnum.PublisherMusic },
       ],
-    } as DTOChannel;
+    });
 
     expect(presentArtistLine(artistPublishersForAlbum(channel, null))).toEqual({
       kind: 'link',
@@ -31,13 +31,13 @@ describe('artistPublishers', () => {
   });
 
   it('presents several verified artists as a chooser in list order', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Music,
       verified_publishers: [
         { id_text: 'artistAda', title: 'Ada', medium_id: MediumEnum.PublisherMusic },
         { id_text: 'artistBea', title: 'Bea', medium_id: MediumEnum.PublisherMusic },
       ],
-    } as DTOChannel;
+    });
 
     expect(presentArtistLine(artistPublishersForAlbum(channel, null))).toEqual({
       kind: 'chooser',
@@ -50,13 +50,13 @@ describe('artistPublishers', () => {
   });
 
   it('leaves a music-medium publisher off the album artist line', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Music,
       verified_publishers: [
         { id_text: 'artistAda', title: 'Ada', medium_id: MediumEnum.PublisherMusic },
         { id_text: 'albumPub', title: 'Album Credit', medium_id: MediumEnum.Music },
       ],
-    } as DTOChannel;
+    });
 
     expect(artistPublishersForAlbum(channel, null).map((publisher) => publisher.id_text)).toEqual([
       'artistAda',
@@ -69,33 +69,33 @@ describe('artistPublishers', () => {
       title: '  ',
       medium_id: MediumEnum.PublisherMusic,
     };
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Music,
       verified_publishers: [blank],
-    } as DTOChannel;
+    });
 
     expect(artistPublishersForAlbum(channel, null)).toEqual([]);
     expect(presentArtistLine([blank])).toEqual({ kind: 'hidden' });
   });
 
   it('returns no artists for a podcast channel', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Podcast,
       verified_publishers: [
         { id_text: 'artistAda', title: 'Ada', medium_id: MediumEnum.PublisherMusic },
       ],
-    } as DTOChannel;
+    });
 
     expect(artistPublishersForAlbum(channel, null)).toEqual([]);
   });
 
   it('links a publisher-music artist on a MusicL album', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.MusicL,
       verified_publishers: [
         { id_text: 'artistAda', title: 'Ada', medium_id: MediumEnum.PublisherMusic },
       ],
-    } as DTOChannel;
+    });
 
     expect(presentArtistLine(artistPublishersForAlbum(channel, null))).toEqual({
       kind: 'link',
@@ -108,9 +108,9 @@ describe('artistPublishers', () => {
   });
 
   it('returns no artists when the channel has no verified publishers', () => {
-    const channel = {
+    const channel = makeChannel({
       medium_id: MediumEnum.Music,
-    } as DTOChannel;
+    });
 
     expect(artistPublishersForAlbum(channel, null)).toEqual([]);
   });

@@ -8,11 +8,28 @@ import {
   validateQueryObject,
 } from './requestValidation.js';
 
-function mockResponse(): Response {
-  return {
-    status: vi.fn().mockReturnThis(),
+type MockResponse = Pick<Response, 'status' | 'json'>;
+
+function mockResponse(): MockResponse {
+  const res: MockResponse = {
+    status: vi.fn(),
     json: vi.fn(),
-  } as unknown as Response;
+  };
+  vi.mocked(res.status).mockReturnValue(res);
+  return res;
+}
+
+function mockNext(): { next: NextFunction; calls: number } {
+  const state = { calls: 0 };
+  const next: NextFunction = () => {
+    state.calls += 1;
+  };
+  return {
+    next,
+    get calls() {
+      return state.calls;
+    },
+  };
 }
 
 describe('validateBodyObject (PVSA-007 stripUnknown)', () => {
@@ -21,16 +38,16 @@ describe('validateBodyObject (PVSA-007 stripUnknown)', () => {
       title: Joi.string().required(),
     });
 
-    const req = {
+    const req: Pick<Request, 'body'> = {
       body: { title: 'ok', isAdmin: true, nested: { x: 1 } },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateBodyObject(schema, req, res, next);
+    validateBodyObject(schema, req, res, next.next);
 
     expect(res.status).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.calls).toBe(1);
     expect(req.body).toEqual({ title: 'ok' });
   });
 
@@ -39,15 +56,15 @@ describe('validateBodyObject (PVSA-007 stripUnknown)', () => {
       title: Joi.string().required(),
     });
 
-    const req = {
+    const req: Pick<Request, 'body'> = {
       body: { extraOnly: 'x' },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateBodyObject(schema, req, res, next);
+    validateBodyObject(schema, req, res, next.next);
 
-    expect(next).not.toHaveBeenCalled();
+    expect(next.calls).toBe(0);
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
@@ -56,15 +73,15 @@ describe('validateBodyObject (PVSA-007 stripUnknown)', () => {
       position1: Joi.number().required(),
     });
 
-    const req = {
+    const req: Pick<Request, 'body'> = {
       body: { position1: '3.5' },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateBodyObject(schema, req, res, next);
+    validateBodyObject(schema, req, res, next.next);
 
-    expect(next).toHaveBeenCalled();
+    expect(next.calls).toBe(1);
     expect(req.body).toEqual({ position1: 3.5 });
   });
 });
@@ -75,15 +92,15 @@ describe('validateParamsObject (PVSA-007 stripUnknown)', () => {
       id: Joi.string().required(),
     });
 
-    const req = {
+    const req: Pick<Request, 'params'> = {
       params: { id: 'abc', impersonateUserId: 'evil' },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateParamsObject(schema, req, res, next);
+    validateParamsObject(schema, req, res, next.next);
 
-    expect(next).toHaveBeenCalled();
+    expect(next.calls).toBe(1);
     expect(req.params).toEqual({ id: 'abc' });
   });
 });
@@ -94,15 +111,15 @@ describe('validateQueryObject (PVSA-007 stripUnknown)', () => {
       page: Joi.string(),
     });
 
-    const req = {
+    const req: Pick<Request, 'query'> = {
       query: { page: '1', token: 'secret', inject: ['a', 'b'] },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateQueryObject(schema, req, res, next);
+    validateQueryObject(schema, req, res, next.next);
 
-    expect(next).toHaveBeenCalled();
+    expect(next.calls).toBe(1);
     expect(req.query).toEqual({ page: '1' });
   });
 
@@ -111,19 +128,19 @@ describe('validateQueryObject (PVSA-007 stripUnknown)', () => {
       liveItemType: Joi.string().required(),
     }).unknown(true);
 
-    const req = {
+    const req: Pick<Request, 'query'> = {
       query: {
         liveItemType: 'podcastLive',
         sortField: 'topPastWeek',
         page: '2',
       },
-    } as unknown as Request;
+    };
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateQueryObject(schema, req, res, next);
+    validateQueryObject(schema, req, res, next.next);
 
-    expect(next).toHaveBeenCalled();
+    expect(next.calls).toBe(1);
     expect(req.query).toEqual({
       liveItemType: 'podcastLive',
       sortField: 'topPastWeek',
@@ -137,7 +154,9 @@ describe('validateQueryObject (PVSA-007 stripUnknown)', () => {
     });
 
     let reads = 0;
-    const req = {} as Request;
+    const req: Pick<Request, 'query'> = {
+      query: {},
+    };
     Object.defineProperty(req, 'query', {
       configurable: true,
       enumerable: true,
@@ -147,11 +166,11 @@ describe('validateQueryObject (PVSA-007 stripUnknown)', () => {
       },
     });
     const res = mockResponse();
-    const next = vi.fn() as NextFunction;
+    const next = mockNext();
 
-    validateQueryObject(schema, req, res, next);
+    validateQueryObject(schema, req, res, next.next);
 
-    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.calls).toBe(1);
     expect(req.query).toEqual({ page: 1 });
     expect(reads).toBe(1);
   });

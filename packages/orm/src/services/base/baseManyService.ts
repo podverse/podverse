@@ -27,10 +27,8 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
   ) {
     this.targetEntity = targetEntity;
     this.parentEntityKey = parentEntityKey;
-    this.repositoryRead = getDataSourceRead().getRepository(targetEntity) as Repository<T>;
-    this.repositoryReadWrite = getDataSourceReadWrite().getRepository(
-      targetEntity
-    ) as Repository<T>;
+    this.repositoryRead = getDataSourceRead().getRepository(targetEntity);
+    this.repositoryReadWrite = getDataSourceReadWrite().getRepository(targetEntity);
     if (transactionalEntityManager !== undefined) {
       this.transactionalEntityManager = transactionalEntityManager;
     }
@@ -38,16 +36,16 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
 
   private getParentWhereValue(parentEntity: T[K]) {
     if (parentEntity && typeof parentEntity === 'object' && 'id' in parentEntity) {
-      return { id: (parentEntity as { id: number | string }).id };
+      return { id: parentEntity.id };
     }
     return parentEntity;
   }
 
   public async _getAll(parentEntity: T[K], config?: FindManyOptions<T>): Promise<T[]> {
     const parentWhereValue = this.getParentWhereValue(parentEntity);
-    const where: FindOptionsWhere<T> = {
+    const where: FindOptionsWhere<T> = Object.assign(Object.create(null), {
       [this.parentEntityKey]: parentWhereValue,
-    } as FindOptionsWhere<T>;
+    });
     return this.repositoryRead.find({ where, ...config });
   }
 
@@ -56,9 +54,9 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
     config?: FindManyOptions<T>
   ): Promise<{ count: number; results: T[] }> {
     const parentWhereValue = this.getParentWhereValue(parentEntity);
-    const where: FindOptionsWhere<T> = {
+    const where: FindOptionsWhere<T> = Object.assign(Object.create(null), {
       [this.parentEntityKey]: parentWhereValue,
-    } as FindOptionsWhere<T>;
+    });
     const [results, count] = await this.repositoryRead.findAndCount({ where, ...config });
     return { count, results };
   }
@@ -69,10 +67,10 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
     config?: FindOneOptions<T>
   ): Promise<T | null> {
     const parentWhereValue = this.getParentWhereValue(parentEntity);
-    const where: FindOptionsWhere<T> = {
+    const where: FindOptionsWhere<T> = Object.assign(Object.create(null), {
       [this.parentEntityKey]: parentWhereValue,
       ...normalizeWhereKeyValues(whereKeyValues),
-    } as FindOptionsWhere<T>;
+    });
     return this.repositoryRead.findOne({ where, ...config });
   }
 
@@ -100,14 +98,13 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
 
     entity = applyProperties(entity, dto);
     const loggerService = getLoggerService();
-    loggerService.debug(
-      `Updating entity ${JSON.stringify(redactForLog(entity as Record<string, unknown>))}`
-    );
-    loggerService.debug(`With DTO ${JSON.stringify(redactForLog(dto as Record<string, unknown>))}`);
+    loggerService.debug(`Updating entity ${JSON.stringify(redactForLog(entity))}`);
+    loggerService.debug(`With DTO ${JSON.stringify(redactForLog(dto))}`);
 
-    return ((this.transactionalEntityManager as EntityManager) ?? this.repositoryReadWrite).save(
-      entity
-    );
+    if (this.transactionalEntityManager !== undefined) {
+      return this.transactionalEntityManager.save(entity);
+    }
+    return this.repositoryReadWrite.save(entity);
   }
 
   public async _updateMany(
@@ -156,9 +153,11 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
       updatedEntities.push(updatedEntity);
     }
 
-    await ((this.transactionalEntityManager as EntityManager) ?? this.repositoryReadWrite).save(
-      updatedEntities
-    );
+    if (this.transactionalEntityManager !== undefined) {
+      await this.transactionalEntityManager.save(updatedEntities);
+    } else {
+      await this.repositoryReadWrite.save(updatedEntities);
+    }
 
     const entitiesToDelete = existingEntities.filter((existingEntity) => {
       const identifier: Partial<T> = {};
@@ -171,9 +170,11 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
     });
 
     if (entitiesToDelete.length > 0) {
-      await ((this.transactionalEntityManager as EntityManager) ?? this.repositoryReadWrite).remove(
-        entitiesToDelete
-      );
+      if (this.transactionalEntityManager !== undefined) {
+        await this.transactionalEntityManager.remove(entitiesToDelete);
+      } else {
+        await this.repositoryReadWrite.remove(entitiesToDelete);
+      }
     }
 
     return updatedEntities;
@@ -181,26 +182,30 @@ export class BaseManyService<T extends ObjectLiteral, K extends keyof T> {
 
   public async _delete(parentEntity: T[K], whereKeyValues: Record<string, unknown>): Promise<void> {
     const parentWhereValue = this.getParentWhereValue(parentEntity);
-    const where: FindOptionsWhere<T> = {
+    const where: FindOptionsWhere<T> = Object.assign(Object.create(null), {
       [this.parentEntityKey]: parentWhereValue,
       ...normalizeWhereKeyValues(whereKeyValues),
-    } as FindOptionsWhere<T>;
+    });
 
     const rowToDelete = await this.repositoryRead.findOne({ where });
 
     if (rowToDelete) {
-      await ((this.transactionalEntityManager as EntityManager) ?? this.repositoryReadWrite).remove(
-        rowToDelete
-      );
+      if (this.transactionalEntityManager !== undefined) {
+        await this.transactionalEntityManager.remove(rowToDelete);
+      } else {
+        await this.repositoryReadWrite.remove(rowToDelete);
+      }
     }
   }
 
   public async _deleteAll(value: T[K]): Promise<void> {
     const rowsToDelete = await this._getAll(value);
     if (rowsToDelete) {
-      await ((this.transactionalEntityManager as EntityManager) ?? this.repositoryReadWrite).remove(
-        rowsToDelete
-      );
+      if (this.transactionalEntityManager !== undefined) {
+        await this.transactionalEntityManager.remove(rowsToDelete);
+      } else {
+        await this.repositoryReadWrite.remove(rowsToDelete);
+      }
     }
   }
 }

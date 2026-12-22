@@ -2,6 +2,7 @@ import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getActiveMQArtemisService } from '@workers/factories/activeMQArtemisService.js';
 import { getLoggerService } from '@workers/factories/loggerService.js';
 import { getPodcastIndexService } from '@workers/factories/podcastIndexService.js';
+import { isMQQueueNameParamKey } from '@workers/lib/mq/mqQueueNameParam.js';
 import {
   collectTrendingFeedIds,
   DEFAULT_MAX_TRENDING_FEEDS,
@@ -9,7 +10,6 @@ import {
   sleepRateLimit,
 } from '@workers/lib/podcastIndex/collectTrendingFeedIds.js';
 
-import type { MQQueueNameParamKey } from '@podverse/helpers';
 import { MQ_QUEUES, validMQQueueNamesParamKeys } from '@podverse/helpers';
 import { mqRSSAdd as mqRSSAddFunction } from '@podverse/mq';
 
@@ -17,16 +17,15 @@ export const mqRSSAddTrendingPodcastsFromPodcastIndex = async (args: CommandLine
   const logger = getLoggerService();
 
   const qRaw = 'q' in args ? (Array.isArray(args.q) ? args.q[0] : args.q) : undefined;
-  const mqQueueNameParamKey = String(qRaw !== undefined && qRaw !== '' ? qRaw : 'rss-normal') as
-    MQQueueNameParamKey | string;
+  const mqQueueNameParamKey = String(qRaw !== undefined && qRaw !== '' ? qRaw : 'rss-normal');
 
-  if (!validMQQueueNamesParamKeys.includes(mqQueueNameParamKey as MQQueueNameParamKey)) {
+  if (!isMQQueueNameParamKey(mqQueueNameParamKey)) {
     throw new Error(
       `Invalid queueName (-q). Allowed values are: ${validMQQueueNamesParamKeys.join(', ')}`
     );
   }
 
-  const key = mqQueueNameParamKey as MQQueueNameParamKey;
+  const key = mqQueueNameParamKey;
   const rawMaxArg = 'max' in args ? args.max : 'n' in args ? args.n : undefined;
   const rawMax = Array.isArray(rawMaxArg) ? rawMaxArg[0] : rawMaxArg;
   let k = DEFAULT_MAX_TRENDING_FEEDS;
@@ -119,7 +118,7 @@ export const mqRSSAddTrendingPodcastsFromPodcastIndex = async (args: CommandLine
         failed += 1;
         logger.error(
           `[mqRSSAddTrendingPodcastsFromPodcastIndex] podcast_index_id=${id} failed:`,
-          error as Error
+          error
         );
       }
     }

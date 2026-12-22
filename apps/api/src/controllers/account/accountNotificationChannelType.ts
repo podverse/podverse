@@ -8,7 +8,6 @@ import {
 import type { Request, Response } from 'express';
 import Joi from 'joi';
 
-import type { AccountNotificationTypeEnum } from '@podverse/helpers';
 import {
   ACCOUNT_ENTITLEMENT_CAPABILITY,
   ACCOUNT_NOTIFICATION_TYPE_VALUES,
@@ -16,6 +15,12 @@ import {
 import { AccountNotificationChannelTypeService } from '@podverse/orm';
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
+import {
+  readAccountNotificationType,
+  readRequestBody,
+  readRequiredBoolean,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 
 class AccountNotificationChannelTypeController {
   private static accountNotificationChannelTypeService =
@@ -36,10 +41,9 @@ class AccountNotificationChannelTypeController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { channel_id_text, type } = req.body as {
-              channel_id_text: string;
-              type: AccountNotificationTypeEnum;
-            };
+            const body = readRequestBody(req);
+            const channel_id_text = readRequiredString(body, 'channel_id_text');
+            const type = readAccountNotificationType(body.type);
             const notificationChannelType =
               await AccountNotificationChannelTypeController.accountNotificationChannelTypeService.create(
                 jwtUser.id,
@@ -76,7 +80,7 @@ class AccountNotificationChannelTypeController {
           try {
             const jwtUser = getAuthenticatedUser(req);
             const channel_id_text = getParamRequired(req, 'channel_id_text');
-            const type = getParamRequired(req, 'type') as AccountNotificationTypeEnum;
+            const type = readAccountNotificationType(getParamRequired(req, 'type'));
             await AccountNotificationChannelTypeController.accountNotificationChannelTypeService.delete(
               jwtUser.id,
               channel_id_text,
@@ -110,10 +114,9 @@ class AccountNotificationChannelTypeController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { type, enabled } = req.body as {
-              type: AccountNotificationTypeEnum;
-              enabled: boolean;
-            };
+            const body = readRequestBody(req);
+            const type = readAccountNotificationType(body.type);
+            const enabled = readRequiredBoolean(body, 'enabled');
             const result =
               await AccountNotificationChannelTypeController.accountNotificationChannelTypeService.setTypeForAllChannels(
                 jwtUser.id,

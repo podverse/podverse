@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PlaybackTarget } from '@podverse/playback-core';
 
+import {
+  fixtureChannel,
+  fixtureClip,
+  fixtureItem,
+  fixtureSoundbite,
+} from '../../testSupport/dtoFixtures';
 import { addByRssPlaybackMediaId } from '../addByRss/resourceData';
 import {
   clearLastPlaybackSnapshot,
@@ -31,25 +37,25 @@ vi.mock('@react-native-async-storage/async-storage', () => {
   };
 });
 
-const itemTarget = {
-  channel: { id_text: 'channel-1' },
-  item: { id_text: 'item-1' },
+const itemTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  item: fixtureItem({ id_text: 'item-1' }),
   kind: 'item-podcast',
-} as PlaybackTarget;
+};
 
-const clipTarget = {
-  channel: { id_text: 'channel-1' },
-  clip: { id_text: 'clip-1' },
-  item: { id_text: 'item-1' },
+const clipTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  clip: fixtureClip({ id_text: 'clip-1' }),
+  item: fixtureItem({ id_text: 'item-1' }),
   kind: 'clip',
-} as PlaybackTarget;
+};
 
-const soundbiteTarget = {
-  channel: { id_text: 'channel-1' },
-  item: { id_text: 'item-1' },
+const soundbiteTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  item: fixtureItem({ id_text: 'item-1' }),
   kind: 'soundbite',
-  soundbite: { id_text: 'soundbite-1' },
-} as PlaybackTarget;
+  soundbite: fixtureSoundbite({ id_text: 'soundbite-1' }),
+};
 
 const addByRssEpisodeResource = {
   enclosure_url: 'https://cdn.example/episode.mp3',
@@ -76,17 +82,17 @@ const addByRssLivestreamTarget: PlaybackTarget = {
 const addByRssEpisodeMediaId = addByRssPlaybackMediaId(addByRssEpisodeResource);
 const addByRssLivestreamMediaId = addByRssPlaybackMediaId(addByRssLivestreamTarget.resourceData);
 
-const livestreamTarget = {
-  channel: { id_text: 'channel-1' },
-  item: { id_text: 'item-live' },
+const livestreamTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
+  item: fixtureItem({ id_text: 'item-live' }),
   kind: 'livestream',
-} as PlaybackTarget;
+};
 
-const livestreamWithoutItemTarget = {
-  channel: { id_text: 'channel-1' },
+const livestreamWithoutItemTarget: PlaybackTarget = {
+  channel: fixtureChannel({ id_text: 'channel-1' }),
   item: null,
   kind: 'livestream',
-} as PlaybackTarget;
+};
 
 describe('lastPlaybackStorage', () => {
   beforeEach(() => {

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOItem, DTOItemEnclosure, LabeledItemEnclosure } from '@podverse/helpers';
+import type { LabeledItemEnclosure } from '@podverse/helpers';
 import { MediumEnum } from '@podverse/helpers';
 
 import type { MediaPlayerAddByRSSState } from '../../contexts/MediaPlayer';
+import { makeEnclosure, makeItem, makeLiveItem } from '../../test/dtoFixtures';
 import { isNonLiveVideoPlaying } from './isNonLiveVideoPlaying';
 
 const defaultEnclosureParams = {
@@ -13,14 +14,17 @@ const defaultEnclosureParams = {
 };
 
 function makeLabeledEnclosure(mediaType: 'audio' | 'video'): LabeledItemEnclosure {
-  const enclosure = {
-    item_enclosure_default: true,
+  const enclosure = makeEnclosure({
     item_enclosure_sources: [
-      { uri: `https://example.com/file.${mediaType === 'video' ? 'mp4' : 'mp3'}` },
+      {
+        id: 1,
+        item_enclosure_id: 1,
+        uri: `https://example.com/file.${mediaType === 'video' ? 'mp4' : 'mp3'}`,
+      },
     ],
     type: mediaType === 'video' ? 'video/mp4' : 'audio/mpeg',
     height: mediaType === 'video' ? 720 : null,
-  } as DTOItemEnclosure;
+  });
 
   return {
     enclosure,
@@ -31,7 +35,7 @@ function makeLabeledEnclosure(mediaType: 'audio' | 'video'): LabeledItemEnclosur
 
 describe('isNonLiveVideoPlaying', () => {
   it('returns true for a non-live item with a video enclosure', () => {
-    const mpItem = { id_text: 'item001', live_item: null } as DTOItem;
+    const mpItem = makeItem({ id_text: 'item001', live_item: null });
     const result = isNonLiveVideoPlaying({
       mpItem,
       mpAddByRSS: null,
@@ -42,7 +46,7 @@ describe('isNonLiveVideoPlaying', () => {
   });
 
   it('returns false for a non-live item with an audio enclosure', () => {
-    const mpItem = { id_text: 'item001', live_item: null } as DTOItem;
+    const mpItem = makeItem({ id_text: 'item001', live_item: null });
     const result = isNonLiveVideoPlaying({
       mpItem,
       mpAddByRSS: null,
@@ -67,7 +71,7 @@ describe('isNonLiveVideoPlaying', () => {
   });
 
   it('returns false for a live item even when the enclosure is video', () => {
-    const mpItem = { id_text: 'live001', live_item: { id: 1 } } as DTOItem;
+    const mpItem = makeItem({ id_text: 'live001', live_item: makeLiveItem() });
     const result = isNonLiveVideoPlaying({
       mpItem,
       mpAddByRSS: null,

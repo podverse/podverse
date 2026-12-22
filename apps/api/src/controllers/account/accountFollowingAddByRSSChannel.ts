@@ -29,6 +29,12 @@ import {
 } from '@podverse/orm';
 
 import { handleGenericErrorResponse } from '../helpers/error.js';
+import {
+  readOptionalBoolean,
+  readOptionalNullableString,
+  readRequestBody,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 
 class AccountFollowingAddByRSSChannelController {
   private static accountService = new AccountService();
@@ -174,11 +180,12 @@ class AccountFollowingAddByRSSChannelController {
 
         validateBodyObject(bodySchema, req, res, async () => {
           const account = getAuthenticatedUser(req);
-          const body = req.body as {
-            feed_url: string;
-            title?: string | null;
-            image_url?: string | null;
-            requires_credentials?: boolean;
+          const requestBody = readRequestBody(req);
+          const body = {
+            feed_url: readRequiredString(requestBody, 'feed_url'),
+            title: readOptionalNullableString(requestBody, 'title'),
+            image_url: readOptionalNullableString(requestBody, 'image_url'),
+            requires_credentials: readOptionalBoolean(requestBody, 'requires_credentials'),
           };
           const resolved = resolveAddByRSSFeedUrlCredentials(body.feed_url);
           if (!resolved) {

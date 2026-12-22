@@ -2,6 +2,7 @@ import type { ActiveMQArtemisService, MQQueueName } from '@queue/services/active
 import WebSocket from 'ws';
 
 import {
+  isPlainObject,
   LIVE_ITEM_POLL_INTERVAL_MS,
   MQ_QUEUES,
   ONE_HOUR_MS,
@@ -123,28 +124,44 @@ export const mqRSSRunLiveItemListener = (
       lastFrameAtMs = receivedAtMs;
 
       try {
-        const msg = JSON.parse(data);
+        const parsed: unknown = JSON.parse(typeof data === 'string' ? data : String(data));
+        if (!isPlainObject(parsed)) {
+          return;
+        }
+        const msg = parsed;
 
         // If the hiveBlock was already processed by our listener, then skip the message.
-        if (hiveBlocksHandled[msg.n]) {
+        if (
+          typeof msg.n === 'number' || typeof msg.n === 'string' ? hiveBlocksHandled[msg.n] : false
+        ) {
           return;
         }
 
         const prodPodpingLiveIdRegex = new RegExp('^pp_(.*)_(live|liveEnd)$', 'i');
 
-        if (msg.t === 'podping') {
-          hiveBlocksHandled[msg.n] = true;
+        if (msg.t === 'podping' && Array.isArray(msg.p)) {
+          if (typeof msg.n === 'number' || typeof msg.n === 'string') {
+            hiveBlocksHandled[msg.n] = true;
+          }
           for (const p of msg.p) {
+            if (!isPlainObject(p) || typeof p.i !== 'string' || !isPlainObject(p.p)) {
+              continue;
+            }
+            const reason = p.p.reason;
             if (
               prodPodpingLiveIdRegex.test(p.i) &&
-              p.p.reason &&
-              (p.p.reason.toLowerCase() === 'live' || p.p.reason.toLowerCase() === 'liveend')
+              typeof reason === 'string' &&
+              (reason.toLowerCase() === 'live' || reason.toLowerCase() === 'liveend')
             ) {
               console.warn(
-                `p.p ${JSON.stringify(p.p)}, p.n Hive block number ${p.n}, connectionId: ${connectionId}`
+                `p.p ${JSON.stringify(p.p)}, p.n Hive block number ${String(p.n)}, connectionId: ${connectionId}`
               );
               const addRSSObjs: { url: string; podcast_index_id: number }[] = [];
-              for (const url of p.p.iris) {
+              const iris = Array.isArray(p.p.iris) ? p.p.iris : [];
+              for (const url of iris) {
+                if (typeof url !== 'string') {
+                  continue;
+                }
                 try {
                   if (url?.startsWith('http')) {
                     let feed: Feed | null = null;

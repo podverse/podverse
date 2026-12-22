@@ -218,7 +218,7 @@ export class AccountFollowingChannelService extends BaseManyService<
               where: {
                 account_id: Equal(account.id),
                 channel_id: In(knownChannelIds),
-              } as FindOptionsWhere<AccountFollowingChannel>,
+              },
             });
       const alreadyFollowedChannelIds = new Set(existingRows.map((row) => row.channel_id));
       const room = await readFollowRoom(manager, account.id);
@@ -302,10 +302,11 @@ export class AccountFollowingChannelService extends BaseManyService<
     }
 
     const ids = channels.map((channel) => channel.id);
-    await this.repositoryReadWrite.delete({
+    const where: FindOptionsWhere<AccountFollowingChannel> = {
       account_id: Equal(account.id),
       channel_id: In(ids),
-    } as FindOptionsWhere<AccountFollowingChannel>);
+    };
+    await this.repositoryReadWrite.delete(where);
   }
 
   async getFollowedChannelsByAccountIdTextWithCount(

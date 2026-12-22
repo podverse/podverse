@@ -1,5 +1,5 @@
 import type { ForwardedRef, ReactElement, ReactNode, Ref } from 'react';
-import { createElement, forwardRef, Fragment, useCallback, useRef } from 'react';
+import { createElement, Fragment, useCallback, useRef } from 'react';
 import type { FlatListProps, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { FlatList, StyleSheet } from 'react-native';
 
@@ -183,8 +183,11 @@ function FillListInner<ItemT>(
  * Supplies render-window defaults (`windowSize`, `initialNumToRender`, `maxToRenderPerBatch`,
  * `updateCellsBatchingPeriod`) that a caller may override.
  *
- * The alias keeps the generic `ItemT` on the public type — `forwardRef` otherwise widens it away.
+ * React 19 passes `ref` as a prop, so this function keeps the generic `ItemT`.
  */
-export const FillList = forwardRef(FillListInner) as <ItemT>(
-  props: FillListProps<ItemT> & { ref?: Ref<FlatList<ItemT>> }
-) => ReactElement;
+export function FillList<ItemT>({
+  ref = null,
+  ...props
+}: FillListProps<ItemT> & { ref?: Ref<FlatList<ItemT>> }): ReactElement {
+  return FillListInner(props, ref);
+}

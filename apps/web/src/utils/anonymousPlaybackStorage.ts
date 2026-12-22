@@ -82,9 +82,17 @@ export function parseAnonymousPlaybackSnapshot(
     if (typeof parsed.updated_at !== 'string' || parsed.updated_at.length === 0) {
       return null;
     }
-    const { stored_item: storedItem, stored_channel: storedChannel, ...fields } = parsed;
-    // The checks above validated every field `AnonymousPlaybackSnapshotV1` requires.
-    const snapshot = fields as AnonymousPlaybackSnapshotV1;
+    const { stored_item: storedItem, stored_channel: storedChannel } = parsed;
+    const snapshot: AnonymousPlaybackSnapshotV1 = {
+      v: ANONYMOUS_PLAYBACK_SNAPSHOT_VERSION,
+      kind: parsed.kind,
+      id_text: parsed.id_text,
+      playback_position_seconds: parsed.playback_position_seconds,
+      updated_at: parsed.updated_at,
+    };
+    if (typeof parsed.media_file_duration_seconds === 'number') {
+      snapshot.media_file_duration_seconds = parsed.media_file_duration_seconds;
+    }
     if (
       parsed.kind === 'item' &&
       isStoredItemCopy(storedItem, parsed.id_text) &&

@@ -19,12 +19,12 @@ export class ChannelTrailerService extends BaseManyService<ChannelTrailer, 'chan
   }
 
   async update(channel: Channel, dto: ChannelTrailerDto): Promise<ChannelTrailer> {
-    const whereKeys = ['url'] as (keyof ChannelTrailer)[];
+    const whereKeys: (keyof ChannelTrailer)[] = ['url'];
     return super._update(channel, whereKeys, dto);
   }
 
   async updateMany(channel: Channel, dtos: ChannelTrailerDto[]): Promise<ChannelTrailer[]> {
-    const whereKeys = ['url'] as (keyof ChannelTrailer)[];
+    const whereKeys: (keyof ChannelTrailer)[] = ['url'];
     return super._updateMany(channel, whereKeys, dtos, {
       relations: { channel_season: true },
     });

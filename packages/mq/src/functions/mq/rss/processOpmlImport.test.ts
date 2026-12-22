@@ -99,6 +99,7 @@ vi.mock('./addByRSS.js', () => ({
   mqAddByRSSAdd: mqAddByRSSAddMock,
 }));
 
+import type { ActiveMQArtemisService } from '../../../services/activeMQArtemis/index.js';
 import { processOpmlImportJob } from './processOpmlImport.js';
 
 type CacheStore = Map<string, unknown>;
@@ -107,17 +108,22 @@ const createMemoryCache = () => {
   const store: CacheStore = new Map();
   return {
     store,
-    cacheGetJson: async <T>(key: string): Promise<T | null> => {
-      const value = store.get(key);
-      if (value === undefined) {
+    cacheGetJson: async (key: string): Promise<unknown> => {
+      if (!store.has(key)) {
         return null;
       }
-      return value as T;
+      const cached: unknown = JSON.parse(JSON.stringify(store.get(key)));
+      return cached;
     },
     cacheSetJson: async <T>(key: string, value: T): Promise<void> => {
       store.set(key, value);
     },
   };
+};
+
+const unusedArtemisService = (): ActiveMQArtemisService => {
+  const service: ActiveMQArtemisService = Object.assign(Object.create(null), {});
+  return service;
 };
 
 const CAP_DEFAULTS: ProductMembershipCapDefaults = {
@@ -196,7 +202,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl,
       enqueueDownstreamJobs: true,
     });
@@ -222,7 +228,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
     });
 
@@ -241,7 +247,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
     });
 
@@ -264,7 +270,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
     });
 
@@ -287,7 +293,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
       enqueueDownstreamJobs: true,
       addByRSSEnabled: false,
@@ -311,7 +317,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
       addByRSSEnabled: false,
     });
@@ -331,7 +337,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
       catalogPodcastIndexIdAllowlist: [999],
     });
@@ -360,7 +366,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
       catalogPodcastIndexIdAllowlist: [999],
     });
@@ -379,7 +385,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
       catalogPodcastIndexIdAllowlist: [12345],
     });
@@ -405,7 +411,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl,
       catalogPodcastIndexIdAllowlist: [999],
     });
@@ -430,7 +436,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
     });
 
@@ -462,7 +468,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 1,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
     });
 
@@ -500,7 +506,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 1,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
     });
 
@@ -526,7 +532,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => ({ podcast_index_id: 12345 }),
     });
 
@@ -562,7 +568,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
       contactEmail: 'support@example.com',
     });
@@ -617,7 +623,7 @@ describe('processOpmlImportJob', () => {
       maxFeedsPerHour: 50,
       cacheGetJson,
       cacheSetJson,
-      activeMQArtemisService: {} as never,
+      activeMQArtemisService: unusedArtemisService(),
       podcastGetByFeedUrl: async () => null,
       contactEmail: 'support@example.com',
     });
@@ -654,7 +660,7 @@ describe('processOpmlImportJob', () => {
         maxFeedsPerHour: 50,
         cacheGetJson,
         cacheSetJson,
-        activeMQArtemisService: {} as never,
+        activeMQArtemisService: unusedArtemisService(),
         podcastGetByFeedUrl: async (feedUrl: string) =>
           feedUrl === INDEXED_URL ? { podcast_index_id: 12345 } : null,
         ...options,

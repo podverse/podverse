@@ -4,6 +4,7 @@ import type { DirectoryFilterEngineConfig } from '@podverse/directory-filter-eng
 import { readDirectoryFilterEngineConfig } from '@podverse/directory-filter-engine';
 import type { AccountSignupMode, SecondFactorMode } from '@podverse/helpers';
 import {
+  ACCOUNT_SIGNUP_MODE_VALUES,
   DEFAULT_AUTH_ACCESS_TOKEN_EXPIRATION,
   DEFAULT_AUTH_SESSION_IDLE_EXPIRATION,
   DEFAULT_FREE_TRIAL_EXPIRATION,
@@ -34,6 +35,17 @@ import { buildObservabilityConfigFromEnv } from '@podverse/observability/config'
 type SocialConfig = {
   pageUrl: string;
   imageUrl: string;
+};
+
+const parseAccountSignupMode = (raw: string | undefined): AccountSignupMode => {
+  if (raw !== undefined) {
+    for (const mode of ACCOUNT_SIGNUP_MODE_VALUES) {
+      if (mode === raw) {
+        return mode;
+      }
+    }
+  }
+  throw new Error('ACCOUNT_SIGNUP_MODE is missing or invalid');
 };
 
 type Config = {
@@ -669,7 +681,7 @@ export const config: Config = {
   premium: {
     costMonthly: Number(process.env.MEMBERSHIP_PREMIUM_COST_MONTHLY!),
     costAnnually: Number(process.env.MEMBERSHIP_PREMIUM_COST_ANNUALLY!),
-    signupMode: process.env.ACCOUNT_SIGNUP_MODE! as AccountSignupMode,
+    signupMode: parseAccountSignupMode(process.env.ACCOUNT_SIGNUP_MODE),
     freeTrialExpiration: readOptionalPositiveExpirationEnv(
       'MEMBERSHIP_FREE_TRIAL_EXPIRATION',
       DEFAULT_FREE_TRIAL_EXPIRATION

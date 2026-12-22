@@ -1358,7 +1358,7 @@ const readStoredMappedFeed = async (feedUrl: string): Promise<AddByRSSMappedFeed
   if (raw === null) {
     return null;
   }
-  const parsed = safeJsonParse<unknown>(raw);
+  const parsed = safeJsonParse(raw);
   return isMappedFeed(parsed) ? parsed : null;
 };
 

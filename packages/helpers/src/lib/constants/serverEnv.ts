@@ -10,5 +10,5 @@ export type ServerEnv = (typeof SERVER_ENV_VALUES)[number];
  * Validates if a string is a valid server environment value.
  */
 export const isValidServerEnv = (value: string): value is ServerEnv => {
-  return SERVER_ENV_VALUES.includes(value as ServerEnv);
+  return SERVER_ENV_VALUES.some((env) => env === value);
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AddByRSSFeedRecord, AddByRSSMappedFeed } from '../addByRSS/types.js';
+import { makeMappedFeed } from '../../test/dtoFixtures';
+import type { AddByRSSFeedRecord } from '../addByRSS/types.js';
 import { addByRSSChannelHeaderTriple } from './addByRSSChannelHeaderCandidates.js';
 import { addByRSSFeedListArtworkCandidates } from './addByRSSFeedListArtworkCandidates.js';
 import { listItemImageCandidates } from './listItemImageCandidates.js';
@@ -47,11 +48,7 @@ describe('addByRSSFeedListArtworkCandidates', () => {
     const channel = 'https://cdn.example.com/w168.webp';
     const feed = baseFeed({
       imageUrl: feedOverride,
-      mappedFeed: {
-        channel: {
-          images: [{ url: channel, image_width_size: 168 }],
-        },
-      } as AddByRSSMappedFeed,
+      mappedFeed: makeMappedFeed([], [{ url: channel, image_width_size: 168 }]),
     });
     const got = addByRSSFeedListArtworkCandidates(feed);
     expect(got[0]).toBe(feedOverride);

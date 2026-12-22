@@ -95,8 +95,8 @@ function sortAdmins(rows: AdminAccount[], sortKey: string, order: SortDirection)
       const vb = b.permissions?.bucket_crud ?? 0;
       return (va - vb) * dir;
     }
-    const av = a[sortKey as keyof AdminAccount];
-    const bv = b[sortKey as keyof AdminAccount];
+    const av = Reflect.get(a, sortKey);
+    const bv = Reflect.get(b, sortKey);
     return String(av ?? '').localeCompare(String(bv ?? '')) * dir;
   });
 }

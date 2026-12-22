@@ -104,5 +104,6 @@ function redactPlainObject(obj: Record<string, unknown>): Record<string, unknown
  * Use when logging records that may contain secrets at any depth.
  */
 export function redactForLog<T extends Record<string, unknown>>(obj: T): T {
-  return redactPlainObject(obj) as T;
+  const redacted: T = Object.assign(Object.create(null), redactPlainObject(obj));
+  return redacted;
 }

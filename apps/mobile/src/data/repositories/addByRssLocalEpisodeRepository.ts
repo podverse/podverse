@@ -31,7 +31,7 @@ export const addByRssLocalEpisodeRepository = {
       .where(eq(schema.addByRssLocalEpisode.feedUrl, feedUrl))
       .orderBy(asc(schema.addByRssLocalEpisode.createdAt));
     return rows.flatMap((row) => {
-      const parsed = safeJsonParse<unknown>(row.itemBundleJson);
+      const parsed = safeJsonParse(row.itemBundleJson);
       if (!isItemBundle(parsed)) {
         return [];
       }

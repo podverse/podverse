@@ -67,13 +67,15 @@ const reader = {
   created_at: new Date('2020-01-01T00:00:00.000Z'),
 };
 
+const storefrontAllowlist: string[] = [];
+const minClientVersion: string | null = null;
 const channel = {
   id: 7,
   processor_id: 'paypal',
   platform: 'ios',
-  storefront_allowlist: [] as string[],
+  storefront_allowlist: storefrontAllowlist,
   enabled: true,
-  min_client_version: null as string | null,
+  min_client_version: minClientVersion,
   updated_at: new Date('2026-01-01T00:00:00.000Z'),
 };
 

@@ -108,7 +108,7 @@ export const homeLivestreamsCacheRepository = {
     if (raw === undefined || raw === null) {
       return emptyHomeLivestreamsSnapshot();
     }
-    return parseHomeLivestreamsCache(safeJsonParse<unknown>(raw));
+    return parseHomeLivestreamsCache(safeJsonParse(raw));
   },
 
   /** Cached upcoming livestreams. Empty when nothing has been synced yet or the payload is unusable. */

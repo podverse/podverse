@@ -5,8 +5,9 @@ export * from './types.js';
 import { getParserConfig } from '../context.js';
 
 // Create a proxy object that delegates property access to the context's config
-export const config = new Proxy({} as ReturnType<typeof getParserConfig>, {
+const configTarget: ReturnType<typeof getParserConfig> = Object.create(null);
+export const config = new Proxy(configTarget, {
   get(_target, prop) {
-    return getParserConfig()[prop as keyof ReturnType<typeof getParserConfig>];
+    return Reflect.get(getParserConfig(), prop);
   },
 });

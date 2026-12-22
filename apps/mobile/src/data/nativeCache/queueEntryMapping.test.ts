@@ -16,9 +16,12 @@ vi.mock('../../lib/e2e/resolveE2eMediaUrl', () => ({
   resolveE2eMediaUrl: (url: string) => url,
 }));
 
+const isBuiltFixture = <T>(value: unknown): value is T =>
+  value !== null && typeof value === 'object';
+
 const fixture = <T>(value: unknown): T => {
-  const parsed = safeJsonParse<T>(JSON.stringify(value));
-  if (parsed === null) {
+  const parsed = safeJsonParse(JSON.stringify(value));
+  if (!isBuiltFixture<T>(parsed)) {
     throw new Error('Failed to build fixture');
   }
   return parsed;

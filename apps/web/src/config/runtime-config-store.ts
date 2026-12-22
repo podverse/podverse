@@ -1,7 +1,7 @@
 import { buildIntegrationsWebConfigFromEnv } from '@podverse/integrations-web/config';
 
-import type { WebRuntimeConfig, WebRuntimeConfigEnvKey } from './runtime-config';
-import { webRuntimeConfigEnvKeys } from './runtime-config';
+import type { WebRuntimeConfig } from './runtime-config';
+import { buildWebRuntimeConfigEnv } from './runtime-config';
 
 const DEFAULT_PROXY_RESPONSE_CACHE_MAX_AGE_SECONDS = 86400;
 
@@ -20,17 +20,10 @@ export const hasRuntimeConfig = (): boolean => globalThis.__PODVERSE_RUNTIME_CON
  * when instrumentation hasn't run yet).
  */
 function buildRuntimeConfigFromProcessEnv(): WebRuntimeConfig {
-  const allKeys = [
-    ...webRuntimeConfigEnvKeys.required,
-    ...webRuntimeConfigEnvKeys.optional,
-  ] as WebRuntimeConfigEnvKey[];
-
-  const env = Object.fromEntries(
-    allKeys.map((key) => {
-      const v = process.env[key];
-      return [key, typeof v === 'string' ? v.trim() : v];
-    })
-  ) as WebRuntimeConfig['env'];
+  const env = buildWebRuntimeConfigEnv((key) => {
+    const v = process.env[key];
+    return typeof v === 'string' ? v.trim() : v;
+  });
   return {
     env,
     integrations: buildIntegrationsWebConfigFromEnv(process.env),

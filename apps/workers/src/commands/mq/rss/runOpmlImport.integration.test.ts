@@ -1,6 +1,7 @@
 import { handleOpmlImportMessage } from '@workers/commands/mq/rss/runOpmlImport.js';
 import { getKeyvaldbConfig, getMQConfig, getOpmlImportConfig } from '@workers/config/index.js';
 import { cacheGetJson, cacheSetJson, initKeyvaldb } from '@workers/lib/keyvaldb/keyvaldb.js';
+import { readMessageBody } from '@workers/lib/mq/mqQueueNameParam.js';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -169,10 +170,15 @@ describeMqIntegration('mqOpmlImportRun broker integration', () => {
     await activeMQArtemisService.consumeMessages(
       MQ_QUEUES['opml-import'].queueName,
       async (context, receiver) => {
-        const body = (context.message?.body as string) ?? '';
+        const body = readMessageBody(context.message?.body);
         try {
-          const parsed = JSON.parse(body) as { requestId?: string };
-          if (typeof parsed.requestId === 'string') {
+          const parsed: unknown = JSON.parse(body);
+          if (
+            typeof parsed === 'object' &&
+            parsed !== null &&
+            'requestId' in parsed &&
+            typeof parsed.requestId === 'string'
+          ) {
             observedRequestIds.push(parsed.requestId);
           }
         } catch {

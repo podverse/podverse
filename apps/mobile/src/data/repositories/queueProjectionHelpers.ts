@@ -5,15 +5,19 @@
 
 import { and, eq, like, or } from 'drizzle-orm';
 
-import type {
-  DTOItem,
-  DTOQueue,
-  DTOQueueResource,
-  DTOQueueResourceAbridgedResponseData,
-} from '@podverse/helpers/dto';
+import type { DTOItem, DTOQueueResource } from '@podverse/helpers/dto';
 import { MediumEnum } from '@podverse/helpers/medium';
 
-import { getDb, initializeDatabase, safeJsonParse, schema } from '../db';
+import {
+  getDb,
+  initializeDatabase,
+  isDTOQueueList,
+  isDTOQueueResource,
+  isDTOQueueResourceAbridgedList,
+  isDTOQueueResourceList,
+  safeJsonParse,
+  schema,
+} from '../db';
 
 const CACHE_KEY_QUEUES = 'queues';
 const CACHE_KEY_ABRIDGED_INDEX = 'queue-resources-abridged';
@@ -22,7 +26,10 @@ const upcomingCacheKey = (queueIdText: string): string => `upcoming:${queueIdTex
 const historyCacheKey = (queueIdText: string, page: number): string =>
   `history:${queueIdText}:${page}`;
 
-const readCache = async <T>(cacheKey: string): Promise<T | null> => {
+const readCache = async <T>(
+  cacheKey: string,
+  isValue: (value: unknown) => value is T
+): Promise<T | null> => {
   await initializeDatabase();
   const rows = await getDb()
     .select({ payloadJson: schema.queueCache.payloadJson })
@@ -33,14 +40,15 @@ const readCache = async <T>(cacheKey: string): Promise<T | null> => {
   if (row === undefined) {
     return null;
   }
-  return safeJsonParse<T>(row.payloadJson);
+  const parsed = safeJsonParse(row.payloadJson);
+  return isValue(parsed) ? parsed : null;
 };
 
 export const readQueueCachesForProjection = async (
   queueIdText: string
 ): Promise<{ nowPlaying: DTOQueueResource | null; upcoming: DTOQueueResource[] }> => {
-  const nowPlaying = await readCache<DTOQueueResource>(nowPlayingCacheKey(queueIdText));
-  const upcoming = (await readCache<DTOQueueResource[]>(upcomingCacheKey(queueIdText))) ?? [];
+  const nowPlaying = await readCache(nowPlayingCacheKey(queueIdText), isDTOQueueResource);
+  const upcoming = (await readCache(upcomingCacheKey(queueIdText), isDTOQueueResourceList)) ?? [];
   return { nowPlaying, upcoming };
 };
 
@@ -48,7 +56,7 @@ export const readHistoryForProjection = async (
   queueIdText: string,
   limit: number
 ): Promise<DTOQueueResource[]> => {
-  const page = (await readCache<DTOQueueResource[]>(historyCacheKey(queueIdText, 1))) ?? [];
+  const page = (await readCache(historyCacheKey(queueIdText, 1), isDTOQueueResourceList)) ?? [];
   return page.slice(0, limit);
 };
 
@@ -60,7 +68,7 @@ export const readCachedQueueIds = async (): Promise<{
   avQueueIdText: string | null;
   musicQueueIdText: string | null;
 }> => {
-  const queues = (await readCache<DTOQueue[]>(CACHE_KEY_QUEUES)) ?? [];
+  const queues = (await readCache(CACHE_KEY_QUEUES, isDTOQueueList)) ?? [];
   const avQueue = queues.find((queue) => queue.medium_id === MediumEnum.AV) ?? null;
   const musicQueue = queues.find((queue) => queue.medium_id === MediumEnum.Music) ?? null;
   return {
@@ -126,7 +134,7 @@ export const readItemProgressForProjection = async (
   }
 
   const abridged =
-    (await readCache<DTOQueueResourceAbridgedResponseData[]>(CACHE_KEY_ABRIDGED_INDEX)) ?? [];
+    (await readCache(CACHE_KEY_ABRIDGED_INDEX, isDTOQueueResourceAbridgedList)) ?? [];
   for (const row of abridged) {
     if (typeof row.t !== 'number') {
       continue;
@@ -153,13 +161,10 @@ export const readAddByRssProgressForProjection = async (
   return (mediaId) => byMediaId.get(mediaId) ?? null;
 };
 
-const isQueueResource = (value: unknown): value is DTOQueueResource =>
-  typeof value === 'object' && value !== null && 'item' in value;
-
 /** Now-playing is stored as one row; upcoming and history pages as arrays of the same shape. */
 const resourcesFromPayload = (payload: unknown): DTOQueueResource[] => {
   const rows: unknown[] = Array.isArray(payload) ? payload : [payload];
-  return rows.filter(isQueueResource);
+  return rows.filter(isDTOQueueResource);
 };
 
 /**
@@ -182,7 +187,7 @@ export const findQueueCachedItem = async (itemIdText: string): Promise<DTOItem |
     if (!row.payloadJson.includes(itemIdText)) {
       continue;
     }
-    for (const resource of resourcesFromPayload(safeJsonParse<unknown>(row.payloadJson))) {
+    for (const resource of resourcesFromPayload(safeJsonParse(row.payloadJson))) {
       const item = resource.item;
       if (item !== null && item !== undefined && item.id_text === itemIdText) {
         return item;

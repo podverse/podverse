@@ -11,6 +11,7 @@ import {
 } from '../../data/repositories';
 import {
   fetchHomeFeed,
+  type HomeFeedRowData,
   HomeFeedStaleReadError,
   isHomeFeedStaleRead,
   mapItemsToHomeFeedRows,
@@ -328,9 +329,9 @@ const itemFixture = (fixture: ItemFixture): DTOItem => ({
 });
 
 describe('withChannelImageFallback', () => {
-  const row = {
+  const row: HomeFeedRowData = {
     id: 'ep-1',
-    imageUrl: null as string | null,
+    imageUrl: null,
     subtitle: 'Show',
     title: 'Episode',
   };

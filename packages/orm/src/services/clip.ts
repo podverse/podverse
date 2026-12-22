@@ -129,7 +129,7 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
       sharable_status_id: dto.sharable_status_id,
     };
 
-    const whereKeys = [] as (keyof Clip)[];
+    const whereKeys: (keyof Clip)[] = [];
     const saved = await this._update(account, whereKeys, finalDto);
     if (dto.sharable_status_id === SharableStatusEnum.Public && saved.id_text !== '') {
       noteDirectoryFilter({ kind: 'clip', id: saved.id_text, op: 'sync', wait: false });
@@ -149,7 +149,7 @@ export class ClipService extends BaseManyService<Clip, 'account'> {
       throw new Error('Clip not found.');
     }
 
-    const whereKeys = ['id_text'] as (keyof Clip)[];
+    const whereKeys: (keyof Clip)[] = ['id_text'];
     const wasIndexable = clipIsDirectoryIndexable(clip);
     let saved: Clip;
 

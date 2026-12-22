@@ -40,10 +40,10 @@ vi.mock('@podverse/helpers-requests', () => ({
 import { FeedNotAFeedError } from '../errors.js';
 import { handleRequestRSSFeed } from './feed.js';
 
-const feed = {
+const feed: import('@podverse/orm').Feed = Object.assign(Object.create(null), {
   id: 12,
   url: 'https://example.com/feed.xml',
-} as import('@podverse/orm').Feed;
+});
 
 describe('handleRequestRSSFeed empty parsed feed', () => {
   beforeEach(() => {

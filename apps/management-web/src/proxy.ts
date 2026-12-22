@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import type { AuthSessionEndedNotice } from '@podverse/helpers/authSessionNotice';
 import { parseAuthSessionEndedNotice } from '@podverse/helpers/authSessionNotice';
+import { fetchWithTimeout } from '@podverse/helpers-backend';
 
 /** Same cookie `getManagementJwtFromCookies` reads (`pv_mgmt_auth`). */
 const MANAGEMENT_AUTH_COOKIE_NAME = 'pv_mgmt_auth';
@@ -72,14 +73,14 @@ async function fetchManagementAuthMe(
   cookieHeader: string
 ): Promise<Response | null> {
   try {
-    return await fetch(`${apiBase}/auth/me`, {
+    return await fetchWithTimeout(`${apiBase}/auth/me`, {
       method: 'GET',
       headers: {
         accept: 'application/json',
         cookie: cookieHeader,
       },
       cache: 'no-store',
-      signal: AbortSignal.timeout(AUTH_ME_TIMEOUT_MS),
+      timeoutMs: AUTH_ME_TIMEOUT_MS,
     });
   } catch {
     return null;

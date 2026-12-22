@@ -37,7 +37,7 @@ export async function generateMetadata() {
   return getCuratedStaticPageMetadata('home');
 }
 
-export default async function SubscribedPage({ searchParams }: SubscribedPageProps) {
+export async function SubscribedPage({ searchParams }: SubscribedPageProps) {
   const params = await searchParams;
   const ssr = await getMediaListSsr();
   const chips = mediaListChipsForCatalog(SUBSCRIBED_CHIPS, getCatalogConfig().musicEnabled);

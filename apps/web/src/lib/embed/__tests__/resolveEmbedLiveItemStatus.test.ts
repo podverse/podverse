@@ -3,28 +3,26 @@ import { describe, expect, it } from 'vitest';
 import type { DTOItem } from '@podverse/helpers';
 import { LiveItemStatusEnum } from '@podverse/helpers';
 
+import { makeItem, makeLiveItem } from '../../../test/dtoFixtures';
 import {
   filterEmbedCurrentlyLiveChannelItems,
   isEmbedItemCurrentlyLive,
 } from '../resolveEmbedLiveItemStatus';
 
 function createLiveItem(status: LiveItemStatusEnum): DTOItem {
-  return {
+  return makeItem({
     id: 1,
     id_text: 'live-item',
-    live_item: {
-      id: 10,
-      item_id: 1,
+    live_item: makeLiveItem({
       live_item_status_id: status,
       live_item_status: { id: status },
-      start_time: '2026-06-05T00:00:00.000Z',
-    },
-  } as DTOItem;
+    }),
+  });
 }
 
 describe('resolveEmbedLiveItemStatus', () => {
   it('returns null for items without live_item', () => {
-    const item = { id: 1, id_text: 'episode' } as DTOItem;
+    const item = makeItem({ id: 1, id_text: 'episode' });
 
     expect(isEmbedItemCurrentlyLive(item)).toBe(false);
   });
@@ -40,7 +38,7 @@ describe('resolveEmbedLiveItemStatus', () => {
       createLiveItem(LiveItemStatusEnum.Live),
       createLiveItem(LiveItemStatusEnum.Pending),
       createLiveItem(LiveItemStatusEnum.Ended),
-      { id: 2, id_text: 'episode' } as DTOItem,
+      makeItem({ id: 2, id_text: 'episode' }),
     ];
 
     expect(filterEmbedCurrentlyLiveChannelItems(items)).toHaveLength(1);

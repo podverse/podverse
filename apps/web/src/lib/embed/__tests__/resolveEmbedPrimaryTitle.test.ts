@@ -1,28 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOClip, DTOItem, DTOItemChapter, DTOItemSoundbite } from '@podverse/helpers';
-
+import { makeChapter, makeClip, makeItem, makeSoundbite } from '../../../test/dtoFixtures';
 import { resolveEmbedPrimaryTitle } from '../resolveEmbedPrimaryTitle';
 
-const item = { title: 'Episode title' } as DTOItem;
-const clip = { title: 'Clip title' } as DTOClip;
-const soundbite = { title: 'Soundbite title' } as DTOItemSoundbite;
+const item = makeItem({ title: 'Episode title' });
+const clip = makeClip({ title: 'Clip title' });
+const soundbite = makeSoundbite({ title: 'Soundbite title' });
 
-const chapters: DTOItemChapter[] = [
-  {
+const chapters = [
+  makeChapter({
     id_text: 'chap-intro',
     start_time: '0',
     end_time: '20',
     title: 'Intro',
     table_of_contents: true,
-  } as DTOItemChapter,
-  {
+  }),
+  makeChapter({
     id_text: 'chap-topic',
     start_time: '20',
     end_time: '40',
     title: 'Topic A',
     table_of_contents: true,
-  } as DTOItemChapter,
+  }),
 ];
 
 describe('resolveEmbedPrimaryTitle', () => {
@@ -58,7 +57,7 @@ describe('resolveEmbedPrimaryTitle', () => {
     expect(
       resolveEmbedPrimaryTitle({
         mpItem: item,
-        mpClip: {} as DTOClip,
+        mpClip: makeClip({ title: null }),
         mpItemSoundbite: null,
         mpItemChapter: null,
         mpItemChapters: chapters,

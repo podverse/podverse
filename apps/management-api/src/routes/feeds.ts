@@ -61,7 +61,7 @@ router.get('/', ensureAuthenticated, requireCrud('feeds', 'read'), async (req, r
     return;
   }
 
-  const q = value as FeedOperationsListQueryValidated;
+  const q: FeedOperationsListQueryValidated = value;
   const qTrimmed = q.q !== undefined && q.q.length > 0 ? q.q : null;
   const lifecycleTrimmed = q.lifecycle !== undefined && q.lifecycle.length > 0 ? q.lifecycle : null;
 

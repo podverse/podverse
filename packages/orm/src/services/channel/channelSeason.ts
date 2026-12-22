@@ -29,12 +29,12 @@ export class ChannelSeasonService extends BaseManyService<ChannelSeason, 'channe
   }
 
   async update(channel: Channel, dto: ChannelSeasonDto): Promise<ChannelSeason> {
-    const whereKeys = ['number'] as (keyof ChannelSeason)[];
+    const whereKeys: (keyof ChannelSeason)[] = ['number'];
     return super._update(channel, whereKeys, dto);
   }
 
   async updateMany(channel: Channel, dtos: ChannelSeasonDto[]): Promise<ChannelSeason[]> {
-    const whereKeys = ['number'] as (keyof ChannelSeason)[];
+    const whereKeys: (keyof ChannelSeason)[] = ['number'];
     return super._updateMany(channel, whereKeys, dtos);
   }
 

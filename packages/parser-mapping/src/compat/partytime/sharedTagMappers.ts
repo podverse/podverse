@@ -95,7 +95,7 @@ export function compatPodcastImageWidthDtos(
   const dtos: { url: string; image_width_size: number | null }[] = [];
 
   function hasWidth(image: Phase4PodcastImage['parsed']): image is { url: string; width: number } {
-    return (image as { width: number }).width !== undefined;
+    return typeof image.width === 'number';
   }
 
   if (Array.isArray(images)) {

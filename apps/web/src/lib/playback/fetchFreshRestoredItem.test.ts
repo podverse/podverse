@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DTOItem } from '@podverse/helpers';
 import { LiveItemStatusEnum } from '@podverse/helpers';
 
+import { makeItem, makeLiveItem } from '../../test/dtoFixtures';
 import { fetchFreshRestoredItem } from './fetchFreshRestoredItem';
 
 const mocks = vi.hoisted(() => ({
@@ -15,14 +15,16 @@ vi.mock('../../factories/apiRequestService', () => ({
   }),
 }));
 
-// Fixtures carry only the fields the decision reads.
-const liveItem = {
-  live_item: { live_item_status: { id: LiveItemStatusEnum.Live } },
-} as unknown as DTOItem;
-const endedItem = {
-  live_item: { live_item_status: { id: LiveItemStatusEnum.Ended } },
-} as unknown as DTOItem;
-const notLiveItem = { live_item: null } as unknown as DTOItem;
+const liveItem = makeItem({
+  live_item: makeLiveItem({ live_item_status: { id: LiveItemStatusEnum.Live } }),
+});
+const endedItem = makeItem({
+  live_item: makeLiveItem({
+    live_item_status_id: LiveItemStatusEnum.Ended,
+    live_item_status: { id: LiveItemStatusEnum.Ended },
+  }),
+});
+const notLiveItem = makeItem({ live_item: null });
 
 describe('fetchFreshRestoredItem', () => {
   beforeEach(() => {

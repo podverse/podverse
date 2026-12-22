@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DTOChannel, DTOItem, DTOItemChapter } from '@podverse/helpers';
 import { MediumEnum } from '@podverse/helpers';
 
+import { makeChannel, makeChapter, makeItem } from '../../../test/dtoFixtures';
 import { mapItemChaptersToEmbedListRows, sortEmbedItemChapters } from '../mapEmbedListRows';
 
-const channel = { id_text: 'pod-1', medium_id: MediumEnum.Podcast } as DTOChannel;
-const videoChannel = { id_text: 'vid-1', medium_id: MediumEnum.Video } as DTOChannel;
-const item = { id_text: 'ep-1', title: 'Episode One' } as DTOItem;
+const channel = makeChannel({ id_text: 'pod-1', medium_id: MediumEnum.Podcast });
+const videoChannel = makeChannel({ id_text: 'vid-1', medium_id: MediumEnum.Video });
+const item = makeItem({ id_text: 'ep-1', title: 'Episode One' });
 
 const chapters = [
-  { id_text: 'ch-2', title: 'Topic A', start_time: 20 },
-  { id_text: 'ch-1', title: 'Intro', start_time: 0 },
-  { id_text: 'ch-3', title: 'Outro', start_time: 40 },
-] as unknown as DTOItemChapter[];
+  makeChapter({ id_text: 'ch-2', title: 'Topic A', start_time: '20' }),
+  makeChapter({ id_text: 'ch-1', title: 'Intro', start_time: '0' }),
+  makeChapter({ id_text: 'ch-3', title: 'Outro', start_time: '40' }),
+];
 
 describe('sortEmbedItemChapters', () => {
   it('orders chapters by start_time ascending', () => {
@@ -95,9 +95,7 @@ describe('mapItemChaptersToEmbedListRows', () => {
   });
 
   it('falls back to a display title when a chapter title is blank', () => {
-    const blankTitleChapters = [
-      { id_text: 'ch-x', title: '   ', start_time: 0 },
-    ] as unknown as DTOItemChapter[];
+    const blankTitleChapters = [makeChapter({ id_text: 'ch-x', title: '   ', start_time: '0' })];
     const groups = mapItemChaptersToEmbedListRows(channel, item, blankTitleChapters);
     const firstGroup = groups[0];
     expect(firstGroup).toBeDefined();

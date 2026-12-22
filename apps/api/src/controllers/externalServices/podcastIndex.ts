@@ -12,7 +12,12 @@ import type { Request, Response } from 'express';
 import Joi from 'joi';
 
 import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
-import type { QueryParamsPodcastIndexSearchMedium } from '@podverse/helpers';
+
+import {
+  readPodcastIndexSearchMedium,
+  readRequestQuery,
+  readRequiredString,
+} from '../helpers/requestFields.js';
 
 export class PodcastIndexController {
   static async podcastById(req: Request, res: Response): Promise<void> {
@@ -43,10 +48,9 @@ export class PodcastIndexController {
 
   static async searchPodcasts(req: Request, res: Response): Promise<void> {
     validateQueryObject(Joi.object(podcastIndexSearchQuerySchema), req, res, async () => {
-      const { q, medium } = req.query as {
-        q: string;
-        medium: QueryParamsPodcastIndexSearchMedium;
-      };
+      const query = readRequestQuery(req);
+      const q = readRequiredString(query, 'q');
+      const medium = readPodcastIndexSearchMedium(query);
       if (config.e2e.fixturesEnabled && getDirectoryFilterEngine().mode === 'engine') {
         res.status(503).json({ message: 'Directory filter is unavailable' });
         return;

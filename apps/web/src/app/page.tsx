@@ -1,1 +1,1 @@
-export { default, generateMetadata } from './subscribed/subscribedPage';
+export { generateMetadata, SubscribedPage as default } from './subscribed/subscribedPage';

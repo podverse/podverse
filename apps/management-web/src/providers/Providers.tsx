@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 
 import { ManagementRouteNavigationLoading } from '../components/LoadingSpinner/ManagementRouteNavigationLoading';
 
-export default function Providers({
+export function Providers({
   children,
   locale,
   messages,

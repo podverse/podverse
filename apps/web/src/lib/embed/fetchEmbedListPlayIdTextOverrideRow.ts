@@ -6,7 +6,7 @@ import {
   getItemForSeoPage,
   getItemSoundbiteForSeoPage,
 } from '../seo/fetchers';
-import type { EmbedListRouteKind, EmbedListRow } from './embedListTypes';
+import type { EmbedListRow } from './embedListTypes';
 import type {
   EmbedAlbumListQueryParams,
   EmbedEpisodeChaptersListQueryParams,
@@ -22,15 +22,29 @@ import {
 import { flattenEmbedListRows } from './resolveEmbedListDefaultRow';
 
 type FetchEmbedListPlayIdTextOverrideRowInput = {
-  routeKind: EmbedListRouteKind;
-  channel: DTOChannel | null;
   groups: { rows: EmbedListRow[] }[];
-  listQuery:
-    | EmbedPodcastListQueryParams
-    | EmbedAlbumListQueryParams
-    | EmbedEpisodeChaptersListQueryParams
-    | EmbedPlaylistListQueryParams;
-};
+} & (
+  | {
+      routeKind: 'playlist';
+      channel: DTOChannel | null;
+      listQuery: EmbedPlaylistListQueryParams;
+    }
+  | {
+      routeKind: 'episode-chapters';
+      channel: DTOChannel | null;
+      listQuery: EmbedEpisodeChaptersListQueryParams;
+    }
+  | {
+      routeKind: 'album';
+      channel: DTOChannel | null;
+      listQuery: EmbedAlbumListQueryParams;
+    }
+  | {
+      routeKind: 'podcast';
+      channel: DTOChannel | null;
+      listQuery: EmbedPodcastListQueryParams;
+    }
+);
 
 export async function fetchEmbedListPlayIdTextOverrideRow(
   input: FetchEmbedListPlayIdTextOverrideRowInput
@@ -97,9 +111,7 @@ export async function fetchEmbedListPlayIdTextOverrideRow(
     }
 
     if (input.routeKind === 'album') {
-      const albumQuery = input.listQuery as EmbedAlbumListQueryParams;
-
-      if (albumQuery.type !== 'tracks') {
+      if (input.listQuery.type !== 'tracks') {
         return null;
       }
 
@@ -112,9 +124,7 @@ export async function fetchEmbedListPlayIdTextOverrideRow(
       return buildItemRowFromDto(channel, item);
     }
 
-    const podcastQuery = input.listQuery as EmbedPodcastListQueryParams;
-
-    if (podcastQuery.type === 'clips') {
+    if (input.listQuery.type === 'clips') {
       const clip = await getClipForSeoPage(playIdText);
       const item = clip?.item ?? null;
       const rowChannel = item?.channel ?? null;
@@ -130,7 +140,7 @@ export async function fetchEmbedListPlayIdTextOverrideRow(
       return buildClipRowFromDto(rowChannel, clip, item);
     }
 
-    if (podcastQuery.type === 'soundbites') {
+    if (input.listQuery.type === 'soundbites') {
       const itemSoundbite = await getItemSoundbiteForSeoPage(playIdText);
       const item = itemSoundbite?.item ?? null;
       const rowChannel = item?.channel ?? null;
@@ -146,7 +156,7 @@ export async function fetchEmbedListPlayIdTextOverrideRow(
       return buildSoundbiteRowFromDto(rowChannel, itemSoundbite, item);
     }
 
-    if (podcastQuery.type === 'boosts') {
+    if (input.listQuery.type === 'boosts') {
       return null;
     }
 

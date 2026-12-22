@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ResolvedProductMembership } from '@podverse/helpers';
+import { isPlainObject } from '@podverse/helpers';
 
 const JWT_SECRET = process.env.AUTH_JWT_SECRET ?? '';
 const canonicalPath = `${config.api.prefix}${config.api.version}/products/membership`;
@@ -140,7 +140,10 @@ describe('/products/membership', () => {
 
   it('returns 200 with numeric resolved product membership for superuser on GET', async () => {
     const res = await request(app).get(canonicalPath).set(superuserAuthHeaders()).expect(200);
-    const body = res.body as { data: ResolvedProductMembership };
+    const body: unknown = res.body;
+    if (!isPlainObject(body) || !isPlainObject(body.data)) {
+      throw new Error('Expected membership payload');
+    }
     expect(body.data).toMatchObject({
       freeTrialExpirationSeconds: expect.any(Number),
       premiumMembershipCostMonthly: expect.any(Number),

@@ -39,14 +39,12 @@ import Joi from 'joi';
 
 import { getDirectoryFilterEngine } from '@podverse/directory-filter-engine';
 import type {
-  CategoryMappingKeys,
   DTOAddByRSSMatchFeed,
   DTOAddByRSSMatchFeedRef,
   DTOAddByRSSMatchItemRef,
   DTOAddByRSSMatchResponse,
   DTOChannelDirectoryMatch,
   QueryParamsMedium,
-  QueryParamsPodcastIndexSearchMedium,
   StatsPopularityCountField,
 } from '@podverse/helpers';
 import {
@@ -59,7 +57,7 @@ import {
   resolvePageLookahead,
   TOP_STATS_PAD_MAX_RANKED,
 } from '@podverse/helpers';
-import type { ApiListResponse, QueryParamsStatsRange } from '@podverse/helpers-requests';
+import type { ApiListResponse } from '@podverse/helpers-requests';
 import type {
   AccountFollowingChannel,
   Channel,
@@ -78,6 +76,15 @@ import {
   subChannelGetManyRelations,
   TasteProfileAccountService,
 } from '@podverse/orm';
+
+import {
+  readCategoryMappingKey,
+  readPodcastIndexSearchMedium,
+  readQueryParamsMedium,
+  readQueryParamsStatsRange,
+  readRequestQuery,
+  readRequiredString,
+} from './helpers/requestFields.js';
 
 const addByRSSMatchItemSchema = Joi.object({
   guid: Joi.string().max(2048).allow(null).default(null),
@@ -452,9 +459,8 @@ export class ChannelController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { medium } = req.query as {
-            medium: QueryParamsMedium;
-          };
+          const query = readRequestQuery(req);
+          const medium = readQueryParamsMedium(query);
           const category_id = null;
           const excludeIds = await ChannelController.browseExcludeIds(req);
           const term = readDirectoryFilterTerm(req.query.q);
@@ -530,10 +536,9 @@ export class ChannelController {
       async () => {
         try {
           const { page, limit, offset } = getPaginationParams(req);
-          const { range, medium } = req.query as {
-            range: QueryParamsStatsRange;
-            medium: QueryParamsMedium;
-          };
+          const query = readRequestQuery(req);
+          const range = readQueryParamsStatsRange(query);
+          const medium = readQueryParamsMedium(query);
           const category_id = null;
           const excludeIds = await ChannelController.browseExcludeIds(req);
           const term = readDirectoryFilterTerm(req.query.q);
@@ -606,10 +611,9 @@ export class ChannelController {
     validateQueryObject(Joi.object(channelTitleSearchQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { q, medium } = req.query as {
-          q: string;
-          medium: QueryParamsPodcastIndexSearchMedium;
-        };
+        const query = readRequestQuery(req);
+        const q = readRequiredString(query, 'q');
+        const medium = readPodcastIndexSearchMedium(query);
         const mediumType = medium === 'music' ? 'music' : 'av';
         const engine = getDirectoryFilterEngine();
         if (engine.mode === 'engine') {
@@ -658,10 +662,9 @@ export class ChannelController {
     validateQueryObject(Joi.object(mediumCategoryPageQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { category, medium } = req.query as {
-          category: CategoryMappingKeys;
-          medium: QueryParamsMedium;
-        };
+        const query = readRequestQuery(req);
+        const category = readCategoryMappingKey(query);
+        const medium = readQueryParamsMedium(query);
         const category_id = getCategoryEnumValue(category);
         const excludeIds = await ChannelController.browseExcludeIds(req);
 
@@ -694,11 +697,10 @@ export class ChannelController {
     validateQueryObject(Joi.object(mediumCategoryPageRangeQuerySchema), req, res, async () => {
       try {
         const { page, limit, offset } = getPaginationParams(req);
-        const { category, range, medium } = req.query as {
-          category: CategoryMappingKeys;
-          range: QueryParamsStatsRange;
-          medium: QueryParamsMedium;
-        };
+        const query = readRequestQuery(req);
+        const category = readCategoryMappingKey(query);
+        const range = readQueryParamsStatsRange(query);
+        const medium = readQueryParamsMedium(query);
         const category_id = getCategoryEnumValue(category);
         const excludeIds = await ChannelController.browseExcludeIds(req);
 
@@ -732,9 +734,8 @@ export class ChannelController {
         async () => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { medium } = req.query as {
-              medium: QueryParamsMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsMedium(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
 
@@ -787,9 +788,8 @@ export class ChannelController {
         async () => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { medium } = req.query as {
-              medium: QueryParamsMedium;
-            };
+            const query = readRequestQuery(req);
+            const medium = readQueryParamsMedium(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
 
@@ -842,10 +842,9 @@ export class ChannelController {
         async () => {
           try {
             const { page, limit, offset } = getPaginationParams(req);
-            const { range, medium } = req.query as {
-              range: QueryParamsStatsRange;
-              medium: QueryParamsMedium;
-            };
+            const query = readRequestQuery(req);
+            const range = readQueryParamsStatsRange(query);
+            const medium = readQueryParamsMedium(query);
             const jwtUser = getAuthenticatedUser(req);
             const account_id = jwtUser.id;
 

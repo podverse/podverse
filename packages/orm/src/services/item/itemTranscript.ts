@@ -18,12 +18,12 @@ export class ItemTranscriptService extends BaseManyService<ItemTranscript, 'item
   }
 
   async update(item: Item, dto: ItemTranscriptDto): Promise<ItemTranscript> {
-    const whereKeys = ['url'] as (keyof ItemTranscript)[];
+    const whereKeys: (keyof ItemTranscript)[] = ['url'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemTranscriptDto[]): Promise<ItemTranscript[]> {
-    const whereKeys = ['url'] as (keyof ItemTranscript)[];
+    const whereKeys: (keyof ItemTranscript)[] = ['url'];
     return super._updateMany(item, whereKeys, dtos);
   }
 

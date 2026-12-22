@@ -15,13 +15,22 @@ import { DEFAULT_EMBED_ASPECT_RATIO } from './embedAspectRatio';
 import type { EmbedPlayerSizeQuery, EmbedPresentationQuery, EmbedRouteKind } from './embedTypes';
 import { EMBED_LIST_VISIBLE_ROWS_DEFAULT } from './parseEmbedListRows';
 
+export type EmbedUrlChannelRef = Pick<DTOChannel, 'id_text'> & {
+  medium_id?: DTOChannel['medium_id'] | null;
+};
+export type EmbedUrlItemRef = Pick<DTOItem, 'id_text'>;
+export type EmbedUrlClipRef = Pick<DTOClip, 'id_text'>;
+export type EmbedUrlChapterRef = Pick<DTOItemChapter, 'id_text'>;
+export type EmbedUrlSoundbiteRef = Pick<DTOItemSoundbite, 'id_text'>;
+export type EmbedUrlPlaylistRef = Pick<DTOPlaylist, 'id_text'>;
+
 export type EmbedUrlEntityContext = {
-  channel: DTOChannel | null;
-  item: DTOItem | null;
-  clip: DTOClip | null;
-  item_chapter: DTOItemChapter | null;
-  item_soundbite: DTOItemSoundbite | null;
-  playlist: DTOPlaylist | null;
+  channel: EmbedUrlChannelRef | null;
+  item: EmbedUrlItemRef | null;
+  clip: EmbedUrlClipRef | null;
+  item_chapter: EmbedUrlChapterRef | null;
+  item_soundbite: EmbedUrlSoundbiteRef | null;
+  playlist: EmbedUrlPlaylistRef | null;
 };
 
 export type EmbedUrlLayoutPreference = 'auto' | 'single' | 'list';
@@ -51,7 +60,7 @@ export type EmbedUrlBuildResult = {
   resourceIdText: string;
 };
 
-function resolveChannelListRouteKind(channel: DTOChannel): EmbedRouteKind {
+function resolveChannelListRouteKind(channel: EmbedUrlChannelRef): EmbedRouteKind {
   if (channel.medium_id === MediumEnum.Music) {
     return 'album';
   }
@@ -59,7 +68,7 @@ function resolveChannelListRouteKind(channel: DTOChannel): EmbedRouteKind {
   return 'podcast';
 }
 
-function resolveItemSingleRouteKind(channel: DTOChannel): EmbedRouteKind {
+function resolveItemSingleRouteKind(channel: EmbedUrlChannelRef): EmbedRouteKind {
   if (channel.medium_id === MediumEnum.Music) {
     return 'track';
   }

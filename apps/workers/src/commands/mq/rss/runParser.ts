@@ -1,8 +1,8 @@
 import type { CommandLineArgs } from '@workers/commands/index.js';
 import { getParserConsumerConfig } from '@workers/config/index.js';
 import { getActiveMQArtemisService } from '@workers/factories/activeMQArtemisService.js';
+import { isMQQueueNameParamKey, readQueueNameParam } from '@workers/lib/mq/mqQueueNameParam.js';
 
-import type { MQQueueNameParamKey } from '@podverse/helpers';
 import {
   FEED_PARSE_MAX_MINUTES,
   MQ_QUEUES,
@@ -13,13 +13,12 @@ import {
 import { createActiveMQShutdown, mqRSSRunParser as mqRSSRunParserFunction } from '@podverse/mq';
 
 export const mqRSSRunParser = async (args: CommandLineArgs) => {
-  const mqQueueNameParamKey = (Array.isArray(args.q) ? args.q[0] : args.q) as
-    MQQueueNameParamKey | undefined;
+  const mqQueueNameParamKey = readQueueNameParam(args.q);
   if (!mqQueueNameParamKey) {
     throw new Error('queueName (-q) parameter is required');
   }
 
-  if (!validMQQueueNamesParamKeys.includes(mqQueueNameParamKey)) {
+  if (!isMQQueueNameParamKey(mqQueueNameParamKey)) {
     throw new Error(
       `Invalid queueName. Allowed values are: ${validMQQueueNamesParamKeys.join(', ')}`
     );

@@ -209,6 +209,6 @@ export async function handleNewRemoteItemNotifications(
       upSubscriptions
     );
   } catch (error) {
-    loggerService.logError('handleNewRemoteItemNotifications', error as Error);
+    loggerService.logError('handleNewRemoteItemNotifications', error);
   }
 }

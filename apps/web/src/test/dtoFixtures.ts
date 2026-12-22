@@ -1,16 +1,26 @@
 import type {
   AddByRSSResourceData,
+  DTOAccount,
+  DTOAccountSettings,
   DTOChannel,
   DTOClip,
   DTOItem,
   DTOItemChapter,
+  DTOItemEnclosure,
+  DTOItemQueueItem,
   DTOItemSoundbite,
   DTOLiveItem,
+  DTOPlaylist,
+  DTOPlaylistResource,
   DTOQueue,
   DTOQueueResource,
 } from '@podverse/helpers';
 import { LiveItemStatusEnum, MediumEnum } from '@podverse/helpers';
-import type { AddByRSSItemIndexItem, AddByRSSLivestreamIndexItem } from '@podverse/parser-mapping';
+import type {
+  AddByRSSItemIndexItem,
+  AddByRSSLivestreamIndexItem,
+  AddByRSSMappedFeed,
+} from '@podverse/parser-mapping';
 import {
   buildMinimalAddByRSSItemFromResourceData,
   Phase4LiveStatus,
@@ -93,6 +103,51 @@ export function makeQueue(overrides: Partial<DTOQueue> = {}): DTOQueue {
     id_text: 'queue-1',
     medium_id: MediumEnum.Podcast,
     is_active_queue: true,
+    ...overrides,
+  };
+}
+
+export function makeEnclosure(overrides: Partial<DTOItemEnclosure> = {}): DTOItemEnclosure {
+  const id = overrides.id ?? 1;
+  return {
+    id,
+    item_id: 1,
+    type: 'audio/mpeg',
+    item_enclosure_default: true,
+    item_enclosure_integrity: null,
+    item_enclosure_sources: [
+      { id: 1, item_enclosure_id: id, uri: 'https://cdn.example.com/ep.mp3' },
+    ],
+    ...overrides,
+  };
+}
+
+export function makeAccountSettings(
+  overrides: Partial<DTOAccountSettings> = {}
+): DTOAccountSettings {
+  const id = overrides.id ?? 1;
+  return {
+    id,
+    account_id: 7,
+    allow_listen_stats: true,
+    listen_stats_accepted: true,
+    listen_stats_agreement_version: '2026-10-22',
+    listen_stats_decided_at: null,
+    listen_stats_opted_out_at: null,
+    value_for_value_accepted: null,
+    value_for_value_agreement_version: null,
+    value_for_value_decided_at: null,
+    account_settings_locale: { id: 1, account_settings_id: id, locale: 'en' },
+    ...overrides,
+  };
+}
+
+export function makeAccount(overrides: Partial<DTOAccount> = {}): DTOAccount {
+  return {
+    id: 7,
+    id_text: 'viewer-7',
+    verified: true,
+    account_settings: makeAccountSettings(),
     ...overrides,
   };
 }
@@ -189,6 +244,85 @@ export function makeLiveItem(overrides: Partial<DTOLiveItem> = {}): DTOLiveItem 
     live_item_status_id: LiveItemStatusEnum.Live,
     start_time: '2026-01-01T00:00:00.000Z',
     ...overrides,
+  };
+}
+
+export function makePlaylist(overrides: Partial<DTOPlaylist> = {}): DTOPlaylist {
+  return {
+    id: 1,
+    id_text: 'playlist-1',
+    sharable_status_id: 1,
+    is_default_likes: false,
+    item_count: 0,
+    medium_id: MediumEnum.Podcast,
+    last_updated: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function makePlaylistResource(
+  overrides: Partial<DTOPlaylistResource> = {}
+): DTOPlaylistResource {
+  const item = overrides.item === undefined ? makeItem() : overrides.item;
+  return {
+    id: 1,
+    playlist_id: 1,
+    list_position: '0',
+    clip_id: null,
+    item,
+    item_id: item?.id ?? null,
+    item_soundbite_id: null,
+    ...overrides,
+  };
+}
+
+export function makeItemQueueItem(overrides: Partial<DTOItemQueueItem> = {}): DTOItemQueueItem {
+  const id = overrides.id ?? 1;
+  return {
+    id,
+    id_text: 'item-1',
+    channel_id: 1,
+    item_flag_status_id: 1,
+    item_about: { id, item_id: id },
+    item_enclosures: [],
+    item_images: [],
+    ...overrides,
+  };
+}
+
+export function makeMappedFeed(
+  items: AddByRSSMappedFeed['items'] = [],
+  images: AddByRSSMappedFeed['channel']['images'] = []
+): AddByRSSMappedFeed {
+  return {
+    channel: {
+      channel: {
+        podcast_guid: null,
+        title: 'Test feed',
+        sortable_title: null,
+        medium_id: MediumEnum.Podcast,
+      },
+      about: null,
+      categories: [],
+      chat: null,
+      description: null,
+      funding: [],
+      images,
+      license: null,
+      location: null,
+      people: [],
+      podrollRemoteItems: [],
+      publisherRemoteItems: [],
+      remoteItems: [],
+      socialInteract: [],
+      seasons: [],
+      trailers: [],
+      txt: [],
+      meta_boost: null,
+      value: [],
+    },
+    items,
+    liveItems: [],
   };
 }
 

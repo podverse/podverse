@@ -6,6 +6,8 @@ import Joi from 'joi';
 
 import { AccountDeviceAutoDownloadChannelService } from '@podverse/orm';
 
+import { readRequestBody, readRequiredString, readStringArray } from '../helpers/requestFields.js';
+
 export class AccountDeviceAutoDownloadController {
   private static service = new AccountDeviceAutoDownloadChannelService();
 
@@ -26,10 +28,9 @@ export class AccountDeviceAutoDownloadController {
         validateBodyObject(bodySchema, req, res, async () => {
           try {
             const jwtUser = getAuthenticatedUser(req);
-            const { installation_id, channel_id_texts } = req.body as {
-              installation_id: string;
-              channel_id_texts: string[];
-            };
+            const body = readRequestBody(req);
+            const installation_id = readRequiredString(body, 'installation_id');
+            const channel_id_texts = readStringArray(body, 'channel_id_texts');
             const result = await AccountDeviceAutoDownloadController.service.replaceForInstallation(
               jwtUser.id,
               installation_id,

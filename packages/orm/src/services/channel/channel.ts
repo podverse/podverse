@@ -339,7 +339,7 @@ export class ChannelService {
     return this.repositoryRead.findOne({
       where: { feed: { podcast_index_id } },
       relations,
-    }) as unknown as Promise<Channel | null>;
+    });
   }
 
   /**

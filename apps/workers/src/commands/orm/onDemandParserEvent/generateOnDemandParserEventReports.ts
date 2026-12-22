@@ -25,6 +25,10 @@ export const generateOnDemandParserEventReports = async () => {
 
     getLogger().info('Successfully generated OnDemandParserEvent reports.');
   } catch (error) {
-    getLogger().error(`Error generating OnDemandParserEvent reports: ${(error as Error).message}`);
+    getLogger().error(
+      `Error generating OnDemandParserEvent reports: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
   }
 };

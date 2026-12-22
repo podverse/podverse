@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { DTOItem } from '@podverse/helpers/dto';
 
+import { fixtureItem } from '../../testSupport/dtoFixtures';
 import {
   appendHomeLivestreamsPage,
   parseHomeLivestreamsCache,
@@ -18,9 +19,8 @@ vi.mock('../../auth/authRequestWithRefresh', () => ({
   requestWithMobileAuthRefresh: vi.fn(),
 }));
 
-// Only `id_text` matters to the cache; the rest of the DTO is not read here.
 const liveItem = (idText: string, title = idText): DTOItem =>
-  ({ id_text: idText, title }) as DTOItem;
+  fixtureItem({ id_text: idText, title });
 
 describe('parseHomeLivestreamsCache', () => {
   it('reads the items and the window of a full payload', () => {

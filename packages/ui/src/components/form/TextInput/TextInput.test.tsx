@@ -79,8 +79,11 @@ describe('TextInput', () => {
     if (rootClass === undefined) {
       throw new Error('textInput class missing from CSS module');
     }
-    const root = container.querySelector(`.${rootClass}`) as HTMLElement | null;
+    const root = container.querySelector(`.${rootClass}`);
     expect(root).not.toBeNull();
+    if (!(root instanceof HTMLElement)) {
+      throw new Error('expected text input root');
+    }
 
     const wrapperClass = styles.textInputWrapper;
     if (wrapperClass === undefined) {
@@ -108,14 +111,17 @@ describe('TextInput', () => {
       throw new Error('textInput CSS module classes missing');
     }
 
-    const root = container.querySelector(`.${rootClass}`) as HTMLElement | null;
-    const wrapper = container.querySelector(`.${wrapperClass}`) as HTMLElement | null;
+    const root = container.querySelector(`.${rootClass}`);
+    const wrapper = container.querySelector(`.${wrapperClass}`);
     const label = screen.getByText('Start Time (Seconds)');
 
     expect(root).not.toBeNull();
     expect(wrapper).not.toBeNull();
-    expect(root?.contains(label)).toBe(true);
-    expect(wrapper?.contains(label)).toBe(false);
+    if (!(root instanceof HTMLElement) || !(wrapper instanceof HTMLElement)) {
+      throw new Error('expected text input root and wrapper');
+    }
+    expect(root.contains(label)).toBe(true);
+    expect(wrapper.contains(label)).toBe(false);
   });
 
   it('does not render the clear button while the value is empty', () => {

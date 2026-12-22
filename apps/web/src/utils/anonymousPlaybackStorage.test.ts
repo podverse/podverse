@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { DTOChannel, DTOClip, DTOItem } from '@podverse/helpers';
-
 import { LOCAL_STORAGE } from '../constants/localStorage';
+import { makeChannel, makeClip, makeItem } from '../test/dtoFixtures';
 import {
   clearAnonymousPlaybackSnapshot,
   parseAnonymousPlaybackSnapshot,
@@ -37,8 +36,8 @@ function createStorageMock(): Storage {
   };
 }
 
-const itemCopy = { id: 1, id_text: 'item-1', channel_id: 5 };
-const channelCopy = { id: 5, id_text: 'channel-5' };
+const itemCopy = makeItem({ id: 1, id_text: 'item-1', channel_id: 5 });
+const channelCopy = makeChannel({ id: 5, id_text: 'channel-5' });
 
 function installWindowStorage(storage: Storage): void {
   Object.defineProperty(globalThis, 'window', {
@@ -196,11 +195,8 @@ describe('anonymousPlaybackStorage', () => {
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
-        mpClip: {
-          id: 1,
-          id_text: 'c1',
-        } as DTOClip,
-        mpItem: { id: 2, id_text: 'i1' } as DTOItem,
+        mpClip: makeClip({ id: 1, id_text: 'c1' }),
+        mpItem: makeItem({ id: 2, id_text: 'i1' }),
         mpItemSoundbite: null,
         mpCurrentTime: 10,
         mpDuration: 100,
@@ -224,11 +220,8 @@ describe('anonymousPlaybackStorage', () => {
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
-        mpClip: {
-          id: 1,
-          id_text: 'c1',
-        } as DTOClip,
-        mpItem: { id: 2, id_text: 'i1' } as DTOItem,
+        mpClip: makeClip({ id: 1, id_text: 'c1' }),
+        mpItem: makeItem({ id: 2, id_text: 'i1' }),
         mpItemSoundbite: null,
         mpCurrentTime: 1,
         mpDuration: 2,
@@ -299,7 +292,7 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: { id: 1, id_text: 'i1' } as DTOItem,
+        mpItem: makeItem({ id: 1, id_text: 'i1' }),
         mpItemSoundbite: null,
         mpCurrentTime: -42,
         mpDuration: 300,
@@ -321,7 +314,7 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: { id: 1, id_text: 'i1' } as DTOItem,
+        mpItem: makeItem({ id: 1, id_text: 'i1' }),
         mpItemSoundbite: null,
         mpCurrentTime: 97,
         mpDuration: 100,
@@ -343,7 +336,7 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: { id: 1, id_text: 'i1' } as DTOItem,
+        mpItem: makeItem({ id: 1, id_text: 'i1' }),
         mpItemSoundbite: null,
         mpCurrentTime: 10,
         mpDuration: Number.POSITIVE_INFINITY,
@@ -385,9 +378,9 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: itemCopy as DTOItem,
+        mpItem: itemCopy,
         mpItemSoundbite: null,
-        mpChannel: channelCopy as DTOChannel,
+        mpChannel: channelCopy,
         mpCurrentTime: 4,
         mpDuration: 40,
       },
@@ -406,7 +399,7 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: itemCopy as DTOItem,
+        mpItem: itemCopy,
         mpItemSoundbite: null,
         mpCurrentTime: 4,
         mpDuration: 40,
@@ -426,9 +419,9 @@ describe('anonymousPlaybackStorage', () => {
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
         mpClip: null,
-        mpItem: itemCopy as DTOItem,
+        mpItem: itemCopy,
         mpItemSoundbite: null,
-        mpChannel: { id: 9, id_text: 'channel-9' } as DTOChannel,
+        mpChannel: makeChannel({ id: 9, id_text: 'channel-9' }),
         mpCurrentTime: 4,
         mpDuration: 40,
       },
@@ -446,10 +439,10 @@ describe('anonymousPlaybackStorage', () => {
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
-        mpClip: { id: 1, id_text: 'c1' } as DTOClip,
-        mpItem: itemCopy as DTOItem,
+        mpClip: makeClip({ id: 1, id_text: 'c1' }),
+        mpItem: itemCopy,
         mpItemSoundbite: null,
-        mpChannel: channelCopy as DTOChannel,
+        mpChannel: channelCopy,
         mpCurrentTime: 1,
         mpDuration: 10,
       },

@@ -107,32 +107,30 @@ export async function notificationOrchestrator(
     ...(link !== undefined ? { link_path: link } : {}),
   };
 
-  switch (service) {
+  switch (params.service) {
     case 'firebase': {
-      const firebaseParams = params as FirebaseNotificationOrchestratorParams;
-      const batches = await firebaseNotificationBatchOrchestrator(firebaseParams.firebaseCtx, {
-        tokens: firebaseParams.tokens,
-        platform: firebaseParams.platform,
+      const batches = await firebaseNotificationBatchOrchestrator(params.firebaseCtx, {
+        tokens: params.tokens,
+        platform: params.platform,
         finalText,
         ...(body !== undefined ? { body } : {}),
         ...(link !== undefined ? { link } : {}),
         ...(image !== undefined ? { image } : {}),
-        ...(firebaseParams.channelId !== undefined ? { channelId: firebaseParams.channelId } : {}),
-        ...(firebaseParams.badge !== undefined ? { badge: firebaseParams.badge } : {}),
-        ...(firebaseParams.sound !== undefined ? { sound: firebaseParams.sound } : {}),
+        ...(params.channelId !== undefined ? { channelId: params.channelId } : {}),
+        ...(params.badge !== undefined ? { badge: params.badge } : {}),
+        ...(params.sound !== undefined ? { sound: params.sound } : {}),
         data: payloadData,
       });
       return summarizePushAttempts(
         'firebase',
-        firebaseParams.platform,
-        pushAttemptsFromFirebaseBatches(firebaseParams.tokens, batches)
+        params.platform,
+        pushAttemptsFromFirebaseBatches(params.tokens, batches)
       );
     }
 
     case 'webpush': {
-      const webpushParams = params as WebPushNotificationOrchestratorParams;
       const results = await webpushNotificationBatchOrchestrator(ctx, {
-        subscriptions: webpushParams.subscriptions,
+        subscriptions: params.subscriptions,
         finalText,
         ...(body !== undefined ? { body } : {}),
         ...(link !== undefined ? { link } : {}),
@@ -147,9 +145,8 @@ export async function notificationOrchestrator(
     }
 
     case 'unifiedpush': {
-      const upParams = params as UnifiedPushNotificationOrchestratorParams;
       const results = await unifiedpushNotificationBatchOrchestrator(ctx, {
-        subscriptions: upParams.subscriptions,
+        subscriptions: params.subscriptions,
         finalText,
         ...(body !== undefined ? { body } : {}),
         ...(link !== undefined ? { link } : {}),

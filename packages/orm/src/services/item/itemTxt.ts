@@ -14,12 +14,12 @@ export class ItemTxtService extends BaseManyService<ItemTxt, 'item'> {
   }
 
   async update(item: Item, dto: ItemTxtDto): Promise<ItemTxt> {
-    const whereKeys = ['value'] as (keyof ItemTxt)[];
+    const whereKeys: (keyof ItemTxt)[] = ['value'];
     return super._update(item, whereKeys, dto);
   }
 
   async updateMany(item: Item, dtos: ItemTxtDto[]): Promise<ItemTxt[]> {
-    const whereKeys = ['value'] as (keyof ItemTxt)[];
+    const whereKeys: (keyof ItemTxt)[] = ['value'];
     return super._updateMany(item, whereKeys, dtos);
   }
 

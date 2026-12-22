@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { dropHistoryPagesAfterMeaningfulPlay } from '../data/repositories/historyPagesAfterPlay';
 import { queueRepository } from '../data/repositories/queueRepository';
-import type { MobileAuthRequestContext } from '../data/repositories/types';
+import { fixtureAuthContext } from '../testSupport/authContextFixture';
 import { subscribeQueueDataRevision } from './queueDataRevision';
 import { runQueueHydrate } from './queueHydrate';
 
@@ -30,7 +30,7 @@ describe('runQueueHydrate', () => {
     });
     const loadActiveQueue = vi.fn().mockResolvedValue(undefined);
 
-    await runQueueHydrate(() => ({}) as MobileAuthRequestContext, loadActiveQueue);
+    await runQueueHydrate(fixtureAuthContext, loadActiveQueue);
     unsubscribe();
 
     expect(queueRepository.getAbridgedIndex).toHaveBeenCalledOnce();
