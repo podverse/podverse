@@ -7,11 +7,14 @@ which fails on **moderate and higher** npm audit findings unless an advisory ID 
 
 **Current state:** The allowlist is **empty** (strict). Root `package.json` keeps the
 `minimatch` override, with a `$minimatch` companion pin, because `nodemon` and
-`readdir-glob` still declare `minimatch@^10`. Read the versions in `package.json`.
-This page records why that pin exists.
+`readdir-glob` still declare `minimatch@^10`, and pins `parse5` to `8.1.1` so
+`transcriptator@1.1.5` uses the patched release. Read the versions in `package.json`.
+This page records why those pins exist.
 
 - `minimatch`: glob-parts amplification. `10.2.6` is still in the advisory range that
   `11.0.1` patched.
+- `parse5`: `transcriptator@1.1.5` still declares `parse5@^7.3.0`; advisory `1253787` is
+  fixed in `8.1.1`, which `jsdom` already uses.
 - `joi` on `apps/api`, `apps/management-api`, and `packages/helpers-validation`:
   `email({ multiple: true })` split. Those are direct dependencies, not root `overrides`.
 
