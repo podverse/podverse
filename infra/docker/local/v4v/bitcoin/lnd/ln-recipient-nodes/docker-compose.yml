@@ -24,7 +24,7 @@ volumes:
     external: true
 
 x-lnd-common: &lnd-common
-  image: lightninglabs/lnd:v0.21.8-beta
+  image: lightninglabs/lnd:v0.22.0-beta
   restart: unless-stopped
   extra_hosts:
     - "host.docker.internal:host-gateway"
