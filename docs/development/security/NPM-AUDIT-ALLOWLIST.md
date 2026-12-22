@@ -5,22 +5,15 @@
 Release and promote scripts call [scripts/lib/check-audit-gate.sh](/scripts/lib/check-audit-gate.sh),
 which fails on **moderate and higher** npm audit findings unless an advisory ID allowlist is passed.
 
-**Current state:** The allowlist is **empty** (strict). Root `package.json` holds the patched
-pins: direct `dependencies` plus `overrides` that `$`-reference them, so nested installs
-(including `next` optional dependencies) resolve to those releases. Read the versions in
-`package.json`. This page records why the pins exist.
+**Current state:** The allowlist is **empty** (strict). Root `package.json` keeps the
+`minimatch` override, with a `$minimatch` companion pin, because `nodemon` and
+`readdir-glob` still declare `minimatch@^10`. Read the versions in `package.json`.
+This page records why that pin exists.
 
-- `postcss`, including the nested `next` copy: PostCSS XSS / `sourceMappingURL`
-- `sharp`, including the nested `next` copy: libvips via nested Next `sharp`
-- `uuid`: direct UUID use. The Firebase / Google Cloud chain is under Previously Allowlisted.
-- `fast-xml-parser`: DOCTYPE entity expansion
-- `brace-expansion`: unbounded expansion
-- `follow-redirects`: cross-realm `sensitiveHeaders`
-- `glob`, including the nested `rimraf` copy: AbortSignal walk continues after cancel
-- `minimatch`: glob-parts amplification
+- `minimatch`: glob-parts amplification. `10.2.6` is still in the advisory range that
+  `11.0.1` patched.
 - `joi` on `apps/api`, `apps/management-api`, and `packages/helpers-validation`:
   `email({ multiple: true })` split. Those are direct dependencies, not root `overrides`.
-- `websocket-driver`: fragmented-frame memory exhaustion via `faye-websocket`
 
 After an override change, refresh `package-lock.json` as
 [LOCKFILE-LINUX.md](/docs/development/tooling/LOCKFILE-LINUX.md) describes.
@@ -34,23 +27,13 @@ audit Expo / React Native. Mobile shares marketing version `X.Y.Z` via `bump-ver
 [DOCS-MOBILE-VERSIONING-RELEASE.md](/docs/proposals/mobile/initial-decisions/DOCS-MOBILE-VERSIONING-RELEASE.md)
 and **mobile-expo-monorepo** skill.
 
-Mobile pins **`@xmldom/xmldom@0.8.15`** in its own overrides: older
-`@expo/plist` call paths can invoke `DOMParser.parseFromString(xml)` without a mimeType, which throws
-on xmldom **0.9.x** (`mimeType "undefined" is not valid`) and breaks `expo run:ios --device` usbmux
-listing.
+`@expo/plist` still calls `DOMParser.parseFromString(xml)` without a mimeType, which throws
+on xmldom **0.9.x**. `@expo/plist` declares `@xmldom/xmldom@^0.8.15`, so the mobile tree
+resolves `0.8.15` for that call path without an override. `plist` may still nest `0.9.x`.
 
 Mobile's remaining audit findings are in Expo CLI, Metro, prebuild, and development-client tooling;
 they are not included in the shipped application bundle. The Expo SDK dependency set requires
 coordinated SDK upgrades to replace those packages.
-
-The root **`ip-address`** override is kept because **express-rate-limit** declares a dependency on
-`^10.2.0`. The override pins the hoisted package to a release that includes the SSRF classification
-fixes, the cross-family subnet check, and the bounded address-parse diagnostic.
-
-The root **`websocket-driver`** override pins the package `faye-websocket` installs for
-**`@firebase/database`**. `faye-websocket@0.11.4` accepts `websocket-driver@>=0.5.1`, which resolved
-to `0.8.0`. Releases before `0.8.2` are in the high memory-exhaustion advisories. `0.8.3` includes
-those fixes and the later `maxLength` caps.
 
 ## Active allowlist
 
