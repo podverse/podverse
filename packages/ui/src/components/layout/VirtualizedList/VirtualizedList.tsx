@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import type { VirtuosoHandle } from 'react-virtuoso';
 import { Virtuoso } from 'react-virtuoso';
 
-import { resolveTranscriptScrollAlign } from '@podverse/helpers/transcript';
+import { resolveTranscriptScrollTargetIndex } from '@podverse/helpers/transcript';
 
 export type VirtualizedListProps<T> = {
   items: T[];
@@ -43,25 +43,19 @@ export function VirtualizedList<T>({
     }
 
     const visible = visibleRangeRef.current;
-    if (visible !== null) {
-      const align = resolveTranscriptScrollAlign({
-        activeIndex: highlightedIndex,
-        visibleEndIndex: visible.endIndex,
-        visibleStartIndex: visible.startIndex,
-      });
-      if (align === null) {
-        return;
-      }
-      virtuosoRef.current.scrollToIndex({
-        index: highlightedIndex,
-        align,
-        behavior: 'smooth',
-      });
+    const targetIndex =
+      visible === null
+        ? Math.max(0, highlightedIndex - 1)
+        : resolveTranscriptScrollTargetIndex({
+            activeIndex: highlightedIndex,
+            visibleEndIndex: visible.endIndex,
+            visibleStartIndex: visible.startIndex,
+          });
+    if (targetIndex === null) {
       return;
     }
-
     virtuosoRef.current.scrollToIndex({
-      index: highlightedIndex,
+      index: targetIndex,
       align: 'start',
       behavior: 'smooth',
     });

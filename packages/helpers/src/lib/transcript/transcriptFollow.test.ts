@@ -5,6 +5,7 @@ import {
   filterTranscriptRowsByBody,
   findActiveTranscriptRowIndex,
   resolveTranscriptScrollAlign,
+  resolveTranscriptScrollTargetIndex,
 } from './transcriptFollow.js';
 
 const row = (
@@ -114,5 +115,51 @@ describe('resolveTranscriptScrollAlign', () => {
         visibleStartIndex: 5,
       })
     ).toBe('end');
+  });
+});
+
+describe('resolveTranscriptScrollTargetIndex', () => {
+  it('returns null when there is no active cue or it is already in view', () => {
+    expect(
+      resolveTranscriptScrollTargetIndex({
+        activeIndex: -1,
+        visibleEndIndex: 5,
+        visibleStartIndex: 0,
+      })
+    ).toBeNull();
+    expect(
+      resolveTranscriptScrollTargetIndex({
+        activeIndex: 3,
+        visibleEndIndex: 5,
+        visibleStartIndex: 0,
+      })
+    ).toBeNull();
+  });
+
+  it('returns the row before a cue above or below the visible range', () => {
+    expect(
+      resolveTranscriptScrollTargetIndex({
+        activeIndex: 1,
+        visibleEndIndex: 10,
+        visibleStartIndex: 5,
+      })
+    ).toBe(0);
+    expect(
+      resolveTranscriptScrollTargetIndex({
+        activeIndex: 12,
+        visibleEndIndex: 10,
+        visibleStartIndex: 5,
+      })
+    ).toBe(11);
+  });
+
+  it('returns the first row when the active cue is the first cue', () => {
+    expect(
+      resolveTranscriptScrollTargetIndex({
+        activeIndex: 0,
+        visibleEndIndex: 5,
+        visibleStartIndex: 2,
+      })
+    ).toBe(0);
   });
 });
