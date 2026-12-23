@@ -1,7 +1,8 @@
 # Scoped read-only lookups for Podverse and MetaBoost bots
 
-Status: planning only. No product, guidance, or Air changes yet.
-Written 2026-12-22.
+Status: phases 1-4 implemented and merged; Air rollout and #1028 remain. Plan PR
+is still draft.
+Written 2026-12-22. Session archive review 2026-12-23.
 
 ## OpenBao completion gate
 
@@ -12,6 +13,31 @@ profile secrets can be loaded through an operator/bot-scoped OpenBao KV path wit
 privilege and short-lived access. Local profile `.env` / `github-app.pem` files are
 transition/fallback only until that verification. Do not commit secret values, widen CI OIDC
 roles, or paste keys into chat; the model never receives keys or tokens.
+
+## Archive status (2026-12-23)
+
+**Done and merged:** implementation work packages 1-4 and guidance updates:
+- `mitchdowney/bots` #4, #5, #6, #7
+- `podverse/bots` #1, #2, #3
+- `podverse/podverse` #1022, #1023, #1024, #1026, #1027, #1030
+- `podverse/org-shared` #81, #83, #84
+- `podverse/metaboost` #184, #185, #186
+
+Plan-only draft PR: https://github.com/podverse/podverse/pull/1025 on
+`llm/bot-readonly-lookups`. It stays draft and BEHIND until the remaining work is done.
+
+**Remaining, not complete:**
+1. **Air rollout / operator** — Air is not updated. The Air `~/repos/bots` checkout is
+   at an older commit and has local modified guidance files; `~/repos/podverse` is still
+   sparse; `~/repos/metaboost` is absent; `domain-lookup` is not installed in any of the
+   four profiles and triage profiles lack `domain-files`; no Element smoke checks ran.
+   Operator must preserve or resolve the Air checkout changes, run the checkouts/sync,
+   restart the gateway, and run smoke checks. Includes the OpenBao completion gate above.
+2. **Issue #1028** — triage-digest transient ntfy/DNS failure, retry/backoff, safe
+   diagnostics and transient-notice decision; not started. Reproduce/confirm from Air
+   logs, implement in `podverse/bots` plus Air guidance copy, test both profiles, sync.
+3. **OpenBao gate** — live verification of the triage GitHub App key and profile secrets
+   through OpenBao before marking this plan complete.
 
 ## Request
 
