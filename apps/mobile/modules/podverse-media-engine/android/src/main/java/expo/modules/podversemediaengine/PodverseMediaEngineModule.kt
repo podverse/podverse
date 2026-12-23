@@ -145,12 +145,10 @@ class PodverseMediaEngineModule : Module() {
 
     // JS-desired visibility; the host only shows when the item also has video frames.
     Function("setVideoSurfaceVisible") { visible: Boolean ->
-      PodverseVideoSurfaceHost.setVisible(visible)
+      PodverseVideoSurfaceHost.setVisible(visible, appContext.currentActivity)
     }
 
     Function("setVideoFullscreen") { enabled: Boolean ->
-      val activity = appContext.currentActivity
-      PodverseVideoSurfaceHost.setFullscreenActive(enabled, activity)
       val context = reactContext()
       if (enabled) {
         PodverseDeviceOrientation.start(context)
@@ -174,10 +172,7 @@ class PodverseMediaEngineModule : Module() {
 
     OnActivityEntersForeground {
       val activity = appContext.currentActivity ?: return@OnActivityEntersForeground
-      PodverseVideoSurfaceHost.setFullscreenActive(
-        PodverseVideoSurfaceHost.isFullscreenActive(),
-        activity,
-      )
+      PodverseVideoSurfaceHost.setHostActivity(activity)
     }
 
     // --- Native-cache write hooks.

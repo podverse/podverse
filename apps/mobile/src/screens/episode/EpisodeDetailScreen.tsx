@@ -554,20 +554,34 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   });
   const transcriptStickyOffset = activeTab === 'transcript' && transcriptRows.length > 0 ? 1 : 0;
   const {
+    bottomSpacerHeight: transcriptBottomSpacerHeight,
+    initialScrollIndex: transcriptInitialScrollIndex,
+    listKey: transcriptListKey,
+    maintainVisibleContentPosition: transcriptMaintainVisibleContentPosition,
     onScrollToIndexFailed: onTranscriptScrollToIndexFailed,
     onViewableItemsChanged: onTranscriptViewableItemsChanged,
+    topSpacerHeight: transcriptTopSpacerHeight,
     viewabilityConfig: transcriptViewabilityConfig,
+    windowEnd: transcriptWindowEnd,
+    windowStart: transcriptWindowStart,
   } = useTranscriptListAutoscroll({
     activeIndex: playingTranscriptIndex,
+    anchorKey: `${episodeId}:${filterTerm}`,
     autoScrollOn: autoScrollOn && activeTab === 'transcript',
     dataIndexOffset: transcriptStickyOffset,
+    enabled: activeTab === 'transcript',
     listRef,
+    rowCount: filteredTranscriptRows.length,
   });
   const listExtraData = `${activeTab}:${clipSort}:${clipHasMore}:${isTabLoading}:${
     playingChapterIdText ?? 'none'
   }:${playingTranscriptIndex}:${autoScrollOn}:${filterTerm}`;
 
   useEffect(() => {
+    // The transcript list remounts at its anchored cue; scrolling it to the top would undo that.
+    if (activeTab === 'transcript') {
+      return;
+    }
     listRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [activeTab]);
 
@@ -716,12 +730,17 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
       }
       return [
         { id: TRANSCRIPT_FOLLOW_BAR_ID, type: 'follow-bar' as const },
-        ...filteredTranscriptRows.map((row, index) => ({
-          id: `transcript-${index}`,
-          index,
-          row,
-          type: 'transcript' as const,
-        })),
+        ...filteredTranscriptRows
+          .slice(transcriptWindowStart, transcriptWindowEnd)
+          .map((row, offset) => {
+            const index = transcriptWindowStart + offset;
+            return {
+              id: `transcript-${index}`,
+              index,
+              row,
+              type: 'transcript' as const,
+            };
+          }),
       ];
     }
     return [];
@@ -733,6 +752,8 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     isTabLoading,
     soundbiteRows,
     transcriptRows.length,
+    transcriptWindowEnd,
+    transcriptWindowStart,
   ]);
 
   const podcastTitle = channel?.title ?? channelTitle ?? t('media.podcast.podcast');
@@ -1163,12 +1184,37 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
           ) : (
             <FillList
               ListEmptyComponent={null}
-              ListFooterComponent={paneFooter}
-              ListHeaderComponent={listHeader}
+              ListFooterComponent={
+                activeTab === 'transcript' && transcriptBottomSpacerHeight > 0 ? (
+                  <>
+                    <View style={{ height: transcriptBottomSpacerHeight }} />
+                    {paneFooter}
+                  </>
+                ) : (
+                  paneFooter
+                )
+              }
+              ListHeaderComponent={
+                activeTab === 'transcript' && transcriptRows.length > 0 ? (
+                  <View>
+                    {listHeader}
+                    <View style={{ height: transcriptTopSpacerHeight }} />
+                  </View>
+                ) : (
+                  listHeader
+                )
+              }
               contentContainerStyle={styles.listContent}
               data={listRows}
               extraData={listExtraData}
+              initialScrollIndex={
+                activeTab === 'transcript' ? transcriptInitialScrollIndex : undefined
+              }
+              key={activeTab === 'transcript' ? transcriptListKey : 'episode-detail-list'}
               keyExtractor={episodePaneRowKeyExtractor}
+              maintainVisibleContentPosition={
+                activeTab === 'transcript' ? transcriptMaintainVisibleContentPosition : undefined
+              }
               onEndReached={activeTab === 'clips' ? handleClipsEndReached : undefined}
               onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
               onScrollToIndexFailed={

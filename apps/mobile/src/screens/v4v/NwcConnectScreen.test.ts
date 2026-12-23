@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  formatNwcApprovalCountdown,
+  NWC_APPROVAL_TIMEOUT_MINUTES,
+  nwcApprovalRemainingMs,
+} from '../../v4v/nwc/nwcApprovalCountdown';
+import {
   createNwcBalanceWatch,
   NWC_BALANCE_REFRESH_INTERVAL_MS,
   nwcConnectedBalanceText,
   nwcWalletRefreshOptions,
 } from '../../v4v/nwc/nwcBalanceRefresh';
+import { nwcFailureSentence, nwcReconnectSentence } from '../../v4v/nwc/nwcConnectMessages';
 import {
   clearClipboardAfterPastedConnection,
   isNwcConnectionLink,
@@ -167,5 +173,60 @@ describe('NWC connect paste field', () => {
     );
     expect(readOnFailure).not.toHaveBeenCalled();
     expect(clearOnFailure).not.toHaveBeenCalled();
+  });
+});
+
+describe('NWC Alby Hub countdown', () => {
+  const startedAtMs = 1_000_000;
+
+  it('uses a ten minute approval window and clamps remaining time to it', () => {
+    expect(NWC_APPROVAL_TIMEOUT_MINUTES).toBe(10);
+    expect(nwcApprovalRemainingMs(startedAtMs, startedAtMs)).toBe(600_000);
+    expect(nwcApprovalRemainingMs(startedAtMs, startedAtMs - 50_000)).toBe(600_000);
+    expect(nwcApprovalRemainingMs(startedAtMs, startedAtMs + 599_999)).toBe(1);
+    expect(nwcApprovalRemainingMs(startedAtMs, startedAtMs + 600_000)).toBe(0);
+    expect(nwcApprovalRemainingMs(startedAtMs, startedAtMs + 700_000)).toBe(0);
+    expect(nwcApprovalRemainingMs(Number.NaN, startedAtMs)).toBe(0);
+  });
+
+  it('formats m:ss and rounds the final partial second up', () => {
+    expect(formatNwcApprovalCountdown(600_000)).toBe('10:00');
+    expect(formatNwcApprovalCountdown(599_999)).toBe('10:00');
+    expect(formatNwcApprovalCountdown(590_001)).toBe('9:51');
+    expect(formatNwcApprovalCountdown(1_000)).toBe('0:01');
+    expect(formatNwcApprovalCountdown(0)).toBe('0:00');
+    expect(formatNwcApprovalCountdown(-1)).toBe('0:00');
+    expect(formatNwcApprovalCountdown(Number.NaN)).toBe('0:00');
+  });
+});
+
+describe('NWC connect failure messages', () => {
+  const t = (key: string): string => key;
+
+  it('maps every connect failure to its catalog key', () => {
+    const cases = [
+      ['invalid', 'value.nwc.invalid'],
+      ['timed_out', 'value.nwc.timed_out'],
+      ['unavailable', 'value.nwc.unavailable'],
+      ['encryption_unsupported', 'value.nwc.encryption_unsupported'],
+      ['failed', 'value.nwc.failed'],
+      ['conflict', 'value.nwc.conflict'],
+    ] as const;
+    for (const [failure, key] of cases) {
+      expect(nwcFailureSentence(failure, t)).toBe(key);
+    }
+  });
+
+  it('maps every reconnect reason to its catalog key', () => {
+    const cases = [
+      ['revoked', 'value.nwc.revoked'],
+      ['expired', 'value.nwc.expired'],
+      ['budget_exhausted', 'value.nwc.budget_exhausted'],
+      ['permission_denied', 'value.nwc.permission_denied'],
+      ['credential_unreadable', 'value.nwc.credential_unreadable'],
+    ] as const;
+    for (const [reason, key] of cases) {
+      expect(nwcReconnectSentence(reason, t)).toBe(key);
+    }
   });
 });

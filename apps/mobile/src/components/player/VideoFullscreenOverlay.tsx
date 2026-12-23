@@ -17,7 +17,8 @@ const applyPortraitLock = (): void => {
 
 /**
  * Full-window video. Forces landscape, then frees rotation once the phone is sideways.
- * Picture-in-picture uses this same surface: the view stays mounted while that window is up.
+ * Picture-in-picture uses the shared surface from any player target; this overlay stays mounted
+ * while that window is up.
  */
 export function VideoFullscreenOverlay() {
   const { t } = useTranslation();

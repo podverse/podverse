@@ -83,23 +83,32 @@ name: Add By RSS Track Flow
     visible:
       id: full-player-title-link
     timeout: ${TIMEOUT_FAST}
+# Pause and seek to the middle so opening the transcript must start at a later cue instead of
+# scrolling there from the top.
+- tapOn:
+    id: full-player-play-pause
+- tapOn:
+    id: full-player-scrubber
 - tapOn:
     id: full-player-section-transcript
 # The chip tap scrolls the outer column. The title link leaving means the transcript sheet is
-# up; the cue can still be loading. Playback keeps the clock moving.
+# up; the cue can still be loading. Playback is paused at the seek position.
 - extendedWaitUntil:
     notVisible:
       id: full-player-title-link
     timeout: ${TIMEOUT_SLOW}
 - extendedWaitUntil:
     visible:
-      id: full-player-transcript-text
-      text: ".*Magni valetudo odio.*"
+      id: full-player-transcript-row-3
+      text: ".*Depulso careo cumque.*"
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: full-player-transcript-search-input
 - assertVisible:
     id: full-player-transcript-autoscroll
+- assertNotVisible:
+    id: full-player-transcript-row-0
+- takeScreenshot: add-by-rss-track-full-player-transcript-anchored
 # Swipes on the chip strip drive the outer scroller. Direction down brings the title back.
 - repeat:
     times: 4

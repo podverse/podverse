@@ -548,7 +548,9 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 
 `v4v-nwc-connect`, `v4v-player-setup`, and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
 They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED`.
-Do not tap Connect a Wallet, Alby Hub, or Connect.
+`v4v-nwc-connect` opens **Connect Alby Hub** and backs out of the explanation screen without
+starting the browser handoff. Do not tap **Connect a Wallet**, **Open Alby Hub**, or **Use This
+Link**.
 
 ```text
 about

@@ -51,7 +51,7 @@ guards on web's bridge (see **media-player-architecture**).
   without replacing a healthy item. A second failure is reported and stops.
 - Android pauses on becoming noisy and holds a network wake lock (`WAKE_LOCK`). Keep both.
 - iOS video detaches its `AVPlayerLayer` in the background so playback continues as audio,
-  except while fullscreen picture-in-picture is taking the layer.
+  except while picture-in-picture is taking the presented playing layer (mini, full, or fullscreen).
 - Full policy: `modules/podverse-media-engine/README.md`.
 
 ## Playback policy flow

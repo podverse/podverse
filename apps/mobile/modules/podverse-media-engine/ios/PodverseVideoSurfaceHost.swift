@@ -64,10 +64,6 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
   /// `setVideoSurfaceVisible`). Final visibility = `desiredVisible && currentItemHasVideo`.
   private var desiredVisible = false
 
-  /// Video fullscreen is the active surface. Picture-in-picture starts from that state when the
-  /// viewer leaves the app.
-  private var fullscreenActive = false
-
   /// Keep the player on the layer across a background transition so the system can move it into
   /// picture-in-picture. Cleared when that window does not start.
   private var keepPlayerAttachedForPictureInPicture = false
@@ -120,6 +116,12 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
       }
     }
 
+    PodverseAudioEngine.shared.onPlaybackPlayingChanged = { [weak self] _ in
+      self?.onMain {
+        self?.configurePictureInPicture()
+      }
+    }
+
     let center = NotificationCenter.default
     center.addObserver(
       self, selector: #selector(handleDidEnterBackground),
@@ -133,17 +135,19 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
 
   /// iOS pauses an `AVPlayer` that is attached to an `AVPlayerLayer` once the app leaves the
   /// foreground (including a screen lock). Detaching the layer in the background lets a video
-  /// item keep playing as audio. The layer stays attached when fullscreen picture-in-picture can
-  /// take it; if that window has not started a moment later, the layer detaches.
+  /// item keep playing as audio. The layer stays attached when picture-in-picture can take the
+  /// presented playing surface; if that window has not started a moment later, the layer detaches.
   private var isInBackground = false
 
   @objc private func handleDidEnterBackground() {
     onMain { [weak self] in
       guard let self = self else { return }
       self.isInBackground = true
+      self.configurePictureInPicture()
       let pipActive = self.pipController?.isPictureInPictureActive == true
       let pipPossible =
-        self.fullscreenActive && self.pipController?.isPictureInPicturePossible == true
+        self.shouldAutoEnterPictureInPicture()
+        && self.pipController?.isPictureInPicturePossible == true
       self.keepPlayerAttachedForPictureInPicture = pipActive || pipPossible
       self.bindPlayerLayer()
       guard pipPossible && !pipActive else { return }
@@ -163,6 +167,7 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
       guard let self = self else { return }
       self.isInBackground = false
       self.bindPlayerLayer()
+      self.configurePictureInPicture()
     }
   }
 
@@ -178,26 +183,26 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
     desiredVisible && currentItemHasVideo && activeTarget.flatMap { targetViews[$0]?.view } != nil
   }
 
-  /// Video fullscreen changed. Picture-in-picture is offered only from that surface.
-  func setFullscreenActive(_ active: Bool) {
-    onMain { [weak self] in
-      guard let self = self else { return }
-      self.fullscreenActive = active
-      self.configurePictureInPicture()
-    }
-  }
-
-  /// Main-thread only. One controller for the single player layer.
+  /// Main-thread only. One controller for the single player layer. Picture-in-picture starts
+  /// automatically for any presented playing video surface when the viewer leaves the app.
   private func configurePictureInPicture() {
     guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
     if pipController == nil {
+      guard isVideoPresented() else { return }
       let source = AVPictureInPictureController.ContentSource(
         playerLayer: containerView.playerLayer)
       let controller = AVPictureInPictureController(contentSource: source)
       controller.delegate = self
       pipController = controller
     }
-    pipController?.canStartPictureInPictureAutomaticallyFromInline = fullscreenActive
+    pipController?.canStartPictureInPictureAutomaticallyFromInline =
+      shouldAutoEnterPictureInPicture()
+  }
+
+  /// Main-thread only. True when the system can move the presented video into PiP instead of
+  /// detaching the layer for background audio.
+  private func shouldAutoEnterPictureInPicture() -> Bool {
+    isVideoPresented() && PodverseAudioEngine.shared.isPlaybackActive()
   }
 
   // MARK: - RN-facing API (called by PodverseVideoSurfaceView + the Expo module)
@@ -297,6 +302,7 @@ public final class PodverseVideoSurfaceHost: NSObject, AVPictureInPictureControl
   private func updateVisibility() {
     let presented = isVideoPresented()
     containerView.isHidden = !presented
+    configurePictureInPicture()
     guard lastPresented != presented else { return }
     lastPresented = presented
     onVideoPresentedChanged?(presented)

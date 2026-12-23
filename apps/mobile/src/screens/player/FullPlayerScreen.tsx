@@ -902,14 +902,24 @@ export function FullPlayerScreen({
     rows: filteredTranscriptRows,
   });
   const {
+    bottomSpacerHeight: transcriptBottomSpacerHeight,
+    initialContentOffset: transcriptInitialContentOffset,
+    listKey: transcriptListKey,
+    maintainVisibleContentPosition: transcriptMaintainVisibleContentPosition,
     onScrollToIndexFailed: onTranscriptScrollToIndexFailed,
     onViewableItemsChanged: onTranscriptViewableItemsChanged,
+    topSpacerHeight: transcriptTopSpacerHeight,
     viewabilityConfig: transcriptViewabilityConfig,
+    windowEnd: transcriptWindowEnd,
+    windowStart: transcriptWindowStart,
   } = useTranscriptListAutoscroll({
     activeIndex: playingTranscriptIndex,
+    anchorKey: `${addByRssSections.key ?? currentItemIdText ?? paneItemMediaId ?? 'none'}:${filterTerm}`,
     autoScrollOn: autoScrollOn && activeTab === 'transcript',
     dataIndexOffset: 0,
+    enabled: activeTab === 'transcript',
     listRef: paneListRef,
+    rowCount: filteredTranscriptRows.length,
   });
   const paneListExtraData = `${activeTab}-${isTabLoading}-${addByRssPaneState ?? 'none'}-${
     playingChapterIdText ?? 'none'
@@ -1033,12 +1043,17 @@ export function FullPlayerScreen({
       }));
     }
     if (activeTab === 'transcript') {
-      return filteredTranscriptRows.map((row, index) => ({
-        id: `transcript-${index}`,
-        index,
-        row,
-        type: 'transcript' as const,
-      }));
+      return filteredTranscriptRows
+        .slice(transcriptWindowStart, transcriptWindowEnd)
+        .map((row, offset) => {
+          const index = transcriptWindowStart + offset;
+          return {
+            id: `transcript-${index}`,
+            index,
+            row,
+            type: 'transcript' as const,
+          };
+        });
     }
     return [];
   }, [
@@ -1049,6 +1064,8 @@ export function FullPlayerScreen({
     isTabLoading,
     paneChapterRows,
     soundbiteRows,
+    transcriptWindowEnd,
+    transcriptWindowStart,
   ]);
   const paneRows = !showSections || !isPrefsHydrated ? EMPTY_PANE_ROWS : listRows;
 
@@ -1327,11 +1344,16 @@ export function FullPlayerScreen({
 
   useEffect(() => {
     scrollOuterToTop(outerScrollRef.current);
-    scrollPaneListToTop(paneListRef.current);
-  }, [currentItemIdText]);
+    // The transcript list remounts at its anchored cue; scrolling it to the top would undo that.
+    if (activeTab !== 'transcript') {
+      scrollPaneListToTop(paneListRef.current);
+    }
+  }, [activeTab, currentItemIdText]);
 
   useEffect(() => {
-    scrollPaneListToTop(paneListRef.current);
+    if (activeTab !== 'transcript') {
+      scrollPaneListToTop(paneListRef.current);
+    }
   }, [activeTab]);
 
   useEffect(() => {
@@ -1824,7 +1846,14 @@ export function FullPlayerScreen({
       );
     }
 
-    return body;
+    return activeTab === 'transcript' && transcriptBottomSpacerHeight > 0 ? (
+      <>
+        <View style={{ height: transcriptBottomSpacerHeight }} />
+        {body}
+      </>
+    ) : (
+      body
+    );
   }, [
     activePaneNoticeKey,
     activeTab,
@@ -1858,6 +1887,7 @@ export function FullPlayerScreen({
     styles.paneError,
     styles.paneProse,
     styles.paneText,
+    transcriptBottomSpacerHeight,
     styles.showMore,
     summaryDescription,
     summaryHasProse,
@@ -2171,6 +2201,11 @@ export function FullPlayerScreen({
                     ) : null}
                     <FlatList
                       ListFooterComponent={renderPaneFooter}
+                      ListHeaderComponent={
+                        activeTab === 'transcript' && paneTranscriptRows.length > 0 ? (
+                          <View style={{ height: transcriptTopSpacerHeight }} />
+                        ) : undefined
+                      }
                       alwaysBounceVertical={false}
                       bounces={false}
                       contentContainerStyle={
@@ -2182,9 +2217,20 @@ export function FullPlayerScreen({
                           ? styles.paneListFill
                           : undefined
                       }
+                      contentOffset={
+                        activeTab === 'transcript' && transcriptInitialContentOffset !== null
+                          ? transcriptInitialContentOffset
+                          : undefined
+                      }
                       data={paneRows}
                       extraData={paneListExtraData}
+                      key={activeTab === 'transcript' ? transcriptListKey : 'full-player-pane-list'}
                       keyExtractor={(row) => row.id}
+                      maintainVisibleContentPosition={
+                        activeTab === 'transcript'
+                          ? transcriptMaintainVisibleContentPosition
+                          : undefined
+                      }
                       nestedScrollEnabled
                       onEndReached={activeTab === 'clips' ? handleClipsEndReached : undefined}
                       onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
