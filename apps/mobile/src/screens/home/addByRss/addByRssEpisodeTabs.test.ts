@@ -5,19 +5,34 @@ import { resolveAddByRssEpisodeTabs } from './addByRssEpisodeTabs';
 describe('resolveAddByRssEpisodeTabs', () => {
   it('offers Summary when the item has none of the optional sections', () => {
     expect(
-      resolveAddByRssEpisodeTabs({ hasChapters: false, hasPeople: false, hasTranscript: false })
+      resolveAddByRssEpisodeTabs({
+        hasChapters: false,
+        hasFunding: false,
+        hasPeople: false,
+        hasTranscript: false,
+      })
     ).toEqual(['summary']);
   });
 
   it('offers every Add by RSS chip in episode order', () => {
     expect(
-      resolveAddByRssEpisodeTabs({ hasChapters: true, hasPeople: true, hasTranscript: true })
-    ).toEqual(['summary', 'chapters', 'transcript', 'people']);
+      resolveAddByRssEpisodeTabs({
+        hasChapters: true,
+        hasFunding: true,
+        hasPeople: true,
+        hasTranscript: true,
+      })
+    ).toEqual(['summary', 'chapters', 'transcript', 'funding', 'people']);
   });
 
   it('keeps transcript before people when chapters are absent', () => {
     expect(
-      resolveAddByRssEpisodeTabs({ hasChapters: false, hasPeople: true, hasTranscript: true })
+      resolveAddByRssEpisodeTabs({
+        hasChapters: false,
+        hasFunding: false,
+        hasPeople: true,
+        hasTranscript: true,
+      })
     ).toEqual(['summary', 'transcript', 'people']);
   });
 
@@ -25,6 +40,7 @@ describe('resolveAddByRssEpisodeTabs', () => {
     expect(
       resolveAddByRssEpisodeTabs({
         hasChapters: true,
+        hasFunding: false,
         hasPeople: false,
         hasSummary: false,
         hasTranscript: true,

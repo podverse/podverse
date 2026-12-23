@@ -72,6 +72,7 @@ const playingSource = (
   }
 ): AddByRssNowPlayingItemSource => ({
   feedUrl: FEED_URL,
+  fundings: [],
   itemBundle,
   itemIdText,
   sectionUrls,

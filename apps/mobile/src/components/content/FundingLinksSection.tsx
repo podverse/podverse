@@ -3,6 +3,8 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { FundingLink } from '@podverse/helpers';
+
 import { screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
@@ -10,11 +12,7 @@ import { FillList } from '../primitives';
 import { LoadingSection } from '../state/LoadingSection';
 import { toAboutFundingLink } from './aboutPerson';
 
-export type FundingLinkSource = {
-  id: number;
-  title?: string | null;
-  url: string;
-};
+export type FundingLinkSource = FundingLink;
 
 export type FundingLinksSectionProps = {
   fundings: readonly FundingLinkSource[];
@@ -28,7 +26,8 @@ export type FundingLinksSectionProps = {
 /**
  * Funding chip body: one sentence, then the publisher's support links.
  *
- * Channel screens pass `channel_fundings`. Item screens pass `item_fundings` only.
+ * Channel screens pass `channel_fundings`. Item screens pass the resolved links: item-level
+ * `item_fundings` when present, otherwise `channel_fundings`.
  */
 export function FundingLinksSection({
   fundings,

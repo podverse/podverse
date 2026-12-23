@@ -47,6 +47,7 @@ const summaryItem = (
 
 const transcriptSource: AddByRssNowPlayingItemSource = {
   feedUrl: 'https://example.com/feed.xml',
+  fundings: [],
   itemBundle: mappedItem,
   itemIdText: 'episode-guid',
   sectionUrls: {

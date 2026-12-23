@@ -22,6 +22,7 @@ import {
   MEDIA_JUMP_BACK_SECONDS,
   MEDIA_JUMP_FORWARD_SECONDS,
   resolveChapterRowArtwork,
+  resolveFundingLinks,
 } from '@podverse/helpers';
 import type {
   AddByRSSResourceData,
@@ -101,6 +102,7 @@ import { mapDirectoryChannelToSubscribed } from '../../data/repositories/subscri
 import { subscriptionsRepository } from '../../data/repositories/subscriptionsRepository';
 import { useActionError } from '../../feedback/ActionErrorProvider';
 import { useAddByRssArtistIndexVersion } from '../../hooks/useAddByRssArtistIndexVersion';
+import { useChannelFundings } from '../../hooks/useChannelFundings';
 import { useFirstSubscribePushPrompt } from '../../hooks/useFirstSubscribePushPrompt';
 import { useItemDescriptionView } from '../../hooks/useItemDescription';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
@@ -538,6 +540,7 @@ export function FullPlayerScreen({
   }, [chapters.length, currentItem]);
   const previewFlags = episodeForPanes === null ? null : itemSectionFlagsFromDto(episodeForPanes);
   const channel = channelFromTarget(activeTarget);
+  const channelFundings = useChannelFundings(channel);
   const onDescriptionClock = useItemDescriptionClock(currentItem, channel);
   const remoteDirectoryRecords = useRemoteDirectoryBoostRecords(display);
   const directoryBoostChannel = isRemoteDisplay ? remoteDirectoryRecords.channel : channel;
@@ -818,6 +821,7 @@ export function FullPlayerScreen({
     tabErrorKey,
     transcriptRows,
   } = useEpisodeSectionPanes({
+    channelFundings,
     episode: episodeForPanes,
     itemIdText: currentItemIdText,
     offlineModeEnabled,
@@ -834,6 +838,7 @@ export function FullPlayerScreen({
         ? null
         : resolveAddByRssEpisodeTabs({
             hasChapters: addByRssSource?.sectionUrls?.chaptersFeedUrl !== undefined,
+            hasFunding: (addByRssSource?.fundings.length ?? 0) > 0,
             hasPeople: addByRssPeople.length > 0,
             hasSummary: summaryVisibility !== 'hide',
             hasTranscript: addByRssSource?.sectionUrls?.transcriptUrl !== undefined,
@@ -1782,8 +1787,15 @@ export function FullPlayerScreen({
     } else if (body === null && activeTab === 'funding') {
       body = (
         <FundingLinksSection
-          fundings={currentItem?.item_fundings ?? []}
-          isLoading={currentItem === null}
+          fundings={
+            addByRssItemResourceData === null
+              ? resolveFundingLinks({
+                  channelFundings,
+                  itemFundings: currentItem?.item_fundings,
+                })
+              : (addByRssSource?.fundings ?? [])
+          }
+          isLoading={addByRssItemResourceData === null && currentItem === null}
           layout="inline"
           testIDPrefix="full-player"
         />

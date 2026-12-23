@@ -61,14 +61,16 @@ export const itemSectionFlagsFromDto = (item: EpisodeTabItem): EpisodePanePrevie
  * Clips is offered for a regular item. A live item omits it, because a livestream is not a
  * downloadable item and never has listener clips. Summary is offered unless this item's notes
  * are known to be empty. Chapters, official clips, and transcript sit after those and appear
- * from cached evidence until the item DTO confirms them. Funding follows when this item has
- * funding rows. People is last, and only when this item has people.
+ * from cached evidence until the item DTO confirms them. Funding follows when this item or its
+ * channel has funding links. People is last, and only when this item has people.
  */
 export const resolveEpisodeTabs = ({
+  channelFundings,
   episode,
   previewFlags,
   summary = 'show',
 }: {
+  channelFundings?: readonly unknown[] | null;
   episode: EpisodeTabItem | null;
   previewFlags: EpisodePanePreviewFlags | null;
   summary?: 'hide' | 'pending' | 'show';
@@ -81,7 +83,9 @@ export const resolveEpisodeTabs = ({
     episode !== null ? itemHasSoundbites(episode) : previewFlags?.hasSoundbites === true;
   const hasTranscript =
     episode !== null ? itemHasTranscript(episode) : previewFlags?.hasTranscript === true;
-  const hasFunding = episode !== null ? itemHasFunding(episode) : previewFlags?.hasFunding === true;
+  const hasItemFunding =
+    episode !== null ? itemHasFunding(episode) : previewFlags?.hasFunding === true;
+  const hasFunding = hasItemFunding || (channelFundings?.length ?? 0) > 0;
   const hasPeople = episode !== null ? itemHasPeople(episode) : previewFlags?.hasPeople === true;
 
   return EPISODE_TABS.filter((tab) => {

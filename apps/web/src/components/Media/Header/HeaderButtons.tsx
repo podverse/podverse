@@ -17,6 +17,7 @@ import type {
   DTOItemChapter,
   DTOItemSoundbite,
 } from '@podverse/helpers';
+import { resolveFundingLinks } from '@podverse/helpers';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
 import { useDirectoryRemoved } from '../../../contexts/DirectoryRemoved';
@@ -55,6 +56,9 @@ export const HeaderButtons: React.FC<HeaderButtonsProps> = ({
   const directoryRemoved = useDirectoryRemoved();
 
   const { item = null, clip = null, item_chapter = null, item_soundbite = null } = shareArgs;
+  const itemFundings = item?.item_fundings ?? [];
+  const channelFundings = channel.channel_fundings ?? [];
+  const fundingLinks = resolveFundingLinks({ channelFundings, itemFundings });
   const itemValuesReady = item === null || item === undefined || Array.isArray(item.item_values);
   const channelValuesReady = Array.isArray(channel.channel_values);
   const { canShowBoostAction: eligibleFromValues } = getBoostEligibilityForContent({
@@ -119,11 +123,15 @@ export const HeaderButtons: React.FC<HeaderButtonsProps> = ({
       >
         <FaShareNodes />
       </IconButton>
-      {(channel?.channel_fundings?.length ?? 0) > 0 && (
+      {fundingLinks.length > 0 && (
         <IconButton
           type="button"
           onClick={() =>
-            setModalFunding({ channel_fundings: channel.channel_fundings || [], item_fundings: [] })
+            setModalFunding(
+              itemFundings.length > 0
+                ? { channel_fundings: [], item_fundings: [...itemFundings] }
+                : { channel_fundings: [...channelFundings], item_fundings: [] }
+            )
           }
           ariaLabel={tInfo('funding')}
           title={tInfo('funding')}

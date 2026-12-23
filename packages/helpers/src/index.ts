@@ -98,6 +98,7 @@ export * from './lib/feed/feedParseFailureReason.js';
 export * from './lib/feed/truncationRetry.js';
 export * from './lib/fileSize.js';
 export * from './lib/fileName.js';
+export * from './lib/fundingLinks.js';
 export * from './lib/configValidation.js';
 export * from './lib/guid.js';
 export * from './lib/hash.js';

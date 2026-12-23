@@ -58,6 +58,18 @@ describe('resolveEpisodeTabs', () => {
     ).toEqual(['summary', 'clips', 'funding']);
   });
 
+  it('offers Funding when the item has none but its channel publishes funding links', () => {
+    expect(
+      resolveEpisodeTabs({
+        channelFundings: [{ id: 1, url: 'https://example.com/support' }],
+        episode: {
+          item_fundings: [],
+        },
+        previewFlags: null,
+      })
+    ).toEqual(['summary', 'clips', 'funding']);
+  });
+
   it('lets the item DTO override cached evidence', () => {
     expect(
       resolveEpisodeTabs({
