@@ -147,6 +147,34 @@ Behavior:
   instructions.
 - No secret values in errors, logs, or room replies.
 
+### 5. Triage digest cron failure (added 2026-12-23)
+
+Observed on the Air at 2026-12-23 05:00:41 CST: cron job `triage-digest`
+(`90ef4d6b100b`, `no_agent`) exited 1 with stderr `ntfy read failed`, and Hermes
+delivered its cron failure notice to the unencrypted room. The same failure is
+recorded in `~/.hermes/profiles/podverse-triage/cron/executions.db` on
+2026-12-19 04:30 CST; `metaboost-triage` has it on 2026-12-19 04:30 and
+2026-12-22 04:30 CST. The Dec 19 profile log shows `matrix.org` DNS resolution
+failing at that moment. A manual fetch of the profile topic at 05:04 succeeded
+(HTTP 200, 0 messages), and the Air copy of `triage-digest.py` matches the repo
+hash. No secret values were printed.
+
+The current script catches every fetch exception and prints only the generic
+`ntfy read failed`, exits 1, advances no cursor, and has no retry. To debug in a
+separate bots issue and PR:
+
+- Confirm whether these are transient DNS/network failures at Air wake or
+  another source; inspect Air network/wake logs and both profiles'
+  `executions.db`/`cron_incidents` rows. Never print the topic URL or captured
+  output contents.
+- Add bounded retry/backoff in `triage-digest.py` for transient DNS, timeout,
+  and 5xx/network failures, with no cursor advance on failure and safe stderr
+  (exception class/HTTP status only, no URL).
+- Decide whether a single transient failure should avoid the room notice
+  (record locally and exit 0; fail/notify only after consecutive failures), or
+  keep the Hermes notice but make it safe and accurate. Test both Podverse and
+  MetaBoost profiles and sync the script copy to the Air.
+
 ## Work packages
 
 Each behavior change updates its docs in the same turn across the relevant
@@ -175,7 +203,11 @@ guidance in sync.
      `podverse/bots/docs/triage.md`,
      `podverse/podverse/docs/operations/observability/AGENT-ALERT-TRIAGE.md`,
      and `infra/k8s/alpha/examples/alert-triage-read/README.md`.
-5. **Air rollout and smoke checks** (operator-run on Air)
+5. **Triage digest cron failure** (debug/fix, separate issue/PR)
+   - Confirm transient Air network/DNS failure across Podverse and MetaBoost
+     profiles; add retry/backoff and safe diagnostics to `triage-digest.py`;
+     decide on transient notice behavior; sync and test on Air.
+6. **Air rollout and smoke checks** (operator-run on Air)
    - Pull/full checkouts with read-only deploy keys.
    - Run `sync-guidance.sh`; enable plugin in the four profiles; restart gateway.
    - Verify in Element:
@@ -185,6 +217,8 @@ guidance in sync.
      - Cross-app and health paths refused.
      - A synthetic secret canary in a test fixture is redacted; no token/email/
        internal address appears in replies.
+     - Trigger a controlled transpired ntfy failure or retry test and confirm
+       no silent cursor advance and no noisy unsafe room notice.
 
 ## Tests and checks
 
