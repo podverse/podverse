@@ -3,5 +3,6 @@ export {
   filterTranscriptRowsByBody,
   findActiveTranscriptRowIndex,
   resolveTranscriptScrollAlign,
+  resolveTranscriptScrollTargetIndex,
 } from './transcriptFollow.js';
 export type { TranscriptScrollAlign } from './transcriptFollow.js';
