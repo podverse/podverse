@@ -113,6 +113,8 @@ The local pre-push hook accepts these types. See
 
 - **Plans:** active work under `.llm/plans/active/`; completed sets under `.llm/plans/completed/`.
   Each plan file holds one change one agent can finish.
+  Plan-only requests also use a sibling worktree on an `llm/<slug>` branch and open a draft PR;
+  never leave plan files in the primary checkout.
   When you finish a plan, move it per
   `.agents/skills/plan-completion/SKILL.md`.
 - **Layout overview:** [.llm/LLM.md](/.llm/LLM.md).
