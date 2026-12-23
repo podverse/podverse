@@ -17,6 +17,7 @@ import type { MenuSelectChipOption, SectionChipItem } from '../../components/for
 import { MenuSelectChip, SectionChipRow } from '../../components/form';
 import { FillList } from '../../components/primitives';
 import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
+import { ListScreenBody } from '../../components/screen/ListScreenBody';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
@@ -128,7 +129,6 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
       listContent: {
         flexGrow: 1,
         paddingBottom: tokens.spacing['2xl'],
-        paddingHorizontal: insets.paddingHorizontal,
       },
       selectorSection: {
         ...insets,
@@ -593,7 +593,7 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
           />
         </View>
       ) : null}
-      <View style={styles.listArea}>
+      <ListScreenBody style={styles.listArea}>
         <FillList
           ListEmptyComponent={listEmpty}
           contentContainerStyle={styles.listContent}
@@ -605,7 +605,7 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
           renderItem={renderItem}
           testID="library-playlists-list"
         />
-      </View>
+      </ListScreenBody>
     </View>
   );
 }

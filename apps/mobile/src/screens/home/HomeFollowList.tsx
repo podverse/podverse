@@ -2,15 +2,19 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 
 import type { DTOAccount, DTOPerson, DTOPlaylist, QueryParamsQueueMedium } from '@podverse/helpers';
 import { commaSeparatedLine, MediumEnum } from '@podverse/helpers';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow, ProfileListRow } from '../../components/content';
+import { ListSearchField, ListSearchHeader } from '../../components/form';
 import { PersonListRow } from '../../components/person/PersonListRow';
+import { FillList } from '../../components/primitives';
+import { ListScreenBody } from '../../components/screen/ListScreenBody';
 import { AuthAwareLoadState } from '../../components/state/AuthAwareLoadState';
+import { ListEmpty } from '../../components/state/ListEmpty';
 import { followedDirectoryRepository } from '../../data/repositories/followedDirectoryRepository';
 import { playlistRepository } from '../../data/repositories/playlistRepository';
 import type { HomeStackParamList } from '../../navigation';
@@ -20,8 +24,8 @@ import { homeFollowSortToApiSort, homePeopleSortToApiSort } from '../../prefs/ho
 import { useOfflineMode } from '../../prefs/offlineMode';
 import { useTheme } from '../../theme/useTheme';
 import { browseEmptyMessageKey } from '../browse/browseTypes';
-
-type HomeFollowMediaType = 'people' | 'playlists' | 'users';
+import type { HomeFollowMediaType } from './homeFollowListState';
+import { shouldShowHomeFollowSearch } from './homeFollowListState';
 
 type HomeFollowListProps = {
   mediaType: HomeFollowMediaType;
@@ -58,7 +62,7 @@ const peopleMatching = (people: DTOPerson[], query: string): DTOPerson[] => {
 
 export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowListProps) {
   const { t } = useTranslation();
-  const { styles: themeStyles } = useTheme();
+  const { tokens } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
   const { accessToken, clearSession, refreshToken, setTokens, status } = useAuth();
   const { enabled: offlineModeEnabled } = useOfflineMode();
@@ -214,40 +218,58 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        list: { flex: 1 },
-        search: {
-          borderColor: themeStyles.border.borderColor,
-          borderWidth: StyleSheet.hairlineWidth,
-          color: themeStyles.textPrimary.color,
-          margin: 16,
-          paddingHorizontal: 12,
-          paddingVertical: 8,
+        listContent: {
+          flexGrow: 1,
+          paddingBottom: tokens.spacing.lg,
         },
       }),
-    [themeStyles]
+    [tokens]
   );
 
   const showAuthRequired = status === 'anonymous';
   const showLoading =
     status === 'unknown' || (status === 'authenticated' && isLoading && rows.length === 0);
-  const showEmpty =
-    !showAuthRequired && !showLoading && errorKey === null && visibleRows.length === 0;
+  const showEmpty = !showAuthRequired && !showLoading && errorKey === null && rows.length === 0;
+  const showPeopleSearch = shouldShowHomeFollowSearch({
+    isAuthenticated: status === 'authenticated',
+    mediaType,
+    rowCount: rows.length,
+  });
+  const showNoFilterMatches =
+    showPeopleSearch && query.trim().length > 0 && visibleRows.length === 0;
+
+  const listHeader = useMemo(
+    () => (
+      <>
+        {showPeopleSearch ? (
+          <ListSearchHeader hasItemsBelow>
+            <ListSearchField
+              label={t('filters.list.title_label')}
+              onChangeTerm={setQuery}
+              placeholder={t('info.people.search_placeholder')}
+              term={query}
+              testID="home-people-search"
+            />
+          </ListSearchHeader>
+        ) : null}
+        {showNoFilterMatches ? (
+          <ListEmpty
+            messageKey="subscriptions.no_filter_matches"
+            testID="home-follow-no-filter-matches"
+          />
+        ) : null}
+      </>
+    ),
+    [query, showNoFilterMatches, showPeopleSearch, t]
+  );
 
   return (
-    <View style={styles.list} testID="home-follow-list">
-      {mediaType === 'people' && status === 'authenticated' ? (
-        <TextInput
-          onChangeText={setQuery}
-          placeholder={t('info.people.search_placeholder')}
-          style={styles.search}
-          testID="home-people-search"
-          value={query}
-        />
-      ) : null}
+    <ListScreenBody testID="home-follow-list">
       <AuthAwareLoadState
         emptyMessageKey={browseEmptyMessageKey(mediaType)}
         emptyTestID={showAuthRequired ? 'home-follow-login' : 'home-follow-empty'}
         errorKey={rows.length === 0 ? errorKey : null}
+        inset={false}
         isLoading={showLoading}
         onRetry={() => {
           setReloadToken((token) => token + 1);
@@ -255,10 +277,12 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
         showAuthRequired={showAuthRequired}
         showEmpty={showEmpty}
       >
-        <FlatList
+        <FillList
+          ListHeaderComponent={listHeader}
+          contentContainerStyle={styles.listContent}
           data={visibleRows}
           keyExtractor={(row) => row.id}
-          style={styles.list}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
               onRefresh={() => {
@@ -307,6 +331,6 @@ export function HomeFollowList({ mediaType, medium, range, sort }: HomeFollowLis
           testID="home-follow-rows"
         />
       </AuthAwareLoadState>
-    </View>
+    </ListScreenBody>
   );
 }

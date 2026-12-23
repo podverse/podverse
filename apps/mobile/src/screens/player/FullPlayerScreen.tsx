@@ -1142,9 +1142,8 @@ export function FullPlayerScreen({
         },
         chipRowSlot: {
           justifyContent: 'center',
-          // Twice the shared chip seam. SectionChipRow already owns one unit below the pills, so
-          // the extra unit here is the space from chips to the wrapper below.
-          paddingBottom: listChipRowBottomGap(tokens.spacing),
+          // SectionChipRow owns the shared seam below the pills. Keep the player-region spacing
+          // above the chip strip only, so the pane starts at the same distance as other chip rows.
           paddingTop: listChipRowBottomGap(tokens.spacing) * 2,
         },
         column: {

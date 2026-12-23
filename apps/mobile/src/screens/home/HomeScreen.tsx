@@ -89,11 +89,7 @@ import {
   writePreferredMediaType,
 } from '../../prefs/preferredMediaType';
 import { useSync } from '../../sync';
-import {
-  chipRowGap,
-  listSearchFieldBottomMargin,
-  screenBodyInsets,
-} from '../../theme/screenLayout';
+import { listSearchFieldBottomMargin, screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useFeedListColumns } from '../../theme/useFeedListColumns';
 import { useTheme } from '../../theme/useTheme';
@@ -1516,7 +1512,6 @@ export function HomeScreen() {
       chipTrailing: {
         alignItems: 'center',
         flexDirection: 'row',
-        gap: chipRowGap(),
       },
       listArea: {
         flex: 1,

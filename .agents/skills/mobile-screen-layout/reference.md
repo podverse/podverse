@@ -302,10 +302,11 @@ Whatever follows the chips (filter field, episode list, about prose, podroll) in
 gap. A filter between the chips and the hairline then has equal space above the field and below
 it. Filter fields use **`listSearchFieldBottomMargin`** for the filter→row seam only.
 
-Recommendations is the exception. The first block under the chips is a section heading with no
-list-row top padding, so that screen's scroll content adds `paddingTop` of `spacing.base` on top
-of the chip row's `listChipRowBottomGap`. Home, Browse, and the other chip screens keep the
-shared seam alone.
+A scrolling list body under a chip row uses **`ListScreenBody`** for the page horizontal gutter
+and flex fill. It adds no top padding, so the chip row's `listChipRowBottomGap` remains the only
+seam. Auth, error, and empty fills under that body pass `inset={false}` to
+**`AuthAwareLoadState`** so they do not add a second page inset. Recommendations uses the same
+seam as Home and Browse: every chip screen starts its first block at `listChipRowBottomGap`.
 
 ## Filter field → content seam
 

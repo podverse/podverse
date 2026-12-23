@@ -20,6 +20,11 @@ type AuthAwareLoadStateProps = {
   emptyTestID?: string;
   errorKey: string | null;
   errorTestID?: string;
+  /**
+   * When false, auth, error, and empty fills do not add the page top/left/right inset. Use when
+   * the host already supplies the gutter — for example `ListScreenBody` under a chip row.
+   */
+  inset?: boolean;
   isLoading: boolean;
   loadingTestID?: string;
   onRetry: () => void;
@@ -27,17 +32,17 @@ type AuthAwareLoadStateProps = {
   showEmpty?: boolean;
 };
 
-function TopFill({ children }: { children: ReactNode }) {
+function TopFill({ children, inset }: { children: ReactNode; inset: boolean }) {
   const { tokens } = useTheme();
   const styles = useMemo(
     () =>
       StyleSheet.create({
         root: {
-          ...screenBodyInsets(tokens.spacing),
+          ...(inset ? screenBodyInsets(tokens.spacing) : null),
           alignSelf: 'stretch',
         },
       }),
-    [tokens]
+    [inset, tokens]
   );
 
   return <View style={styles.root}>{children}</View>;
@@ -50,6 +55,7 @@ export function AuthAwareLoadState({
   emptyTestID,
   errorKey,
   errorTestID,
+  inset = true,
   isLoading,
   loadingTestID,
   onRetry,
@@ -64,7 +70,7 @@ export function AuthAwareLoadState({
 
   if (errorKey !== null) {
     return (
-      <TopFill>
+      <TopFill inset={inset}>
         <RetryableError errorKey={errorKey} onRetry={onRetry} testID={errorTestID} />
       </TopFill>
     );
@@ -72,7 +78,7 @@ export function AuthAwareLoadState({
 
   if (showAuthRequired) {
     return (
-      <TopFill>
+      <TopFill inset={inset}>
         <CallToActionSection
           actionLabelKey="authentication.login"
           messageKey={authMessageKey}
@@ -85,7 +91,7 @@ export function AuthAwareLoadState({
 
   if (showEmpty && emptyMessageKey !== undefined) {
     return (
-      <TopFill>
+      <TopFill inset={inset}>
         <ListEmpty messageKey={emptyMessageKey} testID={emptyTestID} />
       </TopFill>
     );

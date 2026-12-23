@@ -346,9 +346,6 @@ export function LibraryDownloadsScreen() {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        chips: {
-          paddingBottom: tokens.spacing.sm,
-        },
         content: {
           ...screenBodyInsets(tokens.spacing),
           paddingBottom: tokens.spacing['2xl'],
@@ -589,19 +586,17 @@ export function LibraryDownloadsScreen() {
       <View>
         <SectionHeading style={styles.sectionHeader}>{section.title}</SectionHeading>
         {section.key === 'completed' ? (
-          <View style={styles.chips}>
-            <MediaTypeSelector
-              labelKeys={COMPLETED_CHIP_LABEL_KEYS}
-              onChange={handleChipChange}
-              selectedMediaType={completedChip}
-              testIDPrefix="library-downloads"
-              types={COMPLETED_DOWNLOADS_CHIPS}
-            />
-          </View>
+          <MediaTypeSelector
+            labelKeys={COMPLETED_CHIP_LABEL_KEYS}
+            onChange={handleChipChange}
+            selectedMediaType={completedChip}
+            testIDPrefix="library-downloads"
+            types={COMPLETED_DOWNLOADS_CHIPS}
+          />
         ) : null}
       </View>
     ),
-    [completedChip, handleChipChange, styles.chips, styles.sectionHeader]
+    [completedChip, handleChipChange, styles.sectionHeader]
   );
 
   const renderSectionFooter = useCallback(({ section }: { section: DownloadSection }) => {
