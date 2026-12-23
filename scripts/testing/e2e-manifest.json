@@ -1,0 +1,674 @@
+{
+  "schemaVersion": 1,
+  "deviceCloudManifest": "scripts/ci/device-cloud-manifest.json",
+  "caps": {
+    "webSpecs": 6,
+    "managementWebSpecs": 4,
+    "mobileFlowsPerPlatform": 4,
+    "totalSelectors": 12
+  },
+  "suites": {
+    "web": {
+      "specRoot": "apps/web/e2e",
+      "specSuffix": ".spec.ts",
+      "defaultRunner": "local-playwright",
+      "cloudBrowserRef": "chromium-desktop"
+    },
+    "management-web": {
+      "specRoot": "apps/management-web/e2e",
+      "specSuffix": ".spec.ts",
+      "defaultRunner": "local-playwright",
+      "cloudBrowserRef": "chromium-desktop"
+    },
+    "mobile": {
+      "flowRoot": "apps/mobile/e2e",
+      "platforms": {
+        "ios": {
+          "deviceRef": "ios-standard"
+        },
+        "android": {
+          "deviceRef": "android-standard"
+        }
+      },
+      "optInFlows": ["tablet"]
+    }
+  },
+  "smoke": {
+    "web": ["apps/web/e2e/smoke.spec.ts"],
+    "managementWeb": ["apps/management-web/e2e/smoke.spec.ts"],
+    "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+  },
+  "docsOnlyPaths": [
+    "docs/**",
+    "**/*.md",
+    ".llm/**",
+    ".agents/**",
+    ".cursor/**",
+    "release-notes/**",
+    "LICENSE"
+  ],
+  "areas": [
+    {
+      "id": "web-add-by-rss",
+      "tags": ["add-by-rss", "web"],
+      "paths": [
+        "apps/web/src/components/AddByRSS/**",
+        "apps/web/src/app/add-by-rss/**",
+        "apps/web/src/utils/addByRSS/**"
+      ],
+      "web": [
+        "apps/web/e2e/add-by-rss-remote-items.spec.ts",
+        "apps/web/e2e/add-by-rss-artist-albums.spec.ts",
+        "apps/web/e2e/add-by-rss-auto-parse.spec.ts",
+        "apps/web/e2e/add-by-rss-credentials-add.spec.ts",
+        "apps/web/e2e/add-by-rss-directory-match.spec.ts"
+      ],
+      "mobileFlows": ["add-by-rss", "add-by-rss-credentials", "add-by-rss-remote-items"]
+    },
+    {
+      "id": "web-playback",
+      "tags": ["playback", "media-player"],
+      "paths": [
+        "apps/web/src/components/MediaPlayer/**",
+        "apps/web/src/components/CrossDevicePlayback/**",
+        "apps/web/src/lib/playback/**",
+        "apps/web/src/lib/livePlayback/**",
+        "apps/web/src/lib/crossDevicePlayback/**",
+        "apps/web/src/utils/mediaPlayer/**",
+        "apps/web/src/utils/media/**",
+        "packages/playback-core/**"
+      ],
+      "web": [
+        "apps/web/e2e/media-player-foundation.spec.ts",
+        "apps/web/e2e/media-player-hls-vod-start.spec.ts",
+        "apps/web/e2e/media-player-livestream-live-controls.spec.ts",
+        "apps/web/e2e/media-player-cross-device-remote.spec.ts"
+      ],
+      "mobileFlows": ["player-screen", "playback-resume-on-relaunch", "hls-playback"]
+    },
+    {
+      "id": "web-queue",
+      "tags": ["queue", "playback"],
+      "paths": [
+        "apps/web/src/components/Queue/**",
+        "apps/web/src/lib/queue/**",
+        "apps/web/src/lib/autoQueue/**"
+      ],
+      "web": [
+        "apps/web/e2e/queue-add-lapsed.spec.ts",
+        "apps/web/e2e/queue-history-lapsed.spec.ts",
+        "apps/web/e2e/queues-empty.spec.ts",
+        "apps/web/e2e/queues-history-layout.spec.ts"
+      ],
+      "mobileFlows": ["queue-screen", "queue-add", "auto-queue-advance"]
+    },
+    {
+      "id": "web-playlists",
+      "tags": ["playlists", "web"],
+      "paths": [
+        "apps/web/src/components/Playlist/**",
+        "apps/web/src/components/List/Playlists/**",
+        "apps/web/src/app/playlist/**",
+        "apps/web/src/app/playlists/**"
+      ],
+      "web": [
+        "apps/web/e2e/playlist-create-lapsed.spec.ts",
+        "apps/web/e2e/playlist-edit-play.spec.ts",
+        "apps/web/e2e/playlist-page-tags.spec.ts",
+        "apps/web/e2e/playlist-add-contains.spec.ts",
+        "apps/web/e2e/playlists-tag-filter.spec.ts"
+      ],
+      "mobileFlows": ["playlist-detail-tags", "library-playlists"]
+    },
+    {
+      "id": "web-search-browse",
+      "tags": ["search", "browse"],
+      "paths": [
+        "apps/web/src/components/Browse/**",
+        "apps/web/src/components/List/SearchResults/**",
+        "apps/web/src/components/SearchDetail/**",
+        "apps/web/src/components/ListSortChip/**",
+        "apps/web/src/app/browse/**",
+        "apps/web/src/app/search/**",
+        "apps/web/src/utils/filters/**"
+      ],
+      "web": [
+        "apps/web/e2e/search-page.spec.ts",
+        "apps/web/e2e/browse-directory-search.spec.ts",
+        "apps/web/e2e/browse-directory-top.spec.ts",
+        "apps/web/e2e/list-row-more-button-placement.spec.ts",
+        "apps/web/e2e/detail-sort-persistence.spec.ts"
+      ],
+      "mobileFlows": ["search", "browse"]
+    },
+    {
+      "id": "web-auth",
+      "tags": ["auth", "session"],
+      "paths": [
+        "apps/web/src/components/Auth/**",
+        "apps/web/src/lib/auth/**",
+        "apps/web/src/utils/auth/**",
+        "apps/web/src/app/forgot-password/**",
+        "apps/web/src/app/reset-password/**",
+        "apps/web/src/app/set-password/**",
+        "apps/web/src/app/sign-up/**",
+        "apps/web/src/app/verify-email/**",
+        "apps/web/src/app/email-change/**",
+        "apps/web/src/app/email-change-verifying/**",
+        "apps/web/src/app/account-access/**"
+      ],
+      "web": [
+        "apps/web/e2e/login-invalid-password.spec.ts",
+        "apps/web/e2e/set-password-invite-session.spec.ts",
+        "apps/web/e2e/web-session-ended-notice.spec.ts",
+        "apps/web/e2e/sign-up-legal-consent.spec.ts"
+      ],
+      "mobileFlows": ["auth-login", "auth-logout", "auth-change-password", "auth-sessions"]
+    },
+    {
+      "id": "web-settings",
+      "tags": ["settings", "web"],
+      "paths": [
+        "apps/web/src/components/Settings/**",
+        "apps/web/src/app/settings/**",
+        "apps/web/src/utils/localSettings/**",
+        "apps/web/src/utils/opml/**"
+      ],
+      "web": [
+        "apps/web/e2e/settings-account-change-password.spec.ts",
+        "apps/web/e2e/settings-account-sessions.spec.ts",
+        "apps/web/e2e/settings-developer.spec.ts",
+        "apps/web/e2e/settings-keyboard.spec.ts",
+        "apps/web/e2e/settings-notifications.spec.ts",
+        "apps/web/e2e/settings-preferred-media-type.spec.ts"
+      ],
+      "mobileFlows": ["settings-select", "settings-developer", "settings-downloads"]
+    },
+    {
+      "id": "web-taste-profile",
+      "tags": ["taste-profile", "web"],
+      "paths": ["apps/web/src/app/taste-profile/**"],
+      "web": ["apps/web/e2e/taste-profile-consent.spec.ts"],
+      "mobileFlows": ["taste-profile", "taste-profile-consent"]
+    },
+    {
+      "id": "web-membership-boost",
+      "tags": ["membership", "boost", "billing"],
+      "paths": [
+        "apps/web/src/components/Boost/**",
+        "apps/web/src/app/membership/**",
+        "apps/web/src/app/checkout/**",
+        "apps/web/src/app/donate/**",
+        "apps/web/src/utils/membership/**"
+      ],
+      "web": [
+        "apps/web/e2e/membership-gating.spec.ts",
+        "apps/web/e2e/membership-lapsed-comparison.spec.ts",
+        "apps/web/e2e/membership-manage.spec.ts",
+        "apps/web/e2e/membership-expiry-dismissal.spec.ts",
+        "apps/web/e2e/checkout-membership.spec.ts",
+        "apps/web/e2e/boost-eligibility.spec.ts"
+      ],
+      "mobileFlows": ["membership-gate", "boost-entry", "boost-send"]
+    },
+    {
+      "id": "web-clips",
+      "tags": ["clips", "web"],
+      "paths": [
+        "apps/web/src/components/Clip/**",
+        "apps/web/src/components/List/Clips/**",
+        "apps/web/src/app/clip/**",
+        "apps/web/src/app/my-clips/**",
+        "apps/web/src/lib/clip/**"
+      ],
+      "web": [
+        "apps/web/e2e/clip-editor-modal.spec.ts",
+        "apps/web/e2e/clip-create-lapsed.spec.ts",
+        "apps/web/e2e/my-clips-signed-out.spec.ts",
+        "apps/web/e2e/embed-clip-soundbite-end.spec.ts"
+      ],
+      "mobileFlows": ["make-clip"]
+    },
+    {
+      "id": "web-embed",
+      "tags": ["embed", "web"],
+      "paths": [
+        "apps/web/src/components/embed/**",
+        "apps/web/src/app/embed/**",
+        "apps/web/src/lib/embed/**",
+        "apps/web/src/lib/share/**"
+      ],
+      "web": [
+        "apps/web/e2e/embed-demo-index.spec.ts",
+        "apps/web/e2e/embed-responsive-player.spec.ts",
+        "apps/web/e2e/embed-routes.spec.ts",
+        "apps/web/e2e/embed-share-builder.spec.ts"
+      ]
+    },
+    {
+      "id": "web-notifications",
+      "tags": ["notifications", "web"],
+      "paths": [
+        "apps/web/src/components/Banner/**",
+        "apps/web/src/components/NavBar/NotificationBellButton.*",
+        "apps/web/src/app/notifications/**",
+        "apps/web/src/lib/notifications/**",
+        "apps/web/src/contexts/Notifications.tsx",
+        "apps/web/src/hooks/useNotificationsUnreadCount.ts"
+      ],
+      "web": [
+        "apps/web/e2e/notifications-inbox.spec.ts",
+        "apps/web/e2e/notification-bell-lapsed.spec.ts"
+      ],
+      "mobileFlows": ["notifications-inbox", "push", "banner-notification"]
+    },
+    {
+      "id": "web-media-detail",
+      "tags": ["podcast", "artist", "album", "track", "episode"],
+      "paths": [
+        "apps/web/src/app/podcast/**",
+        "apps/web/src/app/artist/**",
+        "apps/web/src/app/album/**",
+        "apps/web/src/app/track/**",
+        "apps/web/src/app/episode/**",
+        "apps/web/src/components/Media/**",
+        "apps/web/src/components/Common/**",
+        "apps/web/src/components/Core/**",
+        "apps/web/src/components/List/ItemChapters/**",
+        "apps/web/src/components/List/ItemSoundbites/**",
+        "apps/web/src/components/List/LiveItem/**",
+        "apps/web/src/components/MediaListChips/**"
+      ],
+      "web": [
+        "apps/web/e2e/podcast-channel-rss-parse-status.spec.ts",
+        "apps/web/e2e/artist-page-albums-and-tracks.spec.ts",
+        "apps/web/e2e/track-artist-byline.spec.ts",
+        "apps/web/e2e/episode-show-notes.spec.ts"
+      ],
+      "mobileFlows": ["podcast-episode", "artist", "album", "track"]
+    },
+    {
+      "id": "web-seo-routes",
+      "tags": ["seo", "routing"],
+      "paths": [
+        "apps/web/src/lib/seo/**",
+        "apps/web/src/app/.well-known/**",
+        "apps/web/src/lib/ssr/**"
+      ],
+      "web": [
+        "apps/web/e2e/seo-canonical.spec.ts",
+        "apps/web/e2e/seo-noindex-routes.spec.ts",
+        "apps/web/e2e/seo-public-content-metadata.spec.ts",
+        "apps/web/e2e/seo-robots-and-sitemap.spec.ts",
+        "apps/web/e2e/seo-static-pages-metadata.spec.ts",
+        "apps/web/e2e/seo-profile-sharable-status.spec.ts"
+      ]
+    },
+    {
+      "id": "management-admins",
+      "tags": ["management", "admins"],
+      "paths": [
+        "apps/management-web/src/app/(management)/admins/**",
+        "apps/management-web/src/app/(public-flows)/admins/**",
+        "apps/management-web/src/components/admins/**"
+      ],
+      "managementWeb": [
+        "apps/management-web/e2e/admins-list.spec.ts",
+        "apps/management-web/e2e/admins-detail-invite.spec.ts",
+        "apps/management-web/e2e/admins-new-permissions-templates.spec.ts",
+        "apps/management-web/e2e/admins-force-logout.spec.ts"
+      ]
+    },
+    {
+      "id": "management-users",
+      "tags": ["management", "users"],
+      "paths": [
+        "apps/management-web/src/app/(management)/users/**",
+        "apps/management-web/src/components/users/**"
+      ],
+      "managementWeb": [
+        "apps/management-web/e2e/users-list.spec.ts",
+        "apps/management-web/e2e/users-detail-force-logout.spec.ts",
+        "apps/management-web/e2e/users-edit-advanced-overrides.spec.ts",
+        "apps/management-web/e2e/users-new-create-username-only.spec.ts"
+      ]
+    },
+    {
+      "id": "management-billing",
+      "tags": ["management", "billing"],
+      "paths": [
+        "apps/management-web/src/app/(management)/billing/**",
+        "apps/management-web/src/app/(management)/products/**",
+        "apps/management-web/src/components/billing/**"
+      ],
+      "managementWeb": [
+        "apps/management-web/e2e/billing-channels.spec.ts",
+        "apps/management-web/e2e/billing-help.spec.ts",
+        "apps/management-web/e2e/products-hub.spec.ts",
+        "apps/management-web/e2e/users-billing-membership.spec.ts"
+      ]
+    },
+    {
+      "id": "management-feeds",
+      "tags": ["management", "feeds"],
+      "paths": ["apps/management-web/src/app/(management)/feeds/**"],
+      "managementWeb": [
+        "apps/management-web/e2e/feeds-allowed.spec.ts",
+        "apps/management-web/e2e/feeds-flag-status.spec.ts",
+        "apps/management-web/e2e/feeds-merge-review.spec.ts",
+        "apps/management-web/e2e/feeds-remote-stubs.spec.ts"
+      ]
+    },
+    {
+      "id": "management-storage",
+      "tags": ["management", "storage"],
+      "paths": ["apps/management-web/src/app/(management)/storage/**"],
+      "managementWeb": [
+        "apps/management-web/e2e/storage-disabled.spec.ts",
+        "apps/management-web/e2e/storage-permissions.spec.ts",
+        "apps/management-web/e2e/storage-superuser-crud-enabled.spec.ts"
+      ]
+    },
+    {
+      "id": "management-stats",
+      "tags": ["management", "stats"],
+      "paths": ["apps/management-web/src/app/(management)/stats/**"],
+      "managementWeb": [
+        "apps/management-web/e2e/stats-page.spec.ts",
+        "apps/management-web/e2e/stats-flagged-listeners.spec.ts"
+      ]
+    },
+    {
+      "id": "management-tools",
+      "tags": ["management", "settings"],
+      "paths": [
+        "apps/management-web/src/app/(management)/settings/**",
+        "apps/management-web/src/app/(management)/web/**",
+        "apps/management-web/src/app/(management)/database/**",
+        "apps/management-web/src/app/(management)/workers/**"
+      ],
+      "managementWeb": [
+        "apps/management-web/e2e/settings-page.spec.ts",
+        "apps/management-web/e2e/embed-demo-config.spec.ts",
+        "apps/management-web/e2e/database-table-browser.spec.ts",
+        "apps/management-web/e2e/workers-page.spec.ts"
+      ]
+    },
+    {
+      "id": "management-notifications",
+      "tags": ["management", "notifications"],
+      "paths": ["apps/management-web/src/app/(management)/notifications/**"],
+      "managementWeb": [
+        "apps/management-web/e2e/admin-notifications.spec.ts",
+        "apps/management-web/e2e/auth-session-notice.spec.ts"
+      ]
+    },
+    {
+      "id": "management-shell",
+      "tags": ["management", "shell"],
+      "paths": [
+        "apps/management-web/src/components/ManagementAppLayout/**",
+        "apps/management-web/src/components/ManagementNavBar/**",
+        "apps/management-web/src/components/ManagementLocaleSelector/**",
+        "apps/management-web/src/components/ManagementThemeSwitcher/**",
+        "apps/management-web/src/components/Table/**",
+        "apps/management-web/src/components/ManagementProbeChromeGate/**",
+        "apps/management-web/src/styles/**"
+      ],
+      "managementWeb": [
+        "apps/management-web/e2e/navbar-chrome.spec.ts",
+        "apps/management-web/e2e/seo-noindex.spec.ts",
+        "apps/management-web/e2e/smoke.spec.ts"
+      ]
+    },
+    {
+      "id": "management-api",
+      "tags": ["management", "api"],
+      "paths": ["apps/management-api/**"],
+      "managementWeb": [
+        "apps/management-web/e2e/smoke.spec.ts",
+        "apps/management-web/e2e/admins-list.spec.ts",
+        "apps/management-web/e2e/users-list.spec.ts",
+        "apps/management-web/e2e/feeds-allowed.spec.ts"
+      ]
+    },
+    {
+      "id": "api-backend",
+      "tags": ["api", "smoke"],
+      "paths": ["apps/api/**"],
+      "web": ["apps/web/e2e/smoke.spec.ts"],
+      "mobileFlows": ["api-health", "hello-world"]
+    },
+    {
+      "id": "test-fixtures",
+      "tags": ["test-assets", "smoke"],
+      "paths": ["tools/test-assets/**"],
+      "web": ["apps/web/e2e/smoke.spec.ts", "apps/web/e2e/media-player-foundation.spec.ts"],
+      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+    },
+    {
+      "id": "mobile-smoke-shell",
+      "tags": ["mobile", "smoke"],
+      "paths": [
+        "apps/mobile/src/components/screen/**",
+        "apps/mobile/src/components/primitives/**",
+        "apps/mobile/src/theme/**",
+        "apps/mobile/src/i18n/**",
+        "apps/mobile/src/navigation/**",
+        "apps/mobile/src/lib/navigation/**",
+        "apps/mobile/App.tsx",
+        "apps/mobile/index.js",
+        "apps/mobile/app.config.*",
+        "apps/mobile/eas.json"
+      ],
+      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+    },
+    {
+      "id": "mobile-auth",
+      "tags": ["mobile", "auth"],
+      "paths": [
+        "apps/mobile/src/screens/auth/**",
+        "apps/mobile/src/auth/**",
+        "apps/mobile/src/components/auth/**"
+      ],
+      "mobileFlows": ["auth-login", "auth-logout", "auth-change-password", "auth-sessions"]
+    },
+    {
+      "id": "mobile-home-browse",
+      "tags": ["mobile", "home", "browse"],
+      "paths": [
+        "apps/mobile/src/screens/home/**",
+        "apps/mobile/src/screens/browse/**",
+        "apps/mobile/src/screens/library/**",
+        "apps/mobile/src/lib/home/**",
+        "apps/mobile/src/lib/rows/**",
+        "apps/mobile/src/components/section/**"
+      ],
+      "mobileFlows": ["home", "browse", "library-playlists", "subscriptions-anonymous"]
+    },
+    {
+      "id": "mobile-player",
+      "tags": ["mobile", "playback"],
+      "paths": [
+        "apps/mobile/src/screens/player/**",
+        "apps/mobile/src/components/player/**",
+        "apps/mobile/src/playback/**",
+        "apps/mobile/src/lib/playback/**",
+        "apps/mobile/src/lib/queue/**",
+        "apps/mobile/src/components/download/**"
+      ],
+      "mobileFlows": [
+        "player-screen",
+        "playback-resume-on-relaunch",
+        "hls-playback",
+        "queue-screen"
+      ]
+    },
+    {
+      "id": "mobile-add-by-rss",
+      "tags": ["mobile", "add-by-rss"],
+      "paths": [
+        "apps/mobile/src/screens/rss/**",
+        "apps/mobile/src/lib/addByRss/**",
+        "apps/mobile/src/lib/remoteItems/**"
+      ],
+      "mobileFlows": [
+        "add-by-rss",
+        "add-by-rss-credentials",
+        "add-by-rss-remote-items",
+        "remote-item-stubs"
+      ]
+    },
+    {
+      "id": "mobile-settings-profile",
+      "tags": ["mobile", "settings"],
+      "paths": [
+        "apps/mobile/src/screens/more/**",
+        "apps/mobile/src/screens/profile/**",
+        "apps/mobile/src/components/settings/**",
+        "apps/mobile/src/prefs/**",
+        "apps/mobile/src/lib/opml/**",
+        "apps/mobile/src/tasteProfileConsent/**",
+        "apps/mobile/src/terms/**"
+      ],
+      "mobileFlows": ["settings-select", "settings-developer", "opml", "taste-profile"]
+    },
+    {
+      "id": "mobile-media-detail",
+      "tags": ["mobile", "podcast", "artist", "album", "track"],
+      "paths": [
+        "apps/mobile/src/screens/podcast/**",
+        "apps/mobile/src/screens/episode/**",
+        "apps/mobile/src/screens/artist/**",
+        "apps/mobile/src/screens/album/**",
+        "apps/mobile/src/screens/track/**",
+        "apps/mobile/src/screens/channel/**",
+        "apps/mobile/src/components/channel/**",
+        "apps/mobile/src/components/content/**"
+      ],
+      "mobileFlows": ["podcast-episode", "artist", "album", "track"]
+    },
+    {
+      "id": "mobile-clips-boost",
+      "tags": ["mobile", "clips", "membership", "boost"],
+      "paths": [
+        "apps/mobile/src/screens/clip/**",
+        "apps/mobile/src/billing/**",
+        "apps/mobile/src/membership/**",
+        "apps/mobile/src/v4v/**",
+        "apps/mobile/src/lib/boost/**",
+        "apps/mobile/src/components/boost/**",
+        "apps/mobile/src/components/clip/**",
+        "apps/mobile/src/components/membership/**"
+      ],
+      "mobileFlows": ["make-clip", "boost-entry", "boost-send", "membership-gate"]
+    },
+    {
+      "id": "mobile-notifications",
+      "tags": ["mobile", "notifications"],
+      "paths": [
+        "apps/mobile/src/notifications/**",
+        "apps/mobile/src/push/**",
+        "apps/mobile/src/screens/notifications/**"
+      ],
+      "mobileFlows": ["notifications-inbox", "push", "banner-notification"]
+    },
+    {
+      "id": "mobile-search-people",
+      "tags": ["mobile", "search", "people"],
+      "paths": [
+        "apps/mobile/src/screens/search/**",
+        "apps/mobile/src/screens/person/**",
+        "apps/mobile/src/components/person/**",
+        "apps/mobile/src/components/searchDetail/**"
+      ],
+      "mobileFlows": ["search", "person", "search-unparsed"]
+    },
+    {
+      "id": "mobile-data-migration",
+      "tags": ["mobile", "data", "migration"],
+      "paths": [
+        "apps/mobile/src/data/**",
+        "apps/mobile/src/sync/**",
+        "apps/mobile/src/migration/**",
+        "apps/mobile/src/screens/migration/**",
+        "apps/mobile/src/lib/account/**"
+      ],
+      "mobileFlows": [
+        "v4-carryover-anonymous",
+        "library-downloads",
+        "offline-mode",
+        "download-format"
+      ]
+    },
+    {
+      "id": "mobile-native-ios",
+      "tags": ["mobile", "ios"],
+      "paths": ["apps/mobile/ios/**"],
+      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"],
+      "mobilePlatforms": ["ios"]
+    },
+    {
+      "id": "mobile-native-android",
+      "tags": ["mobile", "android"],
+      "paths": ["apps/mobile/android/**"],
+      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"],
+      "mobilePlatforms": ["android"]
+    },
+    {
+      "id": "mobile-e2e-harness",
+      "tags": ["mobile", "e2e-harness"],
+      "paths": ["apps/mobile/e2e/**", "apps/mobile/src/lib/e2e/**", "scripts/mobile/**"],
+      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+    },
+    {
+      "id": "global-shared-ui-config",
+      "tags": ["shared", "config"],
+      "requiresExplicit": true,
+      "paths": [
+        "packages/ui/**",
+        "packages/design-tokens/**",
+        "packages/i18n-catalog/**",
+        "packages/helpers/**",
+        "packages/helpers-backend/**",
+        "packages/helpers-browser/**",
+        "packages/helpers-config/**",
+        "packages/helpers-requests/**",
+        "packages/helpers-validation/**",
+        "packages/http-request-core/**",
+        "packages/integrations-web/**",
+        "packages/management-api-requests/**",
+        "packages/orm/**",
+        "packages/billing/**",
+        "packages/notifications/**",
+        "packages/parser/**",
+        "packages/parser-mapping/**",
+        "packages/runtime-config-sidecar/**",
+        "packages/external-services-*/**",
+        "packages/v4v-*/**",
+        "packages/worker-commands/**",
+        "packages/mq/**",
+        "packages/observability/**",
+        "packages/extension-metrics-sdk/**",
+        "packages/directory-filter-*/**",
+        "apps/web/src/components/App/**",
+        "apps/web/src/components/Footer/**",
+        "apps/web/src/components/Modal/**",
+        "apps/web/src/components/ErrorBoundary/**",
+        "apps/web/src/styles/**",
+        "apps/web/src/i18n/**",
+        "apps/web/src/config/**",
+        ".github/workflows/**",
+        "scripts/ci/**",
+        "scripts/testing/**",
+        "scripts/e2e-html-*",
+        "package.json",
+        "package-lock.json",
+        "Makefile"
+      ],
+      "web": ["apps/web/e2e/smoke.spec.ts"],
+      "managementWeb": ["apps/management-web/e2e/smoke.spec.ts"],
+      "mobileFlows": ["hello-world", "api-health"]
+    }
+  ]
+}
