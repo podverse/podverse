@@ -109,8 +109,8 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       paddingHorizontal: tokens.spacing.lg,
     },
     sectionTitle: {
+      ...typography.subheading,
       color: themeStyles.textSecondary.color,
-      fontSize: 13,
       fontWeight: '700',
       paddingHorizontal: tokens.spacing.lg,
       paddingVertical: tokens.spacing.base,

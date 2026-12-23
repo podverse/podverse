@@ -75,7 +75,26 @@ name: Podcast Episode Flow
     id: "media-row-action-download-.*"
 - takeScreenshot: podcast-episode-episode-more-menu
 - tapOn:
-    id: "media-row-menu-.*-cancel"
+    id: "media-row-action-add-to-playlist-.*"
+- extendedWaitUntil:
+    visible:
+      id: add-to-playlist-sheet
+    timeout: ${TIMEOUT_FASTER}
+- assertVisible:
+    id: add-to-playlist-create
+- takeScreenshot: podcast-episode-add-to-playlist-sheet
+- tapOn:
+    id: add-to-playlist-create
+- extendedWaitUntil:
+    visible:
+      id: playlist-form-screen
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: podcast-episode-add-to-playlist-create
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: podcast-episode-episode-detail
 
 # Clips are always offered. Zero clips is an empty pane, not a failed request.

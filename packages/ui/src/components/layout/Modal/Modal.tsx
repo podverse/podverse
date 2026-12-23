@@ -20,6 +20,8 @@ type ModalSharedProps = {
   contentOverflowHidden?: boolean;
   contentTransparent?: boolean;
   header?: string;
+  /** Optional trailing action beside the close button when the modal has a header row. */
+  headerAction?: ReactNode;
   isOpen: boolean;
   modalContentMaxWidth?: number;
 };
@@ -91,6 +93,7 @@ function ModalImpl(props: ModalProps) {
     contentOverflowHidden,
     contentTransparent,
     header,
+    headerAction,
     isOpen,
     modalContentMaxWidth,
   } = props;
@@ -161,15 +164,20 @@ function ModalImpl(props: ModalProps) {
             <span className={styles.modalHeaderText} title={header}>
               {header}
             </span>
-            {dismiss ? (
-              <button
-                aria-label={closeButtonAriaLabel}
-                className={styles.modalCloseButton}
-                onClick={onClose}
-                type="button"
-              >
-                <FaTimes />
-              </button>
+            {headerAction !== undefined || dismiss ? (
+              <div className={styles.modalHeaderControls}>
+                {headerAction}
+                {dismiss ? (
+                  <button
+                    aria-label={closeButtonAriaLabel}
+                    className={styles.modalCloseButton}
+                    onClick={onClose}
+                    type="button"
+                  >
+                    <FaTimes />
+                  </button>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : null}

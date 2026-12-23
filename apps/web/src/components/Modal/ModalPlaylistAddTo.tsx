@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
+import { FaPenToSquare } from 'react-icons/fa6';
 
 import type { QueryParamsQueueMedium } from '@podverse/helpers';
 import type { AddByRSSResourceData, DTOPlaylist } from '@podverse/helpers';
@@ -15,7 +16,15 @@ import {
 } from '@podverse/helpers';
 import { getTotalPages } from '@podverse/helpers';
 import type { ReqPlaylistPrivateContainsParams } from '@podverse/helpers-requests';
-import { ButtonTabs, CallToActionMessage, FormStack, Modal } from '@podverse/ui';
+import {
+  ButtonTabs,
+  CallToActionMessage,
+  EmptyStateText,
+  FormStack,
+  IconButton,
+  LoadingSpinner,
+  Modal,
+} from '@podverse/ui';
 
 import { MEDIUM } from '../../constants/medium';
 import { ROUTES } from '../../constants/routes';
@@ -166,6 +175,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
   const { modalPlaylistAddTo, setModalPlaylistAddTo, setModalAuthLogin } = useModals();
   const router = useRouter();
   const [playlists, setPlaylists] = React.useState<DTOPlaylist[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [containedIds, setContainedIds] = React.useState<ReadonlySet<string>>(new Set());
   const [busyIds, setBusyIds] = React.useState<ReadonlySet<string>>(new Set());
   const busyRef = React.useRef<Set<string>>(new Set());
@@ -199,45 +209,55 @@ export const ModalPlaylistAddTo: React.FC = () => {
 
   useSkipInitialEffect(() => {
     const handleFetch = async () => {
-      const params = containsParams(modalPlaylistAddTo);
-      const medium = getCurrentMediumId(filterParams, modalPlaylistAddTo);
-      const listPromise = fetchPlaylists(1, medium);
-      const containsPromise =
-        params === null
-          ? Promise.resolve({ playlist_id_texts: [] })
-          : apiRequestService.reqPlaylistPrivateContains(params);
-      const [{ playlists, totalPages }, contains] = await Promise.all([
-        listPromise,
-        containsPromise,
-      ]);
-      setPlaylists(playlists);
-      setContainedIds(new Set(contains.playlist_id_texts));
-      setTotalPages(totalPages);
+      setIsLoading(true);
+      try {
+        const params = containsParams(modalPlaylistAddTo);
+        const medium = getCurrentMediumId(filterParams, modalPlaylistAddTo);
+        const listPromise = fetchPlaylists(1, medium);
+        const containsPromise =
+          params === null
+            ? Promise.resolve({ playlist_id_texts: [] })
+            : apiRequestService.reqPlaylistPrivateContains(params);
+        const [{ playlists, totalPages }, contains] = await Promise.all([
+          listPromise,
+          containsPromise,
+        ]);
+        setPlaylists(playlists);
+        setContainedIds(new Set(contains.playlist_id_texts));
+        setTotalPages(totalPages);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     if (
       loggedInAccount &&
       (modalPlaylistAddTo.channel || modalPlaylistAddTo.addByRSSResourceData)
     ) {
-      handleFetch();
+      void handleFetch();
     }
   }, [modalPlaylistAddTo.channel, modalPlaylistAddTo.addByRSSResourceData]);
 
   useSkipInitialEffect(() => {
     const handleFetch = async () => {
-      const { playlists, totalPages } = await fetchPlaylists(
-        filterParams.page,
-        getCurrentMediumId(filterParams, modalPlaylistAddTo)
-      );
-      setPlaylists(playlists);
-      setTotalPages(totalPages);
+      setIsLoading(true);
+      try {
+        const { playlists, totalPages } = await fetchPlaylists(
+          filterParams.page,
+          getCurrentMediumId(filterParams, modalPlaylistAddTo)
+        );
+        setPlaylists(playlists);
+        setTotalPages(totalPages);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     if (
       loggedInAccount &&
       (modalPlaylistAddTo.channel || modalPlaylistAddTo.addByRSSResourceData)
     ) {
-      handleFetch();
+      void handleFetch();
     }
   }, [filterParams]);
 
@@ -254,6 +274,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
     setContainedIds(new Set());
     setBusyIds(new Set());
     setPlaylists([]);
+    setIsLoading(false);
   };
 
   const mediumIdForTabs =
@@ -331,7 +352,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
     }
   };
 
-  const hasNoPlaylists = loggedInAccount && playlists.length === 0;
+  const hasNoPlaylists = loggedInAccount && !isLoading && playlists.length === 0;
 
   const onCreatePlaylist = () => {
     clearModalPlaylistAddTo();
@@ -351,12 +372,25 @@ export const ModalPlaylistAddTo: React.FC = () => {
 
   const addByRSSTitle = modalPlaylistAddTo.addByRSSResourceData?.title ?? null;
 
+  const createPlaylistAction = loggedInAccount ? (
+    <IconButton
+      aria-label={tFeatures('playlist.create_playlist')}
+      appearance="control"
+      onClick={onCreatePlaylist}
+      testId="add-to-playlist-create"
+      title={tFeatures('playlist.create_playlist')}
+    >
+      <FaPenToSquare aria-hidden />
+    </IconButton>
+  ) : undefined;
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={clearModalPlaylistAddTo}
       closeButtonAriaLabel={tMisc('close_modal')}
       header={header}
+      headerAction={createPlaylistAction}
       ariaLabel={header}
     >
       {!loggedInAccount && (
@@ -394,13 +428,20 @@ export const ModalPlaylistAddTo: React.FC = () => {
             buttonTabs={buttonTabs}
             selectedKey={getCurrentMediumId(filterParams, modalPlaylistAddTo)}
           />
-          {hasNoPlaylists ? (
-            <CallToActionMessage
-              layout="modal"
-              message={tInstructions('no_playlists_created')}
-              buttonLabel={tFeatures('playlist.create_playlist')}
-              onButtonClick={onCreatePlaylist}
-            />
+          {isLoading ? (
+            <div
+              aria-live="polite"
+              className={styles.loadingState}
+              data-testid="add-to-playlist-loading"
+              role="status"
+            >
+              <LoadingSpinner decorative size="medium" />
+              <span>{tMisc('loading_your_content')}</span>
+            </div>
+          ) : hasNoPlaylists ? (
+            <EmptyStateText data-testid="add-to-playlist-empty" role="status">
+              {tInstructions('no_playlists_created')}
+            </EmptyStateText>
           ) : (
             <ListPlaylists
               page={filterParams.page}

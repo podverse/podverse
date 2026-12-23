@@ -27,6 +27,7 @@ import { queueRepository } from '../../data';
 import { usePrimaryQueue } from '../../hooks/usePrimaryQueue';
 import { useQueueResourcesAbridgedIndex } from '../../hooks/useQueueResourcesAbridgedIndex';
 import { useQueueResourcesLoadActive } from '../../hooks/useQueueResourcesLoadActive';
+import { shouldReplaceCachedValue } from '../../lib/cachedValue';
 import { resolveListFill } from '../../lib/listFill';
 import {
   type PlaybackTargetQueueRow,
@@ -192,6 +193,12 @@ export function QueueScreenBody() {
     selectedMediumId !== null && playerMediumId !== null && selectedMediumId === playerMediumId;
 
   useEffect(() => {
+    // The load that settles a medium commits its rows and spinner together. Ignore context
+    // writes while that load is in flight so the screen cannot paint an intermediate frame.
+    if (isInitialLoading) {
+      return;
+    }
+
     const expectedMediumId = getQueueMediumIdFromType(selectedMedium);
     if (
       expectedMediumId === null ||
@@ -205,12 +212,17 @@ export function QueueScreenBody() {
       playingContentId,
       viewedQueueMatchesPlayerMedium,
     });
-    queueResourcesRef.current = split.upcoming;
-    setQueueResources(split.upcoming);
-    setNowPlayingQueueResource(split.nowPlaying);
+    if (shouldReplaceCachedValue(queueResourcesRef.current, split.upcoming)) {
+      queueResourcesRef.current = split.upcoming;
+      setQueueResources(split.upcoming);
+    }
+    setNowPlayingQueueResource((previous) =>
+      shouldReplaceCachedValue(previous, split.nowPlaying) ? split.nowPlaying : previous
+    );
   }, [
     activeQueue,
     activeQueueUpcomingResources,
+    isInitialLoading,
     playingContentId,
     selectedMedium,
     viewedQueueMatchesPlayerMedium,
@@ -753,18 +765,23 @@ export function QueueScreenBody() {
     if (nowPlayingQueueResource === null) {
       return null;
     }
-    return queueResourceToHomeRow(nowPlayingQueueResource, 'queue', {
+    const row = queueResourceToHomeRow(nowPlayingQueueResource, 'queue', {
       addByRssPrivateTitle: t('features.add_by_rss.private_item_placeholder'),
     });
+    return row === null ? null : { ...row, description: null };
   }, [nowPlayingQueueResource, t]);
 
-  const showNowPlayingSection = nowPlayingHomeRow !== null || playerOnlyNowPlayingRow !== null;
+  const isQueueSettled = !isInitialLoading && settledMedium === selectedMedium;
+  const showNowPlayingSection =
+    isQueueSettled &&
+    !(errorKey !== null && queueRows.length === 0) &&
+    (nowPlayingHomeRow !== null || playerOnlyNowPlayingRow !== null);
 
   const emptyMessageKey =
     selectedMedium === 'music' ? 'features.queue.empty_music' : 'features.queue.empty_podcasts';
   const queueFill = resolveListFill({
     errorKey,
-    isSettled: !isInitialLoading && settledMedium === selectedMedium,
+    isSettled: isQueueSettled,
     rowCount: showNowPlayingSection ? queueRows.length + 1 : queueRows.length,
   });
   const listEmpty = useMemo(() => {

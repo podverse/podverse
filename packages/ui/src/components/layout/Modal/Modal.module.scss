@@ -36,8 +36,15 @@
   white-space: nowrap;
 }
 
-.modalCloseButton {
+.modalHeaderControls {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--spacing-md);
   margin-left: var(--spacing-lg);
+}
+
+.modalCloseButton {
   background: var(--background-color-tertiary);
   border: none;
   cursor: pointer;
@@ -54,7 +61,6 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  margin-left: 0;
 }
 
 .modalChildren {

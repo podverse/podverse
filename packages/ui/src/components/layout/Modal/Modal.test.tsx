@@ -56,6 +56,33 @@ describe('Modal', () => {
     expect(screen.getByText('Modal body')).toBeTruthy();
   });
 
+  it('renders a header action beside the close control', () => {
+    const onClose = vi.fn();
+    const onAction = vi.fn();
+
+    render(
+      <Modal
+        ariaLabel="Header action dialog"
+        closeButtonAriaLabel="Close dialog"
+        header="Add to Playlist"
+        headerAction={
+          <button aria-label="Create Playlist" onClick={onAction} type="button">
+            Create
+          </button>
+        }
+        isOpen
+        onClose={onClose}
+      >
+        <p>Modal body</p>
+      </Modal>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create Playlist' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toBeTruthy();
+    expect(screen.getByText('Add to Playlist')).toBeTruthy();
+  });
+
   it('sets default --modal-content-max-width on the content panel', () => {
     const { container } = render(
       <Modal ariaLabel="Sized" closeButtonAriaLabel="Close" isOpen onClose={() => {}}>

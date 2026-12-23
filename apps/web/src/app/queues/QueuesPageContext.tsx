@@ -56,6 +56,8 @@ export const QueuesPageContextProvider = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [showLoginMessage, setShowLoginMessage] = useState<boolean>(false);
   const mediumTabsRequestRef = useRef(0);
+  const queueRequestIdRef = useRef(0);
+  const loadedMediumRef = useRef<string | null>(null);
   const { loggedInAccount } = useAccount();
   const apiRequestService = getApiRequestService();
 
@@ -119,14 +121,26 @@ export const QueuesPageContextProvider = ({
   }, [musicEnabled, recomputeMediumTabs]);
 
   useEffect(() => {
+    const requestId = queueRequestIdRef.current + 1;
+    queueRequestIdRef.current = requestId;
+    const isCurrent = () => queueRequestIdRef.current === requestId;
+    const mediumKey = filterParams.medium ?? 'av';
+
     async function fetchQueueResources() {
       if (!loggedInAccount) {
+        if (!isCurrent()) {
+          return;
+        }
+        loadedMediumRef.current = null;
         setQueueResources([]);
         setShowLoginMessage(true);
         setIsLoading(false);
         return;
       }
 
+      if (loadedMediumRef.current !== null && loadedMediumRef.current !== mediumKey) {
+        setQueueResources([]);
+      }
       setIsLoading(true);
 
       const currentMediumId = getQueueMediumIdFromType(filterParams.medium) || MediumEnum.AV;
@@ -139,10 +153,18 @@ export const QueuesPageContextProvider = ({
           await apiRequestService.reqQueueResourcesGetAllUpcomingByQueueIdText(
             currentQueue.id_text
           );
+        if (!isCurrent()) {
+          return;
+        }
+        loadedMediumRef.current = mediumKey;
         setQueueResources(
           combineQueueNowPlayingAndUpcoming(nowPlayingResource, upcomingQueueResources)
         );
       } else {
+        if (!isCurrent()) {
+          return;
+        }
+        loadedMediumRef.current = mediumKey;
         setQueueResources([]);
       }
 
@@ -154,7 +176,7 @@ export const QueuesPageContextProvider = ({
       }
     }
 
-    fetchQueueResources();
+    void fetchQueueResources();
   }, [filterParams, loggedInAccount, musicEnabled, recomputeMediumTabs]);
 
   return (
