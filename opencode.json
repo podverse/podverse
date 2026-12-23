@@ -3,6 +3,16 @@
   "permissions": [
     {
       "action": "shell",
+      "resource": "git push *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
       "resource": "git push *--force*",
       "effect": "ask"
     },
@@ -148,6 +158,26 @@
     },
     {
       "action": "shell",
+      "resource": "git push *+main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *+develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *+staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *+master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git push *'main'*",
       "effect": "ask"
     },
@@ -204,6 +234,86 @@
     {
       "action": "shell",
       "resource": "git * push * master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *refs/heads/main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *refs/heads/develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *refs/heads/staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *refs/heads/master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *+main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *+develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *+staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *+master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *'main'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *\"main\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *'develop'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *\"develop\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *'staging'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *\"staging\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *'master'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push *\"master\"*",
       "effect": "ask"
     },
     {
