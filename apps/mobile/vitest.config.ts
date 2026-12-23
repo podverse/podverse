@@ -332,6 +332,7 @@ export default defineConfig({
       'src/lib/rows/liveItemRows.test.ts',
       'src/lib/share/shareSheetPassthrough.test.ts',
       'src/lib/share/shareUrl.test.ts',
+      'src/lib/transcript/transcriptWindow.test.ts',
       'src/membership/checkoutUrl.test.ts',
       'src/membership/membershipDenial.test.ts',
       'src/membership/storeCheckout.test.ts',
