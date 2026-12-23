@@ -186,6 +186,12 @@ not clear the wallet.
 Wallet setup (connect, paste, Alby Hub, and resume) requires sign-in. Signed out, those screens
 show a sign-in prompt and do not keep a connection.
 
+On cold start, `hydrateFromSecureStorage` calls `resumeNwcApproval()` after the stored token and
+cached account snapshot are loaded. A pending approval saved before the app was backgrounded or
+stopped listens again while its approval window remains, and is cleared as `timed_out` once the
+window has passed. Startup does not resume it without a cached account snapshot, because the
+owner check would otherwise see no account.
+
 ### What proves a payment
 
 An invoice payment counts only when the wallet returns a preimage whose SHA-256 equals the

@@ -102,7 +102,9 @@ that must not offer Bitcoin sets `BOOST_LIGHTNING_ENABLED=0`.
 
 6. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
    wallet shares them. Either one can be missing. Returning to the app after the 10-minute
-   deadline shows **The wallet did not respond. Try again.** and lets the listener retry.
+   deadline shows **The wallet did not respond. Try again.** and lets the listener retry. If the
+   phone stopped the app while the browser was open, the next cold start with the same signed-in
+   account resumes a pending approval while its window remains.
 
 The connection asks the wallet for `pay_invoice`, `pay_keysend`, `get_balance`, and `get_info`.
 A wallet that can pay invoices and cannot keysend still connects. Before you send, the boost

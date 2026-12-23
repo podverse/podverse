@@ -26,7 +26,7 @@ import { debugTrace } from '../debug/debugTraceRuntime';
 import { resolveSupportedLocale } from '../i18n/locale';
 import { startFcmTokenRefreshSync, stopFcmTokenRefreshSync } from '../push/fcmDeviceSync';
 import { shouldRequestForegroundSync } from '../sync/foregroundAppSync';
-import { disconnectNwc } from '../v4v/nwc/nwcController';
+import { disconnectNwc, resumeNwcApproval } from '../v4v/nwc/nwcController';
 import {
   clearNwcDeviceConnection,
   dropLegacyAlbyWalletSecrets,
@@ -286,8 +286,9 @@ export const createAuthSessionActions = (
     // Both sources here are local — SecureStore for the tokens, SQLite for the account — so the
     // shell renders at the correct signed-in state without a single request. `SyncProvider` sees
     // the resolved status and queues the refresh behind the app being usable.
+    let cachedAccount: DTOAccount | null = null;
     try {
-      const cachedAccount = await accountRepository.getSnapshot();
+      cachedAccount = await accountRepository.getSnapshot();
       if (cachedAccount !== null) {
         host.setAccount(cachedAccount);
         await reconcileAccountPrefsFromAccount(cachedAccount);
@@ -301,6 +302,12 @@ export const createAuthSessionActions = (
     // arrive behind the sync indicator.
     host.setStatus('authenticated');
     host.setError(null);
+
+    // The controller reads the account owner from this cached snapshot. Resume after it is loaded
+    // so an app killed during the browser handoff can finish a pending approval within its window.
+    if (cachedAccount !== null) {
+      void resumeNwcApproval().catch(() => undefined);
+    }
 
     if (storedRefreshToken !== null) {
       primeAccessTokenRefresh({
