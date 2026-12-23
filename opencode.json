@@ -308,6 +308,66 @@
     },
     {
       "action": "shell",
+      "resource": "git checkout *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * checkout *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git switch *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * switch *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * stash *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * reset *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git restore *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * restore *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git push *--dry-run*",
       "effect": "allow"
     },

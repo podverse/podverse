@@ -16,8 +16,9 @@ re-derive them here.
 ### Authoritative worktree workflow (link, don't duplicate)
 
 - **git-worktree-sibling** (`.cursor/skills/git-worktree-sibling/SKILL.md`) — create/name worktrees
-  as `podverse_<branch_slug>` siblings under `repos/pv/`; primary checkout stays on `develop`; run
-  `make local_env_worktree_setup` + `npm install` in each new worktree.
+  as `podverse_<branch_slug>` siblings under `repos/pv/`; primary checkout stays on the operator's
+  branch and is read-only for agents; run `make local_env_worktree_setup` + `npm install` in each
+  new worktree.
 - **mobile-worktree-scope** (`.cursor/skills/mobile-worktree-scope/SKILL.md`) — which mobile Tracks
   are safe to parallelize (PG groups) and native-vs-RN isolation. PG-8 (Track 12) is safe to
   parallelize with Tracks 13/14/15.

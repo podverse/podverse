@@ -24,7 +24,8 @@ Build order details and dependency-safe sequencing are documented in
 
 ### Starting a Feature
 
-Use the feature script to create a properly named branch:
+Start every change in a sibling worktree on a `<type>/<slug>` branch from `origin/develop`.
+The primary checkout is read-only for agents; do not switch its branch or edit files there.
 
 ```bash
 npm run start-feature
@@ -33,17 +34,12 @@ npm run start-feature
 This interactive script:
 
 - Prompts for feature type (feature, fix, chore, docs, hotfix, release, llm)
-- Creates a branch named `<type>/<slug>` (for example `feature/add-podcast-chapters`). See
-  [Branch naming](llm/DOCS-DEVELOPMENT-LLM.md#branch-naming).
+- Creates a sibling worktree and a branch named `<type>/<slug>` (for example
+  `feature/add-podcast-chapters`). See [Branch naming](llm/DOCS-DEVELOPMENT-LLM.md#branch-naming).
 - Links to GitHub issues (optional)
 
-To start a feature in a **new work tree** (so the main clone stays on `develop`):
-
-```bash
-make start_feature_worktree
-```
-
-Prompts, env, Nix, and install: [Local Env Overrides](env/LOCAL-ENV-OVERRIDES.md#start-a-feature-in-a-new-work-tree-one-command).
+`make start_feature_worktree` runs the same worktree script. Prompts, env, Nix, and install:
+[Local Env Overrides](env/LOCAL-ENV-OVERRIDES.md#start-a-feature-in-a-new-work-tree-one-command).
 
 ### During Development
 
@@ -57,7 +53,8 @@ If you **add or change dependencies** (or bump version), the lockfile must be ge
 
 ### Completing a Feature
 
-When ready to submit a PR, simply push your branch and open a PR.
+When the implementation and its checks pass, commit in the worktree, push the branch, and open
+the pull request. Agents do this automatically and return the pull request URL.
 
 ### Shell script formatting (optional)
 

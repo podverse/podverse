@@ -1,89 +1,80 @@
 # AGENTS.md
 
-## Git and publish
+## Git, worktree, and publish
 
-A change is an issue, a worktree, a `<type>/<slug>` branch, and a pull request into
-`develop`. This repo's trunk is `develop`. Agents commit, push that branch, and open the
-pull request. Name the branch in the push. The refspec is that name.
+A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`
+(trunk). The primary checkout is read-only: read/inspect okay; never edit, stage, commit,
+stash, reset, switch/checkout branches, clean, or push from it. Any write
+starts in a sibling worktree from `origin/develop` without switching the primary branch. If
+the primary checkout is dirty or holds the branch, leave it and ask; do not stash or clean it.
+Operator-requested planning files under `.llm/plans/active/` may stay here; do not plan when
+one shot suffices.
 
-Never merge, publish, or push a protected branch unless the current message or the active
-command's skill says so. The harness asks before those commands. Protected branches are
-`develop`, `staging`, and `main`, and `master` where that is the trunk.
+When complete and its checks pass, commit in the worktree, push the named branch, and open the
+PR (return its URL); name the branch in the push. Ask only on ambiguity, failing checks
+needing a decision, or an operator-only step. Unless explicitly told to work in the current
+checkout, never edit or commit there.
 
-A Podverse behavior change has a GitHub issue before the first product edit, and the commit
-subject includes the issue number.
+A Podverse behavior change has a GitHub issue before the first product edit; include its
+number in the commit subject. Never merge, publish, or push a protected branch unless the
+message or skill says so; the harness asks. Protected: `develop`, `staging`, `main`,
+`master` where trunk.
 
-The v4-to-v5 inventory pass is finished. It does not authorize a commit or a push.
-
-App SQL migrations go in `infra/k8s/base/ops/source/database/linear-migrations/app/`.
-Then run `make db_regen_linear_baseline`. Do not hand-edit the baseline archives.
+The finished v4-to-v5 inventory pass authorizes no commit or push. App SQL migrations go in
+`infra/k8s/base/ops/source/database/linear-migrations/app/`; run `make db_regen_linear_baseline`.
+Do not hand-edit baseline archives.
 
 ## Operator shorthand
 
-**next** means what to do next. A message that is only `r` means do the previous
-recommendation. Do not ask again.
+**next** = do what's next; a lone `r` repeats the prior recommendation. Do not ask again.
 
-One Cursor window. Do not open another window, create a worktree, or run abcplan unless
-the message says abcplan. abcwtpr uses a worktree only when named.
+One Cursor window: do not open another or run abcplan unless the message says it. Worktrees
+are required for writes and need no command; `abcwtpr` runs only when named.
 
-Ask and stop when the word is missing. `abcdeploysteps` and `abcdeployrun` need `podverse`
-or `metaboost`, then `alpha`, `beta`, or `production`. `abcreleasenotes` needs the repo
-word. `abcworktreesclean` needs the GitHub org or username. `abcplan` and `abctestall` use
-the checkout that has the work, and ask when more than one fits.
+`abcdeploysteps`/`abcdeployrun` need `podverse` or `metaboost`, then `alpha`, `beta`, or
+`production`; `abcreleasenotes` needs the repo word; `abcworktreesclean` needs the GitHub org or
+username; `abcplan`/`abctestall` need the checkout with the work. Ask when any is missing.
 
-Operator commands are a fenced `bash` block that parses in fish. No `<<` heredoc, no
-`VAR=value` prefix, no `[[ ]]`, and no arrays. The agent's own shell may use those. Name
-the terminal tab from `org-shared/.vscode/terminals.json`. Do not put a leave-running
-server in the same block as a one-shot.
+Operator commands: fish-safe `bash` fence (no heredoc, `VAR=value`, `[[ ]]`, arrays); agent
+shell may use those. Name terminal tab from `org-shared/.vscode/terminals.json`; keep
+leave-running servers separate.
 
 ## Commands
 
-Commands run from the repo root. Do not `cd` into a workspace. Do not pass `-w` to a
-root-only script. Mobile is not an npm workspace. Web and management-web end-to-end runs
-use `make` from the repo root. One web spec is
-`make e2e_test_web_report_spec SPEC=e2e/home.spec.ts`. The catalog is the
-`commands-from-monorepo-root` skill.
+Run from repo root; do not `cd` into a workspace or pass `-w` to a root-only script.
+Mobile is not an npm workspace. Web and management-web E2E use `make`; one spec:
+`make e2e_test_web_report_spec SPEC=e2e/home.spec.ts`. Catalog:
+`commands-from-monorepo-root`.
 
-Lower tiers cannot depend on higher. Read `architecture-tier-dependencies` before a
-package import crosses a tier.
+Lower tiers cannot depend on higher; read `architecture-tier-dependencies` before an import
+crosses a tier.
 
 ## Nix
 
-Node, npm, make, kubectl, and other tools come from the Nix flake. There is no global
-Node. From the repo root, once per shell:
-
-```bash
-eval "$(direnv export zsh)" && node --version
-```
-
-If `node` is still missing, prefix with `./scripts/nix/with-env` so Nix can write its cache.
+Tools come from the Nix flake; there is no global Node. From the repo root:
+`eval "$(direnv export zsh)" && node --version`. If `node` is still missing, prefix with
+`./scripts/nix/with-env` so Nix can write its cache.
 
 ## Secrets
 
-Treat every repository as public. Do not commit a key, token, password, service-account
-file, real `.env` value, decrypted secret, database dump, or a person's email, name, phone,
-address, or account id. When unsure, leave it out.
-
-The one account that may appear in a committed file is the rehearsal account
-`mitch@podverse.fm`, v4 id `eFv5NFx`. v4 rehearsal rows and `V4_DATABASE_URL` stay out
-(counts only; see `v4-backend-reference`). Mobile signing stays on EAS. `eas.json` may
-hold profile names, tracks, and `REPLACE_WITH_*` placeholders.
-
-Do not put a password, token, or key in a pasted command or in chat. Use the repo's secret
-script or the secret card. After a pasted secret, tell the operator to delete that history
-entry.
+Treat every repository as public. Never commit or paste a key, token, password, real `.env`
+value, decrypted secret, database dump, or personal/account data; counts and product ids are
+fine. The one allowed committed account is rehearsal `mitch@podverse.fm` (v4 `eFv5NFx`). v4
+rehearsal rows and `V4_DATABASE_URL` stay out (counts only; see `v4-backend-reference`). Mobile
+signing stays on EAS; `eas.json` may hold profile names, tracks, and `REPLACE_WITH_*`
+placeholders. Use the secret script/card and `read -r -s`; after a pasted secret, tell the
+operator to delete that history entry.
 
 ## Checks
 
-Before other work, run `./org-shared/llm/scripts/check-submodule.sh`. Stop if it fails.
+Before other work, run `./org-shared/llm/scripts/check-submodule.sh`; stop if it fails.
 
-Run lint, type-check, and the narrow unit test for the code you touched. API integration
-and E2E stay with the operator. The last abcplan prompt and every abcrenovate step still
-run lint, type-check, build, and `npm run test:unit`.
+Run lint, type-check, and the narrow unit test for code you touched. API integration and E2E
+stay with the operator. The last abcplan prompt and every abcrenovate step still run lint,
+type-check, build, and `npm run test:unit`.
 
-End an implementation response with a fenced `bash` block only for checks you did not run:
-API integration, web E2E, and mobile Maestro. Omit lint, type-check, and unit tests you
-already ran. The command catalog is `response-ending-make-verify`.
+End an implementation response with a fish-safe `bash` block only for checks you did not run:
+API integration, web E2E, and mobile Maestro. Omit checks already run. Catalog:
+`response-ending-make-verify`.
 
-Answer as briefly as conveys the point. Do not drop a command the operator must run or a
-risk they need. If the work is leaving the request, say so and wait.
+Answer briefly. Keep operator commands and risks; say when work leaves the request and wait.

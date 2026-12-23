@@ -148,10 +148,11 @@ step, run from your main clone (or any existing work tree):
 make start_feature_worktree
 ```
 
-This interactive command uses the same prompts as `npm run start-feature` (feature type, short name,
+This interactive command runs the same script as `npm run start-feature` (feature type, short name,
 optional issue numbers), then:
 
-- Creates a new work tree and branch (e.g. `feature/add-chapters` from `develop`)
+- Creates a new work tree and branch (e.g. `feature/add-chapters` from `origin/develop`) without
+  switching the primary checkout's branch
 - Runs `make local_env_worktree_setup` in the new work tree (link overrides, apply home-persisted
   secrets, sync Postgres passwords when the local DB container is running)
 - Runs `direnv allow` in the work tree (if direnv is installed) so the first terminal there loads
