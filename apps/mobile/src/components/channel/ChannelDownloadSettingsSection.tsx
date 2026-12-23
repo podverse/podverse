@@ -17,7 +17,6 @@ import type {
 } from '../../downloads/autoDownloadSettings';
 import {
   autoDownloadOverrideIsCustom,
-  clampAutoDownloadBackfillCount,
   EMPTY_AUTO_DOWNLOAD_OVERRIDE,
 } from '../../downloads/autoDownloadSettings';
 import {
@@ -26,14 +25,22 @@ import {
   skippedDownloadAllTotal,
 } from '../../downloads/channelDownloadAll';
 import { downloadManager } from '../../downloads/downloadManager';
-import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
+import { navigateToChannelAutoDownloadBackfillScreen } from '../../navigation';
+import { settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
+import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { ConfirmDialog } from '../feedback/ConfirmDialog';
-import { OptionChipGroup, SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
-import { Button } from '../primitives/Button';
-import { Card } from '../primitives/Card';
+import {
+  FormActions,
+  OptionChipGroup,
+  SettingsDependentGroup,
+  SettingsGroup,
+  SettingsNavRow,
+  SettingsRowDescription,
+  SettingsSwitchRow,
+} from '../form';
 import { ListRow } from '../primitives/ListRow';
 
 export type ChannelDownloadSettingsSectionProps = {
@@ -50,21 +57,11 @@ export type ChannelDownloadSettingsSectionProps = {
 const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
     actions: {
-      gap: tokens.spacing.sm,
       padding: tokens.spacing.lg,
     },
-    cardIntro: {
+    formatSection: {
       gap: settingsCardInnerGap(tokens.spacing),
-      paddingHorizontal: tokens.spacing.lg,
-      paddingTop: tokens.spacing.lg,
-    },
-    cardStack: {
-      gap: settingsCardGap(tokens.spacing),
-    },
-    formatRow: {
-      paddingBottom: tokens.spacing.md,
-      paddingHorizontal: tokens.spacing.lg,
-      paddingTop: tokens.spacing.md,
+      padding: tokens.spacing.lg,
     },
     listRowInset: {
       paddingHorizontal: tokens.spacing.lg,
@@ -77,9 +74,6 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
       color: themeStyles.textPrimary.color,
       fontSize: 16,
       fontWeight: '700',
-    },
-    sectionSpaced: {
-      marginTop: settingsCardGap(tokens.spacing),
     },
   });
 
@@ -95,6 +89,7 @@ export function ChannelDownloadSettingsSection({
   testIDPrefix,
 }: ChannelDownloadSettingsSectionProps) {
   const { t } = useTranslation();
+  const { tokens } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [record, setRecord] = useState<ChannelAutoDownloadRecord | null>(null);
   const [downloadAllVisible, setDownloadAllVisible] = useState(false);
@@ -154,176 +149,145 @@ export function ChannelDownloadSettingsSection({
 
   return (
     <>
-      {showAutoDownload && record !== null ? (
-        <SettingsGroup
-          spaced
-          testID={`${testIDPrefix}-settings-auto-download-card`}
-          title={t('nav.tab.downloads')}
-        >
-          <SettingsSwitchRow
-            accessibilityLabel={t('features.download.auto_download')}
-            onValueChange={(nextValue) => {
-              void writeOverride({ ...record.override, enabled: nextValue });
-            }}
-            testID={`${testIDPrefix}-settings-auto-download`}
-            title={t('features.download.auto_download')}
-            value={record.enabled}
-          >
-            <SettingsRowDescription>
-              {custom
-                ? t('settings.downloads.auto_download_custom')
-                : t('settings.downloads.auto_download_using_default')}
-            </SettingsRowDescription>
-          </SettingsSwitchRow>
-        </SettingsGroup>
-      ) : (
-        <SettingsGroup spaced title={t('nav.tab.downloads')}>
-          <View style={styles.actions}>
-            <Button
-              fullWidth
-              label={t('settings.downloads.download_all')}
-              onPress={openDownloadAll}
-              size="form"
-              testID={`${testIDPrefix}-settings-download-all`}
-              variant="secondary"
-            />
-            <Button
-              fullWidth
-              label={t('features.download.delete_all_label')}
-              onPress={() => {
-                setDeleteAllVisible(true);
-              }}
-              size="form"
-              testID={`${testIDPrefix}-settings-delete-all-downloads`}
-              variant="danger"
-            />
-          </View>
-        </SettingsGroup>
-      )}
-      {showAutoDownload && record !== null && record.enabled ? (
-        <View
-          style={[styles.cardStack, styles.sectionSpaced]}
-          testID={`${testIDPrefix}-settings-auto-download-options`}
-        >
-          {custom ? (
-            <Card padded={false}>
-              <View style={styles.listRowInset}>
-                <ListRow
-                  onPress={() => {
-                    void writeOverride(EMPTY_AUTO_DOWNLOAD_OVERRIDE);
-                  }}
-                  testID={`${testIDPrefix}-settings-auto-download-reset`}
-                  title={t('settings.downloads.auto_download_reset')}
-                />
-              </View>
-            </Card>
-          ) : null}
-          <Card padded={false} testID={`${testIDPrefix}-settings-auto-download-format-card`}>
-            <View style={styles.cardIntro}>
-              <Text style={styles.sectionHeading}>
-                {t('settings.downloads.auto_download_preferred_format')}
-              </Text>
-              <Text style={styles.sectionDescription}>
-                {t('settings.downloads.auto_download_preferred_format_help')}
-              </Text>
-            </View>
-            <View style={styles.formatRow}>
-              <OptionChipGroup
-                onChange={(preferred: AutoDownloadPreferredFormat) => {
-                  void writeOverride({ ...record.override, preferredFormat: preferred });
-                }}
-                options={[
-                  {
-                    label: t('settings.downloads.auto_download_format_audio'),
-                    testID: `${testIDPrefix}-settings-auto-download-format-audio`,
-                    value: 'audio',
-                  },
-                  {
-                    label: t('settings.downloads.auto_download_format_video'),
-                    testID: `${testIDPrefix}-settings-auto-download-format-video`,
-                    value: 'video',
-                  },
-                ]}
-                testID={`${testIDPrefix}-settings-auto-download-format`}
-                value={record.resolved.preferredFormat}
-              />
-            </View>
-          </Card>
-          <Card padded={false}>
-            <SettingsSwitchRow
-              accessibilityHint={t('settings.dependent_of', {
-                parent: t('features.download.auto_download'),
-              })}
-              onValueChange={(nextValue) => {
-                void writeOverride({ ...record.override, allowCellular: nextValue });
-              }}
-              testID={`${testIDPrefix}-settings-auto-download-cellular`}
-              title={t('features.download.auto_download_cellular')}
-              value={record.resolved.allowCellular}
-            />
-          </Card>
-          <Card padded={false}>
-            {channelKind === 'podcasts' ? (
-              <View style={styles.listRowInset}>
-                <ListRow
-                  onPress={() => {
-                    const nextCount = clampAutoDownloadBackfillCount(
-                      record.resolved.backfillCount >= 20 ? 1 : record.resolved.backfillCount + 1
-                    );
-                    void writeOverride({ ...record.override, backfillCount: nextCount });
-                  }}
-                  subtitle={t('settings.downloads.auto_download_catch_up_count', {
-                    count: record.resolved.backfillCount,
-                  })}
-                  testID={`${testIDPrefix}-settings-auto-download-backfill`}
-                  title={t('settings.downloads.auto_download_backfill_count_label')}
-                />
-              </View>
-            ) : (
+      <SettingsGroup
+        spaced
+        testID={`${testIDPrefix}-settings-auto-download-card`}
+        title={t('nav.tab.downloads')}
+      >
+        {channelIdText !== null && showAutoDownload && record !== null ? (
+          <SettingsDependentGroup
+            parent={
               <SettingsSwitchRow
-                accessibilityHint={t('settings.dependent_of', {
-                  parent: t('features.download.auto_download'),
-                })}
+                accessibilityLabel={t('features.download.auto_download')}
                 onValueChange={(nextValue) => {
-                  void writeOverride({
-                    ...record.override,
-                    downloadAlbumOnSubscribe: nextValue,
-                  });
+                  void writeOverride({ ...record.override, enabled: nextValue });
                 }}
-                testID={`${testIDPrefix}-settings-auto-download-album`}
-                title={t('settings.downloads.auto_download_album_on_subscribe')}
-                value={record.resolved.downloadAlbumOnSubscribe}
-              />
-            )}
-          </Card>
-        </View>
-      ) : null}
-      {showAutoDownload ? (
-        <View style={styles.sectionSpaced}>
-          <Card padded={false}>
-            <View style={styles.actions}>
-              <Button
-                fullWidth
-                label={t('settings.downloads.download_all')}
-                onPress={openDownloadAll}
-                size="form"
-                testID={`${testIDPrefix}-settings-download-all`}
-                variant="secondary"
-              />
-              <Button
-                fullWidth
-                label={t('features.download.delete_all_label')}
-                onPress={() => {
+                testID={`${testIDPrefix}-settings-auto-download`}
+                title={t('features.download.auto_download')}
+                value={record.enabled}
+              >
+                <SettingsRowDescription>
+                  {custom
+                    ? t('settings.downloads.auto_download_custom')
+                    : t('settings.downloads.auto_download_using_default')}
+                </SettingsRowDescription>
+              </SettingsSwitchRow>
+            }
+            parentLabel={t('features.download.auto_download')}
+            testID={`${testIDPrefix}-settings-auto-download-options`}
+          >
+            {record.enabled ? (
+              <>
+                {custom ? (
+                  <View style={styles.listRowInset}>
+                    <ListRow
+                      onPress={() => {
+                        void writeOverride(EMPTY_AUTO_DOWNLOAD_OVERRIDE);
+                      }}
+                      paddingVertical={tokens.spacing.lg}
+                      testID={`${testIDPrefix}-settings-auto-download-reset`}
+                      title={t('settings.downloads.auto_download_reset')}
+                    />
+                  </View>
+                ) : null}
+                <View
+                  style={styles.formatSection}
+                  testID={`${testIDPrefix}-settings-auto-download-format-card`}
+                >
+                  <Text style={styles.sectionHeading}>
+                    {t('settings.downloads.auto_download_preferred_format')}
+                  </Text>
+                  <Text style={styles.sectionDescription}>
+                    {t('settings.downloads.auto_download_preferred_format_help')}
+                  </Text>
+                  <OptionChipGroup
+                    onChange={(preferred: AutoDownloadPreferredFormat) => {
+                      void writeOverride({ ...record.override, preferredFormat: preferred });
+                    }}
+                    options={[
+                      {
+                        label: t('settings.downloads.auto_download_format_audio'),
+                        testID: `${testIDPrefix}-settings-auto-download-format-audio`,
+                        value: 'audio',
+                      },
+                      {
+                        label: t('settings.downloads.auto_download_format_video'),
+                        testID: `${testIDPrefix}-settings-auto-download-format-video`,
+                        value: 'video',
+                      },
+                    ]}
+                    testID={`${testIDPrefix}-settings-auto-download-format`}
+                    value={record.resolved.preferredFormat}
+                  />
+                </View>
+                <SettingsSwitchRow
+                  accessibilityHint={t('settings.dependent_of', {
+                    parent: t('features.download.auto_download'),
+                  })}
+                  onValueChange={(nextValue) => {
+                    void writeOverride({ ...record.override, allowCellular: nextValue });
+                  }}
+                  testID={`${testIDPrefix}-settings-auto-download-cellular`}
+                  title={t('features.download.auto_download_cellular')}
+                  value={record.resolved.allowCellular}
+                />
+                {channelKind === 'podcasts' ? (
+                  <SettingsNavRow
+                    onPress={() => {
+                      navigateToChannelAutoDownloadBackfillScreen({
+                        channelIdText,
+                        channelKind,
+                        currentCount: record.resolved.backfillCount,
+                        source,
+                      });
+                    }}
+                    subtitle={t('settings.downloads.auto_download_catch_up_count', {
+                      count: record.resolved.backfillCount,
+                    })}
+                    testID={`${testIDPrefix}-settings-auto-download-backfill`}
+                    title={t('settings.downloads.auto_download_backfill_count_label')}
+                  />
+                ) : (
+                  <SettingsSwitchRow
+                    accessibilityHint={t('settings.dependent_of', {
+                      parent: t('features.download.auto_download'),
+                    })}
+                    onValueChange={(nextValue) => {
+                      void writeOverride({
+                        ...record.override,
+                        downloadAlbumOnSubscribe: nextValue,
+                      });
+                    }}
+                    testID={`${testIDPrefix}-settings-auto-download-album`}
+                    title={t('settings.downloads.auto_download_album_on_subscribe')}
+                    value={record.resolved.downloadAlbumOnSubscribe}
+                  />
+                )}
+              </>
+            ) : null}
+          </SettingsDependentGroup>
+        ) : null}
+        <View style={styles.actions}>
+          <FormActions
+            actions={[
+              {
+                label: t('settings.downloads.download_all'),
+                onPress: openDownloadAll,
+                testID: `${testIDPrefix}-settings-download-all`,
+                variant: 'secondary',
+              },
+              {
+                label: t('features.download.delete_all_label'),
+                onPress: () => {
                   setDeleteAllVisible(true);
-                }}
-                size="form"
-                testID={`${testIDPrefix}-settings-delete-all-downloads`}
-                variant="danger"
-              />
-            </View>
-          </Card>
+                },
+                testID: `${testIDPrefix}-settings-delete-all-downloads`,
+                variant: 'danger',
+              },
+            ]}
+          />
         </View>
-      ) : null}
+      </SettingsGroup>
 
       <ConfirmDialog
         body={

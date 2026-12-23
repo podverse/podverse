@@ -23,16 +23,22 @@ When a **user-configurable setting** presents a fixed list of choices:
 - Keep binary prefs (on/off) as `Switch`, not chips or list pages.
 - For 4+ options, navigate to a dedicated list screen (checkmark on current, Back returns). Do
   **not** use a bottom-sheet modal with a sliding scrim for primary preference pickers.
+- Never use a **tap-to-increment** or **tap-to-cycle** row for a finite value or choice. Tapping
+  the row opens a picker so the person chooses directly; repeated taps must not step a value
+  like `1 → 2 → … → 20 → 1`.
 - The Settings root is a **group list** (`MenuListScreen`): Appearance, Tab bar, Playback,
   Notifications. Each row pushes a group screen. Do not put every control on the root.
 - On a **global** settings screen that holds several conceptual groups, or one crowded group,
   turn each multi-option group into a row with `›` that pushes a dedicated screen. Downloads and
   Notifications are the examples. Do **not** split a screen that is already short. Playback is
   the example: preferred media, lock screen, and auto-queue stay on one page.
-- A parent switch that owns other options sits alone in its own card while it is off. Turning it
-  on reveals further cards of the same style and width, each with a heading and explainer.
-  Turning it off hides those cards. Do **not** use a vertical rail. Do **not** use a hairline
-  between a parent switch and the options it reveals.
+- A parent switch that owns other options keeps the revealed rows and sections in the **same**
+  card, directly below the switch, full width and unindented. The card grows to fit the content.
+  Turning it off hides the revealed content, leaving only the parent row. Do **not** put revealed
+  content in a separate card or wrapper. Do **not** use a vertical rail. Do **not** use a
+  hairline between a parent switch and the options it reveals.
+- Inside that card, a revealed heading/description/control block pads on all four sides with
+  `spacing.lg`, so chips and controls keep the card's inset.
 - Channel settings and person settings stay on those panes. Apply the same reveal there. Do not
   add another stack level for those panes.
 - Rows that push a screen show `›`.
@@ -42,6 +48,9 @@ When a **user-configurable setting** presents a fixed list of choices:
 
 ## Don't
 
+- Do not use tap-to-increment / tap-to-cycle controls (for example, a row that advances `1` to
+  `2` on each tap and wraps after its maximum). Use the chip or option-list pattern above.
+- Do not wrap revealed dependent options in separate cards, or indent them.
 - Do not use wrapping pill grids for Theme, Language, or other lists that already have 4+ values
   (or will grow).
 - Do not import web `@podverse/ui` dropdowns on mobile.

@@ -23,7 +23,8 @@ import type { ButtonVariant } from '../primitives/Button';
 export type ConfirmDialogProps = {
   visible: boolean;
   title: string;
-  body: string;
+  /** Omit to show only the title, accessory, and actions. */
+  body?: string;
   cancelLabel: string;
   confirmLabel?: string;
   confirmVariant?: ButtonVariant;
@@ -175,7 +176,7 @@ export function ConfirmDialog({
             testID={testID}
           >
             <Text style={styles.title}>{title}</Text>
-            <Text style={styles.body}>{body}</Text>
+            {body !== undefined && body !== '' ? <Text style={styles.body}>{body}</Text> : null}
             {error !== undefined && error !== '' ? (
               <Text accessibilityLiveRegion="polite" style={styles.error}>
                 {error}

@@ -12,6 +12,7 @@ import type {
   SaveableDownloadFormat,
 } from '../../downloads/downloadFormat';
 import {
+  channelHasMultipleDownloadFormats,
   downloadFormatIdentitiesEqual,
   downloadFormatIdentityFromLabeled,
   listSaveableDownloadFormats,
@@ -20,6 +21,7 @@ import {
 import type { DownloadFormatChannelNoun } from '../../downloads/downloadFormatChannel';
 import { bindTranslate } from '../../i18n/bindTranslate';
 import { buildEnclosureLabel } from '../../lib/item/enclosureLabel';
+import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { SettingsGroup } from '../form';
@@ -80,6 +82,7 @@ export function ChannelDownloadFormatSettings({
   testIDPrefix,
 }: ChannelDownloadFormatSettingsProps) {
   const { t } = useTranslation();
+  const { tokens } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [items, setItems] = useState<DTOItem[]>([]);
   const [remembered, setRemembered] = useState<DownloadFormatIdentity | null>(() =>
@@ -99,6 +102,12 @@ export function ChannelDownloadFormatSettings({
 
   const formats = formatsFromItems(items);
 
+  // Only show this section when at least one item in the channel offers more than one distinct
+  // saveable format. A channel whose items each have one file downloads that file directly.
+  if (!channelHasMultipleDownloadFormats(items)) {
+    return null;
+  }
+
   return (
     <>
       <SettingsGroup
@@ -108,6 +117,7 @@ export function ChannelDownloadFormatSettings({
       >
         <View style={styles.listRowInset}>
           <ListRow
+            paddingVertical={tokens.spacing.lg}
             subtitle={
               remembered === null
                 ? t('settings.downloads.download_format_none')
@@ -117,13 +127,10 @@ export function ChannelDownloadFormatSettings({
             title={t('settings.downloads.download_format')}
           />
           <ListRow
-            onPress={
-              formats.length === 0
-                ? undefined
-                : () => {
-                    setPickerVisible(true);
-                  }
-            }
+            onPress={() => {
+              setPickerVisible(true);
+            }}
+            paddingVertical={tokens.spacing.lg}
             testID={`${testIDPrefix}-settings-download-format-change`}
             title={t('settings.downloads.download_format_change')}
           />
@@ -132,6 +139,7 @@ export function ChannelDownloadFormatSettings({
               onPress={() => {
                 void channelDownloadFormatRepository.remove(channelIdText).then(reload);
               }}
+              paddingVertical={tokens.spacing.lg}
               testID={`${testIDPrefix}-settings-download-format-remove`}
               title={t('settings.downloads.download_format_remove')}
             />
@@ -139,6 +147,7 @@ export function ChannelDownloadFormatSettings({
         </View>
       </SettingsGroup>
       <DownloadFormatPickerDialog
+        body={null}
         channelNoun={channelNoun}
         confirmLabel={t('settings.downloads.download_format_change')}
         formats={formats}

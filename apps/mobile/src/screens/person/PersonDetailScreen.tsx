@@ -677,9 +677,9 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
 
   const settingsBody = (
     <ScrollView contentContainerStyle={styles.settings} style={styles.list}>
-      <SettingsDependentGroup
-        parent={
-          <Card padded={false}>
+      <Card padded={false}>
+        <SettingsDependentGroup
+          parent={
             <SettingsSwitchRow
               disabled={notifications.isSaving}
               onValueChange={(next) => {
@@ -689,13 +689,11 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
               title={t('settings.notifications.allow')}
               value={notifications.allow}
             />
-          </Card>
-        }
-        parentLabel={t('settings.notifications.allow')}
-        testID="person-notification-settings"
-      >
-        {notifications.allow ? (
-          <Card padded={false}>
+          }
+          parentLabel={t('settings.notifications.allow')}
+          testID="person-notification-settings"
+        >
+          {notifications.allow ? (
             <SettingsSwitchRow
               disabled={notifications.isSaving}
               onValueChange={(next) => {
@@ -709,9 +707,9 @@ export function PersonDetailScreen({ navigation, route }: PersonDetailScreenProp
                 {t('settings.notifications.their_shows_help')}
               </SettingsRowDescription>
             </SettingsSwitchRow>
-          </Card>
-        ) : null}
-      </SettingsDependentGroup>
+          ) : null}
+        </SettingsDependentGroup>
+      </Card>
     </ScrollView>
   );
 

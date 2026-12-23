@@ -342,3 +342,29 @@ name: Podcast Episode Flow
       id: podcast-detail-settings-notification-types
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: podcast-settings-notifications-off-from-header
+
+# Auto Download reveals its options inside the same card. The subscribe count opens a picker
+# instead of cycling on tap.
+- tapOn:
+    id: podcast-detail-settings-auto-download-toggle
+- scrollUntilVisible:
+    element:
+      id: podcast-detail-settings-auto-download-backfill
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- tapOn:
+    id: podcast-detail-settings-auto-download-backfill
+- extendedWaitUntil:
+    visible:
+      id: channel-auto-download-backfill-screen
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: channel-auto-download-backfill-5
+- takeScreenshot: podcast-settings-auto-download-backfill-picker
+- tapOn:
+    id: channel-auto-download-backfill-5
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-settings
+    timeout: ${TIMEOUT_FAST}

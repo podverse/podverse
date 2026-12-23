@@ -4,10 +4,13 @@ import type { DTOItem, DTOItemEnclosure } from '@podverse/helpers/dto';
 
 import { fixtureItem } from '../testSupport/dtoFixtures';
 import {
+  channelHasMultipleDownloadFormats,
   downloadFormatsMatch,
+  itemHasMultipleDownloadFormats,
   listSaveableDownloadFormats,
   resolveBulkDownload,
   resolveManualDownload,
+  uniqueDownloadFormats,
 } from './downloadFormat';
 
 const buildEnclosure = (overrides: Partial<DTOItemEnclosure>): DTOItemEnclosure => ({
@@ -199,6 +202,38 @@ describe('resolveManualDownload', () => {
     const formats = listSaveableDownloadFormats(buildItem([audioLow, audioHigh]));
     const high = formats.find((format) => format.identity.title === 'High');
     expect(high?.selectedParams.enclosureRowSelected).toBe(1);
+  });
+});
+
+describe('channelHasMultipleDownloadFormats', () => {
+  it('is false when every item has one format, even across different formats', () => {
+    const audioOnly = buildItem([audioLow]);
+    const videoOnly = buildItem([video]);
+    expect(itemHasMultipleDownloadFormats(audioOnly)).toBe(false);
+    expect(channelHasMultipleDownloadFormats([audioOnly, videoOnly])).toBe(false);
+  });
+
+  it('is false when one format has multiple mirrors (same identity)', () => {
+    expect(itemHasMultipleDownloadFormats(buildItem([audioTwoSources]))).toBe(false);
+  });
+
+  it('is true when an item offers distinct formats', () => {
+    const multiFormat = buildItem([audioLow, video]);
+    expect(itemHasMultipleDownloadFormats(multiFormat)).toBe(true);
+    expect(channelHasMultipleDownloadFormats([buildItem([audioLow]), multiFormat])).toBe(true);
+  });
+});
+
+describe('uniqueDownloadFormats', () => {
+  it('dedupes the same format across items', () => {
+    const formats = uniqueDownloadFormats([buildItem([audioLow]), buildItem([audioLow])]);
+    expect(formats).toHaveLength(1);
+    expect(formats[0]?.mediaType).toBe('audio');
+  });
+
+  it('keeps distinct formats across items so channel settings can detect multiple options', () => {
+    const formats = uniqueDownloadFormats([buildItem([audioLow]), buildItem([video])]);
+    expect(formats.map((format) => format.mediaType)).toEqual(['audio', 'video']);
   });
 });
 

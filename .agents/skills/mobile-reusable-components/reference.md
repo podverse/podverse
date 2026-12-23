@@ -87,15 +87,17 @@ Appearance, Tab bar, Playback, and Notifications. 2–3 choices → `OptionChipG
 option-list screen (not bottom sheet). Selected chip uses `buttonPrimary` fill. Option rows
 stack label / description / current value (not trailing). See **mobile-settings-option-density**.
 
-**Dependent settings:** A parent switch that owns other options sits alone in its own card while
-it is off. Turning it on reveals further cards of the same width. `SettingsDependentGroup` keeps
-the spoken hint `settings.dependent_of`. Do not use a vertical rail or a parent-to-children
+**Dependent settings:** A parent switch that owns other options keeps the revealed rows and
+sections in the **same** card below the switch, full width and unindented; the card grows to fit
+the content. Do not put revealed options in separate cards or wrappers. `SettingsDependentGroup`
+keeps the spoken hint `settings.dependent_of`. Do not use a vertical rail or a parent-to-children
 hairline. Global screens that hold several groups push each group from a `›` row
 (`SettingsNavRow`). Channel and person panes stay in place. Prefer `ToggleSwitch` over a raw
 React Native `Switch` so iOS 26 layout matches the drawn control. `SettingsSwitchRow` is the
 label beside a switch, at the menu title size (19), and centers the title ink on the switch.
 Card gaps, the hairline between groups, and option-list rows live in **mobile-screen-layout**.
-See **mobile-settings-option-density**.
+Never use tap-to-increment or tap-to-cycle rows for finite choices; 2–3 choices use
+`OptionChipGroup` and 4+ push an `OptionListScreen`. See **mobile-settings-option-density**.
 
 **Bottom chrome strips:** Offline Mode, chapter/clip, and activity-label rows above the mini
 player share `bottomChromeStrip*` helpers in `theme/bottomChromeStrip.ts` (same height, size, and

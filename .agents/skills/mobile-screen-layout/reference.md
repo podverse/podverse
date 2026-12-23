@@ -174,7 +174,11 @@ switch. Do not put a raw `Text`, or a `ListRow` with a trailing switch, in that 
 Groups inside a settings card separate with a hairline (`StyleSheet.hairlineWidth` and the
 border token). They are not wrapped in a bordered box. Space above that line equals space below
 it (`spacing.lg`). The hairline has no extra horizontal inset: it runs the width of the card.
-There is no line above the first group.
+There is no line above the first group. A parent switch and the rows or sections it reveals stay
+in one card; revealed content sits directly below the switch, full width and unindented, with no
+nested card or extra wrapper. A revealed content block pads on all four sides with `spacing.lg`
+so chips and controls keep the card's inset. Card actions stack through `FormActions` and share
+`formActionsGap`.
 
 **`settingsCardGap`** (`spacing['2xl']`) is the space between settings cards.
 **`settingsCardInnerGap`** (`spacing.lg`) is the column gap from a heading to its description to
