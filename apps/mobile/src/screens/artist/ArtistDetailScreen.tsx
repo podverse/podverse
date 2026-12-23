@@ -300,7 +300,6 @@ export function ArtistDetailScreen({ navigation, route }: ArtistDetailScreenProp
         },
         listContent: {
           paddingHorizontal: tokens.spacing.lg,
-          paddingTop: tokens.spacing.md,
         },
         notYetAddedHeading: {
           marginTop: tokens.spacing.lg,

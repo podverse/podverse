@@ -298,7 +298,6 @@ export function AlbumDetailScreen({ navigation, route }: AlbumDetailScreenProps)
         },
         listContent: {
           paddingHorizontal: tokens.spacing.lg,
-          paddingTop: tokens.spacing.md,
         },
       }),
     [themeStyles, tokens]

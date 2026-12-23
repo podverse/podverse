@@ -35,6 +35,7 @@ import {
 import { PersonListRow } from '../../components/person/PersonListRow';
 import { Button, CaretDisclosure, SwipeActionRow } from '../../components/primitives';
 import { GatedHeaderBarAction } from '../../components/screen/GatedHeaderBarAction';
+import { ListScreenBody } from '../../components/screen/ListScreenBody';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
@@ -386,8 +387,6 @@ export function RecommendationsScreen() {
         flexGrow: 1,
         gap: settingsCardGap(tokens.spacing),
         paddingBottom: tokens.spacing.lg,
-        paddingHorizontal: bodyInsets.paddingHorizontal,
-        paddingTop: tokens.spacing.base,
       },
       note: {
         gap: tokens.spacing.md,
@@ -542,128 +541,130 @@ export function RecommendationsScreen() {
           types={CHIPS}
         />
       </View>
-      <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
-        {header}
-        {ready?.notice === 'taste_profile_off' ? (
-          <CallToActionSection
-            actionLabelKey="features.recommendations.enable"
-            messageKey="features.recommendations.need_taste_profile"
-            onAction={openSettings}
-            testID="recommendations-need-taste-profile"
-          />
-        ) : null}
-        {isAuthenticated &&
-        (!hasAccount || state.status === 'loading' || state.status === 'idle') ? (
-          <LoadingSection testID="recommendations-loading" />
-        ) : null}
-        {!isAuthenticated && state.status === 'loading' ? (
-          <LoadingSection testID="recommendations-loading" />
-        ) : null}
-        {state.status === 'error' ? (
-          <RetryableError
-            errorKey="features.recommendations.load_error"
-            onRetry={() => {
-              setRetryCount((count) => count + 1);
-            }}
-            testID="recommendations-error"
-          />
-        ) : null}
-        {showSections.map((section) => {
-          const collapseKey = recommendationSectionCollapseKey(chip, section.source);
-          return (
-            <View
-              key={section.source}
-              style={styles.section}
-              testID={`recommendations-section-${section.source}`}
-            >
-              <CaretDisclosure
-                header={
-                  <Text accessibilityRole="header" style={styles.sectionTitle}>
-                    {section.source === 'listeners'
-                      ? t('features.recommendations.section_listeners')
-                      : section.source === 'creators'
-                        ? t('features.recommendations.section_creators')
-                        : section.source === 'people'
-                          ? t('features.recommendations.section_shared_people')
-                          : t('features.recommendations.section_categories')}
-                  </Text>
-                }
-                onToggle={(open) => {
-                  setSectionOpen(section.source, open);
-                }}
-                open={!isRecommendationSectionCollapsed(collapsed, collapseKey)}
-                testID={`recommendations-section-${section.source}-toggle`}
+      <ListScreenBody>
+        <ScrollView contentContainerStyle={styles.content} testID="recommendations-scroll">
+          {header}
+          {ready?.notice === 'taste_profile_off' ? (
+            <CallToActionSection
+              actionLabelKey="features.recommendations.enable"
+              messageKey="features.recommendations.need_taste_profile"
+              onAction={openSettings}
+              testID="recommendations-need-taste-profile"
+            />
+          ) : null}
+          {isAuthenticated &&
+          (!hasAccount || state.status === 'loading' || state.status === 'idle') ? (
+            <LoadingSection testID="recommendations-loading" />
+          ) : null}
+          {!isAuthenticated && state.status === 'loading' ? (
+            <LoadingSection testID="recommendations-loading" />
+          ) : null}
+          {state.status === 'error' ? (
+            <RetryableError
+              errorKey="features.recommendations.load_error"
+              onRetry={() => {
+                setRetryCount((count) => count + 1);
+              }}
+              testID="recommendations-error"
+            />
+          ) : null}
+          {showSections.map((section) => {
+            const collapseKey = recommendationSectionCollapseKey(chip, section.source);
+            return (
+              <View
+                key={section.source}
+                style={styles.section}
+                testID={`recommendations-section-${section.source}`}
               >
-                {section.items.length === 0 ? (
-                  <Text style={styles.sectionEmpty}>
-                    {section.source === 'listeners' && !trackingAllowed
-                      ? t('features.recommendations.listeners_taste_profile_off')
-                      : section.source === 'listeners'
-                        ? t('features.recommendations.empty_listeners')
+                <CaretDisclosure
+                  header={
+                    <Text accessibilityRole="header" style={styles.sectionTitle}>
+                      {section.source === 'listeners'
+                        ? t('features.recommendations.section_listeners')
                         : section.source === 'creators'
-                          ? t('features.recommendations.empty_creators')
+                          ? t('features.recommendations.section_creators')
                           : section.source === 'people'
-                            ? t('features.recommendations.empty_shared_people')
-                            : t('features.recommendations.empty_categories')}
-                  </Text>
-                ) : (
-                  section.items.map((item) => {
-                    const row = recommendationRow(item, t('misc.untitled'));
-                    return <View key={row.id}>{renderItem({ item: row })}</View>;
-                  })
-                )}
-              </CaretDisclosure>
-            </View>
-          );
-        })}
-        {personSections.map((section) => {
-          const collapseKey = recommendationSectionCollapseKey(chip, section.source);
-          return (
-            <View
-              key={section.source}
-              style={styles.section}
-              testID={`recommendations-section-${section.source}`}
-            >
-              <CaretDisclosure
-                header={
-                  <Text accessibilityRole="header" style={styles.sectionTitle}>
-                    {t(
-                      section.source === 'followed_shows'
-                        ? 'features.recommendations.section_people_followed'
-                        : 'features.recommendations.section_people_recommended'
-                    )}
-                  </Text>
-                }
-                onToggle={(open) => {
-                  setSectionOpen(section.source, open);
-                }}
-                open={!isRecommendationSectionCollapsed(collapsed, collapseKey)}
-                testID={`recommendations-section-${section.source}-toggle`}
+                            ? t('features.recommendations.section_shared_people')
+                            : t('features.recommendations.section_categories')}
+                    </Text>
+                  }
+                  onToggle={(open) => {
+                    setSectionOpen(section.source, open);
+                  }}
+                  open={!isRecommendationSectionCollapsed(collapsed, collapseKey)}
+                  testID={`recommendations-section-${section.source}-toggle`}
+                >
+                  {section.items.length === 0 ? (
+                    <Text style={styles.sectionEmpty}>
+                      {section.source === 'listeners' && !trackingAllowed
+                        ? t('features.recommendations.listeners_taste_profile_off')
+                        : section.source === 'listeners'
+                          ? t('features.recommendations.empty_listeners')
+                          : section.source === 'creators'
+                            ? t('features.recommendations.empty_creators')
+                            : section.source === 'people'
+                              ? t('features.recommendations.empty_shared_people')
+                              : t('features.recommendations.empty_categories')}
+                    </Text>
+                  ) : (
+                    section.items.map((item) => {
+                      const row = recommendationRow(item, t('misc.untitled'));
+                      return <View key={row.id}>{renderItem({ item: row })}</View>;
+                    })
+                  )}
+                </CaretDisclosure>
+              </View>
+            );
+          })}
+          {personSections.map((section) => {
+            const collapseKey = recommendationSectionCollapseKey(chip, section.source);
+            return (
+              <View
+                key={section.source}
+                style={styles.section}
+                testID={`recommendations-section-${section.source}`}
               >
-                {section.items.length === 0 ? (
-                  <Text style={styles.sectionEmpty}>
-                    {t(
-                      section.source === 'followed_shows'
-                        ? 'features.recommendations.empty_people_followed'
-                        : 'features.recommendations.empty_people_recommended'
-                    )}
-                  </Text>
-                ) : (
-                  section.items.map((item) => {
-                    const row = {
-                      id: item.person.id_text,
-                      imageUrl: item.person.list_image_url,
-                      subtitle: commaSeparatedLine(item.person.top_channel_titles),
-                      title: item.person.display_name,
-                    };
-                    return <View key={row.id}>{renderItem({ item: row })}</View>;
-                  })
-                )}
-              </CaretDisclosure>
-            </View>
-          );
-        })}
-      </ScrollView>
+                <CaretDisclosure
+                  header={
+                    <Text accessibilityRole="header" style={styles.sectionTitle}>
+                      {t(
+                        section.source === 'followed_shows'
+                          ? 'features.recommendations.section_people_followed'
+                          : 'features.recommendations.section_people_recommended'
+                      )}
+                    </Text>
+                  }
+                  onToggle={(open) => {
+                    setSectionOpen(section.source, open);
+                  }}
+                  open={!isRecommendationSectionCollapsed(collapsed, collapseKey)}
+                  testID={`recommendations-section-${section.source}-toggle`}
+                >
+                  {section.items.length === 0 ? (
+                    <Text style={styles.sectionEmpty}>
+                      {t(
+                        section.source === 'followed_shows'
+                          ? 'features.recommendations.empty_people_followed'
+                          : 'features.recommendations.empty_people_recommended'
+                      )}
+                    </Text>
+                  ) : (
+                    section.items.map((item) => {
+                      const row = {
+                        id: item.person.id_text,
+                        imageUrl: item.person.list_image_url,
+                        subtitle: commaSeparatedLine(item.person.top_channel_titles),
+                        title: item.person.display_name,
+                      };
+                      return <View key={row.id}>{renderItem({ item: row })}</View>;
+                    })
+                  )}
+                </CaretDisclosure>
+              </View>
+            );
+          })}
+        </ScrollView>
+      </ListScreenBody>
     </View>
   );
 }

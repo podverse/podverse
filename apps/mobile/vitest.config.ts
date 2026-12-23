@@ -390,6 +390,7 @@ export default defineConfig({
       'src/push/devicePushState.test.ts',
       'src/push/notificationTarget.test.ts',
       'src/screens/home/HomeFeedRow.test.ts',
+      'src/screens/home/homeFollowListState.test.ts',
       'src/screens/home/addByRss/addByRssArtistAlbums.test.ts',
       'src/screens/home/addByRss/addByRssDetailSections.test.ts',
       'src/screens/home/addByRss/addByRssEpisodeTabs.test.ts',

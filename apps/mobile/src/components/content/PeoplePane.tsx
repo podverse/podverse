@@ -151,6 +151,8 @@ export function PeoplePane({
         sectionTitle: {
           ...typography.subheading,
           color: themeStyles.textPrimary.color,
+        },
+        sectionTitleSpaced: {
           paddingTop: tokens.spacing.md,
         },
       }),
@@ -241,9 +243,11 @@ export function PeoplePane({
         contentContainerStyle={styles.content}
         data={sectionEntries}
         keyExtractor={(entry) => entry.key}
-        renderItem={({ item }) =>
+        renderItem={({ index, item }) =>
           item.kind === 'title' ? (
-            <Text style={styles.sectionTitle}>{item.title}</Text>
+            <Text style={[styles.sectionTitle, index > 0 ? styles.sectionTitleSpaced : null]}>
+              {item.title}
+            </Text>
           ) : (
             <AboutPersonRow
               onOpenPerson={onOpenPerson}
