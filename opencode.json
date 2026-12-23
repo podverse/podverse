@@ -368,6 +368,16 @@
     },
     {
       "action": "shell",
+      "resource": "git add *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
       "resource": "git push *--dry-run*",
       "effect": "allow"
     },
