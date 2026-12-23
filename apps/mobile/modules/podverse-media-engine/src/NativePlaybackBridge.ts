@@ -80,9 +80,9 @@ export interface NativePlaybackBridge {
    */
   setVideoSurfaceVisible(visible: boolean): void;
   /**
-   * Video fullscreen is on screen. The native host may start picture-in-picture when the app
-   * backgrounds, and it samples the phone's physical orientation. The surface move itself is
-   * {@link animateVideoSurface} with target `fullscreen`.
+   * Video fullscreen is on screen. Starts/stops physical-orientation sampling. Picture-in-picture
+   * is automatic for any presented playing video surface when the app backgrounds; the surface
+   * move itself is {@link animateVideoSurface} with target `fullscreen`.
    */
   setVideoFullscreen(enabled: boolean): void;
   /** True when the phone itself is sideways, independent of the interface lock. */

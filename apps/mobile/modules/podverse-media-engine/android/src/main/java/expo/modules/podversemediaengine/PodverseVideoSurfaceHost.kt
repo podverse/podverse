@@ -10,6 +10,7 @@ import android.util.Rational
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import java.lang.ref.WeakReference
@@ -53,14 +54,14 @@ object PodverseVideoSurfaceHost {
    */
   private var desiredVisible = false
 
-  /** Video fullscreen is showing. Picture-in-picture is offered only from that surface. */
-  private var fullscreenActive = false
-
   private var videoWidth = 0
   private var videoHeight = 0
   private var activityRef = WeakReference<Activity>(null)
   private var pipListenerActivity: Activity? = null
   private var lastPresented: Boolean? = null
+
+  /** Decor host the single surface fills while Android picture-in-picture is active. */
+  private var pictureInPictureOverlayHost: ViewGroup? = null
 
   /** Fired when the surface's presented state changes. */
   var onVideoPresentedChanged: ((Boolean) -> Unit)? = null
@@ -115,7 +116,9 @@ object PodverseVideoSurfaceHost {
       if (targetViews[target]?.get() === view) {
         targetViews.remove(target)
         if (activeTarget == target) {
-          (textureView?.parent as? ViewGroup)?.removeView(textureView)
+          if (pictureInPictureOverlayHost == null) {
+            (textureView?.parent as? ViewGroup)?.removeView(textureView)
+          }
           updateVisibility()
         }
       }
@@ -138,36 +141,31 @@ object PodverseVideoSurfaceHost {
    * kind). The surface only actually shows when the current item also has video frames. Never
    * releases the player.
    */
-  fun setVisible(visible: Boolean) {
+  fun setVisible(visible: Boolean, activity: Activity? = null) {
     onMain {
+      if (activity != null) bindHostActivity(activity)
       desiredVisible = visible
       updateVisibility()
-      refreshPictureInPicture()
     }
   }
 
-  /** Video fullscreen changed. Picture-in-picture is offered only from that surface. */
-  fun setFullscreenActive(active: Boolean, activity: Activity?) {
+  /** Keep the current activity available for picture-in-picture params from any player state. */
+  fun setHostActivity(activity: Activity?) {
+    if (activity == null) return
     onMain {
-      fullscreenActive = active
-      if (activity != null) {
-        activityRef = WeakReference(activity)
-        attachPipListener(activity)
-      }
+      bindHostActivity(activity)
       refreshPictureInPicture()
     }
   }
-
-  fun isFullscreenActive(): Boolean = fullscreenActive
 
   fun isVideoPresented(): Boolean {
     val hasHost = activeTarget?.let { targetViews[it]?.get() } != null
     return desiredVisible && currentItemHasVideo && hasHost
   }
 
-  /** True when leaving the app should move fullscreen video into picture-in-picture. */
+  /** True when leaving the app should move the presented playing video into picture-in-picture. */
   fun shouldEnterPictureInPicture(): Boolean {
-    return fullscreenActive && currentItemHasVideo && PodverseAudioEngine.isPlaybackActive()
+    return isVideoPresented() && PodverseAudioEngine.isPlaybackActive()
   }
 
   /**
@@ -175,11 +173,14 @@ object PodverseVideoSurfaceHost {
    * after this clears a fixed orientation, which would otherwise refuse the window.
    */
   fun onUserLeaveHint(activity: Activity) {
-    if (!shouldEnterPictureInPicture()) return
-    activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-    publishPictureInPictureParams(activity)
-    if (Build.VERSION.SDK_INT in 26..30) {
-      enterPictureInPicture(activity)
+    onMain {
+      bindHostActivity(activity)
+      if (!shouldEnterPictureInPicture()) return@onMain
+      activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+      publishPictureInPictureParams(activity)
+      if (Build.VERSION.SDK_INT in 26..30) {
+        enterPictureInPicture(activity)
+      }
     }
   }
 
@@ -203,6 +204,7 @@ object PodverseVideoSurfaceHost {
    */
   fun layoutSurface(view: ViewGroup, target: String) {
     onMain {
+      if (pictureInPictureOverlayHost != null) return@onMain
       if (activeTarget != target || targetViews[target]?.get() !== view) return@onMain
       val tv = textureView ?: return@onMain
       val params = tv.layoutParams ?: ViewGroup.LayoutParams(view.width, view.height)
@@ -220,6 +222,10 @@ object PodverseVideoSurfaceHost {
    * register during modal fragment attach cannot throw `child already has a parent`.
    */
   private fun reparentIntoActiveTarget() {
+    if (pictureInPictureOverlayHost != null) {
+      updateVisibility()
+      return
+    }
     val target = activeTarget ?: run {
       updateVisibility()
       return
@@ -249,7 +255,9 @@ object PodverseVideoSurfaceHost {
   private fun updateVisibility() {
     val hasHost = activeTarget?.let { targetViews[it]?.get() } != null
     val presented = desiredVisible && currentItemHasVideo && hasHost
-    textureView?.visibility = if (presented) View.VISIBLE else View.GONE
+    val visible = presented || (pictureInPictureOverlayHost != null && currentItemHasVideo)
+    textureView?.visibility = if (visible) View.VISIBLE else View.GONE
+    refreshPictureInPicture()
     if (lastPresented == presented) return
     lastPresented = presented
     onVideoPresentedChanged?.invoke(presented)
@@ -262,7 +270,6 @@ object PodverseVideoSurfaceHost {
       onMain {
         currentItemHasVideo = hasVideo
         updateVisibility()
-        refreshPictureInPicture()
       }
     }
     PodverseAudioEngine.onVideoSizeChanged = { width, height ->
@@ -282,16 +289,57 @@ object PodverseVideoSurfaceHost {
     publishPictureInPictureParams(activity)
   }
 
+  private fun bindHostActivity(activity: Activity) {
+    activityRef = WeakReference(activity)
+    attachPipListener(activity)
+  }
+
   private fun attachPipListener(activity: Activity) {
     val component = activity as? ComponentActivity ?: return
     if (pipListenerActivity === component) return
     pipListenerActivity = component
     component.addOnPictureInPictureModeChangedListener { info ->
       val active = info.isInPictureInPictureMode
+      if (active) {
+        enterPictureInPictureOverlay(component)
+      } else {
+        exitPictureInPictureOverlay()
+      }
       val restore =
         !active && component.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
       onPictureInPictureChanged?.invoke(active, restore)
     }
+  }
+
+  /**
+   * Android renders the whole activity inside the PiP window. Move the one video view above the RN
+   * tree while PiP is active so the window shows video, not a shrunken app, then restore it to the
+   * active target on exit.
+   */
+  private fun enterPictureInPictureOverlay(activity: Activity) {
+    val tv = textureView ?: return
+    if (pictureInPictureOverlayHost != null) return
+    val host = activity.window?.decorView as? ViewGroup ?: return
+    (tv.parent as? ViewGroup)?.removeView(tv)
+    tv.visibility = View.VISIBLE
+    host.addView(
+      tv,
+      FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        FrameLayout.LayoutParams.MATCH_PARENT,
+      ),
+    )
+    pictureInPictureOverlayHost = host
+  }
+
+  private fun exitPictureInPictureOverlay() {
+    if (pictureInPictureOverlayHost == null) return
+    val tv = textureView
+    if (tv != null) {
+      (tv.parent as? ViewGroup)?.removeView(tv)
+    }
+    pictureInPictureOverlayHost = null
+    reparentIntoActiveTarget()
   }
 
   private fun enterPictureInPicture(activity: Activity) {

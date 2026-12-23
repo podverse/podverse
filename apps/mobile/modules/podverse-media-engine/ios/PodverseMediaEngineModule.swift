@@ -148,7 +148,6 @@ public class PodverseMediaEngineModule: Module {
     }
 
     Function("setVideoFullscreen") { (enabled: Bool) in
-      PodverseVideoSurfaceHost.shared.setFullscreenActive(enabled)
       if enabled {
         PodverseDeviceOrientation.shared.start()
       } else {

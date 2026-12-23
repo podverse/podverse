@@ -178,6 +178,10 @@ public final class PodverseAudioEngine: NSObject {
   /// bind its one `AVPlayerLayer` to it.
   var onPlayerReplaced: ((AVPlayer) -> Void)?
 
+  /// Notified on main when playback starts or stops, so the video surface can update its
+  /// picture-in-picture eligibility before the app enters the background.
+  var onPlaybackPlayingChanged: ((Bool) -> Void)?
+
   private var currentItem: AVPlayerItem?
   private var loadedSource: PodverseLoadedSource?
   private var audioProfile: PodverseAudioProfile = .spoken
@@ -789,6 +793,15 @@ public final class PodverseAudioEngine: NSObject {
     return seconds.isFinite ? seconds : 0
   }
 
+  /// True while the player is playing, buffering, or waiting on an initial play seek. Mirrors
+  /// Android's `PodverseAudioEngine.isPlaybackActive`; picture-in-picture eligibility uses it.
+  func isPlaybackActive() -> Bool {
+    if !Thread.isMainThread {
+      return DispatchQueue.main.sync { self.isPlaybackActive() }
+    }
+    return player.timeControlStatus != .paused || playAfterPendingSeek
+  }
+
   /// Tear down the current item and observers. The shared player, audio-session configuration, and
   /// remote-command registration remain available so a CarPlay scene can rebind without
   /// re-registering a competing command center or a second player.
@@ -1333,6 +1346,7 @@ public final class PodverseAudioEngine: NSObject {
       @unknown default:
         break
       }
+      self.onPlaybackPlayingChanged?(self.isPlaybackActive())
     }
   }
 
