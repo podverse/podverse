@@ -112,7 +112,7 @@ export function MoreBoostsAgreementScreen() {
 
   const styles = StyleSheet.create({
     date: {
-      ...typography.caption,
+      ...typography.body,
       color: tokens.text.secondary,
       marginBottom: tokens.spacing['2xl'],
     },

@@ -40,14 +40,18 @@ export const boostRecipientTypeKind = (type: string): BoostRecipientTypeKind => 
 };
 
 /**
- * Expanded value-tag fields. Address, type, and fee always appear. Custom key and
- * custom value appear only when present. Stored split appears when it differs from
- * the normalized percent already in the table.
+ * Expanded value-tag fields. Address and type always appear. Fee appears only
+ * when true, so a No fee is omitted. Custom key and custom value appear only
+ * when present. Stored split appears when it differs from the normalized
+ * percent already in the table.
  */
 export const boostRecipientDetailKinds = (
   recipient: BoostRecipientDetailSource
 ): BoostRecipientDetailKind[] => {
-  const kinds: BoostRecipientDetailKind[] = ['address', 'type', 'fee'];
+  const kinds: BoostRecipientDetailKind[] = ['address', 'type'];
+  if (recipient.fee === true) {
+    kinds.push('fee');
+  }
   if (trimmedOrEmpty(recipient.customKey) !== '') {
     kinds.push('customKey');
   }

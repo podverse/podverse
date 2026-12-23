@@ -26,15 +26,16 @@ describe('boostRecipientTypeKind', () => {
 });
 
 describe('boostRecipientDetailKinds', () => {
-  it('always includes address, type, and fee', () => {
-    expect(
-      boostRecipientDetailKinds({
-        address: 'boost@example.com',
-        normalizedSplit: 100,
-        split: 100,
-        type: 'lnaddress',
-      })
-    ).toEqual(['address', 'type', 'fee']);
+  it('always includes address and type, and includes fee only when true', () => {
+    const base = {
+      address: 'boost@example.com',
+      normalizedSplit: 100,
+      split: 100,
+      type: 'lnaddress',
+    };
+    expect(boostRecipientDetailKinds(base)).toEqual(['address', 'type']);
+    expect(boostRecipientDetailKinds({ ...base, fee: false })).toEqual(['address', 'type']);
+    expect(boostRecipientDetailKinds({ ...base, fee: true })).toEqual(['address', 'type', 'fee']);
   });
 
   it('omits empty custom key and custom value, and includes them when present', () => {
@@ -47,7 +48,7 @@ describe('boostRecipientDetailKinds', () => {
         split: 40,
         type: 'node',
       })
-    ).toEqual(['address', 'type', 'fee']);
+    ).toEqual(['address', 'type']);
     expect(
       boostRecipientDetailKinds({
         address: '02ab',
@@ -69,6 +70,6 @@ describe('boostRecipientDetailKinds', () => {
         split: 5,
         type: 'lnaddress',
       })
-    ).toEqual(['address', 'type', 'fee', 'split']);
+    ).toEqual(['address', 'type', 'split']);
   });
 });
