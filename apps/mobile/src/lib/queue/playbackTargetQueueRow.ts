@@ -1,4 +1,4 @@
-import { getDescriptionPreviewText, primaryListArtworkUrl } from '@podverse/helpers';
+import { primaryListArtworkUrl } from '@podverse/helpers';
 import type {
   AddByRSSResourceData,
   DTOItemImage,
@@ -62,19 +62,11 @@ const addByRssResourceToQueueRow = (
     queueResourcesAbridgedIndex?.add_by_rss_resource_datas[mediaId]?.d
   );
   const pubDateRaw = resourceData.pub_date;
-  const itemDescription = resourceData.item_description;
-  const descriptionFromItem = isObjectLike(itemDescription)
-    ? getDescriptionPreviewText({
-        preview: getNonEmptyTrimmedStringProperty(itemDescription, 'preview'),
-        value: getNonEmptyTrimmedStringProperty(itemDescription, 'value'),
-      })
-    : '';
-  const descriptionRaw = getNonEmptyTrimmedStringProperty(resourceData, 'description');
   const mediaType: 'episodes' | 'tracks' =
     resourceData.medium_id === MediumEnum.Music ? 'tracks' : 'episodes';
 
   return {
-    description: descriptionRaw ?? (descriptionFromItem.length > 0 ? descriptionFromItem : null),
+    description: null,
     duration: durationSeconds === null ? null : String(durationSeconds),
     id: `player-now-playing-${mediaId}`,
     imageUrl: primaryListArtworkUrl(
@@ -96,10 +88,12 @@ export function playbackTargetToQueueHomeRow(
   target: PlaybackTarget,
   queueResourcesAbridgedIndex?: QueueResourcesAbridgedIndex
 ): PlaybackTargetQueueRow | null {
+  // Now Playing rows omit the episode description, matching queue-resource rows.
   if (target.kind === 'clip') {
     const row = clipToHomeRow(target.clip);
     return {
       ...row,
+      description: null,
       id: `player-now-playing-${row.id}`,
       mediaType: 'clips',
     };
@@ -108,6 +102,7 @@ export function playbackTargetToQueueHomeRow(
     const itemRow = itemToHomeRow(target.item);
     return {
       ...itemRow,
+      description: null,
       id: `player-now-playing-soundbite-${target.soundbite.id_text}`,
       mediaType: 'clips',
       title: target.soundbite.title?.trim() || itemRow.title,
@@ -121,6 +116,7 @@ export function playbackTargetToQueueHomeRow(
     const itemRow: ItemHomeRow = itemToHomeRow(target.item);
     return {
       ...itemRow,
+      description: null,
       id: `player-now-playing-${itemRow.id}`,
     };
   }
@@ -128,6 +124,7 @@ export function playbackTargetToQueueHomeRow(
     const itemRow = itemToHomeRow(target.item);
     return {
       ...itemRow,
+      description: null,
       id: `player-now-playing-chapter-${target.chapter.id_text}`,
       mediaType: itemRow.mediaType,
       title: target.chapter.title?.trim() || itemRow.title,
@@ -140,6 +137,7 @@ export function playbackTargetToQueueHomeRow(
     const itemRow = itemToHomeRow(target.item);
     return {
       ...itemRow,
+      description: null,
       id: `player-now-playing-${itemRow.id}`,
     };
   }
