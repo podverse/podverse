@@ -16,12 +16,16 @@ import {
   BottomChromeScrollSpacer,
   useBottomChromeScrollIndicatorInsets,
 } from '../../theme/bottomChromeOverlayInset';
-import { screenBodyInsets, settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
+import { screenBodyInsets, settingsCardInnerGap } from '../../theme/screenLayout';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { ChannelDownloadFormatSettings } from '../download/ChannelDownloadFormatSettings';
-import { SettingsGroup, SettingsRowDescription, SettingsSwitchRow } from '../form';
-import { Card } from '../primitives/Card';
+import {
+  SettingsDependentGroup,
+  SettingsGroup,
+  SettingsRowDescription,
+  SettingsSwitchRow,
+} from '../form';
 import { ChannelDownloadSettingsSection } from './ChannelDownloadSettingsSection';
 import { ChannelFeedSettingsGroup } from './ChannelFeedSettingsGroup';
 import { useFeedParseStatusLines } from './useFeedParseStatusLines';
@@ -48,9 +52,6 @@ const createStyles = ({ tokens }: ThemedStylesTheme) =>
     scrollContent: {
       ...screenBodyInsets(tokens.spacing),
       paddingBottom: tokens.spacing.xl,
-    },
-    sectionSpaced: {
-      marginTop: settingsCardGap(tokens.spacing),
     },
   });
 
@@ -164,46 +165,51 @@ export function ChannelSettingsPane({
         testID={`${testIDPrefix}-settings-notifications-card`}
         title={t('misc.notifications')}
       >
-        <SettingsSwitchRow
-          accessibilityLabel={t('settings.notifications.allow')}
-          disabled={notifications.isSaving}
-          onValueChange={(nextValue) => {
-            void notifications.setEnabled(nextValue);
-          }}
-          testID={`${testIDPrefix}-settings-notifications`}
-          title={t('settings.notifications.allow')}
-          value={notifications.isEnabled}
-        />
-        {notifications.errorKey !== null ? (
-          <View style={styles.feedInner}>
-            <SettingsRowDescription testID={`${testIDPrefix}-settings-notifications-error`}>
-              {t(notifications.errorKey)}
-            </SettingsRowDescription>
-          </View>
-        ) : null}
-      </SettingsGroup>
-      {notifications.isEnabled ? (
-        <View style={styles.sectionSpaced}>
-          <Card padded={false} testID={`${testIDPrefix}-settings-notification-types`}>
-            {NOTIFICATION_TYPE_ROWS.map((row) => (
+        <SettingsDependentGroup
+          parent={
+            <>
               <SettingsSwitchRow
-                accessibilityHint={t('settings.dependent_of', {
-                  parent: t('settings.notifications.allow'),
-                })}
-                accessibilityLabel={t(row.labelKey)}
-                key={row.type}
+                accessibilityLabel={t('settings.notifications.allow')}
                 disabled={notifications.isSaving}
                 onValueChange={(nextValue) => {
-                  void notifications.setTypeEnabled(row.type, nextValue);
+                  void notifications.setEnabled(nextValue);
                 }}
-                testID={`${testIDPrefix}-settings-notification-type-${row.type}`}
-                title={t(row.labelKey)}
-                value={notifications.isTypeEnabled(row.type)}
+                testID={`${testIDPrefix}-settings-notifications`}
+                title={t('settings.notifications.allow')}
+                value={notifications.isEnabled}
               />
-            ))}
-          </Card>
-        </View>
-      ) : null}
+              {notifications.errorKey !== null ? (
+                <View style={styles.feedInner}>
+                  <SettingsRowDescription testID={`${testIDPrefix}-settings-notifications-error`}>
+                    {t(notifications.errorKey)}
+                  </SettingsRowDescription>
+                </View>
+              ) : null}
+            </>
+          }
+          parentLabel={t('settings.notifications.allow')}
+          testID={`${testIDPrefix}-settings-notification-types`}
+        >
+          {notifications.isEnabled
+            ? NOTIFICATION_TYPE_ROWS.map((row) => (
+                <SettingsSwitchRow
+                  accessibilityHint={t('settings.dependent_of', {
+                    parent: t('settings.notifications.allow'),
+                  })}
+                  accessibilityLabel={t(row.labelKey)}
+                  key={row.type}
+                  disabled={notifications.isSaving}
+                  onValueChange={(nextValue) => {
+                    void notifications.setTypeEnabled(row.type, nextValue);
+                  }}
+                  testID={`${testIDPrefix}-settings-notification-type-${row.type}`}
+                  title={t(row.labelKey)}
+                  value={notifications.isTypeEnabled(row.type)}
+                />
+              ))
+            : null}
+        </SettingsDependentGroup>
+      </SettingsGroup>
 
       {channelKind !== 'artists' && channelIdText !== null ? (
         <ChannelDownloadFormatSettings

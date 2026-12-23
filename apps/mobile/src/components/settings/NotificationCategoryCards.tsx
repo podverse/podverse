@@ -18,7 +18,7 @@ import {
 import { settingsCardGap, settingsCardInnerGap } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
-import { SettingsSwitchRow } from '../form';
+import { SettingsDependentGroup, SettingsSwitchRow } from '../form';
 import { Card } from '../primitives/Card';
 
 export type NotificationCategoryCardsProps = {
@@ -40,8 +40,8 @@ export type NotificationCategoryCardsProps = {
 };
 
 /**
- * One category per In-App card. Push and Banner appear as further cards of the same width while
- * In-App is on. Forced-on system categories keep those cards visible.
+ * One card per category. Push and Banner rows stay in that card below the In-App switch while
+ * In-App is on. Forced-on system categories keep those rows visible.
  */
 export function NotificationCategoryCards({
   devicePushState,
@@ -108,80 +108,85 @@ export function NotificationCategoryCards({
         });
 
         return (
-          <View key={row.category} style={styles.cardStack}>
-            <Card padded={false} testID={`more-settings-notification-${row.category}-card`}>
-              <View style={styles.cardIntro}>
-                <Text style={styles.preferenceDescription}>{t(row.descriptionKey)}</Text>
-              </View>
-              <SettingsSwitchRow
-                disabled={row.forceInAppEnabled}
-                onValueChange={(nextValue) => {
-                  onPreferenceToggle({
-                    category: row.category,
-                    channel: 'in_app',
-                    enabled: nextValue,
-                    forceInAppEnabled: row.forceInAppEnabled,
-                  });
-                }}
-                testID={`more-settings-notification-${row.category}`}
-                title={t(row.labelKey)}
-                value={categoryEnabled}
-              />
-              {row.category === NotificationCategoryEnum.ProductUpdate ? (
-                <Text style={styles.preferenceHint}>
-                  {t('settings.notifications.product_update_enable_hint')}
-                </Text>
-              ) : null}
-            </Card>
-            {showOptionalChannels ? (
-              <>
-                <Card
-                  padded={false}
-                  testID={`more-settings-notification-${row.category}-push-card`}
-                >
+          <Card
+            key={row.category}
+            padded={false}
+            testID={`more-settings-notification-${row.category}-card`}
+          >
+            <View style={styles.cardIntro}>
+              <Text style={styles.preferenceDescription}>{t(row.descriptionKey)}</Text>
+            </View>
+            <SettingsDependentGroup
+              parent={
+                <>
                   <SettingsSwitchRow
-                    accessibilityHint={showPushAsterisk ? t(pushRequirementKey) : undefined}
-                    disabled={!isAuthenticated || pushDeliveryBlocksToggle}
+                    disabled={row.forceInAppEnabled}
                     onValueChange={(nextValue) => {
                       onPreferenceToggle({
                         category: row.category,
-                        channel: 'push',
+                        channel: 'in_app',
                         enabled: nextValue,
                         forceInAppEnabled: row.forceInAppEnabled,
                       });
                     }}
-                    testID={`more-settings-notification-${row.category}-push`}
-                    title={t('settings.notifications.preference_push')}
-                    titleMarker={showPushAsterisk ? '*' : undefined}
-                    value={pushSwitchValue}
+                    testID={`more-settings-notification-${row.category}`}
+                    title={t(row.labelKey)}
+                    value={categoryEnabled}
                   />
-                </Card>
-                <Card
-                  padded={false}
-                  testID={`more-settings-banner-notification-${row.category}-card`}
-                >
-                  <SettingsSwitchRow
-                    onValueChange={(next) => {
-                      if (!isAuthenticated) {
-                        onLoginRequired();
-                        return;
-                      }
-                      void setBannerNotificationCategoryEnabled(row.category, next);
-                    }}
-                    switchTestID={`more-settings-banner-notification-${row.category}-switch`}
-                    testID={`more-settings-banner-notification-${row.category}`}
-                    title={t('settings.notifications.preference_banner')}
-                    value={getBannerNotificationCategoryEnabled(row.category)}
-                  />
-                  {bannerHiddenByPush ? (
+                  {row.category === NotificationCategoryEnum.ProductUpdate ? (
                     <Text style={styles.preferenceHint}>
-                      {t('settings.notifications.preference_banner_push_hides')}
+                      {t('settings.notifications.product_update_enable_hint')}
                     </Text>
                   ) : null}
-                </Card>
-              </>
-            ) : null}
-          </View>
+                </>
+              }
+              parentLabel={t(row.labelKey)}
+              testID={`more-settings-notification-${row.category}-options`}
+            >
+              {showOptionalChannels ? (
+                <>
+                  <View testID={`more-settings-notification-${row.category}-push-card`}>
+                    <SettingsSwitchRow
+                      accessibilityHint={showPushAsterisk ? t(pushRequirementKey) : undefined}
+                      disabled={!isAuthenticated || pushDeliveryBlocksToggle}
+                      onValueChange={(nextValue) => {
+                        onPreferenceToggle({
+                          category: row.category,
+                          channel: 'push',
+                          enabled: nextValue,
+                          forceInAppEnabled: row.forceInAppEnabled,
+                        });
+                      }}
+                      testID={`more-settings-notification-${row.category}-push`}
+                      title={t('settings.notifications.preference_push')}
+                      titleMarker={showPushAsterisk ? '*' : undefined}
+                      value={pushSwitchValue}
+                    />
+                  </View>
+                  <View testID={`more-settings-banner-notification-${row.category}-card`}>
+                    <SettingsSwitchRow
+                      onValueChange={(next) => {
+                        if (!isAuthenticated) {
+                          onLoginRequired();
+                          return;
+                        }
+                        void setBannerNotificationCategoryEnabled(row.category, next);
+                      }}
+                      switchTestID={`more-settings-banner-notification-${row.category}-switch`}
+                      testID={`more-settings-banner-notification-${row.category}`}
+                      title={t('settings.notifications.preference_banner')}
+                      value={getBannerNotificationCategoryEnabled(row.category)}
+                    />
+                    {bannerHiddenByPush ? (
+                      <Text style={styles.preferenceHint}>
+                        {t('settings.notifications.preference_banner_push_hides')}
+                      </Text>
+                    ) : null}
+                  </View>
+                </>
+              ) : null}
+            </SettingsDependentGroup>
+          </Card>
         );
       })}
     </View>

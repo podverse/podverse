@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { Children, createContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-
-import { settingsCardGap } from '../../theme/screenLayout';
-import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
-import { useThemedStyles } from '../../theme/useThemedStyles';
+import { View } from 'react-native';
 
 export type SettingsDependentContextValue = {
   accessibilityHint: string;
@@ -19,7 +15,7 @@ export type SettingsDependentContextValue = {
 export const SettingsDependentContext = createContext<SettingsDependentContextValue | null>(null);
 
 export type SettingsDependentGroupProps = {
-  /** Parent control the children belong to. Rendered full width. */
+  /** Parent control the children belong to. Render the same row used in a settings card. */
   parent: ReactNode;
   /** Already-localized name of the parent setting, read with each child switch. */
   parentLabel: string;
@@ -30,17 +26,10 @@ export type SettingsDependentGroupProps = {
   testID?: string;
 };
 
-const createStyles = ({ tokens }: ThemedStylesTheme) =>
-  StyleSheet.create({
-    stack: {
-      gap: settingsCardGap(tokens.spacing),
-    },
-  });
-
 /**
- * Parent switch plus the cards that apply only while it is on. Children stay the same width as
- * the parent. Callers put revealed groups in further cards. With no children, only the parent
- * renders.
+ * Parent setting plus the rows or sections that apply only while it is on. Callers place the
+ * pair in one settings card; revealed content sits directly below the parent, full width, with
+ * no nested card, indent, or extra gap. With no children, only the parent renders.
  */
 export function SettingsDependentGroup({
   children,
@@ -49,7 +38,6 @@ export function SettingsDependentGroup({
   testID,
 }: SettingsDependentGroupProps) {
   const { t } = useTranslation();
-  const styles = useThemedStyles(createStyles);
   const childList = Children.toArray(children);
   const accessibilityHint = t('settings.dependent_of', { parent: parentLabel });
   const contextValue = useMemo(
@@ -58,15 +46,13 @@ export function SettingsDependentGroup({
   );
 
   return (
-    <View style={styles.stack}>
+    <>
       {parent}
       {childList.length > 0 ? (
         <SettingsDependentContext.Provider value={contextValue}>
-          <View style={styles.stack} testID={testID}>
-            {childList}
-          </View>
+          <View testID={testID}>{childList}</View>
         </SettingsDependentContext.Provider>
       ) : null}
-    </View>
+    </>
   );
 }

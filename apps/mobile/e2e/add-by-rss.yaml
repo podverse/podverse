@@ -156,7 +156,8 @@ name: Add By RSS Flow
     id: add-by-rss-home-settings-credentials-username
 - assertVisible:
     id: add-by-rss-home-settings-auto-download
-- assertVisible:
+# The fixture feed has one audio format, so the channel Download Format card stays hidden.
+- assertNotVisible:
     id: add-by-rss-home-settings-download-format-card
 - assertVisible:
     id: add-by-rss-home-settings-download-all

@@ -41,6 +41,8 @@ import { OfflineModeFeaturesHeader } from '../components/screen/OfflineModeFeatu
 import { getMobileConfig } from '../config';
 import { buildMobileLinkPrefixes } from '../config/deepLinkSchemes';
 import { isMobileE2eFromEnv } from '../config/env';
+import type { ChannelAutoDownloadSource } from '../data/repositories/autoDownloadRepository';
+import type { AutoDownloadChannelKind } from '../downloads/autoDownloadSettings';
 import { sumBadgeCounts } from '../downloads/inProgressDownloadCount';
 import { useInProgressDownloadCount } from '../downloads/useDownloads';
 import { isMobileE2eHarnessEnabled } from '../lib/e2e/e2eHarness';
@@ -61,6 +63,7 @@ import { SignInAddByRssOfferScreen } from '../screens/auth/SignInAddByRssOfferSc
 import { SignInSubscriptionOfferScreen } from '../screens/auth/SignInSubscriptionOfferScreen';
 import { BrowseScreen } from '../screens/browse/BrowseScreen';
 import type { BrowseMediaType } from '../screens/browse/browseTypes';
+import { ChannelAutoDownloadBackfillScreen } from '../screens/channel/ChannelAutoDownloadBackfillScreen';
 import { ClipDetailScreen } from '../screens/clip/ClipDetailScreen';
 import { MakeClipScreen } from '../screens/clip/MakeClipScreen';
 import { EpisodeDetailScreen } from '../screens/episode/EpisodeDetailScreen';
@@ -349,6 +352,7 @@ export const MORE_STACK_ROUTES = {
 } as const;
 
 export const ROOT_STACK_ROUTES = {
+  ChannelAutoDownloadBackfill: 'ChannelAutoDownloadBackfill',
   FullPlayer: 'FullPlayer',
   ImageViewer: 'ImageViewer',
   MakeClip: 'MakeClip',
@@ -755,6 +759,12 @@ export type ImageViewerRouteParams = {
 };
 
 export type RootStackParamList = {
+  ChannelAutoDownloadBackfill: {
+    channelIdText: string;
+    channelKind: AutoDownloadChannelKind;
+    currentCount: number;
+    source: ChannelAutoDownloadSource;
+  };
   FullPlayer: undefined;
   ImageViewer: ImageViewerRouteParams;
   MakeClip: { mode: 'create' } | { mode: 'edit'; clipId: string };
@@ -1364,6 +1374,15 @@ export function navigateToErrorLogEntry(entryId: number | null): void {
       },
     },
   });
+}
+
+export function navigateToChannelAutoDownloadBackfillScreen(
+  params: RootStackParamList['ChannelAutoDownloadBackfill']
+): void {
+  if (!rootNavigationRef.isReady()) {
+    return;
+  }
+  rootNavigationRef.navigate(ROOT_STACK_ROUTES.ChannelAutoDownloadBackfill, params);
 }
 
 export function navigateToMakeClipScreen(params: RootStackParamList['MakeClip']): void {
@@ -2798,6 +2817,7 @@ export function MobileTabNavigator({
   const navigationTheme = useNavigationTheme();
   const { visibleTabIds } = useTabLayout();
   const insets = useSafeAreaInsets();
+  const rootScreenOptions = useThemedNativeStackScreenOptions();
   const bannerVisible = useSyncExternalStore(
     subscribeBannerNotificationQueue,
     isBannerNotificationVisible
@@ -2901,6 +2921,15 @@ export function MobileTabNavigator({
               );
             }}
           </RootStack.Screen>
+          <RootStack.Screen
+            component={ChannelAutoDownloadBackfillScreen}
+            name={ROOT_STACK_ROUTES.ChannelAutoDownloadBackfill}
+            options={{
+              ...rootScreenOptions,
+              headerShown: true,
+              title: t('settings.downloads.auto_download_backfill_count_label'),
+            }}
+          />
           <RootStack.Screen
             component={MakeClipScreen}
             name={ROOT_STACK_ROUTES.MakeClip}

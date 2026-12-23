@@ -15,6 +15,8 @@ import { SettingsSwitchRow } from '../form';
 type DownloadFormatPickerDialogProps = {
   channelNoun: DownloadFormatChannelNoun;
   confirmLabel?: string;
+  /** Defaults to the episode picker copy. `null` omits the body (channel-level settings). */
+  body?: string | null;
   formats: readonly SaveableDownloadFormat[];
   onCancel: () => void;
   onConfirm: (format: SaveableDownloadFormat, remember: boolean) => void;
@@ -65,6 +67,7 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   });
 
 export function DownloadFormatPickerDialog({
+  body: bodyProp,
   channelNoun,
   confirmLabel,
   formats,
@@ -87,7 +90,8 @@ export function DownloadFormatPickerDialog({
   }, [visible]);
 
   const selected = formats[selectedIndex] ?? formats[0];
-  const body = t('features.download.choose_format_body');
+  const body =
+    bodyProp === undefined ? t('features.download.choose_format_body') : (bodyProp ?? undefined);
 
   const accessory = useMemo(
     () => (
