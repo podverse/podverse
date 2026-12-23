@@ -93,9 +93,9 @@ moment.
 ## Plan sets in a worktree
 
 Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
-set. A plan-only change uses an `llm/<slug>` branch and opens a PR; never create or edit plan
-files in the primary checkout. Follow the root `AGENTS.md` draft-PR rule and **plan-completion**
-for plan-file cleanup. **abctestall** and **abctestdeferred** also run in a sibling worktree
+set. A plan-only change uses an `llm/<slug>` branch and opens a draft PR that stays draft until
+work is complete; never create or edit plan files in the primary checkout. Follow the root
+`AGENTS.md` draft-PR rule and **plan-completion** for plan-file cleanup. **abctestall** and **abctestdeferred** also run in a sibling worktree
 and leave their fixes unstaged there. The worktree is opened in its own Cursor or OpenCode
 window, so the chat that answers a stopped run (**abcresume**), and any fix made by hand, works
 in that worktree. A chat in another window reads the other checkout's `.artifacts/plan-runner/`
@@ -228,7 +228,7 @@ Several worktrees are extra path arguments on that same command. Do not paste
 1. Before editing files, confirm **which worktree** matches the user's branch (`git worktree list` or ask). Create one from `origin/develop` if none exists.
 2. Never implement, edit, stage, commit, or switch branches in the primary checkout, including while it is on `develop`. The operator may explicitly tell you to work in the current checkout; otherwise use a sibling worktree.
 3. When the user names a branch (e.g. `feature/tracking-consent`), resolve the directory as `podverse_feature_tracking_consent` under `repos/pv/`.
-4. Plans for deferred work, plan-only work, and plan fragments live under `.llm/plans/active/` in the **worktree** that owns the branch, never in the primary checkout. A plan-only branch uses `llm/<slug>` and opens a PR.
+4. Plans for deferred work, plan-only work, and plan fragments live under `.llm/plans/active/` in the **worktree** that owns the branch, never in the primary checkout. A plan-only branch uses `llm/<slug>` and opens a draft PR that stays draft until work is complete.
 5. Worktree removal commands run from the primary checkout, whose branch can stay as the operator left it. See **Remove a worktree**.
 6. Never create, edit, stage, or commit any file, including a plan file, in the primary checkout. If a request is only to save a plan or plan fragment, use a sibling worktree named for the branch and open a PR; keep it draft only under the root draft PR rule.
 

@@ -4,9 +4,9 @@
 
 A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`.
 The primary checkout is read-only: never edit, stage, commit, stash, reset, switch branches,
-clean, or push from it. Every write, including plans, starts in a sibling worktree on a
-`<type>/<slug>` branch from `origin/develop`; plan-only work uses `llm/<slug>` and opens a PR.
-Keep the primary checkout clean; do not plan if one shot suffices.
+clean, or push from it. Every write starts in a sibling worktree on a `<type>/<slug>` branch
+from `origin/develop`; plan-only work uses `llm/<slug>` and opens a draft PR that stays draft
+until work is complete. Keep primary clean; do not plan if one shot suffices.
 
 When done, commit, push, and open the PR (URL to the operator). Open it as a draft only when
 unsafe to merge as is (incomplete, stacked, or checks/live verification owed) or it includes
@@ -14,9 +14,9 @@ unmerged plan changes. Mark it ready yourself as soon as it is safe. Ask only on
 failing check needing a decision, or an operator step. Never edit or commit in primary
 checkout unless told to.
 
-Before marking a PR with completed plan files ready, move them to `.llm/plans/completed/`,
-commit and push, then delete them in a second commit and push; they remain only in history.
-See **plan-completion**.
+Before a PR with completed plans is ready, move them to `.llm/plans/completed/`, commit and
+push, then delete them in a second commit and push; they stay in history. See
+**plan-completion**.
 
 A Podverse behavior change needs a GitHub issue before the first edit; include its number in
 the commit subject. Never merge, publish, or push a protected branch unless the message or
