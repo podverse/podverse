@@ -2254,7 +2254,6 @@ async function seedMediaPlayerAndEmbedFixtures(client, accountId) {
      VALUES ($1, $2, 1400)`,
     [musicChannelId, E2E_FIXTURE_CHANNEL_IMAGE_URL]
   );
-
   // Music queue is intentionally is_active_queue=false at seed time. The
   // podcast queue stays active on QueueController mount; clicking play on a
   // music track in the spec flips the music queue to active via the
@@ -4870,6 +4869,178 @@ async function seedPodcasting20CarryoverChannel(client) {
   );
 }
 
+async function seedFundingFixtures(client) {
+  const FEED_URL = 'https://e2e-seed-funding.example/podcast.xml';
+  const ALBUM_FEED_URL = 'https://e2e-seed-funding.example/album.xml';
+  const FEED_PI_ID = 876543248;
+  const ALBUM_FEED_PI_ID = 876543249;
+
+  await client.query(
+    `DELETE FROM feed
+     WHERE podcast_index_id = ANY($1::int[])
+        OR url = ANY($2::text[])`,
+    [
+      [FEED_PI_ID, ALBUM_FEED_PI_ID],
+      [FEED_URL, ALBUM_FEED_URL],
+    ]
+  );
+
+  async function insertChannel({ feedUrl, feedPiId, idText, mediumValue, title, funding }) {
+    const feedResult = await client.query(
+      `INSERT INTO feed (url, podcast_index_id)
+       VALUES ($1, $2)
+       RETURNING id`,
+      [feedUrl, feedPiId]
+    );
+    const feedId = feedResult.rows[0].id;
+
+    await client.query(`INSERT INTO feed_log (feed_id) VALUES ($1)`, [feedId]);
+    await client.query(
+      `INSERT INTO feed_policy (feed_id, parse_allowed, public_visible, add_allowed)
+       VALUES ($1, true, true, true)`,
+      [feedId]
+    );
+
+    const channelResult = await client.query(
+      `INSERT INTO channel (id_text, feed_id, medium_id, title)
+       VALUES (
+         $1,
+         $2,
+         (SELECT id FROM medium WHERE value = $3 LIMIT 1),
+         $4
+       )
+       RETURNING id`,
+      [idText, feedId, mediumValue, title]
+    );
+    const channelId = channelResult.rows[0].id;
+
+    await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [channelId]);
+    await insertSeedChannelDescription(
+      client,
+      channelId,
+      `${title} deterministic funding fixture.`
+    );
+    await client.query(
+      `INSERT INTO channel_image (channel_id, url, image_width_size)
+       VALUES ($1, $2, 1400)`,
+      [channelId, E2E_FIXTURE_CHANNEL_IMAGE_URL]
+    );
+    await client.query(
+      `INSERT INTO channel_funding (channel_id, url, title)
+       VALUES ($1, $2, $3)`,
+      [channelId, funding.url, funding.title]
+    );
+    return channelId;
+  }
+
+  async function insertItem(channelId, item) {
+    const itemResult = await client.query(
+      `INSERT INTO item (
+         id_text,
+         channel_id,
+         guid,
+         pub_date,
+         title,
+         item_flag_status_id
+       )
+       VALUES ($1, $2, $3, NOW(), $4, 1)
+       RETURNING id`,
+      [item.idText, channelId, `${item.feedUrl}#${item.guidSlug}`, item.title]
+    );
+    const itemId = itemResult.rows[0].id;
+
+    await client.query(
+      `INSERT INTO item_about (item_id, duration)
+       VALUES ($1, $2)`,
+      [itemId, 60]
+    );
+    await insertSeedItemDescription(client, itemId, `${item.title} deterministic funding fixture.`);
+    await client.query(
+      `INSERT INTO item_image (item_id, url, image_width_size)
+       VALUES ($1, $2, 1400)`,
+      [itemId, E2E_FIXTURE_ITEM_IMAGE_URL]
+    );
+
+    const enclosureResult = await client.query(
+      `INSERT INTO item_enclosure (item_id, type, length, bitrate, item_enclosure_default)
+       VALUES ($1, 'audio/mpeg', 0, 24, true)
+       RETURNING id`,
+      [itemId]
+    );
+    await client.query(
+      `INSERT INTO item_enclosure_source (item_enclosure_id, uri, content_type)
+       VALUES ($1, $2, 'audio/mpeg')`,
+      [enclosureResult.rows[0].id, item.enclosureUrl]
+    );
+
+    if (item.funding !== undefined) {
+      await client.query(
+        `INSERT INTO item_funding (item_id, url, title)
+         VALUES ($1, $2, $3)`,
+        [itemId, item.funding.url, item.funding.title]
+      );
+    }
+    return itemId;
+  }
+
+  const podcastChannelId = await insertChannel({
+    feedUrl: FEED_URL,
+    feedPiId: FEED_PI_ID,
+    idText: 'e2eFundChn01',
+    mediumValue: 'podcast',
+    title: 'E2E Funding Podcast',
+    funding: {
+      url: 'https://e2e-seed-podcast.example/channel-funding',
+      title: 'E2E Channel Funding',
+    },
+  });
+  await insertItem(podcastChannelId, {
+    idText: 'e2eFundItm001',
+    guidSlug: 'item-funding',
+    title: 'E2E Item Funding Episode',
+    enclosureUrl: E2E_PODCAST_SHORT_ENCLOSURE_URL,
+    feedUrl: FEED_URL,
+    funding: {
+      url: 'https://e2e-seed-podcast.example/item-funding',
+      title: 'E2E Item Funding',
+    },
+  });
+  await insertItem(podcastChannelId, {
+    idText: 'e2eFundChIt01',
+    guidSlug: 'channel-funding',
+    title: 'E2E Channel Funding Episode',
+    enclosureUrl: E2E_PODCAST_SHORT_ENCLOSURE_URL,
+    feedUrl: FEED_URL,
+  });
+
+  const albumChannelId = await insertChannel({
+    feedUrl: ALBUM_FEED_URL,
+    feedPiId: ALBUM_FEED_PI_ID,
+    idText: 'e2eFundAlbm01',
+    mediumValue: 'music',
+    title: 'E2E Funding Album',
+    funding: {
+      url: 'https://e2e-seed-music.example/channel-funding',
+      title: 'E2E Album Funding',
+    },
+  });
+  await insertItem(albumChannelId, {
+    idText: 'e2eFundTrk001',
+    guidSlug: 'track-funding',
+    title: 'E2E Funding Track',
+    enclosureUrl: E2E_MUSIC_TRACK_ONE_ENCLOSURE_URL,
+    feedUrl: ALBUM_FEED_URL,
+    funding: {
+      url: 'https://e2e-seed-music.example/item-funding',
+      title: 'E2E Track Funding',
+    },
+  });
+
+  console.log(
+    `Seeded funding fixtures (${podcastChannelId}, ${albumChannelId}; items e2eFundItm001, e2eFundChIt01, e2eFundTrk001)`
+  );
+}
+
 async function main() {
   const passwordHash = await bcrypt.hash(TEST_PASSWORD, 10);
   const invitePlaceholderPasswordHash = await bcrypt.hash(crypto.randomUUID(), 10);
@@ -4890,6 +5061,7 @@ async function main() {
   await clearOpmlImportKeyvalState(accountId);
   await clearPlaybackKeyvalState(accountId);
   await seedMediaPlayerAndEmbedFixtures(client, accountId);
+  await seedFundingFixtures(client);
   await seedBoostEpisodeChannelFixture(client, accountId);
   await seedDirectoryMatchChannel(client);
   await seedPodcasting20CarryoverChannel(client);

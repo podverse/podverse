@@ -18,6 +18,7 @@ import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { usePublicBoostMessagesFetchState } from '../../components/boost/useMbrssPublicMessagesCapability';
 import {
   DescriptionText,
+  FundingLinksSection,
   ItemChapterRow,
   PeoplePane,
   TRANSCRIPT_FOLLOW_BAR_STICKY_INDEX,
@@ -38,6 +39,7 @@ import { useTranscriptFollowControls } from '../../hooks/useTranscriptFollowCont
 import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutoscroll';
 import { boostTargetFromMappedFeed } from '../../lib/addByRss/boostTarget';
 import { toAddByRssItemPlaybackResourceData } from '../../lib/addByRss/domain';
+import { buildAddByRssFundings } from '../../lib/addByRss/funding';
 import { addByRssItemSectionUrls } from '../../lib/addByRss/itemSections';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
@@ -81,11 +83,12 @@ const addByRssEpisodePaneKeyExtractor = (row: AddByRssEpisodePaneRow): string =>
 /**
  * The Add by RSS counterpart of `EpisodeDetailScreen`, built from the parsed feed on the device.
  *
- * Funding is not offered: a parsed item bundle carries no item funding. Clips and Official
- * Clips are not offered: clips live on the server, and soundbite playback takes catalog items.
- * Share is absent because Add by RSS pages are not shareable. Chapters and Transcript show when
- * the parsed item links them; the API fetches them once per visit, they need a signed-in
- * account, and Offline Mode shows its message until they have loaded.
+ * Funding uses channel funding parsed from the feed bundle; a parsed item bundle carries no item
+ * funding. Clips and Official Clips are not offered: clips live on the server, and soundbite
+ * playback takes catalog items. Share is absent because Add by RSS pages are not shareable.
+ * Chapters and Transcript show when the parsed item links them; the API fetches them once per
+ * visit, they need a signed-in account, and Offline Mode shows its message until they have
+ * loaded.
  */
 export function AddByRssEpisodeDetailScreen({
   navigation,
@@ -154,6 +157,7 @@ export function AddByRssEpisodeDetailScreen({
   );
 
   const people = useMemo(() => toAddByRssAboutPeople(episode?.itemBundle.people ?? []), [episode]);
+  const fundings = useMemo(() => buildAddByRssFundings(mappedFeed), [mappedFeed]);
   const sectionUrls = useMemo(
     () => (episode === null ? null : addByRssItemSectionUrls(episode.itemBundle)),
     [episode]
@@ -220,14 +224,15 @@ export function AddByRssEpisodeDetailScreen({
       insertBoostsChip(
         resolveAddByRssEpisodeTabs({
           hasChapters: sectionUrls?.chaptersFeedUrl !== undefined,
+          hasFunding: fundings.length > 0,
           hasPeople: people.length > 0,
           hasSummary: episode === null || hasDescriptionProse(episode.itemBundle.description),
           hasTranscript: sectionUrls?.transcriptUrl !== undefined,
         }),
         boostMessages.fetcher !== null,
-        'people'
+        fundings.length > 0 ? 'funding' : 'people'
       ),
-    [boostMessages.fetcher, episode, people.length, sectionUrls]
+    [boostMessages.fetcher, episode, fundings.length, people.length, sectionUrls]
   );
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssEpisodeDetailTab>[] =>
@@ -585,6 +590,15 @@ export function AddByRssEpisodeDetailScreen({
           testID="add-by-rss-episode-detail-tab-empty-chapters"
         />
       ) : null;
+  } else if (activeTab === 'funding') {
+    listFooter = (
+      <FundingLinksSection
+        fundings={fundings}
+        isLoading={false}
+        layout="inline"
+        testIDPrefix="add-by-rss-episode-detail"
+      />
+    );
   } else if (activeTab === 'people') {
     listFooter = (
       <PeoplePane

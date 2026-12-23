@@ -15,6 +15,7 @@ import type { ChannelAboutSource } from '../../components/content/channelAboutCe
 import { toAddByRssItemPlaybackResourceData } from '../../lib/addByRss/domain';
 import { addByRssDownloadItemIdText } from '../../lib/addByRss/downloadIdText';
 import { addByRssDownloadItem } from '../../lib/addByRss/downloadItem';
+import { buildAddByRssFundings } from '../../lib/addByRss/funding';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
 import type { MobileAddByRSSFeedRecord } from '../../prefs/addByRSSFeeds';
 import type { AddByRssLibrarySortOption } from '../../prefs/addByRssListPrefs';
@@ -79,21 +80,6 @@ const buildAddByRssAbout = (
   feed: { url: feed.feedUrl },
   id: feed.idText,
 });
-
-const buildAddByRssFundings = (mappedFeed: AddByRSSMappedFeed | null): AboutFundingLink[] => {
-  const fundings: AboutFundingLink[] = [];
-  for (const funding of mappedFeed?.channel.funding ?? []) {
-    if (typeof funding.url !== 'string' || funding.url.length === 0) {
-      continue;
-    }
-    fundings.push({
-      id: fundings.length + 1,
-      title: funding.title ?? null,
-      url: funding.url,
-    });
-  }
-  return fundings;
-};
 
 type AddByRssParsedPerson = {
   href: string | null;

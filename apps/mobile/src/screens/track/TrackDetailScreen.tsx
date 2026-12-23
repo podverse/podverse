@@ -9,6 +9,7 @@ import {
   itemHeaderLightboxArtworkCandidates,
   joinVerifiedPublisherTitles,
   primaryChannelListArtworkUrl,
+  resolveFundingLinks,
 } from '@podverse/helpers';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
 
@@ -488,7 +489,9 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   }, [channel, track, trackId]);
 
   const hasTranscript = (track?.item_transcripts?.length ?? 0) > 0;
-  const hasFunding = track !== null ? (track.item_fundings?.length ?? 0) > 0 : previewHasFunding;
+  const hasFunding =
+    (track !== null ? (track.item_fundings?.length ?? 0) > 0 : previewHasFunding) ||
+    (channel?.channel_fundings?.length ?? 0) > 0;
   const hasPeople = track !== null ? (track.item_persons?.length ?? 0) > 0 : previewHasPeople;
   const hasBoosts =
     channel !== null && track !== null
@@ -1005,7 +1008,10 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     if (activeTab === 'funding') {
       return (
         <FundingLinksSection
-          fundings={track?.item_fundings ?? []}
+          fundings={resolveFundingLinks({
+            channelFundings: channel?.channel_fundings,
+            itemFundings: track?.item_fundings,
+          })}
           isLoading={track === null}
           layout="inline"
           testIDPrefix="track-detail"

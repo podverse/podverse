@@ -10,6 +10,7 @@ export type EpisodeDetailTab = EpisodeTab | 'boosts';
  * Episode chips, with Boosts immediately before Funding when this item can show the public list.
  */
 export const resolveEpisodeDetailTabs = (input: {
+  channelFundings?: readonly unknown[] | null;
   episode: EpisodeTabItem | null;
   previewFlags: ItemSectionChromeFlags | null;
   hasBoosts: boolean;

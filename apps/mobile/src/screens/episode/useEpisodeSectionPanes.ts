@@ -26,6 +26,7 @@ import type { EpisodePanePreviewFlags } from './episodeTabs';
 import { resolveEpisodeTabForItem, resolveEpisodeTabs } from './episodeTabs';
 
 type UseEpisodeSectionPanesParams = {
+  channelFundings?: readonly unknown[] | null;
   episode: DTOItem | null;
   itemIdText: string | null;
   offlineModeEnabled: boolean;
@@ -66,6 +67,7 @@ const createLoadedTabs = (): LoadedTabs => ({
 });
 
 export function useEpisodeSectionPanes({
+  channelFundings,
   episode,
   itemIdText,
   offlineModeEnabled,
@@ -90,8 +92,8 @@ export function useEpisodeSectionPanes({
   const [loadedTabs, setLoadedTabs] = useState<LoadedTabs>(createLoadedTabs);
 
   const supportedTabs = useMemo(
-    () => resolveEpisodeTabs({ episode, previewFlags, summary }),
-    [episode, previewFlags, summary]
+    () => resolveEpisodeTabs({ channelFundings, episode, previewFlags, summary }),
+    [channelFundings, episode, previewFlags, summary]
   );
 
   useEffect(() => {

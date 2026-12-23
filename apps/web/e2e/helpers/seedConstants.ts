@@ -81,6 +81,16 @@ export const E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT = 'e2ePodResume01';
 export const E2E_PODCAST_ITEM_RESUME_NEAR_END_ID_TEXT = 'e2ePodResume02';
 export const E2E_PODCAST_ITEM_RESUME_NONE_ID_TEXT = 'e2ePodResume03';
 export const E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT = 'e2ePodChap0001';
+/** Sync with tools/web/seed-e2e.mjs. */
+export const E2E_FUNDING_CHANNEL_ID_TEXT = 'e2eFundChn01';
+export const E2E_FUNDING_ITEM_ID_TEXT = 'e2eFundItm001';
+export const E2E_FUNDING_CHANNEL_ONLY_ITEM_ID_TEXT = 'e2eFundChIt01';
+export const E2E_FUNDING_ALBUM_ID_TEXT = 'e2eFundAlbm01';
+export const E2E_FUNDING_TRACK_ID_TEXT = 'e2eFundTrk001';
+export const E2E_PODCAST_CHANNEL_FUNDING_TITLE = 'E2E Channel Funding';
+export const E2E_PODCAST_CHANNEL_FUNDING_URL = 'https://e2e-seed-podcast.example/channel-funding';
+export const E2E_PODCAST_ITEM_FUNDING_TITLE = 'E2E Item Funding';
+export const E2E_PODCAST_ITEM_FUNDING_URL = 'https://e2e-seed-podcast.example/item-funding';
 /** Stored notes are marked shortened; `item_about.website_link_url` is the full-notes link. */
 export const E2E_PODCAST_ITEM_LONG_NOTES_ID_TEXT = 'e2ePodLongNt01';
 export const E2E_PODCAST_ITEM_LONG_NOTES_LINK_URL = 'https://example.com/e2e-long-show-notes';
@@ -195,6 +205,10 @@ export const E2E_CHANNEL_REMOTE_UNKNOWN_FEED_GUID = '11111111-2222-4333-8444-555
 
 export const E2E_MUSIC_TRACK_ONE_ID_TEXT = 'e2eMusicTrk001';
 export const E2E_MUSIC_TRACK_TWO_ID_TEXT = 'e2eMusicTrk002';
+export const E2E_MUSIC_ALBUM_FUNDING_TITLE = 'E2E Album Funding';
+export const E2E_MUSIC_ALBUM_FUNDING_URL = 'https://e2e-seed-music.example/channel-funding';
+export const E2E_MUSIC_TRACK_ONE_FUNDING_TITLE = 'E2E Track Funding';
+export const E2E_MUSIC_TRACK_ONE_FUNDING_URL = 'https://e2e-seed-music.example/item-funding';
 export const E2E_MUSIC_QUEUE_ID_TEXT = 'e2eMusicQueue01';
 export const E2E_PODCAST_QUEUE_ID_TEXT = 'e2ePodQueue01';
 

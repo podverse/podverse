@@ -8,6 +8,8 @@ import {
   toAddByRssItemPlaybackResourceData,
   toAddByRssLiveItemPlaybackResourceData,
 } from './domain';
+import type { AddByRssFundingLink } from './funding';
+import { buildAddByRssFundings } from './funding';
 import type { AddByRssItemSectionUrls } from './itemSections';
 import { addByRssItemSectionUrls } from './itemSections';
 import {
@@ -34,6 +36,7 @@ export type AddByRssLocalItem = {
 
 export type AddByRssNowPlayingItemSource = {
   feedUrl: string;
+  fundings: readonly AddByRssFundingLink[];
   itemBundle: AddByRSSMappedFeed['items'][number];
   itemIdText: string;
   sectionUrls: AddByRssItemSectionUrls | null;
@@ -199,8 +202,8 @@ export async function findLocalAddByRssResourceDataByHash(
 
 /**
  * This device's parsed copy of the Add by RSS item a resource points at, for the player's
- * chapters, transcript, Summary, and People. Null for livestreams, a feed this device has not
- * parsed, or an item the parsed feed no longer lists.
+ * chapters, transcript, Summary, People, and channel funding. Null for livestreams, a feed this
+ * device has not parsed, or an item the parsed feed no longer lists.
  */
 export async function resolveAddByRssNowPlayingItemSource(
   resourceData: AddByRSSResourceData,
@@ -237,6 +240,7 @@ export async function resolveAddByRssNowPlayingItemSource(
 
   return {
     feedUrl: loaded.record.feedUrl,
+    fundings: buildAddByRssFundings(loaded.mappedFeed),
     itemBundle: local.itemBundle,
     itemIdText: `${loaded.record.idText}-${local.itemKey}`,
     sectionUrls: addByRssItemSectionUrls(local.itemBundle),

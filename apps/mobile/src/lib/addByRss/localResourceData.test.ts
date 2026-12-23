@@ -173,8 +173,27 @@ describe('resolveAddByRssNowPlayingItemSource', () => {
     );
 
     expect(resolved?.feedUrl).toBe(FEED_URL);
+    expect(resolved?.fundings).toEqual([]);
     expect(resolved?.itemIdText).toBe('phone-channel-7-episode-guid-2');
     expect(resolved?.sectionUrls?.chaptersFeedUrl).toBe(CHAPTERS_URL);
+  });
+
+  it('carries the parsed feed channel funding links into the player source', async () => {
+    const fundedFeed: AddByRSSMappedFeed = {
+      ...mappedFeed,
+      channel: {
+        ...mappedFeed.channel,
+        funding: [{ title: 'Support', url: 'https://example.com/fund' }],
+      },
+    };
+    const resolved = await resolveAddByRssNowPlayingItemSource(
+      webRow,
+      lookup(localRecord, fundedFeed)
+    );
+
+    expect(resolved?.fundings).toEqual([
+      { id: 1, title: 'Support', url: 'https://example.com/fund' },
+    ]);
   });
 
   it('returns null when this device has not parsed the feed', async () => {

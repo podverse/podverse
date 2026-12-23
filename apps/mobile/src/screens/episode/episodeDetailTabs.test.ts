@@ -14,4 +14,17 @@ describe('resolveEpisodeDetailTabs', () => {
       })
     ).toEqual(['summary', 'clips', 'boosts', 'funding']);
   });
+
+  it('offers Funding from channel funding links when the item has none', () => {
+    expect(
+      resolveEpisodeDetailTabs({
+        channelFundings: [{ id: 1, url: 'https://example.com/support' }],
+        episode: {
+          item_fundings: [],
+        },
+        hasBoosts: false,
+        previewFlags: null,
+      })
+    ).toEqual(['summary', 'clips', 'funding']);
+  });
 });

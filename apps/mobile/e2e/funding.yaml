@@ -1,0 +1,167 @@
+appId: com.podverse.app.next
+name: Funding Flow
+---
+# Item screens and the full player show Funding when the item has item funding or its channel has
+# channel funding. Item funding wins when both exist; the channel link is the fallback.
+#
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# The item-funding episode's channel also publishes channel funding.
+- openLink: podverse-next://episode/e2eFundItm001
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-tab-funding
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: episode-detail-tab-funding
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-funding
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: ".*E2E Item Funding.*"
+- assertNotVisible:
+    text: ".*E2E Channel Funding.*"
+- takeScreenshot: funding-episode-item-detail
+
+- tapOn:
+    id: "home-row-play-.*"
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: mini-player
+- extendedWaitUntil:
+    visible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: full-player-section-funding
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: full-player-section-funding
+- extendedWaitUntil:
+    visible:
+      id: full-player-funding
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: ".*E2E Item Funding.*"
+- assertNotVisible:
+    text: ".*E2E Channel Funding.*"
+- takeScreenshot: funding-episode-item-player
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: full-player-close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+
+# This episode has no item funding, so its screen and player use channel funding.
+- openLink: podverse-next://episode/e2eFundChIt01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-tab-funding
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: episode-detail-tab-funding
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-funding
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: ".*E2E Channel Funding.*"
+- assertNotVisible:
+    text: ".*E2E Item Funding.*"
+- takeScreenshot: funding-episode-channel-detail
+
+- tapOn:
+    id: "home-row-play-.*"
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: mini-player
+- extendedWaitUntil:
+    visible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: full-player-section-funding
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: full-player-section-funding
+- extendedWaitUntil:
+    visible:
+      id: full-player-funding
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: ".*E2E Channel Funding.*"
+- assertNotVisible:
+    text: ".*E2E Item Funding.*"
+- takeScreenshot: funding-episode-channel-player
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: full-player-close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+
+# The album channel publishes channel funding, but this track has item funding.
+- openLink: podverse-next://track/e2eFundTrk001
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: track-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- extendedWaitUntil:
+    visible:
+      id: track-detail-tab-funding
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: track-detail-tab-funding
+- extendedWaitUntil:
+    visible:
+      id: track-detail-funding
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: ".*E2E Track Funding.*"
+- assertNotVisible:
+    text: ".*E2E Album Funding.*"
+- takeScreenshot: funding-track-item-detail

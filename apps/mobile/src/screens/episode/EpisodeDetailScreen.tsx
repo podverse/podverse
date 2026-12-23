@@ -12,7 +12,11 @@ import type {
   DTOItemSoundbite,
   TranscriptRow,
 } from '@podverse/helpers';
-import { chapterSectionHasImages, primaryChannelListArtworkUrl } from '@podverse/helpers';
+import {
+  chapterSectionHasImages,
+  primaryChannelListArtworkUrl,
+  resolveFundingLinks,
+} from '@podverse/helpers';
 import { toNonEmptyTrimmedString } from '@podverse/helpers/guards';
 import { formatHHMMSS } from '@podverse/helpers/time';
 import { getBoostEligibilityForContent } from '@podverse/v4v-metaboost';
@@ -526,6 +530,7 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     tabErrorKey,
     transcriptRows,
   } = useEpisodeSectionPanes({
+    channelFundings: channel?.channel_fundings,
     episode,
     itemIdText: episodeId,
     offlineModeEnabled,
@@ -603,12 +608,13 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
   const detailTabs = useMemo(
     () =>
       resolveEpisodeDetailTabs({
+        channelFundings: channel?.channel_fundings,
         episode,
         hasBoosts,
         previewFlags,
         summary: summaryVisibility,
       }),
-    [episode, hasBoosts, previewFlags, summaryVisibility]
+    [channel?.channel_fundings, episode, hasBoosts, previewFlags, summaryVisibility]
   );
   const detailTab: EpisodeDetailTab =
     boostsSelected && detailTabs.includes('boosts') ? 'boosts' : activeTab;
@@ -990,7 +996,10 @@ export function EpisodeDetailScreen({ navigation, route }: EpisodeDetailScreenPr
     if (activeTab === 'funding') {
       return (
         <FundingLinksSection
-          fundings={episode?.item_fundings ?? []}
+          fundings={resolveFundingLinks({
+            channelFundings: channel?.channel_fundings,
+            itemFundings: episode?.item_fundings,
+          })}
           isLoading={episode === null}
           layout="inline"
           testIDPrefix="episode-detail"

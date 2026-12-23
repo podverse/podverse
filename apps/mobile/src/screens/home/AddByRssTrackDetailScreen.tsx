@@ -20,6 +20,7 @@ import { ChannelHeader } from '../../components/channel';
 import {
   ArtistChooserSheet,
   DescriptionText,
+  FundingLinksSection,
   PeoplePane,
   TRANSCRIPT_FOLLOW_BAR_STICKY_INDEX,
   TranscriptFollowBar,
@@ -42,6 +43,7 @@ import { useTranscriptListAutoscroll } from '../../hooks/useTranscriptListAutosc
 import { addByRssAlbumArtists } from '../../lib/addByRss/addByRssArtistIndex';
 import { boostTargetFromMappedFeed } from '../../lib/addByRss/boostTarget';
 import { toAddByRssItemPlaybackResourceData } from '../../lib/addByRss/domain';
+import { buildAddByRssFundings } from '../../lib/addByRss/funding';
 import { addByRssItemSectionUrls } from '../../lib/addByRss/itemSections';
 import { addByRssPlaybackMediaId } from '../../lib/addByRss/resourceData';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
@@ -88,10 +90,10 @@ const addByRssTrackPaneKeyExtractor = (row: AddByRssTrackPaneRow): string => row
 /**
  * The Add by RSS counterpart of `TrackDetailScreen`, built from the parsed feed on the device.
  *
- * Funding is not offered: a parsed item bundle carries no item funding. Share is absent
- * because Add by RSS pages are not shareable. Lyrics shows when the parsed item links a
- * transcript. The API fetches it once per visit, it needs a signed-in account, and Offline
- * Mode shows its message until it has loaded.
+ * Funding uses channel funding parsed from the feed bundle; a parsed item bundle carries no item
+ * funding. Share is absent because Add by RSS pages are not shareable. Lyrics shows when the
+ * parsed item links a transcript. The API fetches it once per visit, it needs a signed-in
+ * account, and Offline Mode shows its message until it has loaded.
  */
 export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDetailScreenProps) {
   const {
@@ -166,6 +168,7 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
     headerArtwork.listUrl
   );
   const people = useMemo(() => toAddByRssAboutPeople(track?.itemBundle.people ?? []), [track]);
+  const fundings = useMemo(() => buildAddByRssFundings(mappedFeed), [mappedFeed]);
   const sectionUrls = useMemo(
     () => (track === null ? null : addByRssItemSectionUrls(track.itemBundle)),
     [track]
@@ -231,14 +234,15 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
     () =>
       insertBoostsChip(
         resolveAddByRssTrackTabs({
+          hasFunding: fundings.length > 0,
           hasPeople: people.length > 0,
           hasSummary: track === null || hasDescriptionProse(track.itemBundle.description),
           hasTranscript: sectionUrls?.transcriptUrl !== undefined,
         }),
         boostMessages.fetcher !== null,
-        'people'
+        fundings.length > 0 ? 'funding' : 'people'
       ),
-    [boostMessages.fetcher, people.length, sectionUrls, track]
+    [boostMessages.fetcher, fundings.length, people.length, sectionUrls, track]
   );
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssTrackDetailTab>[] =>
@@ -618,6 +622,15 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
         isLoading={false}
         layout="inline"
         people={people}
+        testIDPrefix="add-by-rss-track-detail"
+      />
+    );
+  } else if (activeTab === 'funding') {
+    listFooter = (
+      <FundingLinksSection
+        fundings={fundings}
+        isLoading={false}
+        layout="inline"
         testIDPrefix="add-by-rss-track-detail"
       />
     );

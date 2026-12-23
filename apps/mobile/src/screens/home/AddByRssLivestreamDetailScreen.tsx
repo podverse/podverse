@@ -12,7 +12,7 @@ import { BoostHeaderAction } from '../../components/boost/BoostHeaderAction';
 import { ReceivedBoostsSection } from '../../components/boost/ReceivedBoostsSection';
 import { useBoostSheet } from '../../components/boost/useBoostSheet';
 import { usePublicBoostMessagesFetchState } from '../../components/boost/useMbrssPublicMessagesCapability';
-import { DescriptionText, PeoplePane } from '../../components/content';
+import { DescriptionText, FundingLinksSection, PeoplePane } from '../../components/content';
 import type { SectionChipItem } from '../../components/form';
 import { SectionChipRow } from '../../components/form';
 import { FillList } from '../../components/primitives';
@@ -21,6 +21,7 @@ import { ListError } from '../../components/state/ListError';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { useAddByRssPlayback } from '../../hooks/useAddByRssPlayback';
 import { boostTargetFromMappedFeed } from '../../lib/addByRss/boostTarget';
+import { buildAddByRssFundings } from '../../lib/addByRss/funding';
 import { insertBoostsChip } from '../../lib/boost/insertBoostsChip';
 import { listHeaderStackGap, screenBodyInsets } from '../../theme/screenLayout';
 import { typography } from '../../theme/typography';
@@ -40,7 +41,7 @@ type AddByRssLivestreamDetailScreenProps = NativeStackScreenProps<
   'AddByRssLivestreamDetail'
 >;
 
-type AddByRssLivestreamTab = 'people' | 'summary';
+type AddByRssLivestreamTab = 'funding' | 'people' | 'summary';
 type AddByRssLivestreamDetailTab = AddByRssLivestreamTab | 'boosts';
 
 const EMPTY_LIVESTREAM_ROWS: never[] = [];
@@ -117,6 +118,7 @@ export function AddByRssLivestreamDetailScreen({
     () => (liveItem === null ? [] : toAddByRssAboutPeople(liveItem.people)),
     [liveItem]
   );
+  const fundings = useMemo(() => buildAddByRssFundings(mappedFeed), [mappedFeed]);
   const boostChannel = useMemo(() => {
     if (feed === null) {
       return null;
@@ -181,11 +183,18 @@ export function AddByRssLivestreamDetailScreen({
     if (hasSummary) {
       base.push('summary');
     }
+    if (fundings.length > 0) {
+      base.push('funding');
+    }
     if (aboutPeople.length > 0) {
       base.push('people');
     }
-    return insertBoostsChip(base, boostMessages.fetcher !== null, 'people');
-  }, [aboutPeople.length, boostMessages.fetcher, liveItem]);
+    return insertBoostsChip(
+      base,
+      boostMessages.fetcher !== null,
+      fundings.length > 0 ? 'funding' : 'people'
+    );
+  }, [aboutPeople.length, boostMessages.fetcher, fundings.length, liveItem]);
   const sectionChips = useMemo(
     (): SectionChipItem<AddByRssLivestreamDetailTab>[] =>
       tabs.map((key) => ({
@@ -299,6 +308,15 @@ export function AddByRssLivestreamDetailScreen({
         isLoading={false}
         layout="inline"
         people={aboutPeople}
+        testIDPrefix="add-by-rss-livestream-detail"
+      />
+    );
+  } else if (activeTab === 'funding') {
+    listFooter = (
+      <FundingLinksSection
+        fundings={fundings}
+        isLoading={false}
+        layout="inline"
         testIDPrefix="add-by-rss-livestream-detail"
       />
     );
