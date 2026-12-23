@@ -1,9 +1,10 @@
 # abcplan planning run {{SET}}
 
-Started by `./scripts/abcplan/run.sh plan {{PLAN}}`, which copies this template into a fresh set
-and runs it with plan-runner in parallel: one new agent per step, every pending step under the
-first pending `##` heading at once. Every step follows the **abcplan** skill § Planning steps. Do
-not paste these prompts into a chat.
+Started by `./scripts/abcplan/run.sh plan {{PLAN}} --harness {{HARNESS}}`, which copies this
+template into a fresh set and runs it with plan-runner: one new agent per step. Pass
+`--worktrees` when the planning prompts have Worktree branches. The active harness is
+{{HARNESS}}. Every step follows the **abcplan** skill § Planning steps. Do not paste these
+prompts into a chat.
 
 The request is `.llm/plans/active/{{PLAN}}/00-REQUEST.md`. The steps write the plan set in
 `.llm/plans/active/{{PLAN}}/`; step 01 adds the area waves below.
@@ -18,11 +19,12 @@ finishes. `--clear` drops every waiting step, so use it only after finishing the
 
 - [ ] **01 — Split the request into areas**
 
-**Cursor model:** Gemini 4 Neon · **Reasoning:** high
+{{PLANNING_MODEL}}
 
 ```
-You are step 01 of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning steps and
-§ Split. The plan set is .llm/plans/active/{{PLAN}}/.
+You are step 01 of abcplan planning run {{SET}}. This set targets {{HARNESS}}. Follow .agents/skills/abcplan/SKILL.md § Planning steps and
+§ Split, and the {{HARNESS}} section of
+.agents/skills/parallel-plan-execution/reference-model-policy.md. The plan set is .llm/plans/active/{{PLAN}}/.
 
 Read .llm/plans/active/{{PLAN}}/00-REQUEST.md in full. Look at the code only as far as grouping
 the rows into areas and waves needs; the area steps do the detailed research.
@@ -43,10 +45,10 @@ and the dependencies you chose.
 
 - [ ] **Review — Planner decisions**
 
-**Cursor model:** Gemini 4 Neon · **Reasoning:** high
+{{PLANNING_MODEL}}
 
 ```
-You are the review step of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning
+You are the review step of abcplan planning run {{SET}}. This set targets {{HARNESS}}. Follow .agents/skills/abcplan/SKILL.md § Planning
 steps and § Decision review. The plan set is .llm/plans/active/{{PLAN}}/.
 
 Grep the "## Decisions" section of every area step's final message in
@@ -63,10 +65,10 @@ steps under "## Second pass after the first review" above the "Assemble" heading
 
 - [ ] **Close — Assemble the plan set**
 
-**Cursor model:** Gemini 4 Neon · **Reasoning:** high
+{{PLANNING_MODEL}}
 
 ```
-You are the last step of abcplan planning run {{SET}}. Follow .cursor/skills/abcplan/SKILL.md § Planning steps
+You are the last step of abcplan planning run {{SET}}. This set targets {{HARNESS}}. Follow .agents/skills/abcplan/SKILL.md § Planning steps
 and § Assemble. The plan set is .llm/plans/active/{{PLAN}}/.
 
 Read 00-REQUEST.md and 00-SUMMARY.md. Grep "## Rows", "## Runs after", and "## Files" from every

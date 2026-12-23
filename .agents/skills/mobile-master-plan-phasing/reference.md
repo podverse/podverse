@@ -258,8 +258,8 @@ Respond with:
 - **Recommended PG** and human-readable phase name (e.g. `PG-0 — foundation / abcmemory`).
 - **Tracks and step ranges** (e.g. 0.1–0.19, detail IDs 001–019).
 - **Prerequisites** satisfied / outstanding.
-- **Model mix** (count of Cursor Grok 4.7 / Gemini 4 Neon steps; eligible models and
-  selection rules live in **copy-pasta-recommend-model**).
+- **Model mix** (count of steps per active-harness model; eligible models and selection rules live
+  in [`reference-model-policy.md`](/.agents/skills/plan-runner/reference-model-policy.md)).
 - **Risk notes** (spike gates, open decisions).
 - **Do not** create files until operator confirms (unless they already asked to detail this phase).
 
@@ -302,14 +302,15 @@ Use Appendix D template from master plan:
 ...commands per **commands-from-monorepo-root** (full tier: `npm run test:unit`; scoped: `npm run test -w <workspace>` — never `test:unit -w`)...
 ```
 
-**Depth by Model tier:**
+**Depth by model tier** (see [`reference-model-policy.md`](/.agents/skills/plan-runner/reference-model-policy.md) for the
+active harness's models):
 
-| Model           | Minimum content                                                                                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cursor Grok 4.7 | Scope + acceptance bullets + exact file paths + tests to add; every either/or resolved; web parity links and the vendor or security contract when the change has one |
-| Gemini 4 Neon   | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                             |
+| Model tier                                                      | Minimum content                                                                                                                                                      |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default (Cursor Grok 4.7 / DeepSeek V4.1 Flash 1214)            | Scope + acceptance bullets + exact file paths + tests to add; every either/or resolved; web parity links and the vendor or security contract when the change has one |
+| Higher tier (Cursor Gemini 4 Neon, only with operator approval) | Above + architecture notes, edge cases, spike outcomes, cross-track deps                                                                                             |
 
-Cheaper models get **more explicit** plans, not thinner ones: a Cursor Grok 4.7 plan transcribes
+Cheaper models get **more explicit** plans, not thinner ones: a cheaper-model plan transcribes
 decisions instead of making them.
 
 Pull parity context from `docs/proposals/mobile/` and existing web code paths when known.
@@ -320,22 +321,22 @@ Path: `.llm/plans/active/mobile-<phase-slug>/` (kebab-case, e.g. `mobile-pg0-fou
 
 Required files:
 
-| File                    | Purpose                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `00-SUMMARY.md`         | Phase scope, step list, detail ID range, open decisions locked                         |
-| `00-EXECUTION-ORDER.md` | Sequential vs parallel prompts within phase                                            |
-| `01-…md`, `02-…md`      | Grouped implementation plans referencing detail docs                                   |
-| `COPY-PASTA.md`         | Short prompts; each references a numbered plan file + **Cursor model** + **Reasoning** |
+| File                    | Purpose                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `00-SUMMARY.md`         | Phase scope, step list, detail ID range, open decisions locked                  |
+| `00-EXECUTION-ORDER.md` | Sequential vs parallel prompts within phase                                     |
+| `01-…md`, `02-…md`      | Grouped implementation plans referencing detail docs                            |
+| `COPY-PASTA.md`         | Short prompts; each references a numbered plan file + **Model** + **Reasoning** |
 
-Follow **parallel-plan-execution** (§ Step 5 — **Cursor model** and **Reasoning** required on every prompt):
+Follow **parallel-plan-execution** (§ Step 5 — **Model** and **Reasoning** required on every prompt):
 COPY-PASTA prompts are 3–8 lines; full instructions live in numbered plan files and detail docs.
 
 Each COPY-PASTA prompt must include:
 
-- Outside the paste fence (operator reads these; selects them in the Cursor UI):
-  **Cursor model:** Cursor Grok 4.7 | Gemini 4 Neon (per **copy-pasta-recommend-model**)
-  and **Reasoning:** low | medium | high | extra high
-  (see **copy-pasta-recommend-model** — never put these lines inside the fence)
+- Outside the paste fence (operator reads these; selected in the harness UI or runner):
+  **Model:** the active harness's eligible model per
+  [`reference-model-policy.md`](/.agents/skills/plan-runner/reference-model-policy.md) and **Reasoning:** a level from that
+  harness's table (never put these lines inside the fence)
 - Inside the paste fence: `Read and execute .llm/plans/active/mobile-<phase-slug>/<NN-plan>.md`
   plus a short reminder to follow the detail doc / locked decisions and not run tests during
   agent work (operator verifies once, after the set; only the last prompt carries the

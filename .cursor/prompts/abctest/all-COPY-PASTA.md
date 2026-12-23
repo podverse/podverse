@@ -15,7 +15,7 @@ When the run pauses, fix the cause and continue the same agent:
 
 - [ ] **01 — Unit tier**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 01 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -28,7 +28,7 @@ npm run test:unit
 
 - [ ] **02 — Mobile unit tier**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 02 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -43,7 +43,7 @@ npm --prefix apps/mobile run test
 
 - [ ] **03 — API and management-api integration**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 03 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -60,7 +60,7 @@ npm run test:e2e:api
 
 - [ ] **04 — Web Playwright**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 04 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -76,7 +76,7 @@ Rerun one failing spec with make e2e_test_web_report_spec SPEC=<path>.
 
 - [ ] **05 — Web Playwright variants**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 05 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -98,7 +98,7 @@ Rerun one failing spec with the same variant script plus the spec path.
 
 - [ ] **06 — Management-web Playwright**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 06 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -121,7 +121,7 @@ running first. Port 8081 must be the E2E bundle. Do not start Android.
 
 - [ ] **07 — iOS Maestro prep and areas a–d**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 07 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps and
@@ -140,7 +140,7 @@ Never pass --platform android.
 
 - [ ] **08 — iOS Maestro areas e–o**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 08 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps and
@@ -157,7 +157,7 @@ Do not invoke once per area. Exit 78 stops the step. Never pass --platform andro
 
 - [ ] **09 — iOS Maestro areas p**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 09 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps and
@@ -174,7 +174,7 @@ Do not invoke once per area. Exit 78 stops the step. Never pass --platform andro
 
 - [ ] **10 — iOS Maestro areas q–z**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 10 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps and
@@ -191,7 +191,7 @@ Do not invoke once per area. Exit 78 stops the step. Never pass --platform andro
 
 - [ ] **11 — iOS Maestro unlisted flows and tablet**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 11 of abctestall run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps and
@@ -209,7 +209,7 @@ Then run tablet last, as § iOS Maestro describes. Exit 78 stops the step. Never
 
 - [ ] **Close — Sweep summary**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** low
+**Model:** Cursor Grok 4.7 · **Reasoning:** low
 
 ```
 You are the last step of abctestall run {{SET}}. Do not run tests or change code. Do not create a git worktree. Do not run git add, git commit, or git push.

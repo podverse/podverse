@@ -9,7 +9,7 @@ Two agents do not share one checkout. A prompt that runs at the same time as ano
 worktree. Same-tree parallel is an error. The rest of this skill is how to split the work. Every
 prompt still names a model and a reasoning level.
 
-This skill guides you through creating execution plans that can be efficiently parallelized across multiple Cursor agents, maximizing throughput while minimizing user effort.
+This skill guides you through creating execution plans that can be efficiently parallelized across multiple Cursor or OpenCode agents, maximizing throughput while minimizing user effort.
 
 ## When to Use This Skill
 
@@ -31,6 +31,14 @@ Before creating plans, identify:
 - **Sequential dependencies**: Task B requires Task A completion (phases must run in order)
 - **Parallel opportunities**: Tasks can execute simultaneously (agents within a phase)
 - **Shared resources**: Files modified by multiple tasks (requires coordination)
+- **Merge independence**: Only work that can merge on its own gets its own worktree
+
+**When a phase gets separate worktrees:** each prompt in a parallel group gets its own
+`**Worktree:** <branch>` line and the set runs with `--worktrees`. Give separate worktrees only
+when the prompts are truly independent and can be merged separately (each branch can ship or be
+reviewed on its own). If prompts touch the same file, depend on each other's change, or must
+merge together so the base branch never breaks, keep them in the same worktree and run them
+serially. When in doubt, keep one worktree.
 
 **Critical distinction**:
 
@@ -173,22 +181,17 @@ File: `migration-COPY-PASTA.md` (or `COPY-PASTA.md` in a plan set)
 - Plan prose follows **llm-safe-plan-vocabulary**. Call a code change under measurement a change,
   an option, or a trial. Do not use a person-role noun for it, and do not mark a prompt dead.
 
-**Required: Recommended Cursor model and reasoning on every prompt.** Put **`Cursor model:`** and
-**`Reasoning:`** (`low` | `medium` | `high` | `extra high`) **outside** the fenced paste block —
-in the heading / checklist prose the operator reads before copying. The model and thinking depth
-are selected in the **Cursor UI**, not by text the agent reads; lines inside the paste fence do
-nothing useful. Reasoning is thinking depth for that model (not the model name).
+**Required: model and reasoning on every prompt.** Put **`Model:`** and **`Reasoning:`**
+**outside** the fenced paste block — in the heading / checklist prose the operator reads before
+copying. The model and thinking depth are selected in the active harness's UI or runner, not by
+text the agent reads; lines inside the paste fence do nothing useful. Reasoning is thinking depth
+for that model (not the model name).
 
-**Eligible models and how to choose:** the table in **copy-pasta-recommend-model** is the only
-source. In short: **Gemini 4 Neon**, then **Cursor Grok 4.7**, by cost; default to Cursor
-Grok 4.7 and move up only for sensitive or complex work (open design, money / entitlement / auth
-correctness, destructive migrations, native work, concurrency). Do not recommend Auto or any
-other model.
-
-Cursor Grok 4.7 takes the lowest reasoning that reliably completes each prompt (low, medium,
-high, or extra high; high is the default), with Fast off. The level table is in
-**copy-pasta-recommend-model** § Reasoning. Gemini 4 Neon defaults to **high**, and goes to **extra high**
-only for billing, concurrency, or safety-critical design.
+**Eligible models and how to choose:** the harness tables in
+[reference-model-policy.md](/.agents/skills/plan-runner/reference-model-policy.md) are the only source. Cursor defaults to
+Cursor Grok 4.7; Gemini 4 Neon is allowed only after the operator approves it before planning.
+OpenCode uses only DeepSeek V4.1 Flash 1214, without Fast. Do not recommend Auto or any other
+model. The active harness's policy defines the reasoning levels and which one each prompt gets.
 
 Put a **phase-level summary table** (prompt, model, reasoning, why) at the top of COPY-PASTA so the
 operator sees the whole mix at once, plus the per-prompt line above each fence.
@@ -197,19 +200,19 @@ operator sees the whole mix at once, plus the per-prompt line above each fence.
 turn. A person switching Metro, installing a device, or tapping a screen is checklist prose above
 the fence. A wait inside the fence is a sentence: stop this turn, and do not run the next command
 until the operator replies that the step is done. A shell comment between two commands is not a
-wait. Authoring detail: **copy-pasta-recommend-model**.
+wait. Authoring detail: [reference-model-policy.md](/.agents/skills/plan-runner/reference-model-policy.md).
 
 **Close folds into the last prompt** when the last phase is a single prompt; keep a separate
 Close only when the last phase runs prompts at the same time. A set of only Cursor Grok 4.7
 prompts with no hand steps also gets the optional orchestrate line. Both:
-**copy-pasta-recommend-model**.
+[reference-model-policy.md](/.agents/skills/plan-runner/reference-model-policy.md).
 
 Example per prompt (model/reasoning **outside** the fence):
 
 ```markdown
 - [ ] **Prompt 3** complete
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 \`\`\`
 Read and execute .llm/plans/active/feature/migration-03.md
@@ -217,6 +220,19 @@ Read and execute .llm/plans/active/feature/migration-03.md
 [2-3 line summary]
 
 Do not run tests during agent work.
+\`\`\`
+```
+
+A worktree line sits with the model line, outside the fence:
+
+```markdown
+- [ ] **Prompt 2A** complete
+
+**Model:** Cursor Grok 4.7 · **Reasoning:** medium
+**Worktree:** feature/migration-group-a
+
+\`\`\`
+Read and execute .llm/plans/active/feature/migration-08-group-a.md
 \`\`\`
 ```
 
@@ -233,7 +249,7 @@ Structure:
 **DO** run agents within each phase simultaneously
 
 ## How to Use
-1. Select the recommended **Cursor model** and **Reasoning** in the Cursor UI
+1. Select the recommended **Model** and **Reasoning** in the harness UI or run through plan-runner
 2. Phase 1: Copy the fenced prompt → paste → execute (1 agent) → **WAIT FOR COMPLETION**
 3. Phase 2: Copy 4 fenced prompts → paste into 4 agents → execute all → **WAIT FOR ALL TO COMPLETE**
 4. Phase 3: Copy 2 fenced prompts → paste into 2 agents → execute both → **WAIT FOR BOTH TO COMPLETE**
@@ -244,7 +260,7 @@ Structure:
 
 ### Agent 1: Critical Fix
 
-**Cursor model:** Gemini 4 Neon · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 \`\`\`
 Read and execute .llm/plans/active/feature/migration-06-critical.md
@@ -258,7 +274,8 @@ Read and execute .llm/plans/active/feature/migration-06-critical.md
 
 ### Agent 2A: Group A
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** medium
+**Model:** Cursor Grok 4.7 · **Reasoning:** medium
+**Worktree:** feature/migration-group-a
 
 \`\`\`
 Read and execute .llm/plans/active/feature/migration-08-group-a.md
@@ -268,7 +285,8 @@ Read and execute .llm/plans/active/feature/migration-08-group-a.md
 
 ### Agent 2B: Group B
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
+**Worktree:** feature/migration-group-b
 
 \`\`\`
 Read and execute .llm/plans/active/feature/migration-09-group-b.md
@@ -290,8 +308,10 @@ Read and execute .llm/plans/active/feature/migration-09-group-b.md
 - Clear phase markers: "PHASE 1", "PHASE 2", etc.
 - Agent labels: "Agent 2A", "Agent 2B" for easy reference
 - Parallel indicators: "(Execute in Parallel - 4 Agents)"
-- **Recommended Cursor model** and **Reasoning** on every prompt, **outside** the paste fence
-  (eligible models per **copy-pasta-recommend-model**; selected in the Cursor UI)
+- **Model** and **Reasoning** on every prompt, **outside** the paste fence
+  (eligible models and levels per [reference-model-policy.md](/.agents/skills/plan-runner/reference-model-policy.md)).
+- **Worktree:** on each prompt that runs alongside another in its own branch; unstated means the
+  launch checkout and serial execution.
 
 ## Efficiency Metrics
 
@@ -384,11 +404,11 @@ Every prompt that runs alongside another follows these rules:
 ## Anti-Patterns to Avoid
 
 ❌ **Don't**: Skip model or reasoning recommendation on COPY-PASTA prompts
-❌ **Don't**: Put **Cursor model:** / **Reasoning:** inside the fenced paste block (UI selection, not agent text)
-✅ **Do**: Label each prompt **above** the fence with **Cursor model:** and **Reasoning:** (low | medium | high | extra high)
+❌ **Don't**: Put **Model:** / **Reasoning:** inside the fenced paste block (UI selection, not agent text)
+✅ **Do**: Label each prompt **above** the fence with **Model:** and **Reasoning:** (levels per the active harness's policy)
 
 ❌ **Don't**: Hide an operator gesture in a shell comment between two commands the agent will run together
-✅ **Do**: Keep that gesture above the fence, and write an explicit stop-this-turn inside the fence (**copy-pasta-recommend-model**)
+✅ **Do**: Keep that gesture above the fence, and write an explicit stop-this-turn inside the fence ([reference-model-policy.md](/.agents/skills/plan-runner/reference-model-policy.md))
 
 ❌ **Don't**: Copy all details into copy-pasta prompts
 ✅ **Do**: Reference detailed plan files from copy-pasta prompts
@@ -450,7 +470,9 @@ Before finalizing plans:
 - [ ] Each plan names the tests it adds or updates; the last prompt or Close has the cumulative
       verification list
 - [ ] Copy-pasta references plans (doesn't duplicate)
-- [ ] Every COPY-PASTA prompt has **Cursor model:** and **Reasoning:** outside the paste fence
+- [ ] Every COPY-PASTA prompt has **Model:** and **Reasoning:** outside the paste fence
+- [ ] Prompts that run in parallel have **Worktree:** branches, and only truly independent work
+      that can merge separately gets its own worktree
 - [ ] Operator actions are above the fence; a wait inside it is an explicit stop-this-turn
 - [ ] Execution order is clear
 - [ ] Time estimates provided
