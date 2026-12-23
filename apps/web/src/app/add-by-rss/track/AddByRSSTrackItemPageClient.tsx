@@ -91,21 +91,20 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
   const [artistLinks, setArtistLinks] = React.useState<ArtistLineLink[]>([]);
   const [artistReloadKey, setArtistReloadKey] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(true);
-  const initialType = React.useMemo<'summary' | 'boosts' | 'transcript' | 'funding' | 'people'>(
-    () => {
-      const typeParam = searchParams.get('type');
-      if (
-        typeParam === 'boosts' ||
-        typeParam === 'transcript' ||
-        typeParam === 'funding' ||
-        typeParam === 'people'
-      ) {
-        return typeParam;
-      }
-      return 'summary';
-    },
-    [searchParams]
-  );
+  const initialType = React.useMemo<
+    'summary' | 'boosts' | 'transcript' | 'funding' | 'people'
+  >(() => {
+    const typeParam = searchParams.get('type');
+    if (
+      typeParam === 'boosts' ||
+      typeParam === 'transcript' ||
+      typeParam === 'funding' ||
+      typeParam === 'people'
+    ) {
+      return typeParam;
+    }
+    return 'summary';
+  }, [searchParams]);
   const [selectedTab, setSelectedTab] = React.useState<
     'summary' | 'boosts' | 'transcript' | 'funding' | 'people'
   >(initialType);
@@ -356,15 +355,7 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
       });
     }
     return next;
-  }, [
-    canShowBoostTab,
-    fundings.length,
-    hasItemPeople,
-    hasSummary,
-    tInfo,
-    tValue,
-    transcriptUrl,
-  ]);
+  }, [canShowBoostTab, fundings.length, hasItemPeople, hasSummary, tInfo, tValue, transcriptUrl]);
   const offered = items.map((item) => item.key);
   const section = offered.includes(selectedTab) ? selectedTab : (offered[0] ?? null);
   React.useEffect(() => {
@@ -439,10 +430,7 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
             />
           )}
           {section === 'funding' && (
-            <FundingLinksSection
-              fundings={fundings}
-              testIDPrefix="add-by-rss-track-detail"
-            />
+            <FundingLinksSection fundings={fundings} testIDPrefix="add-by-rss-track-detail" />
           )}
           {section === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
           {section === 'transcript' && (

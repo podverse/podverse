@@ -137,7 +137,14 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     if (next !== undefined) {
       setSelectedTab(next);
     }
-  }, [canShowBoostTab, fundings.length, hasSummary, livestream, livestreamPeople.length, selectedTab]);
+  }, [
+    canShowBoostTab,
+    fundings.length,
+    hasSummary,
+    livestream,
+    livestreamPeople.length,
+    selectedTab,
+  ]);
 
   const handleTabSelect = React.useCallback(
     (tab: 'summary' | 'boosts' | 'funding' | 'people') => {
@@ -311,10 +318,7 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
               />
             ) : null)}
           {section === 'funding' && (
-            <FundingLinksSection
-              fundings={fundings}
-              testIDPrefix="add-by-rss-livestream-detail"
-            />
+            <FundingLinksSection fundings={fundings} testIDPrefix="add-by-rss-livestream-detail" />
           )}
           {section === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
           {section === 'boosts' && boostsPageFetcher !== null && (
