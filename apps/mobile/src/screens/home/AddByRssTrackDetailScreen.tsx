@@ -289,14 +289,24 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
   });
   const transcriptStickyOffset = activeTab === 'transcript' && transcriptRows.length > 0 ? 1 : 0;
   const {
+    bottomSpacerHeight: transcriptBottomSpacerHeight,
+    initialScrollIndex: transcriptInitialScrollIndex,
+    listKey: transcriptListKey,
+    maintainVisibleContentPosition: transcriptMaintainVisibleContentPosition,
     onScrollToIndexFailed: onTranscriptScrollToIndexFailed,
     onViewableItemsChanged: onTranscriptViewableItemsChanged,
+    topSpacerHeight: transcriptTopSpacerHeight,
     viewabilityConfig: transcriptViewabilityConfig,
+    windowEnd: transcriptWindowEnd,
+    windowStart: transcriptWindowStart,
   } = useTranscriptListAutoscroll({
     activeIndex: playingTranscriptIndex,
+    anchorKey: `${feed?.feedUrl ?? 'none'}:${track?.id ?? 'none'}:${filterTerm}`,
     autoScrollOn: autoScrollOn && activeTab === 'transcript',
     dataIndexOffset: transcriptStickyOffset,
+    enabled: activeTab === 'transcript',
     listRef,
+    rowCount: filteredTranscriptRows.length,
   });
 
   const listRows = useMemo((): AddByRssTrackPaneRow[] => {
@@ -305,14 +315,26 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
     }
     return [
       { id: TRANSCRIPT_FOLLOW_BAR_ID, type: 'follow-bar' as const },
-      ...filteredTranscriptRows.map((row, index) => ({
-        id: `transcript-${index}`,
-        index,
-        row,
-        type: 'transcript' as const,
-      })),
+      ...filteredTranscriptRows
+        .slice(transcriptWindowStart, transcriptWindowEnd)
+        .map((row, offset) => {
+          const index = transcriptWindowStart + offset;
+          return {
+            id: `transcript-${index}`,
+            index,
+            row,
+            type: 'transcript' as const,
+          };
+        }),
     ];
-  }, [activeTab, filteredTranscriptRows, sections, transcriptRows.length]);
+  }, [
+    activeTab,
+    filteredTranscriptRows,
+    sections,
+    transcriptRows.length,
+    transcriptWindowEnd,
+    transcriptWindowStart,
+  ]);
 
   const renderPaneRow = useCallback(
     ({ item }: { item: AddByRssTrackPaneRow }) => {
@@ -346,6 +368,10 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
   );
 
   useEffect(() => {
+    // The transcript list remounts at its anchored cue; scrolling it to the top would undo that.
+    if (activeTab === 'transcript') {
+      return;
+    }
     listRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [activeTab]);
 
@@ -637,12 +663,37 @@ export function AddByRssTrackDetailScreen({ navigation, route }: AddByRssTrackDe
           ) : (
             <FillList
               ListEmptyComponent={null}
-              ListFooterComponent={listFooter}
-              ListHeaderComponent={detailHeader}
+              ListFooterComponent={
+                activeTab === 'transcript' && transcriptBottomSpacerHeight > 0 ? (
+                  <>
+                    <View style={{ height: transcriptBottomSpacerHeight }} />
+                    {listFooter}
+                  </>
+                ) : (
+                  listFooter
+                )
+              }
+              ListHeaderComponent={
+                activeTab === 'transcript' && transcriptRows.length > 0 ? (
+                  <View>
+                    {detailHeader}
+                    <View style={{ height: transcriptTopSpacerHeight }} />
+                  </View>
+                ) : (
+                  detailHeader
+                )
+              }
               contentContainerStyle={styles.content}
               data={listRows}
               extraData={`${activeTab}:${sections === null ? 'none' : 'loaded'}:${playingTranscriptIndex}:${autoScrollOn}:${filterTerm}`}
+              initialScrollIndex={
+                activeTab === 'transcript' ? transcriptInitialScrollIndex : undefined
+              }
+              key={activeTab === 'transcript' ? transcriptListKey : 'add-by-rss-track-detail-list'}
               keyExtractor={addByRssTrackPaneKeyExtractor}
+              maintainVisibleContentPosition={
+                activeTab === 'transcript' ? transcriptMaintainVisibleContentPosition : undefined
+              }
               onScrollToIndexFailed={
                 activeTab === 'transcript' ? onTranscriptScrollToIndexFailed : undefined
               }

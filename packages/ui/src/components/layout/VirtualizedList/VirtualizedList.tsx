@@ -34,6 +34,11 @@ export function VirtualizedList<T>({
     highlightedIndex >= 0 &&
     highlightedIndex < itemCount;
 
+  // Virtuoso mounts with the rows once a transcript arrives. Start it one row before the active
+  // cue so the first paint is already anchored there instead of mounting at row 0 and scrolling.
+  const initialTopMostItemIndex =
+    isValidIndex && highlightedIndex !== undefined ? Math.max(0, highlightedIndex - 1) : 0;
+
   useEffect(() => {
     if (!autoScrollOn || !virtuosoRef.current || !isValidIndex) {
       return;
@@ -43,14 +48,20 @@ export function VirtualizedList<T>({
     }
 
     const visible = visibleRangeRef.current;
-    const targetIndex =
-      visible === null
-        ? Math.max(0, highlightedIndex - 1)
-        : resolveTranscriptScrollTargetIndex({
-            activeIndex: highlightedIndex,
-            visibleEndIndex: visible.endIndex,
-            visibleStartIndex: visible.startIndex,
-          });
+    if (visible === null) {
+      virtuosoRef.current.scrollToIndex({
+        index: Math.max(0, highlightedIndex - 1),
+        align: 'start',
+        // Position before the list has reported a visible range; don't animate the first jump.
+        behavior: 'auto',
+      });
+      return;
+    }
+    const targetIndex = resolveTranscriptScrollTargetIndex({
+      activeIndex: highlightedIndex,
+      visibleEndIndex: visible.endIndex,
+      visibleStartIndex: visible.startIndex,
+    });
     if (targetIndex === null) {
       return;
     }
@@ -68,6 +79,7 @@ export function VirtualizedList<T>({
   return (
     <Virtuoso
       ref={virtuosoRef}
+      initialTopMostItemIndex={initialTopMostItemIndex}
       style={{ height }}
       totalCount={itemCount}
       rangeChanged={(range) => {

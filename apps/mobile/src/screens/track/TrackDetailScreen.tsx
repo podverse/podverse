@@ -568,6 +568,10 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
   }, [activeTab, loadTranscript, transcriptRows.length]);
 
   useEffect(() => {
+    // The transcript list remounts at its anchored cue; scrolling it to the top would undo that.
+    if (activeTab === 'transcript') {
+      return;
+    }
     listRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [activeTab]);
 
@@ -756,14 +760,24 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
       ? 1
       : 0;
   const {
+    bottomSpacerHeight: transcriptBottomSpacerHeight,
+    initialScrollIndex: transcriptInitialScrollIndex,
+    listKey: transcriptListKey,
+    maintainVisibleContentPosition: transcriptMaintainVisibleContentPosition,
     onScrollToIndexFailed: onTranscriptScrollToIndexFailed,
     onViewableItemsChanged: onTranscriptViewableItemsChanged,
+    topSpacerHeight: transcriptTopSpacerHeight,
     viewabilityConfig: transcriptViewabilityConfig,
+    windowEnd: transcriptWindowEnd,
+    windowStart: transcriptWindowStart,
   } = useTranscriptListAutoscroll({
     activeIndex: playingTranscriptIndex,
+    anchorKey: `${track?.id_text ?? trackId}:${filterTerm}`,
     autoScrollOn: autoScrollOn && activeTab === 'transcript',
     dataIndexOffset: transcriptStickyOffset,
+    enabled: activeTab === 'transcript',
     listRef,
+    rowCount: filteredTranscriptRows.length,
   });
   const listExtraData = `${activeTab}:${playingTranscriptIndex}:${autoScrollOn}:${filterTerm}`;
 
@@ -776,12 +790,17 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     }
     return [
       { id: TRANSCRIPT_FOLLOW_BAR_ID, type: 'follow-bar' as const },
-      ...filteredTranscriptRows.map((row, index) => ({
-        id: `transcript-${index}`,
-        index,
-        row,
-        type: 'transcript' as const,
-      })),
+      ...filteredTranscriptRows
+        .slice(transcriptWindowStart, transcriptWindowEnd)
+        .map((row, offset) => {
+          const index = transcriptWindowStart + offset;
+          return {
+            id: `transcript-${index}`,
+            index,
+            row,
+            type: 'transcript' as const,
+          };
+        }),
     ];
   }, [
     activeTab,
@@ -789,6 +808,8 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
     isTranscriptLoading,
     transcriptErrorKey,
     transcriptRows.length,
+    transcriptWindowEnd,
+    transcriptWindowStart,
   ]);
 
   const renderTrackTabItem = useCallback(
@@ -1075,12 +1096,37 @@ export function TrackDetailScreen({ navigation, route }: TrackDetailScreenProps)
           ) : (
             <FillList
               ListEmptyComponent={null}
-              ListFooterComponent={paneFooter}
-              ListHeaderComponent={listHeader}
+              ListFooterComponent={
+                activeTab === 'transcript' && transcriptBottomSpacerHeight > 0 ? (
+                  <>
+                    <View style={{ height: transcriptBottomSpacerHeight }} />
+                    {paneFooter}
+                  </>
+                ) : (
+                  paneFooter
+                )
+              }
+              ListHeaderComponent={
+                activeTab === 'transcript' && transcriptRows.length > 0 ? (
+                  <View>
+                    {listHeader}
+                    <View style={{ height: transcriptTopSpacerHeight }} />
+                  </View>
+                ) : (
+                  listHeader
+                )
+              }
               contentContainerStyle={styles.content}
               data={listRows}
               extraData={listExtraData}
+              initialScrollIndex={
+                activeTab === 'transcript' ? transcriptInitialScrollIndex : undefined
+              }
+              key={activeTab === 'transcript' ? transcriptListKey : 'track-detail-list'}
               keyExtractor={trackTabRowKeyExtractor}
+              maintainVisibleContentPosition={
+                activeTab === 'transcript' ? transcriptMaintainVisibleContentPosition : undefined
+              }
               onScrollToIndexFailed={
                 activeTab === 'transcript' ? onTranscriptScrollToIndexFailed : undefined
               }
