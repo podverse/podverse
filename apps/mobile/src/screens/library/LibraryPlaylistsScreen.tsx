@@ -404,7 +404,7 @@ export function LibraryPlaylistsScreen({ navigation }: LibraryPlaylistsScreenPro
           ? () => (
               <HeaderBarAction
                 accessibilityLabel={t('features.playlist.create_playlist')}
-                icon="add-circle-outline"
+                icon="create-outline"
                 onPress={handleCreatePress}
                 testID="library-playlists-create"
               />

@@ -2,3 +2,13 @@
   margin-bottom: 1rem;
   font-weight: 600;
 }
+
+.loadingState {
+  align-items: center;
+  color: var(--text-color-secondary);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-base);
+  gap: var(--spacing-md);
+  padding: var(--spacing-2xl) 0;
+}

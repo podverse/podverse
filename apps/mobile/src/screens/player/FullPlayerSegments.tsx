@@ -7,6 +7,7 @@ import { formatHHMMSS } from '@podverse/helpers/time';
 
 import { usePlaybackSession } from '../../playback/PlaybackProvider';
 import { useNowPlayingChapters } from '../../playback/useNowPlayingChapters';
+import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type FullPlayerSegmentsProps = {
@@ -31,9 +32,8 @@ export function FullPlayerSegments({ channel, item }: FullPlayerSegmentsProps) {
     () =>
       StyleSheet.create({
         heading: {
+          ...typography.subheading,
           color: themeStyles.textSecondary.color,
-          fontSize: 13,
-          fontWeight: '600',
           marginBottom: tokens.spacing.sm,
           marginTop: tokens.spacing.md,
         },

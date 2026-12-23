@@ -496,6 +496,22 @@ Login and Sign up already use this seam above Submit. The Taste Profile consent 
 under it: accordion to the "I have read" checkbox, then checkbox to the action block. A prompt
 with no checkbox uses that same seam from the accordion to the action column.
 
+## Overlay sheet state copy
+
+A sheet's loading, empty, error, and status copy is reading copy, not a caption or a section
+label. Use the shared state components instead of a raw 12–13pt `Text` notice:
+
+- **Empty:** `ListEmpty` (24pt `EmptyStateText`), or `CallToActionSection` when the fill also
+  owns the action. Never render a 13pt label such as "My Playlists" as the empty-state sentence
+  or a section heading.
+- **Loading:** `LoadingSection` or `LoadingStatus` with its readable label. Do not hardcode a
+  13pt loading line.
+- **Status, help, and errors:** `typography.body` (15 / 21), or `HelperNote` for an explainer.
+  Do not style the sheet's only state line as `caption` / `label` or a raw 13pt notice.
+- **In-sheet section label:** `SectionHeading` (18 / 24), not a tiny secondary label.
+- **Create actions:** a sheet whose action creates a record puts it in `HeaderBarChrome`
+  `right` via `HeaderBarAction`, not a raw top-right `Pressable` or a tiny text link.
+
 ## Login / Sign up overlay
 
 Login and Sign up slide up as a transparent `Modal` (`presentationStyle="overFullScreen"`) over
