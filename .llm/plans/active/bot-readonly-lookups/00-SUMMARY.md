@@ -149,6 +149,8 @@ Behavior:
 
 ### 5. Triage digest cron failure (added 2026-12-23)
 
+Issue: [#1028](https://github.com/podverse/podverse/issues/1028).
+
 Observed on the Air at 2026-12-23 05:00:41 CST: cron job `triage-digest`
 (`90ef4d6b100b`, `no_agent`) exited 1 with stderr `ntfy read failed`, and Hermes
 delivered its cron failure notice to the unencrypted room. The same failure is
