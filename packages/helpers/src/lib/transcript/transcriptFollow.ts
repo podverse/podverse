@@ -58,6 +58,24 @@ export function resolveTranscriptScrollAlign(params: {
   return null;
 }
 
+/**
+ * Index to scroll to when the active cue leaves the visible range. Aligning the row before the
+ * active cue at the start of the list leaves the active cue on the second visible row from the
+ * top, or on the first row when the active cue is the first row. Returns `null` when there is no
+ * active cue or it is already in view.
+ */
+export function resolveTranscriptScrollTargetIndex(params: {
+  activeIndex: number;
+  visibleStartIndex: number;
+  visibleEndIndex: number;
+}): number | null {
+  const align = resolveTranscriptScrollAlign(params);
+  if (align === null) {
+    return null;
+  }
+  return Math.max(0, params.activeIndex - 1);
+}
+
 function areStartTimesNonDecreasing(rows: readonly TranscriptRow[]): boolean {
   for (let i = 1; i < rows.length; i += 1) {
     const prev = rows[i - 1];
