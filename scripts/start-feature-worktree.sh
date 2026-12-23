@@ -3,6 +3,7 @@
 # Podverse Start Feature Worktree Script
 # Creates a new branch in a new work tree with symlinked env overrides,
 # so you can start working immediately without re-entering override values.
+# The primary checkout stays on its current branch.
 #
 # Optional: set PODVERSE_NIX_DEV_SHELL (e.g. .#fish) to use a non-default Nix dev shell
 # for npm install and so the environment matches your preferred interactive shell.
@@ -80,8 +81,9 @@ done
 
 # 5. Branch name and work tree path
 BRANCH="$TYPE/$NAME"
-BRANCH_SUFFIX="${BRANCH//\//-}"
-DEFAULT_PATH="../podverse-$BRANCH_SUFFIX"
+BRANCH_SLUG="${BRANCH//\//_}"
+BRANCH_SLUG="${BRANCH_SLUG//-/_}"
+DEFAULT_PATH="../podverse_${BRANCH_SLUG}"
 echo ""
 read -p "Work tree path [${DEFAULT_PATH}]: " WORKTREE_PATH
 WORKTREE_PATH="${WORKTREE_PATH:-$DEFAULT_PATH}"
@@ -92,8 +94,11 @@ if [[ -d "$WORKTREE_PATH" ]]; then
 fi
 
 # 6. Base branch
-read -p "Create branch from [develop]: " BASE_BRANCH
-BASE_BRANCH="${BASE_BRANCH:-develop}"
+read -p "Create branch from [origin/develop]: " BASE_BRANCH
+BASE_BRANCH="${BASE_BRANCH:-origin/develop}"
+if [[ "$BASE_BRANCH" == origin/* ]]; then
+  (cd "$REPO_ROOT" && git fetch origin "${BASE_BRANCH#origin/}")
+fi
 
 # 6b. Link env overrides in main repo first so home dir is populated from main's real override files (e.g. mailer.env, add-by-rss.env)
 echo ""

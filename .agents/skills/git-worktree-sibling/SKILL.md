@@ -7,15 +7,16 @@ description: Use when creating a Podverse worktree. The directory is a sibling n
 
 ## When to use
 
-- Starting or continuing work on a **feature branch** without leaving `podverse` on `develop`.
-- Moving in-progress changes out of the primary checkout into a dedicated directory.
+- Starting or continuing any change in a sibling worktree while the primary checkout stays on
+  whatever branch the operator has open.
+- Keeping writes, commits, and branch changes out of the primary checkout.
 - Telling the agent **which folder** to edit for a given branch.
 
 ## Layout
 
 | Role                                 | Path                                                    |
 | ------------------------------------ | ------------------------------------------------------- |
-| Primary checkout (stay on `develop`) | `/Users/mitcheldowney/repos/pv/podverse`                |
+| Primary checkout (read-only for agents) | `/Users/mitcheldowney/repos/pv/podverse`             |
 | Parent of all worktrees              | `/Users/mitcheldowney/repos/pv/`                        |
 | Feature worktree                     | `/Users/mitcheldowney/repos/pv/podverse_<branch_slug>/` |
 
@@ -45,15 +46,14 @@ Older worktrees may use hyphens (e.g. `podverse-typeorm-v1`); **prefer the under
 
 ## Create a worktree
 
-Run from the primary repo. The branch must **not** be checked out in `podverse`.
+Run from the primary checkout. Do not run `git checkout` or `git switch` there. Creating the
+worktree does not change the primary checkout's branch. The new branch must **not** already be
+checked out in any worktree.
 
 ```bash
 cd /Users/mitcheldowney/repos/pv/podverse
-
-# ensure primary checkout is on develop (or another base branch)
-git checkout develop
-
-git worktree add ../podverse_feature_tracking_consent feature/tracking-consent
+git fetch origin develop
+git worktree add -b feature/tracking-consent ../podverse_feature_tracking_consent origin/develop
 ```
 
 A new worktree does not populate the org-shared submodule. The symlinks under `.cursor/` are
@@ -70,7 +70,8 @@ pull in that worktree changes the recorded commit.
 Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
 
 ```bash
-git worktree add -b feature/my-feature ../podverse_feature_my_feature develop
+git fetch origin develop
+git worktree add -b feature/my-feature ../podverse_feature_my_feature origin/develop
 direnv allow ../podverse_feature_my_feature
 cursor --new-window ../podverse_feature_my_feature
 ```
@@ -90,10 +91,11 @@ moment.
 ## Plan sets in a worktree
 
 Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
-set. **abctestall** and **abctestdeferred** are the exception: they run in the
-current checkout on the current branch, and their steps leave fixes unstaged. The worktree is opened in its own Cursor window, so the chat that answers a stopped run
-(**abcresume**), and any fix made by hand, works in that worktree. A chat in another window reads
-the other checkout's `.artifacts/plan-runner/` and edits the other checkout's files.
+set. **abctestall** and **abctestdeferred** also run in a sibling worktree and leave their
+fixes unstaged there. The worktree is opened in its own Cursor window, so the chat that
+answers a stopped run (**abcresume**), and any fix made by hand, works in that worktree. A
+chat in another window reads the other checkout's `.artifacts/plan-runner/` and edits the
+other checkout's files.
 
 The plan-runner run itself does not depend on the window: `run.sh` changes to its own checkout,
 and every agent starts there. A run started from another window's terminal is already in the
@@ -111,7 +113,8 @@ each `.envrc`, and open each in a new window. When the set is not committed on t
 else crosses over, so a dirty checkout with unrelated work stays as it is.
 
 ```bash
-git worktree add -b feature/<slug> ../podverse_feature_<slug_underscored> develop
+git fetch origin develop
+git worktree add -b feature/<slug> ../podverse_feature_<slug_underscored> origin/develop
 mkdir -p ../podverse_feature_<slug_underscored>/.llm/plans/active
 mv .llm/plans/active/<slug> ../podverse_feature_<slug_underscored>/.llm/plans/active/
 direnv allow ../podverse_feature_<slug_underscored>
@@ -144,9 +147,9 @@ Use `run <slug>` instead of `plan <slug>` when the set is already planned. A pla
 
 ### Base and scope
 
-- The base is `develop` unless the work needs committed but unmerged commits; then name that
-  branch. Work that needs uncommitted changes from another checkout waits until they are
-  committed, and the reply says so.
+- The base is `origin/develop` unless the work needs committed but unmerged commits; then name
+  that branch or commit. Work that needs uncommitted changes from another checkout waits until
+  they are committed, and the reply says so.
 - When a request splits into sets that could ship separately and share no files, recommend one
   worktree per set and give all of block 1 before any block 2.
 
@@ -161,25 +164,16 @@ Use `run <slug>` instead of `plan <slug>` when the set is already planned. A pla
   worktree at a time, after rebasing on `develop`.
 - Merge in dependency order and rebase the open worktrees after each merge.
 
-## Move WIP from primary checkout into a worktree
+## Primary checkout has uncommitted work
 
-When `podverse` already has the feature branch checked out with local changes:
-
-```bash
-cd /Users/mitcheldowney/repos/pv/podverse
-git stash push -u -m "feature-name wip"
-git checkout develop
-git worktree add ../podverse_feature_tracking_consent feature/tracking-consent
-cd ../podverse_feature_tracking_consent
-make local_env_worktree_setup
-git stash pop
-```
-
-Use `git stash push -u` so **untracked** files (e.g. `.llm/plans/active/...`) move with the stash.
+The primary checkout belongs to the operator. If it is dirty or has a branch checked out, do
+not stash, switch, restore, reset, clean, or commit there. Leave it as it is and ask the
+operator. Start new work in a fresh sibling worktree from `origin/develop`.
 
 ## Daily workflow
 
-- **Edit feature code** in the sibling worktree (`podverse_feature_*`), not in `podverse` unless intentionally on `develop`.
+- **Edit code and docs** only in a sibling worktree (`podverse_*`), never in `podverse` even
+  when it is on `develop`.
 - **Commands** still run from that worktree’s root (same as monorepo root): `./scripts/nix/with-env npm run lint`, `make e2e_test_web_report_spec`, etc.
 - **First-time env in a worktree:** `make local_env_worktree_setup` (links home overrides, applies persisted DB/MQ/Valkey secrets, syncs Postgres passwords when the container is running).
 - **Open in Cursor** as its own window (`cursor --new-window <dir>`), one window per worktree.
@@ -193,13 +187,10 @@ git worktree list
 
 ## Remove a worktree
 
-When the operator asks to remove worktrees, the commands run from the primary checkout
-(`podverse`) on `develop`. That checkout is the repo root, and it can remove every merged
-sibling in one paste, including a merge worktree whose branch is already in `develop`. A
+When the operator asks to remove worktrees, the commands run from the primary checkout. Its
+branch can stay as the operator left it; do not switch it. The checkout can remove every
+other sibling in one paste, including a merge worktree whose branch is already merged. A
 checkout cannot remove itself, so do not give the paste for a feature or merge worktree.
-
-`git pull` on `develop` first when that checkout is behind `origin/develop`. Omit `develop`,
-omit any worktree the operator did not ask to remove, and omit remote deletes.
 
 Give `../org-shared/llm/scripts/remove-worktree.sh`. That is the org-shared repo beside this
 checkout. `git worktree remove` stops when the worktree has a submodule checked out, which
@@ -211,7 +202,6 @@ prints those paths. Say what `--force` would discard before adding it. `--delete
 
 ```bash
 cd /Users/mitcheldowney/repos/pv/podverse
-git pull
 ../org-shared/llm/scripts/remove-worktree.sh --delete-branch ../podverse_feature_tracking_consent
 ```
 
@@ -221,18 +211,16 @@ Several worktrees are extra path arguments on that same command. Do not paste
 
 ## Agent rules
 
-1. Before editing files, confirm **which worktree** matches the user’s branch (`git worktree list` or ask).
-2. Do **not** implement feature work on `podverse` while it is on `develop` if a sibling worktree exists for that branch.
+1. Before editing files, confirm **which worktree** matches the user's branch (`git worktree list` or ask). Create one from `origin/develop` if none exists.
+2. Never implement, edit, stage, commit, or switch branches in the primary checkout, including while it is on `develop`. The operator may explicitly tell you to work in the current checkout; otherwise use a sibling worktree.
 3. When the user names a branch (e.g. `feature/tracking-consent`), resolve the directory as `podverse_feature_tracking_consent` under `repos/pv/`.
 4. Plans for deferred work live under `.llm/plans/active/` in the **worktree** that owns the feature branch.
-5. Worktree removal commands are for the primary checkout on `develop`. See **Remove a worktree**.
+5. Worktree removal commands run from the primary checkout, whose branch can stay as the operator left it. See **Remove a worktree**.
 
 ## Related
 
 - **abcplan** and **abcresume** — plan sets and stopped runs, both from the worktree's window
-- **abcissue** — a pasted issue stays on the current branch. Give the worktree blocks only
-  when the operator asked for a worktree. A small set is then a chat in that window. A large
-  set uses the abcplan blocks
+- **abcissue** — planning may stay in the current checkout; implementation uses a sibling worktree per this skill
 - **mobile-worktree-scope** — which mobile tracks can run in parallel worktrees
 - Contributor LLM overview: [docs/development/llm/DOCS-DEVELOPMENT-LLM.md](/docs/development/llm/DOCS-DEVELOPMENT-LLM.md)
 - Nix wrapper (run from worktree root): [nix-terminal-wrapper](/.cursor/rules/nix-terminal-wrapper.mdc) skill / `.cursor/rules/nix-terminal-wrapper.mdc`

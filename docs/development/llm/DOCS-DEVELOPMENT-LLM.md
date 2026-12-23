@@ -92,15 +92,17 @@ A defect uses `fix/`. `bug/` is not a type. Rename `bug/<slug>` to `fix/<slug>` 
 When a path outside that list changes, use `feature/`, `fix/`, `chore/`, `docs/`, `hotfix/`, or
 `release/`.
 
-This section is for this product repo. The org-shared repo commits on `main` and the push is
-`git push origin main`. It has no `develop` branch. It does not use a `<type>/<slug>` branch
-or a pull request.
+This section is for this product repo. The org-shared repo lands changes through a
+`llm/<slug>` branch and a pull request into `main`; it has no `develop` branch. Do not commit
+on or push `main`.
 
-The branch starts at `develop`. The pull request merges into `develop`. `npm run start-feature`
-asks for the type and the slug. Or:
+A change starts in a sibling worktree from `origin/develop` on a new branch. The pull request
+merges into `develop`. `npm run start-feature` asks for the type and slug and creates that
+worktree. Do not switch the primary checkout's branch. Or, from the primary checkout:
 
 ```bash
-git checkout -b feature/your-description develop
+git fetch origin develop
+git worktree add -b feature/your-description ../podverse_feature_your_description origin/develop
 ```
 
 The local pre-push hook accepts these types. See
