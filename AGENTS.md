@@ -13,9 +13,12 @@ worktree from `origin/develop` on a `<type>/<slug>` branch. A plan-only change u
 or modified in the primary checkout. Do not plan when one shot suffices.
 
 When complete and its checks pass, commit in the worktree, push the named branch, and open the
-PR (return its URL); name the branch in the push. Ask only on ambiguity, failing checks
-needing a decision, or an operator-only step. Unless explicitly told to work in the current
-checkout, never edit or commit there.
+PR (return its URL); name the branch in the push. Open a PR as a draft whenever it is not yet
+safe to merge: incomplete work, a stack on an unmerged PR, unreviewed changes, or checks/live
+verification still owed. Mark a draft ready only when it is safe to merge, so the operator
+does not merge prematurely. Ask only on ambiguity, failing checks needing a decision, or an
+operator-only step. Unless explicitly told to work in the current checkout, never edit or
+commit there.
 
 A Podverse behavior change has a GitHub issue before the first product edit; include its
 number in the commit subject. Never merge, publish, or push a protected branch unless the

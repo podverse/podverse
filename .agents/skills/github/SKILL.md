@@ -9,8 +9,10 @@ version: 1.0.0
 ## Agent policy: `gh` is a git operation
 
 `gh` follows the Git and publish section of the root `AGENTS.md`. Agents commit, push the
-working branch, and open the pull request. Read-only `gh` is fine (`gh pr view`,
-`gh issue list`, `gh run list`).
+working branch, and open the pull request. Open it as a draft whenever it is not yet safe to
+merge (incomplete, stacked on an unmerged PR, awaiting review, or checks/live verification
+still owed); mark it ready only when it is safe to merge. Read-only `gh` is fine
+(`gh pr view`, `gh issue list`, `gh run list`).
 
 Never merge, publish, or push a protected branch unless the current message or the active
 skill says so. Comment and close stay with the operator.
