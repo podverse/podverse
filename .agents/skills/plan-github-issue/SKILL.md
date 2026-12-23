@@ -1,6 +1,6 @@
 ---
 name: plan-github-issue
-description: Read when a Podverse behavior change needs a GitHub issue, including search, create, and the comment after develop.
+description: Use when a Podverse behavior change needs a GitHub issue.
 ---
 
 # GitHub issue for a behavior change
