@@ -110,12 +110,21 @@ export const ListQueueResources: React.FC<Props> = ({
     [playingContentId, queueResources, viewedQueueMatchesPlayerMedium]
   );
 
-  const [resources, setResources] = React.useState(split.upcoming);
+  const [optimisticResources, setOptimisticResources] = React.useState<{
+    base: DTOQueueResource[];
+    rows: DTOQueueResource[];
+  } | null>(null);
+  const resources =
+    optimisticResources !== null && optimisticResources.base === split.upcoming
+      ? optimisticResources.rows
+      : split.upcoming;
+  const setResources = React.useCallback(
+    (rows: DTOQueueResource[]) => {
+      setOptimisticResources({ base: split.upcoming, rows });
+    },
+    [split.upcoming]
+  );
   const nowPlayingQueueResource = split.nowPlaying;
-
-  React.useEffect(() => {
-    setResources(split.upcoming);
-  }, [split.upcoming]);
 
   const createPlayAndRemoveHandler = (queueResource: DTOQueueResource) => {
     return async () => {
@@ -240,13 +249,18 @@ export const ListQueueResources: React.FC<Props> = ({
   };
 
   const showPlayerOnlyNowPlaying =
-    nowPlayingQueueResource === null && viewedQueueMatchesPlayerMedium && playingContentId !== null;
+    !isLoading &&
+    nowPlayingQueueResource === null &&
+    viewedQueueMatchesPlayerMedium &&
+    playingContentId !== null;
 
-  const showNowPlayingSection = nowPlayingQueueResource !== null || showPlayerOnlyNowPlaying;
+  const showNowPlayingSection =
+    !isLoading && (nowPlayingQueueResource !== null || showPlayerOnlyNowPlaying);
   const showCallToAction = showLoginMessage;
   const showEmptyMessage =
     !showLoginMessage && !isLoading && !showNowPlayingSection && resources.length === 0;
-  const showQueueList = !showLoginMessage && (showNowPlayingSection || resources.length > 0);
+  const showQueueList =
+    !showLoginMessage && !isLoading && (showNowPlayingSection || resources.length > 0);
 
   const removeNowPlayingFromQueue = () => {
     void queueResourcesLoadActive();
@@ -336,7 +350,7 @@ export const ListQueueResources: React.FC<Props> = ({
         <ListEpisodeRow
           channel={mpChannel}
           isEditModeQueue={false}
-          item={mpItem}
+          item={{ ...mpItem, item_description: undefined }}
           playlist_id_text={null}
           showChannelInfo
         />
