@@ -88,15 +88,21 @@ that must not offer Bitcoin sets `BOOST_LIGHTNING_ENABLED=0`.
    - **Paste a Link**, then **Use This Link**, sends a `nostr+walletconnect://` link from any
      Nostr Wallet Connect wallet. When no app opens, the message is **No wallet opened. Paste a
      connection link instead.**
-   - A divider, then **Alby Hub**, then **Open Alby Hub**, opens `https://my.albyhub.com/apps/new`
-     for a Hub you can sign into in the browser. Approve the app there, then return to this app
+   - A divider, then **Alby Hub**, then **Connect Alby Hub**, opens a screen that explains the
+     browser handoff. It says the next button opens Alby Hub in the default browser, that the
+     listener has 10 minutes to finish setup, and that the connection may take a moment after
+     returning. Tap **Open Alby Hub** to open `https://my.albyhub.com/apps/new` for a Hub you can
+     sign into in the browser. While waiting, the screen shows a spinner, **Waiting for Alby Hub
+     to approve.**, and a live time remaining. **Cancel** (or going back) ends the pending
+     approval without removing a saved wallet. Approve the app in the browser, return to this app,
      and wait. The phone learns about the approval from the relay. It does not treat the browser's
      return as proof.
 
    The screen shows the wallet app, then the pasted link, then Alby Hub after the divider.
 
 6. Wait until the screen says **Connected**. Balance and a Lightning Address appear when the
-   wallet shares them. Either one can be missing.
+   wallet shares them. Either one can be missing. Returning to the app after the 10-minute
+   deadline shows **The wallet did not respond. Try again.** and lets the listener retry.
 
 The connection asks the wallet for `pay_invoice`, `pay_keysend`, `get_balance`, and `get_info`.
 A wallet that can pay invoices and cannot keysend still connects. Before you send, the boost
