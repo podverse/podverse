@@ -16,12 +16,13 @@ import type { ReqPlaylistPrivateContainsParams } from '@podverse/helpers-request
 
 import { useAuth } from '../../auth/AuthProvider';
 import { PlaylistListRow } from '../../components/content/PlaylistListRow';
-import type { FormAction } from '../../components/form';
-import { FormActions } from '../../components/form';
 import { AppOverlay, OverlayPanel } from '../../components/overlay';
+import { HeaderBarAction } from '../../components/screen/HeaderBarAction';
 import { HeaderBarChrome } from '../../components/screen/HeaderBarChrome';
+import { ListEmpty } from '../../components/state/ListEmpty';
 import { ListError } from '../../components/state/ListError';
 import { ListLoading } from '../../components/state/ListLoading';
+import { LoadingStatus } from '../../components/state/LoadingStatus';
 import { playlistRepository } from '../../data';
 import { useLoadMoreOnEndReached } from '../../hooks/useLoadMoreOnEndReached';
 import { isApiNotFoundError } from '../../lib/apiErrorStatus';
@@ -36,10 +37,14 @@ import { useMembershipGate } from '../../membership/MembershipGateProvider';
 import { useAccessTier } from '../../membership/useAccessTier';
 import { useAccountGate } from '../../membership/useFeatureGate';
 import { useMembership } from '../../membership/useMembership';
-import { LIBRARY_STACK_ROUTES } from '../../navigation';
 import { SlideUpDismissFrame } from '../../navigation/SlideUpDismissContent';
 import { SlideUpDismissGesture } from '../../navigation/SlideUpDismissGesture';
+import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
+import {
+  playlistCreateNavigationTarget,
+  playlistCreateRouteAvailable,
+} from './addToPlaylistNavigation';
 import { playlistWriteAccess } from './playlistWriteAccess';
 
 /**
@@ -386,7 +391,7 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   );
 
   const canOpenPlaylistCreate = useMemo(() => {
-    return navigation.getState().routeNames.includes(LIBRARY_STACK_ROUTES.PlaylistCreate);
+    return playlistCreateRouteAvailable(navigation.getState().routeNames);
   }, [navigation]);
 
   const handleCreatePlaylist = useCallback(() => {
@@ -405,8 +410,12 @@ export function useAddToPlaylist(): UseAddToPlaylist {
       return;
     }
 
+    const target = playlistCreateNavigationTarget(navigation.getState().routeNames);
+    if (target === null) {
+      return;
+    }
     closeSheet();
-    navigation.dispatch(CommonActions.navigate({ name: LIBRARY_STACK_ROUTES.PlaylistCreate }));
+    navigation.dispatch(CommonActions.navigate(target));
   }, [
     closeSheet,
     isTierKnown,
@@ -420,21 +429,21 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        actions: {
-          paddingBottom: tokens.spacing.lg,
-          paddingHorizontal: tokens.spacing.lg,
-        },
         body: {
           flex: 1,
         },
         notice: {
+          ...typography.body,
           color: themeStyles.textSecondary.color,
-          fontSize: 13,
           paddingHorizontal: tokens.spacing.lg,
           paddingVertical: tokens.spacing.md,
         },
         optionsScroll: {
           flex: 1,
+        },
+        stateSection: {
+          paddingHorizontal: tokens.spacing.lg,
+          paddingTop: tokens.spacing.lg,
         },
         inset: {
           flex: 1,
@@ -466,16 +475,6 @@ export function useAddToPlaylist(): UseAddToPlaylist {
   }, [hasLoadMoreError, isLoadingMore, loadNextPlaylistsPage]);
 
   const showEmpty = !isLoading && noticeKey === null && playlists.length === 0;
-  const playlistSheetActions: readonly FormAction[] = canOpenPlaylistCreate
-    ? [
-        {
-          label: t('features.playlist.create_playlist'),
-          onPress: handleCreatePlaylist,
-          testID: 'add-to-playlist-create',
-          variant: 'secondary',
-        },
-      ]
-    : [];
 
   const addToPlaylistSheet = (
     <AppOverlay animation="slide" onRequestClose={closeSheet} visible={target !== null}>
@@ -487,59 +486,70 @@ export function useAddToPlaylist(): UseAddToPlaylist {
               backIcon="chevron-down"
               backTestID="add-to-playlist-close"
               onBack={closeSheet}
+              right={
+                canOpenPlaylistCreate ? (
+                  <HeaderBarAction
+                    accessibilityLabel={t('features.playlist.create_playlist')}
+                    icon="create-outline"
+                    onPress={handleCreatePlaylist}
+                    testID="add-to-playlist-create"
+                  />
+                ) : undefined
+              }
               title={t('features.playlist.add_to_playlist')}
             />
             <SlideUpDismissFrame>
               {(dismissScroll) => (
-                <>
-                  <View style={styles.body}>
-                    {isLoading ? (
-                      <Text style={styles.notice} testID="add-to-playlist-loading">
-                        {t('misc.loading_your_content')}
-                      </Text>
-                    ) : null}
-                    {showEmpty ? (
-                      <Text style={styles.notice} testID="add-to-playlist-empty">
-                        {t('features.playlist.my_playlists')}
-                      </Text>
-                    ) : null}
-                    {!isLoading && playlists.length > 0 ? (
-                      <GestureDetector gesture={dismissScroll.gesture}>
-                        <FlatList
-                          ListFooterComponent={playlistListFooter}
-                          collapsable={false}
-                          data={playlists}
-                          keyExtractor={(playlist) => playlist.id_text}
-                          onEndReached={handleEndReached}
-                          onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
-                          onScroll={dismissScroll.onScroll}
-                          renderItem={({ item: playlist }) => (
-                            <PlaylistListRow
-                              busy={busyIds.has(playlist.id_text)}
-                              checked={containedIds.has(playlist.id_text)}
-                              onPress={() => {
-                                void togglePlaylist(playlist);
-                              }}
-                              playlist={playlist}
-                              showCreator={false}
-                              testID={`add-to-playlist-option-${playlist.id_text}`}
-                            />
-                          )}
-                          scrollEventThrottle={16}
-                          style={styles.optionsScroll}
-                        />
-                      </GestureDetector>
-                    ) : null}
-                    {noticeKey !== null ? (
-                      <Text style={styles.notice} testID="add-to-playlist-notice">
-                        {t(noticeKey)}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {playlistSheetActions.length > 0 ? (
-                    <FormActions actions={playlistSheetActions} style={styles.actions} />
+                <View style={styles.body}>
+                  {isLoading ? (
+                    <View style={styles.stateSection}>
+                      <LoadingStatus
+                        label={t('misc.loading_your_content')}
+                        testID="add-to-playlist-loading"
+                      />
+                    </View>
                   ) : null}
-                </>
+                  {showEmpty ? (
+                    <View style={styles.stateSection}>
+                      <ListEmpty
+                        messageKey="instructions.no_playlists_created"
+                        testID="add-to-playlist-empty"
+                      />
+                    </View>
+                  ) : null}
+                  {!isLoading && playlists.length > 0 ? (
+                    <GestureDetector gesture={dismissScroll.gesture}>
+                      <FlatList
+                        ListFooterComponent={playlistListFooter}
+                        collapsable={false}
+                        data={playlists}
+                        keyExtractor={(playlist) => playlist.id_text}
+                        onEndReached={handleEndReached}
+                        onEndReachedThreshold={LIST_END_REACHED_THRESHOLD}
+                        onScroll={dismissScroll.onScroll}
+                        renderItem={({ item: playlist }) => (
+                          <PlaylistListRow
+                            busy={busyIds.has(playlist.id_text)}
+                            checked={containedIds.has(playlist.id_text)}
+                            onPress={() => {
+                              void togglePlaylist(playlist);
+                            }}
+                            playlist={playlist}
+                            showCreator={false}
+                            testID={`add-to-playlist-option-${playlist.id_text}`}
+                          />
+                        )}
+                        scrollEventThrottle={16}
+                        style={styles.optionsScroll}
+                      />
+                    </GestureDetector>
+                  ) : null}
+                  {noticeKey !== null ? (
+                    <Text style={styles.notice} testID="add-to-playlist-notice">
+                      {t(noticeKey)}
+                    </Text>
+                  ) : null}
+                </View>
               )}
             </SlideUpDismissFrame>
           </View>

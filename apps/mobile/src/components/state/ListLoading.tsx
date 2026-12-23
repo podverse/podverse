@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type ListLoadingProps = {
@@ -20,8 +21,8 @@ export function ListLoading({ testID = 'list-loading' }: ListLoadingProps) {
           paddingVertical: tokens.spacing.lg,
         },
         label: {
+          ...typography.body,
           color: themeStyles.textSecondary.color,
-          fontSize: 13,
           marginTop: tokens.spacing.sm,
         },
       }),
