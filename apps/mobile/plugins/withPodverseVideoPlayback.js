@@ -1,5 +1,5 @@
 /**
- * Picture-in-picture and rotation for video fullscreen.
+ * Picture-in-picture and rotation for video.
  *
  * The activity must accept orientation and size changes without restarting, and it must declare
  * picture-in-picture. A fixed `screenOrientation` would block that window on older Android.

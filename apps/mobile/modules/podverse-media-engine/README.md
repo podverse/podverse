@@ -125,11 +125,16 @@ The Expo module only sets an `eventSink` to forward events to JS while JS is ali
   reloads the last source paused at the same position. Explicit play rebuilds the player only when
   `AVPlayer.status` is failed, then reloads and plays. `onPlayerReplaced` lets the video surface
   rebind. It is still one player at a time.
-- **Video in the background:** the video surface detaches its `AVPlayerLayer` when the app enters
-  the background (iOS pauses a layer-bound player otherwise) and reattaches it on foreground, so a
-  video item keeps playing as audio with the screen locked. Fullscreen is the exception: the layer
-  stays attached so the system can move it into picture-in-picture. If that window does not start,
-  the layer detaches and audio continues.
+- **Video in the background:** picture-in-picture opens automatically for any presented playing
+  video surface (mini player, full player, or fullscreen) when the app enters the background on
+  iOS and Android. Returning from that window restores the inline surface. Audio-only playback,
+  paused video, and a video-medium item playing an audio enclosure stay on the background-audio
+  path with no PiP window. On iOS the surface detaches its `AVPlayerLayer` when the app enters the
+  background (iOS pauses a layer-bound player otherwise) and reattaches it on foreground, so a
+  video item keeps playing as audio with the screen locked. While PiP can take the presented
+  playing layer, the layer stays attached; if that window does not start, the layer detaches and
+  audio continues. On Android the single `TextureView` fills the PiP window while PiP is active,
+  then reparents back to the active RN target on exit.
 
 ### iOS CarPlay scene (12.7–12.10)
 
@@ -552,6 +557,27 @@ fills the RN view directly, so it lives in the correct window (including the mod
   (Track 11.4), never `load`/`destroy`.
 - **Visibility (2.23):** `PlaybackProvider` calls `setVideoSurfaceVisible(activeTarget.kind === 'item-video')`
   whenever the active target changes.
+
+### Picture-in-picture
+
+PiP opens automatically on **iOS and Android** whenever a video surface is presented and playback
+is active as the app enters the background (Home gesture, app switch, screen lock). It does not
+require entering video fullscreen first. Audio-only items, paused video, and video-medium items
+playing an audio enclosure stay on background audio with no PiP window.
+
+- **iOS:** `AVPictureInPictureController` is configured for the single `AVPlayerLayer` with
+  `canStartPictureInPictureAutomaticallyFromInline` true only while the surface is presented and
+  `PodverseAudioEngine.isPlaybackActive()`. `UIBackgroundModes` includes `audio`. The layer stays
+  attached across the background transition while PiP can take it; if PiP does not start, the
+  existing fallback detaches the layer so background audio continues.
+- **Android:** `PodverseVideoSurfaceHost` publishes `PictureInPictureParams` with video aspect
+  ratio and `setAutoEnterEnabled` (API 31+) when the surface is presented and playback is active;
+  `onUserLeaveHint` enters PiP on API 26–30. The manifest plugin sets
+  `android:supportsPictureInPicture`. While PiP is active, the single `TextureView` fills the
+  activity decor so the window shows video rather than a shrunken app, then reparents back into
+  the active RN target when PiP exits.
+- **Restore:** returning from PiP restores the same surface target (mini, full, or fullscreen) and
+  the `pictureInPicture` event reports `{ active, restore }` for the fullscreen chrome.
 
 ## Bridge command serialization + unit tests (step 2.28 / detail 107)
 

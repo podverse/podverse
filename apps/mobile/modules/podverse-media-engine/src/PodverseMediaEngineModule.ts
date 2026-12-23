@@ -71,8 +71,9 @@ export type PodverseMediaEngineNativeModule = {
   /** JS-desired video-surface visibility; gated by native video capability. */
   setVideoSurfaceVisible(visible: boolean): void;
   /**
-   * Video fullscreen is on screen. Enables picture-in-picture when the viewer leaves the app and
-   * starts physical-orientation samples. Does not move the surface; `animateVideoSurface` does.
+   * Video fullscreen is on screen. Starts/stops physical-orientation sampling. Picture-in-picture
+   * is automatic for any presented playing video surface when the app backgrounds. Does not move
+   * the surface; `animateVideoSurface` does.
    */
   setVideoFullscreen(enabled: boolean): void;
   /** True when the phone itself is sideways, independent of the interface lock. */
