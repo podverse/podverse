@@ -21,6 +21,7 @@ import { AddByRSSPodcastHeader } from '../../../components/AddByRSS/Podcast/AddB
 import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMessagesSection';
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
+import { FundingLinksSection } from '../../../components/Content/Funding/FundingLinksSection';
 import { CoreEpisodeSummary } from '../../../components/Core/Podcast/Episodes/CoreEpisodeSummary';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { WebLoadingYourContentSpinnerOverlay } from '../../../components/LoadingSpinner/WebLoadingSpinnerOverlay';
@@ -29,6 +30,7 @@ import { MainWrapper } from '../../../components/Main/MainWrapper';
 import { NoResults } from '../../../components/NoResults/NoResults';
 import { useAccount } from '../../../contexts/Account';
 import { useDescriptionClockPlayback } from '../../../hooks/useDescriptionClockPlayback';
+import { buildAddByRssFundings } from '../../../utils/addByRSS/funding';
 import { findListedAddByRSSLivestream } from '../../../utils/addByRSS/listedFeeds';
 import {
   getAddByRSSFeedByIdText,
@@ -62,14 +64,14 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
   const [feed, setFeed] = React.useState<AddByRSSFeedRecord | null>(null);
   const [livestream, setLivestream] = React.useState<AddByRSSLivestreamIndexItem | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
-  const initialType = React.useMemo<'summary' | 'boosts' | 'people'>(() => {
+  const initialType = React.useMemo<'summary' | 'boosts' | 'funding' | 'people'>(() => {
     const typeParam = searchParams.get('type');
-    if (typeParam === 'boosts' || typeParam === 'people') {
+    if (typeParam === 'boosts' || typeParam === 'funding' || typeParam === 'people') {
       return typeParam;
     }
     return 'summary';
   }, [searchParams]);
-  const [selectedTab, setSelectedTab] = React.useState<'summary' | 'boosts' | 'people'>(
+  const [selectedTab, setSelectedTab] = React.useState<'summary' | 'boosts' | 'funding' | 'people'>(
     initialType
   );
   const boostChannel = React.useMemo(() => (feed ? buildAddByRssBoostChannel(feed) : null), [feed]);
@@ -108,18 +110,22 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     () => (livestream === null ? [] : compatItemPersonDtos(livestream.item)),
     [livestream]
   );
+  const fundings = React.useMemo(() => buildAddByRssFundings(feed?.mappedFeed), [feed]);
   const hasSummary = hasDescriptionProse({ value: livestream?.item.description ?? null });
 
   React.useEffect(() => {
     if (livestream === null) {
       return;
     }
-    const offered: Array<'summary' | 'boosts' | 'people'> = [];
+    const offered: Array<'summary' | 'boosts' | 'funding' | 'people'> = [];
     if (hasSummary) {
       offered.push('summary');
     }
     if (canShowBoostTab) {
       offered.push('boosts');
+    }
+    if (fundings.length > 0) {
+      offered.push('funding');
     }
     if (livestreamPeople.length > 0) {
       offered.push('people');
@@ -131,10 +137,10 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     if (next !== undefined) {
       setSelectedTab(next);
     }
-  }, [canShowBoostTab, hasSummary, livestream, livestreamPeople.length, selectedTab]);
+  }, [canShowBoostTab, fundings.length, hasSummary, livestream, livestreamPeople.length, selectedTab]);
 
   const handleTabSelect = React.useCallback(
-    (tab: 'summary' | 'boosts' | 'people') => {
+    (tab: 'summary' | 'boosts' | 'funding' | 'people') => {
       setSelectedTab(tab);
       const nextParams = new URLSearchParams(searchParams.toString());
       if (tab === 'summary') {
@@ -236,7 +242,7 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
   const boostItem = buildAddByRssBoostItem(livestream);
   const description = livestream.item.description ?? null;
 
-  const items: ChipRowItem<'summary' | 'boosts' | 'people'>[] = [];
+  const items: ChipRowItem<'summary' | 'boosts' | 'funding' | 'people'>[] = [];
   if (hasSummary) {
     items.push({
       key: 'summary',
@@ -247,6 +253,12 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
     items.push({
       key: 'boosts',
       label: tValue('boost'),
+    });
+  }
+  if (fundings.length > 0) {
+    items.push({
+      key: 'funding',
+      label: tInfo('funding'),
     });
   }
   if (livestreamPeople.length > 0) {
@@ -298,6 +310,12 @@ export const AddByRSSLivestreamItemPageClient: React.FC<AddByRSSLivestreamItemPa
                 onDescriptionClock={clock.onDescriptionClock}
               />
             ) : null)}
+          {section === 'funding' && (
+            <FundingLinksSection
+              fundings={fundings}
+              testIDPrefix="add-by-rss-livestream-detail"
+            />
+          )}
           {section === 'people' && <AddByRSSItemPeople people={livestreamPeople} />}
           {section === 'boosts' && boostsPageFetcher !== null && (
             <BoostMessagesSection

@@ -38,7 +38,7 @@ export const ModalFunding: React.FC = () => {
                 rel="noopener noreferrer"
                 className={styles.fundingLink}
               >
-                {channel_funding.title}
+                {channel_funding.title?.trim() || channel_funding.url}
               </Link>
             </li>
           ))}
@@ -50,7 +50,7 @@ export const ModalFunding: React.FC = () => {
                 rel="noopener noreferrer"
                 className={styles.fundingLink}
               >
-                {item_funding.title}
+                {item_funding.title?.trim() || item_funding.url}
               </Link>
             </li>
           ))}

@@ -25,6 +25,7 @@ import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMe
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
 import { ChannelVisitEngageItemOnMount } from '../../../components/ChannelSeen/ChannelVisitEngageItemOnMount';
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
+import { FundingLinksSection } from '../../../components/Content/Funding/FundingLinksSection';
 import { CoreEpisodeSummary } from '../../../components/Core/Podcast/Episodes/CoreEpisodeSummary';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import { ListItemChapters } from '../../../components/List/ItemChapters/ListItemChapters';
@@ -48,6 +49,7 @@ import {
   mapAddByRSSChaptersToDTOItemChapters,
   setCachedChaptersTranscript,
 } from '../../../utils/addByRSS/chaptersTranscript';
+import { buildAddByRssFundings } from '../../../utils/addByRSS/funding';
 import {
   getAddByRSSFeedByIdText,
   getAddByRSSItemByGuid,
@@ -93,13 +95,14 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
   const [episode, setEpisode] = React.useState<AddByRSSItemIndexItem | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const initialType = React.useMemo<
-    'summary' | 'boosts' | 'chapters' | 'transcript' | 'people'
+    'summary' | 'boosts' | 'chapters' | 'transcript' | 'funding' | 'people'
   >(() => {
     const typeParam = searchParams.get('type');
     if (
       typeParam === 'boosts' ||
       typeParam === 'chapters' ||
       typeParam === 'transcript' ||
+      typeParam === 'funding' ||
       typeParam === 'people'
     ) {
       return typeParam;
@@ -107,7 +110,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
     return 'summary';
   }, [searchParams]);
   const [selectedTab, setSelectedTab] = React.useState<
-    'summary' | 'boosts' | 'chapters' | 'transcript' | 'people'
+    'summary' | 'boosts' | 'chapters' | 'transcript' | 'funding' | 'people'
   >(initialType);
   const [itemChapters, setItemChapters] = React.useState<DTOItemChapter[]>([]);
   const [transcriptRows, setTranscriptRows] = React.useState<TranscriptRow[]>([]);
@@ -142,7 +145,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
     });
 
   const handleTabSelect = React.useCallback(
-    (tab: 'summary' | 'boosts' | 'chapters' | 'transcript' | 'people') => {
+    (tab: 'summary' | 'boosts' | 'chapters' | 'transcript' | 'funding' | 'people') => {
       setSelectedTab(tab);
       const nextParams = new URLSearchParams(searchParams.toString());
       if (tab === 'summary') {
@@ -309,8 +312,11 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
 
   const hasItemPeople = addByRssItemHasPeople(episode?.bundle.people);
   const hasSummary = hasDescriptionProse(episode?.bundle.description);
+  const fundings = React.useMemo(() => buildAddByRssFundings(feed?.mappedFeed), [feed]);
   const items = React.useMemo(() => {
-    const next: ChipRowItem<'summary' | 'boosts' | 'chapters' | 'transcript' | 'people'>[] = [];
+    const next: ChipRowItem<
+      'summary' | 'boosts' | 'chapters' | 'transcript' | 'funding' | 'people'
+    >[] = [];
     if (hasSummary) {
       next.push({
         key: 'summary',
@@ -335,6 +341,12 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
         label: tInfo('transcript.transcript'),
       });
     }
+    if (fundings.length > 0) {
+      next.push({
+        key: 'funding',
+        label: tInfo('funding'),
+      });
+    }
     if (hasItemPeople) {
       next.push({
         key: 'people',
@@ -342,7 +354,16 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
       });
     }
     return next;
-  }, [canShowBoostTab, chaptersFeedUrl, hasItemPeople, hasSummary, tInfo, tValue, transcriptUrl]);
+  }, [
+    canShowBoostTab,
+    chaptersFeedUrl,
+    fundings.length,
+    hasItemPeople,
+    hasSummary,
+    tInfo,
+    tValue,
+    transcriptUrl,
+  ]);
   const offered = items.map((item) => item.key);
   const section = offered.includes(selectedTab) ? selectedTab : (offered[0] ?? null);
   React.useEffect(() => {
@@ -454,6 +475,12 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
               )}
               <WebLoadingSpinnerOverlay isLoading={chaptersTranscriptLoading} />
             </>
+          )}
+          {section === 'funding' && (
+            <FundingLinksSection
+              fundings={fundings}
+              testIDPrefix="add-by-rss-episode-detail"
+            />
           )}
           {section === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
           {section === 'transcript' && (

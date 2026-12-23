@@ -23,6 +23,7 @@ import {
   followAddByRSSChannelAndQueue,
   unfollowAddByRSSChannelAndClear,
 } from '../../../utils/addByRSS/actions';
+import { buildAddByRssFundings } from '../../../utils/addByRSS/funding';
 import type { AddByRSSFeedRecord } from '../../../utils/addByRSS/types';
 import { addByRSSChannelHeaderTriple } from '../../../utils/image/addByRSSChannelHeaderCandidates';
 import { channelPathForMedium } from '../../../utils/redirect/mergedIdentity';
@@ -58,7 +59,7 @@ export const AddByRSSPodcastHeader: React.FC<AddByRSSPodcastHeaderProps> = ({
   const tMisc = useTranslations('misc');
   const router = useRouter();
   const { loggedInAccount, setLoggedInAccount } = useAccount();
-  const { setModalLoginRequired, setModalBoost } = useModals();
+  const { setModalLoginRequired, setModalBoost, setModalFunding } = useModals();
   const { tryHandleMembershipGateError } = useMembershipGate();
   const [isUpdating, setIsUpdating] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -66,7 +67,8 @@ export const AddByRSSPodcastHeader: React.FC<AddByRSSPodcastHeaderProps> = ({
   const author = feed.mappedFeed?.channel?.about?.author ?? null;
   const feedUrl = feed.feedUrl;
   const websiteUrl = feed.mappedFeed?.channel?.about?.website_link_url ?? null;
-  const hasFunding = (feed.mappedFeed?.channel?.funding?.length ?? 0) > 0;
+  const fundings = buildAddByRssFundings(feed.mappedFeed);
+  const hasFunding = fundings.length > 0;
   const boostChannel = buildAddByRssBoostChannel(feed);
   const { canShowBoostAction } = getBoostEligibilityForContent({
     channel: boostChannel,
@@ -138,6 +140,16 @@ export const AddByRSSPodcastHeader: React.FC<AddByRSSPodcastHeaderProps> = ({
     setModalBoost({ channel: boostChannel, item: boostItem ?? null });
   };
 
+  const handleFundingClick = () => {
+    setModalFunding({
+      channel_fundings: fundings.map((funding) => ({
+        ...funding,
+        channel_id: feed.id,
+      })),
+      item_fundings: [],
+    });
+  };
+
   const buttonsNode = (
     <div className={headerButtonsStyles.buttons}>
       <Button
@@ -175,7 +187,7 @@ export const AddByRSSPodcastHeader: React.FC<AddByRSSPodcastHeaderProps> = ({
       {hasFunding && (
         <IconButton
           type="button"
-          onClick={alertPlaceholder(tInfo('funding'))}
+          onClick={handleFundingClick}
           ariaLabel={tInfo('funding')}
           title={tInfo('funding')}
           color="secondary"
