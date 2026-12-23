@@ -1,6 +1,6 @@
 ---
 name: github
-description: Use when creating or looking up a Podverse GitHub issue or pull request with gh.
+description: Use when using gh for Podverse issues or PRs.
 version: 1.0.0
 ---
 

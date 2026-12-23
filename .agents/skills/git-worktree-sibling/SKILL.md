@@ -1,6 +1,6 @@
 ---
 name: git-worktree-sibling
-description: Use when creating a Podverse worktree. The directory is a sibling named podverse_<branch_slug>.
+description: Use when creating a Podverse worktree or saving plans.
 ---
 
 # Git worktree — sibling directories
@@ -11,8 +11,7 @@ description: Use when creating a Podverse worktree. The directory is a sibling n
   whatever branch the operator has open.
 - Keeping writes, commits, and branch changes out of the primary checkout.
 - Telling the agent **which folder** to edit for a given branch.
-- Saving a plan or plan fragment: always in a sibling `llm/<slug>` worktree with a PR, never
-  in the primary checkout.
+- Saving plans: sibling `llm/<slug>` worktree with a PR, never the primary checkout.
 
 ## Layout
 
@@ -94,16 +93,13 @@ moment.
 ## Plan sets in a worktree
 
 Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
-set. A plan-only change uses an `llm/<slug>` branch and commits the plan in that worktree;
-never create or edit plan files in the primary checkout. Keep a PR draft only under the draft
-PR rule in the root `AGENTS.md`. When a PR includes plan files with completed work, follow
-**plan-completion** § Plan Files in a PR: move plans to `completed/`, commit and push, then
-delete them from the tree in a second commit and push before marking the PR ready; they stay
-in branch history but not in the final PR. **abctestall** and **abctestdeferred** also run in
-a sibling worktree and leave their fixes unstaged there. The worktree is opened in its own
-Cursor or OpenCode window, so the chat that answers a stopped run (**abcresume**), and any fix
-made by hand, works in that worktree. A chat in another window reads the other checkout's
-`.artifacts/plan-runner/` and edits the other checkout's files.
+set. A plan-only change uses an `llm/<slug>` branch and opens a PR; never create or edit plan
+files in the primary checkout. Follow the root `AGENTS.md` draft-PR rule and **plan-completion**
+for plan-file cleanup. **abctestall** and **abctestdeferred** also run in a sibling worktree
+and leave their fixes unstaged there. The worktree is opened in its own Cursor or OpenCode
+window, so the chat that answers a stopped run (**abcresume**), and any fix made by hand, works
+in that worktree. A chat in another window reads the other checkout's `.artifacts/plan-runner/`
+and edits the other checkout's files.
 
 The plan-runner run itself does not depend on the window: `run.sh` changes to its own checkout,
 and every agent starts there. A run started from another window's terminal is already in the
