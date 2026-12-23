@@ -114,6 +114,7 @@ export * from './lib/podcastIndexFeedReference.js';
 export * from './lib/unaddedTrackParentAlbum.js';
 export * from './lib/itemItunesEpisodeType.js';
 export * from './lib/item/item.js';
+export * from './lib/item/downloadFormatSummary.js';
 export * from './lib/item/itemEnclosure.js';
 export * from './lib/item/mediaSourceClassification.js';
 export * from './lib/liveItem/liveItemEnclosure.js';

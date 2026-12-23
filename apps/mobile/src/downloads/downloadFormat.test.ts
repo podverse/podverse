@@ -4,9 +4,8 @@ import type { DTOItem, DTOItemEnclosure } from '@podverse/helpers/dto';
 
 import { fixtureItem } from '../testSupport/dtoFixtures';
 import {
-  channelHasMultipleDownloadFormats,
+  downloadFormatIdentityFromChannelFormat,
   downloadFormatsMatch,
-  itemHasMultipleDownloadFormats,
   listSaveableDownloadFormats,
   resolveBulkDownload,
   resolveManualDownload,
@@ -205,22 +204,25 @@ describe('resolveManualDownload', () => {
   });
 });
 
-describe('channelHasMultipleDownloadFormats', () => {
-  it('is false when every item has one format, even across different formats', () => {
-    const audioOnly = buildItem([audioLow]);
-    const videoOnly = buildItem([video]);
-    expect(itemHasMultipleDownloadFormats(audioOnly)).toBe(false);
-    expect(channelHasMultipleDownloadFormats([audioOnly, videoOnly])).toBe(false);
-  });
-
-  it('is false when one format has multiple mirrors (same identity)', () => {
-    expect(itemHasMultipleDownloadFormats(buildItem([audioTwoSources]))).toBe(false);
-  });
-
-  it('is true when an item offers distinct formats', () => {
-    const multiFormat = buildItem([audioLow, video]);
-    expect(itemHasMultipleDownloadFormats(multiFormat)).toBe(true);
-    expect(channelHasMultipleDownloadFormats([buildItem([audioLow]), multiFormat])).toBe(true);
+describe('downloadFormatIdentityFromChannelFormat', () => {
+  it('maps the server download format fields to the remembered identity', () => {
+    expect(
+      downloadFormatIdentityFromChannelFormat({
+        bitrate: 256000,
+        file_extension: 'mp3',
+        height: null,
+        media_type: 'audio',
+        mime_type: 'audio/mpeg',
+        title: 'High',
+      })
+    ).toEqual({
+      bitrate: 256000,
+      fileExtension: 'mp3',
+      height: null,
+      mediaType: 'audio',
+      mime: 'audio/mpeg',
+      title: 'High',
+    });
   });
 });
 
@@ -231,7 +233,7 @@ describe('uniqueDownloadFormats', () => {
     expect(formats[0]?.mediaType).toBe('audio');
   });
 
-  it('keeps distinct formats across items so channel settings can detect multiple options', () => {
+  it('keeps distinct formats across items', () => {
     const formats = uniqueDownloadFormats([buildItem([audioLow]), buildItem([video])]);
     expect(formats.map((format) => format.mediaType)).toEqual(['audio', 'video']);
   });

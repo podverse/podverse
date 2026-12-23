@@ -91,10 +91,16 @@ Opening the app, or bringing it back to the foreground, asks for one **catch-up*
 visit's sync queue drains. Per-channel evaluate waits until then, so the newest episodes can be
 compared across podcasts. The catch-up keeps the newest N eligible episodes (default 20, also 10
 or 50) and marks the rest of that pass `skipped_over_cap`. Episodes already downloaded do not
-count toward N. A manual download still asks when the episode has more than one saveable file or more than
-one progressive source. A remembered format with one URI downloads that file. A remembered
+count toward N. A manual download still asks when the episode has more than one saveable file or more
+than one progressive source. A remembered format with one URI downloads that file. A remembered
 format with several sources asks which URI to save. Auto download and Download all keep the
 first source of the chosen format.
+
+The channel Download Format setting reads `channel.available_download_formats`, the distinct
+progressive formats from current parsed items that offer more than one format. Parsing replaces
+that listing on every successful parse, so a channel whose item page is only partly stored still
+knows the full option set, and a removed alternate enclosure leaves it. Add by RSS carries the
+same listing in the mapped feed bundle because it is derived by the same channel mapping.
 
 After that catch-up, a later `channel-items` or `add-by-rss-parse` in the same visit enqueues an
 **incremental** evaluate for that channel only. Incremental does not apply the cap, so an episode

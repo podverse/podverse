@@ -1,3 +1,4 @@
+import type { DTOChannelDownloadFormat } from '@podverse/helpers/dto';
 import type { DTOItem } from '@podverse/helpers/dto';
 import type {
   EnclosureSelectedParams,
@@ -63,6 +64,17 @@ export const downloadFormatIdentityFromLabeled = (
   mediaType: labeled.mediaType,
   mime: trimmedOrNull(labeled.enclosure.type)?.toLowerCase() ?? null,
   title: trimmedOrNull(labeled.enclosure.title),
+});
+
+export const downloadFormatIdentityFromChannelFormat = (
+  format: DTOChannelDownloadFormat
+): DownloadFormatIdentity => ({
+  bitrate: format.bitrate,
+  fileExtension: format.file_extension,
+  height: format.height,
+  mediaType: format.media_type,
+  mime: format.mime_type,
+  title: format.title,
 });
 
 const fieldMatches = <T>(remembered: T | null, candidate: T | null): boolean => {
@@ -242,20 +254,6 @@ export const downloadFormatIdentitiesEqual = (
     left.title === right.title
   );
 };
-
-/** True when one item offers more than one distinct saveable format identity. */
-export const itemHasMultipleDownloadFormats = (item: DTOItem): boolean => {
-  const formats = listSaveableDownloadFormats(item);
-  const first = formats[0];
-  if (first === undefined) {
-    return false;
-  }
-  return formats.some((format) => !downloadFormatIdentitiesEqual(format.identity, first.identity));
-};
-
-/** True when at least one channel item offers a choice between distinct download formats. */
-export const channelHasMultipleDownloadFormats = (items: readonly DTOItem[]): boolean =>
-  items.some(itemHasMultipleDownloadFormats);
 
 export const uniqueDownloadFormats = (items: readonly DTOItem[]): DownloadFormatIdentity[] => {
   const seen = new Set<string>();

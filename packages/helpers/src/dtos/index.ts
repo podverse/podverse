@@ -52,6 +52,7 @@ export * from './billing/billingStatus.js';
 export * from './billing/billingTransaction.js';
 
 export * from './channel/channel.js';
+export * from './channel/channelDownloadFormat.js';
 export * from './channel/channelAbout.js';
 export * from './channel/channelCategory.js';
 export * from './channel/channelChat.js';

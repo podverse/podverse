@@ -3,6 +3,7 @@ import type { DTOChannelAbout } from './channelAbout.js';
 import type { DTOChannelCategory } from './channelCategory.js';
 import type { DTOChannelChat } from './channelChat.js';
 import type { DTOChannelDescription } from './channelDescription.js';
+import type { DTOChannelDownloadFormat } from './channelDownloadFormat.js';
 import type { DTOChannelFunding } from './channelFunding.js';
 import type { DTOChannelImage } from './channelImage.js';
 import type { DTOChannelInternalSettings } from './channelInternalSettings.js';
@@ -32,6 +33,11 @@ export interface DTOChannel {
   has_value_time_splits: boolean;
   /** True once the feed has carried a live item; never cleared. Absent on older stored payloads. */
   may_have_live_items?: boolean;
+  /**
+   * Distinct saveable download formats from items that offer more than one format. Replaced on
+   * each parse; empty when no item offers a choice. Absent on older stored payloads.
+   */
+  available_download_formats?: DTOChannelDownloadFormat[];
   feed?: DTOFeed;
   channel_about?: DTOChannelAbout;
   channel_categories?: DTOChannelCategory[];

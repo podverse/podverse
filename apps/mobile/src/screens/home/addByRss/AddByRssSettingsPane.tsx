@@ -115,6 +115,7 @@ export function AddByRssSettingsPane({
         <ChannelDownloadFormatSettings
           channelIdText={detail.feed.feedUrl}
           channelNoun="feed"
+          downloadFormats={detail.availableDownloadFormats}
           testIDPrefix="add-by-rss-home"
         />
       ) : null}

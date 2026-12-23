@@ -215,6 +215,7 @@ export function ChannelSettingsPane({
         <ChannelDownloadFormatSettings
           channelIdText={channelIdText}
           channelNoun={channelKind === 'albums' ? 'album' : 'podcast'}
+          downloadFormats={channel?.available_download_formats ?? []}
           testIDPrefix={testIDPrefix}
         />
       ) : null}

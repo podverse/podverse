@@ -47,17 +47,25 @@ export const addByRssDownloadItem = (
     item_content_links: [],
     item_enclosures: enclosures.map((enclosure, enclosureIndex) => ({
       id: enclosureIndex,
-      item_enclosure_default: false,
+      item_enclosure_default: enclosure.item_enclosure?.item_enclosure_default ?? false,
       item_enclosure_integrity: null,
       item_enclosure_sources: (enclosure.item_enclosure_sources ?? []).map(
         (source, sourceIndex) => ({
           id: sourceIndex,
           item_enclosure_id: enclosureIndex,
+          content_type: source.content_type ?? null,
           uri: source.uri,
         })
       ),
       item_id: 0,
       type: enclosure.item_enclosure?.type ?? '',
+      bitrate: enclosure.item_enclosure?.bitrate ?? null,
+      height: enclosure.item_enclosure?.height ?? null,
+      language: enclosure.item_enclosure?.language ?? null,
+      length: enclosure.item_enclosure?.length ?? null,
+      title: enclosure.item_enclosure?.title ?? null,
+      rel: enclosure.item_enclosure?.rel ?? null,
+      codecs: enclosure.item_enclosure?.codecs ?? null,
     })),
     item_flag_status_id: 1,
     item_fundings: [],
