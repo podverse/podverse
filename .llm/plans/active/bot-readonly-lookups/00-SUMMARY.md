@@ -1,8 +1,8 @@
 # Scoped read-only lookups for Podverse and MetaBoost bots
 
-Status: phases 1-4 implemented and merged; Air rollout and #1028 remain. Plan PR
-is still draft.
-Written 2026-12-22. Session archive review 2026-12-23.
+Status: phases 1-4 merged; guidance merged; Air bots checkout cleaned; #1028
+implemented in ready PRs; Air rollout waits for OpenBao. Plan PR is still draft.
+Written 2026-12-22. Updated 2026-12-23.
 
 ## OpenBao completion gate
 
@@ -17,27 +17,44 @@ roles, or paste keys into chat; the model never receives keys or tokens.
 ## Archive status (2026-12-23)
 
 **Done and merged:** implementation work packages 1-4 and guidance updates:
-- `mitchdowney/bots` #4, #5, #6, #7
-- `podverse/bots` #1, #2, #3
+- `mitchdowney/bots` #4, #5, #6, #7, #8, #9
+- `podverse/bots` #1, #2, #3, #4, #5
 - `podverse/podverse` #1022, #1023, #1024, #1026, #1027, #1030
 - `podverse/org-shared` #81, #83, #84
 - `podverse/metaboost` #184, #185, #186
+
+**Air checkout cleanup done:** backed up old dirty/untracked Air files to
+`~/repos/bots-dirty-backup-20261223-173722.tar.gz` and `.patch`, then reset
+`~/repos/bots` to `origin/main` (`6672b39`, after #9). Both Air checkouts under
+`~/repos` are clean. Live `~/.hermes` was not changed.
+
+**Decisions settled:**
+1. Air checkout: back up stale Air files and reset to `origin/main`; done.
+2. OpenBao gate: keep open; rollout and plan completion wait until OpenBao is live
+   and verified.
+3. Air rollout: the agent runs it after the operator confirms OpenBao is verified.
+4. #1028 behavior: retry transient ntfy reads three times with backoff; record the
+   first failed run locally and exit 0 silently; exit 1 with safe stderr on the
+   second consecutive failed run; clear on success.
+5. Plan PR #1025: stay draft; when all remaining work completes, move the plan to
+   `completed/`, push, delete the plan files in a second commit and push, then
+   close the now-empty PR intentionally.
 
 Plan-only draft PR: https://github.com/podverse/podverse/pull/1025 on
 `llm/bot-readonly-lookups`. It stays draft and BEHIND until the remaining work is done.
 
 **Remaining, not complete:**
-1. **Air rollout / operator** — Air is not updated. The Air `~/repos/bots` checkout is
-   at an older commit and has local modified guidance files; `~/repos/podverse` is still
-   sparse; `~/repos/metaboost` is absent; `domain-lookup` is not installed in any of the
-   four profiles and triage profiles lack `domain-files`; no Element smoke checks ran.
-   Operator must preserve or resolve the Air checkout changes, run the checkouts/sync,
-   restart the gateway, and run smoke checks. Includes the OpenBao completion gate above.
-2. **Issue #1028** — triage-digest transient ntfy/DNS failure, retry/backoff, safe
-   diagnostics and transient-notice decision; not started. Reproduce/confirm from Air
-   logs, implement in `podverse/bots` plus Air guidance copy, test both profiles, sync.
-3. **OpenBao gate** — live verification of the triage GitHub App key and profile secrets
-   through OpenBao before marking this plan complete.
+1. **Air rollout / OpenBao gate** — `~/repos/bots` is clean and current, but
+   `~/repos/podverse` is still sparse, `~/repos/metaboost` is absent, `domain-lookup`
+   is not installed in any of the four profiles, and triage profiles lack
+   `domain-files`; no Element smoke checks ran. Run after OpenBao is live and the
+   operator verifies the triage GitHub App key and profile secrets through the
+   scoped OpenBao path.
+2. **Issue #1028** — implemented in ready PRs `podverse/bots` #6 and
+   `mitchdowney/bots` #10; wait for merge, then sync to Air during rollout. Update
+   both scripts/profiles and test retry/first-silent/second-notify behavior on Air.
+3. **Final plan closeout** — after the above, archive plan, delete plan files, and
+   close draft PR #1025 as decided.
 
 ## Request
 
