@@ -48,7 +48,11 @@ checkout on the operator's computer, branch `develop`, kept current by the
 operator. The checkout uses a separate read-only deploy key that cannot push.
 The model does not get a shell or a write path. They can also look up one public
 `podverse/podverse` issue by number through a read-only lookup that keeps the
-GitHub App token outside the model.
+GitHub App token outside the model. Alpha - Triage can request an on-demand
+cluster summary through the same Tailscale/read-only Role flow: fixed fields,
+counts and reason codes only, no raw logs, event messages, node names, IPs,
+hostnames, images, commands, mounts, env, or secrets. The summary fails closed
+if the redaction scan matches.
 
 ## Deploy waits
 

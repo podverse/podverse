@@ -5,7 +5,9 @@ Copy [triage-read.yaml](triage-read.yaml) into the environment's GitOps manifest
 from the monorepo.
 
 The Role grants get, list, and watch on workloads, logs, and events in one namespace. It does
-not grant secrets, configmaps, pod exec, or any write verb.
+not grant secrets, configmaps, pod exec, or any write verb. The triage room's on-demand cluster
+summary reads pods, events, workloads, jobs, and capped log tails locally only to count reasons
+and error lines; no raw log text, event message, node name, IP, or secret reaches the model.
 
 Podverse alpha uses namespace `podverse-alpha` and group `podverse-alpha-triage`.
 
