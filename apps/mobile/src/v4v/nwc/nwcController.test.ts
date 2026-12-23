@@ -8,6 +8,8 @@ const harness = vi.hoisted(() => {
     connect: vi.fn(async () => ({ outcome: 'connected' as const })),
     connectWithUri: vi.fn(async (_uri: string) => ({ outcome: 'connected' as const })),
     openAlbyHub: vi.fn(async () => ({ outcome: 'connected' as const })),
+    cancelConnect: vi.fn(async () => undefined),
+    approvalStartedAtMs: vi.fn(() => 1234),
     resume: vi.fn(async () => undefined),
     writeConnection: vi.fn(async () => undefined),
     writePending: vi.fn(async () => undefined),
@@ -73,6 +75,8 @@ vi.mock('@podverse/v4v-btc-ln', () => ({
     getState: () => ({ status: 'not_set_up' as const }),
     lastConnectFailure: () => null,
     openAlbyHub: () => harness.openAlbyHub(),
+    cancelConnect: () => harness.cancelConnect(),
+    approvalStartedAtMs: () => harness.approvalStartedAtMs(),
     resume: () => harness.resume(),
     subscribe: () => () => undefined,
   }),
@@ -84,6 +88,7 @@ const expectStoredNothing = (): void => {
   expect(harness.connect).not.toHaveBeenCalled();
   expect(harness.connectWithUri).not.toHaveBeenCalled();
   expect(harness.openAlbyHub).not.toHaveBeenCalled();
+  expect(harness.cancelConnect).not.toHaveBeenCalled();
   expect(harness.resume).not.toHaveBeenCalled();
   expect(harness.writeConnection).not.toHaveBeenCalled();
   expect(harness.writePending).not.toHaveBeenCalled();
@@ -98,6 +103,8 @@ describe('mobile NWC controller sign-in guard', () => {
     harness.connect.mockClear();
     harness.connectWithUri.mockClear();
     harness.openAlbyHub.mockClear();
+    harness.cancelConnect.mockClear();
+    harness.approvalStartedAtMs.mockClear();
     harness.resume.mockClear();
     harness.writeConnection.mockClear();
     harness.writePending.mockClear();
@@ -113,6 +120,7 @@ describe('mobile NWC controller sign-in guard', () => {
       NWC_SIGN_IN_REQUIRED_RESULT
     );
     await expect(mobile.openAlbyHub()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
+    await expect(mobile.cancelConnect()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
     await expect(mobile.resume()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
     expectStoredNothing();
   });
@@ -127,6 +135,7 @@ describe('mobile NWC controller sign-in guard', () => {
       NWC_SIGN_IN_REQUIRED_RESULT
     );
     await expect(mobile.openAlbyHub()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
+    await expect(mobile.cancelConnect()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
     await expect(mobile.resume()).resolves.toBe(NWC_SIGN_IN_REQUIRED_RESULT);
     expectStoredNothing();
   });
@@ -140,10 +149,13 @@ describe('mobile NWC controller sign-in guard', () => {
       outcome: 'connected',
     });
     await expect(mobile.openAlbyHub()).resolves.toEqual({ outcome: 'connected' });
+    await expect(mobile.cancelConnect()).resolves.toBeUndefined();
     await expect(mobile.resume()).resolves.toBeUndefined();
+    expect(mobile.approvalStartedAtMs()).toBe(1234);
     expect(harness.connect).toHaveBeenCalledOnce();
     expect(harness.connectWithUri).toHaveBeenCalledWith('nostr+walletconnect://paste');
     expect(harness.openAlbyHub).toHaveBeenCalledOnce();
+    expect(harness.cancelConnect).toHaveBeenCalledOnce();
     expect(harness.resume).toHaveBeenCalledOnce();
   });
 });

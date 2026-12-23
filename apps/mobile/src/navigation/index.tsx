@@ -146,6 +146,7 @@ import { AddByRssRootScreen } from '../screens/rss/AddByRssRootScreen';
 import { PodcastIndexFeedPreviewScreen } from '../screens/search/PodcastIndexFeedPreviewScreen';
 import { SearchScreen } from '../screens/search/SearchScreen';
 import { TrackDetailScreen } from '../screens/track/TrackDetailScreen';
+import { NwcAlbyHubConnectScreen } from '../screens/v4v/NwcAlbyHubConnectScreen';
 import { NwcConnectScreen } from '../screens/v4v/NwcConnectScreen';
 import { ValueProvidersScreen } from '../screens/v4v/ValueProvidersScreen';
 import { BottomChromeOverlayHeightProvider } from '../theme/bottomChromeOverlayInset';
@@ -311,6 +312,7 @@ export const MORE_STACK_ROUTES = {
   MoreSettings: 'MoreSettings',
   MoreValueProviders: 'MoreValueProviders',
   MoreNwcConnect: 'MoreNwcConnect',
+  MoreNwcAlbyHubConnect: 'MoreNwcAlbyHubConnect',
   MoreSettingsAppearance: 'MoreSettingsAppearance',
   MoreSettingsAutoDownload: 'MoreSettingsAutoDownload',
   MoreSettingsAutoDownloadBackfill: 'MoreSettingsAutoDownloadBackfill',
@@ -418,6 +420,7 @@ const moreTabLinkScreens = {
   MoreBoostsAgreement: 'more/boosts/agreement',
   MoreValueProviders: 'more/value-providers',
   MoreNwcConnect: 'more/value-providers/nwc',
+  MoreNwcAlbyHubConnect: 'more/value-providers/nwc/alby-hub',
   MoreSettingsAppearance: `more${APP_ROUTES.SETTINGS}/appearance`,
   MoreSettingsAutoDownload: `more${APP_ROUTES.SETTINGS}/downloads/auto-download`,
   MoreSettingsAutoDownloadBackfill: `more${APP_ROUTES.SETTINGS}/downloads/backfill`,
@@ -709,6 +712,7 @@ export type MoreStackParamList = {
   MoreBoostsAgreement: undefined;
   MoreValueProviders: undefined;
   MoreNwcConnect: undefined;
+  MoreNwcAlbyHubConnect: undefined;
   MoreSettingsAppearance: undefined;
   MoreSettingsAutoDownload: undefined;
   MoreSettingsAutoDownloadBackfill: undefined;
@@ -1971,6 +1975,11 @@ function MoreStackNavigator({
         component={NwcConnectScreen}
         name={MORE_STACK_ROUTES.MoreNwcConnect}
         options={{ title: t('value.nwc.title') }}
+      />
+      <MoreStack.Screen
+        component={NwcAlbyHubConnectScreen}
+        name={MORE_STACK_ROUTES.MoreNwcAlbyHubConnect}
+        options={{ title: t('value.nwc.hub_connect') }}
       />
       <MoreStack.Screen
         component={MoreSettingsAppearanceScreen}

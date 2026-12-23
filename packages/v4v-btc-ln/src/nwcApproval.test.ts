@@ -348,7 +348,7 @@ describe('createNwcController wallet link', () => {
     expect(t.memory.records.connection).toBeNull();
   });
 
-  it('times out 180000 ms after the approval started', async () => {
+  it('times out after the 10 minute approval window', async () => {
     const t = setup();
     const result = t.controller.connect();
     await flush();
@@ -364,6 +364,90 @@ describe('createNwcController wallet link', () => {
     expect(t.controller.lastConnectFailure()).toBe('timed_out');
     expect(t.memory.records.pending).toBeNull();
     expect(t.relay.subscriptions.every((subscription) => subscription.closed)).toBe(true);
+  });
+
+  it('reports the approval start time while waiting and clears it after settling', async () => {
+    const t = setup();
+    expect(t.controller.approvalStartedAtMs()).toBeNull();
+
+    const result = t.controller.connect();
+    await flush();
+    expect(t.controller.approvalStartedAtMs()).toBe(CLOCK_START_MS);
+
+    t.relay.emit(infoEvent([['p', requirePending(t.memory.records).appPubkey]]));
+    settleConflictWindow(t.time);
+    await expect(result).resolves.toEqual({ outcome: 'connected' });
+    expect(t.controller.approvalStartedAtMs()).toBeNull();
+  });
+
+  it('cancels an approval in flight and restores a saved connection', async () => {
+    const t = setup({ initial: { connection: SAVED_CONNECTION, display: SAVED_DISPLAY } });
+    await t.controller.getPaymentProvider();
+    await flush();
+
+    const result = t.controller.connect();
+    await flush();
+    expect(t.controller.getState().status).toBe('connecting');
+
+    await t.controller.cancelConnect();
+
+    await expect(result).resolves.toEqual({ outcome: 'not_connected', reason: 'cancelled' });
+    expect(t.controller.lastConnectFailure()).toBeNull();
+    expect(t.memory.records.connection).toEqual(SAVED_CONNECTION);
+    expect(t.memory.records.pending).toBeNull();
+    expect(t.controller.getState().status).toBe('connected');
+    expect(t.controller.approvalStartedAtMs()).toBeNull();
+    expect(t.relay.subscriptions.every((subscription) => subscription.closed)).toBe(true);
+  });
+
+  it('cancels the Alby Hub action before its preflight finishes', async () => {
+    let release = (_value: string | null): void => undefined;
+    const ownerGate = new Promise<string | null>((resolve) => {
+      release = resolve;
+    });
+    const t = setup({ deps: { currentOwner: async () => await ownerGate } });
+
+    const opening = t.controller.openAlbyHub();
+    await flush();
+    await t.controller.cancelConnect();
+    release('account1');
+
+    await expect(opening).resolves.toEqual({ outcome: 'not_connected', reason: 'cancelled' });
+    expect(t.openUrl).not.toHaveBeenCalled();
+    expect(t.memory.records).toEqual({ connection: null, pending: null, display: null });
+    expect(t.controller.lastConnectFailure()).toBeNull();
+  });
+
+  it('cancels an approval while its pending record write is still in flight', async () => {
+    const t = setup();
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let entered = (): void => undefined;
+    const enteredGate = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const writePending = t.memory.store.writePending.bind(t.memory.store);
+    t.memory.store.writePending = async (pending) => {
+      entered();
+      await gate;
+      await writePending(pending);
+    };
+
+    const connecting = t.controller.connect();
+    await enteredGate;
+    expect(t.controller.approvalStartedAtMs()).toBe(CLOCK_START_MS);
+
+    const cancelling = t.controller.cancelConnect();
+    release();
+    await cancelling;
+
+    await expect(connecting).resolves.toEqual({ outcome: 'not_connected', reason: 'cancelled' });
+    expect(t.controller.lastConnectFailure()).toBeNull();
+    expect(t.memory.records).toEqual({ connection: null, pending: null, display: null });
+    expect(t.controller.getState()).toEqual({ status: 'not_set_up' });
+    expect(t.controller.approvalStartedAtMs()).toBeNull();
   });
 
   it('starts nothing for a second connect while one is in flight', async () => {
@@ -453,7 +537,7 @@ describe('createNwcController resume', () => {
       expect.objectContaining({ appPubkey: 'd'.repeat(64), relayUrls: [RELAY] })
     );
 
-    t.time.advance(80_000 - 1);
+    t.time.advance(NWC_APPROVAL_TIMEOUT_MS - 100_000 - 1);
     await flush();
     expect(t.controller.getState()).toEqual({ status: 'connecting' });
 

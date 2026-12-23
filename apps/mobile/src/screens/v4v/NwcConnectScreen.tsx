@@ -1,22 +1,12 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { AppState, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { getValueForValueAgreementChoice } from '@podverse/helpers/boostsAgreement';
-import type { NwcConnectFailure } from '@podverse/v4v-btc-ln';
-import {
-  type BoostPaymentMethodState,
-  type BoostPaymentReconnectReason,
-  isBoostPaymentMethodRailSupported,
-} from '@podverse/v4v-helpers';
-
-import { requestWithMobileAuthRefresh } from '../../auth';
 import { useAuthPrompt } from '../../auth/AuthPromptContext';
-import { useAuth } from '../../auth/AuthProvider';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { FormActions, TextField } from '../../components/form';
 import { Card } from '../../components/primitives';
@@ -25,7 +15,6 @@ import { SectionCard } from '../../components/section/SectionCard';
 import { CallToActionSection } from '../../components/state/CallToActionSection';
 import { LoadingSection } from '../../components/state/LoadingSection';
 import { RetryableError } from '../../components/state/RetryableError';
-import { getMobileConfig } from '../../config';
 import { getMobileNodeEnvFromEnv } from '../../config/env';
 import type { MoreStackParamList } from '../../navigation';
 import { MORE_STACK_ROUTES } from '../../navigation';
@@ -35,9 +24,10 @@ import { useTheme } from '../../theme/useTheme';
 import type { ThemedStylesTheme } from '../../theme/useThemedStyles';
 import { useThemedStyles } from '../../theme/useThemedStyles';
 import { nwcConnectedBalanceText, nwcWalletRefreshOptions } from '../../v4v/nwc/nwcBalanceRefresh';
+import { nwcFailureSentence, nwcReconnectSentence } from '../../v4v/nwc/nwcConnectMessages';
 import { getMobileNwcController } from '../../v4v/nwc/nwcController';
 import { useNwcBalanceWhileShown } from '../../v4v/nwc/useNwcBalanceWhileShown';
-import { nwcConnectGateView } from '../../v4v/nwcConnectGate';
+import { useNwcConnectGate } from '../../v4v/nwc/useNwcConnectGate';
 import {
   clearClipboardAfterPastedConnection,
   isNwcConnectionLink,
@@ -47,13 +37,7 @@ import {
   reduceNwcPasteField,
 } from './nwcConnectPasteField';
 
-const DISABLED_STATE: BoostPaymentMethodState = { status: 'checking' };
-
-const subscribeIdle = (): (() => void) => () => {};
-
-const getDisabledState = (): BoostPaymentMethodState => DISABLED_STATE;
-
-type BusyAction = 'hub' | 'paste' | 'wallet';
+type BusyAction = 'paste' | 'wallet';
 
 const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
   StyleSheet.create({
@@ -91,75 +75,15 @@ const createStyles = ({ styles: themeStyles, tokens }: ThemedStylesTheme) =>
     },
   });
 
-const failureSentence = (failure: NwcConnectFailure, t: (key: string) => string): string => {
-  switch (failure) {
-    case 'invalid':
-      return t('value.nwc.invalid');
-    case 'timed_out':
-      return t('value.nwc.timed_out');
-    case 'unavailable':
-      return t('value.nwc.unavailable');
-    case 'encryption_unsupported':
-      return t('value.nwc.encryption_unsupported');
-    case 'failed':
-      return t('value.nwc.failed');
-    case 'conflict':
-      return t('value.nwc.conflict');
-    default: {
-      const unexpected: never = failure;
-      return unexpected;
-    }
-  }
-};
-
-const reconnectSentence = (
-  reason: BoostPaymentReconnectReason,
-  t: (key: string) => string
-): string => {
-  switch (reason) {
-    case 'revoked':
-      return t('value.nwc.revoked');
-    case 'expired':
-      return t('value.nwc.expired');
-    case 'budget_exhausted':
-      return t('value.nwc.budget_exhausted');
-    case 'permission_denied':
-      return t('value.nwc.permission_denied');
-    case 'credential_unreadable':
-      return t('value.nwc.credential_unreadable');
-    default: {
-      const unexpected: never = reason;
-      return unexpected;
-    }
-  }
-};
-
 type NwcConnectNavigation = NativeStackNavigationProp<MoreStackParamList>;
-
-type AgreementLoad = 'idle' | 'loading' | 'ready' | 'error';
 
 export function NwcConnectScreen() {
   const { t } = useTranslation();
   const { styles: themeStyles } = useTheme();
   const styles = useThemedStyles(createStyles);
   const navigation = useNavigation<NwcConnectNavigation>();
-  const { accessToken, account, clearSession, refreshToken, setTokens, status } = useAuth();
   const { onRequestLogin } = useAuthPrompt();
-  const nwcRailOn = isBoostPaymentMethodRailSupported('nwc', getMobileConfig().boostRails);
-  const signedIn = status === 'authenticated';
-  const accountReady = signedIn && account !== null;
-  const accountId = accountReady && account !== null ? account.id_text : null;
-  const hasAccessToken = accessToken !== null && accessToken !== '';
-  const walletActive = nwcRailOn && signedIn;
-  const [agreementLoad, setAgreementLoad] = useState<AgreementLoad>('idle');
-  const [agreementVersion, setAgreementVersion] = useState('');
-  const [agreementReloadKey, setAgreementReloadKey] = useState(0);
-  const authRef = useRef({ accessToken, clearSession, refreshToken, setTokens });
-  authRef.current = { accessToken, clearSession, refreshToken, setTokens };
-  const state = useSyncExternalStore(
-    walletActive ? getMobileNwcController().subscribe : subscribeIdle,
-    walletActive ? getMobileNwcController().getState : getDisabledState
-  );
+  const { nwcRailOn, signedIn, state, gate, agreementError, reloadAgreement } = useNwcConnectGate();
   const [paste, setPaste] = useState('');
   const [busyAction, setBusyAction] = useState<BusyAction | null>(null);
   const [disconnectVisible, setDisconnectVisible] = useState(false);
@@ -196,45 +120,7 @@ export function NwcConnectScreen() {
     }, [applyPasteEvent])
   );
 
-  useNwcBalanceWhileShown(screenFocused && walletActive && state.status === 'connected');
-
-  useEffect(() => {
-    if (!signedIn) {
-      setAgreementVersion('');
-      setAgreementLoad('idle');
-      return;
-    }
-    if (!hasAccessToken || accountId === null) {
-      setAgreementLoad('loading');
-      return;
-    }
-
-    let cancelled = false;
-    setAgreementLoad('loading');
-    void requestWithMobileAuthRefresh(authRef.current, (api) =>
-      api.reqLegalValueForValueAgreement()
-    )
-      .then((data) => {
-        if (cancelled) {
-          return;
-        }
-        const loadedVersion: unknown = data.version;
-        setAgreementVersion(typeof loadedVersion === 'string' ? loadedVersion : '');
-        setAgreementLoad('ready');
-      })
-      .catch((error: unknown) => {
-        console.warn('[NwcConnectScreen] Value for Value agreement load failed', error);
-        if (cancelled) {
-          return;
-        }
-        setAgreementVersion('');
-        setAgreementLoad('error');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [accountId, agreementReloadKey, hasAccessToken, signedIn]);
+  useNwcBalanceWhileShown(screenFocused && nwcRailOn && signedIn && state.status === 'connected');
 
   useEffect(() => {
     return () => {
@@ -346,25 +232,13 @@ export function NwcConnectScreen() {
     );
   }
 
-  const agreementChoice =
-    accountReady && account !== null && agreementVersion !== ''
-      ? getValueForValueAgreementChoice(account.account_settings ?? null, agreementVersion)
-      : null;
-  const gate = nwcConnectGateView({
-    agreementReady: agreementLoad === 'ready' && agreementVersion !== '',
-    choice: agreementChoice,
-    connected: state.status === 'connected',
-  });
-
-  if (agreementLoad === 'error' || (agreementLoad === 'ready' && agreementVersion === '')) {
+  if (agreementError) {
     if (state.status !== 'connected') {
       return (
         <MobileScreenContainer testID="nwc-connect-screen">
           <RetryableError
             errorKey="boosts_agreement.load_error"
-            onRetry={() => {
-              setAgreementReloadKey((current) => current + 1);
-            }}
+            onRetry={reloadAgreement}
             testID="nwc-connect-agreement-error"
           />
         </MobileScreenContainer>
@@ -405,12 +279,12 @@ export function NwcConnectScreen() {
   const failure = getMobileNwcController().lastConnectFailure();
   const errorParts: string[] = [];
   if (state.status === 'needs_reconnect') {
-    errorParts.push(reconnectSentence(state.reason, t));
+    errorParts.push(nwcReconnectSentence(state.reason, t));
   }
   const pasteIsLink = isNwcConnectionLink(paste, getMobileNodeEnvFromEnv() !== 'production');
   const pasteInvalid = paste.trim() !== '' && !pasteIsLink;
   if (failure !== null && !(failure === 'invalid' && pasteInvalid)) {
-    errorParts.push(failureSentence(failure, t));
+    errorParts.push(nwcFailureSentence(failure, t));
   }
   const errorText = errorParts.length === 0 ? null : errorParts.join(' ');
   const waiting = state.status === 'connecting' || busyAction !== null;
@@ -598,14 +472,15 @@ export function NwcConnectScreen() {
             <Text style={styles.sentence}>{t('value.nwc.hub_body')}</Text>
             <FormActions
               actions={[
-                connectAction(
-                  'hub',
-                  t('value.nwc.hub'),
-                  () => {
-                    runConnect('hub', () => getMobileNwcController().openAlbyHub());
+                {
+                  disabled: waiting,
+                  label: t('value.nwc.hub_connect'),
+                  onPress: () => {
+                    navigation.navigate(MORE_STACK_ROUTES.MoreNwcAlbyHubConnect);
                   },
-                  'nwc-connect-hub'
-                ),
+                  testID: 'nwc-connect-hub',
+                  variant: 'secondary',
+                },
               ]}
             />
           </View>

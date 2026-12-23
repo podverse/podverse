@@ -2,6 +2,7 @@ appId: com.podverse.app.next
 name: V4V NWC Connect
 ---
 # Wallet setup requires sign-in. Do not tap Connect a Wallet, Use This Link, or Open Alby Hub.
+# Connect Alby Hub opens the explanation screen only; the flow backs out without starting it.
 # A callback link must not leave its query on screen, and it must not resume while signed out.
 
 - runFlow: shared/launch-and-connect.yaml
@@ -77,3 +78,24 @@ name: V4V NWC Connect
     id: nwc-connect-screen
 - assertNotVisible:
     id: nwc-connect-disconnect
+- tapOn:
+    id: nwc-connect-hub
+- extendedWaitUntil:
+    visible:
+      id: nwc-albyhub-connect-screen
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-albyhub-intro
+- assertVisible:
+    id: nwc-albyhub-time-limit
+- assertVisible:
+    id: nwc-albyhub-open
+- assertVisible:
+    id: nwc-albyhub-cancel
+- takeScreenshot: v4v-nwc-albyhub
+- tapOn:
+    id: nwc-albyhub-cancel
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-screen
+    timeout: ${TIMEOUT_FAST}

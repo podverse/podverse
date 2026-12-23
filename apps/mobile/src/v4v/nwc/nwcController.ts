@@ -70,6 +70,7 @@ const guardNwcController = (inner: NwcController) => ({
   connect: () => whenSignedIn(() => inner.connect()),
   connectWithUri: (uri: string) => whenSignedIn(() => inner.connectWithUri(uri)),
   openAlbyHub: () => whenSignedIn(() => inner.openAlbyHub()),
+  cancelConnect: () => whenSignedIn(() => inner.cancelConnect()),
   resume: () => whenSignedIn(() => inner.resume()),
 });
 

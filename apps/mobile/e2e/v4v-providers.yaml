@@ -83,3 +83,19 @@ name: V4V Providers
     id: nwc-connect-hub
 - assertNotVisible:
     id: nwc-connect-sign-in
+- tapOn:
+    id: stack-header-back
+- extendedWaitUntil:
+    visible:
+      id: value-providers-screen
+    timeout: ${TIMEOUT_FAST}
+- assertNotVisible:
+    id: boosts-agreement-screen
+- tapOn:
+    id: stack-header-back
+- extendedWaitUntil:
+    visible:
+      id: more-screen
+    timeout: ${TIMEOUT_FAST}
+- assertNotVisible:
+    id: boosts-agreement-screen

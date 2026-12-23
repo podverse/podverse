@@ -47,7 +47,7 @@ import { preferredNwcEncryption } from './nwcEncryption.js';
 import { createNwcPaymentProvider } from './nwcPaymentProvider.js';
 
 /** A person approving on a phone needs far longer than the SDK's 10 second info wait. */
-export const NWC_APPROVAL_TIMEOUT_MS = 180000;
+export const NWC_APPROVAL_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Wallet clocks may run this far behind the phone. Older events are refused. */
 export const NWC_APPROVAL_CLOCK_SKEW_MS = 60_000;
@@ -206,6 +206,17 @@ export type NwcController = Omit<BoostPaymentMethodAdapter<BoostPaymentProvider>
   /** Paste or scan. Saves the connection only after the wallet answers `get_info`. */
   connectWithUri: (uri: string) => Promise<NwcConnectResult>;
   openAlbyHub: () => Promise<NwcConnectResult>;
+  /**
+   * Ends the in-flight approval (listening, resuming, or preparing) without removing a saved
+   * wallet connection. Deletes the pending approval, restores the prior state, and resolves
+   * the pending connect as cancelled. No-op when no approval is in flight.
+   */
+  cancelConnect: () => Promise<void>;
+  /**
+   * Epoch milliseconds when the in-flight approval started, or null when no approval is waiting.
+   * This is not a secret.
+   */
+  approvalStartedAtMs: () => number | null;
   /**
    * Listens again for an approval saved on this device, keeping its original deadline. Call it
    * when the app returns to the foreground or the page loads. It never reads a secret from a URL.
@@ -667,6 +678,16 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
   let didScheduleLoad = false;
   /** Epoch ms of the last wallet read that reached `connected`. Null before that. */
   let lastReadyReadAtMs: number | null = null;
+  /** Approval start while its pending record is being written, before `attempt` exists. */
+  let pendingStart: {
+    owner: symbol;
+    startedAtMs: number;
+    priorState: BoostPaymentMethodState;
+  } | null = null;
+  /** Approval start between taking the operation and recording the pending record. */
+  let approvalStartOwner: symbol | null = null;
+  /** The Alby Hub action while it reads the current account, before `startApproval` runs. */
+  let approvalPreflight: symbol | null = null;
   /** The wallet read in flight for one saved connection and generation. */
   let walletRead: {
     connection: NwcStoredConnection;
@@ -1437,6 +1458,15 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     };
   };
 
+  const clearApprovalStart = (owner: symbol): void => {
+    if (pendingStart?.owner === owner) {
+      pendingStart = null;
+    }
+    if (approvalStartOwner === owner) {
+      approvalStartOwner = null;
+    }
+  };
+
   const startApproval = async (
     buildUrl: (pending: NwcPendingRecord) => string,
     accountIdText: string | null
@@ -1446,8 +1476,10 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     }
     const owner = Symbol('nwc-approval');
     operation = owner;
+    approvalStartOwner = owner;
     await ensureLoaded();
     if (operation !== owner) {
+      clearApprovalStart(owner);
       return notConnected('cancelled');
     }
     generation += 1;
@@ -1462,7 +1494,9 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       if (accountIdText !== null) {
         pending = { ...pending, accountIdText };
       }
+      pendingStart = { owner, startedAtMs: pending.startedAtMs, priorState };
     } catch {
+      clearApprovalStart(owner);
       if (writeGeneration !== generation) {
         await enqueueStore(() => matchStoreToMemory());
       }
@@ -1488,6 +1522,7 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       return true;
     });
     if (!wrotePending) {
+      clearApprovalStart(owner);
       if (operation !== owner) {
         return notConnected('cancelled');
       }
@@ -1495,11 +1530,13 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       return notConnected('failed');
     }
     if (operation !== owner) {
+      clearApprovalStart(owner);
       return notConnected('cancelled');
     }
 
     const current = createAttempt(owner, pending, priorState);
     attempt = current;
+    clearApprovalStart(owner);
     if (!listenForApproval(current)) {
       await failAttempt(current, 'failed', notConnected('failed'));
       return current.result;
@@ -1534,8 +1571,17 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
   };
 
   const openAlbyHub = async (): Promise<NwcConnectResult> => {
+    if (operation !== null || approvalPreflight !== null) {
+      return IN_FLIGHT;
+    }
+    const preflight = Symbol('nwc-albyhub');
+    approvalPreflight = preflight;
     try {
       const accountIdText = await accountForNewSave();
+      if (approvalPreflight !== preflight) {
+        return notConnected('cancelled');
+      }
+      approvalPreflight = null;
       if (accountIdText === 'refused') {
         return NWC_SIGN_IN_REQUIRED_RESULT;
       }
@@ -1549,6 +1595,9 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
         accountIdText
       );
     } catch {
+      if (approvalPreflight === preflight) {
+        approvalPreflight = null;
+      }
       return notConnected('failed');
     }
   };
@@ -1644,6 +1693,50 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
       if (operation === owner) {
         operation = null;
       }
+    }
+  };
+
+  const cancelConnect = async (): Promise<void> => {
+    try {
+      const active = attempt;
+      if (active !== null) {
+        if (active.phase === 'settled' || active.phase === 'closing') {
+          return;
+        }
+        generation += 1;
+        await failAttempt(active, null, notConnected('cancelled'));
+        return;
+      }
+      const starting = pendingStart;
+      if (starting !== null && operation === starting.owner) {
+        generation += 1;
+        operation = null;
+        clearApprovalStart(starting.owner);
+        lastFailure = null;
+        writeState(idleStateAfterFailure(starting.priorState));
+        await enqueueStore(async () => {
+          try {
+            await deps.store.deletePending();
+          } catch {
+            // The next approval replaces the pending record.
+          }
+        });
+        return;
+      }
+      if (operation !== null && approvalStartOwner === operation) {
+        const owner = operation;
+        generation += 1;
+        operation = null;
+        clearApprovalStart(owner);
+        lastFailure = null;
+        return;
+      }
+      if (approvalPreflight !== null) {
+        approvalPreflight = null;
+        lastFailure = null;
+      }
+    } catch {
+      // Cancel is best effort and never rejects.
     }
   };
 
@@ -1769,6 +1862,9 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
    */
   const disconnect = async (): Promise<void> => {
     generation += 1;
+    pendingStart = null;
+    approvalStartOwner = null;
+    approvalPreflight = null;
     const active = attempt;
     attempt = null;
     operation = null;
@@ -1861,6 +1957,8 @@ export function createNwcController(deps: NwcControllerDeps): NwcController {
     getPaymentProvider,
     connectWithUri,
     openAlbyHub,
+    cancelConnect,
+    approvalStartedAtMs: () => attempt?.pending.startedAtMs ?? pendingStart?.startedAtMs ?? null,
     resume,
     lastConnectFailure: () => lastFailure,
     refresh,

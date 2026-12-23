@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -100,7 +100,7 @@ export function MoreBoostsAgreementScreen() {
       setAccount,
     })
       .then(() => {
-        navigation.navigate(MORE_STACK_ROUTES.MoreValueProviders);
+        navigation.dispatch(StackActions.popTo(MORE_STACK_ROUTES.MoreValueProviders));
       })
       .catch(() => {
         setDecisionErrorKey('errors.generic');
