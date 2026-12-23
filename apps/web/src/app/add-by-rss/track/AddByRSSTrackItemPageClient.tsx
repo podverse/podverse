@@ -24,6 +24,7 @@ import {
 import { BoostMessagesSection } from '../../../components/Boost/messages/BoostMessagesSection';
 import { useBoostMessagesView } from '../../../components/Boost/messages/useBoostMessagesView';
 import { CommonDetailListHeader } from '../../../components/Common/List/CommonDetailListHeader';
+import { FundingLinksSection } from '../../../components/Content/Funding/FundingLinksSection';
 import { CoreEpisodeSummary } from '../../../components/Core/Podcast/Episodes/CoreEpisodeSummary';
 import { DetailListWrapper } from '../../../components/List/DetailListWrapper';
 import {
@@ -45,6 +46,7 @@ import {
 } from '../../../utils/addByRSS/chaptersTranscript';
 import { resolveDeviceArtistLinks } from '../../../utils/addByRSS/deviceArtistLinks';
 import { onAddByRSSFeedChanged } from '../../../utils/addByRSS/feedChangedEvent';
+import { buildAddByRssFundings } from '../../../utils/addByRSS/funding';
 import { findListedAddByRSSTrack } from '../../../utils/addByRSS/listedFeeds';
 import {
   getAddByRSSAlbumSourceByIdText,
@@ -89,15 +91,23 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
   const [artistLinks, setArtistLinks] = React.useState<ArtistLineLink[]>([]);
   const [artistReloadKey, setArtistReloadKey] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(true);
-  const initialType = React.useMemo<'summary' | 'boosts' | 'transcript' | 'people'>(() => {
-    const typeParam = searchParams.get('type');
-    if (typeParam === 'boosts' || typeParam === 'transcript' || typeParam === 'people') {
-      return typeParam;
-    }
-    return 'summary';
-  }, [searchParams]);
+  const initialType = React.useMemo<'summary' | 'boosts' | 'transcript' | 'funding' | 'people'>(
+    () => {
+      const typeParam = searchParams.get('type');
+      if (
+        typeParam === 'boosts' ||
+        typeParam === 'transcript' ||
+        typeParam === 'funding' ||
+        typeParam === 'people'
+      ) {
+        return typeParam;
+      }
+      return 'summary';
+    },
+    [searchParams]
+  );
   const [selectedTab, setSelectedTab] = React.useState<
-    'summary' | 'boosts' | 'transcript' | 'people'
+    'summary' | 'boosts' | 'transcript' | 'funding' | 'people'
   >(initialType);
   const [transcriptRows, setTranscriptRows] = React.useState<TranscriptRow[]>([]);
   const [transcriptLoading, setTranscriptLoading] = React.useState(false);
@@ -128,7 +138,7 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
     });
 
   const handleTabSelect = React.useCallback(
-    (tab: 'summary' | 'boosts' | 'transcript' | 'people') => {
+    (tab: 'summary' | 'boosts' | 'transcript' | 'funding' | 'people') => {
       setSelectedTab(tab);
       const nextParams = new URLSearchParams(searchParams.toString());
       if (tab === 'summary') {
@@ -312,8 +322,9 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
 
   const hasItemPeople = addByRssItemHasPeople(track?.bundle.people);
   const hasSummary = hasDescriptionProse(track?.bundle.description);
+  const fundings = React.useMemo(() => buildAddByRssFundings(feed?.mappedFeed), [feed]);
   const items = React.useMemo(() => {
-    const next: ChipRowItem<'summary' | 'boosts' | 'transcript' | 'people'>[] = [];
+    const next: ChipRowItem<'summary' | 'boosts' | 'transcript' | 'funding' | 'people'>[] = [];
     if (hasSummary) {
       next.push({
         key: 'summary',
@@ -332,6 +343,12 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
         label: tInfo('transcript.lyrics'),
       });
     }
+    if (fundings.length > 0) {
+      next.push({
+        key: 'funding',
+        label: tInfo('funding'),
+      });
+    }
     if (hasItemPeople) {
       next.push({
         key: 'people',
@@ -339,7 +356,15 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
       });
     }
     return next;
-  }, [canShowBoostTab, hasItemPeople, hasSummary, tInfo, tValue, transcriptUrl]);
+  }, [
+    canShowBoostTab,
+    fundings.length,
+    hasItemPeople,
+    hasSummary,
+    tInfo,
+    tValue,
+    transcriptUrl,
+  ]);
   const offered = items.map((item) => item.key);
   const section = offered.includes(selectedTab) ? selectedTab : (offered[0] ?? null);
   React.useEffect(() => {
@@ -411,6 +436,12 @@ export const AddByRSSTrackItemPageClient: React.FC<AddByRSSTrackItemPageClientPr
               pageFetcher={boostsPageFetcher}
               breadcrumbLinkResolver={breadcrumbLinkResolver}
               refreshTrigger={refreshTrigger}
+            />
+          )}
+          {section === 'funding' && (
+            <FundingLinksSection
+              fundings={fundings}
+              testIDPrefix="add-by-rss-track-detail"
             />
           )}
           {section === 'people' && <AddByRSSItemPeople people={track.bundle.people} />}
