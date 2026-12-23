@@ -43,6 +43,11 @@ Each job has its own Hermes profile and its own Element room. This job only
 triages alerts. The copied runner files on the operator's computer are the
 version that runs. A schedule does not replace them from GitHub.
 
+The Podverse rooms can read and search `podverse/podverse` from a full read-only
+checkout on the operator's computer, branch `develop`, kept current by the
+operator. The checkout uses a separate read-only deploy key that cannot push.
+The model does not get a shell or a write path.
+
 ## Deploy waits
 
 For Podverse alpha, these expected deploy waits are not faults. Do not open an
