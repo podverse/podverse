@@ -7,8 +7,10 @@ A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR i
 stash, reset, switch/checkout branches, clean, or push from it. Any write
 starts in a sibling worktree from `origin/develop` without switching the primary branch. If
 the primary checkout is dirty or holds the branch, leave it and ask; do not stash or clean it.
-Operator-requested planning files under `.llm/plans/active/` may stay here; do not plan when
-one shot suffices.
+Any write, including a planning-only file under `.llm/plans/active/`, starts in a sibling
+worktree from `origin/develop` on a `<type>/<slug>` branch. A plan-only change uses
+`llm/<slug>`, commits the plan there, and opens a draft PR; never leave plan files untracked
+or modified in the primary checkout. Do not plan when one shot suffices.
 
 When complete and its checks pass, commit in the worktree, push the named branch, and open the
 PR (return its URL); name the branch in the push. Ask only on ambiguity, failing checks
