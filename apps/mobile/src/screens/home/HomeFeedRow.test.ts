@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { resolveHomeFeedRowDownload } from './homeFeedRowDownload';
+import { resolveHomeFeedRowInteraction } from './homeFeedRowInteraction';
 
 const item = { id_text: 'item-1' };
 
@@ -25,6 +26,22 @@ describe('resolveHomeFeedRowDownload', () => {
     expect(resolveHomeFeedRowDownload(item, 'artist-track-download-2')).toEqual({
       item,
       testID: 'artist-track-download-2',
+    });
+  });
+});
+
+describe('resolveHomeFeedRowInteraction', () => {
+  it('renders interactive rows as pressable buttons', () => {
+    expect(resolveHomeFeedRowInteraction(true)).toEqual({
+      accessibilityRole: 'button',
+      isPressable: true,
+    });
+  });
+
+  it('renders informational rows such as the queue now-playing row as static text', () => {
+    expect(resolveHomeFeedRowInteraction(false)).toEqual({
+      accessibilityRole: 'text',
+      isPressable: false,
     });
   });
 });

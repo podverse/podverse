@@ -40,6 +40,8 @@ interface Props {
   showHistoryRemove?: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
+  /** Queue Now Playing is informational: no row click, detail link, or play/pause control. */
+  isNowPlayingQueueRow?: boolean;
 }
 
 export const ListQueueResourceRow: React.FC<Props> = ({
@@ -49,6 +51,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
   showHistoryRemove = false,
   dragHandleProps,
   onPlayAndRemove,
+  isNowPlayingQueueRow = false,
 }) => {
   const apiRequestService = getApiRequestService();
   const tFeatures = useTranslations('features');
@@ -271,6 +274,29 @@ export const ListQueueResourceRow: React.FC<Props> = ({
 
     // Render music track style (compact row with play-on-click)
     if (isMusic) {
+      const trackContent = (
+        <>
+          <ImagesPerView
+            candidates={imageCandidates}
+            alt={addByRSSTitle}
+            widthDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
+            heightDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
+            widthMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
+            heightMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
+            classNameDesktop={styles.image}
+            classNameMobile={styles.imageMobile}
+          />
+          <div className={styles.trackWrapper}>
+            <div className={styles.trackContent}>
+              <div className={styles.trackTextWrapper}>
+                {channelTitle && <div className={styles.trackArtist}>{channelTitle}</div>}
+                <h3 className={styles.trackTitle}>{addByRSSTitle}</h3>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+
       return (
         <div className={styles.trackRow}>
           {showReorderHandle && (
@@ -279,30 +305,17 @@ export const ListQueueResourceRow: React.FC<Props> = ({
               dragHandleProps={dragHandleProps}
             />
           )}
-          <Button
-            variant="unstyled"
-            className={styles.trackClickable}
-            onClick={playAddByRssFromQueue}
-          >
-            <ImagesPerView
-              candidates={imageCandidates}
-              alt={addByRSSTitle}
-              widthDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
-              heightDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
-              widthMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
-              heightMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
-              classNameDesktop={styles.image}
-              classNameMobile={styles.imageMobile}
-            />
-            <div className={styles.trackWrapper}>
-              <div className={styles.trackContent}>
-                <div className={styles.trackTextWrapper}>
-                  {channelTitle && <div className={styles.trackArtist}>{channelTitle}</div>}
-                  <h3 className={styles.trackTitle}>{addByRSSTitle}</h3>
-                </div>
-              </div>
-            </div>
-          </Button>
+          {isNowPlayingQueueRow ? (
+            <div className={styles.trackClickable}>{trackContent}</div>
+          ) : (
+            <Button
+              variant="unstyled"
+              className={styles.trackClickable}
+              onClick={playAddByRssFromQueue}
+            >
+              {trackContent}
+            </Button>
+          )}
           <MoreButton
             ariaLabel={tMedia('more_options')}
             moreButtonMenuItems={moreButtonMenuItems}
@@ -310,6 +323,13 @@ export const ListQueueResourceRow: React.FC<Props> = ({
         </div>
       );
     }
+
+    const topSectionContent = (
+      <div className={styles.topSection}>
+        {channelTitle && <div className={styles.channelTitle}>{channelTitle}</div>}
+        <h3>{addByRSSTitle}</h3>
+      </div>
+    );
 
     // Render episode style (full row with date, duration)
     return (
@@ -326,19 +346,20 @@ export const ListQueueResourceRow: React.FC<Props> = ({
           heightMobile={IMAGES.LIST.EPISODES.MOBILE.SIZE}
           classNameDesktop={styles.image}
           classNameMobile={styles.imageMobile}
-          onClick={playAddByRssFromQueue}
+          onClick={isNowPlayingQueueRow ? undefined : playAddByRssFromQueue}
         />
         <div className={styles.content}>
-          <button
-            type="button"
-            className={styles.clickableTopSection}
-            onClick={playAddByRssFromQueue}
-          >
-            <div className={styles.topSection}>
-              {channelTitle && <div className={styles.channelTitle}>{channelTitle}</div>}
-              <h3>{addByRSSTitle}</h3>
-            </div>
-          </button>
+          {isNowPlayingQueueRow ? (
+            topSectionContent
+          ) : (
+            <button
+              type="button"
+              className={styles.clickableTopSection}
+              onClick={playAddByRssFromQueue}
+            >
+              {topSectionContent}
+            </button>
+          )}
           <div className={styles.bottomSection}>
             <div className={styles.bottomSectionStart}>
               <MoreButton
@@ -375,6 +396,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
             onPlayAndRemove={onPlayAndRemove}
+            isNowPlayingQueueRow={isNowPlayingQueueRow}
           />
         );
       } else if (channel.medium_id === MediumEnum.Music) {
@@ -389,6 +411,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
             onPlayAndRemove={onPlayAndRemove}
+            isNowPlayingQueueRow={isNowPlayingQueueRow}
           />
         );
       }
@@ -412,6 +435,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
             removeFromQueue={removeFromQueue}
             playlist_id_text={null}
             onPlayAndRemove={onPlayAndRemove}
+            isNowPlayingQueueRow={isNowPlayingQueueRow}
           />
         );
       }
@@ -434,6 +458,7 @@ export const ListQueueResourceRow: React.FC<Props> = ({
           removeFromQueue={removeFromQueue}
           playlist_id_text={null}
           onPlayAndRemove={onPlayAndRemove}
+          isNowPlayingQueueRow={isNowPlayingQueueRow}
         />
       );
     }

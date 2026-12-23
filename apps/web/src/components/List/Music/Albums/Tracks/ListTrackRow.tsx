@@ -43,6 +43,8 @@ interface Props {
   playlist_id_text: string | null;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
+  /** Queue Now Playing is informational: no row click or play/pause control. */
+  isNowPlayingQueueRow?: boolean;
   likeRow?: ListEpisodeRowLike;
 }
 
@@ -58,6 +60,7 @@ export const ListTrackRow: React.FC<Props> = ({
   playlist_id_text,
   dragHandleProps,
   onPlayAndRemove,
+  isNowPlayingQueueRow = false,
   likeRow,
 }) => {
   const apiRequestService = getApiRequestService();
@@ -315,6 +318,29 @@ export const ListTrackRow: React.FC<Props> = ({
     // Menu already limited to remove-from-playlist in edit mode.
   }
 
+  const trackContent = (
+    <>
+      <ImagesPerView
+        candidates={trackArtworkCandidates}
+        alt={item.title || tMedia('music.track_image')}
+        widthDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
+        heightDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
+        widthMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
+        heightMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
+        classNameDesktop={styles.image}
+        classNameMobile={styles.imageMobile}
+      />
+      <div className={styles.trackWrapper}>
+        <div className={styles.trackContent}>
+          <div className={styles.trackTextWrapper}>
+            {showChannelInfo && <div className={styles.trackArtist}>{channel.title}</div>}
+            <h3 className={styles.trackTitle}>{item.title}</h3>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <div className={styles.trackRow}>
       {(isEditModeQueue || isEditModePlaylist) &&
@@ -322,30 +348,17 @@ export const ListTrackRow: React.FC<Props> = ({
         dragHandleProps !== undefined && (
           <ListReorderHandle className={styles.editingButtons} dragHandleProps={dragHandleProps} />
         )}
-      <Button
-        variant="unstyled"
-        onClick={onPlayAndRemove ?? playButtonOnClick}
-        className={styles.trackClickable}
-      >
-        <ImagesPerView
-          candidates={trackArtworkCandidates}
-          alt={item.title || tMedia('music.track_image')}
-          widthDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
-          heightDesktop={IMAGES.LIST.TRACKS.DESKTOP.SIZE}
-          widthMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
-          heightMobile={IMAGES.LIST.TRACKS.MOBILE.SIZE}
-          classNameDesktop={styles.image}
-          classNameMobile={styles.imageMobile}
-        />
-        <div className={styles.trackWrapper}>
-          <div className={styles.trackContent}>
-            <div className={styles.trackTextWrapper}>
-              {showChannelInfo && <div className={styles.trackArtist}>{channel.title}</div>}
-              <h3 className={styles.trackTitle}>{item.title}</h3>
-            </div>
-          </div>
-        </div>
-      </Button>
+      {isNowPlayingQueueRow ? (
+        <div className={styles.trackClickable}>{trackContent}</div>
+      ) : (
+        <Button
+          variant="unstyled"
+          onClick={onPlayAndRemove ?? playButtonOnClick}
+          className={styles.trackClickable}
+        >
+          {trackContent}
+        </Button>
+      )}
       <ItemRowMoreActions
         enclosures={item.item_enclosures}
         itemTitle={item.title}

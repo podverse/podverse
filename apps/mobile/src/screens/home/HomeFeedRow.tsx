@@ -47,17 +47,16 @@ import type { DirectoryMediaType } from '../browse/browseTypes';
 import { isPlayableDirectoryMediaType } from '../browse/browseTypes';
 import type { HomeFeedRowData } from './homeFeedData';
 import { resolveHomeFeedRowDownload } from './homeFeedRowDownload';
+import { resolveHomeFeedRowInteraction } from './homeFeedRowInteraction';
 import { isShareOnlyLivestreamRow, resolveItemRowLiveStatus } from './homeFeedRowLiveStatus';
 import type { HomeRowMetadata } from './homeRowMetadata';
 import { epochMsFromRowUpdatedAt, itemRowShowsUnseenDot } from './itemUnseen';
 import type { QueueActionPosition } from './useHomeRowPlayback';
 
-type HomeFeedRowProps = {
+type HomeFeedRowBaseProps = {
   mediaType: DirectoryMediaType;
-  onPress: (row: HomeFeedRowData) => void;
   /** Omit for rows that cannot be queued. */
   onQueuePress?: (row: HomeFeedRowData, position: QueueActionPosition) => void;
-  onPlayPress: (row: HomeFeedRowData) => void;
   /** Optional action controls for locally-backed resources with a different playback path. */
   customActions?: ReactNode;
   /** When provided, adds an "Add to Playlist" more-action. Omit for unsupported kinds. */
@@ -113,6 +112,23 @@ type HomeFeedRowProps = {
    */
   trailing?: ReactNode;
 };
+
+type HomeFeedRowInteractiveProps = {
+  /** Default interactive row: renders as a button and calls `onPress` / `onPlayPress`. */
+  interactive?: true;
+  onPress: (row: HomeFeedRowData) => void;
+  onPlayPress: (row: HomeFeedRowData) => void;
+};
+
+type HomeFeedRowStaticProps = {
+  /** Informational row: renders as static content with no button role or press handler. */
+  interactive: false;
+  onPress?: undefined;
+  onPlayPress?: undefined;
+};
+
+type HomeFeedRowProps = HomeFeedRowBaseProps &
+  (HomeFeedRowInteractiveProps | HomeFeedRowStaticProps);
 
 /** Title line box. The item-row unseen slot uses the same height so the dot sits on that line. */
 const TITLE_LINE_HEIGHT = 26;
@@ -389,30 +405,32 @@ const useClipRangeLabel = (row: HomeFeedRowData): string | null => {
  * never mount a More ellipsis; their actions stay on swipe-left (and the matching grid long-press).
  * A livestream row's More menu is Share only.
  */
-export const HomeFeedRow = memo(function HomeFeedRow({
-  mediaType,
-  onPress,
-  onPlayPress,
-  onQueuePress,
-  onAddToPlaylistPress,
-  onMarkAsPlayedPress,
-  onSharePress,
-  extraMoreActions,
-  onGoToTrackPress,
-  onGoToChannelPress,
-  customActions,
-  downloadItem,
-  downloadTestID,
-  row,
-  itemLastSeenAtMs,
-  engagedItemIds,
-  testID,
-  playTestID,
-  showChannelContext = true,
-  showContextLine,
-  style,
-  trailing,
-}: HomeFeedRowProps) {
+export const HomeFeedRow = memo(function HomeFeedRow(props: HomeFeedRowProps) {
+  const {
+    mediaType,
+    onQueuePress,
+    onAddToPlaylistPress,
+    onMarkAsPlayedPress,
+    onSharePress,
+    extraMoreActions,
+    onGoToTrackPress,
+    onGoToChannelPress,
+    customActions,
+    downloadItem,
+    downloadTestID,
+    row,
+    itemLastSeenAtMs,
+    engagedItemIds,
+    testID,
+    playTestID,
+    showChannelContext = true,
+    showContextLine,
+    style,
+    trailing,
+  } = props;
+  const interaction = resolveHomeFeedRowInteraction(props.interactive !== false);
+  const onPress = interaction.isPressable ? props.onPress : undefined;
+  const onPlayPress = interaction.isPressable ? props.onPlayPress : undefined;
   const { t } = useTranslation();
   // One count per mount. A later render of the same instance is not another mount.
   useEffect(() => {
@@ -609,31 +627,25 @@ export const HomeFeedRow = memo(function HomeFeedRow({
       </View>
     ) : null;
 
-  return (
-    <Pressable
-      // Composed rather than left to the default child walk, so the badges are heard as part of a
-      // sentence about this show instead of as loose fragments after its title.
-      accessibilityLabel={[
-        ...(isChannelList
-          ? [updatedLabel, row.title, footerLabel]
-          : [channelLabel, removedLabel, row.title, updatedLabel]),
-        description,
-        durationLabel,
-        played ? t('features.history.played') : null,
-        isChannelList ? liveLabel : itemLiveStatusLabel,
-        isChannelList ? parseFailureSpoken : null,
-        unseenSpoken,
-        showItemDot ? t('subscriptions.row.unseen_indicator_aria') : null,
-      ]
-        .filter((part) => part !== null && part.length > 0)
-        .join(', ')}
-      accessibilityRole="button"
-      onPress={() => {
-        onPress(row);
-      }}
-      style={[styles.row, style]}
-      testID={testID ?? `home-feed-row-${row.id}`}
-    >
+  // Composed rather than left to the default child walk, so the badges are heard as part of a
+  // sentence about this show instead of as loose fragments after its title.
+  const accessibilityLabel = [
+    ...(isChannelList
+      ? [updatedLabel, row.title, footerLabel]
+      : [channelLabel, removedLabel, row.title, updatedLabel]),
+    description,
+    durationLabel,
+    played ? t('features.history.played') : null,
+    isChannelList ? liveLabel : itemLiveStatusLabel,
+    isChannelList ? parseFailureSpoken : null,
+    unseenSpoken,
+    showItemDot ? t('subscriptions.row.unseen_indicator_aria') : null,
+  ]
+    .filter((part) => part !== null && part.length > 0)
+    .join(', ');
+  const resolvedTestID = testID ?? `home-feed-row-${row.id}`;
+  const rowContent = (
+    <>
       <View style={[styles.rowBody, isChannelList ? styles.showRowBody : null]}>
         <View style={styles.textGroup}>
           <View style={styles.identityRow}>
@@ -779,7 +791,7 @@ export const HomeFeedRow = memo(function HomeFeedRow({
               moreActions={moreActions}
               moreTestID={`home-row-more-${row.id}`}
               onPlayPress={() => {
-                onPlayPress(row);
+                onPlayPress?.(row);
               }}
               completed={played}
               playbackMediaId={row.playbackMediaId ?? row.id}
@@ -802,6 +814,34 @@ export const HomeFeedRow = memo(function HomeFeedRow({
         </View>
       ) : null}
       {trailing !== undefined ? <View style={styles.trailing}>{trailing}</View> : null}
+    </>
+  );
+
+  if (!interaction.isPressable) {
+    return (
+      <View
+        accessible
+        accessibilityLabel={accessibilityLabel}
+        accessibilityRole={interaction.accessibilityRole}
+        style={[styles.row, style]}
+        testID={resolvedTestID}
+      >
+        {rowContent}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={interaction.accessibilityRole}
+      onPress={() => {
+        onPress?.(row);
+      }}
+      style={[styles.row, style]}
+      testID={resolvedTestID}
+    >
+      {rowContent}
     </Pressable>
   );
 });
