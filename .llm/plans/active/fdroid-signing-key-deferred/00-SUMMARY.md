@@ -29,6 +29,14 @@ A Podverse key is needed only for:
 - F-Droid publishing both its signature and ours for each version (signing path 3), which also
   needs a reproducible build
 
+## OpenBao completion gate
+
+This plan has a credential step: the free-software signing keystore and passwords delivered to
+CI. It is not complete until OpenBao is live, available, and functional and the signing
+key/password path loads through OpenBao with short-lived access. GitHub Actions secrets and
+operator-local files are transition/fallback only; a mock, sealed, local-only, or deferred
+OpenBao does not satisfy completion. Never commit or print keystore or password values.
+
 ## Why it waits
 
 - No APK leaves our machines before a stable iOS and Google Play beta exists.

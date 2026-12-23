@@ -75,6 +75,14 @@ website, and the install file name. No claim that the file is on F-Droid until i
 A GitHub Release of an APK is an allowed distribution channel. See the policy brief. The Play
 app does not link to this file from inside a purchase flow.
 
+## OpenBao completion gate
+
+The signing keystore and password delivery is a credential step where OpenBao is useful. This
+plan is not complete until OpenBao is live, available, and functional and those signing secrets
+load through OpenBao with short-lived access. GitHub Actions secrets are transition/fallback
+only; a mock, sealed, local-only, or deferred OpenBao does not satisfy completion. Never commit
+or print secret values; document names only.
+
 ## Later detailed-plan steps (`foss-apk-release-deferred`)
 
 1. Re-read `mobile-store-builds-on-demand` and both publish workflows so the new job matches

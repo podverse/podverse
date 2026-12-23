@@ -16,6 +16,14 @@ job after `github-prerelease-create` in `publish-staging.yml`, the same job swit
 `publish-main.yml`, asset `podverse-foss-arm64-v8a.apk`, and an amendment to
 `mobile-store-builds-on-demand`.
 
+## OpenBao completion gate
+
+This plan has a credential step: the free-software signing keystore and passwords delivered to
+CI for the release APK. It is not complete until OpenBao is live, available, and functional and
+the signing secret path loads through OpenBao with short-lived access. GitHub Actions secrets
+and operator-local files are transition/fallback only; a mock, sealed, local-only, or deferred
+OpenBao does not satisfy completion. Never commit or print secret values.
+
 ## Why it waits
 
 - Nothing ships to anyone before a stable iOS and Google Play beta exists.

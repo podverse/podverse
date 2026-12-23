@@ -105,6 +105,14 @@ wins over a convenient default.
 
 Re-read the verification guide in the listing plan. The dates moved during 2026.
 
+## OpenBao completion gate
+
+The signing secret path is a credential step where OpenBao is useful. This plan is not complete
+until OpenBao is live, available, and functional and the free-software signing secrets load
+through OpenBao with short-lived access. GitHub Actions secrets and operator-local files are
+transition/fallback only; a mock, sealed, local-only, or deferred OpenBao does not satisfy
+completion. Never commit or print secret values; document names only.
+
 ## Later detailed-plan steps
 
 Split across `foss-android-build` (the id and the release build type) and
