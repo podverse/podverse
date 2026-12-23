@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Keep tracked submodules at the commit this checkout records.
+# Installed by scripts/git-hooks/install-hooks.sh. Git runs this after checkout
+# and when it adds a worktree. `submodule.recurse=true` handles initialized
+# checkouts on pull; this hook also initializes a new worktree's submodule.
+
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "${root}" ]]; then
+  exit 0
+fi
+cd "${root}"
+
+if [[ ! -f .gitmodules ]]; then
+  exit 0
+fi
+
+while IFS= read -r path; do
+  [[ -n "${path}" ]] || continue
+
+  if [[ ! -e "${path}/.git" ]]; then
+    if ! git submodule update --init --recursive -- "${path}" >/dev/null 2>&1; then
+      printf '%s\n' "post-checkout: could not initialize ${path}; run: git submodule update --init --recursive" >&2
+    fi
+    continue
+  fi
+
+  recorded="$(git rev-parse --verify --quiet "HEAD:${path}" || true)"
+  current="$(git -C "${path}" rev-parse --verify --quiet HEAD || true)"
+  [[ -n "${recorded}" && -n "${current}" && "${recorded}" != "${current}" ]] || continue
+
+  if [[ -n "$(git -C "${path}" status --porcelain --untracked-files=normal)" ]]; then
+    continue
+  fi
+
+  if git -C "${path}" merge-base --is-ancestor "${current}" "${recorded}"; then
+    if ! git submodule update --recursive -- "${path}" >/dev/null 2>&1; then
+      printf '%s\n' "post-checkout: could not update ${path}; run: git submodule update --init --recursive" >&2
+    fi
+  fi
+done < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' 2>/dev/null | sed 's/^[^ ]* //' || true)

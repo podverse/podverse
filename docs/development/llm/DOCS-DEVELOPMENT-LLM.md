@@ -12,9 +12,9 @@ Authoritative repo-only AI guidance for this repository lives only in:
 - `.cursorignore` — path-level ignores for Cursor
 
 Cursor reads this repo's own `.cursor` files after `git pull`. Shared rules and skills follow
-the recorded `org-shared` commit, so a pull that changes that commit still needs
-`git submodule update --init --recursive` before those files change. There is no generated
-mirror tree in the repo.
+the recorded `org-shared` commit, so a pull that changes that commit needs
+`git submodule update --init --recursive` before those files change; the git hooks installed
+by `npm install` do that automatically. There is no generated mirror tree in the repo.
 
 **`.llm/` is not abcmemory.** It is a planning workspace (plans, templates, context). **abcremember** writes skills under `.agents/skills/` and rules under `.cursor/rules/`, not `.llm/`, unless you explicitly say otherwise. See [.llm/LLM.md](/.llm/LLM.md).
 
@@ -24,18 +24,18 @@ Shared LLM guidance is the `org-shared` submodule. Author those rules, skills, a
 that repo, under `llm/`.
 
 This checkout loads them through symlinks in `.cursor/rules`, `.agents/skills`, and
-`.cursor/prompts`. Those symlinks are already committed. After a clone, in each new worktree,
-and after a `git pull` or branch checkout that changes the recorded `org-shared` commit,
-run this from the repo root:
+`.cursor/prompts`. Those symlinks are already committed. After a clone, run this from the
+repo root:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-A pull updates the recorded commit and leaves the `org-shared/` folder on the previous
-commit. `git pull --recurse-submodules` updates the record and the folder together. The
-command checks out the commit this repo records. Leave `--remote` off. `--remote` checks out
-the tip of `main`.
+`npm install` installs the git hooks and enables `submodule.recurse`. After that, a `git pull`,
+a branch checkout, or a new worktree updates `org-shared` to the recorded commit automatically.
+The hook leaves a dirty, ahead, or diverged submodule checkout unchanged. The command checks
+out the commit this repo records. Leave `--remote` off. `--remote` checks out the tip of
+`main`.
 
 `org-shared/llm/MARKER` should then be readable. `git submodule status` prints a leading space
 when the folder matches the record. There is no generated copy of the shared files.
