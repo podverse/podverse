@@ -477,10 +477,7 @@ export const AddByRSSEpisodePageClient: React.FC<AddByRSSEpisodePageClientProps>
             </>
           )}
           {section === 'funding' && (
-            <FundingLinksSection
-              fundings={fundings}
-              testIDPrefix="add-by-rss-episode-detail"
-            />
+            <FundingLinksSection fundings={fundings} testIDPrefix="add-by-rss-episode-detail" />
           )}
           {section === 'people' && <AddByRSSItemPeople people={episode.bundle.people} />}
           {section === 'transcript' && (

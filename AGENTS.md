@@ -2,27 +2,29 @@
 
 ## Git, worktree, and publish
 
-A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`
-(trunk). The primary checkout is read-only: read/inspect okay; never edit, stage, commit,
-stash, reset, switch/checkout branches, clean, or push from it. Any write
-starts in a sibling worktree from `origin/develop` without switching the primary branch. If
-the primary checkout is dirty or holds the branch, leave it and ask; do not stash or clean it.
-Operator-requested planning files under `.llm/plans/active/` may stay here; do not plan when
-one shot suffices.
+A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`.
+The primary checkout is read-only: never edit, stage, commit, stash, reset, switch branches,
+clean, or push from it. Every write starts in a sibling worktree on a `<type>/<slug>` branch
+from `origin/develop`; plan-only work uses `llm/<slug>` and opens a draft PR that stays draft
+until work is complete. Keep primary clean; do not plan if one shot suffices.
 
-When complete and its checks pass, commit in the worktree, push the named branch, and open the
-PR (return its URL); name the branch in the push. Ask only on ambiguity, failing checks
-needing a decision, or an operator-only step. Unless explicitly told to work in the current
-checkout, never edit or commit there.
+When done, commit, push, and open the PR (URL to the operator). Open it as a draft only when
+unsafe to merge as is (incomplete, stacked, or checks/live verification owed) or it includes
+unmerged plan changes. Mark it ready yourself as soon as it is safe. Ask only on ambiguity, a
+failing check needing a decision, or an operator step. Never edit or commit in primary
+checkout unless told to.
 
-A Podverse behavior change has a GitHub issue before the first product edit; include its
-number in the commit subject. Never merge, publish, or push a protected branch unless the
-message or skill says so; the harness asks. Protected: `develop`, `staging`, `main`,
-`master` where trunk.
+Before a PR with completed plans is ready, move them to `.llm/plans/completed/`, commit and
+push, then delete them in a second commit and push; they stay in history. See
+**plan-completion**.
+
+A Podverse behavior change needs a GitHub issue before the first edit; include its number in
+the commit subject. Never merge, publish, or push a protected branch unless the message or
+skill says so. Protected: `develop`, `staging`, `main`, `master`.
 
 The finished v4-to-v5 inventory pass authorizes no commit or push. App SQL migrations go in
 `infra/k8s/base/ops/source/database/linear-migrations/app/`; run `make db_regen_linear_baseline`.
-Do not hand-edit baseline archives.
+Do not hand-edit baselines.
 
 ## Operator shorthand
 
@@ -52,8 +54,8 @@ crosses a tier.
 ## Nix
 
 Tools come from the Nix flake; there is no global Node. From the repo root:
-`eval "$(direnv export zsh)" && node --version`. If `node` is still missing, prefix with
-`./scripts/nix/with-env` so Nix can write its cache.
+`eval "$(direnv export zsh)" && node --version`. If `node` is missing, prefix with
+`./scripts/nix/with-env`.
 
 ## Secrets
 
@@ -69,12 +71,11 @@ operator to delete that history entry.
 
 Before other work, run `./org-shared/llm/scripts/check-submodule.sh`; stop if it fails.
 
-Run lint, type-check, and the narrow unit test for code you touched. API integration and E2E
-stay with the operator. The last abcplan prompt and every abcrenovate step still run lint,
+Run lint, type-check, and narrow unit test for touched code. API integration and E2E stay with
+the operator. The last abcplan prompt and every abcrenovate step still run lint,
 type-check, build, and `npm run test:unit`.
 
-End an implementation response with a fish-safe `bash` block only for checks you did not run:
-API integration, web E2E, and mobile Maestro. Omit checks already run. Catalog:
-`response-ending-make-verify`.
+End an implementation response with a fish-safe `bash` block only for unrun checks: API
+integration, web E2E, and mobile Maestro. Catalog: `response-ending-make-verify`.
 
 Answer briefly. Keep operator commands and risks; say when work leaves the request and wait.
