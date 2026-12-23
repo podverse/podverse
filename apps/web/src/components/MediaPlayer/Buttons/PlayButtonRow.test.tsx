@@ -142,4 +142,25 @@ describe('PlayButtonRow completed', () => {
 
     expect(screen.queryByTestId('play-button-row-progress')).toBeNull();
   });
+
+  it('omits the play control for an informational row while keeping its metadata', () => {
+    const onClick = vi.fn();
+    mediaPlayerState.mpItem = item;
+    mediaPlayerState.mpIsPlaying = true;
+
+    render(
+      <PlayButtonRow
+        beforeProgress={<span>time</span>}
+        completed
+        item={item}
+        onClick={onClick}
+        showPlayButton={false}
+      />
+    );
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByTestId('play-button-row-completed')).toBeTruthy();
+    expect(screen.getByTestId('play-button-row-progress')).toBeTruthy();
+  });
 });

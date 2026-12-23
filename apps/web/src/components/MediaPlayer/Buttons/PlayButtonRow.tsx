@@ -30,6 +30,8 @@ type PlayButtonRowProps = {
   /** Add by RSS hash ids for this row (getAddByRSSHashIds), to match playback on another device. */
   addByRSSHashIds?: readonly string[];
   onClick: () => void;
+  /** Hide the circular Play/Pause control for informational rows such as queue Now Playing. */
+  showPlayButton?: boolean;
   /**
    * Rendered after the play button and before the date or remaining time (for example More).
    */
@@ -105,6 +107,7 @@ export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
   addByRSSIdText,
   addByRSSHashIds,
   onClick,
+  showPlayButton = true,
   afterPlay,
   beforeProgress,
   completed = false,
@@ -175,15 +178,17 @@ export const PlayButtonRow: React.FC<PlayButtonRowProps> = ({
         progress !== null ? styles.playButtonRowClusterActive : styles.playButtonRowCluster
       }
     >
-      <button
-        className={styles.playButtonRow}
-        aria-label={label}
-        data-media-player-playing={isPlaying ? 'true' : undefined}
-        onClick={onClick}
-        type="button"
-      >
-        {icon}
-      </button>
+      {showPlayButton ? (
+        <button
+          className={styles.playButtonRow}
+          aria-label={label}
+          data-media-player-playing={isPlaying ? 'true' : undefined}
+          onClick={onClick}
+          type="button"
+        >
+          {icon}
+        </button>
+      ) : null}
       {afterPlay}
       {beforeProgress !== undefined && beforeProgress !== null ? (
         <div className={styles.playButtonRowMeta} data-testid="play-button-row-meta">

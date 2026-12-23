@@ -306,7 +306,13 @@ export const ListQueueResources: React.FC<Props> = ({
         playback_position: '0',
         playlist_id: 0,
       };
-      return <ListQueueResourceRow isEditModeQueue={false} queueResource={syntheticResource} />;
+      return (
+        <ListQueueResourceRow
+          isEditModeQueue={false}
+          isNowPlayingQueueRow
+          queueResource={syntheticResource}
+        />
+      );
     }
     if (mpClip && mpItem && mpChannel) {
       return (
@@ -314,6 +320,7 @@ export const ListQueueResources: React.FC<Props> = ({
           channel={mpChannel}
           clip={mpClip}
           isEditModeQueue={false}
+          isNowPlayingQueueRow
           item={mpItem}
           playlist_id_text={null}
           showChannelInfo
@@ -326,6 +333,7 @@ export const ListQueueResources: React.FC<Props> = ({
         <ListItemSoundbiteRow
           channel={mpChannel}
           isEditModeQueue={false}
+          isNowPlayingQueueRow
           item={mpItem}
           item_soundbite={mpItemSoundbite}
           playlist_id_text={null}
@@ -340,6 +348,7 @@ export const ListQueueResources: React.FC<Props> = ({
           <ListTrackRow
             channel={mpChannel}
             isEditModeQueue={false}
+            isNowPlayingQueueRow
             item={mpItem}
             playlist_id_text={null}
             showChannelInfo
@@ -350,6 +359,7 @@ export const ListQueueResources: React.FC<Props> = ({
         <ListEpisodeRow
           channel={mpChannel}
           isEditModeQueue={false}
+          isNowPlayingQueueRow
           item={{ ...mpItem, item_description: undefined }}
           playlist_id_text={null}
           showChannelInfo
@@ -595,6 +605,7 @@ export const ListQueueResources: React.FC<Props> = ({
                 {nowPlayingQueueResource !== null ? (
                   <ListQueueResourceRow
                     isEditModeQueue={true}
+                    isNowPlayingQueueRow
                     queueResource={nowPlayingQueueResource}
                     removeFromQueue={removeNowPlayingFromQueue}
                   />

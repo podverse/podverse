@@ -52,6 +52,8 @@ interface Props {
   playlist_id_text: string | null;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
+  /** Queue Now Playing is informational: no row click, detail link, or play/pause control. */
+  isNowPlayingQueueRow?: boolean;
   likeRow?: ListEpisodeRowLike;
 }
 
@@ -69,6 +71,7 @@ export const ListClipRow: React.FC<Props> = ({
   playlist_id_text,
   dragHandleProps,
   onPlayAndRemove,
+  isNowPlayingQueueRow = false,
   likeRow,
 }) => {
   const apiRequestService = getApiRequestService();
@@ -379,11 +382,11 @@ export const ListClipRow: React.FC<Props> = ({
         heightMobile={IMAGES.LIST.CLIPS.SIZE}
         classNameDesktop={styles.image}
         classNameMobile={styles.imageMobile}
-        href={sourceRemoved || onPlayAndRemove ? undefined : url}
-        onClick={sourceRemoved ? undefined : onPlayAndRemove}
+        href={sourceRemoved || isNowPlayingQueueRow || onPlayAndRemove ? undefined : url}
+        onClick={sourceRemoved || isNowPlayingQueueRow ? undefined : onPlayAndRemove}
       />
       <div className={styles.content}>
-        {sourceRemoved ? (
+        {sourceRemoved || isNowPlayingQueueRow ? (
           titleBlock
         ) : onPlayAndRemove ? (
           <button type="button" className={styles.clickableTopSection} onClick={onPlayAndRemove}>
@@ -414,6 +417,7 @@ export const ListClipRow: React.FC<Props> = ({
                   })}
                   item={item ?? null}
                   onClick={onPlayAndRemove ?? playButtonOnClick}
+                  showPlayButton={!isNowPlayingQueueRow}
                   afterPlay={
                     <ItemRowMoreActions
                       enclosures={item?.item_enclosures ?? []}

@@ -52,6 +52,8 @@ interface ListItemSoundbiteProps {
   playlist_id_text: string | null;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
+  /** Queue Now Playing is informational: no row click, detail link, or play/pause control. */
+  isNowPlayingQueueRow?: boolean;
 }
 
 export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
@@ -68,6 +70,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
   playlist_id_text,
   dragHandleProps,
   onPlayAndRemove,
+  isNowPlayingQueueRow = false,
 }) => {
   const apiRequestService = getApiRequestService();
   const { runQueueAdd } = useQueueAddWithGate();
@@ -323,6 +326,19 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
     // Menu already limited to remove-from-playlist in edit mode.
   }
 
+  const topSectionContent = (
+    <div className={styles.topSection}>
+      {(showChannelInfo || showItemInfo) && (
+        <div className={styles.subtitle}>
+          {showChannelInfo && channelTitle}
+          {showChannelInfo && showItemInfo && ' • '}
+          {showItemInfo && itemTitle}
+        </div>
+      )}
+      <h3 className={styles.clipTitle}>{itemSoundbiteTitle}</h3>
+    </div>
+  );
+
   return (
     <div className={styles.row}>
       {(isEditModeQueue || isEditModePlaylist) &&
@@ -339,36 +355,18 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
         heightMobile={IMAGES.LIST.CLIPS.SIZE}
         classNameDesktop={styles.image}
         classNameMobile={styles.imageMobile}
-        href={onPlayAndRemove ? undefined : url}
-        onClick={onPlayAndRemove}
+        href={isNowPlayingQueueRow || onPlayAndRemove ? undefined : url}
+        onClick={isNowPlayingQueueRow ? undefined : onPlayAndRemove}
       />
       <div className={styles.content}>
-        {onPlayAndRemove ? (
+        {isNowPlayingQueueRow ? (
+          topSectionContent
+        ) : onPlayAndRemove ? (
           <button type="button" className={styles.clickableTopSection} onClick={onPlayAndRemove}>
-            <div className={styles.topSection}>
-              {(showChannelInfo || showItemInfo) && (
-                <div className={styles.subtitle}>
-                  {showChannelInfo && channelTitle}
-                  {showChannelInfo && showItemInfo && ' • '}
-                  {showItemInfo && itemTitle}
-                </div>
-              )}
-              <h3 className={styles.clipTitle}>{itemSoundbiteTitle}</h3>
-            </div>
+            {topSectionContent}
           </button>
         ) : (
-          <Link href={url}>
-            <div className={styles.topSection}>
-              {(showChannelInfo || showItemInfo) && (
-                <div className={styles.subtitle}>
-                  {showChannelInfo && channelTitle}
-                  {showChannelInfo && showItemInfo && ' • '}
-                  {showItemInfo && itemTitle}
-                </div>
-              )}
-              <h3 className={styles.clipTitle}>{itemSoundbiteTitle}</h3>
-            </div>
-          </Link>
+          <Link href={url}>{topSectionContent}</Link>
         )}
         <div className={styles.bottomSection}>
           <div className={styles.bottomSectionStart}>
@@ -380,6 +378,7 @@ export const ListItemSoundbiteRow: React.FC<ListItemSoundbiteProps> = ({
               item_soundbite={item_soundbite}
               item={item || item_soundbite.item || null}
               onClick={onPlayAndRemove ?? playButtonOnClick}
+              showPlayButton={!isNowPlayingQueueRow}
               afterPlay={
                 <ItemRowMoreActions
                   enclosures={item?.item_enclosures ?? []}

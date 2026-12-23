@@ -65,6 +65,8 @@ interface Props {
   playlist_id_text: string | null;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   onPlayAndRemove?: () => void;
+  /** Queue Now Playing is informational: no row click, detail link, or play/pause control. */
+  isNowPlayingQueueRow?: boolean;
   /** When set, adds Add to Liked / Remove from Liked to the more menu. Omit for e.g. playlist edit-only rows. */
   likeRow?: ListEpisodeRowLike;
 }
@@ -81,6 +83,7 @@ export const ListEpisodeRow: React.FC<Props> = ({
   playlist_id_text,
   dragHandleProps,
   onPlayAndRemove,
+  isNowPlayingQueueRow = false,
   likeRow,
 }) => {
   const apiRequestService = getApiRequestService();
@@ -398,6 +401,22 @@ export const ListEpisodeRow: React.FC<Props> = ({
     // Menu already limited to remove-from-playlist in edit mode.
   }
 
+  const topSectionContent = (
+    <div className={styles.topSection}>
+      {showChannelInfo && <div className={styles.channelTitle}>{channel.title}</div>}
+      <div className={styles.titleLine}>
+        <h3>{item.title}</h3>
+        {showUnseenDot ? (
+          <ItemUnseenIndicator
+            className={styles.unseenDot}
+            testId={`episode-row-unseen-${item.id_text}`}
+          />
+        ) : null}
+      </div>
+      <div className={styles.subtitle}>{getDescriptionPreviewText(item.item_description)}</div>
+    </div>
+  );
+
   return (
     <div className={styles.row}>
       {(isEditModeQueue || isEditModePlaylist) &&
@@ -406,7 +425,7 @@ export const ListEpisodeRow: React.FC<Props> = ({
           <ListReorderHandle className={styles.editingButtons} dragHandleProps={dragHandleProps} />
         )}
       <div
-        onClickCapture={onPlayAndRemove ? undefined : handleOpenDetail}
+        onClickCapture={isNowPlayingQueueRow || onPlayAndRemove ? undefined : handleOpenDetail}
         style={{ display: 'contents' }}
       >
         <ImagesPerView
@@ -418,46 +437,20 @@ export const ListEpisodeRow: React.FC<Props> = ({
           heightMobile={IMAGES.LIST.EPISODES.MOBILE.SIZE}
           classNameDesktop={styles.image}
           classNameMobile={styles.imageMobile}
-          href={onPlayAndRemove ? undefined : url}
-          onClick={onPlayAndRemove}
+          href={isNowPlayingQueueRow || onPlayAndRemove ? undefined : url}
+          onClick={isNowPlayingQueueRow ? undefined : onPlayAndRemove}
         />
       </div>
       <div className={styles.content}>
-        {onPlayAndRemove ? (
+        {isNowPlayingQueueRow ? (
+          topSectionContent
+        ) : onPlayAndRemove ? (
           <button type="button" className={styles.clickableTopSection} onClick={onPlayAndRemove}>
-            <div className={styles.topSection}>
-              {showChannelInfo && <div className={styles.channelTitle}>{channel.title}</div>}
-              <div className={styles.titleLine}>
-                <h3>{item.title}</h3>
-                {showUnseenDot ? (
-                  <ItemUnseenIndicator
-                    className={styles.unseenDot}
-                    testId={`episode-row-unseen-${item.id_text}`}
-                  />
-                ) : null}
-              </div>
-              <div className={styles.subtitle}>
-                {getDescriptionPreviewText(item.item_description)}
-              </div>
-            </div>
+            {topSectionContent}
           </button>
         ) : (
           <Link href={url} onClick={handleOpenDetail}>
-            <div className={styles.topSection}>
-              {showChannelInfo && <div className={styles.channelTitle}>{channel.title}</div>}
-              <div className={styles.titleLine}>
-                <h3>{item.title}</h3>
-                {showUnseenDot ? (
-                  <ItemUnseenIndicator
-                    className={styles.unseenDot}
-                    testId={`episode-row-unseen-${item.id_text}`}
-                  />
-                ) : null}
-              </div>
-              <div className={styles.subtitle}>
-                {getDescriptionPreviewText(item.item_description)}
-              </div>
-            </div>
+            {topSectionContent}
           </Link>
         )}
         <div className={styles.bottomSection}>
@@ -473,6 +466,7 @@ export const ListEpisodeRow: React.FC<Props> = ({
               }
               item={item}
               onClick={onPlayAndRemove ?? playButtonOnClick}
+              showPlayButton={!isNowPlayingQueueRow}
               savedProgressRatio={
                 checkIsLiveItem(item)
                   ? null

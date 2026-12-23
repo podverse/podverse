@@ -107,7 +107,6 @@ function LibraryQueueRow({
 }
 
 type LibraryNowPlayingQueueRowProps = {
-  onPlayToggle: () => void;
   onSwipeRemove?: (resource: DTOQueueResource) => Promise<void>;
   removeLabel: string;
   resource: DTOQueueResource | null;
@@ -115,7 +114,6 @@ type LibraryNowPlayingQueueRowProps = {
 };
 
 function LibraryNowPlayingQueueRow({
-  onPlayToggle,
   onSwipeRemove,
   removeLabel,
   resource,
@@ -131,9 +129,8 @@ function LibraryNowPlayingQueueRow({
   const feedRow = (
     <HomeFeedRow
       customActions={null}
+      interactive={false}
       mediaType={row.mediaType}
-      onPlayPress={onPlayToggle}
-      onPress={onPlayToggle}
       onQueuePress={noopQueuePress}
       row={row}
       testID={
@@ -167,9 +164,9 @@ export function QueueScreenBody() {
   const { fetchActiveQueueListMedium } = usePrimaryQueue();
   const { handleGateError, openGate } = useMembershipGate();
   const { canUse, evaluateFeature, isTierKnown } = useAccessTier();
-  const { pause, playQueueResourceFromQueue, resume } = usePlaybackSession();
+  const { playQueueResourceFromQueue } = usePlaybackSession();
   const { activeTarget } = usePlaybackRow();
-  const { activeMediaId: playingContentId, isPlaying } = usePlaybackRowDisplay();
+  const { activeMediaId: playingContentId } = usePlaybackRowDisplay();
   const loadActiveQueueResources = useQueueResourcesLoadActive();
   const dragTapBlockUntilRef = useRef<number>(0);
   const queueResourcesRef = useRef<readonly DTOQueueResource[]>([]);
@@ -808,14 +805,6 @@ export function QueueScreenBody() {
 
   const removeLabel = t('features.queue.remove_from_queue');
 
-  const handleNowPlayingPlayToggle = useCallback(() => {
-    if (isPlaying) {
-      pause();
-      return;
-    }
-    void resume();
-  }, [isPlaying, pause, resume]);
-
   const showMembershipBanner = showQueueHistoryMembershipBanner({
     isSignedIn: status === 'authenticated',
     isTierKnown,
@@ -841,7 +830,6 @@ export function QueueScreenBody() {
             </SectionHeading>
             {nowPlayingHomeRow !== null && nowPlayingQueueResource !== null ? (
               <LibraryNowPlayingQueueRow
-                onPlayToggle={handleNowPlayingPlayToggle}
                 onSwipeRemove={handleSwipeRemove}
                 removeLabel={removeLabel}
                 resource={nowPlayingQueueResource}
@@ -849,7 +837,6 @@ export function QueueScreenBody() {
               />
             ) : playerOnlyNowPlayingRow !== null ? (
               <LibraryNowPlayingQueueRow
-                onPlayToggle={handleNowPlayingPlayToggle}
                 removeLabel={removeLabel}
                 resource={null}
                 row={playerOnlyNowPlayingRow}
@@ -861,7 +848,6 @@ export function QueueScreenBody() {
     ),
     [
       handleMediumChange,
-      handleNowPlayingPlayToggle,
       handleSwipeRemove,
       mediumOptions,
       showMembershipBanner,
