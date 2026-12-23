@@ -13,6 +13,7 @@ const harness = vi.hoisted(() => {
   let secret: string | null = null;
   let access: string | null = null;
   let refresh: string | null = null;
+  let accountSnapshot: { id: number; id_text: string; verified: boolean } | null = null;
   let disconnectImpl: () => Promise<void> = async () => {
     calls.push('disconnect');
   };
@@ -24,6 +25,7 @@ const harness = vi.hoisted(() => {
   const disconnectNwc = vi.fn(async () => {
     await disconnectImpl();
   });
+  const resumeNwcApproval = vi.fn(async () => undefined);
   const clearNwcDeviceConnection = vi.fn(async () => {
     await clearImpl();
   });
@@ -42,6 +44,7 @@ const harness = vi.hoisted(() => {
     clearNwcDeviceConnection,
     createMobileApiRequestService,
     disconnectNwc,
+    resumeNwcApproval,
     dropLegacyAlbyWalletSecrets,
     wipeWalletOnFreshInstall,
     note,
@@ -50,6 +53,12 @@ const harness = vi.hoisted(() => {
     },
     set access(value: string | null) {
       access = value;
+    },
+    get accountSnapshot(): { id: number; id_text: string; verified: boolean } | null {
+      return accountSnapshot;
+    },
+    set accountSnapshot(value: { id: number; id_text: string; verified: boolean } | null) {
+      accountSnapshot = value;
     },
     get refresh(): string | null {
       return refresh;
@@ -76,11 +85,13 @@ const harness = vi.hoisted(() => {
       refresh = null;
       note.mockClear();
       disconnectNwc.mockClear();
+      resumeNwcApproval.mockClear();
       clearNwcDeviceConnection.mockClear();
       dropLegacyAlbyWalletSecrets.mockClear();
       wipeWalletOnFreshInstall.mockClear();
       clearAllSecureTokens.mockClear();
       createMobileApiRequestService.mockReset();
+      accountSnapshot = null;
       disconnectImpl = async () => {
         calls.push('disconnect');
       };
@@ -99,7 +110,7 @@ vi.mock('../config', () => ({
 vi.mock('../data/repositories/accountRepository', () => ({
   accountRepository: {
     clearSnapshot: async () => undefined,
-    getSnapshot: async () => null,
+    getSnapshot: async () => harness.accountSnapshot,
   },
 }));
 
@@ -171,6 +182,7 @@ vi.mock('../push/fcmDeviceSync', () => ({
 
 vi.mock('../v4v/nwc/nwcController', () => ({
   disconnectNwc: () => harness.disconnectNwc(),
+  resumeNwcApproval: () => harness.resumeNwcApproval(),
 }));
 
 vi.mock('../v4v/nwc/nwcSecretStore', () => ({
@@ -360,6 +372,45 @@ describe('session wallet clear', () => {
     );
     expect(session.getStatus()).toBe('anonymous');
     expect(harness.secret).toBeNull();
+  });
+
+  it('resumes a pending NWC approval on cold start after auth and a cached account load', async () => {
+    harness.access = 'access';
+    harness.refresh = 'refresh';
+    harness.accountSnapshot = { id: 2, id_text: 'account2', verified: true };
+    const session = startSession();
+
+    await session.actions.hydrateFromSecureStorage();
+    await flushMicrotasks();
+
+    expect(session.getStatus()).toBe('authenticated');
+    expect(harness.resumeNwcApproval).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resume NWC on a cold start without a cached account snapshot', async () => {
+    harness.access = 'access';
+    harness.refresh = 'refresh';
+    harness.accountSnapshot = null;
+    const session = startSession();
+
+    await session.actions.hydrateFromSecureStorage();
+    await flushMicrotasks();
+
+    expect(session.getStatus()).toBe('authenticated');
+    expect(harness.resumeNwcApproval).not.toHaveBeenCalled();
+  });
+
+  it('does not resume NWC on a signed-out cold start', async () => {
+    harness.access = null;
+    harness.refresh = null;
+    harness.accountSnapshot = { id: 2, id_text: 'account2', verified: true };
+    const session = startSession();
+
+    await session.actions.hydrateFromSecureStorage();
+    await flushMicrotasks();
+
+    expect(session.getStatus()).toBe('anonymous');
+    expect(harness.resumeNwcApproval).not.toHaveBeenCalled();
   });
 
   it('clears a stored wallet on sign-in before the access token is published', async () => {
