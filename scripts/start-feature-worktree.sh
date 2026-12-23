@@ -118,6 +118,11 @@ else
 fi
 WORKTREE_PATH="$WORKTREE_ABS"
 
+# 7b. Populate org-shared so shared guidance is readable before npm install.
+echo ""
+echo -e "${CYAN}Checking out org-shared in the work tree...${NC}"
+git -C "$WORKTREE_PATH" submodule update --init --recursive
+
 # 8. In work tree: link overrides and generate env from home-persisted secrets (same DB/MQ/Valkey passwords)
 echo ""
 echo -e "${CYAN}Setting up work tree env (home secrets + DB password sync)...${NC}"

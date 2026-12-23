@@ -70,9 +70,9 @@ git submodule update --init --recursive
 ```
 
 That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
-already in the clone. `org-shared/llm/MARKER` should be readable. Run the same command again
-after a later `git pull` that changes the `org-shared` commit. Details:
-[DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
+already in the clone. `org-shared/llm/MARKER` should be readable. `npm install` installs git
+hooks and enables `submodule.recurse`, which keep `org-shared` updated on later pulls and new
+worktrees. Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
 `nvm use` is optional if direnv already loads the flake.
