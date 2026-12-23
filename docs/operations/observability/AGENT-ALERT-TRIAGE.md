@@ -46,7 +46,9 @@ version that runs. A schedule does not replace them from GitHub.
 The Podverse rooms can read and search `podverse/podverse` from a full read-only
 checkout on the operator's computer, branch `develop`, kept current by the
 operator. The checkout uses a separate read-only deploy key that cannot push.
-The model does not get a shell or a write path.
+The model does not get a shell or a write path. They can also look up one public
+`podverse/podverse` issue by number through a read-only lookup that keeps the
+GitHub App token outside the model.
 
 ## Deploy waits
 
