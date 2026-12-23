@@ -16,10 +16,11 @@ medium, Fast off.
    numbered plans and the code.
 2. For each unchecked prompt, in order, launch one `Task` subagent (`generalPurpose`, foreground)
    with:
-   - **model** from the prompt's **Cursor model** and **Reasoning** line: Cursor Grok 4.7 → the
-     `grok-4.7` slug for that reasoning without Fast, Gemini 4 Neon → `gemini-4-neon-high`. When the
-     prompt names another model, or that slug is not in this session's subagent model list, stop
-     and ask; do not substitute a Fast or higher-reasoning slug.
+   - **model** from the prompt's **Model:** (or legacy **Cursor model:**) and **Reasoning** line:
+     Cursor Grok 4.7 → the `grok-4.7` slug for that reasoning without Fast, Gemini 4 Neon →
+     `gemini-4-neon-high` (only when its prompt was authored with the operator's Gemini approval).
+     When the prompt names another model, or that slug is not in this session's subagent model
+     list, stop and ask; do not substitute a Fast or higher-reasoning slug.
    - **prompt**: the fenced block verbatim, then: "You run under an orchestrator; nobody can
      answer questions mid-turn. Return the files you changed, your self-check results, any
      blocker or open question, and anything a later prompt must know. Only the last prompt in

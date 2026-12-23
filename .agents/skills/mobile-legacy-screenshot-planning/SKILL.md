@@ -135,8 +135,8 @@ Verification.
 Plan set: `.llm/plans/active/mobile-p2-<area>/` with `00-SUMMARY.md`, `00-EXECUTION-ORDER.md`,
 numbered plan files, and `COPY-PASTA.md`. Follow
 [`parallel-plan-execution`](/.agents/skills/parallel-plan-execution/SKILL.md) — every COPY-PASTA
-prompt needs **Cursor model** and **Reasoning** lines **outside** the paste fence
-([`copy-pasta-recommend-model`](/.cursor/rules/copy-pasta-recommend-model.mdc)). Each plan file
+prompt needs **Model** and **Reasoning** lines **outside** the paste fence
+([`reference-model-policy.md`](/.agents/skills/plan-runner/reference-model-policy.md)). Each plan file
 holds one change (`.cursorrules` § Plan Management). Remove the completed Phase 2 plan set after its implementation work is complete;
 do not retain a completed-plan archive
 ([`plan-completion`](/.agents/skills/plan-completion/SKILL.md)).

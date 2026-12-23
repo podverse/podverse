@@ -16,15 +16,16 @@ if (!existsSync('.llm/plans')) {
   process.exit(1);
 }
 
-function wrapperFor(set) {
-  if (set.startsWith('abcplan-')) return `./scripts/abcplan/run.sh plan ${set.slice(8)}`;
-  if (set.startsWith('abctest-all-')) return './scripts/abctest/run.sh all';
-  if (set.startsWith('abctest-smoke-')) return './scripts/abctest/run.sh smoke';
-  if (set.startsWith('abctest-deferred-')) return './scripts/abctest/run.sh deferred';
+function wrapperFor(set, harness) {
+  const suffix = harness === 'cursor' || harness === 'opencode' ? ` --harness ${harness}` : '';
+  if (set.startsWith('abcplan-')) return `./scripts/abcplan/run.sh plan ${set.slice(8)}${suffix}`;
+  if (set.startsWith('abctest-all-')) return `./scripts/abctest/run.sh all${suffix}`;
+  if (set.startsWith('abctest-smoke-')) return `./scripts/abctest/run.sh smoke${suffix}`;
+  if (set.startsWith('abctest-deferred-')) return `./scripts/abctest/run.sh deferred${suffix}`;
   if (existsSync(path.join(ACTIVE_DIR, set, '00-REQUEST.md'))) {
-    return `./scripts/abcplan/run.sh run ${set}`;
+    return `./scripts/abcplan/run.sh run ${set}${suffix}`;
   }
-  return `node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs ${set}`;
+  return `node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs ${set}${suffix}`;
 }
 
 function hasUntickedStep(set) {
@@ -32,11 +33,10 @@ function hasUntickedStep(set) {
   return existsSync(file) && /^- \[ \] \*\*/m.test(readFileSync(file, 'utf8'));
 }
 
-function readBlocked(set) {
+function readState(set) {
   const file = path.join(ARTIFACTS_DIR, set, 'state.json');
-  if (!existsSync(file)) return [];
-  const state = JSON.parse(readFileSync(file, 'utf8'));
-  return Array.isArray(state.blocked) ? state.blocked : [];
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8'));
 }
 
 const sets = existsSync(ARTIFACTS_DIR)
@@ -47,12 +47,13 @@ const sets = existsSync(ARTIFACTS_DIR)
 
 let found = 0;
 for (const set of sets) {
-  const blocked = readBlocked(set);
+  const state = readState(set);
+  const blocked = Array.isArray(state.blocked) ? state.blocked : [];
   const open = hasUntickedStep(set);
   if (blocked.length === 0 && !open) continue;
   found += 1;
 
-  const wrapper = wrapperFor(set);
+  const wrapper = wrapperFor(set, state.harness);
   console.log(`Set: ${set}`);
   console.log(`  Wrapper: ${wrapper}`);
   if (!existsSync(path.join(ACTIVE_DIR, set, 'COPY-PASTA.md'))) {

@@ -14,11 +14,11 @@ description: Use when creating a Podverse worktree. The directory is a sibling n
 
 ## Layout
 
-| Role                                 | Path                                                    |
-| ------------------------------------ | ------------------------------------------------------- |
-| Primary checkout (read-only for agents) | `/Users/mitcheldowney/repos/pv/podverse`             |
-| Parent of all worktrees              | `/Users/mitcheldowney/repos/pv/`                        |
-| Feature worktree                     | `/Users/mitcheldowney/repos/pv/podverse_<branch_slug>/` |
+| Role                                    | Path                                                    |
+| --------------------------------------- | ------------------------------------------------------- |
+| Primary checkout (read-only for agents) | `/Users/mitcheldowney/repos/pv/podverse`                |
+| Parent of all worktrees                 | `/Users/mitcheldowney/repos/pv/`                        |
+| Feature worktree                        | `/Users/mitcheldowney/repos/pv/podverse_<branch_slug>/` |
 
 Worktrees are **siblings** of `podverse`, not subdirectories inside it.
 
@@ -67,7 +67,8 @@ git submodule update --init --recursive
 pull in that worktree changes the recorded commit.
 `./org-shared/llm/link-into-consumer.sh` is for a shared file that was added or removed.
 
-Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor window:
+Create a new branch at the same time, allow its `.envrc`, and open it in its own Cursor or
+OpenCode window (shown for Cursor; open the same directory in OpenCode):
 
 ```bash
 git fetch origin develop
@@ -92,8 +93,8 @@ moment.
 
 Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
 set. **abctestall** and **abctestdeferred** also run in a sibling worktree and leave their
-fixes unstaged there. The worktree is opened in its own Cursor window, so the chat that
-answers a stopped run (**abcresume**), and any fix made by hand, works in that worktree. A
+fixes unstaged there. The worktree is opened in its own Cursor or OpenCode window, so the chat
+that answers a stopped run (**abcresume**), and any fix made by hand, works in that worktree. A
 chat in another window reads the other checkout's `.artifacts/plan-runner/` and edits the
 other checkout's files.
 
@@ -105,7 +106,9 @@ closing it ends its terminal and the run.
 ### How an agent gives the commands
 
 Lead the commands with a bold **Fresh worktree required** line that names the set and says why.
-Then give two blocks, in this order.
+Then give two blocks, in this order. The blocks use `--harness cursor` and `cursor --new-window`;
+when the chat runs in OpenCode, use `--harness opencode` on every run command and open the new
+worktree directory in the OpenCode window instead of `cursor --new-window`.
 
 **Block 1 — Root tab of the current window.** Create every worktree the reply calls for, allow
 each `.envrc`, and open each in a new window. When the set is not committed on the base (a
@@ -120,6 +123,9 @@ mv .llm/plans/active/<slug> ../podverse_feature_<slug_underscored>/.llm/plans/ac
 direnv allow ../podverse_feature_<slug_underscored>
 cursor --new-window ../podverse_feature_<slug_underscored>
 ```
+
+OpenCode: open `../podverse_feature_<slug_underscored>` in OpenCode instead of the
+`cursor --new-window` line.
 
 A new worktree does not populate the org-shared submodule. The symlinks under `.cursor/` are
 already committed. From the new worktree root, before agent work in that window:
@@ -139,11 +145,13 @@ Leave out the `mkdir` and `mv` lines when the set is already committed on the ba
 ```bash
 make local_env_worktree_setup
 npm run deps:init
-./scripts/abcplan/run.sh plan <slug>
+./scripts/abcplan/run.sh plan <slug> --harness cursor
 ```
 
-Use `run <slug>` instead of `plan <slug>` when the set is already planned. A plain plan set uses
-`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <slug>`.
+Use `run <slug>` instead of `plan <slug>` when the set is already planned. Use
+`--harness opencode` on an OpenCode run. A plain plan set uses
+`node ../org-shared/agent-tools/plan-runner/run-plan-set.mjs <slug> --harness cursor` (or
+`--harness opencode`).
 
 ### Base and scope
 
@@ -176,7 +184,8 @@ operator. Start new work in a fresh sibling worktree from `origin/develop`.
   when it is on `develop`.
 - **Commands** still run from that worktree’s root (same as monorepo root): `./scripts/nix/with-env npm run lint`, `make e2e_test_web_report_spec`, etc.
 - **First-time env in a worktree:** `make local_env_worktree_setup` (links home overrides, applies persisted DB/MQ/Valkey secrets, syncs Postgres passwords when the container is running).
-- **Open in Cursor** as its own window (`cursor --new-window <dir>`), one window per worktree.
+- **Open in the harness** as its own window (`cursor --new-window <dir>` in Cursor; open `<dir>` in
+  OpenCode), one window per worktree.
 
 List worktrees:
 

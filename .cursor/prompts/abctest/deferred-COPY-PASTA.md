@@ -14,7 +14,7 @@ In **Mobile E2E Metro**, leave `npm run mobile:dev:e2e` running first.
 
 - [ ] **01 — Group the deferred entries**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** medium
+**Model:** Cursor Grok 4.7 · **Reasoning:** medium
 
 ```
 You are step 01 of abctestdeferred run {{SET}}. Follow .cursor/skills/abctestdeferred/SKILL.md § Runner steps
@@ -27,7 +27,7 @@ Otherwise group the entries and order the groups as § Queue describes. For each
 step into .llm/plans/active/{{SET}}/COPY-PASTA.md under the "Groups" heading, above the "Close"
 heading. Number them 02, 03, and so on in queue order. Give each step the same three-part shape
 as this step: the unticked checkbox line with a bold "NN — <short group name>" title, the line
-"**Cursor model:** Cursor Grok 4.7 · **Reasoning:** extra high", then a prompt fenced with three
+"**Model:** Cursor Grok 4.7 · **Reasoning:** extra high", then a prompt fenced with three
 backticks. Each group prompt says, in this
 order:
 - "You are step NN of abctestdeferred run {{SET}}. Follow .cursor/skills/abctestdeferred/SKILL.md § Runner
@@ -45,7 +45,7 @@ Do not tick any checkbox. End your final message with the queue you wrote.
 
 - [ ] **Close — Deferred summary**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** low
+**Model:** Cursor Grok 4.7 · **Reasoning:** low
 
 ```
 You are the last step of abctestdeferred run {{SET}}. Do not run tests or change code.

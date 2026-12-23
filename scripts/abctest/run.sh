@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the abctestall sweep, the smoke run, or the abctestdeferred queue under plan-runner
-# (sibling checkout), one fresh Cursor agent per step, one step at a time.
+# (sibling checkout), one fresh agent per step, one step at a time, in Cursor or OpenCode.
 #
 # Each run is a plan set at .llm/plans/active/abctest-<mode>-<timestamp>/ built from
 # .cursor/prompts/abctest/<mode>-COPY-PASTA.md. While a run has an unticked step it is continued
@@ -8,7 +8,7 @@
 # to it. Finished runs are removed on the next start; their final messages stay in
 # .artifacts/plan-runner/<set>/.
 #
-# Usage: ./scripts/abctest/run.sh {all|smoke|deferred} [runner flags]
+# Usage: ./scripts/abctest/run.sh {all|smoke|deferred} [--harness cursor|opencode] [runner flags]
 
 set -euo pipefail
 
@@ -17,7 +17,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 usage() {
-  echo "Usage: ./scripts/abctest/run.sh {all|smoke|deferred} [--resume 'msg'] [--clear] [--dry-run] [--stop-after NN]" >&2
+  echo "Usage: ./scripts/abctest/run.sh {all|smoke|deferred} [--harness cursor|opencode] [--resume 'msg'] [--clear] [--dry-run] [--stop-after NN]" >&2
 }
 
 mode="${1:-}"
@@ -29,7 +29,44 @@ case "$mode" in
     ;;
 esac
 
-RUNNER_DIR="$(cd "$REPO_ROOT/.." && pwd)/org-shared/agent-tools/plan-runner"
+HARNESS=""
+ARGS=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --harness)
+      if [ "$#" -lt 2 ]; then
+        usage
+        exit 1
+      fi
+      HARNESS="$2"
+      shift 2
+      ;;
+    --harness=*)
+      HARNESS="${1#*=}"
+      shift
+      ;;
+    *)
+      ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+case "$HARNESS" in
+  "" | cursor | opencode) ;;
+  *)
+    echo "Unknown harness \"$HARNESS\". Use cursor or opencode." >&2
+    exit 1
+    ;;
+esac
+if [ -z "$HARNESS" ]; then
+  if [ -n "${OPENCODE:-}" ]; then
+    HARNESS=opencode
+  else
+    HARNESS=cursor
+  fi
+fi
+
+RUNNER_DIR="${PLAN_RUNNER_DIR:-$(cd "$REPO_ROOT/.." && pwd)/org-shared/agent-tools/plan-runner}"
 RUNNER="$RUNNER_DIR/run-plan-set.mjs"
 TEMPLATE=".cursor/prompts/abctest/$mode-COPY-PASTA.md"
 ACTIVE_DIR=".llm/plans/active"
@@ -39,17 +76,21 @@ if [ ! -f "$RUNNER" ]; then
   echo "plan-runner not found at $RUNNER. Clone org-shared next to this repo." >&2
   exit 1
 fi
-if [ ! -d "$RUNNER_DIR/node_modules" ]; then
+if [ "$HARNESS" = "cursor" ] && [ ! -d "$RUNNER_DIR/node_modules" ]; then
   echo "Install plan-runner first: npm --prefix ../org-shared/agent-tools/plan-runner install" >&2
   exit 1
 fi
-if ! command -v node >/dev/null 2>&1; then
+if [ "$HARNESS" = "opencode" ] && ! command -v opencode > /dev/null 2>&1; then
+  echo "opencode is not on PATH. Open the OpenCode shell or install the OpenCode CLI." >&2
+  exit 1
+fi
+if ! command -v node > /dev/null 2>&1; then
   echo "node is not on PATH. Run from the repo root with direnv loaded." >&2
   exit 1
 fi
 
 set_is_open() {
-  grep -q '^- \[ \] \*\*' "$ACTIVE_DIR/$1/COPY-PASTA.md" 2>/dev/null
+  grep -q '^- \[ \] \*\*' "$ACTIVE_DIR/$1/COPY-PASTA.md" 2> /dev/null
 }
 
 # abctest all and smoke always reach iOS Maestro. abctest deferred reaches it only when the
@@ -120,8 +161,11 @@ fi
 if [ -z "$open_set" ]; then
   open_set="abctest-$mode-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$ACTIVE_DIR/$open_set"
-  sed "s/{{SET}}/$open_set/g" "$TEMPLATE" >"$ACTIVE_DIR/$open_set/COPY-PASTA.md"
+  sed "s/{{SET}}/$open_set/g" "$TEMPLATE" > "$ACTIVE_DIR/$open_set/COPY-PASTA.md"
   echo "Started abctest $mode run $open_set"
 fi
 
-exec node "$RUNNER" "$open_set" "$@"
+if [ "${#ARGS[@]}" -gt 0 ]; then
+  exec node "$RUNNER" "$open_set" --harness "$HARNESS" "${ARGS[@]}"
+fi
+exec node "$RUNNER" "$open_set" --harness "$HARNESS"

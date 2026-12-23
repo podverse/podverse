@@ -11,7 +11,7 @@ When the run pauses, fix the cause and continue the same agent:
 
 - [ ] **01 — Unit tier**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 01 of abctest smoke run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -22,7 +22,7 @@ npm run test:unit
 
 - [ ] **02 — Mobile unit tier**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 02 of abctest smoke run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -35,7 +35,7 @@ npm --prefix apps/mobile run test
 
 - [ ] **03 — API and management-api integration**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 03 of abctest smoke run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -50,7 +50,7 @@ npm run test:e2e:api
 
 - [ ] **04 — Web startup and player smoke**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 04 of abctest smoke run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps.
@@ -68,7 +68,7 @@ Metro** tab, leave `npm run mobile:dev:e2e` running first. Port 8081 must be tha
 
 - [ ] **05 — iOS startup and player smoke**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** high
+**Model:** Cursor Grok 4.7 · **Reasoning:** high
 
 ```
 You are step 05 of abctest smoke run {{SET}}. Follow .cursor/skills/abctestall/SKILL.md § Runner steps
@@ -83,7 +83,7 @@ npm run mobile:e2e:test -- --platform ios play-mini-player
 
 - [ ] **Close — Smoke summary**
 
-**Cursor model:** Cursor Grok 4.7 · **Reasoning:** low
+**Model:** Cursor Grok 4.7 · **Reasoning:** low
 
 ```
 You are the last step of abctest smoke run {{SET}}. Do not run tests or change code.
