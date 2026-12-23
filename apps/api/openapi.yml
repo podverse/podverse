@@ -5482,6 +5482,32 @@ components:
           nullable: true
         medium_id:
           type: integer
+    ChannelDownloadFormat:
+      type: object
+      description: One progressive download format offered by a channel. Mirrors the parser enclosure attributes that distinguish a saveable file.
+      required:
+        - media_type
+      properties:
+        media_type:
+          type: string
+          enum:
+            - audio
+            - video
+        mime_type:
+          type: string
+          nullable: true
+        file_extension:
+          type: string
+          nullable: true
+        bitrate:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          nullable: true
     Channel:
       type: object
       properties:
@@ -5502,6 +5528,11 @@ components:
         medium_id:
           type: integer
           nullable: true
+        available_download_formats:
+          type: array
+          description: Distinct saveable download formats from current channel items that offer more than one format. Replaced on every parse; empty when no item offers a choice.
+          items:
+            $ref: "#/components/schemas/ChannelDownloadFormat"
         channel_description:
           $ref: "#/components/schemas/DTOChannelDescription"
         verified_publishers:

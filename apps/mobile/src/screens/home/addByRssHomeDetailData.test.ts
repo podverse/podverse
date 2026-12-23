@@ -349,6 +349,68 @@ describe('add-by-RSS Home detail data', () => {
     expect(first?.playbackMediaId).not.toBe(second?.playbackMediaId);
   });
 
+  it('lists the channel formats from a multi-format item', () => {
+    const multiFormat = convertParsedRSSFeedToCompat({
+      explicit: false,
+      items: [
+        {
+          alternativeEnclosures: [
+            {
+              bitrate: 256000,
+              source: [{ contentType: 'audio/mpeg', uri: 'https://example.com/high.mp3' }],
+              title: 'High',
+              type: 'audio/mpeg',
+            },
+            {
+              height: 720,
+              source: [{ contentType: 'video/mp4', uri: 'https://example.com/video.mp4' }],
+              type: 'video/mp4',
+            },
+          ],
+          duration: 60,
+          enclosure: { length: 100, type: 'audio/mpeg', url: 'https://example.com/low.mp3' },
+          explicit: false,
+          guid: 'multi',
+          title: 'Multi-format',
+        },
+      ],
+      link: feed.feedUrl,
+      title: 'Multi',
+    });
+
+    const expected = [
+      {
+        bitrate: null,
+        file_extension: 'mp3',
+        height: null,
+        media_type: 'audio',
+        mime_type: 'audio/mpeg',
+        title: null,
+      },
+      {
+        bitrate: 256000,
+        file_extension: 'mp3',
+        height: null,
+        media_type: 'audio',
+        mime_type: 'audio/mpeg',
+        title: 'High',
+      },
+      {
+        bitrate: null,
+        file_extension: 'mp4',
+        height: 720,
+        media_type: 'video',
+        mime_type: 'video/mp4',
+        title: null,
+      },
+    ];
+
+    expect(buildAddByRssHomeDetailData(feed, multiFormat).availableDownloadFormats).toEqual(
+      expected
+    );
+    expect(buildAddByRssHomeDetailData(feed, null).availableDownloadFormats).toEqual([]);
+  });
+
   it('hashes a guidless item by its enclosure url', () => {
     const enclosureUrl = 'https://example.com/guidless.mp3';
     const guidlessFeed = convertParsedRSSFeedToCompat({

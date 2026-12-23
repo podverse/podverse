@@ -15,7 +15,7 @@ import { noteDirectoryFilter } from '@orm/services/directoryFilter/directoryFilt
 import type { FindManyOptions, FindOptionsRelations, FindOptionsWhere, Repository } from 'typeorm';
 import { Equal, In, IsNull, Not } from 'typeorm';
 
-import type { QueryParamsMedium } from '@podverse/helpers';
+import type { DTOChannelDownloadFormat, QueryParamsMedium } from '@podverse/helpers';
 import { getMediumIdArrayFromType, MediumEnum } from '@podverse/helpers';
 
 import { ChannelCategoryService } from './channelCategory.js';
@@ -40,6 +40,7 @@ type ChannelDto = {
   medium_id: MediumEnum;
   has_value_time_splits?: boolean;
   may_have_live_items?: boolean;
+  available_download_formats?: DTOChannelDownloadFormat[];
 };
 
 export const channelGetManyRelations: FindOptionsRelations<Channel> =

@@ -4,6 +4,7 @@ import type {
   RemoteItemDto,
 } from '@podverse/helpers';
 import {
+  availableDownloadFormatsFromItems,
   createSortableTitle,
   DATABASE_CONSTANTS,
   getBooleanOrNull,
@@ -17,6 +18,7 @@ import { isValidHttpUrl } from '@podverse/helpers-validation';
 
 import type { Episode, FeedObject, PodcastPublisherClaim } from '../../types/partytime.js';
 import { Phase4Medium } from '../../types/partytime.js';
+import { compatItemEnclosureDtos } from './item.js';
 import { detectDuckTypedPublisherMediumId } from './publisher.js';
 import { compatRemoteItemFieldDto } from './remoteItemField.js';
 import {
@@ -39,6 +41,9 @@ export const compatChannelDto = (parsedFeed: FeedObject) => {
   }
 
   return {
+    available_download_formats: availableDownloadFormatsFromItems(
+      (parsedFeed.items ?? []).map((item) => compatItemEnclosureDtos(item))
+    ),
     podcast_guid: parsedFeed.guid?.slice(0, DATABASE_CONSTANTS.varchar_guid) || null,
     title: parsedFeed.title?.slice(0, DATABASE_CONSTANTS.varchar_normal) || null,
     sortable_title:

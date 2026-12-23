@@ -495,6 +495,16 @@ describe('category, channel, item, chapters, soundbites, transcripts, live, podr
       return {
         id: 1,
         id_text: 'ch-1',
+        available_download_formats: [
+          {
+            bitrate: 192000,
+            file_extension: 'mp3',
+            height: null,
+            media_type: 'audio',
+            mime_type: 'audio/mpeg',
+            title: 'High',
+          },
+        ],
         channel_about: { episode_count: 3, last_pub_date: new Date() },
       };
     });
@@ -662,6 +672,16 @@ describe('category, channel, item, chapters, soundbites, transcripts, live, podr
     it('GET /channel/:idOrIdText returns 200 for existing channel', async () => {
       const res = await request(app).get(`${channelBase}/ch-1`);
       expect(res.status).toBe(200);
+      expect(res.body.available_download_formats).toEqual([
+        {
+          bitrate: 192000,
+          file_extension: 'mp3',
+          height: null,
+          media_type: 'audio',
+          mime_type: 'audio/mpeg',
+          title: 'High',
+        },
+      ]);
     });
 
     it('GET /channel/:idOrIdText returns 404 when not found', async () => {

@@ -8,6 +8,7 @@ import { safeJsonParse } from '../../data/db/serialization';
 
 const isMappedFeed = (value: unknown): value is AddByRSSMappedFeed =>
   isPlainObject(value) && isPlainObject(value.channel) && Array.isArray(value.items);
+import { listSaveableDownloadFormats } from '../../downloads/downloadFormat';
 import { addByRssDownloadItemIdText } from './downloadIdText';
 import { addByRssDownloadItem } from './downloadItem';
 
@@ -54,6 +55,47 @@ describe('addByRssDownloadItem', () => {
     }
 
     expect(addByRssDownloadItem(feedUrl, { ...bundle, enclosures: [] }, 0)).toBeNull();
+  });
+
+  it('keeps alternative enclosure metadata so multi-format downloads can choose a format', () => {
+    const multiMapped = convertParsedRSSFeedToCompat({
+      explicit: false,
+      items: [
+        {
+          alternativeEnclosures: [
+            {
+              bitrate: 192000,
+              source: [{ contentType: 'audio/mpeg', uri: 'https://example.com/high.mp3' }],
+              title: 'High',
+              type: 'audio/mpeg',
+            },
+          ],
+          duration: 60,
+          enclosure: { length: 100, type: 'audio/mpeg', url: enclosureUrl },
+          explicit: false,
+          guid: 'multi-guid',
+          pubDate,
+          title: 'Multi',
+        },
+      ],
+      link: feedUrl,
+      title: 'Example',
+    });
+    const multiBundle = multiMapped.items[0];
+    expect(multiBundle).toBeDefined();
+    if (multiBundle === undefined) {
+      return;
+    }
+
+    const item = addByRssDownloadItem(feedUrl, multiBundle, 0);
+    expect(item?.item_enclosures[1]?.bitrate).toBe(192000);
+    expect(item?.item_enclosures[1]?.title).toBe('High');
+    expect(item?.item_enclosures[1]?.item_enclosure_default).toBe(false);
+    expect(item?.item_enclosures[0]?.item_enclosure_default).toBe(true);
+
+    const formats = item === null ? [] : listSaveableDownloadFormats(item);
+    expect(formats).toHaveLength(2);
+    expect(formats.map((format) => format.identity.title)).toEqual([null, 'High']);
   });
 
   it('stores a Date and an ISO string publication time as the same ISO string', () => {

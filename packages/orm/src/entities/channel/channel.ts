@@ -35,7 +35,7 @@ import {
   Unique,
 } from 'typeorm';
 
-import type { DTOVerifiedPublisher, MediumEnum } from '@podverse/helpers';
+import type { DTOChannelDownloadFormat, DTOVerifiedPublisher, MediumEnum } from '@podverse/helpers';
 import { DATABASE_CONSTANTS } from '@podverse/helpers';
 
 import type { Item } from '../item/item.js';
@@ -91,6 +91,9 @@ export class Channel {
 
   @Column({ type: 'boolean', default: false })
   may_have_live_items!: boolean;
+
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  available_download_formats!: DTOChannelDownloadFormat[];
 
   @Column({ type: 'int', default: 0 })
   person_appearance_count!: number;

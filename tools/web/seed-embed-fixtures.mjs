@@ -166,6 +166,57 @@ function buildEmbedDemoEnclosureSpecs(primaryUrl, primaryType) {
 }
 
 /**
+ * The download format listing the demo channel rows carry. Every channel seeded through
+ * `insertEmbedDemoEnclosures` has items with these four formats, so the seeded channel row
+ * matches what a parser store would hold.
+ */
+const EMBED_DEMO_AVAILABLE_DOWNLOAD_FORMATS = [
+  {
+    media_type: 'audio',
+    mime_type: 'audio/mpeg',
+    file_extension: 'mp3',
+    bitrate: 128000,
+    height: null,
+    title: 'MP3 128kbps',
+  },
+  {
+    media_type: 'audio',
+    mime_type: 'audio/ogg',
+    file_extension: 'ogg',
+    bitrate: 192000,
+    height: null,
+    title: 'OGG Opus',
+  },
+  {
+    media_type: 'video',
+    mime_type: 'video/mp4',
+    file_extension: 'mp4',
+    bitrate: 2500000,
+    height: 720,
+    title: 'MP4 720p',
+  },
+  {
+    media_type: 'video',
+    mime_type: 'video/webm',
+    file_extension: 'webm',
+    bitrate: 1800000,
+    height: 1080,
+    title: 'WebM 1080p',
+  },
+];
+
+/**
+ * @param {import('pg').Client} client
+ * @param {number} channelId
+ */
+async function setEmbedDemoAvailableDownloadFormats(client, channelId) {
+  await client.query(`UPDATE channel SET available_download_formats = $2::jsonb WHERE id = $1`, [
+    channelId,
+    JSON.stringify(EMBED_DEMO_AVAILABLE_DOWNLOAD_FORMATS),
+  ]);
+}
+
+/**
  * @param {import('pg').Client} client
  * @param {number} itemId
  * @param {{ primaryUrl: string; primaryType?: 'audio/mpeg' | 'video/mp4' }} options
@@ -474,6 +525,7 @@ async function seedEmbedSampleDemoFixtures(client, { embedDemoAccountId }) {
     [EMBED_FIXTURE_PODCAST_CHANNEL_ID_TEXT, podcastFeedId, EMBED_SAMPLE_PODCAST_CHANNEL_TITLE]
   );
   const podcastChannelId = podcastChannelResult.rows[0].id;
+  await setEmbedDemoAvailableDownloadFormats(client, podcastChannelId);
 
   await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [podcastChannelId]);
   await client.query(
@@ -714,6 +766,7 @@ async function seedEmbedSampleDemoFixtures(client, { embedDemoAccountId }) {
     [EMBED_FIXTURE_MUSIC_ALBUM_ID_TEXT, albumFeedId, EMBED_SAMPLE_ALBUM_CHANNEL_TITLE]
   );
   const albumChannelId = albumChannelResult.rows[0].id;
+  await setEmbedDemoAvailableDownloadFormats(client, albumChannelId);
 
   await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [albumChannelId]);
   await client.query(
@@ -895,6 +948,7 @@ export async function seedEmbedFixtures(client, options) {
     [EMBED_FIXTURE_VIDEO_CHANNEL_ID_TEXT, videoFeedId, EMBED_SAMPLE_VIDEO_CHANNEL_TITLE]
   );
   const videoChannelId = videoChannelResult.rows[0].id;
+  await setEmbedDemoAvailableDownloadFormats(client, videoChannelId);
 
   await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [videoChannelId]);
   await client.query(
@@ -1069,6 +1123,7 @@ export async function seedEmbedFixtures(client, options) {
     ]
   );
   const videoAlbumChannelId = videoAlbumChannelResult.rows[0].id;
+  await setEmbedDemoAvailableDownloadFormats(client, videoAlbumChannelId);
 
   await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [videoAlbumChannelId]);
   await client.query(
@@ -1281,6 +1336,7 @@ export async function seedEmbedFixtures(client, options) {
     [EMBED_FIXTURE_SCROLL_CHANNEL_ID_TEXT, scrollFeedId, EMBED_SAMPLE_SCROLL_CHANNEL_TITLE]
   );
   const scrollChannelId = scrollChannelResult.rows[0].id;
+  await setEmbedDemoAvailableDownloadFormats(client, scrollChannelId);
 
   await client.query(`INSERT INTO channel_about (channel_id) VALUES ($1)`, [scrollChannelId]);
   await client.query(

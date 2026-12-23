@@ -97,6 +97,7 @@ async function updateParsedChannel(channel: Channel, parsedFeed: FeedObject): Pr
       throw error;
     }
     await channelService.update(channel.id, {
+      available_download_formats: channelDto.available_download_formats,
       title: channelDto.title,
       sortable_title: channelDto.sortable_title,
       medium_id: channelDto.medium_id,

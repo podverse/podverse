@@ -2,10 +2,11 @@ import {
   addByRSSFeedListArtworkCandidates,
   articleStrippedTitle,
   ARTWORK_LIST_SIZE_FIND_TARGET,
+  availableDownloadFormatsFromItems,
   primaryChannelLightboxArtworkUrl,
   primaryListArtworkUrl,
 } from '@podverse/helpers';
-import type { DTOItem } from '@podverse/helpers/dto';
+import type { DTOChannelDownloadFormat, DTOItem } from '@podverse/helpers/dto';
 import { htmlToPlainTextPreview } from '@podverse/helpers/html';
 import type { AddByRSSMappedFeed } from '@podverse/parser-mapping';
 import { localPeopleSectionsFromMappedFeed } from '@podverse/parser-mapping';
@@ -35,6 +36,8 @@ export type AddByRssHomeEpisode = HomeFeedRowData & {
 
 export type AddByRssHomeDetailData = {
   about: ChannelAboutSource & { id: string };
+  /** Distinct saveable formats from items that offer a choice, from the bundle or its fields. */
+  availableDownloadFormats: DTOChannelDownloadFormat[];
   episodeRows: AddByRssHomeEpisode[];
   feed: MobileAddByRSSFeedRecord;
   fundings: AboutFundingLink[];
@@ -206,10 +209,18 @@ export const buildAddByRssHomeDetailData = (
         });
 
   const sections = localPeopleSectionsFromMappedFeed(mappedFeed);
+  const availableDownloadFormats =
+    mappedFeed?.channel.channel.available_download_formats ??
+    (mappedFeed === null
+      ? []
+      : availableDownloadFormatsFromItems(
+          mappedFeed.items.map((itemBundle) => itemBundle.enclosures)
+        ));
 
   return {
     about: buildAddByRssAbout(feed, mappedFeed),
     appearances: sections.appearances,
+    availableDownloadFormats,
     episodeRows,
     feed,
     fundings: buildAddByRssFundings(mappedFeed),
