@@ -3,6 +3,16 @@
 Status: planning only. No product, guidance, or Air changes yet.
 Written 2026-12-22.
 
+## OpenBao completion gate
+
+This plan has credential-handling steps where OpenBao is useful: the GitHub App private key,
+profile secrets, and installation-token path. It is not complete until OpenBao is live,
+available, and functional and the operator has verified the triage GitHub App key and required
+profile secrets can be loaded through an operator/bot-scoped OpenBao KV path with least
+privilege and short-lived access. Local profile `.env` / `github-app.pem` files are
+transition/fallback only until that verification. Do not commit secret values, widen CI OIDC
+roles, or paste keys into chat; the model never receives keys or tokens.
+
 ## Request
 
 The Alpha - Triage room should answer questions about an issue it filed, such as
@@ -210,6 +220,9 @@ guidance in sync.
      profiles; add retry/backoff and safe diagnostics to `triage-digest.py`;
      decide on transient notice behavior; sync and test on Air.
 6. **Air rollout and smoke checks** (operator-run on Air)
+   - Confirm OpenBao is live, available, and functional and that the triage GitHub App key and
+     profile secrets load through the verified OpenBao path with short-lived access before
+     marking the plan complete; local profile files remain transition/fallback only.
    - Pull/full checkouts with read-only deploy keys.
    - Run `sync-guidance.sh`; enable plugin in the four profiles; restart gateway.
    - Verify in Element:
