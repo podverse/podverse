@@ -16,7 +16,8 @@ PR ready as soon as it is safe to merge; do not leave that to the operator and d
 safe PR in draft. Read-only `gh` is fine (`gh pr view`, `gh issue list`, `gh run list`).
 
 Never merge, publish, or push a protected branch unless the current message or the active
-skill says so. Comment and close stay with the operator.
+skill says so. Agents may create, comment on, edit, close, and reopen issues. Never delete an
+issue; deletion stays with the operator.
 
 `gh issue create` when **plan-github-issue** says a bug fix, feature, or other behavior
 change has no open issue. File it before the first product edit. Commit messages for that
@@ -205,8 +206,8 @@ it, and it does not post the reply.
 
 A bug fix, feature, or other behavior change that did not start from an issue follows
 **plan-github-issue**: search first, create when no open issue covers the work, and put that
-issue number in the commit message. Recommend a comment and a close only after the change is
-merged into `develop`. The operator posts that comment and closes the issue.
+issue number in the commit message. After the change is merged into `develop`, post a short
+comment and close the issue. Never delete an issue without the operator's explicit request.
 
 ## Related Documentation
 
