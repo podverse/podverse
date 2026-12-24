@@ -5,4 +5,5 @@ alwaysApply: false
 
 Git, publish, and primary-checkout policy is the root `AGENTS.md`. Command permissions are
 that command's skill. `gh issue create` for a behavior change with no open issue is
-**plan-github-issue**.
+**plan-github-issue**. Issue comments, edits, and closes follow **github**; deletion stays
+with the operator.

@@ -30,8 +30,8 @@ Operator approval of the plan is not a gate.
 
 Open product questions stay questions. File once the behavior the issue should name is clear.
 
-`gh issue create` is the only GitHub write this skill allows. Comment, close, and edit stay
-with the operator.
+Create the issue with `gh issue create`. Agents may also comment on, edit, close, and reopen
+issues as **github** describes. Never delete an issue.
 
 ## Commit subject
 
@@ -43,7 +43,6 @@ reads cleanly. Do not invent a number.
 Name the issue in the implementation summary, with the comment text. Saving that text does
 not post it.
 
-After the change is merged into `develop`, recommend that the operator post a short comment
-and close the issue. A few sentences on what the reporter can do now. No file lists or plan
-names. Do not run `gh issue comment` or `gh issue close`. The issue stays open until the
-change is on `develop`.
+After the change is merged into `develop`, post a short comment and close the issue. A few
+sentences on what the reporter can do now. No file lists or plan names. Never delete an issue.
+The issue stays open until the change is on `develop`.

@@ -373,6 +373,16 @@
     },
     {
       "action": "shell",
+      "resource": "gh issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh * issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "gh release create *",
       "effect": "ask"
     },
@@ -484,6 +494,46 @@
     {
       "action": "shell",
       "resource": "git commit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue edit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue close *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue reopen *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr edit *",
       "effect": "allow"
     },
     {
