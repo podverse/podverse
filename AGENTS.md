@@ -4,22 +4,21 @@
 
 A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`.
 The primary checkout is read-only: never edit, stage, commit, stash, reset, switch branches,
-clean, or push from it. Every write starts in a sibling worktree from `origin/develop` on its
-branch; plan-only work uses `llm/<slug>` and opens a draft PR until work is complete. Keep
-primary clean; do not plan if one shot suffices.
+clean, or push from it. Every write uses a sibling worktree from `origin/develop`; plan-only
+work uses `llm/<slug>` and a draft PR until complete. Keep primary clean; do not plan when
+one shot suffices.
 
-When done, commit, push, and open the PR (URL to operator). Open a draft only when unsafe to
-merge as is (incomplete, stacked, or checks/live verification owed) or includes unmerged plan
-changes. Mark it ready yourself as soon as safe. Ask only on ambiguity, failing check, or
-operator step. Never edit or commit in primary checkout unless told to.
+When done, commit, push, and open the PR (URL to operator). Draft only when unsafe to merge
+(incomplete, stacked, checks/live verification owed), or includes unmerged plans. Mark ready
+once safe. Ask only on ambiguity, failing check, or operator step. Never edit or commit in
+primary checkout unless told to.
 
 Commits must keep the operator's configured Git identity. Never override it (`-c user.name`/
 `user.email`, `--author`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`) or use an agent/tool name or
 placeholder email. Stop if identity is missing.
 
-Before a PR with completed plans is ready, move them to `.llm/plans/completed/`, commit and
-push, then delete them in a second commit and push; they stay in history. See
-**plan-completion**.
+Before marking a PR with completed plans ready, move them to `.llm/plans/completed/`, commit
+and push, then delete them in a second commit and push. See **plan-completion**.
 A Podverse behavior change needs a GitHub issue first; include its number in the commit
 subject. Never merge/publish/push a protected branch unless the message or skill says so.
 Protected: `develop`, `staging`, `main`, `master`.
@@ -30,18 +29,17 @@ do not hand-edit baselines.
 
 ## Operator shorthand
 
-**next** = do what's next; lone `r` repeats the recommendation. Do not ask again.
+**next** = do what's next. Do not ask again.
 
 One Cursor window: do not open another or run abcplan unless asked. Worktrees are required for
 writes; `abcwtpr` runs only when named.
 
-`abcdeploysteps`/`abcdeployrun` need `podverse` or `metaboost`, then `alpha`, `beta`, or
-`production`; `abcreleasenotes` needs the repo word; `abcworktreesclean` needs the GitHub org or
-username; `abcplan`/`abctestall` need the checkout with the work. Ask when any is missing.
+`abcdeploysteps`/`abcdeployrun` need `podverse`/`metaboost` and `alpha`/`beta`/`production`;
+`abcreleasenotes` needs the repo; `abcworktreesclean` the GitHub org/user;
+`abcplan`/`abctestall` the checkout with the work. Ask if any is missing.
 
 Operator commands: fish-safe `bash` fence (no heredoc, `VAR=value`, `[[ ]]`, arrays); agent
-shell may use those. Name terminal tab from `org-shared/.vscode/terminals.json`; keep servers
-separate.
+shell may use those. Name tabs from `org-shared/.vscode/terminals.json`; keep servers separate.
 
 ## Commands
 
@@ -61,13 +59,13 @@ Tools come from the Nix flake; no global Node. From repo root:
 
 ## Secrets
 
-Treat every repo as public. Never commit or paste a key, token, password, real `.env`
-value, secret, database dump, or personal data; counts and product ids are fine. The one
-allowed committed account is rehearsal `mitch@podverse.fm` (v4 `eFv5NFx`). v4 rehearsal rows
-and `V4_DATABASE_URL` stay out (counts only; see `v4-backend-reference`). Mobile signing
-stays on EAS; `eas.json` may hold profile names, tracks, and `REPLACE_WITH_*` placeholders.
-Use the secret script/card and `read -r -s`; after a pasted secret, tell the operator to delete
-that history entry.
+Treat every repo as public. Never commit or paste a key, token, password, `.env` value,
+secret, database dump, or personal data; counts and product ids are fine. The one committed
+account is rehearsal `mitch@podverse.fm` (v4 `eFv5NFx`); v4 rehearsal rows and
+`V4_DATABASE_URL` stay out (counts only; see `v4-backend-reference`). Mobile signing stays on
+EAS; `eas.json` may hold profile names, tracks, and `REPLACE_WITH_*` placeholders. Use the
+secret script/card and `read -r -s`; after a pasted secret, tell the operator to delete that
+history entry.
 
 ## Checks
 
@@ -81,3 +79,6 @@ End implementation responses with a fish-safe `bash` block only for unrun checks
 integration, web E2E, mobile Maestro. Catalog: `response-ending-make-verify`.
 
 Answer briefly; keep operator commands and risks; say when work leaves the request and wait.
+
+After an approved shell prompt, offer safe allowlist entries at task end (alpha/non-critical,
+never beta/prod); explain how, rate confidence, ask; never add unasked.
