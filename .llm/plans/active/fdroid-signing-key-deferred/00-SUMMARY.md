@@ -50,27 +50,50 @@ OpenBao does not satisfy completion. Never commit or print keystore or password 
 - The gate is open: a stable iOS and Google Play beta exists under the v4 store ids.
 - The operator has chosen to start at least one lane that ships our own APK (GitHub Releases,
   IzzyOnDroid, or Accrescent), or to pursue signing path 3 on F-Droid.
-- The question below about the application id of our own APK is answered.
+- The application-id question is settled (see below).
+- The operator-only steps in the handoff below are done.
 
-## Questions to settle first
+## Settled decisions (2026-12-23)
 
-- **Id of our own APK.** An APK under `com.podverse.fdroid` signed with our key cannot update an
-  F-Droid install, and the F-Droid build cannot update it. A phone stays on whichever it installed
-  first. Options: accept that and say so in each channel's text; pursue signing path 3 so F-Droid
-  also ships our signature; or give our own APK a different id (it would not carry over v4 data).
-- **Custody.** Where the keystore lives, who holds the backup, and how recovery works. Never in
-  git; follow **public-repo-no-secrets**.
-- **Secret names.** The GitHub Actions secret names that receive the keystore and passwords.
-  Document names only, never values.
-- **Signature scheme.** apksigner with scheme v2 or v3 (F-Droid's `DisabledAlgorithm` scanner,
-  Accrescent's minimum).
-- **Developer verification.** Re-read
-  https://developer.android.com/developer-verification/guides (updated 2026-11-30: certified
-  devices worldwide in 2027, ADB installs unchanged). Registering `com.podverse.fdroid` while
-  F-Droid holds its key follows https://gitlab.com/fdroid/admin/-/work_items/665. Decide whether
-  our certificate is added to that registration.
-- **Fingerprint.** Compute the SHA-256 certificate fingerprint locally for
-  `AllowedAPKSigningKeys`, only if signing path 3 or a binary repository is chosen.
+- **Id of our own APK.** Keep `com.podverse.fdroid` for our self-signed APKs. Accept that our APK
+  cannot update, or be updated by, the F-Droid-signed build; document in each channel's text that
+  a phone stays on whichever source it installed first. Do not pursue signing path 3 now and do
+  not use a new id; path 3 remains a later option if reproducible builds are tackled.
+- **Custody.** The operator holds the primary keystore and passwords plus a separate offline
+  encrypted backup. Never in git. Put copies in OpenBao KV for CI delivery with short-lived
+  access (GitHub Actions secrets are transition/fallback only). Verify a test restore before the
+  first release.
+- **Secret names.** `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_KEY_PASSWORD` are the secrets; `FOSS_ANDROID_KEY_ALIAS` is a non-secret variable.
+  Mirror the field names in OpenBao KV. Document names only, never values.
+- **Signature scheme.** Sign with apksigner schemes v2 + v3 (no v1). Covers minSdk 24 and meets
+  F-Droid's scanner and Accrescent's minimum.
+- **Developer verification.** Register `com.podverse.fdroid` in the Play Console following
+  https://gitlab.com/fdroid/admin/-/work_items/665, and add our self-signed certificate as an
+  additional key. Do this before offering the APK to the public; do not commit registration
+  property files.
+- **Fingerprint.** After creating the key, compute the SHA-256 certificate fingerprint locally
+  and record only the public fingerprint. Use it for the developer-verification additional key;
+  add `AllowedAPKSigningKeys` only if signing path 3 or a binary repository is chosen later.
+
+## Handoff
+
+- **Done:** Decisions settled 2026-12-23; planning notes updated.
+- **Next agent work:** None while deferred. Start only after the gate is open, the operator
+  chooses a lane, and the operator-only steps below are done.
+- **Operator decisions:** none.
+- **Operator actions:** Generate the release keystore and passwords; keep the primary and
+  offline encrypted backup outside git; populate OpenBao KV (and transitional
+  `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if needed) with
+  `FOSS_ANDROID_KEY_ALIAS` as a non-secret variable; verify a test restore; compute and document
+  the public SHA-256 fingerprint; and complete the Play Console developer-verification
+  registration per fdroid/admin 665 adding our certificate. Make OpenBao live, available, and
+  functional and verify the signing secret path loads through OpenBao with short-lived access
+  before completing this plan.
+- **Open questions and blockers:** Start gate (stable iOS and Google Play beta exists; operator
+  chooses a lane); OpenBao is not verified live/available/functional; plan-only draft PR #1036
+  stays draft and is never merged.
 
 ## Sources
 

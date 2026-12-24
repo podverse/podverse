@@ -40,20 +40,43 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 - The recipe in `apps/mobile/fdroid/README.md` builds on a clean machine, and the scan in
   `apps/mobile/fdroid/DRIFT.md` has no open blocker.
 - Our signing key exists and its secret names are documented.
-- The application-id question below is answered.
+- The application-id question is settled (see below).
+- The operator-only steps in the handoff below are done.
 
-## Questions to settle first
+## Settled decisions (2026-12-23)
 
-- **Same id or not.** A GitHub APK under `com.podverse.fdroid` signed with our key cannot update
-  an F-Droid install, and F-Droid cannot update it. Options: accept that and tell Obtainium users
-  to pick one source; pursue F-Droid publishing both signatures (needs a reproducible build); or
-  use another id for the GitHub APK, which carries over no v4 data.
-- **Staging prereleases or main only.** The brief pairs the APK with every staging prerelease. With
-  F-Droid as the beta channel, decide whether testers get prerelease APKs at all.
-- **Build minutes.** Measure the recipe's wall time on GitHub Actions before turning the staging
-  job on for every alpha. `workflow_dispatch` stays available either way.
-- **Asset name.** Keep `podverse-foss-arm64-v8a.apk` unless the id answer changes what "foss"
-  means to a reader.
+- **Same id.** Use `com.podverse.fdroid` for the GitHub APK too. Accept that our signed APK
+  cannot update, or be updated by, the F-Droid-signed build; document in the Obtainium and
+  channel text that users pick one source and stay on it. Do not pursue F-Droid publishing both
+  signatures now and do not use another id.
+- **Channels.** Attach the APK to staging prereleases once the flavor verification is done and
+  the repository variable is enabled; add the main-release job in the same shape, switched off
+  until the first production mobile release.
+- **Build minutes.** Keep `workflow_dispatch` available. Measure the recipe's wall time on
+  GitHub Actions once, then enable the staging APK job for every alpha only if that time is
+  acceptable; record the measurement and result.
+- **Asset name.** Keep `podverse-foss-arm64-v8a.apk`.
+- **Secret names.** Use the names from `fdroid-signing-key-deferred`:
+  `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_KEY_PASSWORD` as secrets, plus non-secret `FOSS_ANDROID_KEY_ALIAS`; mirror the
+  field names in OpenBao KV.
+
+## Handoff
+
+- **Done:** Decisions settled 2026-12-23; planning notes updated.
+- **Next agent work:** None while deferred. Start only after the gate is open, the operator
+  chooses the GitHub lane, and the operator-only steps below are done.
+- **Operator decisions:** none.
+- **Operator actions:** Meet the start gate (a stable iOS and Google Play beta exists) and choose
+  the lane; make OpenBao live, available, and functional; generate the release keystore and
+  populate OpenBao KV (and transitional `FOSS_ANDROID_*` GitHub Actions secrets if needed) with
+  a verified backup; verify the recipe builds on a clean machine and the drift scan has no open
+  blocker; measure the recipe's GitHub Actions wall time and decide whether to enable staging for
+  every alpha; after implementation, verify a staging prerelease contains the asset, install it
+  on a device without Play Services, and confirm a second staging run does not start EAS.
+- **Open questions and blockers:** Start gate (stable iOS and Google Play beta exists; lane
+  chosen); signing key does not exist yet; OpenBao is not verified live/available/functional;
+  recipe/scan start prerequisites; plan-only draft PR #1036 stays draft and is never merged.
 
 ## Sources
 
