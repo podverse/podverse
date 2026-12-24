@@ -3,6 +3,8 @@
  * and their "Step description" attachments rendered together: each screenshot
  * is immediately followed by an expandable block with the full step description.
  * Use with PLAYWRIGHT_HTML_OUTPUT_DIR set and --reporter=scripts/e2e-html-steps-reporter.ts.
+ * Also writes playwright.json (or E2E_JSON_REPORT_PATH) in the shared Playwright JSON shape
+ * for org-shared/scripts/testing/test-report/normalize.mjs.
  */
 
 import type {
@@ -354,6 +356,133 @@ function statusDisplayLabel(status: string): string {
   if (status === 'skipped') return 'skipped';
   if (status === 'timedOut') return 'timed out';
   return 'failed';
+}
+
+interface JsonSidecarTest {
+  timeout: number;
+  annotations: TestCase['annotations'];
+  expectedStatus: TestCase['expectedStatus'];
+  projectName: string;
+  projectId: string;
+  status: 'skipped' | 'expected' | 'unexpected' | 'flaky';
+  results: Array<{
+    workerIndex: number;
+    status: TestResult['status'] | undefined;
+    duration: number;
+    retry: number;
+    startTime: string;
+    errors: Array<{ message: string; stack?: string; value?: string }>;
+  }>;
+}
+
+interface JsonSidecarSpec {
+  title: string;
+  file: string;
+  ok: boolean;
+  tests: JsonSidecarTest[];
+}
+
+function jsonTestStatus(
+  test: TestCase,
+  lastResult: TestResult | undefined
+): JsonSidecarTest['status'] {
+  const outcome = typeof test.outcome === 'function' ? test.outcome() : undefined;
+  if (
+    outcome === 'skipped' ||
+    outcome === 'expected' ||
+    outcome === 'unexpected' ||
+    outcome === 'flaky'
+  ) {
+    return outcome;
+  }
+  if (lastResult?.status === 'skipped') return 'skipped';
+  if (lastResult?.status === 'passed') return 'expected';
+  return 'unexpected';
+}
+
+function jsonResultErrors(
+  result: TestResult
+): Array<{ message: string; stack?: string; value?: string }> {
+  const errors =
+    Array.isArray(result.errors) && result.errors.length > 0
+      ? result.errors
+      : result.error
+        ? [result.error]
+        : [];
+  return errors.map((error) => ({
+    message: error?.message ?? '',
+    ...(typeof error?.stack === 'string' ? { stack: error.stack } : {}),
+    ...(typeof error?.value === 'string' ? { value: error.value } : {}),
+  }));
+}
+
+function buildJsonSidecarReport(runs: CollectedRun[], rootDir: string): Record<string, unknown> {
+  const uniqueTests = new Map<string, CollectedRun>();
+  for (const run of runs) {
+    const key = run.test.id || `${run.test.location?.file ?? ''}:${run.test.title}`;
+    uniqueTests.set(key, run);
+  }
+
+  const specs: JsonSidecarSpec[] = [];
+  const stats = { expected: 0, unexpected: 0, flaky: 0, skipped: 0, duration: 0 };
+  for (const { test, result: lastRunResult } of uniqueTests.values()) {
+    const results =
+      Array.isArray(test.results) && test.results.length > 0 ? test.results : [lastRunResult];
+    const status = jsonTestStatus(test, results[results.length - 1]);
+    if (status === 'expected') stats.expected += 1;
+    else if (status === 'unexpected') stats.unexpected += 1;
+    else if (status === 'flaky') stats.flaky += 1;
+    else stats.skipped += 1;
+    const finalDuration = results[results.length - 1]?.duration ?? 0;
+    stats.duration += Number.isFinite(finalDuration) && finalDuration > 0 ? finalDuration : 0;
+
+    const title =
+      test
+        .titlePath()
+        .filter((part) => part.trim() !== '')
+        .join(' > ') || test.title;
+    const file = test.location?.file ?? '';
+    specs.push({
+      title,
+      file,
+      ok: status !== 'unexpected',
+      tests: [
+        {
+          timeout: test.timeout,
+          annotations: test.annotations,
+          expectedStatus: test.expectedStatus,
+          projectName: '',
+          projectId: '',
+          status,
+          results: results.map((result) => ({
+            workerIndex: result.workerIndex,
+            status: result.status,
+            duration: Number.isFinite(result.duration) ? result.duration : 0,
+            retry: result.retry,
+            startTime:
+              result.startTime instanceof Date
+                ? result.startTime.toISOString()
+                : String(result.startTime),
+            errors: jsonResultErrors(result),
+          })),
+        },
+      ],
+    });
+  }
+
+  return {
+    config: { rootDir },
+    suites: specs.length > 0 ? [{ title: '', file: '', specs }] : [],
+    errors: [],
+    stats: {
+      startTime: new Date().toISOString(),
+      duration: stats.duration,
+      expected: stats.expected,
+      unexpected: stats.unexpected,
+      flaky: stats.flaky,
+      skipped: stats.skipped,
+    },
+  };
 }
 
 export default class HtmlStepsReporter implements Reporter {
@@ -862,5 +991,14 @@ ${
 
     const indexPath = path.join(this.outputDir, 'index.html');
     fs.writeFileSync(indexPath, parts.join(''), 'utf-8');
+
+    const envJsonPath = process.env.E2E_JSON_REPORT_PATH;
+    const jsonPath =
+      typeof envJsonPath === 'string' && envJsonPath.trim() !== ''
+        ? path.resolve(this.rootDir, envJsonPath.trim())
+        : path.join(this.outputDir, 'playwright.json');
+    fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
+    const sidecar = buildJsonSidecarReport(this.runs, this.rootDir);
+    fs.writeFileSync(jsonPath, `${JSON.stringify(sidecar, null, 2)}\n`, 'utf-8');
   }
 }
