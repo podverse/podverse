@@ -478,6 +478,36 @@
     },
     {
       "action": "shell",
+      "resource": "env *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "command *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "time *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nice *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nohup *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git worktree remove *",
       "effect": "ask"
     },
