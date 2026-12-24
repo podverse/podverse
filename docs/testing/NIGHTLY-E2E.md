@@ -67,7 +67,8 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    `PODVERSE_MOBILE_E2E_ENABLED == 'true'`; otherwise the guard writes a clear skipped notice
    and web/API still runs.
 2. **`web-api`** (GitHub-hosted `ubuntu-latest`) — installs root and mobile dependencies,
-   builds packages, then runs `scripts/ci/run-nightly-web-api.sh`:
+   builds packages, installs Playwright Chromium, then runs
+   `scripts/ci/run-nightly-web-api.sh`:
    - root Vitest workspaces (with JSON fragments), mobile Vitest, and `make e2e_deps`;
    - API integration tests for `apps/api` and both `apps/management-api` configs;
    - web and management-web Playwright variants via the custom HTML reporter, which also
@@ -82,7 +83,8 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    failures, and always tears down via `scripts/ci/cleanup-nightly-services.sh` (processes and
    test containers). The phone suites are the nightly default; tablet and credential-dependent
    opt-in flows are not included.
-4. **`report`** — downloads all `nightly-*` artifacts, runs
+4. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
+   back into its named directory when only web/API ran), runs
    `org-shared/scripts/testing/test-report/normalize.mjs` with `--tier full` and the collected
    Playwright, Vitest, and mobile-failures adapters, writes `test-run-summary.json` and
    `test-run-summary.md`, and appends the Markdown to `$GITHUB_STEP_SUMMARY`. It uploads the
