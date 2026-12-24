@@ -1,8 +1,8 @@
 # Scoped read-only lookups for Podverse and MetaBoost bots
 
-Status: phases 1-4 merged; guidance merged; Air bots checkout cleaned; #1028
-implemented in ready PRs; Air rollout waits for OpenBao. Plan PR is still draft.
-Written 2026-12-22. Updated 2026-12-23.
+Status: phases 1-4 merged; guidance merged; Air bots checkout cleaned;
+#1028 implemented and merged; Air rollout waits for OpenBao. Plan PR is still draft.
+Written 2026-12-22. Updated 2026-12-24.
 
 ## OpenBao completion gate
 
@@ -16,17 +16,22 @@ roles, or paste keys into chat; the model never receives keys or tokens.
 
 ## Archive status (2026-12-23)
 
-**Done and merged:** implementation work packages 1-4 and guidance updates:
-- `mitchdowney/bots` #4, #5, #6, #7, #8, #9
-- `podverse/bots` #1, #2, #3, #4, #5
+**Done and merged:** implementation work packages 1-4, #1028, and guidance updates:
+- `mitchdowney/bots` #4, #5, #6, #7, #8, #9, #10, #11
+- `podverse/bots` #1, #2, #3, #4, #5, #6, #7
 - `podverse/podverse` #1022, #1023, #1024, #1026, #1027, #1030
-- `podverse/org-shared` #81, #83, #84
-- `podverse/metaboost` #184, #185, #186
+- `podverse/org-shared` #81, #83, #84, #102
+- `podverse/metaboost` #184, #185, #186, #189
+- Identity guidance also merged in `partytime` #45, `podverse-ansible` #20,
+  `pv-nixos-flake` #12, `k.podcastdj.com` #37, `metaboost.cc` #13,
+  `metaboost-registry` #7, and `renovate-config` #5; `podverse-mcp` is archived
+  so its local-only commit was not pushed.
 
 **Air checkout cleanup done:** backed up old dirty/untracked Air files to
 `~/repos/bots-dirty-backup-20261223-173722.tar.gz` and `.patch`, then reset
 `~/repos/bots` to `origin/main` (`6672b39`, after #9). Both Air checkouts under
-`~/repos` are clean. Live `~/.hermes` was not changed.
+`~/repos` are clean; `~/repos/bots` is behind latest main and will be
+fast-forwarded during rollout. Live `~/.hermes` was not changed.
 
 **Decisions settled:**
 1. Air checkout: back up stale Air files and reset to `origin/main`; done.
@@ -50,11 +55,18 @@ Plan-only draft PR: https://github.com/podverse/podverse/pull/1025 on
    `domain-files`; no Element smoke checks ran. Run after OpenBao is live and the
    operator verifies the triage GitHub App key and profile secrets through the
    scoped OpenBao path.
-2. **Issue #1028** — implemented in ready PRs `podverse/bots` #6 and
-   `mitchdowney/bots` #10; wait for merge, then sync to Air during rollout. Update
-   both scripts/profiles and test retry/first-silent/second-notify behavior on Air.
+2. **Issue #1028** — implemented and merged in `podverse/bots` #6 and
+   `mitchdowney/bots` #10. Remaining: sync the updated digest script to the Air
+   during rollout and verify retry/first-silent/second-notify behavior on both
+   profiles.
 3. **Final plan closeout** — after the above, archive plan, delete plan files, and
    close draft PR #1025 as decided.
+4. **Optional follow-up** — Podverse/MetaBoost `org-shared` submodule pointers
+   predate #102; local root AGENTS rules are merged, but bump pointers if the
+   shared `abccommitmsg` change should reach those consumers.
+5. **Archived repo leftover** — `podverse/podverse-mcp` is archived, so its local
+   commit `f106294` in `podverse-mcp_llm_commit_identity` was not pushed; operator
+   may remove that worktree/branch if retained history is not needed.
 
 ## Request
 
