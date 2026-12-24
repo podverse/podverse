@@ -1,0 +1,483 @@
+name: Nightly E2E
+
+on:
+  schedule:
+    # 09:00 and 10:00 UTC; the guard runs only at 04:00 America/Chicago (DST-safe).
+    - cron: "0 9 * * *"
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref (branch or tag) to check out and test"
+        required: false
+        default: "develop"
+        type: string
+
+concurrency:
+  group: nightly-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ref: ${{ steps.decide.outputs.ref }}
+      sha: ${{ steps.decide.outputs.sha }}
+      started_at: ${{ steps.decide.outputs.started_at }}
+      run_suite: ${{ steps.decide.outputs.run_suite }}
+      run_mobile: ${{ steps.decide.outputs.run_mobile }}
+      skip_reason: ${{ steps.decide.outputs.skip_reason }}
+      mobile_skip_reason: ${{ steps.decide.outputs.mobile_skip_reason }}
+      last_tested_sha: ${{ steps.decide.outputs.last_tested_sha }}
+      last_mobile_sha: ${{ steps.decide.outputs.last_mobile_sha }}
+      mobile_runner_enabled: ${{ steps.decide.outputs.mobile_runner_enabled }}
+    steps:
+      - name: Resolve target ref
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          WORKFLOW_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            target_ref="${INPUT_REF:-$WORKFLOW_REF}"
+          else
+            target_ref="$WORKFLOW_REF"
+          fi
+          echo "ref=$target_ref" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.target.outputs.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Evaluate schedule and change gate
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_REF: ${{ steps.target.outputs.ref }}
+          MOBILE_RUNNER_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_ENABLED }}
+        run: |
+          set -euo pipefail
+          started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          sha="$(git rev-parse HEAD)"
+          branch="$(printf '%s' "$TARGET_REF" | sed 's#^refs/heads/##')"
+          gate_json="$(node scripts/ci/nightly-change-gate.mjs \
+            --event-name "$EVENT_NAME" \
+            --sha "$sha" \
+            --ref "$TARGET_REF" \
+            --branch "$branch" \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow nightly-e2e.yml \
+            --json)"
+          run_suite="$(printf '%s' "$gate_json" | jq -r '.runSuite')"
+          run_mobile="$(printf '%s' "$gate_json" | jq -r '.runMobile')"
+          skip_reason="$(printf '%s' "$gate_json" | jq -r '.skipReason // ""')"
+          mobile_skip_reason="$(printf '%s' "$gate_json" | jq -r '.mobileSkipReason // ""')"
+          last_tested_sha="$(printf '%s' "$gate_json" | jq -r '.lastTestedSha // ""')"
+          last_mobile_sha="$(printf '%s' "$gate_json" | jq -r '.lastMobileSha // ""')"
+          mobile_enabled="false"
+          if [ "$MOBILE_RUNNER_ENABLED" = "true" ]; then
+            mobile_enabled="true"
+          fi
+          if [ "$run_mobile" = "true" ] && [ "$mobile_enabled" != "true" ]; then
+            run_mobile="false"
+            mobile_skip_reason="mobile-runner-disabled"
+          fi
+          {
+            echo "ref=$TARGET_REF"
+            echo "sha=$sha"
+            echo "started_at=$started_at"
+            echo "run_suite=$run_suite"
+            echo "run_mobile=$run_mobile"
+            echo "skip_reason=$skip_reason"
+            echo "mobile_skip_reason=$mobile_skip_reason"
+            echo "last_tested_sha=$last_tested_sha"
+            echo "last_mobile_sha=$last_mobile_sha"
+            echo "mobile_runner_enabled=$mobile_enabled"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$run_suite" != "true" ]; then
+            {
+              echo "## Nightly E2E skipped"
+              echo ""
+              echo "- Reason: \`${skip_reason:-unknown}\`"
+              echo "- Current SHA: \`${sha}\`"
+              echo "- Last tested SHA: \`${last_tested_sha:-none}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## Nightly E2E scheduled"
+              echo ""
+              echo "- Current SHA: \`${sha}\`"
+              echo "- Last tested SHA: \`${last_tested_sha:-none}\`"
+              if [ "$run_mobile" = "true" ]; then
+                echo "- Mobile: enabled"
+              else
+                echo "- Mobile: skipped (\`${mobile_skip_reason:-not-relevant}\`)"
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  web-api:
+    needs: guard
+    if: needs.guard.outputs.run_suite == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          submodules: recursive
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Install mobile dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci --prefix apps/mobile; then
+              break
+            fi
+            echo "npm ci --prefix apps/mobile failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Run nightly web/API suites
+        env:
+          CI: "true"
+        run: bash scripts/ci/run-nightly-web-api.sh
+
+      - name: Write job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Nightly web/API suite"
+            echo ""
+            echo "- Job result: \`${{ job.status }}\`"
+            echo "- Raw HTML/JSON reports and logs: artifact \`nightly-web-api\`"
+            echo "- Normalized summary: generated by the \`report\` job."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload web/API reports and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-web-api
+          path: .artifacts/nightly/web-api
+          retention-days: 30
+          if-no-files-found: warn
+
+  mobile:
+    name: mobile-${{ matrix.platform }}
+    needs: guard
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner_enabled == 'true'
+    runs-on: [self-hosted, macOS, podverse-mobile-e2e]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        platform: [ios, android]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          submodules: recursive
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Install mobile dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci --prefix apps/mobile; then
+              break
+            fi
+            echo "npm ci --prefix apps/mobile failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Run nightly mobile suite
+        env:
+          CI: "true"
+          NIGHTLY_PLATFORM: ${{ matrix.platform }}
+        run: bash scripts/ci/run-nightly-mobile.sh
+
+      - name: Write job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Nightly mobile ${{ matrix.platform }}"
+            echo ""
+            echo "- Job result: \`${{ job.status }}\`"
+            echo "- Raw HTML report, failures.json, and logs: artifact \`nightly-mobile-${{ matrix.platform }}\`"
+            echo "- Normalized summary: generated by the \`report\` job."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mobile reports and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-mobile-${{ matrix.platform }}
+          path: .artifacts/nightly/mobile-${{ matrix.platform }}
+          retention-days: 30
+          if-no-files-found: warn
+
+  report:
+    needs: [guard, web-api, mobile]
+    if: always() && needs.guard.outputs.run_suite == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          submodules: recursive
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Download suite artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nightly-*
+          path: .artifacts/nightly-download
+          merge-multiple: false
+
+      - name: Normalize nightly report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_API_RESULT: ${{ needs.web-api.result }}
+          MOBILE_RESULT: ${{ needs.mobile.result }}
+          RUN_MOBILE: ${{ needs.guard.outputs.run_mobile }}
+          MOBILE_RUNNER_ENABLED: ${{ needs.guard.outputs.mobile_runner_enabled }}
+          NIGHTLY_REF: ${{ needs.guard.outputs.ref }}
+          NIGHTLY_SHA: ${{ needs.guard.outputs.sha }}
+          NIGHTLY_STARTED_AT: ${{ needs.guard.outputs.started_at }}
+          NIGHTLY_DOWNLOAD_DIR: .artifacts/nightly-download
+          NIGHTLY_REPORT_DIR: .artifacts/nightly-report
+        run: |
+          set -euo pipefail
+          mkdir -p "$NIGHTLY_REPORT_DIR/reports" "$NIGHTLY_REPORT_DIR/fallback"
+          fragments=()
+          web_api_fragments=0
+
+          for manifest in "$NIGHTLY_DOWNLOAD_DIR"/*/manifest.json; do
+            [ -f "$manifest" ] || continue
+            dir="$(dirname "$manifest")"
+            artifact="$(basename "$dir")"
+            while IFS= read -r spec; do
+              [ -n "$spec" ] || continue
+              fragments+=(--fragment "$spec")
+            done < <(jq -r --arg dir "$dir" '
+              .fragments[]? |
+              if (.suiteId // "") == "" then "\(.adapter):\($dir)/\(.path)"
+              else "\(.adapter):\(.suiteId):\($dir)/\(.path)"
+              end' "$manifest")
+            if [ "$artifact" = "nightly-web-api" ]; then
+              web_api_fragments="$(jq '.fragments | length' "$manifest")"
+            fi
+          done
+
+          write_fallback() {
+            local suite_id="$1"
+            local test_name="$2"
+            local message="$3"
+            local out_path="$NIGHTLY_REPORT_DIR/fallback/${suite_id}.json"
+            node - "$suite_id" "$test_name" "$message" "$out_path" <<'NODE'
+          const fs = require('node:fs');
+          const [suiteId, testName, message, outPath] = process.argv.slice(2);
+          const fragment = {
+            suiteId,
+            status: 'failed',
+            platform: 'linux',
+            runner: 'github-actions',
+            counts: { total: 1, passed: 0, failed: 1, skipped: 0, quarantined: 0 },
+            failures: [{ testName, errorType: 'error', message }],
+          };
+          fs.writeFileSync(outPath, `${JSON.stringify(fragment, null, 2)}\n`, 'utf8');
+          NODE
+            fragments+=(--fragment "generic:${suite_id}:${out_path}")
+          }
+
+          if [ "$web_api_fragments" -eq 0 ]; then
+            write_fallback "web-api" "Nightly web/API job" "Nightly web/API job did not produce report fragments (job result: ${WEB_API_RESULT})."
+          fi
+          if [ "$RUN_MOBILE" = "true" ] && [ "$MOBILE_RUNNER_ENABLED" = "true" ]; then
+            for platform in ios android; do
+              if [ ! -f "$NIGHTLY_DOWNLOAD_DIR/nightly-mobile-${platform}/manifest.json" ]; then
+                write_fallback "mobile-${platform}" "Nightly mobile ${platform}" "Nightly mobile-${platform} job did not produce a report (mobile matrix job result: ${MOBILE_RESULT})."
+              fi
+            done
+          fi
+          if [ "${#fragments[@]}" -eq 0 ]; then
+            write_fallback "nightly" "Nightly report" "Nightly workflow ran without any report fragments."
+          fi
+
+          quarantine_args=()
+          if [ -f scripts/testing/quarantine.json ]; then
+            quarantine_args+=(--quarantine scripts/testing/quarantine.json)
+          fi
+
+          branch="${NIGHTLY_REF#refs/heads/}"
+          summary_json="$NIGHTLY_REPORT_DIR/reports/test-run-summary.json"
+          summary_md="$NIGHTLY_REPORT_DIR/reports/test-run-summary.md"
+          finished_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          node org-shared/scripts/testing/test-report/normalize.mjs \
+            --tier full \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref "$NIGHTLY_REF" \
+            --sha "$NIGHTLY_SHA" \
+            --workflow "$GITHUB_WORKFLOW" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --branch "$branch" \
+            --started-at "${NIGHTLY_STARTED_AT:-$finished_at}" \
+            --finished-at "$finished_at" \
+            --platform linux \
+            --runner github-actions \
+            --out "$summary_json" \
+            ${quarantine_args[@]+"${quarantine_args[@]}"} \
+            ${fragments[@]+"${fragments[@]}"}
+
+          node org-shared/scripts/testing/test-report/summary.mjs \
+            --summary "$summary_json" \
+            --out "$summary_md" \
+            --github-step-summary
+
+          node - "$NIGHTLY_REPORT_DIR" "$NIGHTLY_DOWNLOAD_DIR" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const [reportDir, downloadDir] = process.argv.slice(2);
+          const artifacts = [];
+          if (fs.existsSync(downloadDir)) {
+            for (const entry of fs.readdirSync(downloadDir, { withFileTypes: true })) {
+              if (!entry.isDirectory()) continue;
+              const artifactDir = path.join(downloadDir, entry.name);
+              const manifestPath = path.join(artifactDir, 'manifest.json');
+              let fragmentPaths = [];
+              if (fs.existsSync(manifestPath)) {
+                try {
+                  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+                  fragmentPaths = (manifest.fragments ?? [])
+                    .map((fragment) => fragment.path)
+                    .filter((value) => typeof value === 'string');
+                } catch {
+                  fragmentPaths = [];
+                }
+              }
+              artifacts.push({
+                name: entry.name,
+                path: artifactDir.replaceAll('\\', '/'),
+                fragments: fragmentPaths.map((fragmentPath) =>
+                  path.posix.join(artifactDir.replaceAll('\\', '/'), fragmentPath),
+                ),
+              });
+            }
+          }
+          artifacts.sort((left, right) => left.name.localeCompare(right.name));
+          const reportManifest = {
+            schemaVersion: 1,
+            generatedAt: new Date().toISOString(),
+            workflow: {
+              runId: process.env.GITHUB_RUN_ID,
+              runUrl: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+              sha: process.env.NIGHTLY_SHA,
+              ref: process.env.NIGHTLY_REF,
+            },
+            summary: {
+              json: 'reports/test-run-summary.json',
+              markdown: 'reports/test-run-summary.md',
+            },
+            artifacts,
+          };
+          fs.writeFileSync(
+            path.join(reportDir, 'manifest.json'),
+            `${JSON.stringify(reportManifest, null, 2)}\n`,
+            'utf8',
+          );
+          NODE
+
+      - name: Upload nightly report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-report
+          path: .artifacts/nightly-report
+          retention-days: 30
+          if-no-files-found: warn
