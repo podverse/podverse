@@ -62,8 +62,9 @@ Plan-only draft PR: https://github.com/podverse/podverse/pull/1025 on
 3. **Final plan closeout** — after the above, archive plan, delete plan files, and
    close draft PR #1025 as decided.
 4. **Optional follow-up** — Podverse/MetaBoost `org-shared` submodule pointers
-   predate #102; local root AGENTS rules are merged, but bump pointers if the
-   shared `abccommitmsg` change should reach those consumers.
+   predate #102 and #104; local root AGENTS rules are merged, but bump pointers
+   if the shared `abccommitmsg` and updated `abcarchive` guidance should reach
+   those consumers.
 5. **Archived repo leftover** — `podverse/podverse-mcp` is archived, so its local
    commit `f106294` in `podverse-mcp_llm_commit_identity` was not pushed; operator
    may remove that worktree/branch if retained history is not needed.
