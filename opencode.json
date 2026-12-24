@@ -373,6 +373,16 @@
     },
     {
       "action": "shell",
+      "resource": "gh issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh * issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "gh release create *",
       "effect": "ask"
     },
@@ -403,7 +413,67 @@
     },
     {
       "action": "shell",
-      "resource": "*sync-*-to-*.sh*",
+      "resource": "sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "./*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "../*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/*/scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "zsh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "dash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/local/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/opt/homebrew/bin/*sh *sync-*-to-*.sh*",
       "effect": "ask"
     },
     {
@@ -484,6 +554,46 @@
     {
       "action": "shell",
       "resource": "git commit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue edit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue close *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue reopen *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr edit *",
       "effect": "allow"
     },
     {
