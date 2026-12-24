@@ -69,31 +69,22 @@ GH_REPO=$(podverse_github_repo_from_origin) || {
 REPO="$GH_REPO"
 echo -e "${GREEN}GitHub repo: ${GH_REPO}${NC}"
 
-echo -e "${YELLOW}Checking green Publish (staging) for origin/staging (${ORIGIN_STAGING:0:7})...${NC}"
-RUN_JSON=$(gh run list \
+echo -e "${YELLOW}Checking green Publish (staging) / smoke gate for origin/staging (${ORIGIN_STAGING:0:7})...${NC}"
+STAGING_RUN_ID=$(gh run list \
   --repo "$GH_REPO" \
   --workflow=publish-staging.yml \
-  --branch=staging \
+  --commit "$ORIGIN_STAGING" \
   --limit=20 \
-  --json databaseId,headSha,conclusion,status,displayTitle \
-  --jq "[.[] | select(.headSha == \"${ORIGIN_STAGING}\")][0]")
+  --json databaseId,headSha,status,conclusion,displayTitle \
+  --jq "[.[] | select(.headSha == \"${ORIGIN_STAGING}\" and .status == \"completed\" and .conclusion == \"success\")][0].databaseId // empty")
 
-if [[ -z "$RUN_JSON" || "$RUN_JSON" == "null" ]]; then
-  echo -e "${RED}Error: No Publish (staging) run found for current origin/staging SHA.${NC}" >&2
-  echo -e "${YELLOW}Run sync-develop-to-staging.sh and wait for a green staging publish.${NC}" >&2
+if [[ -z "$STAGING_RUN_ID" ]]; then
+  echo -e "${RED}Error: No successful Publish (staging) run (including smoke gate) found for origin/staging SHA ${ORIGIN_STAGING}.${NC}" >&2
+  echo -e "${YELLOW}Run sync-develop-to-staging.sh and wait for a green staging publish (smoke gate included).${NC}" >&2
   exit 1
 fi
 
-RUN_STATUS=$(echo "$RUN_JSON" | jq -r '.status')
-RUN_CONCLUSION=$(echo "$RUN_JSON" | jq -r '.conclusion // empty')
-RUN_ID=$(echo "$RUN_JSON" | jq -r '.databaseId')
-
-if [[ "$RUN_STATUS" != "completed" || "$RUN_CONCLUSION" != "success" ]]; then
-  echo -e "${RED}Error: Latest staging publish for this SHA is not successful (run ${RUN_ID}: ${RUN_STATUS}/${RUN_CONCLUSION}).${NC}" >&2
-  exit 1
-fi
-
-echo -e "${GREEN}Publish (staging) run ${RUN_ID} succeeded for origin/staging.${NC}"
+echo -e "${GREEN}Publish (staging) run ${STAGING_RUN_ID} succeeded for origin/staging (smoke gate included).${NC}"
 
 STAGING_TAG=$(podverse_git_staging_tag_for_commit "$GH_REPO" "$ORIGIN_STAGING" "$BASE" || true)
 if [[ -z "$STAGING_TAG" ]]; then
@@ -117,7 +108,7 @@ if [[ -n "$TOKEN" ]] && podverse_ghcr_tags_accessible "$REPO" "$TOKEN"; then
   echo -e "${GREEN}GHCR tags verified for ${STAGING_TAG}.${NC}"
 else
   echo -e "${YELLOW}Skipping GHCR tag listing (HTTP 403 without read:packages).${NC}"
-  echo -e "${YELLOW}Relying on green Publish (staging) run ${RUN_ID} (includes verify-published-tags in CI).${NC}"
+  echo -e "${YELLOW}Relying on green Publish (staging) run ${STAGING_RUN_ID} (includes verify-published-tags in CI).${NC}"
   echo -e "${YELLOW}Optional: export GHCR_REGISTRY_TOKEN or run: gh auth refresh -s read:packages${NC}"
 fi
 

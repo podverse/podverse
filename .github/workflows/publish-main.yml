@@ -18,7 +18,47 @@ permissions:
   packages: read
 
 jobs:
+  require-smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require successful staging publish and smoke for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! runs="$(gh run list \
+            --repo "$REPO" \
+            --workflow publish-staging.yml \
+            --commit "$SHA" \
+            --limit 20 \
+            --json databaseId,headSha,status,conclusion,displayTitle,url)"; then
+            echo "::error::Could not query Publish (staging) runs for ${SHA}." >&2
+            exit 1
+          fi
+          match="$(printf '%s' "$runs" | jq -c --arg sha "$SHA" \
+            '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")][0] // empty')"
+          if [[ -z "$match" || "$match" == "null" ]]; then
+            echo "::error::No successful Publish (staging) run (including the smoke gate) found for commit ${SHA}. Promotion is refused." >&2
+            printf '%s\n' "$runs" | jq -r '.[] | "- \(.databaseId) \(.status)/\(.conclusion) \(.headSha) \(.url)"' >&2 || true
+            exit 1
+          fi
+          RUN_ID="$(printf '%s' "$match" | jq -r '.databaseId')"
+          RUN_URL="$(printf '%s' "$match" | jq -r '.url')"
+          echo "Found successful Publish (staging) run ${RUN_ID} for ${SHA}: ${RUN_URL}"
+          {
+            echo "## Production promotion gate"
+            echo ""
+            printf -- '- Commit: `%s`\n' "$SHA"
+            printf -- '- Successful Publish (staging) run (smoke gate included): `%s` — %s\n' "$RUN_ID" "$RUN_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   promote:
+    needs: require-smoke
     runs-on: ubuntu-latest
     permissions:
       contents: read

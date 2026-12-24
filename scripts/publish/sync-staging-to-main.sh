@@ -28,6 +28,8 @@ TEMP_WORKTREE=""
 
 # shellcheck disable=SC1091
 source "$REPO_ROOT/scripts/lib/temp-worktree.sh"
+# shellcheck source=../lib/github-repo.sh
+source "$REPO_ROOT/scripts/lib/github-repo.sh"
 
 cd "$REPO_ROOT"
 
@@ -68,6 +70,32 @@ if git show-ref --verify --quiet refs/heads/staging; then
     exit 1
   fi
 fi
+
+if ! command -v gh > /dev/null 2>&1; then
+  echo -e "${RED}Error: gh CLI is required for staging smoke gate checks.${NC}" >&2
+  exit 1
+fi
+
+GH_REPO=$(podverse_github_repo_from_origin) || {
+  echo -e "${RED}Error: Could not resolve GitHub repo from git remote origin.${NC}" >&2
+  exit 1
+}
+
+echo -e "${YELLOW}Checking green Publish (staging) / smoke gate for ${SHA:0:7}...${NC}"
+STAGING_RUN_ID=$(gh run list \
+  --repo "$GH_REPO" \
+  --workflow=publish-staging.yml \
+  --commit "$SHA" \
+  --limit=20 \
+  --json databaseId,headSha,status,conclusion,displayTitle \
+  --jq "[.[] | select(.headSha == \"${SHA}\" and .status == \"completed\" and .conclusion == \"success\")][0].databaseId // empty")
+
+if [[ -z "$STAGING_RUN_ID" ]]; then
+  echo -e "${RED}Error: No successful Publish (staging) run (including smoke gate) found for ${SHA}.${NC}" >&2
+  echo -e "${YELLOW}Run sync-develop-to-staging.sh and wait for a green staging publish (smoke gate included) before promoting main.${NC}" >&2
+  exit 1
+fi
+echo -e "${GREEN}Publish (staging) run ${STAGING_RUN_ID} succeeded for ${SHA:0:7} (smoke gate included).${NC}"
 
 "$SCRIPT_DIR/require-release-notes.sh" "$SHA"
 
