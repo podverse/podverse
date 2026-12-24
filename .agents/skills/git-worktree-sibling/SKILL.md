@@ -107,6 +107,19 @@ and every agent starts there. A run started from another window's terminal is al
 right worktree; open the worktree's window for the chat, and keep the starting window open, since
 closing it ends its terminal and the run.
 
+## Worktree ownership and handoff
+
+- A worktree belongs to one branch and one owning draft PR or plan. Reuse the worktree and
+  update that PR while it is open; do not create a second worktree for the same slice.
+- Split independent work into a new worktree and draft PR. When a draft is superseded or
+  merged, close it and remove the worktree with the remove script or **abcworktreesclean**.
+- Before a session hands off or archives, update the owning draft PR body or plan with a
+  `## Handoff` section: **Done**, **Next agent work**, **Operator decisions**, **Operator
+  actions**, and **Open questions and blockers** (write `none` when empty). Leave the worktree
+  clean and pushed; no remaining work or operator step lives only in chat or a worktree.
+- A completion gate such as live OpenBao only blocks completion. Keep startable slices in
+  Next agent work and say where the session must stop. Plan-only draft PRs stay draft.
+
 ### How an agent gives the commands
 
 Lead the commands with a bold **Fresh worktree required** line that names the set and says why.
