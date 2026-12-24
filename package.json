@@ -169,6 +169,7 @@
     "test:e2e:web": "make e2e_test_playwright",
     "test:e2e:web:reports": "make e2e_test_report",
     "test:reports": "npm run test:unit && npm run test:e2e:api && npm run test:e2e:web:reports",
+    "test:smoke": "bash scripts/ci/run-smoke.sh",
     "test": "npm run test:unit && npm run test:e2e:api && npm run test:e2e:web",
     "lint": "node scripts/ci/lint-with-summary.mjs lint",
     "lint:fix": "node scripts/ci/lint-with-summary.mjs lint:fix",
