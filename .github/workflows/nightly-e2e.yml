@@ -183,6 +183,17 @@ jobs:
       - name: Build packages
         run: npm run build:packages
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json', 'apps/web/package.json', 'apps/management-web/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Run nightly web/API suites
         env:
           CI: "true"
@@ -317,6 +328,29 @@ jobs:
           pattern: nightly-*
           path: .artifacts/nightly-download
           merge-multiple: false
+
+      - name: Normalize single-artifact download layout
+        run: |
+          set -euo pipefail
+          download_dir=".artifacts/nightly-download"
+          manifest="$download_dir/manifest.json"
+          if [ ! -f "$manifest" ]; then
+            exit 0
+          fi
+          job="$(jq -r '.job // empty' "$manifest")"
+          case "$job" in
+            web-api) artifact="nightly-web-api" ;;
+            mobile-ios | mobile-android) artifact="nightly-$job" ;;
+            *)
+              echo "Unknown nightly artifact job in manifest: ${job:-empty}" >&2
+              exit 1
+              ;;
+          esac
+          staging="$download_dir/.staging-$artifact"
+          rm -rf "$staging"
+          mkdir -p "$staging"
+          find "$download_dir" -mindepth 1 -maxdepth 1 ! -name ".staging-$artifact" -exec mv {} "$staging/" \;
+          mv "$staging" "$download_dir/$artifact"
 
       - name: Normalize nightly report
         env:
