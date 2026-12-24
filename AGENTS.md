@@ -3,24 +3,25 @@
 ## Git, worktree, and publish
 
 A change is an issue, a `<type>/<slug>` branch in a sibling worktree, and a PR into `develop`.
-The primary checkout is read-only: never edit, stage, commit, stash, reset, switch branches,
-clean, or push from it. Every write uses a sibling worktree from `origin/develop`; plan-only
+Never edit, stage, commit, stash, reset, switch branches, clean, or push from the primary
+checkout unless told to. Every write uses a sibling worktree from `origin/develop`; plan-only
 work uses `llm/<slug>` and a draft PR until complete. Keep primary clean; do not plan when
 one shot suffices.
 
 When done, commit, push, and open the PR (URL to operator). Draft only when unsafe to merge
 (incomplete, stacked, checks/live verification owed), or includes unmerged plans. Mark ready
-once safe. Ask only on ambiguity, failing check, or operator step. Never edit or commit in
-primary checkout unless told to.
+once safe. Ask only on ambiguity, failing check, or operator step.
 
 Commits must keep the operator's configured Git identity. Never override it (`-c user.name`/
 `user.email`, `--author`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`) or use an agent/tool name or
 placeholder email. Stop if identity is missing.
 
-Before marking a PR with completed plans ready, move them to `.llm/plans/completed/`, commit
-and push, then delete them in a second commit and push. See **plan-completion**.
-A Podverse behavior change needs a GitHub issue first; include its number in the commit
-subject. Never merge/publish/push a protected branch unless the message or skill says so.
+Plan-only PRs stay draft until complete; never merge plans to `develop`. Split/close per
+**plan-lifecycle**. Before marking completed plans ready, move them to
+`.llm/plans/completed/`, commit and push, then delete them in a second commit and push. See
+**plan-completion**.
+Behavior changes need a GitHub issue first; include its number in the commit subject.
+Never merge/publish/push a protected branch unless the message or skill says so.
 Protected: `develop`, `staging`, `main`, `master`.
 
 v4-to-v5 inventory pass: no commit or push. SQL migrations go in

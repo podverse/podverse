@@ -92,10 +92,11 @@ moment.
 
 ## Plan sets in a worktree
 
-Every plan set runs in its own worktree on its own branch, one set per worktree and one PR per
-set. A plan-only change uses an `llm/<slug>` branch and opens a draft PR that stays draft until
-work is complete; never create or edit plan files in the primary checkout. Follow the root
-`AGENTS.md` draft-PR rule and **plan-completion** for plan-file cleanup. **abctestall** and **abctestdeferred** also run in a sibling worktree
+Each plan set has its own worktree, branch, and PR. A plan-only change uses an `llm/<slug>`
+branch and opens a draft PR that stays draft until work is complete; never edit plan files in
+the primary checkout. Never merge plan files to `develop`; update, split, or close a draft
+per **plan-lifecycle**. Follow the root `AGENTS.md` draft-PR rule and **plan-completion** for
+plan-file cleanup. **abctestall** and **abctestdeferred** also run in a sibling worktree
 and leave their fixes unstaged there. The worktree is opened in its own Cursor or OpenCode
 window, so the chat that answers a stopped run (**abcresume**), and any fix made by hand, works
 in that worktree. A chat in another window reads the other checkout's `.artifacts/plan-runner/`

@@ -24,9 +24,16 @@ mv .llm/plans/active/monorepo-migration/02-packages-outline.md \
 
 ## Plan files in a PR
 
-A plan-only PR with no implementation work yet stays draft and is not merged until the work
-is complete. When a PR includes plan files with completed work, the final ready-to-merge PR
-must not add or change them. As the final step before marking the PR ready, follow **Plan
-Completion** § Plan Files in a PR: move the plans to `completed/`, commit and push, then
-delete them from the tree in a second commit and push. They stay in branch history but are
-absent from the final PR.
+Plan-only PRs stay draft until the implementation work is complete; never merge plan files
+to `develop`. Existing files under `.llm/plans/active/` on `develop` are reference snapshots,
+not a merge target.
+
+A draft PR is the unit of ownership for a plan or incomplete slice of work. Update it as the
+plan changes. When a slice can land independently, split it into its own draft PR. A
+superseded draft may be closed once its useful plan context moves to successor draft PRs.
+
+When a PR includes plan files with completed work, the final ready-to-merge PR must not add
+or change them. As the final step before marking the PR ready, follow **Plan Completion** §
+Plan Files in a PR: move the plans to `completed/`, commit and push, then delete them from
+the tree in a second commit and push. They stay in branch history but are absent from the
+final PR.
