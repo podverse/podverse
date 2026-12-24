@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "tier": "smoke",
+  "budgetMinutes": 15,
+  "suites": [
+    {
+      "id": "unit",
+      "job": "smoke",
+      "kind": "command",
+      "command": "npm run test:unit"
+    },
+    {
+      "id": "api-integration",
+      "job": "smoke",
+      "kind": "command",
+      "command": "npm run test:e2e:api"
+    },
+    {
+      "id": "web",
+      "job": "smoke",
+      "kind": "playwright",
+      "workspace": "@podverse/web",
+      "script": "test:e2e",
+      "setup": "EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs",
+      "specs": ["apps/web/e2e/smoke.spec.ts"]
+    },
+    {
+      "id": "management-web",
+      "job": "smoke",
+      "kind": "playwright",
+      "workspace": "@podverse/management-web",
+      "script": "test:e2e",
+      "setup": "node tools/management-web/seed-e2e.mjs",
+      "specs": ["apps/management-web/e2e/smoke.spec.ts"]
+    },
+    {
+      "id": "mobile",
+      "job": "mobile",
+      "kind": "mobile-flows",
+      "platforms": ["ios", "android"],
+      "flows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+    }
+  ]
+}

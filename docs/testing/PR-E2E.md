@@ -147,8 +147,17 @@ artifacts for 14 days. Report fields and fingerprints follow the shared report c
 - Caps, one standard device per platform, one active run per PR, and cancellation of stale runs
   protect device-minutes and concurrency limits.
 - Use least-privilege workflow permissions (`contents: read`, `pull-requests: write`, and
-  `id-token: write` only when OpenBao is enabled), pin third-party actions by SHA, and use the
-  protected GitHub environment `pr-e2e` for provider secrets. Optional OpenBao loading is
-  additive and must preserve environment-secret fallback.
+  `id-token: write` for required OpenBao loading), pin third-party actions by SHA, and load
+  provider secrets through OpenBao. The protected GitHub environment `pr-e2e` is
+  transition/fallback only; secret-bearing PR E2E work is not complete until OpenBao is live,
+  available, and functional and the OpenBao path is verified.
 - Workflow lifecycle, provider invocation, sticky comment publishing, demo bundle upload, and
   troubleshooting are added in plan 08b without duplicating the manifest mappings or device list.
+
+## OpenBao completion gate
+
+Any plan or PR here that handles provider or test secrets, including plan 08b and the workflow
+that invokes the provider adapter, is not complete until OpenBao is live, available, and
+functional and credentials load through OpenBao with short-lived OIDC tokens. A mock, sealed,
+local-only, or deferred OpenBao does not satisfy completion; GitHub environment secrets are
+transition/fallback only.

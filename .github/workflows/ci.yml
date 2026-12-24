@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       head_sha: ${{ steps.pr.outputs.head_sha }}
+      head_ref: ${{ steps.pr.outputs.head_ref }}
       pr_number: ${{ steps.pr.outputs.pr_number }}
     permissions:
       contents: read
@@ -56,6 +57,7 @@ jobs:
               pull_number: context.issue.number,
             });
             core.setOutput('head_sha', pr.data.head.sha);
+            core.setOutput('head_ref', pr.data.head.ref);
             core.setOutput('pr_number', String(pr.data.number));
 
   validate:
@@ -86,6 +88,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.allow.outputs.head_sha }}
+          submodules: recursive
 
       - name: Require a release scratchpad fragment
         env:
@@ -191,12 +194,39 @@ jobs:
         id: build-apps
         run: npm run build:apps
 
-      - name: Test (skipped in CI; run locally)
-        id: test
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json', 'apps/web/package.json', 'apps/management-web/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Playwright Chromium
+        id: playwright-install
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare test dependencies
+        id: test-deps
+        run: make test_deps
+
+      - name: Run smoke gate
+        id: smoke
+        env:
+          SMOKE_SKIP_BUILD: "1"
+          SMOKE_SKIP_DEPS: "1"
+          SMOKE_SHA: ${{ needs.allow.outputs.head_sha }}
+          SMOKE_BRANCH: ${{ needs.allow.outputs.head_ref }}
+        run: bash scripts/ci/run-smoke.sh
+
+      - name: Upload smoke report
         if: always()
-        run: |
-          echo "::warning::Tests are intentionally skipped in GitHub Actions for this workflow."
-          echo "::warning::Before merge, run locally: make test_deps; npm run test:unit; npm run test:e2e:api; make e2e_test_report (or npm test / npm run test:reports). Mobile unit tests already ran in this job. Mobile E2E: npm run mobile:dev + mobile:e2e:ios + mobile:e2e:android + mobile:e2e:test (see apps/mobile/e2e/HOW-TO-RUN.md)."
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-report
+          path: .artifacts/smoke
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Report success
         if: success()
@@ -225,18 +255,18 @@ jobs:
               '| Lint (type-check, ESLint, Prettier; includes apps/mobile ESLint) | ✅ |',
               '| OpenAPI check | ✅ |',
               '| Build apps | ✅ |',
-              '| Test | ⏭️ Skipped in CI (run locally before merge) |',
+              '| Smoke gate (unit, API integration, web/management-web smoke) | ✅ |',
               '',
-              '### Local tests required before merge',
+              '### Full E2E and mobile checks',
               '',
-              'CI runs mobile unit tests. It does **not** run root unit/API/E2E or Maestro. From the monorepo root:',
+              'CI runs the deploy-blocking smoke gate and uploads `smoke-report`. Full E2E runs nightly / on demand; for local full reproduction from the monorepo root:',
               '',
               '**1. Test infra (Postgres + Valkey on test ports)**',
               '```bash',
               'make test_deps',
               '```',
               '',
-              '**2. Unit + API integration + web/management Playwright**',
+              '**2. Full unit + API integration + web/management Playwright**',
               '```bash',
               'npm run test:unit',
               'npm run test:e2e:api',
@@ -309,6 +339,7 @@ jobs:
           OPENAPI_CHECK: ${{ steps.openapi-check.outcome }}
           BUILD_PACKAGES: ${{ steps.build-packages.outcome }}
           BUILD_APPS: ${{ steps.build-apps.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
         with:
           script: |
             const status = (outcome) => {
@@ -350,8 +381,11 @@ jobs:
               `| Lint (type-check, ESLint, Prettier) | ${status(process.env.LINT)} |`,
               `| OpenAPI check | ${status(process.env.OPENAPI_CHECK)} |`,
               `| Build apps | ${status(process.env.BUILD_APPS)} |`,
+              `| Smoke gate (unit, API integration, web/management-web smoke) | ${status(process.env.SMOKE)} |`,
               '',
               'Legend: ✅ Passed | ❌ Failed | ⏭️ Skipped',
+              '',
+              `Smoke details: artifact \`smoke-report\` (summary: \`test-run-summary.md\`).`,
               '',
               extra,
               `[View full run for details](${process.env.RUN_URL})`

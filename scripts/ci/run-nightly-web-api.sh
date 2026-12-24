@@ -1,0 +1,354 @@
+#!/usr/bin/env bash
+# Run the nightly web, management-web, API integration, and Vitest suites, writing
+# normalizer fragments and raw reports under NIGHTLY_ARTIFACT_DIR (default
+# .artifacts/nightly/web-api) for the report job.
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
+
+ARTIFACT_DIR="${NIGHTLY_ARTIFACT_DIR:-.artifacts/nightly/web-api}"
+case "$ARTIFACT_DIR" in
+  /*) ;;
+  *) ARTIFACT_DIR="$REPO_ROOT/$ARTIFACT_DIR" ;;
+esac
+FRAGMENT_DIR="$ARTIFACT_DIR/fragments"
+REPORT_DIR="$ARTIFACT_DIR/e2e-reports"
+LOG_DIR="$ARTIFACT_DIR/logs"
+FRAGMENT_TSV="$ARTIFACT_DIR/fragments.tsv"
+
+rm -rf "$ARTIFACT_DIR"
+mkdir -p "$FRAGMENT_DIR" "$REPORT_DIR" "$LOG_DIR"
+: > "$FRAGMENT_TSV"
+
+export CI="${CI:-true}"
+export NO_COLOR=1
+export PLAYWRIGHT_HTML_OPEN=never
+export E2E_STEP_SCREENSHOTS=true
+
+OVERALL_RC=0
+MANIFEST_WRITTEN=0
+
+relative_to_artifact() {
+  local path="$1"
+  case "$path" in
+    "$ARTIFACT_DIR"/*) printf '%s\n' "${path#"$ARTIFACT_DIR"/}" ;;
+    "$REPO_ROOT"/*) printf '%s\n' "${path#"$REPO_ROOT"/}" ;;
+    *) printf '%s\n' "$path" ;;
+  esac
+}
+
+record_fragment() {
+  local adapter="$1"
+  local suite_id="$2"
+  local path="$3"
+  local relative=""
+  relative="$(relative_to_artifact "$path")"
+  printf '%s\t%s\t%s\n' "$adapter" "$suite_id" "$relative" >> "$FRAGMENT_TSV"
+}
+
+write_manifest() {
+  if [[ "$MANIFEST_WRITTEN" -eq 1 ]]; then
+    return 0
+  fi
+  MANIFEST_WRITTEN=1
+  node - "$FRAGMENT_TSV" "$ARTIFACT_DIR/manifest.json" << 'NODE'
+const fs = require('node:fs');
+const [tsvPath, outPath] = process.argv.slice(2);
+const fragments = [];
+if (fs.existsSync(tsvPath)) {
+  for (const line of fs.readFileSync(tsvPath, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    const [adapter, suiteId, path] = line.split('\t');
+    if (!adapter || !path) continue;
+    fragments.push({ adapter, suiteId: suiteId || null, path });
+  }
+}
+fs.writeFileSync(
+  outPath,
+  `${JSON.stringify({ job: 'web-api', fragments }, null, 2)}\n`,
+  'utf8',
+);
+NODE
+}
+
+write_generic_failure() {
+  local suite_id="$1"
+  local test_name="$2"
+  local message="$3"
+  local out_path="$4"
+  node - "$suite_id" "$test_name" "$message" "$out_path" << 'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const [suiteId, testName, message, outPath] = process.argv.slice(2);
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
+const fragment = {
+  suiteId,
+  status: 'failed',
+  platform: 'linux',
+  runner: 'github-actions',
+  counts: { total: 1, passed: 0, failed: 1, skipped: 0, quarantined: 0 },
+  failures: [{ testName, errorType: 'error', message }],
+};
+fs.writeFileSync(outPath, `${JSON.stringify(fragment, null, 2)}\n`, 'utf8');
+NODE
+  record_fragment generic "$suite_id" "$out_path"
+}
+
+cleanup() {
+  local status=$?
+  trap - EXIT
+  write_manifest > /dev/null 2>&1 || true
+  bash "$REPO_ROOT/scripts/ci/cleanup-nightly-services.sh" --scope web-api > /dev/null 2>&1 || true
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+run_logged() {
+  local name="$1"
+  shift
+  local log_file="$LOG_DIR/${name}.log"
+  echo "--- ${name}"
+  ("$@") 2>&1 | tee "$log_file"
+  local rc=${PIPESTATUS[0]}
+  if [[ "$rc" -ne 0 ]]; then
+    OVERALL_RC=1
+    echo "--- ${name} failed (exit ${rc}); log: ${log_file#$REPO_ROOT/}" >&2
+  fi
+  return "$rc"
+}
+
+vitest_bin_for() {
+  local workspace="$1"
+  if [[ -x "$REPO_ROOT/$workspace/node_modules/.bin/vitest" ]]; then
+    printf '%s\n' "$REPO_ROOT/$workspace/node_modules/.bin/vitest"
+  else
+    printf '%s\n' "$REPO_ROOT/node_modules/.bin/vitest"
+  fi
+}
+
+run_vitest_workspace() {
+  local label="$1"
+  local workspace="$2"
+  local out_file="$3"
+  local config="${4:-}"
+  local pass_with_no_tests="${5:-0}"
+  local bin=""
+  bin="$(vitest_bin_for "$workspace")"
+  local log_file="$LOG_DIR/${label}.log"
+  local -a cmd=("$bin" run --reporter=default --reporter=json "--outputFile.json=$out_file")
+  if [[ "$pass_with_no_tests" == '1' ]]; then
+    cmd+=(--passWithNoTests)
+  fi
+  if [[ -n "$config" ]]; then
+    cmd+=(--config "$config")
+  fi
+  echo "--- ${label}"
+  (cd "$REPO_ROOT/$workspace" && "${cmd[@]}") 2>&1 | tee "$log_file"
+  local rc=${PIPESTATUS[0]}
+  if [[ "$rc" -ne 0 ]]; then
+    OVERALL_RC=1
+    echo "--- ${label} failed (exit ${rc}); log: ${log_file#$REPO_ROOT/}" >&2
+  fi
+  return "$rc"
+}
+
+list_workspaces_with_tests() {
+  node -e '
+const fs = require("node:fs");
+const path = require("node:path");
+const rootPkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const patterns = Array.isArray(rootPkg.workspaces)
+  ? rootPkg.workspaces
+  : Array.isArray(rootPkg.workspaces?.packages)
+    ? rootPkg.workspaces.packages
+    : [];
+function expand(pattern, index = 0) {
+  const parts = pattern.split("/");
+  function walk(current, partIndex) {
+    if (partIndex === parts.length) {
+      const pkgPath = path.join(current, "package.json");
+      return fs.existsSync(pkgPath) ? [current] : [];
+    }
+    const part = parts[partIndex];
+    if (part === "*") {
+      if (!fs.existsSync(current)) return [];
+      const found = [];
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          found.push(...walk(path.join(current, entry.name), partIndex + 1));
+        }
+      }
+      return found;
+    }
+    return walk(path.join(current, part), partIndex + 1);
+  }
+  return walk(".", 0);
+}
+const seen = new Set();
+for (const pattern of patterns) {
+  for (const workspace of expand(pattern)) {
+    if (seen.has(workspace)) continue;
+    seen.add(workspace);
+    if (workspace === "apps/api" || workspace === "apps/management-api") continue;
+    const pkgPath = path.join(workspace, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    const script = pkg.scripts && pkg.scripts.test;
+    if (typeof script !== "string" || script.trim() === "") continue;
+    process.stdout.write(`${workspace}\t${script}\n`);
+  }
+}
+'
+}
+
+run_unit_tests() {
+  local list=""
+  if ! list="$(list_workspaces_with_tests)"; then
+    write_generic_failure unit "unit workspace discovery" "Could not resolve npm workspaces" "$FRAGMENT_DIR/unit-discovery-fallback.json"
+    return
+  fi
+  local ws=""
+  local script=""
+  while IFS=$'\t' read -r ws script; do
+    [[ -n "$ws" ]] || continue
+    local safe=""
+    safe="$(printf '%s' "$ws" | tr '/.' '--')"
+    if printf '%s' "$script" | grep -q 'vitest'; then
+      local out_file="$FRAGMENT_DIR/unit-${safe}.json"
+      local pass_flag=0
+      if printf '%s' "$script" | grep -q -- '--passWithNoTests'; then
+        pass_flag=1
+      fi
+      run_vitest_workspace "unit-${safe}" "$ws" "$out_file" "" "$pass_flag" || true
+      if [[ -f "$out_file" ]]; then
+        record_fragment vitest unit "$out_file"
+      else
+        write_generic_failure unit "unit workspace ${ws}" "Vitest did not write JSON output; see logs/unit-${safe}.log" "$FRAGMENT_DIR/unit-${safe}-fallback.json"
+      fi
+    else
+      if ! run_logged "unit-${safe}" npm run test -w "$ws"; then
+        write_generic_failure unit "unit workspace ${ws}" "npm run test -w ${ws} failed; see logs/unit-${safe}.log" "$FRAGMENT_DIR/unit-${safe}-fallback.json"
+      fi
+    fi
+  done <<< "$list"
+
+  local mobile_out="$FRAGMENT_DIR/mobile-unit.json"
+  if run_logged mobile-unit npm --prefix apps/mobile run test -- --reporter=default --reporter=json "--outputFile.json=$mobile_out"; then
+    :
+  fi
+  if [[ -f "$mobile_out" ]]; then
+    record_fragment vitest mobile-unit "$mobile_out"
+  else
+    write_generic_failure mobile-unit "mobile unit tests" "Mobile Vitest did not write JSON output; see logs/mobile-unit.log" "$FRAGMENT_DIR/mobile-unit-fallback.json"
+  fi
+}
+
+run_api_tests() {
+  local api_out="$FRAGMENT_DIR/api-integration-app.json"
+  run_vitest_workspace api-integration-app apps/api "$api_out" "" 0 || true
+  if [[ -f "$api_out" ]]; then
+    record_fragment vitest api-integration "$api_out"
+  else
+    write_generic_failure api-integration "apps/api integration tests" "Vitest did not write JSON output; see logs/api-integration-app.log" "$FRAGMENT_DIR/api-integration-app-fallback.json"
+  fi
+
+  local mgmt_out="$FRAGMENT_DIR/api-integration-management.json"
+  run_vitest_workspace api-integration-management apps/management-api "$mgmt_out" "" 0 || true
+  if [[ -f "$mgmt_out" ]]; then
+    record_fragment vitest api-integration "$mgmt_out"
+  else
+    write_generic_failure api-integration "apps/management-api integration tests" "Vitest did not write JSON output; see logs/api-integration-management.log" "$FRAGMENT_DIR/api-integration-management-fallback.json"
+  fi
+
+  local mgmt_real_out="$FRAGMENT_DIR/api-integration-management-real.json"
+  run_vitest_workspace api-integration-management-real apps/management-api "$mgmt_real_out" vitest.admin-session.real.config.ts 0 || true
+  if [[ -f "$mgmt_real_out" ]]; then
+    record_fragment vitest api-integration "$mgmt_real_out"
+  else
+    write_generic_failure api-integration "apps/management-api admin-session integration tests" "Vitest did not write JSON output; see logs/api-integration-management-real.log" "$FRAGMENT_DIR/api-integration-management-real-fallback.json"
+  fi
+}
+
+read_spec_order() {
+  local file="$1"
+  if [[ -f "$REPO_ROOT/$file" ]]; then
+    tr '\n' ';' < "$REPO_ROOT/$file"
+  fi
+}
+
+run_playwright_variant() {
+  local suite_id="$1"
+  local dir_name="$2"
+  local script_name="$3"
+  local workspace="$4"
+  local spec_order="$5"
+  local out_dir="$REPORT_DIR/$dir_name"
+  mkdir -p "$out_dir"
+  local rc=0
+  run_logged "playwright-${suite_id}" \
+    env CI="$CI" \
+    PLAYWRIGHT_HTML_OUTPUT_DIR="$out_dir" \
+    E2E_STEP_SCREENSHOTS=true \
+    PLAYWRIGHT_HTML_OPEN=never \
+    E2E_SPEC_ORDER="$spec_order" \
+    npm run "$script_name" -w "$workspace" -- --reporter=../../scripts/e2e-html-steps-reporter.ts || rc=$?
+  local sidecar="$out_dir/playwright.json"
+  if [[ -f "$sidecar" ]]; then
+    record_fragment playwright "$suite_id" "$sidecar"
+    if [[ "$rc" -ne 0 ]]; then
+      if ! node -e '
+const fs = require("node:fs");
+const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+const unexpected = Number(data?.stats?.unexpected ?? 0);
+process.exit(unexpected > 0 ? 0 : 1);
+' "$sidecar"; then
+        write_generic_failure "$suite_id" "Playwright runner ${suite_id}" "Playwright exited ${rc} without reporting a failed test; see logs/playwright-${suite_id}.log" "$FRAGMENT_DIR/playwright-${suite_id}-runner-fallback.json"
+      fi
+    fi
+  else
+    write_generic_failure "$suite_id" "Playwright suite ${suite_id}" "Playwright did not write playwright.json; see logs/playwright-${suite_id}.log" "$FRAGMENT_DIR/playwright-${suite_id}-fallback.json"
+  fi
+}
+
+run_playwright_suites() {
+  local web_order=""
+  local mgmt_order=""
+  web_order="$(read_spec_order makefiles/local/e2e-spec-order-web.txt)"
+  mgmt_order="$(read_spec_order makefiles/local/e2e-spec-order-management-web.txt)"
+
+  run_playwright_variant web web test:e2e @podverse/web "$web_order"
+  run_playwright_variant web-cloudflare-enabled web-cloudflare-enabled test:e2e:cloudflare-enabled @podverse/web ""
+  run_playwright_variant web-cookie-consent-enabled web-cookie-consent-enabled test:e2e:cookie-consent-enabled @podverse/web ""
+  run_playwright_variant web-signup-enabled web-signup-enabled test:e2e:signup-enabled @podverse/web ""
+  run_playwright_variant web-custom-themes-native web-custom-themes-native test:e2e:custom-themes-native @podverse/web ""
+  run_playwright_variant web-custom-themes-remote web-custom-themes-remote test:e2e:custom-themes-remote @podverse/web ""
+  run_playwright_variant web-custom-themes-combo web-custom-themes-combo test:e2e:custom-themes-combo @podverse/web ""
+  run_playwright_variant web-catalog-restricted web-catalog-restricted test:e2e:catalog-restricted @podverse/web ""
+  run_playwright_variant management-web management-web test:e2e @podverse/management-web "$mgmt_order"
+  run_playwright_variant management-web-cloudflare-enabled management-web-cloudflare-enabled test:e2e:cloudflare-enabled @podverse/management-web ""
+
+  if ! run_logged e2e-report-hub node "$REPO_ROOT/scripts/e2e-html-hub-report.mjs" "$REPORT_DIR"; then
+    echo "Warning: E2E HTML report hub generation failed." >&2
+  fi
+}
+
+run_unit_tests
+
+if run_logged e2e-deps make e2e_deps && run_logged e2e-seed-initial make e2e_seed; then
+  run_api_tests
+  if run_logged seed-web env EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs \
+    && run_logged seed-management-web node tools/management-web/seed-e2e.mjs; then
+    run_playwright_suites
+  else
+    write_generic_failure web-api "nightly E2E seed" "E2E seed failed; see logs/seed-web.log and logs/seed-management-web.log" "$FRAGMENT_DIR/web-api-seed-fallback.json"
+  fi
+else
+  write_generic_failure web-api "nightly web/API setup" "make e2e_deps or e2e_seed failed; see logs/e2e-deps.log and logs/e2e-seed-initial.log" "$FRAGMENT_DIR/web-api-setup-fallback.json"
+fi
+
+write_manifest
+exit "$OVERALL_RC"

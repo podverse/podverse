@@ -13,7 +13,12 @@
     },
     {
       "action": "shell",
-      "resource": "git push *--force*",
+      "resource": "git push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --force*",
       "effect": "ask"
     },
     {
@@ -28,12 +33,22 @@
     },
     {
       "action": "shell",
-      "resource": "git push *--no-verify*",
+      "resource": "git push --no-verify*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git push *--delete*",
+      "resource": "git push * --no-verify*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --delete*",
       "effect": "ask"
     },
     {
@@ -43,22 +58,42 @@
     },
     {
       "action": "shell",
-      "resource": "git push *--all*",
+      "resource": "git push --all*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git push *--mirror*",
+      "resource": "git push * --all*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git push *--tags*",
+      "resource": "git push --mirror*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git push *--follow-tags*",
+      "resource": "git push * --mirror*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --follow-tags*",
       "effect": "ask"
     },
     {
@@ -318,27 +353,52 @@
     },
     {
       "action": "shell",
-      "resource": "git * push *--force*",
+      "resource": "git * push --force*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git * push *--no-verify*",
+      "resource": "git * push * --force*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git * push *--delete*",
+      "resource": "git * push --no-verify*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git * push *--tags*",
+      "resource": "git * push * --no-verify*",
       "effect": "ask"
     },
     {
       "action": "shell",
-      "resource": "git * push *--follow-tags*",
+      "resource": "git * push --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push * --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push * --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git * push * --follow-tags*",
       "effect": "ask"
     },
     {
@@ -373,6 +433,16 @@
     },
     {
       "action": "shell",
+      "resource": "gh issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh * issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "gh release create *",
       "effect": "ask"
     },
@@ -403,7 +473,97 @@
     },
     {
       "action": "shell",
-      "resource": "*sync-*-to-*.sh*",
+      "resource": "sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "./*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "../*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/*/scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "zsh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "dash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/local/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/opt/homebrew/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "env *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "command *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "time *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nice *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nohup *sync-*-to-*.sh*",
       "effect": "ask"
     },
     {
@@ -484,6 +644,206 @@
     {
       "action": "shell",
       "resource": "git commit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue edit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue close *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue reopen *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr create *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr comment *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr edit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git log *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git show *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git grep *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git blame *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git describe *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-parse *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git shortlog *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git merge-base *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git ls-files *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git ls-tree *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git cat-file *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git for-each-ref *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash show *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr checks *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr diff *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh release view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh release list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh run list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh run view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh run watch *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh search *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh api *",
       "effect": "allow"
     },
     {
