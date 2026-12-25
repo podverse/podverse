@@ -1,1 +1,0 @@
-- Fix the pre-public free-software Android APK CI job to accept the generated Gradle signing syntax.
