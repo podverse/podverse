@@ -26,7 +26,9 @@ mv .llm/plans/active/monorepo-migration/02-packages-outline.md \
 
 Plan-only PRs stay draft until the implementation work is complete; never merge plan files
 to `develop`. Existing files under `.llm/plans/active/` on `develop` are reference snapshots,
-not a merge target.
+not a merge target. Never merge a draft PR or ask the operator to merge one; mark an
+implementation PR ready once it is safe to merge. If plan content is needed in another draft
+PR, move the plans into that PR instead of merging the plan draft.
 
 A draft PR is the unit of ownership for a plan or incomplete slice of work. Update it as the
 plan changes. When a slice can land independently, split it into its own draft PR. A

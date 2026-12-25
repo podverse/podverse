@@ -8,17 +8,17 @@ checkout unless told to. Every write uses a sibling worktree from `origin/develo
 work uses `llm/<slug>` and a draft PR until complete. Keep primary clean; do not plan when
 one shot suffices.
 
-When done, commit, push, and open the PR (URL to operator). Draft only when unsafe to merge
-(incomplete, stacked, checks/live verification owed), or includes unmerged plans. Mark ready
-once safe. Ask only on ambiguity, failing check, or operator step.
+When done, commit, push, and open the PR (URL to operator). Draft only if unsafe to merge
+(incomplete, stacked, checks/live verification owed), or unmerged plans. Mark ready once safe.
+Never merge or ask to merge a draft PR; plan-only drafts never merge. Move plans to another
+draft PR. Ask only on ambiguity, failing check, or operator step.
 
 Commits must keep the operator's configured Git identity. Never override it (`-c user.name`/
 `user.email`, `--author`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`) or use an agent/tool name or
 placeholder email. Stop if identity is missing.
 
-Plan-only PRs stay draft until complete; never merge plans to `develop`. Split/close per
-**plan-lifecycle**. Before marking completed plans ready, move them to
-`.llm/plans/completed/`, commit and push, then delete them in a second commit and push. See
+Split/close per **plan-lifecycle**. Before marking plans ready, move them to
+`.llm/plans/completed/`, commit and push, then delete them in a second commit. See
 **plan-completion**.
 Behavior changes need a GitHub issue first; include its number in the commit subject.
 Never merge/publish/push a protected branch unless the message or skill says so.
