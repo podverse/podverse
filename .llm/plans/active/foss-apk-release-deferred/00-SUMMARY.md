@@ -89,14 +89,14 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated. 2026-12-24 pre-public
   CI/test-only APK setup override recorded; pre-public storage, signing, secret names, and CI
-  config settled. Pre-public CI slice implemented in draft PR #1062; dedicated test keystore
+  config settled. Pre-public CI slice implemented in PR #1062; dedicated test keystore
   created outside git and GitHub Actions test secrets/variables plus public build variables
   populated.
 - **Next agent work:** After the operator merges #1062 and runs the first pre-public APK
   workflow, record the measured wall time/size and decide whether staging should keep the APK
   job on for every alpha. Public/F-Droid/main-release work stays deferred.
 - **Operator decisions:** none.
-- **Operator actions:** Review and merge draft PR #1062, then run the staging publish workflow
+- **Operator actions:** Review and merge PR #1062, then run the staging publish workflow
   and verify the staging prerelease contains `podverse-foss-arm64-v8a.apk`, install it on a
   device without Play Services, confirm a second staging run does not start EAS, and record
   the measured wall time. Remove test artifacts later. Public release still requires the

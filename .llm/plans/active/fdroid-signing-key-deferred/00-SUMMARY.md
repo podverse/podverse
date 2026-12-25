@@ -97,12 +97,12 @@ an open operator decision in `foss-apk-release-deferred`.
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated; 2026-12-24 pre-public test-only
   setup override recorded; pre-public signing settled as a dedicated test keystore separate
-  from the release key. Pre-public CI slice implemented in draft PR #1062; dedicated test
+  from the release key. Pre-public CI slice implemented in PR #1062; dedicated test
   keystore created outside git and test secrets/variables set.
 - **Next agent work:** None in this key plan until the operator merges #1062 and runs the
   pre-public workflow; release key creation waits for a public lane.
 - **Operator decisions:** none.
-- **Operator actions:** Review and merge draft PR #1062, then run the staging publish workflow
+- **Operator actions:** Review and merge PR #1062, then run the staging publish workflow
   and verify the test-only APK/device install; remove test artifacts and disable/clean up test
   secrets before public release. For public/F-Droid release, retain the prior steps: generate
   the release keystore and passwords; keep the primary and offline encrypted backup outside
