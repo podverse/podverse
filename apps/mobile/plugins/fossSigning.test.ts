@@ -85,6 +85,28 @@ describe('applyFossSigningToAppBuildGradle', () => {
     expect(result).not.toContain('storePassword "');
   });
 
+  it('accepts Gradle Groovy space-assignment syntax', () => {
+    const groovySyntax = `android {
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+`;
+    const result = applyFossSigningToAppBuildGradle(groovySyntax);
+    expect(result).toContain('            signingConfig signingConfigs.release\n');
+    expect(result).not.toContain('signingConfig = signingConfigs.release');
+  });
+
   it('is idempotent', () => {
     const once = applyFossSigningToAppBuildGradle(BUILD_GRADLE);
     expect(applyFossSigningToAppBuildGradle(once)).toBe(once);

@@ -58,21 +58,24 @@ const applyFossSigningToAppBuildGradle = (contents) => {
   }
 
   let releaseSigningIndex = -1;
+  let releaseSigningMatch = null;
   for (let i = releaseIndex + 1; i < lines.length; i += 1) {
-    if (/^\s*signingConfig\s*=\s*signingConfigs\.debug\s*$/.test(lines[i])) {
+    const debugMatch = lines[i].match(/^(\s*)signingConfig(\s*(?:=\s*)?)signingConfigs\.debug\s*$/);
+    if (debugMatch) {
       releaseSigningIndex = i;
+      releaseSigningMatch = debugMatch;
       break;
     }
-    if (/^\s*signingConfig\s*=\s*signingConfigs\.release\s*$/.test(lines[i])) {
+    if (/^\s*signingConfig(?:\s*=\s*|\s+)signingConfigs\.release\s*$/.test(lines[i])) {
       return contents;
     }
   }
-  if (releaseSigningIndex === -1) {
+  if (releaseSigningIndex === -1 || releaseSigningMatch === null) {
     throw new Error('Release buildType does not reference signingConfigs.debug.');
   }
 
-  const releaseSigningIndent = lines[releaseSigningIndex].match(/^\s*/)[0];
-  lines[releaseSigningIndex] = `${releaseSigningIndent}signingConfig = signingConfigs.release`;
+  lines[releaseSigningIndex] =
+    `${releaseSigningMatch[1]}signingConfig${releaseSigningMatch[2]}signingConfigs.release`;
 
   lines.splice(signingConfigsIndex + 1, 0, RELEASE_SIGNING_CONFIG);
 
