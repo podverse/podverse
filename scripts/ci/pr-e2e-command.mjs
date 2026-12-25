@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Strict parser and authorization helper for on-demand PR /e2e comments.
-// Never executes comment text. The workflow calls this before checkout or secret access.
+// Legacy parser and authorization helper from plan 08a for the retired /e2e PR-comment trigger.
+// The 2026-12-25 operator decision uses manual workflow_dispatch only; plan 08b does not invoke
+// this helper. Kept for historical unit coverage until a later cleanup decides to remove it.
+// Never executes comment text.
 
 import fs from 'node:fs';
 import path from 'node:path';
