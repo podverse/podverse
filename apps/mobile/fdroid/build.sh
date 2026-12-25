@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the free-software Android APK: com.podverse.fdroid, UnifiedPush, no store billing.
-# Signs with the debug keystore from the generated apps/mobile/android project. Uses no EAS
-# and no secrets. Replaces apps/mobile/android with the free-software project.
+# Signs with the debug keystore from the generated apps/mobile/android project, or with an
+# external keystore when all FOSS_ANDROID_KEYSTORE_PATH, FOSS_ANDROID_KEYSTORE_PASSWORD,
+# FOSS_ANDROID_KEY_ALIAS, and FOSS_ANDROID_KEY_PASSWORD values are set in the environment.
+# Uses no EAS and never commits secrets. Replaces apps/mobile/android with the free-software project.
 # Patches expo-notifications to drop Firebase and restores the installed package on exit.
 # The dependency scan fails the build when the release APK still contains a forbidden library.
 #
@@ -172,6 +174,23 @@ if [[ ! "$API_URL" =~ ^https://[^/]+/api/v[0-9]+ ]]; then
   exit 1
 fi
 
+SIGNING_MODE="debug-keystore"
+if [[ -n "${FOSS_ANDROID_KEYSTORE_PATH:-}" || -n "${FOSS_ANDROID_KEYSTORE_PASSWORD:-}" \
+  || -n "${FOSS_ANDROID_KEY_ALIAS:-}" || -n "${FOSS_ANDROID_KEY_PASSWORD:-}" ]]; then
+  if [[ -z "${FOSS_ANDROID_KEYSTORE_PATH:-}" || -z "${FOSS_ANDROID_KEYSTORE_PASSWORD:-}" \
+    || -z "${FOSS_ANDROID_KEY_ALIAS:-}" || -z "${FOSS_ANDROID_KEY_PASSWORD:-}" ]]; then
+    echo "Error: FOSS_ANDROID_KEYSTORE_PATH, FOSS_ANDROID_KEYSTORE_PASSWORD, FOSS_ANDROID_KEY_ALIAS, and FOSS_ANDROID_KEY_PASSWORD must all be set to sign with an external keystore." >&2
+    exit 1
+  fi
+  if [[ ! -f "$FOSS_ANDROID_KEYSTORE_PATH" ]]; then
+    echo "Error: FOSS_ANDROID_KEYSTORE_PATH does not point to a file: ${FOSS_ANDROID_KEYSTORE_PATH}" >&2
+    exit 1
+  fi
+  SIGNING_MODE="external-keystore"
+  export FOSS_ANDROID_KEYSTORE_PATH FOSS_ANDROID_KEYSTORE_PASSWORD \
+    FOSS_ANDROID_KEY_ALIAS FOSS_ANDROID_KEY_PASSWORD
+fi
+
 VERSION_NAME="$(node -p "require('${MOBILE_DIR}/package.json').version")"
 VERSION_CODE="$(node -p "require('${MOBILE_DIR}/androidFlavor.js').fossAndroidVersionCode(require('${MOBILE_DIR}/package.json').version)")"
 APPLICATION_ID="$(node -p "require('${MOBILE_DIR}/androidFlavor.js').FOSS_ANDROID_APPLICATION_ID")"
@@ -262,11 +281,20 @@ if [[ "$MANIFEST_HAS_TOKEN" -eq 1 ]]; then
 fi
 
 set +e
-CERTS="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)"
+CERTS="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
 CERTS_STATUS=$?
 set -e
 if [[ "$CERTS_STATUS" -ne 0 ]]; then
   check_fail "apksigner verify failed." "exit 0" "$CERTS"
+fi
+if [[ "$SIGNING_MODE" == "external-keystore" ]]; then
+  if [[ "$CERTS" != *"Verified using v2 scheme (APK Signature Scheme v2): true"* \
+    || "$CERTS" != *"Verified using v3 scheme (APK Signature Scheme v3): true"* \
+    || "$CERTS" == *"Verified using v1 scheme (JAR signing): true"* ]]; then
+    check_fail "External keystore signing must use APK Signature Scheme v2 and v3 without v1." \
+      "Verified using v2 scheme (APK Signature Scheme v2): true; Verified using v3 scheme (APK Signature Scheme v3): true; Verified using v1 scheme (JAR signing): false" \
+      "$CERTS"
+  fi
 fi
 SIGNER_SHA256=""
 while IFS= read -r line; do
@@ -371,6 +399,7 @@ export FDROID_BUILD_APK_FILE="$APK_NAME"
 export FDROID_BUILD_APK_BYTES="$APK_BYTES"
 export FDROID_BUILD_APK_SHA256="$APK_SHA256"
 export FDROID_BUILD_SIGNER_SHA256="$SIGNER_SHA256"
+export FDROID_BUILD_SIGNING_MODE="$SIGNING_MODE"
 export FDROID_BUILD_EXPO_NOTIFICATIONS_PATCH="$EXPO_NOTIFICATIONS_PATCH_FILE"
 export FDROID_BUILD_DEPENDENCY_SCAN="$OUT_DIR/dependency-scan.json"
 export FDROID_BUILD_GIT_COMMIT="$GIT_COMMIT"
@@ -398,7 +427,7 @@ const info = {
   apkBytes: Number(process.env.FDROID_BUILD_APK_BYTES),
   apkSha256: process.env.FDROID_BUILD_APK_SHA256,
   signerSha256: process.env.FDROID_BUILD_SIGNER_SHA256,
-  signing: "debug-keystore",
+  signing: process.env.FDROID_BUILD_SIGNING_MODE,
   expoNotificationsPatch: process.env.FDROID_BUILD_EXPO_NOTIFICATIONS_PATCH,
   dependencyScan: JSON.parse(fs.readFileSync(process.env.FDROID_BUILD_DEPENDENCY_SCAN, "utf8")),
   gitCommit: process.env.FDROID_BUILD_GIT_COMMIT,

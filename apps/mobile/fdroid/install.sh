@@ -112,7 +112,7 @@ set -e
 
 if [[ "$INSTALL_OUTPUT" == *INSTALL_FAILED_UPDATE_INCOMPATIBLE* ]]; then
   printf '%s\n' "$INSTALL_OUTPUT" >&2
-  echo "A com.podverse.fdroid signed with a different key is already installed, most often the F-Droid build of the old app. This APK carries a local debug signature and cannot replace it. This script never uninstalls it, and uninstalling it deletes that app's data. Use a device or emulator without it." >&2
+  echo "A com.podverse.fdroid signed with a different key is already installed, most often the F-Droid build of the old app. This APK carries a local test/debug signature and cannot replace it. This script never uninstalls it, and uninstalling it deletes that app's data. Use a device or emulator without it." >&2
   exit 1
 fi
 if [[ "$INSTALL_OUTPUT" == *INSTALL_FAILED_VERSION_DOWNGRADE* ]]; then

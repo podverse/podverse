@@ -1,0 +1,1 @@
+- CI: add a gated pre-public free-software Android APK job that builds on GitHub Actions with a dedicated test keystore and attaches test-only `podverse-foss-arm64-v8a.apk` to staging prereleases for CI setup and measurement; assets are removed later.

@@ -25,6 +25,8 @@ proposals 3211 and 3403 are closed and added no flag.
 
 ## Open blockers
 
+Pre-public CI test artifacts are not public distribution and do not resolve these blockers.
+
 ### Play Install Referrer
 
 `expo-application` declares `com.android.installreferrer:installreferrer:2.2` on its Android
