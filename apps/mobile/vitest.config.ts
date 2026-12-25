@@ -29,7 +29,8 @@ import { defineConfig } from 'vitest/config';
  * the free-software dependency-scan classifier (`fdroid/scanDependencies.test.ts`),
  * the Android network security config that permits
  * cleartext in general and refuses it to the app's HTTPS API host
- * (`plugins/androidNetworkSecurity.js`), the custom API address and health verdict
+ * (`plugins/androidNetworkSecurity.js`), the free-software external-keystore signing patch
+ * (`plugins/fossSigning.js`), the custom API address and health verdict
  * (`src/config/customApiUrl.ts`), the clear-screen row copy and the AsyncStorage / sqlite keep-or-drop
  * rules (`src/config/customApiClearLists.ts`, `src/data/customApiLocalClearPlan.ts` — the erase module
  * talks to SQLite and SecureStore and stays out of this suite), deep-link path mapping
@@ -219,6 +220,7 @@ export default defineConfig({
     include: [
       'modules/podverse-media-engine/src/**/*.test.ts',
       'plugins/androidNetworkSecurity.test.ts',
+      'plugins/fossSigning.test.ts',
       'plugins/notificationServiceExtension.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
       'src/auth/AuthProvider.test.tsx',

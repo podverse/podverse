@@ -478,3 +478,120 @@ jobs:
               prerelease: true,
             });
             core.info("Created release: " + rel.data.html_url);
+
+  publish-foss-apk:
+    needs: [reserve-version, github-prerelease-create]
+    if: vars.FOSS_ANDROID_TEST_APK_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Build and sign free-software APK
+        env:
+          FOSS_ANDROID_API_BASE_URL: ${{ vars.FOSS_ANDROID_API_BASE_URL }}
+          FOSS_ANDROID_WEB_BASE_URL: ${{ vars.FOSS_ANDROID_WEB_BASE_URL }}
+          FOSS_ANDROID_TEST_KEY_ALIAS: ${{ vars.FOSS_ANDROID_TEST_KEY_ALIAS }}
+          FOSS_ANDROID_TEST_KEYSTORE_BASE64: ${{ secrets.FOSS_ANDROID_TEST_KEYSTORE_BASE64 }}
+          FOSS_ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.FOSS_ANDROID_TEST_KEYSTORE_PASSWORD }}
+          FOSS_ANDROID_TEST_KEY_PASSWORD: ${{ secrets.FOSS_ANDROID_TEST_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${FOSS_ANDROID_API_BASE_URL:-}" ]] || missing+=("variable FOSS_ANDROID_API_BASE_URL")
+          [[ -n "${FOSS_ANDROID_WEB_BASE_URL:-}" ]] || missing+=("variable FOSS_ANDROID_WEB_BASE_URL")
+          [[ -n "${FOSS_ANDROID_TEST_KEY_ALIAS:-}" ]] || missing+=("variable FOSS_ANDROID_TEST_KEY_ALIAS")
+          [[ -n "${FOSS_ANDROID_TEST_KEYSTORE_BASE64:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEYSTORE_BASE64")
+          [[ -n "${FOSS_ANDROID_TEST_KEYSTORE_PASSWORD:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEYSTORE_PASSWORD")
+          [[ -n "${FOSS_ANDROID_TEST_KEY_PASSWORD:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEY_PASSWORD")
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing pre-public APK CI configuration: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+
+          ENV_FILE="$RUNNER_TEMP/mobile-fdroid.env"
+          KEYSTORE_PATH="$RUNNER_TEMP/foss-test.keystore"
+          cleanup() { rm -f "$ENV_FILE" "$KEYSTORE_PATH"; }
+          trap cleanup EXIT
+          umask 077
+          {
+            printf 'EXPO_PUBLIC_MOBILE_API_BASE_URL=%q\n' "$FOSS_ANDROID_API_BASE_URL"
+            printf 'EXPO_PUBLIC_MOBILE_WEB_BASE_URL=%q\n' "$FOSS_ANDROID_WEB_BASE_URL"
+          } > "$ENV_FILE"
+          printf '%s' "$FOSS_ANDROID_TEST_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          if [[ ! -s "$KEYSTORE_PATH" ]]; then
+            echo "Decoded test keystore is empty." >&2
+            exit 1
+          fi
+
+          FOSS_ANDROID_KEYSTORE_PATH="$KEYSTORE_PATH" \
+          FOSS_ANDROID_KEYSTORE_PASSWORD="$FOSS_ANDROID_TEST_KEYSTORE_PASSWORD" \
+          FOSS_ANDROID_KEY_ALIAS="$FOSS_ANDROID_TEST_KEY_ALIAS" \
+          FOSS_ANDROID_KEY_PASSWORD="$FOSS_ANDROID_TEST_KEY_PASSWORD" \
+          npm run mobile:fdroid:build -- --env-file "$ENV_FILE" --abi arm64-v8a
+
+          APK_FILE="$(node -p "require('./.artifacts/mobile-fdroid/build-info.json').apkFile")"
+          cp ".artifacts/mobile-fdroid/${APK_FILE}" "$RUNNER_TEMP/podverse-foss-arm64-v8a.apk"
+
+      - name: Attach pre-public APK to staging prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.reserve-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release upload "$VERSION" "$RUNNER_TEMP/podverse-foss-arm64-v8a.apk" --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Write APK build summary
+        if: always()
+        env:
+          INFO: .artifacts/mobile-fdroid/build-info.json
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$INFO" ]]; then
+            {
+              echo "## Free-software APK (pre-public test-only)"
+              echo ""
+              echo "Build info was not produced."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require('fs');
+          const info = JSON.parse(fs.readFileSync(process.env.INFO, 'utf8'));
+          const phases = Object.entries(info.phaseSeconds)
+            .map(([name, seconds]) => `${name}=${seconds}s`)
+            .join(', ');
+          const noted = info.dependencyScan.noted.length
+            ? info.dependencyScan.noted.map((entry) => `\`${entry}\``).join(', ')
+            : 'none';
+          const lines = [
+            '## Free-software APK (pre-public test-only)',
+            '',
+            `- Version: \`${info.versionName}\` (${info.versionCode})`,
+            `- Application ID: \`${info.applicationId}\``,
+            `- APK: \`podverse-foss-arm64-v8a.apk\` (${info.apkBytes} bytes)`,
+            `- Total wall time: ${info.totalSeconds}s`,
+            `- Phases: ${phases}`,
+            `- Signing: \`${info.signing}\``,
+            `- Signer SHA-256: \`${info.signerSha256}\``,
+            `- Drift scan noted: ${noted}`,
+            `- Prebuilt Expo Maven repos: ${info.dependencyScan.prebuiltExpoMavenRepos}`,
+          ];
+          process.stdout.write(`${lines.join('\n')}\n`);
+          NODE

@@ -9,7 +9,9 @@ old app).
 
 Push is UnifiedPush, not FCM. Membership is purchased on the website. There is no Play Billing.
 
-This APK is not shipped anywhere. Play and iOS stay `com.podverse.app.next`.
+This APK is not published to F-Droid or a public app store. Pre-public CI may attach test-only
+artifacts to a staging GitHub prerelease; they are not for public testers and will be removed
+later. Play and iOS stay `com.podverse.app.next`.
 
 ## Prerequisites
 
@@ -17,7 +19,7 @@ This APK is not shipped anywhere. Play and iOS stay `com.podverse.app.next`.
 - JDK 17 or newer. Android Studio's bundled JBR is found automatically
 - Node from the repo dev shell
 
-No EAS login and no keystore.
+No EAS login. An external keystore is optional locally and used for CI signing; see Signing.
 
 ## Build Values
 
@@ -64,6 +66,28 @@ Fields that matter in `build-info.json`:
 - `apkBytes` — APK size in bytes
 - `totalSeconds` — wall time of the run
 - `phaseSeconds` — `install`, `prebuild`, `gradle`, and `checks`
+- `signing` — `debug-keystore` or `external-keystore`
+- `signerSha256` — public certificate fingerprint only
+
+## Pre-Public GitHub Prerelease (Test-Only)
+
+`.github/workflows/publish-staging.yml` has a gated non-blocking job after
+`github-prerelease-create` that builds `arm64-v8a` on `ubuntu-latest` and uploads
+`podverse-foss-arm64-v8a.apk` to the staging prerelease. It is pre-public for CI setup and
+decision-making: not for public testers, no F-Droid or store submission, and test assets are
+removed later.
+
+Repository setup (names only; never commit values):
+
+- Variable `FOSS_ANDROID_TEST_APK_ENABLED=true` enables the staging job; it is off when unset.
+- Variables `FOSS_ANDROID_API_BASE_URL` (required, `https://` and `/api/vN`) and
+  `FOSS_ANDROID_WEB_BASE_URL` (required public web URL) supply public build config.
+- Secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`, `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_TEST_KEY_PASSWORD`; variable `FOSS_ANDROID_TEST_KEY_ALIAS` hold the dedicated
+  test keystore. These are separate from the future release-key names.
+
+The workflow writes a temporary env file, decodes the keystore to a runner temp path, cleans
+both up, and reports APK size, wall time, signer fingerprint, and build info in the job summary.
 
 ## Install on a Device
 
@@ -121,10 +145,22 @@ Then `npm run mobile:android`.
 
 ## Signing
 
-The APK is signed with the debug keystore from the generated project. Anyone can produce that
-signature, so the APK stays on our own devices. A release key, and replacing the old F-Droid app
-in place, are later steps described in
-[14-fdroid.md](/docs/proposals/v4-to-v5-migration/14-fdroid.md).
+By default the APK is signed with the debug keystore from the generated project. Anyone can
+produce that signature, so debug-signed APKs stay on our own devices.
+
+To sign with an external keystore, export all four values together:
+
+- `FOSS_ANDROID_KEYSTORE_PATH` — path to a keystore outside git
+- `FOSS_ANDROID_KEYSTORE_PASSWORD`
+- `FOSS_ANDROID_KEY_ALIAS`
+- `FOSS_ANDROID_KEY_PASSWORD`
+
+The recipe then points Gradle's release build at that keystore, signs with APK Signature Scheme
+v2 and v3 without v1, and fails if only some values are set. `build-info.json` records
+`signing: "external-keystore"` and the public `signerSha256`. Never commit a keystore or
+password. The CI workflow uses a dedicated test keystore; discard it before public release. The
+final release key and replacing the old F-Droid app in place remain later operator steps
+described in [14-fdroid.md](/docs/proposals/v4-to-v5-migration/14-fdroid.md).
 
 ## Notifications Without Firebase
 

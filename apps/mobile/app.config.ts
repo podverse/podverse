@@ -75,6 +75,10 @@ const firebasePlugins: NonNullable<ExpoConfig['plugins']> = linkFirebase
   ? ['@react-native-firebase/app', '@react-native-firebase/messaging']
   : [];
 
+const fossSigningPlugins: NonNullable<ExpoConfig['plugins']> = fossAndroid
+  ? ['./plugins/withPodverseFossSigning']
+  : [];
+
 const config: ExpoConfig = {
   name: 'Podverse Next',
   slug: 'podverse-next',
@@ -215,6 +219,7 @@ const config: ExpoConfig = {
     ['expo-screen-orientation', { initialOrientation: 'PORTRAIT_UP' }],
     './plugins/withPodverseVideoPlayback',
     './plugins/withPodverseAndroidNetworkSecurity',
+    ...fossSigningPlugins,
     // Cloud backup and device transfer omit the SecureStore shared preferences when this
     // plugin sets fullBackupContent and dataExtractionRules. Installing the package does
     // not apply those attributes.
