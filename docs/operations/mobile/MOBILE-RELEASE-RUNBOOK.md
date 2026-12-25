@@ -13,11 +13,11 @@ This runbook covers Track 4 release operations for the next-gen mobile app (`com
 Mobile store builds are **operator-triggered only**. Merging to `staging` or `main` publishes
 **server images only**. It never builds or submits the mobile app.
 
-| EAS profile  | Target                                    | EAS environment | Distribution target                         | How to ship                                      |
-| ------------ | ----------------------------------------- | --------------- | ------------------------------------------- | ------------------------------------------------ |
-| `internal`   | Internal (alpha data/config)              | `development`   | Dev client / internal distribution          | Local Make when needed (not a store track)       |
-| `beta`       | Public (same public data/config as prod)  | `preview`*      | TestFlight internal + Play internal (draft) | `make mobile_eas_ios_*` / `mobile_eas_android_*` |
-| `production` | Public (same public data/config as prod)  | `production`    | App Store / Play production                 | Same Make targets with `PROFILE=production`      |
+| EAS profile  | Target                                   | EAS environment | Distribution target                         | How to ship                                      |
+| ------------ | ---------------------------------------- | --------------- | ------------------------------------------- | ------------------------------------------------ |
+| `internal`   | Internal (alpha data/config)             | `development`   | Dev client / internal distribution          | Local Make when needed (not a store track)       |
+| `beta`       | Public (same public data/config as prod) | `preview`*      | TestFlight internal + Play internal (draft) | `make mobile_eas_ios_*` / `mobile_eas_android_*` |
+| `production` | Public (same public data/config as prod) | `production`    | App Store / Play production                 | Same Make targets with `PROFILE=production`      |
 
 \* Current mismatch to correct before the next beta build: `beta` reads `preview`, which the
 earlier setup populated with alpha values. Move alpha/internal values to the internal target and
