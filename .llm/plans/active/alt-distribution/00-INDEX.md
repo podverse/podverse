@@ -160,7 +160,12 @@ A later planning pass treats a note in this section as newer than the decision l
    signing path, asset naming, Obtainium/test install on a device without Play Services, and
    build-time measurement. They help prepare the recipe and inputs F-Droid will later build, but
    do not satisfy F-Droid review, reproducible-build, or publication prerequisites.
-3. **Signing and storage choices still open.** Which test-only storage/channel is wired first,
-   and whether test builds use a test/debug key or the future release key, are open operator
-   decisions tracked in `foss-apk-release-deferred`. Debug/test-signed artifacts are never
-   public release artifacts.
+3. **Pre-public storage and signing settled.** Publish test-only `podverse-foss-arm64-v8a.apk`
+   to the staging GitHub prerelease using a dedicated test keystore separate from the future
+   release key. Debug/test-signed artifacts are never public release artifacts. See
+   `foss-apk-release-deferred`.
+4. **Pre-public CI names.** Use repository variables `FOSS_ANDROID_TEST_APK_ENABLED`,
+   `FOSS_ANDROID_API_BASE_URL`, `FOSS_ANDROID_WEB_BASE_URL`, and
+   `FOSS_ANDROID_TEST_KEY_ALIAS`, and secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
+   `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`; values never
+   enter git.

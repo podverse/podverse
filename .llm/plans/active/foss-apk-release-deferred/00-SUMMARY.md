@@ -47,9 +47,10 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 
 ## What has to be true before it starts
 
-- For pre-public CI/test work: the operator settles the storage/channel and signing method below.
-  The recipe builds on a clean machine, and the drift scan's open blockers are either fixed or
-  accepted as test-only (never accepted for public/F-Droid release).
+- For pre-public CI/test work: storage/channel and signing method are settled below; the
+  repository variables and test secrets are populated outside git. The recipe builds on a clean
+  machine, and the drift scan's open blockers are either fixed or accepted as test-only (never
+  accepted for public/F-Droid release).
 - For public release/F-Droid: the stable iOS and Google Play beta gate is open; the recipe in
   `apps/mobile/fdroid/README.md` builds cleanly and the scan in `apps/mobile/fdroid/DRIFT.md` has
   no open blocker; our signing key exists and its secret names are documented; the
@@ -73,27 +74,39 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   `FOSS_ANDROID_KEY_PASSWORD` as secrets, plus non-secret `FOSS_ANDROID_KEY_ALIAS`; mirror the
   field names in OpenBao KV.
 
+- **Pre-public storage/channel (2026-12-24).** Attach the test-only stable asset
+  `podverse-foss-arm64-v8a.apk` to the staging GitHub prerelease.
+- **Pre-public signing (2026-12-24).** Use a dedicated test keystore, separate from the future
+  release key; discard it before public release. Use separate test secrets
+  `FOSS_ANDROID_TEST_KEYSTORE_BASE64`, `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_TEST_KEY_PASSWORD`, plus variable `FOSS_ANDROID_TEST_KEY_ALIAS`; never confuse
+  these with the release-key names.
+- **Pre-public CI config (2026-12-24).** Read public build values from repository variables
+  `FOSS_ANDROID_API_BASE_URL` and `FOSS_ANDROID_WEB_BASE_URL`; gate the staging job with
+  `FOSS_ANDROID_TEST_APK_ENABLED`.
+
 ## Handoff
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated. 2026-12-24 pre-public
-  CI/test-only APK setup override recorded.
-- **Next agent work:** Implement the pre-public APK CI/test distribution slice once the
-  operator settles storage/channel and signing below; stop before public release, F-Droid, or
-  any store submission.
-- **Operator decisions:**
-  - **Pre-public storage/channel.** GitHub prerelease asset (Recommended; exercises the release
-    asset path and Obtainium), workflow artifact only, or another operator-owned storage target.
-  - **Pre-public signing.** Test/debug key now (Recommended; avoids creating the release key
-    early), or generate the release key now and route it through OpenBao/GitHub Actions.
-- **Operator actions:** For the pre-public slice, provide the chosen storage location and
-  confirm the signing method; do not announce or offer the test APK publicly. Public release
-  still requires the stable iOS and Google Play beta gate, a clean recipe/drift scan, the
-  release keystore and OpenBao KV verification, wall-time measurement, and post-release device
-  verification.
+  CI/test-only APK setup override recorded; pre-public storage, signing, secret names, and CI
+  config settled. Pre-public CI slice implemented in draft PR #1062; dedicated test keystore
+  created outside git and GitHub Actions test secrets/variables plus public build variables
+  populated.
+- **Next agent work:** After the operator merges #1062 and runs the first pre-public APK
+  workflow, record the measured wall time/size and decide whether staging should keep the APK
+  job on for every alpha. Public/F-Droid/main-release work stays deferred.
+- **Operator decisions:** none.
+- **Operator actions:** Review and merge draft PR #1062, then run the staging publish workflow
+  and verify the staging prerelease contains `podverse-foss-arm64-v8a.apk`, install it on a
+  device without Play Services, confirm a second staging run does not start EAS, and record
+  the measured wall time. Remove test artifacts later. Public release still requires the
+  stable iOS and Google Play beta gate, a clean recipe/drift scan, the release keystore and
+  OpenBao KV verification, wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; pre-public decisions above pending; OpenBao is not verified live/available/
-  functional; signing key does not exist yet; recipe/scan blockers remain public-release
-  blockers; plan-only draft PR #1036 stays draft and is never merged.
+  remains closed; first pre-public workflow run and live device verification pending in #1062;
+  OpenBao is not verified live/available/functional through the signing path; release signing
+  key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only draft
+  PR #1036 stays draft and is never merged.
 
 ## Sources
 
