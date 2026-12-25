@@ -13,11 +13,17 @@ This runbook covers Track 4 release operations for the next-gen mobile app (`com
 Mobile store builds are **operator-triggered only**. Merging to `staging` or `main` publishes
 **server images only**. It never builds or submits the mobile app.
 
-| EAS profile  | EAS environment | Distribution target                         | How to ship                                      |
-| ------------ | --------------- | ------------------------------------------- | ------------------------------------------------ |
-| `internal`   | `development`   | Dev client / internal distribution          | Local Make when needed (not a store track)       |
-| `beta`       | `preview`       | TestFlight internal + Play internal (draft) | `make mobile_eas_ios_*` / `mobile_eas_android_*` |
-| `production` | `production`    | App Store / Play production                 | Same Make targets with `PROFILE=production`      |
+| EAS profile  | Target                                    | EAS environment | Distribution target                         | How to ship                                      |
+| ------------ | ----------------------------------------- | --------------- | ------------------------------------------- | ------------------------------------------------ |
+| `internal`   | Internal (alpha data/config)              | `development`   | Dev client / internal distribution          | Local Make when needed (not a store track)       |
+| `beta`       | Public (same public data/config as prod)  | `preview`*      | TestFlight internal + Play internal (draft) | `make mobile_eas_ios_*` / `mobile_eas_android_*` |
+| `production` | Public (same public data/config as prod)  | `production`    | App Store / Play production                 | Same Make targets with `PROFILE=production`      |
+
+\* Current mismatch to correct before the next beta build: `beta` reads `preview`, which the
+earlier setup populated with alpha values. Move alpha/internal values to the internal target and
+point `beta` and `production` at the same public EAS environment (or rename the environments to
+internal/public). Beta and production are promotion/distribution stages of the same public
+target, not two data environments. Alpha/internal is the only target that uses alpha data.
 
 Signing and `EXPO_PUBLIC_*` config live on EAS. Local and any future GitHub `workflow_dispatch`
 button must read the same profile → environment map so they produce the same binary. Do **not**
@@ -62,8 +68,10 @@ the scratchpad, then commit that change before building.
 already set `ascAppId` and `appleTeamId`. Store the App Store Connect API key and the Play
 service account on EAS (`eas credentials`), not in the repo.
 
-Alpha / internal-tester pointing: the `beta` profile reads the EAS **`preview`** environment.
-Set one variable from the repo root (`PROFILE=production` selects that profile's environment):
+Build targets: `internal` uses alpha data and settings; `public` uses the public data/config
+shared by beta and production. Set alpha/internal values on the internal target and public
+values on the public target; never point the public/beta target at alpha data. Set one variable
+from the repo root (`PROFILE=production` selects that profile's environment):
 
 ```bash
 make mobile_eas_env_set NAME=EXPO_PUBLIC_MOBILE_WEB_BASE_URL VALUE=https://example.com
