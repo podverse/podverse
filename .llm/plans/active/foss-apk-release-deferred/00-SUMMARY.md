@@ -53,8 +53,10 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   accepted for public/F-Droid release).
 - For public release/F-Droid: the stable iOS and Google Play beta gate is open; the recipe in
   `apps/mobile/fdroid/README.md` builds cleanly and the scan in `apps/mobile/fdroid/DRIFT.md` has
-  no open blocker; our signing key exists and its secret names are documented; the
-  application-id question is settled; and the operator-only steps in the handoff below are done.
+  no open blocker; our signing key exists and its secret names are documented; Android developer
+  verification registration for `com.podverse.fdroid` with our certificate as an additional key
+  and the operator build-time registration-properties step are handled; the application-id
+  question is settled; and the operator-only steps in the handoff below are done.
 
 ## Settled decisions (2026-12-23)
 

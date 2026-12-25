@@ -80,6 +80,16 @@ APK job does not rewrite that file. The listing plan adds a short free-software 
 operator can keep in the mobile release notes: UnifiedPush instead of FCM, membership on the
 website, and the install file name. No claim that the file is on F-Droid until it is.
 
+## Android developer verification
+
+Google's developer verification applies to installs on certified devices worldwide in 2027 and
+covers direct APK installs through Obtainium and browsers, not only Play. ADB installs remain
+unchanged. Before offering the public GitHub APK, register `com.podverse.fdroid` in Play Console
+per fdroid/admin 665 and add our self-signed certificate as an additional key; the operator adds
+any registration properties file at build time and never commits it. Re-read the verification
+guide before the public step because the dates and rules have moved. Pre-public test APKs do not
+require registration and are not public.
+
 ## Play policy
 
 A GitHub Release of an APK is an allowed distribution channel. See the policy brief. The Play

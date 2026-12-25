@@ -95,13 +95,15 @@ wider requirement, including stores and direct downloads, as the direction for 2
 Re-read on 2026-12-01: the guide (updated 2026-11-30) names certified devices worldwide in
 2027, and ADB installs are unchanged.
 
-We are already Play developers, so the account exists. Before the free-software APK is offered
-to the public, register `com.podverse.fdroid` in that console. F-Droid holds that package's
-signing key, so the registration follows fdroid/admin 665. Add our own certificate as an
-additional key only if we publish our own APK under that id. The registration properties file
-Google asks apps to embed is added by the operator
-at build time. Do not commit it until we know it is not a credential. The public-repo rule
-wins over a convenient default.
+This applies to every install path on certified devices, including GitHub Release/Obtainium
+direct APKs and browser downloads, not only a Play listing; no free-software channel bypasses
+it. ADB installs remain unchanged. We are already Play developers, so the account exists.
+Before the free-software APK is offered to the public, register `com.podverse.fdroid` in that
+console. F-Droid holds that package's signing key, so the registration follows
+fdroid/admin 665. Add our own certificate as an additional key only if we publish our own APK
+under that id. The registration properties file Google asks apps to embed is added by the
+operator at build time. Do not commit it until we know it is not a credential. The public-repo
+rule wins over a convenient default.
 
 Re-read the verification guide in the listing plan. The dates moved during 2026.
 
