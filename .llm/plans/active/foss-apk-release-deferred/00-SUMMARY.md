@@ -85,28 +85,43 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   `FOSS_ANDROID_API_BASE_URL` and `FOSS_ANDROID_WEB_BASE_URL`; gate the staging job with
   `FOSS_ANDROID_TEST_APK_ENABLED`.
 
+## Pre-public measurement (2026-12-25)
+
+- First successful pre-public run: Publish (staging) run `51821932435`, release
+  `5.6.0-staging.44`; `publish-foss-apk` job succeeded in 12m 10s (`17:58:20Z` to `18:10:30Z`).
+- Recipe wall time: 11m 40s (install 46s, prebuild 5s, gradle 625s, checks 23s).
+- APK: `podverse-foss-arm64-v8a.apk`, 48.5 MB (50,870,177 bytes).
+- Signature: dedicated test keystore, v2 + v3, v1 false; public signer SHA-256 in the job summary.
+- Dependency scan: forbidden none; noted `com.android.installreferrer:installreferrer:2.2`;
+  prebuilt Expo Maven repos 20.
+- Staging enablement result: pending operator device-install/second-run verification and
+  confirmation that about 12 minutes per alpha is acceptable; `FOSS_ANDROID_TEST_APK_ENABLED`
+  is currently on.
+
 ## Handoff
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated. 2026-12-24 pre-public
   CI/test-only APK setup override recorded; pre-public storage, signing, secret names, and CI
   config settled. Pre-public CI slice implemented in PR #1062; dedicated test keystore
   created outside git and GitHub Actions test secrets/variables plus public build variables
-  populated.
-- **Next agent work:** After the operator merges #1062 and runs the first pre-public APK
-  workflow, record the measured wall time/size and decide whether staging should keep the APK
-  job on for every alpha. Public/F-Droid/main-release work stays deferred.
-- **Operator decisions:** none.
-- **Operator actions:** Review and merge PR #1062, then run the staging publish workflow
-  and verify the staging prerelease contains `podverse-foss-arm64-v8a.apk`, install it on a
-  device without Play Services, confirm a second staging run does not start EAS, and record
-  the measured wall time. Remove test artifacts later. Public release still requires the
-  stable iOS and Google Play beta gate, a clean recipe/drift scan, the release keystore and
-  OpenBao KV verification, wall-time measurement, and post-release device verification.
+  populated. First pre-public workflow succeeded 2026-12-25 (release `5.6.0-staging.44`) with
+  the measurement above.
+- **Next agent work:** After the operator verifies the installed APK on a device without Play
+  Services, confirms a second staging run does not start EAS, and confirms ~12m per staging cut
+  is acceptable, record the staging-enablement result. Public/F-Droid/main-release work stays
+  deferred.
+- **Operator decisions:** Decide whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every
+  staging alpha (~12m job after release creation) or disable it until needed.
+- **Operator actions:** Install `podverse-foss-arm64-v8a.apk` from release `5.6.0-staging.44` on
+  a device/emulator without Play Services and verify it launches. Confirm a second staging run
+  does not start EAS. Remove test artifacts later. Public release still requires the stable iOS
+  and Google Play beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV
+  verification, wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; first pre-public workflow run and live device verification pending in #1062;
-  OpenBao is not verified live/available/functional through the signing path; release signing
-  key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only draft
-  PR #1036 stays draft and is never merged.
+  remains closed; device installation, second-run EAS check, and staging-enablement decision
+  pending; OpenBao is not verified live/available/functional through the signing path; release
+  signing key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only
+  draft PR #1036 stays draft and is never merged.
 
 ## Sources
 

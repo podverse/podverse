@@ -98,25 +98,27 @@ an open operator decision in `foss-apk-release-deferred`.
 - **Done:** Decisions settled 2026-12-23; planning notes updated; 2026-12-24 pre-public test-only
   setup override recorded; pre-public signing settled as a dedicated test keystore separate
   from the release key. Pre-public CI slice implemented in PR #1062; dedicated test
-  keystore created outside git and test secrets/variables set.
-- **Next agent work:** None in this key plan until the operator merges #1062 and runs the
-  pre-public workflow; release key creation waits for a public lane.
-- **Operator decisions:** none.
-- **Operator actions:** Review and merge PR #1062, then run the staging publish workflow
-  and verify the test-only APK/device install; remove test artifacts and disable/clean up test
-  secrets before public release. For public/F-Droid release, retain the prior steps: generate
-  the release keystore and passwords; keep the primary and offline encrypted backup outside
-  git; populate OpenBao KV (and transitional `FOSS_ANDROID_KEYSTORE_BASE64`,
-  `FOSS_ANDROID_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if
-  needed) with `FOSS_ANDROID_KEY_ALIAS` as a non-secret variable; verify a test restore;
-  compute and document the public SHA-256 fingerprint; complete the Play Console
-  developer-verification registration per fdroid/admin 665 adding our certificate; and make
-  OpenBao live, available, and functional and verify the signing secret path loads through
-  OpenBao with short-lived access.
+  keystore created outside git and test secrets/variables set. First pre-public workflow
+  succeeded 2026-12-25 on release `5.6.0-staging.44`.
+- **Next agent work:** None in this key plan until the operator verifies the test APK install
+  and confirms staging enablement; release key creation waits for a public lane.
+- **Operator decisions:** Decide whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every
+  staging alpha (~12m job) or disable it until needed.
+- **Operator actions:** Install the `5.6.0-staging.44` test APK on a device/emulator without
+  Play Services, confirm a second staging run does not start EAS, and remove test artifacts and
+  disable/clean up test secrets before public release. For public/F-Droid release, retain the
+  prior steps: generate the release keystore and passwords; keep the primary and offline
+  encrypted backup outside git; populate OpenBao KV (and transitional
+  `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if needed) with `FOSS_ANDROID_KEY_ALIAS`
+  as a non-secret variable; verify a test restore; compute and document the public SHA-256
+  fingerprint; complete the Play Console developer-verification registration per
+  fdroid/admin 665 adding our certificate; and make OpenBao live, available, and functional and
+  verify the signing secret path loads through OpenBao with short-lived access.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists;
-  lane chosen); first pre-public workflow run pending in #1062; release signing key does not
-  exist yet; OpenBao is not verified live/available/functional through the signing path;
-  plan-only draft PR #1036 stays draft and is never merged.
+  lane chosen); device-install and second-run EAS verification pending; release signing key
+  does not exist yet; OpenBao is not verified live/available/functional through the signing
+  path; plan-only draft PR #1036 stays draft and is never merged.
 
 ## Sources
 
