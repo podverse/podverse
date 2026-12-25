@@ -298,19 +298,19 @@ if [[ "$SIGNING_MODE" == "external-keystore" ]]; then
 fi
 SIGNER_SHA256=""
 while IFS= read -r line; do
-  signer_prefix="Signer #1 certificate SHA-256 digest:"
-  if [[ "$line" == "$signer_prefix"* ]]; then
-    SIGNER_SHA256="${line#"$signer_prefix"}"
+  signer_marker="certificate SHA-256 digest:"
+  if [[ "$line" == *"$signer_marker"* ]]; then
+    SIGNER_SHA256="${line#*"$signer_marker"}"
     SIGNER_SHA256="${SIGNER_SHA256#"${SIGNER_SHA256%%[![:space:]]*}"}"
     break
   fi
 done <<< "$CERTS"
 if [[ -z "$SIGNER_SHA256" ]]; then
-  check_fail "apksigner did not print a Signer #1 SHA-256 digest." \
-    "Signer #1 certificate SHA-256 digest: <hex>" \
+  check_fail "apksigner did not print a signer certificate SHA-256 digest." \
+    "certificate SHA-256 digest: <hex>" \
     "$CERTS"
 fi
-echo "Signer #1 certificate SHA-256 digest: ${SIGNER_SHA256}"
+echo "Signer certificate SHA-256 digest: ${SIGNER_SHA256}"
 
 mkdir -p "$OUT_DIR"
 PREBUILT_COUNT="$(
