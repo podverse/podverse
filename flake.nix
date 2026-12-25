@@ -61,24 +61,26 @@
           );
 
         defaultShellHook = ''
-          echo "Podverse Monorepo Development Environment"
-          echo ""
-          echo "Quick Start:"
-          echo "  npm install                # Install dependencies"
-          echo "  npm run build:packages     # Build all packages"
-          echo "  npm run dev:all            # Start all services"
-          echo ""
-          echo "Services:"
-          echo "  make local_db_up           # Start PostgreSQL"
-          echo "  make local_mq_up           # Start RabbitMQ"
-          echo "  make local_keyvaldb_up     # Start Redis"
-          echo ""
-          echo "Full E2E (with Lightning):"
-          echo "  nix develop .#v4v          # Enter V4V shell (includes Nigiri)"
-          echo "  make local_nuke_rebuild_run_v4v  # Full rebuild with V4V/Lightning"
-          echo ""
-          echo "For Kubernetes management:"
-          echo "  Ensure your KUBECONFIG is set (usually ~/.kube/config or /etc/rancher/k3s/k3s.yaml)"
+          if [ "''${PODVERSE_NIX_QUIET:-0}" != "1" ]; then
+            echo "Podverse Monorepo Development Environment"
+            echo ""
+            echo "Quick Start:"
+            echo "  npm install                # Install dependencies"
+            echo "  npm run build:packages     # Build all packages"
+            echo "  npm run dev:all            # Start all services"
+            echo ""
+            echo "Services:"
+            echo "  make local_db_up           # Start PostgreSQL"
+            echo "  make local_mq_up           # Start RabbitMQ"
+            echo "  make local_keyvaldb_up     # Start Redis"
+            echo ""
+            echo "Full E2E (with Lightning):"
+            echo "  nix develop .#v4v          # Enter V4V shell (includes Nigiri)"
+            echo "  make local_nuke_rebuild_run_v4v  # Full rebuild with V4V/Lightning"
+            echo ""
+            echo "For Kubernetes management:"
+            echo "  Ensure your KUBECONFIG is set (usually ~/.kube/config or /etc/rancher/k3s/k3s.yaml)"
+          fi
         '';
 
         # V4V/Lightning shells: Nigiri and hook live in nix/v4v.nix to keep this flake minimal.

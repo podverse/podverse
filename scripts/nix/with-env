@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
 # Run a command inside the repo's Nix dev shell (node, npm, and other flake tools on PATH).
-# Usage: ./scripts/nix/with-env <command> [args...]
+# Usage: ./scripts/nix/with-env [--quiet] <command> [args...]
 # Example: ./scripts/nix/with-env npm run build:packages
+# Example (clean stdout for JSON/jq pipelines): ./scripts/nix/with-env --quiet node script.mjs
 # Run from repo root. Also works when invoked from subdirs (resolves repo root via script path).
 set -e
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+QUIET=0
+if [ "${1:-}" = "--quiet" ]; then
+  QUIET=1
+  shift
+fi
+if [ "$#" -eq 0 ]; then
+  echo "Usage: $(basename "$0") [--quiet] <command> [args...]" >&2
+  exit 2
+fi
+if [ "$QUIET" = "1" ]; then
+  exec env PODVERSE_NIX_QUIET=1 nix develop "$REPO_ROOT" -c "$@"
+fi
 exec nix develop "$REPO_ROOT" -c "$@"
