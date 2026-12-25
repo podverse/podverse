@@ -57,9 +57,27 @@ pushes. Merging to `staging` or `main` never builds or submits the app.
 | `staging` | `X.Y.Z-staging.N` images      | Operator runs `beta` via Make → TestFlight + Play internal draft  |
 | `main`    | `X.Y.Z` promoted (no rebuild) | Operator runs `production` via Make → App Store / Play when ready |
 
-EAS profiles pin environments in [`apps/mobile/eas.json`](/apps/mobile/eas.json): `internal` →
-`development`, `beta` → `preview`, `production` → `production`. Put alpha `EXPO_PUBLIC_*` values on
-the **preview** environment so a beta build points at alpha without a local `.env`.
+EAS profiles pin environments in [`apps/mobile/eas.json`](/apps/mobile/eas.json). Mobile builds
+have two configuration targets (2026-12-25):
+
+- **internal** — alpha API, database, sandbox purchases, and other internal-only configuration.
+  Alpha and internal tester builds use this target.
+- **public** — public data and production-facing configuration. Both `beta` and `production`
+  builds use this target; they are the same public configuration and differ only in
+  distribution and promotion. Do not create a separate beta data environment.
+
+The profile names `internal`, `beta`, and `production` remain distribution/promotion labels;
+they are not three data environments. `beta` and `production` must read the same public config.
+
+Podverse Next production does not exist yet (legacy v4 production is live). The `public` target is
+the configuration that beta and the future Podverse Next production will share; until v5
+production launches, beta is the public channel. Never point the public target at v4 or alpha
+data.
+
+Current mismatch to correct before the next beta build: `apps/mobile/eas.json` still maps the
+`beta` profile to the EAS `preview` environment, and the earlier note put alpha values on
+`preview`. Move alpha/internal values to the internal target and point `beta` and `production`
+at the same public environment (or rename the EAS environments to internal/public).
 
 Key differences to design for:
 
