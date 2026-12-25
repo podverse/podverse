@@ -82,11 +82,11 @@ The script asks first, then `eas` may ask more. Answers that stay the same:
 ## Free-software APK exception
 
 A source-built free-software APK from [`apps/mobile/fdroid/build.sh`](apps/mobile/fdroid/build.sh)
-may attach to the GitHub Release the publish workflows already create. It is not EAS: it never
-calls `eas build` or `eas submit`, and EAS stays on demand. Image publish jobs do not wait on the
-APK job; the APK job runs after the release job and a failed APK build leaves images and the
-release in place. The staging job is gated by `FOSS_ANDROID_TEST_APK_ENABLED` for pre-public
-test-only artifacts; test artifacts are removed later and are not a public store release.
+may be built manually with `workflow_dispatch` in
+[`.github/workflows/publish-foss-apk.yml`](.github/workflows/publish-foss-apk.yml) and attached
+to a release. It is not EAS: it never calls `eas build` or `eas submit`, and EAS stays on
+demand. Server image publish does not wait on the APK. The manual workflow is pre-public
+test-only for `target=internal`; artifacts are removed later and are not a public store release.
 
 ## Don't
 
