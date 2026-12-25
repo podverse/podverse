@@ -1,1 +1,0 @@
-- Fix the pre-public free-software APK CI job to read apksigner's Build Tools 37 signer digest format.
