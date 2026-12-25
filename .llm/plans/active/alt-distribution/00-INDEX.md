@@ -169,3 +169,17 @@ A later planning pass treats a note in this section as newer than the decision l
    `FOSS_ANDROID_TEST_KEY_ALIAS`, and secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
    `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`; values never
    enter git.
+
+### 2026-12-25 — mobile build targets and pre-public cleanup (operator)
+
+1. **Internal vs public targets.** Use two mobile build targets: `internal` (alpha API,
+   database, sandbox purchases, internal-only config) and `public` (public data/config).
+   Beta and production are both `public` builds; they differ only in distribution and
+   promotion. Do not create a separate beta data environment.
+2. **FOSS builds.** Pre-public test APKs are `internal` builds and stay test-only. Future
+   public FOSS APKs use the `public` target. FOSS builds are a candidate for manual
+   `workflow_dispatch` cuts instead of automatic staging attachment; the workflow decision is
+   tracked in `foss-apk-release-deferred`.
+3. **Pre-public cleanup.** Complete the cleanup checklist in `foss-apk-release-deferred` before
+   public release: remove test assets, test secrets/variables, local test keystore, and
+   test-only job behavior.

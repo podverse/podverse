@@ -118,9 +118,11 @@ completion. Never commit or print secret values; document names only.
 ## Pre-public setup (2026-12-24 override)
 
 Pre-public test-only APK CI builds may start before the stable iOS and Google Play beta exists.
-They do not reach F-Droid, are not a public listing, and will be removed later; this does not
-satisfy the F-Droid start gate or developer-verification registration. The app id stays
-`com.podverse.fdroid`; test installs must not be expected to update over F-Droid builds.
+They are `internal` builds (alpha API/data/config) and do not reach F-Droid, are not a public
+listing, and will be removed later; this does not satisfy the F-Droid start gate or
+developer-verification registration. The app id stays `com.podverse.fdroid`; test installs must
+not be expected to update over F-Droid builds. Future public FOSS builds use the `public`
+target matching beta/production; beta and production differ only in promotion/distribution.
 
 ## Later detailed-plan steps
 

@@ -25,6 +25,17 @@ recipe on GitHub Actions, signing, asset name, Obtainium/test install on a devic
 Services, and wall-time measurement. It does not open public distribution, F-Droid or store
 submissions, Play developer-verification registration, or the OpenBao completion gate.
 
+## Build targets and manual cuts (2026-12-25)
+
+- Two FOSS build targets: `internal` (alpha API, database, sandbox/internal config; the current
+  pre-public test APK) and `public` (public data/config matching beta and production). Beta and
+  production are both `public` builds; they differ only in promotion/distribution, not data
+  configuration.
+- FOSS builds do not use EAS cloud builds: they use `expo prebuild` plus Gradle in GitHub
+  Actions. Candidate direction: cut FOSS builds manually with `workflow_dispatch` instead of
+  attaching one to every staging publish. The workflow shape, target input, and artifact host
+  are open.
+
 ## OpenBao completion gate
 
 This plan has a credential step: the free-software signing keystore and passwords delivered to
@@ -101,6 +112,20 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 - Operator verified on 2026-12-25: installed `podverse-foss-arm64-v8a.apk` from release
   `5.6.0-staging.44` on an Android device and smoke tests passed.
 
+## Pre-public cleanup checklist (must do before public release)
+
+- Remove `podverse-foss-arm64-v8a.apk` test assets from staging prereleases created during
+  pre-public testing.
+- Disable/delete `FOSS_ANDROID_TEST_APK_ENABLED` and remove/replace test-only variables
+  `FOSS_ANDROID_API_BASE_URL` and `FOSS_ANDROID_WEB_BASE_URL` if not reused for public config.
+- Delete GitHub Actions secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
+  `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`, and variable
+  `FOSS_ANDROID_TEST_KEY_ALIAS`.
+- Discard the local test keystore files under `~/.config/podverse/foss-android-test/`.
+- Confirm no test-key-signed APK is treated as a release artifact; public release uses the
+  release key and OpenBao path.
+- Remove or repurpose the pre-public test job/gating once the public FOSS build flow exists.
+
 ## Handoff
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated. 2026-12-24 pre-public
@@ -109,21 +134,23 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   created outside git and GitHub Actions test secrets/variables plus public build variables
   populated. First pre-public workflow succeeded 2026-12-25 (release `5.6.0-staging.44`) with
   the measurement above; operator installed the APK on an Android device and smoke tests passed.
-- **Next agent work:** After the operator confirms a second staging run does not start EAS and
-  decides whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every staging alpha, record the
-  result. Public/F-Droid/main-release work stays deferred.
+  2026-12-25 internal/public build-target distinction and pre-public cleanup checklist recorded.
+- **Next agent work:** Record the second staging run EAS check and the operator's decisions on
+  staging enablement and manual-only FOSS cuts / target input. Public/F-Droid/main-release work
+  stays deferred.
 - **Operator decisions:** Decide whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every
-  staging alpha (~12m job after release creation) or disable it until needed.
-- **Operator actions:** Confirm a second staging run does not start EAS. Decide staging
-  enablement. Remove test artifacts and clean up/disable test secrets before public release.
-  Public release still requires the stable iOS and Google Play beta gate, a clean recipe/drift
-  scan, the release keystore and OpenBao KV verification, wall-time measurement, and
-  post-release device verification.
+  staging alpha (~12m job after release creation) or disable it until needed. Decide whether to
+  replace automatic staging APK cuts with manual `workflow_dispatch` FOSS builds and how to
+  select `internal` vs `public` targets.
+- **Operator actions:** Confirm a second staging run does not start EAS. Complete the pre-public
+  cleanup checklist before public release. Public release still requires the stable iOS and
+  Google Play beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV
+  verification, wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; second-run EAS check and staging-enablement decision pending; OpenBao is not
-  verified live/available/functional through the signing path; release signing key does not
-  exist yet; recipe/scan blockers remain public-release blockers; plan-only draft PR #1036 stays
-  draft and is never merged.
+  remains closed; second-run EAS check and staging-enablement decision pending; manual FOSS
+  workflow/artifact-host design pending; OpenBao is not verified live/available/functional
+  through the signing path; release signing key does not exist yet; recipe/scan blockers remain
+  public-release blockers; plan-only draft PR #1036 stays draft and is never merged.
 
 ## Sources
 

@@ -26,6 +26,12 @@ release job, F-Droid publication, store submissions, and developer-verification 
 closed until the public gate opens. Pre-public work still exercises the recipe, asset name,
 Obtainium/test install, and build-time measurement so later F-Droid work inherits them.
 
+The 2026-12-25 build-target split applies: pre-public test APKs are `internal` builds (alpha
+API/config) and do not represent the `public` configuration that beta/production use. A future
+public FOSS APK uses the `public` target; beta and production are both public and differ only
+in promotion/distribution. Manual `workflow_dispatch` FOSS cuts are the candidate direction;
+the workflow decision is tracked in `foss-apk-release-deferred`.
+
 | Pipeline | Workflow today | Release it already creates | APK |
 | --- | --- | --- | --- |
 | Staging / alpha | `.github/workflows/publish-staging.yml` | Job `github-prerelease-create`, prerelease, tag `X.Y.Z-staging.N` | Yes, once the flavor build is clean. This is the tester build. |
