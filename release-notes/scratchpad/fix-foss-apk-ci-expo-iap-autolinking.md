@@ -1,1 +1,0 @@
-- Exclude `expo-iap` from Expo module autolinking in the free-software Android build so store billing and Play Services dependencies are not linked.
