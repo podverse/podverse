@@ -220,6 +220,7 @@ export default defineConfig({
     include: [
       'modules/podverse-media-engine/src/**/*.test.ts',
       'plugins/androidNetworkSecurity.test.ts',
+      'plugins/fossAutolinking.test.ts',
       'plugins/fossSigning.test.ts',
       'plugins/notificationServiceExtension.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
