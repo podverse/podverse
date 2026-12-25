@@ -29,8 +29,9 @@ Obtainium/test install, and build-time measurement so later F-Droid work inherit
 The 2026-12-25 build-target split applies: pre-public test APKs are `internal` builds (alpha
 API/config) and do not represent the `public` configuration that beta/production use. A future
 public FOSS APK uses the `public` target; beta and production are both public and differ only
-in promotion/distribution. Manual `workflow_dispatch` FOSS cuts are the candidate direction;
-the workflow decision is tracked in `foss-apk-release-deferred`.
+in promotion/distribution. The 2026-12-25 manual workflow decision replaces the staging
+automatic attachment: `.github/workflows/publish-foss-apk.yml` runs on `workflow_dispatch` only,
+defaulting to the dedicated `foss-internal` prerelease plus a workflow artifact.
 
 | Pipeline | Workflow today | Release it already creates | APK |
 | --- | --- | --- | --- |

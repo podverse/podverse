@@ -177,9 +177,8 @@ A later planning pass treats a note in this section as newer than the decision l
    Beta and production are both `public` builds; they differ only in distribution and
    promotion. Do not create a separate beta data environment.
 2. **FOSS builds.** Pre-public test APKs are `internal` builds and stay test-only. Future
-   public FOSS APKs use the `public` target. FOSS builds are a candidate for manual
-   `workflow_dispatch` cuts instead of automatic staging attachment; the workflow decision is
-   tracked in `foss-apk-release-deferred`.
+   public FOSS APKs use the `public` target. FOSS builds are manual `workflow_dispatch` cuts
+   only (`.github/workflows/publish-foss-apk.yml`), not automatic staging attachments.
 3. **Pre-public cleanup.** Complete the cleanup checklist in `foss-apk-release-deferred` before
    public release: remove test assets, test secrets/variables, local test keystore, and
    test-only job behavior.
